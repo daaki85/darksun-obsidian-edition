@@ -9,6 +9,49 @@ you can tell at a glance when the party crosses over.
 original game files where they are. The editor saves your work in a small
 layout file, and the Loader makes a playable copy when you start the game.
 
+## Your first map in ten minutes
+
+You'll copy a map, put a druid on it who answers two questions, and meet them
+in the game. You need Shattered Lands and any saved game. In Wake of the
+Ravager, pick a person you like in step 3.
+
+1. Double-click **Area Editor.bat** beside the Loader and choose the original
+   game folder. Close the **Map numbers** list.
+2. Choose **File → New map**. Leave **Silt Sea north** selected and press
+   **Choose**, then **Create**. Your copy gets number 98, the last free one.
+3. Click **Objects** above the pictures. Click the **Wind Druid**, then click
+   open sand between the tents.
+4. Press **Scripts**, then **Talk**. Replace the sample with this:
+
+```
+Line Good, a new face. What do you want?
+Answer 2 Who are you?
+Answer 3 Is it safe here?
+Answer end Goodbye.
+
+Line I am the druid of this place.
+Answer 3 Is it safe here?
+Answer end Goodbye.
+
+Line By day it is. Stay by the fire at night.
+Answer 2 Who are you?
+Answer end Goodbye.
+```
+
+   The lines are numbered from the top. **Answer 2** goes on to the second
+   one, and **Answer end** closes the talk. Press **Apply**.
+5. Press **Save** and keep the name and the folder it offers.
+6. Press **Test from here**, click the sand beside the druid, and press
+   **Start the game**. Load any save and take one step. The party arrives on
+   your map. Click the druid with the eye, then press the lips.
+
+![The druid of the first map in the game, with both questions and Goodbye to choose from](docs/area-editor/first-map.png)
+
+That's a map with somebody on it. Next, draw [a door](#connect-the-two-maps) so
+that the party can walk there in a real game. **Check area** will ask you for one.
+Then give the druid [a quest](#bring-the-area-to-life). The rest of this page
+has every tool, and you can read it as you need it.
+
 ## Choose a free number
 
 1. Double-click **Area Editor.bat** beside the Loader. The first time, it
@@ -931,7 +974,8 @@ Wake or taken across before 2.22.0. So write the line for a party you know nothi
 
 Press **Check area** before playing. Click a finding to visit its square
 or open its script. Look for blocked paths, missing items, replies you
-can't reach and rewards you promised but forgot to give. These are clues.
+can't reach and rewards you promised but forgot to give. Rest the pointer on a long
+finding to read all of it. These are clues.
 A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
@@ -956,7 +1000,21 @@ with. **Check area** warns when yours does what they hardly ever do:
   fall on the wrong side.
 - Four or more people, creatures or beds stand in even rows.
 
-It also looks for scenes the party can miss. A trigger drawn across a
+It looks at how each talk runs, too:
+
+- **Too many replies.** The box holds five, and the rest wait under MORE. Only
+  replies that can show at the same time count. A sixth that just ends the talk
+  is fine.
+- **Only one reply.** The player has nothing to choose. Offer another, or let one
+  line say it all. In a short scene you may want it that way.
+- **A question that closes the others.** The player asks one thing, and two or
+  more other questions can't be asked any more in that talk. In the games, most
+  answers lead back to the list. Put the other questions under the answer again,
+  as the druid does in [your first map](#your-first-map-in-ten-minutes).
+
+Each of these is named once for a talk, at the line where it's worst.
+
+**Check area** also looks for scenes the party can miss. A trigger drawn across a
 street, a stair or a doorway should catch everyone who passes. **Check
 area** walks the map from each arrival and warns when there is a way round
 the trigger or past its end, and names a square on that way. Make the

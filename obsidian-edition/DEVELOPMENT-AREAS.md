@@ -1067,7 +1067,7 @@ and the trodden earth. A map made from area 11 leaves `ramp` and `floor` out and
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
 `"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
-rims have, and the editor leaves them out of **Objects**.
+rims have, and the editor leaves them out of **Objects**. The crowns 101 and 102 work there too.
 
 `areacoast.py` draws on a layout, and the editor's **Cliffs** (`areaeditcliff.py`) is its window:
 
@@ -1557,7 +1557,9 @@ Over 8,192 bytes, the compiler groups complete lines in separate scripts
 called with 14h. No reply calls the next line recursively. Each call has
 its own locals. For a split talk the editor therefore reserves two whole
 numbers in `counters`, named `Talk: next line` and `Talk: current line`.
-All long conversations in one layout use the same pair. Leave these
+All long conversations of every map use the same pair: the numbers only
+count while a talk is open. The shipped maps' pair is kept under area 0 of
+`areas/sl-numbers.json`. Leave these
 and the automatic death counters in place when editing a saved layout.
 When typing a flag name that begins with a test word, use `if flag Has a
 blade` to keep the word “Has” as part of the name.
@@ -1566,6 +1568,13 @@ The Shattered Lands log recognises an acting character's random ability
 check at an unambiguous script offset. The Ravager log lacks that probe.
 A menu can test an answer more than once, so put a roll on the line the
 answer leads to if you want one throw per attempt.
+
+`areatalk.py` looks at a talk's shape: more replies than the box's five, lines with one reply, and questions that close
+two or more others. `Shape` keeps, for each line, the facts that every road to it has settled (`known`), so two replies
+whose tests can't both hold are never counted together. It knows nothing of other maps or of what a story can't bring
+about, so its counts are the most that can show, never fewer. Each kind is told once for a talk. Of the 106 talks the
+mod shipped on 2026-12-25, 17 have one, among them the Old Watcher, the shaman and the giants' chief, which
+[the comparison with the games' own](https://github.com/daaki85/darksun-obsidian-edition/issues/1580) put well behind.
 
 **Check area** starts at the entry square, stops at exit squares and
 checks placements, triggers and both arrivals. Two triggers on the same

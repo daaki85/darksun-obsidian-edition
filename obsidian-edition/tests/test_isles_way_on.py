@@ -129,10 +129,10 @@ class WayOn(unittest.TestCase):
         # Killed beside him, he speaks of nothing else, and can still be cured.
         text, replies = says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", items=("cure",))
         self.assertIn("You killed my sister!", text)
-        self.assertEqual(replies, ["Drink this.", "Goodbye."])
+        self.assertEqual(replies, ["Drink this. It's a cure.", "Goodbye."])
         self.assertIn("You killed Hadra!", says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", "Toma cured")[0])
         # Killed at her camp, nobody promises him to tell her.
-        for facts in (("Found Toma",), ("Found Toma", "Toma cured")):
+        for facts in (("Found Toma", "Met Toma"), ("Found Toma", "Met Toma", "Toma cured")):
             self.assertIn("We'll tell Hadra you're alive.", says(cliff, "Toma", *facts)[1])
             self.assertNotIn("We'll tell Hadra you're alive.", says(cliff, "Toma", *facts, "Hadra dead")[1])
 

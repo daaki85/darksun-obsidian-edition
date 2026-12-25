@@ -262,7 +262,9 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   SAVE (253, 46). "GAME SAVED", and then **the game quits to DOS** (it's the exit menu): restart
   with loadsave.sh. The slot is `SAVE01.SAV` in the game folder (50 to 160 KB, by how far the game is), with
   `CHARSAVE.GFF` and `DARKSAVE.GFF` written at the same time; keep all three (`saves/README.md`).
-  QUIT on the EXIT menu ends DOSBox.
+  QUIT on the EXIT menu ends DOSBox. The original games kept "quit after the save" when that SAVE screen was left
+  unsaved, so a program that ends by itself (code 0, no error) seconds after a load may only be a build from before
+  2.22.0 ([exit mark](logs/2026-12-25-exit-save-mark.md): the mark is DS:54FEh, the sequel's DS:627Ch).
 - **F1 opens the SAVE window and the game goes on after it** (the game's own key, on the map with
   nothing else up, not while a message box is; [the other F-keys](#controls)). No quit to DOS, so it is the way to save in the middle of a test: F1, a row (the first at
   120, 46), the name, SAVE (253, 46), then a click for GAME SAVED. A key pressed with a message box
@@ -898,9 +900,14 @@ who stands there, the ground and the doors.
   the box sits beside the clicked figure, so read its buttons from a shot. `dice.txt` logs every spoken line,
   the answers offered and the one picked: read it to check words. A layout's Night word set by hand is reset by
   the dice log within seconds: move the clock instead (`clockset.py`; with no number it prints the clock).
+- **Playing a whole talk against its layout** ([the eleven talks](logs/2026-12-24-eleven-talks.md)): `logs/files/2026-12-24-eleven-talks-play.py`
+  takes scenes (who, flags, items, square) and checks each line and menu of the dice log. Between two scenes with the same
+  person leave the map (area 1, 45 59) and come back; a visit's rolls want their numbers at 0 first (the village `n184=0`). A test for a
+  class reads the sheet's flags word: `sheetedit.py 0 "flags|=2"` makes the leader a cleric too, and `sheetscore.py 0 wis=20` passes any wisdom check.
 - **A map with its flags and hour set**: the area editor's **Test from here** (or `dsloader play --area-test PLAN`,
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
+  With that game's pid in `$PLAYTEST_WORK/dsun.pid`, `click.py` and `pointer.py` work on it. [First map](logs/2026-12-25-first-map.md)
 - **Right after a move into an area, the sequel's shade may be the wrong colour** (pale purple specks beside walls)
   until the view scrolls: walk two squares before a screenshot of a map. Open a copied door with the look pointer like
   any other. [Copied pieces](logs/2026-12-22-copied-pieces.md)

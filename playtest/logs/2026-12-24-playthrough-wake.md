@@ -85,3 +85,9 @@ and are gone.
 - cloud-saves.json is no cloud spell's: it is GOG's cloud-save folder's note (ownsaves.py).
 - 15:10 Ar'Anda taught Stinking Cloud (memory): cast out of a fight on the empty floor of Oberhan's room; F5, F9, LOAD: the cloud on its squares again, and gone on working (Gerakis's save told). The cast itself gave no log line at the time; "Stinking Cloud lasts 2 rounds" came only after the load, with that save.
 - 15:12 Terrannus made a cleric 20 (memory): the 7th-level page has Conjure Greater Earth Elemental and Glass Storm. Glass Storm cast: 2d8 = 14 on Oberhan (60 to 46), Blind, its picture over the room. The elemental: "NO LINE OF SIGHT" at three places in that room, with the storm and the cloud standing there; not summoned.
+
+## Round 9: Conjure Elemental
+
+- 21:40 The Draxans' ambush in Tyr, Ar'Anda a preserver of level 18 (memory edit). Conjure Elemental (59) at the street: 1d4 = 2, an Earth Elemental (60 HP) on the party's side, a stone figure beside the spot. It has turns of its own from round 2, misses once, then hits a Draxan for 8, and the Draxans strike at it.
+- 21:53 Conjure Greater Elemental (81) while it stands: "Your summoning goes unanswered", one summons at a time.
+- 21:58 The same ambush afresh, Conjure Greater Elemental alone: 1d4 = 3, a Greater Water Elemental (90 HP), which hits a Draxan for 22 (6d6). No fault.

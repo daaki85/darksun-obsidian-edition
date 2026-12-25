@@ -506,6 +506,65 @@ class ScareTests(unittest.TestCase):
         self.assertEqual(patch.offset + 2 + patch.original[1], 0x7A018)  # was: the -100
 
 
+class SaveExitTests(unittest.TestCase):
+    """EXIT: SAVE GAME?'s SAVE marks "quit after the save"; the save window left without a save clears the mark
+    (gamepatch.save_exit_mark, both games), and a row, a button or a key the window has no use for leaves it."""
+
+    def run_to_end(self, patches, at, **regs):
+        """Run the few instructions of the routine's end from AT: (AX, the bytes that stored to the mark or None)."""
+        p = {x.name: x for x in patches}
+        left, clear = p["save_exit_left"], p["save_exit_clear"]
+        code = left.replacement + clear.replacement
+        ax, si, stack, stored = regs.get("ax", 7), 7, [0x99, 0x98], None
+        i = at - left.offset
+        while i < len(code):
+            op = code[i]
+            if op == 0x48:  # dec ax
+                ax, i = ax - 1 & 0xFFFF, i + 1
+            elif op == 0x74:  # jz
+                i += 2 + (code[i + 1] if ax == 0 else 0)
+            elif op == 0xEB:
+                i += 2 + code[i + 1]
+            elif op == 0x90:
+                i += 1
+            elif op == 0x6A:
+                stack.append(code[i + 1])
+                i += 2
+            elif op == 0x9A:  # (the call leaves another AX)
+                ax, i = 0x1234, i + 5
+            elif op == 0x58:
+                ax, i = stack.pop(), i + 1
+            elif op in (0xA2, 0xA3):
+                stored = (ax, code[i:i + 3])
+                i += 3
+            elif code[i:i + 2] == b"\x33\xf6":
+                si, i = 0, i + 2
+            else:
+                self.fail(f"{op:02X}h at {left.offset + i:X}h")
+        self.assertEqual((i, stack), (len(code), [0x99, 0x98]))  # (on into "mov ax,si", the stack as it was)
+        return si, stored
+
+    def test_both_games(self):
+        for patches, mark in ((gamepatch.PATCHES, "a3fe54"), (ravager.PATCHES, "a27c62")):
+            p = {x.name: x for x in patches}
+            left, clear, answer = p["save_exit_left"], p["save_exit_clear"], p["save_exit_answer"]
+            self.assertEqual(left.offset + len(left.replacement), clear.offset)
+            for ax in (1, 0, 2):  # (EXIT and Esc, whatever the call before found)
+                self.assertEqual(self.run_to_end(patches, left.offset, ax=ax), (0, (0, bytes.fromhex(mark))))
+            self.assertEqual(self.run_to_end(patches, clear.offset), (0, None))  # (the other ways to the answer 0)
+            old = answer.offset + 3 + struct.unpack("<h", answer.original[1:])[0]
+            self.assertEqual(clear.original[old - clear.offset:], bytes.fromhex("beffff"))  # (answer -1, gone from here)
+
+    @unittest.skipUnless(os.path.isfile(SL_EXE) and os.path.getsize(SL_EXE) == gamepatch.GOG_SIZE,
+                         "DSUN_EXE: the game's DSUN.EXE (GOG 1.1)")
+    def test_answer_in_the_program(self):
+        with open(SL_EXE, "rb") as f:
+            exe = gamepatch.patched(f.read())
+        p = next(x for x in gamepatch.PATCHES if x.name == "save_exit_answer")
+        new = p.offset + 3 + struct.unpack("<h", p.replacement[1:])[0]
+        self.assertEqual(exe[new:new + 4], bytes.fromhex("b8ffffe9"))  # mov ax,-1 / jmp the end
+
+
 class JumpIntoSiteTests(unittest.TestCase):
     """A near jump from outside a patch must not land past a patch's first byte: there it runs the
     middle of the patch's INT and its site number (Wake of the Ravager's spell_hit: "Illegal Op").

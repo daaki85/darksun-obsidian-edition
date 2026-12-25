@@ -3888,7 +3888,7 @@ class DiceLog:
             self._spell_in_snapshot |= getattr(self, "_snapshot", None) is not None and now <= self._spell_until
             self._spell_until = 0.0
             out = self.flush(now, force=True) + self._attack(e)
-            if len(out) >= 2 and out[-2].endswith("-> miss"):
+            if len(out) >= 2 and out[-2].endswith(("-> miss", "-> miss (Cloak of Displacement)")):
                 self._float(e.glob[0], labels.MISS, labels.MISS_INK, now)
             self._arrows_left(e, now)
             return out
@@ -3969,7 +3969,7 @@ class DiceLog:
         if struck.damage:
             self._recent_damage.append(self._last_damage)
         why = immunity.reason(self.game, prismatic.SPELL, who)
-        return prismatic.line(self._name(who), number, which, dice) + (
+        return prismatic.line(self._name(who), number, which, dice, bool(why)) + (
             [f"    {self._name(who)} {why} -> unaffected (no saving throw)"] if why else [])
 
     def _manual(self, e: Entry) -> List[str]:
@@ -4267,7 +4267,8 @@ class DiceLog:
         chance = hit_chance(need)
         needs = ("hits on anything but a 1" if need <= 2 else "only a 20 hits" if need > 20 else f"needs {need}+")
         head = (f"{g.creature_name(attacker)} attacks {target}{how}{with_what}: d20 = {d20}{note}, "
-                f"{needs} ({chance}%), hits AC {thac0 - d20}, target AC {ac} -> {'HIT' if hit else 'miss'}")
+                f"{needs} ({chance}%), hits AC {thac0 - d20}, target AC {ac} -> {'HIT' if hit else 'miss'}"
+                + (" (Cloak of Displacement)" if e.displaced else ""))  # (why, for the panel: it leaves the working out)
         skill = self.weapon_skill(attacker, item_type)
         kit_name, kit_hit, _ = self._kit_attack(attacker, item_type, mode, target_combatant)
         kit_parts = [(kit_name, kit_hit)] if kit_hit else []

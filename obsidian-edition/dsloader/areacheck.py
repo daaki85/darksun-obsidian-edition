@@ -4,7 +4,7 @@ import re
 import struct
 from dataclasses import dataclass
 
-from . import areacasts, areahooks, arealights, areaquests, areas, areastory, carried, dataitems, game, isles, islesart, kalzith, \
+from . import areacasts, areahooks, arealights, areaquests, areas, areastory, areatalk, carried, dataitems, game, isles, islesart, kalzith, \
     ravager, usable
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
@@ -346,6 +346,8 @@ def check(stock, layout, region):
                         continue
                     if re.search(pattern, node.get("text", ""), re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
+        for j, text in areatalk.warnings(lines) if lines else ():
+            warn(text, (f"{label}  Line {j}", dict(where, line=j)))
 
     from . import areaways
     for text, square, trigger, actor in areaways.warnings(layout, region["GMAP", layout["area"]]):

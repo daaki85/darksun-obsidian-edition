@@ -51,12 +51,15 @@ def ray(number: Optional[int]) -> Optional[Ray]:
     return RAYS[number] if number is not None and 0 <= number < len(RAYS) else None
 
 
-def line(name: str, number: Optional[int], which: Optional[int], dice: Optional[int]) -> List[str]:
+def line(name: str, number: Optional[int], which: Optional[int], dice: Optional[int],
+         immune: bool = False) -> List[str]:
     """The dice log's line for ray NUMBER at the creature NAME: WHICH 0 its only one, 1 or 2 the first or the
-    second of two; DICE its hit dice."""
+    second of two; DICE its hit dice; IMMUNE: the blindness doesn't take."""
     struck = ray(number)
     if struck is None:
         return []
+    if number >= COLOURS and immune:
+        return [f"Prismatic Spray can't blind {name}: {dice} hit dice, under {BLIND_BELOW}"]
     if number >= COLOURS:
         return [f"Prismatic Spray blinds {name} too, 2d4 rounds: {dice} hit dice, under {BLIND_BELOW} (no save)"]
     a = f"{'an' if struck.name[0] in 'aeiou' else 'a'} {struck.name} ray: {struck.does}"
@@ -67,7 +70,7 @@ def line(name: str, number: Optional[int], which: Optional[int], dice: Optional[
 
 # (its lines, for the panel's shorter levels)
 STRIKES = re.compile(r"Prismatic Spray strikes (?P<who>.+?)(?: again)?: (?:1d8 = \d, (?:two rays, )?)?(?P<ray>an? \w+ ray): ")
-BLINDS = re.compile(r"(?P<head>Prismatic Spray blinds .+?) too, 2d4 rounds: ")
+BLINDS = re.compile(r"(?P<head>Prismatic Spray (?:blinds .+?(?= too, 2d4 rounds: )|can't blind .+?(?=: \d+ hit dice)))")
 
 
 def short(text: str) -> Optional[str]:

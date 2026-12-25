@@ -220,6 +220,7 @@ file, one spell a turn, and Computer Control does the rest.
 ```
 1 strongman Hold Person
 1 area48 Flame Strike
+1 named:Moon,Maxt Flame Strike
 2 near Magic Missile
 3 m3 Stoneskin
 ```
@@ -231,6 +232,12 @@ file, one spell a turn, and Computer Control does the rest.
 - **Protection before the talk that starts the fight** (Stoneskin on the casters, Haste). Without it archers and swordsmen
   hit the casters before nearly every turn, and a caster hit before its turn has every icon crossed out. The same party lost
   to Maxtlixoco without protection and beat him with it.
+- **Enemy casters first, with spells that do damage** (2026-12-24, [log](logs/2026-12-24-playthrough-draj.md)): the priests' Insect
+  Plague hurts everybody in it each turn, so no caster in it casts again. Hold spells at Maxtlixoco fail 80 times in 100. Flame Strike,
+  Cone of Cold and Fireball at the priests in the first two rounds won the fight that Hold spells had lost.
+- **Out of a Blade Barrier, and wait**: nobody inside or outside it sees the other, so no spell is aimed through it, and it hurts its own
+  caster too. A summoned creature some squares outside draws him out into the open.
+- **A fight can end and begin again at round 1** while clouds hide the sides from each other: the game's own way, nothing is lost by it.
 - **"No slot gone yet"** isn't a miss: Hold Person takes its slot when the last target is chosen. The dice log has the saves.
 - **A Lightning Bolt runs on past its target**: it hit the party's own gladiator twice, and Cermak too. Aim along a line with no friend on it.
 - **Escape** on the bare map asks EXIT: SAVE GAME?. Leave the USE screen by RETURN TO GAME (266,171), an aim by a right-click. The

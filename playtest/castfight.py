@@ -2,12 +2,15 @@
 # rest, and whoever isn't in the plan, goes to the game's Computer Control (which never casts by itself). Ends with the fight.
 #   A plan line: MEMBER RULE Spell Name     (3 strongman Hold Person), each used once, in order; # starts a remark.
 #   RULE: near, strong (most hit points), strongman (no golem), areaN (the foe with the most others within N units and no
-#   one of the party in it), mN (a touch spell on member N, 0-3: Stoneskin), self (one cast by its icon alone).
-#   A rule that finds nobody leaves its spell for a later turn.
+#   one of the party in it), named:Moon,Maxt (the weakest whose name begins so, the party's own not spared), mN (a touch
+#   spell on member N, 0-3: Stoneskin), self (one cast by its icon alone).
+#   A rule that finds nobody leaves its spell for a later turn. With a wall or a cloud in the way the caster walks up to
+#   7 squares to one it sees the foe from.
 # castfight.py learn KIND LEVEL...: teaches it the USE screen's pages first (that screen open on KIND, Wizard, Priest or
 #   Psionic, at the first LEVEL given; the levels in the LEVEL button's order). Kept in $PLAYTEST_WORK/castpages.txt.
 # What it cast is in $PLAYTEST_WORK/castplan.used (delete it for a new fight). PARTY_N=3 for a party of three.
 import os, struct, subprocess, sys, time
+from collections import deque
 ARGS = sys.argv[1:]
 sys.argv = ['x']
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live.py')).read())
@@ -105,10 +108,14 @@ def foes(member, rule, name):
             continue
         if name.startswith('Hold') and {combatant, creature} & still:
             continue
+        if rule.startswith('named:') and not gd.creature_name(creature).startswith(tuple(rule[6:].split(','))):
+            continue
         if rule == 'strongman' and 'Golem' in gd.creature_name(creature):
             continue
         found.append(combatant)
     at = {c: position(c) for c in found}
+    if rule.startswith('named:'):
+        return sorted(found, key=lambda c: hit_points(gd.combatant_creature(c)))[:3]
     if rule.startswith('area'):
         reach = int(rule[4:])
         friends = [position(m) for m in range(MEMBERS) if hit_points(m) > 0]
@@ -117,6 +124,46 @@ def foes(member, rule, name):
     if rule.startswith('strong'):
         return sorted(found, key=lambda c: -hit_points(gd.combatant_creature(c)))[:3]
     return sorted(found, key=lambda c: apart(at[c], me))[:3]
+
+
+def blocked(gm, a, b):
+    """Whether a wall or a spell's cloud lies on the line between two squares, their own included."""
+    n = max(abs(a[0] - b[0]), abs(a[1] - b[1])) * 4 or 1
+    for i in range(1, n):
+        v = gm[round(a[1] + (b[1] - a[1]) * i / n) * 128 + round(a[0] + (b[0] - a[0]) * i / n)]
+        if v & 0x80 or 96 != v >= 64:
+            return True
+    return bool(gm[a[1] * 128 + a[0]] & 0x80 or gm[b[1] * 128 + b[0]] & 0x80)
+
+
+def step_clear(member, targets):
+    """Arrow keys to the nearest square the first target is seen from; None when there is none within 7."""
+    gm = live_map()
+    sq = lambda p: (p[0] // 16, p[1] // 16)
+    start = sq(position(member))
+    taken = {sq(position(c)) for c in gd.combatants()} - {start}
+    for t in targets[:3]:
+        goal, prev, q = sq(position(t)), {start: None}, deque([(start, 0)])
+        while q:
+            c, d = q.popleft()
+            if not blocked(gm, c, goal):
+                keys = []
+                while prev[c]:
+                    c, k = prev[c]
+                    keys.append(k)
+                for k in reversed(keys):
+                    key(k)
+                    time.sleep(.6)
+                if keys:
+                    say(f'{gd.creature_name(member)} steps {len(keys)} for a clear line')
+                return t
+            if d < 7:
+                for k, x, y in (('Up', 0, -1), ('Down', 0, 1), ('Left', -1, 0), ('Right', 1, 0)):
+                    m = (c[0] + x, c[1] + y)
+                    if m not in prev and m not in taken and gm[m[1] * 128 + m[0]] & 0x7F in (0, 96):
+                        prev[m] = (c, k)
+                        q.append((m, d + 1))
+    return None
 
 
 def open_page(member, kind, level):
@@ -155,6 +202,13 @@ def cast(member):
         targets = [] if portrait else foes(member, rule, name)
         if not targets and not portrait:
             continue
+        if not portrait:
+            t = step_clear(member, targets)
+            if t is None:
+                continue
+            targets = [t] + [o for o in targets if o != t]
+            if gd.whose_turn() != member:
+                return
         if not open_page(member, kind, level):
             return
         before = slots(member, kind, level)
@@ -175,6 +229,9 @@ def cast(member):
             (x, y), (left, top) = position(target), struct.unpack('<hh', g.read(ds * 16 + CAMERA, 4))
             click(x - left, y - top - 10)
             time.sleep(1.1)
+        if slots(member, kind, level) >= before and gd.whose_turn() == member:
+            tool('python3', 'click.py', '60', '60', 'right')  # (a refused aim off the pointer, or nothing goes on)
+            time.sleep(.8)
         used[member].append(number)
         open(USED, 'w').write(repr(used))
         say(f'{who}, {name}: ' + ('cast' if slots(member, kind, level) < before else 'no slot gone yet, see the dice log'))

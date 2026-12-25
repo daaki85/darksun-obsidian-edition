@@ -63,11 +63,42 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, #1594, branch `claude/full-item-book`, issue #1591)
+
+- An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a
+  player's transfers, and the next one crossed as the plain item without a word. There are now 400, and past that the
+  transfer's report says which item crossed as the plain one.
+
+**A save window left without saving no longer ends a later game** (both games, #1592, branch `claude/exit-save-mark`, found on the playthrough)
+
+- **Fixed: the game.** SAVE in EXIT: SAVE GAME? marks "quit after the save". Leaving the save window by EXIT or Escape kept
+  the mark, and the next save or load, however much later, ended the program. Leaving it clears the mark now (`save_exit_mark`).
+  SAVE there followed by a real save still quits.
+
+**Wake's maps take the cliff kit's end crowns** (own maps, Wake of the Ravager, #1592, branch `claude/wake-cliff-crowns`, issue #1587)
+
+- A layout with picture 101 or 102 in its `rims` stopped the build with a KeyError. They are our own pictures, and only
+  Shattered Lands' own were looked up. A picture that doesn't exist is now refused by name.
+
+**Check area looks at how a talk runs** (area editor, both games, #1594, branch `claude/editor-talk-tools`)
+
+- **New**: it warns when more than five replies can show at once, when a line has a single reply, and when one question
+  closes two or more others. Each is told once for a talk (`areatalk.py`). Rest the pointer on a long finding to read
+  all of it.
+- **Docs**: the area editor's page opens with **Your first map in ten minutes**.
+
 **Breach and Doorway reach the foot of a wall** (area editor, both games, #1584, branch `claude/breach-wall-foot`, issue #1582)
 
 - A box over the two solid rows at the foot of a wall down the map said "No brick wall there". At the foot of a house
   corner or on a wall across, it opened one wall and left the other in the way. Now a breach opens every square it covers.
 - **Doorway** missed the foot and the sides of a house wall down the map in the same way.
+
+**Eleven more talks in the shape of the games' own** (Shattered Lands, #1590, branch `claude/eleven-talks`, issue #1580). **Changed**: Toma, the Old Watcher, the
+shaman, Kivssan's spirit, Dirssa, the merchant's daughter at the pier, the captain of the barracks and the Giant Chief in the Isles, and Izel, Count Kalkin and
+Kurzak in chains in Draj, are lists of questions now: ask one, hear the answer, and the rest are still there. The party can doubt or refuse them and
+come back. Story, quests and rewards are as they were. Hadra's, the patriarch's, the matriarch's, the Druid's and the bartender's menus never show more
+than six replies. **Dev**: the long talks of every map share one pair of saved numbers (`areanumbers.py`; a pair for each map had used them up);
+`test_talk_lists.py` walks every road of the eleven.
 
 **Another choice puts the tool down** (area editor, both games, #1581, branch `claude/editor-tool-in-hand`, issue #1578)
 
@@ -87,6 +118,11 @@ Blade, the Chatkcha +1 and the blades of Flame Blade and the sequel's Magma Blad
 lantern's; the Light of Dawn a lantern's reach and the sequel's Crystal Sword a torch's, both in the coin's blue-white. Packed they are dark, and a
 lit one halves its bearer's hiding, as any light. **Dev**: `gearlight.py`; two light kinds, 7 and 8, blue-white at a torch's and a lantern's size
 (the mark `COOL` in `light_sizes.inc`). Both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
+**Codex's second writing review** (both games, #1590, branch `claude/codex-writing-lines`; issues #1585, #1586 and #1589). **Changed**: 50 lines of talk
+on the Isles, in Draj and in Alagorn's stories, and four item notes, now say what they mean to a player who has only heard what came before.
+Ylakez's replies about the jaguar keeper know when he is dead. **Fixed: the combat log**: a miss that the Cloak of Displacement
+caused says so (it read "misses (20 vs 2+)"), and Prismatic Spray no longer says it blinds a creature that blindness has no hold on (a skeleton).
 
 **A renamed item does what it did in Wake too** (#1579, branch `claude/edited-items-in-wake`; Codex's #1574 and #1575). **Fixed: the Loader**: some of the
 game's items work by their number, and one that an own map had changed with **Edit stock** crossed into Wake under another: a renamed fruit was no longer
