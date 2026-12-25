@@ -30,7 +30,7 @@ Learned:
 
 No water seen: no new area was played.
 
-## A page opened as a Journal answer lands (issue #1621), 17:30 UTC
+## A page opened as a Journal answer lands (issue #1621), 17:10 UTC
 
 Dark Sun Recompiled, wide, both games (`pens-after-arena`, `ravager-roost`). The timing was made certain from the
 Loader's side only: the dice log ran under a small wrapper whose `journalscreen.View.ask` waits until the mailbox holds a
