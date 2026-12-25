@@ -144,6 +144,8 @@ of Draj's was played ([the log](playtest/logs/2026-12-25-side-talks.md)).
 - **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the
   list now shows the chosen one: painting, sex, race, classes and levels, scores, HP and PSI (`addlist.py`, LIST_CARD).
 - **Changed**: the list's buttons are in a row under it, and a name too long for its row is cut.
+- **Changed**: the painting stands on the inventory's parchment, not on bare stone (#1625, branch `claude/add-list-paper`). Most of Wake
+  of the Ravager's own paintings have a box of it painted in, cut out now so the torn edges show, in the inventory too.
 
 **Check area finds the sixth question in any order** (area editor, both games, #1598, branch `claude/talk-check-order`, issue #1596)
 
@@ -161,6 +163,9 @@ of Draj's was played ([the log](playtest/logs/2026-12-25-side-talks.md)).
 
 **A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, #1594, branch `claude/full-item-book`, issue #1591)
 
+- An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a
+  player's transfers, and the next one crossed as the plain item without a word. There are now 400, and past that the
+  transfer's report says which item crossed as the plain one.
 
 **Dune reapers, sand howlers and wyverns among the Grey Isles' random foes** (Shattered Lands, #1599, branch `claude/isles-encounters`)
 
@@ -182,9 +187,6 @@ of Draj's was played ([the log](playtest/logs/2026-12-25-side-talks.md)).
 
 - **Fixed**: ten of the Grey Isles' quest items, such as the Halfling Cure, looked like bits of wall when dropped in Draj's
   market. Their pictures had the numbers of the market's walls. They now have numbers no map's walls reach, in old saves too.
-- An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a
-  player's transfers, and the next one crossed as the plain item without a word. There are now 400, and past that the
-  transfer's report says which item crossed as the plain one.
 
 **A save window left without saving no longer ends a later game** (both games, #1592, branch `claude/exit-save-mark`, found on the playthrough)
 
@@ -219,14 +221,14 @@ than six replies. **Dev**: the long talks of every map share one pair of saved n
 
 **Another choice puts the tool down** (area editor, both games, #1581, branch `claude/editor-tool-in-hand`, issue #1578)
 
+- With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
+  **Scatter**, a trigger being drawn and **Test from here** kept the clicks the same way, also after a choice of another
+  tab or tile. Now the last choice has the clicks.
 
 **More of Draj's people answer more questions** (Shattered Lands, #1607, branch `claude/weaker-talks`, issue #1580). **Changed: City of Draj**: the market's
 sellers, guards and poor, the gardens' priests, prisoners and singer, Kalkin's household and the slave pens' old gladiator can be asked about their work,
 their neighbours and the city, and the questions stay on the list until the party leaves. Some answer according to what the party has done or carries.
 **Dev**: `test_talk_side_people.py` walks every road of them.
-- With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
-  **Scatter**, a trigger being drawn and **Test from here** kept the clicks the same way, also after a choice of another
-  tab or tile. Now the last choice has the clicks.
 
 **The new character's pick windows keep to themselves** (both games, #1579). **Fixed**: a new preserver was lost if Escape was pressed in the spells window that opens after DONE, and in Wake of
 the Ravager E spoilt that window. Keys do nothing there now; its EXIT button closes it, as before. The original games have
@@ -1692,7 +1694,6 @@ itself and keeps it shown. Both games.
 Two Search once objects placed at the same spot each keep their own used counter, so searching one no longer
 uses up the other (#1176); a lone search keeps the counter name older saves use. Check Area counts the death
 count a `dead` test registers, so a trigger testing `Deaths: Raiders` is no longer called unreachable (#1189).
-
 
 **Fixed: an unlit lamp no longer lights a target at night** (#1193, branch `claude/unlit-wick-night-penalty`, #1162). The
 Loader took any map light whose picture was loaded as lighting the people beside it, while the helpers draw only
