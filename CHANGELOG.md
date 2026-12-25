@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Told when Dark Sun Recompiled is too old for the mod** (Loader, both games, #1606, branch `claude/old-recompiled-warning`)
+
+- **New**: before a start on a Dark Sun Recompiled older than 0.3.0 the Loader says that this version needs a newer one, and
+  asks whether to start anyway; No opens the download page (`oldrecompiled.py`). With 0.2.7, Shattered Lands ended with
+  "Stack overflow!" after a load and Wake of the Ravager's build never ended, and nothing said why. DOSBox players never see it.
+
 **A bigger game menu, with a name beside every button** (both games, #1604, branch `claude/big-game-menu`)
 
 - **New**: Tab's menu has three columns, PARTY, WORLD and GAME, and the names can be clicked too. New buttons: Journal,
@@ -1700,6 +1706,19 @@ and the well apart.
 **A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
 `test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
 and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
+
+**Sick Toma redrawn, and no more floating** (Grey Isles, both games, #1340, branch `claude/toma-sickbed`). **Changed**: the bitten
+crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
+the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap
+under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
+top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
+
+**The mod's saves in a folder of their own when Dark Sun Recompiled asks** (both games, #1339, branch
+`claude/launcher-saves-folder`). **New**: RecompLauncher keeps a game's saves in its own data folder. When Dark Sun
+Recompiled starts the Loader from there (`DS_LOADER_SAVES`), the Loader reads and writes the saves and the roster in
+that folder, and leaves the game's folder as it was. Without it nothing changes (`ownsaves.py`).
+**Fixed** on the way (Wake of the Ravager): older saves keep their dates when the Loader makes their character sheets
+bigger, so a quick save still replaces the oldest one and quick load still loads the newest (`ravager.widen_files`).
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
