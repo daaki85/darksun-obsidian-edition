@@ -51,7 +51,8 @@
     "West door tried": {"number": 194, "bit": 9},
     "Papan worried": {"number": 194, "bit": 10},
     "Crowd in": {"number": 194, "bit": 11},
-    "Walked off": {"number": 194, "bit": 12}
+    "Walked off": {"number": 194, "bit": 12},
+    "Walked out": {"number": 194, "bit": 13}
   },
   "shared": {"Arena quiet": "draj-market.json"},
   "items": {
