@@ -188,13 +188,14 @@ The spiked club is one shape, turned whole, with the fingers closed round the gr
 club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
-`meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn twice on
+`meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
 2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the
 game's own men in new colors, pixel for pixel, so the folds, the stride and the blows are the game's. The judge is the robed man in
 moldy green that goes to brown rot at the hem, with a wrapped head, a thin gold circlet with a red stone, a dried face and a gold
-collar. His staff is laid in the hand as `npcgear` lays the quarterstaff (980's), in old wood with a gold head and a green stone.
-The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull, and gray arms and hands without
-a weapon, as he fights with his fists. The eyes are a dim green (189, 190) in the brow's shadow, not bright dots. Colors 30, 31, 52, 216 and 217 are left
+collar. His staff lies where `npcgear` lays the quarterstaff (980's), in old wood with a gold head and a green stone, but his hand is drawn
+for it in every frame: the shaft stands before the sleeve and the palm, and the thumb and fingers cross it, or it looks held behind the hand.
+The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull, and gray arms and legs. He has no
+weapon, as he fights with his fists. The eyes are a dim green (189, 190) in the brow's shadow, not bright dots. Colors 30, 31, 52, 216 and 217 are left
 out, as midnight turns them bright blue. The portrait takes its bones and its light from the game's two skulls (portraits 72 and 73).
 The records are Shattered Lands' 114 and 266 and Wake's 432, and neither has pictures in `wr`: Wake
 takes these.

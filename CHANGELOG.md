@@ -66,8 +66,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **The judge and the court's guards drawn again** (Shattered Lands, branch `claude/judge-art-second-pass`)
 
-- **Changed**: the judge walks and strikes as the game's own robed man does, and his staff swings with him. The guards have gray hands and a
-  skull's face that stand out from their bronze. The judge's portrait and Last Word's picture are new too (`art/grey-isles/README.md`).
+- **Changed**: the judge walks and strikes as the game's own robed man does, and his staff swings with him, in front of his hand with the
+  fingers closed around it. The guards have gray arms and legs and a skull's face that stand out from their bronze. The judge's portrait
+  and Last Word's picture are new too (`art/grey-isles/README.md`).
 
 **An optional fight in the cursed ruins' tomb** (Shattered Lands, branch `claude/ruins-meorty`)
 

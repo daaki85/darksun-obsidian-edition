@@ -89,6 +89,8 @@ the man in mail (1484 / 1485), with a new portrait and a new picture for Last Wo
 
 - **Every picture**: `figfilm.py --every` (new) had the judge and a guard play all 26 of theirs in the court. Each was on the screen pixel for pixel, 100 percent.
 - **Two whole fights** by Computer Control with the level 7 party. Both won in 4 rounds, all 9 foes dead: the party took 148 damage in one and 171 in the other, and nobody died.
+- **After Daaki's look** the hand on the staff was drawn again (the shaft had looked held behind it), with a lighter face, clean folds on the fallen judge
+  and gray legs on the guards. All 26 pictures of both again on the screen, 99 to 100 percent, and one more fight won: 3 rounds, 126 damage taken, nobody dead.
 - **By eye**, enlarged: no stray pixel, no jump between two pictures, the staff in the hand in each one, and the portrait right in the talk's box.
   A guard was solid black for an instant as his turn began, as the game's own foes are.
 - **Not played**: the new pictures in Wake of the Ravager, which has no judge. Its colors were only looked at on sheets (the staff and the collar can cross).
