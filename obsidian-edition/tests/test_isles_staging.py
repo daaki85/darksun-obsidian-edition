@@ -240,14 +240,14 @@ class Staging(unittest.TestCase):
         self.assertEqual((judge.resistance, judge.psp), (25, 80))
         self.assertEqual(judge.xp, 20000 + 2000 * (judge.level - 10))
         self.assertEqual(judge.strikes, ((2, 1, 6, 0),))
-        # "As in life" with a minimum of 5+6 HD and THAC0 15, two blows, 18/76 STR, 420 XP and 65 for each HD over 5.
+        # "As in life" with a minimum of 5+6 HD and THAC0 15, two blows, 420 XP and 65 for each HD over 5.
         self.assertEqual((guard.level, guard.hp, guard.ac, guard.thac0, guard.move, guard.size, guard.xp),
                          (7, 7 * 9 // 2 + 6, 6, 13, 12, "M", 420 + 65 * 2))
-        # DEX, "as in life": the printed judges have 15 and 17, the printed zombies 13 to 17.
-        self.assertEqual([p.abilities[1] for p in (judge, guard)], [17, 16])
+        # DEX, "as in life": the printed zombies have 13 to 17, the printed judges 15 and 17. The judge's 18 is the user's pick.
+        self.assertEqual([p.abilities[1] for p in (judge, guard)], [18, 16])
         self.assertEqual(guard.strikes, ((2, 1, 6, 0),))
-        # The game's STR adds the book's damage, or one more: +6 for the judge's fists (18/00), +4 for the guards'.
-        self.assertEqual([game.STR_DAMAGE[p.abilities[0]] for p in (judge, guard)], [7, 4])
+        # STR 19: one more damage than the book's 18/00 for the judge, and the user's pick for the guards (the book has 18/76, +4).
+        self.assertEqual([game.STR_DAMAGE[p.abilities[0]] for p in (judge, guard)], [7, 7])
         self.assertEqual([monsters.ALIGNMENTS[p.alignment][0] for p in (judge, guard)], ["LE", "NE"])
         kinds = areapowers.protections(self.stock)
         self.assertEqual((kinds[judge.sl_kind], kinds[guard.sl_kind]), (["Only +1 or better weapons hurt it."], ["Half damage from fire."]))
