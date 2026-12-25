@@ -326,6 +326,9 @@ class Window(unittest.TestCase):
                 self.assertFalse(tried.window.winfo_exists())
                 self.assertTrue(page.text.get("insert linestart", "insert lineend").startswith("Line Yes"))
                 self.assertEqual(page.data, before)
+                self.assertTrue(tried.trial.world.rest)
+                with patch.dict(page.data, rest={"allowed": False}):
+                    self.assertFalse(areaedittry.TryTalk(page, page.data["actors"][0], "Line Hello.").trial.world.rest)
                 page.text.delete("1.0", "end")
                 page.text.insert("1.0", "Answer 2 Hm")
                 with patch.object(areaeditstory.messagebox, "showerror") as told:

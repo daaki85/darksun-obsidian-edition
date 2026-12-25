@@ -60,7 +60,7 @@ class TryTalk:
         """RAW: the talk as it stands in the writer's box."""
         self.dialog, self.menu = dialog, dialog.menu
         test = dialog.editor.test
-        world = areatry.World(dialog.stock.game, test["hour"], test["on"])
+        world = areatry.World(dialog.stock.game, test["hour"], test["on"], rest=dialog.data.get("rest", {}).get("allowed", True))
         self.trial = areatry.Trial(parse(raw, True), world, actor["mood"] == "merchant", self.item_words)
         self.window, body = self.menu.dialog(dialog.window, "Try the talk")
         self.more = False

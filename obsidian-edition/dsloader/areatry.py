@@ -6,6 +6,7 @@ from . import areastory, areatalk
 
 FULL = "You can't carry any more!"
 POOR = "You do not have enough money."
+NO_REST = "You cannot rest here."
 MOST = 32767
 
 Control = namedtuple("Control", "kind key words value")  # one thing the window lets the player change
@@ -19,8 +20,9 @@ class Asked(Exception):
 class World:
     """What is so while a talk runs. Every test it can't work out for itself is a tick."""
 
-    def __init__(self, game, hour=8, flags=(), money=100):
+    def __init__(self, game, hour=8, flags=(), money=100, rest=True):
         self.game, self.hour, self.money, self.full = game, hour, money, False
+        self.rest = rest  # (whether the map lets the party rest)
         self.flags, self.counts, self.items, self.ticks = set(flags), {}, {}, set()
 
     def item(self, ref):
@@ -320,6 +322,9 @@ class Trial:
     do_heal = do_pay
 
     def do_rest(self, hours, action):
+        if not self.world.rest:
+            self.heard.append(("told", NO_REST))
+            return
         self.world.hour = (self.world.hour + (8 if hours is True else hours)) % 24
         self.other(hours, action)
 

@@ -27,6 +27,13 @@ def tick(run, words, value=True):
 
 
 class Talk(unittest.TestCase):
+    def test_no_time_passes_where_the_map_forbids_resting(self):
+        text = "Line Sleep here.\nrest\nAnswer end Morning.\nif hour 6 12\nAnswer end Afternoon.\nif hour 12 18\n"
+        for allowed, hour, reply in ((True, 16, "Afternoon."), (False, 8, "Morning.")):
+            run = trial(text, hour=8, rest=allowed)
+            self.assertEqual((run.world.hour, run.replies[0].words), (hour, reply))
+            self.assertEqual("You cannot rest here." in words(run), not allowed)
+
     def test_greeting_replies_and_flags(self):
         run = trial("Line Back again?\nif Met\n\nLine Who are you?\nset Met\nAnswer 3   A friend.\nAnswer 3   A thief.\nif Caught\n\n"
                     "Line Good.\nAnswer end Goodbye.")
