@@ -42,7 +42,7 @@ class WorldMap(pagescreen.Pages):
         sheet = calendarboard.Sheet(rows, font)
         visited, here = trip.visited, trip.here
         if name == "tablelands":  # (the party's own lands lie round Draj there, the Grey Isles off the shore)
-            here = "isles" if here in worldmap.ISLES else "Draj"
+            here = "isles" if here in worldmap.ISLES else here and "Draj"
             visited = {"Draj"} | ({"isles"} if visited & set(worldmap.ISLES) else set())
         picture = worldmapart.picture(name, self.wide, visited, here, font)
         width, height, top = len(picture[0]), len(picture), TOP[self.wide]

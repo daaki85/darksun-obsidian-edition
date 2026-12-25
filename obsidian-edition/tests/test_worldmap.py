@@ -128,6 +128,16 @@ class Pages(unittest.TestCase):
                     self.assertEqual(data[-count * w * h * 3:], b"".join(pages.page(i) for i in range(count)))
                     self.assertEqual([b.target for b in pages.buttons(0)], [0, 1, pagescreen.CLOSE] if count == 2 else [pagescreen.CLOSE])
 
+    def test_no_marker_where_the_party_is_at_no_place(self):
+        """At sea and underground only the bar says where the party is, on both pages; elsewhere the marker stands."""
+        with patch.object(calendarboard, "stone", side_effect=lambda folder, wide: ([[(0, 0, 0)] * 320 for _ in range(200)], SMALL)), \
+                patch.object(art, "picture", wraps=art.picture) as picture:
+            for area, here in ((49, [None, None]), (45, [None, None]), (41, ["Draj", "Draj"]), (36, ["Merchants' Isle", "isles"])):
+                pages = worldmapscreen.WorldMap("", False, False, worldmap.travels((36,), area, False))
+                picture.reset_mock()
+                pages.page(0), pages.page(1)
+                self.assertEqual([call.args[3] for call in picture.call_args_list], here, area)
+
     def test_show_reads_the_running_game(self):
         log = SimpleNamespace(game=SimpleNamespace(sequel=False), area=lambda: 10, quicksave=SimpleNamespace(overlay=True))
         with patch.object(pagescreen, "show") as show, patch.object(worldmap, "of_game") as of_game:
