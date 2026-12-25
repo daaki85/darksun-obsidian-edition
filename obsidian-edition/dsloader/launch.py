@@ -1024,8 +1024,9 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
     # Validate the EXE before building any copies. Enable the native sites only for a known-good window.
     native_slot = bool(kept and saved_slot)
     exe = os.path.join(DOS_DIR, PATCHED_EXE)
+    first = _skip_unmade(skip, native_slot)
     try:
-        gamepatch.write_patched(source, exe, _skip_unmade(skip, native_slot))
+        gamepatch.write_patched(source, exe, first)
     except (gamepatch.PatchError, OSError) as e:
         return str(e), None
     lantern_slot = resources_ok = False
@@ -1037,10 +1038,12 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
         LEFT_OUT.append(f"the new spells' icons and texts ({icons.RESOURCE_FILE}: {e})")
     if not resources_ok:  # (as the objects' copy: no earlier start's in its place)
         _remove_override(os.path.join(DOS_DIR, icons.RESOURCE_FILE))
-    try:  # (again now the copy is made: as it was already, nothing is written)
-        gamepatch.write_patched(source, exe, _skip_unmade(skip, lantern_slot))
-    except (gamepatch.PatchError, OSError) as e:
-        return str(e), None
+    made = _skip_unmade(skip, lantern_slot)
+    if made != first:  # (the copy made now has what the last start's hadn't, or the other way round)
+        try:
+            gamepatch.write_patched(source, exe, made)
+        except (gamepatch.PatchError, OSError) as e:
+            return str(e), None
     from . import areas, isles, kraxis
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
