@@ -14,7 +14,7 @@ import time
 from contextlib import contextmanager
 from typing import NamedTuple
 
-from . import freeze, gff
+from . import buttonlook, freeze, gff
 
 SIZES = ((320, 200), (480, 270))  # 4:3, wide
 CLOSE, ASK = 0xFFFF, 0x8000  # a button's targets besides a page's number: ASK + n asks `Pages.ask` for the next pages
@@ -49,8 +49,12 @@ class Pages:
     def buttons(self, index):
         raise NotImplementedError
 
+    def looks(self, button, pixels):
+        """BUTTON under the pointer and while pressed, from its PIXELS as they are: all three RGB24, row by row."""
+        return buttonlook.looks(pixels, button.right - button.left + 1)
+
     def ask(self, number):
-        """The pages after a click on a button whose target is ASK + number."""
+        """The pages after a click on a button whose target is ASK + number, or None: they close."""
         raise NotImplementedError
 
 
@@ -73,18 +77,33 @@ def started(pid):
 
 
 def packet(pages, answer=False):
-    """PAG1, wide, an answer to an ask, first page, page count; each page's buttons; then the RGB pages
-    (Recompiled's runtime/calendar.c reads it)."""
+    """PAG1, wide, an answer to an ask, first page, page count; each page's buttons; the RGB pages; then each button's
+    two looks, under the pointer and pressed (Recompiled's runtime/calendar.c reads it)."""
     if not 0 <= pages.first < pages.count <= MOST_PAGES:
         raise ValueError(f"Page {pages.first} of {pages.count}")
-    out = [b"PAG1", bytes((pages.wide, answer, pages.first, pages.count))]
+    out, drawn, looks = [b"PAG1", bytes((pages.wide, answer, pages.first, pages.count))], [], []
     for i in range(pages.count):
         buttons = list(pages.buttons(i))
         if len(buttons) > MOST_BUTTONS:
             raise ValueError(f"{len(buttons)} buttons on a page")
         out.append(bytes((len(buttons),)))
         out += [struct.pack("<5HB", *b[:5], KEYS.index(b.key)) for b in buttons]
-    return b"".join(out + [pages.page(i) for i in range(pages.count)])
+        drawn.append(pages.page(i))
+        for b in buttons:
+            looks += pages.looks(b, cut(drawn[-1], pages.wide, b))
+    return b"".join(out + drawn + looks)
+
+
+def cut(page, wide, button):
+    """BUTTON's rectangle out of a PAGE's pixels."""
+    row = SIZES[wide][0] * 3
+    return b"".join(page[y * row + button.left * 3:y * row + button.right * 3 + 3]
+                    for y in range(button.top, button.bottom + 1))
+
+
+def closing(wide):
+    """The answer that closes the pages: one with none."""
+    return b"PAG1" + bytes((wide, True, 0, 0))
 
 
 def show(log, title, make, older=None):
@@ -171,11 +190,13 @@ def _answer(path, pages, proc, opening, wait=.02):
             return
         if len(asked) == 3 and asked[:1] == b"R":
             answer = pages.ask(int.from_bytes(asked[1:], "little"))
-            data = packet(answer, True)
+            data = packet(answer, True) if answer else closing(pages.wide)
             with _mail:
                 if opening == _opening and _asked(path) == asked:
                     gff.write_atomic(str(path), data)
                     pages = answer
+            if not answer:
+                return
         time.sleep(wait)
 
 
@@ -293,36 +314,91 @@ def display(title, wide):
 def interact(window, view, scale, pages):
     import tkinter as tk
     w, h = SIZES[pages.wide]
-    index = pages.first
+    index, drawn, buttons = pages.first, b"", []
+    lit = down = None  # the button under the pointer, and the one the mouse was pressed on
+    pointer = None
+
+    def picture(data, width, height):
+        return tk.PhotoImage(master=window, data=f"P6\n{width} {height}\n255\n".encode() + data, format="PPM")
+
+    def under():
+        x, y = pointer or (-1, -1)
+        return next((b for b in buttons if b.left <= x <= b.right and b.top <= y <= b.bottom), None)
+
+    def dress(button, look):
+        """BUTTON as it is (None), under the pointer (0) or pressed (1), laid on the picture shown."""
+        data = cut(drawn, pages.wide, button)
+        if look is not None:
+            data = pages.looks(button, data)[look]
+        part = picture(data, button.right - button.left + 1, button.bottom - button.top + 1)
+        view.picture.tk.call(view.picture, "copy", part, "-zoom", scale, "-to", button.left * scale, button.top * scale)
+
+    def light(fresh=False):
+        """The button under the pointer lit, or pressed while the mouse is held on it."""
+        nonlocal lit
+        now = under()
+        if down is not None and now != down:
+            now = None  # (held down and moved off: no other button lights up, as in the games)
+        if lit is not None and lit[0] != now and not fresh:
+            dress(lit[0], None)
+        look = now and (now, int(down is not None))
+        if look and (fresh or look != lit):
+            dress(*look)
+        lit = look
 
     def turn(target):
-        nonlocal pages, index
+        nonlocal pages, index, drawn, buttons, down
         if target == CLOSE:
             window.destroy()
             return
         if target >= ASK:
-            pages = pages.ask(target - ASK)
-            target = pages.first
-        index = target
-        data = f"P6\n{w} {h}\n255\n".encode() + pages.page(index)
-        view.picture = tk.PhotoImage(master=window, data=data, format="PPM").zoom(scale)
+            after = pages.ask(target - ASK)
+            if after is None:
+                window.destroy()
+                return
+            pages, target = after, after.first
+        index, down = target, None
+        drawn, buttons = pages.page(index), list(pages.buttons(index))
+        view.picture = picture(drawn, w, h).zoom(scale)
         view.configure(image=view.picture)
+        light(fresh=True)
 
-    def click(event):
-        x, y = event.x // scale, event.y // scale
-        for b in pages.buttons(index):
-            if b.left <= x <= b.right and b.top <= y <= b.bottom:
-                turn(b.target)
-                break
+    def move(event):
+        nonlocal pointer
+        pointer = event.x // scale, event.y // scale
+        light()
+
+    def leave(event):
+        nonlocal pointer
+        pointer = None
+        light()
+
+    def hold(event):
+        nonlocal down
+        move(event)
+        down = under()
+        light()
+
+    def release(event):
+        nonlocal down
+        move(event)
+        hit, down = under() == down and down, None
+        if hit:
+            turn(hit.target)
+        else:
+            light()
 
     def press(key):
-        for b in pages.buttons(index):
+        for b in buttons:
             if b.key == key:
                 turn(b.target)
                 break
 
     turn(index)
-    view.bind("<ButtonRelease-1>", click)
+    view.bind("<Motion>", move)
+    view.bind("<Leave>", leave)
+    view.bind("<ButtonPress-1>", hold)
+    view.bind("<ButtonRelease-1>", release)
     for key in KEYS[1:]:
         window.bind(f"<{key}>", lambda event, key=key: press(key))
     # The mouse wheel is Up and Down: Windows' event, and X11's two buttons.
