@@ -66,6 +66,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a thief's fast talk is colored in the dice log as other rolls are, good or bad.
 - **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
 
+**No travel over the wall of El's Temple** (Wake of the Ravager, branch `claude/temple-grounds-travel`, from issue #1631)
+
+- **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
+  tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
+
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The

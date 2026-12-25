@@ -318,9 +318,11 @@ def _stubs(chunks):
     return code, places
 
 
-# Where the party isn't outside: Humbleton's tree houses and tunnels, with the lookout over the road; the tents of the Jann
+# Where the party isn't outside: Humbleton's tree houses and tunnels, with the lookout over the road; the tents of the Jann;
+# the walled grounds of El's Temple (the ways out are the tunnel and the paths through the jungle)
 INSIDE = {1: _any([COL, "<", ("n", 26)], [ROW, "<", ("n", 16)],
                   _all([COL, ">", ("n", 54)], [COL, "<", ("n", 57)], [ROW, ">", ("n", 38)], [ROW, "<", ("n", 42)])),
+          55: _all([ROW, "<", ("n", 84)], _any([COL, ">", ("n", 17)], [ROW, "<", ("n", 68)])),
           59: [COL, "<", ("n", 41)]}
 
 
