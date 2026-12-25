@@ -151,6 +151,14 @@ class Story(unittest.TestCase):
         for branch in first["else"] + gate["actions"]:
             self.assertIn(OUT, branch["when"]["if"])
 
+    def test_nobody_jeers_at_a_hurt_party_after_the_war(self):
+        """GPL 3 at 1098: the crowd's sound, then the old Announcer's face. Papan calls down in their place, and once."""
+        hook, = [hook for hook in LAYOUT["hooks"] if (hook["script"], hook["before"]) == (3, 1098)]
+        once, = [action["when"] for action in hook["actions"]]
+        self.assertEqual(once["unless"], "Papan worried")
+        self.assertEqual(once["actions"][0], {"set": "Papan worried"})
+        self.assertEqual(once["actions"][1]["voice"]["face"], "papan")
+
     def test_clear_of_the_games_own_boxes(self):
         """The game runs the first box that holds a square (PLAYTESTING.md): the west door's and the corridor's stay free.
         The braxat stand between the gate and the sand, so the ground there asks after them too."""

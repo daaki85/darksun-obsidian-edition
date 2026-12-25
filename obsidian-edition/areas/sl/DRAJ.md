@@ -116,6 +116,8 @@ are the game's own, untouched.
   them a human voice and a high intelligence). They can be let go: Papan opens the west door, the party gains 3,000 experience points and
   nobody sees them again. Else they fight together. Leave in the middle of it and they are still there, and still angry.
 - **Won**, Papan calls it to the empty stands, and has plans for the roofs on their backs.
+- **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
+  their hit points). After the war Papan calls down once instead: "Are you all right down there?"
 
 **The numbers** are those of the *Dark Sun Campaign Setting* (1991), PDF page 188: AC 0, 10 Hit Dice, THAC0 11, a spiked club that does 10 more
 than its dice (STR 22), 5,000 experience points each. Only weapons of +1 or better hurt them, plain steel among those that don't: the book lets
@@ -267,6 +269,10 @@ Lost is the damage taken as a share of the party's hit points.
 | The golem and two Elite Guards | 30% | 28% | 23% |
 | The last patrol | 9% | 10% | 14% |
 | Ydris's men | 16% | | |
+| The two braxat ([the log](../../../playtest/logs/2026-12-25-draj-braxat.md)) | 17% to 26%, once 40% | 18% | 7% to 19% |
+
+The braxat are meant for a party of four that has won the war. In nine such fights, of 3 to 6 rounds, one party member fell once. Two
+people of the first party beat them too, in 10 rounds, with a sixth of their hit points left.
 
 The guards of the city and the villa are 4th to 7th level, as the books have them, and cost such a party next to nothing.
 The end is the test: Maxtlixoco, then the golem.
@@ -347,13 +353,13 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
-| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried |
+| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried, 10 Papan worried |
 | 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard, 12 Jar bought, 13 Jars threatened, 14 Count named (Kurzak has told the party of Kalkin), 15 Count denied (the party told him that it didn't take his letter) |
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 | 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
 | 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
 
-218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 10 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)

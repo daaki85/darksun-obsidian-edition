@@ -20,7 +20,8 @@
     "Braxat beaten": {"number": 194, "bit": 6},
     "Winners met": {"number": 194, "bit": 7},
     "Papan roll": {"number": 194, "bit": 8},
-    "West door tried": {"number": 194, "bit": 9}
+    "West door tried": {"number": 194, "bit": 9},
+    "Papan worried": {"number": 194, "bit": 10}
   },
   "shared": {"Arena quiet": "draj-market.json"},
   "items": {
@@ -55,6 +56,28 @@
       ]
     },
     {"script": 4, "before": 1, "if": {"fact": 138}, "instead": true, "actions": [{"talk": "Papan"}]},
+    {
+      "script": 3,
+      "before": 1098,
+      "if": {"fact": 138},
+      "instead": true,
+      "actions": [
+        {
+          "when": {
+            "unless": "Papan worried",
+            "actions": [
+              {"set": "Papan worried"},
+              {
+                "voice": {
+                  "face": "papan",
+                  "text": "There's blood on the sand! Is that yours? Are you all right down there?"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
     {
       "script": 3,
       "before": 1716,
