@@ -564,7 +564,10 @@ is let go, so DSCLOG sees the release before Tk takes the focus; the dice log's 
 calendar (`DiceLog._open_calendar`, `calendarscreen.show`; the [game menu](#the-game-menu)'s Calendar opens it too,
 in a fight as well) with the map up and no fight, after the item gate has let go (a pause
 must never overlap it). `calendarboard.Board` draws the twelve months' pages from the player's copy
-(the character board, parchment, palette and type: no shipped pictures), today's month first.
+(the character board, parchment, palette and type: no shipped pictures), today's month first. The board is one surface
+at either size: `seamless.widen` joins pieces of it along the way where they match best, and `_drawn_out` stretches its light from
+top to bottom. The parchment's tile has bits of stone in its corners, of another shade: `_paper` leaves them out, and
+`_burn` gives each sheet a burnt edge all round.
 
 The pages open as every page of ours does ([below](#pages-over-the-paused-game)). A Recompiled from before `PAG1` gets
 the calendar as a `TYR1` packet (`calendarscreen.older_packet`: wide, today's month, the four buttons' rectangles,
@@ -575,7 +578,7 @@ Tests: `test_calendarboard.py`, `test_calendar_mailbox.py`.
 ### Pages over the paused game
 
 `pagescreen.show(log, title, make)` shows what `make(folder, wide)` gives: a `Pages` with its pages (RGB24 bytes) and
-each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a number) and a key. Escape always closes.
+each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a number) and a key. Escape always closes. The mouse wheel is Up and Down.
 `Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once.
 
 - **DOSBox, DOSBox-X and an older Recompiled:** the first page is made, then a full-screen Tk window
@@ -995,13 +998,13 @@ routines' addresses are in the module's docstring. Tests: `tests/test_immunity.p
 
 ## The game menu
 
-([In the player's page](PLAYING-WITH-THE-MOD.md#the-game-menu-tab).) Both games. The menu is WIND 10500 in
+([In the player's page](PLAYING-WITH-THE-MOD.md#the-game-menu-esc).) Both games. The menu is WIND 10500 in
 RESOURCE.GFF, alike in the two: a frame (BMP 10000, 210 by 116), 14 buttons (BUTN, their pictures ICON) and an
 area over each (APFM) that names it in the bar below. `menuwindow.chunks` writes the Loader's copy of it
 (`icons.write_resources`; the sequel's `menuwindow.rav_chunks`, from `ravager.resources_fixed` after ravui):
 
-- **The frame** (BMP 10020, 304 by 184) is the game's own with plain strips of it repeated, the headings and
-  the names written on it in the game's font. 10000 stays as it was: the options window uses it too.
+- **The frame** (BMP 10020, 304 by 184) is made of whole pieces of the game's own, joined where they match best
+  (`seamless.py`), the headings and the names written on it in the game's font. 10000 stays as it was: the options window uses it too.
 - **The buttons** are as wide as their names reach, so a click on a name is a click on its button. Five of the
   game's (`COPIES`) are on other screens too, so the menu has copies of those, with numbers of their own.
 - **The new buttons** (`NEW`) have stone made from what six of the game's buttons share, and a drawing from
@@ -1022,6 +1025,11 @@ The patches to the program (`gamepatch.big_menu`; Shattered Lands' addresses fir
 - **The map's own menu button** (`menu_map_button` 61B05h, 68340h) is taken off the picture as the menu opens. The
   game drew it lit there (90h:37Eh), and a part of it showed between the points of the frame's corner. The call now
   goes to the routine that puts back the map kept from under it (90h:7DDh, B8h:791h).
+- **The key** (`gamepatch.menu_key`; `menu_key_esc` 71669h, 79C93h; `menu_key_tab` 71C69h, 7A2D2h). Escape, F3, Alt+X and
+  Ctrl+C share a routine on the map and its screens. It closed the screen that was up ([bp+1Eh] holds what closes it) for
+  Escape, and else asked EXIT: SAVE GAME?. Escape with no screen up now goes to the call that opens the menu; the other
+  three ask as before. Tab's place in the table of keys holds the routine's end. Not among `MENU_PATCHES`: Escape opens
+  the game's own menu too, when the bigger one is left out.
 - **The area map** (`gamepatch.menu_map`): its frame is smaller than the menu, which showed round it. The map's
   answer goes where Walk's, Look's and Attack's end (6191Dh, 68156h), which closes the menu and draws the view, and
   that part's jump out comes to a test for the map's button in the bytes freed (618FFh, 68138h).

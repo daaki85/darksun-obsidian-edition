@@ -75,7 +75,7 @@ And always:
   Give each game its own work folder and display. Startup records its emulator and logger there.
 - **A second DOSBox must run under another name** (a copy of the program, as `picpattern.sh`'s
   `dbpat`): some older tools still pick the newest process named dosbox.
-- **Press Escape only with a screen or menu up** (with nothing open it brings EXIT: SAVE GAME?), and
+- **Escape with nothing open opens the game menu** (F3 and its Exit bring EXIT: SAVE GAME?), and
   **never save after a memory edit** made for a test: the game autosaves after a fight and an area
   change, so set `"autosave": false` and `"quick_save": false` first, or fight with `PT_NO_EDIT=1`.
 - **The look pointer pauses the game**: while the eye is up nothing happens (no call, no alarm,

@@ -5,7 +5,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from dsloader import calendarscreen, pagescreen
 
@@ -51,6 +51,21 @@ class PagesTests(unittest.TestCase):
             for page, prev, following in ((0, 11, 1), (11, 10, 0)):
                 self.assertEqual([(b.target, b.key) for b in year.buttons(page)],
                                  [(prev, "Left"), (3, "Home"), (following, "Right"), (pagescreen.CLOSE, None)])
+
+    def test_the_wheel_is_up_and_down(self):
+        """Windows' wheel event, and X11's buttons 4 and 5; nothing on a page without that key."""
+        bound, asked = {}, []
+        window = Mock(bind=bound.__setitem__)
+        book = Book(40)
+        book.ask = lambda number: asked.append(number) or book
+
+        def turns():
+            for name, event in (("<MouseWheel>", Mock(delta=-120)), ("<Button-5>", None), ("<MouseWheel>", Mock(delta=120)), ("<Button-4>", None)):
+                bound[name](event)
+        window.wait_window = turns
+        with patch.dict("sys.modules", tkinter=Mock()):
+            pagescreen.interact(window, Mock(), 1, book)
+        self.assertEqual(asked, [7, 7])
 
     def test_asks_are_answered_until_the_pages_close(self):
         with tempfile.TemporaryDirectory() as folder:

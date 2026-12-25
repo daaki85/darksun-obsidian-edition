@@ -57,8 +57,8 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
    Use the small tools.
 6. **Every step gets its own `timeout`**; long runs go in the background and are followed through
    the watchdog's Monitor, not by sleeping.
-7. **Press Escape only with a menu or screen showing**: with nothing open it brings EXIT: SAVE
-   GAME?, and a click after that can quit to DOS ([keys](#controls)).
+7. **Escape with nothing open brings the game menu** (since 2026-12-25; before, and in a game without the mod,
+   EXIT: SAVE GAME?). A click after that can open one of its screens: Escape again closes it ([keys](#controls)).
 8. **Never save after a memory edit made for a test** (levels, HP, Move, spells taught, items or
    classes written): restore anything raised in memory before saving or stopping. **The game now
    saves by itself** (an autosave 4 seconds after an area change or a fight's end, F5 a quick
@@ -257,7 +257,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   rows), then wait for the slot list and check the pointer on the first slot and on LOAD; in the
   sequel L opens the load list from the title menu ([named-save
   restore](logs/2026-12-01-named-save-restore.md), [elf outfits](logs/2026-11-22-elf-outfits.md)).
-- **Saving**: Escape (nothing else open) brings EXIT: SAVE GAME? (SAVE / QUIT / CANCEL); **S**
+- **Saving**: F3, or Exit in the game menu (Escape), brings EXIT: SAVE GAME? (SAVE / QUIT / CANCEL); **S**
   opens the SAVE screen: click a slot (the first at 120, 46), type a name (`xdotool type`), click
   SAVE (253, 46). "GAME SAVED", and then **the game quits to DOS** (it's the exit menu): restart
   with loadsave.sh. The slot is `SAVE01.SAV` in the game folder (50 to 160 KB, by how far the game is), with
@@ -561,8 +561,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   the pointer, and the map's menu button then looks dead. Press at a place in the window instead
   (`xdotool mousemove --window $N X Y`, then the slow press). In a 970x573 window the map's button is at
   145,95, USE's shield at 676,476 and the game menu's middle column at X 420 (Journal Y 174, Calendar 221,
-  Log 269, Area map 316, World map 363, Keys 411), in both games. Escape with no page up brings EXIT, and
-  the next click may hit QUIT.
+  Log 269, Area map 316, World map 363, Keys 411), in both games. Escape opens and closes the menu there
+  as on the map.
 - **The pointer**: a right-click on the map cycles it: the plain arrow (Walk, and use/talk on a
   thing), the sword (attack), the **eye (look: opens doors)**, back to the arrow.
   **`pointer.py walk|look|attack`** reads the mode from memory (DS:11B8h: 1 the arrow, 4 the sword,
@@ -621,8 +621,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   line "Squares in reach: hidden (R shows them)", "Squares hidden" over the member, and
   `squares_shown` in settings.json, which **stays as the last test left it**: check it before a
   test that looks for the crosses.
-- **Keys**: Tab picks the nearest enemy and Return attacks it (the mod's keys, in a
-  fight); L shows or hides the combat log panel; **E opens the Effects screen** (not "end turn");
+- **Keys**: Escape opens the game menu with nothing open, in a fight too (Tab did until 2026-12-25 and does nothing
+  on the map now); Tab picks the nearest enemy and Return attacks it (the mod's keys, in a fight); L shows or hides the combat log panel; **E opens the Effects screen** (not "end turn");
   Escape closes a screen or menu that is open (with nothing open: [rule 7](#1-the-rules)). I opens
   the inventory, U the USE screen.
 - **The pointer in a scene** (logs/2026-11-18-audit-fixes-2.md): START GAME's first scene, the
@@ -862,8 +862,8 @@ who stands there, the ground and the doors.
 - **Trying many containers** (2026-12-23, logs/2026-12-23-new-area-finds.md): `startat.py AREA COL ROW` to a square beside
   each, `pointer.py look 60 150`, then a held click (0.15 s) on the piece's drawn pixels, not its box. Never `teleport.py` across the map
   between two: the next window stops the game with "Failed to open window". A click on a party member opens USE instead, so
-  stand below or beside the piece. One click takes a thing. **Escape** closes the contents, and must not be pressed with
-  nothing open. An eye that stays red from every side means the square under the piece's top left corner is wall.
+  stand below or beside the piece. One click takes a thing. **Escape** closes the contents, and with nothing open it
+  opens the game menu. An eye that stays red from every side means the square under the piece's top left corner is wall.
 - **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
   first, and the game reads scripts from it at any time: "BAD GPL EXIT" or "Memory is running low: 0 KB" and a
   crash follow, even with an unchanged script. Write a script's bytes in place (`startat.py`'s `write_jump`).
@@ -1775,8 +1775,7 @@ to check the clear approach to the seat.
   member's Effects screen): walk the party aside first. `bodyitems.py` lists what each dead body
   on the map holds (name, type, plus, power, value). `xdotool key --window W Caps_Lock` sets the
   BIOS's Caps Lock flag (0:0417h 40h) for a test (logs/2026-11-11-caps-lock-loot.md). **T shuts the
-  window itself**: no Escape after it (with nothing open that brings EXIT: SAVE GAME?; CANCEL
-  140,115) (logs/2026-11-18-audit-fixes-1.md).
+  window itself**: no Escape after it (with nothing open that opens the game menu) (logs/2026-11-18-audit-fixes-1.md).
 - **Bulk loot to full packs** (logs/2026-11-20-open-prs-checks.md): from `fountain-user` after
   `fightout.sh`, the five guard bodies by the fountain (`bodyitems.py`'s screen places, a slow press
   with the eye at the place +2 in y) fill all four packs (12 cells each, `pickpocket.BACKPACK`):
@@ -1878,7 +1877,7 @@ tools, and where each is described:
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.
-- **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Tab, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
+- **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Escape, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
   three columns and y 48, 67, 86, 105, 124, 143 for the rows, 164 for Return. In a fight Tab chooses an enemy: click 20, 15 (USE
   opens), then the shield at 236, 171. A page's window hides from `import -window $W`: take `-window root`.
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
