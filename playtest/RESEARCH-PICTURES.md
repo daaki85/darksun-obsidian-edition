@@ -807,6 +807,19 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
 - `buildcheck.py` ends "NOT THE BUILD" on `label_put` and the item types' and names' lines though `DSCLOG.EXE` is nasm's own build byte
   for byte: compare the EXE before believing it.
 
+### Retakes of 2026-12-25
+
+[The log](logs/2026-12-25-docs-review-pictures.md).
+
+- `leftover-well.png`, two halves side by side, 1280x480, 256 colours. **The left**: `loadsave.sh temple-saved`,
+  `giveobj.py 0 1603` (Degula's Tear), `startat.py 31 82 80`, `gameclock.py 12` (it is night on arrival), `panel.sh hide`. One Down key
+  brings the question, Y answers it; the pointer parked at (66,128), a window grab at 200%, then the box away and N to climbing down.
+  **The right**: `startat.py 31 108 57` sets off the wyverns' attack, which gets the villagers walking (`fightout.sh`, "Goodbye.", N).
+  `startat.py far-sands`, then back with `startat.py 31 77 83`. When a villager stands at the well (1304,1304), put the eye up,
+  `scroll.py 0 36`, click his chest (225,86), then the lips (133,117).
+- `creation-weapons.png`: the recipe of 2026-12-15 as it stands, from `kitbegin.sh` and NEW in slot 2 (a right-click at
+  (112,52), then (158,57)).
+
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are
