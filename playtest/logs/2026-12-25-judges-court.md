@@ -82,6 +82,26 @@ all came as in DOSBox, and its log names no missing function.
 **Not played**: a flight by the real tiller (the leader was moved by `startat.py`, which uses the same kind of trigger), the whole helm quest with its four jars,
 and a party made only of low levels at full strength from the start. Who hits first with a real blow, not an empty bow, was not tried either.
 
+## The second drawing of the judge and his guards (branch `claude/judge-art-second-pass`)
+
+Daaki asked for the figures to be held against the game's own art, and they were drawn again: the judge on the robed man (1563 / 1564), the guards on
+the man in mail (1484 / 1485), with a new portrait and a new picture for Last Word. In DOSBox, with a build of the branch:
+
+- **Every picture**: `figfilm.py --every` (new) had the judge and a guard play all 26 of theirs in the court. Each was on the screen pixel for pixel, 100 percent.
+- **Two whole fights** by Computer Control with the level 7 party. Both won in 4 rounds, all 9 foes dead: the party took 148 damage in one and 171 in the other, and nobody died.
+- **After Daaki's look** the hand on the staff was drawn again (the shaft had looked held behind it), with a lighter face, clean folds on the fallen judge
+  and gray legs on the guards. All 26 pictures of both again on the screen, 99 to 100 percent, and one more fight won: 3 rounds, 126 damage taken, nobody dead.
+- **His arm from behind** was drawn once more, as he changed hands when he turned his back and the hand lay on his robe the wrong way round.
+  He holds the staff in his left hand now, front and back, with the arm behind the robe, and the back of his head is plain cloth (its gold band
+  and dark dots looked like a face). All 26 pictures again on the screen (`figfilm.py check` stops at the first grab
+  past 98.5 percent, so 99 there is no fault).
+- **After a last lookover**, by three readers who had not seen the drawing: the guards' arms and leggings shared one gray and melted together in the blows
+  (gray arms, dark breeches and brown boots now), the eyes of both hardly showed (they glow now), and both had weak pictures for hit and fallen (drawn new).
+  All 26 pictures of both on the screen again, and one more fight won: 4 rounds, 9 kills, 128 damage taken, nobody dead.
+- **By eye**, enlarged: no stray pixel, no jump between two pictures, the staff in the hand in each one, and the portrait right in the talk's box.
+  A guard was solid black for an instant as his turn began, as the game's own foes are.
+- **Not played**: the new pictures in Wake of the Ravager, which has no judge. Its colors were only looked at on sheets (the staff and the collar can cross).
+
 ## The guards made stronger, and more DEX for both
 
 **Under test**: `claude/stronger-court-guards`. The user asked for the guards "a little stronger" and a higher DEX for both. Guards: level 7,
