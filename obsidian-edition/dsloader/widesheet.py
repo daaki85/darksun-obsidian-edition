@@ -231,7 +231,7 @@ BLURBS = {
     "moonlight": "Tectuktitlay calls himself Master of the Two Moons. He held this blade up to both of them, and it "
                  "kept their light.",
     "jaguar helm": "The skull and hide of a white jaguar. It killed four of Tectuktitlay's hunters first.",
-    "braxat shield": "The back shell of a braxat, worn by his own brother. They had disagreed about dinner.",
+    "braxat shield": "The back shell of a braxat. His brother ate the rest of him, and wore this in Draj's arena.",
     "moonscale": "The Moon Priests scrubbed these bones with sand until they were white. It took them a whole year.",
     "fire ring": "A gold ring with a red stone, always warm. Flames bend away from the hand that wears it.",
     "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",

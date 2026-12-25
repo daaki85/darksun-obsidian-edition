@@ -103,9 +103,11 @@ OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, 
 JAGUAR = Profile(4, 22, 6, 17, 15, "L", 420, ((2, 1, 3, 0), (1, 1, 8, 0)), abilities=(12, 12, 12, 3, 12, 12))
 
 # The braxat: Dark Sun Campaign Setting p. 88, one blow of its spiked club, 2d4 and 10 more, THAC0 11. The 10 comes from
-# a STR of 22, which the games add to a blow by hand and by club alike (+4 to hit), so the sheet's THAC0 is 15.
-BRAXAT = Profile(10, 70, 0, 15, 15, "H", 5000, ((1, 2, 4, 0),), alignment=6,
-                 abilities=(22, 12, 12, 14, 12, 12), armed=True, psp=80, sl_kind=18)
+# a STR of 22, which the games add to a blow by hand and by club alike (+4 to hit), so the sheet's THAC0 is 15. Its powers
+# work on a 15 (the page's score), which the games take from WIS: 19 less 4 for Psychic Crush, 5 for Psionic Blast. Fed
+# up for the king's games: the hit points of the game's own set piece, the Animated Statue (10 dice, 150: object 35).
+BRAXAT = Profile(10, 150, 0, 15, 15, "H", 5000, ((1, 2, 4, 0),), alignment=6,
+                 abilities=(22, 12, 12, 14, 19, 12), armed=True, psp=80, sl_kind=18)
 
 # People drawn on a body of the game's own that kept that body's sheet: its numbers stay, but not its class,
 # race or spells (the Sage's and Linara's preserver lists, the halfling's cleric list). Fighters, as the

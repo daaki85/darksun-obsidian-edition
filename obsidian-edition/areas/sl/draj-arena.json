@@ -83,7 +83,8 @@
   ],
   "triggers": [
     {
-      "rect": [12, 22, 40, 23],
+      "rect": [12, 25, 40, 20],
+      "missable": true,
       "actions": [
         {
           "when": {
@@ -94,7 +95,7 @@
               {
                 "message": "The east door grinds up, and two braxat stoop to get under it. They cross the sand without hurrying."
               },
-              {"spawn": {"group": "Braxat", "at": [[36, 26], [38, 29]], "side": "foe"}},
+              {"spawn": {"group": "Braxat", "at": [[35, 22], [37, 23]], "side": "foe"}},
               {"talk": "Braxat"}
             ],
             "else": [
@@ -132,7 +133,7 @@
       "mood": "talk",
       "group": "Braxat",
       "face": "braxat",
-      "sheet": {"name": "Braxat", "psionic set": 6, "ac": 3, "base ac": 3},
+      "sheet": {"name": "Braxat", "psionic set": 4},
       "gear": {},
       "loot": [{"item": "braxat-shield"}, {"item": "spiked-club"}],
       "talk": [
@@ -142,7 +143,7 @@
           "answers": [
             {"text": "  Where do you come from?", "next": "from"},
             {"text": "  What do you want?", "next": "want"},
-            {"text": "  What's that on your arm?", "next": "shell"},
+            {"text": "  What's that shield made of?", "next": "shell"},
             {"text": "  You're even uglier up close.", "next": "rude"},
             {"text": "  Enough talk. Fight!", "next": "fight"}
           ]
@@ -152,18 +153,18 @@
           "text": "The stony hills. Forty hunters came with nets while we slept. Twelve of them brought us here.",
           "answers": [
             {"text": "  What do you want?", "next": "want"},
-            {"text": "  What's that on your arm?", "next": "shell"},
+            {"text": "  What's that shield made of?", "next": "shell"},
             {"text": "  You're even uglier up close.", "next": "rude"},
             {"text": "  Enough talk. Fight!", "next": "fight"}
           ]
         },
         {
           "id": "want",
-          "text": "Our dinner, outside. This place smells of old blood, and none of it is fresh.",
+          "text": "To go out. We like to hunt our dinner, and in here it comes on a pole, already dead.",
           "answers": [
-            {"text": "  Then go. We'll have the west door opened.", "next": "bargain"},
+            {"text": "  Then go. She'll open a door for you.", "next": "bargain"},
             {"text": "  Where do you come from?", "next": "from"},
-            {"text": "  What's that on your arm?", "next": "shell"},
+            {"text": "  What's that shield made of?", "next": "shell"},
             {"text": "  You're even uglier up close.", "next": "rude"},
             {"text": "  Enough talk. Fight!", "next": "fight"}
           ]
@@ -184,15 +185,15 @@
           "answers": [
             {"text": "  Where do you come from?", "next": "from"},
             {"text": "  What do you want?", "next": "want"},
-            {"text": "  What's that on your arm?", "next": "shell"},
+            {"text": "  What's that shield made of?", "next": "shell"},
             {"text": "  Enough talk. Fight!", "next": "fight"}
           ]
         },
         {
           "id": "bargain",
-          "text": "You would let us walk out? That is polite. Small people are never polite. We will not eat you. Today.",
+          "text": "You would let us walk out? Then stand away from the door. We are hungry, and we are trying to be polite.",
           "answers": [
-            {"text": "  Open the west door! They're leaving!", "next": "go"},
+            {"text": "  Open a door! They're leaving!", "next": "go"},
             {"text": "  We changed our minds. Fight!", "next": "fight"}
           ]
         },
@@ -226,7 +227,7 @@
       "at": [648, 472, {"art": "grey-isles/braxat", "base": 151}],
       "mood": "peaceful",
       "group": "Braxat",
-      "sheet": {"name": "Braxat", "psionic set": 6},
+      "sheet": {"name": "Braxat", "psionic set": 4},
       "gear": {},
       "loot": [{"item": "spiked-club"}, 1500, 1503]
     },
@@ -243,7 +244,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "They never even looked back. I fed those two for weeks, and I gave them clubs!",
+          "text": "Those braxat never even looked back! I fed them for weeks, and I gave them clubs!",
           "if": "Braxat gone",
           "answers": [
             {"text": "  Where did they go?", "next": "where"},
@@ -253,7 +254,7 @@
           ]
         },
         {
-          "text": "Did you hear that? Nobody booed! That's the best day I've had in this box!",
+          "text": "Two braxat are dead, and nobody booed! That's the best day I've had in this box!",
           "if": "Braxat out",
           "unless": "Winners met",
           "actions": [{"set": "Winners met"}, {"set": "Braxat beaten"}],
@@ -264,7 +265,7 @@
           ]
         },
         {
-          "text": "It's quiet without the braxat. I called two rats against each other today. The small one won.",
+          "text": "It's quiet without the braxat. I announced a fight between two rats today. The small one won!",
           "if": "Braxat out",
           "answers": [
             {"text": "  What will you do now?", "next": "now"},
@@ -309,12 +310,19 @@
             {"text": "  Where's the old Announcer?", "next": "old"},
             {"text": "  Why are the stands empty?", "next": "empty", "unless": "Heard of braxat"},
             {"text": "  We're looking for a fight.", "next": "beasts", "unless": "Heard of braxat"},
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "who",
-          "text": "Papan. I called prices in the market. Erdlu eggs, mostly! It's the same job. You shout, and people come.",
+          "text": "Papan, the new announcer! I used to call the price of erdlu eggs in the market. The eggs drew a bigger crowd!",
           "answers": [
             {
               "text": "  We'll fight your braxat.",
@@ -402,7 +410,7 @@
         },
         {
           "id": "beasts",
-          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day, and I've already sold my cart.",
+          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day, and I've sold my egg cart to pay for it.",
           "actions": [{"set": "Heard of braxat"}],
           "answers": [
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
@@ -429,15 +437,15 @@
               "if": "Heard of braxat",
               "unless": "Games on"
             },
-            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "  Why don't you let them go?", "next": "let-go", "unless": "Games on"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "hurt",
-          "text": "A weapon with magic in it. The guards tried bone, stone and good steel. The braxat are still here. The guards aren't.",
+          "text": "A weapon with magic in it. The guards broke their spears on the shells, and after that nobody would go down there but me.",
           "answers": [
-            {"text": "  Is there anything else?", "next": "spit"},
+            {"text": "  Is there anything else we should know?", "next": "spit"},
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
             {"text": "  What do they fight with?", "next": "clubs", "if": "Heard of braxat"},
             {
@@ -451,7 +459,7 @@
         },
         {
           "id": "spit",
-          "text": "They spit, and it burns. I used to feed them with a longer pole.",
+          "text": "They spit, and it burns. My feeding pole used to be twice as long!",
           "answers": [
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
             {"text": "  What do they fight with?", "next": "clubs", "if": "Heard of braxat"},
@@ -461,7 +469,7 @@
               "if": "Heard of braxat",
               "unless": "Games on"
             },
-            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "  Why don't you let them go?", "next": "let-go", "unless": "Games on"},
             {"text": "Goodbye."}
           ]
         },
@@ -483,7 +491,7 @@
         },
         {
           "id": "armed",
-          "text": "I know, I know. I'd sold my cart, and I wanted a good show for it.",
+          "text": "I know, I know. But I sold my cart to feed them, and I want a good show for it!",
           "answers": [
             {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
@@ -493,13 +501,29 @@
               "if": "Heard of braxat",
               "unless": "Games on"
             },
+            {"text": "  Why don't you let them go?", "next": "let-go", "unless": "Games on"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "let-go",
+          "text": "I would, if I knew they'd go out and not come up here after me! You ask them.",
+          "answers": [
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
+            {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
             {"text": "  Where's the old Announcer?", "next": "old"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "ready",
-          "text": "Both? They won't come up one at a time! Say yes, and I'll open the gate. Walk out on the sand, and I'll let them up.",
+          "text": "Both? They won't come up one at a time! And once they're up, I can't put them back. Do I open the gate?",
           "answers": [
             {"text": "  Yes. Open the gate!", "next": "yes", "unless": "Games on"},
             {"text": "  What do we get for it?", "next": "pay", "unless": "Games on"},
@@ -520,7 +544,7 @@
         },
         {
           "id": "yes",
-          "text": "You will? Wait, wait. I've been saving my voice for this.",
+          "text": "Now? Wait, wait. I've been practicing this for weeks!",
           "actions": [
             {"set": "Games on"},
             {
@@ -531,7 +555,7 @@
             {"unblock": [30, 21]},
             {"unblock": [31, 21]},
             {"block": [32, 21]},
-            {"say": "I never asked your names, did I? Go on! The gate's open!"}
+            {"say": "I never asked your names, did I? Go on, walk out on the sand! The gate's open!"}
           ]
         },
         {
@@ -545,7 +569,7 @@
         },
         {
           "id": "now-gone",
-          "text": "Keep calling! I've got two rats, and the small one's faster than it looks.",
+          "text": "Keep calling fights! I've got two rats down there who hate each other.",
           "answers": [
             {"text": "  Where did they go?", "next": "where"},
             {"text": "  Where's the old Announcer?", "next": "old-after"},
@@ -559,7 +583,7 @@
         },
         {
           "id": "old-after",
-          "text": "Still out at that oasis, for all I know. He went there after some runaways, with six guards.",
+          "text": "He took six guards out to an oasis after some runaways. That's the last anybody here saw of him!",
           "answers": [
             {"text": "  We met him there. He ran away.", "next": "ran-after", "if": {"fact": 409}},
             {"text": "  What if he comes back?", "next": "back-after"},
@@ -582,7 +606,7 @@
         },
         {
           "id": "back-after",
-          "text": "Then he can call the rats! I'd pay to hear him call the rats.",
+          "text": "There's nothing left for him to announce but two rats. I'd pay to hear that!",
           "answers": [
             {"text": "  Where did the braxat go?", "next": "where", "if": "Braxat gone"},
             {"text": "  What will you do now?", "next": "now-gone", "if": "Braxat gone"},

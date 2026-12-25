@@ -3628,7 +3628,7 @@
             {"text": "  What happened to that cage?", "next": "cage"},
             {"text": "  Why do you help the Alliance?", "next": "why"},
             {
-              "text": "  Do you feed anything else?",
+              "text": "  Do you feed anything but the jaguars?",
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
@@ -3641,7 +3641,7 @@
             {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
             {"text": "  What happened to that cage?", "next": "cage"},
             {
-              "text": "  Do you feed anything else?",
+              "text": "  Do you feed anything but the jaguars?",
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
@@ -3655,7 +3655,7 @@
             {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
             {"text": "  Why do you help the Alliance?", "next": "why", "if": "Passage shown"},
             {
-              "text": "  Do you feed anything else?",
+              "text": "  Do you feed anything but the jaguars?",
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
@@ -3670,7 +3670,7 @@
             {"text": "  Why do you help the Alliance?", "next": "why"},
             {"text": "  What happened to that cage?", "next": "cage"},
             {
-              "text": "  Do you feed anything else?",
+              "text": "  Do you feed anything but the jaguars?",
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
@@ -3684,7 +3684,7 @@
             {"text": "  Take us to them.", "next": "show", "unless": "Passage shown"},
             {"text": "  What happened to that cage?", "next": "cage"},
             {
-              "text": "  Do you feed anything else?",
+              "text": "  Do you feed anything but the jaguars?",
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
@@ -3699,7 +3699,7 @@
             {"text": "  What happened to that cage?", "next": "cage"},
             {"text": "  Why do you help the Alliance?", "next": "why"},
             {
-              "text": "  Do you feed anything else?",
+              "text": "  Do you feed anything but the jaguars?",
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
@@ -3708,18 +3708,19 @@
         },
         {
           "id": "braxat",
-          "text": "There are two braxat under the arena. I took them meat until the templars stopped paying. Now the new announcer does.",
+          "text": "Not now. I took meat to two braxat under the arena until the templars stopped paying. Now the new announcer feeds them.",
           "answers": [
             {"text": "  What's a braxat?", "next": "what-braxat"},
             {"text": "  How do we get there?", "next": "way-braxat"},
             {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
             {"text": "  What happened to that cage?", "next": "cage"},
             {"text": "Goodbye."}
-          ]
+          ],
+          "actions": [{"set": "Heard of braxat"}]
         },
         {
           "id": "what-braxat",
-          "text": "A beast with a shell that walks and talks like a man. One of them asked me what I taste like.",
+          "text": "A huge beast with a shell on its back, and it talks. One of them asked me what I taste like.",
           "answers": [
             {"text": "  How do we get there?", "next": "way-braxat"},
             {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},

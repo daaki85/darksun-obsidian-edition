@@ -332,8 +332,7 @@ QUESTS: Tuple[Quest, ...] = (
           given=(B(215, 1),), done=(B(215, 7), B(215, 8), B(215, 4)), ours=True),
     Quest("draj-braxat", "The braxat under the arena", DRAJ,
           "The two braxat in Draj's arena are dead.",
-          "Papan, the new announcer in Draj's arena, has two braxat under the stands and no money to feed them. She "
-          "wants a fight.",
+          "Two braxat are shut up under the stands of Draj's arena. The new announcer there feeds them.",
           given=(B(194, 1),), done=(B(194, 6), B(194, 5)), ours=True,
           turns=((B(194, 5), "The west door was opened for the two braxat, and they walked out of Draj's arena."),)),
     # ---- the Grey Isles (areas/sl: tests/test_quests.py names the bits) ----
