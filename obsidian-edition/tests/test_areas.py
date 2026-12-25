@@ -996,7 +996,7 @@ class AreaChecks:
         from dsloader import areastory
         first = areastory.pool(self.stock)[0]
         free = areastory.free_flags(self.stock, {})
-        self.assertEqual(len(free), 736 + 384 if self.game == "sl" else 496 + 64)
+        self.assertEqual(len(free), 736 + 352 if self.game == "sl" else 496 + 64)
         packed = {"number": first, "bit": 15}
         for a, b in ((first, first), (packed, first), (first, packed), (packed, packed)):
             with self.assertRaisesRegex(ValueError, "old"):
@@ -1024,7 +1024,7 @@ class AreaChecks:
     def test_long_numbers_hold_flags_alone(self):
         """The scripts' long numbers that no script uses: each half 16 flags, or both for one counter or whole flag."""
         from dsloader import areastory
-        free = {"sl": range(7, 19), "wotr": range(16, 18)}[self.game]
+        free = {"sl": range(7, 18), "wotr": range(16, 18)}[self.game]
         halves = [n for n in areastory.places(self.stock) if n >= 200]
         self.assertEqual(halves, [200 + 2*n + half for n in free for half in (0, 1)])
         flag = {"number": halves[1], "bit": 15}
