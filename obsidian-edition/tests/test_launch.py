@@ -107,6 +107,21 @@ class LaunchTests(unittest.TestCase):
                     self.assertEqual([(s["fullscreen"], s["window_scale"]) for s in started_with],
                                      [(False, 4)])
 
+    def test_recompiled_found_beside_the_mod_under_brackets(self):
+        """A folder's own brackets are its name, not a pattern (#1647)."""
+        for name in ("Dark Sun [GOG]", "Dark Sun"):
+            for place in (("darksun-recompiled-0.3.0",), ("darksun-recompiled-0.3.0", "windows"),
+                          ("obsidian-edition", "darksun-recompiled-0.3.0")):
+                with self.subTest(name=name, place=place), tempfile.TemporaryDirectory() as d:
+                    mod = os.path.join(d, name, "obsidian-edition")
+                    folder = os.path.join(d, name, *place)
+                    os.makedirs(mod)
+                    os.makedirs(folder)
+                    program = os.path.join(folder, launch.RECOMPILED_EXE)
+                    with open(program, "wb") as f:
+                        f.write(b"\x7fELF" + bytes(80))
+                    self.assertEqual(launch.found_recompiled_program(mod), program)
+
     def test_the_games_dos_program_is_not_it(self):
         """The game's own DSUN.EXE (DOS: an MZ header, no PE) beside the mod's folder, as when the
         mod is unzipped in the game's folder (Windows finds it as dsun.exe), is not the recompiled

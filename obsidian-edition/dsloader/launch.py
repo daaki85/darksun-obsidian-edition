@@ -138,11 +138,12 @@ def found_recompiled_program(here: str = HERE) -> Optional[str]:
     program of the computer's own, the game's DOS DSUN.EXE above all, isn't it either
     (native_program)."""
     import glob as _glob
-    parent = os.path.dirname(here)
+    # (the folders escaped, #1647: only our own * is a pattern; "Dark Sun [GOG]" is a folder, not a character class)
+    inside, beside = _glob.escape(here), _glob.escape(os.path.dirname(here))
     candidates = [os.path.join(here, "recompiled", RECOMPILED_EXE), os.path.join(here, RECOMPILED_EXE)]
-    candidates += sorted(_glob.glob(os.path.join(here, "darksun-recompiled*", RECOMPILED_EXE)))
-    candidates += sorted(_glob.glob(os.path.join(parent, "darksun-recompiled*", RECOMPILED_EXE)))
-    candidates += sorted(_glob.glob(os.path.join(parent, "darksun-recompiled*", "windows", RECOMPILED_EXE)))
+    candidates += sorted(_glob.glob(os.path.join(inside, "darksun-recompiled*", RECOMPILED_EXE)))
+    candidates += sorted(_glob.glob(os.path.join(beside, "darksun-recompiled*", RECOMPILED_EXE)))
+    candidates += sorted(_glob.glob(os.path.join(beside, "darksun-recompiled*", "windows", RECOMPILED_EXE)))
     for c in candidates:
         if os.path.isfile(c) and native_program(c):
             return c
