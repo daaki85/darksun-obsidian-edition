@@ -109,6 +109,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
   (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war nothing there changes).
+- **Fixed: the game** (both games): asked to draw a piece of the view with nothing left in it, the game wrote a wide picture over its own code and
+  stopped ("Null pointer assignment"; scenery of ours a hundred pixels wide is enough). `pic_window`, a patch of the game's code; the helpers are unchanged.
 - **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the
   game's own tables; the helpers are unchanged, so no new entry lists).
 - **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.
