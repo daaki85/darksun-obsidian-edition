@@ -627,6 +627,8 @@ While the game runs, the Loader reads its memory every
 few seconds (`heapcheck.Watch`): with the map's view open (DS:1F82h set),
 below 24 KB spare (DOS's after the game and the heap's free blocks) the dice
 log says to save and restart soon, once until it has been back above 32 KB.
+A game that has stopped with an error reads as 0 KB, so that line right before
+a crash report is the crash, not its cause.
 Enough spare but no free piece (the heap's or DOS's) of 60,000 bytes and 4 KB
 more is a line of its own (`split_line`: the view can open again only in the
 place it gives back as it closes), once until a piece has been 8 KB more than
