@@ -36,10 +36,10 @@ def state(*flags, numbers=None):
         bits[n // 8] |= 1 << (n % 8)
     if numbers is None:
         return State(bytes(bits))
-    words = [0] * quests.NUMBER_COUNT
+    words = [0] * quests.READ_COUNT
     for n, value in numbers.items():
         words[n] = value
-    return State(bytes(bits), struct.pack(f"<{quests.NUMBER_COUNT}h", *words))
+    return State(bytes(bits), struct.pack(f"<{quests.READ_COUNT}h", *words))
 
 
 def conds(quest):
@@ -148,6 +148,7 @@ class TableTests(unittest.TestCase):
             "isles-cove": (["Cove asked"], [], ["Chief paid", "Cove cleared"]),
             "isles-helm": (["Helm asked", "Earth taken", "Water taken", "Wind taken", "Fire taken"],
                            ["Earth taken", "Water taken", "Wind taken", "Fire taken"], ["Helm enchanted"]),
+            "isles-judge": (["Judge seen"], [], ["Judge dead"]),
             "isles-toma-cure": ([], [], ["Toma cured"]),
             "isles-hunter": ([], [], ["Third measure"]),
             "isles-peace": ([], [], ["Pact"]),
@@ -158,7 +159,7 @@ class TableTests(unittest.TestCase):
         ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.ISLES and q.ends}
         self.assertEqual(ends, {"isles-raiders": ["Pens freed"], "isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead"],
                                 "isles-flower": ["Bloom taken", "Druid dead"], "isles-cove": ["Giants fought"],
-                                "isles-helm": ["Druid dead", "Boy dead"]})
+                                "isles-helm": ["Druid dead", "Boy dead"], "isles-judge": ["Judge spared"]})
 
     def test_the_boy_can_be_cured_after_his_mother_dies(self):
         """He drinks the cure at his bed, from the party's hand: her death ends nothing (issue 1528)."""
@@ -180,6 +181,19 @@ class TableTests(unittest.TestCase):
         rows, _, finished = quests.rows(taken, wanted="gardener died")
         self.assertEqual(finished, 1)
         self.assertIn(("reward", quests.ended(flower, taken)), rows)
+
+    def test_the_judge_given_the_staff_back_or_killed(self):
+        """Open once the party has read the lid. The staff given back finishes it with words of its own, and the judge
+        killed after that has the last word."""
+        judge = next(q for q in quests.SL_QUESTS if q.key == "isles-judge")
+        seen, spared, dead, fought, woken = (1 << n for n in range(5))
+        words = lambda bits: (quests.status(judge, state(numbers={220: bits})), quests.ended(judge, state(numbers={220: bits})))
+        self.assertIsNone(quests.status(judge, state(numbers={220: 0})))
+        for bits in (seen, seen | woken, seen | woken | fought):  # (woken, and fought but not beaten)
+            self.assertEqual(quests.status(judge, state(numbers={220: bits})), OPEN)
+        self.assertEqual(words(seen | spared), (FINISHED, judge.ends[0][1]))
+        for bits in (seen | woken | fought | dead, seen | spared | woken | fought | dead):
+            self.assertEqual(words(bits), (FINISHED, judge.ended))
 
     def test_the_cove_once_the_giants_are_fought(self):
         """Nobody pays for the cove, or asks for it, once the party fights the giants (the chief killed first,

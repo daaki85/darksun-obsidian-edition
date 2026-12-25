@@ -33,6 +33,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
   - [Hadra, Garr and Toma](#hadra-garr-and-toma)
   - [The Old Watcher](#the-old-watcher)
 - [On the Grey Isles](#on-the-grey-isles)
+  - [The judge in the tomb](#the-judge-in-the-tomb)
   - [The way through the Isles](#the-way-through-the-isles)
 - [The City of Draj](#the-city-of-draj)
   - [Maxtlixoco and what he fights with](#maxtlixoco-and-what-he-fights-with)
@@ -419,6 +420,8 @@ them have a secret that comes out later in the story, so this list keeps to who 
 - **A prisoner** in the cells of the maze below the ruins of the curse, and three living people among the
   still figures in its hall of pillars. Send them up the stair for **1,000 XP** (700 with one of them
   dead, 350 with two).
+- **A dead judge** in the tomb of the ruins, who fights only those who won't let go of a staff: [the judge in the
+  tomb](#the-judge-in-the-tomb).
 
 At the end the house and the tribe can make peace. If they do, two ssurran warriors (level 9, 46 hit
 points, as the game's own Village Hero) join the party at Shattered Lands' last battle.
@@ -426,6 +429,39 @@ points, as the game's own Village Hero) join the party at Shattered Lands' last 
 **Laussa** hears the news too. Once the caged young are free, the party can tell her so, and the same once
 Dirssa is shown for what he is. Tell her the party was paid to keep quiet about the young, and she never
 speaks to it again.
+
+### The judge in the tomb
+
+The tomb west of the ruins' square holds the plain helm that the Druid needs. The helm belongs to a small man, and
+he lies on top of the tomb's owner: a judge of the dead city, now a **meorty**, an undead that guards its city's
+laws. No quest needs him. A party that takes the helm and walks away never meets him.
+
+**Waking him.** Search the tomb again after the helm is out. Somebody tall lies under the small man, with a
+staff in both hands. A picture on the lid shows what the judge does to thieves. The party is asked
+whether to take the staff. Say no, and nothing happens. Say yes, and he gets up, but he talks before he fights.
+He answers questions about himself, his city and the small man, and he knows about a grave left open
+beside his court or a coal carried through his streets.
+
+**The way out.** Tell him he can keep the staff, and take ten blows each. That costs every member three rolls of 1 to 10
+(16 or 17 hit points on average, 30 at most), so heal first. Then he lies down again and lets the party go. Try for the staff
+once more after that, and he fights at once.
+
+**The fight.** Keep the staff or attack him, and eight **Court Guards** climb out from under the paving.
+
+| Who | Level | Hit points | AC | THAC0 | Attacks a round | XP |
+|---|---|---|---|---|---|---|
+| The judge | 15 | 94 | 0 | 6 | two, with the staff, 1d6+10 each | 30,000 |
+| Court Guard | 5 | 28 | 6 | 15 | two, 1d6+4 each | 420 |
+
+- The judge shrugs off a quarter of the spells cast at him (25% magic resistance), and only a weapon of +1 or better hurts him.
+  Any weapon hurts the guards, but fire does them half damage.
+- His staff can curse whoever it hits: a save stops it, and [Remove Curse](MAGIC.md#the-spells-and-powers-it-changes) ends it.
+- He has 80 psionic points for Domination, Mass Domination, Life Draining, Detonate and Project Force.
+- They are all undead. Poison, charms, holds and spells on the mind don't work on them.
+- A party that runs from the fight finds the judge up and waiting when it comes back.
+
+He carries [Last Word](ITEMS.md#weapons), his staff, and the Judge's Collar, gold worth 18,000 ceramic pieces. The guards
+carry nothing. The Journal keeps it as "The judge in the tomb". It starts when the party finds him under the small man.
 
 ### The way through the Isles
 
@@ -465,6 +501,7 @@ speaks to it again.
    freedom, 2,000 ceramic or nothing. Bring him to the Druid for **4,000 XP** and the chest piece. The Druid asks after his
    son at the first meeting: the party can tell him, keep it from him or name a price.
 8. **The helm.** Ask the Druid what else he made. The plain helm is in the tomb west of the ruins' square.
+   Search the tomb once for it. A second search finds [the judge](#the-judge-in-the-tomb), and nobody has to wake him.
    He also needs earth from the jars in his grove, water from the spring in the thorns, wind from the
    giants' highest ledge and a coal from the crack east of the ruins' square. None of the four can be taken
    before he asks.
