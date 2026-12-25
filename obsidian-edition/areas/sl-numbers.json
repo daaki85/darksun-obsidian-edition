@@ -1386,17 +1386,14 @@
  },
  "42": {
   "entry": {
-   "65 -20540": 20775,
-   "6a 12 22 40 23": 20777,
-   "6a 4 11 56 34": 20773,
-   "6a 8 23 48 19": 20772,
-   "arrival": 20767,
-   "scene 2 1": 20774,
-   "talk 20538": 20768,
-   "talk 20540": 20771,
-   "talk 20540 from 0": 20769,
-   "talk 20540 from 20": 20770,
-   "talk 20540 from 22": 20776
+   "65 -20553": 20792,
+   "6a 12 22 40 23": 20790,
+   "arrival": 20785,
+   "scene 2 1": 20791,
+   "talk 20551": 20786,
+   "talk 20553": 20789,
+   "talk 20553 from 0": 20787,
+   "talk 20553 from 22": 20788
   },
   "file": "draj-arena.json",
   "item": {
@@ -1405,9 +1402,9 @@
   },
   "object": {
    "figure braxat base": 5308,
-   "grey-isles/braxat @632,424": 20538,
-   "grey-isles/braxat @648,472": 20539,
-   "grey-isles/papan-box @488,168": 20540,
+   "grey-isles/braxat @632,424": 20551,
+   "grey-isles/braxat @648,472": 20552,
+   "grey-isles/papan-box @488,168": 20553,
    "scenery papan-box": 12438
   }
  },
@@ -1512,7 +1509,7 @@
    "talk 20236 from 0": 20697,
    "talk 20236 from 16": 20698,
    "talk 20236 from 30": 20699,
-   "talk 20236 from 40": 20766,
+   "talk 20236 from 40": 20784,
    "talk 20236 from 41": 20700,
    "talk 20237": 20290,
    "talk 20238": 20291,

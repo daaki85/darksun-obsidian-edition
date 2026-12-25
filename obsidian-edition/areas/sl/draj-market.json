@@ -8747,6 +8747,11 @@
           "answers": [
             {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
             {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {
+              "text": "  Do you feed anything else?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -8806,6 +8811,37 @@
             {"set": "Keeper inside"},
             {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
             {"move": [48, 115, 80]}
+          ]
+        },
+        {
+          "id": "braxat",
+          "text": "There are two braxat under the arena. I took them meat until the templars stopped paying. Now the new announcer does.",
+          "answers": [
+            {"text": "  What's a braxat?", "next": "what-braxat"},
+            {"text": "  How do we get there?", "next": "way-braxat"},
+            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
+            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "what-braxat",
+          "text": "A beast with a shell that walks and talks like a man. One of them asked me what I taste like.",
+          "answers": [
+            {"text": "  How do we get there?", "next": "way-braxat"},
+            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
+            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "way-braxat",
+          "text": "Up from the old slave pens. Don't carry any meat.",
+          "answers": [
+            {"text": "  What's a braxat?", "next": "what-braxat"},
+            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
+            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
           ]
         }
       ],
@@ -9482,7 +9518,8 @@
     "Jar bought": "draj-villa.json",
     "Jars threatened": "draj-villa.json",
     "Braxat beaten": "draj-arena.json",
-    "Braxat gone": "draj-arena.json"
+    "Braxat gone": "draj-arena.json",
+    "Heard of braxat": "draj-arena.json"
   },
   "items": {
     "smoking-mirror": {

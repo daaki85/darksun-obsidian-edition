@@ -3137,7 +3137,10 @@
     "Hideout roll": "draj-market.json",
     "Stair stopped": "draj-market.json",
     "Lower stair stopped": "draj-market.json",
-    "Garden stopped": "draj-market.json"
+    "Garden stopped": "draj-market.json",
+    "Heard of braxat": "draj-arena.json",
+    "Braxat gone": "draj-arena.json",
+    "Braxat beaten": "draj-arena.json"
   },
   "external": ["Serf roll"],
   "items": {
@@ -3624,6 +3627,11 @@
           "answers": [
             {"text": "  What happened to that cage?", "next": "cage"},
             {"text": "  Why do you help the Alliance?", "next": "why"},
+            {
+              "text": "  Do you feed anything else?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -3632,6 +3640,11 @@
           "answers": [
             {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
             {"text": "  What happened to that cage?", "next": "cage"},
+            {
+              "text": "  Do you feed anything else?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -3641,6 +3654,11 @@
           "answers": [
             {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
             {"text": "  Why do you help the Alliance?", "next": "why", "if": "Passage shown"},
+            {
+              "text": "  Do you feed anything else?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -3651,6 +3669,11 @@
             {"text": "  Take us to them.", "next": "show", "unless": "Passage shown"},
             {"text": "  Why do you help the Alliance?", "next": "why"},
             {"text": "  What happened to that cage?", "next": "cage"},
+            {
+              "text": "  Do you feed anything else?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -3660,6 +3683,11 @@
           "answers": [
             {"text": "  Take us to them.", "next": "show", "unless": "Passage shown"},
             {"text": "  What happened to that cage?", "next": "cage"},
+            {
+              "text": "  Do you feed anything else?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -3670,6 +3698,42 @@
           "answers": [
             {"text": "  What happened to that cage?", "next": "cage"},
             {"text": "  Why do you help the Alliance?", "next": "why"},
+            {
+              "text": "  Do you feed anything else?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "braxat",
+          "text": "There are two braxat under the arena. I took them meat until the templars stopped paying. Now the new announcer does.",
+          "answers": [
+            {"text": "  What's a braxat?", "next": "what-braxat"},
+            {"text": "  How do we get there?", "next": "way-braxat"},
+            {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "what-braxat",
+          "text": "A beast with a shell that walks and talks like a man. One of them asked me what I taste like.",
+          "answers": [
+            {"text": "  How do we get there?", "next": "way-braxat"},
+            {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "way-braxat",
+          "text": "Up from the old slave pens. Don't carry any meat.",
+          "answers": [
+            {"text": "  What's a braxat?", "next": "what-braxat"},
+            {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
+            {"text": "  What happened to that cage?", "next": "cage"},
             {"text": "Goodbye."}
           ]
         }
