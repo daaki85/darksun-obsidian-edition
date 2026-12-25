@@ -1,6 +1,6 @@
 # pagedice.py PIDFILE [MAILBOX]: the Loader's dice log on the game whose pid is in PIDFILE, which also opens the
 # pages over the paused game when asked, with no click on the panel: `echo map > $WORK/page` opens the world map
-# (`calendar`, the calendar). In DOSBox the pages need Tk: run it with /usr/bin/python3.12 and DISPLAY exported.
+# (`calendar`, the calendar), and `trip Red Sands` starts the trip there (travel.py) as the map's TRAVEL does. In DOSBox the pages need Tk: run it with /usr/bin/python3.12 and DISPLAY exported.
 # Wake of the Ravager: its folder is $RAV, by default $WORK/rav.
 # In Dark Sun Recompiled MAILBOX is the file the program was started with (DS_CALENDAR), holding "?" at its start.
 import os
@@ -9,7 +9,7 @@ import types
 
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PT, "..", "obsidian-edition"))
-from dsloader import __main__, calendarscreen, dicelog, pagescreen, worldmapscreen
+from dsloader import __main__, calendarscreen, dicelog, pagescreen, worldmap, worldmapscreen
 
 ASKED = os.path.join(os.environ.get("PLAYTEST_WORK", "/tmp/playtest"), "page")
 SCREENS = {"map": worldmapscreen, "calendar": calendarscreen}
@@ -20,6 +20,14 @@ if len(sys.argv) > 2:
 _lines = dicelog.DiceLog.lines
 
 
+def trip(log, place):
+    seen = worldmap.of_game(str(log.game_dir), log.area(), log.game.sequel, log.quicksave.overlay, log.game)
+    way = worldmapscreen.WorldMap("", False, log.game.sequel, seen, log.start_trip, log.game.fight_on())._way(place)
+    if way and way.areas:
+        log.start_trip(way.areas)
+    return way
+
+
 def lines(self, *args, **kwargs):
     out = _lines(self, *args, **kwargs)
     if os.path.exists(ASKED):
@@ -28,7 +36,10 @@ def lines(self, *args, **kwargs):
         os.remove(ASKED)
         if self.game.sequel:  # (the window's own setting names it for a player)
             self.game_dir = os.environ.get("RAV", os.path.join(os.path.dirname(ASKED), "rav"))
-        print("page:", name, SCREENS[name].show(self), flush=True)
+        if name.startswith("trip "):  # ("trip Red Sands": the trip a click on that place would start, no window)
+            print(name, trip(self, name[5:]), flush=True)
+        else:
+            print("page:", name, SCREENS[name].show(self), flush=True)
     return out
 
 

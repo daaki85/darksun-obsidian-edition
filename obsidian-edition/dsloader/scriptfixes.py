@@ -497,6 +497,10 @@ REPAIRS = SLIPS + RESTORATIONS + (
            "Darkhold: a creature in the queen's chamber keeps its look text"),
     Repair(203, 0x406, bytes.fromhex("66090900c8"), bytes.fromhex("66038900cb"),
            "Darkhold: another creature in the queen's chamber keeps its look text"),
+    # The edge to the ssurran camp says so whoever walks it: before Hototo's band is met Dagger's then never comes
+    # for the slave they gave the party, who stays drugged. After, the flag is set already
+    Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
+           "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
     Repair(100, 0x684, bytes.fromhex("1b00560064"), bytes.fromhex("1b01bd0064"),
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),

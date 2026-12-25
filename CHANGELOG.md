@@ -63,6 +63,41 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Four small Loader fixes** (both games, #1648, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
+
+- **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.
+- **Fixed**: a freeze report names the helper's second block of code as `DSCLOG's tail` (`DSCLOG2's tail` in Wake), not as the game's.
+- **Fixed**: a thief's fast talk is colored in the dice log as other rolls are, good or bad.
+- **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
+
+**No travel over the wall of El's Temple** (Wake of the Ravager, #1650, branch `claude/temple-grounds-travel`, from issue #1631)
+
+- **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
+  tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
+
+**Travel by the world map** (both games, #1642, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The
+  hours of every stretch pass, each area's random foes may come and stop the trip when they are close enough to see the party, and one line in
+  the combat log gives the whole time. The bar says why when a place can't be reached (`travel.py`; Codex's own list of the story's
+  holds, #1631, added five).
+- **Fixed** (Shattered Lands): the walk from the Messenger Route to the ssurran camp no longer marks Hototo's band as met, so Dagger still
+  comes for the drugged slave.
+- **Dev**: `SAVE_REQ` in both helpers also runs a script of the Loader's by its number (6 and up; DSCLOG.EXE, DSCLOG2.EXE).
+
+**A caught thief can talk the way out** (both games, #1644, branch `claude/thief-fast-talk`)
+
+- **New**: a thief caught picking a pocket comes up with an excuse and rolls *The Complete Thief's Handbook*'s fast-talking (p. 17): a d20
+  at or under CHA, harder with a clever or wise listener. Believed, there is no fight, and the person keeps a hand on the purse as before.
+  The Trustee can be talked round too, in his own talk ([fast-talking](obsidian-edition/PLAYER-GUIDE.md#fast-talking), `fasttalk.py`).
+- **New**: Swashbucklers and Shadowblades are better at it. Ghetto Fighters are worse with those who keep the law, Wayfinders with
+  other dwarves, Poisoners with all but halflings.
+
+**The Journal keeps a speaker's name with the words** (both games, #1645, branch `claude/journal-speaker-names`, issue #1641)
+
+- **Fixed**: in a talk of several people, a name could stand at the foot of a page and its words at the top of the next, under the first
+  speaker's name. A name now goes over with its words, and stands again over words that go on from the page before.
+
 **Buttons that light up on the mod's own pages** (#1639, branch `claude/page-button-looks`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **Changed** (both games): in the Journal, the world map, the Keys page and the calendar a button lights up under the pointer, as the games' own

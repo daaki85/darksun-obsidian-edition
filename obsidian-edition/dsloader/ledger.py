@@ -74,8 +74,9 @@ CHECK = re.compile(r"(?P<ind>\s*)(?P<what>[^:]+?): (?P<die>d\d+|\d+-\d+) = (?P<r
 ROUND_LINE = re.compile(r"Round (?P<n>\d+)(?::\s*(?P<order>.*))?$")
 TURN_LINE = re.compile(r"(?P<who>.+)'s turn$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
-GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works")
-BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED")
+GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works",
+              "talks the way out")
+BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED", "not believed")
 # dicelog's _dispel ("Dispel Magic on OWNER's EFFECT: d100 = ...") and its effect_changes ("CASTER gives
 # EFFECT to A, B", "EFFECT ends on A, B")
 DISPEL, GIVES, ENDS_ON = "Dispel Magic on ", " gives ", " ends on "
