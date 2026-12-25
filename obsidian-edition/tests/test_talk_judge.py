@@ -345,7 +345,7 @@ class Reward(unittest.TestCase):
             if actor is not JUDGE:
                 self.assertNotIn("last-word", str(actor))
                 self.assertNotIn("judges-collar", str(actor))
-        self.assertFalse(any("loot" in guard for guard in GUARDS))
+        self.assertEqual([guard["loot"] for guard in GUARDS], [[1013]] * 8)  # (an obsidian long sword each)
 
     def test_a_judge_left_in_a_fight_waits(self):
         """Fled from, it speaks again once it sees the party, and that ends in the fight."""

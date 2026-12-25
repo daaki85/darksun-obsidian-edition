@@ -200,8 +200,11 @@ band and no dark dots, or the back of it looks like a face. The game's men chang
 so his three blows to the north are theirs turned round, with the light put back to the upper left. West is always the east turned round.
 The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull (the same dome and rim from behind, over a
 neck guard), gray arms, the game's dark teal breeches and brown boots. Arms and legs must not share a color, or they melt together where
-they cross in the blows. The green is always on his right shoulder, so it changes the picture's side when he turns. He has no
-weapon, as he fights with his fists. Hit and fallen (combat pictures 9 and 10) are the game's man in a blue shirt (2062, pictures 12 and 13) for the
+they cross in the blows. The green is always on his right shoulder, so it changes the picture's side when he turns. His
+sword lies where `npcgear` has the blade of the game's own swordsman of this body, in the dark glass of the obsidian swords the party
+carries (`partyweapons.BLADES`): one light line (27; their 28 turns steel gray in the light of noon) with a dark one (17) beside it, 8 to 11 pixels long.
+The game's mottled white and gray, made this dark, falls apart into dots. It stays in his left hand as the judge's staff does: at the picture's left from behind, in the far hand in every step to the side, with his
+three blows to the north and the first one to the east turned round, and on the floor by that hand when he has fallen. Hit and fallen (combat pictures 9 and 10) are the game's man in a blue shirt (2062, pictures 12 and 13) for the
 guard, and for the judge his own standing picture, thrown back with the staff out of his hand, and turned round on the floor with the staff beside him.
 The eyes of both glow (193). Colors 30, 31, 52, 216 and 217 are left
 out, as midnight turns them bright blue. The portrait takes its bones and its light from the game's two skulls (portraits 72 and 73).
