@@ -116,14 +116,17 @@ OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, 
 # Draj's jaguar: Monstrous Manual p. 36, two claws and a bite (its rake with the hind claws isn't kept).
 JAGUAR = Profile(4, 22, 6, 17, 15, "L", 420, ((2, 1, 3, 0), (1, 1, 8, 0)), abilities=(12, 12, 12, 3, 12, 12))
 
-# The braxat: Dark Sun Campaign Setting p. 88, its spiked club for 2d4 and 10 more, THAC0 11. The 10 comes from a STR of
-# 22, which the games add to a blow by hand and by club alike (+4 to hit), so the sheet's THAC0 is 15. Its powers work
-# on a 15 (the page's score), which the games take from WIS: 19 less 4 for Psychic Crush, 5 for Psionic Blast. Two things
-# are more than the page's (80 hit points at most, one blow a round), after the game's own set piece, the Animated Statue
-# (object 35: 10 dice, 150 hit points, four blows): 150 hit points, and two blows a round. As the page has it, the pair
-# cost a party of levels 8 to 12 a tenth of its hit points.
-BRAXAT = Profile(10, 150, 0, 15, 15, "H", 5000, ((2, 2, 4, 0),), alignment=6,
-                 abilities=(22, 12, 12, 14, 19, 12), armed=True, psp=80, sl_kind=18)
+# The braxat: Dark Sun Campaign Setting p. 88, as an arena's champions: 14 hit dice for the page's 10, and a CON of 22, whose
+# +6 a die makes 147 hit points of the dice's average 63 (the user's rule, 2026-12-25: hit points past the book's come from
+# more hit dice and a higher CON, never from a number of our own). What the dice bring with them comes too: THAC0 7 for the
+# page's 11, a 14th level's saves, and 9,000 experience points for 5,000 (DMG p. 47, 1,000 for each die past 13).
+# Its spiked club deals 2d4 and 10 more. The 10 comes from a STR of 22, which the games add to a blow by hand and by club
+# alike (+4 to hit), so the sheet's THAC0 is 11. Its powers work on a 15 (the page's score), which the games take from WIS: 19
+# less 4 for Psychic Crush, 5 for Psionic Blast. The page gives no DEX: 16 is ours, as the judge's guards have (it moves at 15, a
+# human at 12), and takes the AC from 0 to -2. Two blows a round for the page's one are the game's own set piece's, the
+# Animated Statue (object 35, which has four).
+BRAXAT = Profile(14, average(14) + 14 * 6, 0, 11, 15, "H", 9000, ((2, 2, 4, 0),), alignment=6,
+                 abilities=(22, 16, 22, 14, 19, 12), armed=True, psp=80, sl_kind=18)
 
 # People drawn on a body of the game's own that kept that body's sheet: its numbers stay, but not its class,
 # race or spells (the Sage's and Linara's preserver lists, the halfling's cleric list). Fighters, as the

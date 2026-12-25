@@ -400,11 +400,15 @@ def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks
     """What a party member of the sequel wears, by Shattered Lands' rule (sprites.worn_gear; its item fields
     game.py's, as the dice log has rebound them to the sequel's): each item's type the SL type of TYPES
     (gear_types; a type TYPES hasn't is left out), its glint item_glow's."""
-    from . import game, sprites
-    from . import areaitems
-    items, layers = areaitems.dressed(gd._worn(member), inventory or {}, game.ITEM_SLOT)
-    gear, armour = sprites.worn_gear(items, lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
-                                     lambda item: item_glow(objects, item), sequel=True)
+    from . import areaitems, game, sprites, spritegear as sg
+    inventory = inventory or {}
+    items, layers = areaitems.dressed(gd._worn(member), inventory, game.ITEM_SLOT)
+
+    def read(item, _):
+        kind = types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0])
+        shell = inventory.get(str(-struct.unpack_from("<h", item)[0]), {}).get("shell")
+        return (kind[0], sg.SHELL) if kind and shell else kind
+    gear, armour = sprites.worn_gear(items, read, lambda item: item_glow(objects, item), sequel=True)
     return {**gear, **layers}, armour
 
 

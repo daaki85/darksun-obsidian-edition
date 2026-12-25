@@ -57,6 +57,7 @@ TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER = range(2660, 2666)
 DWARF = 2659  # (added after the six: the number below theirs, free)
 BODY = 2666  # the Tohr-kreen champion's body (its object, and its picture's number)
 RUBBLE = 4231  # a golem's (GOLEM_KIND, DSCLOG's): broken stone. BODY + 1565, so that gamepatch's bodies_cleared reaches it
+BRAXAT_BODY = 5796  # a braxat's (DSCLOG's BRAXAT_KIND and BRAXAT_INT): RUBBLE + 1565, bodies_cleared's fourth round
 OBJECTS = (TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER, DWARF)
 ROCK_NAME = 165  # ("Rock" in the game's names: what the pointer's highlight and the Look box call the rubble)
 DEAD_BODY = 1101  # the game's Dead Body (an item, a container: what the game makes for the dead)
@@ -248,17 +249,20 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
 def body_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of SEGOBJEX: a dead thri-kreen's body (BODY), a copy of the game's Dead
     Body with a picture of its own, which DSCLOG names for any thri-kreen that dies carrying
-    something (champions or not: worldgear.data_chunks adds it whatever the switches), and the heap
-    of stone a golem breaks into (RUBBLE), made the same way; {} if a number of theirs is taken or
-    the Dead Body is missing."""
-    if (any((kind, obj) in chunks for kind in ("OJFF", "RDFF", "BMP ") for obj in (BODY, RUBBLE))
+    something (champions or not: worldgear.data_chunks adds it whatever the switches), the heap
+    of stone a golem breaks into (RUBBLE) and a dead braxat's body (BRAXAT_BODY), made the same way;
+    {} if a number of theirs is taken or the Dead Body is missing."""
+    if (any((kind, obj) in chunks for kind in ("OJFF", "RDFF", "BMP ") for obj in (BODY, RUBBLE, BRAXAT_BODY))
             or ("OJFF", DEAD_BODY) not in chunks):
         return {}
     from . import areastory, bodyart
     made = {}
-    for obj, picture in ((BODY, body_picture(chunks)), (RUBBLE, bodyart.rubble_picture())):
+    for obj, picture in ((BODY, body_picture(chunks)), (RUBBLE, bodyart.rubble_picture()),
+                         (BRAXAT_BODY, bodyart.braxat_picture())):
         body = bytearray(chunks[("OJFF", DEAD_BODY)])
         struct.pack_into("<H", body, kalzith.OJFF_PICTURE, obj)
+        if obj == BRAXAT_BODY:  # (twice the Dead Body's size: laid where the figure fell)
+            struct.pack_into("<2h", body, 2, *bodyart.braxat_spot())
         made.update({("OJFF", obj): bytes(body), ("BMP ", obj): picture,
                      ("RDFF", obj): dataitems.renumbered(chunks[("RDFF", DEAD_BODY)], obj)})
     recs, end = dataitems.records(made["RDFF", RUBBLE])

@@ -505,7 +505,10 @@ class ArenaBox(unittest.TestCase):
         layout = json.loads((MOD / "areas/sl/draj-arena.json").read_bytes())
         (her_x, her_y, _), = (actor["at"] for actor in layout["actors"] if "papan-box" in str(actor["at"][2]))
         left, top = (her_x - ours) - (x - dx), (her_y - down) - (y - dy)  # her corner in his picture
-        self.assertEqual(top + height, 42)  # The rim's first row is hers no more than his.
+        self.assertEqual(top + height, 44)
+        for row in papan[-2:]:  # The rim cuts her where it cuts him: only the fingers of her two hands lie over it.
+            over = [left + col for col, dot in enumerate(row) if dot is not None]
+            self.assertTrue(all(37 <= col <= 43 or 51 <= col <= 55 for col in over), over)
         for row in range(21, 42):
             dark = {254} if row < 27 else {80, 81, 82}
             for col in range(35, 57):

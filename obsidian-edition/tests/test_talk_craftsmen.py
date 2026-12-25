@@ -8,7 +8,8 @@ MARKET = MAPS["draj-market.json"]
 # What the story can have made so when the party comes to one of the three, in any order.
 GEM = "the obelisk's gem in hand"
 STORY = ("News", "Met Ylakez", "Basin done", "Obelisk lit", "Grain opened", GEM)
-WORLDS = [frozenset(some) for n in range(len(STORY) + 1) for some in combinations(STORY, n)]
+WORLDS = [frozenset((*some, *out)) for n in range(len(STORY) + 1) for some in combinations(STORY, n)
+          for out in ((), ("Walked out",), ("Walked out", "Braxat gone"))]  # (out of the arena: the Dyer and the Potter say so once)
 QUESTIONS = {  # (each one's own, and the lines that answer it: only there is it missing)
     "Weaver": {"Why is there no thread?": {"thread"}, "What do you weave here?": {"robes", "late", "back", "denied"}},
     "Dyer": {"Your dye runs into the sewers.": {"sewer", "climbed"}, "Who buys all this green?": {"army", "beat", "no"},
@@ -112,7 +113,7 @@ class Craftsmen(unittest.TestCase):
     def test_the_questions_change_nothing_else(self):
         for name, talk in self.talks.items():
             done = [action for line in talk for node in (line, *line.get("answers", [])) for action in node.get("actions", [])]
-            self.assertEqual(done, [{"set": "Weaver told"}] * 2 if name == "Weaver" else [])
+            self.assertEqual(done, [{"set": "Weaver told" if name == "Weaver" else f"{name} mocked"}] * 2)
 
 
 if __name__ == "__main__":
