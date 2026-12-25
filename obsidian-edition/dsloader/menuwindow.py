@@ -1,11 +1,11 @@
 """The game menu, bigger: every button with its name beside it, and five new ones.
 
-The menu (Tab) is WIND 10500 in RESOURCE.GFF, alike in both games: a frame (BMP 10000, 210 by 116), 14
+The menu (Esc) is WIND 10500 in RESOURCE.GFF, alike in both games: a frame (BMP 10000, 210 by 116), 14
 buttons (BUTN, their pictures ICON) and an area over each (APFM) that puts its name in the bar below while
-the pointer is on it. The Loader's copy gets a wider and taller frame, made from the game's own by
-repeating plain strips of it, with three columns painted on it: PARTY, WORLD and GAME. The game's buttons
-move there, and the new ones (the Journal, the calendar, the combat log, the world map
-and the keys) are the game's kind: a stone made from its buttons' own, with a picture on it (ART).
+the pointer is on it. The Loader's copy gets a wider and taller frame, made of joined pieces of the game's
+own (seamless.py), with three columns painted on it: PARTY, WORLD and GAME. The game's buttons move there,
+and the new ones (the Journal, the calendar, the combat log, the world map and the keys) are the game's
+kind: a stone made from its buttons' own, with a picture on it (ART).
 
 Clicking a name works as its button does: the menu's buttons are as wide as their names reach. With every
 name in sight the areas are left out, and the bar holds the menu's own (TITLE): the program looks an area up
@@ -17,7 +17,7 @@ import collections
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import art, gff, wotrart
+from . import art, gff, seamless, wotrart
 from .art import FONT_INK, FONT_SHADOW, Font
 from .weaponpages import WIND_BACKGROUND, WIND_WIDTH
 
@@ -30,8 +30,8 @@ STOCK_SIZE = (210, 116)
 GROW = (94, 68)
 WIDTH, HEIGHT = STOCK_SIZE[0] + GROW[0], STOCK_SIZE[1] + GROW[1]
 CORNER = ((320 - WIDTH) // 2, (200 - HEIGHT) // 2)  # where the window opens (the game's own: 55, 42)
-COLUMN_CUTS = ((56, 84, GROW[0] // 2), (122, 150, GROW[0] - GROW[0] // 2))  # the strips repeated: first
-ROW_CUTS = ((56, 68, GROW[1] // 3), (76, 90, GROW[1] - GROW[1] // 3))  # and last line, how many more
+INSIDE = (43, 21, 125, 73)  # the stone the buttons stand on: left, top, width, height in the game's own frame
+ARMS, SPIKE = 38, 14  # (kept as drawn in the rim: its corners, and half of the point in the middle of its top)
 TOP = 20
 ROW, ROWS_AT = 19, TOP + 13
 NAME_GAP, NAME_DOWN = 4, 4
@@ -143,22 +143,6 @@ def _frame(chunk: bytes, frame: int) -> Rows:
     raise ValueError("a picture in no form the games have")
 
 
-def _repeated(count: int, cuts: Sequence[Tuple[int, int, int]]) -> List[int]:
-    """The lines 0 to COUNT, each cut's strip (first, last, how many more) gone over back and forth after it."""
-    out = []
-    for i in range(count):
-        out.append(i)
-        for first, last, more in cuts:
-            if i == last:
-                at, step = last, -1
-                for _ in range(more):
-                    at += step
-                    if at in (first, last):
-                        step = -step
-                    out.append(at)
-    return out
-
-
 def _write(rows: Rows, font: Font, x: int, y: int, text: str, ink: int, shadow: int) -> None:
     colours = {FONT_INK: ink, FONT_SHADOW: shadow}
     for ch in text:
@@ -175,12 +159,29 @@ def _text_width(font: Font, text: str) -> int:
     return sum(font.glyph(ch)[0] for ch in text)
 
 
-def frame_picture(stock: Rows, font: Font, colours: Colours) -> Rows:
-    """The menu's frame: STOCK stretched, the headings and the names on it."""
+def _bigger(stock: Rows, palette: Sequence[Sequence[int]]) -> Rows:
+    """STOCK with GROW more columns and rows of its own: whole pieces of it, joined where they match best. The two
+    sides of the rim, the two halves of its top and foot, and the stone inside are each made bigger on their own."""
+    pixels = [[None if c is None else (*palette[c], c) for c in row] for row in stock]
+    left, top, width, height = INSIDE
+    inside = [row[left:left + width] for row in pixels[top:top + height]]
+    inside = seamless.widen(seamless.deepen(inside, height + GROW[1], 3, 3), width + GROW[0], 3, 3)
+    half, tall = STOCK_SIZE[0] // 2, STOCK_SIZE[1] + GROW[1]
+    sides = [seamless.deepen([row[part] for row in pixels], tall, ARMS, ARMS) for part in (slice(left), slice(left + width, None))]
+    ends = []
+    for rows in (pixels[:top], pixels[top + height:]):
+        ends.append([a + b for a, b in zip(
+            seamless.widen([row[:half] for row in rows], half + GROW[0] // 2, ARMS, SPIKE),
+            seamless.widen([row[half:] for row in rows], half + GROW[0] - GROW[0] // 2, SPIKE, ARMS))])
+    middle = [a + b + c for a, b, c in zip(sides[0][top:], inside, sides[1][top:])]
+    return [[pixel and pixel[3] for pixel in row] for row in ends[0] + middle + ends[1]]
+
+
+def frame_picture(stock: Rows, font: Font, colours: Colours, palette: Sequence[Sequence[int]]) -> Rows:
+    """The menu's frame: STOCK made bigger, the headings and the names on it."""
     if (len(stock[0]), len(stock)) != STOCK_SIZE:
         raise ValueError("not the game's own menu frame")
-    across, down = _repeated(STOCK_SIZE[0], COLUMN_CUTS), _repeated(STOCK_SIZE[1], ROW_CUTS)
-    rows = [[stock[y][x] for x in across] for y in down]
+    rows = _bigger(stock, palette)
     for left, width, heading, entries in COLUMNS:
         _write(rows, font, left + (width - _text_width(font, heading)) // 2, TOP + 1, heading, colours.heading, colours.shadow)
         for k, entry in enumerate(entries):
@@ -241,7 +242,7 @@ def _button(template: bytes, old_id: int, new_id: int, picture: Optional[int] = 
 def chunks(resource: gff.Chunks, colours: Colours = SHATTERED) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of RESOURCE.GFF: the menu's window, its frame and its buttons."""
     from .savepages import encode_frames
-    font = Font(resource[("FONT", 100)])
+    font, palette = Font(resource[("FONT", 100)]), art.palette_colours(resource[("PAL ", 1000)])
     added: Dict[Tuple[str, int], bytes] = {}
     items = [_item(b"APFM", BAR, BAR_X, HEIGHT - BAR_UP)]
 
@@ -265,7 +266,7 @@ def chunks(resource: gff.Chunks, colours: Colours = SHATTERED) -> Dict[Tuple[str
     struct.pack_into("<I", window, WIND_BACKGROUND, OUR_FRAME)
     struct.pack_into("<H", window, WIND_COUNT, len(items))
     added[("WIND", WINDOW)] = bytes(window)
-    added[("BMP ", OUR_FRAME)] = encode_frames([frame_picture(_frame(resource[("BMP ", FRAME)], 0), font, colours)])
+    added[("BMP ", OUR_FRAME)] = encode_frames([frame_picture(_frame(resource[("BMP ", FRAME)], 0), font, colours, palette)])
     pictures = [resource[("ICON", i)] for i in STONE_FROM]
     stones = [stone([_frame(p, f) for p in pictures if f < struct.unpack_from("<H", p, 4)[0]]) for f in range(FRAMES)]
     for cid, name in NEW.items():

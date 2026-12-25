@@ -49,7 +49,7 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   and the same variable for `start_dosboxx.sh` (the Loader's start sets the roster's volumes for the engine,
   `dsloader/sfxvolume.py`; with no engine chosen in `settings.json` and no DOSBox-X found, `start.sh` is GOG's
   DOSBox's side of it). **The sequel's window**
-  (Tab, then the sliders, 158,100) has no music volume bar: the bar beside its music note is MESSAGE DELAY
+  (Escape, then the sliders, 158,100) has no music volume bar: the bar beside its music note is MESSAGE DELAY
   (the word at DS:26B7h, 20 to 100, eight a press; arrows at 123,73 and 218,73), then SOUND EFFECT VOLUME and
   GAME DIFFICULTY, and the line under them names the bar whose arrow the pointer is on. Its note (112,73)
   switches the music, and switching it on draws the first bar from the two music bytes (full, 255 of 255)
