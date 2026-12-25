@@ -6851,7 +6851,37 @@
         ]
       },
       "killed": {"actions": [{"set": "Trader dead"}]},
-      "caught": {"actions": [{"say": "You can pay like everyone else, thief!"}]}
+      "caught": {"actions": [{"say": "You can pay like everyone else, thief!"}]},
+      "talk": [
+        {
+          "text": "Put that down gently! It's older than your whole family.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  How do you find these things?", "next": "dig"},
+            {"text": "  Is any of this real?", "next": "real"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "dig",
+          "text": "With a rope, a lamp and my brother-in-law. He goes down first.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Is any of this real?", "next": "real"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "real",
+          "text": "Of course it is! Look at the dirt on it. Do you know how long it takes to get it to stick like that?",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  How do you find these things?", "next": "dig"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ]
     },
     {
       "at": [1664, 832, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],
@@ -6896,14 +6926,41 @@
       "talk": [
         {
           "text": "You! Stand still. The lady sent me, or you'd be dead on this sand.",
-          "answers": [{"text": "  What does she want?", "next": 2}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What does she want?", "next": "want"},
+            {"text": "  Who is this lady?", "next": "who"},
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "who",
+          "text": "The patriarch's wife. When she talks, you keep quiet and do it.",
+          "answers": [{"text": "  What does she want?", "next": "want"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "want",
           "text": "She wants you to find the Druid of the isles. Her boy's sick, and nobody here can cure him.",
           "actions": [{"set": "Heard he is sick"}],
-          "answers": [{"text": "  Why send us?", "next": 3}, {"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "He spits in the sand. 'Come by day, and the gate will open for you.' He stalks off toward the gate."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Why send us?", "next": "why"},
+            {"text": "  Where is this druid?", "next": "where"},
+            {"text": "  What's in it for us?", "next": "pay"},
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "why",
           "text": "She's out of choices. She'd sooner owe her daughter's killers than bury her son.",
           "answers": [
             {
@@ -6917,6 +6974,72 @@
                 {"leave": true}
               ]
             },
+            {"text": "  Where is this druid?", "next": "where"},
+            {"text": "  What's in it for us?", "next": "pay"},
+            {"text": "  Find him yourselves.", "next": "no"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "where",
+          "text": "On his own isle, out on the silt. Ask the lady how to get there. No guard will go near him.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "He spits in the sand. 'Come by day, and the gate will open for you.' He stalks off toward the gate."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Why send us?", "next": "why"},
+            {"text": "  What's in it for us?", "next": "pay"},
+            {"text": "  Find him yourselves.", "next": "no"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pay",
+          "text": "You get to walk through our gate, and nobody shoots at you. Ask her for the rest yourselves.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "He spits in the sand. 'Come by day, and the gate will open for you.' He stalks off toward the gate."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Why send us?", "next": "why"},
+            {"text": "  Where is this druid?", "next": "where"},
+            {"text": "  Find him yourselves.", "next": "no"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "no",
+          "text": "I can't go back and tell her that. So I'm going to stand here until you change your minds.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "He spits in the sand. 'Come by day, and the gate will open for you.' He stalks off toward the gate."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Why send us?", "next": "why"},
+            {"text": "  Where is this druid?", "next": "where"},
+            {"text": "  What's in it for us?", "next": "pay"},
             {"text": "Goodbye."}
           ]
         }

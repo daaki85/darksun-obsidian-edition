@@ -5556,12 +5556,22 @@
           "text": "Stay over there! Just tell me about my brother. Is he eating?",
           "if": ["Heir home", "Matriarch dead"],
           "answers": [
-            {"text": "  He misses you. He's all right.", "if": "Boy's word", "unless": "Boy dead", "next": 10},
+            {
+              "text": "  He misses you. He's all right.",
+              "next": "word",
+              "if": "Boy's word",
+              "unless": "Boy dead"
+            },
             {
               "text": "  He's safe. His arm's getting better.",
-              "unless": "Boy dead",
-              "next": 12,
-              "if": "Matriarch dead"
+              "next": "arm",
+              "unless": ["Boy dead", "Matriarch dead"]
+            },
+            {
+              "text": "  He's safe. His arm's getting better.",
+              "next": "arm-alone",
+              "if": "Matriarch dead",
+              "unless": "Boy dead"
             },
             {"text": "Goodbye."}
           ]
@@ -5570,17 +5580,22 @@
           "text": "Did you see my brother? Is he eating?",
           "if": "Heir home",
           "answers": [
-            {"text": "  He misses you. He's all right.", "if": "Boy's word", "unless": "Boy dead", "next": 10},
             {
-              "text": "  He's safe. His arm's getting better.",
-              "unless": ["Boy dead", "Matriarch dead"],
-              "next": 11
+              "text": "  He misses you. He's all right.",
+              "next": "word",
+              "if": "Boy's word",
+              "unless": "Boy dead"
             },
             {
               "text": "  He's safe. His arm's getting better.",
-              "unless": "Boy dead",
-              "next": 12,
-              "if": "Matriarch dead"
+              "next": "arm",
+              "unless": ["Boy dead", "Matriarch dead"]
+            },
+            {
+              "text": "  He's safe. His arm's getting better.",
+              "next": "arm-alone",
+              "if": "Matriarch dead",
+              "unless": "Boy dead"
             },
             {"text": "Goodbye."}
           ]
@@ -5588,38 +5603,114 @@
         {
           "text": "Mother let my brother go. She never lets anyone go.",
           "if": "Heir cured",
-          "answers": [{"text": "Goodbye."}],
-          "unless": "Matriarch dead"
+          "unless": "Matriarch dead",
+          "answers": [{"text": "  Do you miss him?", "next": "miss"}, {"text": "Goodbye."}]
         },
         {"text": "My brother's gone, and Mother's dead. Don't you come near me!", "if": "Heir cured"},
         {"text": "I heard what you did to Mother. Don't you go near my brother!", "if": "Matriarch dead"},
         {
-          "if": ["Daughter called", "Plea heard"],
           "text": "My brother was awake all night again. Do you have a cure yet?",
+          "if": ["Daughter called", "Plea heard"],
           "answers": [
+            {"text": "  Does he talk to you?", "next": "talks"},
             {"text": "We have it here. Goodbye.", "if": {"has": {"item": "cure"}}},
             {"text": "Not yet. Goodbye.", "unless": {"has": {"item": "cure"}}}
           ]
         },
         {
           "text": "Mother says I can't talk to hirelings. Go away before she sees you!",
-          "answers": [{"text": "  Who's in the other room?", "next": 9}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who's in the other room?", "next": "room"},
+            {"text": "  What do you do all day?", "next": "day"},
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "room",
           "text": "My brother. He's been sick a long time. Mother won't let anyone near him.",
+          "answers": [
+            {"text": "  What's wrong with him?", "next": "wrong"},
+            {"text": "  What do you do all day?", "next": "day"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "wrong",
+          "text": "I'm not supposed to know. I hear him at night, through the wall. He says his arm itches.",
+          "answers": [{"text": "  What do you do all day?", "next": "day"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "day",
+          "text": "I count skimmers from the window. When I'm grown up, I'm taking one, and I'm not telling anybody where.",
+          "answers": [{"text": "  Who's in the other room?", "next": "room"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "miss",
+          "text": "I used to knock on the wall, and he'd knock back. I still knock.",
           "answers": [{"text": "Goodbye."}]
         },
         {
+          "id": "talks",
+          "text": "Through the wall, when Mother's asleep. He asks if you're back yet. I always say you'll be here tomorrow.",
+          "answers": [
+            {"text": "We have it here. Goodbye.", "if": {"has": {"item": "cure"}}},
+            {"text": "Not yet. Goodbye.", "unless": {"has": {"item": "cure"}}}
+          ]
+        },
+        {
+          "id": "word",
           "text": "He told you to say that. He's a terrible liar. Thank you.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  He's safe. His arm's getting better.",
+              "next": "arm",
+              "unless": ["Boy dead", "Matriarch dead"]
+            },
+            {
+              "text": "  He's safe. His arm's getting better.",
+              "next": "arm-alone",
+              "if": "Matriarch dead",
+              "unless": "Boy dead"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "arm",
           "text": "Good. Mother cried all night when he left, but she'd do it again.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  He misses you. He's all right.",
+              "next": "word",
+              "if": "Boy's word",
+              "unless": "Boy dead"
+            },
+            {
+              "text": "  He's safe. His arm's getting better.",
+              "next": "arm-alone",
+              "if": "Matriarch dead",
+              "unless": "Boy dead"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "arm-alone",
           "text": "Good. He's scared of the dark, but he'd never tell you that.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  He misses you. He's all right.",
+              "next": "word",
+              "if": "Boy's word",
+              "unless": "Boy dead"
+            },
+            {
+              "text": "  He's safe. His arm's getting better.",
+              "next": "arm",
+              "unless": ["Boy dead", "Matriarch dead"]
+            },
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "attacked": {

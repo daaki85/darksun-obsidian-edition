@@ -62,6 +62,18 @@ TALKS = {
                                   ("Basin done",), ("Met Ylakez", "Basin done"), ("Met Ylakez", "Basin done", "Father known"), ("fact 165",), ("fact 165", "News"), ("News",))
           for more in ((), ("Balint gone",), ("Balint gone", "Balint dead"), ("Balint gone", "Balint dead", "Spare asked"),
                        ("Balint gone", "Izel has tally"), ("Cuetzal told",), ("Xicotencatl dead",)))),
+    ("merchants-isle.json", "House Guard", "Sent guard"): states(()),
+    ("merchants-isle.json", "Relic Trader", None): states(()),
+    ("tsalaxa-outpost.json", "Daughter", None): states(
+        (), ("Heir dead",), ("Matriarch dead",), ("Heir cured",), ("Heir cured", "Matriarch dead"),
+        *(("Heir cured", "Heir home", *more, *end) for more in ((), ("Matriarch dead",)) for end in ((), ("Boy's word",), ("Boy dead",))),
+        *((("Daughter called", "Plea heard", *more)) for more in ((), ("Matriarch dead",))), items=((), ("cure",))),
+    ("tribe-village.json", "Ssurran warrior", 4): states((), ("Village roused",), ("Pens freed",)),
+    ("tribe-village.json", "Ssurran tanner", 6): states((), ("Village roused",), ("Dirssa unmasked",)),
+    ("druids-isle.json", "Heir", "Boy"): states((), ("Druid dead",), ("Heir home",), ("Heir home", "Daughter dead")),
+    ("giants-isle.json", "Old Gardener", None): states(
+        *((*lamp, *fight, *cut) for lamp in ((), ("Promised",), ("Promised", "Met the brother"), ("Promised", "Watcher dead"), ("Promised", "Met the brother", "Watcher dead"))
+          for fight in ((), ("Giants fought",), ("Camp roused",)) for cut in ((), ("Flower cut",)))),
 }
 
 

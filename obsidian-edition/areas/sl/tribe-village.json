@@ -6980,19 +6980,55 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "if": "Pens freed",
           "text": "You opened the cages. I know your smell now, and I will not hunt you.",
-          "answers": [{"text": "  What do you hunt?", "next": 4}, {"text": "Goodbye."}]
+          "if": "Pens freed",
+          "answers": [
+            {"text": "  What do you hunt?", "next": "hunt"},
+            {"text": "  Is it safe here at night?", "next": "night"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Stay out of the shallows, unscaled. You will scare off my prey.",
-          "answers": [{"text": "  What do you hunt?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What do you hunt?", "next": "hunt"},
+            {"text": "  Is it safe here at night?", "next": "night"},
+            {"text": "  Your prey smells you, not us.", "next": "smell"},
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "hunt",
           "text": "Whatever comes to the shallows. The silt runners take most of it by day, and the floaters come at night.",
-          "answers": [{"text": "  How do you fight the floaters?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  How do you fight the floaters?", "next": "fight"},
+            {"text": "  Your prey smells you, not us.", "next": "smell", "unless": "Pens freed"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"text": "We do not. We stay by the fire until dawn.", "answers": [{"text": "Goodbye."}]}
+        {
+          "id": "night",
+          "text": "No. Floaters come in from the silt. They make no sound. You see the one beside you fall, and then you know.",
+          "answers": [
+            {"text": "  How do you fight the floaters?", "next": "fight"},
+            {"text": "  What do you hunt?", "next": "hunt"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "smell",
+          "text": "I rub silt into my scales before I hunt. The prey smells only silt. You, I can smell from here.",
+          "answers": [
+            {"text": "  What do you hunt?", "next": "hunt"},
+            {"text": "  Is it safe here at night?", "next": "night"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "fight",
+          "text": "We do not. We stay by the fire until dawn.",
+          "answers": [{"text": "  What do you hunt?", "next": "hunt"}, {"text": "Goodbye."}]
+        }
       ],
       "caught": {
         "unless": "Village roused",
@@ -7041,11 +7077,30 @@
         },
         {
           "text": "Do not touch the hides. They are not dry.",
-          "answers": [{"text": "  Where do they come from?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where do they come from?", "next": "come"},
+            {"text": "  What are they for?", "next": "for"},
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "come",
           "text": "My mate hunts erdlu on the far shore. He has been gone six days. I do not sleep.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What keeps him away?", "next": "late"},
+            {"text": "  What are they for?", "next": "for"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "for",
+          "text": "For the huts, and for the cold before dawn. The house asks for them, too. For the house, they are never dry.",
+          "answers": [{"text": "  Where do they come from?", "next": "come"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "late",
+          "text": "The wind. When the silt blows, nobody can wade across. I tell myself that it is the wind.",
+          "answers": [{"text": "  What are they for?", "next": "for"}, {"text": "Goodbye."}]
         }
       ],
       "caught": {
