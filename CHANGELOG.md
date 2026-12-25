@@ -110,6 +110,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: Check area warns when a merchant's talk never opens the shop, and when a night lane is in sight of the people
   it moves or lies over a trigger.
 
+**Told when Dark Sun Recompiled is too old for the mod** (Loader, both games, branch `claude/old-recompiled-warning`)
+
+- **New**: before a start on a Dark Sun Recompiled older than 0.3.0 the Loader says that this version needs a newer one, and
+  asks whether to start anyway; No opens the download page (`oldrecompiled.py`). With 0.2.7, Shattered Lands ended with
+  "Stack overflow!" after a load and Wake of the Ravager's build never ended, and nothing said why. DOSBox players never see it.
+
 **Dune reapers, sand howlers and wyverns among the Grey Isles' random foes** (Shattered Lands, branch `claude/isles-encounters`)
 
 - **New**: on the Far Sands two or three dune reapers can hunt by day in place of the silt runners, and eight sand
