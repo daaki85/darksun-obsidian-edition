@@ -247,6 +247,14 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 
 ## Loading and saving
 
+- **F9's LOAD window and the docked combat log** (2026-12-25, logs/2026-12-25-rehearsal-2-22-0-dosbox.md): in Shattered
+  Lands the docked log panel stays drawn over F9's LOAD window (PAGE 3, PAGE 4 and QUICK hidden); Saves > LOAD has it
+  put away, and Wake of the Ravager's F9 too. Not new: 2.21.7 does the same. Read a shot of F9's window with that in mind.
+- **A new visit for an every-visit encounter** (2026-12-25, the same log): `startat.py far-sands` again and again keeps
+  the same visit (the same five soldier kanks); walk out a real exit (the Far Sands' east one to the Cliff) and back to roll it.
+- **Wake of the Ravager's roster from a running game** (2026-12-25, the same log): Tab > Saves > RESTART goes to the title
+  menu, then CREATE CHARACTERS (160,92) and a slot right-clicked: NEW / ADD. S at the title starts a new game with that
+  party; Shift held a second skips the intro, "Lead on!" (100,171) and Return x4 bring the Tyr ambush.
 - **While a map is read (DS:0BC9h is 4, some 6 s; Wake of the Ravager's DS:0DABh) the party's records hold an older copy**: a tool
   that reads sheets waits for 1. Before trusting an experience loss in the log, read the sheets.
   [Playthrough](logs/2026-12-24-playthrough-isles.md)
