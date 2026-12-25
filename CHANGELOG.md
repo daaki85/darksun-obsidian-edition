@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**No special effect in the dice log for creatures without one** (Shattered Lands, branch `claude/dice-log-special-effect`)
+
+- **Fixed: the dice log**: the game rolls a d10 for a disease at the hits of creatures of every kind, and only after a 1 does it look whether
+  the creature brings one. The log told each roll, so an undead's 1 read "it works" though nothing happened. The line now comes only
+  for the kinds with the disease (`DiceLog._brings_disease`). Wake of the Ravager's program has no such roll.
+
 **F9's LOAD window is no longer under the combat log** (Shattered Lands, branch `claude/load-window-over-log`)
 
 - **Fixed**: with the combat log shown, the window F9 opens had the log over PAGE 3, PAGE 4 and QUICK. The log now goes before the
