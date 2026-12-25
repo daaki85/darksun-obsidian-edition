@@ -284,6 +284,9 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   log), and fight with `PT_NO_EDIT=1 sh fightout.sh` (no foe's HP changed) when the autosave after
   the fight is what is under test. `loadsave.sh` copies only `SAVE01.SAV`: the folder's `SAVQ*`
   files stay from the last play (delete them for a test that counts them).
+  F9's window opens about half a second after the key in SL, the combat log first taken off; look at it with the log shown
+  (`panel.sh show`), as DS:0BC9h stays 1 under it. End a test with the window shut (Escape): a dice log started with it still up
+  puts the log and the map's tiles over it (2026-12-25).
   With `quick_save` off, F9's window opens on the ordinary saves and Return loads `SAVE01`: copy the wanted save there.
   A game saved on the skimmer lands by itself some 8 seconds after it is loaded (2026-12-24).
   An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
