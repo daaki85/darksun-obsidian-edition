@@ -111,8 +111,24 @@ party and quick save as above, Computer Control, one film and one dice log a fig
 | Guards | Fights | Rounds | Damage taken in the fights won | Members down |
 |---|---|---|---|---|
 | level 5 (the ten above, and seven more filmed for the new drawing) | 17, all won | 3 to 8 | 98 to 330, 175 on average | 0 to 3 |
-| level 7 | 9: 8 won, 1 lost | 3 to 6 | 96, 147, 160, 174, 191, 197, 213, 290: 184 on average | 0 to 2, and all four in the one lost |
+| level 7, with fists | 9: 8 won, 1 lost | 3 to 6 | 96, 147, 160, 174, 191, 197, 213, 290: 184 on average | 0 to 2, and all four in the one lost |
 
 - **The fight lost**: Domination took Cenna (5 on the die and 4 for WIS 22, 13 needed) for five rounds. Cromwell and Balthbeorn fell, she struck Finster down, and
   the domination ended with two guards and the judge left. The game began a new fight at once with everybody at 1 hit point, and it was over in its third round.
 - The party still hits a guard on a 2 or 3 with its best weapons, and the judge on an 8 or worse. Two good hits no longer always kill a guard.
+
+**The swords.** The user picked an old obsidian long sword for each guard (item 1013): two blows of 1d8+4 a round for 1d6+4, and eight swords that
+a shop buys. The same party and quick save again:
+
+| Guards | Fights | Rounds | Damage taken in the fights won | Members down |
+|---|---|---|---|---|
+| level 7, with swords | 15: 14 won, 1 lost | 3 to 8 | 74, 142, 168, 182, 186, 200, 213, 217, 250, 253, 256, 264, 267, 280: 211 on average | 0 to 2, and all four in the one lost |
+
+- The dice log names the weapon ("attacks Cenna with Obsidian Long Sword (1d8)", "1d8 = [2] -1 obsidian +4 STR 18"). Obsidian takes its usual 2 off the hit and
+  1 off the damage, so the swords hurt only a little more than the fists.
+- **The fight lost** went the same way as the one with fists: Domination took Cenna for five rounds, early on.
+- **The pictures in the game**: `figfilm.py --every` had a guard take all 26 poses, and each was the drawn one, pixel for pixel. The first film gave only 0.95 to 0.98:
+  the light of noon turns color 28 (the bright edge of the party's obsidian sword) into steel gray (214). The guards' blade uses 27, which stays
+  dark glass at every hour.
+- A dice log oddity, there before this: "Court Guard's special effect on Cromwell: d10 = 1, works on a 1 -> it works". The game rolls this d10 at every hit by a creature
+  with a kind and then checks the kind (bit 25, disease). The guards' kind (19) hasn't the bit, so nothing happens, whatever the line says.
