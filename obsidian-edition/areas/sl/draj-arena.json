@@ -429,7 +429,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "They say you killed my braxat out on the road. I could have filled every seat for that!",
+          "text": "They say you killed my braxat at the well in the fields. I could have filled every seat for that!",
           "if": ["Braxat gone", "Road beaten"],
           "answers": [
             {"text": "  What will you do now?", "next": "now-gone"},
@@ -459,7 +459,6 @@
                 "actions": [
                   {"set": "Braxat beaten"},
                   {"clear": "Walked out"},
-                  {"message": "The crowd throws money down to you."},
                   {"scatter": [1385, 1386, 1387, 1385, 1386, 1386, 1385, 1387, 1386, 1385]}
                 ]
               }
