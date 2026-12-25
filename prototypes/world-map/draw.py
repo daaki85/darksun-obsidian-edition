@@ -193,10 +193,10 @@ class Look:
             self.roads.append([self.t(*p) for p in ((92, 151), (70, 147), (44, 153), (0, 149))])
         else:
             town = {k: (v[0], v[1]) for k, v in REGION.items()} | {"SS": at(595, 355)}
+            # (the 1991 map's road on south to Altaruk is left out: neither game goes there)
             for road in ([("Tyr"), at(430, 385), at(480, 380), "SS"], ["SS", at(610, 260), at(640, 215), "Urik"], ["SS", at(690, 280), "Raam"],
                          ["Urik", at(660, 145), at(760, 165), "Raam"], ["Raam", at(960, 190), at(1020, 160), "Draj"],
-                         ["Draj", at(1160, 143), at(1220, 100), at(1290, 20)], ["Raam", at(760, 228), at(780, 330), "Nibenay"],
-                         *([["SS", at(560, 440), at(515, 500)]] if self.game == "sl" else [])):  # (the jann's oasis lies over it in the sequel)
+                         ["Draj", at(1160, 143), at(1220, 100), at(1290, 20)], ["Raam", at(760, 228), at(780, 330), "Nibenay"]):
                 self.roads.append([self.t(*(town[p] if isinstance(p, str) else p)) for p in road])
 
     # colours
