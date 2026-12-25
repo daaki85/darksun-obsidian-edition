@@ -64,7 +64,7 @@ WAKE_ROADS = {
     (50, 1): Road((124, 87), 2), (50, 59): Road((43, 82), 48), (55, 1): Road((51, 18), 0), (59, 50): Road((75, 92), 48),
 }
 ROADS = {False: SL_ROADS, True: WAKE_ROADS}
-FIRST = {False: 300, True: 3900}  # the roads' scripts, one each in the table's order
+FIRST = {False: 300, True: 3910}  # the roads' scripts, one each in the table's order (Wake's 3900-3904: carried.SCRIPTS)
 
 # The areas a click on a place can mean, the first with a way taken; a place not here has no road
 GOALS = {False: {

@@ -25,3 +25,6 @@ Learned:
 - Clicks low on the map hit the log's date and open the calendar, and the game stands still until it is closed.
 - **A Recompiled build must be of the mod commit under test**: an older `build/ds1o` still asked EXIT: SAVE GAME? on Escape.
 - `teleport.py` wants map points (column x 16 + 8), not squares.
+- **A new script of the Loader's needs a number nobody else has.** Wake's road scripts first took 3900 to 3907, where the letters
+  a party brings from Shattered Lands keep their words (`carried.py`), and those letters wouldn't have opened. The roads are 3910
+  to 3917 now; `test_scriptnumbers.py` checks both games. Tyr to Humbleton, and the refusal in Humbleton's bushes, played again with the new numbers.

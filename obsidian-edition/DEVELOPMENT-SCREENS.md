@@ -631,7 +631,7 @@ area on the way by the game's own roads, so an area's hours, master script, foes
   its hours, which are the helper's (`test_travel` holds the two tables together, and the squares to the games' scripts). `route` finds the
   shortest way in hours through areas the party has been to. `shut_roads` leaves out the two behind the bones at the fields' east
   end until the party has broken through: the live grid with the party there, else the area's saved squares (`SAVE` 2289).
-- **A script a road** (`script`, `wake_script`; Shattered Lands' 300 on, the sequel's 3900 on, in the tables' order): the story's
+- **A script a road** (`script`, `wake_script`; Shattered Lands' 300 on, the sequel's 3910 on, in the tables' order): the story's
   tests first, with what they say, then what the game's own edge does on the way out, then the move. It asks nothing. `_WAR`, `_HELD` and
   `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. The two areas whose
   edges have scripts of their own (`OWN_EDGE`) run them.

@@ -9,7 +9,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import alagorn, camp, elvenevenings, festivals, gpl, kalzith, messengers, pehtuclchest, semyon, travel
+from dsloader import (alagorn, camp, carried, elvenevenings, festivals, gpl, kalzith, messengers, pehtuclchest, semyon,
+                      travel, tyrfeyrs)
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 CALL = 0x14  # (place, script): a call into another script
@@ -32,6 +33,14 @@ class NumbersTests(unittest.TestCase):
         self.assertEqual(camp.SCRIPT["sl"], 262)  # (the fire ring's menu)
         self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), [*range(218, 263), *(travel.number(road) for road in travel.SL_ROADS)])  # (the world map's roads)
         self.assertTrue(set(kalzith.ENTRY_SCRIPTS) <= set(kalzith.LOADER_SCRIPTS))
+
+    def test_wake_none_shared(self):
+        """Wake's scripts of the Loader's own, a number each (the roads once took the letters')."""
+        made = {"letters": carried.SCRIPTS.values(), "camp": [camp.SCRIPT["wotr"]], "feyrs": [tyrfeyrs.SCRIPT],
+                "evenings": elvenevenings.scripts(elvenevenings.WAKE),
+                "roads": [travel.number(road, True) for road in travel.WAKE_ROADS]}
+        numbers = [n for own in made.values() for n in own]
+        self.assertEqual(len(numbers), len(set(numbers)), made)
 
 
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")

@@ -387,8 +387,8 @@ class HelperTests(HelperRig):
 
     def test_a_script(self):
         """Any number past the answers is a script's, run from its first byte (travel.py)."""
-        self.ask(3907)
-        self.assertEqual((self.calls, self.during, self.word("save_req")), ([("script", 3907, 0, 1)], 0, q.DONE))
+        self.ask(3917)
+        self.assertEqual((self.calls, self.during, self.word("save_req")), ([("script", 3917, 0, 1)], 0, q.DONE))
 
     def key(self, key, age=0, screen=1, loader=0):
         mu = self.mu
