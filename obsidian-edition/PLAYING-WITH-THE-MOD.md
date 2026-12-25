@@ -15,7 +15,7 @@ DOSBox](ENGINES.md).
 
 ## Contents
 
-- [The combat log on the map](#the-combat-log-on-the-map), [looking at a
+- [The game menu: Tab](#the-game-menu-tab), [the combat log on the map](#the-combat-log-on-the-map), [looking at a
   monster](#looking-at-a-monster), [names over figures](#names-over-figures)
 - [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter), [Alt](#showing-what-can-be-used-alt),
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
@@ -24,11 +24,63 @@ DOSBox](ENGINES.md).
 - [The Merchants' Calendar](#the-merchants-calendar), [the world map](#the-world-map), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [the Grey Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), [no manual check](#no-manual-check)
 
+## The game menu: Tab
+
+**Tab** opens the game menu, bigger than the game's own, with a name beside every button. Click the
+button or its name. The buttons stand in three columns:
+
+| PARTY | WORLD | GAME |
+|---|---|---|
+| Character | **Journal** | Saves |
+| Inventory | **Calendar** | Options |
+| Spells | **Log** | Exit |
+| Effects | Area map | Walk |
+| Center | **World map** | Look |
+| Gather | **Keys** | Attack |
+
+![The game menu in Shattered Lands: a grey stone frame with three columns under gold headings, PARTY, WORLD and GAME. Every button has a small picture and its name beside it: Character, Inventory, Spells, Effects, Center and Gather; Journal, Calendar, Log, Area map, World map and Keys; Saves, Options, Exit, Walk, Look, Attack and Return. GAME MENU is written in the bar below.](docs/game-menu-sl.png)
+
+![The same menu in Wake of the Ravager, in that game's colors, over a room of the Harbinger's Roost.](docs/game-menu-ravager.png)
+
+**Return**, under GAME, closes the menu. Five buttons are new, and the game stands still while their pages
+are open. **Done** or **Esc** closes a page.
+
+- **Journal** opens the party's [quests and talks](#the-journal-in-the-game).
+- **Calendar** opens the [Merchants' Calendar](#the-merchants-calendar) on today, in a fight too.
+- **Log** shows or hides the [combat log](#the-combat-log-on-the-map), as **L** does.
+- **World map** opens [the land seen from above](#the-world-map).
+- **Keys** lists the keys on one page: the screens, saving, the party and fights. With [quick
+  save](#saving-and-loading) switched off, F5 and F9 are left out.
+
+![The Keys page on two sheets of torn parchment: the keys of the screens and of saving on the left, those of the party and of a fight on the right, each with what it does, and a Done button below.](docs/game-keys.png)
+
+**In a fight** Tab [chooses an enemy](#choosing-an-enemy-tab-and-enter) instead. To open the menu there,
+click the button at the map's top left, which opens the USE screen, then the shield beside the arch at that
+screen's lower right.
+
+### The Journal in the game
+
+**Journal** in the menu shows a list beside a page. **QUESTS** has the open quests first, then the finished ones,
+each with what the party was told. **TALKS** has whom the party talked to under the day and the place, the
+newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it. **Prev** and
+**Next** (or the left and right arrows) turn the pages, on into the next quest or talk; the up and down
+arrows move through the list.
+
+![The Journal's quests in Shattered Lands: one open and eleven finished in a list on the left parchment, and on the right The guards' crate, in the slave pens, with what Semyon saw.](docs/game-journal-quests.png)
+
+![The Journal's talks in Wake of the Ravager: Arslan in the list under 15 Octavus and Tyr, and on the right his portrait, his question about the Veiled Alliance, the party's answer in green and what he wants done.](docs/game-journal-talks.png)
+
+It is the same journal as the Loader's [Journal tab](LOADER.md#the-journal-tab), which also has the rewards
+and messages, a search and the journals of your other games. With **Keep a journal** switched off there, the
+talks stay empty.
+
+*Without the mod:* a smaller menu of buttons with no names beside them, and none of these five.
+
 ## The combat log on the map
 
 The [dice log](DICE-LOG.md)'s lines are shown in the game itself, in a panel over the map's lower
 right, from the first start. **L** on the map hides it, and **L** again shows it, in a fight or out
-of one, whenever you want to read back. It never waits for a click, and stays shown or hidden as you
+of one, whenever you want to read back, and so does **Log** in the [game menu](#the-game-menu-tab). It never waits for a click, and stays shown or hidden as you
 left it.
 
 - **While the map scrolls at the screen's edge** (DOSBox and DOSBox-X) the panel steps aside, and comes back
@@ -51,7 +103,8 @@ left it.
   numbers in their months and appear on the band on the day itself. Recompiled's wide view lists
   all five festivals beside the month. If the log is folded down to a message, click **+** to see
   the date again. If the log asks you to click the game window after **Done**, click once to give
-  DOSBox the mouse again.
+  DOSBox the mouse again. **Calendar** in the [game menu](#the-game-menu-tab) opens it as well, and
+  works in a fight, when the round takes the date's place here.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
   level's hit points.
 - **How much it says** is the Options tab's choice (or the panel's level button):
@@ -226,6 +279,7 @@ switching windows can't leave them up.
   lists the sale (`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`).
 - **M** on the map opens the overhead map, and **M** again closes it. The game's own **O**, which
   opened it and couldn't close it, does nothing on the map now: **M** is the one map key.
+- **Every key on one page:** **Keys** in the [game menu](#the-game-menu-tab).
 - **U** and **I** open the USE and inventory screens, and close them when pressed a second time.
   **U** on the inventory, or **I** on USE, switches to the other, as in the game.
 - **F10** in a fight takes a move back: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight).
@@ -414,8 +468,8 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
   (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
 - **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
   14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
-- **See the whole year in game:** click the date in the combat log's header ([its
-  buttons](#the-combat-log-on-the-map)).
+- **See the whole year in game:** choose **Calendar** in the [game menu](#the-game-menu-tab), or, out of a
+  fight, click the date in the combat log's header ([its buttons](#the-combat-log-on-the-map)).
 - **Birthdays:** each character has one and is a year older on it
   ([ages](CHARACTERS.md#ages)).
 - **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring

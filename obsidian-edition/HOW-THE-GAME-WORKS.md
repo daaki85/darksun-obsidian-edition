@@ -164,10 +164,10 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **O** | the overhead map (with the Loader, **M** is its key and **O** does nothing on the map) |
 | **G** | in a fight: the member on Guard |
 | **W** | in a fight: the member Waits |
-| **Q** | in a fight: ends the member's turn |
+| **Q** | in a fight: the member's END MOVE menu (GUARD, WAIT, END TURN), where the manual says it ends the turn |
 | **N**, **P** | in a fight: the next and the previous opponent |
 | **H** | the view centred on the leader |
-| **1** to **4** | that character leads; **5** every party member shown while walking, **6** the leader alone |
+| **1** to **4** | out of a fight: that character leads; **5** every party member shown while walking, **6** the leader alone |
 | **Space** | in a fight: computer control off |
 | **Tab** | the game menu |
 | **Esc** | closes what is open; with nothing open, EXIT: SAVE GAME? |
@@ -175,7 +175,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (in the manual: sound effects) |
 | **F9** | breaks the camp of a rest |
 | **F10** | in a fight: takes the member's move back ([moving in a fight](#moving-in-a-fight)) |
-| the arrows, **Home**, **End**, **PgUp**, **PgDn** | move the view |
+| the arrows, **Home**, **End**, **PgUp**, **PgDn** | out of a fight: walk the leader a step, straight or diagonally |
 | **Alt+X**, **Ctrl+C** | quit |
 | **Alt+F1**, **Alt+F2**, **Alt+F4**, **=** | in the game's tables; what they do was not looked into |
 | **S**, **T**, **M**, **?** | in the game's tables too, but each does nothing unless a word inside the game is set (the developers' own keys, it seems: the word is never set in play) |
@@ -186,6 +186,9 @@ game. The mod uses **L** (the combat log) and **R** (the squares in reach) on th
 features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter** in a fight in
 place of the game's menu key; and **F5** and **F9** for quick saves where the game's own do
 nothing to see.
+
+The keys a player needs are on one page in the game: **Keys** in the [game
+menu](PLAYING-WITH-THE-MOD.md#the-game-menu-tab).
 
 *In Wake of the Ravager:* **Tab** opens the menu and **O** the overhead map, as here. **F5** is the
 sound effects' key, and **T** and **S** are the sequel's own in a body's window and a shop. With the

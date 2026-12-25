@@ -1866,6 +1866,9 @@ tools, and where each is described:
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.
+- **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Tab, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
+  three columns and y 48, 67, 86, 105, 124, 143 for the rows, 164 for Return. In a fight Tab chooses an enemy: click 20, 15 (USE
+  opens), then the shield at 236, 171. A page's window hides from `import -window $W`: take `-window root`.
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
   `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.

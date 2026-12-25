@@ -969,7 +969,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     if kept:
         try:
             gamepatch.write_patched(source, os.path.join(DOS_DIR, PATCHED_EXE),
-                                    skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
+                                    _skip_unmade(skip, lantern_slot))
         except (gamepatch.PatchError, OSError) as e:
             return str(e)
         icons._palette(find_file(game_dir, icons.OBJECTS_FILE))  # (as below, for a kept copy)
@@ -1024,8 +1024,9 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
     # Validate the EXE before building any copies. Enable the native sites only for a known-good window.
     native_slot = bool(kept and saved_slot)
     exe = os.path.join(DOS_DIR, PATCHED_EXE)
+    first = _skip_unmade(skip, native_slot)
     try:
-        gamepatch.write_patched(source, exe, skip if native_slot else skip | gamepatch.LANTERN_PATCHES)
+        gamepatch.write_patched(source, exe, first)
     except (gamepatch.PatchError, OSError) as e:
         return str(e), None
     lantern_slot = resources_ok = False
@@ -1037,9 +1038,10 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
         LEFT_OUT.append(f"the new spells' icons and texts ({icons.RESOURCE_FILE}: {e})")
     if not resources_ok:  # (as the objects' copy: no earlier start's in its place)
         _remove_override(os.path.join(DOS_DIR, icons.RESOURCE_FILE))
-    if bool(lantern_slot) != native_slot:
+    made = _skip_unmade(skip, lantern_slot)
+    if made != first:  # (the copy made now has what the last start's hadn't, or the other way round)
         try:
-            gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
+            gamepatch.write_patched(source, exe, made)
         except (gamepatch.PatchError, OSError) as e:
             return str(e), None
     from . import areas, isles, kraxis
@@ -1152,6 +1154,15 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
     areas.install(game_dir, DOS_DIR, "sl")  # (a layout that can't be built is left out, not a stopped start)
     LEFT_OUT.extend(areas.LEFT_OUT)
     return None, bool(lantern_slot)
+
+
+def _skip_unmade(skip: frozenset, lantern_slot) -> frozenset:
+    """SKIP with the patches whose windows the copy of RESOURCE.GFF hasn't: the lantern's square (LANTERN_SLOT) and
+    the bigger game menu, whose patches alone would open the game's own menu with no frame."""
+    from . import menuwindow
+    if not lantern_slot:
+        skip |= gamepatch.LANTERN_PATCHES
+    return skip if menuwindow.made(os.path.join(DOS_DIR, icons.RESOURCE_FILE)) else skip | gamepatch.MENU_PATCHES
 
 
 def _remove_override(path: str) -> None:
