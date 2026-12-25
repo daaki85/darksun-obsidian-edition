@@ -806,6 +806,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-add-list-card.md) | The ADD list's card of the chosen character, in both games |
 | [2026-12-25](2026-12-25-isles-encounters.md) | Dune reapers, sand howlers and wyverns among the Grey Isles' random foes, and pictures lost to a wall's number |
 | [2026-12-25](2026-12-25-draj-braxat.md) | The two braxat in Draj's arena: won, lost, let go and run from, Papan's talk, the shield worn, the arena before the war |
+| [2026-12-25](2026-12-25-ravager-shots-and-slips.md) | Wake of the Ravager: arrows drawn across their path, a new druid and preserver, SPLIT and buying with a full pack |
 
 ## files/
 
@@ -998,4 +999,3 @@ schedules and diffs a log made or used.
 | [2026-12-24-eleven-talks-killname.py](files/2026-12-24-eleven-talks-killname.py) | [The same](2026-12-24-eleven-talks.md): someone on the map killed by name (memory only) |
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
-| [2026-12-25](2026-12-25-ravager-shots-and-slips.md) | Wake of the Ravager: arrows drawn across their path, a new druid and preserver, SPLIT and buying with a full pack |
