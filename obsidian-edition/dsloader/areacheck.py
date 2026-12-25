@@ -163,6 +163,38 @@ def opened(layout):
                     yield action["unblock"]
 
 
+# How far a night lane lies from everyone it brings or sends away: a step on it, with the party there, should show nobody
+# coming or going (the game's view is some 18 squares across and 11 down).
+FAR_ACROSS, FAR_DOWN = 12, 9
+
+
+def turning(layout):
+    """Each person whom nightfall or daybreak brings or sends away, in an every encounter with a test: (group, column, row)."""
+    names = {name for e in areastory.encounters(layout) if e.get("every") and ("if" in e or "unless" in e)
+             for name in areastory.group_names(e["group"])}
+    return [(a["group"], a["at"][0] // areas.SQ, a["at"][1] // areas.SQ) for a in layout.get("actors", []) if a.get("group") in names]
+
+
+def lane_faults(layout):
+    """What is wrong with the lanes of the layout's `dusk`: (words, the lane's first square)."""
+    people = turning(layout)
+    for n, lane in enumerate(layout.get("dusk", {}).get("lanes", []), 1):
+        cells = set(squares(lane))
+        near = sorted({group for group, px, py in people
+                       if any(abs(px - x) < FAR_ACROSS and abs(py - y) < FAR_DOWN for x, y in cells)})
+        if near:
+            yield f"Warning: night lane {n} is in sight of {', '.join(near)}. They would appear or vanish before the party's eyes", lane[:2]
+        for i, trigger in enumerate(layout.get("triggers", []), 1):
+            if cells & set(squares(trigger["rect"])):
+                yield f"Warning: night lane {n} lies over trigger {i}. Keep them apart", lane[:2]
+
+
+def shops(talk):
+    """Whether TALK opens a shop anywhere."""
+    return any("shop" in action for line in talk for node in (line, *line.get("answers", []))
+               for part in (node, *areastory.branches(node)) for action in part.get("actions", []))
+
+
 def check(stock, layout, region):
     results = []
     placed, checked = set(), set()
@@ -348,6 +380,10 @@ def check(stock, layout, region):
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
         for j, text in areatalk.warnings(lines) if lines else ():
             warn(text, (f"{label}  Line {j}", dict(where, line=j)))
+        if lines and actor.get("mood") == "merchant" and not shops(lines):
+            warn("Warning: this talk never opens the shop. Put shop on a line or an answer", (f"{label}  Line 1", dict(where, line=1)))
+    for text, square in lane_faults(layout):
+        warn(text, (f"{square[0]}, {square[1]}", dict(square=tuple(square))))
 
     from . import areaways
     for text, square, trigger, actor in areaways.warnings(layout, region["GMAP", layout["area"]]):

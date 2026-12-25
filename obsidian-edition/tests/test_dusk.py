@@ -7,25 +7,13 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areastory  # noqa: E402
+from dsloader import areacheck, areastory  # noqa: E402
 from tests import test_areahooks  # noqa: E402
 from tests.test_areahooks import GAMES, build, ops  # noqa: E402
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas/sl"
-# How far a lane lies from everyone it brings or sends away: a step on it, with the party there, should show
-# nobody coming or going (the game's view is some 18 squares across and 11 down).
-FAR_ACROSS, FAR_DOWN = 12, 9
-
-
 def layout(name):
     return json.loads((LAYOUTS / name).read_bytes())
-
-
-def gated(data):
-    """Each person the lanes bring or send away: in an every encounter with a test, at their square."""
-    names = {name for e in areastory.encounters(data) if e.get("every") and ("if" in e or "unless" in e)
-             for name in areastory.group_names(e["group"])}
-    return [(a["group"], a["at"][0] // 16, a["at"][1] // 16) for a in data["actors"] if a.get("group") in names]
 
 
 class Lanes(unittest.TestCase):
@@ -35,25 +23,28 @@ class Lanes(unittest.TestCase):
         for name in self.MAPS:
             data = layout(name)
             floor = {(x, y) for x, y, v in data["grid"] if v == 0}
-            people = gated(data)
+            people = areacheck.turning(data)
             self.assertTrue(people)
             self.assertIn(data["dusk"]["flag"], data["flags"])
             for x0, y0, w, h in data["dusk"]["lanes"]:
-                cells = {(x, y) for x in range(x0, x0 + w) for y in range(y0, y0 + h)}
-                with self.subTest(map=name, lane=[x0, y0, w, h]):
-                    self.assertTrue(cells & floor)
-                    self.assertEqual([g for g, px, py in people for x, y in cells
-                                      if abs(px - x) < FAR_ACROSS and abs(py - y) < FAR_DOWN], [])
-                    for trigger in data["triggers"]:
-                        tx, ty, tw, th = trigger["rect"]
-                        self.assertFalse({c for c in cells if tx <= c[0] < tx + tw and ty <= c[1] < ty + th})
+                self.assertTrue(floor & {(x, y) for x in range(x0, x0 + w) for y in range(y0, y0 + h)})
+            self.assertEqual(list(areacheck.lane_faults(data)), [])
+
+    def test_check_area_warns_of_a_lane_in_sight_or_on_a_trigger(self):
+        data = layout("tribe-village.json")
+        _, x, y = areacheck.turning(data)[0]
+        rect = data["triggers"][0]["rect"]
+        data["dusk"]["lanes"] = [[x, y + 1, 1, 1], rect]
+        found = [text for text, _ in areacheck.lane_faults(data)]
+        self.assertTrue(any("night lane 1 is in sight" in text for text in found))
+        self.assertTrue(any("night lane 2 lies over trigger 1" in text for text in found))
 
     def test_the_village_cannot_be_crossed_without_a_lane(self):
         """The west lanes, Kivssan's hollow and the fire are each walled off from the others by a lane."""
         data = layout("tribe-village.json")
         floor = {(x, y) for x, y, v in data["grid"] if v == 0}
         lanes = {(x, y) for x0, y0, w, h in data["dusk"]["lanes"] for x in range(x0, x0 + w) for y in range(y0, y0 + h)}
-        where = {g: (x, y) for g, x, y in gated(data)}
+        where = {g: (x, y) for g, x, y in areacheck.turning(data)}
 
         def region(start):
             seen, todo = {start}, [start]
