@@ -121,6 +121,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
   eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
   begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Mended before the release**, from Codex's look at the finished build: a tohr-kreen's feelers no longer come loose from the head as it looks
+  about. Every standing figure of both games was looked through for more of it, and 46 pictures had some: Kalkin's plume, elves' ears, the
+  mace that hangs from a gladiator's hand, and in the party's hands the head of a cahulaks (`idlewhole.py`; #1739).
 - **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
@@ -133,6 +136,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
 - **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
   moves where they stand keeps their place among the figures drawn.
+- **Mended before the release**: a staff or a spear stays whole down to its foot as its bearer shifts their weight. The Silt Runner's and the
+  House Guard's had dots left behind or doubled under the hand. The shift is drawn anew in 94 pictures of both games, by a dot or two in most.
+  The tips of the Shaman's feathers and of the Jaguar Warrior's ear no longer stay up as they nod.
 - **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
 - **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
   Giants, Melantha and the party's half-giants breathe and look one way.

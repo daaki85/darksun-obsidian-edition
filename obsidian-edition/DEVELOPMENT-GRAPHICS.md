@@ -698,7 +698,7 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   the new frames in DOSBox's pictures as places that point back at the standing one: tried, and the next fight stopped Shattered Lands.
 
 Its cost on Dark Sun Recompiled: that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
-`tests/test_idlebreath.py`, `tests/test_shapeshift.py`.
+`tests/test_idlebreath.py`, `tests/test_shapeshift.py`. With the games' files `test_idle.py` looks through every figure of both for a part that came loose.
 
 ### A person's breath
 
@@ -714,6 +714,10 @@ new frame a dot of each column is left out at the neck and one is drawn twice at
 - **What the party carries** is moved whole. `Pictures.build` draws the member without it (`Load`: the bare figure, and with what hangs
   on it), the seams bend only that, and each thing is put back on: a weapon or shield up with the hand (`held`), one that stands on
   the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
+- **Nothing comes loose** (`idlewhole.py`, for the looks and the shift below too): a line a dot thick that crosses the edge of a part
+  that moves came apart there, a feeler in most cases (#1739). The new frames are made of dots that know where they stood, so `whole` finds each
+  part that hangs on nothing now and did in the standing picture, and puts it where it stands beside the same dots again. If those were left
+  out by the seam, they come back. The fire elementals' sparks and the greater water elemental's drops fly on purpose (`idlebeasts.py`).
 - **A new figure** needs nothing for this. Look at it with its frames side by side all the same, for a thin line that crosses
   the whole body has no way round.
 
@@ -738,7 +742,7 @@ both stood. The game has no chance in a script, so the step routine got one:
 - **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
   long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
   dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
-  its blade, also where it crosses a leg: `shafts` finds it by its line and its colours). The party needs no such guess: its frames are made
+  its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
 - **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes

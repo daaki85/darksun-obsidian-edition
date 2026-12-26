@@ -8,6 +8,8 @@ they broke, went or came twice). What the party carries is drawn apart from them
 
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
+from .idlewhole import Places, places, whole
+
 Rows = List[List[Optional[int]]]
 Seam = List[int]  # (a row for each column)
 Point = Tuple[int, int]
@@ -91,7 +93,7 @@ def seam(rows: Rows, about: float, tall: int, up: int, over: Optional[Seam] = No
     return found[::-1]
 
 
-def risen(rows: Rows, waist: Seam, neck: Optional[Seam] = None) -> Rows:
+def risen(rows: Places, waist: Seam, neck: Optional[Seam] = None) -> Places:
     """ROWS with everything over the WAIST a dot higher (the dot there is drawn twice), or, with a NECK, only what is
     below that (the dot there is left out)."""
     made = []
@@ -117,12 +119,12 @@ def breath(rows: Rows, top: int, sole: int, load: Optional[Load] = None) -> List
     body, tall, fists = load.bare if load else rows, sole - top, load.fists if load and load.hands else ()
     waist = seam(body, top + tall * KNEES, tall, 1, fists=fists)
     neck = seam(body, top + tall * NECK, tall, -1, waist, fists)
-    made = [risen(body, waist, neck), risen(body, waist)]
+    made = [risen(places(body), waist, neck), risen(places(body), waist)]
     if load:
         for over, under, pieces in ((load.hung, load.bare, hung(load.hung, load.bare, waist, neck)),
                                     (rows, load.hung, held(rows, load, sole - round(tall * GROUND)))):
-            made = [put(frame, over, under, [(piece, up[n]) for piece, up in pieces], n) for n, frame in enumerate(made)]
-    return made
+            made = [put(frame, places(over), under, [(piece, up[n]) for piece, up in pieces], n) for n, frame in enumerate(made)]
+    return [whole(rows, frame) for frame in made]
 
 
 def stands(rows: Rows) -> Tuple[int, int]:
@@ -174,7 +176,7 @@ def hung(rows: Rows, bare: Rows, waist: Seam, neck: Seam) -> List[Tuple[Set[Poin
     return found
 
 
-def put(figure: Rows, rows: Rows, bare: Rows, pieces: Sequence[Tuple[Set[Point], int]], taller: int) -> Rows:
+def put(figure: Places, rows: Places, bare: Rows, pieces: Sequence[Tuple[Set[Point], int]], taller: int) -> Places:
     """The breathing FIGURE with the PIECES of ROWS that the BARE one carries, each so far up. TALLER: how many rows it has
     over them."""
     frame = [list(row) for row in figure]
