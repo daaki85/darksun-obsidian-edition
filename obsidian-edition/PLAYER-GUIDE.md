@@ -704,8 +704,8 @@ The druid's level picks the beast:
 - **Its gear is safe.** All of it goes into the shape with the druid, so no acid, Detonate or corroding touch can destroy
   a piece while it is a beast, and a beast's own attacks never break a weapon.
 - **Spells already on the druid carry on**, such as Bless, Haste, Strength and Stoneskin. Armor and Barkskin count if
-  they are better than the beast's AC. Erdlu Claw, Animal Affinity, Body Weaponry and Graft Weapon count
-  if they are better than the beast's own attack.
+  they are better than the beast's AC. Graft Weapon counts too, and Erdlu Claw,
+  Animal Affinity and Body Weaponry change the beast's first attack (claw, pincer or a wyvern's bite) if they are better.
 - **A spell that puts a weapon in the hand ends** as the druid changes: Shillelagh, Flame Blade and
   Spiritual Hammer, and in Wake of the Ravager Bramblestaff, Heartseeker, Magma Blade and Rainbow Bow too.
 - With **computer control** on, the druid doesn't change shape by itself.

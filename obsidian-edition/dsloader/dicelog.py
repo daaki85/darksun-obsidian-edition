@@ -822,7 +822,7 @@ class DiceLog:
         self._initiative_at = 0.0
         self._names: Dict[int, str] = {}  # combatant -> name, for effects that end after a fight
         self._last_attacker = ""
-        self._last_natural: Optional[Tuple[int, str]] = None  # (attacker, "claw"): a thri-kreen's last
+        self._last_natural: Optional[Tuple[int, str, int]] = None  # (attacker, "claw", its set): a thri-kreen's last
         self._break_first: Optional[int] = None  # the 0-7 roll of a break check in progress
         self._ability_tries: List[int] = []  # character creation: this ability's 4d4 totals so far
         self._ability_of: Optional[int] = None  # ... and which ability they are for
@@ -1113,6 +1113,7 @@ class DiceLog:
                 kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
             if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY:
                 result, taken = self._shape.ask(self.game, self.tsr_hdr, item & 0xFF, bool(thing))
+                cast = shapeshift.CHANGE_SOUND if taken in (shapeshift.MADE, shapeshift.TURN_OVER) else 0
             elif spellarrows.ARROWS_BY <= item < PICKED_BY:
                 taken = True
                 if self._fighting():
@@ -4331,7 +4332,7 @@ class DiceLog:
         if not weapon and item == -1 and mode is not None and mode <= 1:
             asked = attacker, e.parent_local(game.SETUP_NATURAL_LOCAL), [x.id for x in g.effects() if x.owner == attacker_combatant]
             natural = self._shape.attack(g, *asked) if attacker in self._shape.live else g.natural_attack(*asked)
-        self._last_natural = (attacker, natural[0].split()[-1]) if natural else None
+        self._last_natural = (attacker, natural[0].split()[-1], asked[1]) if natural else None
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
             f" with {natural[0]} ({natural[1]})" if natural else ""
         target = g.combatant_name(target_combatant)
@@ -4734,10 +4735,10 @@ class DiceLog:
                                               g.sheet(g.combatant_creature(e.glob[0])) if weapon
                                               and g.combatant_creature(e.glob[0]) is not None else b"")
         own -= blade
-        natural = self._last_natural[1] if not weapon and self._last_natural \
-            and self._last_natural[0] == attacker else "weapon"  # (a thri-kreen's bite's +1)
+        natural, later = self._last_natural[1:] if not weapon and self._last_natural \
+            and self._last_natural[0] == attacker else ("weapon", 0)  # (a thri-kreen's bite's +1)
         # Body Weaponry's arm on a large target: a broadsword's 1d6+1 for its 2d4 (DSCLOG's SIZE_DICE)
-        body_large = not weapon and (count, sides) == (1, 6) and any(
+        body_large = not weapon and (count, sides) == (1, 6) and not later and any(
             x.owner == e.parent_arg(0x18) and x.id == game.BODY_WEAPONRY_EFFECT for x in g.effects())
         if body_large:
             natural = "Body Weaponry"

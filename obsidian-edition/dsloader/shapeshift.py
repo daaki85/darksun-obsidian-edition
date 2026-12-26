@@ -26,6 +26,7 @@ from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, sh
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
 # The answer to the button (USE_TAKEN, the sequel's SHAPE_TURN): refused; the change made; the druid's turn over with it;
 # or nothing yet, its spell weapons to be ended first and the button asked again (SHAPE_AGAIN)
+CHANGE_SOUND = 83  # Shattered Lands' own, one of those its spells are cast with (Wake's: DSCLOG2's ARROWS_SOUND)
 REFUSED, MADE, TURN_OVER, AGAIN = 0, 1, 2, 3
 # The effects that put a weapon in the hand, which only the game's own routine takes out of it (SHAPE_DISARM's lists).
 BLADES, WAKE_BLADES = {70, 71, 72}, {17, 39, 43, 63, 81, 90, 95}
@@ -210,7 +211,8 @@ class Shape:
                 name = self.live.pop(member)
                 self._heads.pop(member, None)
                 who = gd.creature_name(member)
-                out.append(f"{who} falls and is no longer a {name}" if fighting else
+                fallen = fighting and struct.unpack_from("<h", gd.creature(member), 0)[0] <= 0
+                out.append(f"{who} {'falls and is' if fallen else 'is'} no longer a {name}" if fighting else
                            f"The fight is over, and {who} is no longer a {name}")
             if not fighting and any(gd.guest.read(rows + member * ROW + TIME, 4)):
                 self._write(gd, rows + member * ROW + TIME, bytes(4))

@@ -223,6 +223,16 @@ class ShapeshiftTests(unittest.TestCase):
             self.assertEqual(loader.update(gd, HDR), ["The fight is over, and Taru is no longer a wyvern"])
             self.assertEqual(gd.row(sh.TIME, 4), bytes(4))
 
+    def test_turned_back_in_a_fight(self):
+        """The helper's ways back with the fight still on: a fall, and the party leaving the area."""
+        for wake in (False, True):
+            for hp, line in ((0, "Taru falls and is no longer a wyvern"), (28, "Taru is no longer a wyvern")):
+                gd, shape = self.start(wake)
+                self.ask()
+                struct.pack_into("<h", gd.guest.mem, gd.at, hp)
+                sh.Shape(wake)._undo(gd, HDR, shape.rows(gd, HDR), DRUID)  # (as the helper does)
+                self.assertEqual(shape.update(gd, HDR), [line])
+
     def test_lifebinder(self):
         """A Lifebinder heals a tenth more, and each of its beast's hits does 1 less; an attack it hasn't stays none."""
         for wake in (False, True):

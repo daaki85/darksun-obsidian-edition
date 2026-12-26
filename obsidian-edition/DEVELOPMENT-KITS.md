@@ -661,7 +661,8 @@ routine puts that back. The Loader answers `AGAIN`, the helper ends those effect
 bite is left out by `shape_kreen`.
 
 **STR and DEX.** The beast's are 12, so they neither help nor hurt. The game works the scores out again from the sheet as
-any effect starts or ends, so the sheet has the 12 too, and what a spell adds is put on the druid's kept scores as well (`Shape._scores`).
+any effect starts or ends, so the sheet has the 12 too. As the druid turns back its scores are its own sheet's and what the beast has above 12 then
+(`SHAPE_UNDO`), so a spell cast on the beast stays and one that ended meanwhile is gone.
 
 **What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
 (`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.
