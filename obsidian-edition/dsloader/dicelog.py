@@ -719,7 +719,7 @@ class DiceLog:
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
-        self._shape = shapeshift.Shape()
+        self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self.hit_chance = True  # what the d20 must show to hit the chosen enemy (hitchance.py)
         self.ac_gap: Dict[int, int] = {}  # creature index -> the game's AC for it less attack_ac's, when last attacked
         self.pierced: Dict[int, int] = {}  # combatant -> its wounds from the gythka's piercing hits this fight (MANUAL_PIERCE)
@@ -931,7 +931,7 @@ class DiceLog:
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
-        self._shape = shapeshift.Shape()
+        self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self._targeting.forget()
         # (a game restarted in the same DOSBox has a new DSCLOG at the same header: its lock table
         # written anew, and its T and S counts taken afresh as the start, audit 2026-11-11)
@@ -1101,7 +1101,8 @@ class DiceLog:
                                         self.guest.read(self.tsr_hdr + TSR_USE_WHO, 2))
             it = ring.Items(self.game)
             kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
-            if spellarrows.ARROWS_BY <= item < 0xFFFF and not self._fighting():
+            if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY or \
+                    spellarrows.ARROWS_BY <= item < 0xFFFF and not self._fighting():
                 # (the gate held, DOSBox paused, before anything is moved: then DSCLOG's answer
                 # looked at again. One it gave up waiting for (PICK_WAIT, the game gone its own
                 # way) is dropped, nothing moved and no pocket marked tried)
@@ -1111,8 +1112,7 @@ class DiceLog:
                 it = ring.Items(self.game)  # (the lists read again, held: ring.held)
                 kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
             if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY:
-                result, changed = self._shape.ask(self.game, self.tsr_hdr, item & 0xFF, bool(thing))
-                taken = shapeshift.TURN_OVER if changed else True
+                result, taken = self._shape.ask(self.game, self.tsr_hdr, item & 0xFF, bool(thing))
             elif spellarrows.ARROWS_BY <= item < PICKED_BY:
                 taken = True
                 if self._fighting():
@@ -2803,12 +2803,13 @@ class DiceLog:
     def ability_changes(self) -> List[str]:
         """The party's ability scores going up or down, once a change holds at two looks: a
         spell's or an effect's (Strength, Remove Curse giving back a lowered STR, Raise Dead's
-        point of CON), and the game's own as time passes."""
+        point of CON), and the game's own as time passes. Not a druid's in a beast's shape: those are the beast's."""
         out = []
         quiet = self._creation_quiet("abilities")
         for index in range(game.PARTY_SIZE):
             rec = self.game.creature(index)
-            if len(rec) < game.CREATURE_ABILITIES + len(ABILITIES) or not rec[game.CREATURE_NAME]:
+            if len(rec) < game.CREATURE_ABILITIES + len(ABILITIES) or not rec[game.CREATURE_NAME] \
+                    or index in self._shape.live:
                 self._abilities.pop(index, None)
                 continue
             seen = (self.game.creature_name(index), tuple(rec[game.CREATURE_ABILITIES:game.CREATURE_ABILITIES + len(ABILITIES)]))
@@ -4325,12 +4326,13 @@ class DiceLog:
         weapon = g.weapon(item, item_type)
         # a party thri-kreen with nothing in hand: a claw or its bite, by the set of natural attacks
         # the melee routine is on (its [BP-22h])
-        natural = g.natural_attack(attacker, e.parent_local(game.SETUP_NATURAL_LOCAL),
-                                   [x.id for x in g.effects() if x.owner == attacker_combatant]) \
-            if not weapon and item == -1 and mode is not None and mode <= 1 else None
-        self._last_natural = (attacker, natural[0]) if natural else None
+        natural = None
+        if not weapon and item == -1 and mode is not None and mode <= 1:
+            asked = attacker, e.parent_local(game.SETUP_NATURAL_LOCAL), [x.id for x in g.effects() if x.owner == attacker_combatant]
+            natural = self._shape.attack(g, *asked) if attacker in self._shape.live else g.natural_attack(*asked)
+        self._last_natural = (attacker, natural[0].split()[-1]) if natural else None
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
-            f" with {'its' if natural[0] == 'bite' else 'a'} {natural[0]} ({natural[1]})" if natural else ""
+            f" with {natural[0]} ({natural[1]})" if natural else ""
         target = g.combatant_name(target_combatant)
         # the attack's own arguments: [BP+1Eh] a backstab, [BP+20h] from behind (a missile only as a
         # hidden archer's shot, DSCLOG's MISSILE_REAR: unseen)

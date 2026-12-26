@@ -744,7 +744,7 @@ SHEET_ATTACKS = 0x2A  # the game's attacks a round, in halves (2: 1, 3: 3/2)
 # 1d4 (set 0), and a bite, 1d4+1 (set 2), whatever its class (DSUN.EXE 66BF1h, the dice; 87635h,
 # the attacks a round)
 SHEET_NATURAL_HALVES, SHEET_NATURAL_COUNT, SHEET_NATURAL_SIDES, SHEET_NATURAL_BONUS = 0x2B, 0x2E, 0x31, 0x34
-THRI_KREEN_ATTACKS = {0: "claw", 2: "bite"}
+THRI_KREEN_ATTACKS = {0: "a claw", 2: "its bite"}
 SHEET_XP, SHEET_XP_VALUE, SHEET_MAX_HP = 0x00, 0x04, 0x08  # a monster's sheet holds its XP value at +4
 SHEET_RACE, SHEET_ABILITIES = 0x18, 0x1B
 SHEET_CLASSES, SHEET_LEVELS, SHEET_BASE_AC = 0x21, 0x24, 0x27
@@ -3306,17 +3306,19 @@ class GameData:
         values = list(self.guest.read(at, 6))
         return values if len(values) == 6 and all(3 <= v <= 25 for v in values) else None
 
-    def natural_attack(self, creature: int, natural_set: Optional[int],
-                       effects: Sequence[int] = ()) -> Optional[Tuple[str, str]]:
+    def natural_attack(self, creature: int, natural_set: Optional[int], effects: Sequence[int] = (),
+                       beast: Optional[Dict[int, str]] = None) -> Optional[Tuple[str, str]]:
         """A party thri-kreen's natural attack in set NATURAL_SET (the melee routine's [BP-22h]): its
         name (THRI_KREEN_ATTACKS) and dice ("1d4+1"), or None. The sheet's dice, and for the first
         set (the claws) as the routine giving them has them (7B66Ch) with the creature's EFFECTS:
         Erdlu Claw's 1d6+1 where that's better on average (DSCLOG's NS_CLAW), then Body Weaponry's
-        2d4, or else Animal Affinity's at least 1d10, the bonus kept."""
-        if not 0 <= creature < PARTY_SIZE or natural_set not in THRI_KREEN_ATTACKS:
+        2d4, or else Animal Affinity's at least 1d10, the bonus kept. BEAST: the attacks' names of a druid changed into one
+        (shapeshift), whose first those two only better."""
+        names = THRI_KREEN_ATTACKS if beast is None else beast
+        if not 0 <= creature < PARTY_SIZE or natural_set not in names:
             return None
         sheet = self.sheet(creature)
-        if len(sheet) < SHEET_SIZE or sheet[SHEET_RACE] != THRI_KREEN:
+        if len(sheet) < SHEET_SIZE or beast is None and sheet[SHEET_RACE] != THRI_KREEN:
             return None
         count, sides = sheet[SHEET_NATURAL_COUNT + natural_set], sheet[SHEET_NATURAL_SIDES + natural_set]
         bonus = struct.unpack_from("b", sheet, SHEET_NATURAL_BONUS + natural_set)[0]
@@ -3325,11 +3327,13 @@ class GameData:
         if natural_set == 0:
             if self.rules & RULE_NEW_SPELLS and CLAW_EFFECT in effects and count * (sides + 1) + 2 * bonus < 9:
                 count, sides, bonus = 1, 6, 1
-            if BODY_WEAPONRY_EFFECT in effects:
+            if beast is not None and count * (sides + 1) + 2 * bonus >= 10:
+                pass
+            elif BODY_WEAPONRY_EFFECT in effects:
                 count, sides = 2, 4
             elif AFFINITY_EFFECT in effects:
                 count, sides = max(count, 1), max(sides, 10)
-        return THRI_KREEN_ATTACKS[natural_set], f"{count}d{sides}" + (f"{bonus:+d}" if bonus else "")
+        return names[natural_set], f"{count}d{sides}" + (f"{bonus:+d}" if bonus else "")
 
     def race_adjustment(self, race: int, ability: int) -> int:
         if not 0 < race < 16 or not 0 <= ability < 6:
