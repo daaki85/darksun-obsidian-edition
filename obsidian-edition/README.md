@@ -236,7 +236,7 @@ sources of the four small DOS programs in `dos` ([DEVELOPMENT.md](https://github
 ### Every time you play
 
 1. Double-click **`Start Obsidian Edition.bat`** in that folder. The Loader
-   opens on its own.
+   opens, with a **Start here** panel that says what to press and whether both games are found.
 2. On its **Options** tab, pick what you want: the new content, a few rules,
    how much the combat log says and so on. The defaults are a good start (see [The Loader's
    window](LOADER.md#the-loaders-window) and [Rule changes](FEATURES.md#rule-changes);
