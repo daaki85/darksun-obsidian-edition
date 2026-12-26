@@ -1723,11 +1723,16 @@ def _write_lock() -> None:
     write_lock(_HELD["fd"], text)
 
 
-def unrecorded(path: str) -> None:
-    """The player told, once the start is through, that the game that runs isn't in the lock file PATH."""
+def record(path: str, write: Callable[[], None]) -> None:
+    """The game that runs put in the held lock file PATH by WRITE. Where that fails its mark stays, and the player is
+    told once the start is through (unless a later try goes well)."""
     line = unrecorded_line(path)
-    if line not in RECOVERED:
-        RECOVERED.append(line)
+    try:
+        write()
+        RECOVERED[:] = [said for said in RECOVERED if said != line]
+    except OSError:
+        if line not in RECOVERED:
+            RECOVERED.append(line)
 
 
 def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> None:
@@ -1740,10 +1745,7 @@ def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> Non
         _HELD["memory"] = memory
         _HELD["folder"] = os.path.abspath(folder) if folder else ""
         _HELD["unsure"] = False  # (this Loader knows the game now, whatever its file says)
-        try:
-            _write_lock()
-        except OSError:
-            unrecorded(str(_HELD["path"]))
+        record(str(_HELD["path"]), _write_lock)
 
 
 def release_game() -> None:

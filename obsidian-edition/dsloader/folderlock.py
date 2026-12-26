@@ -217,10 +217,7 @@ def note(pid: int, program: str) -> None:
     for path, held in _HELD.items():
         held["game"] = {"pid": pid, "began": _began(pid), "program": os.path.basename(os.path.realpath(program)) if program else ""}
         held["unsure"] = False  # (this Loader knows the game now, whatever the file says)
-        try:
-            _write(path)
-        except OSError:
-            launch.unrecorded(path)
+        launch.record(path, lambda: _write(path))
 
 
 def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
