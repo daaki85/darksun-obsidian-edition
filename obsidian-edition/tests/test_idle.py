@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import beastforms, gff, icons, idle, launch, ravager, sprites
+from dsloader import beastforms, gff, icons, idle, idlerounds, launch, ravager, sprites
 from dsloader.files import find_file
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -58,15 +58,19 @@ class Scripts(unittest.TestCase):
         for facing in (idle.AWAY, idle.EAST, idle.TOWARD, idle.WEST):
             loop = idle.sequence(self.slots, self.made, facing)
             self.assertEqual(len(loop), 1)  # (every step of it is an end step, for a blow that waits for the figure)
-            at, frames = loop[0], []
-            while not self.made[at][2] & idle.JUMP:
-                self.assertEqual(self.made[at][2] & (idle.END | idle.IDLE), idle.END | idle.IDLE)
-                self.assertEqual(bool(self.made[at][2] & idle.MIRROR), facing == idle.WEST)
-                self.assertLess(self.made[at][0], idle.frame_count(self.picture))
-                frames.append(self.made[at][0])
-                at += 1
-            self.assertEqual((self.made[at][0], len(frames)), (loop[0], 4))
-            self.assertEqual(frames[1], frames[3])
+            rounds, at = [], loop[0]
+            self.assertTrue(self.made[at + 1][2] & idle.JUMP)  # (a moment's stand, and then one of four rounds)
+            for at in range(loop[0] + 2, loop[0] + 34, 8):
+                frames = []
+                while not self.made[at][2] & idle.JUMP:
+                    self.assertEqual(self.made[at][2] & (idle.END | idle.IDLE), idle.END | idle.IDLE)
+                    self.assertEqual(bool(self.made[at][2] & idle.MIRROR), facing == idle.WEST)
+                    self.assertLess(self.made[at][0], idle.frame_count(self.picture))
+                    frames.append((self.made[at][0], self.made[at][1]))
+                    at += 1
+                self.assertEqual(self.made[at][0], loop[0] + 2)
+                rounds.append(tuple(frames))
+            self.assertEqual(len(set(rounds)), 4)
 
     def test_a_walk_and_a_blow_end_in_the_stance(self):
         for slot in (17, 19):
@@ -162,13 +166,14 @@ class Saved(unittest.TestCase):
         ours, count = idle.steps(self.script), idle.frame_count(picture())
         for wake, number in ((True, 7000), (False, idle.SCRIPTS + 7000), (False, 174)):
             waker = self.waker(wake, {("SCMD", number): person(), ("BMP ", 7000): picture()})
-            new = [(n, s[0]) for n, s in enumerate(ours) if s[2] & idle.IDLE and s[0] >= count]
-            self.assertEqual(len(new), 12)  # (three a side)
+            new = {(idle.facing(ours, n), s[0]): n for n, s in enumerate(ours) if s[2] & idle.IDLE and s[0] >= count}
+            new = [(step, frame) for (_, frame), step in new.items()]
+            self.assertEqual(len(new), 8)  # (half a breath and a full one, on each side)
             for n, (step, frame) in enumerate(new):
                 where, _ = self.figure(waker, n, -number, step)
                 self.memory[where + waker.FRAME + wake] = frame
             standing, _ = self.figure(waker, 20, -number, 2)
-            self.assertEqual(waker.update(), 12)
+            self.assertEqual(waker.update(), len(new))
             things, size, at, _, _ = waker.PLACES[wake]
             for n, (step, _) in enumerate(new):
                 where = self.DS * 16 + things + n * size
@@ -240,6 +245,44 @@ class Copies(unittest.TestCase):
                     self.assertGreaterEqual(frames, idle.frame_count(still["BMP ", picture]), (wake, picture))
             self.assertGreater(moving, 150)
             self.assertFalse(any(objects["BMP ", n] != still["BMP ", n] for n in idle.STILL[wake] if ("BMP ", n) in still))
+
+    def test_nobody_is_left_standing(self):
+        """Each figure whose stances can move at all does: one whose script grew past what a step can count stood still, and
+        nothing said so."""
+        for wake in (False, True):
+            objects, still, able = self.copies[wake, True], self.copies[wake, False], set()
+            drawn = {struct.unpack_from("<H", d, 12)[0]: struct.unpack_from("<H", d, 14)[0] for (kind, _), d in sorted(still.items())
+                     if kind == "OJFF" and len(d) >= 16}
+            for figure in (*idle.beasts(still, wake), *idle.people(still, wake)):
+                number = figure.wake if wake else figure.sl
+                script = still.get(("SCMD", number if wake else drawn.get(number)))
+                if script and ("BMP ", number) in still:
+                    try:
+                        _, places, loops = figure.move(still["BMP ", number], script)
+                        idle.stances(script, places, loops, 0)
+                    except (ValueError, IndexError, struct.error):
+                        continue  # (a spell's light, which moves already)
+                    able.add(number)
+            moving = {n for (kind, n), data in objects.items() if kind == "SCMD" and any(s[2] & idle.IDLE for s in idle.steps(data))}
+            shown = {struct.unpack_from("<H", d, 12)[0] for (kind, _), d in objects.items()
+                     if kind == "OJFF" and len(d) >= 16 and struct.unpack_from("<H", d, 12 if wake else 14)[0] in moving}
+            self.assertGreater(len(able), 100)
+            self.assertEqual(able - moving - shown, set(), wake)
+
+    def test_chance_goes_to_steps_that_are_there(self):
+        """And no wait of a figure at rest is one the game counts ten times (above 99)."""
+        for wake in (False, True):
+            chances = 0
+            for (kind, number), data in self.copies[wake, True].items():
+                made = idle.steps(data) if kind == "SCMD" else []
+                for at, s in enumerate(made):
+                    if s[2] & idle.IDLE:
+                        self.assertLessEqual(s[1], idlerounds.LONGEST, (wake, number, at))
+                    bits = s[idlerounds.CHANCE] if s[2] & idle.JUMP else 0
+                    chances += bool(bits)
+                    for more in {n & bits for n in range(bits + 1)} if bits else ():
+                        self.assertFalse(made[s[0] + more][2] & idle.JUMP, (wake, number, at))
+            self.assertGreater(chances, 1000)
 
     def test_a_maps_own_people_move_too(self):
         """areas.install adds a map's people to a copy already gone over, and has it gone over again."""

@@ -287,14 +287,15 @@ def trimmed(rows: sg.Rows, pad: int, layer: int, combat: bool, frame: int) -> sg
 
 
 def capacity(frames: List[sg.Rows], layer: int, combat: bool, breath: Sequence[int] = ()) -> int:
-    """The room for any outfit and weapons on LAYER's frames: ROOM times the plain picture's size (with the two
-    frames more for each standing one in BREATH: Pictures.breath)."""
+    """The room for any outfit and weapons on LAYER's frames: ROOM times the plain picture's size (with the frames
+    more that those standing in BREATH go on with: Pictures.breath)."""
     kept = []
     for f, rows in enumerate(frames if combat else list(frames) + frames[:1]):  # (partyweapons.STANDING)
         pad = max(partyweapons.room(layer, combat, f))
         kept.append(trimmed(sg.padded(rows, pad), pad, layer, combat, f))
-    if not combat:
-        kept += [kept[f] + kept[f][-1:] for f in breath for _ in range(2)]
+    if not combat and breath:
+        from . import idle
+        kept += idle.standing([kept[f] for f in breath], [len(kept[f]) for f in breath])
     return int(len(encode_frames(kept)) * ROOM)
 
 
@@ -444,8 +445,8 @@ class Pictures:
             if only is None:
                 out.append(out[0])
                 from . import idle
-                for f in self.breath:
-                    out += idle.breath(out[f], len(frames[0 if f == partyweapons.STANDING else f]))
+                out += idle.standing([out[f] for f in self.breath],
+                                     [len(frames[0 if f == partyweapons.STANDING else f]) for f in self.breath])
             out[0] = out[0][standing - small:]
         return encode_frames(out)
 

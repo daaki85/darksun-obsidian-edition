@@ -615,9 +615,9 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   other figures. The sequel's scripts are each one picture's already.
 - **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). People get two
   new frames for each side they stand on, made from the standing one (`risen`): the row over the knees twice, so that chest, arms
-  and head stand a pixel higher, then the neck. A tall person's staff rises with them. Each picture has a pace of its own, or a crowd
-  breathes as one. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
+  and head stand a pixel higher, then the neck. A tall person's staff rises with them. Three more are for what else a person does (below). `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
+- **What comes next** as a figure stands is picked by chance (`idlerounds.py`): below.
 - **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.breath`), and the room kept
   for each picture grows by them.
@@ -633,6 +633,33 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 
 Its cost on Dark Sun Recompiled: that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
 `tests/test_shapeshift.py`.
+
+### What comes next is left to chance
+
+Everyone comes to rest at the same moment as a place is entered, so two with one picture went round their loop in step for good, as long as
+both stood. The game has no chance in a script, so the step routine got one:
+
+- **The choice** (`stepper.asm`'s `chosen`): a jump's last byte is 0 in every script of both games. In ours it says which bits of the goal are
+  left open: the routine takes the high byte of (the game's clock times the figure's place in the map's list), keeps those bits and adds them to the
+  goal. The goal must be a step that is drawn: a jump it lands on isn't followed. As even as true chance in a simulation, with the figures' own places.
+- **The room** for it came from the routine's end, which finds whether the figure is in view: written shorter, with one check called
+  twice. `tests/test_idlestepper.py` runs the games' and ours on the same random figures.
+- **A stance** (`laid`) is a stand of half a second, a jump, and four rooms of eight steps: a round of up to seven and a jump to any of the
+  four. The first jump also goes partway into a round (its first four steps), so that those who arrive together begin at one of sixteen
+  places; the later ones to a round's first or second step (`Rounds.late`). A loop with one rest is played with four lengths of
+  it (`varied`); one with none (a flight, flames) only begins at another place.
+- **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
+  (`TooLong`). Without that, Wake's giants stood still.
+- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
+  long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+  dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
+  its blade, also where it crosses a leg: `shafts` finds it by its line and its colours). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
+  `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
+- **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes
+  by how far along the limb it is. Limbs a dot thick (a spider's legs) break into notches however they are bent: leave them.
+- **Look at them as silhouettes first, and have somebody look who doesn't know which version is which**: that found the bent spears,
+  a seam through the Sand Howler's teeth and the giants that stood still. Played: [log](../playtest/logs/2026-12-26-varied-idle-movements.md).
+  Tests: `tests/test_idlerounds.py`, `tests/test_idlecrowds.py`, `tests/test_idlestepper.py`.
 
 ### Creatures with a movement of their own
 
