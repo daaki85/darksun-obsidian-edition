@@ -2949,7 +2949,7 @@
     [null,[400,912,0,14,-102]], [null,[432,896,0,14,-205]], [null,[464,912,0,14,-190]],
     [null,[608,1152,0,14,-284]], [null,[992,624,0,14,-107]], [null,[1008,752,0,14,-106]],
     [null,[1088,1280,0,14,{"art":"grey-isles/citlali","base":118}]],
-    [null,[1104,1280,0,14,{"art":"grey-isles/citlali","base":118}]], [null,[1200,1264,0,14,-296]],
+    [null,[1104,1280,0,14,{"art":"grey-isles/citlali","base":118}]], [null,[1296,1264,0,14,-296]],
     [null,[1152,1264,0,14,-206]], [null,[1184,1248,0,14,-206]], [null,[1008,1392,0,14,-206]],
     [null,[1040,1392,0,14,-206]], [null,[1008,1424,0,14,-110]], [null,[1056,1424,0,14,-110]],
     [null,[1160,1256,0,8,{"art":"grey-isles/silk-stall"}]], [null,[1176,1260,0,8,{"art":"grey-isles/crate"}]],
@@ -3344,7 +3344,7 @@
                   "text": "We were only paid for the silk trader. You should have stayed in the tavern!"
                 }
               },
-              {"spawn": {"group": "Silk killer 1", "at": [[75, 79]], "side": "foe"}},
+              {"spawn": {"group": "Silk killer 1", "at": [[81, 79]], "side": "foe"}},
               {"spawn": {"group": "Silk killer 2", "at": [[72, 79]], "side": "foe"}},
               {"spawn": {"group": "Silk killer 3", "at": [[74, 78]], "side": "foe"}},
               {"spawn": {"group": "Silk killer 4", "at": [[63, 87]], "side": "foe"}},
@@ -3370,7 +3370,7 @@
                 "when": {
                   "if": {"gone": "Silk killer 1"},
                   "unless": "Killer 1 dead",
-                  "actions": [{"spawn": {"group": "Silk killer 1", "at": [[75, 79]], "side": "foe"}}]
+                  "actions": [{"spawn": {"group": "Silk killer 1", "at": [[81, 79]], "side": "foe"}}]
                 }
               },
               {
@@ -13435,7 +13435,7 @@
       ]
     },
     {
-      "at": [1200, 1264, 296],
+      "at": [1296, 1264, 296],
       "mood": "peaceful",
       "group": "Silk killer 1",
       "sheet": {
