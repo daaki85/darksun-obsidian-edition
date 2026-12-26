@@ -826,6 +826,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
 | [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
+| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 
 ## files/
 
@@ -1024,3 +1025,7 @@ schedules and diffs a log made or used.
 | [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
 | [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |
 | [2026-12-26-idle-figures-insave.py](files/2026-12-26-idle-figures-insave.py) | [The same](2026-12-26-idle-figures.md): the figures in a saved game, their script, step and frame |
+| [2026-12-26-whole-map-drive.py](files/2026-12-26-whole-map-drive.py) | [The whole map](2026-12-26-whole-map.md): clicks the area editor's real windows with `xdotool` and writes down every message box; the other three use it |
+| [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
+| [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
+| [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |

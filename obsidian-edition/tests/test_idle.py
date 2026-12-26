@@ -245,7 +245,7 @@ class Copies(unittest.TestCase):
         """areas.install adds a map's people to a copy already gone over, and has it gone over again."""
         for wake in (False, True):
             objects = dict(self.copies[wake, True])
-            self.assertEqual(idle.chunks(objects, wake), {})
+            self.assertEqual(idle.again(objects, wake), {})
             stock = self.copies[wake, False]
             who = next(p for p in idle.people(stock, wake) if (p.wake if wake else p.sl) not in idle.LARGE[wake])
             theirs = stock["OJFF", next(n for (k, n), d in stock.items() if k == "OJFF" and len(d) >= 16
@@ -253,11 +253,23 @@ class Copies(unittest.TestCase):
             script = who.wake if wake else struct.unpack_from("<H", theirs, 14)[0]
             objects.update({("OJFF", 9990): theirs[:12] + struct.pack("<HH", 9990, 9990) + theirs[16:],
                             ("BMP ", 9990): stock["BMP ", who.wake if wake else who.sl], ("SCMD", 9990): stock["SCMD", script]})
-            objects.update(idle.chunks(objects, wake))
+            objects.update(idle.again(objects, wake))
             number = 9990 if wake else struct.unpack_from("<H", objects["OJFF", 9990], 14)[0]
             made = [s for s in idle.steps(objects["SCMD", number]) if s[2] & idle.IDLE]
             self.assertTrue(made)
             self.assertLess(max(s[0] for s in made), idle.frame_count(objects["BMP ", 9990]))
+
+    def test_a_map_brings_a_copy_no_more_than_its_own_people_need(self):
+        """In DOSBox's copy a number for the script of the map's own man; in a file that was not gone over, nothing."""
+        with open(find_file(SL, icons.OBJECTS_FILE), "rb") as f:
+            stock = gff.read_gff(f.read())
+        held = self.copies[False, False]
+        number = next(p.sl for p in idle.people(held, False) if ("SCMD", idle.SCRIPTS + p.sl) in held and p.sl not in idle.LARGE[False])
+        man = next(d for (k, _), d in held.items() if k == "OJFF" and len(d) >= 16 and struct.unpack_from("<H", d, 12)[0] == number)
+        theirs = {("OJFF", 9990): man[:12] + struct.pack("<H", 9990) + man[14:], ("BMP ", 9990): held["BMP ", number]}
+        self.assertEqual(set(idle.again({**held, **theirs}, False)), {("SCMD", idle.SCRIPTS + 9990)})
+        self.assertEqual(idle.again({**stock, **theirs}, False), {})
+        self.assertEqual(idle.again(self.copies[True, False], True), {})
 
     def test_the_party_breathes_dressed_or_not(self):
         for wake in (False, True):
