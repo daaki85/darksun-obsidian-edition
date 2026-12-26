@@ -91,6 +91,25 @@ Releases, newest first (2.20.0 and older in the archive):
   they do. DSCLOG's segment has 1,040 bytes past its margin (0 before), DSCLOG2's 912 (112 before), for 2 and 4 paragraphs of
   upper memory. DSCLOG's tail code calls a routine of the segment through the new macro `SEG_NEAR`. No hook number taken.
 
+**With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
+
+- **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
+  and autosaves picked their slot by the other copy's saves (two quick saves in a row, the second over the first), F9 chose no
+  row or the wrong one, and the world map showed the other copy's visited places. The Loader now keeps the folder the game was
+  started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
+  same could happen only to a Loader opened again, another folder chosen since, with the game still running.
+
+**Wake of the Ravager with no Shattered Lands on the computer** (branch `claude/running-game-folder`)
+
+- **Fixed**: the combat log was an empty box, and no names showed over the map or with Alt held: the letters were read from
+  Shattered Lands' folder alone. They come from Wake's own files now (the same letters).
+- **Fixed**: Ar'Anda's Shadowseeker, and the short sword, great axe, pick, polearm, cahulaks, staff sling or obsidian mace a new
+  character starts with, had no picture in the inventory. Saved games show them too (`ravgear.HANDED`).
+- **Fixed**: a seller met in such a game is no longer marked as stocked with the mod's new items when there were none to give,
+  so the shops fill once Shattered Lands' folder is set.
+- **Fixed** (every player of Wake): the Journal names the woman of the opening talk Bakula, as the game does later. It said
+  "Kael / Acar's servant" or "Draxan"; talks already written down are put right as well.
+
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
 - **Changed**: the parties that reach them had little to fear, so both have about twice the book's hit dice, with the CON, DEX, THAC0,
@@ -100,6 +119,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: the kanks' bite can paralyse, with a saving throw (the thri-kreen's bite, which both games give that race from 5th level;
   for the soldier kank's poison, Terrors of the Desert p. 56). A jaguar rakes with its hind claws, two blows of 1d4+1.
 - **Dev**: a profile in `islesrules` may have three sets of attacks ([played](playtest/logs/2026-12-25-stronger-animals.md)).
+
+**Wyverns move 24** (Shattered Lands, branch `claude/wyvern-speed`, Daaki's ask)
+
+- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Darkhold's and the Curse
+  Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
+- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`).
 
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 

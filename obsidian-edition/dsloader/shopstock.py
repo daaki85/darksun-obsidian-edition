@@ -48,7 +48,9 @@ def seller_items(objects: gff.Chunks, sellers: Sequence[int] = SELLERS) -> Dict[
         mine_here = [r.data for r in recs
                      if r.kind == dataitems.ITEM and len(r.data) >= 2 and picture(r.data) in mine]
         # the sequel's own placed last: a full pack in a saved game keeps the new spells' books before them
-        out[obj] = sorted(mine_here, key=lambda d: picture(d) in own)
+        # (none here: a copy made without Shattered Lands' folder. The seller left out, so not marked as stocked)
+        if mine_here:
+            out[obj] = sorted(mine_here, key=lambda d: picture(d) in own)
     return out
 
 

@@ -629,20 +629,38 @@ class ManualMonsterTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", out[("RDFF", 122)], c + 0x16)[0], 39)
 
     def test_real_objects(self):
-        """In the game's SEGOBJEX (DSUN_OBJECTS), all five records are the game's: each changed."""
+        """In the game's SEGOBJEX (DSUN_OBJECTS), all seven records are the game's: each changed."""
         path = os.environ.get("DSUN_OBJECTS") or "/tmp/playtest/inst/SEGOBJEX.GFF"
         if not os.path.exists(path):
             self.skipTest("no SEGOBJEX.GFF")
         from dsloader import gff, monsters
         with open(path, "rb") as f:
             chunks = gff.read_gff(f.read())
-        self.assertEqual(sorted(monsters.object_chunks(chunks)), [("RDFF", n) for n in (60, 65, 99, 122, 243)])
+        self.assertEqual(sorted(monsters.object_chunks(chunks)), [("RDFF", n) for n in (60, 65, 99, 122, 160, 243, 260)])
 
-    def test_mend(self):
-        """A running game's Tari made the manual's with the switch, and back without it; one neither
-        way (its THAC0 changed) left."""
+    def test_wyverns_move_24(self):
+        """A wyvern moves 24, its base movement too: in the copy of SEGOBJEX, and in a saved game with the switch
+        on or off. One Slowed or Hasted (its movement neither 6 nor 24) is left for a later pass."""
         from dsloader import monsters
+        c, s = monsters.RDFF_CREATURE, monsters.RDFF_SHEET
+        stock = bytearray(self.record(b"Wyvern", 13))
+        stock[c + monsters.MOVE] = stock[s + monsters.BASE_MOVE] = 6
+        out = monsters.object_chunks({("RDFF", 160): bytes(stock), ("RDFF", 260): bytes(stock)})
+        self.assertEqual(sorted(out), [("RDFF", 160), ("RDFF", 260)])
+        for made in out.values():
+            self.assertEqual((made[c + monsters.MOVE], made[s + monsters.BASE_MOVE]), (24, 24))
+        for manual in (True, False):
+            for move, base, after in ((6, 6, (24, 24)), (24, 24, (24, 24)), (12, 6, (12, 6))):
+                with self.subTest(manual=manual, move=move):
+                    gd = self.saved_game("Wyvern", 13, {5: 9})
+                    creature, sheet = 0x20000 + 5 * game.CREATURE_SIZE, 0x30000 + 9 * game.SHEET_SIZE
+                    gd.guest.write(creature + monsters.MOVE, bytes((move,)))
+                    gd.guest.write(sheet + monsters.BASE_MOVE, bytes((base,)))
+                    self.assertEqual(len(monsters.mend(gd, manual)), int((move, base) == (6, 6)))
+                    self.assertEqual((gd.guest.mem[creature + monsters.MOVE], gd.guest.mem[sheet + monsters.BASE_MOVE]), after)
 
+    def saved_game(self, name, race, placed):
+        """A running game with creatures called NAME of RACE on its map: PLACED, each one's index and its sheet's."""
         class Guest:
             def __init__(self):
                 self.mem = bytearray(0x100000)
@@ -660,24 +678,32 @@ class ManualMonsterTests(unittest.TestCase):
                 self.guest = Guest()
                 struct.pack_into("<HH", self.guest.mem, 0x10000 + game.CREATURES_PTR, 0, 0x2000)
                 struct.pack_into("<HH", self.guest.mem, 0x10000 + game.SHEETS_PTR, 0, 0x3000)
+                for index, sheet in placed.items():
+                    at = 0x20000 + index * game.CREATURE_SIZE
+                    self.guest.write(at + game.CREATURE_NAME, name.encode() + b"\0")
+                    self.guest.write(at + game.CREATURE_SHEET_INDEX, struct.pack("<H", sheet))
+                    self.guest.write(0x30000 + sheet * game.SHEET_SIZE + game.SHEET_RACE, bytes((race,)))
 
             def combatants(self):
-                return {20: 5, 21: 6}
+                return {20 + n: index for n, index in enumerate(placed)}
 
             def creatures(self, n):
                 return self.guest.read(0x20000, n * game.CREATURE_SIZE)
 
             def creature_name(self, i):
-                return "Tari"
+                return name
 
-        gd = Gd()
+        return Gd()
+
+    def test_mend(self):
+        """A running game's Tari made the manual's with the switch, and back without it; one neither
+        way (its THAC0 changed) left."""
+        from dsloader import monsters
+
+        gd = self.saved_game("Tari", 1, {5: 9, 6: 10})
         for index, sheet, thac0 in ((5, 9, 18), (6, 10, 15)):
-            at = 0x20000 + index * game.CREATURE_SIZE
-            gd.guest.write(at + game.CREATURE_NAME, b"Tari\0")
-            gd.guest.write(at + game.CREATURE_SHEET_INDEX, struct.pack("<H", sheet))
-            gd.guest.write(at + 0x1F, bytes((thac0,)))
+            gd.guest.write(0x20000 + index * game.CREATURE_SIZE + 0x1F, bytes((thac0,)))
             s = 0x30000 + sheet * game.SHEET_SIZE
-            gd.guest.write(s + 0x18, bytes((1,)))
             gd.guest.write(s + 0x24, bytes((2,)))
             gd.guest.write(s + 0x27, bytes((10,)))
             gd.guest.write(s + 0x31, bytes((2,)))

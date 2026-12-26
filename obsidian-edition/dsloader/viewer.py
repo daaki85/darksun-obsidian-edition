@@ -177,7 +177,7 @@ class Viewer:
         row.bind("<Configure>", lambda _e: self._wrap_top(), add="+")
         self.status = self.banner.status
         self.connection_light = self.banner.light
-        self.banner.use_game_font(self.art.font)
+        self.banner.use_game_font(dicelog._game_font(None))
         # the manual (manual/index.html, beside the Loader) in the browser
         ttk.Button(top, text="Help", command=self.open_guide).pack(side="right", padx=(4, 0))
         ttk.Button(top, text="Reconnect", command=self.reconnect).pack(side="right")
@@ -962,7 +962,9 @@ class Viewer:
     def _saves_game_dir(self) -> Optional[str]:
         """Shattered Lands' folder, for its saves (not Wake of the Ravager's: _wotr_saves_dir)."""
         from . import ravager
-        game_dir = self._game_dir if self._game_dir and not ravager.is_wotr_dir(self._game_dir) else launch.find_game_dir()
+        game_dir = self._game_dir
+        if not game_dir or ravager.is_wotr_dir(game_dir):
+            game_dir = launch.running_dir(False) or launch.find_game_dir()
         if game_dir is None:
             messagebox.showinfo("Saves", "The Loader hasn't found the game yet: start it once from the Loader.",
                                 parent=self.root)
@@ -1680,7 +1682,7 @@ class Viewer:
         self._saves_due = now + SAVES_EVERY
         from . import ravager
         made = []
-        game_dir = self._game_dir or launch.load_settings().get("game_dir")
+        game_dir = self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
                 made += namedsaves.sync(game_dir, overlay=launch.saves_overlay())
