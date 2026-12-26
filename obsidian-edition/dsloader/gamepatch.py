@@ -147,7 +147,6 @@ NS_WALL = NS_IMAGE + 20  # (the computer's cast: a wall across the line of fire)
 SHOP_SHINE = NS_IMAGE + 21  # (the wait for an event: a shop's magic items' shine turned, as on the map)
 SHOP_LOOP = NS_IMAGE + 22  # (... and a shop's own event loop)
 DET_ITEM = NS_IMAGE + 23  # (Detonate's blast on an item: the check recorded for the dice log)
-WANDER_DMG = NS_IMAGE + 24  # (a spell's damage: a Wanderer guarded from fire and cold, halving it)
 REQ_SITE = NS_IMAGE + 25  # (a script's REQUEST: recorded for the dice log)
 AIM_SITE = NS_IMAGE + 26  # (a spell cast with a click, refused: why, recorded for the dice log)
 AMULET_SITE = NS_IMAGE + 27  # (a creature's magic resistance: the Amulet of Magic Resistance's 15% added)
@@ -1308,9 +1307,6 @@ PATCHES = (
     # Detonate's blast on an item (7AAEBh) left nothing in the dice log: "mov dx,0Fh / sub dx,ax",
     # the number its d20 must be under (DSCLOG's DET_ITEM: the check recorded, the game's rule kept)
     Patch("detonate_item", 0x7AB95, bytes.fromhex("ba0f002bd0"), _site(DET_ITEM, 5)),
-    # ... and the kinds of a spell's damage a creature is guarded from, which halves a spell all of
-    # those kinds (DSCLOG's WANDER_DMG: a Wanderer's fire and cold, as Resist Fire and Resist Cold)
-    Patch("wanderer_damage", 0x7B56F, bytes.fromhex("857e0c"), _site(WANDER_DMG, 3)),
     # Dual-classing (the Loader's rule "dual_class", RULE_DUAL_CLASS; each site does the game's compare
     # with it off: DSCLOG's DUAL_LEVEL, DUAL_PRIMES): the level DUAL needs, "cmp byte [es:bx+24h],2" in
     # the two portrait menus (70CE4h, 70F03h) and the DUAL window's class test (86F58h), 3 with the

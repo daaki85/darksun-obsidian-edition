@@ -5582,7 +5582,7 @@ KIT_HEALER   equ 6
 KIT_CRUSADER equ 7
 KIT_GROVE_WARDEN equ 9
 KIT_LIFEBINDER equ 10
-KIT_WANDERER equ 11
+KIT_SHAPESHIFTER equ 11         ; (the Wanderer's number till 2.21: a Wanderer in an older save is a Shapeshifter)
 KIT_MYRMIDON equ 13
 KIT_SENTINEL equ 14
 KIT_RAVAGER  equ 15
@@ -6863,7 +6863,7 @@ cr_is:
 
 ; KIT_AC: AX (the AC the game's AC routine has for its creature, whose thing is its [BP+6]) with
 ; the creature's kit's (kits.ac): a Ravager's base AC by its level (RAVAGER_AC) where it is better
-; than its sheet's (+27h), its armour improving it as before; a Wanderer's 1 worse; a Sentinel's 2
+; than its sheet's (+27h), its armour improving it as before; a Sentinel's 2
 ; better with a shield in a hand, an Arena Champion's 1; a Grove Warden's 1 better for every 3 druid levels. DS the game's;
 ; a Wild Fury fighting wild (KIT_WILD's bit N, whatever its check) 3 worse, no worse than 10.
 ; others kept.
@@ -6894,19 +6894,14 @@ kit_ac:
 .sheet: call creature_sheet     ; (each of its kits' awake: a human may have two or three)
         call kit_is_b           ; (a Battle Dancer's dance: 1 better, or 1 worse, KIT_DANCE)
         db KIT_BATTLE_DANCER
-        jne .wanderer
+        jne .ravager
         cmp ax, 3
-        ja .wanderer
+        ja .ravager
         push si
         mov si, ax
         movsx si, byte [cs:si + kit_dance]
         sub cx, si
         pop si
-.wanderer:
-        call kit_is_b
-        db KIT_WANDERER
-        jne .ravager
-        inc cx
 .ravager:
         call kit_is_b
         db KIT_RAVAGER
@@ -10198,11 +10193,10 @@ probe_ranger_cast:
 
 ; KIT_SAVE: SI (a saving throw's modifiers) with the kit's of the one saving (thing DI) against
 ; spell AX: a Sentinel's -1 against a wizard's or priest's spell (0-137, not a psionic power or a
-; monster's), a Myrmidon's -4 against a charm (KIT_CHARMS), a Wanderer's +3 against fire and cold
+; monster's), a Myrmidon's -4 against a charm (KIT_CHARMS)
 ; (kits.save). DS the game's; others kept.
 KIT_SPELL_LAST equ 137
-KIT_SPELLS equ 256              ; (the spell records: DS - SPELLS_FROM_DS, +40h, 20h each)
-SPELLS_FROM_DS equ 0x4356 - 0x3CB4
+SPELLS_FROM_DS equ 0x4356 - 0x3CB4 ; (the spell records: DS less this, +40h, 20h each)
 kit_save:
         push ax
         push bx
@@ -10235,32 +10229,16 @@ kit_save:
 .myrmidon:
         call cr_is
         db KIT_MYRMIDON
-        jne .wanderer
+        jne .out
         mov bx, kit_charms
 .charm: cmp [cs:bx], cx
         je .charmed
         add bx, 2
         cmp bx, kit_charms_end
         jb .charm
-        jmp .wanderer
+        jmp .out
 .charmed:
         sub si, 4
-.wanderer:
-        call cr_is
-        db KIT_WANDERER    ; +3 against a fire or cold spell (its record's +1Ah: 2 fire, 4 cold),
-        jne .out                ;   as the game's Resist Fire and Resist Cold
-        cmp cx, KIT_SPELLS
-        jae .out
-        push ds
-        mov ax, ds
-        sub ax, SPELLS_FROM_DS
-        mov ds, ax
-        mov bx, cx
-        shl bx, 5
-        test byte [bx + 0x40 + 0x1A], 0x06
-        pop ds
-        jz .out
-        add si, 3
 .out:   pop es
         pop cx
         pop bx
@@ -12596,24 +12574,6 @@ det_item:
         mov ax, [ss:si + 16]            ; (the d20: above the five pushes and the INT's frame)
         mov cx, ITEM_DETONATE
         jmp item_record
-
-; WANDER_DMG: "test [bp+0Ch],di" (7B56Fh; 3 bytes: the INT and the site's number) in the routine
-; giving the share of a spell's damage a creature takes (7B492h; [BP-4] the creature, [BP+0Ch] the
-; spell's kinds, DI the kinds its effects guard it from: Resist Fire 2, Resist Cold 4, Protection
-; from Lightning 80h; a spell all of those kinds does half): a Wanderer is guarded from fire and
-; cold, as by Resist Fire and Resist Cold (kits.halves). The test made, its flags returned.
-wander_dmg:
-        pushad
-        push es
-        mov di, sp
-        mov ax, [bp - 4]
-        call cr_is
-        db KIT_WANDERER
-        jne .test
-        or word [ss:di + NS_DI], 6
-.test:  mov ax, [ss:di + NS_DI]
-        test [bp + 0x0C], ax
-        jmp ns_flags_iret
 
 ; AV_GRANT: "test es:[bx+19Dh],edx" (5E499h; 6 bytes: the INT, the site's number and 3 NOPs) in
 ; the routine giving a priest the spells of its spheres (5E401h: [BP+6] the character, SI the spell,
@@ -20818,7 +20778,7 @@ SHOP_LOOP equ NS_IMAGE + 22      ; 7DE11h: a shop's own event loop, its test (..
 DET_ITEM  equ NS_IMAGE + 23      ; 7AB95h: Detonate's blast on an item, the number its d20 must be under
 AV_GRANT  equ NS_IMAGE + 53     ; 5E499h: a priest given its spells, one's mask tested (AV_GRANT)
 AREA_DMG  equ NS_IMAGE + 54     ; 754ECh: a spell's damage to the creatures it reaches, rolled (AREA_DMG)
-WANDER_DMG equ NS_IMAGE + 24     ; 7B56Fh: a spell's damage, the kinds a creature is protected from
+FREE_SITE equ NS_IMAGE + 24      ; (no longer patched, free: the Wanderer's fire and cold, till the Shapeshifter took its place)
 REQ_SITE  equ NS_IMAGE + 25      ; 7FF42h: a script's REQUEST, its number read
 AIM_SITE  equ NS_IMAGE + 26      ; 8455Bh: a spell cast with a click, the aim check's answer
 AMULET_SITE equ NS_IMAGE + 27    ; 7A4FDh: a creature's magic resistance against a spell
@@ -20953,7 +20913,7 @@ site_tab:
         site SHOP_SHINE, shop_shine
         site SHOP_LOOP, shop_loop
         site DET_ITEM, det_item
-        site WANDER_DMG, wander_dmg
+        site FREE_SITE, ..@site_iret
         site REQ_SITE, req_site
         site AIM_SITE, aim_site
         site AMULET_SITE, amulet_mr

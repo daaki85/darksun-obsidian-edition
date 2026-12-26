@@ -58,7 +58,7 @@ CAUSE_DICE = {CAUSE_LIGHT: 1, CAUSE_SERIOUS: 2, CAUSE_CRITICAL: 3}
 WARRIOR_THAC0 = frozenset((SWASHBUCKLER, CRUSADER, BATTLE_MAGE, MIND_WARRIOR))
 TWIN_BLADE, BRUTE = KIT_IDS["Twin-blade"], KIT_IDS["Brute"]
 GROVE_WARDEN, LIFEBINDER = KIT_IDS["Grove Warden"], KIT_IDS["Lifebinder"]
-WANDERER, ARCANIST = KIT_IDS["Wanderer"], KIT_IDS["Arcanist"]
+SHAPESHIFTER, ARCANIST = KIT_IDS["Shapeshifter"], KIT_IDS["Arcanist"]  # (the Shapeshifter's: shapeshift.py)
 # the item type's +00h flags and +0Fh kind flags, +08h material (restrict.py's)
 MELEE, MISSILE, SHIELD, THROWN, TWO_HANDED, ARMOUR = 0x01, 0x02, 0x04, 0x10, 0x40, 0x80
 METAL, LEATHER, NO_MATERIAL_BIT = 4, 5, 0x40
@@ -123,8 +123,6 @@ RANGER_CLASSES = range(13, 17)
 # Mammal, and the psionic Domination and Mass Domination
 CHARMS = (2, 40, 61, 82, 158, 159)
 SPELL_LAST = 137  # (the wizards' and priests' spells: 0 to this; psionic powers and monsters' after)
-FIRE, COLD = 0x02, 0x04  # (a spell record's +1Ah: what it is, as the game's Resist Fire and Resist Cold read it)
-WANDERER_GUARDS = FIRE | COLD  # (a Wanderer halves a spell all fire or cold: DSCLOG's WANDER_DMG)
 # a Ravager's base AC by level (DSCLOG's and DSCLOG2's RAVAGER_AC)
 RAVAGER_AC = (7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0)  # (to 15th, then 0: past 10th only Wake of the
 # Ravager reaches, the owner's 2026-11-26; SL's DSCLOG keeps the first ten, its cap stopping a fighter at 10th)
@@ -299,14 +297,12 @@ def two_weapon_base(kid: int, base: int) -> int:
 
 def ac(kid: int, shield: bool, level: int = 0, base: int = 10) -> int:
     """Added to AC (KIT_AC; lower is better): a Ravager's base AC by its level (RAVAGER_AC) where
-    better than its sheet's BASE, armour improving it as before; a Wanderer's 1 worse; a Sentinel's
+    better than its sheet's BASE, armour improving it as before; a Sentinel's
     2 better with a shield in a hand, an Arena Champion's 1; a Grove Warden's 1 better for every 3 levels (LEVEL, its
     class level)."""
     if kid == RAVAGER:
         table = RAVAGER_AC[min(max(level, 1), len(RAVAGER_AC)) - 1]
         return -max(0, base - table)
-    if kid == WANDERER:
-        return 1
     if kid == SENTINEL and shield:
         return -2
     if kid == CHAMPION and shield:
@@ -726,16 +722,13 @@ def missile_to_hit(kid: int, kind: Optional[int], outdoors: bool) -> int:
     return int(kid == SCOUT and outdoors and kind in SCOUT_MISSILE_KINDS)
 
 
-def save(kid: int, spell: int, kinds: int = 0) -> int:
-    """Added to a saving throw against SPELL (KIT_SAVE; KINDS its record's +1Ah): a Sentinel's -1
-    against a wizard's or priest's spell, a Myrmidon's -4 against a charm, a Wanderer's +3 against
-    fire and cold (as the game's Resist Fire and Resist Cold)."""
+def save(kid: int, spell: int) -> int:
+    """Added to a saving throw against SPELL (KIT_SAVE): a Sentinel's -1 against a wizard's or
+    priest's spell, a Myrmidon's -4 against a charm."""
     if kid == SENTINEL and 0 <= spell <= SPELL_LAST:
         return -1
     if kid == MYRMIDON and spell in CHARMS:
         return -4
-    if kid == WANDERER and 0 <= spell < 256 and kinds & (FIRE | COLD):
-        return 3
     return 0
 
 
