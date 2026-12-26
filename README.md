@@ -69,8 +69,8 @@ Your download has these pages too: press the Loader's **Help** button.
 
 **Obsidian Edition 2.22.0** is out, and **the mod now needs both games installed**, whichever one you play. Shattered
 Lands gets two new journeys: the Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In
-both games Esc opens a bigger game menu, with the Journal and a world map to travel by ([release
-notes](release-notes/v2.22.0.md)).
+both games druids can fight in a beast's shape, and Esc opens a bigger game menu, with the Journal and a world map to
+travel by. Dark Sun Recompiled 0.3.0 brings game controllers ([release notes](release-notes/v2.22.0.md)).
 
 [Every earlier release](release-notes) has its notes too, also on the [Releases
 page](https://github.com/daaki85/darksun-obsidian-edition/releases).
@@ -104,7 +104,7 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   inventory and creation-screen paintings for every race and class (Cilla's
   too); Wake of the Ravager's figures redrawn in Shattered Lands' style (its
   people and creatures, the Tarrasque and the drakes, and its furniture fitted
-  to the steeper view); the icons of the mod's named magic items, the Bracers of
+  to the steeper view); the icons of the druid's Shapeshift button, the mod's named magic items, the Bracers of
   Defense, the Chitinward, the torch, the Hooded Lantern and the Eternal Light
   Coin, and, with Claude, of the sequel's own items redrawn; the sequel's talk
   faces touched up; the talk portraits of the Grey Isles' and Draj's people; the
@@ -151,7 +151,7 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Dungeon Master's Guide*
   and *Monstrous Manual*, *Demihuman Deities*, *Player's Option: Combat &
   Tactics* and *Skills & Powers*, and the *Complete* handbooks (*Ranger's*,
-  *Fighter's*, *Thief's* and *Barbarian's*, the *Book of Dwarves*), and
+  *Fighter's*, *Thief's*, *Druid's* and *Barbarian's*, the *Book of Dwarves*), and
   *Dragon* #214's "The Complete Half-Elf" (the half-elves' Spellarcher,
   Shadowblade, Military Scout, Wilderness Avenger and Rescuer), where the mod's
   rule changes and its kits come from; the *Arms and Equipment Guide* (the
@@ -162,7 +162,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   Athas's year of 375 days and the King's Ages' year names), the *Dark Sun
   Campaign Setting* (TSR, 1995: the dwarves' and halflings' saves), *The
   Ivory Triangle* (TSR, 1993: the Merchants' Calendar's months and festivals,
-  and its name), *Thri-Kreen of Athas* (the gythka's piercing
+  and its name), *Earth, Air, Fire, and Water* (druids who take the shape of
+  Athas's own beasts), *Thri-Kreen of Athas* (the gythka's piercing
   attack, the chatkcha's rate), and athas.org's "Dark Sun Races" (which races
   have infravision); [a Dark Sun weapons
   guide](https://www.geocities.ws/danach.geo/guide_1.html) and its

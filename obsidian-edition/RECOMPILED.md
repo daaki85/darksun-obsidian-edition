@@ -34,6 +34,10 @@ Recompiled folder, copy them into the new one ([Updating](README.md#updating), s
 RecompLauncher, a launcher for programs like this one, can install it as well, and shows each game twice: with the mod
 and without.
 
+**It needs both games**, as every start of the mod does ([requirements](README.md#requirements)). When a button of the
+program's window says the other game isn't found yet, click it and choose that game's folder. The games **Without the
+mod** need only themselves.
+
 **Another copy of the mod goes first**, even an older one: a copy beside Dark Sun Recompiled's folder, under the name its
 zip gives it, or one that has the program inside it. So unzip a new version into a new, empty folder.
 
@@ -65,7 +69,7 @@ program a game can stop after a save loads, or its first build may never end.
 a game (Shattered Lands or Wake of the Ravager, with or without the mod) it asks to build it from
 your own copy, a few minutes in a window of its own. It asks again after a mod update that brings
 a new helper. Meanwhile the Loader's status line says how far the build has got (from Dark Sun
-Recompiled 0.2.5). With both games installed it also offers **Build both**: the Loader then builds the
+Recompiled 0.2.5). It also offers **Build both**: the Loader then builds the
 other game too, and its window comes up with neither game started. Nothing is downloaded or sent
 anywhere; the Loader attaches once the game appears. The program reads the game's data from the GOG
 folder and the mod's `dos` folder, and keeps what it builds (`build\ds1o` and the like: the memory
