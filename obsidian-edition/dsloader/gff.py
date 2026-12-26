@@ -498,7 +498,7 @@ def _rename_new(tmp: str, dest: str) -> bool:
     return True
 
 
-def _put_new(tmp: str, dest: str) -> None:
+def put_new(tmp: str, dest: str) -> None:
     """TMP renamed DEST in one step that never writes over anything there: FileExistsError then."""
     if _rename_new(tmp, dest):
         return
@@ -508,14 +508,14 @@ def _put_new(tmp: str, dest: str) -> None:
         raise
     except OSError:  # (no hard links there either: the name is claimed with an empty file, and that one replaced.
         #   A stop between the two leaves it empty, and a game that saves there in that instant is written over)
-        with claimed(dest):
+        with _claimed(dest):
             os.replace(tmp, dest)
     else:
         os.unlink(tmp)
 
 
 @contextlib.contextmanager
-def claimed(path: str):
+def _claimed(path: str):
     """PATH made as an empty file, for its name to be this caller's alone (FileExistsError: it is another's), and
     something put in its place. Taken away again if that failed."""
     os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, COPY_MODE))
@@ -531,7 +531,7 @@ def claimed(path: str):
 def write_new(dest: str, data: bytes, look: Callable[[], None] = lambda: None, when: Optional[int] = None) -> None:
     """write_atomic for a file that must not be there yet: FileExistsError, and nothing written, if it is, even one
     that came a moment ago. Nothing can be lost by it, whoever else writes in the folder."""
-    _write(dest, data, look, when, _put_new)
+    _write(dest, data, look, when, put_new)
 
 
 def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[[], None] = lambda: None,
@@ -544,10 +544,10 @@ def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[
 
     def last():
         look()
-        if instead is None and not os.path.islink(dest) and find_file(os.path.dirname(dest) or ".", os.path.basename(dest)) \
+        if instead is None and not os.path.islink(dest) and find_file(os.path.dirname(dest) or ".", os.path.basename(dest), sure=True) \
                 or _there(dest) != instead:
             raise Changed(f"{dest} is being changed by another program")
-    _write(to, data, last, when, _put_new if instead is None else os.replace)
+    _write(to, data, last, when, put_new if instead is None else os.replace)
 
 
 def _there(path: str) -> Optional[bytes]:
@@ -578,6 +578,7 @@ def _write(dest: str, data: bytes, look: Callable[[], None], when: Optional[int]
     except OSError:
         mode = COPY_MODE
     fd, tmp = temporary_beside(dest)
+    written = None
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
@@ -586,11 +587,21 @@ def _write(dest: str, data: bytes, look: Callable[[], None], when: Optional[int]
         os.chmod(tmp, mode)
         if when is not None:
             os.utime(tmp, ns=(when, when))
-        replace_retried(tmp, dest, look, put)
+        written = _written(tmp)
+
+        def last():
+            look()
+            if written != _written(tmp):
+                raise Changed(f"{tmp} is being changed by another program")
+        replace_retried(tmp, dest, last, put)
         flush_folder(os.path.dirname(dest) or ".")
     finally:
-        if os.path.exists(tmp):
-            try:
+        with contextlib.suppress(OSError):
+            if written in (None, _written(tmp)):
                 os.remove(tmp)
-            except OSError:
-                pass
+
+
+def _written(path: str) -> Tuple[int, int]:
+    """What tells the file PATH from another put there since, or from itself cut off or written to."""
+    found = os.lstat(path)
+    return found.st_size, found.st_mtime_ns

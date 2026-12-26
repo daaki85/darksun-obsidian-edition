@@ -125,7 +125,10 @@ def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay
     """The slot of SLOTS to write: the first with no save, else the one saved longest ago; UNKNOWN_AGE when
     no slot is free and a save's date couldn't be read (the oldest unknown: nothing written, Codex's #962).
     A save whose date couldn't be read is never taken for an empty slot."""
-    paths = [(slot, slot_path(game_dir, slot, wotr, overlay)) for slot in slots]
+    try:
+        paths = [(slot, namedsaves.visible_save(game_dir, slot_file(slot), wotr, overlay, sure=True)) for slot in slots]
+    except OSError:
+        return UNKNOWN_AGE
     empty = [slot for slot, path in paths if path is None]
     if empty:
         return empty[0]

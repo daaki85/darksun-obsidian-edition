@@ -2297,6 +2297,10 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
     program = recompiled_now(settings)
     if program is not None and recompiled_has_sequel(program):
         return _launch_wotr_recompiled(game_dir, settings, program, build_only)
+    own = ownsaves.folder(game_dir)
+    if own:  # (DOSBox would play from the game folder's saves, and the Loader look after these)
+        raise LaunchError(f"This Dark Sun Recompiled can't play Wake of the Ravager with the mod, and DOSBox can't use the "
+                          f"saves in {own}. Get the newest Dark Sun Recompiled, or start the Loader by itself to play in DOSBox.")
     if dosboxx.engine(settings) == dosboxx.DOSBOX_X:
         return _launch_wotr_dosbox_x(game_dir, settings)
     dosbox_dir = find_file(game_dir, "DOSBOX")

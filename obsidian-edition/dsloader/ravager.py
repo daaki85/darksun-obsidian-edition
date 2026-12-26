@@ -3215,10 +3215,10 @@ def resized_chunks(chunks: gff.Chunks, size: int) -> gff.Chunks:
 def sheet_files(game_dir: str) -> List[str]:
     """The files of GAME_DIR that may hold sheets (SHEET_FILES, the saves SAVEnn.SAV, SAVB, SAVC and SAVDnn.SAV,
     and the quick saves SAVQnn.SAV, nn 01 to 10, any case), only files: a copy the player named
-    otherwise (SAVE01-backup.SAV) or a folder is left alone."""
+    otherwise (SAVE01-backup.SAV) or a folder is left alone. OSError for a folder that is there and can't be listed."""
     try:
         names = sorted(os.listdir(game_dir))
-    except OSError:
+    except FileNotFoundError:
         return []
     wanted = {n.upper() for n in SHEET_FILES} | {f"{p}{i:02d}.SAV" for p in SAVE_PREFIXES for i in range(1, 11)}
     return [os.path.join(game_dir, n) for n in names

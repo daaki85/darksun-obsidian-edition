@@ -46,6 +46,27 @@ def read(path):
         return {}
 
 
+def _kept(path):
+    """read, for the numbers saves were made with: a LaunchError where the file is there and can't be read. Other
+    numbers given in their place would have a save find another map's talk and goods."""
+    from . import launch
+    maps = read(path)
+    if not maps:
+        try:
+            text_there = Path(path).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return maps
+        except (OSError, ValueError) as e:
+            text_there, why = None, e
+        else:
+            maps, why = read(path), "it is damaged"  # (read again: that look may have failed alone)
+        if not maps and (text_there is None or text_there.strip() != "{}"):
+            raise launch.LaunchError(f"{path}, the numbers your saves know your own maps by, can't be read ({why}). Start "
+                                     "again. If that doesn't help, put the file back from a backup. If you have no save on "
+                                     "a map of your own, you can delete it.")
+    return maps
+
+
 def shipped_layouts(game):
     """The file names of the maps that ship: a player's own map with the area of one of them gives way to it."""
     try:
@@ -217,8 +238,8 @@ def fetch(game_dir, dos, game):
     first, as the saves were made with them (#1517). Another Loader folder can have given one of them to another
     part: that part gets a new one."""
     ships = read(shipped_file(game))  # (a map number the game has a map of its own for now: nothing of the player's)
-    maps = {area: kinds for area, kinds in read(beside(game_dir, game)).items() if area not in ships}
-    here = read(own_file(dos, game))
+    maps = {area: kinds for area, kinds in _kept(beside(game_dir, game)).items() if area not in ships}
+    here = read(own_file(dos, game)) if maps else _kept(own_file(dos, game))
     if not maps:
         return
     given = {kind: {n for kinds in maps.values() for n in kinds[kind].values()} for kind in KINDS}

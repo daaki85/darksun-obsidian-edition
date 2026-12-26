@@ -202,6 +202,14 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   one spelt in small letters (#1759). The party transfer's question copies nothing (#1753), and the transfer stops if the roster changed since.
 - **Fixed**: an area test whose list of saves is held open by another program ends all the same (#1754). A list with one figure
   wrong is not used (#1755), and a disk that says it couldn't write a folder stops the test (#1761).
+- **Fixed**: the sequel's roster is kept before every party transfer that goes through, each time under a new name
+  (`CHARSAVE.GFF.BAK`, `.BAK-2` and on). It was kept once, even by a transfer that was then refused for want of places.
+- **Fixed**: a disk or a shared drive that fails for a moment is never taken for "no save there": the start, the copy, the
+  quick save or the area test waits or stops instead. Saves on a drive whose clock is wrong are copied only once finished.
+- **Fixed**: an area test reads its copies back before it starts. It doesn't start on a slot that is one file with another
+  save, or that leads to a drive that is away.
+- **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
+  are never given anew when their file can't be read: the start says so.
 - **Fixed**: an area test's saves don't replace the player's named copies. Putting a save in a slot, or a party in the
   roster, waits for the lock too.
 - **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
