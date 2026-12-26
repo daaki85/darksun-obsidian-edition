@@ -24,7 +24,7 @@ import stat
 import time
 from typing import Dict, List, Optional, Tuple
 
-from . import areatest, folderlock, ownsaves
+from . import folderlock, ownsaves
 from .files import find_file
 from .gff import GffError, read_gff, write_atomic, write_save
 from .savefile import party_chunks
@@ -178,6 +178,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
     slot saved over) is replaced, one of another game folder's slot kept (COPIED_FROM). A save still being
     written waits for a later call (_finished), an area test's are left out (areatest.waiting). The copies made.
     WOTR: Wake of the Ravager's."""
+    from . import areatest  # (it needs the maps' modules, and theirs need this one)
     copies, origins = _copies(folder), _origins(folder)
     made: List[str] = []
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
