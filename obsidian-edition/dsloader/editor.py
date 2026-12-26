@@ -501,7 +501,7 @@ class Editor:
         path = path or self.path
         owner, names = arearenumber.clashes(self.stock, self.layout, path)
         used = [f"area number {self.layout['area']}, which {owner} has"] * bool(owner) + [
-            f"{len(names)} quest flags or counters"] * bool(names)
+            f"{len(names)} quest flags or counters" if len(names) > 1 else "a quest flag or counter"] * bool(names)
         if not used:
             return True
         if not messagebox.askyesno(
