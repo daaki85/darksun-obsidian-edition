@@ -187,7 +187,8 @@ Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at 
 in new colors, every garment in one run of shades: Ular in spotted hides with a short sword of dark glass, Citlali in yellow and red silk with
 empty hands, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
 Ular's short sword is the dark glass of the court guard's (27 with 17 beside it), 8 or 9 pixels long, drawn from the fist. Cipac's staff goes
-through one closed hand of four by four pixels, behind the whole arm, which is that of picture 150, the same body with nothing in its hands.
+through one closed hand of four by four pixels, in front of the arm from the front and the side; the arm is that of picture 150, the same body with
+nothing in its hands.
 **Both stay in the same hand**, so their pictures from behind, their blows to the north and their first blow to the east are the game's turned
 round. Seen from behind, Cipac and Tochtli have hair alone: the band across the back of a head looks like a face. Citlali, Ohtli and Tochtli are hit
 and fallen as their own standing picture, thrown back and turned over, since the game's fallen people wear other clothes.
@@ -214,8 +215,14 @@ picture to picture, and the dots at the hand that is there are colored as finger
 taken away or moved in any of the 38 pictures. From behind they are as they were but for the shaft's spots: there his arm is nearer to us and
 hides the shaft. In base frame 8 alone the hand had to be colored too, to close on the spear and not stop beside it.
 
+`cipac`, `silt-spearman`, `silt-leader`, `shaman`, `druid` and `captain` got the same, but only where the weapon ran behind the arm or beside the
+hand. **Where a closed fist lay on it already, the older picture stays**, dot for dot (Daaki's word): fingers drawn over a solid fist only break it
+into stripes. So one frame of the captain's is changed (base 6), three of the druid's (6, 11 and 13), nine of Cipac's, eight of the Runner
+Leader's, and nearly all blows are the older ones. The Silt Runner's spear and the shaman's staff, each of two plain colors, have grain along the
+shaft in every frame. In base frames 12 and 13 the Runner Leader's hand is beside the blade, as it was: that walk swings it above the handle.
+
 A weapon held out to one side makes a picture wider on that side, and both games stand a picture on its middle: a bearer's body jumped
-aside in a blow, the guard's by up to 7 dots. The scripts of those in `isles.BEARERS` name the foot point (flag 40h) from `anchors.json`, where
+aside in a blow, by up to 7 or 8 dots. The scripts of those in `isles.BEARERS` name the foot point (flag 40h) from `anchors.json`, where
 the game stands the body they are drawn on.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
