@@ -223,6 +223,11 @@ def play(old, new, game, temp):
         print("  and by its rights" if rights.returncode == 0 else "  (this drive keeps no rights)", flush=True)
         refused(new, old, game, temp, before, ("already started or followed by", f"(process {first.proc.pid})", str(old)))
         boxed(new, game, temp)
+        subprocess.run(["icacls", str(lock), "/remove:d", os.environ["USERNAME"]], capture_output=True)
+        if subprocess.run(["icacls", str(lock), "/deny", f"{os.environ['USERNAME']}:(R,W)"], capture_output=True).returncode == 0:
+            print("  one that can't be read at all (#1704)", flush=True)
+            refused(new, old, game, temp, before, ("its lock file", str(lock), "can't be read", "delete that file"))
+            subprocess.run(["icacls", str(lock), "/remove:d", os.environ["USERNAME"]], capture_output=True)
     closed_normally(first, game, before, "a normal close")
 
     second = started(new, game, temp, "the other folder starts now")
