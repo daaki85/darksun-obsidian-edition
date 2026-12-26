@@ -814,6 +814,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
+| [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
 
 ## files/
 

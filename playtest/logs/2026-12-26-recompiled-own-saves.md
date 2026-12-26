@@ -1,0 +1,31 @@
+# Dark Sun Recompiled 0.3.0: the games' own saves, played
+
+26 December 2026, on the joined 0.3.0 with the mod's helpers DSCLOG 13f6ed57 and DSCLOG2 dd06a885, in a 4:3 window
+(`DS_WIDE=0`), the saves in the game folder. The program writes the save slots and CHARSAVE.GFF as new files that take the old
+one's place at the end. DARKRUN.GFF and DARKSAVE.GFF are written in place, as in DOS.
+
+| Play | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| World map after entering places since the load, and travel | right (Teaquetzl, Red Sands, White Sands) | right (El's Temple, Humbleton, Tyr) |
+| Autosave, quick save, F9 | right | right |
+| F1 on an empty slot and over a save, F2 | right | right |
+| Save and exit | right | right |
+| Party of level 5 taken over: ADD, START GAME, the ambush won, autosave, save, load at once and in a new start | | right |
+| A drive that fails as the save is finished: the box, Try again, Give up | right | right; the box comes for the slot and again for CHARSAVE.GFF |
+
+After Give up the slot had the same bytes as before, and it loaded.
+
+**How the drive was made to fail:** a small library before the program (`LD_PRELOAD`) whose `fsync` returns an error after a
+given number of seconds.
+
+**Against 0.2.7**, plain Shattered Lands, the same keys and clock, no window: the same files opened for writing and the same number of
+writes. SAVE02.SAV differs in 32 bytes. Two runs of 0.2.7 differ in 38.
+
+**Found:** Wake makes a file from a name that was never set (two junk bytes) at every change of area. DOS and Windows refuse it.
+On Linux it left an empty file and an open handle each time, so after some 45 areas in one sitting nothing more could be opened.
+0.2.7 does it too; 0.3.0 refuses such names.
+
+**Water:** no new area.
+
+**Lost to my own tools:** a write to a junk slot spoiled a save ([the ambush](../RESEARCH-RAVAGER.md)), and clicks go nowhere once the X
+pointer has left the window: `xdotool mousemove 160 120` first.

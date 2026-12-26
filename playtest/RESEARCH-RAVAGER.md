@@ -39,6 +39,13 @@ runs the Draxans stayed in the house on the street's west side, one Draxan's tur
 dice log) and neither `ravfight.py fight` nor `tabfight` freed it: start again rather than wait. A helper's counters
 in play (`ghost_draws`, `spec_hits`, ...): `helpervars.py NAME...` (`--sl` for DSCLOG).
 
+**The ambush for a party taken over from Shattered Lands** (2026-12-26, [Recompiled's own saves](logs/2026-12-26-recompiled-own-saves.md)):
+a level 5 party loses it. Hold it up with `ravmem.py hp=0:250 hp=1:250 hp=2:250 hp=3:250` every few seconds, and let
+`ravfight.py tabfight` fight with the dice log attached: without it Tab picks no foe and nobody attacks. Don't write to the foes
+with a loop over `ravfoeset.py`'s list. It also shows slots past the last creature (204 there), and a save made after a
+write to one of those never finishes loading. **Loading while INTR49 is spoken** (the ambush's narration) waits on the loading
+picture until the 48 seconds are over: that is the game's own loop, not a hang.
+
 **A readied item's power, and saving in the sequel** (2026-12-04, logs/2026-12-04-ravager-aranda-shadowseeker.md): the
 game puts a weapon's helpful power on its wielder (an effect record at the game's effects, 10 bytes: owner, caster,
 spell, the effect at +6, handle +7, 15 at +8) only as the item is readied on the inventory screen, and takes it off as
