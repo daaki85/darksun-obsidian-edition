@@ -148,7 +148,7 @@ class Test:
         if self.kept:
             return True
         from . import folderlock
-        folder = str(folder)
+        folder = os.path.abspath(folder)  # (as launch.launch takes the locks)
         ownsaves.bring(folder)  # (made now: what the game folder has isn't the test's)
         # (Dark Sun Recompiled with a folder of the saves' own writes nowhere else: the game folder's saves are
         # left alone, for another Loader may be playing from them meanwhile)
