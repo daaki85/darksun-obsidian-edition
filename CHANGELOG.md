@@ -71,7 +71,7 @@ Releases, newest first (2.20.0 and older in the archive):
   Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
   again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
 - **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
-  works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670 fixed on the way.
+  works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670, #1672 to #1674 and #1677 fixed on the way.
 
 **The druid kits for Shapeshift, and the Shapeshifter in the Wanderer's place** (both games, branch `claude/druid-kits`)
 
