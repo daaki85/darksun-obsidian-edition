@@ -185,7 +185,8 @@ no name): an area copy of Fireball numbered 331 did nothing until those compares
 copies), else it casts the template. The fight test: `logs/files/2026-12-06-ravager-high-spells-run.sh TAG`
 (Ar'anda at preserver 18 with all nine, HP 250 for all, base AC -10, the Draxans 400 HP). **A cast is spoiled**
 (USE's icons crossed out) when the caster was hit earlier that round ("YOU WERE HIT") or moved: AC -10 and no
-step before a cast. USE's LEVEL goes round only the levels she has spells of (1, 2, 3, 8, 9 here) and keeps its
+step before a cast (or set the caster's byte at the load segment + 3C4Fh:0B2h + the member to 0, then press LEVEL:
+logs/2026-12-26-beast-form-study.md, with a way to end a timed effect at once). USE's LEVEL goes round only the levels she has spells of (1, 2, 3, 8, 9 here) and keeps its
 level between openings; give it 2.5 s between clicks. An offensive single-target spell won't take an ally
 ("INVALID TARGET"), and Hold Person found NO TARGET on a Draxan. `ravknow.py N` writes her slots again when a
 level shows 0. **DOSBox died, the game quitting to DOS (an empty STDOUT.TXT), at the fight's first blow** when
