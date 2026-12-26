@@ -848,7 +848,8 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    game's saves are in (`folderlock.py`), keeps two Loader folders, an old version's and a new
    one's, off one game: a start, the dice log and an area test's recovery all ask it. It names
    processes by pid and starting time, so one left behind never locks the player out. A lock file that
-   is only read-only counts all the same (#1695); a whole folder that can't be written has no lock.
+   is only read-only counts all the same (#1695), and one that can't be read refuses the start where
+   the saves can be changed, naming the file (#1704). A whole folder that can't be written has no lock.
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
@@ -1047,8 +1048,8 @@ asked before every start, beside `oldrecompiled.go_on`: the window's Play button
 beside the game being started, GOG's and Steam's usual folders (`launch.candidate_dirs`, `wotrart.folders_beside`), then
 the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. Any copy counts, as only its files are read, but a whole one
 (`bothgames.whole`): DSUN.EXE and RESOURCE.GFF with SEGOBJEX.GFF (Shattered Lands) or OBJEX.GFF (Wake of the Ravager),
-files with their names in any case and the archives not cut short, so not what a move left behind (darksun-recompiled
-#387, #1697). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
+files with their names in any case and each archive with its table of contents, so not what a move or a copy that
+stopped left behind (darksun-recompiled #387, #1697, #1706). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
 same file in both repositories. Playing Wake of the Ravager still needs GOG's DSUN.EXE (`ravager.is_wotr_dir`).
 
 Not found, the player is asked for the folder (`bothgames.ask`), and it is remembered. With none chosen nothing is
@@ -1493,8 +1494,8 @@ so none of them is free without a look there. In Wake of the Ravager (`SAVE` chu
 (the day's festival, `festivals.NUMBER`), 188-195 (the deeds a party brings, `carried.WORDS`), 196 (the caught
 thief's, as in Shattered Lands), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
 journal's place). 151-159 and 166-187 are the area editor's. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
-sequel's 32) have free ones for it too: 7-17 (18 is a thief's fast talk with the Trustee, `pensasks.TALK`; 19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
-sequel's 16 and 17 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
+sequel's 32) have free ones for it too: 7-16 (17 is a druid's changes of shape in both games, `shapeshift.LONG`; 18 is a thief's fast talk with the Trustee, `pensasks.TALK`; 19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
+sequel's 16 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

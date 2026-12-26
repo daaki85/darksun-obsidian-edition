@@ -131,14 +131,19 @@ def map_page(dialog):
             raise ValueError(f"No map file {', '.join(sorted(missing))}")
         put(data, "shared", shared)
         store_music()
-    dialog.flush = store
+
+    def leave():
+        store()
+        if flag.get() in maps.get(owner.get(), {}):
+            raise ValueError("Press Use its flag first, or leave that flag empty.")
+    dialog.flush = leave
     bar = dialog.row()
     owner = choice(bar, sorted(name for name, flags in maps.items() if flags), "Choose a map")
     owner.pack(side="left", padx=4)
     flag = choice(bar, [], "Choose a flag")
     flag.pack(side="left", padx=4)
     owner.bind("<<ComboboxSelected>>", lambda e: flag.configure(
-        values=sorted(set(maps[owner.get()]) - set(data.get("flags", {})))))
+        values=["", *sorted(set(maps[owner.get()]) - set(data.get("flags", {})))]))
 
     def add():
         if flag.get() not in maps.get(owner.get(), {}):
@@ -268,6 +273,8 @@ def visits_page(dialog, index=0):
         for key in ("every", "appeared", "if", "unless", "pack"):
             node.pop(key, None)
         if more[0] == "on every visit":
+            if more[1]:
+                raise ValueError("Choose once in the game for that flag, or leave the flag empty")
             node.update(every=True, **tests, **({"pack": packed} if packed else {}))
             if not packed:
                 node.pop("more", None)  # (only a pack brings more with it)
@@ -303,6 +310,7 @@ def nightfall_page(dialog):
     flag, night = form(dialog, [
         ("Flag kept for this", lambda p: choice(p, ["", *data.get("flags", {})], dusk.get("flag", ""))),
         ("It is night if", entry(dialog, story.test_text(dusk.get("night", {"hour": [18, 6]})), 24))])
+    opened = night.get()
     menu.label(dialog.body, "Lanes the party walks over   (column row width height, one a line)").pack()
     text = tk.Text(dialog.body, width=30, height=6, bg=WELL, fg=GOLD, insertbackground=INK)
     text.pack()
@@ -315,6 +323,8 @@ def nightfall_page(dialog):
         rows = lanes(text.get("1.0", "end"))
         if rows and not flag.get():
             raise ValueError("Choose a flag. Add a new one on the Quest flags page: nothing else may use it")
+        if not rows and not dusk and (flag.get() or night.get() != opened):
+            raise ValueError(f"Write a lane for that, or leave the flag empty and the night at {opened}")
         put(data, "dusk", rows and {"flag": flag.get(), "night": story.parse_test(night.get().strip()), "lanes": rows})
     dialog.flush = store
 

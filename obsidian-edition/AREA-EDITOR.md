@@ -1072,8 +1072,8 @@ The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
 amber when less than a tenth is left. The Grey Isles and Draj use most of
-Shattered Lands' 68 numbers: 14 are left for your maps, room for 224 flags.
-All 35 of Wake of the Ravager's are free, room for 560.
+Shattered Lands' 66 numbers: 12 are left for your maps, room for 192 flags.
+All 33 of Wake of the Ravager's are free, room for 528.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the

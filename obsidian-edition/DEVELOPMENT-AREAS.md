@@ -1504,14 +1504,14 @@ All 808 Shattered Lands bit flags (the game's and the Loader's, 0–807) are spo
 the editor uses the bits of two kinds of numbers that a save keeps: the 200 global numbers of 16 bits
 (words, variables 07h and 87h) and the scripts' 20 long numbers of 32 (0Ah and 8Ah). The editor scans
 reads and writes in every installed MAS and GPL script, including tests in answers. It also excludes the
-Loader's numbers: the four haysneak words 190–193, say, and the long numbers 18 (the Trustee's) and 19 (the messengers') in Shattered Lands, and Ravager's 18 and 19
+Loader's numbers: the four haysneak words 190–193, say, and the long numbers 17 (a druid's changes of shape, `shapeshift.LONG`), 18 (the Trustee's) and 19 (the messengers') in Shattered Lands, and Ravager's 17 to 19
 and its words 188–195, the story a party brings (`carried.WORDS`)
 (`areastory.LOADER_WORDS`, `LOADER_LONGS`). With stock files and no layouts installed the places are:
 
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
-| Shattered Lands | 147–189, 194, 195 and 197 (`SAVE` 30), 736 flags | 7–17 (`SAVE` 31), 352 | 1,088 |
-| Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 and 17 (`SAVE` 32), 64 | 560 |
+| Shattered Lands | 147–189, 194, 195 and 197 (`SAVE` 30), 736 flags | 7–16 (`SAVE` 31), 320 | 1,056 |
+| Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 (`SAVE` 32), 32 | 528 |
 
 **A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long
 number n and 201 + 2n the high 16. So `{"number": 214, "bit": 15}` is bit 15 of Shattered Lands' long number 7,
@@ -1698,8 +1698,10 @@ alone, in folders that hold a game (`DSUN.EXE`), their `cloud_saves` and the sav
 (`ownsaves.NAMES`), whatever the list says. A game moved since is found where the Loader finds it
 now, if the test's mark is in it (`areatest.MARK`, a file put in the game's folder while its saves
 wait, which goes where the folder goes); otherwise the copy waits. A save that is the same proves
-nothing: two copies of a game can share one (#1696). The locks it takes are those of the folders it
-writes in, wherever this start keeps its own saves (#1694).
+nothing: two copies of a game can share one (#1696). The mark is asked for where the game was, too:
+another copy may stand there now (#1703). Then the saves are laid out by name in `from-before`, for
+a player who has installed the game again. Each kept save is checked against its sum first. The locks
+it takes are those of the folders it writes in, wherever this start keeps its own saves (#1694).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import ANY, MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areacoast, areas
@@ -683,6 +683,110 @@ class Window(unittest.TestCase):
         with patch.object(editor.messagebox, "showerror") as box, patch("traceback.print_exception"):
             window.root.tk.call(button, "invoke")
         self.assertIn("KeyError: 'gone'", box.call_args.args[1])
+
+    def test_a_page_is_not_left_with_words_nothing_uses(self):
+        """A name typed on Quest flags and not added yet went without a word at the next tab (#1705), and so did what
+        other pages have no use for. The page says so now, and stays."""
+        import tkinter as tk
+        from tkinter import ttk
+        from dsloader import areaeditstory, areastory
+        for game in GAMES:
+            window = self.open(game)
+            self.person(window)
+            page = self.scripts(window)
+            word = areastory.free_counter(window.stock, page.taken, {})
+            seen = next(n for n, _ in areastory.free_flags(window.stock, page.taken) if n != word)
+            page.data["flags"] = {"Here": word, "Seen": {"number": seen, "bit": 3}}
+            self.press(page.window, "Attack on sight")
+            page.data["actors"][0]["group"] = "Gang"
+            page.flush = None
+            page.switch(page.placement)
+
+            def leaves(told):
+                """A press on Triggers is turned down with TOLD, or goes there when that is None."""
+                here = page.tab
+                with patch.object(areaeditstory.messagebox, "showerror") as box:
+                    self.press(page.window, "Triggers")
+                self.assertEqual([call.args[1] for call in box.call_args_list], [] if told is None else [ANY])
+                if told:
+                    self.assertIn(told, box.call_args.args[1])
+                self.assertEqual(page.tab == here, told is not None)
+
+            def boxes(kind):
+                return [w for w in self.widgets(page.body) if type(w) is kind]
+
+            def write(box, text):
+                box.delete(0, "end")
+                box.insert(0, text)
+            with self.subTest(game, page="Quest flags"):
+                self.press(page.window, "Quest flags")
+                leaves(None)
+                self.press(page.window, "Quest flags")
+                write(boxes(tk.Entry)[0], "my_new_quest")
+                leaves("Press Add flag")
+                self.assertEqual(boxes(tk.Entry)[0].get(), "my_new_quest")
+                self.press(page.window, "Add flag")
+                self.assertIn("my_new_quest", page.data["flags"])
+                self.assertEqual(boxes(tk.Entry)[0].get(), "")
+                leaves(None)
+            with self.subTest(game, page="Rest"):
+                self.press(page.window, "Rest")
+                boxes(ttk.Combobox)[0].set("Gang")
+                leaves("Set a chance")
+                write(boxes(tk.Entry)[0], "20")
+                leaves(None)
+                self.assertEqual(page.data["rest"], {"chance": 20, "group": "Gang"})
+                self.press(page.window, "Rest")
+                write(boxes(tk.Entry)[0], "0")
+                leaves(None)
+                self.assertNotIn("rest", page.data)
+            with self.subTest(game, page="Visits"):
+                self.press(page.window, "Visits")
+                self.press(page.window, "New")
+                boxes(ttk.Combobox)[-1].set("Seen")
+                leaves("once in the game")
+                boxes(ttk.Combobox)[-1].set("")
+                leaves(None)
+            with self.subTest(game, page="Nightfall"):
+                self.press(page.window, "Nightfall")
+                night = boxes(tk.Entry)[0]
+                write(night, "hour 20 5")
+                leaves("Write a lane")
+                boxes(ttk.Combobox)[0].set("Seen")
+                boxes(tk.Text)[0].insert("1.0", "10 10 2 1")
+                leaves(None)
+                self.assertEqual(page.data["dusk"]["night"], {"hour": [20, 5]})
+                self.press(page.window, "Nightfall")
+                boxes(tk.Text)[0].delete("1.0", "end")
+                leaves(None)  # (a nightfall taken out)
+                self.assertNotIn("dusk", page.data)
+            with self.subTest(game, page="First sight"):
+                self.press(page.window, "Placement")
+                self.press(page.window, "Peaceful")
+                self.press(page.window, "First sight")
+                write(boxes(tk.Entry)[0], "9")
+                leaves("Write what happens")
+                boxes(tk.Text)[0].insert("1.0", "say Halt!")
+                leaves(None)
+                self.assertEqual(page.data["actors"][0]["sight"]["range"], 9)
+            with self.subTest(game, page="This map"):
+                saved = [(Path("east.json"), {"flags": {"Bridge": 1}})]
+                with patch.object(areas, "saved_layouts", return_value=saved):
+                    self.press(page.window, "This map")
+                    owner, flag = boxes(ttk.Combobox)[-2:]
+                    owner.set("east.json")
+                    owner.event_generate("<<ComboboxSelected>>")
+                    leaves(None)  # (a map looked into, no flag picked)
+                    self.press(page.window, "This map")
+                    owner, flag = boxes(ttk.Combobox)[-2:]
+                    owner.set("east.json")
+                    owner.event_generate("<<ComboboxSelected>>")
+                    flag.set("Bridge")
+                    leaves("Press Use its flag")
+                    self.press(page.window, "Use its flag")
+                    self.assertEqual(page.data["shared"], {"Bridge": "east.json"})
+                    leaves(None)
+            page.window.destroy()
 
     def test_an_item_not_kept_is_not_dropped_in_silence(self):
         import tkinter as tk
