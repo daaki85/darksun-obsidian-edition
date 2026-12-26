@@ -286,7 +286,7 @@ class OwnSaves(unittest.TestCase):
         (saves / "SAVE01.SAV").write_bytes(save("Played on"))
         self.assertEqual(start(), [])
         cloud.write_bytes(save("Finished"))
-        self.assertEqual(start(), [(ownsaves.BOTH, [str(cloud)])])
+        self.assertEqual(start(), [(ownsaves.BOTH, [os.path.realpath(cloud)])])
         self.assertEqual(start(), [])  # (told once)
         self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Played on"))
         self.assertEqual(list(saves.glob("*.BAK*")), [])
@@ -295,7 +295,7 @@ class OwnSaves(unittest.TestCase):
         cloud, saves, start = self.caught()
         for part in (save("Finished")[:-40], b""):
             cloud.write_bytes(part)
-            self.assertEqual(start(), [(ownsaves.STILL, [str(cloud)])])
+            self.assertEqual(start(), [(ownsaves.STILL, [os.path.realpath(cloud)])])
             self.assertEqual((saves / "SAVE01.SAV").read_bytes(), save("Half of each"))
         cloud.write_bytes(save("Finished"))
         start()
