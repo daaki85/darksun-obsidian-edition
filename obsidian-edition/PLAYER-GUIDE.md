@@ -442,8 +442,8 @@ Other modifiers:
 | Dwarves and halflings, by CON (Dark Sun's, [CON as in AD&D](FEATURES.md#con-as-in-add)): +1 at 4-6, +2 at 7-10, +3 at 11-14, +4 at 15-18, +5 at 19-21, a dwarf's +6 at 22 and up (a halfling's stays +5); CON's own adjustment is then not added | rods, staves and wands; wizard spells; poison |
 | Druids +2 | fire and electricity |
 | Psionicists +2 | mind-affecting spells and charms |
-| Bless +1, Barkskin +1, Blur +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection +1 | every save |
-| Protection from Evil +2; from Fire, from Cold +3; from Lightning +4 | against the matching caster or spell |
+| Bless +1, Barkskin +1, Blur +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection by its plus | every save |
+| Protection from Evil +2; from Fire, from Cold +3; from Lightning +4 (in Wake of the Ravager from Fire +4 too) | against the matching caster or spell |
 | Fire Shield +2 | fire and cold |
 | Cloak of Bravery +4 | fear |
 | +4 | against a spell at you alone, when its caster can't see you |

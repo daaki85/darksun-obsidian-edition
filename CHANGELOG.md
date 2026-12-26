@@ -81,6 +81,14 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
   leaves it out. `tests/test_itempowers.py`; `tests/test_item_sweep.py` goes through every item of both games, and those a party brings over,
   and fails on one with a power, saving throw, ability score or class extra that its box leaves out.
   Compared row by row with an independent list (#1804). A *Shattered Lands* spell scroll's text no longer says that reading it casts the spell: it teaches it.
+- **Fixed**: an area's item called "Chill Arrows" or "Grappling hook" gets its own powers in the box, whatever its name (#1810); two rings of
+  protection say that only the better one counts (#1812); the Veiled Robe and the Dusk Robe, that the extra spell comes only at levels the
+  wearer can cast (#1811); *Wake of the Ravager*'s Fine Bow has its +1 to hit (#1809), and invisibility its +4 on saving throws (#1813).
+
+**Draj's side stories, after a play-through** (Shattered Lands, branch `claude/draj-play-notes`)
+
+- **Changed**: Citlali can be asked about her silk's price again after House Voyan, and about House Tsalaxa's stores in the same words each time.
+  Ular Lael isn't asked twice why the boy smells of blood.
 
 **The checks share the tests out** (both games, branch `claude/faster-checks`)
 

@@ -4300,7 +4300,11 @@
           "text": "You found the jaguar's tracks? Then stay on them! We're coming up behind you.",
           "if": "Trail found",
           "answers": [
-            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {
+              "text": "  Why does that boy smell of blood?",
+              "next": "blood",
+              "unless": ["Bait known", "Bait out"]
+            },
             {"text": "  What does a jaguar's track look like?", "next": "track"},
             {
               "text": "  Send the boy home. We'll hold the net.",
@@ -4316,7 +4320,11 @@
           "text": "The boy's gone home, so you're holding his end of the net. Go and find me some tracks.",
           "if": "Bait out",
           "answers": [
-            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {
+              "text": "  Why does that boy smell of blood?",
+              "next": "blood",
+              "unless": ["Bait known", "Bait out"]
+            },
             {"text": "  What does a jaguar's track look like?", "next": "track"},
             {"text": "  Where should we look?", "next": "where"},
             {
@@ -4332,7 +4340,11 @@
         {
           "text": "Keep your voices down. Go and find me some tracks. We'll come behind you with the net.",
           "answers": [
-            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {
+              "text": "  Why does that boy smell of blood?",
+              "next": "blood",
+              "unless": ["Bait known", "Bait out"]
+            },
             {"text": "  What does a jaguar's track look like?", "next": "track"},
             {"text": "  Where should we look?", "next": "where"},
             {
@@ -4394,7 +4406,11 @@
           "id": "track",
           "text": "As wide as your hand, with four toes and no claws. A jaguar pulls its claws in when it walks.",
           "answers": [
-            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {
+              "text": "  Why does that boy smell of blood?",
+              "next": "blood",
+              "unless": ["Bait known", "Bait out"]
+            },
             {"text": "  Where should we look?", "next": "where"},
             {
               "text": "  Send the boy home. We'll hold the net.",
@@ -4410,7 +4426,11 @@
           "id": "where",
           "text": "Follow the path east, over the ditch. Something's been killing erdlus out there.",
           "answers": [
-            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {
+              "text": "  Why does that boy smell of blood?",
+              "next": "blood",
+              "unless": ["Bait known", "Bait out"]
+            },
             {"text": "  What does a jaguar's track look like?", "next": "track"},
             {
               "text": "  Send the boy home. We'll hold the net.",

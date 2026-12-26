@@ -1920,6 +1920,9 @@ tools, and where each is described:
 | [Creation and levels](RESEARCH-MEMORY.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
 
 **The clock, festivals and the calendar** ([logs/2026-12-16-festivals.md](logs/2026-12-16-festivals.md)):
+- People who come by day stay away when a `startat.py` jump's first visit was at night: the jump skips the area's own way out, which clears
+  that roll. Set the clock (`clockset.py 10`, 8 in the morning) before the first jump.
+- The wide item box's rows of what an item does need `widedice.py` attached, in *Wake* too: `ravdice.py` alone leaves the game's own lines.
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.

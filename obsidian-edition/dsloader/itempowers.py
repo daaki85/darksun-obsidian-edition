@@ -21,9 +21,13 @@ CHARGES = 0x0E
 HELPFUL = 5  # (a spell record's first byte, as areacasts reads it: the game puts such a spell on the item's wearer)
 SCENERY = 0x60  # (an item type's +08h: a door, a mirror, a crank, whose spell and charges are something else)
 
-# What a spell kept on its wearer does (both games' spell texts, their SPIN chunks): what it adds to saving throws,
-# and the rest. A spell not in it is told by its name.
+# What a spell kept on its wearer does (both games' spell texts, their SPIN chunks): what it adds to saving throws (as
+# game.save_modifiers and the sequel's count it), and the rest. A spell not in it is told by its name.
 KEPT: Dict[str, Tuple[str, str]] = {
+    "bless": ("+1", ""),
+    "barkskin": ("+1", ""),
+    "protection from cold": ("+3 against cold", "half damage from cold"),
+    "protection from lightning": ("+4 against lightning", "half damage from lightning"),
     "resist fire": ("+3 against fire", "half damage from fire"),
     "protection from fire": ("+3 against fire", "half damage from fire"),
     "resist cold": ("+3 against cold", "half damage from cold"),
@@ -39,7 +43,15 @@ KEPT: Dict[str, Tuple[str, str]] = {
     "biofeedback": ("", "AC 1 better, and 2 less damage from each attack"),
     "displacement": ("", "AC 2 better"),
     "mind bar": ("", "75% resistance to spells on the mind"),
+    "psionic mind bar": ("", "75% resistance to spells on the mind"),
 }
+# Unseen by the caster, a target saves better: in Shattered Lands from a spell at one target, in the sequel from one of
+# short range (ravlog.UNSEEN_RANGE). By whether the game is the sequel.
+UNSEEN = {False: "+4 when a foe who can't see you casts at you alone",
+          True: "+4 against close spells by foes who can't see you"}
+UNSEEN_UNDEAD = {False: "+4 when an undead foe who can't see you casts at you alone",
+                 True: "+4 against close spells by undead who can't see you"}
+HIDES = {"invisibility": UNSEEN, "invisibility to undead": UNSEEN_UNDEAD, "invisible to undead": UNSEEN_UNDEAD}
 # The names the games cut short, whole; and a Roman number (game.title gives "Iii").
 WHOLE = {"prot'n from normal missiles": "Protection from Normal Missiles",
          "protection from missiles": "Protection from Normal Missiles",
@@ -59,8 +71,8 @@ METAL_WAND = 30120  # (Shattered Lands' Wand of Metal Detection, whose power the
 # The objects a member learns the spell of, where any other scroll casts it (DSUN.EXE 8B6A3h; the sequel's 999A9h)
 TAUGHT = {False: (range(1400, 1500),), True: (range(31000, 31200), range(31400, 31500))}
 RAV_FIRE = "+4 against fire"  # (where Shattered Lands' spells give +3: ravlog.PROT_KINDS)
-RAV_MONSTERS = range(269, 320)  # (its monsters' powers, on the blades and bows some spells make; and its Grappling hook
-# has Armor's number, which it never casts)
+RAV_MONSTERS = range(269, 320)  # (its monsters' powers, on the blades and bows some spells make)
+HOOK = 243  # (the sequel's own name of its Grappling hook, whose power is Armor's number, which it never casts)
 AC = "AC bonus"  # (the games' box's own line, which it doesn't print for these: the program leaves out a label it has)
 UNARMORED = "AC counts", "Only without armor or a helm"  # (bracers of defense and the robes: the helpers' BRACERS_AX)
 HAND, CLOAK = 5, 8  # (an item type's slot, +09h, as widesheet's)
@@ -96,8 +108,8 @@ def _own(rec: bytes, item_type: int, plus: int, mod) -> Tuple[int, str, List[Row
     """What the mod's own items do by their types: (what they add to every save, to some, the other rows)."""
     from . import ravlog
     ring, cloak = ((game.RING_TYPE, game.CLOAK_TYPE) if mod is int else (ravlog.PROT_RING, ravlog.PROT_CLOAK))
-    if plus > 0 and item_type == ring:  # (its save counts with any armor)
-        return plus, "", [(AC, f"{plus}, or none with magical armor")]
+    if plus > 0 and item_type == ring:  # (its save counts with any armor; of two, game.protection takes the better)
+        return plus, "", [(AC, f"{plus}, or none with magical armor"), ("With another", "Only the better ring counts")]
     if plus > 0 and item_type == cloak:
         return plus, "", [(AC, str(plus)), ("Not with", "A shield, or armor that is metal or magical")]
     if item_type == mod(game.ROBE_TYPE):
@@ -106,7 +118,7 @@ def _own(rec: bytes, item_type: int, plus: int, mod) -> Tuple[int, str, List[Row
         power = game.item_power(rec)
         if robes.changes(plus, power):
             return 1, "", [UNARMORED, ("Druid", "+1 Shapeshift a day")]
-        return (1, "", [UNARMORED, ("Wizard", "+1 spell a day at each of levels 1 to 3")]) if plus >= robes.VEILED_PLUS else (0, "", [])
+        return (1, "", [UNARMORED, ("Wizard", "+1 spell a day of each level 1-3 you can cast")]) if plus >= robes.VEILED_PLUS else (0, "", [])
     if plus > 0 and item_type == mod(game.BRACERS_TYPE):
         return 0, "", [UNARMORED]
     # (the first three are the sequel's own by now in its games: ravlog.layout)
@@ -127,13 +139,16 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
     mod = ravager.mod_type if sequel else int
     item_type, = struct.unpack_from("<H", rec, game.ITEM_TYPE)
     plus, = struct.unpack_from("b", rec, game.ITEM_PLUS)
+    name_number, = struct.unpack_from("<H", rec, game.ITEM_NAME)  # (what the helpers know the mod's own by: an area's
+    # item may have any words for its name)
     power, charges = game.item_power(rec), rec[CHARGES]
     obj = -struct.unpack_from("<h", rec)[0]
     slot = typ[9]
     weapon = slot in WIELDED and restrict.is_weapon(typ)
     every, some, out = _own(rec, item_type, plus, mod)
     first = RAV_SCORES if sequel else SL_SCORES
-    arrow = next((a for a in spellarrows.ARROWS if spellarrows.NAMES[a.name].decode() == name), None)
+    own_name = ravager.mod_name if sequel else int
+    arrow = next((a for a in spellarrows.ARROWS if own_name(a.name) == name_number), None)
     held = "While held" if weapon or restrict.is_shield(typ) else "While worn"
     tomes = sequel and slot == 0 and power in RAV_BOOKS or not sequel and (tome.is_book(rec, tome.TOME) or tome.is_book(rec, tome.MANUAL))
     taught = power and not tomes and any(obj in objects for objects in TAUGHT[sequel])
@@ -155,7 +170,7 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
                     RAV_BOOKS[318 if tome.is_book(rec, tome.TOME) else 317]))
     elif arrow:
         out.append(("On a hit", arrow.spell_name))
-    elif power and not (sequel and power - 1 in RAV_MONSTERS) and name != "Grappling hook":
+    elif power and not (sequel and power - 1 in RAV_MONSTERS) and not (sequel and name_number == HOOK):
         spell = spell_name(gd, power - 1)
         helpful = gd.spell_record(power - 1)[:1] == bytes((HELPFUL,))
         if slot == 0:
@@ -164,6 +179,8 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
             save, does = KEPT.get(spell.lower(), ("", ""))
             if sequel and "against fire" in save:
                 save = RAV_FIRE
+            elif spell.lower() in HIDES:
+                save = HIDES[spell.lower()][sequel]
             if spell.lower() == "displacement" and slot == CLOAK:  # (the Cloak of Displacement: game.displaced)
                 every, does = game.DISPLACED_SAVE, "the first attack in a fight misses, then AC 2 better"
             elif spell.lower() == "free action" and slot == CLOAK:  # (the Cloak of Arachnida: game.arachnida)
@@ -174,9 +191,11 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
                 some = save or some
             out.insert(out[:1] == [UNARMORED], (held, f"{spell}: {does}" if does else spell))
         else:
-            out.append(("On a hit" if weapon or "Glove" in name else "Casts", spell))
+            out.append(("On a hit" if weapon else "Casts", spell))
     if every or some:
         out.insert(1 if out and out[0][0] in (AC, UNARMORED[0]) else 0, ("Saving throws", _joined(every, some)))
+    if sequel and name_number == ravager.FINE_BOW_NAME:  # (Shattered Lands' own box says it: DSCLOG's IB_MATERIAL)
+        out.insert(0, ("Hit", f"+{game.FINE_TO_HIT}"))
     light = _light(rec, typ, sequel)
     if light:
         out.append(("Light", light))

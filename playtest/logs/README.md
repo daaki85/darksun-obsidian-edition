@@ -795,6 +795,9 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-magic-gear-lights.md) | Magic gear that gives light: fire weapons, the Fire Ruby, the Light of Dawn, the Crystal Sword, both games and Recompiled |
 | [2026-12-24](2026-12-24-isles-draj-songs.md) | Thirteen maps' new songs, their fight music, and the music calm again after a fight |
 | [2026-12-24](2026-12-24-eleven-talks.md) | The eleven rebuilt talks of the Isles and Draj, played line by line against the layouts; three faults of order found and mended (issue #1580) |
+| [2026-12-24](2026-12-24-items-changed-in-wake.md) | Items that became something else in Wake of the Ravager: the ring that was a rod, the wand that was a chatchka, the Drake Shield, stock items renamed in the area editor; before and after, also on Dark Sun Recompiled |
+| [2026-12-24](2026-12-24-travel-time.md) | Hours for a trip between areas and the wait at a fire ring, both games: a wait that heals as a rest, the skimmer's and the caravan's hours, a birthday on the way (issues #1561, #1562) |
+| [2026-12-24](2026-12-24-no-starting-ages.md) | No age rolls for the games' own parties in the combat log, both games |
 | [2026-12-25](2026-12-25-merchant-talks-wake.md) | A merchant who talks before the shop and a watchman who comes at night, made in the area editor and played in both games |
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
@@ -813,6 +816,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-docs-review-pictures.md) | Five of the docs' pictures taken again: Degula's Tear in Cedrilte's well, the weapon window, three of the area editor's pages; the game menu's places, tried in both games |
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
+| [2026-12-25](2026-12-25-world-map-travel.md) | Travel by the world map, both games: every refusal with its reason, foes near the way in, the hours in the log, the waylaid banner |
 | [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
@@ -847,6 +851,8 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-quick-saves-in-order.md) | Quick saves in both games: the order kept, a wrong clock, a slot that cannot be written, F2, F1 and loads right behind F5 |
 | [2026-12-26](2026-12-26-quick-saves-two-mod-folders.md) | Quick saves with two mod folders on one game, and off where nobody names the game's folder |
 | [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
+| [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
+| [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
 
 ## files/
 
