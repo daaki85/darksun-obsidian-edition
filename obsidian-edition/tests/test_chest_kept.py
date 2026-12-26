@@ -2,6 +2,7 @@
 (gamepatch and ravager "chest_kept"): both games' own loop and the Loader's, run on a small made-up area."""
 import os
 import struct
+import sys
 import unittest
 
 try:
@@ -10,6 +11,7 @@ try:
 except ImportError:
     Uc = None
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from dsloader import gamepatch, ravager
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
