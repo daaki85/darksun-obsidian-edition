@@ -39,12 +39,17 @@ def parts(dots: Set[Point]) -> List[Set[Point]]:
 
 def whole(rows: Rows, frame: Places) -> Rows:
     """The new FRAME of the figure in ROWS (made of its places) in its colours, with nothing loose that wasn't before."""
+    return [[dot and dot[2] for dot in row] for row in together(rows, frame)]
+
+
+def together(rows: Rows, frame: Places) -> Places:
+    """FRAME with nothing loose, its dots still knowing where they stood: for a part that isn't done yet."""
     drawn = {(x, y): dot for y, row in enumerate(rows) for x, dot in enumerate(row) if dot is not None}
     now = {(x, y): dot for y, row in enumerate(frame) for x, dot in enumerate(row) if dot is not None}
     for _ in range(AGAIN):
         if not any([joined(part, now, drawn) for part in parts(set(now))[1:]]):
             break
-    return [[now[x, y][2] if (x, y) in now else None for x in range(len(row))] for y, row in enumerate(frame)]
+    return [[now.get((x, y)) for x in range(len(row))] for y, row in enumerate(frame)]
 
 
 def joined(part: Set[Point], now: Dict[Point, Placed], drawn: Dict[Point, int]) -> bool:

@@ -742,7 +742,7 @@ both stood. The game has no chance in a script, so the step routine got one:
 - **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
   long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
   dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
-  its blade, also where it crosses a leg: `shafts` finds it by its line and its colours). The party needs no such guess: its frames are made
+  its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
 - **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes

@@ -5,11 +5,12 @@ aside, whole, or everything over the hips does, with what is held.
 What a person does isn't one round but four (rounds), and the game picks the next by chance (idlerounds.py). So two people of one
 picture who stand side by side go their own ways, though they came to rest at the same moment."""
 
+from collections import Counter
 from itertools import product, zip_longest
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from .idlerounds import LONGEST, Loop, Rounds, held
-from .idlewhole import Places, places, whole
+from .idlewhole import Places, places, together, whole
 
 Rows = List[List[Optional[int]]]
 
@@ -24,6 +25,8 @@ WIDE = 13  # (a stretch of dots as long as this is more than a head)
 THIN = 3  # (dots across: no shaft is thicker)
 SHAFT = 6  # (rows: a shorter line is no shaft)
 BLADE = 5  # (dots: how high over a shaft, and how far beside it, its blade goes)
+HIDDEN = 8  # (rows: a hand and an arm before a shaft are no higher)
+STEEP = .1  # (columns a row: a shaft with less of a slant is as good as upright)
 FEET = 4  # (what ends higher than this over the ground hangs)
 REACH = 8  # (the widest half of a head, or of the body under it, that is followed up)
 
@@ -105,6 +108,7 @@ def aside(rows: Rows, part: Dict[int, Tuple[int, int]], right: int, down: int = 
         for x in range(first, last + 1):
             if dots[y][x] is not None:
                 out[y + down][x + MARGIN + right] = dots[y][x]
+    out = together(rows, out)  # (before the gaps are filled: a feather's tip, an ear's, would hang on the dot that stays there)
     for y, (first, last) in part.items():
         for x in range(first, last + 1):
             at = x + MARGIN
@@ -133,11 +137,11 @@ def pieces(rows: Rows, first: int) -> List[Set[Tuple[int, int]]]:
 
 
 class Shaft(NamedTuple):
-    """A straight shaft (a staff, a spear) that stands beside somebody: its column at row 0 and the columns it goes a row, how
-    far from that line its dots are, their colours, and those of the blade at its top."""
+    """A straight shaft (a staff, a spear) that stands beside somebody: its column at row 0 and the columns it goes a row, the last
+    of its rows over the hips and its dots there, their colours, and those of the blade at its top."""
     at: float
     rise: float
-    half: float
+    last: Tuple[int, int, int]
     colours: Set[int]
     blade: Set[int]
 
@@ -176,9 +180,57 @@ def shafts(rows: Rows, one: Build) -> List[Shaft]:
         colours = {rows[y][x] for y, first, last in line for x in range(first, last + 1)}
         top = line[0][0]
         blade = {dot for y in range(max(0, top - BLADE), top) for x, dot in enumerate(rows[y]) if abs(x - at - rise * y) <= BLADE}
-        half = max(last - first for _, first, last in line) / 2 + (.75 if abs(rise) > .1 else .5)  # (a slanted one goes in steps)
-        out.append(Shaft(at, rise, half, colours, blade - colours - {None}))
+        thick = Counter(last - first for _, first, last in line).most_common(1)[0][0]
+        lowest = next(run for run in reversed(line) if run[2] - run[1] == thick)
+        out.append(Shaft(at, rise, lowest, colours, blade - colours - {None}))
     return out
+
+
+def lower(rows: Rows, shaft: Shaft) -> Set[Tuple[int, int]]:
+    """The dots, (column, row), of SHAFT under its last row, followed down a row at a time to where nothing is drawn: a slanted
+    one is drawn in steps, and the line through the few rows over the hips points past its foot."""
+    colours, thick = set(shaft.colours), shaft.last[2] - shaft.last[1] + 1
+
+    def dot(x: int, y: int) -> Optional[int]:
+        return rows[y][x] if 0 <= x < len(rows[y]) else None
+
+    def seen(left: int, y: int) -> Set[int]:
+        """The columns where it shows in row Y, LEFT being its first, when a cloak or a leg covers a part of it: its edge where
+        nothing is drawn beside it, and what else has a colour of its own. None if nothing there has one."""
+        drawn = [x for x in range(left, left + thick) if dot(x, y) is not None]
+        edges = {x for x, beside in ((left, left - 1), (left + thick - 1, left + thick)) if x in drawn and dot(beside, y) is None}
+        own = {x for x in drawn if dot(x, y) in colours}
+        return edges | own if edges and own else set()
+
+    slant = (shaft.rise > 0) - (shaft.rise < 0)
+    for first in (True, False):  # (first for its colours: a leg may touch it where it has one that comes free further down)
+        (last, left, _), found, hidden, learnt = shaft.last, set(), 0, set()
+        for y in range(last + 1, len(rows)):
+            shows = seen(left, y)
+            stays = not slant or shows and abs(shaft.rise) < STEEP
+            for start in [left] if stays else range(left, left + slant * (2 + (y - last) // 4), slant):
+                dots = {dot(x, y) for x in range(start, start + thick)}
+                alone = dot(start - 1, y) is dot(start + thick, y) is None
+                if None not in dots and (dots <= colours or alone and dots & colours):
+                    break
+            else:
+                hidden += not shows
+                if hidden > HIDDEN or all(dot(x, y) is None for x in range(left, left + thick)):
+                    break
+                continue
+            if alone and y == last + 1:  # (not a finger's)
+                learnt |= dots
+            for row in range(last + 1, y):
+                ways = [seen(place, row) for place in range(min(left, start), max(left, start) + 1)]
+                shown = max(ways, key=lambda some: sum(dot(x, row) in colours for x in some))
+                if shown and start == left and y == last + 2:  # (another shade in one row alone is no cloak)
+                    shown = set(range(left, left + thick))
+                found |= {(x, row) for x in shown}
+            found |= {(x, y) for x in range(start, start + thick)}
+            last, left, hidden = y, start, 0
+        if first:
+            colours |= learnt
+    return found
 
 
 def leaning(rows: Rows, one: Build, right: int) -> Places:
@@ -187,10 +239,11 @@ def leaning(rows: Rows, one: Build, right: int) -> Places:
     stay."""
     hips, held = one.low - round(one.height * HIPS), shafts(rows, one)
     goes = {(x, y) for y in range(hips) for x, dot in enumerate(rows[y]) if dot is not None}
+    shaft_dots = set().union(*(lower(rows, shaft) for shaft in held))
     for piece in pieces(rows, hips):
         lowest = max(y for _, y in piece)
-        on = {(x, y) for x, y in piece for shaft in held if shaft.off(x, y) <= shaft.half and rows[y][x] in shaft.colours
-              or shaft.off(x, y) <= BLADE and rows[y][x] in shaft.blade}
+        on = piece & shaft_dots | {(x, y) for x, y in piece for shaft in held
+                                   if shaft.off(x, y) <= BLADE and rows[y][x] in shaft.blade}
         hangs = min(y for _, y in piece) == hips and lowest < one.low - FEET
         goes |= piece if hangs or len(on) > len(piece) / 2 else on
     out = wider([[None if dot and dot[:2] in goes else dot for dot in row] for row in places(rows)])

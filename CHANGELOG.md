@@ -129,6 +129,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
 - **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
   moves where they stand keeps their place among the figures drawn.
+- **Mended before the release**: a staff or a spear stays whole down to its foot as its bearer shifts their weight. The Silt Runner's and the
+  House Guard's had dots left behind or doubled under the hand. The shift is drawn anew in 94 pictures of both games, by a dot or two in most.
+  The tip of the Jaguar Warrior's ear no longer stays up as it nods.
 - **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
 - **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
   Giants, Melantha and the party's half-giants breathe and look one way.

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import idle, idlepeople, idlerounds, idlewhole
+from dsloader import art, idle, idlepeople, idlerounds, idlewhole, isles
 from dsloader.idlerounds import CHANCE, LONGEST, ROOM, Rounds
 
 AT = 40
@@ -141,6 +141,11 @@ def figure(shaft=False, robe=False):
     return rows
 
 
+def own_figure(name, wake):
+    """One of the Grey Isles' people as it stands: from behind, from the side and from the front."""
+    return [art.decode_frame(isles.picture(name, "base", wake), frame)[2] for frame in (1, 2, 0)]
+
+
 class People(unittest.TestCase):
     def dots(self, rows, colour):
         return {(x, y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == colour}
@@ -171,6 +176,49 @@ class People(unittest.TestCase):
             rows[y][left - (y == 3):left + (2 if y else 1)] = [6] * (1 + (y > 0) + (y == 3))  # (its tip one dot, its barb the third row)
         for pose, way in ((idlepeople.leaning(rows, idlepeople.build(rows), way), way) for way in (-1, 1)):
             self.assertEqual(self.gone(rows, idlewhole.whole(rows, pose), 6), {(way, 0)}, way)
+
+    def test_a_shaft_stays_as_thick_as_it_is_down_to_its_foot(self):
+        """Its slant over the hips is steeper than the rest of it; a cloak covers half of it for a while, and a dot of another colour
+        comes where a leg touches it, as on the Silt Runner with a spear."""
+        rows, spear = figure(), set()
+        for y in range(33):
+            left = 22 - min(y, 16) // 4 - max(0, y - 16) // 8
+            for x in (left, left + 1):
+                rows[y][x] = 6
+                spear.add((x, y))
+        for y in range(14, 24):  # (the cloak)
+            left = min(x for x, row in spear if row == y)
+            rows[y][16:left + 1] = [3] * (left - 15)
+            spear.remove((left, y))
+        rows[27][16:18] = 5, 7  # (the leg, and beside it a dot of the colour that the spear has in row 30 too)
+        rows[30][min(x for x, row in spear if row == 30)] = 7
+        one = idlepeople.build(rows)
+        self.assertEqual({dot for dot in spear if dot[1] >= 20}, {
+            dot for dot in idlepeople.lower(rows, max(idlepeople.shafts(rows, one), key=lambda shaft: shaft.last[1])) if dot[1] >= 20})
+        pose = idlewhole.whole(rows, idlepeople.leaning(rows, one, 1))
+        for x, y in spear:
+            self.assertEqual(pose[y][x + 1 + idlepeople.MARGIN], rows[y][x], (x, y))
+            self.assertFalse(y > 23 and pose[y][x + idlepeople.MARGIN] in (6, 7) and (x - 1, y) not in spear, (x, y))
+
+    def test_the_grey_isles_spears_stay_straight(self):
+        """The Silt Runner's goes behind the hand and the tail, the House Guard's behind the fist."""
+        for name, side, left, thick, seen in (("silt-spearman", 0, 15, 2, range(16, 28)), ("silt-spearman", 2, 4, 2, range(22, 27)),
+                                              ("guard", 2, 19, 1, range(22, 29))):
+            for wake in (False, True):
+                stands = own_figure(name, wake)
+                before, after = stands[side], idlepeople.stirring(stands, 1)[side][2]
+                for y in seen:
+                    new = left + idlepeople.MARGIN + 1
+                    spear = before[y][left:left + thick]
+                    self.assertEqual(after[y][new:new + thick], spear, (name, side, wake, y))
+                    self.assertNotIn(after[y][new - 1], spear, (name, side, wake, y))  # (no thicker)
+
+    def test_an_ears_tip_goes_with_the_head(self):
+        """The Jaguar Warrior's, as it nods: it hung on the dot that fills the gap, and made the ear longer."""
+        for wake in (False, True):
+            stands = own_figure("jaguar-warrior", wake)
+            nod = idlepeople.stirring(stands, 1)[1][1]
+            self.assertEqual((set(nod[0]), set(nod[1])), ({None}, set(stands[1][0])))
 
     def test_a_shaft_that_touches_the_head_stays_straight_as_it_turns(self):
         rows = figure(shaft=True)
