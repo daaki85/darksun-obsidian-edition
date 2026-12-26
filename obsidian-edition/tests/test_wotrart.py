@@ -189,6 +189,15 @@ class FindTests(unittest.TestCase):
         path = self.install("Dark Sun 2")
         self.assertEqual(wotrart.find_resources(self.sl), path)
 
+    def test_steams_folders(self):
+        """Steam puts both games in one product's folder, each three folders down."""
+        games = os.path.join(self.root, "Dungeons & Dragons Dark Sun Series", "games")
+        self.sl = os.path.join(games, "Dark Sun-ENG", "GAME", "DARKSUN")
+        os.makedirs(self.sl)
+        path = self.install("Dungeons & Dragons Dark Sun Series", "games", "Dark Sun 2", "GAME", "RAVAGER")
+        self.assertEqual(wotrart.find_resources(self.sl), path)
+        self.assertEqual(wotrart.folders_beside(os.path.dirname(path)), [self.sl])
+
     def test_any_name_beside(self):
         path = self.install("Some Other Name")
         self.assertEqual(wotrart.find_resources(self.sl), path)

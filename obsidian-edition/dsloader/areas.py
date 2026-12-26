@@ -194,7 +194,7 @@ class Stock:
         from . import launch, ravager
         folder = self.other_folder
         if folder is None:
-            folder = launch.find_game_dir() if self.game == "wotr" else ravager.find_dir(str(self.folder))
+            folder = launch.sl_files_dir() if self.game == "wotr" else ravager.find_dir(str(self.folder))
         if folder and Path(folder).is_dir():
             stock = Stock(folder, self.other_game)
             if ("SEGOBJEX.GFF" if self.game == "wotr" else "OBJEX.GFF") in stock.files:

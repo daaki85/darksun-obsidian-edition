@@ -186,7 +186,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **[New]** Elves have pointed ears, half-elves no longer look like humans, and hair greys with age ([elves and half-elves](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#elves-and-half-elves)).
 - **[Changed]** The people you fight show their own weapons and shields in the reviewed figures (both games): Kraxis his sword and axe, Chahl two swords, and people who share a face can carry different weapons.
 - **[New]** Every figure casts a soft shadow, walkers kick up dust, and the hidden and invisible are drawn half see-through ([shadows](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#shadows)).
-- **[New]** The 6th-level priest spells that stay on the map have pictures of their own, some from Wake of the Ravager when installed ([spells on the ground](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#spells-on-the-ground)).
+- **[New]** The 6th-level priest spells that stay on the map have pictures of their own, some from Wake of the Ravager ([spells on the ground](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#spells-on-the-ground)).
 
 ## Quality of Life
 
@@ -232,7 +232,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 
 ## Wake of the Ravager
 
-The sequel, started from the Loader when it is installed (GOG sells it with Shattered Lands), has most of the mod too ([what differs there](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#the-mod-in-the-sequel)); what it doesn't have yet is listed on [its page](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#not-in-the-sequel-yet). Its own bugs that the mod mends are under [Bug Fixes](#bug-fixes).
+The sequel, started from the Loader, has most of the mod too ([what differs there](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#the-mod-in-the-sequel)); what it doesn't have yet is listed on [its page](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#not-in-the-sequel-yet). Its own bugs that the mod mends are under [Bug Fixes](#bug-fixes).
 
 **The party and its saves**
 
@@ -303,6 +303,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** An archer that killed with its **last arrow** lost the rest of its turn, though a shot was still due.
 - **[Fixed]** The game's people put on their **weapons and armour only at their first action**: until then they were AC 10. Now from the start, and their worn items count.
 - **[Fixed]** A **berserk** or **confused** party member could be left fighting for the monsters.
+- **[Fixed]** A fight went on when the only one left standing against you was your own **charmed** companion. It ends there now, and the charm with it.
 - **[Fixed]** A **thri-kreen**'s claws and bite crushed, so some creatures were safe from it; the **fire elementals**' resistances were the wrong way round.
 - **[Fixed]** Monsters' **walls** came out a single point; an **arrow** counted as from behind by the target's facing, at any distance.
 - **[Fixed]** **Random monsters** came in numbers from the wrong monster; a fight's **music** took the wrong level, and could go on after the fight.

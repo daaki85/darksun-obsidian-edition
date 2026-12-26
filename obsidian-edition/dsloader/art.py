@@ -52,13 +52,23 @@ def figure_id(race: int, sex: int) -> Optional[int]:
     return None
 
 
+PIXELS_MOST = 1 << 20  # (the games' largest picture is a screen, 320x200; a made-up size asked for gigabytes)
+
+
+def checked_size(width: int, height: int) -> Tuple[int, int]:
+    """A picture's size as its chunk gives it; ValueError for one no picture of the games has."""
+    if width * height > PIXELS_MOST:
+        raise ValueError(f"no picture is {width}x{height}")
+    return width, height
+
+
 def decode_frame(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Optional[int]]]]:
     """(width, height, rows of palette indexes or None) for one frame of a picture chunk."""
     count, = struct.unpack_from("<H", chunk, 4)
     if not 0 <= index < count:
         raise ValueError(f"no frame {index}")
     offset, = struct.unpack_from("<I", chunk, 6 + 4 * index)
-    width, height = struct.unpack_from("<HH", chunk, offset)
+    width, height = checked_size(*struct.unpack_from("<HH", chunk, offset))
     rows: List[List[Optional[int]]] = [[None] * width for _ in range(height)]
     pos = offset + 4
     if chunk[pos:pos + len(PLANAR)] == PLANAR:  # (Wake of the Ravager's labels: planar_frame)

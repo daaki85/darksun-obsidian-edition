@@ -11,7 +11,7 @@ import os
 import webbrowser
 from typing import Optional
 
-from . import launch, ravager
+from . import askwindow, launch, ravager
 
 NEEDS = "0.3.0"
 PAGE = "https://github.com/daaki85/darksun-recompiled/releases/latest"
@@ -55,18 +55,9 @@ def go_on(game_dir: str, parent=None) -> bool:
         return True
     print(f"{TITLE} ({program}): this version of the Obsidian Edition needs {NEEDS} or newer. {PAGE}", flush=True)
     try:
-        import tkinter
         from tkinter import messagebox
-        root = None
-        if parent is None:
-            parent = root = tkinter.Tk()
-            root.withdraw()
-            root.attributes("-topmost", True)  # (the picker that started the Loader has just closed: not behind another window)
-        try:
-            yes = messagebox.askyesno(TITLE, TEXT, parent=parent, icon=messagebox.WARNING, default=messagebox.NO)
-        finally:
-            if root is not None:
-                root.destroy()
+        with askwindow.asking(parent) as window:
+            yes = messagebox.askyesno(TITLE, TEXT, parent=window, icon=messagebox.WARNING, default=messagebox.NO)
     except Exception:  # (no tkinter, or no display: a warning never stops a start)
         return True
     if not yes:

@@ -147,6 +147,7 @@ class Plan(unittest.TestCase):
         self.assertIsNone(areatest.recover())
         with tempfile.TemporaryDirectory() as folder:
             mine, new = Path(folder, "SAVE01.SAV"), Path(folder, "SAVE02.SAV")
+            Path(folder, "DSUN.EXE").touch()  # (a game's folder: nothing is put back in another)
             mine.write_bytes(b"mine")
             os.utime(mine, (1000, 1000))
             areatest.Test(self.plan()).keep_saves(folder)
@@ -169,6 +170,7 @@ class Plan(unittest.TestCase):
         """One of the listed saves missing looked like no test to put back: the test's saves stayed, untold (#1519)."""
         with tempfile.TemporaryDirectory() as folder:
             mine = Path(folder, "SAVE01.SAV")
+            Path(folder, "DSUN.EXE").touch()
             mine.write_bytes(b"mine")
             areatest.Test(self.plan()).keep_saves(folder)
             mine.write_bytes(b"the test's")
@@ -188,6 +190,8 @@ class Plan(unittest.TestCase):
             sl, away, wake = (Path(folder, name) for name in ("sl", "away", "wake"))
             sl.mkdir()
             wake.mkdir()
+            for game_folder in (sl, wake):
+                (game_folder / "DSUN.EXE").touch()
             (sl / "SAVE01.SAV").write_bytes(b"before")
             areatest.Test(self.plan()).keep_saves(sl)
             (sl / "SAVE01.SAV").write_bytes(b"test")

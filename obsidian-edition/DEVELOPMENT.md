@@ -300,7 +300,7 @@ to trust when a test file is added):
 - **NASM**: the rebuild checks (`test_audit_builds`, `test_header_offsets`, `test_least_scores`,
   `test_dsclog_drawing`, `test_squares_drawing`, `test_scroll_interrupts`, `test_interrupt_hygiene`).
 - **tkinter**: the window's tests (`test_theme`, `test_partyview`, `test_find`,
-  `test_viewer_options` (the Engine section among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
+  `test_viewer_options` (What runs the game among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
   display, so run it under `xvfb-run` on a machine without one). Linux's Python often lacks it.
 - **Pillow** (`test_celgor_figure`, `test_ravportraits`, `test_codex_967`; with its `ImageTk`, `test_areaeditpages`,
   `test_areahours` and `test_areaways`) and **numpy** with it (`test_regionmap`). `test_areaeditpages`,

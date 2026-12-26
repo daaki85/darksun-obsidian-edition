@@ -31,7 +31,7 @@ your DOSBox installation and [back up your saves](README.md#files-backups-and-re
 folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
 `darksun-recompiled...` folder beside this one works too. Up to 0.2.7 that is only when you start the game from
 the Loader; from 0.3.0 the program's own window finds this folder as well, under the name its zip gives it. From
-then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
+then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless another is chosen in the Options tab's **What runs the game** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](ENGINES.md#which-engine-starts)). The dice log says
 which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. If you
@@ -91,8 +91,8 @@ its folder is inside this one (from 0.3.0 wherever it is, with the mod that came
 start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
 is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
 saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
-as you set them). For that start the Options tab's **DOSBox** section (the engine, the speed, the picture and the
-music) is greyed, under a line saying both games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
+as you set them). For that start the Options tab's **What runs the game** section and its **DOSBox** section (the speed, the
+picture and the music) are greyed, each with a line saying the games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
 mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in

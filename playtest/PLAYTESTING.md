@@ -459,6 +459,11 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 - **The shadow cache in use** (logs/2026-11-28-memory-pass-play.md): `scwatch.py SECONDS` reads DSCLOG's
   SHADOW CACHE every second (slots filled, the next, the rounds); the fountain ambush fills all 80 slots,
   a big fight's test of it.
+- **A start asks for the other game** (logs/2026-12-26-both-games.md): the mod needs both games, so a Loader window or
+  `dsloader play` with only one in reach stops at a question and waits. Put the two folders side by side, or `wotr_dir` and
+  `game_dir` in `settings.json`. A run with `--headless`, `start.sh` and the tests that call `launch.launch` are not asked. To try the
+  question itself use scratch copies in folders apart from each other. In Recompiled's own message boxes move the pointer
+  first, then hold the button about 0.2 s (`xdotool mousedown 1; sleep 0.2; xdotool mouseup 1`): a plain click is missed.
 - **Checking map skin** ([pens and Tyr](logs/2026-12-21-skin.md)). Compare
   `pens-after-arena` at camera (1512, 240) and `ravager-roost` on the rug.
   Check the image after loading. A busy machine can still show the slot
@@ -1439,7 +1444,8 @@ to check the clear approach to the seat.
   **A menu shows ten replies at most**; the eleventh on can't be reached ([log](logs/2026-12-22-kurzak-weapons.md), with
   where to click Kurzak from `pens-kurzak-door`; no line of sight: [from 1560, 472](logs/2026-12-24-kurzak-stone-pick.md#learned)). **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
   click on it at 30,189. The game's talk key table, DSUN.EXE 7DDB0h: 1-5, Y, N, Up, PgUp, Down,
-  PgDn; the Loader takes none of them ([an earlier note said they did
+  PgDn (Wake's, 88D28h, the same). **Escape does nothing in a talk**, in either game and in our own boxes with Continue
+  too (#1671): press 1. The Loader takes none of these keys ([an earlier note said they did
   nothing](HISTORY.md#message-boxes-and-yesno-questions)). The list scrolls: its down arrow is at
   (311, 187), and the last visible line is about y 189. Five replies show at once; a click on the arrow moves five rows, or to the last five. The dice log lists every choice with a
   number, which helps find the one wanted; but once the menu is scrolled (its down arrow, about 313,190) a

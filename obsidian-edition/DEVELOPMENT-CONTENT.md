@@ -10,6 +10,7 @@
   - [Worn items, the gladiator's armour and Psionic Blast](#worn-items-the-gladiators-armour-and-psionic-blast)
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Three limits in the game's code](#three-limits-in-the-games-code)
+  - [A fight against a charmed companion alone](#a-fight-against-a-charmed-companion-alone)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
   - [Restored people and answers](#restored-people-and-answers)
@@ -416,6 +417,23 @@ Preserver Decomp, read again in both games' code here. Byte patches in the progr
   (8B4CDh; 997D2h, for the box put back after INFO). No item in either game's own records has a plus below 0, so it was only seen with one made in memory.
 
 Verified in both games: [log](../playtest/logs/2026-12-23-three-original-faults.md). Tests: `test_original_faults.py`.
+
+## A fight against a charmed companion alone
+
+([In the bugs fixed](GAME-BUGS.md#sides-and-blows).)
+
+Whether a fight goes on is asked at each turn's end and each round's start (594DFh; the sequel's 5DC24h). It goes through the
+combatants and lists the living creatures of a hostile side near each and in sight (56CC0h; 5A920h: 24 squares, each entry
+the distance and the thing). A member under Domination or a charm (Controlled in the sequel) stands on the foes' side, so it was
+enough to keep the fight going when nobody else was left. Domination lasts 5 rounds in the game, its caster dead or not, and nothing
+in the game ends a charm early except the end of a fight. Byte patches in the program itself, no helper code:
+
+- **`fight_over_charmed`** (59537h; 5DCD5h). One of those listed must be a thing past the party's four, or the fight is over. The
+  fight's end (57291h on) takes the charm off and gives the member its side back, as it always did. In the sequel both sides look, so there
+  a member on another side than the party's looks for nobody, nor does a dead foe or ally, and a foe that sees a member of the party's
+  side still keeps the fight going. The middle of each loop is written again, shorter, to make room; the rest is as it was.
+
+Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md). Tests: `test_fight_over_charmed.py`.
 
 ## Graphics disappearing in a busy area
 
@@ -838,8 +856,8 @@ Wake of the Ravager's spell icons (`wotrart.py`, for the 6th-level priest
 spells) are read from the player's own copy of that game, and never kept in the
 repository: the folder chosen on the Options tab (`wotr_dir` in the settings),
 else any folder beside Shattered Lands' (those named Ravager, Wake or Dark Sun
-first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`), else GOG's usual folders
-on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
+first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`; Steam's is two folders over), else GOG's and Steam's usual
+folders on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
 description is Wake of the Ravager's (`find_resources`; the chosen folder looked
 at each time, as a drive can come back, #811, and the search's answer kept for the
 run, as the Options tab asks each time it is built, and the drives looked at one at

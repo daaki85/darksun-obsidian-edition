@@ -17,7 +17,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import dicelog, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
+from dsloader import bothgames, dicelog, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
 from dsloader import __main__ as cli  # noqa: E402
 from dsloader import ravlog  # noqa: E402,F401  (imported before a test mocks DiceLog: ravlog.PASS reads DiceLog.PASS at import)
 
@@ -94,6 +94,16 @@ class GameLockTests(unittest.TestCase):
     def test_pid_alive(self):
         self.assertTrue(launch.pid_alive(os.getpid()))
         self.assertFalse(launch.pid_alive(0))
+        if os.path.isdir("/proc/self"):
+            ended = subprocess.Popen([sys.executable, "-c", ""], stdout=subprocess.PIPE)
+            ended.stdout.read()  # (ended, and not collected yet: once a "still running" game)
+            for _ in range(200):
+                if not launch.pid_alive(ended.pid):
+                    break
+                time.sleep(0.01)
+            self.assertFalse(launch.pid_alive(ended.pid))
+            ended.wait()
+            ended.stdout.close()
 
     def test_launch_refused_before_anything_is_written(self):
         """A second launch while another holds the game: GameBusy, and the dos folder's copies
@@ -151,6 +161,7 @@ class GameLockTests(unittest.TestCase):
             started.assert_called_once()
             self.assertEqual(launch.lock_game(self.lock)[0], 4321)
             self.assertEqual(launch.LAST_SETTINGS, {})
+            launch.release_game()  # (its lock in D: Windows deletes no folder with an open file in it)
 
     def copies(self):
         """Two copies of each game: {name: folder}, the sequel's two and Shattered Lands' two, the second of each in a
@@ -252,9 +263,10 @@ class SettingsTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         self.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
         self.dir = d
-        patcher = mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json"))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for patcher in (mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json")),
+                        mock.patch.object(bothgames, "missing", return_value=None)):  # (its question: test_bothgames)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def write(self, data) -> None:
         with open(launch.SETTINGS, "w") as f:
