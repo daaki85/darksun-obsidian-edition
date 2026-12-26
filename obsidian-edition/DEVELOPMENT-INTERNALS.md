@@ -1061,7 +1061,8 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    folder's mark and the old file are looked at once more, and only the renaming is left
    (`gff.write_save`). That look is repeated before every try: Windows can refuse a renaming for a moment,
    and a game can save in it. A file that changed meanwhile stops the work. Where there was nothing, the
-   renaming itself refuses to write over anything (`gff.write_new`), however the name is spelt.
+   renaming itself refuses to write over anything (`gff.write_new`), however the name is spelt. (On a drive with
+   neither such a renaming nor hard links, the name is claimed with an empty file first: an empty file is no save.)
 5. **A save is copied only when it is finished** (`ownsaves.finished`): not written in the last two
    seconds, the same before and after the reading, and whole: everything its own index names is in the
    file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way.

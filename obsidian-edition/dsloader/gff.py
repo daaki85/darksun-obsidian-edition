@@ -24,10 +24,12 @@ Layout, as seen in both games' saves, rosters and resource files:
 """
 
 import contextlib
+import ctypes
 import errno
 import os
 import stat
 import struct
+import sys
 import time
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -474,16 +476,38 @@ class Changed(OSError):
     """A save isn't what the caller saw there: another program has it now, and it isn't touched."""
 
 
-def _put_new(tmp: str, dest: str) -> None:
-    """TMP renamed DEST in one step that never writes over anything there: FileExistsError then."""
+def _rename_new(tmp: str, dest: str) -> bool:
+    """TMP renamed DEST by the system's own renaming that writes over nothing (FileExistsError), or False where this
+    system or this drive has none."""
     if os.name == "nt":
         os.rename(tmp, dest)
+        return True
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        if sys.platform == "darwin":
+            failed = libc.renamex_np(os.fsencode(tmp), os.fsencode(dest), 4)  # (RENAME_EXCL)
+        else:
+            failed = libc.renameat2(-100, os.fsencode(tmp), -100, os.fsencode(dest), 1)  # (AT_FDCWD, RENAME_NOREPLACE)
+    except (AttributeError, OSError):
+        return False
+    if failed:
+        error = ctypes.get_errno()
+        if error in (errno.EINVAL, errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP):
+            return False
+        raise OSError(error, os.strerror(error), tmp, None, dest)
+    return True
+
+
+def _put_new(tmp: str, dest: str) -> None:
+    """TMP renamed DEST in one step that never writes over anything there: FileExistsError then."""
+    if _rename_new(tmp, dest):
         return
     try:
         os.link(tmp, dest)
     except FileExistsError:
         raise
-    except OSError:  # (a drive without hard links: the name is claimed with an empty file, and that one replaced)
+    except OSError:  # (no hard links there either: the name is claimed with an empty file, and that one replaced.
+        #   A stop between the two leaves it empty, and a game that saves there in that instant is written over)
         with claimed(dest):
             os.replace(tmp, dest)
     else:
