@@ -909,7 +909,9 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   DS:426Dh. Film it at the Loader's own speed (`RAV_CYCLES=35000`; the kit starts at 15000): with a label drawn on the map each step takes longer.
 - **Try a change after a walk too**, in the same turn: a walk's order (the word at load + 3F49h:08A7h, 13h a thing, 0Fh) stays up for the rest of the turn and
   stops a script the figure is given on that square, and its walk's last step is still in the map thing (+18h). `(load + 3F49h):08A3h` is where it walks to.
-- **To hold foes still**, give them the running effect Paralyzed, **69 here** (34 in Shattered Lands; 34 here is Extra Hit Points and holds nobody).
+- **Foes are not held as in Shattered Lands**: Paralyzed is effect 69 here (34 there; 34 here is Extra Hit Points), but a record of it written into the list by
+  hand did not hold four thugs, nor did a movement of 0 in their creatures: they still struck, and one walked up. To film a figure in the open, walk it
+  five or six squares off first; it stood alone for about two rounds. Film the smallest beast in a fight of its own.
 - **A new picture is not a new frame**: after a figure's picture and script are written, the game runs the script 0.4 to 2.4 seconds later in a fight, and
   draws the old frame number and place till then. Read +3 to +8 (place, foot point) and +12h to +14h (frame, size) of the map thing for 3 seconds.
 - **Tyr's market fills the table of pictures**: 272 of its 300 places are taken as the thieves' fight begins (`sprites.PICTURES_MOST`), so whatever loads a new
