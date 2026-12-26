@@ -1560,11 +1560,6 @@ PATCHES: Tuple[Patch, ...] = (
     # effects of that spell) with "cmp dx,-1 / jbe" (77D0Fh), an unsigned compare every spell passes
     # (the C's "spell > -1" on an unsigned): jbe made jle (logs/2026-11-23-ravager-worn.md)
     Patch("worn_spell_off", 0x77D12, bytes.fromhex("7610"), bytes.fromhex("7e10")),
-    # An item put on shows its power from then on: 7B99Ah writes the item's +10h to its +2, but for a type that holds
-    # charges (+0Bh bit 2: of what is worn, the neck's 70) to its +0Eh, over the charges. Ular's Collar, DEX +3 by its
-    # charges, gave DEX 25 to whoever took it off and put it on again: written to +2 for every type
-    # (playtest/logs/2026-12-26-silk-robe-and-collar.md)
-    Patch("worn_keeps_charges", 0x7B9EC, bytes.fromhex("2689470e"), bytes.fromhex("26894702")),
     # A missile in flight drawn across its path: the routine that picks its picture of eight (8FD43h) divides dx by
     # dy and reads the answer as dy by dx, so a shot nearly up the screen showed the arrow lying left to right and
     # one nearly along it an arrow standing up (straight lines and slants near the diagonal were right): dy * 2000h
@@ -2781,6 +2776,31 @@ def rated_table(types: bytes) -> bytes:
     return b"".join(rated(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
 
 
+# The sequel's neck items (type 70) are of a stacking type (a type's +0Bh, bit 2), as darts are; Shattered Lands' aren't,
+# nor is anything else worn. The game keeps a stack's count at an item's +2 and its power at +0Eh, over the charges
+# (7B99Ah, as an item is put on), so Ular's Collar, DEX +3 by its charges, gave DEX 25 once it was taken off and put on
+# again. Without the bit its power goes to +2, as any other worn item's, the charges stay, and it is one item at its
+# own price (playtest/logs/2026-12-26-silk-robe-and-collar.md). RAV_SKIP=single_necks is the control.
+TYPE_FLAGS = 0x0B
+STACKS = 0x02
+NECK_TYPE = 70
+NECKS_SKIP = "single_necks"
+
+
+def single(record: bytes, kind: int) -> bytes:
+    """The sequel's type record RECORD of type KIND, the neck's (NECK_TYPE) without its stacking bit; any other as it is."""
+    if kind != NECK_TYPE or len(record) != TYPE_SIZE or not record[TYPE_FLAGS] & STACKS:
+        return record
+    out = bytearray(record)
+    out[TYPE_FLAGS] &= ~STACKS
+    return bytes(out)
+
+
+def single_table(types: bytes) -> bytes:
+    """The sequel's type table TYPES (ALL 4) with neck items that don't stack."""
+    return b"".join(single(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
+
+
 def _weighted_copy(record: bytes, kind: int) -> bytes:
     try:
         return weighted(record, kind)
@@ -2789,11 +2809,10 @@ def _weighted_copy(record: bytes, kind: int) -> bytes:
 
 
 def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True, ranges: bool = False,
-                     materials: bool = False, rates: bool = False) -> gff.Chunks:
+                     materials: bool = False, rates: bool = False, necks: bool = False) -> gff.Chunks:
     """CHUNKS' RDFF chunks whose copies of a type (TYPE_KIND_RECORD, the type's number its own) RAV_WEIGHTS
-    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) changes, with the Loader's
-    weight, range and material: they are kept in
-    step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
+    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) changes, or the neck's (with
+    NECKS), with the Loader's weight, range, material, rate and no stacking: they are kept in step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
     copies of the plain weapons Shattered Lands' class lists too (SL_CLASSES), as ALL 4."""
     from . import dataitems
     out: gff.Chunks = {}
@@ -2809,6 +2828,7 @@ def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True,
             data = ranged(data, r.number) if ranges else data
             data = materialled(data, r.number) if materials else data
             data = rated(data, r.number) if rates else data
+            data = single(data, r.number) if necks else data
             return r._replace(data=_sl_classes(data, r.number) if air else data)
         new = [fixed(r) if r.kind == TYPE_KIND_RECORD and r.number < GAME_TYPES else r for r in recs]
         if new != recs:
@@ -3018,10 +3038,13 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     rates = RATES_SKIP not in skip and rated_table(types) != types
     if rates:
         types = rated_table(types)
+    necks = NECKS_SKIP not in skip and single_table(types) != types
+    if necks:
+        types = single_table(types)
     if "mod_types" not in skip:
         new[TYPES_CHUNK] = mod_types_table(types)
         done.append("mod_types")
-    elif weights or ranges or materials or rates:
+    elif weights or ranges or materials or rates or necks:
         new[TYPES_CHUNK] = types
     retyped = {} if "object_types" in skip else retyped_objects({**chunks, TYPES_CHUNK: types})
     if retyped:  # (Dragonsbane of SL's metal: RAV_OBJECT_TYPES; its copy of the type weighed below)
@@ -3075,10 +3098,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravarrows.SKIP)
-    if weights or ranges or materials or rates:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
+    if weights or ranges or materials or rates or necks:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
         new.update(weighted_objects({**chunks, **new}, air="mod_types" not in skip, weights=weights, ranges=ranges,
-                                    materials=materials, rates=rates))
-        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates
+                                    materials=materials, rates=rates, necks=necks))
+        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates + [NECKS_SKIP] * necks
     if "item_shine" not in skip:  # (the sequel's still magic items' icons made to shine: ravshine)
         from . import ravshine
         shine = ravshine.chunks(chunks)
