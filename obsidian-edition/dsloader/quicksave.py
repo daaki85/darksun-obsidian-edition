@@ -17,18 +17,18 @@ which it does only with no window, talk, screen or menu up. For a save the Loade
 and sets SAVE_REQ (+1886) to 1; DSCLOG, from the top of the game's main loop (PROBE_SCROLL: the
 one place the game's own save can be reached from too), calls the routine the SAVE window calls
 (an overlay's entry, 4242h:0089h) unless a fight is on, and leaves 3 (saved), 4 (the game's save
-failed) or 5 (a fight). For a load the Loader makes Q the page (the letter in the game's two file
-names, as DSCLOG's page buttons do), chooses the row, and sets 2: DSCLOG opens the LOAD window
-(428Ah:0020h).
+failed) or 5 (a fight). For a load the Loader writes the row into SAVE_TEXT's first word and sets 2: DSCLOG
+makes Q the page (the letter in the game's two file names, as its page buttons do), chooses the row and
+opens the LOAD window (428Ah:0020h).
 
 Wake of the Ravager has it too (ravlog.QUICK_LAYOUT: DSCLOG2's QUICK SAVES, its header's fields past
-DSCLOG's, the sequel's addresses), on the same QUICK page (DSCLOG2's MORE SAVES: its button, PgDn, F9); DSCLOG2
-puts the page back itself (SAVE_TICK), so the Loader's _page_back is off there.
+DSCLOG's, the sequel's addresses), on the same QUICK page (DSCLOG2's MORE SAVES: its button, PgDn, F9).
 Its save window also keeps the map's limits as a GREQ chunk in the roster file, numbered by the slot; a
 quick save's is numbered GREQ_QUICK and the slot (Layout.greq), and DSCLOG2 reads that one back.
 
-The save window never opens on the QUICK page by itself (_page_back): its slots are written over
-in turn, so a save made by hand belongs on pages 1 to 4.
+The save window never opens on the QUICK page by itself: its slots are written over in turn, so a save made by
+hand belongs on pages 1 to 4. Both helpers put the page of 1 to 4 shown last back, with its row, once F9's window
+has shut (SAVE_TICK).
 
 An autosave is asked for out of a fight, on the map, with the main loop running. A quick-save or
 quick-load keypress and an outstanding request take priority. Loading a game resets eligibility,
@@ -55,8 +55,6 @@ KEY_NAMES = ("F5", "F9")
 PREFIX, LETTER, PAGE = "SAVQ", "Q", 5
 QUICK_SLOTS, AUTO_SLOTS = (1, 2, 3, 4, 5), (6, 7, 8, 9, 10)
 SAVE_PATH = 0x4B81  # DS: the folder the game writes saves to, as it puts it before a file's name
-NAME_FIND, NAME_SAVE = 0x1DCF + 3, 0x1DDA + 3  # DS: the page's letter in "SAVE??.SAV" and "SAVE%.2d.SAV"
-WINDOW_FROM_DS, CHOSEN = 0x4356 - 0x3BA7, 0x4E4  # the save window's data: the row chosen
 SCREEN_IS, ON_MAP = 0x0BC9, 1  # DS word: 1 on the map
 WINDOW_UP, MAP_LOADS = 2, 4  # (2 a window, a talk, a screen or a menu; 4 a map being read, for a way out or a saved game)
 CAMP_BYTE, CAMPING = 0x1D, 4  # a creature's record: 4 while the party is in the camp the game's rest
@@ -68,7 +66,6 @@ ANSWER_WAIT = 6.0  # seconds DSCLOG has to take a request (a window opened meanw
 LOG_PASSES = 2  # passes of the map's main loop for DSCLOG to take the combat log off (PANEL_TICK) before F9's window
 DISK_LEAST = 4 * 1024 * 1024  # bytes free in the saves' folder, or nothing is saved
 QUICK, AUTO = "Quick", "Auto"
-KEPT_PAGES = (b"E", b"B", b"C", b"D")  # the letters of pages 1 to 4 (DSCLOG's sp_letters)
 GREQ_QUICK = 100  # (a quick save's GREQ chunk: this and its slot, Layout.greq: DSCLOG2's GREQ_PAGE)
 
 
@@ -84,19 +81,13 @@ class Layout(NamedTuple):
     greq: Optional[int] = None  # the header's word for a save's GREQ number (None: the game keeps none)
     screen_is: int = SCREEN_IS  # the game's DS: 1 on the map
     save_path: int = SAVE_PATH
-    name_find: int = NAME_FIND
-    name_save: int = NAME_SAVE
-    window_from_ds: int = WINDOW_FROM_DS
-    chosen: int = CHOSEN
     camp: Optional[Tuple[int, int]] = (CAMP_BYTE, CAMPING)  # (a creature's byte, its value while camping)
-    kept_pages: Tuple[bytes, ...] = KEPT_PAGES
     region_name: Callable[[Optional[int]], str] = journal.region_name
     name_most: int = NAME_MOST  # an autosave's name at most this long (the sequel's rows are narrower)
     name_join: str = " - "  # between an autosave name's parts
     after_fight: str = "after a fight"  # an autosave's after a fight, in its name
     passing: Tuple[int, ...] = ()  # areas the party only passes through: no autosave there, but in the next one
     hide_log: bool = True  # SCREEN_IS stays 1 under the LOAD window F9 opens: the combat log taken off first (LOAD_UP)
-    page_back: bool = True  # the Loader puts the page back (_page_back); False: the helper does it itself
 
 
 SL_LAYOUT = Layout(passing=(49,))  # (the skimmer under way: areas/sl/skimmer-crossing.json)
@@ -196,7 +187,6 @@ class QuickSave:
         self._fight_over_at: Optional[float] = None
         self._auto_at: Optional[float] = None
         self._said_disk = False
-        self._page_was = layout.kept_pages[0]  # the save window's page of 1 to 4 as last seen with the window shut
 
     # ---- DSCLOG's side -----------------------------------------------------------------------
 
@@ -208,15 +198,13 @@ class QuickSave:
         return self._word(gd, self.layout.tail_seg) * 16 + self._word(gd, self.layout.save_off)
 
     def ranges(self, gd, tsr_hdr: int) -> List[Tuple[int, int]]:
-        """(address, size) of every byte tick() writes: the helper's header fields, WAY_TEXT and SAVE_TEXT, the page's
-        letters and the window's chosen row in the game (a read-only view's writable list: ravlog)."""
+        """(address, size) of every byte tick() writes: the helper's header fields, WAY_TEXT and SAVE_TEXT (a read-only
+        view's writable list: ravlog)."""
         lay = self.layout
         fields = [lay.keys, lay.req] + ([lay.greq] if lay.greq is not None else [])
         out = [(tsr_hdr + f, 4 if f == lay.keys else 2) for f in fields]
         out.append((struct.unpack("<H", gd.guest.read(tsr_hdr + lay.tail_seg, 2))[0] * 16
                     + struct.unpack("<H", gd.guest.read(tsr_hdr + lay.save_off, 2))[0] - WAY_SIZE, WAY_SIZE + SAVE_FILE + SAVE_NAME))
-        out += [(gd.ds * 16 + lay.name_find, 1), (gd.ds * 16 + lay.name_save, 1),
-                ((gd.ds - lay.window_from_ds) * 16 + lay.chosen, 2)]
         return out
 
     def banner(self, gd, text: str, area: int = 0) -> None:
@@ -263,9 +251,7 @@ class QuickSave:
         slot = newest_slot(game_dir, self.wotr, self.overlay)
         if slot is None:
             return "Quick load: no quick save or autosave yet"
-        for at in (self.layout.name_find, self.layout.name_save):
-            gd.guest.write(gd.ds * 16 + at, LETTER.encode("ascii"))
-        gd.guest.write((gd.ds - self.layout.window_from_ds) * 16 + self.layout.chosen, struct.pack("<H", slot - 1))
+        gd.guest.write(self._tail(gd), struct.pack("<H", slot - 1))
         self._asked = (REQ_LOAD, now, "", slot, "")
         if self.layout.hide_log:  # (the log off first: taken off with the window up, the map is drawn over it)
             gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
@@ -322,21 +308,6 @@ class QuickSave:
         if got == IN_FIGHT:
             return ["Quick save: not in a fight (the game saves none there)"] if kind == QUICK else []
         return [f"{kind} save: the game could not write {slot_file(slot)}"]
-
-    def _page_back(self, gd) -> None:
-        """The save window never opens on the QUICK page by itself: with the window shut (the map's
-        loop running, the game on the map) a page left on QUICK (after a quick load, or a look at
-        the page) is made the page of 1 to 4 shown last, so a save made by hand in the window
-        doesn't land in a slot that is written over in turn. (F9 makes the page QUICK as it opens
-        the window; the QUICK button and PgDn still show it.)"""
-        if not self.layout.page_back or self._asked is not None or not self._running or gd._word(self.layout.screen_is) != ON_MAP:
-            return
-        now = gd.guest.read(gd.ds * 16 + self.layout.name_find, 1)
-        if now in self.layout.kept_pages:
-            self._page_was = now
-        elif now == LETTER.encode("ascii"):
-            for at in (self.layout.name_find, self.layout.name_save):
-                gd.guest.write(gd.ds * 16 + at, self._page_was)
 
     # ---- the policy --------------------------------------------------------------------------
 
@@ -408,7 +379,6 @@ class QuickSave:
         self._look_at_load(gd)
         if self._asked is not None:
             out += self._answer(gd, now)
-        self._page_back(gd)
         can_request = self._asked is None and not (self.keys and any(pressed))
         due = self._auto_due(gd, loading, now, can_request) if self.auto else None
         if not self.auto:

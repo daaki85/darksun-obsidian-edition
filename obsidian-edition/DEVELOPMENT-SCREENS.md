@@ -2013,9 +2013,9 @@ the arena and after Scar's bout there (the arena's patience running), each loade
 start and played on: the call still stood, the Announcer and the bout began, the arena's next
 bout came.
 
-**Quick load.** The Loader pokes Q into the two file names (as DSCLOG's page buttons do), sets
-the window's chosen row (3BA7h:04E4h) to the newest save of the page, and sets `SAVE_REQ` to 2:
-`SAVE_TICK` calls the overlay entry that opens the LOAD window (428Ah:0020h, what F2 and the
+**Quick load.** The Loader writes the row of the page's newest save into `SAVE_TEXT` and sets `SAVE_REQ` to 2:
+`SAVE_TICK` puts Q into the two file names (as DSCLOG's page buttons do), chooses that row
+(3BA7h:04E4h) and calls the overlay entry that opens the LOAD window (428Ah:0020h, what F2 and the
 menus call). The load itself is the window's (Enter or LOAD). In Shattered Lands DS:0BC9h
 stays 1 under this window (the menu's own LOAD makes it 2), so the combat log stayed over PAGE 3,
 PAGE 4 and QUICK; and the log taken off with the window up has the map drawn over the window with
@@ -2024,9 +2024,10 @@ the wrong tiles. So the Loader has DSCLOG take the log off first (`QuickSave.loa
 puts the log back once DSCLOG has answered. The sequel's word changes under its window, so
 nothing waits there (`Layout.hide_log`). The window never opens on
 the QUICK page by itself: whenever it is shut (the map's loop running, DS:0BC9h 1) and the page's
-letter is Q, the Loader writes back the letter of pages 1 to 4 it saw last (`_page_back`), so a
-save made by hand doesn't land in a slot that is written over in turn. Seen in the game: an F1
-save after an F9 window had gone to `SAVQ01.SAV` before this.
+letter is Q, DSCLOG and DSCLOG2 put back the letter of pages 1 to 4 they saw last, and the row
+chosen on it (`PAGE_KEEP`, `PAGE_BACK`), so a save made by hand doesn't land in a slot that is written over in
+turn, nor on the quick save's row of page 1. Seen in the game: an F1 save after an F9 window had gone to
+`SAVQ01.SAV` before the letter was put back, and to page 1's slot 7 before the row was.
 
 **Autosave.** The Loader asks for one when the region (DS:117Ch) has changed, or a fight has
 ended, and for 4 seconds since the map's loop has run with the game on the map (DS:0BC9h 1) and

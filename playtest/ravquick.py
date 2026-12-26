@@ -32,9 +32,10 @@ print('keys %04X %04X  seq %d %d  req %d  greq %d  greq written %d read %d  main
 text = g.read(w(hdr + L.tail_seg)[0] * 16 + w(hdr + L.save_off)[0], 112)
 print('SAVE_TEXT %r %r' % (text[:64].split(b'\0')[0], text[64:].split(b'\0')[0]))
 ravlog.apply_layout()
+NAME_FIND, NAME_SAVE, WINDOW, CHOSEN = 0x2088, 0x20B9, ravager.DGROUP - 0x3C4C, 0  # (the page's letter twice, the save window's segment before the data's, its chosen row)
 ds = game.find_data_segment(g)
 if ds is not None:
     print('letters %r %r  chosen %d  limits %s byte %d  screen %d' % (
-        g.read(ds * 16 + L.name_find, 1), g.read(ds * 16 + L.name_save, 1),
-        w((ds - L.window_from_ds) * 16 + L.chosen)[0], w(ds * 16 + 0x14D7, 4), g.read(ds * 16 + 0x4459, 1)[0],
+        g.read(ds * 16 + NAME_FIND, 1), g.read(ds * 16 + NAME_SAVE, 1),
+        w((ds - WINDOW) * 16 + CHOSEN)[0], w(ds * 16 + 0x14D7, 4), g.read(ds * 16 + 0x4459, 1)[0],
         w(ds * 16 + L.screen_is)[0]))
