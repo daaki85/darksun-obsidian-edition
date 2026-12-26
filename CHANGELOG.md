@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
+
+- **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
+  turn for ever: it took the bow again and again and never shot. Its turn now ends there, as the game has it. Only the empty quiver
+  was mended before (2026-12-23). A member you play yourself still keeps the turn, to ready more arrows, walk or end it.
+
 **The druid's Shapeshift** (both games, branch `claude/druid-shapeshift`, Daaki's ask)
 
 - **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the

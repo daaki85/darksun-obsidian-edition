@@ -365,7 +365,7 @@ class HelperTests(unittest.TestCase):
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         start = struct.unpack_from("<H", exe, 8)[0] * 16
-        mu.mem_write(self.HELPER * 16, exe[start:start + 0xF000])
+        mu.mem_write(self.HELPER * 16, exe[start:start + 0x10000])
         mu.mem_write(self.HELPER * 16 + sym["shape_live"], struct.pack("<H", live))
         for (seg, off), value in words.items():
             mu.mem_write(seg * 16 + off, struct.pack("<H", value))
@@ -377,7 +377,8 @@ class HelperTests(unittest.TestCase):
             mu.reg_write(getattr(x86, "UC_X86_REG_" + reg.upper()), value)
         mu.emu_start(self.HELPER * 16 + sym[name], LOAD * 16, count=500)
         self.assertEqual(mu.reg_read(x86.UC_X86_REG_SP), 0x806)
-        return {reg: mu.reg_read(getattr(x86, "UC_X86_REG_" + reg.upper())) for reg in ("ax", "bx", "cx", "dx", "bp", "ds", "es", "eflags")}
+        return dict({reg: mu.reg_read(getattr(x86, "UC_X86_REG_" + reg.upper())) for reg in ("ax", "bx", "cx", "dx", "bp", "ds", "es", "eflags")},
+                    stack=mu.mem_read(self.STACK * 16, 0x1000))
 
     def test_detonate_finds_nothing_on_a_beast(self):
         """Its pack is safe too (#1677)."""
@@ -385,6 +386,15 @@ class HelperTests(unittest.TestCase):
             for target, want in ((DRUID, 0), (0, 5), (9, 5)):
                 after = self.site(wake, "shape_blast", 1 << DRUID, {(self.STACK, 0x906): target}, ax=5, cx=77, dx=88)
                 self.assertEqual((after["ax"], after["cx"], after["dx"]), (5, want, 0))
+
+    def test_claws_on_and_by_a_beast_cut(self):
+        """The game has every natural attack crushing, which nothing would hurt a mastyrial with but weapons' edges."""
+        for wake in (False, True):
+            for attacker, target, item, want in ((9, DRUID, -1, 0x10), (DRUID, 9, -1, 0x10), (9, 8, -1, 8), (9, DRUID, 3, 8)):
+                after = self.site(wake, "kreen_claws" if wake else "ns_fist", 1 << DRUID,
+                                  {(self.STACK, 0x908): target, (self.STACK, 0x8FE): item & 0xFFFF, (self.STACK, 0x8EC): 8,
+                                   (self.STACK, 0x8DE): 1, (self.STACK, 0x8E0): 1, (self.STACK, 0x8F4): 0}, si=attacker)
+                self.assertEqual(struct.unpack("<H", after["stack"][0x8EC:0x8EE])[0], want)
 
     def test_the_button_ends_no_turn(self):
         """Where letting go of Turn Undead asks whether a fight is on, to end the turn: no for our buttons, which end it themselves."""
