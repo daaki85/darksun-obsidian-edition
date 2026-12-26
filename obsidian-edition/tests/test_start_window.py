@@ -108,6 +108,25 @@ class WindowTests(unittest.TestCase):
             v.reconnect()
         self.assertEqual(v.status.get(), viewer.STARTING)
 
+    def test_a_closed_game_is_logged_though_its_memory_is_gone(self):
+        """The party's names, looked up for the log's line, can't be read any more: the line and the crash report came
+        to nothing with them (seen on Linux, 2026-12-26)."""
+        v = self.window()
+
+        def gone(*_):
+            raise viewer.ProcessError("process 4242 has ended")
+        v.dosbox, v._game_dir = Game(), "sl"
+        v.guest = types.SimpleNamespace(refused=[], read=gone, proc=types.SimpleNamespace(pid=Game.pid, close=lambda: None))
+        v.ds = 0x1000
+        v.dosbox.returncode = 3
+        with mock.patch.object(launch, "game_end_note", return_value=None), \
+                mock.patch.object(v, "_log_names", lambda: gone() if v.guest else []), \
+                mock.patch.object(v, "_crash_report") as report:
+            v._dosbox_closed()
+        report.assert_called_once()
+        self.assertIn(launch.closed_line(3), v._raw_dice)
+        self.assertEqual(v.status.get(), viewer.CLOSED)
+
     def test_a_closed_game_is_said_plainly(self):
         v = self.window()
         v.dosbox, v._game_dir = Game(), "sl"

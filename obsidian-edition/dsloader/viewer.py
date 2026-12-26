@@ -1532,6 +1532,10 @@ class Viewer:
         pid, code, self.dosbox = self.dosbox.pid, self.dosbox.returncode, None
         building, self._building_other = self._building_other, False
         self._release_game()
+        # (first of all, as its memory went with it: a line added to the log looks up the party's names there, and
+        # that read's failure lost the closing's line and its crash report. DOSBox-X's memory file reads on: below)
+        if self.guest is not None and self.guest.proc.pid == pid and not getattr(self.guest.proc, "by_file", False):
+            self._disconnected(ProcessError("closed"))
         if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
             self._build_other()  # (Build both: this game built, the other's turn; neither started)
             self._start_state()
@@ -1552,8 +1556,6 @@ class Viewer:
             # process's memory can't be read at all: let go of it now, so nothing more is read
             # from what the game left behind, and the file goes at once)
             self._disconnected(ProcessError(f"{launch.engine_name()} has closed"))
-        elif self.guest is not None and self.guest.proc.pid == pid:  # (the read that would fail next would say how,
-            self._disconnected(ProcessError("closed"))               #  "Read at 7FEABC843F94h failed")
         if self.guest is None:
             self.status.set(CLOSED)
         self._start_state()
