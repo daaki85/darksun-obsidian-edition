@@ -1437,7 +1437,8 @@ to check the clear approach to the seat.
   **A menu shows ten replies at most**; the eleventh on can't be reached ([log](logs/2026-12-22-kurzak-weapons.md), with
   where to click Kurzak from `pens-kurzak-door`; no line of sight: [from 1560, 472](logs/2026-12-24-kurzak-stone-pick.md#learned)). **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
   click on it at 30,189. The game's talk key table, DSUN.EXE 7DDB0h: 1-5, Y, N, Up, PgUp, Down,
-  PgDn; the Loader takes none of them ([an earlier note said they did
+  PgDn (Wake's, 88D28h, the same). **Escape does nothing in a talk**, in either game and in our own boxes with Continue
+  too (#1671): press 1. The Loader takes none of these keys ([an earlier note said they did
   nothing](HISTORY.md#message-boxes-and-yesno-questions)). The list scrolls: its down arrow is at
   (311, 187), and the last visible line is about y 189. Five replies show at once; a click on the arrow moves five rows, or to the last five. The dice log lists every choice with a
   number, which helps find the one wanted; but once the menu is scrolled (its down arrow, about 313,190) a
