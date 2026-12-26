@@ -75,6 +75,9 @@ Releases, newest first (2.20.0 and older in the archive):
   other's saves. A lock beside the saves now stops the second (`folderlock.py`). Loaders before 2.22.0 don't know it.
 - **Fixed**: after an area test cut short, the Loader wrote to any path its list named. It writes save files alone now, in the
   games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
+- **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
+  one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
+- **Fixed**: the lock counts when its file alone is read-only (#1695).
 - **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
   flushed to the disk too (`gff.write_atomic`, `write_save`).
 - **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.

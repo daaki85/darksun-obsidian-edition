@@ -812,7 +812,8 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    `game.lock` is the Loader folder's. A second lock, `obsidian-edition.lock` in the folder the
    game's saves are in (`folderlock.py`), keeps two Loader folders, an old version's and a new
    one's, off one game: a start, the dice log and an area test's recovery all ask it. It names
-   processes by pid and starting time, so one left behind never locks the player out.
+   processes by pid and starting time, so one left behind never locks the player out. A lock file that
+   is only read-only counts all the same (#1695); a whole folder that can't be written has no lock.
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the

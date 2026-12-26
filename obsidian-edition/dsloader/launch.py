@@ -1319,12 +1319,18 @@ def _lock_file(fd: int) -> Optional[bool]:
 def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[], bool]) -> Optional[int]:
     """The lock file PATH held by this process: its descriptor, or None in a folder that can't be written (no lock
     to be had, and none kept from the player). Raises BUSY() if another process holds it; where the system can't
-    lock the file, HOLDER_RUNS says whether the one it names still does."""
+    lock the file, HOLDER_RUNS says whether the one it names still does. A file that is only read-only (another
+    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said."""
+    renewed = False
     while True:
+        only_read = False
         try:
             fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
         except OSError:
-            return None
+            try:
+                fd, only_read = os.open(path, os.O_RDONLY), True
+            except OSError:
+                return None
         taken = _lock_file(fd)
         if taken is False or taken is None and holder_runs():
             os.close(fd)
@@ -1337,7 +1343,42 @@ def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[]
             except FileNotFoundError:
                 os.close(fd)
                 continue
+        if only_read and not renewed:
+            renewed = True
+            _writable_lock(fd, path)
+            continue  # (as any other now, or held as it is; whoever takes it first has it)
         return fd
+
+
+def _writable_lock(fd: int, path: str) -> None:
+    """The read-only lock file PATH, held as FD, made one this process can write, if it can; FD let go. Another's
+    file is replaced by one that says the same: it may name a game that still runs."""
+    try:
+        os.chmod(path, 0o644)
+        os.close(fd)
+        return
+    except OSError:
+        pass
+    new = None
+    try:
+        os.lseek(fd, 0, os.SEEK_SET)
+        said = os.read(fd, 1 << 16)
+        made, new = temporary_beside(path)
+        with os.fdopen(made, "wb") as f:
+            f.write(said)
+        os.chmod(new, 0o644)
+        if os.name == "nt":  # (it replaces no open file)
+            os.close(fd)
+            fd = -1
+        os.replace(new, path)
+    except OSError:
+        if new:
+            try:
+                os.remove(new)
+            except OSError:
+                pass
+    if fd >= 0:
+        os.close(fd)
 
 
 def drop_lock(fd: int, path: str, keep: bool) -> None:
