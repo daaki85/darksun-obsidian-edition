@@ -35,8 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { game: sl, save: fountain-user, places: 'read-only=C:\played' }
-          - { game: rav, save: ravager-roost, places: 'own=C:\played read-only=C:\played' }
+          - { game: sl, save: fountain-user, places: 'own=C:\played read-only=C:\played usb=V:\' }
+          - { game: rav, save: ravager-roost, places: 'own=C:\played' }
     defaults: { run: { working-directory: obsidian-edition } }
     steps:
       - uses: actions/checkout@v4

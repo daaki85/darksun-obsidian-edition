@@ -214,7 +214,13 @@ def play(old, new, game, temp):
     print("  a second start, from the other folder", flush=True)
     refused(new, old, game, temp, before, ("already started or followed by", f"(process {first.proc.pid})", str(old),
                                            "close that Loader and its game first"))
-    if WINDOWS:
+    print("  the same with the lock's file read-only (#1695)", flush=True)
+    lock.chmod(0o444)
+    refused(new, old, game, temp, before, ("already started or followed by", f"(process {first.proc.pid})", str(old)))
+    if WINDOWS:  # (read-only by its rights, as another account's is)
+        lock.chmod(0o666)
+        subprocess.run(["icacls", str(lock), "/deny", f"{os.environ['USERNAME']}:(WD,AD,WEA,WA)"], check=True, capture_output=True)
+        refused(new, old, game, temp, before, ("already started or followed by", f"(process {first.proc.pid})", str(old)))
         boxed(new, game, temp)
     closed_normally(first, game, before, "a normal close")
 
@@ -224,7 +230,8 @@ def play(old, new, game, temp):
     pid = games()[0]
     kill(second.proc.pid)
     second.proc.wait()
-    print("  that Loader killed, its game still on", flush=True)
+    print("  that Loader killed, its game still on, the lock's file read-only", flush=True)
+    lock.chmod(0o444)
     refused(old, new, game, temp, before, ("has closed since, is still running", f"(process {pid})", "Close that game first"))
     kill(pid)
     ends(pid)
