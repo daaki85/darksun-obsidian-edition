@@ -44,10 +44,10 @@ class Numbers(unittest.TestCase):
     def test_the_players_items_are_clear_of_the_ones_that_ship(self):
         book = Book({"0": {ITEM: {"key": 0}}, "5": {ITEM: {"sword": 1}}})
         ours, theirs = book.of(5), book.of(6)
-        self.assertEqual([ours.item("key", True), ours.item("sword"), ours.item("map", True), ours.item("hat")], [0, 1, 2, 3])
+        self.assertEqual([ours.item("key", True), ours.item("sword"), ours.item("map", True), ours.item("hat")], [0, 1, 85, 86])
         ours.keep()
         self.assertEqual([theirs.item("mine"), theirs.item("both", True), theirs.item("key", True), theirs.item("last")],
-                         [40, 41, 0, 42])
+                         [2, 3, 0, 4])
         theirs.keep()
         self.assertEqual(set(book.own()), {"6", "-1"})
 
@@ -173,6 +173,48 @@ class BesideTheSaves(unittest.TestCase):
     def test_nothing_of_the_players_leaves_no_file(self):
         self.give(self.old)
         self.assertEqual(list(self.game.iterdir()), [])
+
+
+class FromAnOlderLoader(unittest.TestCase):
+    """2.21.7 gave the items of a player's maps the slots 0, 1, 2 and on, and kept them in dos/sl-area-items.json."""
+    def items(self, dos, area, *names):
+        book = areanumbers.load(dos, "sl")
+        numbers = book.of(area)
+        slots = [numbers.item(name, typed=name.startswith("typed")) for name in names]
+        numbers.keep()
+        areanumbers.save(book, dos, "sl")
+        return slots
+
+    def test_they_keep_theirs(self):
+        names = [f"item{n}" for n in range(60)]
+        with tempfile.TemporaryDirectory() as dos:
+            Path(dos, "sl-area-items.json").write_text(json.dumps({"reserved": {f"98/{name}": n for n, name in enumerate(names)}}))
+            self.assertEqual(self.items(dos, 98, *names, "new"), list(range(61)))
+            Path(dos, "sl-area-items.json").unlink()
+            self.assertEqual(self.items(dos, 98, *names, "new"), list(range(61)))
+
+    def test_on_an_area_that_ships_now(self):
+        """The map is left out until the editor gives it another area. Its items keep their numbers all the same, and
+        no other map's gets one of them meanwhile."""
+        area = next(area for area in areanumbers.read(areanumbers.shipped_file("sl")) if int(area) > 0)
+        with tempfile.TemporaryDirectory() as dos:
+            Path(dos, "sl-area-items.json").write_text(json.dumps({"reserved": {
+                f"{area}/blade": 0, f"{area}/ring": 1, "98/cap": 2}}))
+            self.assertEqual(self.items(dos, 98, "cap", "blade2"), [2, 3])
+            for _ in range(2):  # (the first start after it, and a later one)
+                self.assertEqual(self.items(dos, 97, "ring", "blade", "more"), [1, 0, 4])
+            Path(dos, "sl-area-items.json").unlink()
+            self.assertEqual(self.items(dos, 97, "ring", "blade", "more"), [1, 0, 4])
+            self.assertEqual(self.items(dos, 98, "blade"), [5])
+
+    def test_the_low_slots_are_the_players(self):
+        """An item with a type of its own needs one up to 84 (the type's number is a byte)."""
+        from dsloader import areaitems
+        self.assertEqual(areaitems.TYPE_FIRST + areanumbers.TYPED_LAST, 254)
+        slots = {n for kinds in areanumbers.read(areanumbers.shipped_file("sl")).values() for n in kinds[ITEM].values()}
+        self.assertGreater(min(slots), 60)
+        shipped = Book({"5": {}}).of(5)
+        self.assertEqual([shipped.item("a", typed=True), shipped.item("b"), shipped.item("c", True, True)], [84, 85, 83])
 
 
 class ItemsBook(unittest.TestCase):

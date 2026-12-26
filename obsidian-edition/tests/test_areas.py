@@ -521,7 +521,7 @@ class AreaChecks:
             return imports, edits
 
         imports, edits = build()
-        self.assertEqual(imports.item_ids, {"grey": 4601, "device": 4602})
+        self.assertEqual(imports.item_ids, {"grey": 4684, "device": 4683})
         self.assertEqual(actors[0]["loot"], [{"item": "grey"}])
         self.assertEqual(original, self.stock.objects["RDFF", foe])
         records, _ = dataitems.records(edits["RDFF", 20001])
@@ -541,10 +541,10 @@ class AreaChecks:
         areasheet.apply(records, rav, {key: high})
         self.assertEqual(records[0].data, before[:offset] + bytes([high]) + before[offset+1:])
         self.assertEqual(areasheet.read(records, rav)[key], high)
-        device = areastory.item(imports.chunks, 4602)
+        device = areastory.item(imports.chunks, 4683)
         self.assertEqual(int.from_bytes(device[6:8], "little"), 9999)
         self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
-                         (-4601).to_bytes(2, "little", signed=True))
+                         (-4684).to_bytes(2, "little", signed=True))
         actors[1]["mood"] = "peaceful"
         with self.assertRaisesRegex(ValueError, "Friendly"):
             build()

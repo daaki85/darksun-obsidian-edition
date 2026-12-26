@@ -22,9 +22,12 @@ ENTRY, OBJECT, WORD, ITEM, FIND, LIST = KINDS = "entry", "object", "word", "item
 # own, or from those of the Loader's other scripts, whose count moves with the Options tab.
 SHIPPED_ENTRIES, OWN_ENTRIES = range(20000, 26000), range(26000, 32000)
 
-
-OWN_ITEMS = 40
+# The shipped maps' items leave the low slots to the player's: 2.21.7, which shipped no map, gave a player's items 0, 1, 2
+# and on, and a save's sword was one of ours then. An item with a type of its own needs a slot up to TYPED_LAST
+# (areaitems.TYPE_FIRST and it are a byte), so ours take those from there down, and the others the ones after it.
+TYPED_LAST = 84
 SHARED, OWN_SHARED = 0, -1  # The "areas" of the items and saved words that several maps share.
+LEFT = -2  # ... and of the items, as "AREA/NAME", of a player's map from 2.21.7 whose area a shipped map has now
 
 
 def shipped_file(game):
@@ -128,6 +131,7 @@ class Numbers:
         self.parts = {kind: dict(kinds.get(kind, {})) for kind in KINDS}
         self.used = {kind: set() for kind in KINDS}
         self.shared = {}  # {(SHARED or OWN_SHARED, kind): {part: number}} it gave out for several maps, until keep()
+        self.inherited = []  # the parts of LEFT's that are this map's now
         self.others = {kind: {n for other, theirs in self.book.maps.items() if other != area
                               for n in theirs.get(kind, {}).values()} if kind != FIND else set() for kind in KINDS}
         # (a find is a bit in its own map's words)
@@ -166,26 +170,38 @@ class Numbers:
     def common(self, kind, name):
         """The shared numbers that NAME belongs to: the shipped maps' when this map ships or they have it already."""
         shipped, own = self.apart(kind)
-        return shipped if self.ships or name in shipped.parts[kind] else own
+        return shipped if self.ships or name in shipped.parts[kind] and name not in own.parts[kind] else own
 
     def share(self, common, kind, name, number):
         """NUMBER is NAME's in COMMON, for every map, once this one is kept."""
         self.shared.setdefault((common.area, kind), {})[name] = number
 
-    def item(self, name, shared=False):
+    def item(self, name, shared=False, typed=False):
         """The slot of a map's new item, 0 to 299. A SHARED one has one slot for every map: the shipped maps' is
-        kept under area 0, the player's under -1. In a game with shipped maps the player's own start after OWN_ITEMS,
-        so that a later version's items don't meet them (a slot is also a name's and a type's number, so they
-        can't start far up)."""
+        kept under area 0, the player's under -1. TYPED: with a type of its own. The player's go up from 0, the
+        shipped maps' have places of their own (TYPED_LAST)."""
         mine = self.common(ITEM, name) if shared else self
         given = {n for numbers in (self, *self.apart(ITEM)) if numbers.area != mine.area
                  for n in numbers.parts[ITEM].values()}
-        first = 0 if self.ships or not self.book.shipped else OWN_ITEMS
-        order = [*range(first, 300), *range(first)]
+        typed_first = [*range(TYPED_LAST, -1, -1), *range(TYPED_LAST + 1, 300)]
+        plain_first = [*range(TYPED_LAST + 1, 300), *range(TYPED_LAST, -1, -1)]
+        order = range(300) if not self.ships else typed_first if typed else plain_first
+        if not self.ships and not shared and name not in self.parts[ITEM]:
+            self.inherit(name)
         slot = mine.take(ITEM, name, order, lambda n: n not in given)
         if shared and slot is not None:
             self.share(mine, ITEM, name, slot)
         return slot
+
+    def inherit(self, name):
+        """The slot that NAME had while its map was on an area that a shipped map has now, if one is left: the editor
+        gave the map another area, and the saves know the item by it."""
+        left = self.book.maps.get(str(LEFT), {}).get(ITEM, {})
+        part = next((part for part in sorted(left) if part.partition("/")[2] == name and part not in self.inherited), None)
+        if part is not None:
+            self.inherited.append(part)
+            self.parts[ITEM][name] = left[part]
+            self.others[ITEM].discard(left[part])
 
     def item_of(self, area, name):
         """The slot of map AREA's own item NAME, which another map holds too. None: it has none."""
@@ -213,19 +229,26 @@ class Numbers:
 
     def keep(self):
         self.book.maps[self.area] = self.parts
+        for part in self.inherited:
+            self.book.maps[str(LEFT)][ITEM].pop(part, None)
         for (area, kind), parts in self.shared.items():
             self.book.maps.setdefault(area, {}).setdefault(kind, {}).update(parts)
 
 
 def load(dos, game):
     """An OSError or a ValueError where a file of them can't be read: then no map is built (areas.install says so)."""
-    own = whole(own_file(dos, game))
+    own, ships = whole(own_file(dos, game)), whole(shipped_file(game))
     from . import areaitems
+    kept = {n for kinds in own.values() for n in kinds[ITEM].values()}
     for name, slot in areaitems.read(dos, game).get("reserved", {}).items():  # (as an older Loader kept them)
         area, _, item = name.partition("/")
+        if area in ships:
+            if slot in kept:
+                continue  # (taken in at an earlier start: LEFT's, or its map's on another area by now)
+            area, item = str(LEFT), name
         kinds = own.setdefault(str(OWN_SHARED) if area == "shared" else area, {kind: {} for kind in KINDS})
         kinds[ITEM].setdefault(item, slot)
-    return Book(whole(shipped_file(game)), own)
+    return Book(ships, own)
 
 
 def save(book, dos, game):

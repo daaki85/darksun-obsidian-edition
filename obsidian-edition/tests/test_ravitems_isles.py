@@ -285,7 +285,8 @@ class GameTests(unittest.TestCase):
         wake = stand_in(WOTR, os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "wake"))
         with tempfile.TemporaryDirectory() as dos:
             made = rt.made_objects(SL, dos)
-            wanted = [4630, 4631, 4632, 4633]
+            ours = areanumbers.read(areanumbers.shipped_file("sl"))["48"][areanumbers.ITEM]
+            wanted = [areaitems.OBJECT_FIRST + ours[key] for key in ("moonlight", "moonscale-chest", "moonscale-arms", "moonscale-legs")]
             save = gff.read_gff(open(os.path.join(SAVES, "trap-user", "SAVE01.SAV"), "rb").read())
             _, moved = rt.roster(save, self.sequel)
             swap = dict(zip([old for m in moved for old, _ in m.items], wanted))

@@ -419,6 +419,11 @@ leave somebody out of sight until they first move; the mod shows everyone, on an
      line "Started without ..." names what it left out. Open yours in the new area editor: it offers to give the map free numbers.
    - `area-recovery-....json`, if any, is a map of yours that was not saved when the area editor was cut off.
      Open the area editor from the old Loader once more, and it offers it.
+   - `dos/sl-area-items.json` and `dos/wotr-area-items.json`, **if a map of yours has items of its own**: from 2.21.7
+     and older they are the only record of the numbers your saves know those items by. Copy them into the new `dos`
+     folder, or a save's own-made sword can turn into another item. (From 2.22.0 on the Loader keeps the numbers beside your saves too.)
+     If a save from 2.21.7 or older was made on a map of your own, let the party leave that map and come back once: its
+     people, doors and talk have other numbers now.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
 4. If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder, move it
