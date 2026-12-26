@@ -121,7 +121,7 @@ def slot_path(game_dir: str, slot: int, wotr: bool = False, overlay: bool = True
 UNKNOWN_AGE, UNWRITABLE = -1, -2  # (next_slot: a save's date unread; no slot that can be written)
 UNREAD_DATE = "{}: not made (a save's date in its slots couldn't be read, so the oldest isn't known; none written over)"
 NO_SLOT = ("{}: not made, for none of its slots in {} can be written. Check that the disk isn't full and nothing there is "
-           "read-only, then save again")
+           "read-only. Then save again")
 BUSY = "Quick save: not made, the game was busy"
 
 Stamp = Tuple[Optional[float], Optional[str]]  # a save as it is: its date and its bytes' SHA-256 (None: couldn't be read)
@@ -541,9 +541,12 @@ class QuickSave:
                 if now - self._done_at < MADE_WAIT:
                     return []
             self._asked = self._done_at = None
+            again = "Save again" if kind == QUICK else "Save by hand to be sure"
             if made is False:
                 self._not_made(slot)
-                return [f"{WHAT[kind]}: not made. " + ("Save again" if kind == QUICK else "Save yourself to be sure")]
+                return [f"{WHAT[kind]}: not made. {again}"]
+            if made is None:
+                return [f"{WHAT[kind]}: {slot_file(slot)} can't be read to see that it is there. {again}"]
         self._asked = None
         if request == REQ_LOAD:
             return []
@@ -557,7 +560,7 @@ class QuickSave:
             return [f"{self.label}: \"{name}\" (the QUICK page, slot {slot})"] + self._edges_kept(gd, slot)
         self._not_made(slot)
         return [f"{WHAT[kind]}: not made, for the game could not write {slot_file(slot)}. Check that the disk isn't full and "
-                "the file isn't read-only, then save again"]
+                "the file isn't read-only. Then save again"]
 
     def _edges_kept(self, gd, slot: int) -> List[str]:
         """A line where the sequel's roster hasn't got the map's limits that go with the save just made in SLOT."""

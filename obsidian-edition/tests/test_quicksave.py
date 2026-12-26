@@ -496,7 +496,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual((self.tick(q.MADE_WAIT), self.f5()[0]), (["Quick save: not made. Save again"], 2))  # (the first may refuse)
 
     def test_a_save_that_cannot_be_read_back(self):
-        """DSCLOG's word stands."""
+        """Not told as saved on DSCLOG's word alone, nor taken for a failed one."""
         self.tick()
         self.press(0)
         self.tick()
@@ -509,7 +509,9 @@ class PolicyTests(unittest.TestCase):
             return read(name, *mode, **how)
         with mock.patch("builtins.open", held):
             self.assertEqual(self.tick(), [])
-            self.assertIn("(the QUICK page, slot 1)", self.tick(1)[0])
+            self.assertEqual((self.tick(1), self.qs.label),
+                             (["Quick save: SAVQ01.SAV can't be read to see that it is there. Save again"], None))
+        self.assertEqual((self.qs._asked, self.qs._failed), (None, {}))
 
     def full(self):
         for slot in range(1, 11):

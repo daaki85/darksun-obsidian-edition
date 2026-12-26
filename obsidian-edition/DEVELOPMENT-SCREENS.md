@@ -1977,7 +1977,7 @@ between the Loader's look and the helper's, which only the helper could close.
 
 **"Quick save" is said of a save that is there.** `SAVE_REQ` is also a road's (travel.py) and the banner's, and the helper writes 3 over
 whatever is there once one of those is over. So the Loader asks for no save until they are answered (`QuickSave.run`, `_others_turn`; F5 pressed meanwhile is taken after them). After a
-3 it looks in the slot: another save than before, and a whole one (`_made`, a second at most). If not, the line is `Quick save: not made. Save again`.
+3 it looks in the slot: another save than before, and a whole one (`_made`, a second at most). If not, the line is `Quick save: not made. Save again`. One that can't be read is said to be so, not saved.
 
 **A banner.** The helpers show words of the Loader's in the box of the game's own SAVING GAME and PLEASE WAIT (its overlay
 entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). `WAY_TEXT`, 32 bytes just before `SAVE_TEXT`, holds them: up to

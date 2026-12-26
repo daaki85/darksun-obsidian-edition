@@ -283,13 +283,14 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   is read in the game puts the party's sheets back, and a birthday's new age was told, then lost (2026-12-24).
 - **Quick saves and autosaves** (`dsloader/quicksave.py`; the dice log does them, so `start.sh`'s
   game has them): F5 on the map saves to `SAVQ01-05.SAV`, F9 opens the LOAD window on the QUICK
-  page (Return loads the newest), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
+  page (Return loads the newest; `quick-saves.json` beside the saves has their order, whatever their dates say), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
   change or a fight's end (a fight's end within 60 seconds of the last autosave saves nothing: `AUTO_GAP`). **They are saves of the game as it stands: none after a memory edit**
   (rule 8), so before a test that edits memory switch them off (`"quick_save": false, "autosave":
   false` in `obsidian-edition/settings.json` after `start.sh` has written it, then restart the dice
   log), and fight with `PT_NO_EDIT=1 sh fightout.sh` (no foe's HP changed) when the autosave after
   the fight is what is under test. `loadsave.sh` copies only `SAVE01.SAV`: the folder's `SAVQ*`
-  files stay from the last play (delete them for a test that counts them).
+  files stay from the last play (delete them, and `quick-saves.json`, for a test that counts them). DOSBox lists a folder once: a save copied in
+  while the game runs isn't in the LOAD window until DOSBox is started again (2026-12-26).
   F9's window opens about half a second after the key in SL, the combat log first taken off; look at it with the log shown
   (`panel.sh show`), as DS:0BC9h stays 1 under it. End a test with the window shut (Escape): a dice log started with it still up
   puts the log and the map's tiles over it (2026-12-25).
