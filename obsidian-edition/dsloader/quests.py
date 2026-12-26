@@ -347,7 +347,7 @@ QUESTS: Tuple[Quest, ...] = (
           ends=((B(218, 5), "The Veiled Alliance in Draj is gone. Nobody's left to hold the test."),)),
     Quest("draj-chimali", "Chimali's spell", DRAJ,
           "Chimali can't burn anybody. You promised not to tell.",
-          "Chimali ordered the Moon Priests to kneel, and nothing happened. Cocoton was there, too.",
+          "Chimali raised her hands against the Moon Priests, but no fire came. Cocoton might know why.",
           given=(B(226, 5),), done=(B(226, 7),), ours=True,
           turns=((B(226, 8), "Chimali learned a real spell, and everybody around her saw it."),),
           ends=((B(218, 5), "The Veiled Alliance in Draj is gone, and Chimali is gone with it."),)),

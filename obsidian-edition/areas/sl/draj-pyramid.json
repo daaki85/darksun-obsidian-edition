@@ -3814,7 +3814,7 @@
         },
         {
           "id": "gt-ring",
-          "text": "There you are. I still have Diatlaxi's ring for you.",
+          "text": "There you are. I still have that ring for you.",
           "if": "Secret kept",
           "unless": "Ring given",
           "actions": [
@@ -3875,16 +3875,21 @@
           "if": "Test over",
           "answers": [
             {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
-            {"text": "  We know you can't burn anything.", "next": "gt-known", "if": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
             {"text": "  You almost got us killed!", "next": "gt-killed"},
-            {"text": "  The old templar is still alive.", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
             {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "gt-mid",
-          "text": "Ohtli's still out in the hemp. Come back there with me, and we'll settle this.",
+          "text": "We're not done with Ohtli. Go back to the hemp, and we'll meet you there.",
           "if": "Field burnt",
           "unless": "Test over"
         },
@@ -4046,7 +4051,7 @@
         },
         {
           "id": "gt-burn",
-          "text": "I could burn them all myself. And in the morning there'd be a thousand more, asking who did it.",
+          "text": "I could burn them all myself. But the whole city would see the fire.",
           "answers": [{"text": "  We'll be there.", "next": "gt-yes"}, {"text": "Find somebody else. Goodbye."}]
         },
         {
@@ -4082,9 +4087,14 @@
           "text": "He worries about me. That's his job. Ask him, if you don't believe me.",
           "answers": [
             {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
-            {"text": "  We know you can't burn anything.", "next": "gt-known", "if": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
             {"text": "  You almost got us killed!", "next": "gt-killed"},
-            {"text": "  The old templar is still alive.", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
             {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
             {"text": "Goodbye."}
           ]
@@ -4429,7 +4439,7 @@
         },
         {
           "id": "gt-scroll-1417",
-          "text": "Blur? I saw a man do that once. The guards kept grabbing the air next to him.",
+          "text": "I saw a man do that once. The guards kept grabbing the air next to him.",
           "actions": [
             {"take": 1417},
             {"set": "Blur given"},
@@ -4630,21 +4640,31 @@
           "text": "You're still standing, aren't you? I picked the right people.",
           "answers": [
             {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
-            {"text": "  We know you can't burn anything.", "next": "gt-known", "if": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
             {"text": "  You almost got us killed!", "next": "gt-killed"},
-            {"text": "  The old templar is still alive.", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
             {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "gt-templar",
-          "text": "He is, and his priests never came home. He'll think I burned them all.",
+          "text": "His priests never came home. He'll think I burned them all.",
           "answers": [
             {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
-            {"text": "  We know you can't burn anything.", "next": "gt-known", "if": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
             {"text": "  You almost got us killed!", "next": "gt-killed"},
-            {"text": "  The old templar is still alive.", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
             {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
             {"text": "Goodbye."}
           ]
@@ -4654,9 +4674,14 @@
           "text": "I know. Cocoton had a long talk with him. He won't do it again.",
           "answers": [
             {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
-            {"text": "  We know you can't burn anything.", "next": "gt-known", "if": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
             {"text": "  You almost got us killed!", "next": "gt-killed"},
-            {"text": "  The old templar is still alive.", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
             {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
             {"text": "Goodbye."}
           ]
@@ -4911,7 +4936,7 @@
         },
         {
           "id": "gt-co-why",
-          "text": "When Diatlaxi died, people started to leave. Chimali told them she could burn an army, and they stayed."
+          "text": "Diatlaxi led us before her. When he died, people started to leave. Chimali told them she could burn an army, and they stayed."
         },
         {
           "id": "gt-co-heal",
@@ -4972,7 +4997,7 @@
       "talk": [
         {
           "id": "gt-na-after",
-          "text": "The old templar only asked me where the test would be! He said they'd just watch.",
+          "text": "The old templar only asked me where the test would be! He said his priests would just watch.",
           "if": ["Nauhyotl shamed", "Test over", "Traitor named"],
           "answers": [{"text": "  They came with swords, Nauhyotl.", "next": "gt-na-swords"}, {"text": "Goodbye."}]
         },

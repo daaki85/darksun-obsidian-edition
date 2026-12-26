@@ -4402,7 +4402,7 @@
         },
         {
           "id": "gt-oh-book",
-          "text": "I thought that happened to everybody! Half the pages in my book were burned. It must have been on one of those.",
+          "text": "I thought that happened to everybody! Half the pages in my book were burned. Maybe one of those told you how to stop it.",
           "answers": [
             {"text": "  Who sent you?", "next": "gt-oh-sent"},
             {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
