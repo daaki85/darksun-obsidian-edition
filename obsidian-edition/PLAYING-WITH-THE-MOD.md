@@ -2,9 +2,10 @@
 
 The controls and screens you meet while playing **Dark Sun: Shattered Lands** with the Obsidian
 Edition, as they come up in play. Like the rest of [the player's guide](PLAYER-GUIDE.md), this page is
-**spoiler-free**, but for the festivals' prizes and what comes out after dark (both marked), and written for the mod's **default options**. **Wake of the Ravager** plays the same
-way, unless an *In Wake of the Ravager* line says what differs. Each change's switch is in [Features
-and rules](FEATURES.md).
+**spoiler-free** but for a few parts, each marked: the festivals' prizes, what comes out after dark, and what to
+bring to [the Grey Isles](#the-grey-isles) and [Draj](#the-city-of-draj). It is written for the mod's **default
+options**. **Wake of the Ravager** plays the same way, unless an *In Wake of the Ravager* line says what differs.
+Each change's switch is in [Features and rules](FEATURES.md).
 
 The window beside the game (the dice log, the characters' sheets, the
 [journal](LOADER.md#the-journal-tab) and its quests) has a page of its own: [the Loader's
@@ -40,7 +41,7 @@ button or its name. The buttons stand in three columns:
 
 ![The game menu in Shattered Lands: a grey stone frame with three columns under gold headings, PARTY, WORLD and GAME. Every button has a small picture and its name beside it: Character, Inventory, Spells, Effects, Center and Gather; Journal, Calendar, Log, Area map, World map and Keys; Saves, Options, Exit, Walk, Look, Attack and Return. GAME MENU is written in the bar below.](docs/game-menu-sl.png)
 
-![The same menu in Wake of the Ravager, in that game's colors, over a room of the Harbinger's Roost.](docs/game-menu-ravager.png)
+![The same menu in Wake of the Ravager, in that game's colours, over a room of the Harbinger's Roost.](docs/game-menu-ravager.png)
 
 **Esc** again closes the menu, and so does **Return**, under GAME. With a screen or a window open, **Esc** closes
 that first, as it always did. To leave the game, choose **Exit**: Esc no longer asks EXIT: SAVE GAME?. Five buttons are new, and the game stands still while their pages
@@ -62,10 +63,10 @@ screen's lower right.
 ### The Journal in the game
 
 **Journal** in the menu shows a list beside a page. **QUESTS** has the open quests first, then the finished ones,
-each with what the party was told. **TALKS** has whom the party talked to under the day and the place, the
-newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it: the line under the pointer
-lights up, as every button does. **Prev** and
-**Next** (or the left and right arrows) turn the pages, on into the next quest or talk; the up and down
+each with what the party was told. **TALKS** has everyone the party talked to, under the day and the place, with the
+portrait, what was said and what you answered. The newest talk is at the end of the list, and the list opens on it. Click a
+line to read it: the line under the pointer lights up, as every button does. **Prev** and
+**Next** (or the left and right arrows) turn the pages, on into the next quest or talk. The up and down
 arrows and the mouse wheel move through the list. A red line such as **(7 more)** at the end of the list, or at its
 start, shows the ones past it when clicked.
 
@@ -468,7 +469,7 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
-![The ADD list in Shattered Lands (left), one of three characters named Aric chosen: the card shows a male mul, Gladiator 12, with his painting on its parchment, scores, HP and PSI; and in Wake of the Ravager (right), a female halfling, Ranger 6 and Thief 6](docs/add-list.png)
+![The ADD list in Shattered Lands (left), the second of two characters named Aric chosen: the card shows a male mul, Gladiator 12, with his painting on its parchment, scores, HP and PSI; and in Wake of the Ravager (right), a female halfling, Ranger 6 and Thief 6](docs/add-list.png)
 
 ## The Merchants' Calendar
 
@@ -583,7 +584,7 @@ Partway through each game, first Shattered Lands' two pages:
 2. Click it. The name turns gold, and the bar below says how long the way there takes.
 3. Choose **Travel**. The map closes and the party sets out. A click on the same place again takes the choice back.
 
-The trip is the walk you would have made, area by area, by roads you have already walked:
+The trip is the walk you would have made, area by area, through places you have been to:
 
 - **Time passes** as on foot, the [hours of each stretch](#travel-and-waiting) added up. The combat log gives them in one line
   at the end. With **Travel time** off the trip takes none, and the bar gives no hours.
@@ -591,10 +592,12 @@ The trip is the walk you would have made, area by area, by roads you have alread
   party, the trip ends there and you deal with them. Someone on the road who has something to say, or a scene of the
   story, ends it too. Open the map again to go on.
 
-The bar says why when a place can't be reached. Travel starts on open ground only, so leave a city, a cave or a house
-first. It has to wait for a fight to end, and while the story holds the party somewhere: in the slave pens and the arena, or with
-someone in tow who must be led out. There is none in the last war of Shattered Lands. These places keep their own ways in:
+The bar says why when a place can't be reached. Travel starts on open ground, so leave Draj, a cave, a castle or a
+temple first. Tyr's own streets will do, but not Humbleton's tree houses and tunnels or the Jann's tents. Travel has to wait
+for a fight to end, and while the story holds the party somewhere: in the slave pens and the arena, or with someone in tow who
+must be led out. There is none in the last war of Shattered Lands. These places keep their own ways in:
 
+- **Draj, and the caves, castles and temples** on Shattered Lands' map, on foot from the land beside them;
 - **the Grey Isles**, on foot over the silt or with the skimmer;
 - **the volcano and the giants' isles** in Wake of the Ravager, by the Veiled Alliance's tapestries;
 - **the Jann's oasis**, two days with the caravan once the caravan master at Tyr's main gate has one ready. From the oasis the
@@ -870,21 +873,19 @@ dust, which turns as you watch.
 
 ## The Grey Isles
 
-*Shattered Lands only.* The Grey Isles are in every Shattered Lands game started from the Loader, with no
-switch. They were an expansion SSI planned and dropped, and the mod builds it in four acts. A cut in the
+*Shattered Lands only. Mild spoilers: what to bring, and where to rest and shop, but not how the story goes.*
+
+The Grey Isles are in every Shattered Lands game started from the Loader, with no switch. They were an expansion SSI planned and dropped, and the mod builds it in four acts. A cut in the
 ridge on the east side of the Elven Slavers' area opens the way. Laussa and the sage each have a new answer
 about the old tunnel there.
 
 ![The Far Sands by day: the party on the path in from the east, between broken pillars, boulders and cactus](docs/isles-far-sands.png)
 
-- **Act 1, the road**: the Far Sands, a cliff over the Silt Sea and an old halfling tunnel towards the isles.
-  Salt traders camp on the sands, and one of them has lost her brother.
-- **Act 2, two sides**: past the tunnel's lamps lies the merchants' isle. House Tsalaxa keeps an outpost
-  there, and a ssurran tribe lives across the silt. Each side blames the other.
-- **Act 3, the truth**: the Druid's isle, the giants' isle and the ruins of an old curse. Something on the
-  isles steals people's faces, and a cure is needed.
-- **Act 4, the maze**: below the ruins, the shapechangers' maze and their ruler. If the house and the tribe
-  make peace at the end, help comes at the game's last battle.
+- **The road there** (Act 1): the Far Sands, a cliff over the Silt Sea and an old halfling tunnel towards the
+  isles. Salt traders camp on the sands, and one of them has lost her brother.
+- **The isles** (Acts 2 to 4): past the tunnel's lamps lies the merchants' isle. House Tsalaxa keeps an outpost
+  there, and a ssurran tribe lives across the silt. Each side blames the other. Who is right, and what lies on
+  the isles beyond, is for the party to find out.
 
 ![The ssurran tribe's village by day: the party among the villagers, a hut and two tall bone totems beside them](docs/isles-village.png)
 
@@ -901,8 +902,8 @@ A whole trip, from the push off to the far shore:
   that bars the tunnel.
 - **What is there**: new people, foes, treasure, and a set of armour to finish. Chests, crates, jars, heaps of junk
   and skeletons can be searched. Deeds earn experience as well as fights. Some foes come back on a later visit, even after a win.
-- **One fight to leave alone**: the tomb in the ruins of the curse has a warning on its lid. What it warns of is one of the
-  hardest fights on the isles, and no quest needs it ([the judge in the tomb](PEOPLE.md#the-judge-in-the-tomb), spoilers).
+- **One fight to leave alone**: a tomb in the ruins has a warning on its lid. What it warns of is one of the
+  hardest fights on the isles, and no quest needs it ([what it is](PEOPLE.md#the-judge-in-the-tomb), spoilers).
 - **Day and night** matter there. The outpost's gate and the market keep to the day; other people and foes come
   only after dark (18:00 to 06:00).
 - **Resting**: there are safe fires at the camp in the Far Sands, by the lamp keeper in the tunnel (with jars
@@ -920,10 +921,11 @@ such as a torch, a plain staff sling or arrows. Where each item is: [items](ITEM
 
 ## The City of Draj
 
-*Shattered Lands only.* Draj is in every Shattered Lands game started from the Loader, with no switch. It is a
-last chapter, and it opens once the party has won the game's last battle. A serf waits in Teaquetzl with news:
-the sorcerer-king Tectuktitlay is back in his city, the crops around it have died in a night, and people there
-fall asleep and don't wake. He says how to get in. The party can also go without hearing him out.
+*Shattered Lands only. Mild spoilers: the way in, what to bring, and where to rest and shop, but not how the story goes.*
+
+Draj is in every Shattered Lands game started from the Loader, with no switch. It is a last chapter, and it opens
+once the party has won the game's last battle. A serf waits in Teaquetzl with news of the city, and says how to get
+in. The party can also go without hearing him out.
 
 ![The market of Draj by day: the party between rows of stalls with striped, green and purple awnings, two of the sellers standing beside them](docs/draj-market.png)
 
@@ -932,12 +934,12 @@ fall asleep and don't wake. He says how to get in. The party can also go without
   broke out. The arena has a corridor down to the old slave pens.
 - **The market** is one big map with the weavers, the dyers, the pulque house, the smith and the stalls. The
   villa of House Tsalaxa is down an alley on its east side, and the gate to the great pyramid is in the north.
-- **The old slave pens** aren't quite empty, and somebody the party knows runs them.
-- **The arena** holds no more games, but somebody new stands in the Announcer's box, and something is still fed under the stands. It is a
-  fight nobody has to take, and a hard one.
+- **The old slave pens** aren't quite empty.
+- **The arena** holds no more games, but there is still a fight to be had in it. Nobody has to take it, and it is
+  a hard one.
 - **When to go**: the fights are set for a party that has won the last battle, about levels 8 to 12. The guards
-  of the city are weaker than that. The high templar at the end, and what comes after him, are not, and a party
-  of two or three can't count on winning by the sword alone. Bring weapons of +1 or better, and spells.
+  of the city are weaker than that. The end of the chapter is harder, and a party of two or three can't count on
+  winning it by the sword alone. Bring weapons of +1 or better, and spells.
 - **Talk first.** Most guards ask a question before they draw. A good answer, a little ceramic or a step back
   lets the party by, and more than one door opens to people who help the city. A guard killed or insulted raises
   the alarm, and every guard then attacks on sight. It dies down by the next night or morning, once the party

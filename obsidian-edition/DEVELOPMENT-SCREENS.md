@@ -11,6 +11,9 @@
   - [What the game allows](#what-the-game-allows)
   - [The panel](#the-panel)
   - [The Merchants' Calendar from the date](#the-merchants-calendar-from-the-date)
+  - [Pages over the paused game](#pages-over-the-paused-game)
+  - [The world map](#the-world-map)
+  - [Travel by the world map](#travel-by-the-world-map)
   - [The game menu's Journal](#the-game-menus-journal)
 - [Names over figures](#names-over-figures)
 - [THAC0, saves and thief skills](#thac0-saves-and-thief-skills)
@@ -173,8 +176,10 @@ again (`journal.chosen` keeps an answer with its talk). The switch is `journal`
 in `settings.json` (**Keep a journal**, on the tab); the windowless starts keep
 the journal too.
 
-Region names: `journal.REGIONS` has the slave pens and the arena; the others
-are to be added as play reaches them.
+Region names (`journal.region_name`): `journal.REGIONS` has the slave pens and the arena (all the areas, in the sequel:
+`ravlog.REGIONS`), a map of ours has its layout's name (`areaquests.place`), any other the world map's name of the place it is
+part of (`_map_place`: White Sands for 0Ah), and one with none of these is `Area 63h`, its number. Shattered Lands' autosaves
+take the same names; the sequel's have shorter ones (`ravlog.region_short`).
 
 A message box is a reward (`journal.kind_of_message`) when it says someone
 receives, gains or earns a number of experience (or "exp"): the game's routine
@@ -229,12 +234,12 @@ sure it is:
 `quests.status`: finished when any `done` or `ends` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does). Open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. Of the 72
+and not listed. A quest with no `given` shows only once finished. Of the 75
 quests, 41 come from the rewards of the game's routine (51 of the 57 calls)
 and 2 from scripts' own awards (two more such awards end quests of the 41: the
 chief's daughter and the alliance). The mod has 4 of its own (Semyon's shipment,
 the champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags), and the maps built for the mod 25 (the Grey Isles road 2, the Grey Isles 13, the City of Draj 10: the
+flags), and the maps built for the mod 28 (the Grey Isles road 2, the Grey Isles 14, the City of Draj 12: the
 area layouts' own flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
 for a cause not known. The
 words are the project's own: with the game's scripts at hand,
@@ -583,7 +588,7 @@ each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a nu
 or None to close them.
 
 A button lights up under the pointer and shows that it is pressed; it acts when the mouse is let go on it. `Pages.looks` gives both
-pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colors the games' own have under the
+pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colours the games' own have under the
 pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow letters) and sink while pressed, which the games' own don't;
 a list's lines get lighter parchment, darker while pressed. A screen whose places need another look overrides `looks`.
 
@@ -633,7 +638,9 @@ area on the way by the game's own roads, so an area's hours, master script, foes
   end until the party has broken through: the live grid with the party there, else the area's saved squares (`SAVE` 2289).
 - **A script a road** (`script`, `wake_script`; Shattered Lands' 300 on, the sequel's 3910 on, in the tables' order): the story's
   tests first, with what they say, then what the game's own edge does on the way out, then the move. It asks nothing. `_WAR`, `_HELD` and
-  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. The two areas whose
+  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. `INSIDE` has the squares of
+  the sequel's outdoor maps that are a building or lie behind walls (Humbleton's tree houses and tunnels, the Jann's tents, the
+  grounds of El's Temple), where the party is told to find open ground first. The two areas whose
   edges have scripts of their own (`OWN_EDGE`) run them.
 - **Starting one.** The Loader writes the script's number in the helper's `SAVE_REQ` ([quick save](#quick-save-quick-load-and-autosave) has the rest of
   its values), and `SAVE_TICK` runs it from the map's loop, where the player could have opened a menu.

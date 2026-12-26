@@ -4,8 +4,8 @@
 
 Obsidian Edition brings **Dark Sun: Shattered Lands** (the GOG release) closer to the rules of
 AD&D. Take a kit, follow every roll as it happens and see your party on the map in clothes for
-their classes, carrying the gear they hold. The mod also adds spells, items and people to meet, a road to the Grey Isles, and a last chapter in the
-City of Draj.
+their classes, carrying the gear they hold. The mod also adds spells, items and people to meet, the Grey Isles, an expansion SSI planned and dropped,
+and a last chapter in the City of Draj.
 
 Start the game with the **Dark Sun Obsidian Edition Loader**: it loads the mod with your options and
 keeps the full dice log while you play. Most of the mod is always on. The new content and a few rules
@@ -58,11 +58,15 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.7** is out. The people you fight carry their own weapons and shields on the map
-(Kraxis now wields Dragonsbane and his Great Axe, and both can be looted), the Loader's Options tab is tidier,
-and the Trustee no longer keeps a key you picked from him ([release notes](release-notes/v2.21.7.md)).
-**2.21.6** brought the Merchants' Calendar to both games: birthdays, festival days with lower prices, and the year
-a click on the combat log's date away; Kalzith gone from old saves too, and the Loader's stone look ([its notes](release-notes/v2.21.6.md)).
+**Obsidian Edition 2.22.0** is out. Shattered Lands gets two new journeys: the Grey Isles, the expansion SSI planned
+and dropped, in four acts, and a last chapter in the City of Draj, once the game's last battle is won. In both games
+Esc opens a bigger game menu, with the Journal, the calendar, a page of the keys and a world map to travel by. The ADD
+list shows a card of each saved character, and trips between maps take time ([release notes](release-notes/v2.22.0.md)).
+Playing on Dark Sun Recompiled? Update it to 0.3.0 alpha with this release: 0.2.7 and older can't play 2.22.0.
+
+**2.21.7** made the people you fight carry their own weapons and shields on the map, tidied the Loader's Options tab
+and fixed many small faults with items, coins and the dice log ([its notes](release-notes/v2.21.7.md)).
+
 Every earlier release has its notes in [`release-notes`](release-notes) and on the
 [Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases). Before you update, read
 [Updating](obsidian-edition/README.md#updating): it lists the files to keep.
@@ -101,7 +105,10 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   Coin, and, with Claude, of the sequel's own items redrawn; the sequel's talk
   faces touched up; the talk portraits of the Grey Isles' and Draj's people; the
   weapon specialty window's crossed swords; Celgor's figure and face; the Merchants' Calendar's picture; and the Loader's carved stone
-  look (its controls, borders, silver name plates and connection light).
+  look (its controls, borders, silver name plates and connection light). Claude drew the Grey Isles' and
+  Draj's maps, most of their people and creatures on the map and the newest of their faces, the weapons in
+  the party's hands, the silt skimmer, the world map (its title bar and marker after Codex's drawings) and
+  the game menu's stone.
 - **Reviews and bug reports:** Codex also reviews the pull requests and files
   issues: dozens of the Loader's and the dice log's fixes come from its
   reports (the changelog marks each "Codex's #N").
@@ -132,7 +139,11 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   #33](https://github.com/VirInvictus/opends/issues/33)), and whose notes on
   the original's quirks were checked against the mod's (two of them fixed
   here: the dwarves' and halflings' saving throws, and the music left 15
-  quieter after each fight).
+  quieter after each fight). Its maker, ElWardoLoco, has since found many
+  more of both games' own faults, [named where they are
+  listed](obsidian-edition/GAME-BUGS.md): conversations and rewards the
+  party never got, spell effects that never ended, talks that broke; and
+  gave the idea of one map of the whole land.
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Dungeon Master's Guide*
   and *Monstrous Manual*, *Demihuman Deities*, *Player's Option: Combat &
   Tactics* and *Skills & Powers*, and the *Complete* handbooks (*Ranger's*,

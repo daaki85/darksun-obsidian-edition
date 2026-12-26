@@ -122,7 +122,7 @@ a torch's light, as the Flame Blade does ([carried lights](ITEMS.md#carried-ligh
 
 The sequel's magic weapons and missile weapons above, for [weapon specialization](WEAPON-SPECS.md#in-wake-of-the-ravager)
 in the weapon window's order, as [Shattered Lands' list](ITEMS.md#by-weapon-spec); the mod's in ***bold italics***. A weapon
-with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
+with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md#in-wake-of-the-ravager)).
 
 | Weapon spec | Magic weapons |
 |---|---|
