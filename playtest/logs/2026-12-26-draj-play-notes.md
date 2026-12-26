@@ -21,7 +21,7 @@ Dark Sun Recompiled at 1920x1080 (branch `claude/item-box-room`) with the mod's 
 | #1810, powers by name | cahulaks named Emberlash keep their own rows | cahulaks named Shadowseeker keep theirs |
 | #1811, the robe's spells | Veiled Robe: "+1 spell a day of each level 1-3 you can cast" | Dusk Robe: the same |
 | #1812, two rings | Ring of Protection +1: "Only the better ring counts" | the same line on the +3 |
-| #1813, invisibility | (no such cloak) | StalkerCloak: "+4 against close spells by foes who can't see you" |
+| #1813, invisibility | (no such cloak) | StalkerCloak: "+4 when a foe who can't see you casts at you alone" |
 | Recompiled #444, TANGLE | whole, under Cause Light Wounds | whole, under Poison |
 
 ## Learned

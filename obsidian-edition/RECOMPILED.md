@@ -82,11 +82,12 @@ images and the translated code) next to itself.
 not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOSBox may be in
 `cloud_saves`, so it doesn't show here until you copy it: [where your saves are](README.md#where-your-saves-are).
 
-From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
-that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
-mod starts, a save that only the game folder has, or its `cloud_saves`, is copied there ([which one, if both have
-it](README.md#where-your-saves-are)). The game folder itself is not changed. The mod then runs from a copy in `obsidian-edition` in
-the data folder, with your options, **Named saves** and **Journal**, and an update keeps them.
+From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves
+in that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel.
+When the mod starts, a save that only the game folder has, or its `cloud_saves`, is copied there ([which one, if
+both have it, and when it is copied again](README.md#where-your-saves-are)). The game folder itself is not
+changed. The mod then runs from a copy in `obsidian-edition` in the data folder, with your options, **Named
+saves** and **Journal**, and an update keeps them.
 
 **What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
 window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own

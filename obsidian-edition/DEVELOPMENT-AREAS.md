@@ -1511,7 +1511,9 @@ may use, doors pair up from the far end, and items without a type of their own g
 numbers move when the other grows. The book also keeps each map's `file`: when two maps claim one area, the one that has its numbers
 stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A friend's map
 can say that it had the same area, so the maps whose numbers are known are built first (`Book.turn`), and others get only what
-those leave. For two maps from 2.21.7 that both say so at the first start, nothing tells whose the numbers are. A copy for
+those leave. A map that says nothing of the kind gets no slot of an area that another says it had (`Book.was`): one made after an
+update, before the first start, would take an older map's items. For two maps from 2.21.7 that both say so at the first start,
+nothing tells whose the numbers are. A copy for
 2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.

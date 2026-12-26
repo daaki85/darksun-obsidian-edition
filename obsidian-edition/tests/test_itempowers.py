@@ -101,8 +101,8 @@ class BothGames:
     def test_unseen(self):
         """Invisibility helps a saving throw against who can't see the wearer (issue #1813)."""
         self.assertEqual(rows(item(self.neck, power=9), kind(itempowers.CLOAK)),
-                         [("Saving throws", itempowers.UNSEEN[self.sequel]), ("While worn", "Invisibility")])
-        self.assertEqual(rows(item(self.neck, power=10))[0], ("Saving throws", itempowers.UNSEEN_UNDEAD[self.sequel]))
+                         [("Saving throws", itempowers.UNSEEN), ("While worn", "Invisibility")])
+        self.assertEqual(rows(item(self.neck, power=10))[0], ("Saving throws", itempowers.UNSEEN_UNDEAD))
 
     def test_nothing_to_say(self):
         self.assertEqual(rows(item(self.neck)), [])
@@ -155,7 +155,7 @@ class Words(unittest.TestCase):
             self.assertLess(len(f"{whole}: {does}"), itempowers.VALUE, name)
             self.assertLess(len(saves), itempowers.VALUE)
             self.assertTrue((saves + does).isascii())
-        for words in (*itempowers.UNSEEN.values(), *itempowers.UNSEEN_UNDEAD.values()):
+        for words in (itempowers.UNSEEN, itempowers.UNSEEN_UNDEAD):
             self.assertLess(len(words), itempowers.VALUE)
         for label in ("Saving throws", "Reading it", "With another", "Drinking it", "In a fight", "While worn", itempowers.AC):
             self.assertLess(len(label), itempowers.LABEL)

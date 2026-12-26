@@ -139,6 +139,7 @@ class Book:
         self.files = {area: name for area, name in (files or {}).items() if area not in self.shipped}  # the player's
         self.used = {}  # {area: the items its map has}, of the maps built
         self.stand = {}  # {file: its area} of the player's maps as they are now (settle)
+        self.was = frozenset()  # the areas that those maps say they had before (settle)
         self.odd = []  # an older Loader's list's items that have another slot here (load)
         self.maps = {**(own or {}), **{area: {kind: dict(parts) for kind, parts in kinds.items()}
                                        for area, kinds in self.shipped.items()}}
@@ -153,10 +154,11 @@ class Book:
         """The file of the player's map whose numbers AREA's are, or None."""
         return self.files.get(str(area))
 
-    def settle(self, areas):
+    def settle(self, areas, was=()):
         """AREAS, {file: its area} of the player's maps as they are now: each map's numbers go where it has gone. Its file
-        says whose they are: another's put on its area, while it got a free one, took them for its own."""
-        self.stand = dict(areas)
+        says whose they are: another's put on its area, while it got a free one, took them for its own. WAS: the areas
+        that any of them says it had before."""
+        self.stand, self.was = dict(areas), frozenset(was)
         moves = {old: str(areas[name]) for old, name in self.files.items()
                  if name in areas and str(areas[name]) != old and str(areas[name]) not in self.shipped}
         gone = {old: (self.maps.pop(old, None), self.files.pop(old)) for old in moves}
@@ -291,8 +293,10 @@ class Numbers:
         left = self.book.maps.get(str(LEFT), {}).get(ITEM, {})
         parts = [part for part in sorted(left) if part.partition("/")[2] == name and part not in self.inherited]
         mine = [part for part in parts if part.partition("/")[0] in map(str, was)]
-        # (one that doesn't say where it was: not what a map still waiting there for a free number had)
-        free = [] if was else [part for part in parts if not self.book.held(part.partition("/")[0], self.area)]
+        # (one that doesn't say where it was: not what a map still waiting there for a free number had, nor one that says
+        # it was there: a map made since the update would have its items)
+        free = [] if was else [part for part in parts for area in [part.partition("/")[0]]
+                               if area not in self.book.was and not self.book.held(area, self.area)]
         part = next(iter(mine or free), None)
         if part is not None:
             self.inherited.append(part)
