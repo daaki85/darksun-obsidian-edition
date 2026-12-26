@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A fight is over when the only foe left is your own charmed companion** (both games, branch `claude/charm-ends-with-fight`)
+
+- **Fixed**: with every real foe dead, the fight went on against a party member one of them had charmed, until the charm ran out or the
+  party, under Computer Control, had killed its own companion. It ends there now, and the end takes the charm off
+  ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#a-fight-against-a-charmed-companion-alone)).
+
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
 - **Changed**: the parties that reach them had little to fear, so both have about twice the book's hit dice, with the CON, DEX, THAC0,
