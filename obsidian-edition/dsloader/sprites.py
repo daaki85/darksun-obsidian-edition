@@ -465,7 +465,8 @@ class Pictures:
                 out.append(out[0])
                 from . import idle
                 for f in self.breath:
-                    out += idle.breath(out[f], len(frames[0 if f == partyweapons.STANDING else f]))
+                    plain = len(frames[0 if f == partyweapons.STANDING else f])
+                    out += idle.breath(out[f], len(out[f]) - plain, len(out[f]))
             out[0] = out[0][standing - small:]
         return encode_frames(out)
 

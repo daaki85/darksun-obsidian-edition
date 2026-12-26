@@ -82,6 +82,34 @@ class Scripts(unittest.TestCase):
             self.assertEqual(idle.facing(self.made, at), 2)
         self.assertEqual([idle.facing(self.made, self.slots[slot]) for slot in (0, 8, 16, 24)], [0, 1, 2, 3])
 
+    def test_no_sequence_begins_with_a_jump(self):
+        """The game draws the first step of what it starts before it goes on: a jump's number for its frame (#1719)."""
+        slots, made = list(struct.unpack_from(f"<{idle.SLOTS}H", person())), idle.steps(person())
+        slots[3], slots[11], slots[12] = 8, 8, 9  # (a blow of one step for two sides, and one that ends on it)
+        made += [step(9, idle.FOOT | idle.FIGHTING | idle.END), step(3, idle.FOOT | idle.FIGHTING), step(9, idle.FOOT | idle.END)]
+        script = struct.pack(f"<{idle.SLOTS}H", *slots) + b"".join(made)
+        ours = idle.idling(script, *idle.breathing(picture(), script)[1:])
+        now, steps = struct.unpack_from(f"<{idle.SLOTS}H", ours), idle.steps(ours)
+        for slot in (3, 11, 12):
+            self.assertFalse(steps[now[slot]][2] & idle.JUMP)
+        self.assertEqual([(steps[now[slot]][0], idle.facing(steps, now[slot])) for slot in (3, 11)], [(9, 0), (9, 1)])
+
+    def test_the_breath_is_the_figures_not_the_frames(self):
+        """Empty rows over a figure, or under it, aren't part of it: the head isn't cut, and the feet stay."""
+        body = [[n] * 3 for n in range(1, 21)]
+        for over, under in ((0, 0), (16, 0), (6, 10)):
+            rows = [[None] * 3] * over + body + [[None] * 3] * under
+            half, full = idle.breath(rows, over, over + len(body))
+            self.assertEqual((half[over - 1:over] + half[over:over + 6], half[-under - 8:]), (rows[over - 1:over] + rows[over:over + 6] if over
+                             else rows[:6], rows[-under - 8:]))
+            self.assertEqual((full[over:over + 6], full[-under - 8:], len(full)), (body[:6], rows[-under - 8:], len(rows) + 1))
+
+    def test_a_jaguars_frame_is_as_wide_on_both_sides_of_its_foot(self):
+        for wide, x, off in ((28, 18, 0), (25, 15, 0), (23, 13, 0), (57, 32, -4), (24, 6, 0)):
+            rows, foot = idle.level([[1] * wide], x, off)
+            self.assertEqual(len(rows[0]) // 2 - foot, off)
+            self.assertEqual(rows[0][foot - x:][:wide], [1] * wide)
+
     def test_a_script_without_them_says_nothing_of_the_facing(self):
         self.assertIsNone(idle.facing(idle.steps(person()), 2))
 
@@ -129,6 +157,31 @@ class Saved(unittest.TestCase):
             with self.subTest(stance=stance):
                 self.assertEqual(made[goes[old]][0], idle.steps(person())[old][0])
                 self.assertTrue(made[goes[old]][2] & idle.IDLE)
+
+    def test_one_whose_walk_is_over_stays_where_it_is(self):
+        """The save has the last stride's way behind it: the figure goes to the stance, not to that stride again (#1717)."""
+        goes, made = idle.stood(idle.steps(self.script)), idle.steps(self.script)
+        self.assertEqual(goes[5], self.loops()[idle.TOWARD])
+        self.assertTrue(all(made[at][3:5] == b"\0\0" for at in goes.values()))
+
+    def test_one_that_hovers_goes_on_the_way_it_looks(self):
+        """Its loops have none of the frames it stood on (#1715)."""
+        whole = sprites.encode_frames([[[129 + i] * 9 for i in range(20)] for _ in range(15)])
+        made = idle.steps(idle.idling(person(), *idle.flying(whole, person())[1:]))
+        goes = idle.stood(made)
+        self.assertEqual([idle.facing(made, goes[old]) for old in range(4)], [0, 1, 2, 3])
+
+    def test_a_zombie_drawn_as_a_living_man_stands_still(self):
+        """Shattered Lands' share picture 1118 and the game's script with the followers (#1712)."""
+        ours = idle.SCRIPTS
+        waker = self.waker(False, {("SCMD", 2): person(), ("SCMD", ours): self.script,
+                                   ("OJFF", 57): bytes(12) + struct.pack("<HH", 7000, ours),
+                                   ("OJFF", 235): bytes(12) + struct.pack("<HH", 7000, 2)})
+        man, zombie = self.figure(waker, 0, -2, 2), self.figure(waker, 1, -2, 2)
+        for (where, _), who in ((man, 57), (zombie, 235)):
+            struct.pack_into("<H", self.memory, where + waker.OBJECT, who)
+        self.assertEqual(waker.update(), 1)
+        self.assertEqual([struct.unpack_from("<h", self.memory, at)[0] for _, at in (man, zombie)], [-ours, -2])
 
     def test_wake_sets_going_those_at_rest_alone(self):
         waker = self.waker(True, {("SCMD", 7000): self.script})
@@ -222,6 +275,7 @@ class Program:
         self.thing, self.field = self.ds * 16 + things + size * who, field
         for word in at.on:
             self.poke(word, "<B", 1)
+        self.view(0, 320, 0, 200)
         self.poke(at.records, "<HH", 0, self.RECORDS)
         self.poke(at.view, "<HH", 0, self.VIEW)
         self.poke(at.slots, "<HH", 0, self.SCRIPTS)
@@ -243,6 +297,10 @@ class Program:
 
     def linear(self, place):
         return place - self.header + self.BASE * 16
+
+    def view(self, *words):
+        """What Dark Sun Recompiled says it shows (stepper.asm's VIEW)."""
+        self.cpu.mem_write(0x4F4, struct.pack("<4H", *words))
 
     def poke(self, place, form, *values):
         self.cpu.mem_write(self.ds * 16 + place, struct.pack(form, *values))
@@ -361,6 +419,93 @@ class Copies(unittest.TestCase):
             self.assertGreater(moving, 150)
             self.assertFalse(any(objects["BMP ", n] != still["BMP ", n] for n in idle.STILL[wake] if ("BMP ", n) in still))
 
+    def test_the_dead_and_the_stone_stand_still(self):
+        """By the figures the finished copies give them: some have the pictures of living people (#1712, #1713)."""
+        for wake, who in ((False, (164, 165, 235, 266, 279)), (True, (406, 407, 414, 418, 419, 424, 428, 479, 480, 481, 540))):
+            objects = self.copies[wake, True]
+            self.assertLessEqual(set(who), idle.still_ones(objects, wake))
+            for obj in who:
+                picture, script = struct.unpack_from("<HH", objects["OJFF", obj], 12)
+                self.assertFalse(any(s[2] & idle.IDLE for s in idle.steps(objects["SCMD", picture if wake else script])), (wake, obj))
+        followers = {struct.unpack_from("<H", self.copies[False, True]["OJFF", obj], 14)[0] for obj in (56, 57, 58, 226)}
+        self.assertEqual(followers, {idle.SCRIPTS + 1118})
+
+    def test_the_black_mastyrial_in_its_own_colours(self):
+        objects = self.copies[False, True]
+        picture, script = struct.unpack_from("<HH", objects["OJFF", 295], 12)
+        self.assertEqual((picture, script), (2101, idle.SCRIPTS + 2101))
+        colours = [{p for n in frames for row in shapeanim.rows(objects["BMP ", picture])[n] for p in row} for frames in
+                   (range(15), range(15, 21))]
+        self.assertLessEqual(colours[1], colours[0])
+
+    def test_a_maps_jaguar_moves_as_the_druids(self):
+        """Under the number its map gives it (#1711)."""
+        for wake in (False, True):
+            still, objects = self.copies[wake, False], dict(self.copies[wake, True])
+            theirs = next(d for (k, _), d in still.items() if k == "OJFF" and len(d) >= 16)
+            objects.update({("OJFF", 9990): theirs[:12] + struct.pack("<HH", 9990, 9990) + theirs[16:],
+                            ("BMP ", 9990): still["BMP ", 8600], ("SCMD", 9990): still["SCMD", 8600]})
+            objects.update(idle.again(objects, wake))
+            self.assertEqual(objects["BMP ", 9990], objects["BMP ", 8600])
+            self.assertEqual(objects["SCMD", 9990], objects["SCMD", 8600])
+
+    def test_wakes_party_breathes_without_the_other_game(self):
+        """Then its pictures are the game's own, with none of the outfits' frames at their end (#1709)."""
+        with tempfile.TemporaryDirectory() as folder:
+            ravager.write_objects(WOTR, os.path.join(folder, "o.gff"), frozenset(), None)
+            objects = gff.read_gff(Path(folder, "o.gff").read_bytes())
+        for number in idle.party_pictures(objects, True):
+            if ("BMP ", number) not in objects:
+                continue  # (the spares)
+            slots, made = struct.unpack_from(f"<{idle.SLOTS}H", objects["SCMD", number]), idle.steps(objects["SCMD", number])
+            sides = [{s[0] for s in idle.beats(objects["SCMD", number], slot)} for slot in idle.SIDES]
+            walks = {made[n][0] for slot in range(idle.FALLEN) if slot % 8 and slots[slot] < len(made)
+                     for n in idle.sequence(slots, made, slot)}
+            self.assertEqual([len(side) for side in sides], [3, 3, 3])
+            self.assertLessEqual(max(map(len, (sides[0] & sides[1], sides[1] & sides[2], sides[2] & sides[0]))), 0)
+            self.assertTrue(all(len(side & walks) <= 1 for side in sides), number)  # (the standing frame alone)
+
+    def test_all_that_a_script_plays_goes_the_way_it_did(self):
+        """Every sequence of every script, begun or, in a saved game, half played: the same frames and the same way, and then
+        the stance of the side it ended on, with no jump for a first step."""
+        def play(made, at):
+            """The stepper's round, for a figure that is moving."""
+            seen = []
+            while len(seen) < 300 and at < len(made):
+                if made[at][2] & idle.THERE:
+                    at = made[at][0]
+                seen.append((made[at][0], *made[at][3:5]))
+                if made[at][2] & idle.END:
+                    break
+                at += 1
+                if at < len(made) and made[at][2] & idle.JUMP:
+                    at = made[at][0]
+            return seen, at
+        for wake in (False, True):
+            still = self.copies[wake, False]
+            for (kind, number), ours in self.copies[wake, True].items():
+                theirs = still.get((kind, number)) if kind == "SCMD" and idle.breathes({(kind, number): ours}) else None
+                if theirs is None:
+                    continue
+                made, was = idle.steps(ours), idle.steps(theirs)
+                slots, before = (struct.unpack_from(f"<{idle.SLOTS}H", script) for script in (ours, theirs))
+                goes, loops = idle.stood(made), idle.stances(made)
+                self.assertEqual([idle.facing(made, before[slot]) for slot in (0, 8, 16, 24)], [0, 1, 2, 3], (wake, number))
+                for slot in range(idle.SLOTS):
+                    if before[slot] >= len(was) or slot % 8 and not before[slot]:
+                        continue
+                    played = idle.sequence(before, was, slot)
+                    for then, now in ((before[slot], slots[slot]), *((n, n) for n in played)):
+                        (old, _), (new, at) = play(was, then), play(made, now)
+                        if old[-1][1:] == (0, 0):  # (the stance, whose first frame can be another now: the wyvern's)
+                            old, new = old[:-1], new[:-1]
+                        self.assertEqual(new, old, (wake, number, slot, then))
+                        if slot < idle.FALLEN and len(old) < 300:
+                            self.assertIn(idle.rest(made, at), loops, (wake, number, slot))
+                    if slot < idle.FALLEN and was[played[-1]][2] & idle.END:
+                        self.assertIn(goes[played[-1]], loops, (wake, number, slot))
+                        self.assertFalse(made[slots[slot]][2] & idle.JUMP, (wake, number, slot))
+
     def test_a_maps_own_people_move_too(self):
         """areas.install adds a map's people to a copy already gone over, and has it gone over again."""
         for wake in (False, True):
@@ -466,6 +611,66 @@ class Standing(unittest.TestCase):
             for routine in ("all", "one"):
                 game = self.program(wake, stance=False)
                 self.assertEqual({frame for frame, _ in game.turn(getattr(game.at, routine), 600)}, {1, 12})
+
+    def test_only_those_in_view_go_on(self):
+        """In view: what Dark Sun Recompiled says it shows, about the game's own view (its corner is at 0, 0 here; #1718)."""
+        for wake in (False, True):
+            game = self.program(wake)
+            game.view(100, 540, 60, 360)  # (a hundred dots more on the left, 120 on the right; 60 above and 100 below)
+            for x, y, goes_on in ((-100, 0, True), (-101, 0, False), (440, 0, True), (441, 0, False), (9, -60, True), (9, -61, False),
+                                  (9, 300, True), (9, 301, False)):
+                game.cpu.mem_write(game.thing + 3, struct.pack("<hh", x, y))
+                game.running(False)
+                game.step(self.slots[idle.AWAY])
+                game.turn(game.at.all, 200)
+                self.assertEqual(game.step() != self.slots[idle.AWAY], goes_on, (wake, x, y))
+
+    def test_a_script_put_out_of_memory_is_loaded_again(self):
+        """For one that moves at rest; with no room for it the figure stands still after a few tries."""
+        for wake, loader in ((False, 0x24CC9), (True, 0x28808)):
+            for room in (True, False):
+                game, asked = self.program(wake), []
+                place = game.linear(loader)
+                game.cpu.mem_write(place, b"\xCB")  # (before any of it has run: the emulator keeps what it read)
+                game.turn(game.at.all, 30)
+                game.cpu.mem_write(game.thing + game.field, struct.pack("<h", -7))
+
+                def load(cpu, *_):
+                    if struct.unpack("<h", cpu.mem_read(game.thing + game.field, 2))[0] > 0:
+                        return  # (the game asks for every step it draws)
+                    asked.append(1)
+                    if room:
+                        cpu.mem_write(game.thing + game.field, struct.pack("<h", 1))
+                game.cpu.hook_add(UC_HOOK_CODE, load, None, place, place)
+                shown = []
+                for _ in range(400):
+                    game.clock += 1
+                    game.poke(game.at.clock, "<I", game.clock)
+                    game.call(game.at.step, 0, 0, 319, 199, 0, 0)
+                    shown.append(game.shown)
+                self.assertEqual((len(set(shown)), len(asked) if room else 0 < len(asked) < 4), (3, 1) if room else (1, True))
+
+    def test_one_saved_before_its_last_stride_makes_it_and_stands(self):
+        """The step it was about to show is a jump here: to that stride, once, and then the stance (#1717)."""
+        for wake in (False, True):
+            game = self.program(wake, stance=False)
+            made, was = idle.steps(self.script), idle.steps(person())
+            at = self.slots[17] + 1
+            self.assertEqual((made[at][2] & idle.THERE, was[at][3]), (idle.THERE, 1))
+            game.step(at)
+            game.running(True)
+            game.clock += 1000
+            game.poke(game.at.clock, "<I", game.clock)
+            game.call(game.at.step, 0, 0, 319, 199, 0, 0)
+            self.assertEqual((game.shown, idle.steps(self.script)[game.step()][3]), (was[at][0], 1))
+            seen = []
+            for _ in range(300):
+                game.clock += 1
+                game.poke(game.at.clock, "<I", game.clock)
+                game.call(game.at.step, 0, 0, 319, 199, 0, 0)
+                seen.append((game.shown, game.step()))
+            self.assertLess([n for n, (_, step) in enumerate(seen) if made[step][3]][-1], idle.SETTLE + 1)
+            self.assertEqual(idle.facing(made, seen[-1][1]), 2)
 
     def test_only_a_step_of_that_stance_is_left_alone(self):
         """Every step a figure can be on, for each side it can look to (8: none, which is away)."""
