@@ -13,7 +13,6 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](DEVELOPMENT.md#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the settings, the config, the copies, the game's lock | [Glossary: the Loader's copy](DEVELOPMENT.md#glossary) |
 | `gamereports.py` | how a started game ended and what is told and kept of it: the log's lines, a first-start build's progress, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
-| `following.py` | following a game that runs, the steps the window, the start with no window and `dicelog` share: the dice log attached and let go, the saves copied under their names, how the game ended | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
 | `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |

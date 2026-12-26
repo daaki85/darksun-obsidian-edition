@@ -1891,6 +1891,10 @@ and was then destroyed. The test makes its window wide again first. The Loader h
   log made, attached and let go, the saves copied, how the game ended. They are `following.py` now, held by
   `test_following.py`.
 
+**launch.py's reports in a file of their own** (branch `claude/split-launch-reports`)
+- **Dev**: how a started game ended and what is told and kept of it (the log's lines, a first-start build's progress, the
+  crash report) is `gamereports.py` now, 300 lines out of `launch.py`'s 2,100. Moved, not changed.
+
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).
