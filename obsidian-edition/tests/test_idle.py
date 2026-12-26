@@ -438,7 +438,7 @@ class Copies(unittest.TestCase):
                 script = still.get(("SCMD", number if wake else drawn.get(number)))
                 if number in drawn and script and ("BMP ", number) in still:
                     try:
-                        _, places, loops = figure.move(still["BMP ", number], script)
+                        _, places, loops, *_ = figure.move(still["BMP ", number], script)
                         idle.with_rounds(script, places, loops, 0)
                     except (ValueError, IndexError, struct.error):
                         continue  # (a spell's light, which moves already)
