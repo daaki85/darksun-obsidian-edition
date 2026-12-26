@@ -17322,8 +17322,8 @@ held_damage:                        ; (normal damage: the game's doubling gone w
 ; AMMO_TURN: "cmp ax,[bp-8]" (58C38h; 3 bytes), the attacks made against the round's: for a party
 ; member (the attacker, [BP+0Eh], 0-3) whose shot was cut, against the round's attacks before the
 ; cut, so the turn stays its own (to ready arrows, or end it) while attacks are left; the others,
-; and every attack not cut, against [BP-8] as the game has it. So too a member under Computer Control
-; with no shot left: the computer never ends a turn that stays its own, it shoots again, for ever. The
+; and every attack not cut, against [BP-8] as the game has it. So too a member under Computer Control:
+; the computer never ends a turn that stays its own, it takes the bow again, for ever. The
 ; flags its JL takes go into the INT's frame. With attacks left so (the shots cut, the round not spent), the member is AMMO_OUT.
 ; AMMO_OKAY: "cmp byte es:[bx+1Ch],1" (5843Fh, 584A4h, 5850Eh; 5 bytes each), the attack command's
 ; (58019h) tests of its target still Okay after the attacks (its jumps NEW_AS_OKAY's jbe/ja): Okay,
@@ -17364,10 +17364,8 @@ ammo_turn:
         je .plain
         cmp word [bp + 0x0E], 3
         ja .plain
-        cmp word [bp - 8], 0
-        jne .cmp                    ; (a party member: the round's attacks before the cut)
-        push es                     ; (no shot left at all, and the computer plays the member: the
-        push bx                     ;   game's way, which ends the turn. It shot for ever)
+        push es                     ; (the computer plays the member: the game's way, which ends the
+        push bx                     ;   turn. Told to go on, it chose the empty bow again, for ever)
         imul bx, [bp + 0x0E], CREATURE_SIZE
         add bx, [CREATURES]
         mov es, [CREATURES + 2]

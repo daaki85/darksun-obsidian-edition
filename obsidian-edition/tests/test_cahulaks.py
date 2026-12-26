@@ -339,15 +339,15 @@ class CahulaksTests(tg.SiteTests):
                           + bytes.fromhex("5b5dcb"))
         self.mu.mem_write(at + 0x20, bytes(1 if thing in near else 4 for thing in range(64)))
 
-    def last_arrow(self, member, attacks, arrows, computer):
-        """A shot of ATTACKS a round by MEMBER, cut to ARROWS (AMMO_CAP), and those made: whether the round
-        goes on (AMMO_TURN, its jl), and whether the target, Okay, answers so (AMMO_OKAY, its jbe)."""
+    def last_arrow(self, member, attacks, arrows, computer, made=None):
+        """A shot of ATTACKS a round by MEMBER, cut to ARROWS (AMMO_CAP), and those MADE (as many): whether the
+        round goes on (AMMO_TURN, its jl), and whether the target, Okay, answers so (AMMO_OKAY, its jbe)."""
         self.mu.mem_write(CREATURES * 16 + member * 0x3A + 0x21, bytes((0x20 if computer else 0xDF,)))
         self.mu.mem_write(CREATURES * 16 + 30 * 0x3A + 0x1C, bytes((1,)))
         self.frame(pE=member, m8=attacks)
         self.where("ammo_cap", (), edx=arrows)
         self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + BP - 8, 2))[0], arrows)
-        self.where("ammo_turn", (), eax=arrows)
+        self.where("ammo_turn", (), eax=arrows if made is None else made)
         flags = self.mu.reg_read(r.UC_X86_REG_EFLAGS)
         self.frame(mE=member)
         self.where("ammo_okay_1", (2,), es=CREATURES, ebx=30 * 0x3A)  # (stopped at its jump)
@@ -358,7 +358,11 @@ class CahulaksTests(tg.SiteTests):
         self.word("sf_target", -1)
         for member in (0, 3):
             self.assertEqual(self.last_arrow(member, 2, 0, True), (False, True))
-            self.assertEqual(self.last_arrow(member, 2, 1, True), (True, False))  # (an arrow shot: it goes on)
+            self.assertEqual(self.last_arrow(member, 2, 1, True), (False, True))
+            # two of three shot, an arrow left: the game's cut is the arrows left, so the third is never made
+            # (the judge's fight stood still, 2026-12-26)
+            self.assertEqual(self.last_arrow(member, 3, 1, True, made=2), (False, True))
+            self.assertEqual(self.last_arrow(member, 3, 1, False, made=2), (True, False))
             self.assertEqual(self.last_arrow(member, 2, 0, False), (True, False))  # (a person's turn stays)
         self.assertEqual(self.last_arrow(5, 2, 0, False), (False, True))  # (a monster: the game's way)
 

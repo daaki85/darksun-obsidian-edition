@@ -34125,8 +34125,8 @@ section image
 ;   against the round's: for a party member (the attacker, [BP+0Eh], 0-3) whose shots were cut, against the
 ;   round's attacks before the cut, so the turn stays its own while attacks are left (AMMO_OUT that member);
 ;   for the others, and every attack not cut, against [BP-0Ah] as the game has it.
-;   So too a member under Computer Control with no shot left: the computer never ends a turn that stays its
-;   own, it shoots again, for ever.
+;   So too a member under Computer Control: the computer never ends a turn that stays its own, it takes the
+;   bow again, for ever.
 ; - AMMO_OKAY (site 219): "cmp byte es:[bx+14h],1" (5CA92h, 5CAF7h, 5CB64h; 5 bytes each, their jumps NEW
 ;   AS OKAY's jbe/ja), the attack command's (SL's 58019h) tests of its target still Okay after the attacks:
 ;   Okay, the command ends the turn. For the AMMO_OUT member (the command's attacker, [BP-0Eh]) the target
@@ -34163,10 +34163,8 @@ ammo_turn:
         ja .plain                       ; (not a party member: the game's way)
         cmp ax, bx
         jge .cmp                        ; (the round spent)
-        cmp word [bp - 0x0A], 0
-        jne .kept
-        push es                         ; (no shot left at all, and the computer plays the member: the
-        push bx                         ;   game's way, which ends the turn. It shot for ever)
+        push es                         ; (the computer plays the member: the game's way, which ends the
+        push bx                         ;   turn. Told to go on, it chose the empty bow again, for ever)
         imul bx, [bp + 0x0E], CREATURE_SIZE
         add bx, [CREATURES_PTR]
         mov es, [CREATURES_PTR + 2]
@@ -34174,7 +34172,7 @@ ammo_turn:
         pop bx
         pop es
         jnz .plain
-.kept:  push word [bp + 0x0E]
+        push word [bp + 0x0E]
         pop word [cs:ammo_out]          ; (cut, with attacks left: AMMO_OKAY's)
         jmp short .cmp
 .plain: mov bx, [bp - 0x0A]
