@@ -1883,6 +1883,14 @@ and was then destroyed. The test makes its window wide again first. The Loader h
   files, each a file a core (`.github/scripts/run_tests.py`), and `game-files` adds them up: it fails when a file ran in none of
   them, or when more than two tests were skipped. The Windows tests run a file a core too.
 
+**One way of following the game** (both games, branch `claude/one-game-session`)
+- **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
+  saves copied to **Named saves** too, a save made just before the game closed included. Only the Loader's window did.
+- **Fix**: `dicelog` begun before the game's helper had loaded waited for good when the game was Wake of the Ravager.
+- **Dev**: the window, the start with no window and `dicelog` each had the steps of following a game written out: the dice
+  log made, attached and let go, the saves copied, how the game ended. They are `following.py` now, held by
+  `test_following.py`.
+
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).

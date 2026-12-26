@@ -1908,7 +1908,8 @@ window never sees them: it puts each save it finds in the row its number names,
 with room for ten, and a `SAVE11.SAV` would be written past the end.
 
 Saves under their names (`dsloader/namedsaves.py`): every few seconds the
-Loader looks at the 40 slots' files of pages 1 to 4 (not the QUICK page's: its slots are written
+Loader (its window, the start with no window and `dicelog`: `following.NamedSaves`; `play` once more as the game has
+closed, and never in an area test) looks at the 40 slots' files of pages 1 to 4 (not the QUICK page's: its slots are written
 over in turn, each with the day and time in its name, so a copy of each would only come and go;
 `cloud_saves` before the game folder, as
 GOG's DOSBox mounts it over the folder), and copies a save whose bytes differ to
