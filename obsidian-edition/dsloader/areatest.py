@@ -501,7 +501,7 @@ class Kept:
         if not now:
             return None
         if folder.name in ownsaves.NAMES:
-            to = ownsaves.folder(now, sure=True)
+            to = ownsaves.folder(now)
         else:
             to = os.path.join(now, folder.name) if folder.name.lower() == ownsaves.CLOUD_SAVES else now
         return Path(to) if to and _holds_saves(Path(to)) and _marked(Path(to), self.mark) else None

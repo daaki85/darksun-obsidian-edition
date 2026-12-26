@@ -51,16 +51,24 @@ def slot_file(page: int, slot: int) -> str:
     return f"{PAGES[page - 1]}{slot:02d}.SAV"
 
 
-def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True) -> str:
+def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True, sure: bool = False) -> str:
     """The folder the game writes its saves to: GOG's cloud_saves where the engine mounts it over the game
     folder (OVERLAY: Shattered Lands in DOSBox or DOSBox-X, launch.saves_overlay), else the game folder
     (Wake of the Ravager's configuration mounts no overlay; Dark Sun Recompiled's C: is the game folder).
-    A folder of the saves' own (ownsaves: RecompLauncher's) comes before either."""
-    own = ownsaves.folder(game_dir)
+    A folder of the saves' own (ownsaves: RecompLauncher's) comes before either. SURE, for one that writes there: an
+    OSError where it can't be told which it is."""
+    own = ownsaves.folder(game_dir, sure)
     if own:
         return own
     cloud = os.path.join(game_dir, "cloud_saves")
-    return cloud if overlay and not wotr and os.path.isdir(cloud) else game_dir
+    if not overlay or wotr:
+        return game_dir
+    try:
+        return cloud if stat.S_ISDIR(os.stat(cloud).st_mode) else game_dir
+    except OSError as e:
+        if sure and not isinstance(e, FileNotFoundError):
+            raise
+        return game_dir
 
 
 def _maybe_file(path: str) -> bool:
@@ -311,7 +319,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
         wide = ravager.resized_chunks(read_gff(data), ravager.SHEET_SIZE)
         if wide:
             data = icons.with_chunks(data, wide)
-    to = saves_dir(game_dir, wotr, overlay)
+    to = saves_dir(game_dir, wotr, overlay, sure=True)
     os.makedirs(to, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
     filename, what = slot_file(page, slot), "a Loader putting a save in a slot"
     path = existing_slot(to, filename) or os.path.join(to, filename)

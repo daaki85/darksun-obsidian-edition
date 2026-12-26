@@ -443,6 +443,58 @@ class SlotsWritten(Copies):
             self.assertEqual(slot.read_bytes(), b"before")
         self.assertIn(b"somebody's file", [p.read_bytes() for p in slot.parent.iterdir()])
 
+    def test_a_look_that_fails_as_a_save_is_put_in_a_slot(self):
+        """Each look at the game's folder or its cloud_saves in turn: the slot is written where the game has it, or not
+        at all, and what it had is kept."""
+        copy = self.root / "copy.SAV"
+        copy.write_bytes(save("Draj"))
+        for name in ("stat", "listdir"):
+            real = getattr(os, name)
+            for at in range(200):
+                game, left = self.game(f"{name} {at}"), [at]
+                (game / "cloud_saves").mkdir()
+                self.put(game / "cloud_saves", save("Tyr"))
+                named = str(self.root / f"named {name} {at}")
+
+                def look(path=".", *args, **kw):
+                    if str(path).startswith(str(game)):
+                        left[0] -= 1
+                        if left[0] == -1:
+                            raise OSError(errno.EIO, os.strerror(errno.EIO))
+                    return real(path, *args, **kw)
+                slot, done = game / "cloud_saves" / "SAVE01.SAV", False
+                with mock.patch.object(os, name, look), contextlib.suppress(OSError):
+                    namedsaves.restore(str(copy), str(game), 1, 1, named)
+                    done = True
+                self.assertFalse((game / "SAVE01.SAV").exists(), (name, at))
+                if done:
+                    self.assertEqual(slot.read_bytes(), save("Draj"))
+                    self.assertEqual(list(earlier(named).values()), [save("Tyr")])
+                else:
+                    self.assertEqual(slot.read_bytes(), save("Tyr"))
+                if left[0] >= 0:
+                    break
+            self.assertGreater(at, 1)
+
+    @unittest.skipIf(os.path.exists(__file__.swapcase()), "one name here")
+    def test_a_folder_that_cannot_be_listed_at_the_last_look(self):
+        """Whether the save is there in small letters can't be told then."""
+        game = self.game()
+        self.put(game, save("Tyr"), name="save01.sav")
+        with mock.patch.object(os, "listdir", side_effect=OSError(errno.EIO, "Input/output error")), \
+                self.assertRaises(OSError):
+            gff.write_save(str(game / "SAVE01.SAV"), save("Draj"), None)
+        self.assertEqual(sorted(p.name for p in game.iterdir()), ["DSUN.EXE", "save01.sav"])
+
+    def test_the_rosters_backup_is_never_written_over(self):
+        """Not where the look for it fails either (#1764's kind)."""
+        path = self.game() / "CHARSAVE.GFF"
+        backup = Path(f"{path}.BAK")
+        backup.write_bytes(b"from before the first transfer")
+        with mock.patch.object(os.path, "exists", return_value=False), self.assertRaises(FileExistsError):
+            ravtransfer.kept_backup(str(path), b"now")
+        self.assertEqual(backup.read_bytes(), b"from before the first transfer")
+
     def test_the_systems_own_renaming_comes_first(self):
         """The one that writes over nothing, in one step: a drive without hard links has it too, and no empty file is
         left if the Loader is stopped."""
@@ -938,7 +990,8 @@ class AreaTests(Copies):
 
     def test_a_look_that_fails_once(self):
         """Each look at a file or a folder fails in turn, as the test begins and as it ends: no test starts, or all is
-        kept, and the saves are back by the next start at the latest."""
+        kept, and the saves are back by the next start at the latest, and the test's gone (from cloud_saves too)."""
+        cloud = self.folder / "cloud_saves"
         for module, name in ((os, "stat"), (os, "lstat"), (os, "listdir"), (Path, "read_bytes")):
             real, left, counts = getattr(module, name), [-1], []
 
@@ -952,10 +1005,12 @@ class AreaTests(Copies):
                 left[0] = -1
                 shutil.rmtree(areatest.KEPT, ignore_errors=True)
                 for path in self.folder.iterdir():
-                    if path.name != "DSUN.EXE":
+                    if path.is_file() and path.name != "DSUN.EXE":
                         path.unlink()
                 for slot, data in self.MINE.items():
                     self.put(self.folder, data, name=slot)
+                shutil.rmtree(cloud, ignore_errors=True)
+                cloud.mkdir()
             for ending in (False, True):
                 for at in range(1000):
                     fresh()
@@ -966,6 +1021,8 @@ class AreaTests(Copies):
                         except (OSError, ValueError):
                             test = None
                             self.assertEqual(self.saves(), self.MINE, (name, at))
+                        if test is not None:
+                            self.put(cloud, b"the test's", 3000, "SAVE05.SAV")
                         if ending:
                             left[0] = at
                         else:
@@ -976,11 +1033,48 @@ class AreaTests(Copies):
                             done, left[0] = left[0] >= 0, -1
                     areatest.recover()
                     self.assertEqual(self.saves(), self.MINE, (name, ending, at))
+                    self.assertEqual(areatest._saves([cloud]), [], (name, ending, at))
                     self.assertFalse(areatest.pending(), (name, ending, at))
                     if done:
                         break
                 counts.append(at)
             self.assertGreater(sum(counts), 5, name)
+
+    def test_a_file_that_can_never_be_looked_at(self):
+        """A save, as the test begins: no test. The list of a test that waits: it still waits, and no other begins."""
+        real = os.stat
+
+        def look(path, *args, **kw):
+            if str(path) == str(self.folder / "SAVE02.SAV"):
+                raise OSError(errno.EIO, os.strerror(errno.EIO))
+            return real(path, *args, **kw)
+        with mock.patch.object(os, "stat", look), self.assertRaises(OSError):
+            self.begun()
+        self.assertEqual(self.saves(), self.MINE)
+        test, read = self.begun(), Path.read_bytes
+
+        def held(path):
+            if path == areatest.KEPT / areatest.LIST:
+                raise PermissionError(errno.EACCES, "held")
+            return read(path)
+        with mock.patch.object(Path, "read_bytes", held):
+            self.assertTrue(areatest.pending())
+            with self.assertRaises(FileExistsError):
+                self.begun()
+        self.assertIsNone(test.restore_saves())
+        self.assertEqual(self.saves(), self.MINE)
+
+    def test_a_moved_game_with_cloud_saves(self):
+        """Each folder's saves go to the same folder of the game where it is now."""
+        (self.folder / "cloud_saves").mkdir()
+        self.put(self.folder / "cloud_saves", b"cloud's")
+        test, now = self.begun(), self.root / "Moved"
+        self.put(self.folder / "cloud_saves", b"the test's", 3000)
+        self.folder.rename(now)
+        self.patch(launch, "find_game_dir", lambda *a, **k: str(now))
+        self.assertIsNone(test.restore_saves())
+        self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([now])}, self.MINE)
+        self.assertEqual((now / "cloud_saves" / "SAVE01.SAV").read_bytes(), b"cloud's")
 
     def test_a_drive_that_goes_as_the_saves_are_back(self):
         """Its folders' flush can't be told of then: the copies wait."""

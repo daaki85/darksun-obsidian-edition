@@ -965,10 +965,10 @@ def kept_backup(path: str, data: bytes) -> None:
     An existing one, from an earlier transfer, is kept as it is when it is a roster the game can read;
     one that isn't (a part-written copy of an older Loader's) stops the transfer before anything is
     changed (GffError, with what to do)."""
-    from .gff import read_gff, write_atomic
+    from .gff import read_gff, write_new
     backup = path + ".BAK"
     if not os.path.exists(backup):
-        write_atomic(backup, data)
+        write_new(backup, data)  # (one that is there all the same, or came meanwhile, stops the transfer)
         return
     try:
         with open(backup, "rb") as f:
@@ -995,7 +995,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     Loader or its game has the sequel's saves (folderlock), or where the characters that would be replaced aren't the
     ones the player was asked about (AGREED: same_named_in's)."""
     from . import folderlock, ownsaves
-    saves = ownsaves.folder(folder) or folder
+    saves = ownsaves.folder(folder, sure=True) or folder
     os.makedirs(saves, exist_ok=True)
     with folderlock.asked(saves, "a party's transfer"):  # (before roster_file: it may bring the roster there)
         return _take_party(save_path, folder, roster_file(folder), sl_dir, dos_dir, months, rng, replace, agreed)
