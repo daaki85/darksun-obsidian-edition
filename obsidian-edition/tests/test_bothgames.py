@@ -47,7 +47,7 @@ class BothGamesTests(unittest.TestCase):
         number, name = wotrart.HEAL_SPIN
         return self.files(os.path.join(self.root, *parts), {
             "DSUN.EXE": bytes(size), "OBJEX.GFF": whole_copies.archive(),
-            "RESOURCE.GFF": build_gff({("SPIN", number): name + b"  Cures..."})})
+            "RESOURCE.GFF": build_gff({("BMP ", 1): whole_copies.PICTURES[0], ("SPIN", number): name + b"  Cures..."})})
 
     def go_on(self, game_dir, answer=None, chosen=(), retry=False):
         """go_on() with ANSWER to its question, CHOSEN the folders picked one after another: what it gives, the
@@ -161,12 +161,57 @@ class BothGamesTests(unittest.TestCase):
 
     @unittest.skipUnless(whole_copies.TWO_CASES, "a name in two cases is one name here")
     def test_a_name_in_two_cases(self):
-        """The file is found whatever the folder lists before it: a folder or an empty file of the same name (#1707)."""
-        folder = self.files(os.path.join(self.root, "two"), {"OBJEX.GFF": b"GFFI", "Objex.gff": b""})
-        os.mkdir(os.path.join(folder, "objex.gff"))
+        """The good file is found whatever the folder lists before it: a folder, an empty file, a broken archive or
+        one with no pictures of the same name (#1707, #1730). The mod then reads that one too."""
+        number, name = wotrart.HEAL_SPIN
+        good = build_gff({("BMP ", 1): whole_copies.PICTURES[0], ("SPIN", number): name + b"  Cures..."})
+        folder = self.files(os.path.join(self.root, "two"), {
+            "RESOURCE.GFF": b"GFFI", "Resource.gff": b"", "resource.gff": good, "ResourcE.gff": whole_copies.archive([])})
+        os.mkdir(os.path.join(folder, "resource.GFF"))
         for names in itertools.permutations(os.listdir(folder)):
             with self.subTest(listed=names), mock.patch("os.listdir", return_value=list(names)):
-                self.assertEqual(files.find_file(folder, "objex.GFF"), os.path.join(folder, "OBJEX.GFF"))
+                self.assertEqual(files.find_file(folder, "RESOURCE.GFF"), os.path.join(folder, "resource.gff"))
+                self.assertEqual(wotrart.resources_in(folder), os.path.join(folder, "resource.gff"))
+
+    def test_any_folder_of_steams_will_do(self):
+        """Steam's "Browse local files" opens the product's folder, four above the game's files."""
+        for game in (bothgames.SL, bothgames.WOTR):
+            place = os.path.join(self.root, *whole_copies.STEAM[game == bothgames.WOTR].split("/"))
+            whole_copies.lay(place, game == bothgames.WOTR, dict)
+        for game in (bothgames.SL, bothgames.WOTR):
+            place = chosen = os.path.join(self.root, *whole_copies.STEAM[game == bothgames.WOTR].split("/"))
+            while len(chosen) >= len(self.root):
+                with self.subTest(game=game, chosen=chosen):
+                    self.assertEqual(bothgames.folder_in(game, chosen), place)
+                chosen = os.path.dirname(chosen)
+
+    def test_the_folder_above_will_do_for_either_game(self):
+        sl, wotr = self.sl("a", "Dark Sun-ENG", "DARKSUN"), self.wotr("b", "Dark Sun 2", "RAVAGER")
+        launch.save_settings({"game_dir": os.path.dirname(sl)})
+        self.assertEqual(self.go_on(wotr), (True, None, []))
+        self.assertEqual(self.settings(), {"game_dir": sl})
+        launch.save_settings({wotrart.SETTING: os.path.dirname(wotr)})
+        self.assertEqual(self.go_on(sl), (True, None, []))
+
+    def test_a_translated_sequel_is_read_too(self):
+        """Its healing spell's text tells its RESOURCE.GFF only in English; OBJEX.GFF beside it tells it in any."""
+        sl, wotr = self.sl("games", "Dark Sun"), whole_copies.lay(os.path.join(self.root, "games", "Dark Sun 2"), True, dict)
+        self.assertEqual(self.go_on(sl), (True, None, []))
+        self.assertEqual(wotrart.find_resources(sl), os.path.join(wotr, "RESOURCE.GFF"))
+        with open(os.path.join(wotr, "RESOURCE.GFF"), "wb") as f:
+            f.write(b"GFFI")
+        self.assertIsNone(wotrart.resources_in(wotr))
+
+    def test_settings_that_cannot_be_written_stop_nothing_found(self):
+        sl, wotr = self.sl("games", "Dark Sun"), self.wotr("games", "Dark Sun 2")
+        with mock.patch.object(launch, "update_settings", side_effect=PermissionError("read-only")):
+            self.assertEqual(self.go_on(wotr), (True, None, []))
+
+    @unittest.skipUnless(os.name == "posix", "Windows takes shorter names")
+    def test_a_copy_deep_down(self):
+        folder = whole_copies.lay(os.path.join(self.root, whole_copies.DEEP), True, dict)
+        self.assertTrue(bothgames.whole(bothgames.WOTR, folder))
+        self.assertEqual(self.go_on(self.sl("sl"), True, [folder]), (True, bothgames.TEXT.format(name="Wake of the Ravager"), []))
 
     def test_a_whole_copy_beats_part_of_one(self):
         """The folder remembered holds what a move left behind; the game is in a usual place."""

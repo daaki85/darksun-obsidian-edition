@@ -23,7 +23,7 @@ import struct
 from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons
-from .files import find_file
+from .files import PICTURES, find_file, worth
 
 ICONS: Dict[str, int] = {
     "Blade Barrier": 21208, "Fire Seeds": 21209, "Heal": 21210, "Harm": 21211, "Heartseeker": 21212,
@@ -221,8 +221,8 @@ def resources_in(folder: Optional[str]) -> Optional[str]:
         pass
     for place in [folder] + inner:
         path = find_file(place, "RESOURCE.GFF")
-        if path and is_wotr_resources(path):
-            return path
+        if path and (is_wotr_resources(path) or (find_file(place, OBJECTS_FILE) and worth(path) == PICTURES)):
+            return path  # (told by the file beside it too: its text may be translated)
     return None
 
 
