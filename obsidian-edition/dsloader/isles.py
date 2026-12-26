@@ -39,6 +39,10 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 "cipac": (32, 131), "white-jaguar": (166, 521)}  # (the house guard with empty hands: the maze's prisoner)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
+# Those with a spear, a staff or a long axe in one hand. Both games stand a picture on its middle, so a weapon held out to one
+# side would push its bearer to the other, up to 7 dots in a blow. These stand on their foot points instead (flag 40h):
+# where the game stands the original each is drawn on.
+BEARERS = ("guard",)
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
 LYING = ("heir", "survivor")
 # The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,
@@ -290,12 +294,18 @@ def picture(name, part, rav):
     return no_shadow(data) if name in LYING else data
 
 
+def frame_widths(data):
+    count, = struct.unpack_from("<H", data, 4)
+    return [struct.unpack_from("<H", data, start)[0] for start in struct.unpack_from(f"<{count}I", data, 6)]
+
+
 def motion(name, rav, change=False):
     """SCMD. Eight compass points, four slots per direction, then death.
-    West uses the mirror flag. The engine reflects the x anchor with the sprite.
+    West uses the mirror flag: the engine turns the picture round and leaves the foot point where the step names it.
     Diagonals use the east bank but advance on both axes.
     """
     points = bank(name, rav)
+    widths = {part: frame_widths(picture(name, part, rav)) for part in points} if name in BEARERS else {}
     slots = [0] * 36
     steps = bytearray()
 
@@ -306,7 +316,9 @@ def motion(name, rav, change=False):
         walking = slot % 8 in (1, 7)
         for i, (part, frame) in enumerate(frames):
             x, y = points[part][frame]
-            flags = (4 if dx < 0 else 0) | (32 if part == "combat" else 0)
+            if name in BEARERS and dx < 0:
+                x = widths[part][frame] - x
+            flags = (4 if dx < 0 else 0) | (32 if part == "combat" else 0) | (64 if name in BEARERS else 0)
             if i == len(frames)-1:
                 flags |= 2
             steps.extend(struct.pack("<BBBbbBBB", frame, 7 if walking else 0, flags,

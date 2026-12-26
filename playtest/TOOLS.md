@@ -294,6 +294,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `viewmatch.py AREA SHOT.png... [--rav] [--game FOLDER] [--recomp] [--view WxH]` | pictures of the game's window laid over the area editor's picture of the same map, to see whether the game draws the ground (its shade above all) as the editor shows it. |
 | `viewto.py X Y` | drag the view (scroll.py, the middle button) until map point X, Y is near the screen's centre, so a far spot can be clicked. |
 | `volbytes.py [--sequel] [ROSTER.GFF ...]` | the games' volume bytes. With no file, the running game's: Shattered Lands' music volume, sound effect volume (0-127) and music bar's top (DS:232Eh, 232Fh, 2330h) and its sound and music switches (the words at... |
+| `walkfilm.py` | every walk and blow of the foes in a fight that is on, played by hand in the same order each time and filmed, so that two builds can be set side by side (Dark Sun Recompiled, wide view). |
 | `walkprobe.py N X Y DIR [SECS]` | a click at screen X, Y (game pixels), then for SECS seconds (default 6) as often as it can, a sample of the walk. |
 | `walktime.py N X Y [DIR]` | a click at screen X, Y (game pixels), then party member N's map position every 50 ms until it has stood still for 1.5 s: each step's time (the walking pace), and with DIR a window grab at each step (DIR/wNN.png) |
 | `walkto.py TX TY [TRIES]` | walk the party's leader to map position TX, TY (16ths of a square, as party_position) with left clicks on the map in Walk mode (the plain arrow pointer; |

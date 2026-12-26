@@ -673,6 +673,8 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 - **A frame's place**: both games stand a frame without the flag 40h on the middle of its last row, but only when its step names another
   foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
   low for a moment, once a round. The steps name the true point now (`grounded`).
+  With the flag it stands on the step's own point. Facing west the picture is turned round and the point isn't: the step names it from the
+  turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.BEARERS`; `aside` here).
 - **How large a picture may be** (`picturelimit.py`): Wake of the Ravager draws no picture over 37,600 bytes and Shattered Lands none over
   60,000, and neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
   Of a picture of the sequel's over it, the frames its script never comes to are emptied (`lean`): a figure redrawn with its weapon in hand
