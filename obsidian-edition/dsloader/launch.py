@@ -1506,7 +1506,7 @@ def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[s
                 continue
         try:
             found = os.fstat(fd)
-            if not stat.S_ISREG(found.st_mode) or found.st_size > MOST:
+            if found.st_size > MOST:
                 raise GameBusy(strange_lock_line(path))
             taken = _locked(fd)
             said = b"" if taken is False else _lock_said(fd)
