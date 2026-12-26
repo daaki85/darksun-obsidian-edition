@@ -64,6 +64,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: the window said Shattered Lands while Wake of the Ravager was built and started. Its title now names the game being
   started or followed, and none before one is started or after it has closed.
 
+**The Journal's names** (Shattered Lands)
+
+- **Fixed**: Papan was "Someone" in the Journal, and an area without a name of its own was a number: White Sands was "Area 0Ah".
+  It has the world map's name of the place now.
+
 **The wide item box lists what an item does** (both games on Dark Sun Recompiled 0.3.0, branch `claude/item-powers-listed`, Daaki's ask)
 
 - **New**: under the value, the damage and the rest, the box says what the item adds to saving throws ("+1, or +4 against fire") and ability
