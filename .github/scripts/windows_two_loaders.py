@@ -57,7 +57,7 @@ def saves(folder):
 class Loader:
     """One mod folder's "play"."""
 
-    def __init__(self, mod, game, temp, boxes=False):
+    def __init__(self, mod, game, temp, boxes=False, more=()):
         self.mod, self.said = mod, temp / f"said-{time.monotonic_ns()}.txt"
         self.log = mod / "play.log"
         self.from_ = self.log.stat().st_size if self.log.exists() else 0
@@ -66,7 +66,7 @@ class Loader:
             env["SAID"] = str(self.said)
         where = ["--ravager", str(game)] if GAME == "rav" else ["--game-dir", str(game)]
         self.out = open(temp / "out.txt", "ab")
-        self.proc = subprocess.Popen([sys.executable, "-m", "dsloader", "play", "--dosbox", "--windowed", *where],
+        self.proc = subprocess.Popen([sys.executable, "-m", "dsloader", "play", "--dosbox", "--windowed", *where, *more],
                                      cwd=mod, env=env, stdin=subprocess.DEVNULL, stdout=self.out, stderr=self.out)
 
     def new_log(self):
@@ -190,8 +190,8 @@ def closed_normally(loader, game, before, what):
     check("saves as they were", saves(game) == before)
 
 
-def started(mod, game, temp, what):
-    loader = Loader(mod, game, temp)
+def started(mod, game, temp, what, more=()):
+    loader = Loader(mod, game, temp, more=more)
     good = loader.follows()
     check(what, good, f"code {loader.proc.poll()}; {loader.words()} {loader.new_log()[-600:]}")
     return loader if good else None
@@ -263,6 +263,67 @@ def play(old, new, game, temp):
     fifth = started(old, game, temp, "the left lock keeps nobody out")
     if fifth:
         closed_normally(fifth, game, before, "a last normal close")
+
+
+MAKE_PLAN = """
+import json, sys
+from pathlib import Path
+from dsloader import areaset, areatest
+layouts = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in areaset.files("sl").items()}
+print(areatest.write(sys.argv[1], "sl", layouts, "far-sands.json", (30, 30)))
+"""
+
+
+def area_test(mod, game, temp):
+    """The area editor's "Test from here", for real: closed normally, and killed half way."""
+    if GAME != "sl":
+        return
+    before, kept = saves(game), mod / "area-test-saves"
+    marks = lambda: [p.name for p in game.rglob("obsidian-edition.area-test-*")]
+    plan = subprocess.run([sys.executable, "-c", MAKE_PLAN, str(temp / "plan")], cwd=mod, capture_output=True, text=True)
+    check("a plan for a test", plan.returncode == 0, plan.stderr[-600:])
+    if plan.returncode:
+        return
+    slot = sorted(n for n in before if n.upper().endswith(".SAV"))[0]
+    for end in ("closed", "killed", "copied over"):
+        test = started(mod, game, temp, f"an area test, to be {end}", ("--area-test", plan.stdout.strip()))
+        if not test:
+            return
+        check("the saves are kept, the folder marked", (kept / "saves.json").exists() and len(marks()) == 1 + (game / "cloud_saves").is_dir())
+        (game / slot).write_bytes(b"the test's " + end.encode())
+        (game / "SAVE10.SAV").write_bytes(b"new in the test " + end.encode())
+        pids = games()
+        if end == "closed":
+            for pid in pids:
+                close_window(pid)
+            check("the game closes", bool(ends(*pids)))
+            check("its Loader ends well", test.ended() == 0, test.new_log()[-300:])
+        else:
+            kill(test.proc.pid)
+            for pid in pids:
+                kill(pid)
+            test.proc.wait()
+            ends(*pids)
+            if end == "copied over":  # (another game where the tested one was)
+                away = game.with_name(game.name + " away")
+                game.rename(away)
+                shutil.copytree(away, game, ignore=shutil.ignore_patterns("obsidian-edition*"))
+                (game / slot).write_bytes(b"another campaign")
+                theirs = saves(game)
+                other = started(mod, game, temp, "a start with another game in its place")
+                if other:
+                    closed_normally(other, game, theirs, "a normal close")
+                check("its saves by name", {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in
+                                            (kept / "from-before" / game.name).iterdir()} == {n: h for n, h in before.items()})
+                shutil.rmtree(game)
+                away.rename(game)
+            again = started(mod, game, temp, "the next start")
+            if again:
+                closed_normally(again, game, before, "a normal close")
+        check("the player's saves are back", saves(game) == before)
+        made = {p.read_bytes() for p in (kept / "made-in-test").iterdir()}
+        check("the test's are kept", {b"the test's " + end.encode(), b"new in the test " + end.encode()} <= made)
+        check("nothing left behind", not marks() and not (kept / "saves.json").exists() and not list(kept.glob("*.sav")), str(marks()))
 
 
 def deny(game):
@@ -350,7 +411,10 @@ def main():
             shutil.copy(path, game / path.name.upper())
         print(f"{GAME}, {name} ({Path(where).anchor}), {len(saves(game))} saves", flush=True)
         try:
-            (play_read_only if name == "read-only" else play)(*mods, game, temp)
+            if name != "area-test":  # (that step alone)
+                (play_read_only if name == "read-only" else play)(*mods, game, temp)
+            if name in ("own", "area-test"):
+                area_test(mods[0], game, temp)
         finally:
             for pid in games():  # (none ran when this began: they are this test's)
                 kill(pid)
