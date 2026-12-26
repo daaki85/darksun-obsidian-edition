@@ -711,7 +711,6 @@
               "when": {
                 "if": {"skill": "open locks"},
                 "actions": [
-                  {"set": "Pens key"},
                   {"set": "Old pens freed"},
                   {"leave": "Old captives"},
                   {
@@ -972,10 +971,12 @@
           {"set": "Old master dead"},
           {
             "when": {
-              "if": "Pens key",
-              "actions": [
+              "unless": ["Pens key", "Old pens freed"],
+              "actions": [{"set": "Pens key"}, {"message": "The key to the chains is on his belt."}],
+              "else": [
                 {
                   "when": {
+                    "if": "Pens key",
                     "unless": ["Old master scared", "Pehtucl has letter"],
                     "actions": [
                       {
@@ -988,8 +989,7 @@
                     ]
                   }
                 }
-              ],
-              "else": [{"set": "Pens key"}, {"message": "The key to the chains is on his belt."}]
+              ]
             }
           }
         ]
@@ -1042,13 +1042,13 @@
               "text": "  We want the people in that cell.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": ["Basin done", "Old pens freed"]
+              "unless": ["Basin done", "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"],
-              "unless": "Old pens freed"
+              "unless": ["Old pens freed", "Cell hurt"]
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
@@ -1084,13 +1084,13 @@
             {
               "text": "  We want the people in that cell.",
               "next": "want",
-              "unless": ["Basin done", "Old pens freed"]
+              "unless": ["Basin done", "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "left",
               "if": "Basin done",
-              "unless": "Old pens freed"
+              "unless": ["Old pens freed", "Cell hurt"]
             },
             {
               "text": "  Where's Kurzak?",
@@ -1117,14 +1117,14 @@
             {"set": "Pehtucl has letter"},
             {
               "when": {
-                "if": "Pens key",
-                "actions": [{"money": 1000}, {"say": "Here's 1,000 ceramic. There was nothing on that scroll."}],
-                "else": [
+                "unless": ["Pens key", "Old pens freed"],
+                "actions": [
                   {"set": "Pens key"},
                   {
                     "say": "Here's the key to the chains. Take the slaves, and forget that you ever read this."
                   }
-                ]
+                ],
+                "else": [{"money": 1000}, {"say": "Here's 1,000 ceramic. There was nothing on that scroll."}]
               }
             }
           ]
@@ -1137,25 +1137,25 @@
             {
               "text": "  We want the slaves you have chained up.",
               "next": "want",
-              "unless": ["Basin done", {"fact": 218}, "Old pens freed"]
+              "unless": ["Basin done", {"fact": 218}, "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the slaves you have chained up.",
               "next": "left",
               "if": "Basin done",
-              "unless": [{"fact": 218}, "Old pens freed"]
+              "unless": [{"fact": 218}, "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the slaves you have chained up.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": ["Basin done", "Old pens freed"]
+              "unless": ["Basin done", "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the slaves you have chained up.",
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"],
-              "unless": "Old pens freed"
+              "unless": ["Old pens freed", "Cell hurt"]
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight", "unless": {"fact": 218}},
@@ -1171,13 +1171,13 @@
             {
               "text": "  We want the people in that cell.",
               "next": "want",
-              "unless": ["Basin done", "Old pens freed"]
+              "unless": ["Basin done", "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "left",
               "if": "Basin done",
-              "unless": "Old pens freed"
+              "unless": ["Old pens freed", "Cell hurt"]
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight"},
@@ -1192,13 +1192,13 @@
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
-              "unless": ["Basin done", "Old pens freed"]
+              "unless": ["Basin done", "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear-left",
               "if": "Basin done",
-              "unless": "Old pens freed"
+              "unless": ["Old pens freed", "Cell hurt"]
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
@@ -1226,13 +1226,13 @@
               "text": "  We want the people in that cell.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": ["Basin done", "Old pens freed"]
+              "unless": ["Basin done", "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"],
-              "unless": "Old pens freed"
+              "unless": ["Old pens freed", "Cell hurt"]
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
@@ -1309,25 +1309,25 @@
             {
               "text": "  We want the people in that cell.",
               "next": "want",
-              "unless": ["Basin done", {"fact": 218}, "Old pens freed"]
+              "unless": ["Basin done", {"fact": 218}, "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "left",
               "if": "Basin done",
-              "unless": [{"fact": 218}, "Old pens freed"]
+              "unless": [{"fact": 218}, "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": ["Basin done", "Old pens freed"]
+              "unless": ["Basin done", "Old pens freed", "Cell hurt"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"],
-              "unless": "Old pens freed"
+              "unless": ["Old pens freed", "Cell hurt"]
             },
             {
               "text": "  Where's Kurzak?",

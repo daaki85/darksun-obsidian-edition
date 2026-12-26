@@ -70,6 +70,10 @@ race of the one who talks to them, and to a class the player brings up. An elf p
 bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
 chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
 **Dev**: `test_draj_race_class.py` walks every road of them.
+**Fixed** (Codex's review of it, issues #1769 to #1775): Pehtucl gives no money back for a lock a thief opened; the serf and Ylakez can still
+be asked about the crops and the sick man on a second visit; everybody can ask Xicotencatl what his cart is for, and he shows the way to the
+Alliance after the basin has stopped, too; with a captive killed nobody offers to fetch the others, at the south gate or from Izel and Pehtucl.
+Six lines say it more plainly.
 
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
@@ -105,6 +109,13 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   Giants, Melantha and the party's half-giants breathe and look one way.
 - **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
   the step routine takes a jump whose goal is left to chance.
+
+**Leaving an area with somebody in mid-stride** (Shattered Lands, every program, branch `claude/council-hall-freeze`)
+
+- **Fixed: the game**: it could stand still for good at PLEASE WAIT as the party left an area while a follower or anyone else was in mid-stride. The
+  game's own routine loses its place there, and the numbers of our scripts for figures that move while they stand made it matter
+  (seen on Dark Sun Recompiled, before any release had them). The save files are not touched by it. The sequel has a test of its own
+  (`leave_in_stride`, [how](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand), [played](playtest/logs/2026-12-26-leave-in-stride.md)).
 
 **Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
 

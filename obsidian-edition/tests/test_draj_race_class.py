@@ -21,19 +21,20 @@ TALKS = {
     ("draj-market.json", "Drajian Guard", "Avenue guards"): each((), ("Guard passed",)),
     ("draj-market.json", "Drajian Guard", "Night watch"): each((), ("Guard passed",)),
     ("draj-market.json", "Drajian Guard", "Gate guards"): each((), ("Izel has letter",)),
-    ("draj-market.json", "Drajian Guard", "Pen guards"): each(()),
-    ("draj-market.json", "Xicotencatl", "Keeper"): each((), ("Sickness known",), ("Fed the hungry",), ("Met Xicotencatl",)),
+    ("draj-market.json", "Drajian Guard", "Pen guards"): each((), ("Pen hurt",)),
+    ("draj-market.json", "Xicotencatl", "Keeper"): each((), ("Sickness known",), ("Fed the hungry",), ("Met Xicotencatl",),
+                                                       ("Basin done",), ("Pen hurt", "Sickness known")),
     ("draj-market.json", "Bartender", None): each((), ("Basin done",), ("Brother known",), ("fact 551",)),
     ("draj-market.json", "Fruit Seller", None): each((), ("Grain opened",)),
     ("draj-market.json", "Cloak Seller", None): each((), ("Braxat gone",)),
     ("draj-market.json", "Izel", "Izel"): each((), ("Tally",), ("Basin done",)),
-    ("draj-market.json", "Ylakez", None): each((), ("Met Ylakez", "Father known"), ("Basin done",), ("Xicotencatl dead",)),
-    ("draj-teaquetzl.json", None, 0): each((), ("Ylakez dead",), ("Met Ylakez",)),
+    ("draj-market.json", "Ylakez", None): each((), ("Met Ylakez", "Sickness known"), ("Met Ylakez", "Father known"), ("Basin done",), ("Xicotencatl dead",)),
+    ("draj-teaquetzl.json", None, 0): each((), ("News",), ("News", "Met Ylakez"), ("News", "Death told", "Ylakez dead"), ("Ylakez dead",), ("Met Ylakez",)),
     ("draj-pyramid.json", "Chimali", "Alliance"): each((), ("Xicotencatl dead",), ("Met Chimali",), ("Raam news",)),
     ("draj-pyramid.json", "Cocoton", "Alliance"): each(()),
     ("draj-pens.json", "Captive", 3): each((), ("Izel has letter",), ("Izel has letter", "Old master dead"), ("Basin done",), gone=((), ("Pens guards",))),
     ("draj-pens.json", "Pehtucl", "Old master"): each(
-        *((*killed, *freed, *more) for killed in ((), ("fact 218",)) for freed in ((), ("Old pens freed", "Pens key"))
+        *((*killed, *freed, *more) for killed in ((), ("fact 218",)) for freed in ((), ("Old pens freed",))
           for more in ((), ("fact 551",), ("Kurzak asked",), ("Kurzak asked", "Kurzak spared")))),
     ("draj-pens.json", "Kurzak", "Kurzak in chains"): each(()),
     ("draj-arena.json", None, 2): each((), ("Heard of braxat",)),
@@ -114,7 +115,8 @@ class Reactions(unittest.TestCase):
     def test_a_thief_opens_the_old_pens_lock(self):
         key, reply = ("draj-pens.json", "Captive", 3), "Let me try that lock."
         party, _ = self.road(key, ("class Thief", "skill passes"), reply)
-        self.assertLessEqual({"Old pens freed", "Pens key"}, party.flags)  # (the key is no longer for sale)
+        self.assertIn("Old pens freed", party.flags)
+        self.assertNotIn("Pens key", party.flags)  # (nobody paid for it, so there is nothing to give back: #1769)
         party, line = self.road(key, ("class Thief",), reply)
         self.assertNotIn("Old pens freed", party.flags)
         self.assertIn("Pens guards", str(line["actions"]))
@@ -123,6 +125,63 @@ class Reactions(unittest.TestCase):
                              (talk_of("draj-pens.json", "Arena Guard", "Pens guards"), [((), (), ())])):
             for party, _, replies in screens(areastory.numbered(talk), [((*f, "Old pens freed"), i, g) for f, i, g in states]):
                 self.assertFalse([r for r in replies if r.startswith("We want th")], sorted(party.flags))
+
+    def replies(self, key, *flags):
+        """The replies of the greeting a party with FLAGS gets."""
+        _, _, replies = next(iter(screens(self.talks[key], [(flags, (), ())])))
+        return [reply.strip() for reply in replies]
+
+    def test_a_question_asked_first_closes_no_scene(self):
+        """The serf's crops and Ylakez's sick man are still there on the way back (#1770, #1771)."""
+        serf, ylakez = ("draj-teaquetzl.json", None, 0), ("draj-market.json", "Ylakez", None)
+        for state in (("News",), ("News", "Met Ylakez"), ("News", "Ylakez dead", "Death told")):
+            self.assertIn("What killed the crops?", self.replies(serf, *state))
+        examine = "I'm a healer. Let me see one of them."
+        for classes in (("class Cleric",), ("class Druid",), ("class Cleric", "class Druid")):
+            self.assertEqual(self.replies(ylakez, "Met Ylakez", "Sickness known", *classes).count(examine), 1)
+            party, line = self.road(ylakez, ("Met Ylakez", "Sickness known", *classes), examine, "That's no plague. Something's draining him.")
+            self.assertNotIn("I asked at every door", line["text"])  # (she has told them that)
+        self.assertNotIn(examine, self.replies(ylakez, "Met Ylakez", "Sickness known"))
+        self.assertNotIn(examine, self.replies(ylakez, "Met Ylakez", "Sickness known", "Basin done", "class Cleric"))
+
+    def test_xicotencatl_answers_everybody(self):
+        """The cart is a question for whoever isn't a preserver, and the hungry woman comes up only once she is fed (#1772)."""
+        keeper = ("draj-market.json", "Xicotencatl", "Keeper")
+        cart = "What's the meat for?"
+        self.assertIn(cart, self.replies(keeper))
+        for fed in ((), ("Fed the hungry",)):
+            party, line = self.road(keeper, fed, "Who are you?" if fed else cart)
+            shown = [reply["text"].strip() for reply in line["answers"] if party.shows(reply)]
+            self.assertEqual("That woman was hungry." in shown, bool(fed))
+
+    def test_nobody_is_let_out_after_a_death(self):
+        """With one of them killed the captives won't come out: no guard hands them over, nobody asks for them (#1773)."""
+        for group in ("Pen guards", "Pen watch"):
+            offered = self.replies_of("draj-market.json", "Drajian Guard", group, "Pen hurt", "race Mul")
+            self.assertFalse({"I'm the new overseer. Hand them over.", "We've come for the captives.", "Let them out, or you die."} & offered)
+        self.assertFalse({"We're going to stop it.", "That woman was hungry."}
+                         & self.replies_of("draj-market.json", "Xicotencatl", "Keeper", "Pen hurt", "Sickness known", "Fed the hungry"))
+        for flags in (("Cell hurt",), ("Cell hurt", "fact 218")):
+            self.assertFalse([reply for reply in self.replies_of("draj-pens.json", "Pehtucl", "Old master", *flags) if reply.startswith("We want the")])
+        self.assertNotIn("What about the slaves in the pens?",
+                         self.replies_of("draj-market.json", "Izel", "Izel", "Izel has letter", "Cell hurt"))
+
+    def replies_of(self, file, name, group, *flags):
+        """Every reply a party with FLAGS can come to in a talk."""
+        talk = areastory.numbered(talk_of(file, name, group))
+        return {reply.strip() for _, _, replies in screens(talk, [(flags, (), ())]) for reply in replies}
+
+    def test_the_introduction_outlives_the_basin(self):
+        """Whoever follows him in after the basin has stopped is still shown the way to the Alliance (#1774)."""
+        cages = ("draj-pyramid.json", "Xicotencatl", "Cage keeper")
+        talk = areastory.numbered(talk_of(*cages))
+        party = Party(("Basin done", "Keeper inside"), (), ())
+        at = party.greeting(talk)
+        for reply in ("Who are the people you told us about?", "Take us to them."):
+            at = party.answer(talk, at, reply)
+        self.assertIn("Passage shown", party.flags)
+        self.assertEqual(self.replies_of(*cages, "Basin done", "Passage shown"), {"Goodbye."})
+        self.assertIn("Do you know this sign?", self.replies(("draj-market.json", "Xicotencatl", "Keeper"), "Basin done", "class Preserver"))
 
 
 if __name__ == "__main__":
