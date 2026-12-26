@@ -45,6 +45,15 @@ def copies(named):
     return sorted(set(os.listdir(named)) - {namedsaves.EARLIER})
 
 
+def waiting(folder):
+    """Whether a save in FOLDER counts as an area test's."""
+    try:
+        areatest.players(os.path.join(folder, "SAVE01.SAV"))
+        return False
+    except areatest.Waiting:
+        return True
+
+
 class Folders(unittest.TestCase):
     def setUp(self):
         self.root = Path(os.path.realpath(tempfile.mkdtemp()))
@@ -562,7 +571,7 @@ class Recovery(Folders):
                 with self.assertRaisesRegex(ValueError, "in another copy of the mod"):
                     test.keep_saves(str(game))
                 self.assertIn(str(first), areatest.told_of_others([str(game)]))
-                self.assertTrue(areatest.waiting(str(game)))
+                self.assertTrue(waiting(game))
                 self.assertEqual((in_slots(), areatest.pending(), test.kept), (saves, False, False))
             (self.root / "away").rename(first.parent)
         self.assertEqual(areatest.KEPT, first)

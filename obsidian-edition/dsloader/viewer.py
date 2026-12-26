@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -1070,7 +1070,7 @@ class Viewer:
         try:
             if game_dir is not None:
                 namedsaves.sync(game_dir, folder, wotr, launch.saves_overlay(), failed)
-            os.makedirs(folder, exist_ok=True)
+            gff.make_folder(folder)
         except OSError as err:
             self.status.set(f"Couldn't open the named saves: {err}")
             return
@@ -1310,7 +1310,7 @@ class Viewer:
                                             filetypes=[("Text", "*.txt"), ("All files", "*.*")], parent=self.root)
         if path:
             try:
-                with open(path, "w", encoding="utf-8") as f:
+                with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:
                     f.write(widget.get("1.0", "end-1c"))
             except OSError as e:
                 messagebox.showerror(f"Save the {what}", f"It could not be saved there:\n{e}", parent=self.root)
@@ -1533,7 +1533,7 @@ class Viewer:
         else:
             self.status.set(launch.started_line(game_dir))
         self._append_dice([launch.started_line(game_dir)])
-        self._tell_recovered(launch.RECOVERED)
+        self._tell_recovered(list(launch.RECOVERED))
         left_out = launch.left_out_line()
         if left_out:  # (a copy that couldn't be made: told, not silent)
             self._append_dice([left_out])
@@ -2775,7 +2775,7 @@ class Viewer:
         if not path:
             return
         try:
-            with open(path, "w", encoding="utf-8") as f:
+            with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:
                 f.write("\n".join(self._raw_dice) + "\n")
         except OSError as e:
             messagebox.showerror("Save", f"Couldn't save the dice log: {e}", parent=self.root)

@@ -422,8 +422,8 @@ are the same.
 
 - **40 saves.** The save and load window holds 40, on four pages of ten, and a fifth page,
   **QUICK**, that fills itself. The **PAGE 1** to **PAGE 4** and **QUICK** buttons under EXIT, or
-  **PgDn** and **PgUp**, show a page. The window opens on the page last shown (never on QUICK by
-  itself). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
+  **PgDn** and **PgUp**, show a page. The window opens on the page of 1 to 4 last used (never on QUICK by
+  itself: closed on QUICK, it opens next on the page it opened on this time). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
   `SAVE01.SAV` to `SAVE10.SAV` (in the game folder or GOG's `cloud_saves`). Pages 2 to 4 are
   `SAVB..`, `SAVC..` and `SAVD..`, and the QUICK page `SAVQ..`, beside them; the game started
   without the Loader doesn't see those. *Without the mod:* 10 saves.
@@ -438,7 +438,8 @@ are the same.
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each
-  kind fills its empty rows and then writes over its oldest, so the last five of each are kept. They
+  kind fills its empty rows and then writes over its oldest, so the last five of each are kept. "Oldest" goes by the
+  order they were made in, not by your computer's clock. They
   are saves like any other, and load in a game started by the `(no Loader window)` files too.
 - **When nothing is saved.** Never in a fight (the game itself saves none there: F5 tells you in the
   dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's

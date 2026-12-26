@@ -9,6 +9,7 @@ file (dosboxx.py), read and written as a file, with no access to the process at 
 
 import os
 import signal
+import subprocess
 import sys
 import time
 from typing import Iterator, List, NamedTuple, Optional, Tuple
@@ -107,6 +108,16 @@ if sys.platform == "win32":
     _k32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
 
     def list_processes() -> List[Tuple[int, str]]:
+        return [(pid, name) for pid, name, _ in _snapshot()]
+
+    def _parent(pid: int) -> int:
+        from .launch import process_began
+        parent = next((parent for one, _, parent in _snapshot() if one == pid), 0)
+        began, before = process_began(pid), process_began(parent)
+        # (the number stays when that one has ended, and another may have it by now)
+        return 0 if began and before and int(before) > int(began) else parent
+
+    def _snapshot() -> List[Tuple[int, str, int]]:
         snap = _k32.CreateToolhelp32Snapshot(_TH32CS_SNAPPROCESS, 0)
         if snap in (None, _INVALID_HANDLE):
             raise ProcessError(f"CreateToolhelp32Snapshot failed ({ctypes.get_last_error()})")
@@ -116,7 +127,7 @@ if sys.platform == "win32":
         try:
             ok = _k32.Process32FirstW(snap, ctypes.byref(entry))
             while ok:
-                result.append((entry.th32ProcessID, entry.szExeFile))
+                result.append((entry.th32ProcessID, entry.szExeFile, entry.th32ParentProcessID))
                 ok = _k32.Process32NextW(snap, ctypes.byref(entry))
         finally:
             _k32.CloseHandle(snap)
@@ -305,6 +316,26 @@ def proc_state(path: str) -> Optional[bytes]:
             return f.read().rsplit(b")", 1)[1].split()[0]
     except (OSError, IndexError):
         return None
+
+
+def parents(pid: int) -> List[int]:
+    """The process that started PID, the one that started that one, and so on, as far as it can be told."""
+    out: List[int] = []
+    while pid > 1 and pid not in out:
+        out.append(pid)
+        try:
+            pid = _parent(pid)
+        except (ProcessError, OSError, IndexError, ValueError, subprocess.SubprocessError):
+            break
+    return out[1:]
+
+
+if sys.platform != "win32":
+    def _parent(pid: int) -> int:
+        if sys.platform.startswith("linux"):
+            with open(f"/proc/{pid}/stat", "rb") as f:
+                return int(f.read().rsplit(b")", 1)[1].split()[1])
+        return int(subprocess.run(["ps", "-o", "ppid=", "-p", str(pid)], capture_output=True, timeout=5).stdout)
 
 
 def process_stopped(pid: int) -> bool:
