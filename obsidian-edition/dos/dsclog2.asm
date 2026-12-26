@@ -5879,18 +5879,25 @@ learn_es     dw 0                           ; (the bit's place: the game's ES:BX
 learn_bx     dw 0
 learn_mask   db 0                           ;  ... and its bit)
 learnt_tries dw 0                           ; (tries, for a look in play)
-scroll_learn:
+scroll_learn:                               ; (SCROLL_LEARN_T, the tail's: TAIL_SITE)
+        push word scroll_learn_t
+        jmp tail_site
+section tail
+scroll_learn_t:
+        push gs
+        call seg_gs
         or ax, ax
         jnz .flags                          ; (known: the game's)
-        call sh_scroll                      ; (a Shinobi's: THE SHINOBI'S SPELLS)
+        push word sh_scroll                 ; (a Shinobi's: THE SHINOBI'S SPELLS)
+        call seg_call
         jc .flags
-        test word [cs:rules_hi], RULE_HI_INT
+        test word [gs:rules_hi], RULE_HI_INT
         jz .flags
         pushad
         push es
-        mov [cs:learn_es], es
+        mov [gs:learn_es], es
         lea ax, [bx + KNOWN_OFF]
-        mov [cs:learn_bx], ax                ; (the game's BX: the member x 15 + the spell / 8)
+        mov [gs:learn_bx], ax                ; (the game's BX: the member x 15 + the spell / 8)
         mov dx, [bp - 4]                    ; (the spell)
         cmp dx, WIZ_SPELLS
         jae .out
@@ -5898,7 +5905,7 @@ scroll_learn:
         and cl, 7
         mov al, 1
         shl al, cl
-        mov [cs:learn_mask], al
+        mov [gs:learn_mask], al
         mov ax, ds
         add ax, USE_WHO_SEG
         mov es, ax
@@ -5909,7 +5916,7 @@ scroll_learn:
         les bx, [CREATURES_PTR]
         add bx, di
         movzx ax, byte [es:bx + CREATURE_INT]
-        mov [cs:learn_int], al
+        mov [gs:learn_int], al
         mov di, [es:bx + 4]
         imul di, di, SHEET_SIZE
         les bx, [SHEETS_PTR]
@@ -5924,7 +5931,7 @@ scroll_learn:
         loop .class
         jmp .out
 .wizard:
-        movzx bx, byte [cs:learn_int]       ; (BX the INT's row)
+        movzx bx, byte [gs:learn_int]       ; (BX the INT's row)
         sub bx, INT_FIRST
         jge .high
         xor bx, bx
@@ -5932,18 +5939,18 @@ scroll_learn:
         jbe .row
         mov bx, INT_ROWS - 1
 .row:   mov ax, si
-        mov [cs:learn_who], al
-        mov [cs:learn_spell], dl
-        mov byte [cs:learn_spell_hi], 0
-        mov byte [cs:learn_read], 0         ; (no read roll: a Shinobi's last one isn't this try's)
-        mov byte [cs:learn_read_chance], 0
-        mov al, [cs:int_chance + bx]
-        mov [cs:learn_chance], al
-        mov ch, [cs:int_most + bx]          ; (CH the most a level)
+        mov [gs:learn_who], al
+        mov [gs:learn_spell], dl
+        mov byte [gs:learn_spell_hi], 0
+        mov byte [gs:learn_read], 0         ; (no read roll: a Shinobi's last one isn't this try's)
+        mov byte [gs:learn_read_chance], 0
+        mov al, [gs:int_chance + bx]
+        mov [gs:learn_chance], al
+        mov ch, [gs:int_most + bx]          ; (CH the most a level)
         mov ax, dx
         call spell_level                    ; (CL the spell's level)
-        mov es, [cs:learn_es]               ; (the reader's known spells: ES:DI)
-        mov di, [cs:learn_bx]
+        mov es, [gs:learn_es]               ; (the reader's known spells: ES:DI)
+        mov di, [gs:learn_bx]
         mov ax, dx
         shr ax, 3
         sub di, ax
@@ -5970,29 +5977,30 @@ scroll_learn:
 .next:  inc al
         cmp al, WIZ_SPELLS
         jb .count
-        mov [cs:learn_roll], ah
+        mov [gs:learn_roll], ah
         cmp ah, ch
         jb .roll
-        mov byte [cs:learn_result], LEARN_FULL
-        mov byte [cs:learn_msg], LEARN_FULL
-        inc word [cs:learn_seq]
+        mov byte [gs:learn_result], LEARN_FULL
+        mov byte [gs:learn_msg], LEARN_FULL
+        inc word [gs:learn_seq]
         pop es
         popad
         mov ax, 1                           ; (the game's "known" path: the scroll kept)
         jmp .flags
 .roll:  mov ax, 100
-        call game_die
-        mov [cs:learn_roll], al
-        mov byte [cs:learn_result], LEARN_LEARNT
-        cmp al, [cs:learn_chance]
+        call game_die_t
+        mov [gs:learn_roll], al
+        mov byte [gs:learn_result], LEARN_LEARNT
+        cmp al, [gs:learn_chance]
         jbe .told
-        mov byte [cs:learn_result], LEARN_FAILED
-        mov byte [cs:learn_msg], LEARN_FAILED
-.told:  inc word [cs:learn_seq]
-        inc word [cs:learnt_tries]
+        mov byte [gs:learn_result], LEARN_FAILED
+        mov byte [gs:learn_msg], LEARN_FAILED
+.told:  inc word [gs:learn_seq]
+        inc word [gs:learnt_tries]
 .out:   pop es
         popad
-.flags: push bp                             ; (ZF in the flags IRET gives back)
+.flags: pop gs
+        push bp                             ; (ZF in the flags IRET gives back)
         mov bp, sp
         and word [bp + 6], ~0x40
         or ax, ax
@@ -6015,7 +6023,7 @@ spell_level:
         jmp .next
 .ret:   pop bx
         ret
-section tail                            ; (the messages: the tail's, TAIL_SEG, pushed as the far text)
+                                        ; (the messages: the tail's, TAIL_SEG, pushed as the far text)
 learn_failed_text db 'YOU FAIL TO LEARN THE SPELL', 0
 learn_full_text   db 'TOO MANY SPELLS OF THAT LEVEL', 0
 learn_unread_text db 'YOU CAN NOT READ THE SCROLL', 0
@@ -13718,6 +13726,17 @@ kg_light_kits db KIT_ASSASSIN, KIT_SHINOBI, KIT_SHADOWBLADE, KIT_POISONER, 0
 ; KIT_FORBIDS_ONE: carry set if kit AL (its class's place KIT_WHERE) of sheet ES:BX keeps it from item
 ; type DX (KIT_FORBIDS' rules but KIT_LIGHT's). All registers kept.
 kit_forbids_one:
+        push word kit_forbids_one_t
+        call tail_call
+        ret
+section tail
+kit_forbids_one_t:                      ; (KIT_FORBIDS_ONE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ax
         push bx
         push cx
@@ -13727,33 +13746,39 @@ kit_forbids_one:
         xor ch, ch
         cmp byte [es:bx + SH_RACE], KG_HALF_GIANT
         jne .sphere0
-        test word [cs:rules], RULE_HALF_GIANT
+        test word [gs:rules], RULE_HALF_GIANT
         jz .sphere0
-        call kg_kind
+        push word kg_kind
+        call seg_call
         cmp al, KG_CAHULAKS     ; (a blade in each hand: both hands, a half-giant's too)
         je .sphere0
         inc ch
 .sphere0:
-        call kit_class_of_sheet ; (the class's sphere, a Seeker's ranger's or a Grove Warden's druid's:
+        push word kit_class_of_sheet     ; (the class's sphere, a Seeker's ranger's or a Grove Warden's druid's:
+        call seg_call
         dec al                  ;   its class less 1, mod 4)
         and al, 3
-        mov [cs:kf_sphere], al
-        mov byte [cs:kf_chosen], 0      ; (a weapon of a kind it specialized in: the kit keeps it from
-        cmp byte [cs:kf_spec], 0        ;   none, but for the off hand's rules; not while a spec is
+        mov [gs:kf_sphere], al
+        mov byte [gs:kf_chosen], 0      ; (a weapon of a kind it specialized in: the kit keeps it from
+        cmp byte [gs:kf_spec], 0        ;   none, but for the off hand's rules; not while a spec is
         jne .forbids                    ;   chosen: KF_SPEC)
-        call specs_awake
+        push word specs_awake
+        call seg_call
         jc .forbids
-        call kg_kind
+        push word kg_kind
+        call seg_call
         or al, al
         jz .forbids
-        call spec_find
+        push word spec_find
+        call seg_call
         jne .forbids
-        mov byte [cs:kf_chosen], 1
+        mov byte [gs:kf_chosen], 1
 .forbids:
-        call kg_type
+        push word kg_type
+        call seg_call
         mov al, [es:bx + KG_FLAGS]      ; AL the flags, AH the kind flags
         mov ah, [es:bx + KG_KINDS]
-        cmp byte [cs:kf_off_hand], 0    ; the off hand: nothing for a Battle Mage, no weapon for a Healer
+        cmp byte [gs:kf_off_hand], 0    ; the off hand: nothing for a Battle Mage, no weapon for a Healer
         je .ravager
         cmp cl, KIT_BATTLE_MAGE
         je .no
@@ -13762,7 +13787,7 @@ kit_forbids_one:
         test al, KG_MELEE | KG_MISSILE | KG_THROWN
         jnz .no
 .ravager:
-        cmp byte [cs:kf_chosen], 0
+        cmp byte [gs:kf_chosen], 0
         jne .ok
         cmp cl, KIT_SHADOWBLADE ; a Shadowblade, Ghetto Fighter or Rescuer: no shield
         je .unshielded
@@ -13810,13 +13835,13 @@ kit_forbids_one:
 .missile:
         test al, KG_MISSILE
         jz .ok
-        cmp byte [cs:kf_spec], 0
+        cmp byte [gs:kf_spec], 0
         jne .no
         jmp .ok
 .stalker:
         cmp cl, KIT_STALKER
         jne .warden
-.light: call kg_light
+.light: call kg_light_t
         jc .no
         jmp .ok
 .warden:
@@ -13828,14 +13853,15 @@ kit_forbids_one:
         test al, KG_MELEE | KG_MISSILE
         jz .ok
         push ax
-        call kg_kind
+        push word kg_kind
+        call seg_call
         mov ah, al
         pop si                  ; (SI the flags in its low byte)
         sub ah, 1
         jc .ok                  ; (no kind: as the game has it)
-        mov [cs:cu_kind], ah
+        mov [gs:cu_kind], ah
         mov ax, si
-        mov [cs:cu_flags], al
+        mov [gs:cu_flags], al
         mov al, [es:bx + KG_MATERIAL]   ; (the material, as CLASS_FORBIDS keeps it)
         mov ah, al
         and al, 0x0F
@@ -13843,9 +13869,10 @@ kit_forbids_one:
         test ah, 0x40
         jz .mat
         mov al, NO_MATERIAL
-.mat:   mov [cs:cu_mat], al
-        mov al, [cs:kf_sphere]
-        call sphere_allows
+.mat:   mov [gs:cu_mat], al
+        mov al, [gs:kf_sphere]
+        push word sphere_allows
+        call seg_call
         jc .no
         jmp .ok
 .blunt: mov si, kg_blunt
@@ -13867,11 +13894,12 @@ kit_forbids_one:
         jmp .light
 .weapon:
         mov si, kg_shinobi
-.kind:  call kg_kind            ; a weapon's kind in the mask at CS:SI (no kind: as the game has it)
+.kind:  push word kg_kind             ; a weapon's kind in the mask at GS:SI (no kind: as the game has it)
+        call seg_call
         movzx ax, al
         dec ax
         js .ok
-        bt word [cs:si], ax
+        bt word [gs:si], ax
         jc .ok
 .no:    pop es
         pop si
@@ -13889,10 +13917,12 @@ kit_forbids_one:
         ret
 .cahulaks:                      ; (ZF set: item type DX is the cahulaks)
         push ax
-        call kg_kind
+        push word kg_kind
+        call seg_call
         cmp al, KG_CAHULAKS
         pop ax
         ret
+section image
 
 ; KIT_ALLOWS: carry set if the kit of the character whose sheet is at ES:BX lets it use item type DX
 ; whatever its classes' lists and restrictions (DSCLOG's): a Battle Mage the weapons of its chosen

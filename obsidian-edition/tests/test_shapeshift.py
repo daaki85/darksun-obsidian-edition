@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from dsloader import game, kitpages, kits, shapeshift as ss  # noqa: E402
+from dsloader import beastforms, game, kitpages, kits, shapeshift as ss  # noqa: E402
 
 SHIFTER, WARDEN, LIFE = (kits.SHAPESHIFTER,), (kits.GROVE_WARDEN,), (kits.LIFEBINDER,)
 AVENGER, SEER, FURY = (kits.AVENGER,), (kits.WASTE_SEER,), (kits.WILD_FURY,)
@@ -25,11 +25,15 @@ def sheet(classes, levels, race=1, kit=0):
 class ShapeshiftTests(unittest.TestCase):
     def test_forms(self):
         """Wyvern at 7, mastyrial at 12, fire drake at 17; a Shapeshifter's jaguar from 2 to 6, then the same."""
-        want = [None] * 7 + ["Wyvern"] * 5 + ["Mastyrial"] * 5 + ["Fire Drake"] * 4
+        want = [None] * 7 + ["wyvern"] * 5 + ["mastyrial"] * 5 + ["fire drake"] * 4
         for kids in EVERY:
             jaguar = kids == SHIFTER
             self.assertEqual([ss.form(level, kids) for level in range(21)],
-                             want[:2] + ["Jaguar"] * 5 + want[7:] if jaguar else want)
+                             want[:2] + ["jaguar"] * 5 + want[7:] if jaguar else want)
+
+    def test_every_form_has_its_picture(self):
+        self.assertEqual({ss.JAGUAR} | {name for _, name in ss.FORMS}, set(beastforms.WAKE_FORMS))
+        self.assertEqual({ss.JAGUAR} | {name for level, name in ss.FORMS if level < 17}, set(beastforms.SL_FORMS))
 
     def test_druid_level(self):
         """The druid class's own level, in any place; a human's earlier one asleep until it is passed; no druid none."""

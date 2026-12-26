@@ -18,7 +18,7 @@ from typing import Collection, Optional
 
 from . import game, kitpages, kits
 
-JAGUAR, WYVERN, MASTYRIAL, FIRE_DRAKE = "Jaguar", "Wyvern", "Mastyrial", "Fire Drake"
+JAGUAR, WYVERN, MASTYRIAL, FIRE_DRAKE = "jaguar", "wyvern", "mastyrial", "fire drake"  # (beastforms' names)
 FORMS = ((17, FIRE_DRAKE), (12, MASTYRIAL), (7, WYVERN))  # (the druid level each starts at, the highest first)
 SHAPESHIFTER_FIRST = 2  # (a Shapeshifter's jaguar)
 
