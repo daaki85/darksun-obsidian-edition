@@ -1059,7 +1059,7 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    says what to do. Where nothing can be changed, there is nothing to guard and no lock
    ([what a lock promises](#what-a-lock-promises)).
 4. **Nothing is lost by a replacement.** What is in the way is copied whole to another file, and flushed to
-   the disk, before it is replaced or deleted. The new file is made ready beside it first, then the
+   the disk, before it is replaced or deleted. A file that the slot itself leads to is no such copy (`ownsaves.copy_of`). The new file is made ready beside it first, then the
    folder's mark and the old file are looked at once more, and only the renaming is left
    (`gff.write_save`). That look is repeated before every try: Windows can refuse a renaming for a moment,
    and a game can save in it. A file that changed meanwhile stops the work. The renaming swaps the two files in one
@@ -1074,7 +1074,8 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
 5. **A save is copied, or replaced, only when it is finished** (`ownsaves.finished`; `ownsaves.settled` waits once
    for many, and gives each its two seconds from its own first look, for a slow drive needs longer than that to read them all): the same at two looks two seconds apart, whatever its date says (a shared drive's clock can be wrong,
    and this computer's may just have been put right), the same before and after the reading, and, to be brought to another folder, whole: everything its own index names is in the
-   file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way. One left out because it kept
+   file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way. The same goes for a file the player
+   picks (**Put a save in a slot**): what keeps a synced folder up to date may be writing it. One left out because it kept
    changing, was cut off or is an area test's is told to the player, each with what to do (`ownsaves.not_brought`).
 6. **A look that fails is no "nothing there".** Only "no such file", said twice, says that a save, a folder or a
    `cloud_saves` isn't there; any other error stops the work (`look.py`, which `files.find_file`'s and
@@ -1095,7 +1096,7 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    (`quicksave._by_age`). F5 never writes over the one before it while there is another, and F9 opens the last. A save that isn't
    in the note, made by hand on the QUICK page or on another computer, came after it and counts as newer; only among such saves does the
    date decide. An area test notes nothing, as its saves don't stay.
-   The order changes only on proof. A note that can't be read is no empty one: the Loader goes on with the order it last read or wrote,
+   The order changes only on proof. A note that can't be read, or is damaged, is no empty one: the Loader goes on with the order it last read or wrote,
    and if it never read one, F5 fills a free slot or makes no save. A save that can't be read as the note is written keeps its place. The note goes
    along when saves are brought to a folder of their own (`brought`) and when the Loader makes one wider (`rewritten`), written before the saves.
    A quick save that failed isn't a whole save: F9 passes it by, the next F5 takes its slot first, and the player is told. It is known by
@@ -1259,14 +1260,14 @@ What is found as the saves are to be put back:
 | Where | What it writes | By which rules |
 |---|---|---|
 | `areatest.py` | the tested game's saves, put back | all of them, above |
-| `namedsaves.restore` | a save put in a slot by the player | lock; refused while an area test has the slot's folder, or the one it leads to (`areatest.leave_alone`); the slot's save waited for if the game is writing it, and kept first in `Earlier saves`; refused where the slot leads to a drive that is off |
+| `namedsaves.restore` | a save put in a slot by the player | the file picked read once it is finished; lock; refused while an area test has the slot's folder, or the one it leads to (`areatest.leave_alone`); the slot's save waited for if the game is writing it, and kept first in `Earlier saves`; refused where the slot leads to a drive that is off |
 | `namedsaves.sync` | only the copies in `Named saves`, never the game's | nothing there is written over or deleted, so it needs no lock and needn't know whose a copy is: a slot's other copies are moved to `Earlier saves`, each under a name claimed for it, and the new one goes in where there is nothing. (Where `Earlier saves` leads to another drive, it is written there whole first.) A save that couldn't be copied, twice in a row, is named in the Loader's status line. Only a second copy of the same bytes is deleted, and only while one with a lower name has them. An area test's saves are left out, by the marks of the slot's folder and of the one it leads to, asked again just before the copy goes in (`areatest.players`); another copy of the mod's test is told |
 | `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), none of an area test, asked before they are read and again just before each goes in, with the file read once more; never over a save that is there, nor one that came meanwhile, in small letters too. One the player deleted in Dark Sun Recompiled stays deleted: its note, `NAME.deleted`, has the size and the CRC-32 of the game folder's file (before 0.3.0 its size and time). A note that says anything else counts for nothing |
 | `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; finished ones only: with one still being written the start stops, and none is changed; the file as it was kept first as `NAME.42H`, the last one only |
 | `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; refused while an area test has the roster, or the one that would be brought there; both files read once they are finished; the roster kept before every transfer that goes through, each time under a new name (`CHARSAVE.GFF.BAK`, `.BAK-2` and on), and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
 | `ravager.share_added` | no save: the items a transfer made (`RAVITEMS.GFF`), without which the sequel's saves and roster have money bags in their place. Kept in the Loader's `dos` folder and beside the saves | under the saves' lock; one that can't be read stops the start, before a copy of the game's objects is made without them; neither copy is replaced by one that lacks something of it; saves with a folder of their own that has none get the one beside the game folder's saves; where both are gone and a character or save has such items, a transfer asks the player first (`ravtransfer.without_items`) |
 | the game's own quick saves (`quicksave.py` picks the slot) | F5's and the autosave's slot | an empty slot first, then the oldest by rule 9; none while a date that is needed, or the order, can't be read; none where the game's folder can't be told (rule 10); never a slot that leads to another save, or is one file with one |
-| `quicksave.py` | `quick-saves.json`, the order the quick saves were made in | no save. One that can't be read or written leaves the order in the Loader's memory; a damaged one is made anew |
+| `quicksave.py` | `quick-saves.json`, the order the quick saves were made in | no save. One that can't be read or written leaves the order in the Loader's memory. A damaged one is made anew by a Loader that knows the order, never by one that doesn't: that one makes quick saves in free slots only, and a start that has to add to the note stops. Both say to delete it |
 | `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks; a finished one only. No copy: nothing else in it changes |
 | `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them. Where the saves get a folder of their own, the numbers beside the game folder's saves are taken in there too (`fetch`), after those that are there already: numbers that can't be read are never given anew, the start is refused and says what to do |
 

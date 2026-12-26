@@ -115,12 +115,15 @@ def waited(path: str) -> Optional[Tuple[bytes, int]]:
     return settled([path]).get(path)
 
 
-def copy_of(path: str, data: bytes) -> bool:
+def copy_of(path: str, data: bytes, beside: Optional[str] = None) -> bool:
     """Whether PATH is a copy of DATA in a file of its own. One with a second name (a tool that looks for files alike
-    may make one file of a slot and its copy) changes with that one, as the game writes in place."""
+    may make one file of a slot and its copy) changes with that one, as the game writes in place. BESIDE: the save about to
+    be changed, which may be a link to that very file (#1805)."""
     try:
         there = os.lstat(path)
         if not stat.S_ISREG(there.st_mode) or there.st_nlink > 1 or there.st_size != len(data):
+            return False
+        if beside is not None and look.real(beside) == look.real(path):
             return False
         with open(path, "rb") as f:
             return f.read() == data

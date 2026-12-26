@@ -803,7 +803,7 @@ def _set_aside(path, data, aside=None, first=0):
     when = path.stat().st_mtime_ns
     for n in itertools.count(first):
         to = aside / (f"{n}-" * bool(n) + path.name)
-        if ownsaves.copy_of(str(to), data):
+        if ownsaves.copy_of(str(to), data, str(path)):
             gff.flush_folder(str(aside))  # (that of a try that failed may not be on the disk yet)
             return
         try:

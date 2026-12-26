@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -458,6 +459,59 @@ class SlotsWritten(Copies):
         self.assertEqual(tries, [str(game / "SAVE01.SAV")])
         self.assertEqual((game / "SAVE01.SAV").read_bytes(), save("Just saved"))
         self.assertEqual(self.kept(), {save("Original")})
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_a_slot_that_is_a_link_to_its_only_copy(self):
+        """#1805: the file about to be written over is no second one, by whatever way it is reached."""
+        game, other = self.game(), self.root / "Restore.SAV"
+        only = Path(self.named) / namedsaves.EARLIER / "Page 1 slot 01 - Only - 2023-11-14 22.13.SAV"
+        only.parent.mkdir(parents=True)
+        only.write_bytes(save("Only"))
+        (self.root / "way").symlink_to(only.parent)
+        other.write_bytes(save("Restore"))
+        for way in (only.parent, self.root / "way"):
+            with self.subTest(way=way.name):
+                only.write_bytes(save("Only"))
+                (game / "SAVE01.SAV").unlink(missing_ok=True)
+                (game / "SAVE01.SAV").symlink_to(way / only.name)
+                namedsaves.restore(str(other), str(game), 1, 1, self.named)
+                self.assertEqual((game / "SAVE01.SAV").read_bytes(), save("Restore"))
+                self.assertIn(save("Only"), self.kept())
+        self.assertEqual(len(list(only.parent.glob("*.SAV"))), 2)  # (and the one of its own is found the next time)
+
+    def test_a_save_put_in_a_slot_while_it_is_written(self):
+        """#1807: a folder kept alike with another writes in place, and stops for a moment: never part of one save and part
+        of another in the slot."""
+        self.patch(ownsaves, "SETTLED", 1.0)
+        game, source = self.game(), self.root / "Synced.SAV"
+        old, new = save("Before"), save("Behind")
+        cut = next(n for n, (a, b) in enumerate(zip(old, new)) if a != b) + 2
+        self.assertEqual(len(old), len(new))
+        for pause, more in ((0.4, 1), (0.4, 8)):  # (done soon; or going on)
+            with self.subTest(more=more):
+                source.write_bytes(old)
+                begun = threading.Event()
+
+                def write():
+                    with open(source, "r+b", buffering=0) as f:
+                        f.write(new[:cut])
+                        begun.set()
+                        for n in range(more):
+                            time.sleep(pause)
+                            f.seek(cut)
+                            f.write(new[cut:] if n == more - 1 else os.urandom(3))
+                writer = threading.Thread(target=write)
+                writer.start()
+                begun.wait()
+                try:
+                    if more == 1:
+                        self.assertEqual(namedsaves.restore(str(source), str(game), 1, 1, self.named), "Behind")
+                    else:
+                        with self.assertRaisesRegex(OSError, "Synced.SAV is being saved at this moment"):
+                            namedsaves.restore(str(source), str(game), 1, 1, self.named)
+                finally:
+                    writer.join()
+                self.assertEqual((game / "SAVE01.SAV").read_bytes(), new)
 
     @unittest.skipUnless(os.name == "nt", "Windows refuses to replace a file that is open")
     def test_a_slot_held_open_and_then_saved(self):
@@ -1297,13 +1351,13 @@ class AreaTests(Copies):
         """One of the same name that came at the last moment, too."""
         aside, real = areatest.KEPT / areatest.FROM_TEST, ownsaves.copy_of
 
-        def late(path, data):
+        def late(path, data, *beside):
             path = Path(path)
             if path.parent == aside and not path.exists() and not late.done:
                 late.done = True
                 path.write_bytes(b"another test's")
                 return False
-            return real(str(path), data)
+            return real(str(path), data, *beside)
         late.done = False
         test = self.begun()
         with mock.patch.object(ownsaves, "copy_of", late):

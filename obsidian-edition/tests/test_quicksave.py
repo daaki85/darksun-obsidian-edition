@@ -3,6 +3,7 @@ autosave is due, what is asked of DSCLOG and what is said; and DSCLOG's side run
 emulator (needs unicorn and nasm): QS_KEY counting the two keys on the map only, SAVE_TICK calling
 the game's save with the Loader's file and name, refusing in a fight, opening the LOAD window."""
 
+import itertools
 import json
 import os
 import shutil
@@ -664,15 +665,29 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.f5()[0], 3)
 
     def test_a_note_of_the_order_that_cannot_be_used(self):
-        """A damaged one is made anew. One that can't be written is left, and in an area test none is written, as the saves
+        """A damaged one is no empty one (#1808): it is made anew from the order this Loader knows, and one that doesn't know
+        it writes over no save. One that can't be written is left, and in an area test none is written, as the saves
         made then don't stay: this Loader still knows its own."""
         self.full()
         self.tick()
         path = os.path.join(self.dir, q.ORDER)
-        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]', b"[[1e999, 1]]", b"[" * 100000):
+        turn = itertools.cycle(q.QUICK_SLOTS)
+        self.assertEqual(self.f5()[0], next(turn))
+        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]', b"[[1e999, 1]]", b"[" * 100000, b"", b"{}", b"\0" * 99):
+            for slot in q.QUICK_SLOTS:  # (a clock put back, at that)
+                os.utime(os.path.join(self.dir, q.slot_file(slot)), (9000 - slot,) * 2)
             with open(path, "wb") as f:
                 f.write(data)
-            self.assertIsNotNone(self.f5()[0])
+            saves, self.qs = self.qs, q.QuickSave()
+            self.tick()
+            slot, [line] = self.f5()
+            self.assertIsNone(slot)
+            self.assertIn(f"not made, for {path} can't be read", line)
+            with self.assertRaisesRegex(OSError, "is damaged. .* Delete that file"):
+                q.read_order(self.dir)
+            self.qs = saves
+            self.tick()
+            self.assertEqual(self.f5()[0], next(turn))
             self.assertEqual(len(q.read_order(self.dir)), 10)
         with open(path, "rb") as f:
             before, read = f.read(), open

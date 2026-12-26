@@ -291,7 +291,7 @@ def _to_earlier(folder: str, name: str) -> None:
                 raise
             with open(path, "rb") as f:
                 data, when = f.read(), os.fstat(f.fileno()).st_mtime_ns
-            _keep(folder, name, data, when)
+            _keep(folder, name, data, when, path)
             if not _same_bytes(path, data):
                 raise Changed(f"{path} was changed") from None
             os.remove(path)
@@ -304,21 +304,21 @@ def _to_earlier(folder: str, name: str) -> None:
         os.remove(to)
 
 
-def _kept_already(earlier: str, name: str, data: bytes, below: Optional[str] = None) -> bool:
-    """Whether EARLIER has DATA as a save of the copy NAME's slot (BELOW: under a lower name than that)."""
+def _kept_already(earlier: str, name: str, data: bytes, below: Optional[str] = None, beside: Optional[str] = None) -> bool:
+    """Whether EARLIER has DATA as a save of the copy NAME's slot (BELOW: under a lower name than that; BESIDE: ownsaves.copy_of's)."""
     slot = COPY.match(name)
     for other in look.names(earlier) or ():
         m = COPY.match(other)
         if m and slot and m.groups() == slot.groups() and (below is None or (len(other), other) < (len(below), below)) \
-                and ownsaves.copy_of(os.path.join(earlier, other), data):
+                and ownsaves.copy_of(os.path.join(earlier, other), data, beside):
             return True
     return False
 
 
-def _keep(folder: str, name: str, data: bytes, when: int) -> None:
-    """DATA, the save of a slot about to be given another, kept in FOLDER's EARLIER, unless it is there already."""
+def _keep(folder: str, name: str, data: bytes, when: int, path: str) -> None:
+    """DATA, the save at PATH, about to be replaced or deleted, kept in FOLDER's EARLIER, unless it is there already."""
     earlier = _earlier(folder)
-    if _kept_already(earlier, name, data):
+    if _kept_already(earlier, name, data, beside=path):
         flush_folder(earlier)  # (that of a try that failed may not be on the disk yet)
         return
     for new in _numbered(_dated(name, when / 1e9)):
@@ -360,6 +360,14 @@ def _leads_somewhere(folder: str, filename: str) -> None:
             raise look.away(path)
 
 
+def _finished(path: str) -> Tuple[bytes, int]:
+    """ownsaves.waited, or Changed: it is being written, by a game or by what keeps two folders alike (#1807)."""
+    read = ownsaves.waited(path)
+    if read is None:
+        raise Changed(f"{path} is being saved at this moment")
+    return read
+
+
 def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED, wotr: bool = False,
             overlay: bool = True) -> str:
     """A named copy (or any save file) put in the game's PAGE and SLOT, to be loaded from its list.
@@ -367,8 +375,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
     leaves no part-written backup): the slot's own named copy goes there too at the next sync, as for any slot saved
     over. Written through a temporary file, so a failure leaves the slot as it was and no temporary file. Its name in
     the game. ValueError if it isn't a save, OSError while another Loader or its game has the saves."""
-    with open(copy, "rb") as f:
-        data = f.read()
+    data, _ = _finished(copy)
     name = save_name(data, wotr)
     if name is None:
         raise ValueError(f"{os.path.basename(copy)} isn't a {'Wake of the Ravager' if wotr else 'Shattered Lands'} save")
@@ -396,12 +403,9 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
         there = None
         old = visible_save(game_dir, filename, wotr, overlay, sure=True)
         if old is not None:
-            read = ownsaves.waited(old)
-            if read is None:
-                raise Changed(f"{old} is being saved at this moment")
-            before, when = read
+            before, when = _finished(old)
             there = before if old == path else None
             if before != data:
-                _keep(folder, copy_name(page, slot, save_name(before, wotr) or "no name"), before, when)
+                _keep(folder, copy_name(page, slot, save_name(before, wotr) or "no name"), before, when, old)
         write_save(path, data, there, led_there_yet)
     return name

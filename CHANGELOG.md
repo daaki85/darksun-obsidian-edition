@@ -296,6 +296,11 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   could write over all five quick saves. F1 and F2 work as always.
 - **Fixed**: one failed look at a quick save, or at the note of their order, no longer makes an old one count as the newest. The order goes along
   when the saves get a folder of their own (RecompLauncher's), and when the Loader makes the sequel's saves wider.
+- **Fixed**: a damaged note of the quick saves' order no longer lets F5 write over the save just made (#1808). The Loader goes on with the
+  order it knows. If it knows none, F5 fills free slots only and says what to do.
+- **Fixed**: Put a save in a slot waits until the file you pick is finished, or says that it is still being written (#1807). One in a synced
+  folder could go in as part of one save and part of another.
+- **Fixed**: putting a save in a slot that is a link to a file in Earlier saves keeps a copy of what was there first (#1805).
 - **Fixed**: one quick save that fails after another no longer takes a good one each time, nor do saves that the game writes to another folder.
 - **Fixed**: an autosave that a window came before is made once the map is back. One due as you loaded a game is no longer made of that game.
 - **Fixed**: saves made in an area test, also one of another copy of the mod, are no longer copied to RecompLauncher's saves folder as
