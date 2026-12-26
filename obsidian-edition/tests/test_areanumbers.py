@@ -397,6 +397,17 @@ class TwoMapsOnOneArea(unittest.TestCase):
             book.recognise(maps, names)
             self.assertEqual(book.owner(98), "area-98.json")
 
+    def test_two_maps_with_an_item_of_the_same_name(self):
+        """Nothing tells whose the numbers are: the file noted stays the one, and none is noted where none was."""
+        maps = {"area-98.json": self.map(98, "Wand"), "mine.json": self.map(98, "my")}
+        maps["area-98.json"]["items"]["sword"]["name"] = "my sword"
+        for files, owner in ((("98", "area-98.json"),), "area-98.json"), ((), None):
+            for order in maps, dict(reversed(maps.items())):
+                with self.subTest(files=files, order=list(order)):
+                    book = self.book(*files)
+                    book.recognise(order, {0: "my sword", 1: "my well"})
+                    self.assertEqual(book.files.get("98"), owner)
+
     def test_two_maps_of_an_area_that_ships_now(self):
         """The same with 2.21.7's list alone: both had to move, and the friend's is built first."""
         maps = {"friend.json": self.map(96, "Wand", was=[5]), "mine.json": self.map(97, "my", was=[5])}
