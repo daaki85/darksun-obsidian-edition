@@ -27,7 +27,7 @@ class OwnSaves(unittest.TestCase):
         self.game.mkdir()
         self.sequel = False
         for patch in (mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "saves")}),
-                      mock.patch.object(ravager, "is_wotr_dir", lambda folder: self.sequel),
+                      mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: self.sequel),
                       mock.patch.object(ownsaves, "SETTLED", 0),
                       mock.patch.object(areatest, "KEPT", self.root / "area-test-saves")):
             patch.start()

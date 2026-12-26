@@ -9,9 +9,11 @@ Only the mod's saves are kept there. The unmodded games have other folders: once
 of the Ravager's character sheets bigger (ravager.widen_files), the unmodded game can't read them.
 """
 
+import contextlib
 import json
 import os
 import re
+import stat
 import struct
 import time
 from typing import Dict, List, Optional, Set, Tuple
@@ -24,6 +26,7 @@ CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over th
 SAVE_NAME = re.compile(r"SAVE\d\d\.SAV")  # (the unmodded game's ten)
 NAMES = ("shatteredlands-obsidian", "wakeofravager-obsidian")
 SETTLED = 2.0  # seconds a save is left alone after a write, so the game has finished it
+LEFT_EMPTY = 5.0  # seconds after which an empty file is nobody's (a game empties a save first; some drives count by twos)
 CHARACTERS = "CHARSAVE.GFF"  # (the roster, saved beside the saves)
 
 
@@ -32,13 +35,14 @@ def is_save(name: str) -> bool:
     return name.upper().endswith(".SAV") or name.upper() == CHARACTERS
 
 
-def folder(game_dir: Optional[str]) -> Optional[str]:
-    """The folder of the saves of the game in GAME_DIR, or None when they are in the game's folder."""
+def folder(game_dir: Optional[str], sure: bool = False) -> Optional[str]:
+    """The folder of the saves of the game in GAME_DIR, or None when they are in the game's folder. SURE: an OSError
+    where it can't be told which game that is, rather than the other game's folder."""
     from . import ravager
     base = os.environ.get(SAVES_ENV)
     if not base or not game_dir:
         return None
-    return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir)])
+    return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir, sure)])
 
 
 def finished(path: str) -> Optional[Tuple[bytes, int]]:
@@ -69,16 +73,20 @@ def _waited(path: str) -> Optional[Tuple[bytes, int]]:
 
 
 def _taken(saves: str) -> Set[str]:
-    """The names in SAVES in small letters, those of empty files left out: no save, and where a drive has no renaming
-    that writes over nothing, what a Loader stopped as it brought one leaves (gff._put_new)."""
-    return {name for name in names_in(saves) if not _empty(find_file(saves, name))}
+    """The names in SAVES in small letters, those of files left empty out."""
+    return {name for name in names_in(saves) if not _left_empty(find_file(saves, name))}
 
 
-def _empty(path: Optional[str]) -> bool:
+def _left_empty(path: Optional[str]) -> bool:
+    """Whether PATH is an empty file nobody is writing: no save, and where a drive has no renaming that writes over
+    nothing, what a Loader stopped as it brought one leaves (gff._put_new). One emptied a moment ago is a save that a
+    game is writing: replaced, the game would write into a file with no name."""
     try:
-        return path is not None and os.path.isfile(path) and not os.path.getsize(path)
+        found = path and os.stat(path)
     except OSError:
         return False
+    return bool(found) and stat.S_ISREG(found.st_mode) and not found.st_size \
+        and not 0 <= time.time() - found.st_mtime < LEFT_EMPTY
 
 
 def _bring(to: str, data: bytes, when: int) -> bool:
@@ -86,9 +94,13 @@ def _bring(to: str, data: bytes, when: int) -> bool:
     (#1759): then that one stays."""
     from .gff import Changed, write_save
     there = find_file(os.path.dirname(to), os.path.basename(to))
+
+    def still():
+        if not _left_empty(there):
+            raise Changed(f"{there} is being changed by another program")
     try:
-        if _empty(there):
-            write_save(there, data, b"", when=when)
+        if _left_empty(there):
+            write_save(there, data, b"", still, when)
         else:
             write_save(to, data, None, when=when)
     except (Changed, FileExistsError):
@@ -98,14 +110,16 @@ def _bring(to: str, data: bytes, when: int) -> bool:
 
 def played(game_dir: str, game_folder_too: bool) -> List[str]:
     """The folders the game in GAME_DIR has its saves in: the one of the saves' own alone, unless there is none or
-    the engine doesn't use it (GAME_FOLDER_TOO); then the game's folder and its cloud_saves."""
-    own = folder(game_dir)
+    the engine doesn't use it (GAME_FOLDER_TOO); then the game's folder and its cloud_saves. OSError where it can't be
+    told which game that is or whether it has a cloud_saves: those saves would be neither locked nor kept."""
+    own = folder(game_dir, sure=True)
     out = [own] if own else []
     if game_folder_too or not own:
         out.append(game_dir)
-        cloud = find_file(game_dir, CLOUD_SAVES)
-        if cloud and os.path.isdir(cloud):
-            out.append(cloud)
+        cloud = find_file(game_dir, CLOUD_SAVES, sure=True)
+        with contextlib.suppress(FileNotFoundError):  # (a link that leads nowhere)
+            if cloud and stat.S_ISDIR(os.stat(cloud).st_mode):
+                out.append(cloud)
     return out
 
 
@@ -136,7 +150,7 @@ def bring(game_dir: str) -> str:
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
     starts, and must not change the game folder's. GAME_DIR itself without such a folder."""
     from . import ravager
-    own = folder(game_dir)
+    own = folder(game_dir, sure=True)
     if own is None:
         return game_dir
     os.makedirs(own, exist_ok=True)
