@@ -696,8 +696,8 @@ The druid's level picks the beast:
 | 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting: a save against poison or 30 damage |
 | 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
 
-- **A change takes the whole turn**, and so does changing back. A druid has three changes a day; changing
-  back is free of that count.
+- **A change takes the whole turn**, and so does changing back. A druid has three changes a day, and one more in the
+  [Wyrm Silk Robe](ITEMS.md#robes); changing back is free of that count.
 - **Changing heals.** The druid gets back 10 to 60% (1d6 x 10%) of the hit points it has lost, and
   again when it changes back.
 - **The shape lasts until the fight ends**, or until the druid changes back. At 0 hit points it falls
@@ -1064,11 +1064,11 @@ own Polearm +1, which it never placed, can be found now.
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
 | Cloak of Protection +2, Ring of Protection +2 | +2 AC and +2 on every save |
 | Cloak of Arachnida | Free Action while worn, and 4 better on saves against paralysis, poison and death magic |
-| Wyrm Silk Robe | a cloak: Resist Fire while worn |
-| Ular's Collar | Cat's Grace while worn |
+| Ular's Collar | DEX +3 while worn |
 | Bracers of Defense (five pairs: AC 8, sold by Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
+| Wyrm Silk Robe | the same, AC 2 better, +1 on every save, Resist Fire, and for a druid one change of [shape](#shapeshift) more a day |
 | Inixhide | leather chest armour +1 |
 | Moonscale Chest, Arms and Legs | bone scale armour +1: the chest 3 points of AC better, the arms and legs 2 each |
 | Jaguar Helm | a bone helm +2: 3 points of AC better, and Blur on its wearer while worn |

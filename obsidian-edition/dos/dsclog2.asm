@@ -15217,6 +15217,8 @@ veiled_slot:
         jc .ret
         cmp byte [cs:p_robe], 2
         jb .ret
+        cmp byte [cs:p_robe_power], 0
+        jne .ret                        ; (a robe with a power of its own, the Wyrm Silk Robe)
         inc ax
         inc word [cs:veiled_count]
 .ret:   ret
@@ -19505,7 +19507,7 @@ prot_here:
 ; PROT_SCAN: what creature DX (DS the game's) wears that the protection rules weigh, in any of its item
 ; lists (as ARMOUR_WORN reads them): P_FLAGS; P_RING, P_RING2 (the plus of a ring of protection on each
 ; hand's finger, 0 for none or less); P_CLOAK (a cloak of protection's plus, worn on the back); P_ROBE (a
-; robe's plus, worn on the chest; 0 none); P_BOOTS (1 for the Boots of Speed on the feet); P_GIRDLE (1 the
+; robe's plus, worn on the chest; 0 none); P_ROBE_POWER; P_BOOTS (1 for the Boots of Speed on the feet); P_GIRDLE (1 the
 ; Girdle of Back Defense, 2 the Golden Girdle of Urnst, at the waist); P_AMULET (1 for the Amulet of Magic
 ; Resistance at the neck); P_GEAR (THIEF GEAR's bits: G_BELT anything worn as a belt, G_CLOAK as a cloak,
 ; G_BOOTS on the feet, G_ELVEN_CLOAK and G_ELVEN_BOOTS the Cloak and Boots of Elvenkind so worn, G_RANGER_BOOTS
@@ -19533,6 +19535,7 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         mov [gs:p_gear], al
         mov [gs:p_displaces], al
         mov [gs:p_spider], al
+        mov [gs:p_robe_power], al
         imul bx, dx, CREATURE_SIZE
         mov [gs:p_creature], bx
         mov cx, 8
@@ -19624,6 +19627,8 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         cmp al, CHEST_SLOT
         jne .item
         mov [gs:p_robe], ah
+        cmp word [es:bx + ITEM_SPELL], 0
+        setne [gs:p_robe_power]
         jmp .item
 .boots: cmp di, PROT_BOOTS
         jne .girdle
@@ -19704,6 +19709,7 @@ p_ring     db 0
 p_ring2    db 0
 p_cloak    db 0
 p_robe     db 0
+p_robe_power db 0               ; (1 for a power of the robe's own)
 p_boots    db 0
 p_girdle   db 0                 ; (1 the Girdle of Back Defense, 2 the Golden Girdle of Urnst, at the waist)
 p_amulet   db 0                 ; (1 the Amulet of Magic Resistance at the neck)

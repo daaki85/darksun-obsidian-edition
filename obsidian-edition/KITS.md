@@ -354,7 +354,7 @@ A druid starts with a club and sling.
 | [Lifebinder](#lifebinder) | cures heal a die more; changing shape heals 20 to 70% of its wounds | blunt weapons only; do not have access to any harming spells; −1 damage in beast shape |
 | [Shapeshifter](#shapeshifter) | becomes a jaguar from 2nd level; six changes a day; can change and still act, once a round | from its 4th change in a day, a save against spells or it is stuck in that shape until the fight ends |
 
-Any other druid changes shape three times a day from 7th level, each change taking its whole turn, and
+Any other druid changes shape three times a day from 7th level (the [Wyrm Silk Robe](ITEMS.md#robes) gives any of them one more), each change taking its whole turn, and
 heals 10 to 60% of its wounds (1d6 x 10%) on changing and again on changing back.
 
 #### Grove Warden

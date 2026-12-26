@@ -633,7 +633,9 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
   example 1 for a chest piece and 5 for a hand weapon. Material is the
   game's material number, 4 for metal. Power is the spell a worn item
   puts on its wearer, as the game keeps it: the spell's number plus one,
-  so 88 for Resist Fire in Shattered Lands. The Druid's Grey's Scale on
+  so 88 for Resist Fire in Shattered Lands. There, powers 250 to 255 stand for
+  STR, DEX, CON, INT, WIS and CHA instead. Charges of 1 to 15 are added to
+  the score, and 16 to 31 make it at least that. The Druid's Grey's Scale on
   the Grey Isles is 1033 with material 4, AC 3, bonus 2 and power 88.
 * **Find base** searches the installed game's items by name or number.
   **Find picture** also searches the other installed game and the mod's items.
@@ -649,8 +651,8 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
   kept no copy, so take `dos/sl-area-items.json` or `dos/wotr-area-items.json` along when you
   [update](README.md#updating).
   Keep the layout installed when returning to a save that uses its items.
-* An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
-  a sword like Moonlight, which grows stronger at night. Pick it under **mod's kind**, in Shattered Lands. The kind brings
+* An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection,
+  a magic robe or a sword like Moonlight, which grows stronger at night. Pick it under **mod's kind**, in Shattered Lands. The kind brings
   its own rules, so leave the worn look, **edit stock**, **quest** and the rules from weight to AC alone. The
   [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-loaders-own-item-types)
   lists the kinds.

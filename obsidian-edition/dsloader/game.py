@@ -2082,9 +2082,9 @@ class GameData:
             if kits.save(kid, spell):
                 out.append((kits.save(kid, spell), kits.name(kid)))
         from . import robes
-        robe = robes.worn_plus(self._worn(ti))
-        if robes.save(robe, spell):
-            out.append((robes.save(robe, spell), "Veiled Robe" if robe >= robes.VEILED_PLUS else "Ashen Robe"))
+        robe = robes.save(self.robe_worn(ti)[0], spell)
+        if robe:
+            out.append((robe, self.robe_name(ti)))
         if EFFECT_SAVE_PENALTY in mine:
             out.append((-1, EFFECT_NAMES[EFFECT_SAVE_PENALTY]))
         if spell == SPOOK_SPELL and self.rules & RULE_NEW_SPELLS and len(caster_sheet) >= SHEET_SIZE:
@@ -2295,7 +2295,19 @@ class GameData:
         """TOTAL slots at SPELL_LEVEL with the member's worn robe's (the Veiled Robe's one more:
         robes.slots, DSCLOG's PROBE_SLOTS)."""
         from . import robes
-        return robes.slots(robes.worn_plus(self._worn(member)), bit, spell_level, total)
+        plus, power = self.robe_worn(member)
+        return robes.slots(plus, bit, spell_level, total, power)
+
+    def robe_worn(self, member: int) -> Tuple[int, int]:
+        """The plus and the magical power of the robe the member has on (robes.py), 0 and 0 with none."""
+        from . import robes
+        rec = robes.worn_robe(self._worn(member))
+        return (struct.unpack_from("b", rec, ITEM_PLUS)[0], item_power(rec)) if rec else (0, 0)
+
+    def robe_name(self, member: int) -> str:
+        """The name of the robe the member has on."""
+        from . import robes
+        return self.item_name(struct.unpack_from("<H", robes.worn_robe(self._worn(member)), ITEM_NAME)[0])
 
     def class_level(self, creature: int, cls: int) -> int:
         """The creature's level in one class (0 if it hasn't that class)."""
@@ -2669,11 +2681,11 @@ class GameData:
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
         """What worn gear adds to every save whatever the spell (saves_now): rings and a cloak of
-        protection (protection), and the Veiled Robe's +1 (not the Ashen Robe's: against spells only)."""
+        protection (protection), and a robe +2's +1 (not the Ashen Robe's: against spells only)."""
         protection = self.protection(creature) + self.displaced(creature)
         from . import robes
-        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:
-            protection = protection + [(1, "Veiled Robe")]
+        if self.robe_worn(creature)[0] >= robes.VEILED_PLUS:
+            protection = protection + [(1, self.robe_name(creature))]
         return protection
 
     def saves_now(self, creature: int) -> List[SaveNow]:

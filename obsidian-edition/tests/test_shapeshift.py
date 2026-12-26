@@ -87,6 +87,12 @@ class Game:
     def creature_name(self, n):
         return "Taru"
 
+    robe = (0, 0)  # (the plus and the power of the robe it wears)
+
+    def robe_worn(self, n):
+        beast = self.creature(n)[game.CREATURE_ITEM_LISTS[0]:][:2] == sh.NO_ITEMS  # (its gear put aside)
+        return (0, 0) if beast else self.robe
+
     def kit_ids(self, n):
         return list(self.kids)
 
@@ -139,6 +145,32 @@ class ShapeshiftTests(unittest.TestCase):
     def ask(self, back=False):
         said, answer = self.shape.ask(self.gd, HDR, DRUID, back)
         return said, answer
+
+    def test_the_silk_robe_gives_a_change_more(self):
+        """Worn, the Wyrm Silk Robe (+2 with a power of its own): one change more a day, whatever the kit; the Veiled Robe none."""
+        for wake in (False, True):
+            for kids, most in (((), 3), ((kits.SHAPESHIFTER,), 6), ((kits.GROVE_WARDEN,), 2)):
+                gd, shape = self.start(wake, level=8)
+                gd.kids = kids
+                for robe, more in (((0, 0), 0), ((1, 0), 0), ((2, 0), 0), ((2, 88), 1)):
+                    with self.subTest(wake=wake, kids=kids, robe=robe):
+                        gd.robe = robe
+                        self.assertEqual(shape.left(gd, DRUID), most + more)
+                for _ in range(most + 1):
+                    shape._use_up(gd, DRUID, False)
+                self.assertEqual(shape.left(gd, DRUID), 0)
+                gd.robe = (0, 0)  # (taken off with every change used)
+                self.assertEqual(shape.left(gd, DRUID), 0)
+
+    def test_the_robes_change_is_counted_as_the_gear_goes(self):
+        """The line says what is left with the robe on, though the beast's gear is put aside by then."""
+        for wake in (False, True):
+            with self.subTest(wake=wake):
+                gd, shape = self.start(wake, level=8)
+                gd.robe = (2, 88)
+                said, _ = shape.ask(gd, HDR, DRUID, False)
+                self.assertIn("(3 left today)", said.log[0])
+                self.assertEqual(gd.robe_worn(DRUID), (0, 0))
 
     def test_there_and_back(self):
         """The beast's numbers over the druid's, and every byte of the druid's own back; healed both ways."""
