@@ -196,6 +196,12 @@ class DresserTests(unittest.TestCase):
         # (nothing changed: nothing written again)
         self.assertEqual(dresser.update(), [])
 
+    def test_a_beast_is_left_alone(self):
+        """A member in a beast's shape has its gear put by: its figure stays as it was until it is itself again."""
+        dresser = ravdress.RavDresser(self._game([0]), _Sources(), self.path)
+        self.assertEqual(dresser.update({0: "wyvern"}), [])
+        self.assertEqual(dresser.update(), [25])
+
     def test_a_reconnect_loads_nothing_anew(self):
         """A new RavDresser (the dice log connected again) finding the copy already dressed so: nothing written
         and no cache slot made stale, as Shattered Lands' Dresser (_same_in_copy)."""

@@ -480,6 +480,16 @@ class AnimationTests(ShapeshiftTests):
                 press(back=True)
                 self.assertEqual((self.figure()[0], gd.live()), (self.own, 0))
 
+    def test_no_room_needed(self):
+        """The table full, but the animation is in it since the last change (Tyr's market, for the way back): it plays."""
+        for wake in (False, True):
+            gd, shape = self.start(wake)
+            shift = sh.shapeanim.picture(300 + self.FIGURE, "wyvern")
+            self.pictures(280)
+            self.assertIsNone(shape._animation(gd, DRUID, "wyvern"))
+            struct.pack_into("<H", gd.guest.mem, gd.load_seg * 16 + gd.lay.table + 16 * 279, shift)
+            self.assertEqual(shape._animation(gd, DRUID, "wyvern"), shift)
+
     def test_cut_short(self):
         """An animation the game doesn't get on with, one the druid acts in, and one a Loader started anew finds."""
         press, anim = super().ask, sh.shapeanim

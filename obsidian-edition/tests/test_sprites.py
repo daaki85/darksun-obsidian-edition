@@ -378,6 +378,15 @@ class SpriteTests(unittest.TestCase):
             end = places[walk][1] + rooms[walk]
             self.assertEqual(after[offset + len(plain):end], before[offset + len(plain):end])
 
+    def test_a_beast_is_left_alone(self):
+        """A member in a beast's shape has its gear put by: its figure stays as it was until it is itself again."""
+        worn, sprites.worn = sprites.worn, lambda gd, member, chunks=None: ({"right": (SWORD, METAL)}, ())
+        self.addCleanup(setattr, sprites, "worn", worn)
+        with tempfile.TemporaryDirectory() as d:
+            dresser, _ = self.dressed_copy(d)
+            self.assertEqual(dresser.update(True, 1.0, {0: "wyvern"}), [])
+            self.assertEqual(dresser.update(True, 2.0), [300])
+
     def test_rooms(self):
         """gff.rooms: from each chunk's start to the next chunk's, of any type, or the index."""
         from test_core import build_gff

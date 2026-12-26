@@ -153,14 +153,12 @@ class WakePictures(unittest.TestCase):
             begun(self, self.made, figure, lambda gear, figure=figure: sources.pictures(figure, shapeanim.ROLE, gear)[0], shapeanim.DUST)
 
     def test_it_ends_as_the_beast_stands(self):
-        """On the same foot point as its own picture sideways: the drake's faces west, and is turned round."""
+        """On the same foot point as its own picture sideways: the drake's faces west and is turned round, but not the point."""
         for beast, form in beastforms.WAKE_FORMS.items():
             theirs = self.resources if beast == "fire drake" else self.objects
             n = shapeanim.picture(300, beast)
             frame, (x, y) = stance(theirs["SCMD", form.script], form.stances[shapeanim.FACES])
             walk = shapeanim.rows(theirs["BMP ", form.picture], beast == "fire drake")[frame]
-            if beast == "fire drake":
-                x = len(walk[0]) - x
             last, (middle, foot) = stance(self.made["SCMD", n], shapeanim.OUT_LAST)
             rows = shapeanim.rows(self.made["BMP ", n])[last]
             with self.subTest(beast):

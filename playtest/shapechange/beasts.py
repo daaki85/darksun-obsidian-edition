@@ -386,6 +386,7 @@ def jaguar(beast):
 SCALES = [WAKE + p for p in (182, 181, 180, 179, 178, 178, 177, 177, 176)]
 STRIPES = "stripes", WAKE + 222
 DRAKE_WIDE = 144
+DRAKE_STANDS = DRAKE_WIDE // 2 - 24, FY  # (46 from the picture's left: the game turns it round, but not that point)
 
 
 def fire_drake(beast):

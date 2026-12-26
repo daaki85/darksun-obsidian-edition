@@ -453,11 +453,14 @@ class Shape:
         if picture not in self.seen:
             return None
         count, = struct.unpack("<H", gd.guest.read(gd.ds * 16 + lay.loaded, 2))
-        if count + ANIMATION_SLOTS > sprites.PICTURES_MOST:
+        if count > sprites.PICTURES_MOST:
             return None
         table = gd.guest.read(gd.load_seg * 16 + lay.table, count * sprites.PICTURE_ENTRY)
-        ends = [length + place for _, length, place in struct.iter_unpack("<HIi6x", table) if place >= 0]
-        return picture if max(ends, default=0) + ANIMATION_ROOM <= lay.store else None
+        loaded = list(struct.iter_unpack("<HIi6x", table))
+        if any(number == picture for number, _, _ in loaded):  # (as it is for the way back: nothing new to load)
+            return picture
+        end = max((length + place for _, length, place in loaded if place >= 0), default=0)
+        return picture if count + ANIMATION_SLOTS <= sprites.PICTURES_MOST and end + ANIMATION_ROOM <= lay.store else None
 
     def _show(self, gd, rows: int, member: int, picture: int, script: int, step: int) -> None:
         """A changed member's figure is PICTURE now, at STEP of SCRIPT: in its row too, or the helper would put nothing back."""
