@@ -15,7 +15,7 @@ off, or a druid's kit asleep after a change of class. OUTDOORS is the Military S
 Seer's sky (game.GameData.outdoors: an outdoor map, or open ground in a city).
 """
 
-from typing import Collection, NamedTuple, Optional
+from typing import Collection, Dict, NamedTuple, Optional, Tuple
 
 from . import game, kitpages, kits
 
@@ -24,6 +24,9 @@ FORMS = ((17, FIRE_DRAKE), (12, MASTYRIAL), (7, WYVERN))  # (the druid level eac
 EVERY_FORM = (JAGUAR, *(name for _, name in FORMS))
 SHAPESHIFTER_FIRST = 2  # (a Shapeshifter's jaguar)
 
+# What a foe adds to its saving throw against a sting, by the beast: (the druid level it starts at, the bonus), the highest
+# level first. None: the game's own save, as against a wild one's.
+STING_SAVES: Dict[str, Tuple[Tuple[int, int], ...]] = {}
 CHANGES = 3  # a day; changing back is not one
 SHAPESHIFTER_CHANGES, WARDEN_CHANGES = 6, 2
 SEER_CHANGES_OUT, SEER_CHANGES_IN = 4, 2  # (by the sky over the change being made)
@@ -73,6 +76,11 @@ def form(level: int, kids: Collection[int], wake: bool, shown: Collection[str] =
         if level >= at and name in shown and (wake or name != FIRE_DRAKE):
             return name
     return JAGUAR if level >= first and JAGUAR in shown else None
+
+
+def sting_save(name: str, level: int) -> int:
+    """What a foe adds to its save against the sting of a druid of LEVEL as the beast NAME (STING_SAVES)."""
+    return next((bonus for least, bonus in STING_SAVES.get(name, ()) if level >= least), 0)
 
 
 def changes_a_day(kids: Collection[int], outdoors: bool) -> int:

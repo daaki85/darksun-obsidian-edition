@@ -1446,6 +1446,7 @@ class GameData:
 
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
     keeps_year_count = True  # (aging's year count in the game's flags 798-806: the sequel's view has none)
+    STINGS: Tuple[int, ...] = (119, 177)  # the powers of a druid's beasts' stings: Poison and 30 damage (DSCLOG's SHAPE_POISON, SHAPE_VENOM)
     sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
     ray: Optional[int] = None  # (the ray Prismatic Spray, the sequel's, is striking with: prismatic.RAYS)
 
@@ -1467,7 +1468,8 @@ class GameData:
         self.rules = RULES_IN_FORCE if rules is None else rules
         self.belt = BELT_IN_FORCE
         self.dance: Dict[int, int] = {}  # each party member's Battle Dancer's dance now (+1, -1: dance.py)
-        self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py)
+        self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py) ...
+        self.sting_saves: Sequence[int] = (0,) * PARTY_SIZE  # ... and what a foe adds to its save against each one's sting
         self.wild: Dict[int, bool] = {}  # each Wild Fury (or Gerakis) fighting wild this fight: whether its check passed (wild.py)
 
     def _word(self, offset: int) -> int:
@@ -2051,6 +2053,11 @@ class GameData:
                 return struct.unpack_from("b", data, i * 10 + 9)[0]
         return None
 
+    def sting_save(self, caster: int, spell: int) -> List[Tuple[int, str]]:
+        """What a foe adds to its save against the sting of druid CASTER's beast, as [(amount, why)] (the helpers' SHAPE_SAVE)."""
+        amount = self.sting_saves[caster] if caster in self.beasts and spell in self.STINGS else 0
+        return [(amount, "a druid's sting")] if amount else []
+
     def save_modifiers(self, target: int, caster: int, spell: int, save: int) -> List[Tuple[int, str]]:
         """What the game adds to a saving throw's d20 (besides the spell's own modifier), as
         [(amount, why), ...]: the target's rings (with the patched game), effects, class, race
@@ -2069,7 +2076,7 @@ class GameData:
         theirs = {x.id for x in effects if x.owner == caster} if caster != target else set()
         caster_sheet = self.sheet(ci) if ci is not None else b""
         out: List[Tuple[int, str]] = []
-        out += self.protection(ti) + self.displaced(ti) + self.arachnida(ti, save)
+        out += self.protection(ti) + self.displaced(ti) + self.arachnida(ti, save) + self.sting_save(caster, spell)
         from . import kits
         for kid in self.kit_ids(ti):
             if kits.save(kid, spell):

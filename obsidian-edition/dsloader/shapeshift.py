@@ -31,7 +31,7 @@ REFUSED, MADE, TURN_OVER, AGAIN = 0, 1, 2, 3
 # The effects that put a weapon in the hand, which only the game's own routine takes out of it (SHAPE_DISARM's lists).
 BLADES, WAKE_BLADES = {70, 71, 72}, {17, 39, 43, 63, 81, 90, 95}
 LONG = 17  # (areastory.LOADER_LONGS)
-TSR_SHAPE_LIVE, TSR_SHAPE_OFF = 1906, 1908  # (DSCLOG's header; DSCLOG2's are two words together too: Layout.live)
+TSR_SHAPE_LIVE, TSR_SHAPE_OFF, TSR_SHAPE_SAVES = 1906, 1908, 1910  # (DSCLOG's header; DSCLOG2's are two words together too: Layout.live)
 MARK = b"SHAPE"
 BUTTON, BACK_BUTTON = 6, 7  # (SHAPE_BUTTON)
 ROW, NAME_SIZE = 192, 27
@@ -95,19 +95,20 @@ class Layout(NamedTuple):
     picture: int
     tail: int  # the helper's header: its tail's segment ...
     live: int  # ... SHAPE_LIVE, and after it SHAPE_ROWS' offset
+    saves: int  # ... and SHAPE_SAVES
     pointers: Tuple[int, int]  # DS: the pointer's mode, and what the screens put back as it (words)
 
 
 SL = Layout(game.CREATURES_PTR, game.CREATURE_SIZE, game.SHEETS_PTR, game.SHEET_SIZE, 0x16, 2, 0x1A,
             game.CREATURE_THAC0, game.CREATURE_ABILITIES, 0x1B, game.SHEET_BASE_AC, game.SHEET_NATURAL_HALVES, 0x6694, 32, 0x0F, 0x15, 0x6450, 0x18,
-            1834, TSR_SHAPE_LIVE, (0x11B8, 0x4C25))
+            1834, TSR_SHAPE_LIVE, TSR_SHAPE_SAVES, (0x11B8, 0x4C25))
 WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, ravager.SHEET_SIZE,
               *(ravager.creature_field(0x16), 1, *map(ravager.creature_field, (0x1A, game.CREATURE_THAC0, 0x22))),
               *map(ravager.sheet_field, (0x1B, SL.sheet_ac, SL.natural)),
-              ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148, (0x1440, 0x4596))
+              ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148, 2162, (0x1440, 0x4596))
 WALKING, AIMING = 1, 5  # (the pointer's modes)
 WAKE_RESIST = 0x0F  # (the creature's resistance class: ravlog.CREATURE_RESIST)
-WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2162  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
+WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2166  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
 
 
 class Used(NamedTuple):
@@ -216,6 +217,7 @@ class Shape:
             return []
         live, fighting, out = self._live(gd, hdr), gd.fight_on(), []
         gd.beasts = self.live
+        gd.sting_saves = struct.unpack("4b", gd.guest.read(hdr + self.layout.saves, 4)) if live else (0,) * game.PARTY_SIZE
         for member in range(game.PARTY_SIZE):
             if live >> member & 1:
                 if member not in self.live:  # (a Loader started in the middle of the fight)
@@ -402,6 +404,8 @@ class Shape:
         self._run_figure(gd, member)
         if self.wake:
             self._write(gd, hdr + WAKE_POWERS + 2 * member, struct.pack("<H", BEASTS[name].power))
+        save = shapekits.sting_save(name, shapekits.druid_level(gd.sheet(member)))
+        self._write(gd, hdr + lay.saves + member, struct.pack("b", save))
         self.live[member] = name
         self._rounds[member] = gd.game_time()
 

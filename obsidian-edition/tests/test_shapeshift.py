@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from dsloader import beastforms, druidicons, game, kits, ravager, shapeshift as sh  # noqa: E402
+from dsloader import beastforms, druidicons, game, kits, ravager, ravlog, shapeshift as sh  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -251,6 +251,24 @@ class ShapeshiftTests(unittest.TestCase):
                     self.ask(back=True)
                     self.assertEqual(gd.guest.mem[gd.at + lay.thac0], own)
 
+    def test_the_save_against_the_sting(self):
+        """Given to the helper by beast and druid level as the druid changes, read back each pass; the dice log's words."""
+        for wake in (False, True):
+            for level, want in ((7, 4), (8, 4), (9, 2), (11, 0)):
+                with mock.patch.dict(sh.shapekits.STING_SAVES, {"wyvern": ((11, 0), (9, 2), (7, 4))}):
+                    gd, shape = self.start(wake, level=level)
+                    self.ask()
+                    shape.update(gd, HDR)
+                self.assertEqual(gd.sting_saves, (0, 0, want, 0))
+                view = mock.Mock(sting_saves=gd.sting_saves, beasts=gd.beasts, STINGS=(ravlog.RavGameData if wake else game.GameData).STINGS)
+                said = lambda *asked: game.GameData.sting_save(view, *asked)
+                self.assertEqual(said(DRUID, sh.BEASTS["wyvern"].power if wake else 119), [(want, "a druid's sting")] if want else [])
+                self.assertEqual((said(9, 119), said(DRUID, 60)), ([], []))
+            gd, shape = self.start(wake)
+            self.ask()
+            shape.update(gd, HDR)
+            self.assertEqual(gd.sting_saves, (0, 0, 0, 0))
+
     def test_an_aim_is_dropped(self):
         """A power's aim left up goes with the change, both ways; the eye stays, and a change refused leaves the aim."""
         for wake in (False, True):
@@ -297,7 +315,6 @@ class ShapeshiftTests(unittest.TestCase):
 
     def test_crushing_class(self):
         """The sequel's class 8: crushing weapons under +3 do nothing, everything else all of it; class 16 stays as it was."""
-        from dsloader import ravlog
         words = {p.name: struct.unpack("<H", p.replacement)[0] for p in ravager.PATCHES if p.name in ("mastyrial_class", "resist_class_16")}
         taken = lambda name, *kinds: [ravlog.resist_percent(words[name], 0, kind) for kind in kinds]
         self.assertEqual(taken("mastyrial_class", 0x8, 0x1008, 0x3008, 0xB008), [0, 0, 0, 100])
@@ -388,26 +405,30 @@ class HelperTests(unittest.TestCase):
                 self.assertEqual(gd.guest.read(gd.at + gd.lay.creature_scores, 2), bytes(want))
                 self.assertEqual(after[1], before[1])
 
-    def site(self, wake, name, live, words, nops=0, **regs):
-        """NAME's code as its INT runs it for a party with LIVE changed, WORDS put at (segment, offset): the registers after."""
+    def site(self, wake, name, live, words, nops=0, own=(), **regs):
+        """NAME's code as its INT runs it for a party with LIVE changed, WORDS put at (segment, offset) and OWN's (label, bytes)
+        in the helper: the registers after."""
         from test_dsclog_drawing import build
         exe, sym = build(os.path.join(DOS, "dsclog2.asm" if wake else "dsclog.asm"))
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         start = struct.unpack_from("<H", exe, 8)[0] * 16
-        mu.mem_write(self.HELPER * 16, exe[start:start + 0x10000])
+        mu.mem_write(self.HELPER * 16, exe[start:])  # (its tail behind it)
+        mu.mem_write(self.HELPER * 16 + sym["tail_seg"], struct.pack("<H", self.HELPER + sym["TAIL_PARAS"]))
         mu.mem_write(self.HELPER * 16 + sym["shape_live"], struct.pack("<H", live))
         for (seg, off), value in words.items():
             mu.mem_write(seg * 16 + off, struct.pack("<H", value))
         for (label, at), value in ((("pp_arming", 0), nops >> 8),) if name == "pp_click" else ():
             mu.mem_write(self.HELPER * 16 + sym[label] + at, bytes((value,)))
+        for label, data in own:
+            mu.mem_write(self.HELPER * 16 + sym[label], data)
         mu.mem_write(LOAD * 16, bytes((0x90, 0x90, 0x90 if nops & 1 else 0x26, 0x90, 0xF4)))
         mu.mem_write(self.STACK * 16 + 0x800, struct.pack("<3H", 0, LOAD, 0x202))
         for reg, value in dict(dict(ds=DS, es=0x3000, ss=self.STACK, sp=0x800, bp=0x900, cs=self.HELPER), **regs).items():
             mu.reg_write(getattr(x86, "UC_X86_REG_" + reg.upper()), value)
-        mu.emu_start(self.HELPER * 16 + sym[name], LOAD * 16, count=500)
+        mu.emu_start(self.HELPER * 16 + sym[name], LOAD * 16, count=20000)
         self.assertEqual(mu.reg_read(x86.UC_X86_REG_SP), 0x806)
-        return dict({reg: mu.reg_read(getattr(x86, "UC_X86_REG_" + reg.upper())) for reg in ("ax", "bx", "cx", "dx", "bp", "ds", "es", "eflags")},
+        return dict({reg: mu.reg_read(getattr(x86, "UC_X86_REG_" + reg.upper())) for reg in ("ax", "bx", "cx", "dx", "si", "di", "bp", "ds", "es", "eflags")},
                     stack=mu.mem_read(self.STACK * 16, 0x1000))
 
     def test_detonate_finds_nothing_on_a_beast(self):
@@ -425,6 +446,24 @@ class HelperTests(unittest.TestCase):
                                   {(self.STACK, 0x908): target, (self.STACK, 0x8FE): item & 0xFFFF, (self.STACK, 0x8EC): 8,
                                    (self.STACK, 0x8DE): 1, (self.STACK, 0x8E0): 1, (self.STACK, 0x8F4): 0}, si=attacker)
                 self.assertEqual(struct.unpack("<H", after["stack"][0x8EC:0x8EE])[0], want)
+
+    def test_a_save_against_the_sting(self):
+        """What the Loader says a foe adds, and only against the sting of the druid it is for: none at 0, for a wild wyvern's
+        sting, another power of the druid's, or the druid in its own shape."""
+        for wake in (False, True):
+            stings, name, sum_ = ((179, 274), "prot_save", "di") if wake else ((119, 177), "probe_ring_save", "si")
+            for sting in stings:
+                for bonus, caster, power, live, want in ((4, DRUID, sting, 1 << DRUID, 4), (-2, DRUID, sting, 1 << DRUID, -2),
+                                                         (0, DRUID, sting, 1 << DRUID, 0), (4, 9, sting, 1 << DRUID, 0),
+                                                         (4, 1, sting, 1 << DRUID | 2, 0), (4, DRUID, 60, 1 << DRUID, 0),
+                                                         (4, DRUID, sting, 0, 0)):
+                    own = [("shape_saves", struct.pack("4b", 0, 0, bonus, 0))]
+                    if wake:
+                        own.append(("shape_powers", struct.pack("<4H", 0xFFFF, sting, sting, 0xFFFF)))
+                    stack = {(self.STACK, 0x906): 9, (self.STACK, 0x908): caster, (self.STACK, 0x912): 1, (self.STACK, 0x914): power}
+                    after = self.site(wake, name, live, stack, own=own, ax=5, bx=6, cx=7, dx=8, si=9, di=9)
+                    self.assertEqual(struct.unpack("<h", struct.pack("<H", after[sum_]))[0], want, (wake, sting, bonus, caster, power, live))
+                    self.assertEqual((after["bx"], after["cx"], after["dx"], after["bp"]), (6, 7, 8, 0x900))
 
     def test_the_button_ends_no_turn(self):
         """Where letting go of Turn Undead asks whether a fight is on, to end the turn: no for our buttons, which end it themselves."""

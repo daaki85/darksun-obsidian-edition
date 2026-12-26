@@ -799,6 +799,7 @@ casts_off  dw own_casts         ; +1904 offset of OWN_CASTS in the tail: the Loa
 shape_live dw 0                 ; +1906 bit N while party member N is a beast (SHAPESHIFT): the Loader sets it once
                                 ;      the member's row is written, the helper clears it as it puts them back
 shape_off  dw shape_rows        ; +1908 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
+shape_saves times 4 db 0        ; +1910 the Loader's: what a foe adds to its save against each member's sting as a beast (SHAPE_SAVE)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -3444,6 +3445,17 @@ probe_ring_save:
         mov ax, [ss:bx + 0x14]
         call kit_save
         call cloak_save
+        mov ax, [ss:bx + 8]     ; SHAPE_SAVE: the save against the sting of a druid's beast (SHAPE_SAVES), the
+        call shape_is           ;   caster ([BP+8]) a party member changed. No beast casts, but a spell
+        jnc .own                ;   cast before may still be running, so only the stings' own powers
+        cmp word [ss:bx + 0x14], SHAPE_POISON
+        je .sting
+        cmp word [ss:bx + 0x14], SHAPE_VENOM
+        jne .own
+.sting: mov bx, ax
+        movsx ax, byte [cs:bx + shape_saves]
+        add si, ax
+.own:
         pop es
         pop dx
         pop cx
@@ -3452,6 +3464,8 @@ probe_ring_save:
         pop bp
         iret
 
+SHAPE_POISON equ 119            ; (the wyvern's: the priests' Poison; the monsters' kinds, 7A796h)
+SHAPE_VENOM  equ 177            ; (the mastyrial's: 30 damage, 7A786h)
 ring_plus:                      ; DS = the game's, AX = the things table's segment, DI = a
         mov [cs:r_things], ax   ; creature's thing: SI += the pluses of the rings it wears
         call prot_scan          ; (AD&D's: the better ring only, whatever the armour;

@@ -682,6 +682,11 @@ crushing weapons (`mastyrial_shape`). The game's mastyrials heal 3 HP twice a ro
 resistance class 8, which no creature has, is made the crushing one (`mastyrial_class`), beaten only by a weapon of +3. The game counts claws, bites and fists as crushing too: `NS_FIST` (Wake `KREEN_CLAWS`) has them cut
 where a druid's beast strikes or is struck.
 
+**The save against a sting.** `SHAPE_SAVES` (DSCLOG +1910, DSCLOG2 +2162, a signed byte a party member) is what a foe adds to its save
+against that druid's sting, filled as the druid changes from `shapekits.STING_SAVES` (by beast and druid level). It is empty: the game's
+own save, as against a wild wyvern's. The helpers add it where the game adds up a save's modifiers (`PROBE_RING_SAVE`; Wake `PROT_SAVE`), only for
+the stings' own powers (119 and 177; Wake 179 and 274) from a member who is a beast, and the dice log names it (`GameData.sting_save`).
+
 **The figure.** The game skips the script of a figure at rest, so its flags' bit 0 is set with each change, or the new picture is not loaded and nothing is drawn (`_run_figure`, `SHAPE_UNDO`).
 
 **What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`

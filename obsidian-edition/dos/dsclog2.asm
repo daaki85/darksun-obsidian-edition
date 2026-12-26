@@ -1037,7 +1037,8 @@ shape_live dw 0                 ; +2148 bit N while party member N is a beast (S
 shape_off  dw shape_rows        ; +2150 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
 shape_turn dw 0                 ; +2152 the Loader's, with ARROWS_REPLY: 1 the change is made, 2 and the turn is over (SHAPE_TURN), 3 SHAPE_AGAIN
 shape_powers times 4 dw 0xFFFF  ; +2154 the Loader's: the power each member's last attack casts as a beast (its poison)
-hdr_end:                        ; +2162 (HDR_LEN: the header's end; new words go above this line)
+shape_saves times 4 db 0        ; +2162 the Loader's: what a foe adds to its save against that power (SHAPE_SAVE; DSCLOG's +1910)
+hdr_end:                        ; +2166 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -19465,6 +19466,21 @@ prot_save:
 .out:   call kit_save                   ; (the kits': KITS)
         call ns_spook_save              ; (the new spells' Spook)
         call hs_ward_save               ; (the 8th- and 9th-level spells' Immunity to Undeath)
+        push ax                         ; SHAPE_SAVE: the save against the sting of a druid's beast (SHAPE_POWERS,
+        push bx                         ;   SHAPE_SAVES), the caster ([BP+8]) a party member changed
+        mov ax, [bp + 8]
+        call shape_is
+        jnc .own
+        mov bx, ax
+        add bx, ax
+        mov bx, [cs:bx + shape_powers]
+        cmp bx, [bp + 0x14]
+        jne .own
+        mov bx, ax
+        movsx ax, byte [cs:bx + shape_saves]
+        add di, ax
+.own:   pop bx
+        pop ax
         iret
 ; PROT_HERE: PROT_SCAN for combatant SI (DS the game's); CF if it isn't a creature. All kept.
 prot_here:
