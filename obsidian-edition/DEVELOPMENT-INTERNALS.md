@@ -1148,7 +1148,8 @@ player's folders that once got around them.
    apart. The window looks from its own loop. The commands without a window, which may wait for the game's memory or
    for a click, look from a thread of its own (`launch.locks_kept`), and `play` tells the player in a box that nothing waits
    for. The held locks are changed by one thread at a time (`folderlock.BUSY`). A Loader that follows a game that is
-   running looks after its folders in the same way.
+   running looks after its folders in the same way, also where the file names the script that started the emulator
+   (`process.parents`).
 6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the
    system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
    (`launch._can_change`). A folder that can't be listed is refused. "Not there" counts only where the system says so
@@ -1174,8 +1175,9 @@ What the rules above don't cover, the locks don't either. What else no lock file
 - **A lock file deleted, or its folder replaced, once the Loader has closed and only its game runs.** Nobody is there to
   make it anew, and nothing else says that the game runs.
 - **A save joined to another one by some program while the game runs.** The game would have to part them itself.
-- **A program given as DOSBox-X that starts the game and ends at once.** The Loader knows the program it
-  started, not what that one started. One that waits for the game, as Flatpak's does, is fine.
+- **A program given as DOSBox-X that starts the game and ends at once,** or hands it to another program that is
+  running already. The Loader knows the program it started, and what that one starts itself, no more. One that waits for the
+  game, as Flatpak's does, is fine.
 - **A game started in another container** (its own process numbers), once its Loader has closed: nobody outside can
   see whether it runs. It counts as running, and the player is told what to do if it has ended. So is a Loader that
   was killed there, on a drive that can't lock files.
