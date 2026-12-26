@@ -20,7 +20,7 @@ HOME = 1.5, 6.0  # what a seam pays in a column for being under its place, and o
 OUTLINE = 1.5  # an edge of the figure, against two colours (.1 to 1)
 RAMP = 8  # (the palette's ramps are runs of colours: this far apart they are two colours, however close)
 FAR = 1e9
-GROUND = .12  # (what comes this near the sole, of the figure's height, stands on the ground)
+GROUND = .15  # (what comes this near the sole, of the figure's height, stands on the ground)
 
 
 def apart(a: Optional[int], b: Optional[int]) -> float:
