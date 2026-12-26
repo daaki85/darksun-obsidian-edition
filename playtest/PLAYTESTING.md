@@ -1098,6 +1098,8 @@ who stands there, the ground and the doors.
   [The count](logs/2026-12-23-draj-kalkin.md)
 - **Is the narration box up on the first visit to a map?** Click it away before looking for anybody: the people are made after it.
   [The count](logs/2026-12-23-draj-kalkin.md)
+- **Look at a map on its first visit** (2026-12-26, logs/2026-12-26-varied-idle-movements.md): an object with a height of its own is drawn that
+  much higher then, and not on a later visit. For a before and an after, load the save anew for both.
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
   run the map's opening script again, so a group that rolled no on the way in stays away, and a
   visit word stays set. Clear the roll's word with `gameflags.py`, then jump to another map and
