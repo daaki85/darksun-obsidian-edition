@@ -29,7 +29,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
-    gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
+    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -962,14 +962,14 @@ NAMES_START = b"Tombstone\r\x00Olive Branch\r\x00"
 CREATURE_RESIST = 0x0F
 RESIST_IMMUNE, RESIST_IMMUNE_COUNT = 0x2588, 18
 RESIST_HALF, RESIST_HALF_COUNT = 0x25AC, 7
-WEAPON_BITS, MAGIC_BITS = 0x38, 0xB000
+WEAPON_BITS, HIT_MAGIC, ANY_MAGIC = 0x38, 0xB000, 0x4000  # (the last as patched: ravager's "resist_class_magic")
 
 
 def resist_percent(immune: int, half: int, kinds: int) -> int:
     """The percent of a hit with KINDS a creature of a class with these masks takes, as 85052h works it out."""
     taken = -1
     if immune & kinds & WEAPON_BITS:
-        if (immune & MAGIC_BITS) > (kinds & MAGIC_BITS):
+        if immune & ~kinds & ANY_MAGIC or (immune & HIT_MAGIC) > (kinds & HIT_MAGIC):
             taken = 0
     elif immune & kinds:
         taken = 0
@@ -1087,6 +1087,7 @@ class RavGameData(game.GameData):
 
     formation_leader_segment = 0x3C13
     keeps_year_count = False  # (aging.natural_years: no flags of SL's year count here, the sequel's own)
+    STINGS = (179, 274)  # (shapeshift.BEASTS' powers)
     sequel = True  # (tyrcalendar.START_YEAR: a year after Shattered Lands)
     old_year_clock: Optional[int] = None  # (the clock where the log's watch began: aging.natural_years)
     creation_sphere_mask = 0x42C2  # (SL's 4982h)
@@ -1420,11 +1421,11 @@ class RavGameData(game.GameData):
         category, kinds = struct.unpack_from("<H", rec, 0x11)[0], struct.unpack_from("<H", rec, 0x1A)[0]
         mine, theirs = self._effect_ids(target), self._effect_ids(caster)
         caster_sheet = self.sheet(ci) if ci is not None else b""
-        out = self.save_protection(ti, spell) + self.arachnida(ti, save)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
+        out = self.save_protection(ti, spell) + self.arachnida(ti, save) + self.sting_save(caster, spell)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
         from . import kits
         for kid in self.kit_ids(ti):
-            if kits.save(kid, spell, kinds):
-                out.append((kits.save(kid, spell, kinds), kits.name(kid)))
+            if kits.save(kid, spell):
+                out.append((kits.save(kid, spell), kits.name(kid)))
         if spell == ravspells.SPOOK and self.rules & game.RULE_NEW_SPELLS:  # (DSCLOG2's NS_SPOOK_SAVE)
             levels = [caster_sheet[game.SHEET_LEVELS + p] for p in range(3) if len(caster_sheet) >= game.SHEET_SIZE
                       and caster_sheet[game.SHEET_CLASSES + p] in SPOOK_CLASSES]
@@ -1670,6 +1671,7 @@ SF_SWINGS, SF_LESSES, SF_BACKS, TRIP_SAVES, TRIPS = 2020, 2022, 2024, 2026, 2028
 # ARROWS_ROW (spellarrows.ARROWS' place); +2108 to +2112 its counts (buttons shown, asks late, buttons beside
 # Turn Undead's drawn). The refusal's words go in PICK POCKETS' PICK_TEXT.
 AR_ON, AR_SEQ, AR_REPLY, AR_WHO, AR_ROW = 2098, 2100, 2102, 2104, 2106
+AR_SHAPE = 4  # (AR_ROW past the arrows': Shapeshift, 5 to change back)
 AR_SHOWN, AR_LATE, AR_DRAWN = 2108, 2110, 2112
 # DSCLOG2's HDR_LEN (+30, glob's fourth word, 0 in every helper before it): its header's length. The header has no
 # version and its signature is still DSCLOGR1, so a word past +2012 is written only where HDR_LEN reaches past it
@@ -2726,7 +2728,8 @@ class RavDiceLog(dicelog.DiceLog):
         (_arrows_ready); an arrows button let go of (ARROWS_SEQ, +2100, ahead of ARROWS_REPLY), ravarrows.make for
         that member (ARROWS_WHO) and spell (ARROWS_ROW) under the item gate, the request looked at again first
         (one DSCLOG2 gave up waiting for is dropped); a refusal's words into PICK_TEXT (PICK POCKETS' +2012's),
-        empty when made, and ARROWS_REPLY given ARROWS_SEQ."""
+        empty when made, and ARROWS_REPLY given ARROWS_SEQ. AR_SHAPE and the next are the druid's Shapeshift and its
+        change back (shapeshift.py), whose answer goes in SHAPE_TURN."""
         if self.tsr_hdr is None or self.game is None:
             return []
         hdr = self.tsr_hdr
@@ -2743,32 +2746,48 @@ class RavDiceLog(dicelog.DiceLog):
         if seq == self.guest.read(hdr + AR_REPLY, 2):
             return []
         from . import ravarrows
-        result = None
+        result, turn = None, shapeshift.REFUSED
         try:
             member, row = struct.unpack("<HH", self.guest.read(hdr + AR_WHO, 4))
             with self._items_writable():
                 if 0 <= member < game.PARTY_SIZE:
                     self.guest.allow([ravarrows.slots_range(self.game, member)])
                 itemgate.hold(self.game)  # (held, DOSBox paused, before anything is moved)
-                try:
+                try:  # (and until the answer is written: DSCLOG2 mustn't give up between the two, #1668)
                     if self.guest.read(hdr + AR_REPLY, 2) == seq:
                         return []  # (DSCLOG2 gave up waiting: nothing made)
-                    if self._fighting():
+                    if row in (AR_SHAPE, AR_SHAPE + 1):
+                        result, turn = self._shape.ask(self.game, hdr, member, row > AR_SHAPE)
+                    elif self._fighting():
                         result = pickpocket.Attempt(spellarrows.NOT_IN_A_FIGHT, [])
                     else:
                         result = ravarrows.make(self.game, member, row)
+                    self._answered(seq, base + text_off, result, turn)
                 finally:
                     itemgate.release(self.game)
         except itemgate.ItemsBusy:
             return []  # (the game changing its item lists: answered in a later pass)
         except (struct.error, IndexError, ValueError):
             result = None
-        text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
-        self.guest.write(base + text_off, text + b"\0")
-        self.guest.write(hdr + AR_REPLY, seq)
+            self._answered(seq, base + text_off, None, shapeshift.REFUSED)
         if result and result.text and result.text not in self._own_text:
             self._own_text.append(result.text)
         return ravarrows.lines_for(result)
+
+    def _answered(self, seq: bytes, text_at: int, result, turn: int) -> None:
+        """An arrows or Shapeshift button's answer: RESULT's words, whose TURN it is then (SHAPE_TURN), and AR_REPLY last."""
+        text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
+        self.guest.write(text_at, text + b"\0")
+        if self.header_holds(shapeshift.WAKE_END):
+            self.guest.allow([(self.tsr_hdr + shapeshift.WAKE_TURN, 2)])
+            self.guest.write(self.tsr_hdr + shapeshift.WAKE_TURN, struct.pack("<H", turn))
+        self.guest.write(self.tsr_hdr + AR_REPLY, seq)
+
+    def _shape_pass(self) -> List[str]:
+        """The druids' Shapeshift buttons, and the druids the helper has turned back (shapeshift.Shape.update)."""
+        if self.game is None or not self.header_holds(shapeshift.WAKE_END):
+            return []
+        return self._shape.update(self.game, self.tsr_hdr)
 
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
@@ -3384,6 +3403,7 @@ RavDiceLog.PASS = (
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
     _own("hp_changes", lambda log, now, loading: log.hp_changes(now)),
+    _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
     _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)
     _take("initiative"),  # (the round's order once its rolls are still: INITIATIVE_WAIT)
     _own("psp_abilities", lambda log, now, loading: log._psp_ability_changes(now)),

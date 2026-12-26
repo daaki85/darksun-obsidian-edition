@@ -8,7 +8,8 @@
                                                    foe of each name plays; all 26 pictures are on film in 27 seconds
   python3 figfilm.py [--rav] check DIR FOE=ART ... each foe's frames against art/grey-isles' ART: which of the 26
                                                    (0-14 the walking bank, 15-25 the combat bank) were on screen,
-                                                   and the share of exact pixels at the best grab
+                                                   and the share of exact pixels at the best grab. ART a number: that
+                                                   picture in the Loader's copy of the game's objects file (8602)
 
 While it records, the party's hit points are put to 150 four times a second and the foes' to 90, with no PSP, so nobody
 dies and a psionic foe (the floater) comes in to fight. The party guards (G) for the first third. After that the game's
@@ -118,12 +119,22 @@ def palette(kind):
     return np.array(art.palette_colours(chunks['PAL ', 1]), int)
 
 
+def banks(kind, name):
+    """The walking and the combat bank: a picture's number in the Loader's copy, or an Isles figure's name."""
+    from dsloader import gff, icons, isles
+    if not name.isdigit():  # (Wake shows Shattered Lands' in its colours where it has none)
+        return [isles.picture(name, part, kind is RAV) for part in ('base', 'combat')]
+    copy = ravager.OBJECTS_COPY if kind is RAV else icons.OBJECTS_FILE
+    with open(os.path.join(PT, '..', 'obsidian-edition', 'dos', copy), 'rb') as f:
+        chunks = gff.read_gff(f.read())
+    return [chunks['BMP ', int(name)], chunks['CBMP', int(name)] if kind is RAV else chunks['BMP ', int(name) + 1]]
+
+
 def pictures(kind, name):
-    """The figure's 26 frames as the games draw them: palette numbers, -1 where nothing is drawn."""
-    from dsloader import art, isles
+    """The figure's frames as the games draw them (an Isles figure's 26): palette numbers, -1 where nothing is drawn."""
+    from dsloader import art
     out = []
-    for part in ('base', 'combat'):
-        chunk = isles.picture(name, part, kind is RAV)  # (Wake shows Shattered Lands' in its colours where it has none)
+    for chunk in banks(kind, name):
         for i in range(struct.unpack_from('<H', chunk, 4)[0]):
             wide, high, rows = art.decode_frame(chunk, i)
             a = np.array([[-1 if v is None else v for v in row] for row in rows], int).reshape(high, wide)

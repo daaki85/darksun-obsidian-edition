@@ -107,6 +107,10 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `kits.py` | the kits' effects, as DSCLOG makes them | [KITS: where each effect goes](DEVELOPMENT-KITS.md#where-each-effect-goes) |
 | `dance.py` | a Battle Dancer's dance, rolled and counted down | [KITS: multiclass kits](DEVELOPMENT-KITS.md#multiclass-kits) |
 | `wild.py` | Wild Fighting, a Wild Fury's and Gerakis's | [KITS: multiclass kits](DEVELOPMENT-KITS.md#multiclass-kits) |
+| `shapekits.py` | the druid's Shapeshift: the forms by level, the day's changes, the healing, and what each druid kit makes of them | [KITS: Shapeshift and the druid kits](DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits) |
+| `shapeshift.py` | the druid's Shapeshift button: the beast's numbers written over the druid's, and the way back | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
+| `beastforms.py` | the beasts' pictures, and which of them the game's copy has | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
+| `druidicons.py` | the button's two green icons | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `spellarrows.py` | the Spellarcher's spell arrows and starting gear | [KITS: spell arrows](DEVELOPMENT-KITS.md#spell-arrows) |
 
 **Content: items, people, scripts**
@@ -229,6 +233,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
 | `partyview.py` | the Characters tab's cards | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
+| `startpanel.py` | the Start here panel over the cards until a game runs | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
 | `spellbook.py` | what each spell really does, read from its record (the Loader's Spells tab's until it was taken out; the dice log names damage kinds with it) | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
 | `ledger.py` | the dice log's lines laid out for reading | [DICE-LOG](DICE-LOG.md) |
 | `fighttally.py` | a fight's tally as it ends | [DICE-LOG](DICE-LOG.md) |

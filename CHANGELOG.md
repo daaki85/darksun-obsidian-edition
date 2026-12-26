@@ -59,6 +59,67 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
+
+- **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
+  turn for ever: it took the bow again and again and never shot. Its turn now ends there, as the game has it. Only the empty quiver
+  was mended before (2026-12-23). A member you play yourself still keeps the turn, to ready more arrows, walk or end it.
+- **Fixed: DSCLOG** (#1686, from Codex's review): an archer whose first target fell shoots at the next with every arrow and shot left. The
+  game's own cut counted the shots already made against the arrows left, so with two shots, two arrows and two foes the second was never shot.
+- **Fixed: the Loader** (both games): a round whose initiative rolls come slowly, as in a crowded fight on a busy computer, has one heading in the
+  combat log and its whole order. Each foe's roll had a "ROUND 6" of its own (seen in Shapeshift's film, on Recompiled).
+- **Fixed: the Loader**: the dice log tells a mastyrial's 3 HP a round apart from a hit in the same moment: an arrow for 3 was "none of the 3 damage".
+
+**The druid's Shapeshift** (both games, branch `claude/druid-shapeshift`, Daaki's ask)
+
+- **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
+  Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
+  again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+- **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
+  works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670, #1672 to #1674 and #1677 fixed on the way.
+  A changed druid under Computer Control cast its own spells, found in play: it casts none now (`CT_NEAR_NONE`).
+  In Wake a crushing weapon of +3 hurt a mastyrial (#1693): none does now, whatever its magic (`resist_class_magic`).
+
+**The druid kits for Shapeshift, and the Shapeshifter in the Wanderer's place** (both games, branch `claude/druid-kits`)
+
+- **New: the Shapeshifter** (druid), from *The Complete Druid's Handbook*: a jaguar from 2nd level, six changes of shape a day, each free once a
+  round, and from the 4th a save against spells or stuck until the fight ends. It takes the Wanderer's place and number, so a Wanderer in an older
+  save is a Shapeshifter: no resistance to fire and cold any more, and no worse AC.
+- **Changed: the other five druid kits** each gain and lose something as a beast ([the Kits page](obsidian-edition/KITS.md#druid-kits)).
+- **Dev**: `shapekits.py`, what Shapeshift's rules make of each druid kit. The Wanderer's rules out of both helpers: 80 bytes of DSCLOG's segment and 64
+  of DSCLOG2's back, and a site free in each (`FREE_SITE`; 102).
+
+**Room in both helpers for the druid's Shapeshift** (both games, branch `claude/shapeshift-helper-room`)
+
+- **Dev**: `KIT_FORBIDS_ONE` (both), `NS_SETUP` (DSCLOG) and `SCROLL_LEARN` (DSCLOG2) run from the tails, unchanged in what
+  they do. DSCLOG's segment has 1,040 bytes past its margin (0 before), DSCLOG2's 912 (112 before), for 2 and 4 paragraphs of
+  upper memory. DSCLOG's tail code calls a routine of the segment through the new macro `SEG_NEAR`. No hook number taken.
+
+**The Loader tells a new player what to do** (both games, branch `claude/loader-start-here`, Daaki's choice)
+
+- **New**: until a game runs, a **Start here** panel takes the place of the four empty character cards: which button to press,
+  whether both games are found, what runs them, what each tab is for and the keys to know.
+- **Changed**: the Options tab opens with **What runs the game** (Dark Sun Recompiled, DOSBox-X or DOSBox 0.74), which was inside
+  the DOSBox section; that section keeps the speed, the picture and the music. The sections' text sits on one even background.
+- **Fixed**: on Windows the Loader's window isn't titled "Not Responding", or left half drawn, while it makes the game's files;
+  and while Dark Sun Recompiled asks whether to build the game, the status line says to press Build it (it read "Could not find
+  DOSBox guest RAM").
+- **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
+  after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
+  that couldn't be read made the Loader say that the running game wasn't started (#1699).
+- **Dev**: `startpanel.py`; `docs/options.png` retaken.
+
+**The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
+
+- **Fixed**: a start from Dark Sun Recompiled's start screen showed nothing at all until the game's files were ready (18 seconds on a
+  first start, with the new maps), and never said why a start had failed. The Loader's window now opens first, says it is getting
+  the files ready, and shows what went wrong.
+- **Fixed**: a Play button's wait no longer reads "Not connected"; a game closed reads "the game has closed", not a memory address;
+  a fault the Loader didn't foresee is told in a box; maps left out because a game file is damaged fill one line, not nineteen.
+- **Fixed**: on a small screen (a 7-inch handheld's 1280x720 or 1280x800) the window fits, where its edges were off the screen; the
+  dice log's "Readable layout" isn't cut off any more; Recompiled's line on the Options tab follows the engine chosen.
+- **Dev**: `viewer.run` starts the game itself (`_start_first`); `tests/test_start_window.py`.
+
 **Both games are needed** (both games, branch `claude/require-both-games`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **Changed**: the mod starts only with Shattered Lands and Wake of the Ravager both on the computer, whichever one is played, as it
@@ -77,7 +138,9 @@ Releases, newest first (2.20.0 and older in the archive):
   games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
 - **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
   one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
-- **Fixed**: the lock counts when its file alone is read-only (#1695).
+  Another copy at the tested game's old place is left alone too (#1703): the message says where your saves are.
+- **Fixed**: the lock counts when its file alone is read-only (#1695). One that can't be read at all stops the start and
+  names the file to delete if no other Loader is open (#1704).
 - **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
   flushed to the disk too (`gff.write_atomic`, `write_save`).
 - **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
@@ -102,6 +165,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: a Wake of the Ravager whose Shattered Lands files can't be read keeps its combat log's letters, the pictures of the
   weapons it gives and its shops' stock for later (`ravgear.HANDED`, `tests/test_wake_alone.py`).
 
+**A fight is over when the only foe left is your own charmed companion** (both games, branch `claude/charm-ends-with-fight`)
+
+- **Fixed**: with every real foe dead, the fight went on against a party member one of them had charmed, until the charm ran out or the
+  party, under Computer Control, had killed its own companion. It ends there now, and the end takes the charm off
+  ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#a-fight-against-a-charmed-companion-alone)).
+
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
 - **Changed**: the parties that reach them had little to fear, so both have about twice the book's hit dice, with the CON, DEX, THAC0,
@@ -114,9 +183,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Wyverns move 24** (Shattered Lands, branch `claude/wyvern-speed`, Daaki's ask)
 
-- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Darkhold's and the Curse
-  Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
-- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`).
+- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Cedrilte's, the Lower
+  Castle's and the Curse Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
+- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`; [played](playtest/logs/2026-12-26-wyverns-at-24.md)).
 
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
@@ -125,10 +194,48 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a thief's fast talk is colored in the dice log as other rolls are, good or bad.
 - **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
 
+**A banner when foes cut a trip short** (both games, branch `claude/waylaid-banner`, ElWardoLoco's idea)
+
+- **New**: when foes stop travel by the world map, the game's own banner, as SAVING GAME, says YOU HAVE BEEN WAYLAID! for two
+  seconds, just before the fight.
+- **Fixed**: a trip now ends when foes near the way in are close enough to see the party. Before, only a fight or a talk ended it.
+- **Dev**: `WAY_ROUND` in both helpers shows the Loader's words in that banner before a fight's first round in the area they are for
+  (`QuickSave.banner`); `SAVE_REQ` 8000h shows them at once (`QuickSave.notice`).
+
 **No travel over the wall of El's Temple** (Wake of the Ravager, branch `claude/temple-grounds-travel`, from issue #1631)
 
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
+
+**LOAD works for a save in any slot** (both games, branch `claude/load-lit-on-row`)
+
+- **Fixed**: with the first slot empty, the load window opened with LOAD greyed and kept it so when the player chose another slot with
+  a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
+  (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
+  Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+
+**No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
+`claude/editor-and-kill-names`, #1689 to #1692)
+
+- **Fixed**: on Items, Keep item refuses a script key that another item has. It took that item's place before (#1691).
+- **Fixed**: Healer asks before it replaces a talk also when another choice, such as Peaceful, came between (#1692).
+- **Fixed**: a creature that takes over another's record in the same place is said by its own name when killed (#1690), and one healed
+  before its kill was said is no longer logged as killed (#1689).
+
+**The dice log says both kills when one creature takes another's place** (both games, branch `claude/second-kill-in-one-slot`, #1676)
+
+- **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the
+  XP line didn't name it. The party's XP was right.
+
+**The area editor keeps what is half written** (both games, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+
+- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
+- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
+- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
+- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
+- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
+  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
+  was lost without a word.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
@@ -1771,6 +1878,12 @@ and the well apart.
 **A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
 `test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
 and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
+
+**The checks share the tests out** (both games, branch `claude/faster-checks`)
+
+- **Dev**: a pull request's tests ran one after another, 34 minutes with both games' files. Three machines now share the test
+  files, each a file a core (`.github/scripts/run_tests.py`), and `game-files` adds them up: it fails when a file ran in none of
+  them, or when more than two tests were skipped. The Windows tests run a file a core too.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

@@ -274,7 +274,6 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
 DV_DICE_SITE, DV_HIT_SITE, DV_KILL_SITE = 223, 224, 101  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
 MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
 RS_WEAPON_SITE = 104  # (a weapon's THAC0 on its lines on the inventory, the Loader's: DSCLOG2's RS_WEAPON)
-WANDER_DMG_SITE = 102  # (a Wanderer takes half from a spell all fire or all cold, as SL's: DSCLOG2's WANDER_DMG)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -947,6 +946,26 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and the party's priests spending their spells left on the party first (SL's rest_spells): the
     # rest's first move (8CA82h, "mov word [bp-6],0", SL's 80675h), DSCLOG2's REST_PRE
     Patch("rest_spells", 0x8CA82, bytes.fromhex("c746fa0000"), _site(18, 5)),
+    # the druid's Shapeshift (shapeshift.py): Shattered Lands' five, and the power a natural attack casts on a hit
+    Patch("shape_over", 0x5B0AD, bytes.fromhex("be0f27"), _site(102, 3)),
+    Patch("shape_leave", 0x70F6A, bytes.fromhex("c646fe00c646fd00"), _site(102, 3) + bytes.fromhex("c746fd0000")),
+    Patch("shape_hit_use", 0x97384, bytes.fromhex("2680bfb20000"), _site(134, 6)),
+    Patch("shape_hit_bar", 0x5A150, bytes.fromhex("2680bfb20000"), _site(134, 6)),
+    Patch("shape_item", 0x999B4, bytes.fromhex("26837f1000"), _site(135, 5)),
+    Patch("shape_put", 0x77647, bytes.fromhex("26837f0e00"), _site(136, 5)),
+    Patch("shape_kreen", 0x652A4, bytes.fromhex("26807f1208"), _site(138, 5)),
+    Patch("shape_blast", 0x7CF70, bytes.fromhex("8bc833d2"), _site(139, 4)),
+    # A resistance class for a druid in a mastyrial's shape (shapeshift.CRUSHING_CLASS), as the game's own mastyrials have it in
+    # Shattered Lands: crushing weapons do nothing to it, magic ones neither. Class 8, which no creature has, took nothing from any
+    # plain weapon. Its 4000h is a bit only Prismatic Sphere's class has beside it: the routine (85052h), which has the class's word at
+    # BX, takes the bit for "whatever the weapon's magic" (850B5h, where it only works BX out again), and goes on to its compare of the
+    # two's magic (850CBh) without it. Class 16, all bits, goes without it: as it was. What doesn't crush meets no bit of class 8
+    Patch("mastyrial_class", 0x4F598, bytes.fromhex("3800"), bytes.fromhex("0840")),
+    # (mov ax,[bx+2588h] / mov dx,[bp+0Ch] / not dx / and ax,dx / test ah,40h / jnz 850FEh / jmp 850CBh: a hit of every kind at once, FFFFh, gets through)
+    Patch("resist_class_magic", 0x850B5, bytes.fromhex("8b46fe6bc0318b1ec91903d8268a470fb400"),
+          bytes.fromhex("8b8788258b560cf7d223c2f6c4407539eb04")),
+    Patch("resist_class_16", 0x4F5A8, bytes.fromhex("ffff"), bytes.fromhex("ffbf")),
+    Patch("shape_poison", 0x873A7, bytes.fromhex("8bf081fe1f01"), _site(137, 6)),
     # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
     # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)
     Patch("trip", 0x71043, bytes.fromhex("8b4606a30c14"), _site(132, 6)),
@@ -1214,6 +1233,7 @@ PATCHES: Tuple[Patch, ...] = (
     # map with the pointer for talking (630F0h, SL's 5ECD0h), "mov si,[bp+6]" (the thing clicked on)
     Patch("pp_show", 0x97AF4, bytes.fromhex("833e1c9c00"), _site(180, 5)),
     Patch("pp_click", 0x97623, bytes.fromhex("803e769d00"), _site(181, 5)),
+    Patch("pp_turn", 0x97661, bytes.fromhex("26833e190000"), _site(181, 6)),  # (in a fight the button ends the turn: PP_TURN)
     Patch("pp_lit", 0x9767B, bytes.fromhex("a1779d"), _site(182, 3)),
     Patch("pp_arm", 0x97699, bytes.fromhex("6668ffff3201"), _site(183, 6)),
     Patch("pp_text_hover", 0x975CB, bytes.fromhex("1e68082d"), _site(184, 4)),
@@ -1497,6 +1517,7 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.save_exit_mark(0x7DAA0, 0x7DF1B, 0x7DFF9, bytes.fromhex("9a20001006"), 0x7DDCE,
                               bytes.fromhex("a27c62")),
     Patch("save_page_open", 0x7D691, bytes.fromhex("83c404"), _site(216, 3)),
+    Patch("load_pick", 0x7E0F8, bytes.fromhex("8b7606"), _site(216, 3)),  # (a row shown as chosen: LOAD in use or not)
     Patch("greq_save", 0x7D8A1, bytes.fromhex("8bc640"), _site(239, 3)),
     Patch("greq_save_2", 0x7D8BA, bytes.fromhex("8bc640"), _site(239, 3)),
     # S on a shop's screen sells the member's plain gear (DSCLOG's SELL_KEY, SHOP_LOOP; sell.py): the test of
@@ -1611,7 +1632,6 @@ PATCHES: Tuple[Patch, ...] = (
     # too, gamepatch's "ms_spend") and marks it spent
     Patch("ms_setup", 0x92EA7, bytes.fromhex("8b7606"), _site(MS_SETUP_SITE, 3)),
     Patch("ms_spend", 0x7A846, bytes.fromhex("803e7562ff"), _site(MS_SPEND_SITE, 5)),
-    Patch("wander_dmg", 0x85178, bytes.fromhex("857e0c"), _site(WANDER_DMG_SITE, 3)),
     # Waters of Life as Shattered Lands' Water of Life and the manual have it: the creature's wounds pass to the
     # caster, who keeps 5 hit points (the sequel's simply heals: it takes poison off and runs Heal's code). The
     # spell switch (656D0h: 81 numbers at the module's CS:28C1h, their handlers 0A2h on) sends 215 to its own
@@ -1745,6 +1765,24 @@ PATCHES: Tuple[Patch, ...] = (
     # DSCLOG2's BERSERK_ADD (site 245: the side kept) and BERSERK_END (site 246: Controlled's case, the side back)
     Patch("berserk_add", 0x822A1, bytes.fromhex("e9ea03"), _site(245, 3)),
     Patch("berserk_end", 0x827D6, bytes.fromhex("e98002"), _site(246, 3)),
+    # A fight whose only foe left is one of the party, charmed (SL's fight_over_charmed): the sequel's test for whether
+    # a fight goes on (5DC24h) goes through everybody whose side has a foe standing (5B278h) and lists the living
+    # creatures of the sides hostile to it, near and in sight (5A920h). A member under Controlled has its caster's
+    # side, one of 7-11, so the fight went on against it. Now a member on another side than the party's (0) looks
+    # for nobody, nor does a dead foe or ally, and one of those listed must be no member (4 or more) or a member on
+    # the party's side. The middle of the loop written again, shorter: the same table of hostile sides, the search
+    # after it; the NOPs are never reached
+    Patch("fight_over_charmed", 0x5DCD5, bytes.fromhex(
+              "ff46fc8a46fbb4000bc07403e9d1006a018d86f8fe506a188bc76bc0318b1ec91903d8b80100d3e0a9800f7405b87100eb02"
+              "33c0508bc76bc031c41ec91903d8268a4f15b80100d3e0a9580c7405b88401eb0233c05a0bd0528bc76bc031c41ec91903d8"
+              "268a4f15b80100d3e0a964097405b80806eb0233c05a0bd0528bc76bc031c41ec91903d826807f15007505b8800feb0233c0"
+              "5a0bd0528bc76bc031c41ec91903d826807f150b750433c0eb03b800085a0bd0528bde6bdb258b87c767c1e804508bde6bdb"
+              "258b87c567c1e804500ee876cb83c40c0bc07e04c646fb01"),
+          bytes.fromhex(
+              "ff46fc83fe047d0408c9eb0926807f140318c0fec00f85c700807efb000f85bf006a018d86f8fe506a18bb0100d3e331d2f7c3"
+              "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
+              "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
+              "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
     # The Effects screen's line under the pointer named with the effect's charges (SL's EF_CHARGES, its fix with
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
@@ -2261,6 +2299,7 @@ KIT_PAGES = "kit_pages"  # (resources_fixed's name for the kit pages, a SKIP's t
 ROLL_BUTTONS = "roll_buttons"  # (... for STORE and RECALL on the creation screen: rollstore.rav_chunks)
 WEAPON_WINDOW = "weapon_window"  # (... for the weapon window: weaponpages.rav_chunks)
 PICK_BUTTON_ICON = "pick_icon"  # (... for the Pick Pockets button's purse: icons.rav_pick_icon)
+SHAPE_BUTTON_ICONS = "shape_icons"  # (... for the Shapeshift button: druidicons.drawn)
 PICK_POINTER = "pick_pointer"  # (... for the pointer while a pick is armed: icons.pick_pointer)
 MOD_SOUNDS = "mod_sounds"  # (... for the hiding's and the purse's sounds: sounds.rav_chunks)
 INVENTORY_ART = "inventory_art"  # (... for the class pictures on the inventory: inventoryart.rav_chunks)
@@ -2277,7 +2316,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import addlist, art, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2294,6 +2333,10 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
+
+    def shape_icons(chunks):  # (a druid's paw and its own shape, from the same)
+        earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
+        return {key: art.plnr_frames([rows]) for key, rows in druidicons.drawn(earth, druidicons.WAKE_OF_THE_RAVAGER).items()}
 
     def pick_pointer(chunks):  # (the boxed face with a purse in its window, from the face the copy shows)
         look = icons.decode(chunks[("ICON", icons.RAV_LOOK_POINTER)])
@@ -2333,6 +2376,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (ravfigures.SKIP, ravfigures.resource_chunks, (ravfigures.FigureError, gff.GffError, struct.error)),
         # (a thief's purse on the USE screen: DSCLOG2's PICK POCKETS, sites 180-186; no earth Turn Undead: no icon)
         (PICK_BUTTON_ICON, pick_icon, (KeyError, ValueError, IndexError, struct.error)),
+        (SHAPE_BUTTON_ICONS, shape_icons, plain),
         # (the hiding's and the purse's sounds: DSCLOG2's PLAY_SOUND plays them, BVOC 239 and 240)
         (MOD_SOUNDS, sounds.rav_chunks, plain),
         # (DSCLOG2's INV_FIGURE and INV_LOAD read them: sites 251, 252; no SL folder: the sequel's own figures)
@@ -2922,6 +2966,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
                   funnel: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   pictures: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   glows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
+                  beasts: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   given: Optional[Callable[[gff.Chunks], gff.Chunks]] = None) -> Tuple[bytes, List[str]]:
     """OBJEX.GFF's bytes with the sequel's item types weighed (RAV_WEIGHTS, unless "weights" is in SKIP), the
     double spear's range 1 (RAV_RANGES, unless "melee_range" is), the club's, bow's and sling's material
@@ -2939,9 +2984,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     outfits (PARTY(the sequel's chunks): ravdress.copy_chunks) unless ravdress.SKIP is; and the item pictures
     made to match Shattered Lands' (PICTURES(the sequel's chunks): ravicons', its redraws alone without it)
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
-    ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
+    ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
+    beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, elvenevenings, icons, itemart, ravitems, ravscripts, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -3088,6 +3134,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(elvenevenings.SKIP)
+    if beasts and beastforms.SKIP not in skip:
+        made = beasts({**chunks, **new})
+        if made:
+            new.update(made)
+            done.append(beastforms.SKIP)
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
@@ -3210,7 +3261,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     SL_DIR (Shattered Lands' folder: their pictures are its), the mod's new items (ravgear; the new spells'
     spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
     (ravgear.HANDED), written to DEST unless already so."""
-    from . import ravgear
+    from . import beastforms, ravgear
     added = read_added(os.path.dirname(dest))
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
@@ -3248,7 +3299,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
                 return {}
     return _write_copy(game_dir, OBJECTS_FILE, dest,
                        lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
-                                                  glows, given),
+                                                  glows, lambda c: beastforms.from_files(c, sl_dir), given),
                        skip)
 
 

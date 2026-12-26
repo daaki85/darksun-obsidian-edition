@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import __main__ as cli, bothgames, launch, oldrecompiled, ravager, wotrart
 from test_core import build_gff
+import whole_copies
 
 
 class BothGamesTests(unittest.TestCase):
@@ -38,12 +39,14 @@ class BothGamesTests(unittest.TestCase):
 
     def sl(self, *parts: str) -> str:
         """Shattered Lands with no DOSBOX folder, as Steam or the original disc may leave it."""
-        return self.files(os.path.join(self.root, *parts), {"DSUN.EXE": b"MZ", "SEGOBJEX.GFF": b"GFFI"})
+        return self.files(os.path.join(self.root, *parts), {
+            "DSUN.EXE": b"MZ", "RESOURCE.GFF": whole_copies.archive(), "SEGOBJEX.GFF": whole_copies.archive()})
 
     def wotr(self, *parts: str, size: int = ravager.WOTR_SIZE) -> str:
         number, name = wotrart.HEAL_SPIN
         return self.files(os.path.join(self.root, *parts), {
-            "DSUN.EXE": bytes(size), "RESOURCE.GFF": build_gff({("SPIN", number): name + b"  Cures..."})})
+            "DSUN.EXE": bytes(size), "OBJEX.GFF": whole_copies.archive(),
+            "RESOURCE.GFF": build_gff({("SPIN", number): name + b"  Cures..."})})
 
     def go_on(self, game_dir, answer=None, chosen=(), retry=False):
         """go_on() with ANSWER to its question, CHOSEN the folders picked one after another: what it gives, the
@@ -129,6 +132,46 @@ class BothGamesTests(unittest.TestCase):
         self.assertEqual(self.go_on(sl), (True, None, []))
         self.assertEqual(self.go_on(wotr), (True, None, []))
         self.assertEqual(self.settings()["game_dir"], sl)
+
+    def test_part_of_a_game_is_not_the_game(self):
+        """The rest moved away, whichever file is left out: asked for, and refused when chosen (darksun-recompiled #387)."""
+        sl, wotr = self.sl("sl", "Dark Sun"), self.wotr("wotr", "Dark Sun 2")
+        for game, folder, played in ((bothgames.WOTR, wotr, sl), (bothgames.SL, sl, wotr)):
+            launch.save_settings({bothgames.SETTINGS[game]: folder})
+            self.assertEqual(self.go_on(played), (True, None, []))
+            for name in bothgames.FILES[game]:
+                with self.subTest(game=game, without=name):
+                    os.rename(os.path.join(folder, name), os.path.join(self.root, "aside"))
+                    with mock.patch.dict(os.environ, {bothgames.OTHER_ENV: folder}):  # (nor when Recompiled names it)
+                        started, question, wrong = self.go_on(played, True, [folder], retry=False)
+                    self.assertFalse(started)
+                    self.assertIn(f"can't find {bothgames.NAMES[game]}", question)
+                    self.assertIn(f"{bothgames.NAMES[game]} isn't in {folder}.", wrong[0])
+                    os.rename(os.path.join(self.root, "aside"), os.path.join(folder, name))
+
+    def test_what_counts_as_a_whole_copy(self):
+        """The cases Dark Sun Recompiled is tested on too, where the same answers are needed (whole_copies.py)."""
+        for game in (bothgames.SL, bothgames.WOTR):
+            for number, (what, change, counts) in enumerate(whole_copies.CASES):
+                with self.subTest(game=game, folder=what):
+                    folder = whole_copies.lay(os.path.join(self.root, f"{game}-{number}"), game == bothgames.WOTR, change)
+                    self.assertIs(bothgames.whole(game, folder), counts)
+                    self.assertFalse(bothgames.whole(bothgames.SL if game == bothgames.WOTR else bothgames.WOTR, folder))
+
+    def test_a_whole_copy_beats_part_of_one(self):
+        """The folder remembered holds what a move left behind; the game is in a usual place."""
+        sl, wotr = self.sl("sl", "Dark Sun"), self.wotr("wotr", "Dark Sun 2")
+        old = self.wotr("old", "Ravager")
+        os.remove(os.path.join(old, "OBJEX.GFF"))
+        launch.save_settings({wotrart.SETTING: old})
+        with mock.patch.object(wotrart, "_gog_folders", return_value=[wotr]):
+            self.assertEqual(self.go_on(sl), (True, None, []))
+        self.assertEqual(self.settings(), {wotrart.SETTING: wotr})
+        old = self.files(os.path.join(self.root, "older"), {"DSUN.EXE": b"MZ"})
+        launch.save_settings({"game_dir": old})
+        with mock.patch.object(launch, "candidate_dirs", return_value=[old, sl]):
+            self.assertEqual(self.go_on(wotr), (True, None, []))
+        self.assertEqual(self.settings(), {"game_dir": sl})
 
     def test_the_folder_dark_sun_recompiled_knows(self):
         sl, wotr = self.sl("games", "Dark Sun"), self.wotr("elsewhere", "Ravager")

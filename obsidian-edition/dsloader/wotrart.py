@@ -192,8 +192,15 @@ def forget_searches() -> None:
     _FOUND.clear()
 
 
+def places(sl_dir: Optional[str], first: Optional[str] = None) -> Iterator[str]:
+    """Where the sequel is looked for, in order: FIRST (else the folder chosen on the Options tab), beside Shattered
+    Lands' SL_DIR, then GOG's and Steam's usual places."""
+    first = first or _chosen()
+    return itertools.chain([first] if first else [], folders_beside(sl_dir), _gog_folders())
+
+
 def _search(sl_dir: Optional[str], first: Optional[str]) -> Optional[str]:
-    for folder in itertools.chain([first] if first else [], folders_beside(sl_dir), _gog_folders()):
+    for folder in places(sl_dir, first):
         path = resources_in(folder)
         if path:
             return path

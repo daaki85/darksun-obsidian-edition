@@ -15,9 +15,12 @@ own DOSBox-X instead, with a configuration of its own written whole (nothing of 
 and follows the game through DOSBox-X's memory file.
 """
 
+import contextlib
 import glob
 import json
 import os
+import re
+import stat
 import string
 import struct
 import subprocess
@@ -653,11 +656,6 @@ def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False)
 _SEARCHED: Dict[str, Optional[str]] = {}  # (find_game_dir's search of the drives, kept for the run)
 
 
-def forget_searches() -> None:
-    """Search the drives again the next time: the game may have been installed since."""
-    _SEARCHED.clear()
-
-
 def sl_files_dir() -> Optional[str]:
     """Shattered Lands' folder for its files, which Wake of the Ravager takes pictures from: any copy of it, one
     with no DOSBOX folder too (Steam's, the original disc's), so not only one that DOSBox can start here."""
@@ -937,7 +935,13 @@ def left_out_line() -> Optional[str]:
     """A line for the player on what LEFT_OUT holds, or None if nothing was left out."""
     if not LEFT_OUT:
         return None
-    return ("Started without " + "; ".join(LEFT_OUT) + ". The game runs on its own files there, and a save "
+    # (one damaged file of the game's leaves out every map that needs it, 19 with a reason each: more than a box can show)
+    maps = [m.groups() for m in (re.fullmatch(r"the area in (\S+)\.json \((.*)\)", part, re.S) for part in LEFT_OUT) if m]
+    parts = LEFT_OUT
+    if len(maps) > 2:
+        parts = [part for part in LEFT_OUT if not part.startswith("the area in ")]
+        parts.append(f"{len(maps)} of the new maps ({maps[0][0]}: {maps[0][1]}; also {', '.join(name for name, _ in maps[1:])})")
+    return ("Started without " + "; ".join(parts) + ". The game runs on its own files there, and a save "
             "made with them may not load: start the game again once the cause is put right.")
 
 
@@ -1320,17 +1324,33 @@ def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[]
     """The lock file PATH held by this process: its descriptor, or None in a folder that can't be written (no lock
     to be had, and none kept from the player). Raises BUSY() if another process holds it; where the system can't
     lock the file, HOLDER_RUNS says whether the one it names still does. A file that is only read-only (another
-    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said."""
-    renewed = False
+    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said. One
+    that can't be opened at all where the saves can be changed may be in use: GameBusy too, with what to do (#1704)."""
+    renewed, no_link, tries = False, getattr(os, "O_NOFOLLOW", 0), 0
     while True:
         only_read = False
         try:
-            fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+            fd = os.open(path, os.O_RDWR | os.O_CREAT | no_link, 0o644)
+            if os.name != "nt" and os.fstat(fd).st_mode & 0o444 != 0o444:
+                with contextlib.suppress(OSError):
+                    os.fchmod(fd, 0o644)  # (another account's Loader must see it held, whatever this one's umask)
         except OSError:
             try:
-                fd, only_read = os.open(path, os.O_RDONLY), True
+                fd, only_read = os.open(path, os.O_RDONLY | no_link), True
             except OSError:
-                return None
+                there = _plain_file(path)
+                if not _can_change(os.path.dirname(path) or "."):
+                    return None
+                if tries == 10:  # (Windows: one being deleted as another Loader ends opens for nobody a moment)
+                    if there:
+                        raise GameBusy(unreadable_lock_line(path)) from None
+                    return None
+                if there and not tries:
+                    with contextlib.suppress(OSError):
+                        os.chmod(path, 0o644)
+                tries += 1
+                time.sleep(LOCK_WAIT)
+                continue
         taken = _lock_file(fd)
         if taken is False or taken is None and holder_runs():
             os.close(fd)
@@ -1348,6 +1368,43 @@ def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[]
             _writable_lock(fd, path)
             continue  # (as any other now, or held as it is; whoever takes it first has it)
         return fd
+
+
+LOCK_WAIT = 0.05  # (seconds between tries at a lock file that can't be opened)
+
+
+def unreadable_lock_line(path: str) -> str:
+    return (f"Another Loader may be running: its lock file, {path}, can't be read. Two at once would write over each "
+            "other's saves. If no other Loader and no game is open, delete that file, then start the game again.")
+
+
+def _plain_file(path: str) -> bool:
+    try:
+        return stat.S_ISREG(os.lstat(path).st_mode)
+    except OSError:
+        return False
+
+
+def _can_change(folder: str) -> bool:
+    """Whether this account can write in FOLDER, or over a save there."""
+    try:
+        fd, name = temporary_beside(os.path.join(folder, "write"))
+        os.close(fd)
+        os.remove(name)
+        return True
+    except OSError:
+        pass
+    try:
+        names = [n for n in os.listdir(folder) if n.lower().endswith(".sav") or n.lower() == "charsave.gff"]
+    except OSError:
+        return False
+    for name in names:
+        try:
+            os.close(os.open(os.path.join(folder, name), os.O_RDWR))
+            return True
+        except OSError:
+            continue
+    return False
 
 
 def _writable_lock(fd: int, path: str) -> None:
@@ -1976,7 +2033,8 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
             raise GameBusy(game_running_line(running))
-        folderlock.hold(game_dir, what)
+        # (DOSBox plays from the game's folder even where the saves have one of their own)
+        folderlock.hold(game_dir, what, recompiled_now(settings) is None)
         from . import areatest
         RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
         if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)

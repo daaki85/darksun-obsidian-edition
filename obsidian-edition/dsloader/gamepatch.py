@@ -147,7 +147,6 @@ NS_WALL = NS_IMAGE + 20  # (the computer's cast: a wall across the line of fire)
 SHOP_SHINE = NS_IMAGE + 21  # (the wait for an event: a shop's magic items' shine turned, as on the map)
 SHOP_LOOP = NS_IMAGE + 22  # (... and a shop's own event loop)
 DET_ITEM = NS_IMAGE + 23  # (Detonate's blast on an item: the check recorded for the dice log)
-WANDER_DMG = NS_IMAGE + 24  # (a spell's damage: a Wanderer guarded from fire and cold, halving it)
 REQ_SITE = NS_IMAGE + 25  # (a script's REQUEST: recorded for the dice log)
 AIM_SITE = NS_IMAGE + 26  # (a spell cast with a click, refused: why, recorded for the dice log)
 AMULET_SITE = NS_IMAGE + 27  # (a creature's magic resistance: the Amulet of Magic Resistance's 15% added)
@@ -308,6 +307,9 @@ TRIP_SITE = NS_IMAGE + 160  # (the party's way to another area: its hours, DSCLO
 LIST_CARD_SITE = NS_IMAGE + 161  # (the ADD list's card of the chosen character, addlist.py: DSCLOG's LIST_CARD)
 DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
+SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165, NS_IMAGE + 166  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
+SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
+LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
@@ -876,7 +878,10 @@ PATCHES = (
     Patch("kreen_bite_race", 0x7A6BA, bytes.fromhex("c45ef226837f1600751c8b46f86bc047c41e611603d8268a47189889"
                                                      "46fc3d08007403"),
           bytes.fromhex("c45ef226837f16009c8b46f86bc047c41e611601c3268a47188846fc9d75073c087403")),
-    Patch("kreen_bite_test", 0x7A7A5, bytes((0x83,)), bytes((0x80,))),
+    # (SHAPE_KREEN's test of the byte: a druid in a beast's shape bites as the beast, shapeshift.py)
+    Patch("kreen_bite_test", 0x7A7A5, bytes.fromhex("837efc08"), _site(SHAPE_KREEN_SITE, 4)),
+    # (SHAPE_BLAST: Detonate finds nothing to break on a druid in a beast's shape, its pack included)
+    Patch("shape_blast", 0x7AB0B, bytes.fromhex("8bc833d2"), _site(SHAPE_BLAST_SITE, 4)),
     # ... a spell's area laid out piece by piece (7586Ah: Grease, Web, the clouds and fogs, Entangle, the walls,
     # Insect Plague, Quicksand and the like) skips a square that bars the way, but meant to let one through
     # when what bars it is a figure: its test asked whether the walk map's figure bit (20h, 1983Bh's answer)
@@ -957,6 +962,19 @@ PATCHES = (
     # give the driver): the music is back at its setting. The segment word before it (a fixup) stays put
     # (found by the Preserver Engine)
     Patch("fight_music_volume", 0x5729D, bytes.fromhex("26a0ae02b40005f1ff"), bytes.fromhex("a02e23b400909090" "90")),
+    # ... and a fight whose only foe left is one of the party, charmed: the game's test for whether a fight goes on
+    # (594DFh, at each turn's end and each round's start) looks round everybody on the party's side for a living
+    # creature on the foes' within 24 squares and in sight (56CC0h, which lists them: distance, thing), and a member
+    # under Domination or a charm stands on the foes'. So with the judge and his guards dead the party fought its
+    # own thief until the power ran out (a charm with no end: until one of them fell), and Computer Control killed
+    # her (seen in DOSBox, 2026-12-26). Now one of the things listed must be no member (4 or more), else the fight
+    # is over, and its end takes the charm off. The loop's middle written again, shorter, to make room for the search
+    Patch("fight_over_charmed", 0x59537, bytes.fromhex(
+              "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
+              "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
+          bytes.fromhex(
+              "83fe047d0826807f1c037d0147837efc0075436a018d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
@@ -1171,6 +1189,14 @@ PATCHES = (
     # the Styr's breath (185: the same cone, target choice and save for half) with a green flash (8010), acid's splash
     # (8200) and sound (50h), picture 2Bh, acid (40h) and 2d10; the picture's entry is the fire breath's (28h), keyed
     # to 193, its object the green one.
+    # A druid in a wyvern's shape (shapeshift.WYVERN_KIND): kind 2, which no creature has, with the wyverns' deadly sting (bit 15)
+    # and not what their flying gives them, spells on the ground passing them by (bit 1); its class, all of whose damage counts
+    Patch("wyvern_shape", _kind(2), struct.pack("<I", 0), struct.pack("<I", 1 << 15)),
+    Patch("wyvern_shape_class", KINDS_FILE + 0xA8 + 2, bytes((2,)), bytes((0,))),
+    # ... and in a mastyrial's (MASTYRIAL_KIND): kind 10, which no creature has either, with the mastyrials' sting (bit 14) and their class
+    # (3: nothing from crushing weapons), but not their healing (bit 17: 3 HP twice a round), which the Loader gives once a round
+    Patch("mastyrial_shape", _kind(10), struct.pack("<I", 0x10080020), struct.pack("<I", 1 << 14)),
+    Patch("mastyrial_shape_class", KINDS_FILE + 0xA8 + 10, bytes((2,)), bytes((3,))),
     Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
     Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
     Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,
@@ -1308,9 +1334,6 @@ PATCHES = (
     # Detonate's blast on an item (7AAEBh) left nothing in the dice log: "mov dx,0Fh / sub dx,ax",
     # the number its d20 must be under (DSCLOG's DET_ITEM: the check recorded, the game's rule kept)
     Patch("detonate_item", 0x7AB95, bytes.fromhex("ba0f002bd0"), _site(DET_ITEM, 5)),
-    # ... and the kinds of a spell's damage a creature is guarded from, which halves a spell all of
-    # those kinds (DSCLOG's WANDER_DMG: a Wanderer's fire and cold, as Resist Fire and Resist Cold)
-    Patch("wanderer_damage", 0x7B56F, bytes.fromhex("857e0c"), _site(WANDER_DMG, 3)),
     # Dual-classing (the Loader's rule "dual_class", RULE_DUAL_CLASS; each site does the game's compare
     # with it off: DSCLOG's DUAL_LEVEL, DUAL_PRIMES): the level DUAL needs, "cmp byte [es:bx+24h],2" in
     # the two portrait menus (70CE4h, 70F03h) and the DUAL window's class test (86F58h), 3 with the
@@ -1349,6 +1372,16 @@ PATCHES = (
       for at in ATTACK_OVER_SITES),
     # (the fire hurts the body as well, and the game gave the kill's experience again each time: DSCLOG's DEAD_LISTED)
     Patch("dead_listed", 0x586E4, bytes.fromhex("26807f1c02"), _site(DEAD_LISTED_SITE, 5)),
+    # the druid's Shapeshift (shapeshift.py)
+    Patch("shape_hit_use", 0x892F3, bytes.fromhex("2680bfaf0000"), _site(SHAPE_HIT_SITE, 6)),
+    Patch("shape_hit_bar", 0x55BD0, bytes.fromhex("2680bfaf0000"), _site(SHAPE_HIT_SITE, 6)),
+    Patch("shape_item", 0x8B689, bytes.fromhex("980bc0"), _site(SHAPE_ITEM_SITE, 3)),
+    Patch("shape_put", 0x6EF7E, bytes.fromhex("26837f1000"), _site(SHAPE_PUT_SITE, 5)),
+    Patch("shape_over", 0x572AD, bytes.fromhex("be0f27"), _site(SHAPE_OVER_SITE, 3)),
+    # ... and as the party leaves an area with the fight on (69487h), before the game numbers its items anew: the two words
+    # it clears first (bp-4, bp-6) cleared as one
+    Patch("shape_leave", 0x6948F, bytes.fromhex("c746fc0000c746fa0000"),
+          _site(SHAPE_OVER_SITE, 3) + bytes.fromhex("6633c0668946fa")),
     Patch("scroll_use", 0x6D3B9, bytes.fromhex("26854710"), _site(SCROLL_USE, 4)),
     Patch("box_said", 0x8B815, bytes.fromhex("83c404"), _site(BOX_SAID, 3)),
     Patch("line_said_6E125", 0x6E125, bytes.fromhex("83c40a"), _site(LINE_SAID, 3)),
@@ -1495,6 +1528,8 @@ PATCHES = (
     # the pointer for talking, "mov si,[bp+6]" (the thing clicked on)
     Patch("pp_show", 0x89979, bytes.fromhex("833e829b00"), _site(PP_SHOW, 5)),
     Patch("pp_click", 0x8959B, bytes.fromhex("833edc9c00"), _site(PP_CLICK, 5)),
+    # (... and a few instructions on, "cmp word es:[19h],0": in a fight the button ends the turn, Shapeshift's its own way)
+    Patch("pp_turn", 0x895D8, bytes.fromhex("26833e190000"), _site(PP_CLICK, 6)),
     Patch("pp_lit", 0x895F2, bytes.fromhex("a1de9c"), _site(PP_LIT, 3)),
     # ... and its name under the screen ("push ds / push 3262h", "TURN UNDEAD"), as the pointer is
     # on it and on a right click, and the description of its spell on the right click
@@ -1595,6 +1630,9 @@ PATCHES = (
     # ... and where a click on a button it doesn't know goes to its end: jmp (DSCLOG: PAGE 1 to
     # PAGE 4 and QUICK, savepages.py)
     Patch("save_click", 0x74B9F, bytes.fromhex("e94302"), _interrupt(VEC_SAVE_CLICK, 3)),
+    # The routine that shows a row as chosen ("mov si,[bp+6]"; a click, Up and Down call it): LOAD in use or not
+    # for that row, as when the window is drawn (an empty first row left LOAD out of use on every other)
+    Patch("load_pick", 0x74ED1, bytes.fromhex("8b7606"), _site(LOAD_SITE, 3)),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),

@@ -167,8 +167,8 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
 4. If you unpacked GOG's installer with `innoextract`, copy the starting files into the folder that
    holds `DSUN.EXE`. In that folder: `cp -n __support/save/* .` (Wake of the Ravager's the same).
 5. In the mod's folder, start the Loader: `python3 -m dsloader view`.
-6. **Before the first Play**, open the Options tab's **DOSBox** section, press **Choose the DOSBox-X
-   program...** and pick yours. The line under the engine must name it.
+6. **Before the first Play**, open the Options tab's **What runs the game** section, press **Choose the
+   DOSBox-X program...** and pick yours. The line under the engine must name it.
 7. Press **Play Shattered Lands**. The Loader has no usual places to look in on Linux, so the first time
    it asks for the folder that holds `DSUN.EXE`, and then for Wake of the Ravager's unless that is beside it.
 
@@ -308,7 +308,7 @@ window, and are remembered. A folder can follow `--ravager`: the sequel's, when 
 The game needs an emulator of an old PC. The mod runs it in [DOSBox-X](https://dosbox-x.com) whenever
 there is one, and in the DOSBox 0.74 of GOG's release otherwise. The Windows download comes with
 DOSBox-X; on Linux and macOS you install it yourself (2025.01.01 or later). Choose between them in the Options tab's
-**DOSBox** section, from the next start.
+**What runs the game** section, from the next start.
 
 [DOSBox-X or GOG's DOSBox](ENGINES.md), a page of its own, has the rest: [which engine
 starts](ENGINES.md#which-engine-starts), [why DOSBox-X](ENGINES.md#why-dosbox-x), [what
@@ -326,7 +326,7 @@ and [back up your saves](#files-backups-and-recovery).
 
 To use it, unzip `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
 folder, the one with `Start Obsidian Edition.bat`. From then on **Play** starts it instead of DOSBox,
-unless you choose an engine in the **DOSBox** section. The first start builds the game from your own
+unless you choose another in the **What runs the game** section. The first start builds the game from your own
 copy, a few minutes. From 0.3.0 its download also brings a copy of the mod, so you can play
 from that download alone ([how](RECOMPILED.md#the-program-and-the-mod)).
 
@@ -371,12 +371,12 @@ What the mod writes, and where (in the games' own folders only the two last rows
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](LOADER.md#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
-| `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps the saves made after a test that was cut short |
+| `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps the saves made after a test that was cut short, and `from-before` the ones from before it, by name, if another copy of the game is where the tested one was |
 | `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off |
 | `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
 | `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. One file is yours: `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across ([updating](#updating)) |
 | `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
-| the game folder (and its `cloud_saves`, if it has one) | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF`, where the Loader sets the sound effects' starting volume at each start, a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled (a volume you chose in the game stays), and sets a music volume above the game's own 100 back to 100 (an earlier version of the Loader left 159 there, which played as 100 but spoiled the game's music bar); and in the game folder itself, only if you made maps of your own, `sl-area-numbers.json`: the numbers your saves know those maps' people and things by. Keep it there: a new version of the Loader reads it; and, while the Loader runs or follows the game, `obsidian-edition.lock`, which tells a Loader from another folder to leave the game alone (Wake of the Ravager's folder too; one left behind does nothing and can go); and, only while an area editor's test runs or its saves wait to be put back, `obsidian-edition.area-test`, by which the Loader knows the folder again if you move it |
+| the game folder (and its `cloud_saves`, if it has one) | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF`, where the Loader sets the sound effects' starting volume at each start, a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled (a volume you chose in the game stays), and sets a music volume above the game's own 100 back to 100 (an earlier version of the Loader left 159 there, which played as 100 but spoiled the game's music bar); and in the game folder itself, only if you made maps of your own, `sl-area-numbers.json`: the numbers your saves know those maps' people and things by. Keep it there: a new version of the Loader reads it; and, while the Loader runs or follows the game, `obsidian-edition.lock`, which tells a Loader from another folder to leave the game alone (Wake of the Ravager's folder too; one left behind does nothing and can go); and, only while an area editor's test runs or its saves wait to be put back, a small file whose name starts with `obsidian-edition.area-test-`, by which the Loader knows the folder again if you move it |
 | Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`, where the sound effects' starting volume is set to full, a volume you chose staying; the same in a `CHARSAVE.GFF` in its `cloud_saves`, with no copy kept), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK` from the first party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)); `cloud-saves.json`, which saves were copied here from `cloud_saves`; and, for your own maps, `wotr-area-numbers.json`, as Shattered Lands' above |
 
 Page 1's saves (`SAVE*`) and `CHARSAVE.GFF` of Shattered Lands load in the original game as long as they
@@ -560,8 +560,8 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   it, and if it gets low with the map up, the dice log warns you: save and
   restart the game soon, as a fresh start has all of it back.
 - **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't
-  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's **DOSBox**
-  section and tell us what happened.
+  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's
+  **What runs the game** section and tell us what happened.
 
 ### Crash, freeze and item reports
 

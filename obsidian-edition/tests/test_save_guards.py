@@ -117,7 +117,9 @@ class Recovery(Folders):
             with self.subTest(when=when):
                 for name in ("SAVE01.SAV", "SAVE02.SAV"):
                     (game / name).write_bytes(b"the test's")
-                self.keep([game], [(game / "SAVE01.SAV", b"one", when), (game / "SAVE02.SAV", b"two", 5 * 10 ** 9)])
+                (game / f"{areatest.MARK}-{'a' * 8}").write_text("a" * 32)
+                self.keep([game], [(game / "SAVE01.SAV", b"one", when), (game / "SAVE02.SAV", b"two", 5 * 10 ** 9)],
+                          mark="a" * 32, marked=[str(game)])
                 self.assertIn("are back", areatest.recover())
                 self.assertEqual([(game / n).read_bytes() for n in ("SAVE01.SAV", "SAVE02.SAV")], [b"one", b"two"])
                 self.assertEqual((game / "SAVE02.SAV").stat().st_mtime, 5)
@@ -197,10 +199,88 @@ class Recovery(Folders):
         (self.root / "unplugged").rename(game)
         self.back(game)
 
+    def test_another_game_where_the_tested_one_was(self):
+        """The drive letter another disk's now, or the game installed again (#1703): its campaign is left alone, the
+        kept saves can be found by their names, and the tested game gets them back when it is there again."""
+        game = self.game()
+        self.cut_short(game)
+        game.rename(self.root / "unplugged")
+        other, campaign = self.game(), {"SAVE01.SAV": b"different", "SAVE02.SAV": b"mine too", "SAVE04.SAV": b"unique"}
+        for name, data in campaign.items():
+            (other / name).write_bytes(data)
+        self.found["sl"] = str(other)
+        for _ in range(2):  # (every start until then)
+            said = areatest.recover()
+            self.assertIn("couldn't be put back", said)
+            self.assertIn(str(areatest.KEPT / areatest.BEFORE), said)
+            self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([other])}, campaign)
+            self.assertTrue(areatest.pending())
+        self.assertEqual({p.name: p.read_bytes() for p in (areatest.KEPT / areatest.BEFORE / game.name).iterdir()},
+                         {"SAVE01.SAV": b"mine", "SAVE02.SAV": b"mine too", "CHARSAVE.GFF": b"party"})
+        self.found["sl"] = str(self.root / "unplugged")  # (at another letter now)
+        self.back(self.root / "unplugged")
+        self.assertFalse((areatest.KEPT / areatest.BEFORE).exists())
+        self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([other])}, campaign)
+
+    def test_a_folder_that_could_not_take_the_mark(self):
+        """Read-only as the test ran, so its saves can't have changed: other ones there are another game's."""
+        game = self.game()
+        real = gff.write_atomic
+
+        def refused(path, data):
+            if areatest.MARK in path:
+                raise PermissionError(13, "read-only", path)
+            real(path, data)
+        with mock.patch.object(gff, "write_atomic", refused):
+            self.cut_short(game)
+        self.assertIn("couldn't be put back", areatest.recover())
+        self.assertEqual((game / "SAVE01.SAV").read_bytes(), b"the test's")
+        (game / "SAVE01.SAV").write_bytes(b"mine")
+        (game / "SAVE03.SAV").unlink()
+        self.assertIn("are back", areatest.recover())
+        self.assertFalse(areatest.pending())
+
+    def test_a_list_from_before_the_marks(self):
+        """2.21.7's: the game where it was, known by a save as it was before the test; with none alike, left alone."""
+        game = self.game()
+        self.cut_short(game)
+        path = areatest.KEPT / areatest.LIST
+        listed = json.loads(path.read_text())
+        listed = {"folders": listed["folders"], "saves": [row[:2] for row in listed["saves"]]}
+        path.write_text(json.dumps(listed))
+        (game / "SAVE02.SAV").write_bytes(b"another game's")
+        self.assertIn("couldn't be put back", areatest.recover())
+        self.assertEqual((game / "SAVE02.SAV").read_bytes(), b"another game's")
+        (game / "SAVE02.SAV").write_bytes(b"mine too")
+        self.back(game)
+
+    def test_two_mod_folders_each_with_a_test_cut_short(self):
+        """The second's marks don't take the first's away."""
+        game, first = self.game(), areatest.KEPT
+        self.cut_short(game)
+        with mock.patch.object(areatest, "KEPT", self.root / "mod 2" / "area-test-saves"):
+            areatest.KEPT.parent.mkdir()
+            test = areatest.Test.__new__(areatest.Test)
+            test.game, test.saves, test.kept = "sl", None, False
+            test.keep_saves(str(game))
+            test.restore_saves()
+        self.assertEqual(areatest.KEPT, first)
+        self.back(game)
+        self.assertEqual([p.name for p in game.iterdir() if areatest.MARK in p.name], [])
+
+    def test_a_kept_save_cut_off_by_a_power_cut_is_never_put_back(self):
+        game = self.game()
+        self.cut_short(game)
+        for data in (b"", b"mimi"):
+            with self.subTest(data=data):
+                next(p for p in areatest.KEPT.glob("*.sav") if p.read_bytes() in (b"mine", b"")).write_bytes(data)
+                self.assertIn("can't be read", areatest.recover())
+                self.assertEqual((game / "SAVE01.SAV").read_bytes(), b"the test's")
+
     def test_nothing_is_left_in_the_games_folder(self):
         game = self.game()
         self.cut_short(game)
-        self.assertTrue((game / areatest.MARK).exists())
+        self.assertEqual(len([p for p in game.iterdir() if areatest.MARK in p.name]), 1)
         self.assertIn("are back", areatest.recover())
         self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", "CHARSAVE.GFF"})
         shutil.rmtree(areatest.KEPT)
@@ -279,7 +359,8 @@ def not_root():
     real = os.open
 
     def asked(path, flags, *args, **kw):
-        if flags & (os.O_RDWR | os.O_WRONLY) and os.path.exists(path) and not os.stat(path).st_mode & 0o200:
+        mode = os.stat(path).st_mode if os.path.exists(path) else 0o600
+        if flags & (os.O_RDWR | os.O_WRONLY) and not mode & 0o200 or not mode & 0o400:
             raise PermissionError(13, "Permission denied", path)
         return real(path, flags, *args, **kw)
     with mock.patch.object(os, "open", asked):
@@ -367,6 +448,96 @@ class TwoLoaderFolders(Folders):
         with not_root():
             self.goes_on()  # (and one left behind keeps nobody out)
 
+    def test_a_lock_that_cannot_be_read_keeps_a_second_loader_out(self):
+        """#1704: one this account can't open at all, in a folder whose saves it can change. It may be in use, so a
+        start is refused and says what to do; its own file is opened up again and looked into."""
+        proc = self.holder(self.folder)
+        lock = self.folder / folderlock.NAME
+        if LINKS:
+            lock.chmod(0)
+            self.addCleanup(lambda: lock.exists() and lock.chmod(0o644))
+        else:
+            subprocess.run(["icacls", str(lock), "/deny", f"{os.environ['USERNAME']}:(R,W)"], check=True, capture_output=True)
+        self.patch(launch, "LOCK_WAIT", 0.01)
+        with not_root(), mock.patch.object(os, "chmod", mock.Mock(side_effect=PermissionError(1, "not yours"))):
+            with self.assertRaises(launch.GameBusy) as caught:
+                launch.launch(str(self.folder))
+            self.assertIn(str(lock), str(caught.exception))
+            with self.assertRaises(launch.GameBusy):
+                folderlock.follow(os.getpid(), [str(self.folder)], "the Loader's window")
+        self.started.assert_not_called()
+        if LINKS:
+            with not_root(), self.assertRaisesRegex(launch.GameBusy, f"process {proc.pid}"):
+                launch.launch(str(self.folder))  # (this account's own)
+            lock.chmod(0)
+        proc.kill()
+        proc.wait()
+        if not LINKS:
+            with self.assertRaises(launch.GameBusy):  # (left behind: what the message says to do is all it takes)
+                launch.launch(str(self.folder))
+            lock.unlink()
+        with not_root():
+            self.goes_on()
+
+    def test_a_folder_all_read_only_has_no_lock_and_refuses_nobody(self):
+        lock = self.folder / folderlock.NAME
+        lock.write_text("{}")
+        no = mock.Mock(side_effect=PermissionError(13, "read-only"))
+        with mock.patch.object(os, "open", no), mock.patch.object(os, "chmod", no):
+            folderlock.hold(str(self.folder), "the Loader's window")
+        self.assertEqual(folderlock._HELD, {})
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_a_lock_that_is_a_link_is_not_followed(self):
+        mine = self.root / "mine.txt"
+        mine.write_text("mine")
+        (self.folder / folderlock.NAME).symlink_to(mine)
+        self.patch(launch, "LOCK_WAIT", 0.01)
+        folderlock.hold(str(self.folder), "the Loader's window")
+        folderlock.release()
+        self.assertEqual(mine.read_text(), "mine")
+
+    @unittest.skipUnless(LINKS, "permissions")
+    def test_another_account_can_read_the_lock(self):
+        old = os.umask(0o077)
+        try:
+            folderlock.hold(str(self.folder), "the Loader's window")
+        finally:
+            os.umask(old)
+        self.assertEqual((self.folder / folderlock.NAME).stat().st_mode & 0o777, 0o644)
+
+    def test_a_loader_still_starting_its_game_is_not_followed_round(self):
+        """Its lock names no game yet, or is read while it is being written."""
+        self.holder(self.folder)
+        with self.assertRaises(launch.GameBusy):
+            folderlock.follow(os.getpid(), [str(self.folder)], "the dicelog command")
+        mine = self.game("the other game")
+        folderlock.hold(str(mine), "the Loader's window")
+        folderlock.follow(os.getpid(), [str(self.folder), str(mine)], "the Loader's window")  # (this Loader's own game)
+        folderlock.release()
+        path = folderlock.path_for(str(self.folder))
+        whole, looks = Path(path).read_text(), []
+        real = json.load
+
+        def torn(f):
+            looks.append(1)
+            if len(looks) < 3:
+                raise ValueError("half written")
+            return real(f)
+        with mock.patch.object(json, "load", torn):
+            self.assertEqual(folderlock._read(path), json.loads(whole))
+
+    def test_dosbox_started_from_recomplauncher_plays_from_the_games_folder(self):
+        """Only Dark Sun Recompiled uses the saves' own folder: with DOSBox the game's folder is held too."""
+        self.holder(self.folder)
+        with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):
+            with mock.patch.object(launch, "recompiled_now", lambda settings: None), self.assertRaises(launch.GameBusy):
+                launch.launch(str(self.folder))
+            self.assertEqual(folderlock._HELD, {})
+            with mock.patch.object(launch, "recompiled_now", lambda settings: "dsun"):
+                launch.launch(str(self.folder))
+            launch.release_game()
+
     def test_a_read_only_lock_of_a_game_still_running(self):
         """The Loader killed with its game on, its lock read-only: refused till the game ends, and a Loader that
         follows meanwhile keeps the game's line."""
@@ -431,6 +602,7 @@ class TwoLoaderFolders(Folders):
 
     def test_the_saves_own_folder_has_the_lock(self):
         """Dark Sun Recompiled started by RecompLauncher: nothing is written in the game's folder."""
+        self.patch(launch, "recompiled_now", lambda settings: "dsun")
         with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):
             launch.launch(str(self.folder))
             self.assertEqual(set(os.listdir(self.folder)), self.files)

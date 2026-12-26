@@ -16,6 +16,7 @@ import contextlib
 import json
 import os
 import subprocess
+import time
 from typing import Dict, Iterable, List, Optional
 
 from . import ownsaves
@@ -60,12 +61,16 @@ def _runs(who: Optional[dict]) -> bool:
 
 
 def _read(path: str) -> dict:
-    try:
-        with open(path, encoding="utf-8") as f:
-            said = json.load(f)
-        return said if isinstance(said, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    for _ in range(5):
+        try:
+            with open(path, encoding="utf-8") as f:
+                said = json.load(f)
+            return said if isinstance(said, dict) else {}
+        except OSError:
+            break
+        except ValueError:  # (being written, perhaps)
+            time.sleep(0.02)
+    return {}
 
 
 def _write(path: str) -> None:
@@ -120,19 +125,22 @@ def _drop(path: str) -> None:
     launch.drop_lock(held["fd"], path, _runs(held["game"]))  # (the game still runs: its line stays for the next)
 
 
-def hold(game_dir: str, what: str) -> None:
-    """The lock of the game in GAME_DIR taken for WHAT, before a start. GameBusy if another Loader has it, or the
-    game one started still runs."""
-    path = path_for(game_dir)
-    release(but=path)
-    if path not in _HELD:
-        with contextlib.suppress(OSError):  # (a folder of the saves' own is made by the start anyway)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-        _take(path, what)
-    game = _HELD[path]["game"] if path in _HELD else None
-    if _runs(game):
-        _drop(path)
-        raise _running(path, game)
+def hold(game_dir: str, what: str, game_folder_too: bool = False) -> None:
+    """The lock of the game in GAME_DIR taken for WHAT, before a start, and its own folder's besides
+    (GAME_FOLDER_TOO). GameBusy if another Loader has one, or the game one started still runs."""
+    paths = [path_for(game_dir)]
+    if game_folder_too and _lock_in(game_dir) not in paths:
+        paths.append(_lock_in(game_dir))
+    release(but=paths)
+    for path in paths:
+        if path not in _HELD:
+            with contextlib.suppress(OSError):  # (a folder of the saves' own is made by the start anyway)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+            _take(path, what)
+        game = _HELD[path]["game"] if path in _HELD else None
+        if _runs(game):
+            _drop(path)
+            raise _running(path, game)
 
 
 def note(pid: int, program: str) -> None:
@@ -146,14 +154,19 @@ def note(pid: int, program: str) -> None:
 def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
     """Before a Loader follows the running game PID, which one from another folder may have started in one of
     GAME_DIRS: that folder's lock taken over if its Loader has closed, GameBusy if it still follows the game."""
-    for folder in filter(None, game_dirs):
-        path = path_for(folder)
-        if path in _HELD:
-            return
-        game = _read(path).get("game")
-        if _runs(game) and game["pid"] == pid:
-            _take(path, what)
-            return
+    paths = [path_for(folder) for folder in game_dirs if folder]
+    if any(path in _HELD for path in paths):  # (this Loader's own game)
+        return
+    for path in paths:
+        if not os.path.lexists(path):
+            continue
+        said = _read(path)
+        if _runs(said.get("game")):
+            if said["game"]["pid"] == pid:
+                _take(path, what)
+                return
+        elif (not said or _runs(said.get("loader"))) and _take(path, what):
+            _drop(path)  # (it can't be read, or names no game yet: held by nobody, or GameBusy)
 
 
 @contextlib.contextmanager
@@ -174,6 +187,6 @@ def held(folders: Iterable[str], what: str):
             _drop(path)
 
 
-def release(but: Optional[str] = None) -> None:
-    for path in [p for p in _HELD if p != but]:
+def release(but: Iterable[str] = ()) -> None:
+    for path in [p for p in _HELD if p not in but]:
         _drop(path)

@@ -18,7 +18,7 @@ from dsloader import quicksave as q  # noqa: E402
 from test_dsclog_drawing import GAME_DS, SS, TICK, TSR, Scene, Uc  # noqa: E402
 
 try:
-    from unicorn import UC_HOOK_CODE
+    from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
     from unicorn import x86_const as r
 except ImportError:  # optional dependency
     pass
@@ -578,6 +578,7 @@ class HelperTests(unittest.TestCase):
     SAVE = ((GAME_DS - 0x4356 + 0x4242) & 0xFFFF, 0x0089)
     LOADW = ((GAME_DS - 0x4356 + 0x428A) & 0xFFFF, 0x0020)
     SCRIPT = ((GAME_DS - 0x4356 + 0x043D) & 0xFFFF, 0x0001)
+    NOTICE = ((GAME_DS - 0x4356 + 0x41B4) & 0xFFFF, 0x0020)
     FIGHT = ((GAME_DS - (0x4356 - 0x377E)) & 0xFFFF) * 16 + 0x19
 
     def setUp(self):
@@ -586,7 +587,8 @@ class HelperTests(unittest.TestCase):
         self.calls = []
         self.result = 1
         mu = scene.mu
-        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW), ("script", self.SCRIPT)):
+        mu.mem_write((GAME_DS - 0x4356 + 0x191F) * 16 + 0x281, b"\xcb")  # (the view drawn again: WAY_CLEAR)
+        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW), ("script", self.SCRIPT), ("notice", self.NOTICE)):
             mu.mem_write(seg * 16 + off, b"\xcb")  # RETF
             mu.hook_add(UC_HOOK_CODE, lambda uc, *_, n=name: self.called(uc, n), begin=seg * 16 + off, end=seg * 16 + off)
 
@@ -594,7 +596,8 @@ class HelperTests(unittest.TestCase):
         sp = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_SP)
         args = struct.unpack("<HHHH", uc.mem_read(sp + 4, 8))
         text = lambda off, seg: bytes(uc.mem_read(seg * 16 + off, 64)).split(b"\0")[0]
-        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name, *args[:3]) if name == "script" else (name,))
+        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name, *args[:3]) if name == "script"
+                          else (name, text(*args[:2])) if name == "notice" else (name,))
         self.during = self.req()  # (SAVE_REQ while the game's routine runs)
         uc.reg_write(r.UC_X86_REG_AX, self.result)
         uc.reg_write(r.UC_X86_REG_BX, 0xDEAD)  # (the game's routines keep neither BX nor ES)
@@ -664,6 +667,63 @@ class HelperTests(unittest.TestCase):
             self.assertEqual((self.calls.pop(), self.during, self.req()), (("script", number, 0, 1), 0, q.DONE))
             self.tick()
             self.assertEqual(self.calls, [])  # (once)
+
+    def words(self, text=None):
+        """The banner's words (WAY_TEXT)."""
+        at = struct.unpack("<H", self.field(q.TSR_TAIL_SEG))[0] * 16 + struct.unpack("<H", self.field(q.TSR_SAVE_OFF))[0] - q.WAY_SIZE
+        if text is not None:
+            self.scene.mu.mem_write(at, text.ljust(q.WAY_SIZE, b"\0"))
+        return bytes(self.scene.mu.mem_read(at, q.WAY_SIZE)).split(b"\0")[0]
+
+    def test_a_notice(self):
+        """The game's banner with the Loader's words, two seconds of the BIOS clock (over its midnight too: 0 after
+        1800AFh), once."""
+        mu, looks = self.scene.mu, []
+
+        def ticking(uc, *_):
+            looks.append(1)
+            uc.mem_write(0x46C, struct.pack("<I", (0x1800AF + len(looks)) % 0x1800B0))
+        self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
+        self.words(b"YOU HAVE BEEN WAYLAID!")
+        for _ in range(2):
+            self.req(q.REQ_NOTICE)
+            self.tick()
+            self.assertEqual((self.calls, self.during, self.req()), ([("notice", b"YOU HAVE BEEN WAYLAID!")], 0, q.DONE))
+        self.assertGreaterEqual(len(looks), 36)
+
+    def test_the_banner_as_a_fight_starts(self):
+        """Before a fight's first round (ACID_ROUND), once, and the way back is where the overlay manager says the game's
+        code is by then."""
+        mu = self.scene.mu
+        clock = [0]
+
+        def ticking(uc, *_):
+            clock[0] += 1
+            uc.mem_write(0x46C, struct.pack("<H", clock[0]))
+        self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
+
+        panel = TSR * 16 + self.scene.sym["panel_shown"]
+
+        def moved(uc, *_):
+            frame = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_BP)
+            self.assertEqual(struct.unpack("<HH", uc.mem_read(frame + 2, 4)), (0x10, 0x3F80))
+            self.assertEqual(bytes(uc.mem_read(panel, 1)), b"\0")  # (the log's panel off the view: not over the banner)
+            uc.mem_write(frame + 2, struct.pack("<HH", 0x10, 0x3F90))
+        seg, off = self.NOTICE
+        self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_CODE, moved, begin=seg * 16 + off, end=seg * 16 + off))
+        for text, first, back in ((b"", 1, 0x3F80), (b"HO!", 0, 0x3F80), (b"HO!".ljust(q.WAY_AREA, b"\0") + b"\7", 1, 0x3F80),
+                                  (b"HO!", 1, 0x3F90), (None, 1, 0x3F80)):
+            with self.subTest(text=text, first=first):
+                self.calls.clear()
+                mu.mem_write(panel, b"\1")
+                said = [("notice", self.words(text))] if back == 0x3F90 else []
+                mu.mem_write(GAME_DS * 16 + 0x55A, struct.pack("<H", first))
+                mu.mem_write(SS * 16 + 0x700, struct.pack("<HHH", 0x10, 0x3F80, 2))
+                for name, value in dict(CS=TSR, DS=GAME_DS, SS=SS, SP=0x700, BP=0x900, GS=0x7777).items():
+                    mu.reg_write(getattr(r, "UC_X86_REG_" + name), value)
+                mu.emu_start(TSR * 16 + self.scene.sym["acid_round"], back * 16 + 0x10, count=1_000_000)
+                self.assertEqual((mu.reg_read(r.UC_X86_REG_CS), mu.reg_read(r.UC_X86_REG_SP), self.calls), (back, 0x706, said))
+                self.assertEqual(bytes(mu.mem_read(panel, 1)), b"\0" if said else b"\1")
 
     def test_save(self):
         self.write_text(b"C:\\DS\\SAVQ03.SAV", b"Quick - 26 Fifthover, 14:20")
