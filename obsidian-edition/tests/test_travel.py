@@ -141,10 +141,14 @@ class Log:
                                     guest=guest, flag=lambda n: n in self.flags)
         self.notices = []
         self.quicksave, self.tsr_hdr = SimpleNamespace(layout=SimpleNamespace(screen_is=0, req=2), _running=True, _asked=None,
-                                                       notice=lambda gd, text: self.notices.append(text)), 0x100
+                                                       notice=self._notice), 0x100
 
     def _write(self, at, data):
         self.request, = struct.unpack("<H", data)
+
+    def _notice(self, _, text):
+        self.notices.append(text)
+        self.request = quicksave.REQ_NOTICE
 
     def _map_up(self):
         return self.up
@@ -193,7 +197,7 @@ class Steps(unittest.TestCase):
                 elif change == "elsewhere":
                     log.area_now = 3
                 self.assertFalse(self.tick(travel.SETTLE))
-                self.assertEqual(log.request, 0)
+                self.assertEqual(log.request, quicksave.REQ_NOTICE if change == "foes" else 0)
                 self.assertEqual(log.notices, [travel.WAYLAID] if change == "foes" else [])
         near.return_value = False
 
@@ -205,6 +209,31 @@ class Steps(unittest.TestCase):
             self.assertFalse(self.tick(1))
             self.assertEqual(log.notices, said)
             near.return_value = False
+
+    def test_the_banner_is_ready_as_the_map_comes_up(self, near):
+        """Asked for while the area loads, once; taken back if the foes were the last area's, or a fight is on already."""
+        for change in ("gone", "fight", "shown"):
+            with self.subTest(change):
+                log = self.start(8, 7, 10)
+                self.leave()
+                log.area_now, log.up, near.return_value = 7, False, True
+                self.assertTrue(self.tick(1))
+                self.assertTrue(self.tick(1))
+                self.assertEqual((log.request, log.notices), (quicksave.REQ_NOTICE, [travel.WAYLAID]))
+                if change == "gone":
+                    near.return_value = False
+                    self.assertTrue(self.tick(1))
+                elif change == "fight":
+                    log.fight = 1
+                    self.assertFalse(self.tick(1))
+                else:
+                    log.request, log.up = quicksave.DONE, True  # (on show: the pack may be out of sight by the end)
+                    near.return_value = False
+                    self.assertFalse(self.tick(1))
+                    self.assertEqual(log.request, quicksave.DONE)
+                    continue
+                self.assertEqual(log.request, 0)
+        near.return_value = False
 
     def test_foes_where_it_starts_dont(self, near):
         near.return_value = True
