@@ -148,6 +148,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
 
+**LOAD works for a save in any slot** (both games, branch `claude/load-lit-on-row`)
+
+- **Fixed**: with the first slot empty, the load window opened with LOAD greyed and kept it so when the player chose another slot with
+  a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
+  (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
+  Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The
