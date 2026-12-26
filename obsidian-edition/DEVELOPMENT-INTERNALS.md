@@ -1104,6 +1104,9 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    couldn't write over, is passed over for the next, but a good save is written over only while no free slot can be.
 10. **A running game's saves are where that game says.** Nothing that writes in them, or picks a slot to write over, goes by the Options
    tab while a game runs: `folderlock.played_from` (`DiceLog.played`), `launch.running_dir`. Where nothing says, no quick save is made.
+   Nor by which folders are on the disk by now (#1806): a program that syncs may bring `cloud_saves` back once DOSBox runs
+   without it, or take the mounted one away. `namedsaves.saves_dir` gives the folder that the game was started with, and where
+   that one isn't there, nothing is written and no slot chosen.
 11. **A look changes nothing.** What only reads (a question to the player, the dice log) copies no save and
    takes no lock: `ownsaves.roster`, not `ravtransfer.roster_file`.
 
@@ -1143,6 +1146,9 @@ player's folders that once got around them.
    piece without it, so a Loader stopped there keeps nobody out.
 3. **Nothing is written in a file that isn't the Loader's** (#1756, #1767). It must be blank, or all of it be
    what a Loader writes (`launch._ours`, `folderlock._ours`: every line, every word of the JSON and its kind).
+   A later version's may say more, and both versions may be on one computer: other lines in `game.lock`, a word in small letters
+   and what follows it, before the `holder` line, and other words in the JSON are passed over. So a later version may add
+   to them, and must keep all that is there.
    That is looked at before its permissions or its words are changed; one that can't be read is left as it is.
    One with a second name (a game's folder copied with hard links) isn't written in either: a new file takes its
    place under this name, and the other name keeps the old one.
@@ -1161,14 +1167,17 @@ player's folders that once got around them.
    moment, the disk is full), the player is told, and it is tried again for as long as the game runs, at most 16 seconds
    apart. The window looks from its own loop. The commands without a window, which may wait for the game's memory or
    for a click, look from a thread of its own (`launch.locks_kept`), and `play` tells the player in a box that nothing waits
-   for. The held locks are changed by one thread at a time (`folderlock.BUSY`).
+   for. `dicelog` holds nothing while it waits for a game. The held locks are changed by one thread at a time (`folderlock.BUSY`).
    A Loader that follows a running game it didn't start (`folderlock.follow`) takes the locks of the folder that game
    plays in, as a start does, and looks after them in the same way. Which folder that is, `folderlock.played_from` says,
    and the quick saves ask it too: this mod folder's `game.lock`, else that of the mod folder the emulator's command line
    leads to (each game a Loader starts has its own there), else a game folder on the command line. The file may name the
-   script that started the emulator (`process.parents`). It says the engine too (`launch.ENGINE_LINE`), and the folder
-   RecompLauncher keeps the saves in, if the game was started with one: while a game runs, `ownsaves.folder` and
-   `launch.saves_overlay` go by that, never by this Loader's own environment or a program's name. The folders on the
+   script that started the emulator (`process.parents`). It says the engine too (`launch.ENGINE_LINE`), and with it
+   the `cloud_saves` that DOSBox was given to mount, or the folder RecompLauncher keeps the saves in: while a game runs,
+   `ownsaves.folder`, `namedsaves.saves_dir` and `launch.saves_overlay` go by that, never by this Loader's own environment or by
+   what is on the disk by then. A Loader before 2.22.0 says no engine and no folder (`launch.game_there`): its Dark Sun
+   Recompiled has the game's folder on its command line and the saves in it; of its DOSBox only the engine is known, by the
+   program's name. The folders on the
    Options tab aren't asked: a player may have two copies of a game. Where nothing says it, the player is told that this
    game's saves aren't guarded.
 6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the

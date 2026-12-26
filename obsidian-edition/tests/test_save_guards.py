@@ -781,9 +781,9 @@ class TwoLoaderFolders(Folders):
         proc.wait()
         if LINKS:
             self.assertEqual(lock.stat().st_mode & 0o777, 0)
-        with not_root(), self.assertRaisesRegex(launch.GameBusy, "move that file"):  # (left behind: that is all it takes)
+        with not_root(), self.assertRaisesRegex(launch.GameBusy, "delete that file"):  # (left behind: that is all it takes)
             launch.launch(str(self.folder))
-        lock.rename(self.root / "away")
+        lock.unlink()
         with not_root():
             self.goes_on()
 
@@ -993,6 +993,12 @@ class TwoLoaderFolders(Folders):
     def test_the_saves_own_folder_has_the_lock(self):
         """Dark Sun Recompiled started by RecompLauncher: nothing is written in the game's folder."""
         self.patch(launch, "recompiled_now", lambda settings: "dsun")
+
+        def start(*args):
+            proc = self.process()
+            launch._noted(proc.pid, "dsun", True)
+            return proc, None
+        self.patch(launch, "_launch", side_effect=start)
         with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):
             launch.launch(str(self.folder))
             self.assertEqual(set(os.listdir(self.folder)), self.files)

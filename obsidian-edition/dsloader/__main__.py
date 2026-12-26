@@ -229,10 +229,11 @@ def cmd_checks(args) -> None:
 
 def cmd_dicelog(args) -> None:
     from .launch import GameBusy, hold_game, locks_kept, release_game, say
-    try:  # (one Loader at a time follows the game: two would both make its changes)
+    try:  # (told at once where another Loader has the game; else not held till there is one: _follow_once)
         hold_game("the dicelog command")
     except GameBusy as e:
         raise CliError(str(e)) from None
+    release_game()
     try:
         with locks_kept(say):
             _follow(args)
@@ -244,7 +245,7 @@ def _follow(args) -> None:
     """cmd_dicelog's work: the dice log printed as the game runs; DOSBox gone or unreadable
     (ProcessError), said and waited for again, as the window does, not a bare error."""
     import time
-    from . import folderlock
+    from .launch import release_game
     from .process import ProcessError
     while True:
         try:
@@ -252,7 +253,7 @@ def _follow(args) -> None:
             return
         except ProcessError as e:
             print(f"DOSBox can't be read any more ({e}). Waiting for it...", flush=True)
-            folderlock.release(idle=True)  # (the game has ended: another Loader may start it now)
+            release_game()  # (the game has ended, or is about to: any Loader may start one while this waits)
             time.sleep(2)
 
 
@@ -272,7 +273,8 @@ def _follow_once(args) -> None:
             time.sleep(2)
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
-        try:  # (nor may one from another Obsidian Edition folder follow it)
+        try:  # (one Loader at a time follows the game, from this folder or another: two would both make its changes)
+            launch.hold_game("the dicelog command")
             lost = folderlock.follow(guest.proc.pid, "the dicelog command")
         except launch.GameBusy as e:
             raise CliError(str(e)) from None

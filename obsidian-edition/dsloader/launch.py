@@ -205,14 +205,10 @@ def saves_overlay(settings: Optional[dict] = None) -> bool:
     """Where Shattered Lands' saves are now (namedsaves.saves_dir's OVERLAY): while a game a Loader started
     from this folder, or that this Loader follows, runs, by the engine it runs in (DOSBox or DOSBox-X mount cloud_saves,
     Dark Sun Recompiled doesn't), whatever the Options tab has chosen for the next start since (#530); else by
-    that choice (overlay_mounted). By the program's name only where an older Loader's lock file doesn't say the engine:
-    DOSBox-X may be started by a script or a link (/snap/bin)."""
+    that choice (overlay_mounted)."""
     plays = folderlock.joined()[1] or game_there(GAME_LOCK)[2]
     if plays:
-        return plays == DOSBOX
-    pid, name = lock_game()
-    if pid and name and running_game():
-        return "dosbox" in name.lower()
+        return plays.startswith(DOSBOX)
     return overlay_mounted(load_settings() if settings is None else settings)
 
 
@@ -891,6 +887,19 @@ def cpu_lines(settings: dict) -> List[str]:
 DOS_LINES = ["[dos]", "ems=false", ""]
 
 
+# {a game's folder: the cloud_saves that its last configuration written mounts, or ""}
+MOUNTS: Dict[str, str] = {}
+
+
+def cloud_to_mount(game_dir: str) -> str:
+    """The cloud_saves for a configuration for the game in GAME_DIR to mount over its folder, "" if there is none: GOG keeps
+    the saves there. Remembered for _noted, so that the lock file says what the running game was given: the folder may come
+    or go while it plays (a program that syncs), and the mount doesn't (#1806)."""
+    cloud = os.path.join(os.path.abspath(game_dir), ownsaves.CLOUD_SAVES)
+    MOUNTS[os.path.abspath(game_dir)] = cloud = cloud if os.path.isdir(cloud) else ""
+    return cloud
+
+
 def write_conf(game_dir: str, path: Optional[str] = None, dice_log: bool = True, settings: Optional[dict] = None,
                memory_file: Optional[str] = None, options: Optional[dict] = None) -> str:
     """Our replacement for dosbox_darksun_single.conf (at CONF unless PATH says where). Without the
@@ -911,7 +920,7 @@ def write_conf(game_dir: str, path: Optional[str] = None, dice_log: bool = True,
     if dice_log:  # (EMS's 64 KB page frame sits where DSCLOG loads; the game takes XMS without it)
         lines += DOS_LINES
     lines += ["[autoexec]", "@echo off", "cls", 'mount c ".."']
-    if os.path.isdir(os.path.join(game_dir, "cloud_saves")):
+    if cloud_to_mount(game_dir):
         lines.append(r'mount C "..\cloud_saves" -t overlay')  # where GOG keeps the saves
     lines += [f'mount d "{DOS_DIR}"', "c:"]
     # the game runs from C: (the game folder), where the patched copy looks for its files
@@ -1680,8 +1689,9 @@ LOCK_WAIT = 0.05  # (seconds between tries at a lock file that can't be opened)
 
 
 def unreadable_lock_line(path: str) -> str:
+    """(Deleted, not moved: Windows deletes a file that this account has no rights to, and often doesn't move it.)"""
     return (f"Another Loader may be running: its lock file, {path}, can't be read. Two at once would write over each "
-            "other's saves. If no other Loader and no game is open, move that file to another place, then start the game again.")
+            "other's saves. If no other Loader and no game is open, delete that file, then start the game again.")
 
 
 def nobodys_lock_line(path: str) -> str:
@@ -1862,7 +1872,7 @@ def _lock_words(path: Optional[str]) -> str:
     """What the lock file PATH says, for a message or to find a game by: nothing where it can't be read. Whether a game
     runs is asked of lock_text."""
     try:
-        with open(path or GAME_LOCK, encoding="utf-8", errors="surrogateescape") as f:
+        with open(path or GAME_LOCK, encoding="utf-8", errors="surrogateescape", newline="") as f:
             return f.read()
     except OSError:
         return ""
@@ -1881,7 +1891,9 @@ def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
 GAME_LINE = "game"  # (the lock file's second line: "game PID PROGRAM", the game the holder started)
 MEMORY_LINE = "memory"  # (its next, for a game in DOSBox-X: "memory PATH", that game's memory file)
 FOLDER_LINE = "folder"  # (its next: "folder PATH", the folder that game was started from)
-ENGINE_LINE = "engine"  # (its next: "engine ENGINE", DOSBOX, or RECOMPILED and the base of the saves' own folders if it has one)
+# (its next: "engine ENGINE FOLDER": DOSBOX and the cloud_saves mounted over the game's folder, "" for none, or RECOMPILED and
+# the base of the saves' own folders, if it has one; the folder in JSON)
+ENGINE_LINE = "engine"
 DOSBOX, RECOMPILED = "dosbox", "recompiled"
 BEGAN_LINE = "began"  # (its next: "began WHEN", when that game's process did: folderlock.began)
 HOLDER_LINE = "holder"  # (and the last, always there since 2.22.0: "holder WHEN", when the Loader on the first line did)
@@ -1890,9 +1902,12 @@ OLD_HOLDERS = r"the Loader|the Loader's window|the dicelog command|Play .*"  # (
 
 
 def _ours(said: str) -> bool:
-    """Whether SAID is what a Loader, of any version, writes in GAME_LOCK: who holds it, then its game's lines."""
-    game = rf"(\n{GAME_LINE} \d+ [^\n]*(\n{MEMORY_LINE} [^\n]+)?(\n{FOLDER_LINE} [^\n]+)?(\n{ENGINE_LINE} [^\n]+)?(\n{BEGAN_LINE} {WHEN})?)?"
-    return bool(re.fullmatch(rf"\d+ ([^\n]+{game}\n{HOLDER_LINE} ({WHEN})?|({OLD_HOLDERS}){game})", said.rstrip("\n"), re.ASCII))
+    """Whether SAID is what a Loader, of any version, writes in GAME_LOCK: who holds it, then its game's lines. A later
+    version's may have more of them, before the holder's: both may be on one computer, and each must leave the other's game be."""
+    game = rf"(\n{GAME_LINE} \d+ [^\n]*(\n{MEMORY_LINE} [^\n]+)?(\n{FOLDER_LINE} [^\n]+)?(\n{BEGAN_LINE} {WHEN})?)?"
+    known = "|".join((GAME_LINE, MEMORY_LINE, FOLDER_LINE, ENGINE_LINE, BEGAN_LINE, HOLDER_LINE))
+    lines = rf"(\n{GAME_LINE} \d+ [^\n]*)?(\n(({MEMORY_LINE}|{FOLDER_LINE}|{ENGINE_LINE}) [^\n]+|{BEGAN_LINE} {WHEN}|(?!({known})\b)[a-z]+( [^\n]*)?))*"
+    return bool(re.fullmatch(rf"\d+ ([^\n]+{lines}\n{HOLDER_LINE} ({WHEN})?|({OLD_HOLDERS}){game})", said.rstrip("\n"), re.ASCII))
 
 
 def _word_in(said: str, wanted: str) -> str:
@@ -1920,17 +1935,19 @@ def lock_memory(path: Optional[str] = None) -> str:
 
 def game_there(path: str, said: Optional[str] = None) -> Tuple[Optional[dict], str, str]:
     """The game that runs, as the lock file PATH of a mod folder names it (in folderlock's words), the folder it was
-    started from and what its ENGINE_LINE says: "" where an older Loader started it. (None, "", "") if none runs. SAID: the
-    file's words, read already."""
+    started from and its ENGINE_LINE. (None, "", "") if none runs. SAID: the file's words, read already. A Loader before 2.22.0
+    wrote no such line: its game has its saves in its own folder, and its engine is told by its program's name, or by the
+    memory file that only DOSBox-X has (a script or a link may start that one: /snap/bin)."""
     if said is None and "fd" in _HELD and _HELD.get("path") == path:  # (known then: nothing to read that can fail)
         pid, name = _HELD.get("game", (0, ""))
-        began, folder, plays = (str(_HELD.get(word) or "") for word in ("began", "folder", "engine"))
+        began, folder, plays, memory = (str(_HELD.get(word) or "") for word in ("began", "folder", "engine", "memory"))
     else:
         said = _lock_words(path) if said is None else said
         pid, name = _game_in(said)
-        began, folder, plays = (_word_in(said, line) for line in (BEGAN_LINE, FOLDER_LINE, ENGINE_LINE))
+        began, folder, plays, memory = (_word_in(said, line) for line in (BEGAN_LINE, FOLDER_LINE, ENGINE_LINE, MEMORY_LINE))
     if not pid or not game_alive(pid, name, began):
         return None, "", ""
+    plays = plays or (DOSBOX if memory or "dosbox" in name.lower() else RECOMPILED)
     return {"pid": pid, "began": began or folderlock.game_began(pid), "program": name}, folder, plays
 
 
@@ -1938,15 +1955,15 @@ def game_started(pids: List[int], said: List[str], given: str) -> Tuple[Optional
     """The running game whose processes are PIDS and whose command line SAID, as game_there: by this mod folder's lock
     file, or by that of the one that SAID leads to. Its configuration is there, and one mod folder runs one game, so that
     one's word is taken also where it names a script that is no parent of the emulator; not against GIVEN, a game folder
-    in SAID. GameBusy where that file can't be read, or its game is just being started."""
+    in SAID, which is the folder where a Loader before 2.22.0 wrote none ("" if nothing says). GameBusy where that file can't be read, or its game is just being started."""
     game, folder, plays = game_there(GAME_LOCK)
-    if game and folder and game["pid"] in pids:
-        return game, folder, plays
+    if game and game["pid"] in pids:
+        return game, folder or given, plays
     for one in dict.fromkeys(up for arg in said if os.path.isabs(arg) for up in (os.path.dirname(arg), os.path.dirname(os.path.dirname(arg)))):
         path = os.path.join(one, os.path.basename(GAME_LOCK))
         game, folder, plays = game_there(path, _words_there(path))
-        if game and folder and (game["pid"] in pids or not given or look.real(folder) == look.real(given)):
-            return game, folder, plays
+        if game and (game["pid"] in pids or not given or look.real(folder) == look.real(given)):
+            return game, folder or given, plays
     return None, "", ""
 
 
@@ -1956,7 +1973,7 @@ def _words_there(path: str) -> str:
     try:
         if look.found(path, denied=True) is None:
             return ""
-        with open(path, encoding="utf-8", errors="surrogateescape") as f:
+        with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
             said = f.read()
     except OSError:
         raise GameBusy(unreadable_lock_line(path)) from None
@@ -2676,7 +2693,10 @@ def _run(command: List[str], recompiled: bool = False, **how) -> subprocess.Pope
 
 def _noted(pid: int, program: str, recompiled: bool) -> None:
     base = os.environ.get(ownsaves.SAVES_ENV)
-    engine = f"{RECOMPILED} {os.path.abspath(base)}" if base and recompiled else RECOMPILED if recompiled else DOSBOX
+    if recompiled:
+        engine = f"{RECOMPILED} {json.dumps(os.path.abspath(base))}" if base else RECOMPILED
+    else:
+        engine = f"{DOSBOX} {json.dumps(MOUNTS.get(os.path.abspath(_starting), '') if _starting else '')}"
     note_game(pid, program, folder=_starting, engine=engine)
     folderlock.note(pid, program)
 
