@@ -277,6 +277,7 @@ class Copies(Folder):
         self.addCleanup(at.stop)
         self.clock, self.said = Clock(), []
         self.keeper = areaeditrecovery.Recovery(self.clock, self.said.append)
+        self.addCleanup(self.keeper.done)  # (Windows deletes no file that is open)
 
     def change(self, name):
         self.keeper.later(lambda: (None, {**self.LAYOUT, "name": name}, None))

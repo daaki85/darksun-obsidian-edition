@@ -148,14 +148,14 @@ class BesideTheSaves(unittest.TestCase):
                     self.give(self.new if kept.parent == self.game else self.old, (98, "ruby"))
                 self.assertEqual(kept.read_bytes(), data)
             kept.write_bytes(whole)
-            real, left = Path.read_text, [1]
+            real, left = open, [1]
 
             def once(path, *args, **kw):
-                if path == kept and left:
+                if str(path) == str(kept) and left:
                     left.clear()
                     raise OSError(5, "Input/output error")
                 return real(path, *args, **kw)
-            with patch.object(Path, "read_text", once):
+            with patch("builtins.open", once):
                 try:
                     self.assertEqual(self.give(self.old, (98, "ruby")), ruby)
                 except launch.LaunchError:

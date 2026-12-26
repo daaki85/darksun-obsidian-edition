@@ -10,7 +10,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from dsloader import folderlock, gff, ravager, ravitems
+from gamefolder import stand_in
+from dsloader import gff, ravager, ravitems
 from dsloader import ravtransfer as rt
 
 SL = os.environ.get("DSUN_SL")
@@ -34,12 +35,8 @@ class RepeatTransferTests(unittest.TestCase):
         object whose chunk went, the chunks kept after the second)."""
         with tempfile.TemporaryDirectory() as tmp:
             rav, dos = os.path.join(tmp, "rav"), os.path.join(tmp, "dos")
-            os.mkdir(rav)
+            stand_in(WOTR, rav, [rt.ROSTER])
             os.mkdir(dos)
-            for name in os.listdir(WOTR):
-                path = os.path.join(WOTR, name)
-                if os.path.isfile(path) and name.upper() != rt.ROSTER and name != folderlock.NAME:
-                    os.symlink(path, os.path.join(rav, name))
             start = roster_from(WOTR)
 
             def move():
@@ -90,12 +87,8 @@ class RepeatTransferTests(unittest.TestCase):
         goes on. The items are kept with the sequel's saves too: gone from one place, they come from the other."""
         with tempfile.TemporaryDirectory() as tmp:
             rav, dos = os.path.join(tmp, "rav"), os.path.join(tmp, "dos")
-            os.mkdir(rav)
+            stand_in(WOTR, rav, [rt.ROSTER])
             os.mkdir(dos)
-            for name in os.listdir(WOTR):
-                path = os.path.join(WOTR, name)
-                if os.path.isfile(path) and name.upper() != rt.ROSTER and name != folderlock.NAME:
-                    os.symlink(path, os.path.join(rav, name))
             with open(os.path.join(rav, rt.ROSTER), "wb") as f:
                 f.write(roster_from(WOTR))
             self.assertEqual(rt.without_items(rav, SL, dos), [])
