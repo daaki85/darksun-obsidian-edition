@@ -6,7 +6,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, idle, islesart, kalzith
+from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, idle, islesart, kalzith, picturelimit
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles",)  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
@@ -745,6 +745,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     # once left the new map in place without its doorway)
     if objects_changed:
         objects.update(idle.again(objects, game == "wotr"))  # (the maps' own people move while they stand too)
+        objects = picturelimit.within(gff.read_gff(object_data), objects, game == "wotr")  # (none too large to be drawn)
         # Dressers rewrite the party banks in place. Packing away the reserved
         # space silently replaces larger outfits with plain figures.
         packed_objects = gff.write_gff(object_data, objects, preserve_room=("BMP ", "CBMP", "SCMD"))

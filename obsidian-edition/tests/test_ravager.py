@@ -1069,7 +1069,8 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<H", objs["OJFF", 200], 12)[0], 7472)
             self.assertTrue(equipment)
             figures.update(equipment)
-            for k, chunk in figures.items():
+            from dsloader import picturelimit
+            for k, chunk in picturelimit.within(own, figures, True).items():  # (one of them too large for the sequel whole)
                 self.assertEqual(objs[k], chunk, k)
             from dsloader import ravicons
             redrawn = {("BMP ", n) for n in ravicons.drawn() if ("BMP ", n) in own}  # (no Shattered Lands: no swaps)

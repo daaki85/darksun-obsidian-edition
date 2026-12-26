@@ -1068,8 +1068,9 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    seconds apart (its date says so only when it is more than an hour old, for a shared drive's clock can be
    wrong), the same before and after the reading, and, to be brought to another folder, whole: everything its own index names is in the
    file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way.
-6. **A look that fails is no "nothing there".** Only "no such file" says that a save, a folder or a `cloud_saves`
-   isn't there; any other error stops the work (`files.find_file`'s and `ownsaves.folder`'s `sure`, `areatest._is`).
+6. **A look that fails is no "nothing there".** Only "no such file", said twice, says that a save, a folder or a
+   `cloud_saves` isn't there; any other error stops the work (`look.py`, which `files.find_file`'s and
+   `ownsaves.folder`'s `sure` use).
    `os.path.exists`, `isfile` and, in newer Pythons, pathlib's own answer no to every error, so nothing about a
    save is decided by them. A link to a place that isn't there now is no "nothing" either: its drive may be back in
    a moment.
@@ -1080,7 +1081,10 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    A disk that says it couldn't write the folder is a failure too (`gff.flush_folder`): nothing is deleted
    on the strength of a file that may be gone tomorrow, and a copy found there from a try that failed counts once
    its folder is written. A system that can't flush folders is none.
-9. **A look changes nothing.** What only reads (a question to the player, the dice log) copies no save and
+9. **The clock decides nothing alone.** It can have been wrong, and be put right between two saves. A date yet to
+   come counts as the oldest, and the quick saves this Loader has seen made go in the order they were made in
+   (`quicksave._age`): F5 never writes over the one before it while there is another, and F9 opens the last.
+10. **A look changes nothing.** What only reads (a question to the player, the dice log) copies no save and
    takes no lock: `ownsaves.roster`, not `ravtransfer.roster_file`.
 
 What they don't cover: the game's own writes, a Loader from before 2.22.0 and the game's own shortcut
@@ -1202,6 +1206,8 @@ What is found as the saves are to be put back:
 | `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), never over a save that is there, nor one that came meanwhile, in small letters too |
 | `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; the file as it was kept first as `NAME.42H`, the last one only |
 | `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; the roster kept before every transfer that goes through, each time under a new name (`CHARSAVE.GFF.BAK`, `.BAK-2` and on), and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
+| `ravager.share_added` | no save: the items a transfer made (`RAVITEMS.GFF`), without which the sequel's saves and roster have money bags in their place. Kept in the Loader's `dos` folder and beside the saves | under the saves' lock; one that can't be read stops the start, before a copy of the game's objects is made without them; neither copy is replaced by one that lacks something of it; where both are gone and a character or save has such items, a transfer asks the player first (`ravtransfer.without_items`) |
+| the game's own quick saves (`quicksave.py` picks the slot) | F5's and the autosave's slot | an empty slot first, then the oldest by rule 9; none while a date can't be read |
 | `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks |
 | `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them: numbers that can't be read are never given anew, the start is refused and says what to do |
 
