@@ -190,6 +190,10 @@ Releases, newest first (2.20.0 and older in the archive):
   a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
   save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
   (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
+- **Fixed**: a lock file that can't be read for a moment is no longer taken for one with no game (#1764); a save that is one
+  file with another game's or a kept copy (a hard link) gets a file of its own before the game runs (#1765); the lock is
+  taken anew where the mod's folder was replaced (#1766); a file of the player's under the lock's name is never emptied
+  (#1767).
 - **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
   don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.

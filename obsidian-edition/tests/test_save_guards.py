@@ -26,6 +26,7 @@ from dsloader import areatest, art, dosboxx, folderlock, gff, launch, namedsaves
 from test_namedsaves import save  # noqa: E402
 
 LINKS = os.name == "posix"  # (Windows lets only some users make a link)
+LEFT = json.dumps({"loader": {"pid": 1 << 30, "began": ""}, "what": "a Loader", "folder": "/mod", "game": None})  # (a lock left behind)
 
 
 # another Loader that has a game's folder till its stdin closes
@@ -702,8 +703,9 @@ class TwoLoaderFolders(Folders):
         that can't lock files."""
         busy = {"pid": os.getppid(), "began": "1"}
         lock = self.folder / folderlock.NAME
-        for text in (json.dumps({"loader": busy, "what": "the Loader's window", "game": busy}), "", "{", "\0" * 40,
-                     json.dumps({"loader": 5, "game": {"pid": "x"}}), json.dumps({"loader": {"pid": -1}, "game": {"pid": 1 << 40}})):
+        words = {"loader": busy, "what": "the Loader's window", "folder": "an older one", "game": {**busy, "program": "dosbox.exe"}}
+        odd = {**words, "loader": {"pid": -1, "began": ""}, "game": {"pid": 1 << 40, "began": "", "program": ""}}
+        for text in (json.dumps(words), json.dumps({**words, "game": None}), "", "\0" * 40, json.dumps(odd)):
             for system_lock in (launch._lock_file, lambda fd: None):
                 with self.subTest(text=text, system_lock=system_lock), mock.patch.object(launch, "_lock_file", system_lock):
                     lock.write_text(text)
@@ -757,7 +759,7 @@ class TwoLoaderFolders(Folders):
 
     def test_a_folder_all_read_only_has_no_lock_and_refuses_nobody(self):
         lock = self.folder / folderlock.NAME
-        lock.write_text("{}")
+        lock.write_text(LEFT)
         no = mock.Mock(side_effect=PermissionError(13, "read-only"))
         with mock.patch.object(os, "open", no), mock.patch.object(os, "chmod", no):
             folderlock.hold(str(self.folder), "the Loader's window")
@@ -914,7 +916,7 @@ class TwoLoaderFolders(Folders):
     def test_another_accounts_lock_that_cannot_be_changed(self):
         """Neither its permissions nor its place: the game would run and not be written down, so there is no start."""
         lock = self.folder / folderlock.NAME
-        lock.write_text(json.dumps({"loader": {"pid": -1}}))
+        lock.write_text(LEFT)
         lock.chmod(0o444)
         self.addCleanup(lambda: lock.exists() and lock.chmod(0o644))
         no = mock.Mock(side_effect=PermissionError(1, "not yours"))
@@ -929,13 +931,11 @@ class TwoLoaderFolders(Folders):
 
     @unittest.skipUnless(LINKS and shutil.which("ps"), "ps")
     def test_a_start_is_told_without_proc(self):
-        real = os.path.isdir
-        with mock.patch.object(os.path, "isdir", lambda path: path != "/proc/self" and real(path)):
+        with mock.patch.object(sys, "platform", "darwin"):
             self.assertTrue(folderlock._began(os.getpid()))
             self.assertEqual(folderlock._began(os.getpid()), folderlock._began(os.getpid()))
-        with mock.patch.object(subprocess, "run", side_effect=OSError), \
-                mock.patch.object(os.path, "isdir", lambda path: False):
-            self.assertEqual(folderlock._began(os.getpid()), "")
+            with mock.patch.object(subprocess, "run", side_effect=OSError):
+                self.assertEqual(folderlock._began(os.getpid()), "")
 
     def test_where_files_cannot_be_locked_the_running_loader_still_counts(self):
         path = folderlock.path_for(str(self.folder))
