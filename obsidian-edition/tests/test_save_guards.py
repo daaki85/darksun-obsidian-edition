@@ -570,13 +570,13 @@ class Recovery(Folders):
         self.cut_short(game)
         self.assertEqual(len([p for p in game.iterdir() if areatest.MARK in p.name]), 1)
         self.assertIn("are back", areatest.recover())
-        self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", "CHARSAVE.GFF"})
+        self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", "CHARSAVE.GFF", folderlock.NAME})
         shutil.rmtree(areatest.KEPT)
         test = areatest.Test.__new__(areatest.Test)
         test.game, test.kept = "sl", False
         test.keep_saves(str(game))
         test.restore_saves()
-        self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", "CHARSAVE.GFF"})
+        self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", "CHARSAVE.GFF", folderlock.NAME})
 
     def test_a_game_played_is_left_alone_whatever_folder_the_saves_go_to_now(self):
         """The test's saves were in the game's folder; the start now has a folder of its own for them
@@ -708,7 +708,7 @@ class TwoLoaderFolders(Folders):
         that can't lock files."""
         busy = {"pid": os.getppid(), "began": "1"}
         lock = self.folder / folderlock.NAME
-        for text in (json.dumps({"loader": busy, "what": "the Loader's window", "game": busy}), "", "{", "[]",
+        for text in (json.dumps({"loader": busy, "what": "the Loader's window", "game": busy}), "", "{", "\0" * 40,
                      json.dumps({"loader": 5, "game": {"pid": "x"}}), json.dumps({"loader": {"pid": -1}, "game": {"pid": 1 << 40}})):
             for system_lock in (launch._lock_file, lambda fd: None):
                 with self.subTest(text=text, system_lock=system_lock), mock.patch.object(launch, "_lock_file", system_lock):
@@ -793,6 +793,7 @@ class TwoLoaderFolders(Folders):
             self.assertFalse((self.root / "nowhere").exists())
             away()
             self.goes_on()
+            lock.unlink()
         (self.folder / "SAVE01.SAV").write_bytes(b"mine")
         real = os.open
 
@@ -917,19 +918,20 @@ class TwoLoaderFolders(Folders):
             self.goes_on()
 
     def test_another_accounts_lock_that_cannot_be_changed(self):
-        """Neither its permissions nor its place: read, and held as it is."""
+        """Neither its permissions nor its place: the game would run and not be written down, so there is no start."""
         lock = self.folder / folderlock.NAME
         lock.write_text(json.dumps({"loader": {"pid": -1}}))
         lock.chmod(0o444)
         self.addCleanup(lambda: lock.exists() and lock.chmod(0o644))
         no = mock.Mock(side_effect=PermissionError(1, "not yours"))
-        with not_root(), mock.patch.object(os, "chmod", no), mock.patch.object(os, "replace", no):
-            folderlock.hold(str(self.folder), "the Loader's window")
-            self.assertIn(folderlock.path_for(str(self.folder)), folderlock._HELD)
-            with self.assertRaises(launch.GameBusy):
-                fd = launch.take_lock(str(lock), lambda: launch.GameBusy("busy"), lambda: False)
-                os.close(fd)
-            folderlock.release()
+        with not_root(), mock.patch.object(os, "chmod", no), mock.patch.object(os, "fchmod", no, create=True), \
+                mock.patch.object(os, "replace", no):
+            with self.assertRaisesRegex(launch.GameBusy, "let this account write that file"):
+                launch.launch(str(self.folder))
+            self.assertEqual(folderlock._HELD, {})
+            with mock.patch.object(launch, "_can_change", lambda folder: False):
+                folderlock.hold(str(self.folder), "the Loader's window")  # (nothing there can be changed)
+        self.started.assert_not_called()
 
     @unittest.skipUnless(LINKS and shutil.which("ps"), "ps")
     def test_a_start_is_told_without_proc(self):
@@ -997,7 +999,8 @@ class TwoLoaderFolders(Folders):
         proc.kill()
         proc.wait()
         launch.release_game()
-        self.assertEqual(set(os.listdir(self.folder)), self.files)  # (nothing left in the game's folder)
+        self.assertEqual(set(os.listdir(self.folder)), self.files | {folderlock.NAME})  # (nothing else left in the game's folder)
+        self.assertEqual((self.folder / folderlock.NAME).read_bytes(), b"")
 
 
 class Settings(Folders):
@@ -1097,7 +1100,7 @@ class Writing(Folders):
         namedsaves.restore(str(copy), str(game), 1, 1, folder=str(self.root / "named"))
         self.assertTrue((game / "SAVE01.SAV").is_symlink())
         self.assertEqual(there.read_bytes(), copy.read_bytes())
-        self.assertEqual(sorted(os.listdir(synced)), ["SAVE01.SAV"])
+        self.assertEqual(sorted(os.listdir(synced)), ["SAVE01.SAV", folderlock.NAME])
         original, made = game / "DSUN.EXE", self.root / "DSUNLOG.EXE"
         made.symlink_to(original)
         gff.write_atomic(str(made), b"patched")
