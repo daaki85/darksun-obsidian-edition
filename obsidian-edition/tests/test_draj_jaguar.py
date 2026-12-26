@@ -1,7 +1,7 @@
 """The white jaguar in Draj: what Ular Lael says as the hunt stands, and that nobody in it dies."""
 import unittest
 
-from tests.test_draj_kalkin import greets, replies, there
+from tests.test_draj_kalkin import greets, holds, replies, there
 from tests.test_draj_people import MAPS, NIGHT, nodes, people
 
 PENS, HEMP = MAPS["draj-pens.json"], MAPS["draj-hemp.json"]
@@ -106,6 +106,35 @@ class InTheHemp(unittest.TestCase):
         line = replies(talk(InThePens.ular, "else2"), "Hunt over", "Jaguar free")
         self.assertIn("We came for your collar.", line)
         self.assertNotIn("We came for your collar.", replies(talk(InThePens.ular, "else2"), "Hunt over", "Jaguar free", "Collar given"))
+
+    def test_an_empty_cage_and_a_collar_still_owed(self):
+        """She was attacked, and the jaguar got out: the collar she kept for the party can still be asked for."""
+        pens = InThePens.ular
+        first = next(line for line in pens["talk"] if line["text"].startswith("You let my jaguar out!"))
+        owed = replies(first, "Hunt over", "Jaguar caged", "Cage empty")
+        self.assertEqual(owed["We came for your collar."], "collar-empty")
+        self.assertIn(("set", "Collar given"), does(talk(pens, "collar-empty")))
+        self.assertNotIn("We came for your collar.", replies(first, "Jaguar caged", "Cage empty", "Collar given"))
+        for line in pens["talk"]:  # (nor does anybody ask after a jaguar that is gone)
+            self.assertNotIn("How's the jaguar?", replies(line, "Jaguar caged", "Cage empty"))
+
+    def test_a_won_plea_is_kept(self):
+        """Left before "Thank you, Ular.", the talk comes back to the same answer without another roll (issue 1789)."""
+        pace = talk(self.ular, "pace")
+        for true, wanted, rolls in (((), "stop", True), (("Ular asked",), None, False), (("Ular asked", "Ular swayed"), "stop", False)):
+            with self.subTest(true=true):
+                self.assertEqual(replies(pace, *true).get("They never stop, do they?"), wanted)
+                shown = [a for a in pace["answers"] if a.get("next") == "stop" and holds(a, true)]
+                self.assertEqual(any("check" in part for a in shown for part in nodes(a)), rolls)
+
+    def test_the_net_tears_only_when_it_is_pulled(self):
+        """The throw is made as the party takes the net, and tears nothing until somebody pulls (issue 1790)."""
+        for line in self.ular["talk"]:
+            for answer in line.get("answers", []):
+                self.assertEqual(("set", "Net torn") in does(answer), answer.get("next") == "torn", answer["text"])
+        hold = talk(self.ular, "hold")
+        self.assertEqual(replies(hold, "Net weak")["Pull!"], "torn")
+        self.assertEqual(replies(hold)["Pull!"], "caught")
 
 
 if __name__ == "__main__":

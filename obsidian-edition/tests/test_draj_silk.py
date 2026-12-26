@@ -182,7 +182,7 @@ class Silk(unittest.TestCase):
         for flags, *_, silver, xp, robes, _ in self.ways:
             self.assertIn(xp, (0, 5000))
             self.assertEqual(xp == 5000, bool(flags & (ENDINGS - {"Citlali dead"})), sorted(flags))
-            self.assertEqual(silver, 4000 * (("Silence sold" in flags) + ("Back door opened" in flags)))
+            self.assertEqual(silver, 4000 * (("Silence sold" in flags) + ("Back door opened" in flags)) + 900 * ("Silk warned" in flags))
             self.assertEqual(robes, int("Robe given" in flags))
 
     def test_every_ending_is_reached_and_settles_it(self):
@@ -260,6 +260,16 @@ class Silk(unittest.TestCase):
         self.assertEqual(sorted(a["sheet"]["name"] for a in killers), ["Hired Defiler", *["Hired Knife"] * 4, *["House Giant"] * 2])
         self.assertTrue(all(areastory.fought(MARKET, a) for a in killers))
         self.assertTrue({"base": 30022, "name": "Wyrm Silk Robe", "power": 88}.items() <= MARKET["items"]["silk-robe"].items())  # (87, Resist Fire)
+
+    def test_the_tunnel_pays_once(self):
+        """The tally bought the tunnel, the bodies bricked it up, the news of the brother opens it: no second award (issue 1786)."""
+        for paid, xp in ((False, 5000), (True, 0)):
+            for name, money in (("silk-free", 0), ("silk-sell", 3000)):
+                line = next(line for line in YDRIS["talk"] if line.get("id") == name)
+                story = Story({"Tunnel paid"} if paid else ()).run(line["actions"])
+                self.assertEqual((story.xp, story.silver, "Tunnel" in story.flags), (xp, money, True))
+        give = next(line for line in YDRIS["talk"] if line.get("id") == "give")
+        self.assertIn("Tunnel paid", Story().run(give["actions"]).flags)
 
 
 if __name__ == "__main__":

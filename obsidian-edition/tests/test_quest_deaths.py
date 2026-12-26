@@ -480,7 +480,7 @@ class Deaths(unittest.TestCase):
                     named[at["number"], at["bit"]] = name
         for quest in (q for q in quests.SL_QUESTS if q.ours and q.area in (quests.ISLES, quests.DRAJ) and q.given):
             done = {named[c[1:]] for c in quest.done}
-            endings = done | {named[c[1:]] for c, _ in quest.ends}
+            endings = done | {named[c[1:]] for part, _ in quest.ends for c in (part[1:] if part[0] == "all" else (part,))}
             for fact in done:
                 talkers = [u for u in SETTERS.get(fact, []) if u.talk and fact in flags_set(u.talk) and checked(u)]
                 if not talkers:

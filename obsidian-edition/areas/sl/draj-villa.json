@@ -3110,6 +3110,7 @@
     "Knots known": "draj-market.json",
     "Knots found": "draj-market.json",
     "Hem": "draj-market.json",
+    "Tunnel paid": "draj-market.json",
     "Silk shown": "draj-market.json",
     "Killers come": "draj-market.json",
     "Silence sold": "draj-market.json",
@@ -4025,6 +4026,7 @@
           "actions": [
             {"clear": "Tally"},
             {"set": "Tunnel"},
+            {"set": "Tunnel paid"},
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -4070,8 +4072,12 @@
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
-            {"message": "The party gains 5,000 experience points!"},
-            {"xp": 5000}
+            {
+              "when": {
+                "unless": "Tunnel paid",
+                "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
+              }
+            }
           ]
         },
         {
@@ -4081,8 +4087,12 @@
             {"set": "Brother told"},
             {"set": "Tunnel"},
             {"money": 3000},
-            {"message": "The party gains 5,000 experience points!"},
-            {"xp": 5000}
+            {
+              "when": {
+                "unless": "Tunnel paid",
+                "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
+              }
+            }
           ]
         },
         {
@@ -5126,6 +5136,7 @@
           "actions": [
             {"clear": "Tally"},
             {"set": "Tunnel"},
+            {"set": "Tunnel paid"},
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -5171,8 +5182,12 @@
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
-            {"message": "The party gains 5,000 experience points!"},
-            {"xp": 5000}
+            {
+              "when": {
+                "unless": "Tunnel paid",
+                "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
+              }
+            }
           ]
         },
         {
@@ -5182,8 +5197,12 @@
             {"set": "Brother told"},
             {"set": "Tunnel"},
             {"money": 3000},
-            {"message": "The party gains 5,000 experience points!"},
-            {"xp": 5000}
+            {
+              "when": {
+                "unless": "Tunnel paid",
+                "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
+              }
+            }
           ]
         },
         {
