@@ -44,7 +44,7 @@ echo "$MEM" > "$WORK/memfile.path"
 cd "$WORK" && (SDL_AUDIODRIVER=${PT_SDL_AUDIO:-dummy} SDL_DISKAUDIOFILE="${PT_AUDIO:-/dev/null}" setsid nohup "$DBX" $ARGS > "$WORK/dosbox.log" 2>&1 < /dev/null & echo $! > "$WORK/dbx.pid")
 cp "$WORK/dbx.pid" "$WORK/dsun.pid"   # (live.py's)
 if [ -z "$PT_NO_DICE" ]; then
-  sleep 5; cd "$REPO/obsidian-edition" && (setsid nohup python3 -u -m dsloader dicelog --pid "$(cat "$WORK/dbx.pid")" > "$WORK/dice.txt" 2>&1 < /dev/null & echo $! > "$WORK/dice.pid")
+  sleep 5; python3 "$PT/notegame.py" "$WORK/dbx.pid" "$GAME"; cd "$REPO/obsidian-edition" && (setsid nohup python3 -u -m dsloader dicelog --pid "$(cat "$WORK/dbx.pid")" > "$WORK/dice.txt" 2>&1 < /dev/null & echo $! > "$WORK/dice.pid")
 fi
 echo "started: DOSBox-X pid $(cat "$WORK/dbx.pid"), memory file $MEM"
 [ -n "$PT_SAVE" ] || exit 0

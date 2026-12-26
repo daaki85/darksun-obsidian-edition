@@ -55,7 +55,6 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `f10watch.py MEMBER SECONDS` | follows a party member's turn for F10 tests, printing each change with its time: whose turn (DS:4979h), the member's turn flags (37BD:01D5h, bit 0 "can walk"), movement points (+22Bh), swings (+181h) and attack... |
 | `festivalday.py sl\|rav KIND` | the running game's clock moved on, in memory, to 04:00 or so of the next first day of festival KIND (festivals.KINDS: 1 Highest Sun, 2 Dessalia, 3 Lowest Sun, 4 Assalia, 5 Zenalia), and the number the Loader should... |
 | `figcheck.py [LABEL]` | whether the party's figures are drawn on the map. |
-| `walkfilm.py` | film every walk and blow of a fight's foes in a fixed order, and set the films of several builds side by side. |
 | `figfilm.py` | film the foes of a test fight and prove, pixel by pixel, which of their pictures the game drew. |
 | `fightout.sh [MAX]` | finish a fight the game's own way, so its scripts see each kill: every foe to 1 HP (hp.py 1), then on each party turn Tab (the mod picks the nearest enemy) + Return (attacks). |
 | `figwatch.py SECONDS [EVERY] [TAG]` | passive watch for the party's figures (no writes). |
@@ -123,6 +122,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `msgbox.sh` | exit 0 if a message waits for a click: the speech box with a portrait at the top (its frame's pixel at 60,3 is 154,154,178) or the grey message window (113,113,138 at 200,50). |
 | `musicwatch.py [SECONDS]` | Shattered Lands' music state, one line each time it changes (polled every 10 ms; |
 | `nightprobe.py [HOUR \| R,G,B \| off]` | the map's colours for an hour, written into DSCLOG's (or DSCLOG2's) night pass by hand. |
+| `notegame.py PIDFILE FOLDER` | tell the Loader's lock file (obsidian-edition/game.lock) which folder the game that the kit started plays from, as the Loader does for the games it starts. |
 | `npcgear.py` | every creature on the map now (the game's things that are creatures), with the items in its three lists: +08h worn, +0Ah held (what the Look box lists and the game fights with), +0Ch backpack. |
 | `nullguard.py [PIDFILE]` | the game's null-pointer guard, DS:0000-0005 (four zero bytes, then "Bo" of Borland's copyright, which the C runtime checks as the game quits: "Null pointer assignment"), and the data segment found by the copyright's... |
 | `onfeet.py [--rav] [SECONDS]` | party members (not the leader) resting 0.8 s or more within 16 pixels of a creature's feet on the map, watched for SECONDS (default 5): the check for a member drawn into someone (Reyhan in the Ravager's Roost,... |
@@ -255,8 +255,8 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `slmsgwatch.py` | Shattered Lands' message box timed: polls its countdown, DS:4938h (10,000 passes of the box's event loop, set as it opens, 0 as it closes; |
 | `slotcheck.py [LABEL]` | every map thing with a picture slot (+0Fh) finds its own picture's number in that slot (+18h, the walking picture, or +18h + 1 for its fighting one), and every wall's slot is taken. |
 | `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 741,376), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
+| `soundheard.py RAW START END N...` | which of Shattered Lands' own sounds N are in a recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz), between two byte offsets. |
 | `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...` | play each sound N and print how loud it came out in the recording PT_AUDIO names (start.sh's, ravstart.sh's, start_recomp.sh's or ravload_recomp.sh's): the loudest sample, the loudest 400 ms RMS in dBFS and the... |
-| `soundheard.py RAW START END N...` | which of Shattered Lands' own sounds N are in a recording of Recompiled (PT_AUDIO, 49,716 Hz) between two byte offsets, under the music: about 0.2 when it is there, 0.03 or less when it isn't |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |
 | `specset.py MEMBER KIND...` | party member MEMBER's weapon specs made KIND... |
 | `spellsetup.py [MEMBER=LEVEL ...] [hp=N] [SPELL ...]` | teaches each MEMBER the spells, fills its slots and sets its casting classes to LEVEL, in memory (never save after). |
@@ -295,10 +295,11 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `viewmatch.py AREA SHOT.png... [--rav] [--game FOLDER] [--recomp] [--view WxH]` | pictures of the game's window laid over the area editor's picture of the same map, to see whether the game draws the ground (its shade above all) as the editor shows it. |
 | `viewto.py X Y` | drag the view (scroll.py, the middle button) until map point X, Y is near the screen's centre, so a far spot can be clicked. |
 | `volbytes.py [--sequel] [ROSTER.GFF ...]` | the games' volume bytes. With no file, the running game's: Shattered Lands' music volume, sound effect volume (0-127) and music bar's top (DS:232Eh, 232Fh, 2330h) and its sound and music switches (the words at... |
+| `walkfilm.py` | every walk and blow of the foes in a fight that is on, played by hand in the same order each time and filmed, so that two builds can be set side by side (Dark Sun Recompiled, wide view). |
 | `walkprobe.py N X Y DIR [SECS]` | a click at screen X, Y (game pixels), then for SECS seconds (default 6) as often as it can, a sample of the walk. |
 | `walktime.py N X Y [DIR]` | a click at screen X, Y (game pixels), then party member N's map position every 50 ms until it has stood still for 1.5 s: each step's time (the walking pace), and with DIR a window grab at each step (DIR/wNN.png) |
 | `walkto.py TX TY [TRIES]` | walk the party's leader to map position TX, TY (16ths of a square, as party_position) with left clicks on the map in Walk mode (the plain arrow pointer; |
 | `wallshade.py` | Work out the walls' shade for the Wake of the Ravager areas that have none, and write it where DSCLOG2's WALL SHADOWS and the area editor read it (obsidian-edition/dos/wall_shade.inc). |
 | `whereis.py [NAME]` | every creature on the map now with its thing number, creature number, map position (x, y in map units, as route.py and viewto.py take them) and object number, NAME keeping only the names that hold it (any case). |
-| `whoinfront.py SECONDS [--rav]` | whether two figures on one spot (the same row, column and height) change places in the running game's draw list while they stand there: each pair and how often. |
+| `whoinfront.py SECONDS [--rav]` | the running game's draw list read again and again: do two figures on one spot (the same row, column and height) ever change places in it while they stay there? Prints each pair and how often it did. |
 | `widedice.py` | the dice log, publishing the Loader's wide sheet files (widesheet.py: the party file, with the class lines and the bite/claw THAC0, and the item file) for a program the kit started, as the Loader's launch does. |

@@ -28,6 +28,7 @@ SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="${PT_AUDIO:-/dev/null}" python3 "$PT/ses
 # party's figures: for pictures put into the copy by PT_AFTER_PREPARE)
 sleep 4
 kill -0 "$(cat "$WORK/dsun.pid")"
+python3 "$PT/notegame.py" "$WORK/dsun.pid" "$GAME"
 [ -n "$PT_NO_LOADER" ] && { echo "started (no Loader attached)"; exit 0; }
 cd "$REPO/obsidian-edition"
 start_dice
