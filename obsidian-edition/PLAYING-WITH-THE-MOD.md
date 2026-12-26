@@ -437,8 +437,7 @@ are the same.
   (or LOAD) loads it. While the game is still saving or has just loaded, **F5** and **F9** wait
   until it is ready.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
-  (`Auto - 15 Macro, 16:31 - The arena`) and after a fight ends (`Auto - 15 Macro, 08:56 - after a
-  fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
+  (`Auto 15 Macro, 16:31 Arena`) and after a fight ends (`Auto 15 Macro, 08:56 fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each

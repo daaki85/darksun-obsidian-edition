@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The save window** (both games' Loader; the faults were Shattered Lands')
+
+- **Fixed**: F9 within two seconds of F5 opened the LOAD window with a piece of the map over it, or the whole map. "Quick save" over the leader
+  is now taken off first, and nothing on the map is drawn while that window is up.
+- **Fixed**: an autosave's name could run over the edge of its row. It is shorter now: "Auto 15 Macro, 08:06 fight", "Auto 15 Macro, 16:31 Arena".
+- **Docs**: the README's updating steps say that a save made beside a door to a map of your own needs one change of area too.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs

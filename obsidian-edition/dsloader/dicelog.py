@@ -2252,6 +2252,8 @@ class DiceLog:
         out = self.quicksave.tick(self.game, self.tsr_hdr, folder, loading, now)
         if self.quicksave.log_going:  # (F9's window waits for the combat log to be off: quicksave.LOG_PASSES)
             self._panel.update(self.game, self.tsr_hdr, False, self._shadows.palettes)
+            self._labels.clear(self.game.guest, self.tsr_hdr)  # (and "Quick save" off the leader: its place was drawn over the window)
+            self._labels_gone()
             self.quicksave.log_hidden(self.game)
         word, self.quicksave.label = self.quicksave.label, None
         if word:
@@ -2520,6 +2522,8 @@ class DiceLog:
                 table.update(self.game, self.tsr_hdr)
             except (struct.error, IndexError, ValueError):
                 pass
+        if self.quicksave.load_up:  # (nothing on the map under F9's window: DSCLOG would draw it over the window)
+            return []
         try:
             self._shadows.update(self.game, self.tsr_hdr, True, now, needed=True)  # (the dust, the
             # combat log and the see-through figures need its palettes: always on)
@@ -2555,7 +2559,7 @@ class DiceLog:
     def _usable_key(self, now: float) -> None:
         """Every pass: the marks put up or taken down as Alt is pressed or let go (and at a
         fight's start), not at the next of _drawn's looks, a quarter of a second apart."""
-        if self.tsr_hdr is not None and self.game is not None and self._shadows.palettes \
+        if self.tsr_hdr is not None and self.game is not None and self._shadows.palettes and not self.quicksave.load_up \
                 and self._usable.changed(self.game, self.show_usable, now):
             self._marks(now)
 
@@ -2597,7 +2601,7 @@ class DiceLog:
         """Every pass: the chance to hit over the enemy the game's pointer is on, in a fight on a
         party member's turn (hover.py); the label follows the pointer within a pass or two, not
         at _drawn's next look."""
-        if self.tsr_hdr is None or self.game is None:
+        if self.tsr_hdr is None or self.game is None or self.quicksave.load_up:
             return
         if (self.hit_hover or self.aoo_count) and self._labels.font is None and not self._labels_font_tried:
             self._labels_font_tried = True
@@ -4411,7 +4415,7 @@ class DiceLog:
 
     def _float(self, thing: Optional[int], text: str, colour, now: float, priority: int = 0) -> None:
         """TEXT floating over combatant THING for a moment (labels.py), with the switch on."""
-        if not self.floating_names or self.tsr_hdr is None:
+        if not self.floating_names or self.tsr_hdr is None or self.quicksave.load_up:
             return
         if not self._labels_font_tried:
             self._labels_font_tried = True

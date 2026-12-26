@@ -2,8 +2,9 @@
 
 import struct
 import unittest
+from unittest import mock
 
-from dsloader import combatlog, labels
+from dsloader import combatlog, dicelog, labels, shadows
 
 HDR, BASE, DAC, TAIL, SLOTS_OFF = 0x2000, 0x1F00, 0x3000, 0x350, 0x20
 
@@ -56,6 +57,34 @@ class LabelTests(unittest.TestCase):
         name = labels.fit(font, "Conjure Lesser Water Elemental Protection From Everything At Once")
         self.assertLessEqual(labels.width(font, name), labels.WIDTH_MOST)
         self.assertTrue(name.startswith("Lesser Water Elem."))
+
+    def test_none_under_the_load_window(self):
+        """F9 soon after F5: "Quick save" over the leader came off with the LOAD window up, and the map was drawn over it."""
+        guest = Guest()
+        log = object.__new__(dicelog.DiceLog)
+        log.__dict__.update(_trip=None, _quick_dir="there", game_dir="there", tsr_hdr=HDR, guest=guest, floating_names=True,
+                            game=mock.Mock(guest=guest), _labels=labels.Labels(), _labels_font_tried=True, _panel=mock.Mock(),
+                            _shadows=mock.Mock(), _big=mock.Mock(), _large=mock.Mock(), _casts=mock.Mock(), hit_hover=True)
+        log._labels.font = Font()
+        log.game.whose_turn.return_value = 0
+        log.quicksave = mock.Mock(log_going=False, load_up=False, label="Quick save", **{"tick.return_value": []})
+        log._quick_pass(False, 1.0)
+        self.assertTrue(slot(guest, 0)[0])
+        guest.write(HDR + shadows.TSR_VIEW_REDRAW, b"\0\0")
+        log.quicksave.log_going = log.quicksave.load_up = True
+        log.quicksave.label = "Quick save"  # (a save that ends in the pass that asks for the window)
+        log.quicksave.log_hidden.side_effect = lambda gd: self.assertEqual(  # (off, and the map drawn again, before the window)
+            (slot(guest, 0)[0], guest.read(HDR + shadows.TSR_VIEW_REDRAW, 2)), (0, b"\1\0"))
+        log._quick_pass(False, 1.5)
+        log.quicksave.log_hidden.assert_called_once()
+        guest.writes.clear()
+        log.quicksave.log_going = False
+        log._quick_pass(False, 1.6)
+        self.assertEqual(log._drawn(9.0), [])
+        log._hover_pass(9.0)
+        log._usable_key(9.0)
+        self.assertEqual(guest.writes, [])
+        log._big.update.assert_called_once()  # (the rules' tables go on)
 
     def test_show_and_tick(self):
         """A label's slot: its number written last (DSCLOG never puts a half-written one); the same
