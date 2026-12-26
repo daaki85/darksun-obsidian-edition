@@ -29,3 +29,9 @@ a feyr whose walking picture is empty.
 - **What a helper found who didn't know which loop was new**: staffs and spears that bent with the body, broken spider legs, a doubled row
   of the Sand Howler's teeth, the verini's squashed eyes. All of these passed when looked at one frame at a time.
 - **Films**: the wide window opens with the combat log's panel open or closed as the last game left it: look at a still before the film.
+- **Film the before and the after on the same visit**: a first and a later arrival can differ. The Draj market's two dragon heads hung 64 dots
+  in the air on the first visit only, in the mod from before this work too: their object (10486) has a height of its own in its `OJFF` record
+  (its sixth word), which the game takes off as it first loads the map and forgets later. About 70 of the game's objects have one; place such an
+  object that much lower, and look at a first visit.
+- **A person's own things apart from the body**: the party's looks and shifts are made from the member without gear, and the staff, blade or bow
+  is put on whole after it. A sheet of five members with a staff, a sword and shield, and a bow, on three sides, showed none bent.
