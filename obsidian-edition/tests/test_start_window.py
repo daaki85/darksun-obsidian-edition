@@ -84,6 +84,59 @@ class WindowTests(unittest.TestCase):
                 self.assertIn("wasn't started", v.status.get())
                 self.assertFalse(v.start_button.instate(["disabled"]))
 
+    def test_closed_as_it_starts(self):
+        """The window closed while it was being drawn, before the files are made: nothing is started."""
+        v, made = self.window(), []
+        with mock.patch.object(self.root, "update", side_effect=tk.TclError("application has been destroyed")), \
+                mock.patch.object(launch, "launch", lambda *_: made.append(1)):
+            v._begin("sl", "Play Shattered Lands")
+        self.assertEqual(made, [])
+
+    def test_a_game_not_up_yet_is_not_a_fault(self):
+        """Its program runs and waits for the build question's answer: what to press, not a missing signature."""
+        v = self.window()
+        v.dosbox, v._started = Game(), 0.0
+        v.connect_pid = mock.Mock(side_effect=viewer.GuestMemoryError("no BIOS signature found"))
+        with mock.patch.object(launch, "STARTED", "/x/dsun"), mock.patch.object(launch, "recompiled_build_line", lambda *_: None):
+            v.reconnect(quiet=True)
+        self.assertIn("press Build it", v.status.get())
+        with mock.patch.object(launch, "STARTED", None):  # (DOSBox, and a minute long gone: the fault itself)
+            v.reconnect()
+        self.assertIn("no BIOS signature", v.status.get())
+        v._started = viewer.time.time()
+        with mock.patch.object(launch, "STARTED", None):
+            v.reconnect()
+        self.assertEqual(v.status.get(), viewer.STARTING)
+
+    def test_a_closed_game_is_not_starting(self):
+        """The build's "has built it; the game is starting" stands a minute: not once that game has closed (seen on
+        Windows, 2026-12-26)."""
+        v = self.window()
+        v.status.set(viewer.CLOSED)
+        with mock.patch.object(launch, "STARTED", "/x/dsun"), \
+                mock.patch.object(launch, "recompiled_build_line", lambda *_: "built; the game is starting."):
+            v.reconnect(quiet=True)
+        self.assertEqual(v.status.get(), viewer.CLOSED)
+
+    def test_a_closed_game_is_logged_though_its_memory_is_gone(self):
+        """The party's names, looked up for the log's line, can't be read any more: the line and the crash report came
+        to nothing with them (seen on Linux and Windows, 2026-12-26)."""
+        v = self.window()
+
+        def gone(*_):
+            raise viewer.ProcessError("process 4242 has ended")
+        v.dosbox, v._game_dir = Game(), "sl"
+        v.guest = types.SimpleNamespace(refused=[], read=gone, proc=types.SimpleNamespace(pid=Game.pid, close=lambda: None))
+        v.ds = 0x1000
+        v.dosbox.returncode = 3
+        with mock.patch.object(launch, "game_end_note", return_value=None), \
+                mock.patch.object(v, "_log_names", lambda: gone() if v.guest else []), \
+                mock.patch.object(v, "_crash_report") as report:
+            v._dosbox_closed()
+        report.assert_called_once()
+        self.assertIn(launch.closed_line(3), v._raw_dice)
+        self.assertEqual(v.status.get(), viewer.CLOSED)
+
     def test_a_closed_game_is_said_plainly(self):
         v = self.window()
         v.dosbox, v._game_dir = Game(), "sl"
@@ -109,6 +162,24 @@ class WindowTests(unittest.TestCase):
         self.assertFalse(launch.holds_game())
         self.assertFalse(v.start_button.instate(["disabled"]))
 
+    def test_a_fault_after_the_start_is_not_a_failed_start(self):
+        """The title's lettering can't be read, or anything else goes wrong, with the game up: it is said to run, its
+        lines are in the log, and its lock stays (issue #1699)."""
+        for error in (OSError("could not read font"), KeyError("font")):
+            with self.subTest(error=error):
+                launch.hold_game("the Loader's window")
+                v = self.window(opening=True)
+                viewer.messagebox.showerror.reset_mock()
+                with mock.patch.object(launch, "launch", return_value=(Game(), None)), \
+                        mock.patch.object(v.banner, "use_game_font", side_effect=error):
+                    self.root.after(0, v._start_first, "sl")
+                    self.root.update()
+                self.assertEqual(v.status.get(), launch.started_line("sl"))
+                self.assertIn(launch.started_line("sl"), v._raw_dice)
+                self.assertTrue(launch.holds_game())
+                self.assertTrue(v.start_button.instate(["disabled"]))
+                self.assertEqual(viewer.messagebox.showerror.called, isinstance(error, KeyError))  # (_failed's box)
+
     def test_launch_hands_the_start_to_the_window(self):
         with mock.patch.object(cli, "_game_dir", return_value="sl"), mock.patch.object(unblock, "unblock"), \
                 mock.patch.object(viewer, "run") as run, mock.patch.object(launch, "launch") as engine:
@@ -123,10 +194,38 @@ class WindowTests(unittest.TestCase):
             self.assertIn("The next start is on Dark Sun Recompiled", v.recompiled_status.get())
             v.engine.set(viewer.dosboxx.GOG)
             v._engine_chosen()
-            self.assertIn("starts the games in DOSBox", v.recompiled_status.get())
+            self.assertIn("the games start in DOSBox", v.recompiled_status.get())
             v.engine.set(viewer.RECOMPILED_ENGINE)
             v._engine_chosen()
             self.assertIn("The next start is on Dark Sun Recompiled", v.recompiled_status.get())
+
+    def test_until_a_game_runs(self):
+        """Over the empty cards while no game runs; gone with one, and not back over a party's last look."""
+        v = self.window()
+        panel = v.start_panel
+        self.assertTrue(panel.shown)
+        v.guest = types.SimpleNamespace(proc=mock.Mock())
+        v._light()
+        self.assertFalse(panel.shown)
+        v._drop_guest()
+        self.assertTrue(panel.shown)  # (closed at the menu, no party seen: what to press again)
+        v._party_seen = True
+        v._light()
+        self.assertFalse(panel.shown)
+
+    def test_what_is_found_and_what_runs_it(self):
+        from dsloader import startpanel
+        with mock.patch.object(launch, "sl_files_dir", lambda: "/games/ds1"), \
+                mock.patch.object(bothgames, "find", lambda *_: None):
+            v = self.window()
+            words = [label.cget("text") for label in v.start_panel.ready]
+            self.assertEqual(words[0], "Shattered Lands: found in /games/ds1")
+            self.assertIn("Wake of the Ravager: not found. The mod needs both games", words[1])
+            self.assertIn("DOSBox 0.74", words[2])
+            self.assertEqual(v.start_panel.first[1].cget("text"), startpanel.SLOW_FIRST)
+            v.start_panel.refresh(viewer.RECOMPILED_ENGINE)
+        self.assertIn("Dark Sun Recompiled", v.start_panel.ready[2].cget("text"))
+        self.assertEqual(v.start_panel.first[1].cget("text"), startpanel.BUILDS_FIRST)
 
 
 class FaultTests(unittest.TestCase):

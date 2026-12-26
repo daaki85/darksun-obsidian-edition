@@ -24,9 +24,9 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog, DiceLogError
-from .guestmem import GuestMemory, text_bytes
+from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
 from .process import ProcessError
 
@@ -73,7 +73,10 @@ QUESTS_AS_READ_OLD = (QUESTS_AS_READ + " An older Loader kept them without sayin
 QUESTS_UNREAD = ("The game's flags have not been read for this journal: only the quests whose rewards "
                  "the journal holds are shown.")
 PREPARING = ("Getting the game's files ready. The first start, and the first one after an update or a changed option, "
-             "can take half a minute.")
+             "can take up to a minute.")
+STARTING = "The game is starting."
+MAYBE_BUILD = " If a box asks to build it, press Build it."
+STARTING_SECONDS = 60  # (DOSBox is up long before; Dark Sun Recompiled may wait for the player's answer)
 CLOSED = "Disconnected: the game has closed. Press its Play button to start it again."
 HIGHLIGHT_SECONDS = 3.0
 HEX_PREFIX = 17  # width of "+0040  0012a3f0  "
@@ -172,6 +175,7 @@ class Viewer:
         theme.apply(root)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self._build()
+        self._start_here()
         self.reconnect()
         if self._options_unread:
             self.status.set(f"The Options tab shows the defaults: {self._options_unread}. A switch you change is "
@@ -256,6 +260,9 @@ class Viewer:
         # the party as the game's View Character screen shows it
         self.cards = partyview.PartyCards(party_tabs, self.layout.count)
         party_tabs.add(self.cards, text="Characters", underline=0)
+        # (what to do first, over the empty cards until a game runs: _start_here)
+        self.start_panel = startpanel.StartPanel(self.cards)
+        self._party_seen = False
         # every field the layout maps, in a table (for mapping the game's memory: shown with the Options
         # tab's developer switch, _show_developer_tabs)
         self.fields_tab = party = ttk.Frame(party_tabs)
@@ -441,6 +448,9 @@ class Viewer:
                          "says \"from the next start\" waits until the game is started again.", wraplength=460)
         note.pack(anchor="w", pady=(0, 8))
         options.bind("<Configure>", lambda e: note.configure(wraplength=max(200, e.width - 60)), add="+")
+        # what the next start runs on, first: the one choice here that everything else waits for (its
+        # place under DOSBox hid it from a player of Dark Sun Recompiled)
+        motor = section("runs", "What runs the game (from the next start)")
         in_game = section("in_game", "In fights")
         # long lines wrap to the window (as with larger text) instead of running out of it
         options.bind("<Configure>", lambda e: [ttk.Style().configure(
@@ -572,10 +582,8 @@ class Viewer:
 
         # what runs the game: DOSBox-X (dosboxx.py: the mod's own copy on Windows, or the player's),
         # or GOG's DOSBox 0.74
-        # (one section for all DOSBox reads: the engine, its speed, its picture and its music; Dark Sun
+        # (the engine, then one section for all DOSBox reads: its speed, its picture and its music; Dark Sun
         # Recompiled reads none of them, so they are greyed out in a window opened from it)
-        motor = section("engine", "DOSBox (from the next start)")
-        ttk.Label(motor, text="Engine", font="LedgerHeading").pack(anchor="w")
         self.engine = tk.StringVar(value=self._engine_shown(settings))
         engine_controls = []
         engines = [(RECOMPILED_ENGINE, "Dark Sun Recompiled (the default when it is found)")] if (
@@ -613,8 +621,11 @@ class Viewer:
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
-        pace = motor
-        ttk.Label(pace, text="Game speed", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
+        pace = section("engine", "DOSBox: speed, picture and music (from the next start)")
+        if launch.RECOMPILED_NOW is not None:
+            ttk.Label(pace, text="Dark Sun Recompiled runs the games started here, and uses none of these.",
+                      style="Status.TLabel").pack(anchor="w", pady=(0, 6))
+        ttk.Label(pace, text="Game speed", font="LedgerHeading").pack(anchor="w")
         speed = settings.get("cycles", launch.DEFAULT_SPEED)
         speed = launch.SPEEDS[-1] if speed == launch.FASTEST_BEFORE else speed
         self.game_speed = tk.StringVar(value=str(speed if speed in launch.SPEEDS or speed == launch.GOG_SPEED
@@ -628,7 +639,7 @@ class Viewer:
             radio.pack(anchor="w")
             engine_controls.append(radio)
         # how DOSBox draws the game larger, and where it sends the music (launch.display_lines, midiout.py)
-        look = motor
+        look = pace
         ttk.Label(look, text="Picture", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         chosen = settings.get("picture", launch.DEFAULT_PICTURE)
         self.picture = tk.StringVar(value=chosen if chosen in launch.PICTURES else launch.DEFAULT_PICTURE)
@@ -690,7 +701,7 @@ class Viewer:
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
         # wide view, the wide map's glide and zoom, Ravager's rim rate, the MT-32's ROMs, the GUS patches
         # and the full log
-        part = section("recompiled", "Dark Sun Recompiled (from the next start)")
+        part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
         on_found = ttk.Label(part, textvariable=self.recompiled_status, style="Status.TLabel", wraplength=460,
                           justify="left")
@@ -847,6 +858,7 @@ class Viewer:
             self.status.set("Engine: DOSBox 0.74, from the next start.")
         self._refresh_window_choices()  # (the Game window list: 4:3 for DOSBox, 16:9 for Recompiled's wide view)
         self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
+        self._start_here()
 
     def _dosbox_x_line(self) -> str:
         """The DOSBox-X that would run the game: the one chosen, else the one that comes with the mod."""
@@ -904,7 +916,7 @@ class Viewer:
             return ("The next start is on Dark Sun Recompiled. These switches are for it alone, in both games; "
                     "DOSBox and DOSBox-X don't read them.")
         if launch.recompiled_program(settings) is not None:
-            return ("Dark Sun Recompiled is found, but the DOSBox section starts the games in DOSBox: these "
+            return ("Dark Sun Recompiled is found, but the games start in DOSBox (What runs the game, above): these "
                     "switches wait until a game starts on Dark Sun Recompiled.")
         return ("Dark Sun Recompiled isn't found beside the mod: these switches wait until a game starts on it "
                 "(from its own window's Obsidian Edition buttons).")
@@ -983,6 +995,7 @@ class Viewer:
             return
         self._save_settings({wotrart.SETTING: folder})
         self.wotr_status.set(self._wotr_status() + " From the next start.")
+        self._start_here()
 
     def take_party_to_wotr(self) -> None:
         """A Shattered Lands save's party into Wake of the Ravager's roster (take_party_window)."""
@@ -1123,6 +1136,7 @@ class Viewer:
             return
         self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
+        self._start_here()
         self.status.set("Options set back to their defaults (a switch marked \"from the next start\" applies from the next start).")
 
     def _sections_changed(self) -> None:
@@ -1340,7 +1354,19 @@ class Viewer:
         if hit_list is not None:
             hit_list.delete(0, "end")
 
+    def _start_here(self, look: bool = True) -> None:
+        """The Start here panel in place of the cards while no game is attached and no party has been seen
+        (after a game the cards keep the party's last look). LOOK: what is found and what runs it, again."""
+        panel = getattr(self, "start_panel", None)
+        if panel is None:
+            return
+        wanted = self.guest is None and not self._party_seen
+        if wanted and look:
+            panel.refresh(self._engine_shown(launch.load_settings()) if launch.RECOMPILED_NOW is None else RECOMPILED_ENGINE)
+        panel.show(wanted)
+
     def _light(self, building: bool = False) -> None:
+        self._start_here(look=False)
         light = getattr(self, "connection_light", None)
         if light is not None:
             light.set(self.guest is not None, building)
@@ -1352,18 +1378,25 @@ class Viewer:
         self.ds = None
         self._drop_dice()
         self._drop_guest()
+        started = self.dosbox if self.dosbox is not None and self.dosbox.poll() is None else None
         try:
-            started = self.dosbox if self.dosbox is not None and self.dosbox.poll() is None else None
             if started is not None and self.connect_pid is not None:
                 self.guest = self.connect_pid(started.pid)
             else:
                 self.guest = self.connect()
         except Exception as e:  # shown to the user, who can fix it and retry
             self.guest = None
-            building = launch.recompiled_build_line(launch.STARTED, self._started)
+            # (only while its program runs: "has built it; the game is starting" stayed up a minute after a game closed)
+            building = launch.recompiled_build_line(launch.STARTED, self._started) if started is not None else None
             if building:  # (Dark Sun Recompiled building the game first: how far, not "Not connected")
                 self._light(building=True)
                 self.status.set(building)
+                self.next_try = time.monotonic() + RETRY_SECONDS
+                return
+            if started is not None and isinstance(e, GuestMemoryError) and (
+                    launch.STARTED or time.time() - self._started < STARTING_SECONDS):
+                # (its program is up, its PC not yet: "no BIOS signature" stood there all through the build question)
+                self.status.set(STARTING + (MAYBE_BUILD if launch.STARTED else ""))
                 self.next_try = time.monotonic() + RETRY_SECONDS
                 return
             if not quiet or not self.status.get().startswith(("Not connected", "Disconnected")):
@@ -1426,18 +1459,28 @@ class Viewer:
         if not (bothgames.go_on(game_dir, self.root) and oldrecompiled.go_on(game_dir, self.root)):
             return
         self.wotr_status.set(self._wotr_status())  # (its folder may have been chosen just now)
+        self._start_here()
         self._begin(game_dir, title)
 
     def _begin(self, game_dir: str, title: str) -> None:
         """_start, its questions answered: the game's files made and the game started."""
-        # (said first, and drawn: the window stands still while the files are made, from a few seconds to half a
-        # minute with the new maps; after that they are kept until something changes, prepcache)
+        # (said first, and drawn whole: the window stands still while the files are made, from a few seconds to a
+        # minute with the new maps; after that they are kept until something changes, prepcache. update(), not
+        # update_idletasks(): Windows paints by events, and the window stood there half drawn, its Play buttons
+        # missing. The events may be a click too: _opening keeps the buttons off and looks for no game.)
+        self._opening = True
+        self._start_state()
         self.status.set(PREPARING)
-        self.root.update_idletasks()
+        try:
+            self.root.update()
+            self.root.winfo_exists()
+        except tk.TclError:  # (closed just then)
+            return
+        finally:
+            self._opening = False
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
-            self.banner.use_game_font(art.GameArt.of(game_dir).font or self.art.font)
         except (launch.LaunchError, OSError) as e:  # (GameBusy among them: another Loader has the game)
             self._not_started()
             messagebox.showerror(title, str(e), parent=self.root)
@@ -1457,20 +1500,22 @@ class Viewer:
             messagebox.showwarning(title, left_out, parent=self.root)  # (DOSBox or Dark Sun Recompiled: which runs)
         self.next_try = time.monotonic() + RETRY_SECONDS
         self._start_state()
+        # (last, and no fault of the start's: a font that can't be read said that the running game wasn't started, #1699)
+        try:
+            self.banner.use_game_font(art.GameArt.of(game_dir).font or self.art.font)
+        except (OSError, ValueError) as e:
+            self._append_dice([f"The title keeps its lettering: the game's couldn't be read ({e})."])
 
     def _not_started(self) -> None:
         self.status.set("Not connected: the game wasn't started.")
         self._release_game()  # (`launch` took the lock before the window: cmd_launch)
+        self._start_state()
 
     def _start_first(self, game_dir: str) -> None:
         """The game `launch` opened this window for, started now that the window shows what is going on."""
         from . import ravager
-        self._opening = False
         sequel = ravager.is_wotr_dir(game_dir)
-        try:
-            self._begin(game_dir, "Play Wake of the Ravager" if sequel else "Play Shattered Lands")
-        finally:
-            self._start_state()
+        self._begin(game_dir, "Play Wake of the Ravager" if sequel else "Play Shattered Lands")
         if sequel:
             self._tell_ravager()
 
@@ -1492,6 +1537,10 @@ class Viewer:
         pid, code, self.dosbox = self.dosbox.pid, self.dosbox.returncode, None
         building, self._building_other = self._building_other, False
         self._release_game()
+        # (first of all, as its memory went with it: a line added to the log looks up the party's names there, and
+        # that read's failure lost the closing's line and its crash report. DOSBox-X's memory file reads on: below)
+        if self.guest is not None and self.guest.proc.pid == pid and not getattr(self.guest.proc, "by_file", False):
+            self._disconnected(ProcessError("closed"))
         if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
             self._build_other()  # (Build both: this game built, the other's turn; neither started)
             self._start_state()
@@ -1512,8 +1561,6 @@ class Viewer:
             # process's memory can't be read at all: let go of it now, so nothing more is read
             # from what the game left behind, and the file goes at once)
             self._disconnected(ProcessError(f"{launch.engine_name()} has closed"))
-        elif self.guest is not None and self.guest.proc.pid == pid:  # (the read that would fail next would say how,
-            self._disconnected(ProcessError("closed"))               #  "Read at 7FEABC843F94h failed")
         if self.guest is None:
             self.status.set(CLOSED)
         self._start_state()
@@ -2802,6 +2849,7 @@ class Viewer:
         table = game.far_pointer(self.guest, self.ds, game.CREATURES_PTR) if gd else None
         spell_slots = self._member_slots(slots)
         for card, (name, bases, fields), member_slots in zip(self.cards.cards, slots, spell_slots):
+            self._party_seen = self._party_seen or bool(name)
             status, ac = "", None
             addr = bases.get("creature")
             if gd and addr is not None and table is not None:
@@ -2996,6 +3044,9 @@ def run(layout: Layout, connect: Callable[[], GuestMemory], game_dir: Optional[s
         connect_pid: Optional[Callable[[int], GuestMemory]] = None) -> None:
     """The Loader's window; the game in GAME_DIR, if given, is started as soon as the window is up;
     CONNECT_PID attaches to a DOSBox by its pid (the one started), CONNECT to whichever runs."""
+    if os.name == "nt":  # (the window stands still while a start makes the game's files: Windows would title it
+        import ctypes    #  "Not Responding" after five seconds, and offer to end it: PREPARING says what goes on)
+        ctypes.windll.user32.DisableProcessWindowsGhosting()
     root = tk.Tk()
     viewer = Viewer(root, layout, connect, connect_pid, opening=game_dir is not None)
     if game_dir is not None:  # (its first lines need the window drawn: a moment after it opens)

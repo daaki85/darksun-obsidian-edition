@@ -122,14 +122,14 @@ class OptionsTests(unittest.TestCase):
         self.assertIs(launch.effective_switches({"night_tint": False})["night_tint"], False)
 
     def test_engine(self):
-        """The engine (Engine, from the next start): GOG's DOSBox with no DOSBox-X found and none
+        """The engine (What runs the game, from the next start): GOG's DOSBox with no DOSBox-X found and none
         chosen; the DOSBox-X program asked for, its version said, one too old for the memory file
         refused and not kept; the soundfont file; Restore defaults back to no engine chosen (so
         DOSBox-X, one being remembered) with the program remembered; the mod's own DOSBox-X."""
         v = self.viewer
         dosboxx = viewer.dosboxx
         self.assertEqual(v.engine.get(), "gog")
-        self.assertIn("engine", v.sections)
+        self.assertEqual(list(v.sections)[0], "runs")  # (the choice comes first)
         d = os.path.dirname(launch.SETTINGS)
         old, new = os.path.join(d, "old-dosbox-x"), os.path.join(d, "dosbox-x")
         with open(old, "wb") as f:
@@ -297,7 +297,7 @@ class OptionsTests(unittest.TestCase):
             return out
 
         def engine_part(v):
-            body = widgets(v.sections["engine"].body)  # (not its header, which opens it)
+            body = [w for key in ("runs", "engine") for w in widgets(v.sections[key].body)]  # (not a header, which opens it)
             return ([w for w in body if isinstance(w, (tk.ttk.Radiobutton, tk.ttk.Button, tk.ttk.Entry))],
                     [w.cget("text") for w in body if isinstance(w, tk.ttk.Label)])
         controls, texts = engine_part(self.viewer)

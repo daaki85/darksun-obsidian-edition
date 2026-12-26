@@ -166,8 +166,8 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
 4. If you unpacked GOG's installer with `innoextract`, copy the starting files into the folder that
    holds `DSUN.EXE`. In that folder: `cp -n __support/save/* .` (Wake of the Ravager's the same).
 5. In the mod's folder, start the Loader: `python3 -m dsloader view`.
-6. **Before the first Play**, open the Options tab's **DOSBox** section, press **Choose the DOSBox-X
-   program...** and pick yours. The line under the engine must name it.
+6. **Before the first Play**, open the Options tab's **What runs the game** section, press **Choose the
+   DOSBox-X program...** and pick yours. The line under the engine must name it.
 7. Press **Play Shattered Lands**. The Loader has no usual places to look in on Linux, so the first time
    it asks for the folder that holds `DSUN.EXE`, and then for Wake of the Ravager's unless that is beside it.
 
@@ -310,7 +310,7 @@ window, and are remembered. A folder can follow `--ravager`: the sequel's, when 
 The game needs an emulator of an old PC. The mod runs it in [DOSBox-X](https://dosbox-x.com) whenever
 there is one, and in the DOSBox 0.74 of GOG's release otherwise. The Windows download comes with
 DOSBox-X; on Linux and macOS you install it yourself (2025.01.01 or later). Choose between them in the Options tab's
-**DOSBox** section, from the next start.
+**What runs the game** section, from the next start.
 
 [DOSBox-X or GOG's DOSBox](ENGINES.md), a page of its own, has the rest: [which engine
 starts](ENGINES.md#which-engine-starts), [why DOSBox-X](ENGINES.md#why-dosbox-x), [what
@@ -330,8 +330,8 @@ From 0.3.0 its download has this mod in it, so that one download is enough ([Sta
 here](https://github.com/daaki85/darksun-obsidian-edition#start-here)). To play on it from this folder instead, with the
 options, named saves and Journal you have here, unzip `darksun-recompiled-windows-x64.zip` (on Linux, unpack its
 `.tar.gz`) into this folder, the one with `Start Obsidian Edition.bat`. From then on **Play** starts it instead of
-DOSBox, unless you choose an engine in the **DOSBox** section. The first start builds the game from your own copy, a few
-minutes.
+DOSBox, unless you choose another in the **What runs the game** section. The first start builds the game from your own
+copy, a few minutes.
 
 [Dark Sun Recompiled](RECOMPILED.md), a page of its own, has the rest: [keeping the program elsewhere,
 its saves and its first start](RECOMPILED.md#the-program-and-the-mod), [the wide
@@ -569,8 +569,8 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   it, and if it gets low with the map up, the dice log warns you: save and
   restart the game soon, as a fresh start has all of it back.
 - **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't
-  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's **DOSBox**
-  section and tell us what happened.
+  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's
+  **What runs the game** section and tell us what happened.
 
 ### Crash, freeze and item reports
 

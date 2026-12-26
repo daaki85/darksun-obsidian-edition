@@ -415,7 +415,7 @@ def cmd_launch(args) -> None:
     if not (bothgames.go_on(game_dir) and oldrecompiled.go_on(game_dir)):
         return  # (0, as a choice not made: Dark Sun Recompiled takes another status for a Loader that can't run)
     from .viewer import run
-    # (the window starts the game: making the game's files can take half a minute, and Dark Sun Recompiled's
+    # (the window starts the game: making the game's files can take a minute, and Dark Sun Recompiled's
     # picker has closed by then, so with the game first the player saw nothing at all, not even why a start
     # failed. The lock is taken before it, as the picker tells of a game already running, loader_said_busy)
     launch.hold_game("the Loader's window")

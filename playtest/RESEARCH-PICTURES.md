@@ -774,8 +774,8 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   `pacerec.sh` set :55 themselves and `picstart.sh` kills every DOSBox by name, so do their steps by hand beside another game. A
   folder first in `PATH` whose `dosbox` runs a renamed copy with `SDL_VIDEO_X11_WMCLASS=dosbox` lets the kit's scripts work. The Loader
   window attaches to any DOSBox it finds: give it `--pid`.
-- `options.png`: crop 696x3527 at (620,98) (26 December: both games needed, so the sequel is shown as found: `wotr_dir` in
-  `settings.json` names a link, `/opt/GOG Games/Dark Sun 2 - Wake of the Ravager`). The Options tab at (840,118); click the
+- `options.png`: crop 696x3564 at (620,116) under openbox (26 December: **What runs the game** first, `runs` first in
+  `options_open`; both games as links in `/opt/GOG Games`, named in `settings.json`). The Options tab at (840,137); click the
   Characters tab last, or a yellow frame shows round the page. `picture-modes.png`: crops 294x290 at (380,204).
 - `magic-glint.gif`: `setitem.py 15 63`, `itemplus.py 15 2` (the metal long sword; a bone one glints in fire's colours).
 - `effects-charges.png`: cast Armor before any `spellsetup.py`, which raises her level (10 charges became 13).

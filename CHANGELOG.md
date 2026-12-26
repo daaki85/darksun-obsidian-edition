@@ -63,6 +63,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**The Loader tells a new player what to do** (both games, branch `claude/loader-start-here`, Daaki's choice)
+
+- **New**: until a game runs, a **Start here** panel takes the place of the four empty character cards: which button to press,
+  whether both games are found, what runs them, what each tab is for and the keys to know.
+- **Changed**: the Options tab opens with **What runs the game** (Dark Sun Recompiled, DOSBox-X or DOSBox 0.74), which was inside
+  the DOSBox section; that section keeps the speed, the picture and the music. The sections' text sits on one even background.
+- **Fixed**: on Windows the Loader's window isn't titled "Not Responding", or left half drawn, while it makes the game's files;
+  and while Dark Sun Recompiled asks whether to build the game, the status line says to press Build it (it read "Could not find
+  DOSBox guest RAM").
+- **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
+  after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
+  that couldn't be read made the Loader say that the running game wasn't started (#1699).
+- **Dev**: `startpanel.py`; `docs/options.png` retaken.
+
 **The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
 
 - **Fixed**: a start from Dark Sun Recompiled's start screen showed nothing at all until the game's files were ready (18 seconds on a
@@ -159,6 +173,14 @@ longer called free, the scripts' sizes are today's, and the second helper's room
 
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
+
+**No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
+`claude/editor-and-kill-names`, #1689 to #1692)
+
+- **Fixed**: on Items, Keep item refuses a script key that another item has. It took that item's place before (#1691).
+- **Fixed**: Healer asks before it replaces a talk also when another choice, such as Peaceful, came between (#1692).
+- **Fixed**: a creature that takes over another's record in the same place is said by its own name when killed (#1690), and one healed
+  before its kill was said is no longer logged as killed (#1689).
 
 **The dice log says both kills when one creature takes another's place** (both games, #1688, branch `claude/second-kill-in-one-slot`, issue #1676)
 
