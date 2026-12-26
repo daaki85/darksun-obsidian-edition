@@ -4066,7 +4066,7 @@
         },
         {
           "id": "silk-free",
-          "text": "Now I owe you, and I hate that. The tunnel under my house comes out past the wall. I'll have the bricks taken out of it for you.",
+          "text": "Now I owe you, and I hate that. There's a tunnel under my house, and it comes out past the wall. I had it bricked up, but I'll open it for you.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -4076,7 +4076,7 @@
         },
         {
           "id": "silk-sell",
-          "text": "Ha! You should have been merchants. Take it! There's a tunnel under my house, too. It comes out past the wall, and I'll have the bricks taken out.",
+          "text": "Ha! You should have been merchants. Take it! There's a tunnel under my house, too, and it comes out past the wall. I had it bricked up, but I'll open it.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -5167,7 +5167,7 @@
         },
         {
           "id": "silk-free",
-          "text": "Now I owe you, and I hate that. The tunnel under my house comes out past the wall. I'll have the bricks taken out of it for you.",
+          "text": "Now I owe you, and I hate that. There's a tunnel under my house, and it comes out past the wall. I had it bricked up, but I'll open it for you.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -5177,7 +5177,7 @@
         },
         {
           "id": "silk-sell",
-          "text": "Ha! You should have been merchants. Take it! There's a tunnel under my house, too. It comes out past the wall, and I'll have the bricks taken out.",
+          "text": "Ha! You should have been merchants. Take it! There's a tunnel under my house, too, and it comes out past the wall. I had it bricked up, but I'll open it.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},

@@ -4984,7 +4984,7 @@
                     "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
-                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                        "say": "Citlali's store is bare! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
                       }
                     ]
                   }
@@ -4995,7 +4995,7 @@
                     "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "She's hidden all of it! I went to touch the silk, and she showed me a crate. So I touched the crate."
+                        "say": "Citlali locks up her silk every night now! I went to touch it after dark, and she showed me a crate. So I touched the crate."
                       }
                     ]
                   }
@@ -5102,7 +5102,7 @@
                     "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
-                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                        "say": "Citlali's store is bare! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
                       }
                     ]
                   }
@@ -5113,7 +5113,7 @@
                     "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "She's hidden all of it! I went to touch the silk, and she showed me a crate. So I touched the crate."
+                        "say": "Citlali locks up her silk every night now! I went to touch it after dark, and she showed me a crate. So I touched the crate."
                       }
                     ]
                   }
@@ -5232,7 +5232,7 @@
                     "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
-                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                        "say": "Citlali's store is bare! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
                       }
                     ]
                   }
@@ -5243,7 +5243,7 @@
                     "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "She's hidden all of it! I went to touch the silk, and she showed me a crate. So I touched the crate."
+                        "say": "Citlali locks up her silk every night now! I went to touch it after dark, and she showed me a crate. So I touched the crate."
                       }
                     ]
                   }
@@ -5361,7 +5361,7 @@
                     "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
-                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                        "say": "Citlali's store is bare! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
                       }
                     ]
                   }
@@ -5372,7 +5372,7 @@
                     "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "She's hidden all of it! I went to touch the silk, and she showed me a crate. So I touched the crate."
+                        "say": "Citlali locks up her silk every night now! I went to touch it after dark, and she showed me a crate. So I touched the crate."
                       }
                     ]
                   }
@@ -5532,7 +5532,7 @@
                     "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
-                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                        "say": "Citlali's store is bare! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
                       }
                     ]
                   }
@@ -5543,7 +5543,7 @@
                     "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "She's hidden all of it! I went to touch the silk, and she showed me a crate. So I touched the crate."
+                        "say": "Citlali locks up her silk every night now! I went to touch it after dark, and she showed me a crate. So I touched the crate."
                       }
                     ]
                   }
@@ -5663,7 +5663,7 @@
                     "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
-                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                        "say": "Citlali's store is bare! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
                       }
                     ]
                   }
@@ -5674,7 +5674,7 @@
                     "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "She's hidden all of it! I went to touch the silk, and she showed me a crate. So I touched the crate."
+                        "say": "Citlali locks up her silk every night now! I went to touch it after dark, and she showed me a crate. So I touched the crate."
                       }
                     ]
                   }
@@ -12722,7 +12722,7 @@
         },
         {
           "if": "Killers come",
-          "text": "The killers burned my crates to ash, and some of them are still alive! They'll come back tonight. Don't leave me alone with them again.",
+          "text": "The killers burned my crates to ash, and they'll be back tonight! Don't leave me alone with them again.",
           "answers": [{"text": "We'll be here tonight."}, {"text": "Goodbye."}]
         },
         {
@@ -13195,7 +13195,7 @@
         },
         {
           "if": "Killers come",
-          "text": "The killers burned my crates to ash, and some of them are still alive! They'll come back tonight. Don't leave me alone with them again.",
+          "text": "The killers burned my crates to ash, and they'll be back tonight! Don't leave me alone with them again.",
           "answers": [{"text": "We'll be here tonight."}, {"text": "Goodbye."}]
         },
         {
