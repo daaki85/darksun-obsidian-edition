@@ -365,7 +365,8 @@ acid](ITEMS.md#items-against-acid). How it works: [DEVELOPMENT-RULES.md](https:/
 
 Shattered Lands' wyverns moved 6, their pace on the ground. Now they move **24**, as they fly (*Monstrous Manual*,
 PDF p. 369), so they can reach any member in the first round. Their sting's poison is as before: a failed saving throw
-kills. It goes for Darkhold's wyverns and the Curse Ruins', and in a game already begun.
+kills. It goes for Cedrilte's wyverns, the Lower Castle's and
+the Curse Ruins', and in a game already begun.
 
 **Always on** (no switch). Rules: [saving throws](PLAYER-GUIDE.md#saving-throws). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-monsters). **Shattered Lands**: Wake of the Ravager has none.
