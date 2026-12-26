@@ -121,7 +121,7 @@ WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, 
               ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148, 2162, (0x1440, 0x4596),
               ravdress.CREATURE_FIGURE, ravdress.CACHE_COUNT, ravdress.CACHE_SEG * 16 + ravdress.CACHE_OFF, 0x123360)
 WALKING, AIMING = 1, 5  # (the pointer's modes)
-PLACE, FOOT = 3, 7  # (a map thing's: where its frame is drawn, and the point of that it stands on; its frame and size: slot + 2)
+FOOT = 7  # (a map thing's: the point of its frame it stands on; its frame and size: slot + 2)
 WAKE_ORDERS = 0x3F49 * 16 + 0x8A7  # (from the load segment: what each thing is walking to, stuckwalk's table)
 WAKE_RESIST = 0x0F  # (the creature's resistance class: ravlog.CREATURE_RESIST)
 WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2166  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
@@ -530,11 +530,8 @@ class Shape:
     def _stand(self, gd, member: int, stood: Tuple[int, ...]) -> None:
         """MEMBER's figure drawn as STOOD (its frame, foot point and size) until the game runs its script, which may be a
         second later as the turn passes on: it was drawn with the animation's frame number."""
-        thing, (frame, x, y, wide, high) = self._thing(gd, member), stood
-        slot = thing + self.layout.slot
-        feet = struct.unpack("<hh", gd.guest.read(slot - 6, 4))
-        self._write(gd, thing + PLACE, struct.pack("<hhBB", feet[0] - x, feet[1] - y, x, y))
-        self._write(gd, slot + 2, bytes((frame, wide, high)))
+        for at, data in sprites.stood_writes(gd.guest, self._thing(gd, member), self.layout.slot, stood):
+            self._write(gd, at, data)
 
     def _let_go(self, gd, thing: int) -> None:
         """The script THING has loaded let go of, as the game does."""

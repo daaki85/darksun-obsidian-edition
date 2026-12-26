@@ -50,7 +50,8 @@ MAP_ENTRIES, MAP_ENTRY_SIZE, MAP_SLOT, MAP_PICTURE = 0x6694, 32, 0x0F, 0x18
 # size (+12h, +13h). Each step of a figure's script sets them anew, so a figure's frames may differ in their room
 # (partyweapons.room), as long as it is the same on both sides and none is below the feet
 MAP_ANCHOR = 0x07
-ANCHOR_FRAME = 10  # (from a thing's anchor to its frame and size: both games)
+ANCHOR_FRAME = 10  # (from a thing's anchor to its frame and size)
+THING_PLACE = 3  # (where its frame is drawn, x and y, words; its anchor after them: both games)
 MAP_FLAGS, MAP_CHANGED = 0x00, 0x01  # (+0: bit 0 marks it changed, for the game to draw again)
 # A thing whose slot is NO_SLOT the game gives one as it goes through them (DSUN.EXE 23232h): its
 # picture loaded into the cache (the walking one, or the combat one in a fight pose), and drawn
@@ -260,23 +261,41 @@ def frame_sizes(chunk: bytes) -> List[Tuple[int, int]]:
     return [struct.unpack_from("<HH", chunk, offset) for offset in struct.unpack_from(f"<{count}I", chunk, 6)]
 
 
-def stood_right(guest, at: int, pictures: Sequence[bytes]) -> bool:
-    """A figure on the map (its anchor AT in GUEST's memory) from a save made with pictures of another size (the
-    game's own, an earlier Loader's), standing where its next step will put it on the frame it shows now, of its
-    walking and fighting PICTURES. Whether it stood elsewhere."""
-    shown = guest.read(at + ANCHOR_FRAME, 3)
+def standing(guest, shown_at: int, pictures: Sequence[bytes]) -> Optional[Tuple[int, int, int]]:
+    """The frame, width and height a figure on the map should have (those bytes SHOWN_AT in GUEST's memory) when it comes
+    from a save made with pictures of another size (the game's own, an earlier Loader's): the frame it shows now, of
+    its walking and fighting PICTURES. None if it has them already."""
+    shown = guest.read(shown_at, 3)
     frame, width, height = shown
     walk, fight = (frame_sizes(picture) for picture in pictures)
     if any(frame < len(sizes) and sizes[frame] == (width, height) for sizes in (walk, fight)):
-        return False
+        return None
     if frame == partyweapons.SMALL:
         frame = partyweapons.STANDING
-    if frame >= len(walk) or guest.read(at + ANCHOR_FRAME, 3) != shown:  # (read as the game stepped)
+    if frame >= len(walk) or guest.read(shown_at, 3) != shown:  # (read as the game stepped)
+        return None
+    return (frame, *walk[frame])
+
+
+def stood_right(guest, at: int, pictures: Sequence[bytes]) -> bool:
+    """A figure on Shattered Lands' map (its anchor AT) from a save made with PICTURES of another size (standing),
+    standing where its next step will put it. Whether it stood elsewhere."""
+    stood = standing(guest, at + ANCHOR_FRAME, pictures)
+    if stood is None:
         return False
-    width, height = walk[frame]
+    _, width, height = stood
     guest.write(at, bytes((width // 2, height)))
-    guest.write(at + ANCHOR_FRAME, bytes((frame, width, height)))
+    guest.write(at + ANCHOR_FRAME, bytes(stood))
     return True
+
+
+def stood_writes(guest, thing: int, slot: int, stood: Sequence[int]) -> List[Tuple[int, bytes]]:
+    """What draws the map THING (its picture's slot at +SLOT) as STOOD (its frame, the point of that it stands on, and its
+    size) on the square it is on, before its script's next step: (address, bytes) pairs. Both games."""
+    frame, x, y, wide, high = stood
+    feet = struct.unpack("<hh", guest.read(thing + slot - 6, 4))
+    return [(thing + THING_PLACE, struct.pack("<hhBB", feet[0] - x, feet[1] - y, x, y)),
+            (thing + slot + 2, bytes((frame, wide, high)))]
 
 
 def trimmed(rows: sg.Rows, pad: int, layer: int, combat: bool, frame: int) -> sg.Rows:
