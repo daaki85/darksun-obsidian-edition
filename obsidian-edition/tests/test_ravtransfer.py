@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from dsloader import dataitems, gff, ravtransfer as rt  # noqa: E402
+from dsloader import dataitems, folderlock, gff, ravtransfer as rt  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 SAVES = os.path.join(os.path.dirname(__file__), "..", "..", "playtest", "saves")
@@ -834,7 +834,7 @@ class LowerCaseFilesTests(unittest.TestCase):
         os.mkdir(dest)
         for name in os.listdir(source):
             path = os.path.join(source, name)
-            if not os.path.isfile(path):
+            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's: no Loader goes through a link)
                 continue
             if name.upper() not in copied:
                 try:
