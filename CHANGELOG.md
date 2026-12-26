@@ -257,8 +257,9 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   (#1767).
 - **Fixed**: which folders need a lock is asked again just before the game runs; a game started through a script, such as
   Flatpak's DOSBox-X, counts as running after its Loader closed; one failed lock is no longer taken for a drive without locks;
-  a lock file deleted while the game runs is made anew; a stopped start, or a game folder copied with hard links, no
-  longer locks the player out.
+  a lock file deleted while the game runs is made anew, and tried again where that fails; a slot led into another folder
+  while the game runs gets that one's lock; two Loaders at once on a drive without locks no longer both start; a stopped
+  start, or a game folder copied with hard links, no longer locks the player out.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
