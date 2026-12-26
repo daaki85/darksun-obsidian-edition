@@ -270,8 +270,17 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   has the save's checksum now), and a note that can't be read brings the save back rather than losing it.
 - **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
   are never given anew when their file can't be read: the start says so.
-- **Fixed**: quick saves dated ahead of now (made while the clock was wrong, or on another system) no longer make each new
-  one go over the last. F9 opens the one made last.
+- **Fixed**: quick saves dated wrong (made while the clock was wrong, on another system or computer) no longer make F5 go over the newest
+  or F9 open an old one: the order they were made in is kept beside them, in `quick-saves.json`.
+- **Fixed**: one quick save slot that can't be written no longer stops F5: it takes the next one. The log says what to check.
+- **Fixed**: "Quick save" is said only of a save that is there. F5 as YOU HAVE BEEN WAYLAID! came up was told as saved, and nothing was.
+- **Fixed**: F5 and then F2 at once could save the game loaded there under the old one's name, and F9 and then F1 could open the LOAD window
+  over the SAVE window. A window that opens first takes the request back now.
+- **Fixed**: on a slow drive some saves were not copied to the saves' own folder, nor given back after an area test. Each has its own wait now, and the
+  start names any it couldn't copy because another program was changing it.
+- **Fixed**: a linked slot's save was copied to Named saves during another game's area test, and an area test stopped as it began could leave a mark
+  that kept saves from being copied. A test's end no longer goes by a second look at the folder, and what a linked slot led to gets its save back too.
+- **Fixed**: an area test and a party transfer wait for a save the game is just writing. A save isn't put in a slot that leads to a drive that is off.
 - **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
   them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
   gone, the next transfer says whose they were and asks first.

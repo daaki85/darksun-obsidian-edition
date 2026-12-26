@@ -27,8 +27,11 @@ Its save window also keeps the map's limits as a GREQ chunk in the roster file, 
 quick save's is numbered GREQ_QUICK and the slot (Layout.greq), and DSCLOG2 reads that one back.
 
 The save window never opens on the QUICK page by itself: its slots are written over in turn, so a save made by
-hand belongs on pages 1 to 4. Both helpers put the page of 1 to 4 shown last back, with its row, once F9's window
-has shut (SAVE_TICK).
+hand belongs on pages 1 to 4. Both helpers put the page of 1 to 4 last used back, with its row, once F9's window, or one
+turned to QUICK, has shut (SAVE_TICK).
+
+Which save is the oldest and which the newest is noted as they are made, in ORDER beside them: a clock may be wrong
+(DEVELOPMENT-INTERNALS.md, "Whose a save is", rule 9).
 
 An autosave is asked for out of a fight, on the map, with the main loop running. A quick-save or
 quick-load keypress and an outstanding request take priority. Loading a game resets eligibility,
