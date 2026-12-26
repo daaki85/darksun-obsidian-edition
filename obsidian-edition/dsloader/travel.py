@@ -19,6 +19,7 @@ MOVE, CALL, HERE, END, SET, RETURN, TITLE = 0x5E, 0x14, 0x13, 0x31, 0x16, 0x19, 
 DISTANCE = 128  # (the operator: how far one creature is from another, 999 when it isn't there)
 EDGES = 80  # Shattered Lands' script of most areas' edges
 NOT_NOW, STAY = "This is no time to travel.", "You can't leave yet. You still have business here."
+WAYLAID = "YOU HAVE BEEN WAYLAID!"  # (in the games' own notice, as SAVING GAME)
 OPEN_GROUND = "Find your way to open ground first."
 WHERE, COL, ROW = 0x09, ("var", 0x89, 33), ("var", 0x89, 34)  # (the order that puts someone's square in the two)
 
@@ -435,12 +436,15 @@ class Trip:
         self.settling = loading and self.settling is not False
         return loading and not self.settling
 
-    def take_back(self, log) -> None:
-        """The road asked for and not yet taken, asked for no more."""
-        if self.asked is not None and len(self.areas) > 1:
-            at = log.tsr_hdr + log.quicksave.layout.req
-            if log.game.guest.read(at, 2) == struct.pack("<H", self.road):
-                log.game.guest.write(at, struct.pack("<H", 0))
+    def take_back(self, log, loaded=False) -> None:
+        """The road asked for and not yet taken, asked for no more; and the banner, unless foes ended the trip (as a fight
+        starts the helper puts it up itself: it may still be about to) and no other game has been LOADED since."""
+        gd, at = log.game, log.tsr_hdr + log.quicksave.layout.req
+        request, = struct.unpack("<H", gd.guest.read(at, 2))
+        if loaded or not gd.fight_on() and request != quicksave.REQ_NOTICE:
+            log.quicksave.banner(gd, "")
+        if self.asked is not None and len(self.areas) > 1 and request == self.road:
+            gd.guest.write(at, struct.pack("<H", 0))
 
     @property
     def road(self) -> int:
@@ -460,6 +464,7 @@ class Trip:
                 self.areas.pop(0)
                 if self.last or len(self.areas) == 1:
                     return False
+                log.quicksave.banner(gd, WAYLAID)  # (a pack can start its fight sooner than the next look here)
             elif area == self.areas[0]:
                 return now - self.asked < STUCK
         if area != self.areas[0]:
@@ -470,13 +475,14 @@ class Trip:
         self.up = True
         if self.since is None:
             self.since = now
+        at = log.tsr_hdr + log.quicksave.layout.req
+        busy, = struct.unpack("<H", gd.guest.read(at, 2))
+        if area != self.start and foes_near(gd, area, self.sequel):
+            if not busy or busy >= quicksave.DONE:  # (else the save asked for comes first, and the foes are seen without it)
+                log.quicksave.notice(gd)
+            return False
         if now - self.since < SETTLE:
             return True
-        if area != self.start and foes_near(gd, area, self.sequel):
-            return False
-        hdr = log.tsr_hdr
-        at = hdr + log.quicksave.layout.req
-        busy, = struct.unpack("<H", gd.guest.read(at, 2))
         if busy and busy < quicksave.DONE or log.quicksave._asked is not None:  # (a save, or its answer not read yet)
             return True
         self.last = not self.sequel and self.areas[1] == SERF_STOPS and gd.flag(SERF)

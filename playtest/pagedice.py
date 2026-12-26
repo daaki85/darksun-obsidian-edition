@@ -38,6 +38,10 @@ def lines(self, *args, **kwargs):
             self.game_dir = os.environ.get("RAV", os.path.join(os.path.dirname(ASKED), "rav"))
         if name.startswith("trip "):  # ("trip Red Sands": the trip a click on that place would start, no window)
             print(name, trip(self, name[5:]), flush=True)
+        elif name.startswith("notice "):
+            self.quicksave._hdr = self.tsr_hdr
+            self.quicksave.banner(self.game, name[7:])
+            self.quicksave.notice(self.game)
         else:
             print("page:", name, SCREENS[name].show(self), flush=True)
     return out

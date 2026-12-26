@@ -639,7 +639,7 @@ area on the way by the game's own roads, so an area's hours, master script, foes
   its values), and `SAVE_TICK` runs it from the map's loop, where the player could have opened a menu.
 - **The trip** (`Trip.tick`): the next road is asked for once the area is up for `SETTLE` seconds. It ends at a fight, a
   talk or a box, an area it didn't ask for, a road that did nothing for `STUCK` seconds, and random foes within `SEEN`
-  (18) squares, the distance from which the game's own packs hunt the party (`foes_near`). The combat log holds the hours back and gives them in one line.
+  (18) squares, the distance from which the game's own packs hunt the party (`foes_near`): then `QuickSave.notice` puts `WAYLAID` in the game's own banner first. The combat log holds the hours back and gives them in one line.
 - **The screen**: `Choice` in `worldmapscreen.py` is what a click on a place gives, the areas or why not.
 
 Tests: `test_travel.py`. To make a trip with no clicks: `echo "trip White Sands" > $WORK/page` with `playtest/pagedice.py`.
@@ -1965,6 +1965,11 @@ DURING COMBAT") calls the routine the SAVE window's wrapper calls, the overlay e
 then leaves 3 (saved), 4 (the routine returned 0) or 5 (a fight). The routine writes the SAVE
 chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing. The Loader
 gives up a request not taken within 6 seconds.
+
+**A banner.** `SAVE_REQ` 8000h (`REQ_NOTICE`) shows the words in `SAVE_TEXT` in the box of the game's own SAVING GAME and
+PLEASE WAIT (its overlay entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). The routine draws the box once and
+returns, and the map's next picture is drawn over it, so the helper then waits two seconds with the game standing still
+(`NOTICE_TICKS`). About 20 letters fit well.
 
 What the window does besides, and why the direct call needs none of it (Verified:
 [log](../playtest/logs/2026-11-17-quick-save.md)):

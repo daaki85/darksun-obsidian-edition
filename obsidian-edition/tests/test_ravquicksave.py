@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsloader import gff, namedsaves, quicksave as q, ravager, ravlog  # noqa: E402
 
 try:
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_MEM_READ
     from unicorn import x86_const as r
 except ImportError:
     Uc = None
@@ -229,7 +229,7 @@ class HelperRig(unittest.TestCase):
         self.calls, self.results = [], {"save": 1, "check": 0}
         routines = {"save": (0x46EF, 0x84), "load": (0x4736, 0x20), "open": (0x46E9, 0x52), "close": (0x46E9, 0x57),
                     "check": (0x27ED, 0x64), "delete": (0x27FC, 0x5C5), "write": (0x27FC, 0xE8),
-                    "script": (0x072C, 0x0C)}
+                    "script": (0x072C, 0x0C), "notice": (0x466A, 0x20)}
         for name, (seg, off) in routines.items():
             at = (self.LOAD + seg) * 16 + off
             mu.mem_write(at, b"\xcb")  # RETF
@@ -249,6 +249,8 @@ class HelperRig(unittest.TestCase):
             self.calls.append((name, text(*args[0:2]), text(*args[2:4])))
         elif name == "script":
             self.calls.append((name, *args[:3]))
+        elif name == "notice":
+            self.calls.append((name, bytes(uc.mem_read(args[1] * 16 + args[0], 64)).split(b"\0")[0]))
         elif name == "check":
             self.calls.append((name, args[0] | args[1] << 16))
         elif name == "delete":
@@ -398,6 +400,40 @@ class HelperTests(HelperRig):
         """Any number past the answers is a script's, run from its first byte (travel.py)."""
         self.ask(3917)
         self.assertEqual((self.calls, self.during, self.word("save_req")), ([("script", 3917, 0, 1)], 0, q.DONE))
+
+    def test_a_notice(self):
+        """The game's banner with the Loader's words, two seconds of the BIOS clock, once: asked for, and as a fight starts
+        (ACID_ROUND), its way back where the overlay manager says the game's code is by then."""
+        looks = []
+
+        def ticking(uc, *_):
+            looks.append(1)
+            uc.mem_write(0x46C, struct.pack("<H", len(looks)))
+        self.addCleanup(self.mu.hook_del, self.mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
+        words = self.TSR * 16 + self.sym["way_text"]
+        self.assertEqual(self.sym["save_text"] - self.sym["way_text"], q.WAY_SIZE)
+        self.mu.mem_write(words, b"HO!\0")
+        for _ in range(2):
+            self.ask(q.REQ_NOTICE)
+            self.assertEqual((self.calls, self.during, self.word("save_req")), ([("notice", b"HO!")], 0, q.DONE))
+        self.assertGreaterEqual(len(looks), 36)
+        self.mu.mem_write(self.GAME_DS * 16 + 0x54E, b"\x01")
+
+        def moved(uc, *_):
+            frame = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_BP)
+            self.assertEqual(struct.unpack("<HH", uc.mem_read(frame + 2, 4)), (0x10, 0x3F80))
+            uc.mem_write(frame + 2, struct.pack("<HH", 0x10, 0x3F90))
+        at = (self.LOAD + 0x466A) * 16 + 0x20
+        self.addCleanup(self.mu.hook_del, self.mu.hook_add(UC_HOOK_CODE, moved, begin=at, end=at))
+        self.mu.mem_write(words, b"HO!\0")
+        for back, said in ((0x3F90, [("notice", b"HO!")]), (0x3F80, [])):
+            self.calls.clear()
+            self.mu.mem_write(self.SS * 16 + 0x700, struct.pack("<HHH", 0x10, 0x3F80, 2))
+            for name, value in dict(CS=self.TSR, DS=self.GAME_DS, SS=self.SS, SP=0x700, BP=0x900, GS=0x7777).items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + name), value)
+            self.mu.emu_start(self.TSR * 16 + self.sym["acid_round"], back * 16 + 0x10, count=1_000_000)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("CS", "SP", "GS")], [back, 0x706, 0x7777])
+            self.assertEqual(self.calls, said)
 
     def key(self, key, age=0, screen=1, loader=0):
         mu = self.mu

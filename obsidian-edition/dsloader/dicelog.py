@@ -1831,7 +1831,7 @@ class DiceLog:
             return []
         if load or not trip.over and not trip.tick(self, now):
             if not trip.over:
-                trip.take_back(self)
+                trip.take_back(self, load)
             trip.over = trip.over or now
         if not trip.over or now - trip.over < 1.0 and not loading:  # (the last road's hours may still be on their way)
             return []
