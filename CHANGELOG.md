@@ -390,7 +390,12 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
 - **Fixed**: with the Journal's file away for a while, or replaced by another computer's, new entries got numbers it had already, and an old
   save then showed another game's lines. They get free numbers now, and the last lines are tried again as the Loader closes.
 - **Fixed**: one failed listing of the maps' folder left your own maps out of the game without a word, at later starts too.
-- **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py`.
+- **Fixed**: a save or map that another program wrote in the last instant before the Loader put its own there was replaced. The two files change
+  places in one step now, and one that came in between goes back or stays beside it under a name the message gives.
+- **Fixed**: a file of the new maps' numbers that couldn't be read for a moment was taken for an empty one, and the maps' people and items got
+  new numbers that no saved game knew. The start says so instead.
+- **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.
+- **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py` and `tests/test_swap.py`.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
