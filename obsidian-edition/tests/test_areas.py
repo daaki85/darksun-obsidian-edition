@@ -630,7 +630,8 @@ class AreaChecks:
                 self.assertEqual(len(anchors), count)
                 for i, (x, y) in enumerate(anchors):
                     w, h, pixels = art.decode_frame(bank, i)
-                    self.assertTrue(0 <= x < w and 0 <= y < h)
+                    # (a bearer stands where the game stands the body it is drawn on: just under its last row)
+                    self.assertTrue(0 <= x < w and 0 <= y < h + (name in isles.BEARERS), (name, part, i))
                     colours = {p for row in pixels for p in row if p is not None}
                     # The game's own animated bodies go down to 9 colours a frame, its people to 12 (1610).
                     self.assertGreaterEqual(len(colours), 10, (name, part, i))

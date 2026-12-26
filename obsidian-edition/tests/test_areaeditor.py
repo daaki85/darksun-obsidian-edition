@@ -1228,9 +1228,11 @@ class Window(unittest.TestCase):
             window.root.update()
             give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Give item")
             self.assertLessEqual(give.winfo_rooty() + give.winfo_height(), apply.winfo_rooty())
-        dialog.open_tab(dialog.placement)
-        window.root.update()
-        self.assertFalse(dialog.scrollbar.winfo_ismapped())
+        # (a screen tall enough for the Placement page: at 768 dots it is not, and keeps its scrollbar)
+        with patch.object(type(window.menu), "available_height", staticmethod(lambda w: 2000)):
+            dialog.open_tab(dialog.placement)
+            window.root.update()
+            self.assertFalse(dialog.scrollbar.winfo_ismapped())
 
     def test_the_scripts_window_marks_the_page_that_is_open(self):
         from dsloader.editormenu import AMBER
