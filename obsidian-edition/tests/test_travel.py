@@ -139,7 +139,9 @@ class Log:
         guest = SimpleNamespace(read=lambda at, n: struct.pack("<H", self.request), write=self._write)
         self.game = SimpleNamespace(region=lambda: self.area_now, fight_on=lambda: self.fight, _word=lambda at: self.screen,
                                     guest=guest, flag=lambda n: n in self.flags)
-        self.quicksave, self.tsr_hdr = SimpleNamespace(layout=SimpleNamespace(screen_is=0, req=2), _running=True, _asked=None), 0x100
+        self.notices = []
+        self.quicksave, self.tsr_hdr = SimpleNamespace(layout=SimpleNamespace(screen_is=0, req=2), _running=True, _asked=None,
+                                                       notice=lambda gd, text: self.notices.append(text)), 0x100
 
     def _write(self, at, data):
         self.request, = struct.unpack("<H", data)
@@ -182,7 +184,8 @@ class Steps(unittest.TestCase):
                 log = self.start(8, 7, 10)
                 self.leave()
                 log.area_now, near.return_value = 7, change == "foes"
-                self.assertTrue(self.tick(1))
+                if change != "foes":  # (seen as soon as the map is up)
+                    self.assertTrue(self.tick(1))
                 if change == "fight":
                     log.fight = 1
                 elif change == "talk":
@@ -191,7 +194,17 @@ class Steps(unittest.TestCase):
                     log.area_now = 3
                 self.assertFalse(self.tick(travel.SETTLE))
                 self.assertEqual(log.request, 0)
+                self.assertEqual(log.notices, [travel.WAYLAID] if change == "foes" else [])
         near.return_value = False
+
+    def test_no_banner_over_a_save_under_way(self, near):
+        for request, said in ((quicksave.REQ_SAVE, []), (quicksave.DONE, [travel.WAYLAID])):
+            log = self.start(8, 7, 10)
+            self.leave()
+            log.area_now, near.return_value, log.request = 7, True, request
+            self.assertFalse(self.tick(1))
+            self.assertEqual(log.notices, said)
+            near.return_value = False
 
     def test_foes_where_it_starts_dont(self, near):
         near.return_value = True

@@ -48,6 +48,7 @@ TSR_TAIL_SEG, TSR_MAIN_TICKS = 1834, 260
 SAVE_FILE, SAVE_NAME = 64, 48  # SAVE_TEXT: the file's bytes, then the name's (each with its NUL)
 NAME_MOST = 42  # the save window keeps 43 bytes of a name
 REQ_SAVE, REQ_LOAD, DONE, FAILED, IN_FIGHT = 1, 2, 3, 4, 5
+REQ_NOTICE = 0x8000  # (the numbers between are scripts: travel.py)
 KEY_SAVE, KEY_LOAD, NO_KEY = 0x3F00, 0x4300, 0xFFFF  # F5 and F9, as INT 16h gives them
 KEY_NAMES = ("F5", "F9")
 PREFIX, LETTER, PAGE = "SAVQ", "Q", 5
@@ -216,6 +217,11 @@ class QuickSave:
         out += [(gd.ds * 16 + lay.name_find, 1), (gd.ds * 16 + lay.name_save, 1),
                 ((gd.ds - lay.window_from_ds) * 16 + lay.chosen, 2)]
         return out
+
+    def notice(self, gd, text: str) -> None:
+        """TEXT in the game's own banner, as SAVING GAME, for two seconds, the game standing still meanwhile (SAVE_FAR)."""
+        gd.guest.write(self._tail(gd), text.encode("ascii") + b"\0")
+        gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", REQ_NOTICE))
 
     def _camping(self, gd) -> bool:
         if self.layout.camp is None:

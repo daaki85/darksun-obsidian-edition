@@ -1928,6 +1928,9 @@ LOADW_SEG  equ 0x428A           ; the save window's overlay's entry that opens i
 LOADW_ENTRY equ 0x0020
 SCRIPT_SEG equ 0x043D           ; (resident) the routine that runs a script (selector 10h)
 SCRIPT_ENTRY equ 0x0001
+NOTICE_SEG equ 0x41B4           ; the message boxes' overlay: its entry that puts up a notice, as SAVING GAME
+NOTICE_ENTRY equ 0x0020
+NOTICE_TICKS equ 36             ; (two seconds)
 SAVE_FILE  equ 64               ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME  equ 48               ; (the game writes 45 bytes of it)
 save_tick:
@@ -29098,6 +29101,7 @@ save_far:
         mov word [gs:save_req], 0
         push gs
         inc ax
+        js .notice
         push 1                  ; run(script, place, 1), as the patch "fire_ring" has it
         push 0
         push ax
@@ -29106,6 +29110,22 @@ save_far:
         call .entry
         call far [gs:sp_call]
         add sp, 6
+        jmp .done
+.notice:                        ; 8000h: a notice with the text the Loader wrote in SAVE_TEXT, held there
+        push cs
+        push word save_text
+        mov bx, NOTICE_ENTRY
+        mov ax, NOTICE_SEG - DGROUP_SEG
+        call .entry
+        call far [gs:sp_call]
+        add sp, 4
+        xor ax, ax
+        mov es, ax
+        mov bx, [es:0x46C]
+.hold:  mov ax, [es:0x46C]
+        sub ax, bx
+        cmp ax, NOTICE_TICKS
+        jb .hold
         jmp .done
 .entry: mov [gs:sp_call], bx    ; SP_CALL: the game's routine at AX (from its DS):BX
         mov bx, ds

@@ -229,7 +229,7 @@ class HelperRig(unittest.TestCase):
         self.calls, self.results = [], {"save": 1, "check": 0}
         routines = {"save": (0x46EF, 0x84), "load": (0x4736, 0x20), "open": (0x46E9, 0x52), "close": (0x46E9, 0x57),
                     "check": (0x27ED, 0x64), "delete": (0x27FC, 0x5C5), "write": (0x27FC, 0xE8),
-                    "script": (0x072C, 0x0C)}
+                    "script": (0x072C, 0x0C), "notice": (0x466A, 0x20)}
         for name, (seg, off) in routines.items():
             at = (self.LOAD + seg) * 16 + off
             mu.mem_write(at, b"\xcb")  # RETF
@@ -249,6 +249,8 @@ class HelperRig(unittest.TestCase):
             self.calls.append((name, text(*args[0:2]), text(*args[2:4])))
         elif name == "script":
             self.calls.append((name, *args[:3]))
+        elif name == "notice":
+            self.calls.append((name, bytes(uc.mem_read(args[1] * 16 + args[0], 64)).split(b"\0")[0]))
         elif name == "check":
             self.calls.append((name, args[0] | args[1] << 16))
         elif name == "delete":
@@ -398,6 +400,18 @@ class HelperTests(HelperRig):
         """Any number past the answers is a script's, run from its first byte (travel.py)."""
         self.ask(3917)
         self.assertEqual((self.calls, self.during, self.word("save_req")), ([("script", 3917, 0, 1)], 0, q.DONE))
+
+    def test_a_notice(self):
+        """The game's banner with the Loader's words, two seconds of the BIOS clock."""
+        looks = []
+
+        def ticking(uc, *_):
+            looks.append(1)
+            uc.mem_write(0x46C, struct.pack("<H", len(looks)))
+        self.addCleanup(self.mu.hook_del, self.mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
+        self.ask(q.REQ_NOTICE)
+        self.assertEqual((self.calls, self.during, self.word("save_req")), ([("notice", b"SAVQ03.SAV")], 0, q.DONE))
+        self.assertGreaterEqual(len(looks), 36)
 
     def key(self, key, age=0, screen=1, loader=0):
         mu = self.mu

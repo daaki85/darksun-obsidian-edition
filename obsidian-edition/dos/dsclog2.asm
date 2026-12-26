@@ -28442,6 +28442,9 @@ QS_SAVE_SEG   equ 0x46EF            ; (less the load segment) the save routine's
 QS_SAVE_ENTRY equ 0x0084            ;   ... and its entry: save(far file, far name), AL 0 if it failed
 QS_LOAD_SEG   equ 0x4736            ; the save window's stub: its entry 20h opens it to load (F2's)
 QS_LOAD_ENTRY equ 0x0020
+QS_NOTICE_SEG equ 0x466A            ; the message boxes' overlay: its entry that puts up a notice, as SAVING GAME
+NOTICE_ENTRY  equ 0x0020
+NOTICE_TICKS  equ 36                ; (two seconds)
 QS_SCRIPT_SEG equ 0x072C           ; (resident) the routine that runs a script (selector 30h)
 QS_SCRIPT_ENTRY equ 0x000C
 QS_FIGHT_SEG  equ 0x3C10            ; the fight's state: a word at +19h, not 0 in a fight
@@ -28602,6 +28605,8 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
 .none:  ret
 .script:                                ; run(script, place, 1), as the patch "fire_ring" has it
         push gs
+        or ax, ax
+        js .notice
         push word 1
         push word 0
         push ax
@@ -28610,9 +28615,26 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         call .entry
         call far [gs:qs_call]
         add sp, 6
+.called:
         pop gs
         mov ax, 3
         jmp .set
+.notice:                                ; 8000h: a notice with the text the Loader wrote in SAVE_TEXT, held there
+        push cs
+        push word save_text
+        mov bx, NOTICE_ENTRY
+        mov ax, QS_NOTICE_SEG
+        call .entry
+        call far [gs:qs_call]
+        add sp, 4
+        xor ax, ax
+        mov es, ax
+        mov bx, [es:0x46C]
+.hold:  mov ax, [es:0x46C]
+        sub ax, bx
+        cmp ax, NOTICE_TICKS
+        jb .hold
+        jmp .called
 .entry: mov [gs:qs_call], bx            ; (QS_FAR's, from here)
         mov bx, ds
         add ax, bx

@@ -18,7 +18,7 @@ from dsloader import quicksave as q  # noqa: E402
 from test_dsclog_drawing import GAME_DS, SS, TICK, TSR, Scene, Uc  # noqa: E402
 
 try:
-    from unicorn import UC_HOOK_CODE
+    from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
     from unicorn import x86_const as r
 except ImportError:  # optional dependency
     pass
@@ -578,6 +578,7 @@ class HelperTests(unittest.TestCase):
     SAVE = ((GAME_DS - 0x4356 + 0x4242) & 0xFFFF, 0x0089)
     LOADW = ((GAME_DS - 0x4356 + 0x428A) & 0xFFFF, 0x0020)
     SCRIPT = ((GAME_DS - 0x4356 + 0x043D) & 0xFFFF, 0x0001)
+    NOTICE = ((GAME_DS - 0x4356 + 0x41B4) & 0xFFFF, 0x0020)
     FIGHT = ((GAME_DS - (0x4356 - 0x377E)) & 0xFFFF) * 16 + 0x19
 
     def setUp(self):
@@ -586,7 +587,7 @@ class HelperTests(unittest.TestCase):
         self.calls = []
         self.result = 1
         mu = scene.mu
-        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW), ("script", self.SCRIPT)):
+        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW), ("script", self.SCRIPT), ("notice", self.NOTICE)):
             mu.mem_write(seg * 16 + off, b"\xcb")  # RETF
             mu.hook_add(UC_HOOK_CODE, lambda uc, *_, n=name: self.called(uc, n), begin=seg * 16 + off, end=seg * 16 + off)
 
@@ -594,7 +595,8 @@ class HelperTests(unittest.TestCase):
         sp = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_SP)
         args = struct.unpack("<HHHH", uc.mem_read(sp + 4, 8))
         text = lambda off, seg: bytes(uc.mem_read(seg * 16 + off, 64)).split(b"\0")[0]
-        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name, *args[:3]) if name == "script" else (name,))
+        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name, *args[:3]) if name == "script"
+                          else (name, text(*args[:2])) if name == "notice" else (name,))
         self.during = self.req()  # (SAVE_REQ while the game's routine runs)
         uc.reg_write(r.UC_X86_REG_AX, self.result)
         uc.reg_write(r.UC_X86_REG_BX, 0xDEAD)  # (the game's routines keep neither BX nor ES)
@@ -664,6 +666,20 @@ class HelperTests(unittest.TestCase):
             self.assertEqual((self.calls.pop(), self.during, self.req()), (("script", number, 0, 1), 0, q.DONE))
             self.tick()
             self.assertEqual(self.calls, [])  # (once)
+
+    def test_a_notice(self):
+        """The game's banner with the Loader's words, two seconds of the BIOS clock (over its midnight too)."""
+        mu, looks = self.scene.mu, []
+
+        def ticking(uc, *_):
+            looks.append(1)
+            uc.mem_write(0x46C, struct.pack("<H", (0xFFF0 + len(looks)) & 0xFFFF))
+        self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
+        self.write_text(b"YOU HAVE BEEN WAYLAID!", b"")
+        self.req(q.REQ_NOTICE)
+        self.tick()
+        self.assertEqual((self.calls, self.during, self.req()), ([("notice", b"YOU HAVE BEEN WAYLAID!")], 0, q.DONE))
+        self.assertGreaterEqual(len(looks), 36)
 
     def test_save(self):
         self.write_text(b"C:\\DS\\SAVQ03.SAV", b"Quick - 26 Fifthover, 14:20")
