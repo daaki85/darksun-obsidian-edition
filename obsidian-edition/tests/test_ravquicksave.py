@@ -677,6 +677,34 @@ class PageKeyTests(HelperRig):
         self.assertEqual(self.page_calls, self.states(4, load_out=True))
         self.assertEqual(self.word("pg_opens"), 1)
 
+    def pick(self, row, load=True):
+        """Site 216 in place of "mov si,[bp+6]" (7E0F8h) where the window shows row ROW as chosen (a click, Up, Down)."""
+        mu = self.mu
+        mu.mem_write((self.LOAD + 0x40AF) * 16 + 4, bytes((1 if load else 0,)))
+        mu.mem_write((self.LOAD + 0x3C4C) * 16, struct.pack("<HH", row, 0))
+        mu.mem_write(self.SS * 16 + 0x706, struct.pack("<H", row))  # (the routine's [BP+6])
+        back = self.BACK + 0x7E0FB - 0x7DABF
+        mu.mem_write(self.SS * 16 + 0x7F0, struct.pack("<HHH", back, self.OVL, 0x2))
+        for name, value in dict(cs=self.TSR, ds=self.GAME_DS, ss=self.SS, esp=0x7F0, ebp=0x700, esi=0x5555, edi=0x6666,
+                                es=0x3000).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        self.page_calls.clear()
+        mu.emu_start(self.TSR * 16 + self.sym["page_open_s"], self.OVL * 16 + back, count=200000)
+        self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("SP", "BP", "SI", "DI", "DS", "ES", "CS", "IP")],
+                         [0x7F6, 0x700, row, 0x6666, self.GAME_DS, 0x3000, self.OVL, back])
+        self.assertEqual(self.word("pg_opens"), 0)
+        return self.page_calls
+
+    def test_a_row_chosen_sets_load(self):
+        """A save in the second row alone (2026-12-26: LOAD stayed out of use): in use once that row is chosen, out
+        of use again on an empty one; the save window's button left alone."""
+        for row in range(10):
+            self.mu.mem_write(self.SAVES * 16 + row * 0x7D, b"x" if row == 1 else b"\0")
+        load = 0x477D - 0x4780
+        self.assertEqual(self.pick(1), [("button", load, 0)])
+        self.assertEqual(self.pick(2), [("button", load, 1)])
+        self.assertEqual(self.pick(2, load=False), [])
+
 
 class PatchTests(unittest.TestCase):
     def test_site(self):
@@ -693,7 +721,7 @@ class PatchTests(unittest.TestCase):
     def test_page_sites(self):
         """MORE SAVES' sites in the window's overlay: none on a far call's fixed-up segment."""
         for name, at, before, site in (("save_page", 0x7DABC, "e95005", 238), ("save_click", 0x7DD51, "e9b402", 238),
-                                       ("save_page_open", 0x7D691, "83c404", 216),
+                                       ("save_page_open", 0x7D691, "83c404", 216), ("load_pick", 0x7E0F8, "8b7606", 216),
                                        ("greq_save", 0x7D8A1, "8bc640", 239), ("greq_save_2", 0x7D8BA, "8bc640", 239)):
             p = next(p for p in ravager.PATCHES if p.name == name)
             self.assertEqual((p.offset, p.original.hex(), p.replacement), (at, before, bytes((0xCD, ravager.VEC_SITE, site))))

@@ -1899,7 +1899,8 @@ buttons are the game's kind, in the Loader's copy of `RESOURCE.GFF`: placed
 in the window under EXIT, with pictures made from EXIT's, its letters taken
 away and the page's put in with the game's text font
 (`dsloader/savepages.py`; the buttons' own carved letters have no P, G or
-digits).
+digits). LOAD is out of use while the load window's chosen row has no save: set as the window is drawn, and as a
+row is shown as chosen (LOAD_PICK, at 74ED1h, 7E0F8h in the sequel), which a click, Up and Down all come to.
 
 The other pages are `SAVB`, `SAVC`, `SAVD` and `SAVQ` (the QUICK page, DSCLOG's fifth letter:
 `PAGES`, `sp_letters`), not `SAVE11` on, so the game's own

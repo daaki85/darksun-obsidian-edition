@@ -684,6 +684,11 @@ crushing weapons (`mastyrial_shape`). The game's mastyrials heal 3 HP twice a ro
 resistance class 8, which no creature has, is made the crushing one (`mastyrial_class`), which no weapon's magic beats (`resist_class_magic`). The game counts claws, bites and fists as crushing too: `NS_FIST` (Wake `KREEN_CLAWS`) has them cut
 where a druid's beast strikes or is struck.
 
+**The turn waits.** Changing and changing back end the druid's turn only once they have been seen (`SHAPE_PLAY`): the helper draws the game's
+frames (its own "so many frames", Shattered Lands' 8256Bh, Wake 8F39Eh) while the druid's figure has a picture of the change (`SHAPE_ANIMATIONS`, 80
+numbers from 8610) or its new one isn't loaded, 4 seconds at most. The game runs only the figures in its own 4:3 part of a wide view, so with the
+turn over at once the druid stood undrawn until the view came back to it.
+
 **The save against a sting.** `SHAPE_SAVES` (DSCLOG +1910, DSCLOG2 +2162, a signed byte a party member) is what a foe adds to its save
 against that druid's sting, filled as the druid changes from `shapekits.STING_SAVES` (by beast and druid level). It is empty: the game's
 own save, as against a wild wyvern's. The helpers add it where the game adds up a save's modifiers (`PROBE_RING_SAVE`; Wake `PROT_SAVE`), only for
