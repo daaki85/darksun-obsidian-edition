@@ -480,17 +480,29 @@ class AnimationTests(ShapeshiftTests):
                 press(back=True)
                 self.assertEqual((self.figure()[0], gd.live()), (self.own, 0))
 
-    def test_cut_short(self):
-        """An animation the game doesn't get on with, one the druid acts in, and one a Loader started anew finds."""
+    def test_stood_anew(self):
+        """The game stands the figure again as the USE screen closes (seen wide, a Shapeshifter): the change from its start."""
         press, anim = super().ask, sh.shapeanim
         for wake in (False, True):
-            for how in ("time", "act", "anew"):
+            gd, shape = self.start(wake)
+            for back, first, last in ((False, anim.OUT_STEP, anim.OUT_LAST), (True, anim.BACK_STEP, anim.BACK_LAST)):
+                press(back=back)
+                struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, 0)
+                gd.guest.mem[gd.thing] = 0
+                shape.update(gd, HDR)
+                self.assertEqual((self.figure()[1:], gd.guest.mem[gd.thing], gd.live()), ((12, first), 1, 1 << DRUID))
+                self.over(last)
+                self.assertNotIn(self.figure()[0], anim.OWN)
+
+    def test_cut_short(self):
+        """An animation the game doesn't get on with, and one a Loader started anew finds."""
+        press, anim = super().ask, sh.shapeanim
+        for wake in (False, True):
+            for how in ("time", "anew"):
                 with self.subTest(wake=wake, how=how):
                     gd, _ = self.start(wake)
 
                     def cut(step):
-                        if how == "act":
-                            step = 0
                         struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)
                         if how == "time":
                             self.clock += sh.ANIMATION_MOST + 1
