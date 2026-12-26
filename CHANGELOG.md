@@ -67,7 +67,7 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
 - **Fixed**: Papan, the arena's new announcer, showed as "Someone" in the Journal and as "Portrait 242" in the dice log; the arena's layout
   names her face now (`"speakers"`). A place heading the Loader had no name for, such as White Sands, said "Area 0Ah"; it takes the world
-  map's name of the place now (`journal.region_name`), and so do Shattered Lands' autosaves.
+  map's name of the place now (`journal.region_name`), and so do Shattered Lands' autosaves. The temple beneath Teaquetzl is "The buried temple", as its quests call it.
 
 **The docs read once more before 2.22.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
 page and the guide no longer tell how the Isles' and Draj's stories go; travel by the world map, the two braxat's armour class, the room left for
