@@ -6,7 +6,7 @@ at +10h, SL's +18h). Each sequel party object names a picture (OJFF +0Ch, after 
 frames BMP n, its fighting frames CBMP n, its animation SCMD n. The shipped figures (ravfigures) already make
 them Shattered Lands' own frames; here (`copy_chunks`, into the Loader's OBJEX2.GFF) each is the Loader's own
 Shattered Lands picture of the object instead (sprites.Pictures: room round the frames for an outfit, the
-elves' pointed ears, the half-elves' own figures), each colour the nearest of the sequel's that no region
+elves' pointed ears, the half-elves' own figures), skin in the redrawn figures’ colours and other colours the nearest of the sequel's that no region
 changes (ravitems.stable_colours: the map is drawn in the region's palette), its script Shattered Lands' in the
 sequel's form (darksun-recompiled's `tools/sl_figures.py build`: empty slots FFFFh, the flag 40h on every step
 when the sequel's own script has it on all of them), with room kept after each picture for a dressed one.
@@ -30,8 +30,8 @@ by code from each item's kind and material, no art of its own): what the member 
 read as the Shattered Lands type of its kind and material (`gear_types`: the mod's types and the weapons by kind
 and material, the rest by ITEMS.BIN's pairs, a few by hand: GEAR_FIXES), a magic item's glint in the glow nearest
 its icon's run in the Loader's copy (`item_glow`). Shattered Lands' cycled colours (the glints) go to the sequel's
-of the same colour (`Colours`: ravshine.sequel_colour), so they shimmer as on Shattered Lands' map; every other
-colour to the nearest steady one, as before.
+of the same colour (`Colours`: ravshine.sequel_colour), so they shimmer as on Shattered Lands' map; skin follows the redrawn figures,
+and other colours go to the nearest steady one.
 
 The small figures (the inventory's party column, the creation screen's) are made once, in the copy
 (`small_chunks`): frame 0 of each figure's walking picture in each class outfit, at the inventory pictures' keys
@@ -40,7 +40,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 import struct
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from . import art, classoutfits, game, gff
+from . import art, classoutfits, game, gff, spriteskin
 from .files import find_file
 
 SKIP = "class_outfits"
@@ -48,14 +48,15 @@ PARTY = range(300, 314)
 PICTURE = 0x0C  # OJFF: the walking picture's number (both games)
 SL_SCRIPT = 0x0E  # OJFF: Shattered Lands' SCMD number (the sequel's script is SCMD <picture>)
 SLOTS, STEP = 36, 8  # SCMD: 36 words (the step each animation starts at), then 8-byte steps
-WR_PARTY_FLAG = 0x40
+FRAME, FLAGS, FOOT = 0, 2, 5  # (a step's bytes: the frame, the flags, and where on it the figure stands, x and y)
+WR_FIGHTING, WR_PARTY_FLAG = 0x20, 0x40  # (the frame is the fighting picture's; FOOT is used, not half the width and all the height)
 WR_NONE = 0xFFFF
 ROOM = 1.25  # (room after a picture: the largest outfit's size, as sprites' capacity, and the colours' runs)
 
 CREATURE_FIGURE = 0x10  # (the sequel's creature: 300 + this is its object; SL's +18h)
 CACHE_SEG, CACHE_OFF, CACHE_COUNT, CACHE_MOST, CACHE_ENTRY = 0x42A2, 0x0CA8, 0x265D, 300, 16
 STALE = 0xFFFE
-THINGS, THING_SIZE, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x10, 0x19
+THINGS, THING_SIZE, THING_ANCHOR, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x08, 0x10, 0x19
 PARTY_SIZE = 4
 # The small figures (6F7EAh, "mov ax,[es:bx+10h] / add ax,23h", the figure's preloaded picture, SL's 6797Ah: the
 # inventory's party column and the creation screen's): DSCLOG2's SMALL_FIG (site 254) asks for BMP SMALL_BASE +
@@ -73,6 +74,20 @@ BUILT_KEPT = 32  # (looks built and kept, for a member changing gear back and fo
 RGB = Tuple[int, int, int]
 
 
+def standing(script: bytes, walk: bytes, fight: bytes) -> bytes:
+    """The sequel's SCMD SCRIPT with each step's FOOT under the middle of the frame it shows (of the WALK or FIGHT
+    picture), as the sequel's own party has it. Shattered Lands always puts a figure so and doesn't read those bytes,
+    so its scripts have other numbers there: a figure drawn by them stood right of its square and below it."""
+    out = bytearray(script)
+    for at in range(SLOTS * 2, len(out) - STEP + 1, STEP):
+        picture = fight if out[at + FLAGS] & WR_FIGHTING else walk
+        if out[at + FRAME] < struct.unpack_from("<H", picture, 4)[0]:
+            offset, = struct.unpack_from("<I", picture, 6 + 4 * out[at + FRAME])
+            width, height = struct.unpack_from("<HH", picture, offset)
+            out[at + FOOT:at + FOOT + 2] = bytes((width // 2, height))
+    return bytes(out)
+
+
 def wr_script(script: bytes, wr_like: bytes) -> bytes:
     """Shattered Lands' SCMD SCRIPT in the sequel's form: its empty slots FFFFh (slot 0's own 0 kept), and
     the flag 40h on every step when the sequel's own script for the figure (WR_LIKE) has it on all of its."""
@@ -83,7 +98,7 @@ def wr_script(script: bytes, wr_like: bytes) -> bytes:
     flag = WR_PARTY_FLAG if theirs and all(s[2] & WR_PARTY_FLAG for s in theirs) else 0
     for k in range((len(script) - SLOTS * 2) // STEP):
         step = bytearray(script[SLOTS * 2 + STEP * k:SLOTS * 2 + STEP * (k + 1)])
-        step[2] |= flag
+        step[FLAGS] |= flag
         out += step
     return bytes(out)
 
@@ -108,16 +123,28 @@ class Colours:
     kept (nearer than weighted RGB: 10-20% less colour error over the outfits, hair and skin closer to SL's,
     2026-11-27's comparison in project files class-figures/outfit-colour-comparison/)."""
 
-    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]], *, reverse=False):
+    # Green cloth, dark to light: the sequel's four nearest greens in the same order. By distance alone 55 and 56
+    # became one colour with 54 close to it, and a cape's folds went flat.
+    CLOTH = {53: 156, 54: 155, 225: 155, 55: 154, 226: 154, 227: 154, 56: 153}
+
+    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]], *, reverse=False, cloth=False):
         from . import ravshine
         self.cycle = ravshine.original_colour if reverse else ravshine.sequel_colour
         self.sl, self.stable = sl_palette, stable
         self._labs = [(n, _lab(c)) for n, c in stable]
-        self.cache: Dict[int, int] = {}
+        steady = {n for n, _ in stable}
+        self.cache: Dict[int, int] = dict(self.CLOTH) if cloth and steady.issuperset(self.CLOTH.values()) else {}
+
+    # Skin on the redrawn party figures, ordered by SL index 128 through 153.
+    # The brown shadows and rose midtones share indices with gear in SL.
+    SKIN = (222, 223, 211, 216, 218, 219, 220, 180, 199, 198, 198, 197, 196,
+            205, 205, 204, 211, 211, 210, 210, 204, 194, 194, 193, 193, 192)
 
     def __call__(self, p):
         if not p:
             return p
+        if isinstance(p, spriteskin.Skin):
+            return 254 if p.ravager == 254 else self.SKIN[p.ravager - 128]
         if p not in self.cache:
             cycled = self.cycle(p)
             if cycled is not None:
@@ -162,7 +189,7 @@ class Sources:
         spritegear.set_palette(list(sl_palette))  # (the half-elves' own figures and the outfits' colours read it)
         self.sl = sl_objects
         self.pics = sprites.Pictures(sl_objects)
-        self.colours = Colours(sl_palette, stable)
+        self.colours = Colours(sl_palette, stable, cloth=True)
         self.sl_table, self.pairs = sl_table, pairs or {}  # (for gear_types: GPLDATA's types, ITEMS.BIN's pairs)
 
     @classmethod
@@ -216,17 +243,16 @@ class Sources:
         in Shattered Lands' types: worn), the hair greyed for age category STAGE (greyhair.py), in the sequel's
         colours."""
         model = self.model(obj)
-        from . import areaitems, art, sprites
-        native = {k: v for k, v in (gear or {}).items() if not k.startswith("area-")}
+        worn = gear or {}
+        # The ordinary obsidian javelin uses the melee sequence in Tyr.
+        # Leave real hand weapons alone, and never carry the missile during travel.
+        from . import game
+        close = (worn.get("missile", (None,))[0] == game.JAVELIN_TYPE
+                 and not any(slot in worn for slot in ("right", "left", "area-3", "area-10")))
         out = []
         for combat in (False, True):
-            bank = recoloured(self.pics.build(obj, combat, native, armour, model, obj, stage, role), self.colours)
-            if gear and len(native) < len(gear):
-                frames = [art.decode_frame(bank, i)[2] for i in range(bank[4])]
-                for i, rows in enumerate(frames):
-                    areaitems.overlay(rows, gear, obj, role, combat, i, "wr")
-                bank = sprites.encode_frames(frames)
-            out.append(bank)
+            held = dict(worn, right=worn["missile"]) if combat and close else worn
+            out.append(self.pics.build(obj, combat, held, armour, model, obj, stage, role, colours=self.colours, areas="wr"))
         return tuple(out)
 
     def room(self, obj: int, combat: bool) -> int:
@@ -238,6 +264,7 @@ def copy_chunks(objects: gff.Chunks, sources: Sources) -> Tuple[gff.Chunks, Dict
     object, plain, and the room to keep after each (the bytes free for a dressed one); the spares (SPARES: the
     first figure's plain pictures and script, with room for any figure's dressed); and the small figures
     (small_chunks)."""
+    from . import sprites
     out: gff.Chunks = {}
     room: Dict[Tuple[str, int], int] = {}
     made = []
@@ -250,7 +277,8 @@ def copy_chunks(objects: gff.Chunks, sources: Sources) -> Tuple[gff.Chunks, Dict
             continue
         walk, fight = sources.pictures(obj)
         out[("BMP ", picture)], out[("CBMP", picture)] = walk, fight
-        out[("SCMD", picture)] = wr_script(script, objects.get(("SCMD", picture), b""))
+        out[("SCMD", picture)] = standing(
+            wr_script(sprites.standing_script(script), objects.get(("SCMD", picture), b"")), walk, fight)
         room[("BMP ", picture)] = max(0, sources.room(obj, False) - len(walk))
         room[("CBMP", picture)] = max(0, sources.room(obj, True) - len(fight))
         made.append((obj, picture))
@@ -288,16 +316,16 @@ def small_chunks(sources: Sources) -> gff.Chunks:
                 role = sources.role(obj, bytes(sheet))
                 if role is None:
                     continue
-                walk = sources.pics.build(obj, False, {}, (), sources.model(obj), obj, 0, role)
+                walk = sources.pics.build(obj, False, {}, (), role=role, only=0, colours=sources.colours)
                 key = SMALL_BASE + (figure << 8) + sum(1 << (g - 1) for g in groups)
-                out[("BMP ", key)] = recoloured(first_frame(walk), sources.colours)
+                out[("BMP ", key)] = walk
     return out
 
 
 # Sequel types no pair gives a Shattered Lands type, by hand: its bracers (the Loader's Bracers of Defense picture,
 # ravicons), its belt, its helms, the spells' weapons (spritegear.SPELL_WEAPONS': Shillelagh 28, Spiritual Hammer 30;
 # Flame Blade 29)
-GEAR_FIXES = {20: game.BRACERS_TYPE, 15: 42, 56: 109, 62: 14, 90: 28, 95: 30, 47: 29}  # (62: the brigandine legs, as
+GEAR_FIXES = {20: game.BRACERS_TYPE, 15: 42, 56: 109, 62: 14, 83: 88, 90: 28, 95: 30, 47: 29}  # (83: Tanelyv's chest; 62: the brigandine legs, as
 # the sequel's 1-5 are SL's arm pieces, 30-34 its chest pieces and 63-66 its leg pieces by the pairs)
 GLOW_OF = {"fire": 0, "green": 1, "violet": 2, "blue": 3}  # (ravshine.COLOUR's names: spritegear's *_GLOW)
 
@@ -308,7 +336,7 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
     the rest the SL type most of ITEMS.BIN's PAIRS give it (SL_OBJECTS' and OBJECTS' records), else GEAR_FIXES'.
     OBJECTS: the Loader's copy (its type table the mod's: ravager.mod_types_table)."""
     import collections
-    from . import game, ravager, ravitems, spritegear as sg
+    from . import game, greyscale, ravager, ravitems, spritegear as sg
     table = objects.get(ravager.TYPES_CHUNK, b"")
     wotr_table = ravager.mod_types_table(ravager.materialled_table(table)) if table else b""
     sl_count = len(sl_table) // ravitems.SL_TYPE_SIZE
@@ -331,6 +359,10 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
             sl = ravager.SL_EXTRA_TYPES[w - ravager.EXTRA_FIRST]
         elif w == ravager.GLOVES_OWN:
             sl = ravager.SL_GLOVES_TYPE
+        elif w == ravager.GREY_ARMS_OWN:
+            sl = greyscale.ARMS_TYPE
+        elif w == ravager.DRAKE_SHIELD_OWN:
+            sl = ravager.DRAKE_SHIELD_TYPE
         elif ravager.KREEN_OWN <= w < ravager.KREEN_OWN + len(game.KREEN_TYPES):
             sl = game.KREEN_TYPES[w - ravager.KREEN_OWN]
         elif w in kinds:
@@ -368,11 +400,15 @@ def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks
     """What a party member of the sequel wears, by Shattered Lands' rule (sprites.worn_gear; its item fields
     game.py's, as the dice log has rebound them to the sequel's): each item's type the SL type of TYPES
     (gear_types; a type TYPES hasn't is left out), its glint item_glow's."""
-    from . import game, sprites
-    from . import areaitems
-    items, layers = areaitems.dressed(gd._worn(member), inventory or {}, game.ITEM_SLOT)
-    gear, armour = sprites.worn_gear(items, lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
-                                     lambda item: item_glow(objects, item), sequel=True)
+    from . import areaitems, game, sprites, spritegear as sg
+    inventory = inventory or {}
+    items, layers = areaitems.dressed(gd._worn(member), inventory, game.ITEM_SLOT)
+
+    def read(item, _):
+        kind = types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0])
+        shell = inventory.get(str(-struct.unpack_from("<h", item)[0]), {}).get("shell")
+        return (kind[0], sg.SHELL) if kind and shell else kind
+    gear, armour = sprites.worn_gear(items, read, lambda item: item_glow(objects, item), sequel=True)
     return {**gear, **layers}, armour
 
 
@@ -460,6 +496,7 @@ class RavDresser:
         where it names another of the party's (the figure's own, which the game puts back as it makes the thing,
         or a spare): that picture named at +19h and the slot emptied, so that the game loads it and draws from it
         at once. The members re-pointed."""
+        from . import sprites
         g, gd = self.gd.guest, self.gd
         party = set(self.objects.values()) | set(SPARES)
         moved = []
@@ -475,6 +512,9 @@ class RavDresser:
                 g.write(at + THING_PICTURE, struct.pack("<H", want))
                 g.write(at + THING_SLOT, struct.pack("<H", WR_NONE))
                 moved.append(member)
+            built = self._built.get(self.shown.get(want))
+            if picture in party and built is not None and not gd.in_combat():
+                sprites.stood_right(g, at + THING_ANCHOR, built)
         return moved
 
     def writable(self) -> List[Tuple[int, int]]:

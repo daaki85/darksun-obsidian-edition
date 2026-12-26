@@ -26,7 +26,7 @@ on); it runs as `DSUN -W0 -L` (RAVAGER.BAT) from its folder as C:, with `CHARSAV
 `DARKSAVE.GFF` copied in from `__support/save` as SL's are. The CD is D:: Linux's DOSBox 0.74 can't
 take GOG's `game.ins` (its music tracks are .ogg files), so mount a cue of the data track alone
 (`FILE "game.gog" BINARY` / `TRACK 01 MODE2/2352` / `INDEX 01 00:00:00`) with `imgmount d data.cue
--t iso`; the music is then silent, nothing else missing. Shift held a second skips the intro (the
+-t iso`; the music is then silent, nothing else missing (`RAV_CD_MUSIC=1` has it: [its controls](#its-controls)). Shift held a second skips the intro (the
 menu at 6 s). Its window is 640x480 (SVGA). **The first click only captures the mouse**: click once
 anywhere harmless, then `xdotool mousemove_relative`, checking with a grab (START GAME at window
 310,170). START GAME, the narrated cinematic (about 60 s, no skip), then Tyr: "Hurry! You must
@@ -44,19 +44,24 @@ game puts a weapon's helpful power on its wielder (an effect record at the game'
 spell, the effect at +6, handle +7, 15 at +8) only as the item is readied on the inventory screen, and takes it off as
 it is taken up; **a load doesn't put it on**, so an item written into a hand in memory has no power until it is taken
 up and put back (or the Loader writes the record: `defaultparty.rav_blade_power`). Look at the effects with
-`ravmem.py` (its last column). **F5 in the sequel is SOUND EFFECTS ON/OFF, not a quick save**: save with Tab (the game
-menu), the disk icon (game 141,100), SAVE (145,105), then SAVE (252,47) on the slot list; load the same way with LOAD
-(145,92) and LOAD (252,47), about 20 s.
+`ravmem.py` (its last column). **F5 in the sequel is a quick save only on the bare map with `ravdice.py`
+attached** (since 2026-11-25; the QUICK page, SAVQ01.SAV): with the game menu up, or with no dice log, it is the game's
+own SOUND EFFECTS ON/OFF. By the windows: Escape, Saves (240,48), SAVE (145,105), then SAVE (252,47) on the slot list;
+load the same way with LOAD (145,92) and LOAD (252,47), about 20 s.
 
 **Keys in the sequel's window** (2026-11-29): `xdotool key --window W` delivers nothing; `xdotool
 windowfocus W` first, then a plain `xdotool key`. A DOSBox of the sequel's that ignores SIGTERM (a hung
 talk) goes with `kill -9 PID`, its own pid only.
 
 **The Loader's way** (the port, `dsloader/ravager.py`): `RAV_LOADER=1 sh ravstart.sh FOLDER` makes the
-Loader's copies (DSUNLOG2.EXE, RESOURC2.GFF in the mod's dos folder) and starts DSUNLOG2.EXE from D:
+Loader's copies (DSUNLOG2.EXE, RESOURC2.GFF, GPLDAT2.GFF and OBJEX2.GFF in the mod's dos folder) and starts DSUNLOG2.EXE from D:
 (the mod's folder) with the game as C: and the CD as **F:**: the game finds its CD through MSCDEX
 whatever its letter (2026-11-19: to Tyr with the CD on F:, as on D:). The copy reads its data from the
 current folder (C:) by its "path" patch (DS:44F2h, SL's 4B81h).
+
+**Attach the Loader before judging a rule or a name** (2026-12-22): `ravload.sh` starts the game alone, and DSCLOG2 has no
+switches and none of the mod's item names till `ravdice.py SECONDS OUT` runs beside it. Then look at another character and
+back ([log](logs/2026-12-22-code-audit-colours.md)).
 
 **Driving it** (2026-11-19, logs/2026-11-19-ravager-fixes-2.md): `sh ravstart.sh [FOLDER]` starts
 it to Tyr with no mouse (Shift twice, **S** on the menu is START GAME, 80 s). The game is 320x200
@@ -98,7 +103,14 @@ member is from behind and a backstab, as the game makes one. **Tyr's thieves for
 `ravager-after-ambush`, the arrow keys Up 8 and Right 40 (world 1839, 1224), or `ravgo.py y 1224 x 1835 y 1253 x
 1841` (a straight `ravgo.py x 1841 y 1253` can stop against a wall at 1265, 1259; 2026-12-06), answer 2 ("Run along now,
 pip"), Space: two thieves and two thugs; Computer Control for all four on the USE screen in the fight
-(the lower small icon by each box, game 47,52 / 100,52 / 47,112 / 100,112), Escape to close it.
+(the lower small icon by each box, game 47,52 / 100,52 / 47,112 / 100,112), Escape to close it. `ravgo.py` says "stuck" once the thieves'
+talk box is up (it got there): grab the window to see (`shot.sh` is Shattered Lands' window only; `import -window` on
+DOSBox's). **A priest spell for a test** (2026-12-20, logs/2026-12-20-body-weaponry.md): a priest knows every spell its
+sphere allows (the byte a spell at file 478E3h: 1 air, 2 earth, 4 fire, 8 water), so make a member a cleric of the
+spell's element (`ravlevel.py set 1 5500000 1 1,0,0 20,0,0`: Terrannus an air cleric) and give slots (`ravmem.py
+slots=1:5:3`); on his turn U, LEVEL (197,171) four times, Insect Plague the third icon (214,59). The thief up the street
+answers NO LINE OF SIGHT: aim at the thug beside the party (183,72). The dice log is `ravdice.py` (not started by
+`ravload.sh`).
 
 **Items saving against acid in the sequel** (2026-11-22, logs/2026-11-22-ravager-item-saves.md): the acid checks
 (7CEC0h the weapon, 7D02Ah the armour) are reached only from the power handler's switch (656ECh, the power at
@@ -110,13 +122,20 @@ a foe was taken about (8, 5) off its `ravfight.py state` place. A rule-off contr
 the helper: read the dice log's plain d20 and the items gone (`ravitems.py`). Casting the last of a
 level's slots shows "ZERO LEVEL 9 SPELLS TO CAST": write the slots again and press LEVEL round. Crystal Brittle is a touch ("OUT OF RANGE" from two squares): walk the caster beside the foe first, and keep it from being hit that round ("YOU WERE HIT" crosses the icon out: base AC -10 at sheet +21h for the test); the USE screen's LEVEL button is game (197,171) and skips levels with no spell known (2026-12-14, logs/2026-12-14-acid-told-once.md).
 
-**Weapon specialization in the sequel** (2026-11-24, logs/2026-11-24-ravager-specialize.md): the weapon attack routine (5CE80h, SL's 58780h) has SL's frame with its locals two lower: the attacks a round in halves `[BP-0Ah]` (stored at 5CEE8h from the sheet's +24h in melee, the type's +7 for a missile), the damage dice `[BP-10h]` (type +9), sides `[BP-12h]` (+8), bonus `[BP-14h]` (+0Ah; the item's plus +16h added unless an Enlarge-like effect 4 is on either side, then the strength bonus, 98h:42Bh, at 5CF6Dh); `[BP+0Ah]` the THAC0 the d20 is held against (less `[BP+0Ch]`), `[BP+10h]` the sheet, `[BP+12h]` the item, `[BP+14h]` the type, `[BP+16h]` above 1 a missile. After the store the game doubles the halves for a status 4, halves them for 1, a ninth for 7 (628h:5Ch), then (the round's parity + halves) / 2, and cuts a shot's attacks to the ammunition left (5D007h-5D046h: "Out of ammo"). The sequel gives every warrior 3 halves (sheet +24h) as SL does. **A specialist's line in the dice log** reads "THAC0 19 base, +3 in bonuses, +1 specialized = 15" (the sequel's set-up frame isn't SL's, so the bonuses aren't itemized) and "1d6 = [3] +1 weapon +2 specialized +4 STR 18". DSCLOG2's `spec_hits`, `spec_damages`, `spec_rates` count what it did (scratch `spcount.py`: the symbols from `nasm`, the helper found by its `DSCLOGR1` header). **The transferred party in Tyr's ambush** under Computer Control: give the four HP 250 and base AC -10 in memory (48h sheets: `sheet * 48h + 21h`; never saved) so the fight lasts 30 rounds or more; put an archer's melee weapon in the pack (an item's +13h 14) to have the AI shoot, though it may take it up again. **"Illegal Op (gpl=49)"**: 9 of 14 of those fights (ravG48's 48h party: 5 of 9 with the rule on, 4 of 5 with it off) end with the game quitting so (`RAV_STDOUT=1` shows it, `RAV_MARK=1` writes ENDED.TXT), mostly at Ester's turn; not yet looked into. **Another agent's dice log** attached to this DOSBox (a Loader test of its own) wrote its rules word into DSCLOG2's header: a run whose `rules` (header +170) isn't the Loader's is void (`spcount.py` prints it).
+**People added to an area** (2026-12-22, [elven evenings](logs/2026-12-22-elven-evenings.md)): the creature table (DS:19C9h
+far, 31h bytes a row) has 42 rows, and Tyr's own people leave 8. Character sheets run out sooner (Tyr has 4 to spare):
+give people of one kind the same own word in the sheet (offset 14) and they share one. A hook set by a script
+(6Eh, 6Fh, 65h, 1Bh, 6Ah) needs an entry in chunk GPLI 1, or a save loses it: test it with a save and a load.
+A script called with 14h goes back with 19h. 31h ends the area's script too, before the 22h 37 that lights the screen: look
+at the picture on arrival, by day as well.
+
+**Weapon specialization in the sequel** (2026-11-24, logs/2026-11-24-ravager-specialize.md): the weapon attack routine (5CE80h, SL's 5883Ah) has SL's frame with its locals two lower: the attacks a round in halves `[BP-0Ah]` (stored at 5CEE8h from the sheet's +24h in melee, the type's +7 for a missile), the damage dice `[BP-10h]` (type +9), sides `[BP-12h]` (+8), bonus `[BP-14h]` (+0Ah; the item's plus +16h added unless an Enlarge-like effect 4 is on either side, then the strength bonus, 98h:42Bh, at 5CF6Dh); `[BP+0Ah]` the THAC0 the d20 is held against (less `[BP+0Ch]`), `[BP+10h]` the sheet, `[BP+12h]` the item, `[BP+14h]` the type, `[BP+16h]` above 1 a missile. After the store the game doubles the halves for a status 4, halves them for 1, a ninth for 7 (628h:5Ch), then (the round's parity + halves) / 2, and cuts a shot's attacks to the ammunition left (5D007h-5D046h: "Out of ammo"). The sequel gives every warrior 3 halves (sheet +24h) as SL does. **A specialist's line in the dice log** reads "THAC0 19 base, +3 in bonuses, +1 specialized = 15" (the sequel's set-up frame isn't SL's, so the bonuses aren't itemized) and "1d6 = [3] +1 weapon +2 specialized +4 STR 18". DSCLOG2's `spec_hits`, `spec_damages`, `spec_rates` count what it did (scratch `spcount.py`: the symbols from `nasm`, the helper found by its `DSCLOGR1` header). **The transferred party in Tyr's ambush** under Computer Control: give the four HP 250 and base AC -10 in memory (48h sheets: `sheet * 48h + 21h`; never saved) so the fight lasts 30 rounds or more; put an archer's melee weapon in the pack (an item's +13h 14) to have the AI shoot, though it may take it up again. **"Illegal Op (gpl=49)"**: 9 of 14 of those fights (ravG48's 48h party: 5 of 9 with the rule on, 4 of 5 with it off) end with the game quitting so (`RAV_STDOUT=1` shows it, `RAV_MARK=1` writes ENDED.TXT), mostly at Ester's turn: found and mended the next day, a jump into a patch's site ([finding why the sequel quits](RESEARCH-RAVAGER-RECORDS.md)). **Another agent's dice log** attached to this DOSBox (a Loader test of its own) wrote its rules word into DSCLOG2's header: a run whose `rules` (header +170) isn't the Loader's is void (`spcount.py` prints it).
 
 **The lotulis', double spear's and trikal's traits in the sequel** (2026-11-26, logs/2026-11-26-ravager-weapon-traits.md): the attack's set-up (5C5E1h) takes `[BP+0Eh]`, its caller's distance to the target (the computer's at 5C0D7h, from the distance routine 1D40:35EFh), and passes it on as the hit routine's `[BP+16h]`: **above 1 is a shot** (5C77Dh: the set-up's missile way, the type's range +6 held against it at 5C8A9h). So a melee weapon of range 2 (the sequel's Double Spear 39, alone among the weapons; type 22's +6 is 2 too) swung from 2 squares took the type's +7 halves (the double spear's 2: one a round), DEX to hit, no STR damage, and the computer (5BDC2h: its target's distance against the weapon's range) swung it from there; the DAM lines (7B0B4h: "cmp byte es:[bx+6],1 / ja") show such a type as a missile weapon. The hit routine's frame: `[BP+0Ch]` the target's AC (the set-up's `[BP-6]`, from the AC routine 5D520h: target, attacker, the behind flag `[BP+20h]`, a far routine called "push cs / call near" at 5C9A7h), `[BP+0Eh]` the attacker's creature, `[BP+18h]` its combatant, `[BP+1Eh]`/`[BP+20h]` the backstab and behind flags. The swing loop's "cmp ax,[bp-0Ah]" (5D308h, after "inc [bp-16h]") is passed by every swing and once before the first (SL's AMMO_TURN site). A creature's +15h is its group: the game's friends by the bit mask 71h, its foes F80h (23838h); +14h 1 Okay, 3 out cold. An overlay routine called from DSCLOG2 by its address (the INT's way back's CS, its IP + the distance) needs the INT's way back in a BP frame below it, as the stinkpots' far calls do, for the overlay manager to fix up. The game keeps a combatant's hand weapons in a copy of its own: moving the off-hand weapon to a pack slot in the sheet (a test edit) left its off-hand swing in place (2026-11-27), so for a test of one weapon alone, put the other in the pack from the inventory screen before the fight.
 
 **An archer for a test, and the quiver's last arrow** (2026-11-28, logs/2026-11-28-ravager-engine-fixes.md): make the edit **before** the fight starts: a fight sets each combatant's ready weapon as it begins, so a bow given mid-fight is swung as a melee weapon (1d1 + STR) and the pointer stays the sword. Before the thieves' fight on the way to the Harbinger's Roost (`ravager-after-ambush`, `ravgo.py` to about 1841,1253, answer 2, Space), Gerakis's long sword (his item 13) made a bow (type 18, +13h slot 2) and his left-hand item (14) one arrow (type 6, slot 1, +2h count 1). With a bow ready the right-click cycle is walk arrow, bow, talk; with no arrows left it is walk arrow, a barred bow, a barred talk. DSCLOG2's `ammo_out` (sym in the build) holds the archer whose round was cut, -1 when none.
 
-**How a script hands over an item, and a probe of a real script** (2026-11-29, logs/2026-11-29-helmine-net.md): Helmine's cloak (GPL 3 at 4CCh) is `5Ch (count, -object, from, 9999)`, a TAKE (32767 all; -1 the talker, 7FFEh the party; 9999 to no one), then `16h` setting (7,2) to `1Eh(-object)`, which makes one, then `CALL 14h (491, 27)`, GPL 27's hand-over: to the active member's pack (39h) or else dropped at their feet (25h). `ravprobe.py 14XXXXNNNN` (a CALL of script NNNN at XXXX) runs a real script's part, as the Loader's copy has it, from Reyhan's talk.
+**How a script hands over an item, and a probe of a real script** (2026-11-29, logs/2026-11-29-helmine-net.md): Helmine's cloak (GPL 3 at 4CCh) is `5Ch (count, -object, from, 9999)`, a TAKE (32767 all; -1 the talker, 7FFEh the party; 9999 to no one; of a stack, +02h of the item, it takes that many off, logs/2026-12-24-crossing-faults.md), then `16h` setting (7,2) to `1Eh(-object)`, which makes one, then `CALL 14h (491, 27)`, GPL 27's hand-over: to the active member's pack (39h) or else dropped at their feet (25h). `ravprobe.py 14XXXXNNNN` (a CALL of script NNNN at XXXX) runs a real script's part, as the Loader's copy has it, from Reyhan's talk.
 
 **A thrower with the Net +1** (2026-11-29, logs/2026-11-29-ravager-net.md): the same fight, Gerakis's item 13 made a Net +1 in slot 2 (logs/files/2026-11-29-givenet.py `13 2`) and his long sword (item 14) put in the pack from the inventory (a click on it, a click on a pack cell: a drag doesn't take); the weapon hand refuses a net. With no hand weapon the right-click cycle is sword, eye, arrow: the sword on a foe at range throws the net (its chance shows), on a foe right beside it is barred. A hit casts the item's power (Hold Person, with the target's save in the dice log), and the net is not used up. Gerakis is the USE screen's fourth box: its lower small icon (game 100,112) turns his Computer Control on, so for him click the portrait, not the icon. xdotool's own mouse moves don't reach the sequel's pointer: use `ravclick.py`.
 
@@ -134,7 +153,7 @@ shared DOSBox is busy: a copy of the kit with `:57` in env.sh, paths.py, ravclic
 Xvfb line, `PLAYTEST_WORK` its own folder (rav.pid, rav.conf there) and a `dosbox` wrapper first in PATH that runs
 a copy named `dbns`; a script testing `/proc/PID/comm` must then look for `dbns`, not `dosbox`.
 
-**The sequel's screens: DAM lines, Effects, the Look box's close** (2026-11-25, logs/2026-11-25-ravager-screens.md): the inventory's DAM line routine is SL's at 7AF9Eh (its item DI, type SI, the creature far at `[BP-6]`, 0 in an item box): the melee branch reads the sheet's +24h at 7B19Eh, the missile branch the type's +7 at 7B124h, each then "mov ah,0" and the push for the line's routine (7B1D9h); the bonus, sides and count are pushed under it. View Character's line is at 6CA43h on (`[BP-6]` the attacks, `[BP-2]`/`[BP-4]` the dice, `[BP-0Ah]` the item, the bonus stored at 6CAC9h); it took Ester's left-hand weapon. The likeness search missed both (the sheet's and types' sizes differ): search for the sheet read (`26 8A 47 24`) instead. **The Effects screen**: the cells' routine 8AC6Fh (ends 8AFA9h, `[BP-4]` the cells used), the handler 8AB13h (its redraw "call 140:60Dh" at 8AC62h, way out 8AC6Ah); USE, then EFFECTS (122,171), the portraits at (70,56), (117,56), (70,127), (117,127), the lower panel's lines from (150,108). **The dialogue window**: its stub 476Ch (SL's 42CAh, entries 25h the input and 34h the wait), found by its callers' likeness (SL's 42CA:2Ah calls at 1BC2Ch/1BE74h, the sequel's 476C:2Ah at 1F063h/1F2D6h). **To see the Look box's description** a monster needs more than HP, AC and THAC0 to say: Draxans have no defences, so set their resistance class (the creature's +0Fh) to 2 in memory for a test (never saved). **A spec edit for a test** must write the packed SPEC_V2 form (the kinds base 17 in the low 17 bits of +42h..+44h): the Loader's age pass rewrites plain bytes there. The Effects screen's kit line needs RULE_HI_KITS (1) in DSCLOG2's rules_hi (header +270), which the Loader doesn't set until the kits' rules are ported. **The opening talk** of a new game with the transferred party runs into the Draxans' fight after three Continues (100,171); the screens open in the fight: the top-left icon (22,17), then VIEW INVENTORY (74,171); on the inventory its bar's first icon (170,187) is VIEW CHARACTER; on View Character and Effects the bar is (47,171) VIEW CHARACTER, (74,171) the inventory, (122,171) EFFECTS; the inventory's portraits at (25,25), (25,69), (25,117), (25,165).
+**The sequel's screens: DAM lines, Effects, the Look box's close** (2026-11-25, logs/2026-11-25-ravager-screens.md): the inventory's DAM line routine is SL's at 7AF9Eh (its item DI, type SI, the creature far at `[BP-6]`, 0 in an item box): the melee branch reads the sheet's +24h at 7B19Eh, the missile branch the type's +7 at 7B124h, each then "mov ah,0" and the push for the line's routine (7B1D9h); the bonus, sides and count are pushed under it. View Character's line is at 6CA43h on (`[BP-6]` the attacks, `[BP-2]`/`[BP-4]` the dice, `[BP-0Ah]` the item, the bonus stored at 6CAC9h); it took Ester's left-hand weapon. The likeness search missed both (the sheet's and types' sizes differ): search for the sheet read (`26 8A 47 24`) instead. **The Effects screen**: the cells' routine 8AC6Fh (ends 8AFA9h, `[BP-4]` the cells used), the handler 8AB13h (its redraw "call 140:60Dh" at 8AC62h, way out 8AC6Ah); USE, then EFFECTS (122,171), the portraits at (70,56), (117,56), (70,127), (117,127), the lower panel's lines from (150,108). **The dialogue window**: its stub 476Ch (SL's 42CAh, entries 25h the input and 34h the wait), found by its callers' likeness (SL's 42CA:2Ah calls at 1BC2Ch/1BE74h, the sequel's 476C:2Ah at 1F063h/1F2D6h). **To see the Look box's description** a monster needs more than HP, AC and THAC0 to say: Draxans have no defences, so set their resistance class (the creature's +0Fh) to 2 in memory for a test (never saved). **A spec edit for a test** must write the packed SPEC_V2 form (the kinds base 17 in the low 17 bits of +42h..+44h): the Loader's age pass rewrites plain bytes there. The Effects screen's kit line needs RULE_HI_KITS (1) in DSCLOG2's rules_hi (header +270), which is 0 until the Loader or `ravdice.py` attaches. **The opening talk** of a new game with the transferred party runs into the Draxans' fight after three Continues (100,171); the screens open in the fight: the top-left icon (22,17), then VIEW INVENTORY (74,171); on the inventory its bar's first icon (170,187) is VIEW CHARACTER; on View Character and Effects the bar is (47,171) VIEW CHARACTER, (74,171) the inventory, (122,171) EFFECTS; the inventory's portraits at (25,25), (25,69), (25,117), (25,165).
 
 **The new wizard spells' numbers** (2026-11-26, logs/2026-11-26-ravager-new-spells.md): DATA 0-319 are all the
 sequel's (wizard 0-114, priest 115-234, psionic 235-268, MONS269-319); the known bitset's free bits 115-119 are priest
@@ -149,8 +168,14 @@ chunks are SL's kind; `sequelicons.decode` reads all three.
 Anti-Magic 4: no wizard or priest spell's effect), its effect switch at 85351h (9 cases at module 83400h + 2386h;
 STR `[BP-348h]`, DEX `-346h` ... CHA `-33Eh`; out at 8543Bh); a natural attack's dice 86A45h (DX the attack, far
 `[BP+0Eh]`/`[BP+12h]`/`[BP+16h]` count, sides, bonus); the effect records (31 bytes at the load + 3C870h) end
-with 112, zeros after for 3169 bytes, and the creature's effect bits are 15 bytes (7FE93h: 0-119), so 113-116 are
-free for data. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h is each swing's start; the first
+with 112, and the creature's effect bits are 15 bytes (7FE93h: 0-119), so the mod's effects are 113-119. **The zeros
+after the table are not free** (2026-12-23, logs/2026-12-23-effect-names-room.md): selector 320h's segment starts one byte
+into record 113 with the monsters' special powers left to use: 28 entries of 33 bytes (+0 the creature, FFFFh none; +2 fifteen
+words, a power's uses left each; +20h when it was filled in), how many are filled at DS:654h, cleared as each is taken (62159h),
+and at +39Ch the known spells. Before a patch puts data in zeros, find the selector or segment that starts there. DSCLOG2's
+`FX_SETUP` copies the effect table to its tail before the game runs and points selector 318h and the program's one own reader
+(1C5Fh:5A4h, the line under a portrait) at the copy. **Any word of the game's rewritten so at start-up goes between `WW_REFS` and
+`WW_REFS_END`**, the only ones Dark Sun Recompiled reads at run time. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h is each swing's start; the first
 when `[BP-16h]` = `[BP-0Ch]`). In play: a spell dropped on a member's portrait on USE is cast on that member, a
 drop on the list's panel brings the aim pointer up; the USE screen keeps its LEVEL between openings.
 
@@ -180,7 +205,7 @@ item box's spell icon, outside a fight) is 999A9h on: `[BP-4]` the power - 1, ob
 999F8h, YOU LEARN THE SPELL at 99A5Ch (the book used up), YOU ALREADY KNOW THIS SPELL at 99A86h. An item's power is
 the spell + 1, compared with 140h at 77CF9h, 9A7D4h and 9A9C5h. **The overlay manager fixes up segment words in
 overlay code** (`mov ax,370h` at 999F8h, as `mov dx,338h` in least_scores): none of them is in the MZ relocation
-table (`gamepatch.relocated` doesn't see them), so a site whose INT number or NOPs land on one runs another INT
+table (`gamepatch.relocated` doesn't see them; `gamepatch.overlay_fixed` does, and `patched` refuses a patch over one since 2026-12-22), so a site whose INT number or NOPs land on one runs another INT
 (here: DS:4 and DS:4Ch written, the Borland signature broken, the Loader's `find_data_segment` then None). Put a site
 after such a `mov` (999FBh). **The hit routine's frame**: NS_SWING's BP is the hit routine's; the set-up's locals
 (the natural attacks' set `[BP-20h]`, which the dice log reads as the d20's parent) are at `[bp]`'s frame.
@@ -221,7 +246,7 @@ slot 2 (117,56) puts its menu top right (NEW 160,57), on slot 3 (70,127) beside 
 on the classes' list is (265,53).
 
 **The level up, the XP table and the saves in the sequel** (2026-11-25, logs/2026-11-25-ravager-level-cap.md): the
-level up (95820h on: SI the member, DI the class's place; `[BP+6]` nonzero levels without the XP) holds the
+level up (9581Ch on: SI the member, DI the class's place; `[BP+6]` nonzero levels without the XP) holds the
 sheet's XP to the table's entry level + 3 (958AAh-95940h: "add ax,3" at 958BDh, the reads at 958E3h and
 95931h), then reads entry level (9597Ah: the next level's XP) and at 959A5h holds the level below 15; it
 loops on the same place while a level comes (95A85h "dec di"), a human only on place 0 (9587Fh). The XP
@@ -232,7 +257,7 @@ class-to-row map is 360h:9Dh (a word a class: 1-4 cleric 1, 5-8 druid 2, 9 fight
 preserver 5, 12 psionicist 6, 13-16 ranger 7, 17 thief 8). View Character's next XP (6FB21h): its copy's
 classes are rows, the least next XP at `[BP-6]`, "push 1383h" "(" and "push 1386h" ")" around it (6FBDFh,
 6FC08h). Creation (6C3A4h-6C4E7h) puts a class at 6th or 7th (XP the most of their needs), then one
-level more where the XP allows: 8th at most. **Hit dice**: the class-to-group bytes 4D0h:10h + class
+level more where the XP allows, which a new character's never does: 7th at most. **Hit dice**: the class-to-group bytes 4D0h:10h + class
 (0 priest, 1 warrior, 2 wizard, 3 rogue: psionicist 12 and thief 17), the groups 4D0h:0 four bytes each
 (die, levels rolled, fixed gain after, CON's most): (8,9,2), (10,9,3), (4,10,1), (6,9,2). **Saves**:
 954D2h, the per-group levels from 953A9h (`[BP-0Ah]` + group x 2), the table 4D0h:6Ch + group x 15 + save x 3
@@ -323,6 +348,14 @@ are the return address, then the arguments: the dice routine's count and sides) 
 that address at once, before the overlay moves, then find those bytes in DSUN.EXE.
 **Playing it** (2026-11-20, logs/2026-11-20-ravager-dicelog.md; the walkthrough: `setup_guide.sh`, then
 `$WORK/guide/ravager.txt`, the owner's copy from the private repository):
+- **Starting a fight with people who only stand there**: right click bare floor until the pointer's mode (DS:1440h)
+  reads 4, the sword, then click the person. From afar the party only walks up; click again beside them. `q` in a
+  fight opens the member's GUARD, WAIT, END TURN box (END TURN at game 40,109); with no fight on it opens the USE
+  screen, and Escape then is needed before anything else ([log](logs/2026-12-22-bare-npc-gear.md)).
+- **The Pyramid garden's defilers**: `startat.py --rav 0x34 49 33` from `ravager-roost` stands beside one. People there
+  keep their gear in the pack (`ravitems.py` slot 14 and on) till a fight starts, then hold it (slot 3).
+- **Another person's figure for a look**: with the game at its loaded save, write one object's OJFF and RDFF over
+  another's of the same length in `dos/OBJEX2.GFF` in place, then jump: the area reads them as it is entered.
 - **Attacking**: in a fight the **Walk pointer, the plain arrow**, clicked on a foe walks to it and attacks
   (the manual); the sword pointer shows a barred sword in a fight and does nothing, unless the member has a
   missile weapon (the next entry). Right clicks on bare
@@ -330,6 +363,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   red. In a crowd a click can take the wrong figure (`ravfight.py attack` aims at a figure's place + 10,
   22). `ravfight.py fight` attacks on every party turn; the ambush was lost that way (Gerakis never
   struck).
+- **A fight at will** (2026-12-23, [log](logs/2026-12-23-audit-fixes-played.md)): `startat.py --rav 0x32 99 62` stands the
+  party by a miner; with the sword pointer a click on him shoots the leader's missile weapon, before round 1, and starts it.
 - **Shooting and throwing** (2026-11-30, [log](logs/2026-11-30-halfling-sling.md)): with a missile weapon
   in the bow's place (item slot 2; the quiver is slot 1) the **sword pointer** (pointer mode 4, DS:1440h:
   one right click on bare floor from the arrow) on a foe more than a square off shoots it, even with a
@@ -345,6 +380,9 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   Computer Control shoots with a bow given this way (Gerakis shot every round, 2026-12-08); a Draxan's sheet made
   race 8 in memory gets the thri-kreen's paralysing bite (special attack 305), which can lose the party the fight:
   raise the party's levels (`ravkits.py levels M 18`) so it saves (logs/2026-12-08-thri-kreen-missile-dodge.md).
+  In a window the walk arrow's click walks the archer up instead: right-click on bare floor until the barred bow or sword shows, then
+  put the pointer's tip on the foe. Dark Sun Recompiled shows a shot in flight since its pull request 374
+  ([log](logs/2026-12-25-ravager-shots-and-slips.md)); a flight is three to seven frames of a 60 a second grab.
   The objects: 700 bow, 701 arrows, 703 darts, 704 chatkcha, 705 sling, 706 staff sling, 707 throwing
   dagger, 708 net, 6981 the Rainbow. **The sequel's javelin (702) is a hand weapon**: its type's range is 1
   (`ravtypes.py TYPE...` prints a type's flags and range: chatkcha, darts and throwing dagger 9, the net
@@ -360,8 +398,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   handler the timer runs (LABEL_STAMP and LABEL_PUT) must PUSHAD, not PUSHA. With PUSHA the sequel's
   opening ambush with labels on died in rounds 1-5: "Illegal GRP4 Call", "Stack overflow!", the data
   segment and even DSCLOG2's header overwritten. A call word the main line and the timer share (DSCLOG2's
-  FAR_NEAR) is set by one XCHG and given back after. The "Illegal Op (gpl=49)" quits above were seen
-  with the dice log attached too: maybe the same fault.
+  FAR_NEAR) is set by one XCHG and given back after. The "Illegal Op (gpl=49)" quits above were
+  another fault, mended before it.
 - **Computer Control**: the inventory screen (the top-left icon out of a fight; in a fight USE, then the
   second icon of its bottom row), the lower of the two small icons left of each character box (a small
   screen; lit orange when on; the upper one marks the character shown). All four on won the opening
@@ -369,17 +407,17 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   the top-left icon brings it back (the menu keeps its last screen) and its lower icons may miss one
   (2026-11-25): **C** then the USE screen's lower small icons (47,53 / 98,53 / 47,112 / 98,112) is sure.
 - **Sides**: creature +15h: 0 the party, 7 the opening's Draxans, 1 the town's people.
-- **Saving**: the inventory's GAME MENU (game 267,187), the disk (136,100), SAVE (145,105), a slot
-  (127,46), type the name, SAVE (252,47): SAVE01.SAV, CHARSAVE.GFF (DARKSAVE.GFF not rewritten).
-  **The game menu's disk window** (2026-12-09, logs/2026-12-09-ravager-restart.md) is LOAD (y 92), SAVE (104) and the
-  mod's RESTART (117), at x 145; RESTART goes to the title menu at once. In a fight the inventory is the top-left
-  icon, then its inventory icon (75,171), then GAME MENU and the disk as above: LOAD/RESTART GAME, LOAD and RESTART.
-  Don't `import -window` a DOSBox that may have quit (the EXIT menu's SAVE quits after saving): it hung Xvfb.
+- **Saving**: Escape (the game menu), Saves (240,48), SAVE (145,105), a slot (127,46), type the name, SAVE
+  (252,47): SAVE01.SAV, CHARSAVE.GFF (DARKSAVE.GFF not rewritten).
+  **The menu's Saves window** (2026-12-09, logs/2026-12-09-ravager-restart.md; its places seen again in both games on
+  2026-12-25) is LOAD (y 92), SAVE (104) and the mod's RESTART (117), at x 145; RESTART goes to the title menu at once.
+  In a fight it is LOAD/RESTART GAME, with LOAD and RESTART only: the game can't save then. Don't `import -window` a DOSBox that may have quit (the EXIT menu's SAVE quits after saving): it hung Xvfb.
   The opening talk's "Lead on!" takes a click at (100,171) once a click has taken the mouse (at (100,124), where it
   shows, nothing happens).
   **Loading**: the title menu's LOAD SAVED GAME (159,110), the slot, LOAD (252,47): `ravload.sh NAME`
-  (`saves/ravager-after-ambush`, the opening won). Escape with nothing up brings EXIT GAME? (QUIT /
-  CANCEL at 145,116): a second Escape after closing a screen does it.
+  (`saves/ravager-after-ambush`, the opening won). Escape with nothing up opens the game menu. F3,
+  or the menu's Exit, brings what Escape brought until 2026-12-25: EXIT: SAVE GAME? with SAVE, QUIT and CANCEL (x 145,
+  y 92, 104 and 116), and in a fight EXIT GAME? with QUIT and CANCEL.
   **Each save slot keeps its own view limits** (CHARSAVE.GFF's `GREQ` N, 9 bytes: x0, y0, x1, y1 in pixels;
   DS:14D7h in play, set by the scripts' request 33), so a save copied into another slot can load with another
   view (`ravload.sh` copies into SAVE01 with the save's own CHARSAVE). A slot whose LOAD button stays grey loads
@@ -394,7 +432,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   pixels are screen pixels from the camera (DS:1408h). Inside a building with its roof cut away the
   leader can be hidden behind the roof's edge. The area map (game menu) shows a marker that doesn't
   follow the party.
-- **Any region for a test** (2026-11-27, logs/2026-11-27-ravager-encounters.md): `ravjump.py REGION COL ROW`
+- **Any region for a test** (2026-11-27, logs/2026-11-27-ravager-encounters.md): since 2026-12-21
+  `startat.py --rav REGION COL ROW` after any load, with no talk (the guide's recipe). Before it: `ravjump.py REGION COL ROW`
   after `ravload.sh ravager-roost`, then the look on Reyhan (game 150,128). The script command 5Eh moves an
   object (7FFEh the party) to a region (255 Limbo) and square; GPL 4 is the doors' shared one. A save edited
   to another region (SAVE 18 and 45) only redraws the map under the old region's objects (SAVE 1); a map
@@ -417,6 +456,11 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   for that entry plus any preceding print. Set scaler to none for 320×240. In `ravager-roost`,
   `ravlevel.py show` gives partial sums while choices are open. Finish the psionic and spell choices
   (Exit at 200,140 or 203,146, confirm at 110,92) and check CLOSE in `ravtext.py` before comparing.
+- [Checking ground and small objects in area 68](logs/2026-12-20-wake-ground.md).
+  Jump to (33,43) and check the raw draw list before stepping south.
+  Read the final word of each eight-byte entry as signed for direct
+  scenery references. Negative object numbers are skipped by the
+  thing index filter in `ravkeys.py things`.
 - **A script probe** (2026-11-28): `ravprobe.py HEX` puts any commands in Reyhan's talk the way ravjump.py puts the
   move, then return and exit: the game's own interpreter runs them and `ravtext.py` reads back what they print. The
   ore voucher sale was checked that way (460 vouchers given with `39 ...`, the sale's commands copied from GPL 143).
@@ -425,7 +469,7 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Mosaic museum** ([DOSBox playtest and captures](logs/2026-11-27-ravager-mosaic-museum.md)). Use `ravjump.py 0x3C 39 24` from the Roost fixture to reach the interactive rows. Row 13 lands across the wall. Look at the head of Horace or Ellith, dismiss the name, select the green hand and press 1 to remove the bust. Look picks the detached bust up. Click the empty stand to seat Horace, or open inventory with I and click a backpack slot to store Ellith. The sword breaks Khildril. Pick up the bookcase beside Fletch and set it elsewhere, then pick up the exposed book and click Biblid.
 - **Completing the museum mirror** ([playtest](logs/2026-11-27-ravager-mosaic-mirror.md)). Square (40, 34) puts the party near the cloth, hand mirror and bag. Carry them in the backpack to the stands. Drop them on clear floor so Look can pick them up again, then click the appropriate bust with the item. Once the busts match, pick up each of the eight shards and click the wall mirror. After the eighth, walk north through the repaired glass to the Veiled Alliance.
 - **Mines shelves and Yuan-ti storeroom.** In Mines 3, use the Bookcase at (35, 71) in sector 10 for the orbs or (93, 11) in sector 4 for the chemicals. In the northeast tunnel storeroom, flags 118 and 119 together open the eastern camera bound for a jump to (115, 6). [Room fixtures and stock controls](logs/2026-11-27-ravager-mine-and-tunnel-shelves.md)
-- **Mines 3 kitchen and chests.** From (72, 91) in sector 2, inspect the small poison box and use each of the three larger crates. The chef’s key opens the chest at (48, 86). The armor chest is by the lava pool at (10, 7) in sector 12. [Stock and revised visits](logs/2026-11-27-ravager-mine-kitchen-and-chests.md)
+- **Mines 3 kitchen and chests.** From (72, 91) in sector 2, inspect the small poison box and use each of the three larger crates. The chef’s key opens the chest at (48, 86). The armour chest is by the lava pool at (10, 7) in sector 12. [Stock and revised visits](logs/2026-11-27-ravager-mine-kitchen-and-chests.md)
 - **Side-facing counters.** Four of the 12 placements of 3485/3486 have bit 80h set in their ETAB flags. Flip the drawing horizontally within its existing canvas when comparing to a native capture. The other eight use the stored orientation. [Placements, travel squares and silver seat joins](logs/2026-11-27-ravager-silver-furniture.md)
 - **Forest fruit and sickbeds.** The broad Plant offers acorns and the narrow Plant offers grapes. To replay Cleave’s cure, use square (52, 10), pick up the filled Hero Flask from clear ground and click his occupied bed. The game awards 5,000 XP per party member. [Room fixtures, pose checks and camera bounds](logs/2026-11-27-ravager-forest-plants-and-sickbeds.md)
 - **Village giant artwork.** From the Roost, jump to region 41h at (22, 57) for Velden or (91, 32) for Davin. Both show standing picture 2469 in place. At (15, 7), dismiss Generoe’s greeting to see his three rocking poses. [Room cameras and comparison frames](logs/2026-11-28-ravager-silt-sea-giants.md)
@@ -531,7 +575,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   object, +0Bh the next).
 - **Keys** (gibberishh's walkthrough, in the private repository's guide/): I inventory, O overhead map, V
   character, C cast, 1-4 leader, 5 the whole party shown, 6 the leader only, F1 save (straight to the save
-  screen), F2 load, Tab the game menu (played 2026-12-14: its sliders, 158,100, open the preferences, whose bars are MESSAGE DELAY, SOUND EFFECT VOLUME and
+  screen), F2 load, Escape (Tab before 2026-12-25) the game menu (its Options, 240,67, opens the
+  preferences, whose bars are MESSAGE DELAY, SOUND EFFECT VOLUME and
   GAME DIFFICULTY: [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md#sounds)), A animations, H the view back to the party; in a fight
   W wait, G guard, Q end turn (with the mod Q opens a GUARD / WAIT / END TURN menu beside the member: click END TURN, its place found on a grab, 2026-11-30); in a talk the number keys, Space to go on. The save screen's name field:
   End, then Backspace, before typing (the cursor starts at its start).
@@ -641,6 +686,15 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 ### Its loading and walking
 
+- **The crossing from Shattered Lands**: a small layout in `areas/wotr/` with answers on `has brought` and `past`, Wake started,
+  then `startat.py --rav` to it; Wake's own people don't speak of the story. Keep the layout while a save stands on it, or its
+  load ends in DOS. A letter's USE button moves with its pack cell: (288,21) for the first row, (288,33) for the second; pages
+  turn at (311,26) (logs/2026-12-24-playthrough-wake.md).
+- **Pointer pictures left on the map**: run the test once with the fix taken out, or a zero means nothing. In Shattered Lands
+  no way to raise the fault with the dust alone was found.
+- **`startat.py --rav` wants a region with its 0x** (`0x42`): a plain 42 is read as 2Ah and the game quits to DOS
+  (logs/2026-12-24-playthrough-wake.md).
+
 (Shattered Lands' side, in the guide: [Loading and saving](PLAYTESTING.md#loading-and-saving), [A game in DOSBox-X](PLAYTESTING.md#a-game-in-dosbox-x) and
 [Walking, the view and doors](PLAYTESTING.md#walking-the-view-and-doors).)
 
@@ -699,6 +753,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   the label slots among them). To compare a label between two builds, crop to its box: the braziers,
   fires and banners animate, so whole grabs differ by a hundred pixels or so
   (logs/2026-11-28-helper-room-play.md).
+- **The CD's music**: `RAV_CD_MUSIC=1 RAV_SOUND=1 sh ravload.sh SAVE`. The track playing is the word at 0C3Bh in the segment
+  96Fh below DS (the CD's number, one more than `DJ.DAT`'s; FFFFh is none, also when the CD isn't mounted). With the party at
+  a quarter of its health (`ravager-roost`) the game plays its own track 4 on every map: heal it before a music check
+  (logs/2026-12-23-map-lights-music-sky.md).
 - **Message boxes**: the sequel's grey box flashes as briefly as Shattered Lands' (DSCLOG2 waits 52 ms plus the
   options' MESSAGE DELAY past its lowest, where the Loader starts it: 2026-11-29), and a click anywhere or a
   key closes it at once and is used up by it (2026-11-27, [the sequel's scenes, pointer and message
@@ -780,6 +838,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 (Shattered Lands' side, in the guide: [Fights](PLAYTESTING.md#fights).)
 
+- **The fight log panel takes Tab and Return** (2026-12-20, logs/2026-12-20-body-weaponry.md): with the log
+  panel open, press L to hide it before a Tab + Return attack.
+- **A man-sized foe made large for a size test** (2026-12-20): `ravkeys.py effect C 32` gives the foes Enlarged,
+  which the creature size rule counts as large (the Draxans are man-sized in its tables).
 - **A Tab + Return loop in the sequel** (logs/2026-11-25-ravager-blast-log.md)
   must press Q and then E to end a member's turn (Q alone leaves END MOVE up), and
   `ravfight.py fight` doesn't reach foes inside a building (the walk to them stops at the door): `ravfight.py tabfight` is that loop and does.
@@ -823,8 +885,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **A thrown weapon's power in the sequel** (logs/2026-11-29-ravager-net.md): the item made in memory
   before the fight, in the bow's place (slot 2), the hand weapon put in the pack; aim the sword pointer at a
   foe in reach but not beside the thrower (beside, it is barred), and read the power's saving throw in the
-  dice log. Two Escapes in a row bring EXIT GAME: one closes the inventory, the second opens the menu
-  (CANCEL at game 145,117). Never save after.
+  dice log. Two Escapes in a row bring the game menu: one closes the inventory, the second opens it. Never save after.
 - **A Computer Control archer in Wake of the Ravager shoots only when the bow outclasses its melee**
   (logs/2026-11-26-ravager-poison-arrows.md): with a short sword in hand, or with it put in the pack in
   memory (its readied list is the fight's start's), it closes in and strikes; with its bow +15 (`ravitems.py N
@@ -860,6 +921,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
   CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
   event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
+- **Another member's spells** show on the USE screen only on that member's turn in a fight ("ONLY ACTIVE CHAR CAN CAST";
+  logs/2026-12-23-release-review-fixes.md): `ravfight.py until N`, then C.
 - **The high summons** (logs/2026-12-17-ravager-summons.md): the LEVEL button skips levels with no spell known,
   and the window can still show the page before the last click a second later (a grab said LEVEL 3 while the game
   was on 8; the next icon click cast a Fireball onto the party): click LEVEL once, wait 3.5 s, move the pointer off,
@@ -927,6 +990,23 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   Drain) want the caster beside the target (walk first, same turn). **One summons at a time**: a second summons spell
   says "Your summoning goes unanswered" and spends the slot. **Time Stop** gives the caster more actions at once. The
   game's printing to STDOUT.TXT (`RAV_STDOUT=1`) shows why a game quit: Prismatic Sphere's "Math Err".
+- **Prismatic Spray, a ray at a time** (logs/2026-12-23-prismatic-spray.md): `LIST=90` teaches it to Ar'Anda, and her first cast needs
+  LEVEL three times (1, 2, 3, 7); after it the book stays there. `ravray.py N` makes every cast roll ray N. Put the foes back to 400
+  hit points and the party to 250 before each cast, since the cone takes friends too. A Draxan (9 hit dice) is never blinded: set
+  its three class levels (its sheet's +1Eh) under 8 for that. For a save that always fails, write 40 in the five saves at the
+  sheet's +31h. Paralyzed foes get no save, so don't hold those whose save is to be seen.
+- **The prismatic walls and Flesh to Stone** (logs/2026-12-23-flesh-to-stone.md): `LIST="78 79 100 109"` puts 78 and 79 on her page of
+  the 6th level (LEVEL three times), 100 on the 8th (once more) and 109 on the 9th. The saves decide which layers are seen, so write
+  the foes' five (the sheet's +31h): about 10 shows every branch in a cast or two, 20 kills all at the poison. The sphere reaches only a foe beside
+  her. The wall takes two clicks and reaches across the street. Don't leave her in the sphere: its 10d8 at the round's start crosses out
+  her icons. Flesh to Stone refuses a member (`INVALID TARGET`): give one Petrified with `ravkeys.py effect C 70 79 0`, then put Stone to Flesh
+  on the portrait. **Close the USE screen with its arch (game 267,171), not Escape**, and look at the window before `ravfight.py end`.
+- **Which effects the game itself acts on**: an effect on the list does nothing unless some code asks for it. The bits are read by
+  608h:25h into a frame and tested with `test byte [bp-N]`, or one effect is asked for by 608h:20h. Paralyzed (69) is asked for at
+  66DFDh and 8DF47h (saves), 84EAFh, 85035h, 85211h, 8526Bh and 858AEh (acting, the turn, the speed); Petrified (70) at none of them
+  before the mod. So a new effect's play goes on until the creature's next turn has been seen to pass.
+- **EXIT GAME? is one key from quitting**: with it up, Q is QUIT, and `ravfight.py end` presses Q. F3 brings it
+  (Escape did until 2026-12-25; two starts were lost to that on 2026-12-23); CANCEL is at game 145,117.
 - **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
   the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
   Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed
@@ -944,11 +1024,48 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   stand behind the members (one at game 164,86 there). After the cast the pointer stays up on the
   caster's turn: a right-click on bare floor drops it. In a fight USE serves only the member whose turn
   it is: another's portrait says ONLY ACTIVE CHAR CAN CAST. So close USE with **one** Escape and wait
-  for that member's turn. A second Escape, with nothing open, brought EXIT, and the next keys
-  (ravfight.py's Q and E) quit the game.
+  for that member's turn. A second Escape, with nothing open, brings the game menu, over which
+  ravfight.py's keys do nothing useful.
 - **Hit points raised for a test, then a level-up** (logs/2026-11-27-ravager-shinobi-spells.md): the level's hit points
   are worked from the edited ones and can come out negative. Raise them after a level-up, not before.
 
 ### Volcano floor checks
 
 From ravager-roost use the Reyhan fixture with flag 478 for Volcano 1 (120,48) beside the disc or (55,74) beside the fire ring. With camera (752,1088), Look at (91,116) and press Space to finish the rest. In Volcano 2 use 442 and (111,7) for the pit. F2, slot 1 and Return reload the Roost. Locate Reyhan visually after loading as the camera can shift. [Captures and script checks](logs/2026-12-18-ravager-floor.md)
+
+### How hard is a late fight?
+
+From logs/2026-12-23-enemy-strong-spells.md:
+
+- **The party of any stage**: `ravager-roost` loaded, then `ravstage.py pyramid|volcano|crypt|end` (levels, hit points, THAC0,
+  spell slots and gear; memory only). Raenika's death gives 200,000 XP, so the tool keeps the XP low: a level-up window stops
+  a fight nobody is watching.
+- **The places**, each reached with `startat.py --rav`: Raenika's garden 0x34 49 22 (she stands in view: attack her); the
+  Volcano Core's templar 0x3F 63 14 `--long 13=14000`; Jumah in the Crypt 0x43 beside (107,65); the Lord Warrior 0x44 33 43,
+  then hold Down through the north gate until the picture of him comes. The gate's two earth elementals attack first: put
+  them at 1 hit point.
+- **The attack click**: the sword (DS:1440h = 4) lands on a figure's body, some 8 rows under its map place, not on its feet;
+  the right-clicks that bring the sword up go on bare floor away from the party.
+- **`ravplay.py`** plays it to the end and writes a line of result. Computer Control alone loses the last battle; with
+  `PLAYER=1` the two fighters go for the foe that `RAV_FIRST` names to `ravdice.py`, and `POTIONS=6` lets a member who is low
+  drink. `RAV_STRONG=0` to `ravdice.py` is the same fight with the enemies' strongest spells off.
+- **Several games at once**: a work folder, a display and a **copy of the mod's folder and the kit** for each. With one copy
+  between two, the second game's Loader makes the shared copies of the game's files again under the first, and the first one's
+  jumps then do nothing. Four at 35,000 cycles run at full speed on four processors, with little else beside them.
+
+### Loot checks across the story
+
+From logs/2026-12-21-ravager-wardens-plate.md:
+
+- **The Volcano Core** (region 0x3F): `startat.py --rav 0x3F 63 14 --long 13=14000`. The scripts' long number 13 is the
+  countdown's limit and 12 the time spent, so a jump that leaves 13 unset ends in the eruption within seconds. The Templar
+  who breaks the bridge (object 210) stands beside the square; attack him there and the talk and the bridge's fall run.
+- **No memory edit while a region loads**: one hung the game. Wait until the area is drawn.
+- **The view left in another part of the map after a jump**: the view's bounds are DS:14D7h (left, top, right, bottom,
+  words); `0 0 2048 1568` frees the camera (DS:1408h).
+- **A foe no one can reach keeps a fight going.** Its hit points at 0 or less don't end it: its status byte (creature
+  record +14h, 7 dead) must be written too. Only for a loot check, never where the script's kill is under test.
+- **A click's row** is the grab's row / 2.4 in a 640x480 grab (the column / 2): / 2 lands a square low.
+- **Computer Control out of a fight**: the inventory, then the small head beside each portrait.
+- **The loot window shows six things**; the rest of a body's pack has slot 255 and moves into a cell as one is freed.
+  T takes them all. The mod's items come first on a body, last in a crate.

@@ -2,22 +2,34 @@
 import copy
 import json
 import struct
+import subprocess
 import sys
+import tempfile
 import tkinter as tk
+import traceback
 from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areastory, gpl, gff, isles, islesart, ssiart, regionmap as art
-from .areaeditstory import StoryDialog, anchor
+from . import areaart, areacheck, areaeditmaps, areaeditpages, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from .areaeditstory import StoryDialog
+from .areaeditcliff import Cliffs
+from .areaeditcompare import Compare
+from .areaeditmenus import Bar
+from .areaeditscatter import Scatter
+from .areaeditsteps import Steps, keys
+from .areaeditwalls import Walls
+from .areaeditpiece import Pieces
+from .areaeditplace import DrawDoor, DrawTrigger
+from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
-from .areas import COLS, ROWS, SQ, OBJECT
+from .areas import COLS, ROWS, SQ, OBJECT, anchor
 
 CROSS = "#78e7ff"
 SHORT = {"sl": "SL", "wotr": "WotR", "isles": "Isles"}
 MODES = ("Ground", "Blocking", "Objects")
-ERRORS = (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error, gff.GffError, gpl.ScriptError, OverflowError, RecursionError)
+ERRORS = areas.ERRORS
 
 
 def change(rows, key, *values):
@@ -39,14 +51,22 @@ class Editor:
             root.attributes("-zoomed", True)
         self.layout = self.stock = self.path = None
         self.saved = None
-        self.history = []
+        self.steps = Steps()
+        self.recovery = areaeditrecovery.Recovery(root)
         self.mode = tk.StringVar(value=MODES[0])
         self.donor = tk.StringVar()
+        self.show_shadows = True
+        self.shadow_brush = "full"
         self.grid = tk.BooleanVar()
         self.blocks = tk.BooleanVar()
         self.brush = tk.StringVar(value="0")
+        self.tool = tk.StringVar(value=terrain.SINGLE)
         self.status = tk.StringVar(value="Choose a game folder to begin.")
+        self.prompt = None  # What to do on the map, shown above it while a tool waits for a click.
+        self.status.trace_add("write", self.asked)
         self.selected = self.pending = self.door_drag = None
+        self.test, self.testing = {"hour": areatest.DEFAULT_HOUR, "on": []}, False  # the last test's choices
+        self.testing_game = None
         self.photos = []
         self.x11 = root.tk.call("tk", "windowingsystem") == "x11"
         self.zoom = 1
@@ -56,11 +76,36 @@ class Editor:
         ttk.Label(self.surface, text="Dark Sun area editor", font=("TkDefaultFont", 18, "bold")).pack(pady=10)
         ttk.Label(self.surface, text="Choose your Shattered Lands or Wake of the Ravager folder.").pack(pady=8)
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
-        root.bind("<Control-z>", lambda e: self.undo())
-        root.bind("<Control-s>", lambda e: self.save())
-        root.protocol("WM_DELETE_WINDOW", lambda: self.discard() and root.destroy())
+        keys(root, lambda: self.under_dialog() or self.undo(), lambda: self.under_dialog() or self.redo())
+        root.bind("<Escape>", lambda e: self.under_dialog() or self.layout and self.escape())
+        root.report_callback_exception = self.failed
+        root.protocol("WM_DELETE_WINDOW", self.quit)
+
+    def failed(self, kind, error, trace):
+        """A fault of the editor's own. Tk only prints it, in a console behind the window or in none: the button then
+        seems to do nothing."""
+        traceback.print_exception(kind, error, trace)
+        messagebox.showerror("Area editor", f"That didn't work ({kind.__name__}: {error}).\n\n"
+                             "Undo if the map looks wrong, and save under a new name before you go on.")
+
+    def under_dialog(self):
+        """A dialog is up. It keeps the clicks but not this window's keys or its close button, and an Undo or a
+        close behind it would lose what is typed there."""
+        if not Menu.holding(self.root):
+            return False
+        self.root.bell()
+        return True
+
+    def quit(self):
+        if not self.under_dialog() and self.discard():
+            self.root.destroy()
+
+    def editable(self):
+        """The open map is the one being made, not the one at the other end of its door."""
+        return bool(self.layout) and not self.neighbour
 
     def workspace(self, menu):
+        self.prompt = None
         self.surface.destroy()
         self.menu = menu
         self.surface = tk.Frame(self.root, bg=WELL)
@@ -74,24 +119,8 @@ class Editor:
         menu.label(title, game, AMBER).pack(side="left")
         self.heading = menu.label(title, "Area", GOLD)
         self.heading.pack(side="right", padx=(4, 52))
-        bar = tk.Frame(self.surface, bg=NIGHT, pady=3)
-        bar.pack(fill="x")
-        for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
-                               ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
-                               ("Save", self.save), ("Save as", lambda: self.save(True)),
-                               ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
-                               ("Check area", self.check_area)):
-            menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
-        buttons = bar.winfo_children()
-        def wrap(event):
-            columns = 6 if event.width < sum(b.winfo_reqwidth() for b in buttons) else len(buttons)
-            if getattr(bar, "columns", None) == columns:
-                return
-            bar.columns = columns
-            for i, button in enumerate(buttons):
-                button.grid(row=i//columns, column=i%columns)
-                bar.columnconfigure(i, weight=int(i < columns))
-        bar.bind("<Configure>", wrap)
+        self.bar = Bar(self.surface, self)
+        self.bar.pack(fill="x")
         foot = tk.Frame(self.surface, bg=NIGHT, height=36)
         foot.pack(side="bottom", fill="x")
         foot.pack_propagate(False)
@@ -113,6 +142,7 @@ class Editor:
         view.pack(fill="both", expand=True)
         self.viewbar = tk.Frame(view, bg=NIGHT)
         self.viewbar.pack(fill="x", pady=3)
+        self.prompt = tk.Label(view, bg=WELL, fg=GOLD, font=("Helvetica", -17, "bold"), pady=5)
         self.map = self.scroller(view, True)
         self.map.bind("<Button-1>", self.press)
         self.map.bind("<B1-Motion>", self.drag)
@@ -123,6 +153,7 @@ class Editor:
         self.map.bind("<B2-Motion>", lambda e: self.map.scan_dragto(e.x, e.y, gain=1))
         self.map.bind("<Enter>", lambda e: self.map.focus_set())
         self.map.bind("<Leave>", lambda e: self.hint())
+        self.map.bind("<Delete>", lambda e: self.editable() and self.mode.get() == "Objects" and self.delete())
         self.map.bind("<KeyPress-space>", lambda e: self.space_key(True))
         self.map.bind("<KeyRelease-space>", lambda e: self.space_key(False))
         self.map.bind("<FocusOut>", lambda e: self.space_key(False))
@@ -205,13 +236,13 @@ class Editor:
 
     def view_controls(self):
         state = (self.grid.get(), self.blocks.get(), self.zoom, self.neighbour, self.layout["area"],
-                 self.layout.get("door", {}).get("from"))
+                 self.layout.get("door", {}).get("from"), self.view.on)
         if getattr(self.viewbar, "state", None) == state:
             return
         self.viewbar.state = state
         for child in self.viewbar.winfo_children():
             child.destroy()
-        for label, var in (("Grid", self.grid), ("Blocking", self.blocks)):
+        for label, var in (("Grid", self.grid), ("Show blocking", self.blocks)):
             self.menu.button(self.viewbar, label, lambda v=var: self.toggle(v),
                              active=var.get()).pack(side="left", padx=1)
         for z in (3, 2, 1):
@@ -222,6 +253,7 @@ class Editor:
             self.menu.button(self.viewbar, f"Back {other}" if self.neighbour else f"View {other}",
                              self.flip, active=self.neighbour).pack(side="left", padx=(6, 1))
             self.menu.button(self.viewbar, "Locate", self.locate).pack(side="left")
+        self.view.controls(self.viewbar)
 
     def toggle(self, var):
         var.set(not var.get())
@@ -243,21 +275,24 @@ class Editor:
             if not numbers:
                 raise ValueError("Choose the game folder containing the RGN files.")
             self.start(stock, dict(game=game, source=numbers[0], area=numbers[0], version=1))
-            self.free_areas()
+            if not self.recover():
+                self.free_areas()
         except ERRORS as e:
             messagebox.showerror("Cannot open game", str(e))
 
-    def start(self, stock, layout, path=None):
+    def start(self, stock, layout, path=None, compiled=True):
         borrowed = areaart.Imports(stock)
         region, _ = stock.build(layout, borrowed=borrowed)
         chunks = dict(stock.scripts)
         areas.doorway(chunks, layout)
-        areastory.compile_story(borrowed, region, chunks)
+        if compiled:  # (a map brought back may be half made)
+            areastory.compile_story(borrowed, region, chunks)
         if self.stock is not stock:
             self.workspace(Menu(stock))
         self.stock, self.layout, self.path = stock, layout, path
         self.saved = copy.deepcopy(layout) if path or layout["area"] == layout["source"] else None
-        self.history.clear()
+        self.steps.clear()
+        self.recovery.forget()
         self.selected = None
         self.collection = None
         self.borrowing = False
@@ -266,6 +301,14 @@ class Editor:
         self.zoom = 1
         self.neighbour = self.panning = self.space = False
         self.door_drag = self.pending = None
+        self.testing = False
+        if hasattr(self, "view"):
+            self.view.close()
+        self.view = View(self)
+        self.pieces = Pieces(self)
+        self.cliffs, self.walls, self.scattering = Cliffs(self), Walls(self), Scatter(self)
+        self.doors, self.trips = DrawDoor(self), DrawTrigger(self)
+        self.compare = Compare(self)
         self.map.xview_moveto(0)
         self.map.yview_moveto(0)
         self.draw()
@@ -278,6 +321,9 @@ class Editor:
         stock = stock or self.stock
         return sorted(n for n in areas.SLOTS[stock.game] - areas.FREE[stock.game]
                       if stock.filename(n) in stock.files)
+
+    def map_labels(self, stock):
+        return [areaeditmaps.label(stock.game, n) for n in self.numbers(stock)]
 
     def other_game(self):
         from . import launch
@@ -294,9 +340,7 @@ class Editor:
             raise ValueError(f"Choose a {areaart.TITLES[game]} folder with the area files.")
         other.objects
         other.names
-        settings = launch.load_settings(strict=True)
-        settings["game_dir" if game == "sl" else "wotr_dir"] = folder
-        launch.save_settings(settings)
+        launch.update_settings({"game_dir" if game == "sl" else "wotr_dir": folder})  # (the Loader may save too: #1649)
         self.stock.other = other
         return other
 
@@ -340,7 +384,9 @@ class Editor:
         if not self.stock or not self.discard():
             return
         numbers = self.numbers()
-        src = self.menu.ask(self.root, "Stock area", "Source area (decimal)", self.layout["source"], numbers)
+        src = areaeditmaps.pick(self.menu, self.root, self.stock, "New map" if new else "Open a game map",
+                                "Which map should yours start from?" if new else "Which map do you want to see?",
+                                numbers, self.layout["source"], ERRORS)
         if src is None:
             return
         if new:
@@ -351,11 +397,11 @@ class Editor:
         choosing = source is not None
         rows = areas.slots(self.stock)
         free = [s.number for s in rows if s.free]
-        title = f"New from area {source}" if choosing else "Free areas"
+        title = f"New from area {source}" if choosing else "Map numbers"
         window, panel = self.menu.dialog(self.root, title)
         self.menu.label(panel, "Wake of the Ravager" if self.menu.rav else "Shattered Lands", GOLD).grid(
             row=0, column=0, columnspan=3, pady=(0, 8))
-        value = tk.StringVar(value=str(free[0]) if free else "")
+        value = tk.StringVar(value=str(free[-1]) if free else "")  # (from the top: the mod's own later maps start at 46)
 
         def choose(n):
             value.set(str(n))
@@ -377,17 +423,25 @@ class Editor:
         canvas.grid(row=1, column=0)
         listing = tk.Frame(canvas, bg=NIGHT)
         canvas.create_window(0, 0, anchor="nw", window=listing)
-        for i, slot in enumerate(rows, 1):
+        runs = []  # (free numbers in a row share a line: "46 to 98")
+        for slot in rows:
+            if slot.free and runs and runs[-1][-1].free and runs[-1][-1].number + 1 == slot.number:
+                runs[-1].append(slot)
+            else:
+                runs.append([slot])
+        for i, (slot, *more) in enumerate(runs, 1):
+            last = more[-1].number if more else slot.number
             listing.rowconfigure(i, minsize=row_height)
             colour = "#a19ab0" if choosing and not slot.free else INK
-            label = self.menu.label(listing, str(slot.number), GOLD if slot.free else colour)
+            words = f"{slot.number} to {last}" if more else str(slot.number)
+            label = self.menu.label(listing, words, GOLD if slot.free else colour)
             label.grid(row=i, column=0, padx=14, pady=4)
             state = self.menu.shortened(listing, slot.state, colour, min(850, window.winfo_screenwidth()-235))
             state.grid(row=i, column=1, sticky="w", padx=8)
             if slot.free and choosing:
                 for widget in (label, state):
                     widget.configure(cursor="hand2")
-                    widget.bind("<Button-1>", lambda e, n=slot.number: choose(n))
+                    widget.bind("<Button-1>", lambda e, n=last: choose(n))
             if slot.path and not choosing:
                 self.menu.button(listing, "Open", lambda p=slot.path: open_layout(p)).grid(row=i, column=2)
         bottom = tk.Frame(panel, bg=NIGHT)
@@ -424,15 +478,37 @@ class Editor:
     def load(self, path=None):
         if not self.stock or not self.discard():
             return
-        path = path or filedialog.askopenfilename(filetypes=[("Area layout", "*.json")])
+        if not path:  # (where Save puts them)
+            folder = areas.LAYOUTS / self.stock.game
+            path = filedialog.askopenfilename(initialdir=str(folder if folder.is_dir() else areas.LAYOUTS),
+                                              filetypes=[("Area layout", "*.json")])
         if path:
             try:
                 layout = json.loads(Path(path).read_text(encoding="utf-8"))
                 if areaart.needs_other(layout) and not self.other_game():
                     return
                 self.start(self.stock, layout, Path(path))
+                self.renumber()
             except ERRORS as e:
                 messagebox.showerror("Cannot open layout", str(e))
+
+    def renumber(self):
+        """Offer free numbers to a map just opened, where another map has its own by now: neither Save nor the Loader
+        takes it so."""
+        owner, names = arearenumber.clashes(self.stock, self.layout, self.path)
+        used = [f"area number {self.layout['area']}, which {owner} has"] * bool(owner) + [
+            f"{len(names)} quest flags or counters"] * bool(names)
+        if not used or not messagebox.askyesno(
+                "Numbers in use", f"Other maps have taken numbers that {self.path.name} uses: {', and '.join(used)}. "
+                "The Loader leaves the map out until it has numbers of its own.\n\nGive it free ones?" + (
+                    f" Any map of yours that leads to area {self.layout['area']} must then lead to the new number."
+                    if owner else "")):
+            return
+        layout = arearenumber.renumbered(self.stock, self.layout, self.path)
+        self.before()
+        self.layout = layout
+        if self.commit():
+            self.status.set(f"The map is area {layout['area']}, with numbers of its own. Save it to keep them.")
 
     def check_area(self, dialog=None):
         if not self.layout:
@@ -448,11 +524,129 @@ class Editor:
             return
         try:
             usage = arealimits.preview(self.stock, layout)
+            memory = areastory.memory(self.stock, layout, areastory.reservations(self.stock.game, self.path))
+            usage.append(arealimits.Usage("Story memory (all maps)", memory.total - memory.free, memory.total))
         except ERRORS as error:
             # Keep navigable findings even while the story is incomplete.
             usage = []
             issues.append(areacheck.Finding(f"Cannot measure area  {error}"))
-        window, panel = self.menu.dialog(self.root, "Check area")
+        def visit(issue):
+            self.visit(issue, layout, dialog)
+        window, panel = self.findings("Check area", issues, visit, usage)
+        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        if not dialog:
+            self.menu.button(panel, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(pady=6)
+        self.menu.show(window)
+        return window
+
+    def check_all(self):
+        """Every map of this game together, shipped and staged, with this one as it stands."""
+        paths = areaset.files(self.stock.game)
+        try:
+            layouts = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in paths.items()}
+            here = self.path.name if self.path and self.path.name in paths else None
+            if here:
+                layouts[here] = self.layout
+            elif self.layout["area"] in areas.FREE[self.stock.game]:
+                layouts["(this map)"] = self.layout
+
+            def progress(name):
+                self.status.set(f"Checking {name}")
+                self.root.update_idletasks()
+            rows = areaset.check(self.stock, layouts, progress)
+        except ERRORS as error:
+            messagebox.showerror("Check all maps", str(error))
+            return
+        used, total = areaset.words(self.stock, layouts)
+        self.status.set(f"{len(layouts)} maps checked")
+
+        def visit(row):
+            if row.file in paths and row.file != here:
+                self.load(paths[row.file])
+                if self.path != paths[row.file]:
+                    return
+            if row.file:
+                self.visit(row.finding, self.layout)
+        window, panel = self.findings("Check all maps", rows, visit)
+        self.menu.label(panel, f"{len(layouts)} maps together    {total - used} of {total} saved numbers free",
+                        GOLD).pack()
+        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        self.menu.show(window)
+        return window
+
+    def test_here(self):
+        """Play the map as it stands, from the square clicked next."""
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want to test first.")
+            return
+        self.let_go()
+        self.testing = True
+        self.ask("Test from here. Click the square where the party should start. Escape to go back.")
+
+    def test_page(self, col, row):
+        if not areacheck.walkable(self.region["GMAP", self.layout["area"]], col, row):
+            self.status.set(f"{col}, {row} is blocked. Choose Test from here again and click open ground.")
+            return
+        try:
+            names = areatest.choices(self.layout, self.stock.game)
+        except ERRORS as error:
+            messagebox.showerror("Test from here", str(error))
+            return
+        window, panel = self.menu.dialog(self.root, "Test from here")
+        top = tk.Frame(panel, bg=NIGHT)
+        top.pack(pady=4)
+        self.menu.label(top, f"Start at {col}, {row}    Hour (0 to 23)").pack(side="left", padx=8)
+        hour = self.menu.entry(top, 4)
+        hour.insert(0, str(self.test["hour"]))
+        hour.pack(side="left")
+        ticked = {name: tk.BooleanVar(window, name in self.test["on"]) for name in names}
+        if names:
+            self.menu.label(panel, "Tick what has already happened", GOLD).pack(pady=(8, 2))
+            grid = tk.Frame(panel, bg=NIGHT)
+            grid.pack(padx=8)
+            columns = 1 + (len(names)-1) // 14
+            for i, (name, on) in enumerate(ticked.items()):
+                tk.Checkbutton(grid, text=name, variable=on, bg=NIGHT, fg=INK, selectcolor=WELL, anchor="w",
+                               activebackground=NIGHT, activeforeground=GOLD, highlightthickness=0,
+                               font=("Helvetica", -15)).grid(row=i//columns, column=i%columns, sticky="w", padx=6)
+        for line in ("Load any save and take one step. The step brings you here.",
+                     "Every other flag of this map starts off.",
+                     "Saves you make during a test are not kept."):
+            self.menu.label(panel, line, GOLD).pack(pady=2)
+
+        def start():
+            on = [name for name, value in ticked.items() if value.get()]
+            try:
+                self.test = {"hour": areas.number(int(hour.get()), 0, 23), "on": on}
+                self.start_test((col, row))
+            except ERRORS as error:
+                messagebox.showerror("Test from here", str(error), parent=window)
+                return
+            window.destroy()
+        row_of = tk.Frame(panel, bg=NIGHT)
+        row_of.pack(pady=8)
+        self.menu.button(row_of, "Cancel", window.destroy).pack(side="left", padx=10)
+        self.menu.button(row_of, "Start the game", start, active=True).pack(side="left", padx=10)
+        self.menu.show(window)
+        return window
+
+    def start_test(self, square):
+        """Write the plan and start the game on it (areatest.py), in a Loader of its own."""
+        if self.testing_game and self.testing_game.poll() is None:
+            raise ValueError("Close the game of the last test first")
+        layouts = {name: json.loads(path.read_text(encoding="utf-8"))
+                   for name, path in areaset.files(self.stock.game).items()}
+        file = self.path.name if self.path and self.path.name in layouts else "this-map.json"
+        self.compiled(self.path, *self.built())
+        layouts[file] = self.layout
+        plan = areatest.write(Path(tempfile.gettempdir(), "dsun-area-test"), self.stock.game, layouts, file, square, **self.test)
+        folder = ["--ravager" if self.stock.game == "wotr" else "--game-dir", str(self.stock.folder)]
+        self.testing_game = subprocess.Popen([sys.executable, "-m", "dsloader", "play", *folder, "--area-test", str(plan)],
+                                             cwd=launch.HERE)
+        self.status.set("The game is starting. Load any save and take one step.")
+
+    def findings(self, title, issues, visit, usage=()):
+        window, panel = self.menu.dialog(self.root, title)
         for row in usage:
             self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
         if usage:
@@ -462,61 +656,78 @@ class Editor:
         body = tk.Frame(panel, bg=NIGHT)
         body.pack()
         listing = StoryDialog.listing(body, [issue.text for issue in issues], 88, 10)
+        if issues:  # (the list cuts a long one short)
+            whole = tk.Label(panel, bg=NIGHT, fg=INK, font=("Helvetica", -15), wraplength=700, height=3, justify="left")
+            whole.pack(fill="x", padx=12)
+            listing.bind("<Motion>", lambda e: whole.configure(text=issues[listing.nearest(e.y)].text))
 
-        def visit(event):
-            if not issues:
-                return
-            issue = issues[listing.nearest(event.y)]
-            window.destroy()
-            if not issue.square:
-                if not dialog:
-                    self.door()
-                return
-            if self.neighbour != issue.neighbour:
-                self.flip()
-            if issue.actor is not None:
-                self.switch("Objects")
-                at = layout["actors"][issue.actor]["at"]
-                self.select(next((i for i, row in enumerate(self.placed)
-                                  if anchor(row, self.borrowed.refs) == at), None))
-            x, y = issue.square
-            self.map.xview_moveto(((x+.5)*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
-            self.map.yview_moveto(((y+.5)*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
-            size = SQ*self.zoom
-            self.map.create_rectangle(x*size, y*size, (x+1)*size, (y+1)*size,
-                                      outline=GOLD, width=3, tags="finding")
-            self.status.set(issue.text)
-            if issue.actor is not None or issue.trigger is not None:
-                page = dialog or StoryDialog(self, ERRORS)
-                if dialog and issue.actor is not None:
-                    page.switch(page.placement)
-                if issue.trigger is not None:
-                    page.switch(lambda: page.triggers(issue.trigger))
-                elif issue.line:
-                    page.jump(issue.line)
+        def clicked(event):
+            if issues:
+                issue = issues[listing.nearest(event.y)]
+                window.destroy()
+                visit(issue)
         self.map.delete("finding")
-        listing.bind("<ButtonRelease-1>", visit)
-        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
-        if dialog:
-            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
-        self.menu.show(window)
-        return window
+        listing.bind("<ButtonRelease-1>", clicked)
+        return window, panel
 
-    def scripts(self):
-        if self.layout and not self.neighbour:
-            StoryDialog(self, ERRORS)
+    def visit(self, issue, layout, dialog=None):
+        if not issue.square:
+            if not dialog and "door" in layout:
+                self.draw_with(self.doors)
+            return
+        if self.neighbour != issue.neighbour:
+            self.flip()
+        if issue.actor is not None:
+            self.switch("Objects")
+            at = layout["actors"][issue.actor]["at"]
+            self.select(next((i for i, row in enumerate(self.placed)
+                              if anchor(row, self.borrowed.refs) == at), None))
+        x, y = issue.square
+        self.map.xview_moveto(((x+.5)*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
+        self.map.yview_moveto(((y+.5)*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
+        size = SQ*self.zoom
+        self.map.create_rectangle(x*size, y*size, (x+1)*size, (y+1)*size,
+                                  outline=GOLD, width=3, tags="finding")
+        self.status.set(issue.text)
+        if issue.actor is not None or issue.trigger is not None:
+            page = dialog or StoryDialog(self, ERRORS)
+            if dialog and issue.actor is not None:
+                page.switch(page.placement)
+            if issue.trigger is not None:
+                page.switch(lambda: page.triggers(issue.trigger))
+            elif issue.line:
+                if layout["actors"][issue.actor].get("mood") == "merchant":
+                    page.switch(lambda: areaeditpages.counter_talk(page, layout["actors"][issue.actor]["at"]))
+                page.jump(issue.line)
+
+    def scripts(self, page="Placement", drawn=None):
+        if self.editable():
+            StoryDialog(self, ERRORS, page, drawn)
         else:
             self.status.set("Open the area you want to script first.")
+
+    def built(self):
+        borrowed = areaart.Imports(self.stock)
+        region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
+        chunks = dict(self.stock.scripts)
+        areas.apply_art(chunks, self.layout, art_chunks)
+        areas.doorway(chunks, self.layout)
+        return borrowed, region, chunks
+
+    def compiled(self, path, borrowed, region, chunks):
+        """The map's story built as the Loader will build it, so a fault shows here."""
+        taken = areastory.reservations(self.stock.game, path)
+        areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
+        edits = areastory.compile_story(borrowed, region, chunks, taken)
+        arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
+        if "counters" in borrowed.layout:
+            self.layout["counters"] = borrowed.layout["counters"]
 
     def save(self, choose=False):
         if not self.layout:
             return
         try:
-            borrowed = areaart.Imports(self.stock)
-            region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
-            chunks = dict(self.stock.scripts)
-            areas.apply_art(chunks, self.layout, art_chunks)
-            areas.doorway(chunks, self.layout)
+            made = self.built()
             path = self.path
             if not path or choose:
                 folder = areas.LAYOUTS / self.stock.game
@@ -530,17 +741,27 @@ class Editor:
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
-            taken = areastory.reservations(self.stock.game, path)
-            areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
-            edits = areastory.compile_story(borrowed, region, chunks, taken)
-            arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
-            if "counters" in borrowed.layout:
-                self.layout["counters"] = borrowed.layout["counters"]
-            gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
+            self.compiled(path, *made)
+            if path == self.path and self.changed_on_disk() and not messagebox.askyesno(
+                    "Changed file", f"{path.name} was changed outside the editor since you opened it. "
+                    "Save over those changes?"):
+                self.status.set("Not saved. Save as keeps both.")
+                return
+            gff.write_atomic(str(path), layoutfile.text(self.layout).encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
+            self.recovery.forget()
             self.status.set(f"Saved {path}")
         except ERRORS as e:
             messagebox.showerror("Cannot save layout", str(e))
+
+    def changed_on_disk(self):
+        """The layout's file no longer holds what was opened or saved here last (another editor, a hand edit)."""
+        if self.saved is None or not self.path.exists():
+            return False
+        try:
+            return json.loads(self.path.read_text(encoding="utf-8")) != json.loads(json.dumps(self.saved))
+        except ValueError:
+            return True
 
     def draw(self):
         if not self.layout:
@@ -555,19 +776,35 @@ class Editor:
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
         # Keep stock numbers in selection, move, script and save operations.
         if self.borrowed.fountains:
-            originals = {v: k for k, v in self.borrowed.fountains.items()}
+            sign = -1 if self.stock.game == "sl" else 1  # Shattered Lands places scenery by negative numbers.
+            originals = {sign*v: sign*k for k, v in self.borrowed.fountains.items()}
             self.placed = [(*row[:4], originals.get(row[4], row[4])) for row in self.placed]
         shown = self.files
-        if "door" not in self.layout:
+        abroad = self.doors.abroad()
+        if "door" not in self.layout and not abroad:
             self.neighbour = False
         if self.neighbour:
-            n = self.layout["door"]["from"]
+            n = abroad or self.layout["door"]["from"]
             shown = art.Files(chunks=[self.stock.region(n), self.stock.objects, self.stock.scripts])
+        elif not self.show_shadows and hasattr(self.borrowed, "lit_ground"):
+            lit = dict(self.region)
+            lit.update(self.borrowed.lit_tiles)
+            lit[self.stock.ground, n] = self.borrowed.lit_ground
+            shown = art.Files(chunks=[lit, *self.files.chunks[1:]])
+        self.showing = shown
         self.shown = shown.region()
+        self.ground = self.shown[self.stock.ground, n]
+        if not self.neighbour:
+            self.ground = getattr(self.borrowed, "lit_ground", self.ground)
         self.number = n
-        self.bitmap = art.render(shown, self.blocks.get(), self.grid.get(), tint_alpha=42)
+        self.bitmap = art.render(shown, self.blocks.get(), self.grid.get(), tint_alpha=42,
+                                 wake_shadows=self.show_shadows)
+        if self.mode.get() == "Shadows":
+            self.tools()
         self.refresh_map()
         name = self.shown.get(("RNME", n), b"").rstrip(b"\0").decode("cp437")
+        if not name and (self.neighbour or n == self.layout["source"]):
+            name = areaeditmaps.name(self.stock.game, n)
         label = "Neighbour" if self.neighbour else "Area"
         self.menu.caption(self.heading, f"{label} {n}   {name}".rstrip(), GOLD)
         self.root.title(f"Dark Sun  -  {self.stock.filename(n)}   |   From area {self.layout['source']}")
@@ -580,6 +817,9 @@ class Editor:
         self.map.configure(scrollregion=(0, 0, art.W*self.zoom, art.H*self.zoom))
         self.viewport()
         self.mark_door()
+        if self.doors.active:
+            self.doors.sketch()
+        self.view.draw()
         if self.selected is not None and not self.neighbour:
             self.select(self.selected)
 
@@ -587,6 +827,7 @@ class Editor:
         return ("outside", "leave") if self.neighbour else ("inside", "enter")
 
     def flip(self):
+        self.let_go()
         self.neighbour = not self.neighbour
         self.selected = None
         self.draw()
@@ -608,12 +849,14 @@ class Editor:
         self.map.delete("door")
         self.door_labels = {}
         markers = []
-        if "door" in self.layout:
+        if "door" in self.layout and not self.doors.active:
             for key, text, colour in zip(self.door_keys(), ("Door", "Arrival"), ("#5affda", "#fff36a")):
                 markers.append((key, text, colour, self.layout["door"][key]))
         if not self.neighbour:
             for i, trigger in enumerate(self.layout.get("triggers", []), 1):
                 markers.append((i, f"Trigger {i}", "#ffaf68", trigger["rect"]))
+            for i, lane in enumerate(self.layout.get("dusk", {}).get("lanes", []), 1):
+                markers.append((("lane", i), f"Night lane {i}", "#a9b8ff", lane))
         self.marks = {key: coords for key, _, _, coords in markers}
         size = SQ*self.zoom
         for key, text, colour, coords in markers:
@@ -649,42 +892,114 @@ class Editor:
         w, h = mark[2:] or (1, 1)
         mark[:2] = [max(0, min(COLS-w, col-dx)), max(0, min(ROWS-h, row-dy))]
         self.mark_door()
-        label = "door" if key in ("inside", "outside") else "arrival" if isinstance(key, str) else "trigger"
+        label = "door" if key in ("inside", "outside") else "arrival" if isinstance(key, str) else \
+            "night lane" if isinstance(key, tuple) else "trigger"
         self.status.set(f"Moving {label} to square {mark[0]}, {mark[1]}")
 
     def drop_door(self):
         self.door_drag = None
-        if self.history[-1] == self.layout:
-            self.history.pop()
-        else:
+        if not self.nothing_done():
             try:
                 areas.doorway(dict(self.stock.scripts), self.layout)
             except ERRORS as e:
-                self.undo()
+                self.take_back()
                 return messagebox.showerror("Check the doorway", str(e))
+            self.keep()
         self.hint()
 
     def before(self):
-        self.history.append(copy.deepcopy(self.layout))
-        self.history = self.history[-40:]
+        """The layout is about to change: a step for Undo."""
+        self.steps.mark(self.layout)
+
+    def nothing_done(self):
+        """Drop the step just marked if it changed nothing."""
+        same = self.steps.same(self.layout)
+        if same:
+            self.steps.drop()
+        return same
+
+    def take_back(self):
+        """Leave out the change just marked, as one that can't stand. It isn't there to redo."""
+        self.put_back(self.steps.drop())
 
     def undo(self):
-        if self.history:
-            self.door_drag = self.pending = None
-            self.selected = None
-            self.layout = self.history.pop()
-            self.draw()
-            self.catalogue()
-            self.hint()
+        if self.under_way():
+            return
+        self.travel(self.steps.back, "undo")
+
+    def redo(self):
+        if not self.under_way():
+            self.travel(self.steps.on, "redo")
+
+    def travel(self, way, word):
+        found = way(self.layout) if self.layout else None
+        if not found:
+            self.root.bell()
+            return self.status.set(f"Nothing to {word}.")
+        self.put_back(found[0])
+        self.keep()
+        self.status.set(f"{len(self.steps.past)} to undo   |   {len(self.steps.future)} to redo")
+
+    def under_way(self):
+        """Let go of a stroke or a drag that the button still holds."""
+        if self.drawing and self.drawing.points:
+            self.drawing.points = []
+            self.map.delete("cliff")
+        elif self.door_drag or self.pending and self.mode.get() != "Objects":
+            self.take_back()  # (these mark their step at the press)
+        elif self.doors.active and self.doors.found:
+            self.doors.back(ERRORS)
+        elif self.pending:
+            self.pending = None
+            self.map.delete("preview")
+        else:
+            return False
+        return True
+
+    def put_back(self, layout):
+        self.door_drag = self.pending = None
+        self.selected = None
+        self.layout = layout
+        brush = self.tool.get()
+        self.draw()
+        if self.mode.get() == "Shadows":
+            return
+        self.catalogue()
+        self.tool.set(brush)
+        self.brush_hint()
 
     def commit(self):
         try:
             self.draw()
-            return True
         except ERRORS as e:
-            self.undo()
+            self.take_back()
             messagebox.showerror("Cannot make this change", str(e))
             return False
+        if not self.nothing_done():
+            self.keep()
+        return True
+
+    def keep(self):
+        """A copy for after a crash (areaeditrecovery)."""
+        self.recovery.later(lambda: (self.path, self.layout, self.saved))
+
+    def recover(self):
+        """Offer what an editor that was cut off had not saved. True if it is on the screen."""
+        for file, held in areaeditrecovery.left(self.stock.game):
+            layout, path = held["layout"], held["path"] and Path(held["path"])
+            if not messagebox.askyesno(
+                    "Unsaved map", f"The area editor closed with unsaved changes to {path.name if path else 'a new map'}, "
+                    f"area {layout['area']}. Bring them back?\n\nNo deletes them."):
+                file.unlink()
+                continue
+            if areaart.needs_other(layout) and not self.other_game():
+                return False
+            self.start(self.stock, layout, path, compiled=False)
+            self.saved = held["saved"]
+            self.recovery.adopt(file)
+            self.status.set("Your unsaved map is back. Save it to keep it.")
+            return True
+        return False
 
     def rename(self):
         old = self.files.get("RNME", self.layout["area"]).rstrip(b"\0").decode("cp437")
@@ -714,6 +1029,27 @@ class Editor:
         box.bind("<Button-1>", edit)
         self.menu.show(window)
 
+    def remove_door(self):
+        self.before()
+        self.layout.pop("door", None)
+        self.commit()
+        self.hint()
+
+    @staticmethod
+    def door_numbers(label, text):
+        """The numbers typed in the Doorway window's box called LABEL."""
+        name, _, wanted = label.partition(" (")
+        needs = {"": (1, "one number"), "x y)": (2, "two numbers: x and y"),
+                 "x y width height)": (4, "four numbers: x, y, width and height")}
+        count, words = needs[wanted]
+        try:
+            numbers = list(map(int, text.split()))
+        except ValueError:
+            numbers = []
+        if len(numbers) != count:
+            raise ValueError(f"{name} needs {words}")
+        return numbers
+
     def door(self):
         if not self.layout:
             return
@@ -736,8 +1072,10 @@ class Editor:
                 self.layout.pop("door", None)
             else:
                 try:
-                    door = {k: list(map(int, v.get().split())) for k, v in inputs.items()}
+                    door = {k: self.door_numbers(fields[k], v.get()) for k, v in inputs.items()}
                     door["from"], = door["from"]
+                    if door["from"] == values["from"]:  # ("cleanup", which has no box here, is for that neighbour)
+                        door = {**values, **door}
                     areas.doorway(dict(self.stock.scripts), dict(self.layout, door=door))
                 except ERRORS as e:
                     return messagebox.showerror("Check the doorway", str(e), parent=window)
@@ -753,18 +1091,145 @@ class Editor:
         inputs["from"].focus_set()
 
     def switch(self, mode):
+        self.let_go()
         self.mode.set(mode)
         self.tools()
 
+    def copy_piece(self):
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want the piece in first.")
+            return
+        if self.view.on:
+            self.view.toggle()
+        self.testing = False
+        self.put_down()
+        return self.pieces.choose(ERRORS)
+
+    def ask(self, text):
+        """What the next click on the map is for. The status line soon shows the square under the pointer, so it
+        also stands above the map until that tool is put down."""
+        self.status.set(text)
+        if self.waiting():
+            self.prompt.configure(text=text)
+            self.prompt.pack(fill="x", after=self.viewbar)
+
+    def waiting(self):
+        return bool(self.testing or self.pieces.carried or self.drawing)
+
+    def asked(self, *_):
+        if self.prompt and not self.waiting():
+            self.prompt.pack_forget()
+
+    @property
+    def drawing(self):
+        """The tool that has the map's clicks."""
+        return next((tool for tool in (self.cliffs, self.walls, self.scattering, self.doors, self.trips)
+                     if tool.active), None)
+
+    def put_down(self):
+        if self.drawing:
+            self.drawing.stop()
+
+    def let_go(self):
+        """Another tool was chosen: the next click on the map is no longer for the one that had it."""
+        self.testing = False
+        if self.pieces.carried:
+            self.pieces.drop()
+        self.put_down()
+
+    def draw_with(self, tool):
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want to draw on first.")
+            return
+        if self.view.on:
+            self.view.toggle()
+        self.let_go()
+        try:
+            return tool.choose(ERRORS)
+        except ERRORS as error:
+            tool.stop()
+            messagebox.showerror(tool.NAME, str(error))
+
+    def escape(self):
+        """Put down whatever the pointer holds."""
+        if self.testing:
+            self.testing = False
+            self.hint()
+        if self.pieces.carried:
+            self.pieces.drop()
+        if self.drawing:
+            self.drawing.back(ERRORS)
+
     def hint(self):
-        if self.neighbour:
+        if self.pieces.carried:
+            self.pieces.hint()
+        elif self.drawing:
+            self.drawing.hint()
+        elif self.view.active():
+            self.status.set(HINT)
+        elif self.neighbour:
             self.status.set("Neighbour preview. Drag the door or arrival square. Switch back to edit terrain.")
         else:
             self.status.set({
-                "Ground": "Ground   |   Drag to paint. Right-click to sample a tile.",
-                "Blocking": "Blocking   |   Drag to paint a grid byte. Right-click to sample.",
+                "Shadows": ("Click fixed scenery to add or remove its shadow." if self.shadow_brush == "scenery"
+                            else "Shadows   |   Drag to shade the floor. Ctrl-drag fills a rectangle."),
+                "Ground": "Ground   |   Drag to paint. Ctrl-drag fills a rectangle. Right-click to sample a tile.",
+                "Blocking": "Blocking   |   Drag to paint a grid byte. Ctrl-drag fills a rectangle. Right-click to sample.",
                 "Objects": "Objects   |   Choose a picture to place it. Click a placement to select or drag to move.",
             }[self.mode.get()])
+
+    def shadow_controls(self):
+        self.listing.delete("all")
+        self.items = []
+        options = self.layout.get("shadows", {})
+
+        def pair(*choices):
+            row = tk.Frame(self.controls, bg=NIGHT)
+            row.pack(fill="x", pady=3)
+            for label, action, active in choices:
+                self.menu.button(row, label, action, width=152, active=active).pack(side="left", expand=True)
+
+        def preview():
+            self.show_shadows = not self.show_shadows
+            self.draw()
+
+        def walls():
+            self.before()
+            self.layout.setdefault("shadows", {})["walls"] = not options.get("walls")
+            self.save_shadows()
+
+        def choose(kind):
+            self.shadow_brush = kind
+            self.tools()
+
+        def text(label, colour=INK):
+            self.menu.label(self.controls, label, colour).pack(pady=3)
+
+        text("Floor shadows", GOLD)
+        pair(("Preview on" if self.show_shadows else "Preview off", preview, self.show_shadows),
+             ("Scenery", lambda: choose("scenery"), self.shadow_brush == "scenery"))
+        if self.menu.rav:
+            text("Wake shades walls in play.", AMBER)
+        else:
+            pair(("Auto walls", walls, options.get("walls", False)))
+        for line in ((("Shade", "full"), ("Erase", "erase")),
+                     (("West half", "west"), ("North half", "north")),
+                     (("Restore", "restore"),)):
+            pair(*[(label, lambda k=kind: choose(k), self.shadow_brush == kind) for label, kind in line])
+        text("Erase cuts out added shadows.")
+        text("Restore follows the objects.")
+        text(f"Scenery selected   {len(options.get('scenery', []))}", AMBER)
+        text(f"Shadow tiles   {getattr(self.borrowed, 'shadow_tiles', 0)}", AMBER)
+        self.hint()
+
+    def save_shadows(self):
+        self.show_shadows = True
+        settings = {k: v for k, v in self.layout["shadows"].items() if v}
+        if settings:
+            self.layout["shadows"] = settings
+        else:
+            del self.layout["shadows"]
+        self.commit()
 
     def tools(self, event=None):
         if not self.stock:
@@ -778,6 +1243,10 @@ class Editor:
         self.selected = None
         self.map.delete("selected")
         self.brush.set("0")
+        self.tool.set(terrain.SINGLE)
+        if mode == "Shadows":
+            self.shadow_controls()
+            return
         if self.menu.rav:
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
@@ -798,16 +1267,25 @@ class Editor:
         if mode == "Ground" or mode == "Blocking" and self.stock.game == "sl":
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=5)
-            self.menu.label(row, "Art from area").pack(side="left")
+            self.menu.label(row, "Art from").pack(side="left")
             values = islesart.SETS if self.collection else (self.numbers(self.source) if mode == "Ground" else sorted(areas.SLOTS["sl"]))
+            called = {str(v): v if self.collection else areaeditmaps.label(self.source.game, v) for v in values}
             if self.donor.get() not in map(str, values):
                 self.donor.set(str(values[0]))
-            donor = ttk.Combobox(row, textvariable=self.donor, values=values, width=9 if self.collection else 4, state="readonly",
-                                 font=("Helvetica", -16))
+            donor = ttk.Combobox(row, values=list(called.values()), width=16, state="readonly", font=("Helvetica", -15))
+            donor.set(called[self.donor.get()])
             donor.pack(side="left", padx=10)
-            donor.bind("<<ComboboxSelected>>", lambda e: self.catalogue())
+            donor.bind("<<ComboboxSelected>>", lambda e: (self.donor.set(str(values[donor.current()])), self.catalogue()))
             self.origin = self.menu.label(row, "Local", GOLD)
             self.origin.pack(side="right")
+            if self.collection:
+                row = tk.Frame(self.controls, bg=NIGHT)
+                row.pack(fill="x", pady=2)
+                self.menu.label(row, "Brush").pack(side="left")
+                self.shapes = ttk.Combobox(row, textvariable=self.tool, state="readonly",
+                                           font=("Helvetica", -16), width=21)
+                self.shapes.pack(side="left", padx=10, expand=True, fill="x")
+                self.shapes.bind("<<ComboboxSelected>>", self.brush_hint)
         if mode == "Objects":
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
@@ -846,13 +1324,28 @@ class Editor:
         row.pack(fill="x", pady=6)
         self.menu.label(row, {"Ground": "Tile", "Blocking": "Grid byte",
                               "Objects": "Name or ID"}[mode]).pack(side="left")
-        field = self.menu.entry(row, 8, self.brush)
+        self.number_field = field = self.menu.entry(row, 8, self.brush)
         field.pack(side="left", padx=8, ipady=3, fill="x", expand=True)
         if mode == "Objects":
             self.menu.button(row, "Find", self.find).pack(side="right")
             field.bind("<Return>", lambda e: self.find())
         self.catalogue()
         self.hint()
+
+    def brush_hint(self, event=None):
+        if self.tool.get() == terrain.SINGLE:
+            self.number_field.configure(state="normal", textvariable=self.brush)
+            self.hint()
+        else:
+            self.listing.delete("focus")
+            self.number_field.configure(state="normal", textvariable="")
+            self.number_field.delete(0, "end")
+            self.number_field.insert(0, "13 to 16" if self.tool.get() == terrain.STAMP else "Automatic edges")
+            self.number_field.configure(state="readonly", readonlybackground=WELL)
+            if self.tool.get() == terrain.STAMP:
+                self.status.set("Click to place tiles 13 to 16. The pointer marks the upper left corner.")
+            else:
+                self.status.set("Drag to blend the edges. Ctrl-drag fills a rectangle. Pick a tile to leave the brush.")
 
     def find(self):
         query = self.brush.get().strip().casefold()
@@ -888,6 +1381,8 @@ class Editor:
         return f"{source.names.get(abs(n), 'Scenery')}   |   {SHORT[source.game]} object {n}"
 
     def catalogue(self, step=0):
+        if self.mode.get() == "Shadows":
+            return self.tools()
         if isinstance(self.collection, ssiart.Catalogue) and self.collection.palette != self.pal:
             self.source = self.collection = ssiart.Catalogue(self.stock, self.pal, self.layout["area"])
         self.listing.delete("all")
@@ -911,7 +1406,8 @@ class Editor:
             self.items = self.ids[start:start + 48]
         elif mode == "Ground":
             if self.collection:
-                self.items = list(range(1, len(islesart.tiles(self.stock.game, donor)["tiles"])+1))
+                self.shapes.configure(values=tuple(terrain.brushes(self.donor.get())))
+                self.items = islesart.tile_numbers(self.stock.game, donor)
             else:
                 self.items = sorted(n for k, n in self.source.region(abs(donor)) if k == "TILE")
             self.tile_sources = [donor] * len(self.items)
@@ -949,11 +1445,12 @@ class Editor:
                     if self.borrowing:
                         # object_frame shares its cached first frame with every open map.
                         frame = copy.copy(frame)
-                        frame.pix = frame.pix.point(list(self.stock.mapping(self.pal).values()))
+                        frame.pix = frame.pix.point(list(self.stock.mapping(self.pal, self.stock.other.homes.get(n)).values()))
                 except KeyError:
                     pass  # Some OJFFs have no map picture.
             elif mode == "Ground":
-                frame = art.first_frame(self.stock.tile(area, n, self.pal))
+                chunk = self.stock.tile(area, n, self.pal, self.layout.get("remap tiles"))
+                frame = art.first_frame(chunk)
             elif n > 192:
                 frame = art.first_frame(self.stock.scripts["WALL", donor*100+n-193])
             mid = y + (height-24)//2
@@ -993,6 +1490,8 @@ class Editor:
             self.highlight(0)
 
     def item_index(self, event):
+        if not self.items:
+            return
         col = event.x // self.width
         row = int(self.listing.canvasy(event.y)) // self.row_height
         index = row * self.columns + col
@@ -1014,6 +1513,7 @@ class Editor:
     def choose(self, event):
         index = self.item_index(event)
         if index is not None:
+            self.let_go()
             if self.mode.get() == "Ground" and self.tile_sources[index] != self.art_area():
                 tile = self.items[index]
                 self.sample(self.tile_sources[index])
@@ -1024,6 +1524,9 @@ class Editor:
                             else f"{self.mode.get()}   |   Brush {self.items[index]}")
 
     def highlight(self, index):
+        if self.tool.get() != terrain.SINGLE:
+            self.tool.set(terrain.SINGLE)
+            self.brush_hint()
         value = self.items[index]
         self.brush.set(str(value))
         self.wall = value if self.mode.get() == "Blocking" and value > 192 else None
@@ -1040,13 +1543,17 @@ class Editor:
         if not self.layout:
             return
         x, y = self.point(event)
-        if 0 <= x < art.W and 0 <= y < art.H:
+        if self.pieces.carried and not self.neighbour:
+            self.pieces.hover(x, y)
+        elif 0 <= x < art.W and 0 <= y < art.H:
             i = areas.square(x//SQ, y//SQ)
-            tile = self.shown[self.stock.ground, self.number][i]
+            tile = self.ground[i]
             block = self.shown["GMAP", self.number][i]
             info = f"Square {x//SQ}, {y//SQ}     Pixel {x}, {y}     Tile {tile}     GMAP {block}"
             key = self.door_at(x, y)
-            if key:
+            if self.view.active():
+                info = f"Square {x//SQ}, {y//SQ}     {self.view.hover(x, y)}"
+            elif key:
                 info += "     Drag to move. Shift-click to edit beneath."
             elif self.mode.get() == "Objects" and not self.neighbour:
                 index = self.nearest(x, y)
@@ -1058,15 +1565,18 @@ class Editor:
                     info += f"     Imported from area {self.area_label(donor)}, tile {t}"
             self.status.set(info)
 
-    def nearest(self, x, y):
+    def nearest(self, x, y, placed=None, files=None):
         candidates = []
-        for i, (ox, oy, z, flags, n) in enumerate(self.placed):
+        rims = self.borrowed.rims.values() if placed is None else ()  # part of the ground, drawn by Cliffs
+        for i, (ox, oy, z, flags, n) in enumerate(self.placed if placed is None else placed):
+            if n in rims:
+                continue
             distance = (ox-x)**2 + (oy-y)**2
             if distance <= 64:
                 candidates.append((distance, i))
                 continue
             try:
-                dx, dy, frame = art.object_frame(self.files, n)
+                dx, dy, frame = art.object_frame(files or self.files, n)
             except KeyError:
                 continue
             u, v = x-ox+dx, y-oy+dy+z
@@ -1086,7 +1596,7 @@ class Editor:
         col, row = x//SQ, y//SQ
         i = areas.square(col, row)
         if self.mode.get() == "Ground":
-            source, tile = self.layout["source"], self.region[self.stock.ground, n][i]
+            source, tile = self.layout["source"], self.ground[i]
             source, tile = self.tile_refs.get((col, row), (source, tile))
             self.sample(source)
             if tile in self.items:
@@ -1096,7 +1606,7 @@ class Editor:
         elif self.mode.get() == "Blocking":
             self.wall = None
             self.brush.set(str(self.region["GMAP", n][i]))
-        else:
+        elif self.mode.get() == "Objects":
             self.select(self.nearest(x, y))
 
     def select(self, index):
@@ -1120,7 +1630,7 @@ class Editor:
             x, y, r = x*self.zoom, y*self.zoom, 7*self.zoom
             self.map.create_oval(x-r, y-r, x+r, y+r, outline="cyan", width=2, tags="selected")
             name = self.source.names.get(source_id)
-            if self.collection and ("RDFF", abs(obj)) in self.borrowed.chunks:
+            if self.collection and not islesart.scenery(ref) and ("RDFF", abs(obj)) in self.borrowed.chunks:
                 name = isles.stats(self.stock, ref)["name"]
             if name:
                 label = self.map.create_text(x, y+r+14, text=name, font=("Helvetica", -14, "bold"),
@@ -1140,6 +1650,20 @@ class Editor:
             self.panning = True
             self.map.scan_mark(event.x, event.y)
             return
+        if self.pieces.carried and not self.neighbour:
+            self.pieces.press(x, y, ERRORS)
+            return
+        if self.drawing and (self.doors.active or not self.neighbour):
+            self.drawing.press(x, y, ERRORS)
+            return
+        if self.testing:
+            self.testing = False
+            self.hint()
+            self.test_page(x//SQ, y//SQ)
+            return
+        if self.view.active():
+            self.view.press(x, y)
+            return
         col, row = x//SQ, y//SQ
         key = self.door_at(x, y)
         if key and not getattr(event, "state", 0) & 1:
@@ -1149,6 +1673,18 @@ class Editor:
             return
         if self.neighbour:
             self.hint()
+            return
+        if self.mode.get() == "Shadows" and self.shadow_brush == "scenery":
+            index = self.nearest(x, y)
+            if index is not None:
+                self.before()
+                at = anchor(self.placed[index], self.borrowed.refs)
+                entries = self.layout.setdefault("shadows", {}).setdefault("scenery", [])
+                if at in entries:
+                    entries.remove(at)
+                else:
+                    entries.append(at)
+                self.save_shadows()
             return
         if self.mode.get() == "Objects":
             index = self.nearest(x, y)
@@ -1178,11 +1714,16 @@ class Editor:
             return
         self.before()
         self.pending = x, y
+        self.rectangle = bool(getattr(event, "state", 0) & 4)
+        self.stroke = {}
         self.drag(event)
 
     def drag(self, event):
         if self.panning:
             self.map.scan_dragto(event.x, event.y, gain=1)
+            return
+        if self.drawing and self.drawing.points:
+            self.drawing.drag(*self.point(event))
             return
         if self.door_drag:
             x, y = self.point(event)
@@ -1198,34 +1739,64 @@ class Editor:
             self.map.create_line(*(p*self.zoom for p in (*self.pending, x, y)),
                                  fill="cyan", width=2, tags="preview")
             return
-        try:
-            value = areas.number(int(self.brush.get()), 0, 255)
-        except ValueError as e:
-            self.pending = None
-            self.undo()
-            return messagebox.showerror("Brush", str(e))
-        donor = self.art_area()
-        x0, y0 = self.pending
-        steps = max(abs(x-x0), abs(y-y0)) // 8 + 1
-        for i in range(1, steps+1):
-            a, b = (x0+(x-x0)*i//steps)//SQ, (y0+(y-y0)*i//steps)//SQ
-            if self.mode.get() == "Ground":
-                tile = ({"game": self.source.game, "area": -donor, "tile": value},) if donor < 0 else (donor, value)
-                if donor >= 256:
-                    tile = ({"art": "grey-isles/" + islesart.SETS[donor-256], "tile": value},)
-                change(self.layout.setdefault("tiles", []), [a, b], *tile)
-            else:
-                change(self.layout.setdefault("grid", []), [a, b], value)
-                if self.wall == value:
-                    w = value & 31
-                    change(self.layout.setdefault("walls", []), [w], donor, w)
-            size = SQ*self.zoom
-            self.map.create_rectangle(a*size, b*size, (a+1)*size-1, (b+1)*size-1, outline="#68ffc6", tags="preview")
+        size = SQ*self.zoom
+        start = self.pending[0]//SQ, self.pending[1]//SQ
+        end = x//SQ, y//SQ
+        if self.rectangle or self.tool.get() == terrain.STAMP:
+            if self.tool.get() == terrain.STAMP:
+                start = end
+                end = end[0]+1, end[1]+1
+            self.bounds = terrain.box(start, end)
+            self.map.delete("preview")
+            self.map.create_rectangle(*(n*size for n in self.bounds), outline="#68ffc6",
+                                      width=2, tags="preview")
+            return
+        for a, b in terrain.line(start, end):
+            if (a, b) not in self.stroke:
+                self.stroke[a, b] = None
+                self.map.create_rectangle(a*size, b*size, (a+1)*size-1, (b+1)*size-1,
+                                          outline="#68ffc6", tags="preview")
         self.pending = x, y
+
+    def finish_stroke(self):
+        brush = self.tool.get()
+        cells = self.stroke
+        if self.rectangle or brush == terrain.STAMP:
+            x, y, u, v = self.bounds
+            cells = ((a, b) for b in range(y, v) for a in range(x, u))
+        if self.mode.get() == "Shadows":
+            settings = self.layout.setdefault("shadows", {})
+            paint = {(x, y): kind for x, y, kind in settings.get("paint", [])}
+            for pos in cells:
+                if self.shadow_brush == "restore":
+                    paint.pop(pos, None)
+                else:
+                    paint[pos] = self.shadow_brush
+            settings["paint"] = [[*pos, kind] for pos, kind in paint.items()]
+            return
+        donor = self.art_area()
+        most = 999 if self.mode.get() == "Ground" and donor >= 256 else 255
+        value = areas.number(int(self.brush.get()), 0, most) if brush == terrain.SINGLE else None
+        if self.mode.get() == "Blocking":
+            if self.wall == value:
+                value = areapiece.wall_value(self.stock, self.layout, donor, value)
+            terrain.paint(self.layout, "grid", cells, [value])
+            return
+        bank = self.donor.get() if donor >= 256 else None
+        if bank:
+            tile = [{"art": "grey-isles/" + bank, "tile": value}]
+        elif donor < 0:
+            tile = [{"game": self.source.game, "area": -donor, "tile": value}]
+        else:
+            tile = [donor, value]
+        terrain.paint(self.layout, "tiles", cells, tile, bank, brush)
 
     def release(self, event):
         if self.panning:
             self.panning = False
+            return
+        if self.drawing and self.drawing.points:
+            self.drawing.release(ERRORS)
             return
         if self.door_drag:
             self.drag(event)
@@ -1233,11 +1804,21 @@ class Editor:
             return
         if self.pending is None:
             return
+        if self.mode.get() != "Objects":
+            self.drag(event)
         x0, y0 = self.pending
         self.pending = None
         self.map.delete("preview")
         if self.mode.get() != "Objects":
-            self.commit()
+            try:
+                self.finish_stroke()
+            except ValueError as e:
+                self.take_back()
+                return messagebox.showerror("Brush", str(e))
+            if self.mode.get() == "Shadows":
+                self.save_shadows()
+            else:
+                self.commit()
         elif self.selected is not None:
             x, y = self.point(event)
             if (x, y) != (x0, y0):
@@ -1251,8 +1832,14 @@ class Editor:
         self.before()
         if record and type(record[-1]) is int and abs(record[-1]) in self.borrowed.refs:
             record[-1] = self.borrowed.refs[abs(record[-1])]
+        previous = anchor(self.placed[self.selected], self.borrowed.refs)
+        scenery = self.layout.get("shadows", {}).get("scenery", [])
+        if previous in scenery:
+            scenery.remove(previous)
+            if record:
+                scenery.append(anchor(record))
         for actor in self.layout.get("actors", []):
-            if actor["at"] == anchor(self.placed[self.selected], self.borrowed.refs):
+            if actor["at"] == previous:
                 if record is None:
                     self.layout["actors"].remove(actor)
                 else:
@@ -1266,10 +1853,19 @@ class Editor:
                 items.pop(key)
             else:
                 items[key if key is not None else -1-i] = value
-        keys = list(items)
-        if src != self.layout["area"]:
-            keys.sort(key=lambda k: items[k][1])
-        key = keys[self.selected]
+
+        def placement_keys():
+            # Match the stable Y sort in Stock.build, starting in ETAB insertion order.
+            if src != self.layout["area"]:
+                return sorted(items, key=lambda k: items[k][1])
+            return list(items)
+
+        def ours():
+            # The preview lists the rims Cliffs and Walls drew among the placements. They have no edits here.
+            rims = set(self.borrowed.rims.values())
+            return [i for i, row in enumerate(self.placed) if row[4] not in rims]
+
+        key = placement_keys()[ours().index(self.selected)]
         if key >= 0:
             change(edits, [key], record)
         elif record is None:
@@ -1278,7 +1874,8 @@ class Editor:
             edits[-1-key][1] = record
         self.selected = None
         if self.commit() and record:
-            self.select(self.nearest(*record[:2]))
+            items[key] = record
+            self.select(ours()[placement_keys().index(key)])
 
     def delete(self):
         if self.selected is not None:
@@ -1295,7 +1892,7 @@ class Editor:
             return
         obj = self.placed[self.selected]
         ref = self.borrowed.refs.get(abs(obj[-1]))
-        if ref and "art" in ref and ("RDFF", abs(obj[-1])) not in self.borrowed.chunks:
+        if ref and "art" in ref and (islesart.scenery(ref) or ("RDFF", abs(obj[-1])) not in self.borrowed.chunks):
             line = self.menu.ask(self.root, self.description(obj[-1]),
                                  "Pixel x, y, height, flags", " ".join(map(str, obj[:4])))
             if line is not None:
@@ -1348,7 +1945,12 @@ class Editor:
             try:
                 x, y, height, flags = map(int, position.get().split())
                 edits = {k: v.get() if k == "name" else int(v.get()) for k, v in inputs.items()}
+                # The window has no ability fields: keep the layout's own, if it set any.
+                if "abilities" in ref.get("stats", {}):
+                    edits["abilities"] = ref["stats"]["abilities"]
                 stats = isles.stats(self.stock, dict(ref, stats=edits))
+                if "abilities" not in edits:
+                    del stats["abilities"]
             except ERRORS as e:
                 return messagebox.showerror("Check creature", str(e), parent=window)
             window.destroy()

@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, gff, monsters, sizes  # noqa: E402
+from dsloader import areas, game, gff, monsters, sizes  # noqa: E402
 
 TUSKED = ("Blind One", "Guard", "Slave Leaders", "Wagon Guard", "Worker", "Slave")
 TUSKED_RACE, TUSKED_KIND = 12, 31
@@ -34,6 +34,18 @@ class TuskedNamesTests(unittest.TestCase):
         # (a person of the same name keeps its race's size: the human guards and slaves)
         self.assertEqual(sizes.size("Guard", 1), "M")
         self.assertEqual(sizes.size("Slave", 1), "M")
+
+    def test_drajs_half_giants_large(self):
+        """House Tsalaxa's giants (areas/sl's draj-market and draj-villa) have a sheet of race 12, not a
+        half-giant's, so Hold Person and the small dice took on them as on a man (2026-12-24)."""
+        found = 0
+        for _, layout in areas.saved_layouts("sl", staged=False):
+            for actor in layout.get("actors", []):
+                sheet = actor.get("sheet", {})
+                if sheet.get("name") == "House Giant":
+                    found += 1
+                    self.assertEqual(sizes.size("House Giant", sheet["race"]), "L")
+        self.assertEqual(found, 7)
 
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
     def test_only_the_tusked_figure(self):

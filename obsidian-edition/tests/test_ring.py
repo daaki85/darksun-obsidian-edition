@@ -319,7 +319,7 @@ class FlagsTests(unittest.TestCase):
         class Panel:
             open, first, level, font = True, None, None, None
 
-            def update(self, *args, dated):
+            def update(self, *args, dated, area):
                 seen.append(args[-2:] + (dated,))
 
         log._panel, log._font_tried = Panel(), True

@@ -94,8 +94,9 @@ class MissileFitTests(unittest.TestCase):
                                  (309, 26, ((29,23),))):
             with self.subTest(obj=obj, pose=pose):
                 plain = self.frame(obj, None, pose, {})
-                side, above = sprites.room(True)
-                for gear in ({"missile": (48,3)}, {"missile": (1,0), "ammo": (62,0)}):
+                side, above = self.pictures.margins(obj, True, pose - 15)
+                thrown = [] if obj == 313 else [{"missile": (48,3)}]  # (the thri-kreen throws it: no bow)
+                for gear in (*thrown, {"missile": (1,0), "ammo": (62,0)}):
                     worn = self.frame(obj, None, pose, gear)
                     for x,y in cells:
                         self.assertIn(plain[above+y][side+x], (179, 180, 181, 182, 183))

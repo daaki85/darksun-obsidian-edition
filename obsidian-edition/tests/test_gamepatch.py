@@ -133,6 +133,45 @@ class GamePatchTests(unittest.TestCase):
         with self.assertRaises(gamepatch.PatchError):
             gamepatch.patched(bytes(data))
 
+    def test_overlay_fixups_kept(self):
+        """A word the overlay manager fixes up as it loads an overlay (its fixups after the overlay's code)
+        must be left as it was: a changing class's two far calls (86DE7h, 86DF2h) are jumped past, their
+        segments' words kept (NOPs there became a word of the game's data, run as code); a patch changing
+        such a word is refused."""
+        data = fake_dsun()
+        head, table, stub, code = 0x50000, 0x50100, 0x50200, 0x86DE4
+        data[head:head + 4] = b"FBOV"
+        struct.pack_into("<HH", data, 6, 0, 0)  # (no DOS relocations, the image at offset 0)
+        struct.pack_into("<II", data, head + 8, table, 1)
+        struct.pack_into("<HHH", data, table, stub >> 4, 0, 3)
+        data[stub:stub + 2] = b"\xcd\x3f"
+        # (its code's 22 bytes, then two fixups, in the bytes after them that no patch has)
+        size = 0x86E20 - code
+        struct.pack_into("<IHH", data, stub + 4, code - head - 16, size, 4)
+        struct.pack_into("<HH", data, code + size, 6, 17)
+        self.assertEqual(gamepatch.overlay_fixed(bytes(data)), {0x86DEA, 0x86DF5})
+        by = {p.name: p for p in gamepatch.PATCHES}
+        p = by["dual_spells"]
+        self.assertEqual(p.replacement[:4], bytes((0xCD, gamepatch.VEC_DUAL_SPELLS, 0xEB, len(p.original) - 4)))
+        patched = gamepatch.patched(bytes(data))
+        for at in (0x86DEA, 0x86DF5):
+            self.assertEqual(patched[at:at + 2], b"\x00\x05")
+        nops = [q._replace(replacement=q.replacement[:2] + b"\x90" * 20) if q is p else q for q in gamepatch.PATCHES]
+        with self.assertRaisesRegex(gamepatch.PatchError, "dual_spells.*overlay manager"):
+            gamepatch.patched(bytes(data), patches=nops)
+
+    def test_overlay_fixups_in_the_games(self):
+        """Both games' own files: no patch of either table changes a word the overlay manager fixes up."""
+        for exe, patches, size in ((SL_EXE, None, gamepatch.GOG_SIZE),
+                                   (os.path.join(os.environ.get("DSUN_WOTR", ""), "DSUN.EXE"), ravager.PATCHES,
+                                    ravager.WOTR_SIZE)):
+            if not os.path.exists(exe):
+                continue
+            with self.subTest(exe=exe), open(exe, "rb") as f:
+                data = f.read()
+                self.assertGreater(len(gamepatch.overlay_fixed(data)), 8000)
+                gamepatch.patched(data, patches=patches, size=size)
+
     def test_camera_still(self):
         """The fight's step tests whether its figure is on the screen (the game's own routine,
         0AC0:AC7Ah, from 0AC0:C9F2h: a near call) before the view is moved, and pushes the same
@@ -334,13 +373,42 @@ class GamePatchTests(unittest.TestCase):
             with open(dest, "rb") as f:
                 self.assertEqual(f.read(), gamepatch.patched(bytes(fake_dsun())))
 
-    def test_page_free_skips_both_frees(self):
-        """The game's jz past a failed first page lands on the end of the freeing, not on it."""
-        p = next(p for p in gamepatch.PATCHES if p.name == "page_free")
-        jz_end = 0x1F4B3 + 2  # (in the image: the file less its 5400h header) 1DF3:1583 + 2
-        self.assertEqual(jz_end + p.original[1] - 0x1DF30, 0x15C0)  # the frees
-        self.assertEqual(jz_end + p.replacement[1] - 0x1DF30, 0x15DE)  # past them
-        self.assertEqual(p.offset - 0x5400, 0x1F4B3)
+    def test_a_view_rectangle_not_made_still_takes_the_pointer_off(self):
+        """The routine drawing a rectangle of the view: a child page that can't be made goes to where the pointer
+        is taken off the hidden page (248DBh), not past it (an hourglass stayed on the ground, 2026-12-24), and a
+        failed first page past both frees after it (the second's number never set). Both games' code is the same."""
+        for module, first in ((gamepatch, 0x248B3), (ravager, 0x28412)):
+            by_name = {p.name: p for p in module.PATCHES}
+            target = lambda name, half: (by_name[name].offset + 2 + getattr(by_name[name], half)[1]) - first + 0x248B3
+            for name, at in (("page_free", 0x248B3), ("page_free_second", 0x248CD), ("page_free_none", 0x248F4)):
+                with self.subTest(module=module.__name__, name=name):
+                    self.assertEqual(by_name[name].offset - first, at - 0x248B3)
+                    self.assertEqual((by_name[name].original[0], by_name[name].replacement[0]), (0x74, 0x74))
+            self.assertEqual((target("page_free", "original"), target("page_free_second", "original")), (0x248F0, 0x248F0))
+            self.assertEqual((target("page_free", "replacement"), target("page_free_second", "replacement")),
+                             (0x248DB, 0x248DB))
+            self.assertEqual(target("page_free_none", "original"), 0x248FF)  # (the second's free)
+            self.assertEqual(target("page_free_none", "replacement"), 0x2490E)  # (past it)
+
+    def test_a_view_rectangle_ends_at_the_last_column(self):
+        """Its right edge, rounded up to 4 pixels, is one past the last column: at the screen's right edge 320, which
+        no page takes. "dec di" in place of the call before's "pop cx", its word dropped by the next "add sp"."""
+        for module, at in ((gamepatch, 0x2489A), (ravager, 0x283F9)):
+            by_name = {p.name: p for p in module.PATCHES}
+            edge, word = by_name["page_edge"], by_name["page_edge_word"]
+            self.assertEqual((edge.offset, edge.original, edge.replacement), (at, b"\x59", b"\x4f"))
+            self.assertEqual((word.offset, word.original, word.replacement),
+                             (at + 0x10, bytes.fromhex("83c40a"), bytes.fromhex("83c40c")))
+
+    def test_an_empty_clip_window_draws_nothing(self):
+        """The map's picture drawer given a window whose right edge is left of its left one: past the test, to the
+        drawer's own way out, in both games the same way on (its "pop di / pop si / pop ds / pop bp / retf")."""
+        for module, at, out in ((gamepatch, 0x1535F, 0x15829), (ravager, 0x1788F, 0x17D59)):
+            p = next(p for p in module.PATCHES if p.name == "pic_window")
+            self.assertEqual((p.offset, len(p.original)), (at, len(p.replacement)))
+            self.assertEqual(p.replacement[:6], bytes.fromhex("3b06080e0f8c"))  # (cmp ax,[0E08h] / jl)
+            self.assertEqual(at + 8 + int.from_bytes(p.replacement[6:8], "little"), out)
+            self.assertEqual(p.replacement[8:], b"\x90\x90")
 
     def test_ac_limit_set_in_both_cases(self):
         """The effects' AC limit (7C593h; the sequel's 85BE6h): the effect's own limit as the game works it
@@ -448,6 +516,65 @@ class ScareTests(unittest.TestCase):
         self.assertEqual(patch.offset + 2 + patch.original[1], 0x7A018)  # was: the -100
 
 
+class SaveExitTests(unittest.TestCase):
+    """EXIT: SAVE GAME?'s SAVE marks "quit after the save"; the save window left without a save clears the mark
+    (gamepatch.save_exit_mark, both games), and a row, a button or a key the window has no use for leaves it."""
+
+    def run_to_end(self, patches, at, **regs):
+        """Run the few instructions of the routine's end from AT: (AX, the bytes that stored to the mark or None)."""
+        p = {x.name: x for x in patches}
+        left, clear = p["save_exit_left"], p["save_exit_clear"]
+        code = left.replacement + clear.replacement
+        ax, si, stack, stored = regs.get("ax", 7), 7, [0x99, 0x98], None
+        i = at - left.offset
+        while i < len(code):
+            op = code[i]
+            if op == 0x48:  # dec ax
+                ax, i = ax - 1 & 0xFFFF, i + 1
+            elif op == 0x74:  # jz
+                i += 2 + (code[i + 1] if ax == 0 else 0)
+            elif op == 0xEB:
+                i += 2 + code[i + 1]
+            elif op == 0x90:
+                i += 1
+            elif op == 0x6A:
+                stack.append(code[i + 1])
+                i += 2
+            elif op == 0x9A:  # (the call leaves another AX)
+                ax, i = 0x1234, i + 5
+            elif op == 0x58:
+                ax, i = stack.pop(), i + 1
+            elif op in (0xA2, 0xA3):
+                stored = (ax, code[i:i + 3])
+                i += 3
+            elif code[i:i + 2] == b"\x33\xf6":
+                si, i = 0, i + 2
+            else:
+                self.fail(f"{op:02X}h at {left.offset + i:X}h")
+        self.assertEqual((i, stack), (len(code), [0x99, 0x98]))  # (on into "mov ax,si", the stack as it was)
+        return si, stored
+
+    def test_both_games(self):
+        for patches, mark in ((gamepatch.PATCHES, "a3fe54"), (ravager.PATCHES, "a27c62")):
+            p = {x.name: x for x in patches}
+            left, clear, answer = p["save_exit_left"], p["save_exit_clear"], p["save_exit_answer"]
+            self.assertEqual(left.offset + len(left.replacement), clear.offset)
+            for ax in (1, 0, 2):  # (EXIT and Esc, whatever the call before found)
+                self.assertEqual(self.run_to_end(patches, left.offset, ax=ax), (0, (0, bytes.fromhex(mark))))
+            self.assertEqual(self.run_to_end(patches, clear.offset), (0, None))  # (the other ways to the answer 0)
+            old = answer.offset + 3 + struct.unpack("<h", answer.original[1:])[0]
+            self.assertEqual(clear.original[old - clear.offset:], bytes.fromhex("beffff"))  # (answer -1, gone from here)
+
+    @unittest.skipUnless(os.path.isfile(SL_EXE) and os.path.getsize(SL_EXE) == gamepatch.GOG_SIZE,
+                         "DSUN_EXE: the game's DSUN.EXE (GOG 1.1)")
+    def test_answer_in_the_program(self):
+        with open(SL_EXE, "rb") as f:
+            exe = gamepatch.patched(f.read())
+        p = next(x for x in gamepatch.PATCHES if x.name == "save_exit_answer")
+        new = p.offset + 3 + struct.unpack("<h", p.replacement[1:])[0]
+        self.assertEqual(exe[new:new + 4], bytes.fromhex("b8ffffe9"))  # mov ax,-1 / jmp the end
+
+
 class JumpIntoSiteTests(unittest.TestCase):
     """A near jump from outside a patch must not land past a patch's first byte: there it runs the
     middle of the patch's INT and its site number (Wake of the Ravager's spell_hit: "Illegal Op").
@@ -456,9 +583,9 @@ class JumpIntoSiteTests(unittest.TestCase):
     # "jmp rel16" and "call rel16" bytes a byte scan finds landing in a patch that are no instruction
     # (data or the middle of one, checked against a disassembly): rand's, camera_still's, party_spread's
     # pp_click's and main_hand_first's (5C832h, in a table of words), and cr_ready's (67790h, in a table of words,
-    # its far call's kept segment). (Short jumps, the switch tables' targets and the overlays' entries were checked
+    # its far call's kept segment), and timed_events_full's (208E1h, the middle of "cmp word [bp-18h],0"). (Short jumps, the switch tables' targets and the overlays' entries were checked
     # once against a disassembly too: only "path"'s jnz at 60D82h, in code that patch steps over.)
-    NOT_CODE = {0x7BE9, 0x1BFCA, 0x5C832, 0x6BBCC, 0x67790, 0x89251}
+    NOT_CODE = {0x7BE9, 0x1BFCA, 0x208E1, 0x5C832, 0x6BBCC, 0x67790, 0x89251}
 
     @staticmethod
     def target(at: int, code: bytes) -> int:

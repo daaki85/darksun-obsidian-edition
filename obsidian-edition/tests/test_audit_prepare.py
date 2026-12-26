@@ -16,7 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import (champions, dosboxx, gamepatch, icons, kalzith, launch, scenepointer, sfxvolume,  # noqa: E402
+from dsloader import (areas, champions, dosboxx, gamepatch, icons, kalzith, launch, scenepointer, sfxvolume,  # noqa: E402
                       tome, worldgear)
 from test_core import build_gff  # noqa: E402
 
@@ -63,8 +63,9 @@ class PrepareTests(unittest.TestCase):
             self.calls["regions"][region] = [g.clone[1] for g in gifts]
             _mark(dest)
 
-        def write_scripts(source, dest, *args, lantern_slot=True, commander=False):
-            self.calls["scripts"] = args
+        def write_scripts(source, dest, *args, lantern_slot=True, commander=False, night=True, spear=False,
+                          elves=False, arena_foes=False, messengers=False, area_items=None):
+            self.calls["scripts"], self.calls["night"] = args, night
             if "scripts" in self.fail:
                 raise OSError("disk full")
             _mark(dest)
@@ -93,7 +94,9 @@ class PrepareTests(unittest.TestCase):
                                 (worldgear, "write_region", write_region), (kalzith, "write_scripts", write_scripts),
                                 (kalzith, "write_region", write_pens), (icons, "write_resources", write_resources),
                                 (gamepatch, "write_patched", write_patched),
-                                (scenepointer, "write_pointer", lambda *a: False)):
+                                (scenepointer, "write_pointer", lambda *a: False),
+                                # a fake game has no maps for the Grey Isles' Act 1 (areas/sl) to build on
+                                (areas, "LAYOUTS", Path(self.dos) / "no-layouts")):
             p = mock.patch.object(target, name, f)
             p.start()
             self.addCleanup(p.stop)
@@ -138,6 +141,11 @@ class PrepareTests(unittest.TestCase):
 
     def region_names(self, skip_pens=True):
         return [worldgear.region_file(r) for r in REGIONS if not (skip_pens and r == kalzith.REGION)]
+
+    def test_day_and_night_off_reaches_the_scripts(self):
+        for on in (True, False):
+            self.assertIsNone(self.prepare(night_tint=on))
+            self.assertEqual(self.calls["night"], on)
 
     def test_all_on(self):
         self.assertIsNone(self.prepare())

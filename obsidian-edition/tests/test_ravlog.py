@@ -328,24 +328,64 @@ class SpellRollTests(unittest.TestCase):
         return g, log
 
     @staticmethod
-    def roll(face, sides, level, parent_code, effect=0, count=1):
+    def roll(face, sides, level, parent_code, effect=0, count=1, under=0):
         """The dice routine's 1dSIDES (one die of its COUNT) showing FACE, called by a spell's routine cast at
-        LEVEL on combatant 0, EFFECT in its [BP-2], PARENT_CODE after the call."""
+        LEVEL on combatant 0, EFFECT in its [BP-2], PARENT_CODE after the call, UNDER the word below the dice's arguments."""
         record = bytearray(dicelog.Entry.SIZE)
         struct.pack_into("<H", record, 6, (face - 1) * 0x8000 // sides + 1)
-        struct.pack_into("<2H", record, 20, count, sides)  # (the dice routine's own arguments)
+        struct.pack_into("<3H", record, 20, count, sides, under)  # (the dice routine's own arguments, then UNDER)
         struct.pack_into("<H", record, 48 + 0x14 - 2, level)
         record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
         record[128:128 + len(parent_code)] = parent_code
         struct.pack_into("<H", record, 144 + 0x28 - 2, effect)
         return dicelog.Entry.parse(bytes(record))
 
+    def test_spells_past_shattered_lands_numbers(self):
+        """The sequel's priest spells of the 4th level up (172-234) and psionic powers (235-268), past Shattered
+        Lands' last number, are spells cast and not monsters' powers: Flame Strike's 6d8 and Rift's 6d6 rounds,
+        rolled behind the overlay manager's stub, have their lines and don't wait for a save as nameless dice."""
+        g, log = self.make()
+        for spell in (172, 198, 234, 235, 268):
+            self.assertTrue(game.cast_spell(spell), spell)
+        self.assertFalse(game.cast_spell(269) or game.cast_spell(306))  # (monsters' powers)
+        strike, rift = bytearray(game.SPELL_SIZE), bytearray(game.SPELL_SIZE)
+        strike[0x1D], strike[0x1E] = 6 << 3 | 1, 8
+        rift[4] = 6 << 4 | 6
+        struct.pack_into("<HH", rift, 5, 0, 60)
+        log.game.spell_record = lambda spell: bytes({198: strike, 234: rift}[spell])
+        log.game.spell_name = lambda spell: {198: "Flame Strike", 234: "Rift"}[spell]
+
+        def rolls(spell, count, sides):
+            out = []
+            for _ in range(count):
+                record = bytearray(dicelog.Entry.SIZE)
+                struct.pack_into("<H", record, 6, 1)  # (each die a 1)
+                struct.pack_into("<4H", record, 20, count, sides, 0, spell)  # (the dice routine's arguments)
+                struct.pack_into("<2H", record, 48 + 6 - 2, spell, 12)  # (its caller's: the spell, the caster level)
+                record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+                record[128:130] = dicelog.OVERLAY_TRAP
+                out += log.describe(dicelog.Entry.parse(bytes(record)), now=1.0)
+            return out
+        self.assertIn("Flame Strike damage: 6d8", "".join(rolls(198, 6, 8)))
+        self.assertIn("Rift lasts 6 rounds", "".join(rolls(234, 6, 6)))
+        record = bytearray(dicelog.Entry.SIZE)  # the target's magic resistance: a d100, the caller's (target, spell)
+        struct.pack_into("<2H", record, 20, 1, 100)
+        struct.pack_into("<2H", record, 48 + 6 - 2, 0, 198)
+        record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+        log.describe(dicelog.Entry.parse(bytes(record)), now=1.0)
+        self.assertEqual(log._pending[-1].resistance[:2], (0, 198))
+        self.assertEqual(log._power_lasts(234, "6d6 = 6"), "")  # (only a monster's power is said so)
+
     def test_dispel_magic(self):
-        """Dispel Magic at level 7 on Slig's Blessed (no such effect listed: nothing to weigh), as SL's line."""
+        """Dispel Magic at level 7 on Slig's Blessed, by the chance the game pushed before its d100, as SL's line. On
+        2026-12-23 the line worked the chance out itself and said "dispelled" of Turn Undead's fear, which stayed."""
         _, log = self.make()
-        e = self.roll(60, 100, 7, bytes.fromhex("83c4045a3bd07c138a46"), effect=7)
-        self.assertEqual(log.describe(e), ["    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less "
-                                           "(50 + 5 x 7) -> dispelled"])
+        code = bytes.fromhex("83c4045a3bd07c138a46")
+        self.assertEqual(log.describe(self.roll(60, 100, 7, code, effect=7, under=85)),
+                         ["    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less (50 + 5 x 7) -> dispelled"])
+        self.assertEqual(log.describe(self.roll(75, 100, 6, code, effect=7, under=45)),
+                         ["    Dispel Magic on Slig's Blessed: d100 = 75, needs 45 or less "
+                          "(50 + 5 x 6 - 5 x 7 (its caster's level)) -> stays"])
 
     def test_abjure(self):
         """Abjure at level 5 on a summoned creature (kind 14) of level 6, both on its sheet at the sequel's
@@ -704,17 +744,31 @@ class AgingTests(unittest.TestCase):
         log.game = Game(log.guest, self.DS, rules)
         return g, log
 
+    def test_a_birthday_on_the_caravan(self):
+        """The caravan's two days, with some seconds of play between the looks (#1561)."""
+        for extra in (0, 1, 600):
+            with self.subTest(extra=extra):
+                g, log = self.make()
+                log._aging_pass(), log._aging_pass()
+                log.game.clock = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True) - 3600
+                log._aging_pass()
+                before = g.mem[self.SHEETS + game.SHEET_AGE]
+                log.game.clock += 48 * 3600 + extra
+                self.assertIn("Gerakis's birthday", log._aging_pass()[0])
+                self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
+                self.assertEqual(log._aging_pass(), [])
+
     def test_ages_given_alone_in_their_byte(self):
         g, log = self.make()
         self.assertEqual(log._aging_pass(), [])  # (the first look only records)
-        lines = log._aging_pass()
-        self.assertTrue(lines[0].startswith("Gerakis is "), lines)
-        self.assertTrue(lines[1].startswith("Ar'Anda is "), lines)
+        self.assertEqual(log._aging_pass(), [])  # (given, and not told: Daaki's pick, 2026-12-24)
         age = g.mem[self.SHEETS + game.SHEET_AGE]
         self.assertTrue(6 <= age <= 21, age)  # (a half-giant: 20 + 5d4, the byte the age less 19)
         self.assertEqual(game.SHEET_AGE, 0x41)
         self.assertEqual(log.guest.dropped, 0)
-        self.assertEqual(log._aging_pass(), [])  # (given once)
+        self.assertNotEqual(age, 0)
+        self.assertEqual(log._aging_pass(), [])
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], age)  # (given once)
 
     def test_a_birthday(self):
         """Gerakis a year older on his birthday (16 Fortuary, tyrcalendar.birthday), as the clock passes
@@ -785,6 +839,23 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<h", g.mem, at)[0], festivals.value(log.game.clock, True))
         self.assertNotEqual(struct.unpack_from("<h", g.mem, at)[0], 0)
         self.assertEqual(log.guest.dropped, 0)
+
+    def test_a_birthday_waits_for_the_new_map(self):
+        """A trip's hours pass as the new map is read in, and the game puts the sheets back after them: the
+        birthday on the way waits for the map (seen in the game, 2026-12-24)."""
+        g, log = self.make()
+        log._aging_pass(), log._aging_pass()
+        birthday = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True)
+        log.game.clock = birthday - 10
+        log._aging_pass()
+        before = g.mem[self.SHEETS + game.SHEET_AGE]
+        log.game.clock = birthday + 2 * 86400
+        with mock.patch.object(log, "_map_loads", return_value=True):
+            self.assertEqual([log._aging_pass() for _ in range(3)], [[], [], []])
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before)
+        self.assertTrue(any("Gerakis's birthday" in line for line in log._aging_pass()))
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
+        self.assertEqual(log._aging_pass(), [])
 
     def test_a_short_read_loses_no_birthday(self):
         """Codex's review of #945: Gerakis's sheet read short in the pass that crosses his birthday: that
@@ -1095,6 +1166,20 @@ class PassTests(unittest.TestCase):
         self.assertFalse(data.in_combat())
         ravlog.restore_layout()
 
+    def test_stone_to_flesh_is_no_new_stone(self):
+        """Stone to Flesh (78) frees by giving Petrified for no time: its record is left out of the effects the log
+        goes by, so only the old stone's end is said. Flesh to Stone's (79) stays."""
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        g = FakeGuest()
+        ds = 0x4982
+        data = ravlog.RavGameData(g, ds)
+        g.mem[ds * 16 + game.EFFECT_COUNT:ds * 16 + game.EFFECT_COUNT + 2] = struct.pack("<H", 3)
+        at = (data.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
+        for i, (owner, spell, effect) in enumerate(((1, 78, 70), (2, 78, 25), (26, 79, 70))):
+            struct.pack_into("<hhhBB", g.mem, at + i * 10, owner, 0, spell, effect, i)
+        self.assertEqual([(e.owner, e.id, spell) for e, spell, _ in data.effect_records()], [(2, 25, 78), (26, 70, 79)])
+
     def test_power_score_parts_from_the_sequels_places(self):
         """A power check's parts in the sequel (2026-12-04: SL's places gave garbage, the check not logged
         before then): the powers' table at selector 3D0h:7E0h, three bytes a power, and the member's own
@@ -1235,7 +1320,7 @@ class PassTests(unittest.TestCase):
             return bytes(rec)
         typ = bytearray(game.ITEM_TYPE_SIZE)
         typ[0x0F] = 0x80
-        worn = [(1, item(ravager.HELM_TYPE, ravager.HELM_NAME), bytes(typ)), (2, item(ravager.HELM_TYPE, 0x27), bytes(typ)),
+        worn = [(1, item(ravager.HELM_TYPE, 0x24), bytes(typ)), (2, item(ravager.HELM_TYPE, 0x27), bytes(typ)),
                 (3, item(ravager.BONE_HELM_TYPE, 0x103), bytes(typ))]  # (the mod's Bone Helm counts too)
         real = game.GameData.counted_ac
         game.GameData.counted_ac = lambda self, c: 7
@@ -1244,6 +1329,10 @@ class PassTests(unittest.TestCase):
                 data = ravlog.RavGameData(FakeGuest(), 0x4982, rules=rules)
                 data._worn = lambda c, lists=None: worn
                 self.assertEqual(data.counted_ac(0), ac)
+            worn[:] = [(1, item(ravager.HELM_TYPE, ravager.rav_name(b"Cloud Helm")), bytes(typ))]  # (a name of its own)
+            data = ravlog.RavGameData(FakeGuest(), 0x4982, rules=game.RULE_HELMS)
+            data._worn = lambda c, lists=None: worn
+            self.assertEqual(data.counted_ac(0), 6)
         finally:
             game.GameData.counted_ac = real
 
@@ -1347,6 +1436,55 @@ class CeramicsPassTests(unittest.TestCase):
 
     def money(self):
         return struct.unpack_from("<I", self.log.guest.mem, self.money_at)[0]
+
+    def bring(self, **stories):
+        """The roster with a story (its flags) for each member named."""
+        from dsloader import carried, gff, ravtransfer as rt
+        path = os.path.join(self.dir.name, rt.ROSTER)
+        with open(path, "rb") as f:
+            chunks = gff.read_gff(f.read())
+        for (place, name) in ((38, "Lex"), (32, "Jenna")):
+            if name in stories:
+                chunks[(rt.STORY_CHUNK, place)] = bytes(stories[name]).ljust(carried.STORY_SIZE, b"\0")
+        with open(path, "wb") as f:
+            f.write(rt._gff_file(chunks))
+
+    def words(self):
+        from dsloader import carried
+        return bytes(self.log.guest.mem[self.numbers + carried.WORDS[0] * 2:][:len(carried.WORDS) * 2])
+
+    def test_the_story_once(self):
+        """The first member with a story tells it, with the money, once in a game; another's never mixes in."""
+        from dsloader import carried
+        lex, jenna = bytearray(95), bytearray(95)
+        lex[138 // 8] |= 1 << 138 % 8  # (the last battle won)
+        jenna[64 // 8] |= 1 << 64 % 8
+        self.bring(Lex=lex, Jenna=jenna)
+        self.assertEqual(self.run_pass()[-1], "Lex brings the story so far from Shattered Lands")
+        told = self.words()
+        self.assertEqual(told, carried.words(bytes(lex).ljust(carried.STORY_SIZE, b"\0")))
+        self.names = [b"Jenna", b"", b"", b""]
+        self.assertNotIn("Jenna brings the story so far from Shattered Lands", self.run_pass())
+        self.assertEqual(self.words(), told)
+
+    def test_no_story(self):
+        """A party taken across by an older Loader, or one whose chunk is damaged, starts with none."""
+        self.assertFalse([line for line in self.run_pass() if "story" in line])
+        self.assertEqual(self.words(), bytes(16))
+
+    def test_no_later_story(self):
+        """A game begun with an older transfer doesn't get the story of a later one in the same roster place (#1549).
+        One who joins it now brings theirs."""
+        self.names = [b"Lex", b"", b"", b""]
+        self.run_pass()
+        before = self.words()
+        won = bytearray(95)
+        won[138 // 8] |= 1 << 138 % 8
+        self.bring(Lex=won, Jenna=won)
+        self.assertEqual(self.run_pass(), [])
+        self.assertEqual(self.words(), before)
+        self.names[1] = b"Jenna"
+        self.assertEqual(self.run_pass()[-1], "Jenna brings the story so far from Shattered Lands")
 
     def test_paid_once(self):
         self.addCleanup(self.dir.cleanup)
@@ -1552,6 +1690,11 @@ class EffectTests(unittest.TestCase):
             g.mem[at:at + len(name)] = name.encode()
         got = ravlog.effect_names(g, load)
         self.assertEqual((got[5], got[1], 12 in got), ("Armor", "Acid", False))
+        # the new spells' records are past the game's own, which writes there as it runs
+        at = load * 16 + ravlog.EFFECT_RECORDS + ravspells.GRACE_EFFECT * ravlog.EFFECT_RECORD
+        g.mem[at:at + 6] = b"C\x15\0\2\0\2"
+        got = ravlog.effect_names(g, load)
+        self.assertEqual((got[5], got[ravspells.GRACE_EFFECT]), ("Armor", "Cat's Grace"))
         g.mem[load * 16 + ravlog.EFFECT_RECORDS + 7 * ravlog.EFFECT_RECORD] = 0xFF  # (not names: none)
         self.assertEqual(ravlog.effect_names(g, load), {})
 
@@ -1559,7 +1702,7 @@ class EffectTests(unittest.TestCase):
         ravlog.apply_layout()
         self.assertEqual((game.PARALYZED_EFFECT, game.MIRROR_EFFECT, game.EFFECT_BLESSED, game.AFRAID_EFFECT),
                          (69, 46, 9, 35))
-        self.assertGreaterEqual(game.STINK_EFFECT, ravlog.NO_EFFECT)
+        self.assertEqual(game.STINK_EFFECT, ravager.NAUSEATED)  # (DSCLOG2's stinkpots)
         self.assertEqual((game.EFFECTS_SEG, game.EFFECTS_OFF), (0x3E71, 0x24D))
 
 
@@ -1718,12 +1861,35 @@ class PowerNameTests(unittest.TestCase):
         gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
         names = dict(game.EFFECT_NAMES)
         names[69] = "Paralyzed"
-        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306"]), \
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306", "Mons307"]), \
                 mock.patch.object(game, "EFFECT_NAMES", names), \
                 mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 69 if s == 305 else 0), \
                 mock.patch.object(ravlog.RavGameData, "_power_dice", lambda self, s: ""):
             self.assertEqual(gd.spell_name(305), "Paralysing attack")
-            self.assertEqual(gd.spell_name(306), "special attack 306")
+            self.assertEqual(gd.spell_name(307), "special attack 307")
+
+    def test_turn_undead_is_the_sequels_spell(self):
+        """Turn Undead is the sequel's spell 306 (the table's "Mons306"); SL's 190 is its Conjure Fire
+        Elemental, which floated "Turn Undead" over its caster and counted as it in the fight's summary."""
+        from unittest import mock
+        names = [""] * 190 + ["Conjure Fire Elemental"] + [""] * 115 + ["Mons306"]
+        log = ravlog.RavDiceLog(FakeGuest(0x10000))  # (the sequel's layout from here)
+        self.addCleanup(ravlog.restore_layout)
+        log.game = ravlog.RavGameData.__new__(ravlog.RavGameData)
+        floated = []
+        with mock.patch.object(ravlog.RavGameData, "spell_names", names), \
+                mock.patch.object(log, "_name", lambda c: "Dag"), \
+                mock.patch.object(log, "_float", lambda who, text, *a: floated.append(text)), \
+                mock.patch.object(log, "_fire_sun", lambda *a: ""), \
+                mock.patch("dsloader.sizes.not_person", lambda *a: None), \
+                mock.patch("dsloader.immunity.reason", lambda *a: None):
+            for spell in (190, 306):
+                record = bytearray(dicelog.Entry.SIZE)
+                struct.pack_into("<H", record, 6, spell)
+                struct.pack_into("<HHH", record, 20, 0, 1, spell)
+                struct.pack_into("<H", record, 184, dicelog.KIND_CAST)
+                log.describe(dicelog.Entry.parse(bytes(record)))
+        self.assertEqual(floated, ["Conjure Fire Elemental", "Turn Undead"])
 
     def test_power_past_255_keeps_its_dice(self):
         """Issue #550: the damage dice come from the sequel's own record (its powers go past 255), so power 278,
@@ -1764,7 +1930,12 @@ class LayoutHolderTests(unittest.TestCase):
             if not name.startswith("dsloader.") or module is None or module in holders:
                 continue
             for key in profile:
-                if key in vars(module) and hasattr(game, key) and vars(module)[key] == getattr(game, key) != profile[key]:
+                if key not in vars(module) or not hasattr(game, key) or getattr(game, key) == profile[key]:
+                    continue
+                # (the sequel's value too, but in its own modules: one first imported while the sequel is
+                # attached, as spellbook by an earlier test here, copies that)
+                own = name.startswith("dsloader.rav")
+                if vars(module)[key] == getattr(game, key) or not own and vars(module)[key] == profile[key]:
                     copies.append(f"{name}.{key}")
         self.assertEqual(copies, [], "read these through game (game.NAME), not a copy")
 class PassStepTests(unittest.TestCase):

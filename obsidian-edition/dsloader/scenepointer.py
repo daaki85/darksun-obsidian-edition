@@ -21,11 +21,16 @@ END, CLEAR = 0, 0xFF  # (a row's end; a pixel not drawn)
 def pointer_data(icon: bytes, palette: bytes) -> bytes:
     """POINTER.BIN: the rows (a byte), the colours (a byte), each colour's red, green, blue (6 bits,
     COLOURS of them), then each row's pixels from its left (a colour's number from 1, or CLEAR),
-    ending with END, the rest END. ValueError if the arrow doesn't fit DSCLOG's room."""
+    ending with END, the rest END. ValueError if the arrow has no pixel (DSCLOG would draw no pointer at
+    all), the palette lacks one of its colours, or the arrow doesn't fit DSCLOG's room."""
     _, _, rows = art.decode_frame(icon)
     while rows and all(p is None for p in rows[-1]):
         rows = rows[:-1]
     colours: List[int] = sorted({p for row in rows for p in row if p is not None})
+    if not colours:
+        raise ValueError("the game's pointer is blank")
+    if len(palette) < (colours[-1] + 1) * 3:
+        raise ValueError("the game's palette is cut short of the pointer's colours")
     shape, pixels = bytearray(), 0
     for row in rows:
         while row and row[-1] is None:

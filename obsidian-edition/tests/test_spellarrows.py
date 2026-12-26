@@ -291,7 +291,7 @@ class StartingGearTests(unittest.TestCase):
                 mock.patch.object(spellarrows.npcitems, "add_to", add_to), \
                 mock.patch("dsloader.ring.unlink", unlink), mock.patch("dsloader.ring.Items"), \
                 mock.patch("dsloader.startgear._weapon", return_value=(bytes(bow), None)), \
-                mock.patch.object(weaponchoice, "bow_ahead"):
+                mock.patch.object(weaponchoice, "bow_ahead"), mock.patch("dsloader.icons.fit") as self.fitted:
             log = spellarrows.starting_gear(gd, 0, b"", None)
         return items, log
 

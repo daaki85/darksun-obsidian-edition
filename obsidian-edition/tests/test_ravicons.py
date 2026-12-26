@@ -32,6 +32,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(sequelicons.SEQUEL["Darts +1"][2], (icons.RAVAGER_SHINE["Darts +1"], sequelicons.ALL))
         self.assertIn((icons.RAVAGER_SHINE["Darts +1"], ravshine.GREEN), ravshine.SL_RUNS)
 
+    def test_the_pick_is_whole(self):  # (2396 is Shattered Lands' Broken Weapon, object 1210's: a head in two pieces)
+        self.assertEqual({s.name: s.source for s in ravicons.SWAPS}["Pick"],
+                         {e[0]: e[3] for e in icons.ICONS}["Stone Pick"])
+
     def test_redraws(self):
         drawn = ravicons.drawn()
         self.assertEqual(len(drawn), 12)
@@ -170,12 +174,31 @@ class GameTests(unittest.TestCase):
                 self.assertGreaterEqual(cycled, ravicons.SHINE_LEAST, s)
         for n, rows in ravicons.drawn().items():
             self.assertEqual(sequelicons.decode(out[("BMP ", n)]), rows, n)
+        for n in [s.picture for s in ravicons.SWAPS] + list(ravicons.drawn()):  # (each frame its script names is there)
+            script, count = out.get(("SCMD", n), b""), struct.unpack_from("<H", out[("BMP ", n)], 4)[0]
+            self.assertTrue(all(script[i] < count for i in range(72, len(script), 8)), n)
         for s in ravshine.SHINE:  # (ravshine's items among the swaps shine in its run)
             swap = next((w for w in ravicons.SWAPS if w.picture == ravshine.icon_of(out, s.obj)), None)
             if swap is not None:
                 self.assertEqual(swap.run, s.run, s.name)
         _, done = ravager.objects_fixed(self.data, frozenset({ravicons.SKIP}), None, None, None, None, None, pictures)
         self.assertNotIn(ravicons.SKIP, done)
+
+    @unittest.skipUnless(SL, "DSUN_SL: the player's Shattered Lands")
+    def test_bags_shut_and_open(self):
+        """The three bags keep both their pictures: shut first (the inventory's), and on the ground as the script
+        asks, each on the line of ground the game's stood on."""
+        out = ravicons.from_files(self.chunks, SL, WOTR)
+        for n in ravicons.BAGS:
+            old, new = self.chunks[("SCMD", n)], out[("SCMD", n)]
+            self.assertEqual((old[:72], old[72], old[80]), (new[:72], 1, 0))
+            self.assertEqual((new[72], new[80]), (0, 1))  # (it lies shut, and opens)
+            shut, opened = (sequelicons.decode(out[("BMP ", n)], i) for i in range(2))
+            self.assertNotEqual(shut, opened)
+            for i in (72, 80):
+                was = sequelicons.decode(self.chunks[("BMP ", n)], old[i])
+                now = sequelicons.decode(out[("BMP ", n)], new[i])
+                self.assertEqual(len(was) - old[i + 6], len(now) - new[i + 6])
 
     def darts(self, sl):
         """Darts +1's picture in the Loader's copy, made with the Shattered Lands in SL (None: without it)."""

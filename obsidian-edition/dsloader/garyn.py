@@ -26,14 +26,15 @@ DELIVERED = ("var", 13, FLAG)  # (setting it)
 FIRST_TIME = ("expr", [("var", 141, FLAG), "==", ("n", 0)])  # (reading it)
 WORDS = ("Before you go, take this, for your kindness to a village that has little to give. It is a "
          "tome of the old understanding, older than the sorcerer-kings. Whoever reads it will see "
-         "more clearly than before; then its pages will be blank.")
+         "more clearly than before. Then its pages will be blank.")
 CANT = "You cannot carry it just now. I will leave it here, by the wall."
 EXTRACT = ("str", " She is a colleague in Gedron, a village northwest of here.")
 
 
 def _delivered(ops) -> int:
-    """The index of the command setting FLAG after the extract's words, or -1."""
-    for i in range(len(ops) - 1):
+    """The index of the command setting FLAG after the extract's words, or -1 (also when no
+    command follows it: the new code jumps back to the one after it)."""
+    for i in range(len(ops) - 2):
         if ops[i].code == 0x4F and ops[i].args[1:] == [EXTRACT] \
                 and ops[i + 1].code == SET and ops[i + 1].args == [("n", 1), DELIVERED]:
             return i + 1

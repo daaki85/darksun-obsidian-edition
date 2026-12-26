@@ -3,12 +3,22 @@
 # Features and rules
 
 *Part of Obsidian Edition's documentation, from the [README](README.md). This page is the catalogue:
-each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md),
+each change in a few lines. The [player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md),
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
-Loader's **Options** tab and its sections, then what is **always on** and the game's bugs it mends. Day
-and night, a switch of the In the game section, is told beside game speed.
+Loader's **Options** tab:
+
+- **In the game** is the tab's In fights section, and **Rule changes** and **More character customization** are
+  its Rules and characters;
+- then come New content, the DOSBox section (the engine, game speed, picture and music), Dark Sun Recompiled,
+  Wake of the Ravager and Saves;
+- the tab's On the map section has two switches, told beside game speed: Steady pace in its entry, Day and night after
+  it, with travel, the world map and the calendar;
+- last comes what is **always on**, with the game's bugs the mod mends.
+
+The Loader's own window (the dice log, the journal and its quests, the character cards, reports) has [a page of
+its own](LOADER.md).
 
 How to read an entry:
 
@@ -33,10 +43,11 @@ can't be turned off, even by an older settings file that has it unticked.
 - [Rule changes](#rule-changes): [rules the game got wrong](#rules-the-game-got-wrong),
   [characters](#characters), [weapons and armour](#weapons-and-armour), [magic](#magic)
 - [More character customization](#more-character-customization)
-- [New content](#new-content)
+- [New content](#new-content): the new spells, people and items, the area editor, [the Grey Isles](#the-grey-isles) and
+  [the City of Draj](#the-city-of-draj)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
-- [Day and night](#day-and-night), [the Merchants' Calendar](#the-merchants-calendar)
+- [Day and night](#day-and-night), [travel time and waiting](#travel-time-and-waiting), [travel by the world map](#travel-by-the-world-map), [the Merchants' Calendar](#the-merchants-calendar)
 - [Picture and music](#picture-and-music)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
@@ -47,10 +58,10 @@ can't be turned off, even by an older settings file that has it unticked.
 
 ## In the game
 
-The Options tab's **In fights** and **On the map** sections: the combat log (always on, with its level), the red ring
-(under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)), [day and
-night](#day-and-night) and the switches below. All take effect at once. More the game's screens show,
-with no switch: [always on](#always-on).
+The Options tab's **In fights** section: the combat log (always on, with its level), the red ring
+(under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)) and the switches below. All take
+effect at once. Its **On the map** section is [day and night](#day-and-night) and [steady
+pace](#game-speed). More the game's screens show, with no switch: [always on](#always-on).
 
 ### The combat log in the game
 
@@ -108,15 +119,16 @@ and the names of the four nearest the pointer. No switch: nothing shows until Al
 ## Rule changes
 
 The game's rules brought closer to AD&D's, in three groups: [characters](#characters), [weapons and
-armour](#weapons-and-armour) and [magic](#magic). **Most are always on**, with no switch; three keep
+armour](#weapons-and-armour) and [magic](#magic). **Most are always on**, with no switch; four have
 one in the Options tab's **Rules and characters** section: [hit dice](#hit-dice-the-better-of-two),
-[half-giants' two-handed weapons](#half-giants-two-handed-weapons) and [helms give AC
-1](#helms-give-ac-1). Untick one and the game's own rule is back at once. [How the game
+[half-giants' two-handed weapons](#half-giants-two-handed-weapons), [helms give AC
+1](#helms-give-ac-1) and [the enemies' strongest spells](#the-enemies-strongest-spells). (The section's other two, kits and fuller starting gear, are under [More character
+customization](#more-character-customization).) Untick one and the game's own rule is back at once. [How the game
 works](HOW-THE-GAME-WORKS.md) has what the game does without them, and the player's guide the rules
 with them.
 
-Most put right a rule the game gets wrong ([below](#rules-the-game-got-wrong)). The rest are the
-mod's own choices: helms' AC, attacks of opportunity, resting, the XP level cap, hit dice, creation scores, half-giants'
+Most put right a rule the game gets wrong ([below](#rules-the-game-got-wrong)). The rest bring in
+more of AD&D, or are the mod's own choices: helms' AC, attacks of opportunity, resting, the XP level cap, hit dice, creation scores, half-giants'
 weapons, elves' weapons, creature size, weapon traits (cahulaks, the gythka, stinkpots, polearm reach), rings and cloaks of
 protection, and ages.
 
@@ -131,7 +143,7 @@ bugs](GAME-BUGS.md) that the mod mends. All are always on now, with no switch.
 | Saves against spells | Petrification or polymorph for almost every spell | [Spells saved against with the spell save](#spells-saved-against-with-the-spell-save) |
 | Fire, cold and electricity | The save's d20 doubled (70% to save a Fireball where 35% is due), which the manual and AD&D don't have | [Fire, cold and electricity: DEX instead of a doubled d20](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20) |
 | Spells, psionics and monsters | Saves, times, damage and effects that part from its own manual (pp. 30-86: the bestiary, spells and psionics) | [As the manual describes them](#spells-and-psionics-as-the-manual-describes-them) |
-| Turn Undead | A d20 against a number of its own, a row too easy for 2- and 3-HD undead and a row too hard for 5 HD; a success destroys, there is no fleeing, and a priest may try the same undead as often as they like | [As the manual describes them](#spells-and-psionics-as-the-manual-describes-them) (it goes with the spells) |
+| Turn Undead | A d20 against a number of its own, a row too easy for undead of 2 and 3 HD (hit dice) and a row too hard for 5 HD; a success destroys, there is no fleeing, and a priest may try the same undead as often as they like | [As the manual describes them](#spells-and-psionics-as-the-manual-describes-them) (it goes with the spells) |
 | Missile and touch spells | Every one lands, every time | [Spells roll to hit](#spells-roll-to-hit) |
 | Enlarge | Grows the whole hit, STR's bonus and magic's too, rounded down | [Enlarge](#enlarge-multiplies-the-weapons-dice-only) |
 | A ranger's spells | Spell levels by its level less 7, but duration and damage by its whole level | [Rangers' casting level](#rangers-casting-level) |
@@ -224,8 +236,10 @@ game keeps no ages.
 
 #### Level cap by XP
 
-The game stops every class at 9th level. With the rule a class goes up while its next level needs no
-more than **749,999 XP**, shared between a character's classes, and XP stops at the cap.
+Shattered Lands stops every class at 9th level, Wake of the Ravager at 15th. With the rule a class goes
+up while its next level needs no more than the cap, shared between a character's classes: **749,999 XP**
+in Shattered Lands, **5,625,000** and 30th level at most in [the
+sequel](CHARACTERS.md#in-wake-of-the-ravager). XP stops at the cap.
 
 **Always on** (no switch). Rules: [experience and levels](CHARACTERS.md#experience-and-levels),
 [XP stops at the cap](CHARACTERS.md#xp-stops-at-the-cap). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#level-cap-by-xp). **Both games.**
@@ -415,6 +429,17 @@ they are.
 **Always on** (no switch). Rules: [how spells work](MAGIC.md#how-spells-work). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit). **Both games.**
 
+#### The enemies' strongest spells
+
+The games' own enemies know spells that a fault of each game kept them from ever casting. Now they cast them, and those
+fights are somewhat harder. In Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of level 14 get Chain Lightning, the templars of level 15 Blade Barrier and Firestorm, and the Lord Warrior Chain Lightning,
+Prismatic Spray, Incendiary Cloud and Meteor Swarm. [His Prismatic Spray](MAGIC.md#spell-lists) can take a member
+out of the fight with one failed save. A party member under Computer Control in Wake
+picks from the same spells, if it knows them.
+
+**Switch** (at once; in Shattered Lands a caster that has already had a turn changes in its next fight): *Enemies cast their strongest spells*. Untick it for the fights as the games had them. How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-enemies-strongest-spells). **Both games.**
+
 #### Resting as in AD&D
 
 A rest no longer heals everyone in full: the priests first spend the spells they have left on the
@@ -441,8 +466,8 @@ keeps the game's attacks a round and shoots faster, with any other weapon AD&D's
 
 ### Kits
 
-A kit for a new character, on the creation panel's **KIT** page: three for each class and thirteen
-for one race's pair or set of classes (the Battle Dancer, Spellarcher, Wild Fury...), each giving
+A kit for a new character, on the creation panel's **KIT** page: three for each class, and thirteen
+more, each for one race's multiclass characters (the Battle Dancer, Spellarcher, Wild Fury...), each giving
 something and costing something; a human with none may take one after **DUAL**. **Switch:** *Kits*.
 Rules: [Kits](KITS.md), [choosing one](KITS.md#choosing-a-kit), [changing
 class](KITS.md#changing-class). How it works:
@@ -465,8 +490,8 @@ gear), [starting gear](KITS.md#starting-gear). How it works:
 
 ### The game's own party
 
-START GAME with no party made plays the game's own four (Gerakis, K'ratchek, Cermak and Cilla), fitted
-to weapon specs, class restrictions, kits and fuller starting gear. **Always on** (kits and gear with
+START GAME with no party made plays the game's own four (Gerakis, K'ratchek, Cermak and Cilla; in
+the sequel [its own four](RAVAGER.md#the-sequels-own-party)), fitted to weapon specs, class restrictions, kits and fuller starting gear. **Always on** (kits and gear with
 their switches). More: [the game's own party](CHARACTERS.md#the-games-own-party). How it works:
 [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-games-own-party). **Both games.**
 
@@ -482,7 +507,7 @@ defilers' scrolls at once (in Wake of the Ravager the new spells from its next s
 
 ### New wizard spells
 
-Six wizard spells: Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends.
+Six wizard spells: Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook, and Friends.
 **Switch:** *New spells*. Rules: [how spells work](MAGIC.md#how-spells-work) (each spell in
 full, with pictures), [spell lists](MAGIC.md#spell-lists). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). **Both games.**
@@ -505,13 +530,9 @@ work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How
 
 ### Celgor
 
-Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
-it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
-Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
-and Blur), so he wins about four shows in five. He has his own figure and face. If he wins, the Announcer declares him the winner and he
-walks up to the party at the gate with a word for them, and he is the defiler in a pen of his own in
-the slave pens, who sells up to six scrolls the game has no scroll of (Cat's Grace only with the new spells); if he dies, the pens have no defiler
-and no scroll shop. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
+As a new game starts, the party watches a defiler fight a rampager. He is now a fairer match for it,
+with a figure and face of his own, and if he wins, he sells scrolls in the slave pens. **Switch:**
+*Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
 How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
 
@@ -540,10 +561,12 @@ How it works:
 
 ### New items
 
-Weapons in more materials, twenty-two magic weapons, armour, rings, cloaks, bracers, robes and boots,
-and six of Wake of the Ravager's weapons, on the game's people, in its shops and chests. **Switch:**
+Weapons in more materials, forty-one magic weapons, armour, rings, cloaks, bracers, robes and boots,
+six of Wake of the Ravager's weapons, torches, lanterns and a glowing coin to [light the
+way](ITEMS.md#carried-lights), and the [Chitinward](ITEMS.md#the-chitinward), armour only a thri-kreen can
+wear, on the game's people, in its shops and chests. **Switch:**
 *New items*. Rules: [new items](PLAYER-GUIDE.md#new-items) (spoiler-free), [magic weapons by
-class](PLAYER-GUIDE.md#magic-weapons-by-class). Where each is: [Items](ITEMS.md), [the mod's new
+class](ITEMS.md#magic-weapons-by-class). Where each is: [Items](ITEMS.md), [the mod's new
 items](ITEMS.md#the-mods-new-items), [Pehtucl's chest](ITEMS.md#pehtucls-chest) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items). **Both games.**
 
@@ -553,6 +576,22 @@ With the new items: kill Scar in the arena, and once, on the party's next visit,
 a distant arena come to try the pens' new king. The bout: [People: the champions'
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout). **Shattered Lands only.**
+
+### New creatures in the arena
+
+The second trip to the arena sends out a pair of silt runners beside the two muls and the two halflings. From the
+sixth trip on, the arena's random fights can also bring silt runners, soldier kanks, erdlus, silt spawn, floaters
+and Wall-Walkers from the Grey Isles, and from the seventeenth, giants. **Always on** (no switch). Each one's
+strength: [People: the arena's new creatures](PEOPLE.md#the-arenas-new-creatures). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena). **Shattered Lands only.**
+
+### Uses for leftover items
+
+Four items the game sells or leaves lying about, and never asks for, have a use: the Dreaming Eye, the Sword Blank, a skull and
+Degula's Tear. **Always on** (the Sword Blank's needs *New items*). Who wants each, and what comes of it: [People: uses for
+leftover items](PEOPLE.md#uses-for-leftover-items) (spoilers). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+("Leftover items"). **Shattered Lands only.**
 
 ### Festivals
 
@@ -564,13 +603,43 @@ from the arena or left in the party's hut in Teaquetzl. **Always on** (no switch
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#festivals). **Both games** (the arena and the prizes:
 **Shattered Lands only**).
 
+### Make your own area
+
+The **Area Editor** (`Area Editor.bat`) paints a new map from your own copy of the game's pictures, places
+things, people and doorways, and connects it to a map in either game; the Loader builds a playable copy at the
+next start. **Always on** (a tool of its own; no switch). More: [Make your own area](AREA-EDITOR.md). How it
+works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md). **Both games.**
+
+### The Grey Isles
+
+SSI's dropped expansion, in four acts. A road runs east from the Elven Slavers' camp through the Far Sands
+and a cliff over the silt to an old halfling tunnel. Past its lamps lie the merchants' isle, House Tsalaxa's
+outpost and a ssurran village at odds with each other, and more isles beyond them. It brings new people, foes,
+Journal quests, twenty of the mod's magic items, small finds in chests, crates and jars, and a hard fight that
+the party can leave alone ([what it is](PEOPLE.md#the-judge-in-the-tomb), spoilers).
+**Always on** (with *New items* off its finds are plainer). More: [the Grey
+Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
+items, [Items](ITEMS.md) (spoilers). How it works:
+[DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles). **Shattered Lands only.**
+
+### The City of Draj
+
+A last chapter, open once the game's last battle is won. The party goes back into the city it escaped from: its
+market, House Tsalaxa's villa and the great pyramid. It brings three new maps, more to do in the game's own
+slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal quests, a hard
+fight in the arena for whoever wants it, and new magic items, four of them on sale in the market. **Always on.**
+More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
+[People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:
+[the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md). **Shattered Lands only** (its items cross into
+Wake of the Ravager with the party).
+
 ## The engine: GOG's DOSBox or DOSBox-X
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
 own, 2025.01.01 or later) or in GOG's DOSBox 0.74; DOSBox-X gives the mod more memory, Linux without
 root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *DOSBox 0.74,
 which comes with the game*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
-DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
+DOSBox](ENGINES.md). How it works:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
 
 ## Game speed
@@ -585,19 +654,45 @@ measurements:
 
 ## Day and night
 
-Outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map;
+Outdoor colours follow the clock, rooms dim at night, and carried lights (Draj's sword Moonlight and weapons of fire
+among them) and fires light the map;
 the hour changes some rules too (at night undead hit better, and under the open sky every attack is
 worse, 1 by moonlight and 3 by starlight, unless its attacker has infravision or its target stands in a
-light; by starlight such an attacker can't shoot or throw at a creature in no light). **Switch:** *Day and night* (In
-the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
+light; by starlight such an attacker can't shoot or throw at a creature in no light). In Shattered Lands' wilderness,
+wandering foes are twice as likely at night, and the rampager comes only then. Ten of the twelve guards of
+Arant's camp sleep, and in the sequel feyrs come out in Tyr's streets. Undead are harder to turn at night, and a
+fire priest casts a level higher by day under the open sky. In both games elves dance, gamble
+and deal after dark (the Elven Caravan, Shadow Square). **Switch:** *Day and night* (On
+the map, at once; the wandering foes from the next start). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
+
+## Travel time and waiting
+
+Going from one region to another takes hours of the game's day: 2 to 6 across Shattered Lands' desert and by the
+Grey Isles' skimmer, and in Wake of the Ravager 2 between Tyr and the forest and 2 days with the caravan to the Jann.
+The clock moves while the next map loads, and the combat log says how long it was. Doors, stairs, caves and cities
+take no time. **Switch:** *Travel time* (Rules and characters, at once).
+
+A fire ring asks whether to **rest for eight hours** or to **wait**: one, two or four hours, until dusk or until
+dawn. A wait of eight hours or more counts as a rest; a shorter one heals nobody and brings no spell back. Always on. More: [travel and
+waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting), [resting](MAGIC.md#resting). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#travel-time-and-waiting). **Both games.**
+
+## Travel by the world map
+
+On the game menu's **World map**, click a place the party has been to and choose **Travel**: the party goes there by the roads
+it knows, the clock moves by the hours of the walk, and random foes close enough to see it stop it on the way. From open
+ground only, and not in a fight or while the story holds the party. **Always on.** More: [travel by the world
+map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#travel-by-the-world-map). **Both games.**
 
 ## The Merchants' Calendar
 
 The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
 years named rather than numbered, and a birthday for each character. The date shows in the combat log's
-header, the save names and the Journal; click the date in the combat log to pause and see the whole year. Always on. More: [the Merchants'
+header, the save names and the Journal; choose **Calendar** in the [game menu](#the-game-menu), or click the date in the combat log out of a
+fight, to pause and see the whole year. Always on. More: [the Merchants'
 Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 
@@ -606,17 +701,18 @@ Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#
 How DOSBox draws the picture larger (Plain, Scanlines, TV or Sharp) and where it sends the music.
 **Switches** (the DOSBox section, from the next start): *Plain*, *Scanlines*, *TV* or *Sharp*; *Music
 device*; and, for DOSBox-X, **Choose a soundfont file...** and **No soundfont**. More: [the
-picture](README.md#the-picture), [the music device](README.md#the-music-device). How it works:
+picture](ENGINES.md#the-picture), [the music device](ENGINES.md#the-music-device). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music). **Both games.**
 
 ## Dark Sun Recompiled
 
-The switches only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads. **Switches** (Dark Sun
+The switches only [Dark Sun Recompiled](RECOMPILED.md) reads (a separate program, still an
+alpha). **Switches** (Dark Sun
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
 the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
 board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
 before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
-switches](README.md#its-switches-on-the-options-tab). **Both games.**
+switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager
 
@@ -624,9 +720,15 @@ The Options tab's **Wake of the Ravager (optional)** section says where the sequ
 **Choose its folder...** points the Loader to it (from the next start). Its icons and pictures serve
 the new priest spells and weapons ([requirements](README.md#requirements)). The sequel itself starts
 from the Loader, with most of the mod, its saves converted, and **Take the party to Wake of the
-Ravager...** carries a party across, its items and ceramic pieces too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
+Ravager...** carries a party across, its items, ceramic pieces and story too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the
 party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
+
+Changed in the sequel alone: [RESTART](RAVAGER.md#saves-in-the-sequel) in its save window, [story timers on
+the game clock](RAVAGER.md#the-mod-in-the-sequel) with more time, [its own
+party](RAVAGER.md#the-sequels-own-party) fitted to the rules, and [its
+gear](RAVAGER.md#the-mods-gear-in-the-sequel): nineteen lost items placed, more magic weapons, the Warden's
+Plate and names for its nameless magic items. **Wake of the Ravager only.**
 
 ### Shattered Lands' screens and icons in the sequel
 
@@ -662,6 +764,13 @@ the name you typed. **Buttons:** *Open the folder*, *Put a save in a slot...* Mo
 saves](LOADER.md#named-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
 (saves under their names). **Both games.**
+
+### The ADD list shows the character
+
+VIEW CHARACTER's ADD lists the saved characters by name alone. With the mod, a card beside the list
+shows the one you have chosen: the inventory painting on its parchment, sex and race, classes and levels, scores, HP
+and PSI. **Always on.** More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-add-lists-card). **Both games.**
 
 ### More characters
 
@@ -707,13 +816,15 @@ the kits that hide their own way in [Kits](KITS.md). How it works: [DEVELOPMENT-
 #### Picking pockets
 
 A thief's **Pick Pockets** button, then a click on anyone in sight, out of a fight; the game had one
-pocket to pick. **Always on.** Rules: [thieves' skills and picking
+pocket to pick. A thief who fails talks fast ([fast-talking](PLAYER-GUIDE.md#fast-talking)) or is attacked. At night, out of the light, the thief hides in shadows
+first, for +20 to the pick. **Always on.** Rules: [thieves' skills and picking
 pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#picking-pockets). **Both games.**
 
 #### Reading old writing
 
-A thief's read languages is rolled where the story puts writing not everyone can read (Dagolar's
-slime-covered book; the sequel's Pay Schedule and Zydeko's scroll shelf). **Always on.** Rules:
+*Spoilers.* A thief's read languages is rolled at the story's old writing that not everyone can read:
+Dagolar's slime-covered book, where a cleric, druid, preserver or psionicist reads it as before, and [two
+places in the sequel](RAVAGER.md#the-mod-in-the-sequel). **Always on.** Rules:
 [thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
 
 ## Graphics
@@ -730,11 +841,18 @@ Elves have pointed ears and half-elves a look of their own; Cilla is drawn as th
 
 ### What the party wears
 
-Class outfits and portraits for each party member, and the gear it carries drawn on its figure.
+Class outfits and portraits for each party member, and the gear it carries drawn on its figure. On a
+class outfit, a sling or a thrown weapon is in its hand as it attacks, not a bow.
 **Always on.** More: [how the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks), [Outfits and
 portraits](OUTFITS.md). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
 (and where the picture store can't be reached, on Dark Sun Recompiled). **Both games.**
+
+### The people's weapons
+
+Many of the game's people are drawn with the weapons and shields they carry. **Always on.** More: [how
+the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-peoples-gear). **Both games.**
 
 ### Shadows
 
@@ -762,15 +880,15 @@ sequel's figures redrawn](RAVAGER.md#the-sequels-figures-redrawn). **Wake of the
 
 ## Controls
 
-The mouse and keys in the game, **always on** (the red ring's choice is in the Options tab's **In
-the game** section). The keys T, S, M, U and I are [always
+The mouse and keys in the game, **always on** (the red ring's switch is in the Options tab's **In
+fights** section). The keys T, S, M, U and I are [always
 on](#looting-a-body-t-and-shiftt) too.
 
 ### Choosing an enemy: Tab, Enter and the rings
 
-In a fight **Tab** chooses an enemy (**Shift+Tab** goes back) and **Enter** attacks it. **Always on**;
-the red ring under it has a choice (*... none* or *... under the enemy chosen with Tab*, the
-default). More: [Tab and Enter](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter). How it works:
+In a fight **Tab** chooses an enemy (**Shift+Tab** goes back) and **Enter** attacks it. **Always on**, but for
+the red ring under it. **Switch:** *A red ring on the ground under the enemy chosen with Tab*, on by
+default. More: [Tab and Enter](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings). **Both games.**
 
 ### Scrolling the map
@@ -801,7 +919,8 @@ pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works
 
 ### The whole party in view
 
-A game starts and loads with the whole party on the map, and stays so after a fight. **Always on.**
+A game starts and loads with the whole party on the map, and stays so after a fight, when
+the view goes back to the leader if they are out of sight. **Always on.**
 More: [the map, the view and the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it
 works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-whole-party-in-view). **Both games.**
@@ -822,10 +941,14 @@ the fountain](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).
 
 These are always on too, each in its own entry above: [the combat
 log in the game](#the-combat-log-in-the-game), most [rule changes](#rule-changes) (all but hit dice,
-half-giants' two-handed weapons and helms' AC), [weapon specialization](#weapon-specialization),
+half-giants' two-handed weapons, helms' AC and the enemies' strongest spells), [weapon specialization](#weapon-specialization),
 [STORE and RECALL](#store-and-recall-on-the-creation-screen), and all of [expanded
 features](#expanded-features), [graphics](#graphics) and [controls](#controls) (the red ring keeps
-its choice).
+its switch). So are [travel by the world map](#travel-by-the-world-map), waiting at [a fire
+ring](#travel-time-and-waiting), [the Merchants' Calendar](#the-merchants-calendar), [festivals](#festivals), [the
+arena's new creatures](#new-creatures-in-the-arena), [uses for leftover items](#uses-for-leftover-items), [the Grey
+Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), and among the saves [more
+saves](#more-saves), [the ADD list](#the-add-list-shows-the-character) and [more characters](#more-characters).
 
 ### THAC0, saves and thief skills
 
@@ -890,6 +1013,13 @@ Against a psionic attack a party member defends with its best defence mode, at t
 the game's modes were too weak to help. **Always on.** Rules: [psionics](PLAYER-GUIDE.md#psionics).
 How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-defence-modes). **Both games.**
 
+### The game menu
+
+The menu, opened with **Esc**, in three columns, PARTY, WORLD and GAME, with a name beside every button, and five new buttons:
+**Journal**, **Calendar**, **Log**, **World map** and **Keys**. More: [the game
+menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-game-menu). **Both games.**
+
 ### Looting a body: T and Shift+T
 
 **T** takes everything from a body or chest, **Shift+T** all but plain weapons. More: [keys on the
@@ -926,4 +1056,5 @@ turns). More: [how the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks)
 The patched game also mends dozens of the game's own bugs, whatever the Options tab says: [The
 game's bugs, fixed](GAME-BUGS.md) (some spoilers). The game's people also put on the cloak, belt,
 boots, amulet and up to two rings they carry, counted as the party's are. **Both games** (most of
-them: [in Wake of the Ravager](GAME-BUGS.md#in-wake-of-the-ravager)).
+them: [in Wake of the Ravager](GAME-BUGS.md#in-wake-of-the-ravager)). It also brings back talks and visitors that
+SSI wrote and the games never reached ([restored](GAME-BUGS.md#conversations-and-visitors-restored)).

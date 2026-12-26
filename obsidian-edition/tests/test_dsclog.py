@@ -33,7 +33,7 @@ except ImportError:  # optional dependency
     Uc = None
 
 EXE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos", "DSCLOG.EXE")
-TSR, GAME_DS, SS, CALLER, PARENT, RAND = 0x1000, 0x3000, 0x4000, 0x5000, 0x6000, 0x7000
+TSR, GAME_DS, SS, CALLER, PARENT, RAND = 0x0C00, 0x3000, 0x4000, 0x5000, 0x6000, 0x7000
 SEG_MOVED = 306  # the header's: SEG_MOVE has made the new spells' records' room
 RING_SEG = 0xC000  # where the tests put the far block, the ring in it (DSCLOG's install: the HMA)
 IF = 0x200  # the interrupt flag
@@ -1109,7 +1109,9 @@ class WornTests(unittest.TestCase):
 
     def test_champion_body(self):
         """Where the game makes a Dead Body (612E:2752h, its INT returning to 2754h): AX the body's
-        object, 1101, or a dead thri-kreen's (2666, champions.BODY) when the dying creature ([BP+6],
+        object, 1101, the rubble of a golem (4231, champions.RUBBLE: monster kind 23, its creature record's +16h, and base INT 3: a psurlon, of the same kind, leaves a Dead Body), a braxat's body (5796,
+        champions.BRAXAT_BODY: kind 18, acidbreath.KIND, and INT 14), or a
+        dead thri-kreen's (2666, champions.BODY) when the dying creature ([BP+6],
         a map object: its creature's sheet, +18h the race) is a thri-kreen (8), any (the champions'
         Tohr-kreen only till 2026-11-11, when the arena's died as a human's body), and the game has
         the Loader's objects (OBJECTS_ON, header +218: 0, the game's own, which has no 2666)."""
@@ -1118,11 +1120,16 @@ class WornTests(unittest.TestCase):
         things = (GAME_DS - 0x9E4) * 16 + 0xC36
         SHEETS = 0xC000
         mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, SHEETS))
-        for thing, creature, sheet, race in ((7, 2, 5, 8), (40, 3, 6, 1)):
+        for thing, creature, sheet, race, kind, mind in ((7, 2, 5, 8, 0, 9), (40, 3, 6, 1, 0, 9), (41, 4, 7, 14, 23, 3),
+                                                       (42, 5, 8, 14, 23, 12), (43, 6, 9, 12, 18, 14),
+                                                       (44, 7, 10, 12, 18, 3), (45, 8, 11, 12, 23, 14),
+                                                       (46, 9, 12, 1, 0, 14)):
             mu.mem_write(things + thing * 3, struct.pack("<BH", 2, creature))
             mu.mem_write(self.CREATURES * 16 + creature * 0x3A + 4, struct.pack("<H", sheet))
-            mu.mem_write(SHEETS * 16 + sheet * 0x47 + 0x18, bytes([race]))
-        for on, thing, want in ((1, 7, 2666), (1, 40, 1101), (0, 7, 1101)):
+            mu.mem_write(self.CREATURES * 16 + creature * 0x3A + 0x16, bytes([kind]))
+            mu.mem_write(SHEETS * 16 + sheet * 0x47 + 0x16, bytes([0, 0, race, 0, 0, 0, 0, 0, mind]))
+        for on, thing, want in ((1, 7, 2666), (1, 40, 1101), (1, 41, 4231), (1, 42, 1101), (0, 7, 1101), (0, 41, 1101),
+                                (1, 43, 5796), (1, 44, 1101), (1, 45, 1101), (1, 46, 1101), (0, 43, 1101)):
             with self.subTest(objects_on=on, thing=thing):
                 mu.mem_write(hdr + 218, struct.pack("<H", on))
                 mu.mem_write(SS * 16 + BP + 6, struct.pack("<H", thing))
@@ -1785,7 +1792,7 @@ class SpecializeTests(unittest.TestCase):
                 with self.subTest(item_type=typ):
                     want = 15 - game.elf_weapon(elf, typ)
                     self.assertEqual(self.attack(2, typ, rules=0, race=game.ELF_RACE, missile=missile)[1], want)
-            self.assertEqual(sum(game.elf_weapon(elf, t) for t in specialize.KIND_OF_TYPE), 15)
+            self.assertEqual(sum(game.elf_weapon(elf, t) for t in specialize.KIND_OF_TYPE), 16)
             for race in range(1, 9):
                 with self.subTest(race=race):
                     want = 14 if race == game.ELF_RACE else 15
@@ -4006,6 +4013,31 @@ class NewSpellTests(RuleTests):
         """The header's SEG_MOVED: the new spells' records' room made (SEG_MOVE) or not."""
         self.mu.mem_write(TSR * 16 + SEG_MOVED, bytes([value]))
 
+    def test_scroll_use(self):
+        """SCROLL_USE (6D3B9h, an item's box opened): the class test as the game made it; a scroll's
+        picture is a button for the Tome of Understanding and the Manual of Quickness in Action whoever
+        looks, not for another scroll."""
+        from dsloader import gamepatch, tome
+        items, types = 0x9000, 0x9100
+        self.mu.mem_write(GAME_DS * 16 + 0x165D, struct.pack("<HH", 0, items))
+        self.mu.mem_write(GAME_DS * 16 + 0x1669, struct.pack("<HH", 0, types))
+        self.mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, 0x9200))
+        self.mu.mem_write(0x9200 * 16, bytes(0x47))
+        self.mu.mem_write(SS * 16 + BP - 6, struct.pack("<H", 5))  # (the item's number)
+        scroll, other = tome.SCROLL_TYPE * 0x14, 7 * 0x14
+        for at in (scroll, other):
+            self.mu.mem_write(types * 16 + at + 0x10, struct.pack("<H", 0x0880))
+        for kind, spell, mask, button in (
+                (scroll, tome.TOME_SPELL, 0x40, True), (scroll, tome.MANUAL_SPELL, 0x40, True),
+                (scroll, tome.MANUAL_SPELL, 0x80, True), (scroll, 12, 0x40, False), (scroll, 12, 0x80, True),
+                (scroll, tome.TOME_SPELL - 1, 0x40, False), (scroll, tome.MANUAL_SPELL + 1, 0x40, False),
+                (other, tome.MANUAL_SPELL, 0x40, False)):
+            with self.subTest(kind=kind, spell=spell, mask=mask):
+                self.mu.mem_write(items * 16 + 5 * 0x15 + 0x0F, bytes([spell + 1]))
+                self.mu.reg_write(r.UC_X86_REG_ES, types)
+                flags = self.site(gamepatch.SCROLL_USE, ebx=kind, eax=mask, esi=0)
+                self.assertEqual(not flags & 0x40, button)
+
     def test_image_chance(self):
         """A touch spell from thing DI at a thing with Mirror Images (25) on it (NS_IMAGE, thing SI,
         the d100 AX): an image takes it on 75 or less, on 50 or less if Reflected Image (199) put
@@ -4677,13 +4709,13 @@ class NewSpellTests(RuleTests):
         self.assertEqual((e.kind, e.raw), (6, 0))
 
     def test_harm_damage(self):
-        """HARM_SITE (761A9h, "mov [bp-6],ax" after a one-target spell's damage roll; SI the target
-        thing, DI the spell): Harm's damage the target's hit points less 1d4 (none below 0), with
-        the new spells on, and the most it could roll ([BP-8], a helpless target's) the same; any
+        """AREA_DMG (754ECh, "mov [bp-12h],ax" after a spell's damage roll; [BP-18h] the one it reaches,
+        SI its caster, DI the spell): Harm's damage the target's hit points less 1d4 (none below 0), with
+        the new spells on, and the most it could roll ([BP-14h], a helpless target's) the same; any
         other spell, or the rule off, the roll kept."""
         from dsloader import gamepatch, game
-        patch = next(p for p in gamepatch.PATCHES if p.name == "harm_damage")
-        self.assertEqual((patch.offset, patch.replacement[2]), (0x761A9, gamepatch.HARM_SITE))
+        patch = next(p for p in gamepatch.PATCHES if p.name == "area_damage")
+        self.assertEqual((patch.offset, patch.replacement[2]), (0x754EC, gamepatch.AREA_DMG))
         mu = self.mu
         things = (GAME_DS + 0x3972 - 0x4356) * 16 + 0xC36
         mu.mem_write(things + 40 * 3, struct.pack("<BH", 2, 7))
@@ -4697,14 +4729,14 @@ class NewSpellTests(RuleTests):
             start = CALLER * 16 + self.at
             mu.mem_write(start, patch.replacement)
             for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, eax=roll,
-                                    ebx=0x2222, esi=40, edi=spell, es=0x4444).items():
+                                    ebx=0x2222, esi=9, edi=spell, es=0x4444).items():
                 mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-            mu.mem_write(SS * 16 + BP - 8, struct.pack("<h", 27))
+            mu.mem_write(SS * 16 + BP - 0x18, struct.pack("<hh", 40, 0) + struct.pack("<h", 27))
             mu.emu_start(start, start + 3)
             self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_SP, r.UC_X86_REG_BX, r.UC_X86_REG_SI,
                                                        r.UC_X86_REG_DI, r.UC_X86_REG_ES)],
-                             [0x800, 0x2222, 40, spell, 0x4444])
-            dealt, most = struct.unpack("<hh", mu.mem_read(SS * 16 + BP - 6, 2) + mu.mem_read(SS * 16 + BP - 8, 2))
+                             [0x800, 0x2222, 9, spell, 0x4444])
+            dealt, most = struct.unpack("<hh", mu.mem_read(SS * 16 + BP - 0x12, 2) + mu.mem_read(SS * 16 + BP - 0x14, 2))
             return dealt, most
         for _ in range(8):
             dealt, most = damage(game.HARM_SPELL, 96)
@@ -4934,13 +4966,13 @@ class NewSpellTests(RuleTests):
         self.assertEqual(save(0, 1, 57, 1, 1, 17), (0, ppd, 17))
 
     def test_wall_damage(self):
-        """HARM_SITE for Wall of Thorns' damage (761A9h; DI the spell, keyed in its own ground
+        """WALL_DMG for Wall of Thorns' damage (761A9h; DI the spell, keyed in its own ground
         picture's entry; each creature on its own, SI): 8 + the creature's AC (its sheet's, at
         least 1; the most, [BP-8], the same); recorded (kind 9: the damage | the spell << 8, the
         creature the extra, with the AC + 80h in its high byte). Blade Barrier's, the fire walls',
         any other spell's, or with the rule off: the roll kept."""
         from dsloader import gamepatch, game
-        patch = next(p for p in gamepatch.PATCHES if p.name == "harm_damage")
+        patch = next(p for p in gamepatch.PATCHES if p.name == "wall_damage")
         mu = self.mu
         image = load_image()
         hdr_off, ring = struct.unpack_from("<H", image, 20)[0], struct.unpack_from("<H", image, 16)[0]
@@ -6217,10 +6249,11 @@ class TomeTests(unittest.TestCase):
         mu.mem_write(self.WHO * 16 + 0x25B, struct.pack("<H", 1))  # the reader: party member 1
         mu.mem_write(self.CREATURES * 16 + 0x3A + 0x28, b"Cilla\0")
 
-    def read(self, spell, wis):
+    def read(self, spell, score, at=(0x1F, 0x26)):
+        """The scroll of SPELL clicked by one whose ability at AT (the sheet's, the creature's: WIS) is SCORE."""
         mu = self.mu
-        mu.mem_write(self.SHEETS * 16 + 0x47 + 0x1F, bytes((wis,)))
-        mu.mem_write(self.CREATURES * 16 + 0x3A + 0x26, bytes((wis,)))
+        mu.mem_write(self.SHEETS * 16 + 0x47 + at[0], bytes((score,)))
+        mu.mem_write(self.CREATURES * 16 + 0x3A + at[1], bytes((score,)))
         mu.mem_write(SS * 16 + BP - 3, bytes((spell,)))
         mu.mem_write(SS * 16 + BP - 0x54, bytes(0x50))
         for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, eax=0x1111,
@@ -6229,20 +6262,35 @@ class TomeTests(unittest.TestCase):
         mu.emu_start(CALLER * 16 + self.INT_AT, 0, count=400)
         text = bytes(mu.mem_read(SS * 16 + BP - 0x54, 0x50)).split(b"\0")[0]
         regs = {x: mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ip", "sp", "ax", "si", "bp")}
-        return regs, text, mu.mem_read(self.SHEETS * 16 + 0x47 + 0x1F, 1)[0], mu.mem_read(self.CREATURES * 16 + 0x3A + 0x26, 1)[0]
+        return regs, text, mu.mem_read(self.SHEETS * 16 + 0x47 + at[0], 1)[0], \
+            mu.mem_read(self.CREATURES * 16 + 0x3A + at[1], 1)[0]
 
     def test_read(self):
         regs, text, sheet, creature = self.read(0xB0, 18)
         self.assertEqual((regs["ip"], regs["sp"], regs["ax"], regs["si"], regs["bp"]),
                          (self.INT_AT + 2 - 0x2C + 1, 0x800, 0x1111, 0x2222, BP))  # (past the hlt)
-        self.assertEqual((text, sheet, creature), (b"Cilla reads the tome: WIS 19.", 19, 19))
-        self.assertEqual(self.read(0xB0, 8)[1], b"Cilla reads the tome: WIS 9.")
+        self.assertEqual((text, sheet, creature), (b"Cilla's WIS is now 19.", 19, 19))
+        self.assertEqual(self.read(0xB0, 8)[1], b"Cilla's WIS is now 9.")
 
     def test_wise_enough(self):
         regs, text, sheet, creature = self.read(0xB0, 25)
         self.assertEqual((regs["ip"], regs["sp"], regs["ax"]), (self.INT_AT + 5, 0x7FC, 0x1111))
         self.assertEqual(struct.unpack("<HH", self.mu.mem_read(SS * 16 + 0x7FC, 4)), (BP - 0x54, SS))
         self.assertEqual((text, sheet, creature), (b"Cilla can grow no wiser.", 25, 25))
+
+    def test_the_manual(self):
+        """The Manual of Quickness in Action (tome.MANUAL): the same for DEX, in its own words, WIS left alone."""
+        from dsloader import tome
+        self.assertEqual(tome.MANUAL_SPELL, 0xB1)
+        self.mu.mem_write(self.SHEETS * 16 + 0x47 + 0x1F, b"\x0e")
+        regs, text, sheet, creature = self.read(0xB1, 17, (0x1C, 0x23))
+        self.assertEqual((regs["ip"], text, sheet, creature),
+                         (self.INT_AT + 2 - 0x2C + 1, b"Cilla's DEX is now 18.", 18, 18))
+        self.assertEqual(self.mu.mem_read(self.SHEETS * 16 + 0x47 + 0x1F, 1)[0], 14)
+        regs, text, sheet, creature = self.read(0xB1, 25, (0x1C, 0x23))
+        self.assertEqual((regs["ip"], text, sheet, creature),
+                         (self.INT_AT + 5, b"Cilla can grow no quicker.", 25, 25))
+        self.assertEqual(self.read(0xB0, 18)[1], b"Cilla's WIS is now 19.")
 
     def test_other_scrolls(self):
         regs, text, sheet, _ = self.read(0xAD, 18)
@@ -6946,7 +6994,7 @@ class KitTests(unittest.TestCase):
         (kits.AVENGER_NO_HEAL): PROBE_EL_KNOW's AV_KNOW, as a character is made, and AV_GRANT
         (5E499h, "test es:[bx+19Dh],edx" where a priest is given its spheres' spells, [BP+6] the
         character, SI the spell), ZF set for them; its other spells, another kit's, or the kits off,
-        the game's test. HARM_SITE's and AREA_DMG's AV_CAUSE: its Cause Light, Serious and Critical
+        the game's test. WALL_DMG's and AREA_DMG's AV_CAUSE: its Cause Light, Serious and Critical
         Wounds 1 more a die (kits.harm_bonus), on the damage and on a helpless target's, when it cast
         them (CAST_WHO, CAST_SITE's)."""
         from dsloader import gamepatch, kits
@@ -6996,7 +7044,7 @@ class KitTests(unittest.TestCase):
                         with self.subTest(rules=rules, kit=kit, spell=spell, who=who, probe="cause"):
                             self.mu.mem_write(cast, struct.pack("<HH", who, spell))
                             self.mu.mem_write(SS * 16 + BP - 8, struct.pack("<h", 24))
-                            site(gamepatch.HARM_SITE, 3, eax=5, edi=spell, esi=40)
+                            site(gamepatch.WALL_DMG, 3, eax=5, edi=spell, esi=40)
                             dealt, most = struct.unpack("<hh", self.mu.mem_read(SS * 16 + BP - 8, 4))[::-1]
                             bonus = kits.harm_bonus(kits.AVENGER, spell) if avenger and who == 7 else 0
                             self.assertEqual((dealt, most), (5 + bonus, 24 + bonus))
@@ -7010,7 +7058,7 @@ class KitTests(unittest.TestCase):
                                                                             r.UC_X86_REG_SI, r.UC_X86_REG_DI)],
                                              [5 + bonus, 0x2222, 40, spell])
                 self.mu.mem_write(cast, struct.pack("<HH", 7, 113))  # (another spell cast last: the game's)
-                site(gamepatch.HARM_SITE, 3, eax=5, edi=72, esi=40)
+                site(gamepatch.WALL_DMG, 3, eax=5, edi=72, esi=40)
                 self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + BP - 6, 2))[0], 5)
         # a Healer (a water cleric) and a Lifebinder (a druid) never know the harming spells
         # (kits.NO_HARM: AV_HARM), the kits on; a Grove Warden and a Crusader do
@@ -7776,8 +7824,9 @@ class KitTests(unittest.TestCase):
         on), then CS pushed as the code did."""
         from dsloader import kits
         from dsloader.gamepatch import VEC_CURE
-        at = self.image.find(bytes.fromhex("83ec025589e560"))
+        at = self.image.find(bytes.fromhex("5589e5608b46048946088b7e00")) - 3  # (after "call frame_down")
         self.assertGreater(at, 0)
+        self.assertEqual(self.image[at], 0xE8)
         self.mu.mem_write(VEC_CURE * 4, struct.pack("<HH", at, TSR))
         self.mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
         site = 0x480
@@ -9138,7 +9187,7 @@ class AdndTablesTests(unittest.TestCase):
 @unittest.skipIf(Uc is None, "unicorn is not installed")
 class ChaPriceTests(AdndTablesTests):
     """RULE_HI_CHA_PRICES (game.RULE_CHA_PRICES) against prices.py: PROBE_PRICE (CX the price a
-    shop asks, ES:BX+6 the item's) and PROBE_PRICE_EAX (EAX, sign-extended, as the game reads it),
+    shop asks, ES:BX+6 the item's) and PROBE_PRICE_EAX (EAX, unsigned: a price over 32,767 isn't below 0, #1511),
     by the leader's CHA (the party member at DS:4979h, its creature record's +27h)."""
     test_xp = test_priest_thac0 = test_slots = None  # (AdndTablesTests' own)
     ITEM, CREATURES = 0x8000, 0x8100
@@ -9157,7 +9206,7 @@ class ChaPriceTests(AdndTablesTests):
         from dsloader.gamepatch import VEC_PRICE, VEC_PRICE_EAX
         for on in (False, True):
             for member, cha in ((0, 15), (1, 16), (2, 18), (3, 19), (0, 20), (2, 25), (5, 25)):
-                for value in (0, 1, 3, 10, 1000, 9999, 30000, 43500):
+                for value in (0, 1, 3, 10, 1000, 9999, 30000, 32767, 32768, 41600, 63600):
                     with self.subTest(on=on, member=member, cha=cha, value=value):
                         self.leader(member, cha, on)
                         self.mu.mem_write(self.ITEM * 16 + 0x20 + 6, struct.pack("<H", value))
@@ -9169,8 +9218,7 @@ class ChaPriceTests(AdndTablesTests):
                                                                         r.UC_X86_REG_ES)],
                                          [want, 0x1111, 0x20, 0x4444, self.ITEM])
                         self.run_vector(VEC_PRICE_EAX, 6, es=self.ITEM, ebx=0x20, ecx=0x3333, eax=0xDEADBEEF)
-                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EAX), want - 0x10000 & 0xFFFFFFFF
-                                         if want >= 0x8000 else want)
+                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EAX), want)
                         self.assertEqual(self.mu.reg_read(r.UC_X86_REG_CX), 0x3333)
 
 

@@ -4,25 +4,29 @@ import struct
 from . import game
 
 
+def spell_name(stock, n, psionic=False):
+    """What the game calls wizard or priest spell N, or psionic power N."""
+    data = stock.files["DSUN.EXE"].read_bytes()
+    header = struct.unpack_from("<H", data, 8)[0] * 16
+    ds = header + game.DGROUP * 16
+    if stock.game == "wotr":
+        rec = stock.resources.get(("DATA", n + 235 if psionic else n), b"")
+        name = rec[32:64].split(b"\0", 1)[0]
+    elif psionic:
+        name = data[ds+game.SPELL_NAMES:ds+game.SPELL_NAMES_END].split(b"\0")[n]
+    else:
+        at, = struct.unpack_from("<H", data, header + game.SPELL_INFO_OFF + (n-1) * game.SPELL_INFO_SIZE + 5)
+        name = data[ds+at:ds+at+64].split(b"\0", 1)[0]
+    return game.title(name.decode("cp437").strip()) if name else str(n)
+
+
 def choices(stock, psionic):
     wake = stock.game == "wotr"
     data = stock.files["DSUN.EXE"].read_bytes()
     header = struct.unpack_from("<H", data, 8)[0] * 16
-    ds = header + (0x47e0 if wake else game.DGROUP) * 16
 
     def word(at):
         return struct.unpack_from("<H", data, at)[0]
-
-    def label(n):
-        if wake:
-            rec = stock.resources.get(("DATA", n + 235 if psionic else n), b"")
-            name = rec[32:64].split(b"\0", 1)[0]
-        elif psionic:
-            name = data[ds+game.SPELL_NAMES:ds+game.SPELL_NAMES_END].split(b"\0")[n]
-        else:
-            at = word(header + game.SPELL_INFO_OFF + (n-1) * game.SPELL_INFO_SIZE + 5)
-            name = data[ds+at:ds+at+64].split(b"\0", 1)[0]
-        return game.title(name.decode("cp437").strip()) if name else str(n)
 
     # SL 5DAF5h / 5A7BDh use fixed rows. Wake 62294h / 5F44Ah
     # follow far pointers to lists ending in FFFFh or FFh.
@@ -46,7 +50,7 @@ def choices(stock, psionic):
                 break
             if n >= (34 if psionic else (235 if wake else 138)):
                 raise ValueError("Unrecognised NPC spell list")
-            names.append(label(n))
+            names.append(spell_name(stock, n, psionic))
         else:
             if wake:
                 raise ValueError("Unterminated NPC power list")

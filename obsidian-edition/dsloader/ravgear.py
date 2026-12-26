@@ -2,7 +2,7 @@
 the weapon specs the sequel has too few of (Daaki, 2026-11-25).
 
 The sequel has no short sword at all and no magic pick, and one magic great axe, cahulaks, staff sling
-and polearm each, found late or only as random loot (FEATURES.md's "Magic weapons for every spec" has where). Of
+and polearm each, found late or only as random loot (ITEMS-RAVAGER.md's "By weapon spec in the sequel" has where). Of
 the mod's new plain items in Shattered Lands (ITEMS.md's "new" rows) it has only an obsidian axe and an
 obsidian great axe of its own. Here:
 
@@ -37,9 +37,9 @@ teaches (DSCLOG2's NS_SCROLL).
 """
 
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
-from . import arms, dataitems, game, gff, icons, lightart, npcitems, ravitems, ravspells, ring, worldgear
+from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -169,9 +169,10 @@ MAGIC[CLOAK_OF_PROTECTION] = Gear(_mod(game.CLOAK_TYPE), npcitems.CLOAK, 2 * PRO
 ROBE, ROBE_VALUE, SL_VEILED_ROBE = "robe +3", 60000, 2582  # (icons.ICONS' Veiled Robe)
 MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"Dusk Robe", ROBE_VALUE, 3, Picture(SL_VEILED_ROBE), SEQUEL_PLAIN_CLOAK)
 # The Chitinward, the thri-kreen's own armour (the user's, 2026-11-30: a lesser set in Shattered Lands, a greater
-# in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +2, its chest of Free Action (the
-# power of the Urik team's Armor +3, 834's, whose record the three are made from), at three times the lesser's
-# price for the chest, a little over three for each limb (30,000, 20,000, 20,000; Shattered Lands' 10,000 and 6,000);
+# in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +1 (the user's, 2026-12-22; +2 up
+# to 2.21.7), its chest of Free Action (the power of the Urik team's Armor +3, 834's, whose record the three are
+# made from), 8,000 as the games' Drake Armor (+1 with a power), each limb 6,000, twice plain metal's (the user's,
+# 2026-12-22: lowered from 30,000 and 20,000);
 # the mod's types (ravager.KREEN_OWN on) and names. The greater shell is amber-bronze. The joint and
 # the cycling green pixels keep their original colours.
 KREEN_LIKE = 834
@@ -183,12 +184,26 @@ def amber_shell(rows):
     return icons.recolour(rows, CHITIN_AMBER)
 
 
-GREATER_CHITINWARD = ("chitinward chest +2", "chitinward arms +2", "chitinward legs +2")
+GREATER_CHITINWARD = ("chitinward chest +1", "chitinward arms +1", "chitinward legs +1")
 for _key, _type, _name, _pic, _value, _power in zip(
         GREATER_CHITINWARD, game.KREEN_TYPES, (worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
                                                worldgear.CHITINWARD_LEGS),
-        worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
-    MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic, amber_shell), KREEN_LIKE, _power)
+        worldgear.CHITINWARD_PICTURES, (8000, 6000, 6000), (FREE_ACTION_POWER, 0, 0)):
+    MAGIC[_key] = Gear(_mod(_type), _name, _value, 1, Picture(_pic, amber_shell), KREEN_LIKE, _power)
+# The Warden's Plate (Daaki's, 2026-12-21: scattered over the sequel): Shattered Lands' set as it is there
+# (worldgear.WARDENS_PLATE: plate +1, its types the mod's, names, prices and pictures, the objects the party transfer
+# makes for a set brought across), the chest of Resist Fire and the helm, the sequel's metal helm (its Helms' of Gaze
+# Reflection and Domination), of Cloak of Bravery.
+METAL_HELM, METAL_HELM_LIKE = 56, 837
+RESIST_FIRE_POWER, CLOAK_OF_BRAVERY_POWER = 0x8B, 0xA8  # (the sequel's Shield +1's, 835, and Jasmine's, 683)
+WARDENS_CHEST, WARDENS_ARMS, WARDENS_LEGS, WARDENS_HELM = WARDENS_PLATE = (
+    "warden's chest", "warden's arms", "warden's legs", "warden's helm")
+for _key, _type, _name, _pic, _value, _like, _power in (
+        (WARDENS_CHEST, _mod(game.PLATE_CHEST_TYPE), worldgear.WARDENS_CHEST, 2538, 36000, KREEN_LIKE, RESIST_FIRE_POWER),
+        (WARDENS_ARMS, _mod(game.PLATE_ARMS_TYPE), worldgear.WARDENS_ARMS, 2540, 27000, KREEN_LIKE, 0),
+        (WARDENS_LEGS, _mod(game.PLATE_LEGS_TYPE), worldgear.WARDENS_LEGS, 2542, 27000, KREEN_LIKE, 0),
+        (WARDENS_HELM, METAL_HELM, worldgear.WARDENS_HELM, 2544, 30000, METAL_HELM_LIKE, CLOAK_OF_BRAVERY_POWER)):
+    MAGIC[_key] = Gear(_type, _name, _value, 1, Picture(_pic), _like, _power)
 # Shadowseeker, Shattered Lands' short sword +1 of Detect Invisibility (arms.py: Kurzak's), the sequel's own party's
 # Ar'Anda's in place of the Longsword +1 the game starts her with, which her psionicist class may not use (the
 # user's, 2026-12-04; defaultparty.rav_blades): the mod's short sword type (Kurzak's, 102 in the sequel), its name,
@@ -203,6 +218,10 @@ GIVEN = (SHADOWSEEKER,)  # (the items the Loader gives in the game itself, not p
 LIGHTS = {
     "torch": Gear(_mod(game.TORCH_TYPE), b"TORCH", 1, 0, Picture(lightart.TORCH), 1610, 0),
     "hooded lantern": Gear(_mod(game.LANTERN_TYPE), worldgear.LANTERN_NAME, 10, 0, Picture(lightart.LANTERN), 1610, 0),
+    "lantern of continual light": Gear(_mod(game.LANTERN_TYPE), worldgear.LIGHT_LANTERN_NAME, 500, 0,
+                                       Picture(lightart.LIGHT_LANTERN), 1610, 0),
+    "lantern of continual darkness": Gear(_mod(game.LANTERN_TYPE), worldgear.DARK_LANTERN_NAME, 2500, 0,
+                                          Picture(lightart.DARK_LANTERN), 1610, 0),
     "eternal light coin": Gear(70, worldgear.LIGHT_COIN_NAME, 500, 0, Picture(lightart.COIN), 967, 0),
 }
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC, **LIGHTS}
@@ -234,7 +253,8 @@ OWN: Dict[str, int] = {
 # (142, the Receptionist, who sells the party its pick), Notaku (58) and Sureshot (103, Humbleton forest).
 # Torches and hooded lanterns: Notaku, the Salespersons (155, 320, 321) and the mines' shop (Daaki's 2026-12-09,
 # Combat and Tactics' moonlight and starlight); a torch on the Crypt's Urik dead (3089) and a lantern in the deepest
-# mine's crate (5164).
+# mine's crate (5164). The lanterns of Continual Light and Continual Darkness (Daaki's, 2026-12-22): the one on
+# the Crypt's Urik dead (3089), the other worn by Solurnis (436), who fights in its dark.
 # People met once: Draxans 107 and 202 (Tyr), 502 (the Pyramid), 209 (Volcano 3), the Runner (7, Yuan-ti
 # Tunnels), the silt giants' Leader (195). Bodies and
 # a crate: the dead team from Urik (3087-3089, the Crypt), a body in the Mosaic (2217), one in the Pyramid
@@ -258,8 +278,8 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # magic weapons' carriers
     202: ("short sword +2",),
     3087: ("short sword +3",),
-    5164: ("pick +2", "eternal light coin", "hooded lantern"),
-    195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION),
+    5164: ("pick +2", "eternal light coin", "hooded lantern", WARDENS_ARMS),
+    195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION, WARDENS_LEGS),
     107: ("great axe +1",),
     502: ("great axe +2",),
     7: ("cahulaks +2", "stone dagger +3"),
@@ -279,8 +299,14 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # the party kills for his piece of the tri-key (MAS 58's death trigger runs GPL 95 at 1100); the sequel has no
     # thri-kreen foe to carry it (its clue book's bestiary).
     531: GREATER_CHITINWARD,
-    436: ("wooden longsword +1",),
-    496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION),
+    # The Warden's Plate, one piece each on the walkthrough's main path, on an object the game places once and no
+    # script makes more of (a set of one): the helm on Raenika (496), the arms in the Underdark's kitchen crate
+    # (5164), the legs on Keign (195), the chest of Resist Fire on the Templar who breaks the Volcano Core's bridge
+    # (210). Not the Fire Ruby's Templar (209: GPL 21 makes up to three more of him in the Crypt) or the body by
+    # the pyramid's fire ring (3124: it lies in the volcano's first level too).
+    210: (WARDENS_CHEST,),
+    436: ("wooden longsword +1", "lantern of continual darkness"),
+    496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION, WARDENS_HELM),
     464: ("shield +3",),
     438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis", "arrow of harm"),
     3086: ("polearm +3", "ioun stone"),
@@ -292,14 +318,20 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # Alliance guard (166) or a Thief (60) the walkthrough never fights: their first placements (2026-11-29),
     # moved to the Draxans, templars and gladiators of the same weapons, and the magic Cahulaks +1 and Polearm +1 too.
     122: ("metal mace", "metal dagger"),          # a Templar in Tyr (the walkthrough's at the pyramid's grate)
-    506: ("obsidian mace", "bone dagger"),        # a Templar in the Pyramid
-    207: ("metal polearm", "polearm +1", "metal short sword"),  # a Draxan with a polearm, Tyr
-    516: ("metal cahulaks", "metal pick", "metal great axe"),   # a Gladiator with cahulaks, the Pyramid
-    203: ("obsidian cahulaks", "cahulaks +1", "bone axe"),     # a Draxan with cahulaks
-    201: ("bone helm", "bone short sword", "obsidian short sword", "bone great axe"),  # Draxans in the Crypt
+    # (each at most the weapons his two hands can hold: the spares nobody used went on 2026-12-22, Daaki's pick, some
+    # to the bare people below; the Weaponer, 153, sells every kind)
+    506: ("obsidian mace",),                      # a Templar in the Pyramid
+    207: ("polearm +1",),                         # a Draxan with a polearm, Tyr
+    516: ("metal cahulaks",),                     # a Gladiator with cahulaks, the Pyramid
+    203: ("obsidian cahulaks", "cahulaks +1"),    # a Draxan with cahulaks
+    201: ("bone helm", "obsidian short sword"),   # Draxans in the Crypt
+    # people the party fights who carried nothing, and who strike no more often with a weapon than with a fist
+    369: ("bone dagger",),       # the Pyramid garden's five defilers, with the Woman in White
+    246: ("bone short sword",),  # the thief among the guards of the mind flayers' laboratory
+    11: ("bone dagger",),        # Nnamdi, a preserver, whose figure holds one
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
-    3089: ("bone helm", "torch"),
+    3089: ("bone helm", "torch", "lantern of continual light"),
     2217: ("bone short sword",),
     3124: ("obsidian short sword",),
 }
@@ -388,6 +420,24 @@ def book_chunks(key: str, objects: gff.Chunks) -> gff.Chunks:
     return {("OJFF", b.object): objects[("OJFF", b.like)], ("RDFF", b.object): dataitems.chunk(recs, end)}
 
 
+# The gear whose picture is drawn for it (itemart; Daaki's pick, 2026-12-23): {key: (its object, the picture)}. Up to
+# 2.21.7 each showed Shattered Lands' item of its Picture, whose object a transferred party's own takes: an object
+# apart, 19950 on, so the two look different.
+ART: Dict[str, Tuple[int, str]] = {
+    "cahulaks +2": (19950, "cahulaks-plus2-obsidian"), "polearm +1": (19951, "polearm-plus1"),
+    "polearm +2": (19952, "polearm-plus2"), "pick +2": (19953, "pick-plus2"),
+    "staff sling +1": (19954, "staff-sling-plus1"), "staff sling +2": (19955, "staff-sling-plus2"),
+    ROBE: (19956, "dusk-robe"), RING_OF_PROTECTION: (19957, "protection-ring-3")}
+
+
+# What the Loader gives in the game itself (Shadowseeker: defaultparty; a new warrior's weapon and a fire cleric's mace:
+# ravfirstweapon.PLUS_ONE and ravlog.RAV_PLAIN_NEW), each with its picture where there is no Shattered Lands
+# (given_chunks): the mod's drawing for the sequel by its name, or the sequel's object that shows the like of it
+HANDED: Dict[str, Union[str, int]] = {
+    SHADOWSEEKER: "shadowseeker", "polearm +1": ART["polearm +1"][1], "staff sling +1": ART["staff sling +1"][1],
+    "short sword +1": 633, "great axe +1": 608, "pick +1": 628, "cahulaks +1": 611, "obsidian mace": 610}
+
+
 def drawn() -> List[str]:
     """The keys of the items whose pictures are drawn here, in order (their objects OWN_ICONS on)."""
     return [k for k, g in GEAR.items() if g.picture.make is not None]
@@ -399,6 +449,8 @@ def picture_object(key: str) -> int:
         return BOOKS[key].object
     if key in OWN:
         return OWN[key]
+    if key in ART:
+        return ART[key][0]
     pic = GEAR[key].picture
     if pic.make is not None:
         return OWN_ICONS + drawn().index(key)
@@ -408,17 +460,52 @@ def picture_object(key: str) -> int:
     return own
 
 
-# Earlier saves gave +2 pieces the transferred +1 object's number. Match the type and
-# enchantment as well as that number before updating a loaded item.
+# Saves before #496 gave the greater pieces, +2 then, the lesser ones' (a transferred party's) object number: the
+# plus told them apart. Match the type and the plus as well as that number before updating a loaded item.
 OLD_CHITINWARD = {(-ravitems.own_object(GEAR[k].picture.sl), GEAR[k].type): picture_object(k)
                   for k in GREATER_CHITINWARD}
+GREATER_SHELLS = {(picture_object(k), GEAR[k].type): GEAR[k].value for k in GREATER_CHITINWARD}
 
 
-def legacy_shell(item: bytes) -> Optional[int]:
-    if item[ITEM_PLUS] == 2:
-        return OLD_CHITINWARD.get((struct.unpack_from("<h", item)[0],
-                                   struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0]))
-    return None
+# The gear a saved game has on its old object: {(that, its type, its plus): its object now}. A transferred party's
+# Linebreaker is the polearm +1's type and plus as well, so the name tells them apart (mended).
+OLD_ART = {(ravitems.own_object(GEAR[k].picture.sl), GEAR[k].type, GEAR[k].plus): obj for k, (obj, _) in ART.items()}
+FINE_BOW = ravitems.own_object(itemart.FINE_BOW)  # (the Spellarcher's bow's object: ravarrows.chunks)
+
+
+def mended(item: bytes) -> Optional[Tuple[int, int, int]]:
+    """The object, plus and price a saved game's ITEM should have, if not those it has: the Chitinward's
+    (mended_shell), the drawn gear's own object (OLD_ART), the Fine Bow's and a letter's."""
+    shell = mended_shell(item)
+    if shell is not None:
+        return shell
+    from . import ravager
+    picture, = struct.unpack_from("<h", item)
+    kind, name = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0], struct.unpack_from("<H", item, ravitems.ITEM_NAME)[0]
+    plus, = struct.unpack_from("b", item, ITEM_PLUS)
+    want = OLD_ART.get((-picture, kind, plus))
+    if want is not None and name >= ravager.NAMES_GAME and kind not in (GEAR[ROBE].type, SEQUEL_RING):
+        want = None  # (Shattered Lands' Linebreaker, Thornwall, Deepbiter or Windlash, each by its name)
+    if name == ravager.FINE_BOW_NAME and -picture != FINE_BOW:
+        want = FINE_BOW
+    want = ravitems.OLD_PAPERS.get(-picture, want)
+    return None if want is None else (want, plus, struct.unpack_from("<H", item, ITEM_VALUE)[0])
+
+
+def mended_shell(item: bytes) -> Optional[Tuple[int, int, int]]:
+    """The object, plus and price a saved game's Chitinward piece ITEM should have, if not those it has: a greater one (+2
+    up to 2.21.7) +1, on its own object (before #496 the lesser one's); a lesser one, brought by a party from
+    Shattered Lands (+1 up to 2.21.7), no plus."""
+    plus, = struct.unpack_from("b", item, ITEM_PLUS)
+    if plus <= 0:
+        return None
+    at = struct.unpack_from("<h", item)[0], struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0]
+    greater = OLD_CHITINWARD.get(at)
+    if greater is not None and plus == 1:
+        return -at[0], 0, worldgear.CHITINWARD_VALUES[at[1] - _mod(game.KREEN_CHEST_TYPE)]
+    picture = greater or -at[0]
+    value = GREATER_SHELLS.get((picture, at[1]))
+    return (picture, 1, value) if plus >= 2 and value is not None else None
 
 
 def name_number(name, sequel_text: bytes) -> int:
@@ -481,13 +568,14 @@ def with_pack_items(rdff: bytes, items: Sequence[bytes]) -> bytes:
     return dataitems.chunk(recs, end)
 
 
-def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: bytes, type_table: bytes
-                   ) -> gff.Chunks:
+def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: bytes, type_table: bytes,
+                   art: bool = True) -> gff.Chunks:
     """Item KEY's picture object: its OJFF (Shattered Lands' with its picture its own number), its BMP
-    and an RDFF of ITEM (its record) and its type's (TYPE_TABLE's), as the party transfer's objects have."""
-    from . import ravager
+    and an RDFF of ITEM (its record) and its type's (TYPE_TABLE's), as the party transfer's objects have.
+    Without ART, the object an ART item had up to 2.21.7."""
     pic = GEAR[key].picture
-    obj = picture_object(key)
+    art = art and key in ART
+    obj = picture_object(key) if art or key not in ART else ravitems.own_object(pic.sl)
     oj = sl_objects.get(("OJFF", pic.sl))
     if oj is None:
         raise ValueError(f"Shattered Lands has no object {pic.sl}")
@@ -497,17 +585,49 @@ def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: b
         raise ValueError(f"Shattered Lands' object {pic.sl} has no picture")
     if pic.make is not None:
         bmp = icons.encode(pic.make(icons.decode(bmp)))
+    picture = itemart.chunk(ART[key][1], "wr") if art else ravitems.picture(bmp, sl_palette, stable)
+    return _picture_object(obj, oj, picture, item, type_table, key in LIGHTS)
+
+
+def _picture_object(obj: int, oj: bytes, picture: bytes, item: bytes, type_table: bytes, whole: bool = False) -> gff.Chunks:
+    """Object OBJ showing PICTURE: OJ (an object's OJFF) with that picture its own number, the BMP, and an RDFF of
+    ITEM's type and name (WHOLE: ITEM's record as it is) and its type's record (TYPE_TABLE's)."""
+    from . import ravager
     record = bytearray(oj)
     struct.pack_into("<H", record, ravitems.OJFF_ICON, obj)
     kind, = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)
     rdff = ravitems.item_records(obj, 0, type_table[kind * ravager.TYPE_SIZE:(kind + 1) * ravager.TYPE_SIZE], kind,
                                  struct.unpack_from("<H", item, ravitems.ITEM_NAME)[0], 0)
-    if key in LIGHTS:
+    if whole:
         recs, end = dataitems.records(rdff)
         recs[0] = recs[0]._replace(data=item)
         rdff = dataitems.chunk(recs, end)
-    return {("OJFF", obj): bytes(record), ("BMP ", obj): ravitems.picture(bmp, sl_palette, stable),
+    return {("OJFF", obj): bytes(record), ("BMP ", obj): picture,
             ("RDFF", obj): rdff}
+
+
+def given_chunks(objects: gff.Chunks, sequel_text: bytes) -> gff.Chunks:
+    """The picture objects of the items the Loader itself puts in the party's hands (HANDED), for a player without
+    Shattered Lands, whose files the other new items' pictures need: the mod's own drawing for the sequel where the item
+    has one, else the sequel's picture of a like weapon. Without them Ar'Anda's Shadowseeker and a new warrior's weapon
+    were in the hand and the weapon lines but in no box (played, 2026-12-26)."""
+    from . import ravager
+    table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
+    out: gff.Chunks = {}
+    for key, shown in HANDED.items():
+        like = GEAR[key].like if isinstance(shown, str) else shown
+        oj = objects[("OJFF", like)]
+        icon, = struct.unpack_from("<H", oj, ravitems.OJFF_ICON)
+        picture = itemart.chunk(shown, "wr") if isinstance(shown, str) else objects[("BMP ", icon)]
+        out.update(_picture_object(picture_object(key), oj, picture, item_record(key, objects, sequel_text), table))
+    return out
+
+
+def given_from_files(objects: gff.Chunks, sequel_dir: str) -> gff.Chunks:
+    """given_chunks() with the names of the sequel in SEQUEL_DIR (its RESOURCE.GFF)."""
+    from . import ravager, ravtransfer
+    with open(ravtransfer.game_file(sequel_dir, ravager.RESOURCE_FILE), "rb") as f:
+        return given_chunks(objects, gff.read_gff(f.read())[("TEXT", 1000)])
 
 
 def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequel_text: bytes,
@@ -522,11 +642,13 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     for key in GEAR:
         if key in used:
-            out.update(picture_chunks(key, sl_objects, sl_palette, stable, item_record(key, objects, sequel_text),
-                                      table))
-    # Saves before #496 gave the +2 pieces the +1's object number: copied there, so such a piece always has an
-    # object to draw (no transfer, no +1's) until RavDiceLog._mend_chitinward repoints it on load. A real
-    # transfer's +1 objects take these numbers over when ravager.objects_fixed combines the files.
+            made = sl_objects, sl_palette, stable, item_record(key, objects, sequel_text), table
+            out.update(picture_chunks(key, *made))
+            if key in ART:  # (a saved game's still has the old object until RavDiceLog._mend_items: never a hole)
+                out.update({k: v for k, v in picture_chunks(key, *made, art=False).items() if k not in out})
+    # Saves before #496 gave the greater pieces the lesser ones' object numbers: copied there, so such a piece always
+    # has an object to draw (no transfer, no lesser ones) until RavDiceLog._mend_items repoints it on load. A
+    # real transfer's lesser objects take these numbers over when ravager.objects_fixed combines the files.
     for key in GREATER_CHITINWARD:
         if key in used:
             old = ravitems.own_object(GEAR[key].picture.sl)

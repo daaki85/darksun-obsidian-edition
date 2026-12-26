@@ -611,6 +611,28 @@ class StatesTests(unittest.TestCase):
                          (c.SIZES[c.COLLAPSED].top, c.SIZES[c.COLLAPSED].height))
         self.assertEqual(c.struct.unpack_from("<H", g.mem, HDR + c.TSR_PANEL_NEW)[0], 1)
 
+    def test_the_hidden_panel_is_drawn_in_the_next_area_s_palette(self):
+        """DSCLOG puts the picture it has back on a new area's first view: it is in that area's colours by then, the
+        panel still hidden (its frame was specked with pink in Draj, 2026-12-23)."""
+        g = self.game.guest
+        g.mem[HDR + c.TSR_PANEL_SEG:HDR + c.TSR_PANEL_SEG + 2] = c.struct.pack("<H", 0x800)
+        g.mem[HDR + c.TSR_HDR_OFF:HDR + c.TSR_HDR_OFF + 2] = c.struct.pack("<H", 0)
+        g.mem[HDR + c.TSR_DAC:HDR + c.TSR_DAC + 2] = c.struct.pack("<H", 0x2000)
+        g.mem[HDR + c.TSR_FAR_SEG:HDR + c.TSR_FAR_SEG + 2] = c.struct.pack("<H", HDR // 16)  # (DAC in the far block)
+        old, new = (bytes((i * a + k * 29) % 64 for i in range(256) for k in range(3)) for a in (7, 11))
+        g.mem[HDR + 0x2000:HDR + 0x2000 + 768] = old
+        self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+        self.panel.update(self.game, HDR, False, 1, "", NAMES)
+        g.mem[HDR + c.TSR_PANEL_NEW:HDR + c.TSR_PANEL_NEW + 2] = bytes(2)
+        before = bytes(g.mem[0x8000:0x8000 + 2000])
+        self.assertTrue(self.panel.stale(new))
+        self.panel.update(self.game, HDR, False, 1, "Round 1", NAMES, area=new)
+        self.assertNotEqual(bytes(g.mem[0x8000:0x8000 + 2000]), before)
+        self.assertEqual(self.panel._ink, c.inks(new, self.panel.ink_first))
+        self.assertEqual(c.struct.unpack_from("<H", g.mem, HDR + c.TSR_PANEL_NEW)[0], 1)
+        self.assertEqual(c.struct.unpack_from("<H", g.mem, HDR + c.TSR_PANEL_ON)[0], 0)
+        self.assertFalse(self.panel.stale(new))
+
 
 
 if __name__ == "__main__":
@@ -655,7 +677,7 @@ class ArenaHeaderTests(unittest.TestCase):
         g.in_combat, g.region, g.number = (lambda: False), (lambda: region[0]), (lambda n: number[0])
         g.game_time = lambda: 3600
         seen = []
-        log._panel.update = lambda gd, hdr, on, palettes, top="", names=None, count=None, in_arena=False, dated=False: \
+        log._panel.update = lambda gd, hdr, on, palettes, top="", names=None, count=None, in_arena=False, dated=False, **kw: \
             seen.append((top, count, in_arena))
         log._update_panel(0.0)
         self.assertEqual(seen[-1], ("15 Macro, 09:00", None, False))

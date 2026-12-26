@@ -37,11 +37,12 @@ What it writes, for party member M, in the sequel's CHARSAVE.GFF under number 35
 
 import os
 import struct
-from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Tuple
 
-from . import dataitems, game, ravager
+from . import dataitems, game, icons, ownsaves, ravager
 from .gff import Chunks, GffError
 from .files import find_file
+from .savefile import in_party
 
 SL_SHEET_AGE = game.SHEET_AGE
 
@@ -87,7 +88,7 @@ ITEM_NAME_AT = 0x14  # (the sequel's item's name: ravager.item_field(SL_ITEM_NAM
 ITEM_RUNS = ((0x02, 0x02, 8), (0x0E, 0x0E, 1), (0x12, 0x10, 1), (0x13, 0x11, 1), (0x16, 0x14, 1))
 
 WIZARD_SPELLS = 69  # (SL's 0-68; its priests' after them aren't kept: a priest knows its spheres')
-DROPPED_SPELLS = (34, 42, 49, 64)  # (none in the sequel)
+DROPPED_SPELLS = (35, 42, 49, 65)  # (Monster Summoning I-III and Black Tentacles: none in the sequel)
 POWER_KEPT = 0xF8
 DISCIPLINES = ((0, 6, 1), (6, 20, 2), (20, 34, 4))  # (the powers' places of each, its PSIN bit)
 
@@ -104,6 +105,7 @@ PRIEST_SCROLL_SHIFT = 97
 SPELL_MADE = (28, 29, 30)  # (SL's Shillelagh, Flame Blade, Spiritual Hammer: left behind the Loader's way,
 # their spell over; itemwatch.SPELL_MADE)
 LEFT = 0  # (what a left item became, in Moved.items)
+NO_NUMBER = "no number left for one more changed item"  # (carried.changed: why it crossed as the plain one)
 
 # Ages (the mod's age rule, aging.py), the Loader's way: SL keeps an age at the sheet's +17h when the
 # sheet is packed (game.SHEET_AGE, game.spec_packed), the sequel at +41h (ravlog's SHEET_AGE), which
@@ -119,9 +121,9 @@ def spell_place(spell: int) -> Optional[int]:
     """The sequel's place in SPST of SL's wizard spell SPELL, or None (not carried)."""
     if spell >= WIZARD_SPELLS or spell in DROPPED_SPELLS:
         return None
-    if spell < 34 or 52 <= spell < 64:
+    if spell < 35 or 52 <= spell < 65:  # (Minor Malison and Lower Resistance are 34 and 64 in both games, #1472)
         return spell
-    if spell < 42 or 50 <= spell < 52 or spell > 64:
+    if spell < 42 or 50 <= spell < 52 or spell > 65:
         return spell - 1
     return spell - 2
 
@@ -150,6 +152,9 @@ def scroll_spell(rec: bytes) -> Optional[Tuple[int, int]]:
 # objects keep the sequel's own spell; the Loader's own objects (ravitems: the mod's items) take
 # their SL item's. The Spellarcher's arrows have their spell by their name (spellarrows.ARROWS).
 SL_ITEM_SPELL, ITEM_POWER, ITEM_SPELL_SHOWN = 0x0F, 0x10, 0x02
+# The sequel's necklaces are a stacking type (its item types' +0Bh, bit 02; SL's are not): their word
+# at +2 is how many there are, never the icon's spell. Its own plain ones hold 0.
+NECKLACE = 70
 SPELL_ALIASES = {  # (SL's name: the sequel's, where the two spell one spell apart)
     "DETECT INVISIBILITY": "DETECT INVISIBLE", "MELF'S ACID ARROW": "ACID ARROW",
     "MELF'S MINUTE METEORS": "MINUTE METEORS", "PROTECTION FROM NORMAL MISSILES": "PROTECTION FROM MISSILES",
@@ -159,6 +164,7 @@ SPELL_ALIASES = {  # (SL's name: the sequel's, where the two spell one spell apa
     "PROTECTION FROM EVIL, 10' RADIUS": "PROTECTION FROM EVIL 10", "IRONSKIN": "IRON SKIN",
     "CURE BLINDNESS OR DEAFNESS": "CURE BLINDNESS", "CAUSE BLINDNESS OR DEAFNESS": "CAUSE BLINDNESS",
     "LIFE DRAINING": "LIFE DRAIN", "MINOR GLOBE OF INVULNERABILITY": "M GLOBE OF INVULNERABILITY",
+    "MIND BAR": "PSIONIC MIND BAR", "CELL ADJUSTMENT": "CELLULAR ADJUSTMENT", "ENERGY CONTAINMENT": "ENERGY CONTROL",
 }
 
 
@@ -170,16 +176,17 @@ def spell_map(sl_resources: Chunks, sequel_names: List[str]) -> Dict[int, int]:
         if kind != "SPIN" or number < 1:
             continue
         name = text.split(b":", 1)[0].decode("latin1").strip().upper()
-        spell = ours.get(SPELL_ALIASES.get(name, name))
+        # (a wizard spell by its place: some names, as Dispel Magic, are a priest's or a psionicist's too)
+        spell = ours.get(SPELL_ALIASES.get(name, name)) if number > WIZARD_SPELLS else spell_place(number - 1)
         if spell is not None:
             out[number - 1] = spell
     return out
 
 
 def is_own(obj: int) -> bool:
-    """One of the Loader's own objects (ravitems: OWN_HIGH on, below SL_HIGH)."""
-    from .ravitems import OWN_HIGH, SL_HIGH
-    return OWN_HIGH <= obj < SL_HIGH
+    """One of the Loader's own objects (ravitems: OWN_HIGH on, below SL_HIGH, the letters', the fruit's and KNOWN's)."""
+    from .ravitems import FRUIT, KNOWN, OWN_HIGH, PAPERS, SL_HIGH
+    return OWN_HIGH <= obj < SL_HIGH or obj in PAPERS.values() or obj in FRUIT.values() or obj in KNOWN.values()
 
 
 # Shattered Lands' item powers that raise an ability score (STR, DEX, CON, INT, WIS, CHA by the item's +0Eh:
@@ -187,26 +194,49 @@ def is_own(obj: int) -> bool:
 # same by the same +0Eh, read by its ability routine (628h:39h; ravager's held_scores): SL's 250-255, the
 # sequel's 140h-145h.
 SL_SCORE_POWERS, WOTR_SCORE_POWER = range(250, 256), 0x140
+SL_PSIONIC_RESTORE, WOTR_PSIONIC_RESTORE = 249, 0x146  # (the Lemon's, a power that is no spell in either game)
 # SSI's pairs (ITEMS.BIN) that lose an item's power: the Helm of Might (STR +1) given the sequel's plain Helm +1
 # (831) and the Belt of Might (STR at least 24) a leather chest piece (810). The Loader's transfer gives them
 # the sequel's Helm +1 of STR +1 (844, its plus the save's: none) and its Belt of STR 24 (836), the save's +0Eh
 # kept (ITEM_RUNS), as Shattered Lands has them (the user's, 2026-11-28: both games alike).
 # ITEMS.BIN gives the Helm of Contemplation (its power 7, its type a helm) a Brigandine Armor chest piece (811): the
-# sequel's Helm of the same power is 837.
-PAIR_FIXES = {1519: 844, 30017: 836, 30019: 837}
+# sequel's Helm of the same power is 837. And the pairs that aren't the item (2026-12-24): the plain Shield an Armor of
+# Resist Cold (833: the sequel's Shield is 840), the brigandine leg piece a Chest (2210: 821), Tanelyv's arm piece
+# leg armour and the leg piece arm armour (824 and 819, here the other way round), Koeatl's Cloak a Robe (1612: the
+# Cloak 1615, see PAIR_DROPS), the Silk Armor bone brigandine, which fewer classes wear (811: 810, of its AC and
+# classes).
+# The Loader's plain stone pick is the sequel's, as ITEMS.BIN has the game's own picks (1381, 1382).
+PAIR_FIXES = {1020: 840, 1064: 821, 1362: 819, 1363: 824, 1519: 844, 1600: 1615, 2008: 810, 30017: 836, 30019: 837,
+              icons.STONE_PICK: 628}
 # SSI's pairs the Loader makes an object of its own for instead (as for an item the sequel lacks), so the item
 # keeps its own picture and shine (2026-11-29): Soulcrusher, which ITEMS.BIN gives the sequel's Axe +1, as it
-# does Shattered Lands' Axe +1 (one picture can't shine in both their colours); and see loader_pairs.
-PAIR_DROPS = frozenset((1607,))
+# does Shattered Lands' Axe +1 (one picture can't shine in both their colours); Koeatl's Cloak and Tanelyv's chest
+# piece (AC 4, SSI's pair a plain Chain Armor of AC 2; ravitems.SL_WORN_TYPES), their names too; and see loader_pairs.
+PICTURE_DROPS = frozenset((1600, 1607, 2004))
+# And those that turn the item into something else (Daaki's, 2026-12-24: the Light of Dawn, a ring, was a wizard's Rod):
+# Dagolar's Wand a thrown Chatchka of Focus Heat, the Cahulaks +1 of Cause Light Wounds ones of Poison, the Chatkcha
+# +1 of Produce Fire one of no power, the hearts, the pendant's kind, worn nowhere, the Shovel a stone Pick, the Ropes
+# a Grappling hook, Seeker a plain Bow; the rest of the named items their kind with its name lost ("Ring", "Gem").
+FRUIT_PAIRS = frozenset(range(31017, 31031))  # (all "Fruit", the Lime, the Banana and one bunch of Grapes of another spell)
+PAIR_DROPS = PICTURE_DROPS | FRUIT_PAIRS | {
+    1081, 1380, 1601, 1602, 1603, 1604, 1605, 1606, 2646,  # Mirlon's Gem, the Shovel, the Dreaming Eye, Serpent Ring,
+    #   Degula's Tear, Seeker, Talisman Venom, Dapartea's Helm, the Chatkcha +1
+    30003, 30004, 30006, 30007, 30008, 30018, 30020, 30021, 30022,  # the Cahulaks +1, Balk's Staff, Blackmace, Phrain's
+    #   Bow, the Light of Dawn, Silver Necklace, Chameleon Gloves, Quicksilver Glove, Living Cloak
+    30030, 30031, 30035, 30044, 30050, 30052,  # Tynan's Heart, Tristram-heart, Golden Pendant, Parting Staff, A'poss's
+    #   Heart, Golden Torque
+    30106, 30121, 31006}  # the Ropes, Dagolar's Wand
 
 
 def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
     """The sequel's power (a spell one past its number; 0: none) for SL's item REC: its +0Fh, or a spell
-    arrow's by its name; an ability score's the sequel's own (SL_SCORE_POWERS); 0 for a spell the sequel
+    arrow's by its name; an ability score's and the Lemon's the sequel's own (SL_SCORE_POWERS); 0 for a spell the sequel
     lacks."""
     from .spellarrows import ARROWS
     if rec[SL_ITEM_SPELL] in SL_SCORE_POWERS:
         return WOTR_SCORE_POWER + rec[SL_ITEM_SPELL] - SL_SCORE_POWERS[0]
+    if rec[SL_ITEM_SPELL] == SL_PSIONIC_RESTORE:
+        return WOTR_PSIONIC_RESTORE
     spell = rec[SL_ITEM_SPELL] - 1
     if spell < 0:
         name, = struct.unpack_from("<H", rec, SL_ITEM_NAME)  # (SL's own offset: the sequel's layout rebinds game.ITEM_NAME, #756)
@@ -218,12 +248,15 @@ def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
 # power names TOME_SPELL, one of the sequel's unused monster spells (Mons317: 269-319 the scroll routine
 # answers CANNOT LEARN FROM THIS ITEM, 99B6Eh; below 320h-327h, which a readied item's routine treats
 # apart), so that DSCLOG2's TOME (site 48) knows it when its box's icon is clicked: +1 WIS
-WOTR_TOME_SPELL = 317
+# or to its like for the Manual of Quickness in Action, +1 DEX.
+WOTR_TOME_SPELL, WOTR_MANUAL_SPELL = 317, 316
 
 
-def is_tome(rec: bytes) -> bool:
+def book_spell(rec: bytes) -> Optional[int]:
+    """The sequel's spell of the tome or the manual (WOTR_TOME_SPELL, WOTR_MANUAL_SPELL), None of any other item."""
     from . import tome
-    return tome.is_tome(rec)
+    return WOTR_TOME_SPELL if tome.is_book(rec, tome.TOME) else WOTR_MANUAL_SPELL if tome.is_book(rec, tome.MANUAL) \
+        else None
 
 
 class Sequel(NamedTuple):
@@ -320,6 +353,7 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
     counterpart, or the money bag when there is none or the counterpart has no record (ITEMS.BIN
     pairs a few SL objects with sequel objects that are only a picture, as 1572 with 2228:
     CHARTRAN gives those the money bag too)."""
+    from . import greyscale, worldgear
     spell = None
     if sequel.loader and is_scroll(rec):
         spell = scroll_spell(rec)
@@ -330,6 +364,10 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
             new = sequel.scrolls.get(spell, sequel.scrolls.get((spell[0], 0), MONEY_BAG))
     else:
         new = sequel.counterparts.get(sl_object(rec), MONEY_BAG)
+    if sequel.loader and greyscale.is_plain(rec):  # (a save from before 2.22.0, not opened in the game since
+        rec = greyscale.plus2(rec)  # (worldgear.mend_items): its Grey's Scale +2 as Shattered Lands has it now, #1254)
+    elif sequel.loader and worldgear.is_old_chitinward(rec):  # (... and its Chitinward plain)
+        rec = worldgear.plain_chitinward(rec)
     if ("RDFF", new) not in sequel.objects:
         new, spell = MONEY_BAG, None
     out = bytearray(sequel.record(new))
@@ -340,9 +378,9 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         out[:] = named(bytes(out))
     if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] == ravager.SL_FINE_BOW_NAME:  # (the Spellarcher's Fine
         struct.pack_into("<H", out, ITEM_NAME_AT, ravager.FINE_BOW_NAME)  # Bow: the sequel's bow, its name kept)
-    if is_tome(rec) and is_own(new):
-        struct.pack_into("<H", out, ITEM_POWER, WOTR_TOME_SPELL + 1)
-        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, WOTR_TOME_SPELL + 1)
+    if book_spell(rec) and is_own(new):
+        struct.pack_into("<H", out, ITEM_POWER, book_spell(rec) + 1)
+        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, book_spell(rec) + 1)
     elif spell is not None:
         out[SCROLL_USES] = sequel.record(new)[SCROLL_USES]
         struct.pack_into("<H", out, SCROLL_SPELL, spell[1])
@@ -351,8 +389,11 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         power = item_spell(rec, sequel.spells)
         struct.pack_into("<H", out, ITEM_POWER, power)
         from .spellarrows import ARROW_NAMES
-        if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] not in ARROW_NAMES:  # (spell arrows keep their count there)
+        # (where Shattered Lands' item has no power it has its count there, arrows' a stack's, spell arrows' too)
+        if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] not in ARROW_NAMES and rec[SL_ITEM_SPELL]:
             struct.pack_into("<H", out, ITEM_SPELL_SHOWN, power)
+    if sequel.loader and struct.unpack_from("<H", out, SL_TYPE)[0] == NECKLACE:
+        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, 0)  # (a spell there: that many necklaces, each at its price)
     return bytes(out), new
 
 
@@ -417,6 +458,8 @@ def _chunk(save: Chunks, number: int) -> bytes:
         raise GffError(f"the save has no SAVE {number} chunk") from None
 
 
+# The story so far, the Loader's way too: the save's flags and numbers in each member's place (carried.py)
+STORY_CHUNK = "TALE"
 # The party's ceramic pieces, the Loader's way: each member's share in its roster place's CERA chunk, its
 # amount and its name (as the sequel's creature has it), for the dice log to pay once the member is in a
 # new game's party (ravlog's _ceramics_pass, which matches by name: the roster keeps no other mark)
@@ -502,12 +545,12 @@ def aged(cre: bytes, sh: bytes, name: str, years: int) -> Tuple[bytes, bytes, st
 
 
 def party_names(save: Chunks) -> Dict[int, bytes]:
-    """The save's party members (their places 0-3) and names."""
+    """The save's party members (their places 0-3) and names; not one dropped from the party (savefile.in_party)."""
     creatures = _chunk(save, CREATURES)
     out = {}
     for m in range(PARTY):
         rec = creatures[m * SL_CREATURE:(m + 1) * SL_CREATURE]
-        if len(rec) == SL_CREATURE and rec[SL_NAME]:
+        if len(rec) == SL_CREATURE and rec[SL_NAME] and in_party(save, m):
             out[m] = rec[SL_NAME:SL_CREATURE].split(b"\0")[0][:NAME_LENGTH]
     return out
 
@@ -564,15 +607,15 @@ def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] =
     and what moved: each member and its items, SL's object and the sequel's. PLACE_OF: each member's
     place (places), else CHARTRAN's (35 - M). The Loader's way (SEQUEL.loader) the age comes across,
     each member YEARS older (gap_years; none without)."""
+    from . import carried
     creatures, sheets, items, lists = (_chunk(save, n) for n in (CREATURES, SHEETS, ITEMS, LISTS))
     spells, powers = _chunk(save, SPELLS), _chunk(save, POWERS)
     out: Dict[Tuple[str, int], bytes] = {}
     moved: List[Moved] = []
-    shares = ceramic_shares(party_money(save), sorted(party_names(save))) if sequel.loader else {}
-    for m in range(PARTY):
+    party = sorted(party_names(save))
+    shares = ceramic_shares(party_money(save), party) if sequel.loader else {}
+    for m in party:
         rec = creatures[m * SL_CREATURE:(m + 1) * SL_CREATURE]
-        if len(rec) < SL_CREATURE or not rec[SL_NAME]:
-            continue
         index, = struct.unpack_from("<H", rec, SL_SHEET_INDEX)
         sh = sheets[index * SL_SHEET:(index + 1) * SL_SHEET]
         if len(sh) < SL_SHEET:
@@ -636,6 +679,7 @@ def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] =
         out[("PSST", cid)], out[("PSIN", cid)] = powers_known(powers[m * SL_POWERS:(m + 1) * SL_POWERS])
         was, now = struct.unpack_from("<I", sh, 0)[0], struct.unpack_from("<I", wsh, 0)[0]
         if sequel.loader:  # (none still makes the chunk: a place taken again leaves no older share behind)
+            out[(STORY_CHUNK, cid)] = carried.story(save)
             out[(CERAMICS_CHUNK, cid)] = ceramics_record(shares.get(m, 0), cre[CREATURE_NAME:CREATURE_NAME + NAME_LENGTH].split(b"\0")[0])
         moved.append(Moved(m, rec[SL_NAME:SL_CREATURE].split(b"\0")[0].decode("latin1"), log, cid, age, named,
                            (was, now) if now < was else None, shares.get(m, 0)))
@@ -659,6 +703,12 @@ def game_file(folder: str, name: str) -> str:
     return find_file(folder, name) or os.path.join(folder, name)
 
 
+def roster_file(folder: str) -> str:
+    """The roster of the sequel in FOLDER: the one in the saves' own folder when they have one (ownsaves,
+    the game folder's copied there first), else the game folder's."""
+    return game_file(ownsaves.bring(folder), ROSTER)
+
+
 def load_sequel(folder: str) -> Sequel:
     """ITEMS.BIN and OBJEX.GFF from the player's Wake of the Ravager folder."""
     from .gff import read_gff
@@ -669,6 +719,23 @@ def load_sequel(folder: str) -> Sequel:
     from . import ravager
     objects.update(ravager.retyped_objects(objects))  # (as the Loader's copy has them: Dragonsbane metal)
     return Sequel(pairs, objects)
+
+
+def own_picks(items: bytes) -> bytes:
+    """A save's ITEMS with the Loader's stone picks of up to 2.21.7, which had the Broken Weapon's object, given
+    their own (as icons.repaint does in the game): one object can't become both in the sequel."""
+    out = bytearray(items)
+    for at in range(0, len(items) - SL_ITEM + 1, SL_ITEM):
+        if icons.is_loader_pick(items[at:at + SL_ITEM]):
+            struct.pack_into("<h", out, at, -icons.STONE_PICK)
+    return bytes(out)
+
+
+def carried_places(save: Chunks, sequel: Sequel) -> set:
+    """The places in the save's items (SAVE 7) of those the party's members carry, in bags too."""
+    out, _ = roster(save, sequel)
+    return {r.number for (kind, _), chunk in out.items() if kind == "CHAR"
+            for r in dataitems.records(chunk)[0] if r.kind == dataitems.ITEM and r.level in (dataitems.FIRST, dataitems.NEXT)}
 
 
 def lacking(save: Chunks, sequel: Sequel) -> Dict[int, bytes]:
@@ -712,9 +779,10 @@ def weapon_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: byt
     return out
 
 
-def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: bytes) -> Tuple[Dict[int, int], Dict[int, int]]:
+def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: bytes,
+                 drops: FrozenSet[int] = PAIR_DROPS) -> Tuple[Dict[int, int], Dict[int, int]]:
     """The pairs the transfer gives: SEQUEL's weapon_pairs and PAIR_FIXES, but those it makes its own object for:
-    PAIR_DROPS, and a Shattered Lands magic item whose sequel object is plain (no plus, no power: SL's Bow +2
+    DROPS, and a Shattered Lands magic item whose sequel object is plain (no plus, no power: SL's Bow +2
     a plain Bow, Tanelyv's arm and leg pieces plain Chain Armor, the Silk Armor +2 a plain Brigandine Armor),
     so the item crosses in its own picture, shining as it does in Shattered Lands (the user's: the same
     item glows alike in both games, 2026-11-29). And all of them, the dropped too, for the made items'
@@ -725,18 +793,59 @@ def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: byt
     pairs = {}
     for sl, w in typed.items():
         a, b = ravitems._first_record(sl_objects, sl), ravitems._first_record(sequel.objects, w)
-        if sl in PAIR_DROPS or (a is not None and b is not None and ravitems.sl_magic(a)
+        if sl in drops or (a is not None and b is not None and ravitems.sl_magic(a)
                                 and not ravitems.sequel_magic(b)):
             continue
         pairs[sl] = w
     return pairs, typed
 
 
+def made_objects(sl_dir: str, dos_dir: str) -> Chunks:
+    """Shattered Lands' objects as a start of it makes them, all the Loader's items switched on and the new
+    areas' with them, made from the game in SL_DIR in a folder of their own: for a party that carries one
+    DOS_DIR's copy hasn't, as a Loader that hasn't started Shattered Lands yet (#1470) or has the new items
+    off. What can't be made is left out."""
+    import shutil
+    import tempfile
+    from . import areanumbers, areas, icons, itemtables, kalzith, kraxis, launch
+    from .gff import read_gff
+    left_out = list(areas.LEFT_OUT)
+    objects, scripts = game_file(sl_dir, icons.OBJECTS_FILE), game_file(sl_dir, kalzith.SCRIPTS_FILE)
+    with tempfile.TemporaryDirectory(prefix="dsun-transfer-") as made:
+        dest = os.path.join(made, icons.OBJECTS_FILE)
+        try:
+            pair = kraxis.prepare(objects, scripts)
+            icons.write_objects(objects, dest, launch.content({}), commander=pair[0] if pair else None)
+            itemtables.write(scripts, os.path.join(made, kalzith.SCRIPTS_FILE))
+            for kept in (areanumbers.own_file(dos_dir, "sl"), os.path.join(dos_dir, "sl-area-items.json")):
+                if os.path.exists(kept):  # (the numbers the player's own maps' items were given)
+                    shutil.copy(kept, made)
+            areas.install(sl_dir, made, "sl")
+        except areas.ERRORS:
+            pass
+        finally:
+            areas.LEFT_OUT[:] = left_out  # (a start's own list)
+        if not os.path.exists(dest):
+            return {}
+        with open(dest, "rb") as f:
+            return read_gff(f.read())
+
+
+def _font(resources: Chunks):
+    """The game's font for its names' widths, None if RESOURCE.GFF has none that is whole."""
+    from . import art
+    try:
+        font = art.Font(resources[("FONT", art.FONT_ID)])
+        return font if font.whole() else None
+    except (KeyError, IndexError, struct.error):
+        return None
+
+
 def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: str) -> Tuple[Sequel, List[Tuple[int, str]]]:
     """SEQUEL with the Loader's objects for the party's items it lacks (ravitems), made from the
     Shattered Lands in SL_DIR and the sequel in FOLDER, and kept in DOS_DIR's ADDED_FILE with the earlier
     transfers' (their keepsakes' names too); and the items that couldn't be made, with why."""
-    from . import art, icons, ravager, ravitems
+    from . import art, carried, icons, ravager, ravitems
     from .gff import read_gff, write_atomic
     from . import ravlog
     sequel = sequel._replace(scrolls=scroll_objects(sequel))
@@ -755,44 +864,60 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     loader_copy = os.path.join(dos_dir, icons.OBJECTS_FILE)  # (the Loader's copy for Shattered Lands:
     if os.path.exists(loader_copy):  # its own objects too, Kalzith's scrolls, the tome, the new items)
         sl_objects.update(read(loader_copy))
+    from . import greyscale  # (Grey's Scale +2 with or without that copy: its arms its own type, not the sequel's
+    sl_objects.update(greyscale.object_chunks(sl_objects, {}))  # chain arm armour, loader_pairs, #1254)
     gpl = read(game_file(sl_dir, "GPLDATA.GFF"))
     sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
     table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
     pairs, typed = loader_pairs(sequel, sl_objects, sl_table, table)
     sequel = sequel._replace(counterparts=pairs)
-    need = lacking(save, sequel)
+    from . import areaitems  # (the Grey Isles layouts' own types and names, which the game's tables lack)
+    made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
     kept = ravager.read_added(dos_dir, strict=True)  # (an unreadable one stops the transfer: rewritten, it would lose
     #   the items of every earlier transfer)
+    sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
+    book = [n for n in kept.get(ravitems.CHANGED_CHUNK, b"").split(b"\n") if n]
+    lost: List[int] = []
+    save[("SAVE", ITEMS)] = carried.changed(_chunk(save, ITEMS), carried_places(save, sequel), sl_objects,
+                                            ravitems.Names(sl_names, b"", area=area_names), book, lost)
+    need = lacking(save, sequel)
+    if any(("OJFF", obj) not in sl_objects for obj in need):
+        sl_objects = {**made_objects(sl_dir, dos_dir), **sl_objects}
+        made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
+    types = ravitems.type_map(typed, sl_objects, sequel.objects)
+    area = ravitems.area_types(made, types, sl_table, table, area_names)
     names_text = kept.get(ravitems.NAMES_CHUNK, b"")
     # (an earlier transfer's object is used again only whole, its object, item record and picture: one
     # with a chunk missing is made anew, or the item would become a money bag or lose its picture, #995;
     # a stale one is made anew too)
     old_pairs = {sl: ravitems.own_object(sl) for sl, rec in need.items()
                  if all((kind, ravitems.own_object(sl) or -1) in kept for kind in ravitems.OBJECT_KINDS)
-                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table)}
+                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table, area, area_names,
+                                        types)}
     need = {sl: rec for sl, rec in need.items() if sl not in old_pairs}
     failed: List[Tuple[int, str]] = []
     pairs = dict(old_pairs)
     added = {k: v for k, v in kept.items() if k[0] in ravitems.OBJECT_KINDS}
     if need:
-        sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
         sl_palette = next(art.palette_colours(v) for k, v in sorted(gpl.items()) if k[0] == "PAL " and len(v) >= 768)
         resources = read(game_file(folder, ravager.RESOURCE_FILE))
         regions = ravitems.region_palettes(folder)
         names = ravitems.Names(sl_names, resources[("TEXT", 1000)],
-                               [n for n in names_text.split(b"\n") if n])
-        types = ravitems.type_map(typed, sl_objects, sequel.objects)
+                               [n for n in names_text.split(b"\n") if n], area_names, _font(resources))
         numbers = [r.number for k, v in added.items() if k[0] == "RDFF" for r in dataitems.records(v)[0]]
         new_pairs, chunks, failed = ravitems.make(need, sl_objects, sequel.objects, types, names, sl_palette,
                                                   ravitems.stable_colours(resources, regions), table,
-                                                  max(numbers + [ravitems.ITEM_NUMBER_FIRST - 1]) + 1, sl_table)
+                                                  max(numbers + [ravitems.ITEM_NUMBER_FIRST - 1]) + 1, sl_table, area)
         pairs.update(new_pairs)
         added.update(chunks)
         out = dict(added)
         out[ravitems.NAMES_CHUNK] = b"".join(n + b"\n" for n in names.kept)
+        if book:
+            out[ravitems.CHANGED_CHUNK] = b"".join(n + b"\n" for n in book)
         write_atomic(os.path.join(dos_dir, ravitems.ADDED_FILE), _gff_file(out))
     objects = dict(sequel.objects)
     objects.update(added)
+    failed += [(obj, NO_NUMBER) for obj in dict.fromkeys(lost)]
     return sequel._replace(counterparts={**sequel.counterparts, **pairs}, objects=objects), failed
 
 
@@ -821,7 +946,7 @@ def same_named_in(save_path: str, folder: str) -> List[Tuple[str, int]]:
     from .gff import read_gff
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
-    with open(game_file(folder, ROSTER), "rb") as f:
+    with open(roster_file(folder), "rb") as f:
         current = read_gff(f.read())
     names = party_names(save)
     return [(names[m].decode("latin1"), p - ROSTER_PLACES[0] + 1)
@@ -865,7 +990,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
     sequel = load_sequel(folder)
-    path = game_file(folder, ROSTER)
+    path = roster_file(folder)
     with open(path, "rb") as f:
         data = f.read()
     current = read_gff(data)  # (a roster the game can read, before anything is written)
@@ -876,6 +1001,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     if sl_dir and dos_dir:
         import random
         place_of = places(save, current, replace)
+        save[("SAVE", ITEMS)] = own_picks(_chunk(save, ITEMS))
         sequel, failed = with_added(save, sequel, sl_dir, folder, dos_dir)
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
@@ -888,13 +1014,12 @@ def report(moved: List[Moved], months: Optional[int] = None) -> str:
     """Who went across and what each item became, a line each (MONTHS: the gap between the games)."""
     lines = [f"{months} months have passed since Shattered Lands."] if months else []
     for m in moved:
-        from .ravitems import OWN_HIGH
         bags = sum(1 for _, new in m.items if new == MONEY_BAG)
-        own = sum(1 for _, new in m.items if new >= OWN_HIGH and new < 30000)
+        own = sum(1 for _, new in m.items if is_own(new))
         lines.append(f"{m.name} (roster place {m.place - ROSTER_PLACES[0] + 1}): {len(m.items)} items, {bags} of them a money bag"
                      + (f", {own} the Loader's own" if own else "") + (f"; {m.ceramics} ceramic pieces" if m.ceramics else "") + (f"; age: {m.age}" if m.age else ""))
         for old, new in m.items:
-            note = (" (a money bag)" if new == MONEY_BAG else " (the Loader's)" if OWN_HIGH <= new < 30000
+            note = (" (a money bag)" if new == MONEY_BAG else " (the Loader's)" if is_own(new)
                     else " (left behind: a spell made it)" if new == LEFT else "")
             lines.append(f"  object {old} -> {new}{note}")
     return "\n".join(lines)
@@ -905,7 +1030,6 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
     """The report the Loader shows after a transfer: the months, each member's roster place and age,
     and its items by name, what came across as the sequel's own, as the Loader's, left behind or a
     money bag (ITEM_NAME: an SL name entry's text)."""
-    from .ravitems import OWN_HIGH
     lines = [f"{months} months have passed since Shattered Lands." if months else "",
              "Start Wake of the Ravager from the Loader: the items made for it are in the Loader's copy of "
              "its files, and the Loader's character sheets are bigger than the game's (they keep the weapon "
@@ -929,7 +1053,9 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
             name = item_name((m.named or {}).get(old, 0)) or f"object {old}"
             kind = ("left behind (a spell made it, and the spell is over)" if new == LEFT
                     else f"a money bag ({why.get(old, 'no object for it')})" if new == MONEY_BAG
-                    else "made for the sequel by the Loader" if OWN_HIGH <= new < 30000
+                    else f"made for the sequel by the Loader, under a plain name ({why[old]})" if is_own(new) and old in why
+                    else "made for the sequel by the Loader" if is_own(new)
+                    else f"the sequel's own, a changed one as the plain one ({why[old]})" if old in why
                     else "the sequel's own")
             kinds.setdefault(kind, []).append(name)
         for kind, names in kinds.items():
@@ -951,7 +1077,9 @@ def transfer(save_path: str, folder: str, sl_dir: str, dos_dir: str, rng=None, r
     rng = rng or random.Random()
     with open(game_file(sl_dir, "GPLDATA.GFF"), "rb") as f:
         gpl = read_gff(f.read())
-    names = ravitems.Names(next(v for k, v in sorted(gpl.items()) if k[0] == "NAME"), b"")
+    from . import areaitems
+    names = ravitems.Names(next(v for k, v in sorted(gpl.items()) if k[0] == "NAME"), b"",
+                           area=areaitems.sl_made(dos_dir, {}, b"")[1])  # (the report's names of the Isles' items)
     months = roll_gap(rng)
     moved, failed = take_party(save_path, folder, sl_dir, dos_dir, months, rng, replace)
     return player_report(moved, months, failed, lambda e: names.sl_name(e).decode("latin1"))
@@ -965,4 +1093,4 @@ if __name__ == "__main__":
     moved, failed = take_party(*sys.argv[1:5], months=gap)
     print(report(moved, gap))
     for obj, why in failed:
-        print(f"object {obj} couldn't be made: {why}")
+        print(f"object {obj}: {why}")

@@ -106,6 +106,20 @@ them; hence the test builds with a branch forced.
 2026-11-05: eleven scripts in the built copy didn't decode, and a later change gave up on one;
 every script in the built copy should decode.
 
+## Jumps to an area for a test
+
+- Until 2026-12-21 a jump to another area went through a talk: a 5Eh move written into Kalzith's talk
+  (`kalprobe.py`, GPL 218) or the sequel's (`ravprobe.py`, `ravjump.py`), then a click on the pens' defiler
+  or Reyhan and Space at the region's picture. Every Grey Isles check started that way.
+- 2026-12-21 ([log](logs/2026-12-21-start-here.md)): `startat.py` replaced it. Found on the way: a walk
+  trigger fires only on a step into its box from outside (standing in it, or stepping inside it, does
+  nothing), so the tool puts a 1x1 box on each square round the leader; a 3x3 box round him in the busy pens
+  was set off by a passer-by. The game keeps a script it has run, so a second jump through the same number
+  went back to the first place: 64 numbers in turn. The flaky "BAD GPL EXIT" (and once "Memory is running
+  low: 0 KB" and a crash) at kalprobe jumps came from rewriting the whole GPLDATA.GFF while the game read it;
+  writing the bytes in place ended it. The game reads the GFF's index only at start, so new script numbers
+  are added by the start scripts.
+
 ## The pointer
 
 - **A click that moved nothing while another window was up** (2026-11-16): with a tkinter window
@@ -170,6 +184,12 @@ The kit has driven Dark Sun Recompiled since 2026-11-01.
   out of the window, scrolled Tyr's map away both times.
 
 ## Builds and tests
+
+- 2026-12-21 ([party skin](logs/2026-12-21-skin.md)). With a window test
+  running on the same display, the Roost load stayed at the slot menu.
+  The helper check could pass there too. Check the room in the grab.
+  A live save load during the disposable-install test changed the files
+  being compared. Run them separately.
 
 - 2026-11-08: a failing tests/test_dsclog.py ran over 20 minutes for 323 tests that took 7 s
   passing (each failing emulation runs to its count): a test run that drags means failures.
@@ -875,6 +895,9 @@ recipe there states how things work today.
 
 ## From the guide: Controls
 
+- The game menu (2026-12-25, [log](logs/2026-12-25-esc-menu-and-stone.md)): until that day Tab opened it and Escape with
+  nothing open asked EXIT: SAVE GAME?. Older logs click on the game's own smaller menu: the disk (saves) at (141, 100),
+  the sliders (options) at (160, 99), the sequel's (158, 100), and the maze (area map) at (184, 100).
 - The overhead map's O (2026-12-01): the game's own O opened the overhead map and couldn't shut it; since
   that day O does nothing on the map under the Loader, and M opens and shuts it in both games.
 - The squares in reach: since 2026-11-29 a settings.json without `squares_shown` means hidden (they stay
@@ -887,11 +910,37 @@ recipe there states how things work today.
 
 ## From the guide: Walking, the view and doors
 
+- [2026-12-21](logs/2026-12-21-isles-landing.md). A tunnel entrance
+  placed last in the draw list was outside the visible scan even with
+  the party directly below it. Restoring the y sort made it visible.
+
+- [2026-12-20, pack kanks](logs/2026-12-20-isles-rewards.md).
+  A 31h at the end of the arrival call stopped MAS 19 before it
+  registered the east exit. Use 19h to return from a 14h call.
+  The party could then reach the Cliff on either roll.
+
+- [2026-12-20, the lamp row](logs/2026-12-20-isles-messages.md).
+  Walking sideways from (14,87) to (13,87) in the Collapsed Tunnel
+  repeated the night message. Guarding the row until the party leaves
+  fixed the lamps, the cave-in sign and the Far Sands stones.
+
+- [2026-12-20, the shore](logs/2026-12-20-isles-tunnel.md). A test
+  which filled a roaming registration with bare 61h bytes stopped the
+  area's master with BAD GPL EXIT. Jump over the registration to hold
+  a speaker. The filler bytes belong after the jump.
+
 - 2026-12-17. In the [borrowed art tests](logs/2026-12-17-area-imports.md) a tile
   assigned number zero decoded in the editor but appeared black in Tyr. Both engines drew
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-20. The [area 68 check](logs/2026-12-20-wake-ground.md) showed
+  black ground at MAP zero. Three zero-bit PLAN objects left a solid tile unchanged.
+- 2026-12-20. The [party weapons check](logs/2026-12-20-party-weapons.md)
+  found that outfitlive.py looked up Lex as an elf. Using layer 307 gave his
+  Fighter/Preserver outfit and both pictures matched with his shield off and on.
+  The Tyr javelin hit next to Gerakis. The live pictures matched even when
+  the other combatants hid the weapon.
 - 2026-12-19. In the [NPC equipment check](logs/2026-12-19-npc-gear.md)
   the full first wave killed the test party before Kraxis could swing.
   Keeping just one guard with him let the log show all three attacks.
@@ -961,7 +1010,8 @@ recipe there states how things work today.
   kinds came in: three rows from (72,46), the cahulaks (245,78), the bow (105,112).
 - The rules always on: since 2026-11-18 (`game.ALWAYS_ON`, logs/2026-11-18-fewer-switches.md) the Loader
   drops their keys as it reads settings.json, and since 2026-11-19 (logs/2026-11-19-free-dsclog-room.md)
-  DSCLOG no longer reads their bits (`held_hit` among them), so clearing one in memory changes nothing;
+  DSCLOG no longer reads their bits (`held_hit` among them), so clearing one in memory changes nothing
+  (but the saves at a level up, `ruleshi` 8, are read again since 2026-11-26);
   origin's build from before 2026-11-19 is the one that still has the game's own way.
 
 ## From the guide: Fights

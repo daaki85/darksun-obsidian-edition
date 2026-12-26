@@ -19,18 +19,20 @@ NAMES: Dict[str, str] = {
     "Air Elemental": "L", "Earth Elemental": "L", "Water Elemental": "L", "Fire Elemental": "L",
     "Lesser Air Eleme": "M", "Lesser Water Ele": "M", "Lsr Earth Elem": "M", "Lsr Fire Elem": "M",
     "Djinn": "L", "Red Slaad": "L", "Blue Slaad": "L", "Vrock": "L", "Babau": "M", "Psurlon": "L",
-    "Psurlon Adept": "L", "Slig": "M", "Dust Devil": "M", "Insect Swarm": "L", "Evard's Tentacle": "L",
+    "Psurlon Adept": "L", "Slig": "L", "Dust Devil": "M", "Insect Swarm": "L", "Evard's Tentacle": "L",
     "Animated Statue": "L",
     # the undead
     "Aposs": "M", "Convert": "M", "Cragg": "M", "Shadow": "M", "Shadow Guard": "M", "Shadow King": "M",
     "Shadow Prince": "M", "Shadow Worker": "M", "Skull Elder": "M", "Tanelyv": "M", "Tara's Follower": "M",
     "Tristram": "M", "Tynan": "M", "Zombie": "M",
-    # spiders and scorpions
+    # spiders and scorpions (both mastyrials are large on purpose: Terrors Beyond Tyr, p.68, has them 5 to 6 feet and
+    # 3 feet long, M and S, but the game draws them taller than a half-giant: Daaki's call, 2026-12-22. The Slig above
+    # is the book's, p.98: 7 feet)
     "Dark Spider": "L", "Spider Mage": "L", "Cheee-smak-tunk!": "L", "Churr-te-tunk!": "L",
     "Click-tunk!": "L", "Mastyrial": "L", "Black Mastyrial": "L", "Alita": "L",
     # beasts
     "Bulette": "L", "Rampager": "L", "Silt Horror": "G", "Mountain Stalker": "L", "Otyugh": "L",
-    "Wyvern": "L", "Dune Reaper": "H", "Styr": "L", "Fire Eel": "L", "Screamer Beetle": "L",
+    "Wyvern": "L", "Dune Reaper": "L", "Styr": "L", "Fire Eel": "L", "Screamer Beetle": "L",
     "Sand Howler": "M", "Xorn": "L", "Strine": "M", "Daggoran": "L", "Dagolar Slime": "M",
     "Tyrian Slime": "M", "Silt Runner": "S",
     # the peoples of the wastes and the deep (race "monster" in the game)
@@ -60,7 +62,7 @@ RAV_NAMES: Dict[str, str] = {
     "Air Elemental": "L", "Earth Elemental": "L", "Fire Elemental": "L", "Water Elemental": "L",
     "Gr. Fire Elem": "H", "Grt Air Elem": "H", "Grt Earth Elem": "H", "Grt Fire Elem": "H", "Grtr Water Elem": "H",
     "Beasthead Giant": "H", "Umber Hulk": "L", "Shambling Mound": "L", "Magma Golem": "L", "Obsidian Golem": "L",
-    "Giant Skeleton": "L", "Giant Snake": "L", "Great Feyr": "L", "Greater Feyr": "L", "Psurlon": "L",
+    "Giant Skeleton": "L", "Giant Snake": "L", "Great Feyr": "L", "Greater Feyr": "L", "Psurlon": "L", "Feyr": "S",
     "Female Hlfgnt": "L", "Int. Devourer": "T", "Int.Devourer": "T", "Aurumvorax": "S",
     # (man-sized as the books have them, the table's default made sure: CREATURES.md marks the rest "?")
     "Yuan-ti": "M", "Mind Flayer": "M", "Mindflayer": "M", "SkeletonWarrior": "M", "Revenant": "M", "Shadow": "M",
@@ -73,7 +75,18 @@ RAV_SHILLELAGH_TYPE, RAV_HAMMER_TYPE = 90, 95  # (the sequel's item types: Shill
 TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice log is attached)
 
 
-ISLES = {name.title(): rules.size for name, rules in islesrules.PROFILES.items()}
+ISLES = {name.replace("-", " ").title(): rules.size for name, rules in islesrules.PROFILES.items()}
+# (the names the Isles' layouts give these figures)
+ISLES.update({"Soldier Kank": islesrules.KANK.size, "Giant Herder": islesrules.GIANT.size,
+              "Giant Chief": islesrules.GIANT.size, "Runner Leader": islesrules.SILT_LEADER.size,
+              "House Giant": RACES[5]})  # (House Tsalaxa's half-giants in Draj, whose sheets say race 12)
+KANKS = frozenset(("Kank", "Soldier Kank"))  # (the thri-kreen's race on their sheets)
+
+
+def borrowed(name: str, race: int) -> bool:
+    """A creature of the Isles with a people's race for one power alone (a kank: the thri-kreen's bite, islesrules.KANK).
+    A party member's name is the player's own: _name leaves a thri-kreen's out."""
+    return race == game.THRI_KREEN and name in KANKS
 
 
 def size(name: str, race: int) -> str:
@@ -81,12 +94,19 @@ def size(name: str, race: int) -> str:
     game's table in force (TABLE), else "M" (#1095: a human Guard is M, a race-12 Guard L)."""
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
+    if borrowed(name, race):
+        return ISLES[name]
     return RACES.get(race, TABLE.get(name, ISLES.get(name, "M")))
 
 
 def _race(sheet: bytes) -> int:
     """The sheet's race (game.SHEET_RACE: the sequel's +12h while its layout is in force), 0 if short."""
     return sheet[game.SHEET_RACE] if len(sheet) > game.SHEET_RACE else 0
+
+
+def _name(gd, creature: int, race: int) -> str:
+    """The name CREATURE's size goes by: none for a thri-kreen of the party, whatever the player named it (Kank)."""
+    return "" if creature < game.PARTY_SIZE and race == game.THRI_KREEN else gd.creature_name(creature)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -103,10 +123,31 @@ LARGE_DICE = ((1, 12, 0), (1, 3, 0), (1, 3, 0), (1, 8, 0), (1, 6, -1), (1, 10, 0
 SHILLELAGH_TYPE, HAMMER_TYPE = 28, 30  # (Shillelagh's 2d4 is AD&D's large: 1d6+1 smaller; the Hammer's 1d4 large)
 SPELLS = {2: "Charm Person", 30: "Hold Person", 86: "Hold Person", 82: "Charm Person or Mammal"}
 PERSON_ONLY = frozenset((82,))  # (Charm Person or Mammal: a mammal is charmed whatever its size)
-ENLARGED = 16  # (the game's effect)
 TSR_TAIL_SEG, TSR_LARGE = 1834, 1842  # DSCLOG's header: the tail's segment, LARGE_BITS' offset in it
 MAP_COUNT = 520
 LARGE_BYTES = MAP_COUNT // 8 + 1
+
+
+FLAME_TYPE = 29  # (the Flame Blade; the sequel's Flameblade 47: RAV_FLAME_TYPE)
+RAV_FLAME_TYPE = 47
+UNDEAD_RACE, HUMAN_RACE = 9, 1
+HAMMER_EVERY, HAMMER_MOST = 6, 3
+
+
+def blade_bonus(item_type: Optional[int], wielder: bytes, target: bytes):
+    """(damage added, its name) by DSCLOG's SPELL_BLADES for a hit with ITEM_TYPE by the creature of sheet
+    WIELDER on the one of sheet TARGET: the Player's Handbook's Flame Blade (2 more on an undead, p.205) and
+    Spiritual Hammer (+1 for every 6 caster levels or part, +3 at most, p.207: the game's item is +1, so 1
+    more from 7th level, 2 from 13th; its best class level, a human's its class now, #1473). (0, "") for any other."""
+    from . import game
+    if item_type == HAMMER_TYPE and len(wielder) >= game.SHEET_LEVELS + 3:
+        human = wielder[game.SHEET_RACE] == HUMAN_RACE  # (a class it left, higher, isn't a caster's level)
+        level = max(wielder[game.SHEET_LEVELS:game.SHEET_LEVELS + (1 if human else 3)])
+        more = min(HAMMER_MOST - 1, max(level - 1, 0) // HAMMER_EVERY)
+        return (more, f"Spiritual Hammer (level {level})") if more else (0, "")
+    if item_type == FLAME_TYPE and len(target) > game.SHEET_RACE and target[game.SHEET_RACE] == UNDEAD_RACE:
+        return 2, "Flame Blade on undead"
+    return 0, ""
 
 
 def dice_change(item_type: int, large: bool, kind: Optional[int]):
@@ -134,7 +175,7 @@ def large_table(gd) -> bytes:
             continue
         sheet = gd.sheet(creature)
         race = _race(sheet)
-        if large_by_table(gd.creature_name(creature), race):
+        if large_by_table(_name(gd, creature, race), race):
             out[combatant // 8] |= 1 << (combatant % 8)
     return bytes(out)
 
@@ -160,14 +201,14 @@ class Large:
 
 def is_large(gd, combatant: int) -> bool:
     """DSCLOG's IS_LARGE: COMBATANT Enlarged, large or bigger by this table, or a half-giant."""
-    if any(e.owner == combatant and e.id == ENLARGED for e in gd.effects()):
+    if any(e.owner == combatant and e.id == game.ENLARGE_EFFECT for e in gd.effects()):
         return True
     creature = gd.combatant_creature(combatant)
     if creature is None:
         return False
     sheet = gd.sheet(creature)
     race = _race(sheet)
-    return race == 5 or large_by_table(gd.creature_name(creature), race)
+    return race == 5 or large_by_table(_name(gd, creature, race), race)
 
 
 # The game's own rule for the person spells (both games: SL's DSUN.EXE 7AFE7h, the sequel's 9290Ch): a
@@ -193,6 +234,8 @@ def not_person(gd, spell: int, target: int) -> Optional[str]:
     race = _race(sheet)
     if race in PEOPLE or spell in PERSON_ONLY and race == MAMMAL_RACE:
         return None
+    if borrowed(_name(gd, creature, race), race):
+        return "a creature"
     return {8: "a thri-kreen", game.UNDEAD: "undead"}.get(race, "a creature")
 
 

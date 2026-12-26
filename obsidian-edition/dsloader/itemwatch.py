@@ -107,7 +107,10 @@ class ItemWatch:
             items = data.party_items()
         except Exception:                 # (a half-loaded game: try again next time)
             return []
-        current = {i.index: i for i in items}
+        # (one the game is freeing this instant, its +0 word zeroed while it is still in its owner's list, as an
+        # area is left: taken as last seen, or the change of area below would find no match for it, 2026-12-24)
+        current = {i.index: self._seen[i.index] if i.index in self._seen and _being_freed(self._seen[i.index], i) else i
+                   for i in items}
         clock, money = _read(data.game_time), _read(getattr(data, "money", None))
         place = (_read(data.region), _read(getattr(data, "party_position", None)))
         if clock is not None and self._clock is not None:
@@ -153,7 +156,7 @@ class ItemWatch:
             if now - since < GONE_WAIT:
                 continue
             del self._missing[key]
-            if changed_in_place(was, current):
+            if changed_in_place(was, current) or left_party(data, was):
                 continue              # (made another item where it was: the Loader's starting gear)
             try:
                 record = data.item_record(was.index)
@@ -192,6 +195,7 @@ class ItemWatch:
             return []
         self._bulk = self._bulk_last = None
         self._seen, self._started = current, True
+        before = {index: was for index, was in before.items() if not left_party(data, was)}
         unmatched = renumbered(before, current)
         if len(before) - len(unmatched) < BULK_MATCH * len(before):
             return []                     # (another set of items: a game loaded)
@@ -240,6 +244,11 @@ def freed(was: ItemSeen, record: bytes) -> bool:
     """The item's record freed since it was seen: its +0 word zeroed (the rest may be unchanged)."""
     return len(record) >= game_mod.ITEM_SIZE and not struct.unpack_from("<H", record, ITEM_ID)[0] \
         and bool(struct.unpack_from("<H", was.record, ITEM_ID)[0])
+
+
+def _being_freed(was: ItemSeen, now: ItemSeen) -> bool:
+    """The same member's same item, freed (its +0 word zeroed) but not yet out of their list."""
+    return now.member == was.member and freed(was, now.record) and _same(now.record)[1:] == _same(was.record)[1:]
 
 
 def sale_prices(record: bytes) -> set:
@@ -314,6 +323,11 @@ def _read(get) -> Optional[int]:
         return None
 
 
+def left_party(data, was: ItemSeen) -> bool:
+    """The item's owner dropped from the party since, with all they had: their slot empty, or another's now."""
+    return not data.in_party(was.member) or data.creature_name(was.member) != was.owner
+
+
 def outside(was: ItemSeen, record: bytes) -> bool:
     """The item's record still the item, out of the party's hands (not freed, not another item)."""
     if len(record) < game_mod.ITEM_SIZE or freed(was, record):
@@ -333,6 +347,8 @@ def ordinary_loss(was: ItemSeen, record: bytes, sold: bool, broke: bool) -> Opti
         return "a spell made it, and the spell is over"
     if broke:
         return "it broke (a Broken Weapon in its place)"
+    if was.type in BROKEN:
+        return "a broken weapon, no loss (Kurzak takes one when he sells another: kurzakweapons.py)"
     if sold:
         return "sold (the party's money went up)"
     return None

@@ -228,7 +228,8 @@ class HelperRig(unittest.TestCase):
         mu.mem_write(self.TSR * 16 + 0xFFF0, bytes((0xF4,)))
         self.calls, self.results = [], {"save": 1, "check": 0}
         routines = {"save": (0x46EF, 0x84), "load": (0x4736, 0x20), "open": (0x46E9, 0x52), "close": (0x46E9, 0x57),
-                    "check": (0x27ED, 0x64), "delete": (0x27FC, 0x5C5), "write": (0x27FC, 0xE8)}
+                    "check": (0x27ED, 0x64), "delete": (0x27FC, 0x5C5), "write": (0x27FC, 0xE8),
+                    "script": (0x072C, 0x0C)}
         for name, (seg, off) in routines.items():
             at = (self.LOAD + seg) * 16 + off
             mu.mem_write(at, b"\xcb")  # RETF
@@ -246,6 +247,8 @@ class HelperRig(unittest.TestCase):
         if name == "save":
             text = lambda off, seg: bytes(uc.mem_read(seg * 16 + off, 64)).split(b"\0")[0]
             self.calls.append((name, text(*args[0:2]), text(*args[2:4])))
+        elif name == "script":
+            self.calls.append((name, *args[:3]))
         elif name == "check":
             self.calls.append((name, args[0] | args[1] << 16))
         elif name == "delete":
@@ -382,11 +385,26 @@ class HelperTests(HelperRig):
             self.ask(value)
             self.assertEqual((self.calls, self.word("save_req")), ([], value))
 
+    def test_taken_back_at_the_last_moment(self):
+        """The Loader puts the request back to 0 between SAVE_TICK's look at it and the work: nothing is saved."""
+        hook = self.mu.hook_add(UC_HOOK_CODE, lambda *_: self.word("save_req", 0),
+                                begin=self.TSR * 16 + self.sym["save_work"], end=self.TSR * 16 + self.sym["save_work"])
+        self.addCleanup(self.mu.hook_del, hook)
+        for request in (1, 2, 3917):
+            self.ask(request)
+            self.assertEqual((self.calls, self.word("save_req")), ([], 0), request)
+
+    def test_a_script(self):
+        """Any number past the answers is a script's, run from its first byte (travel.py)."""
+        self.ask(3917)
+        self.assertEqual((self.calls, self.during, self.word("save_req")), ([("script", 3917, 0, 1)], 0, q.DONE))
+
     def key(self, key, age=0, screen=1, loader=0):
         mu = self.mu
         mu.mem_write(0x46C, struct.pack("<H", 500))
         self.word("map_tick", 500 - age)
         self.word("stats_stamp", 500 - loader)
+        self.word("tail_seg", self.TSR + self.sym["TAIL_PARAS"])  # (as installed: OUR_KEY asks PICK_KEY there)
         self.word("pointer_ds", self.GAME_DS)
         mu.mem_write(self.GAME_DS * 16 + 0x0DAB, struct.pack("<H", screen))
         self.go("our_key", eax=key)
@@ -633,7 +651,7 @@ class PatchTests(unittest.TestCase):
         self.assertIn("call save_tick", scroll[:scroll.index("iret")])
         self.assertIn("inc word [cs:main_ticks]", scroll[:scroll.index("iret")])
         ours = src[src.index("\nour_key:"):]
-        self.assertIn("call qs_key", ours[:500])
+        self.assertIn("call qs_key", ours[:ours.index(".tabs:")])
 
     def test_page_sites(self):
         """MORE SAVES' sites in the window's overlay: none on a far call's fixed-up segment."""

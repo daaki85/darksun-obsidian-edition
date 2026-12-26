@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, combatlog, dicelog, dosboxx, enemyspells, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -46,6 +46,8 @@ def _rows(text: "tk.Text") -> int:
 
 # (the Music device's hint: the device is for Shattered Lands; launch.write_conf_wotr leaves the sequel's music, its
 # CD's audio tracks, as it is)
+# the Options tab's Engine choice for Dark Sun Recompiled: never in settings.json, where it is no engine chosen
+RECOMPILED_ENGINE = "recompiled"
 # the Options tab's engine, in a window Dark Sun Recompiled's picker opened (launch.RECOMPILED_NOW)
 RECOMPILED_ENGINE_NOTE = ("This window was opened from Dark Sun Recompiled, so the games started here, Shattered Lands "
                           "and Wake of the Ravager, start on Dark Sun Recompiled. To play in DOSBox-X or GOG's DOSBox, "
@@ -175,7 +177,7 @@ class Viewer:
         row.bind("<Configure>", lambda _e: self._wrap_top(), add="+")
         self.status = self.banner.status
         self.connection_light = self.banner.light
-        self.banner.use_game_font(self.art.font)
+        self.banner.use_game_font(dicelog._game_font(None))
         # the manual (manual/index.html, beside the Loader) in the browser
         ttk.Button(top, text="Help", command=self.open_guide).pack(side="right", padx=(4, 0))
         ttk.Button(top, text="Reconnect", command=self.reconnect).pack(side="right")
@@ -498,6 +500,8 @@ class Viewer:
                 ("kits", "Kits: three for each class and some for multiclass characters, one a character, each "
                          "giving something and costing something (chosen on the creation panel's KIT "
                          "page, or after DUAL by a human with none)"),
+                ("travel_time", "Travel time: the way from one region to another takes hours of the game's day (two to "
+                                "six across the desert, two days with the caravan to the Jann)"),
                 ("new_spells", "New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, "
                                "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); "
                                "in Wake of the Ravager also nine 8th and 9th-level wizard spells")):
@@ -510,6 +514,12 @@ class Viewer:
         ttk.Checkbutton(rules, text="Fuller starting gear: new characters (and the game's own party) also get a weapon "
                         "they can use, a sling, and leather armour where they may wear it",
                         variable=self.starting_gear, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+
+        self.strong_spells = tk.BooleanVar(value=enemyspells.chosen(settings))
+        ttk.Checkbutton(rules, text="Enemies cast their strongest spells, which the game never let them: in Shattered "
+                        "Lands druids cast Flame Strike; in Wake of the Ravager strong wizards cast Chain Lightning, high "
+                        "templars Blade Barrier and Firestorm, and the Lord Warrior spells up to Meteor Swarm",
+                        variable=self.strong_spells, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
         for key, text in (
@@ -531,9 +541,11 @@ class Viewer:
         # Recompiled reads none of them, so they are greyed out in a window opened from it)
         motor = section("engine", "DOSBox (from the next start)")
         ttk.Label(motor, text="Engine", font="LedgerHeading").pack(anchor="w")
-        self.engine = tk.StringVar(value=dosboxx.engine(settings))
+        self.engine = tk.StringVar(value=self._engine_shown(settings))
         engine_controls = []
-        for value, text in ((dosboxx.DOSBOX_X, "DOSBox-X (the default when there is one: it comes with the mod "
+        engines = [(RECOMPILED_ENGINE, "Dark Sun Recompiled (the default when it is found)")] if (
+            launch.recompiled_program(settings) is not None) else []
+        for value, text in (*engines, (dosboxx.DOSBOX_X, "DOSBox-X (the default when there is no Recompiled: it comes with the mod "
                                                "on Windows; elsewhere choose your own below)"),
                             (dosboxx.GOG, "DOSBox 0.74, which comes with the game")):
             radio = ttk.Radiobutton(motor, text=text, value=value, variable=self.engine,
@@ -772,13 +784,26 @@ class Viewer:
                 "Ravager can't start it, and the 6th-level priest spells use the Loader's own icons. If it is "
                 "installed, choose its folder.")
 
+    @staticmethod
+    def _engine_shown(settings: dict) -> str:
+        """The engine the next start of the game uses, for the Engine choice: with none chosen, Dark Sun
+        Recompiled when it is found (launch.recompiled_now's order), else DOSBox-X or GOG's DOSBox."""
+        if dosboxx.chosen(settings) is None and launch.recompiled_program(settings) is not None:
+            return RECOMPILED_ENGINE
+        return dosboxx.engine(settings)
+
     def _engine_chosen(self) -> None:
         """Remember the engine; it applies the next time the game is started. DOSBox-X chosen with
-        no program named, or one too old: said, and the choice kept (the start says it again)."""
+        no program named, or one too old: said, and the choice kept (the start says it again). A click
+        on the one already shown is a choice too, saved as one: shown only as the default until then,
+        it would give way to a Recompiled found later."""
+        self._options_shown.pop(dosboxx.SETTING, None)  # (so it is written, changed or not)
         self._options_changed()
         if self._options_shown.get(dosboxx.SETTING) != self.engine.get():
             return  # (not saved: the status line says why)
-        if self.engine.get() == dosboxx.DOSBOX_X:
+        if self.engine.get() == RECOMPILED_ENGINE:
+            self.status.set("Engine: Dark Sun Recompiled, from the next start.")
+        elif self.engine.get() == dosboxx.DOSBOX_X:
             line = self._dosbox_x_line()
             self.dosbox_x_status.set(line)
             wrong = dosboxx.problem({dosboxx.PATH_SETTING: self.dosbox_x_path})
@@ -937,7 +962,9 @@ class Viewer:
     def _saves_game_dir(self) -> Optional[str]:
         """Shattered Lands' folder, for its saves (not Wake of the Ravager's: _wotr_saves_dir)."""
         from . import ravager
-        game_dir = self._game_dir if self._game_dir and not ravager.is_wotr_dir(self._game_dir) else launch.find_game_dir()
+        game_dir = self._game_dir
+        if not game_dir or ravager.is_wotr_dir(game_dir):
+            game_dir = launch.running_dir(False) or launch.find_game_dir()
         if game_dir is None:
             messagebox.showinfo("Saves", "The Loader hasn't found the game yet: start it once from the Loader.",
                                 parent=self.root)
@@ -1039,7 +1066,7 @@ class Viewer:
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
-        for var in (self.monster_info, self.floating_names, self.starting_gear, self.steady_pace,
+        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
@@ -1051,9 +1078,10 @@ class Viewer:
         self.ring_mode.set(rings.mode({}))
         self.game_speed.set(str(launch.DEFAULT_SPEED))
         self.picture.set(launch.DEFAULT_PICTURE)
-        # (no engine chosen: DOSBox-X when one is found, else GOG's; the DOSBox-X program and the
+        # (no engine chosen: the one the next start finds, _engine_shown; the DOSBox-X program and the
         # soundfont file stay remembered)
-        self.engine.set(dosboxx.engine({dosboxx.PATH_SETTING: self.dosbox_x_path}))
+        kept = {key: value for key, value in launch.load_settings().items() if key != dosboxx.SETTING}
+        self.engine.set(self._engine_shown({**kept, dosboxx.PATH_SETTING: self.dosbox_x_path}))
         self._show_midi(midiout.DEFAULT)
         # (the game's speed in the same write as the switches, and success said only once it went in, #806)
         if not self._options_changed(every=True, retry="press Restore defaults again"):
@@ -1319,8 +1347,8 @@ class Viewer:
             game_dir = filedialog.askdirectory(parent=self.root, title="Where is Dark Sun: Shattered Lands installed?")
             if not game_dir:
                 return
-            if not launch.is_game_dir(game_dir):
-                messagebox.showerror("Play Shattered Lands", f"{game_dir} has no {launch.game_dir_wanted()}.",
+            if not launch.is_sl_dir(game_dir):
+                messagebox.showerror("Play Shattered Lands", launch.why_not_sl(game_dir) + ".",
                                      parent=self.root)
                 return
             self._save_settings({"game_dir": game_dir})
@@ -1348,7 +1376,9 @@ class Viewer:
 
     def _start(self, game_dir: str, title: str) -> None:
         """Start the game in GAME_DIR (Shattered Lands, or the sequel: launch._launch tells them apart);
-        a failure in a message box headed TITLE."""
+        a failure in a message box headed TITLE. Too old a Dark Sun Recompiled is told first (oldrecompiled)."""
+        if not oldrecompiled.go_on(game_dir, self.root):
+            return
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
@@ -1361,12 +1391,19 @@ class Viewer:
         else:
             self.status.set(launch.started_line(game_dir))
         self._append_dice([launch.started_line(game_dir)])
+        self._tell_recovered(launch.RECOVERED)
         left_out = launch.left_out_line()
         if left_out:  # (a copy that couldn't be made: told, not silent)
             self._append_dice([left_out])
             messagebox.showwarning(title, left_out, parent=self.root)  # (DOSBox or Dark Sun Recompiled: which runs)
         self.next_try = time.monotonic() + RETRY_SECONDS
         self._start_state()
+
+    def _tell_recovered(self, lines: List[str]) -> None:
+        """What became of the saves of an area test that ended early (areatest.recover)."""
+        if lines:
+            self._append_dice(lines)
+            messagebox.showinfo("Area test", "\n".join(lines), parent=self.root)
 
     def _dosbox_closed(self) -> None:
         """DOSBox started from here has closed: say how, in the log (an exit code a crash of
@@ -1645,7 +1682,7 @@ class Viewer:
         self._saves_due = now + SAVES_EVERY
         from . import ravager
         made = []
-        game_dir = self._game_dir or launch.load_settings().get("game_dir")
+        game_dir = self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
                 made += namedsaves.sync(game_dir, overlay=launch.saves_overlay())
@@ -1749,6 +1786,7 @@ class Viewer:
                 self.dice.aoo_count = self.aoo_count.get()
                 self.dice.night_tint = self.night_tint.get()
                 self.dice.move_back = self.move_back.get()
+                self.dice.strong_spells = self.strong_spells.get()
                 self.dice.quicksave.keys = self.quick_save.get()
                 self.dice.quicksave.auto = self.autosave.get()
                 self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -1941,7 +1979,8 @@ class Viewer:
         values = {"monster_info": self.monster_info.get(), "floating_names": self.floating_names.get(),
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
-                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(), "quick_save": self.quick_save.get(),
+                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(),
+                  enemyspells.SETTING: self.strong_spells.get(), "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
@@ -1974,7 +2013,7 @@ class Viewer:
                 for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
                     settings.pop(old, None)
                 settings.update(changes)
-                if every:
+                if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
                     settings.pop(dosboxx.SETTING, None)
                 launch.save_settings(settings)
         except OSError as e:  # (settings.json held elsewhere: kept as it was, not saved over)
@@ -1994,6 +2033,7 @@ class Viewer:
             self.dice.aoo_count = self.aoo_count.get()
             self.dice.night_tint = self.night_tint.get()
             self.dice.move_back = self.move_back.get()
+            self.dice.strong_spells = self.strong_spells.get()
             self.dice.quicksave.keys = self.quick_save.get()
             self.dice.quicksave.auto = self.autosave.get()
             self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -2015,7 +2055,7 @@ class Viewer:
         if portrait is None or self.dice is None:
             messagebox.showinfo("Name speaker", "No one with a portrait has spoken yet.", parent=self.root)
             return
-        shown = self.dice.speaker(portrait)
+        shown = self.dice.speaker(portrait, self.dice.area())
         name = simpledialog.askstring(
             "Name speaker", f"Name for the speaker shown as \"{shown}\" (portrait {portrait}).\n"
             "Leave it empty to go back to the default.", initialvalue=self.dice.speaker_names.get(portrait, ""),
@@ -2067,6 +2107,8 @@ class Viewer:
             side="right")
         pick = ttk.Frame(page)
         pick.pack(fill="x", pady=(4, 0))
+        self.journal_count = tk.StringVar()  # (packed first: in a narrow window the entry gives way)
+        ttk.Label(pick, textvariable=self.journal_count).pack(side="right", padx=(8, 0))
         ttk.Label(pick, text="Show:").pack(side="left")
         self.journal_kind = tk.StringVar(value=JOURNAL_SHOWS[0][0])
         kinds = ttk.Combobox(pick, textvariable=self.journal_kind, state="readonly", width=22,
@@ -2075,10 +2117,8 @@ class Viewer:
         kinds.bind("<<ComboboxSelected>>", lambda _e: self._journal_tick())
         ttk.Label(pick, text="Only entries with:").pack(side="left")
         self.journal_wanted = tk.StringVar()
-        ttk.Entry(pick, textvariable=self.journal_wanted, width=18).pack(side="left", padx=(4, 0))
+        ttk.Entry(pick, textvariable=self.journal_wanted, width=18).pack(side="left", padx=(4, 0), fill="x", expand=True)
         self.journal_wanted.trace_add("write", lambda *_a: self._journal_tick())
-        self.journal_count = tk.StringVar()
-        ttk.Label(pick, textvariable=self.journal_count).pack(side="left", padx=(8, 0))
         find = ttk.Frame(page)
         find.pack(fill="x", pady=(4, 0))
         box = ttk.Frame(page)
@@ -2123,12 +2163,7 @@ class Viewer:
             messagebox.showerror("The journal", f"Its folder could not be opened:\n{e}", parent=self.root)
 
     def _journal_speaker(self, entry) -> str:
-        """Who said an entry: the portrait's name as known now, else as it was when said."""
-        if entry.portrait and self.dice is not None:
-            name = self.dice.speaker(entry.portrait)
-            if not name.startswith("Portrait "):
-                return name
-        return entry.speaker
+        return journal.speaker_of(entry, self.dice)
 
     def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's
@@ -2298,7 +2333,8 @@ class Viewer:
             self._session_talk.append(journal.Entry(
                 kind=journal.TALK, portrait=entry.portrait, text=entry.text, replies=entry.replies,
                 title=entry.title, game=quests.GAME,
-                speaker=self.dice.speaker(entry.portrait) if entry.portrait is not None else ""))
+                region=self.dice.area(),
+                speaker=self.dice.speaker(entry.portrait, self.dice.area()) if entry.portrait is not None else ""))
 
     def _dialogue_text(self) -> str:
         """What was said since the Loader started, as text, for the freeze and crash reports."""
@@ -2795,7 +2831,7 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         messagebox.showinfo(title, "The Loader hasn't found Wake of the Ravager (GOG's release): choose its "
                             "folder in the Loader's Options tab first.", parent=parent)
         return None
-    start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else sl_dir
+    start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else namedsaves.saves_dir(sl_dir)
     save = filedialog.askopenfilename(parent=parent, title="Whose party? (a Shattered Lands save)",
                                       initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
     if not save:
@@ -2806,8 +2842,8 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
         return None
-    ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({wotr_dir})? The save "
-           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time).")
+    ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({ownsaves.folder(wotr_dir) or wotr_dir})? The save "
+           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time). It can take half a minute.")
     replace = False
     if same:
         listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
@@ -2848,6 +2884,9 @@ def take_party_alone(sl_dir: Optional[str], wotr_dir: Optional[str]) -> bool:
     root.withdraw()
     root.title(TAKE_PARTY)
     try:
+        recovered = launch.recover_saves()  # (before a save is chosen)
+        if recovered:
+            messagebox.showinfo("Area test", recovered, parent=root)
         sl_dir = sl_dir or launch.find_game_dir()
         if not sl_dir:
             messagebox.showinfo(TAKE_PARTY, "The Loader hasn't found Shattered Lands yet: start it once from the "
@@ -2878,4 +2917,6 @@ def run(layout: Layout, connect: Callable[[], GuestMemory], dosbox=None, game_di
     if dosbox is not None:
         viewer._game_dir, viewer._started = game_dir, time.time()
         viewer._start_state()
+    else:  # (`launch` has done it, and printed it)
+        viewer._tell_recovered([line for line in (launch.recover_saves(),) if line])
     root.mainloop()

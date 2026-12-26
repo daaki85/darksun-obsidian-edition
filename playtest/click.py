@@ -10,6 +10,8 @@ for _ in range(12):
     px, py = at()
     if abs(px - x) <= 1 and abs(py - y) <= 1: break
     subprocess.run(['xdotool', 'mousemove_relative', '--', str(x - px), str(y - py)]); time.sleep(0.15)
+    if at() == (px, py):  # the display's pointer stands outside the window (a corner): bring it back onto the game
+        subprocess.run(['xdotool', 'mousemove', '160', '120']); time.sleep(0.15)
 print('pointer', at())
 if how != 'none':
     b = '3' if how == 'right' else '1'

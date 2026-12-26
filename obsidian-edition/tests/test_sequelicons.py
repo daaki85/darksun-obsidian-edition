@@ -179,7 +179,7 @@ class ShineTests(unittest.TestCase):
         """Each magic one the sequel has shines in its colour there (its Lotulis +1 green, Twohand
         Sword +3 blue, Double Spear +3 fire...); the clerics' in their sphere's."""
         want = {"Lotulis +1": icons.GREEN, "Lotulis +2": icons.WATER, "Double Spear +1": icons.GREEN,
-                "Double Spear +2": icons.FIRE, "Trikal +2": icons.WATER, "Great Sword +3": icons.WATER,
+                "Double Spear +2": icons.FIRE,
                 "Darts +1": icons.GREEN, "Obsidian Lotulis +1": icons.FIRE, "Bone Great Sword +1": icons.WATER}
         for name, colours in want.items():
             self.assertEqual(sequelicons.SEQUEL[name][2][0], colours, name)

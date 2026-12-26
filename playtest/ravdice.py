@@ -12,7 +12,7 @@
 # overlay manager's stub not known, its label "Armor: 7 left" with it), a control.
 # RAV_STEALTH_ROLL=N: every hiding and moving silently roll N (stealth.py; 1 to hide every time, for a test).
 # RAV_DEFILER_CHANCE=N: each defiler's chance of a scroll N% (defilerscrolls: 5; 100 for a test).
-# RAV_PICK_ROLL=N: every picking pockets d100 N, the pick's and the getaway's (pickpocket.attempt: 1 a success,
+# RAV_PICK_ROLL=N: every picking pockets d100 N, the pick's and the hiding's (pickpocket.attempt: 1 a success,
 # 100 caught).
 # RAV_NO_PAN=1: the view not scrolled to an enemy chosen with Tab off the screen (targeting.Targeting._show a no-op: the
 # Loader as it was before DSCLOG2's PAN, a control).
@@ -20,6 +20,9 @@
 # foes (rings.HOSTILE_SIDES: the sides 7-11): a control. With RAV_PREDICT, each change of the list is printed ("Tab
 # list: N: Draxan#26 (side 7), ...").
 # RAV_JOURNAL=1: the Journal tab's journal kept ($WORK/journal.jsonl), its head written in the game's numbers 198-199.
+# RAV_STRONG=0: the enemies' strongest spells off, as the Options tab's box unticked (enemyspells.py), a control.
+# RAV_FIRST=NAME,...: Tab goes to these foes first, in this order, then the nearest: a player's choice of whom to
+# kill, for a fight played by Tab and Return ("Lord Warrior,Raenika").
 # RAV_NO_SAVES=1: no quick saves (F5, F9) and no autosaves (for a run with memory edits). RAV_NO_SQUARES=1: the
 # squares in reach off (R does nothing: the Options tab's switch), RAV_NO_MOVEBACK=1: F10 after the last step left
 # the game's (moveback.py off), RAV_NO_USABLE=1: Alt marks nothing (usable.py off), RAV_NO_DUST=1: no walkers' dust (DSCLOG2's DUST_ON never set), RAV_NO_GHOST=1: no see-through figures (its GHOST_ON never set), RAV_NO_ARROWS=1: no Spellarcher's arrows buttons (DSCLOG2's ARROWS_ON never set), RAV_NO_FIRST_WEAPON=1: a new
@@ -50,6 +53,7 @@ if numbers:
 # the rules as the Loader sets them (its settings, kits and the other switches with them: DSCLOG2's
 # assembled word has only the always-on ones), then RAV_RULES_OFF's off
 log.set_rules(game.rules_from_settings(launch.load_settings()) & ~int(os.environ.get('RAV_RULES_OFF') or '0', 0))
+log.strong_spells = os.environ.get('RAV_STRONG', '1') != '0'  # (the enemies' strongest spells: enemyspells.py)
 if os.environ.get('RAV_RULES_OFF'):
     print('rules off: %s, now %#x' % (os.environ['RAV_RULES_OFF'], log.game.rules), flush=True)
 if os.environ.get('RAV_TAB_OFF'):  # (a control: no ring, no chance to hit on the Tab line or under the pointer)
@@ -58,7 +62,7 @@ if os.environ.get('RAV_TAB_OFF'):  # (a control: no ring, no chance to hit on th
     print('Tab: ring and chances off', flush=True)
 if os.environ.get('RAV_STEALTH_ROLL'):
     log.stealth_roll = lambda n=int(os.environ['RAV_STEALTH_ROLL']): n
-if os.environ.get('RAV_PICK_ROLL'):  # (every picking pockets d100, the pick's and the getaway's, N: pickpocket.attempt)
+if os.environ.get('RAV_PICK_ROLL'):  # (every picking pockets d100, the pick's and the hiding's, N: pickpocket.attempt)
     from dsloader import pickpocket
     _attempt = pickpocket.attempt
     pickpocket.attempt = lambda *a, n=int(os.environ['RAV_PICK_ROLL']), **k: _attempt(*a, roll=lambda: n, **k)
@@ -66,6 +70,11 @@ if os.environ.get('RAV_PICK_ROLL'):  # (every picking pockets d100, the pick's a
 if os.environ.get('RAV_DEFILER_CHANCE'):  # (each defiler's chance of a scroll, in percent: 100 to see one at once)
     log.defilers.chance = int(os.environ['RAV_DEFILER_CHANCE'])
     print('defilers\' scrolls: %s%% a defiler' % os.environ['RAV_DEFILER_CHANCE'], flush=True)
+if os.environ.get('RAV_FIRST'):  # (Tab's order: these names, then by distance)
+    from dsloader import targeting
+    _near, _first = targeting.by_distance, os.environ['RAV_FIRST'].split(',')
+    _rank = lambda name: _first.index(name) if name in _first else len(_first)
+    targeting.by_distance = lambda gd, me, enemies: sorted(_near(gd, me, enemies), key=lambda n: _rank(gd.combatant_name(n)))
 if os.environ.get('RAV_NO_PAN'):  # (a control: DSCLOG2's PAN_X and PAN_Y never added to)
     from dsloader import targeting
     targeting.Targeting._show = staticmethod(lambda gd, tsr_hdr, thing: False)

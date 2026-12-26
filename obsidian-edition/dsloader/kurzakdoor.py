@@ -44,7 +44,11 @@ class DoorMend:
         if now is None or gd.in_combat() or gd.region() != REGION or not self._open(gd):
             self._since = None
             return False
-        at = game.far_pointer(gd.guest, gd.ds, WALK_MAP) + SQUARE[1] * MAP_WIDTH + SQUARE[0]
+        walk_map = game.far_pointer(gd.guest, gd.ds, WALK_MAP)
+        if not walk_map:  # (the map away for a moment: a square counted from 0 would be DOS's own memory)
+            self._since = None
+            return False
+        at = walk_map + SQUARE[1] * MAP_WIDTH + SQUARE[0]
         if gd.guest.read(at, 1)[0] < SHUT:
             self._since = None
             return False
@@ -59,11 +63,11 @@ class DoorMend:
 
     @staticmethod
     def _open(gd) -> bool:
-        things = [t for obj in LEAVES for t in gd.things_of(obj)]
-        if len(things) != len(LEAVES):
-            return False
-        for t in things:
-            state = gd.guest.read(gd.ds * 16 + THINGS + t * THING_SIZE + LEAF_STATE, 1)[0]
+        for obj in LEAVES:
+            things = gd.things_of(obj)
+            if len(things) != 1:  # (each leaf on its own: two of one never stand for the other)
+                return False
+            state = gd.guest.read(gd.ds * 16 + THINGS + things[0] * THING_SIZE + LEAF_STATE, 1)[0]
             if not state & LEAF_OPEN:
                 return False
         return True

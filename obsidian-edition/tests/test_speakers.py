@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import gpl, speakers  # noqa: E402
+from dsloader import areas, art, gff, gpl, isles, speakers  # noqa: E402
 
 # Faces a script shows that never have a line under them (no one to name): the sequel's 123 (GPL 53) and 155
 # (GPL 59), each set just before another face takes the window
@@ -54,7 +54,115 @@ class TablesTests(unittest.TestCase):
         self.assertIsNone(speakers.named(speakers.RAV_PORTRAITS + 119 + 1000))
 
 
+class NewMapTests(unittest.TestCase):
+    """On a map of ours a face is the layout's person: Draj's Chimali spoke as Old One-Eye in the talk log
+    (played, 2026-12-23)."""
+
+    def setUp(self):
+        from unittest import mock
+        layout = {"area": 17, "name": "Market of Draj", "speakers": {"32": "The king", "tectuktitlay": "Tectuktitlay"}, "actors": [
+            {"at": [0, 0, 118], "face": 27, "sheet": {"name": "Chimali"}},
+            {"at": [0, 0, 90], "face": 90, "sheet": {"name": "Drajian Guard"}},
+            {"at": [0, 0, 90], "face": 90, "sheet": {"name": "Drajian Guard"}},
+            {"at": [0, 0, 126], "face": 82, "sheet": {"name": "Captive"}},
+            {"at": [0, 0, {"art": "x/pilot", "base": 105, "stats": {"name": "Old Pilot"}}], "face": 82},
+            {"at": [0, 0, {"art": "x/son", "base": 78, "stats": {"name": "Heir"}}], "face": "son"},
+            {"at": [0, 0, {"art": "grey-isles/druid", "base": 17, "stats": {"name": "Druid"}}]},
+            {"at": [0, 0, {"art": "grey-isles/patriarch", "base": 78, "stats": {"name": "Prisoner"}}]},
+            {"at": [0, 0, {"art": "grey-isles/patriarch", "base": 78, "stats": {"name": "Patriarch"}}]}]}
+        patch = mock.patch("dsloader.areas.saved_layouts", lambda game, staged=True: [("a.json", layout)] if game == "sl" else [])
+        patch.start()
+        self.addCleanup(patch.stop)
+        # (the journal heads an entry with the name areaquests reads, which follows a map saved while the Loader is open)
+        named = mock.patch("dsloader.areaquests.maps", lambda game: ((17, layout["name"], ()),) if game == "sl" else ())
+        named.start()
+        self.addCleanup(named.stop)
+        speakers.new_maps.cache_clear()
+        self.addCleanup(speakers.new_maps.cache_clear)
+
+    def test_its_people_have_their_names(self):
+        # (the prisoner and the patriarch share a face of ours: naming both would give the prisoner away)
+        self.assertEqual(speakers.new_maps(False)[17].speakers,
+                         {27: "Chimali", 32: "The king", 82: "Captive / Old Pilot", 90: "Drajian Guard",
+                          isles.face_number("son"): "Heir", isles.face_number("druid"): "Druid",
+                          isles.face_number("tectuktitlay"): "Tectuktitlay"})
+        self.assertIsNone(speakers.on_new_map(27, 60))
+        self.assertIsNone(speakers.on_new_map(speakers.RAV_PORTRAITS + 27, 17))
+
+    def test_a_bad_face_costs_only_itself(self):
+        from unittest import mock
+        from types import SimpleNamespace
+        from dsloader import dicelog
+        for given, kept in (({"nobody": "Guard", "32": "The king", "33": 5}, {32: "The king"}), (["Guard"], {})):
+            for sequel in (False, True):
+                speakers.new_maps.cache_clear()
+                layout = {"area": 17, "speakers": given}
+                with mock.patch("dsloader.areas.saved_layouts", lambda game, staged, found=layout: [(None, found)]):
+                    self.assertEqual(speakers.new_maps(sequel)[17].speakers, kept)
+                    log = SimpleNamespace(speaker_names={}, learned_speakers={})
+                    face = 27 + (speakers.RAV_PORTRAITS if sequel else 0)
+                    self.assertTrue(dicelog.DiceLog.speaker(log, face, 1))
+
+    def test_the_log_and_the_journal(self):
+        from types import SimpleNamespace
+        from dsloader import dicelog, journal, quests
+        log = SimpleNamespace(speaker_names={33: "Algy"}, learned_speakers={82: "Izgg"})
+        name = lambda portrait, area=None: dicelog.DiceLog.speaker(log, portrait, area)  # noqa: E731
+        self.assertEqual([name(27, 17), name(27, 60), name(27), name(82, 17), name(82, 60), name(33, 17)],
+                         ["Chimali", "Old One-Eye", "Old One-Eye", "Captive / Old Pilot", "Izgg", "Algy"])
+        self.assertEqual([journal.region_name(n, quests.SL) for n in (17, 41, 31)],
+                         ["Market of Draj", "The slave pens", "Cedrilte"])
+        self.assertEqual(journal.region_name(17, quests.WOTR), "Area 11h")
+
+
+class OurFacesTests(unittest.TestCase):
+    def test_each_has_a_number_of_its_own_and_every_colour_in_both_games(self):
+        numbers = [isles.face_number(name) for name in isles.FACES]
+        self.assertEqual(numbers, sorted(set(numbers)))
+        self.assertTrue(isles.FIRST_FACE <= numbers[0] and numbers[-1] < 256)
+        self.assertEqual((isles.face_number("heir"), isles.face_number("kank")), (isles.face_number("son"), 0))
+        for name in isles.DRAJ_FACES + isles.KIND_FACES + isles.LATE_FACES:
+            face = isles.chunk(f"sl/{name}/talk.chunk", False)
+            self.assertEqual(art.decode_frame(face)[:2], (32, 32), name)
+            self.assertTrue(all(p is not None for row in isles.mapped_face(face) for p in row), name)
+
+    def test_draj_shows_and_names_them(self):
+        for area, given in ((48, ("maxtlixoco", "tionaca", "chimali", "tectuktitlay")), (11, ("chimali",))):
+            for name in given:
+                self.assertEqual(speakers.on_new_map(isles.face_number(name), area), name.capitalize())
+        self.assertEqual(speakers.on_new_map(isles.face_number("draj-serf"), 11), "Serf")
+        # (the game's own warrior speaks here first, and the log took his face for the Serf's: played 2026-12-23)
+        self.assertEqual(speakers.on_new_map(39, 11), "Warrior")
+        self.assertEqual(speakers.on_new_map(isles.face_number("jaguar-warrior"), 46), "Jaguar Warrior")
+
+    def test_nobody_on_our_maps_talks_under_the_plain_emblem(self):
+        # (portrait 0 is a stone emblem, and the talk log heads its lines "[Narration]")
+        for file, layout in areas.saved_layouts("sl", staged=False):
+            for actor in layout.get("actors", []):
+                kind = actor["at"][2] if len(actor["at"]) > 2 else None
+                name = actor.get("sheet", {}).get("name")
+                own = ""
+                if isinstance(kind, dict):  # (one of our figures speaks under its own)
+                    name = name or kind.get("stats", {}).get("name")
+                    own = "giant" if kind["art"] == "ssi/giant" else kind["art"].split("/")[-1]
+                if actor.get("talk") and name:  # (chests and signs talk without a name)
+                    face = actor.get("face", own)
+                    self.assertTrue(isles.face_number(face) if isinstance(face, str) else face, (file, name))
+
+
 class GameFilesTests(unittest.TestCase):
+    def test_our_faces_take_numbers_neither_game_uses(self):
+        for folder in filter(None, (os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR"))):
+            with open(os.path.join(folder, "GPLDATA.GFF"), "rb") as f:
+                stock = max(n for kind, n in gff.read_gff(f.read()) if kind == "PORT")
+            self.assertLess(stock, isles.FIRST_FACE)
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs DSUN_SL, the Shattered Lands folder")
+    def test_the_journal_has_their_pictures(self):
+        pictures = art.GameArt(os.environ["DSUN_SL"])
+        for name in isles.FACES:
+            self.assertTrue(pictures.portrait(isles.face_number(name)), name)
+
     def check(self, folder, sequel):
         spoken = faces_spoken(folder)
         named = set(speakers.RAV_NAMED if sequel else speakers.SL_NAMED)

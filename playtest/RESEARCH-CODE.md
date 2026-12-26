@@ -58,7 +58,7 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   (DSUN.EXE 69487h) first runs 69DA2h, which deletes every thing of object -1101 (the Dead Body) among
   the first 320 whose +0 & 7 is below 6 (the finder A0:0922h: the next thing of an object from an index,
   140h when none is left; the delete B8:0909h, the thing's +1 word); the mod's patch takes -2666 (the
-  thri-kreen's body) too. Nothing clears bodies between an arena visit's bouts. An area's kept things are
+  thri-kreen's body), -4231 (a golem's rubble) and -5796 (a braxat's body) too. Nothing clears bodies between an arena visit's bouts. An area's kept things are
   in `DARKRUN.GFF`'s SAVE chunks (the arena's own SAVE 2527, 8400 bytes: count the object words there).
 - **Calls into an overlay**: a far call's segment word is a selector, an offset into the table at
   segment 4137h (file 46770h), whose word is the stub's segment; the stub's entries (`CD 3F off16 00`)
@@ -110,7 +110,8 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   F4 sent by xdotool did nothing), a music device present DS:1162h; a fight's start raises the volume by 15
   (571B1h) and its end (57298h) gives back the menu's (the mod's fix). The branch asked of the driver (37BC:0
   in memory) is at load + 3931h:2C8h, the scripts' latch DS:0D9Ah (62FD9h); the fight's end asks for branch 1
-  at 63004h. Finding where a
+  at 63004h when the latch isn't 1, and the fight's own level (62F2Ah) goes to the latch too since
+  `fight_music_ends` (2026-12-24: [the Isles' songs](logs/2026-12-24-isles-draj-songs.md)). Finding where a
   wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
   its signature: works from the first logo, before the game's DS can be found); an overlay's
   CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated
@@ -120,6 +121,19 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   `freeze._watch` on the live memory (live.py's `g`, `ds`; `freeze.find_header` on a read of the first
   1 MB): DOSBox's timer notes are the code running, unlike Recompiled's. A loop's frames then read from
   the stack (SS = DS) by their saved BPs; the things table is load + 3972h:0C36h (3 bytes each).
+
+**How far the map numbers go** (2026-12-23, [log](logs/2026-12-23-more-map-numbers.md)): the program loads people and things
+for areas up to 98 (`cmp` with 63h: Shattered Lands 24C80h, the sequel 8925Dh); 45 and 69 are the ends of the games' own
+areas. The numbers past them are `areas.PAST`, which the helpers' lists of region files hold too. A region file not in a helper's list ends the game with
+return code 1, and so does a save made on a map that is gone. An area's saved things go by its number, whatever map is there now.
+**The scripts' long numbers** (kinds 0Ah and 8Ah; same log): 20 of 32 bits at the far pointer 2C0h:343h, the sequel's 2E8h:343h, kept in
+`SAVE` 31 and 32. Only scripts read or write them. 7 to 17 are free in Shattered Lands, 16 and 17 in the sequel (18 and 19 are the Loader's in both), and every bit works in a script's sums. The area
+builder's flags and counters use them since 2026-12-23 ([log](logs/2026-12-23-story-memory.md)). The program clears all 80 bytes wherever it
+clears the flags and the words (1A521h and 5343Ah, the sequel's 1C9D4h and 57AD3h). `gameflags.py` reads and sets them as `nN` from 200 up.
+**A play with no memory edit, for a test of saves**: hang the way to the test's map on a stock exit the save stands near (a
+layout's `hooks`, `"instead":true`, before the exit's move or its question's yes), then box `triggers` round each `arrivals`
+square: the arrow keys do the rest. A loaded save keeps the triggers its map had, so a trigger added to that map shows only
+after the party has left and come back. After `ravload.sh`, kill `$WORK/rav.pid` before the next one: it leaves the last DOSBox running.
 
 ## The unchanged game
 
@@ -215,7 +229,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   file reads and by a mapping), whether DOSBox-X can be held still, and whether a write to code
   is acted on. It is the check for Windows and macOS (its header has the owner's instructions);
   on Linux it passes.
-- **Ending it**: the game's own QUIT (Escape with nothing up, then QUIT at 130, 104) closes
+- **Ending it**: the game's own QUIT (F3, then QUIT at 130, 104) closes
   DOSBox-X about 4 seconds later, with `dos/GAMEOK.TXT` written; the Loader then removes the
   memory file and its `game.lock`. To watch an end, poll the process (`/proc/PID/stat`), `ls
   /dev/shm`, the lock file and `obsidian-edition/Journal/quests.json` every tenth of a second
@@ -297,9 +311,15 @@ kit's side; `dsloader/dosboxx.py` the configuration and why each line is there).
 The kit drives the recompiled program (Dark Sun Recompiled) too (`PT_TARGET=recomp`, exported for
 every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/build/cmake/dsun`):
 
+- **When `loadsave.sh` leaves the program in the intro** (2026-12-23): its short clicks are missed. Hold them (`xdotool mousedown 1`, 0.25 s,
+  `mouseup 1`), and in a menu or the LOAD window put the pointer there first by its place in the window, `xdotool mousemove 5+X 28+Y*6/5`:
+  `click.py`'s relative moves alone can leave it where it was. `DS_WIDE=0` keeps the windows where the guide's numbers are.
 - `start_recomp.sh` (and `loadsave.sh` under that target) starts it with the Loader's patched
-  game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 320x240
-  at 0,0 (so the window grabs and their pixel positions are DOSBox's), records its pid in
+  game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 330x273
+  at 0,0 (`RECOMP_W` x `RECOMP_H` in env.sh): since the program draws its own title bar (28 rows) and a 5-pixel
+  grip round the picture (runtime/titlebar.h, 2026-12-19), that leaves a 320x240 picture at (5,28). The kit's
+  grabs (`grab320` in env.sh, `shot.sh`, `pixmatch.py`) cut the frame off, so their pixel positions are DOSBox's;
+  a bare `import -window` takes the frame too (2026-12-21: pixel checks read 28 rows off until then). It records its pid in
   `$WORK/dsun.pid` (the dice log and `live.py` use that pid: other dsun processes may be headless
   runs of the program's own tests, and `dsloader dicelog` refuses to guess among several) and
   attaches the dice log. **Its build must match the mod's helper**: the program lifts
@@ -310,12 +330,30 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   helper change load a fight save on the program (`fountain-user`, `ravager-after-ambush`) and play a turn
   or two, then grep `dsun.log` for `no function` (2026-11-30: AOO_BARE's visit, found that way). **Rest once too** (`resthere.sh`, the Roost's ring in the sequel): the first rest on the program crashed it on
   RP_PASS's calls into the game (2026-11-30, logs/2026-11-30-recompiled-ranger-rest.md; the build now seeds those).
-  `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines.
+  `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines. With the wide view on, `resthere.sh 205 120` misses the ring: start
+  the program with `DS_WIDE=0` for it. The sequel's `ravgo.py` and `ravfight.py` don't follow the program (the
+  party walked but they read it standing still, 2026-12-20): walk with `ravclick_recomp.py` clicks (the plain arrow up
+  the street meets Tyr's thieves) and fight with Computer Control on the USE screen.
 - **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
   routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
   handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
   caller's segment word on the stack is not the game's. Add a step to the INT's way back, and tell callers
   apart by segment * 16 + offset.
+- **An arena fight on it** (logs/2026-12-22-arena-new-creatures.md): export `DS_WIDE=0`, then [the route's steps](ROUTE.md#into-the-arena-from-the-pens).
+  With the wide view on, `walkto.py` misses the bone wall's gap in the kit's small window. `loadsave.sh` keeps its first clicks
+  off the title's menu there (they started a new game until then).
+- **A build that never ends** (2026-12-22 and 23, logs/2026-12-22-cloak-of-displacement.md, logs/2026-12-23-effect-names-room.md): without a
+  new helper's own entry lists two of the generated files took over 25 minutes at -O3. For a test compile them at -O0 (seconds).
+  One cause found 2026-12-24 (Recompiled's pull request #364): a table of DSCLOG2's (`site_table`) carried from old lists as code. To find
+  another, `ps` names the file `cc1` is on, and its longest function's caller leads back to the wrong entry.
+- **Two games at once** (2026-12-22, logs/2026-12-22-continual-lanterns.md): one checkout allows one dice log, so the
+  second game runs from a git worktree, with its own `PLAYTEST_WORK` and `PT_DISPLAY`. Put `game_dir` in that worktree's
+  `obsidian-edition/settings.json`: without it the log panel comes up with no letters, date or buttons.
+- **On a busy machine `loadsave.sh`'s clicks come too early** (the intro still runs): grab the window, click the
+  title by hand (`xdotool`, the picture starts at (5,28)), then attach the dice log.
+- **A fight in the sequel**: `startat.py` onto the yuan-ti of El's temple (57,60) lands on their trigger, and "Intruders!" comes
+  back at every click. Take `ravager-after-ambush` and `startat.py --rav 0x32 91 13`, a Draxan beside the party.
+  Terrannus is dead in `ravager-roost`: what he wears does nothing.
 - **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
   sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).
 - **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
@@ -365,7 +403,7 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   from `obsidian-edition/` instead (2026-12-09, logs/2026-12-09-wide-effects-read-lang.md). At 1920x1080, E on the map
   opens the Effects screen; its portraits are at window 510,320, 765,320, 510,620 and 765,620, and its inventory icon is at 535,900.
 - **A shop on the wide view, both games** (2026-12-12, logs/2026-12-12-wide-shop-shelf.md): at 1920x1080 (Xvfb
-  1920x1200) the clicks are the window's own: from `selling-junk-user` Kalzith is at window (905, 405) (the eye, his
+  1920x1200) the clicks are the window's own: from `selling-junk-celgor` (`selling-junk-user` has no pens' defiler since 2026-12-20) he is at window (905, 405) (the eye, his
   Look box, the lips at 990,470, then 1, two text-box clicks, 1, one click); from `ravager-after-ambush` `ravgo.py y
   1224 x 296 y 936 PID` reaches Notaku (window 930,285; the Look box's first button at 1134,372; 3, 1, 3, 2).
   `DS_WIDE_SHOP_TRACE=1` writes `[shop] ... ready=1` and a `[shop-offer]` line a good once the wide MERCHANT shelf
@@ -482,11 +520,13 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
 
 - **`ravload_recomp.sh NAME`** is `ravload.sh` for the program: a copy of `$WORK/rav` in `$WORK/ravr` (the
   big files linked), the save as slot 1, the sheets widened, the program started as the Loader starts it
-  (`--game --build --cd <mod>/dos`), its window 320x240 at 0,0, its pid in `$WORK/dsun.pid`. It kills only
+  (`--game --build --cd <mod>/dos`), its window 330x273 at 0,0 (a 320x240 picture under the title bar), its pid in `$WORK/dsun.pid`. It kills only
   its own earlier program; stop it with `kill $(cat $WORK/dsun.pid)` (`session.py stop` leaves it: it has
   no owner record). It needs the Loader's copies of the sequel in the mod's `dos` folder (`DSUNLOG2.EXE`
   and the rest: `ravstart.sh` makes them with `RAV_LOADER=1`) and makes them itself when a checkout has
-  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build").
+  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build"), or when a map in
+  `areas/wotr/` is newer than they are (2026-12-23). A map taken away stays in them: delete `dos/DSUNLOG2.EXE`. "left out:"
+  names a map that can't be built, and a jump to it ends the game at the DOS prompt.
   The tools that read `$WORK/rav.pid` (ravdice.py, ravfight.py, ravlevel.py,
   ravgo.py with no PID) need that file pointed at the program's pid for the run, then back; `ravclick.py`,
   `ravgo.py` take a PID. The dice log: `RAV=$WORK/ravr ravdice.py` with rav.pid the program's.

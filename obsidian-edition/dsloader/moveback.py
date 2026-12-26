@@ -45,7 +45,7 @@ What F10 does while some movement is left (the bit never cleared) is the game's 
 import struct
 from typing import Optional, Tuple
 
-from . import game
+from . import game, guestmem
 
 POINTS_SEG, POINTS_OFF, FLAGS_OFF = 0x37BD, 0x22B, 0x1D5  # (a creature's: a word each)
 ATTACKS_OFF, COMMANDS_OFF = 0x181, 0x1AB  # (a byte each: the swings made, the attack commands this turn)
@@ -112,8 +112,9 @@ class MoveBack:
             self._forget()  # (pinned: no walk to give, now or later this turn)
             return None
         walk = (gd.load_seg + WALK_SEG) * 16
-        guest.write(walk + WALK_STEP + turn * WALK_STEP_SIZE, b"\xff")  # (the walk the points ran out on)
-        guest.write(walk + WALK_LEFT + turn * WALK_LEFT_SIZE, b"\0\0")
-        guest.write(at + FLAGS_OFF + creature * 2, struct.pack("<H", flags | CAN_WALK))
+        with guestmem.undone_on_error(guest):  # (all three or none: never a route half cleared, #1159)
+            guest.write(walk + WALK_STEP + turn * WALK_STEP_SIZE, b"\xff")  # (the walk the points ran out on)
+            guest.write(walk + WALK_LEFT + turn * WALK_LEFT_SIZE, b"\0\0")
+            guest.write(at + FLAGS_OFF + creature * 2, struct.pack("<H", flags | CAN_WALK))
         self._full, self._spent = flags | CAN_WALK, None
         return f"F10: {gd.creature_name(creature)}'s move taken back (can walk again)"

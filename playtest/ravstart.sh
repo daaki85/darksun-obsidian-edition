@@ -25,7 +25,7 @@ if [ -n "$RAV_LOADER" ]; then   # the Loader's way: its copies (dsloader.ravager
   python3 - "$F" "$REPO/obsidian-edition/dos" "${RAV_SL-$GAME}" >> "$C" <<'PY' || exit 1
 import sys, os
 sys.path.insert(0, os.path.join(sys.argv[2], '..'))
-from dsloader import ravager, ravscripts
+from dsloader import areas, gamepatch, ravager, ravglow, ravicons, ravobjects, ravscripts, ravspells, ravtexts, savepages
 sl = sys.argv[3] if len(sys.argv) > 3 and os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
 settings = {}   # (every switch on; RAV_SETTINGS=1: the Loader's saved ones, as launch._prepare_wotr gives prepare)
 if os.environ.get('RAV_SETTINGS'):
@@ -34,10 +34,14 @@ if os.environ.get('RAV_SETTINGS'):
     print('# the copies made with the saved switches; left out by them:', ', '.join(sorted(ravager.skipped(settings))) or 'nothing')
 problem = ravager.prepare(sys.argv[1], sys.argv[2], settings, sl)   # (the new items with Shattered Lands' pictures: $GAME's, RAV_SL= none)
 if problem: sys.exit('ravager.prepare: ' + problem)
+for what in areas.LEFT_OUT: print('left out:', what, file=sys.stderr)   # (a map of the area editor's that can't be built)
 ravager.widen_files(sys.argv[1])   # (the roster's and the saves' sheets the copy's 48h, as launch does; .42H backups)
 skip = [s for s in os.environ.get('RAV_SKIP', '').split(',') if s]   # (a control run: those fixes left out)
 if skip:
     exe = os.path.join(sys.argv[2], ravager.PATCHED_EXE); data = bytearray(open(exe, 'rb').read())
+    # (parts of the resources and objects whose patches of the program go with them, as ravager.prepare leaves them out)
+    withit = {'light_slot': gamepatch.LANTERN_PATCHES, ravager.PICK_POINTER: {'pp_pointer'}, ravspells.SUNSTROKE_SKIP: ravspells.SUNSTROKE_PATCHES}
+    skip += sorted({p for s in set(skip) & set(withit) for p in withit[s]} - set(skip))
     small = {'small_portraits'} & set(skip)   # (the talk portraits at Shattered Lands' size: its patches; the faces in GPLDAT2.GFF, the window and frame in RESOURC2.GFF, kept out of every rewrite below)
     if small:
         skip = [s for s in skip if s != 'small_portraits'] + sorted(ravager.ravportraits.PATCH_NAMES)
@@ -52,16 +56,19 @@ if skip:
     # (the mod's item types, its new items, or the new spells' spellbooks: OBJEX2.GFF without them, the
     # spells themselves kept; all the parts asked for in one write, since each write starts from the
     # game's own file: one at a time, the last put back what the others left out, 2026-11-27's audit)
-    parts = {p for p in skip if p in ('mod_types', 'new_items', 'new_spells', 'item_shine', 'weights', 'spell_arrows', 'melee_range', 'materials', 'object_types', 'figures', 'sl_interface', 'class_outfits')}
-    if small and not parts:
-        ravager.write_resources(sys.argv[1], os.path.join(sys.argv[2], ravager.RESOURCE_COPY), small, sl)
-    if parts:
-        ravager.write_objects(sys.argv[1], os.path.join(sys.argv[2], ravager.OBJECTS_COPY), parts, sl)
-        if parts & {'spell_arrows', 'figures', 'sl_interface'} or small:   # (the arrows' icons and names, the Tarrasque and the drakes, Shattered Lands' interface, the portraits: RESOURC2.GFF's)
-            ravager.write_resources(sys.argv[1], os.path.join(sys.argv[2], ravager.RESOURCE_COPY), parts & {'spell_arrows', 'figures', 'sl_interface'} | small, sl)
-        if 'figures' in parts:   # (the redrawn figures' dining room: no RGN03A2.GFF, the game's own read)
-            ravager.write_regions(sys.argv[1], sys.argv[2], {'figures'})
-        skip = [s for s in skip if s not in parts]
+    in_objects = {'mod_types', 'new_items', 'new_spells', 'item_shine', 'weights', 'spell_arrows', 'melee_range', 'materials', 'object_types', 'figures', 'class_outfits', 'transfer_items', 'light_slot',
+                  ravager.RATES_SKIP, ravager.BRACERS_OBJECTS_SKIP, ravager.SWORD_SKIP, ravicons.SKIP, ravglow.SKIP, *(name for name, _ in ravobjects.OBJECT_MENDS)}
+    in_resources = {'spell_arrows', 'figures', 'sl_interface', 'spell_immunity_icon', 'light_slot', *ravager.SPELL_FIXES, *ravager.RAV_SPELL_FIXES, ravager.DODGE_FIX, ravager.SLAY_TEXT, ravager.SPELL_GRID,
+                    ravager.WEAPON_WINDOW, ravager.KIT_PAGES, ravager.ROLL_BUTTONS, ravager.PICK_BUTTON_ICON, ravager.PICK_POINTER, ravager.MOD_SOUNDS, ravager.INVENTORY_ART, ravtexts.SKIP, ravspells.SUNSTROKE_SKIP, savepages.SKIP}
+    in_regions = {'figures', *(name for mends in ravobjects.REGION_MENDS.values() for name, _ in mends)}
+    parts = set(skip) & (in_objects | in_resources | in_regions)
+    if parts & in_objects:
+        ravager.write_objects(sys.argv[1], os.path.join(sys.argv[2], ravager.OBJECTS_COPY), parts & in_objects, sl)
+    if parts & in_resources or small:   # (the spells' records, the windows and icons; new_spells is the books alone: the spells stay)
+        ravager.write_resources(sys.argv[1], os.path.join(sys.argv[2], ravager.RESOURCE_COPY), parts & in_resources | small, sl)
+    if parts & in_regions:   # (the redrawn figures' dining room: no RGN03A2.GFF, the game's own read)
+        ravager.write_regions(sys.argv[1], sys.argv[2], parts & in_regions)
+    skip = [s for s in skip if s not in parts]
     if skip: sys.exit('RAV_SKIP: no such patch ' + ','.join(skip))
     open(exe, 'wb').write(data); print('# left out:', os.environ['RAV_SKIP'])
 for poke in [p for p in os.environ.get('RAV_POKE', '').split(',') if p]:   # (FILEOFFSET=HEX: bytes put in the copy, a test's probe)
@@ -70,6 +77,7 @@ for poke in [p for p in os.environ.get('RAV_POKE', '').split(',') if p]:   # (FI
     data[at:at + len(new)] = new; open(exe, 'wb').write(data); print('# poked %X: %s' % (at, new.hex()))
 print('\n'.join(ravager.conf_lines(sys.argv[1], sys.argv[2], cd=os.path.join(sys.argv[1], 'data.cue'))))
 PY
+python3 "$PT/startat.py" --prepare --rav >&2   # (startat.py's jump scripts in the copy: read at the game's start)
 else
 { echo "[autoexec]"; echo "mount c $F"; echo "imgmount d $F/data.cue -t iso"
   [ -n "$RAV_UMB" ] && { echo "mount e $REPO/obsidian-edition/dos"; echo 'e:\umbplus.com'; }

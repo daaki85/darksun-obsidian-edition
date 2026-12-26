@@ -3,9 +3,9 @@
 Spells in **Dark Sun: Shattered Lands** with the Obsidian Edition mod: spell slots, how a preserver learns
 spells, how spells work, the spells and psionics as the game's manual describes them, the spell lists,
 status effects and resting. It is part of [the player's guide](PLAYER-GUIDE.md) and, like it,
-**spoiler-free** and written for the mod's **default options**; **Wake of the Ravager** plays by the same
+**spoiler-free** and written for the mod's **default options**; **Wake of the Ravager** (the sequel) plays by the same
 rules, unless an *In Wake of the Ravager* line says what differs. Psionics are in [the player's
-guide](PLAYER-GUIDE.md#psionics).
+guide](PLAYER-GUIDE.md#psionics). **The Loader** is the program that starts the game with the mod.
 
 ## Contents
 
@@ -23,7 +23,8 @@ guide](PLAYER-GUIDE.md#psionics).
 
 ### Spell slots
 
-Casting uses a slot of the spell's level; resting fills them.
+Casting uses a slot of the spell's level; resting fills them. There is nothing to memorise: any spell
+the caster knows can be cast while a slot of its level is left.
 
 AD&D's tables (the slots at 1st, 2nd, 3rd... spell level), to the highest
 level each class reaches under the XP cap (a druid's 12th, a cleric's and a
@@ -182,8 +183,10 @@ limits:
 ### How spells work
 
 - **Damage** grows with the caster's level up to **10th**: Fireball and
-  Lightning Bolt do at most 10d6. Someone Out Cold gets no save and takes the
-  most the dice can do.
+  Lightning Bolt do at most 10d6. Someone Out Cold or Paralyzed gets no save and
+  takes the most the dice can do.
+- **Interrupted spells.** A caster hit in a round can't choose a spell until the next round, and one
+  chosen before the hit is dropped. A Battle Mage isn't interrupted ([initiative](PLAYER-GUIDE.md#initiative)).
 - **Duration** is so much a caster level plus dice; a round is a minute of game
   time.
 - **Caster level** is the caster's best level in a class whose sphere has the
@@ -273,15 +276,19 @@ limits:
 - **Cause Serious and Critical Wounds** do 2d8+1 and 3d8+3, as the Cure spells
   heal (Light: 1d8 both ways). *Without the mod:* 2d9 and 3d9.
 - **Enlarge** adds 10% a caster level to the weapon's dice only, rounded up;
-  STR and magic are added after, as the Player's Handbook (p. 173) has it, and an Enlarged creature
+  STR and magic are added after, as the Player's Handbook (p. 133) has it, and an Enlarged creature
   counts as large ([size](PLAYER-GUIDE.md#size)). *Without the mod:* to the whole melee damage, STR included,
   rounded down.
 
   ```
   Gerakis hits Screamer Beetle for 21: 1d8 = [4] -1 bone +2 specialized +3 Wild Fighting +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)
   ```
-- Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. A weapon
-  spec counts with them as with a club, a long sword and a mace.
+- Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. The Flame Blade lights
+  the night as a torch does while it lasts. A weapon
+  spec counts with them as with a club, a long sword and a mace. Flame Blade
+  does 2 more to an undead target, and Spiritual Hammer is +1 to hit and damage
+  at caster levels 1-6, +2 at 7-12 and +3 from 13th ([as the books](#spells-and-psionics-as-the-manual-describes-them)); the dice log names
+  each (`+2 Flame Blade on undead`, `+2 Spiritual Hammer (level 13)`).
 - Six **new wizard spells**, from AD&D's *Spells & Magic*, the *Player's Handbook* and the Dark Sun
   books, added to the game's own 69 and learnt like any other (at a level up, as starting spells,
   or from a scroll), with their own icons, descriptions, sounds and Effects screen entries. A
@@ -294,7 +301,7 @@ limits:
 
   ![The Effects screen for Cilla: Erdlu Claw, Cat's Grace and Armor on her, the pointer on Erdlu Claw and its name at the foot](docs/new-spells-effects.png)
 
-  ![Fogbolt in an ambush at the slave pens' fountain: its name over Lex (right), in his outfit, with the casting's sparkle; the Templar it struck darkened in the fog (top left)](docs/fogbolt.png)
+  ![Fogbolt in an ambush at the slave pens' fountain: its name over Lex (left), in his outfit, and the grey bolt in flight to the Templar (right)](docs/fogbolt.png)
 
   - **Cat's Grace** (2nd level, on a party member): DEX up by a die that
     depends on the class (a rogue 1d8; a wizard, warrior or psionicist 1d6; a
@@ -305,8 +312,9 @@ limits:
     caster level. Unarmed attacks, a thri-kreen's claws but not its bite, do
     1d6+1 where that's better, are +1 to hit and count as a +1 magical edged
     weapon (a thri-kreen's claws and bite cut even without it). With Body Weaponry or
-    Animal Affinity, their dice are +1 (2d4+1, 1d10+1); those powers, as the
-    game has them, change only the first of a creature's natural attacks.
+    Animal Affinity, their dice are +1 (2d4+1, 1d10+1; Body Weaponry's 1d6+2 on
+    a large target); those powers, as the game has them, change only the first
+    of a creature's natural attacks.
   - **Fogbolt** (1st level): a dark grey bolt of clinging fog at one creature
     in a clear line, for 2d4 rounds unless it saves: −3 to its attacks, +2 to
     attacks on it.
@@ -352,7 +360,7 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Stinking Cloud | 1d6 rounds | 1d4+1 rounds |
 | Chaos | only warriors may save | warriors, and creatures of INT 21 or more or 4 or less |
 | Free Action | ends Paralyzed and Slowed only | also frees the Stuck: Web, Solid Fog, Quicksand, Entangle, Grease (a Poisoned creature stays Paralyzed, as in the game) |
-| Color Spray | every creature saves | only creatures of more levels than the caster save (the rest at -100: they can't, even on a natural 20, as against Chaos and Cloudkill) |
+| Color Spray | every creature saves | only creatures of more levels than the caster save (the rest at −100: they can't, even on a natural 20, as against Chaos and Cloudkill) |
 | Hold Undead | any undead | only undead of no more levels (hit dice) than the caster's level; the rest are immune |
 | Minute Meteors | one blast of 1d4 a caster level (at most 10d4) | five globes of 1d4, each aimed and landing on its own (with [Spells roll to hit](#how-spells-work), each rolls with +2) |
 | Flame Arrow | one blast of 5d6 for every five caster levels (10d6 at level 10) | a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, at least one, each aimed and landing on its own (AD&D's bolts; no attack roll, no save, as the manual) |
@@ -368,6 +376,17 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Cell Adjustment (psionic) | heals 2 HP, cures disease | heals 1d4 HP, cures disease |
 | Biofeedback (psionic) | AC −1, and 2 off each blow (and other crushing, edged or pointed damage), leaving 0 of a blow of 2 or less | the same, but at least 1 left |
 | Turn Undead | a d20 against its own number: destroyed or nothing, as often as the priest likes | AD&D's turning table ([the table](#adds-turning-table)): turned undead flee, D destroys, D\* destroys more of the kind, and a priest who fails can't try that undead again in the fight |
+
+**As the AD&D books have them** (the *Player's Handbook* and the *Complete Psionics Handbook*, where
+the game parts from them and the manual says nothing different), in both games:
+
+| Spell | The game | As the books |
+|---|---|---|
+| Flame Blade | 1d4+4, nothing more against undead | 2 more damage against undead (p. 205) |
+| Spiritual Hammer | +1 at any level | +1 to hit and damage at caster levels 1-6, +2 at 7-12, +3 from 13th (p. 207) |
+| Entangle | holds 1 round | holds 1 turn, 10 rounds (p. 200) |
+| Psychic Crush | 1d8, half on a save | 1d8, nothing on a save (p. 76) |
+| Animal Affinity | claws crushing | claws cutting (p. 50) |
 
 **A monster's level for saves.** A monster with no class (an elemental, a slaad, Mastyrial, the
 Rampager) had level 0 for its saves, so Cloudkill slew it whatever its size, Scare frightened it,
@@ -498,8 +517,7 @@ manual says, or the change would make a different spell rather than fix one:
 | Shield | better saves against missiles | the game has no saves against missiles; Shield's AC 4 works, and it stops Magic Missile |
 | Invisibility | ends when its creature casts any spell | ends on an attack, or a spell at an enemy |
 | Protection from Normal Missiles, Deflection, Inertial Barrier | stop normal missiles (Inertial Barrier: halves breath, missiles, gas, acid) | one effect for all three: a missile weapon's hit does no damage, and breath weapons miss outright; no spell is stopped, Magic Missile included. They differ only in time (a turn a level; level + 5d3 rounds; while kept up), who can have them (anyone touched; the caster alone) and cost |
-| Control Body | the controlled creature fights at -6 | Charmed 5 rounds, no -6 |
-| Mass Domination | up to five creatures | one |
+| Control Body | the controlled creature fights at −6 | Charmed 5 rounds, no −6 |
 | Detonate | 1d10 to everyone within 10' | the target only |
 | Quicksand | held 1 turn + 1 round a level | Stuck a round at a time, put on again each round while the quicksand lasts (5d3 rounds of its own); its record's time changes nothing |
 | Feeblemind | INT and WIS drop "dramatically" | to 3 (the game's own choice, an idiot's in AD&D) |
@@ -641,12 +659,21 @@ monsters' alone: no character learns it.
 *Without the mod:* Magical Plague and Disruption could not be cast anywhere ("out of range"), Wall of Ash
 drew no wall, Reverse Winds and Rift did nothing.
 
-**The sequel's 8th and 9th-level wizard spells the mod puts right** (the others work as the game has them):
+**The sequel's 6th to 9th-level wizard spells the mod puts right** (the others work as the game has them):
 
+- **Flesh to Stone** (6th): a creature that fails its save against spells is turned to stone and loses every turn until
+  the fight ends. A foe of stone still has to be struck down before the fight can end. In the game the stone wore off at once.
+  **Stone to Flesh** (6th) frees someone turned to stone.
 - **Bigby's Clenched Fist** summons Bigby's Fist, a fist of force with its own figure, that fights for the
   caster at its whole level (the game summoned a Magma Golem).
 - **Monster Summoning VI and VII** each roll on their own list of monsters (the game always sent a Magma
   Golem); IV's and V's rolls that named no monster now name one.
+- **Prismatic Spray** (7th) strikes each creature in its cone with one of seven rays at random, as in the
+  Player's Handbook: red, orange or yellow for 20, 40 or 80 damage (half on a save); green, a poison that
+  kills (20 damage on a save); blue, turned to stone; indigo, insane; violet, sent to another plane for
+  good (a save stops each). One creature in eight is struck by two rays, and one of fewer than 8 Hit Dice is
+  blinded for 2 to 8 rounds as well, with no save. Stone and insanity end with the fight for your party. In
+  the game the spell did 1d4 damage and no more. The Lord Warrior knows it too.
 - **Mordenkainen's Sword** (7th) and **Laeral's Invisible Blade** strike: the game's sword had no attacks.
 - **Incendiary Cloud**: 1d2 fire a round for every 2 caster levels (5d2 at most), half on a save (the game's
   was 1d4).
@@ -654,8 +681,11 @@ drew no wall, Reverse Winds and Rift did nothing.
 - **Level Drain**: the creature loses two levels (−4 to saves, easier to hit); in the game it lost none.
 - **Mordenkainen's Disjunction**: Dispel Magic over a wide area, friend and foe alike (the game's could not
   be cast anywhere).
-- **Prismatic Sphere**: a barrier of the seven colours where aimed, 10d8 to a creature in it (half on a
-  save), which may be turned to stone or slain (the game's quit to DOS).
+- **Prismatic Wall** (8th): a foe that crosses it takes 20, 40 and 80 damage (half on a save each), then a poison that kills
+  (10 damage on a save), and then it saves or is turned to stone, as by Flesh to Stone. In the game the poison killed whether the
+  creature saved or not. Your party is spared.
+- **Prismatic Sphere** (9th): a barrier of the seven colours where aimed (the game's quit to DOS). A foe caught in it goes
+  through the wall's layers. Anyone in it at a round's start takes 10d8, with no save, your party too.
 
 **The 6th-level spells** are the mod's, for priests of 11th level and up (with
 the **New spells** switch on), after AD&D's and Wake of the Ravager's. A cleric or druid gets them
@@ -710,6 +740,7 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 | Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a curse ends a Bless, a Bless on someone cursed cancels the −1 while both last, and only Remove Curse ends a curse |
 | Hasted / Slowed | Hasted: double movement and attacks, +2 initiative; a system shock roll and a year older. Slowed: half, loses every other turn, −4 to hit, AC 4 worse, −2 initiative |
 | Paralyzed | no turns; fails every save; every blow hits it |
+| Petrified (in Wake of the Ravager) | turned to stone: loses every turn; [what frees it](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) |
 | Stuck (Grease, Web, Entangle and the like) | can't move; Free Action stops it |
 | Tangled ([cahulaks](PLAYER-GUIDE.md#cahulaks)) | loses its next turn: no movement, no attack |
 | Nauseated ([a stinkpot](PLAYER-GUIDE.md#stinkpots)) | −2 to hit |
@@ -726,12 +757,14 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 
 ### Resting
 
-Use a **fire ring** (the Look pointer on it, out of a fight) to rest 8 hours.
+**Cure poison first:** anyone still Poisoned when the rest ends dies, and so on a [long way](PLAYING-WITH-THE-MOD.md#travel-and-waiting).
+
+Use a **fire ring** (the Look pointer on it, out of a fight) and pick **Rest for eight hours** (it can also [only
+pass the time](PLAYING-WITH-THE-MOD.md#travel-and-waiting)).
 The game then fills every member's spell slots and PSP, brings STR back (but
 a diseased member's), and a cleric or druid of 5th level or more among those
 Okay casts Cure Disease, Remove Curse and Remove Paralysis on everyone, a
-druid of 7th or more Neutralize Poison too. Anyone still **Poisoned** when the
-rest ends dies.
+druid of 7th or more Neutralize Poison too.
 
 With **Resting as in AD&D** (a rule change, always on), the rest heals as
 AD&D's does:

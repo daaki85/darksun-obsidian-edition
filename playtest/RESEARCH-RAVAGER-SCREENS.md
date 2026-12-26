@@ -17,7 +17,7 @@ for all 454; its finds are leads to read by hand).
 **Shattered Lands' figures in the sequel** (2026-11-20, logs/2026-11-20-ravager-sl-figures.md):
 `darksun-recompiled/tools/sl_figures.py build SL_DIR WR_DIR OUT.GFF` writes the sequel's `OBJEX.GFF`
 with the party's 14 figures taken from SL (the walking `BMP n`, the combat `CBMP n`, the script `SCMD
-n`; the study is that repository's `docs/FIGURES.md`). To play it, **copy the install for real**
+n`; the study is that repository's `docs/research/FIGURES.md`). To play it, **copy the install for real**
 (`cp -a $WORK/rav $WORK/ravsl`, 287 MB): with hard links the game's writes (DARKRUN.GFF, saves)
 would change the original too. Put the built file in the copy and `sh ravstart.sh $WORK/ravsl`.
 Seen working: standing, walking, the swing, hits and deaths, the anchors right. **`sh ravburst.sh
@@ -79,13 +79,28 @@ the owner chose a neutral one: lightness x 0.73, a and b kept (x 0.74 a channel 
 nearest of colours 32-255 (240-255 are the sequel's only greys, its ramp), made from the DAC when
 the palette changes (once a second at most, not in a fade). The sequel cycles colours 1-31 (blues,
 magentas, greens, flame, water, the turn marker's flash): they map to themselves and stay out of the
-change check, else DARK is made again every second. `ravtone.py warm|neutral [FLAG]` swaps the tone
+change check, else DARK is made again every second. Some areas turn other colours too (the mosaic
+museum, 3Ch, 32-36), so the check is a sum that doesn't mind the colours' order. DARK is made for one
+area (`DARK_REGION`, DS:140Ch's): in a new one no shade is drawn till its palette is in, `DARK_TICK` looks
+once a second while the view stands still, and a new DARK has the view drawn again (2026-12-22; before,
+the last area's DARK gave pink specks beside the walls until the party walked). `ravtone.py warm|neutral [FLAG]` swaps the tone
 in guest memory (a test edit: WS_GAIN at header + 5F8Bh, WS_DAC_SUM at + 5FD1h in the 2026-11-22 build:
 check the listing) for a same-view comparison. Same-view toggle: write the
 header's +1872, press C then Escape (the left half redrawn). The header (signature `DSCLOGR1`) has
 wall_shadows at +1872, the passes drawn at +1874, DARK's builds at +1876 (DSCLOG2's own, past DSCLOG's
 header; +148 to +152 were theirs before the port's fields took them): find it in guest memory to check it ran. `RAV_LOADER=1 sh ravstart.sh FOLDER`
-loads it; rebuild with `nasm -f bin -o dos/DSCLOG2.EXE dos/dsclog2.asm`.
+loads it; rebuild with `nasm -f bin -I dos/ -o dos/DSCLOG2.EXE dos/dsclog2.asm`.
+
+**Which walls get shade, and what shape** (2026-12-23, logs/2026-12-23-ravager-wall-shade.md): the squares above are
+now only for maps made in the editor. In the sequel's own areas they were too short for walls three squares tall,
+started and ended in steps, shaded the bushes themselves, and lay on top of the shade that fifteen of the nineteen
+areas have painted into their tiles. Those fifteen now get none from DSCLOG2, nor do the tents (3Bh), where carpets
+cover the floor; 01h, 32h and 37h get theirs from a
+table (`dos/wall_shade.inc`), a few hundred pieces an area ([how it is made](../obsidian-edition/DEVELOPMENT-AREAS.md#wake-of-the-ravagers-own-areas)).
+A piece is some rows with a first and a last pixel, each end still or a pixel further right on every row.
+The colours are the area's own too, laid over DARK after WS_BUILD has made it; the figures' shadows
+there use them as well. To see it: `ravload.sh ravager-roost`, then `startat.py --rav 0x32 43 26 --shot FILE` (0x37 119
+55, 0x01 113 60). A jump to 0x32 45 24 can leave the leader shut in, and 0x37 107 47 starts a talk: start again after either.
 
 **The figures' shadows at run time** (2026-11-26, logs/2026-11-26-ravager-figure-shadows.md): DSCLOG2's FIGURE
 SHADOWS draws in the walls' floor pass. **The sequel lets a picture go from memory whenever it wants room**: a picture
@@ -128,13 +143,13 @@ then the bodies): 2,753 shadows cast in 586 floor passes, 1,556 of them from kep
 fight (the 64 slots went round once), 2 cast from another frame of the picture and 2 none for want of one (both
 before the fight, as the first frames came): 64 slots are enough for that. On the dark floors (the street's grey,
 the houses' brown) the shadow is a faint darker streak, as SL's on dark ground. `ravfig.py` reads both features'
-counters; find a dirt square with the area map (the game menu's maze icon, game 184,100: the brown ground west of the
+counters; find a dirt square with the area map (M, or the game menu's Area map, 165,105: the brown ground west of the
 grey streets). DSCLOG2 with dust: 55,072 bytes, 54,544 of upper memory, 100,912 left (its largest piece).
 
 **Comparing two dice logs on the sequel** (2026-11-27, the pass as named steps): a second `ravdice.py` on
 the same running game says nothing of the stock, the own party or the ages, which the first wrote into the
 game (once a game). To compare two builds of the Loader, start the game afresh from the save for each
-(`ravload.sh`, then `ravdice.py --all 25 OUT`): only the age rolls differ between runs.
+(`ravload.sh`, then `ravdice.py --all 25 OUT`): the runs then say the same (the starting ages, once different, are steady and no longer told).
 
 **DSCLOG2's upper memory, measured for the audit's R3** (2026-11-27, claude/combined-playtest at 9c8dc0b3,
 `ravload.sh ravager-after-ambush` with and without `RAV_SOUND=1`, the same both ways; the chain walked from 9FFFh):
@@ -171,9 +186,11 @@ change whose inventory is shown, not the leader.
 smaller than the window), `python3.12 -m dsloader view --pid $(cat $WORK/rav.pid)` from `obsidian-edition/`;
 stop `ravdice.py` first and the window (by pid) before running it again (the game's lock). Its party tabs
 use the sequel's layout made from SL's. No moment out of a fight at the start: the opening talk ends in
-the ambush, so the inventory screen (to check the gear's slot names) waits for a later save.
+the ambush, so for the inventory screen load a save (`ravload.sh ravager-after-ambush`).
 
-**Its first fight** (logs/2026-11-19-ravager-fight.md): the opening talk (3, Return) ends in the
+**Its first fight** (logs/2026-11-19-ravager-fight.md): for a new game start `ravdice.py` at the title menu
+(`RAV_MENU=1 sh ravstart.sh`, then `S`), as the Loader does: attached in the middle of this fight it can leave a figure
+without its weapon till the next frame (logs/2026-12-23-weapons-in-hand.md). The opening talk (3, Return) ends in the
 Draxans' ambush, a fight at once; in a fight USE opens for the one whose turn it is (DS:426Dh, SL's
 4979h). Right clicks on bare floor cycle the pointer: arrow, sword, look (the mode at DS:1440h: 1 the arrow; a talk's end sets it back to the arrow, and the arrow keys walk only with the arrow); a figure under it turns
 red; a look opens a box (name, level, weapons) that a click on it closes. Creature records: 31h
@@ -184,7 +201,7 @@ taken on a Draxan 1.5 squares off (a touch spell: too far, likely).
 
 **Fights and spells, for a test** (logs/2026-11-19-ravager-scare.md): the manual's hot keys: **Q**
 brings the END menu (**E** in it is END TURN), C the cast screen, G guard, W wait, N/P the next or
-previous foe, 1-4 the leader; Esc with nothing up quits. `ravfight.py until N` ends the others' turns
+previous foe, 1-4 the leader; Esc with nothing up opens the game menu. `ravfight.py until N` ends the others' turns
 until member N's (the order varies run to run). A caster hit this round has every icon crossed out.
 **Spells known**: a 15-byte bitset a member (bit n, spell n; wizard spells only), the roster's `SPST`
 chunk; Ar'anda's at 3F3DCh after START GAME (a set bit is offered on USE at once: a test edit, never
@@ -242,7 +259,9 @@ weapon held in a hand); the sequel's own belts are types 0, 12, 15, boots 17 and
 147h), cloaks 28 (the Stalkercloak 28 too).
 
 **An item's picture seen in the game, and its shimmer counted** (2026-11-30, logs/2026-11-30-ravager-darts-plus1.md):
-`ravsetitem.py ITEM OBJ` makes a held item any object of the Loader's copy (never saved), so its picture shows where
+(What a party brings from Shattered Lands is in the copy only after a transfer: `ravtransfer.with_added` with `lacking` giving the
+items' records makes `RAVITEMS.GFF` for a test, before the start, logs/2026-12-23-item-icons.md. After an edit with the inventory
+open, close it and open it again.) `ravsetitem.py ITEM OBJ` makes a held item any object of the Loader's copy (never saved), so its picture shows where
 the item sits: in `ravager-after-ambush` Ar'Anda's items are 0 to 3 (`ravitems.py 0`: the chest piece, the dagger in
 slot 10, the Longsword +1 in slot 3, the sling in slot 2, the bow's place), and `ravsetitem.py 3 732` puts the
 Darts +1 in the bow's place. I, her portrait (25,25): the bow's place is at game 65,51 (a right click opens its box,
@@ -291,12 +310,12 @@ logs/2026-11-21-ravager-creation-hp.md.
 
 **Its item types are OBJEX.GFF's ALL 4** (2026-11-22, logs/2026-11-22-ravager-item-types.md): 102 types,
 read into memory at the chunk's own length, so a longer chunk adds types (the Loader's OBJEX2.GFF adds the
-mod's 33 as 102-134). A test edit of an item's type (the word at item +0Ah, items from DS:19C1h) shows in
+mod's 44 as 102-145, and a few more after them: `ravager.RAV_TYPE_COUNT`). A test edit of an item's type (the word at item +0Ah, items from DS:19C1h) shows in
 the item box at once (material and dice).
 Its item names (RESOURCE.GFF's TEXT 1000, 255 lines; an item's +14h word) can't be added to by
 lines: 4 more broke the inventory screen (wrong items shown, AC -12), with a control: the lines
 run past the game's table of 256 far pointers (DS:56F3h). DSCLOG2's SITE_NAME at the table's 7 reads gives
-names 256-415 from its ITEM_NAMES, which the Loader writes as it attaches (logs/2026-11-22-ravager-item-names.md).
+names 256-421 from its ITEM_NAMES, which the Loader writes as it attaches (logs/2026-11-22-ravager-item-names.md).
 
 **Its item types and helms** (2026-11-21, logs/2026-11-21-ravager-helms.md): the types' table at DS:19CDh,
 15 bytes a type (AC +0Eh, 80h at +0Bh counts for AC, slot +05h); the items' types and names can be listed
@@ -383,20 +402,20 @@ A label written by a script of its own stays until cleared (its byte +0 zeroed):
 ticks them off.
 
 **Choosing an enemy, the ring, the pointer** (2026-11-25, logs/2026-11-25-ravager-tab-target.md): the
-routine lighting the thing under the pointer is 21060h (SL's 1E126h; found by its pushes of the pointer
+routine lighting the thing under the pointer is 21062h (SL's 1E126h; found by its pushes of the pointer
 DS:A109h and the view DS:140Ah/1408h before the finder's far call), keeping that thing in **DS:0DADh**
 (SL's 0BCBh; FFFFh none) beside DS:0DABh (1 on the map); the finder is 21E0:2DBD (file **29DBDh**, SL's
 25B52h: "push bp / mov bp,sp / sub sp,0Eh", DSCLOG2's site 77 there), reading a map thing's flags +0
 (10h drawn), left +3, top +5, rise +0Eh, picture +10h, width +13h and height +14h (unsigned bytes). The
-pointer's mode is **DS:1440h** (1 walk, 2 look, 4 attack; the routine setting it 2037Bh, SL's 11B8h), the
+pointer's mode is **DS:1440h** (1 walk, 2 look, 4 attack; the routine setting it 2037Ah, SL's 11B8h), the
 facing byte a creature at +5Eh of the round's segment (load + 3C4Fh; SL's +5Bh), the eight directions'
 flag a byte at DS:0442h (the direction routine 1109Dh, SL's word DS:01F8h). `ravtab.py` prints DSCLOG2's
 Tab words and these; `ravtab.py feet` each combatant's feet and screen place. **Clicks** reach the game
 through the handler it sets with INT 33h 0Ch (its mouse routines at 35B9:0000 on: 35B9:0034 is INT 33h 3,
 the pointer's place for edge scrolling only; the button bits it returns aren't the clicks): to give the game
 a click, find that handler (INT 33h 14h, swapped and given back) and call it with event 2 then 4 (DSCLOG2's
-TARGET_MOUSE). **Tab** without the Loader opens the game's own menu (the save/load/options panel), with the
-Loader on a party member's turn in a fight it is the Loader's. **A DSCLOG2 routine must go above
+TARGET_MOUSE). **Tab** opened the game's own menu until 2026-12-25 (Escape opens
+it since); on a party member's turn in a fight, with the dice log attached, it is the Loader's. **A DSCLOG2 routine must go above
 RESIDENT_END**: code after it is freed as the helper goes resident, and the next allocation writes over it
 (the upper memory chain "broken" just past DSCLOG2's block in `dosmem.py`; it ran by luck until then). **DSCLOG2's room** (2026-11-27, claude/dsclog2-segment-room): the helper is three parts, the segment
 (CS: the header and the code, to IMAGE_END, under 64 KB), the tail (TAIL_PARAS on: tables and buffers, read
@@ -474,7 +493,7 @@ copy up as long as before (the top is drawn first): draw again only where the co
   The Loader's copy makes them 48 by 46 (`ravportraits`); it reads painted 32 by 32 faces from
   `dsloader/ravager-talk-faces.zip` by PORT ID (picture chunks; `python -m dsloader.ravportraits import` takes
   indexed PNGs), cuts the frame from that speaker’s stock PORT, and uses
-  the area-averaged face for an unpainted ID. For a fresh comparison, Kael speaks at the start of a new
+  the area-averaged face for an unpainted ID. For a fresh comparison, Bakula (called Kael in logs before 2026-12-26) speaks at the start of a new
   game, Uhubito’s second reply identifies him, and loading `legcrusher-fountain-user` opens the SL box.
 - **Shattered Lands' no-speaker picture and shop panel** (2026-11-27, logs/2026-11-27-ravager-no-speaker-shop.md):
   its 7DEDFh draws BMP 12000's frame 1 for no speaker too, and there that is a 32 by 32 stone dark-sun

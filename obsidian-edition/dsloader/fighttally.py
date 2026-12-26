@@ -21,7 +21,7 @@ from .ledger import save_source
 
 ROUND = re.compile(r"Rounds? (?P<first>\d+)(?:-(?P<last>\d+))?\b")
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: from behind| BACKSTAB| unseen)?(?: with .+?)?: d20 = .*"
-                    r"-> (?P<result>HIT|miss)$")
+                    r"-> (?P<result>HIT|miss)(?: \(Cloak of Displacement\))?$")
 HIT_FOR = re.compile(r"  (?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): ")
 TAKES = re.compile(r"  (?P<who>.+?) takes (?P<n>\d+) from (?P<what>.+?)(?:,| \(| and \d+ from the hit|$)")  # (#1140)
 KILLED = re.compile(r"(?P<who>.+) is killed$")

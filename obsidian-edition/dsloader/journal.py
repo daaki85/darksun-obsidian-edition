@@ -23,7 +23,7 @@ import re
 import struct
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from . import game, quests
+from . import game, quests, speakers
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(HERE, "Journal")
@@ -38,9 +38,10 @@ _REWARD = re.compile(r"\b(receives?|gains?|earns?)\b[^.!?]*?\b\d[\d,]*\s*(experi
 # message boxes that say nothing of the story (the game's own notices)
 _NOTICES = re.compile(r"^(saving game|game saved|loading game|can't save during combat|disk space low)", re.I)
 # the regions with a name (the rest: "Area 1Fh"); playtest/PLAYTESTING.md's route
-SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
+SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena", 0x2D: "The buried temple"}  # (2Dh: as its quests name it)
 REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
+UNNAMED = "Portrait "  # (how DiceLog.speaker's word for a face without a name begins)
 UNSYNCED_MOST = 500  # entries kept in memory while the game's numbers can't be read
 
 
@@ -57,7 +58,16 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
         table = ravlog.REGIONS
     else:
         table = REGIONS
-    return table.get(region) or f"Area {region:02X}h"
+    from . import areaquests  # (here: it imports quests)
+    return (table.get(region) or areaquests.place(region, game or quests.GAME) or _map_place(region, game)
+            or f"Area {region:02X}h")
+
+
+def _map_place(region: int, game: Optional[str]) -> Optional[str]:
+    """The world map's name of the place REGION is part of in GAME (White Sands for area 0Ah), or None."""
+    from . import worldmap  # (here: it imports what imports this module)
+    places = worldmap.RAVAGER if (game or quests.GAME) == quests.WOTR else worldmap.SL
+    return next((name for name, areas in places.items() if region in areas), None)
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:
@@ -289,6 +299,11 @@ class Journal:
         """The chain to show: the game's, or until it is known the one last added to."""
         return self.chain(max(self.entries, default=0) if self.head is None else self.head)
 
+    def own(self) -> List[Entry]:
+        """The running game's entries, oldest first, those that wait for its id (add) last. Until the id is known no
+        other game's chain stands in for it, as in shown."""
+        return self.chain() + self._unsynced
+
     def take_added(self) -> List[Entry]:
         out, self._added = self._added, []
         return out
@@ -360,6 +375,16 @@ class Journal:
             for entry in waiting:
                 self._append(entry)
         self._write()
+
+
+def speaker_of(entry: Entry, dice) -> str:
+    """Who said ENTRY: the portrait's name as the dice log DICE knows it now (None: no dice log), else as it was
+    when said."""
+    if entry.portrait and dice is not None:
+        name = dice.speaker(entry.portrait, entry.region)
+        if not name.startswith(UNNAMED):
+            return name
+    return entry.speaker
 
 
 def text_of(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e.speaker) -> str:

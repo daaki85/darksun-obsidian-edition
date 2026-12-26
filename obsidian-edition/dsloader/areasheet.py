@@ -136,9 +136,29 @@ def spell_sets(stock):
     return lists
 
 
+def like(records, rav, changes, stock):
+    """The records with the sheet of the creature CHANGES name ("like"), and the other changes. People of
+    different figures can so share one sheet: the game has room for few (areastory.Story.share_sheet)."""
+    changes = dict(changes)
+    other = changes.pop("like", None)
+    if other is None:
+        return records, changes
+    if type(other) is not int or ("RDFF", other) not in stock.objects:
+        raise ValueError("Choose one of the game's creatures for the sheet")
+    lent, _ = dataitems.records(stock.objects["RDFF", other])
+    read(lent, rav)  # (it has a sheet)
+    return [records[0], records[1]._replace(data=lent[1].data), *records[2:]], changes
+
+
+def has_own(changes):
+    """Whether CHANGES make a character sheet of their own, not just another name or other current values."""
+    return "like" in changes or any(k != "name" and FIELDS[k].sheet for k in changes)
+
+
 def apply(records, rav, changes, stock=None):
-    if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name"}:
+    if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name", "like"}:
         raise ValueError("Unknown sheet field")
+    records[:], changes = like(records, rav, changes, stock)
     values = read(records, rav)
     if changes.keys() - values.keys():
         raise ValueError("Separate resistance classes are only available in Wake")
@@ -167,6 +187,11 @@ def apply(records, rav, changes, stock=None):
                 if changes[name]:
                     raise ValueError(f"No separate {name} for these classes")
                 continue
+            group = kitpages.sheet_group(sheet) or kitpages.CREATION_CLASS.get(values[f"class {i+1}"])
+            choices = kitpages.KITS.get(group, ())
+            if changes[name] > len(choices):
+                raise ValueError(f"{name} {changes[name]} is unavailable for these classes. "
+                                 f"Choose 0 to {len(choices)}.")
             sheet[game.KIT_SHEET] = kitpages.kit_byte(sheet, i, changes[name])
         buffers[1][at] = sheet[game.KIT_SHEET]
     if changes.keys() & {"spell set", "class 1", "class 2", "class 3"} and values["spell set"]:
@@ -206,9 +231,11 @@ def derived(values):
 def dialog(editor, actor, chunk):
     import tkinter as tk
     from tkinter import messagebox, ttk
-    from . import editormenu
+    from . import areacasts, areaeditspells, editormenu
     records, _ = dataitems.records(chunk)
     rav = editor.stock.game == "wotr"
+    lent = {k: v for k, v in actor.get("sheet", {}).items() if k == "like"}
+    records, _ = like(records, rav, lent, editor.stock)
     original = read(records, rav)
     menu = editor.menu
     window, body = menu.dialog(editor.window, "Character sheet")
@@ -225,7 +252,7 @@ def dialog(editor, actor, chunk):
     except (OSError, ValueError, IndexError, KeyError, struct.error):
         # A different executable must not prevent editing the other fields.
         pass
-    details = {}
+    details, spells = {}, list(actor.get("spells", []))
     for title in ("Abilities", "Combat", "Magic"):
         pane = tk.Frame(tabs, bg=editormenu.NIGHT)
         tabs.add(pane, text=title)
@@ -254,6 +281,8 @@ def dialog(editor, actor, chunk):
                 details[key] = tk.Label(pane, bg=editormenu.NIGHT, fg="#ffe0a0", wraplength=440,
                                         justify="left", anchor="w")
                 details[key].grid(row=i*4, column=2, rowspan=4, padx=10, sticky="w")
+            menu.button(pane, "Spells of its own", lambda: choose()).grid(
+                row=12, column=0, columnspan=2, pady=8)
 
     from . import areaeditstory
     pane = tk.Frame(tabs, bg=editormenu.NIGHT)
@@ -275,6 +304,20 @@ def dialog(editor, actor, chunk):
     for label in baseline:
         label.pack()
 
+    def choose():
+        try:
+            values = {**original, **{k: int(v.get()) for k, v in boxes.items() if k != "name"}}
+        except ValueError:
+            values = original
+        try:
+            picked = areaeditspells.pick(menu, window, editor.stock, spells, areacasts.caster_level(values, rav))
+        except (OSError, ValueError, IndexError, KeyError, struct.error) as error:
+            messagebox.showerror("Spells of its own", str(error), parent=window)
+            return
+        if picked is not None:
+            spells[:] = picked
+            refresh()
+
     def refresh(*_):
         try:
             group = tuple(int(boxes[f"class {i}"].get()) for i in range(1, 4))
@@ -284,7 +327,12 @@ def dialog(editor, actor, chunk):
         for key, widget in details.items():
             group = lists.get(key, {}).get(int(boxes[key].get()))
             desc = "List unavailable" if group is None else ", ".join(group) or "None"
-            widget.configure(text=key.title() + " " + boxes[key].get() + "\n" + desc)
+            title = key.title() + " " + boxes[key].get()
+            if key == "spell set":
+                boxes[key].configure(state="disabled" if spells else "readonly")
+                if spells:
+                    title, desc = "Spells of its own", ", ".join(areacasts.names(editor.stock, spells))
+            widget.configure(text=title + "\n" + desc)
         try:
             lines = derived({k: int(v.get()) for k, v in boxes.items() if k != "name"}).splitlines()
         except ValueError:
@@ -300,19 +348,23 @@ def dialog(editor, actor, chunk):
     def save():
         try:
             values = {k: v.get() if k == "name" else int(v.get()) for k, v in boxes.items()}
-            changes = {k: v for k, v in values.items() if v != original[k]}
+            changes = {k: v for k, v in values.items() if v != original[k] and not (spells and k == "spell set")}
             equipment = {k: areaeditstory.parse_item(v.get().strip()) for k, v in gear.items() if v.get().strip()}
-            apply(records, rav, changes, editor.stock)
+            apply(records, rav, areacasts.changed({"sheet": changes, "spells": spells}), editor.stock)
         except ValueError as error:
             messagebox.showerror("Check sheet", str(error), parent=window)
             return
-        if equipment:
+        if equipment or actor.get("gear") == {}:  # (an empty one, as opposed to none, is empty hands)
             actor["gear"] = equipment
         else:
             actor.pop("gear", None)
-        actor["sheet"] = changes
+        actor["sheet"] = {**lent, **changes}
+        if spells:
+            actor["spells"] = spells
+        else:
+            actor.pop("spells", None)
+        editor.note()
         window.destroy()
-        editor.window.grab_set()
 
     menu.button(body, "Keep changes", save).pack(pady=5)
     menu.show(window)
@@ -440,7 +492,7 @@ def costume(imports, made, objects, number, gear):
         return
     oj = bytearray(made["OJFF", number])
     original = areaitems.word(oj, 12)
-    target = imports.allocate(creature=True)
+    target = imports.allocate(f"worn by {number}", creature=True)
     for combat in (False, True):
         tag, off = ("CBMP", 0) if rav and combat else ("BMP ", int(combat))
         bank = objects.get((tag, original+off))

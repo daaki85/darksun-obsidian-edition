@@ -22,6 +22,7 @@ from . import art, gff, icons, ravgear, wotrart
 from .files import find_file
 
 ZOOM = 2
+AREA_ART = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "art", "grey-isles", "items", "sl")
 LEDGER = {name: number for name, _, number, _, _ in icons.ICONS}
 # a Loader item's picture under another name: the metal Short Sword, as the other metal weapons are
 RENAMED = {"Short Sword": "metal-short-sword"}
@@ -33,7 +34,7 @@ ICONS: Dict[str, int] = {
     **{RENAMED.get(name, name.lower().replace("'", "").replace(" ", "-").replace("+", "plus")): number
        for name, number in LEDGER.items() if name not in UNPUBLISHED},
     "bone-scale-arm-armor": 1034, "bone-scale-leg-armor": 1035,
-    "tome-of-understanding": 1446, "celgor-scroll": 1440, "gythka-plus2": 2534,
+    "tome-of-understanding": 1446, "manual-of-quickness": 1447, "celgor-scroll": 1440, "gythka-plus2": 2534,
     # the game's magic items
     "swiftbite": 2641, "draketooth": 30002, "hornblade": 2270, "gythka-plus3": 2271, "mace-plus2": 2642,
     "polearm-plus1": 1577, "cahulaks-plus1": 30003, "cahulaks-plus2": 2672, "dragonsbane": 2605, "els-drinker": 30001,
@@ -56,6 +57,17 @@ ICONS: Dict[str, int] = {
     "bone-polearm": 1186, "gythka": 1011, "cahulaks": 1188, "chatkcha": 1010, "bow": 1017, "sling": 1015,
     "staff-sling": 1016,
 }
+
+# The Grey Isles' and Draj's own items (areaitems.ICONS), drawn from their pictures in art/: their objects are numbered as an
+# installation builds them.
+AREA_ICONS: Dict[str, str] = {
+    "cloak-of-displacement": "displacement-cloak", "ring-of-fire-resistance": "fire-ring", "last-word": "last-word",
+    "greys-scale-chest": "grey-scale", "greys-scale-helm": "grey-scale-helm",
+    # Draj's
+    "smoking-mirror": "smoking-mirror", "maca": "maca", "cloak-of-the-arachnida": "arachnida-cloak",
+    "cloak-of-protection-plus2": "protection-cloak-2", "golems-heart": "golem-heart", "stoneheart": "stoneheart",
+    "moonlight": "moonlight", "jaguar-helm": "jaguar-helm", "moonscale-chest": "moonscale-chest",
+    "moonscale-arms": "moonscale-arms", "moonscale-legs": "moonscale-legs", "braxat-shield": "braxat-shield"}
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
 # 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Five of its items have
@@ -103,8 +115,10 @@ RAV_ICONS: Dict[str, int] = {
     "wotr-leather-armor": 810, "wotr-ring-armor": 812, "wotr-brigandine-armor": 811, "wotr-scale-armor": 813,
     "wotr-chain-armor": 814, "wotr-leather-shield": 840, "wotr-wooden-shield": 841, "wotr-helm": 830,
     "wotr-bracers": 825,
-    **{"wotr-" + key.replace(" +2", "-plus2").replace(" ", "-"): ravgear.picture_object(key)
+    **{"wotr-" + key.replace(" +1", "-plus1").replace(" ", "-"): ravgear.picture_object(key)
        for key in ravgear.GREATER_CHITINWARD},
+    "wotr-dusk-robe": ravgear.picture_object(ravgear.ROBE),
+    "wotr-ring-of-protection-plus3": ravgear.picture_object(ravgear.RING_OF_PROTECTION),
 }
 
 
@@ -144,13 +158,18 @@ def _game_file(folder: str, name: str) -> str:
 
 
 def write(game_dir: str, objects_file: str, out_dir: str) -> List[str]:
-    """Each of ICONS into OUT_DIR as NAME.png; the names it couldn't draw."""
+    """Each of ICONS and AREA_ICONS into OUT_DIR as NAME.png; the names it couldn't draw."""
     with open(objects_file, "rb") as f:
         chunks = gff.read_gff(f.read())
     with open(_game_file(game_dir, "GPLDATA.GFF"), "rb") as f:
         palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1)])
     os.makedirs(out_dir, exist_ok=True)
     missing = []
+    for name, picture in sorted(AREA_ICONS.items()):
+        with open(os.path.join(AREA_ART, picture + ".chunk"), "rb") as f:
+            rows = icons.decode(f.read())
+        with open(os.path.join(out_dir, name + ".png"), "wb") as f:
+            f.write(png(rows, palette))
     for name, obj in sorted(ICONS.items()):
         rows = rows_of(chunks, obj)
         if rows is None:

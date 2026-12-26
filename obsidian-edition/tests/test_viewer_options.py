@@ -40,7 +40,7 @@ class OptionsTests(unittest.TestCase):
         saved = launch.SETTINGS, launch.find_game_dir
         self.addCleanup(lambda: (setattr(launch, "SETTINGS", saved[0]), setattr(launch, "find_game_dir", saved[1])))
         launch.SETTINGS = os.path.join(d, "settings.json")
-        launch.find_game_dir = lambda: None
+        launch.find_game_dir = lambda *_: None
         # (the music devices as where they can't be read, a field to type in, whatever this
         # computer has: on Windows the real list has "Microsoft GS Wavetable Synth")
         devices = viewer.midiout.devices
@@ -256,6 +256,31 @@ class OptionsTests(unittest.TestCase):
             f.write(b"dosbox-x-2026.10.01.conf")
         self.assertIn("comes with the mod", v._dosbox_x_line())
         self.assertEqual(dosboxx.engine({}), "dosbox-x")
+
+    def test_engine_shown_is_the_one_that_starts(self):
+        """With no engine chosen and Dark Sun Recompiled found, Recompiled is the one shown, as it is the one that
+        starts (DOSBox-X looked chosen before); a click on any of them, the one shown too, is saved and is what
+        starts; Recompiled chosen again takes the DOSBox choice away."""
+        found = launch.recompiled_program
+        self.addCleanup(lambda: setattr(launch, "recompiled_program", found))
+        v = self.viewer
+        v._engine_chosen()  # (a click on the one shown)
+        self.assertEqual(self.saved()["engine"], "gog")
+        launch.recompiled_program = lambda settings=None: "/somewhere/dsun"
+        self.assertEqual(v._engine_shown({}), viewer.RECOMPILED_ENGINE)
+        self.assertEqual(v._engine_shown({"engine": "gog"}), "gog")
+        v.engine.set(viewer.RECOMPILED_ENGINE)
+        v._engine_chosen()
+        self.assertNotIn("engine", self.saved())
+        self.assertEqual(launch.recompiled_now(self.saved()), "/somewhere/dsun")
+        self.assertIn("Dark Sun Recompiled", v.status.get())
+        v.autosave.set(not v.autosave.get())
+        v._options_changed()
+        self.assertNotIn("engine", self.saved())  # (another switch writes no engine)
+        v.engine.set("dosbox-x")
+        v._engine_chosen()
+        self.assertEqual(self.saved()["engine"], "dosbox-x")
+        self.assertIsNone(launch.recompiled_now(self.saved()))
 
     def test_engine_fixed_in_a_window_recompiled_opened(self):
         """Opened from Dark Sun Recompiled's picker (launch.RECOMPILED_NOW: both games start on it): the whole DOSBox
@@ -661,6 +686,7 @@ class OptionsTests(unittest.TestCase):
         for module, name, stand_in in (
                 (ravager, "find_dir", lambda sl_dir=None, given=None: found),
                 (launch, "launch", lambda game_dir, what="": started.append(game_dir) or (Running(), None)),
+                (launch, "LEFT_OUT", []),  # (no copies made by the stand-in: no left-out warning box)
                 (viewer.messagebox, "showinfo", lambda *a, **k: shown.append(a)),
                 (viewer.messagebox, "showerror", lambda *a, **k: shown.append(a))):
             real = getattr(module, name)
@@ -695,6 +721,9 @@ class OptionsTests(unittest.TestCase):
             self.assertEqual(int(top.grid_info()["row"]), 1 if wrapped else 0, (width, row.winfo_width(), need))
             self.assertLessEqual(top.winfo_reqwidth(), row.winfo_width(), width)
         # (so narrow that it must wrap, wherever it runs: below the Loader's least width)
+        # (wide again at the end: a main window destroyed after it shrank away from under the mouse leaves Tk a pointer to
+        # it, and the next Tk() of the same process crashed in update(), test_theme's. The Loader has one main window.)
+        self.addCleanup(lambda: (self.root.geometry("2400x700"), self.root.update()))
         self.root.minsize(1, 1)
         self.root.geometry(f"{need // 2}x700")
         self.root.update()
@@ -730,7 +759,7 @@ class OptionsTests(unittest.TestCase):
         from dsloader import ravager, ravtransfer, wotrart
         mod = viewer
         calls, told, asked, same = [], [], [], []
-        patches = [mock.patch.object(launch, "find_game_dir", lambda: "/sl"),
+        patches = [mock.patch.object(launch, "find_game_dir", lambda *_: "/sl"),
                    mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
                    mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder == "/wotr"),
                    mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
@@ -780,7 +809,7 @@ class OptionsTests(unittest.TestCase):
         from dsloader import __main__ as cli, ravager, ravtransfer, wotrart
         mod = viewer
         calls, told = [], []
-        patches = [mock.patch.object(launch, "find_game_dir", lambda: "/sl"),
+        patches = [mock.patch.object(launch, "find_game_dir", lambda *_: "/sl"),
                    mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
                    mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder in ("/wotr", "/rav")),
                    mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
@@ -807,7 +836,7 @@ class OptionsTests(unittest.TestCase):
                 self.assertFalse(mod.take_party_alone(None, None))  # (said no)
                 self.assertEqual(cli.main(["transfer"]), 0)
             self.assertEqual(len(calls), 2)  # (nothing taken across after a no)
-            with mock.patch.object(launch, "find_game_dir", lambda: None):
+            with mock.patch.object(launch, "find_game_dir", lambda *_: None):
                 self.assertFalse(mod.take_party_alone(None, None))
             self.assertIn("hasn't found Shattered Lands", told[-1][1])
 

@@ -7,7 +7,10 @@ each defiler (a creature of one of the game's objects whose record has the defil
 DEFILER_OBJECTS) is rolled for once in each fight it is seen in (the rolls are forgotten as each
 fight ends),
 alive: d100, CHANCE or less and it carries a scroll of a random preserver spell, which the game
-drops with the rest of its things when it dies. Kalzith keeps his own loot (kalzith.loot).
+drops with the rest of its things when it dies. Kalzith keeps his own loot (kalzith.loot). Only one on
+the map: the game leaves the records of an earlier area's people behind, their lists the numbers of what
+is others' now, so a scroll given to such a one would land in somebody else's pack (#1550). (The areas' own
+leaving blanks a record's object number too, which alone kept them out: playtest/logs/2026-12-24-left-defilers.md.)
 
 The roll is remembered for the fight (by area, creature and name) and forgotten when it ends or a
 game is loaded: a fight played again from a save is rolled again, as the death is a new one. A defiler
@@ -95,6 +98,13 @@ class DefilerScrolls:
             self.defilers[key] = obj in DEFILER_OBJECTS
         return self.defilers[key]
 
+    @staticmethod
+    def _still_there(gd, index: int, rec: bytes) -> bool:
+        """Whether creature INDEX is on the map and the one of REC, read before the game was held."""
+        now = gd.creature(index)
+        same = slice(CREATURE_OBJECT, game.CREATURE_ITEM_LISTS[-1] + 2)  # (its object and its three lists)
+        return index in gd.combatants().values() and now[same] == rec[same]
+
     def _carries_one(self, gd, index: int) -> bool:
         from . import ring
         it = ring.Items(gd)
@@ -117,9 +127,13 @@ class DefilerScrolls:
         roll = roll or (lambda: random.randint(1, 100))
         choose = choose or random.choice
         area = gd.region()
+        here = set(gd.combatants().values())
+        self.pending = {key: spell for key, spell in self.pending.items() if key[1] in here}
         table = gd.creatures(SEEN)
         size = game.CREATURE_SIZE
         for index in range(game.PARTY_SIZE, len(table) // size):
+            if index not in here:
+                continue
             rec = table[index * size:(index + 1) * size]
             name = rec[game.CREATURE_NAME:game.CREATURE_NAME + 16].split(b"\0", 1)[0]
             if not name or name in (n.encode("ascii") for n in kalzith.NAMES):
@@ -129,7 +143,8 @@ class DefilerScrolls:
             key = (area, index, name)
             if key in self.pending:  # (won before, its scroll refused part way: given now, no new roll)
                 itemgate.hold(gd)
-                self._give(gd, index, key, name.decode("cp437", "replace"))
+                if self._still_there(gd, index, rec):
+                    self._give(gd, index, key, name.decode("cp437", "replace"))
                 continue
             if key in self.rolled or not self._is_defiler(gd, index, key):
                 continue
@@ -138,6 +153,8 @@ class DefilerScrolls:
                 self.rolled.add(key)
                 continue  # (given one before this game was saved)
             itemgate.hold(gd)  # (before the roll: the game busy with its lists, rolled for in a later pass)
+            if not self._still_there(gd, index, rec):
+                continue
             self.rolled.add(key)
             if roll() > self.chance:
                 continue

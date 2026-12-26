@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "game": "sl",
+  "source": 40,
+  "area": 40,
+  "name": "Sewers",
+  "arrivals": [[121, 41]],
+  "objects": [],
+  "shared": {"In the city": "draj-market.json", "Alarm": "draj-market.json", "Raised by day": "draj-market.json"},
+  "triggers": [
+    {
+      "rect": [122, 36, 4, 2],
+      "if": {"fact": 138},
+      "actions": [
+        {
+          "when": {
+            "ask": "Green dye runs from a broken pipe. It is wide enough to climb. Do you go up?",
+            "actions": [
+              {
+                "when": {
+                  "unless": "In the city",
+                  "actions": [
+                    {"set": "In the city"},
+                    {
+                      "when": {
+                        "if": {"hour": [6, 18]},
+                        "actions": [
+                          {
+                            "message": "You climb out into an alley. The air stinks of dye, but the sun is on your face!"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "message": "You climb out into a dark alley. The air stinks of dye. The street looks empty."
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "if": ["Alarm", "Raised by day", {"hour": [18, 6]}],
+                  "actions": [
+                    {"clear": "Alarm"},
+                    {"message": "The street is quiet again. The guards have stopped looking for you."}
+                  ],
+                  "else": [
+                    {
+                      "when": {
+                        "if": ["Alarm", {"hour": [6, 18]}],
+                        "unless": "Raised by day",
+                        "actions": [
+                          {"clear": "Alarm"},
+                          {"message": "The street is quiet again. The guards have stopped looking for you."}
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {"move": [46, 25, 55]}
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "requires": [
+    "draj-market.json",
+    "draj-villa.json",
+    "draj-pyramid.json",
+    "draj-teaquetzl.json",
+    "draj-pens.json",
+    "draj-fields.json",
+    "draj-arena.json"
+  ]
+}

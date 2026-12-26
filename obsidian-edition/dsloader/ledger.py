@@ -55,7 +55,7 @@ Op = Union[Row, Fill]
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?P<how> from behind| BACKSTAB| unseen)?"
                     r"(?: with (?P<weapon>.+?))?: d20 = (?P<d20>\d+)(?P<natural> \(natural \d+\))?, "
                     r"(?P<needs>needs -?\d+\+|only a 20 hits|hits on anything but a 1)(?: \((?P<pct>\d+)%\))?"
-                    r"(?:, hits AC (?P<hit_ac>-?\d+))?(?:, target AC (?P<ac>-?\d+))? -> (?P<result>HIT|miss)$")
+                    r"(?:, hits AC (?P<hit_ac>-?\d+))?(?:, target AC (?P<ac>-?\d+))? -> (?P<result>HIT|miss)(?: \(Cloak of Displacement\))?$")
 # a spell's attack roll (dicelog's _spell_to_hit): its working in brackets (nested ones in it), the AC last
 SPELL_ATTACK = re.compile(r"(?P<who>.+?)'s (?P<spell>.+?) at (?P<target>.+?): (?P<touch>touch )?attack "
                           r"d20 = (?P<d20>\d+)(?P<natural> \(natural \d+\))?, "
@@ -74,8 +74,9 @@ CHECK = re.compile(r"(?P<ind>\s*)(?P<what>[^:]+?): (?P<die>d\d+|\d+-\d+) = (?P<r
 ROUND_LINE = re.compile(r"Round (?P<n>\d+)(?::\s*(?P<order>.*))?$")
 TURN_LINE = re.compile(r"(?P<who>.+)'s turn$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
-GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works")
-BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED")
+GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works",
+              "talks the way out")
+BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED", "not believed")
 # dicelog's _dispel ("Dispel Magic on OWNER's EFFECT: d100 = ...") and its effect_changes ("CASTER gives
 # EFFECT to A, B", "EFFECT ends on A, B")
 DISPEL, GIVES, ENDS_ON = "Dispel Magic on ", " gives ", " ends on "

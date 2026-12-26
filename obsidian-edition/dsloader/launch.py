@@ -28,8 +28,8 @@ import threading
 import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from . import (champions, dosboxx, gamepatch, gff, gpl, icons, itemtables, kalzith, midiout, scenepointer,
-               sfxvolume, tome, worldgear)
+from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, gamepatch, gff, gpl, icons, itemtables,
+               kalzith, messengers, midiout, ownsaves, scenepointer, sfxvolume, tome, worldgear)
 from .files import find_file
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -73,6 +73,21 @@ def is_game_dir(folder: str, recompiled_running: bool = False) -> bool:
         return True
     settings = load_settings()
     return recompiled_program(settings) is not None or dosboxx.engine(settings) == dosboxx.DOSBOX_X
+
+
+def is_sl_dir(folder: str) -> bool:
+    """A folder to play Shattered Lands from: is_game_dir, and not Wake of the Ravager's, whose DSUN.EXE and
+    DOSBOX folder have the same names (chosen for Shattered Lands, it started the sequel ever after, #1474)."""
+    from . import ravager
+    return is_game_dir(folder) and not ravager.is_wotr_dir(folder)
+
+
+def why_not_sl(folder: str) -> str:
+    """What to say of a FOLDER that is_sl_dir refuses."""
+    from . import ravager
+    if ravager.is_wotr_dir(folder):
+        return f"{folder} holds Wake of the Ravager. Pick the folder of Shattered Lands"
+    return f"{folder} has no {game_dir_wanted()}"
 
 
 def game_dir_wanted() -> str:
@@ -123,11 +138,12 @@ def found_recompiled_program(here: str = HERE) -> Optional[str]:
     program of the computer's own, the game's DOS DSUN.EXE above all, isn't it either
     (native_program)."""
     import glob as _glob
-    parent = os.path.dirname(here)
+    # (the folders escaped, #1647: only our own * is a pattern; "Dark Sun [GOG]" is a folder, not a character class)
+    inside, beside = _glob.escape(here), _glob.escape(os.path.dirname(here))
     candidates = [os.path.join(here, "recompiled", RECOMPILED_EXE), os.path.join(here, RECOMPILED_EXE)]
-    candidates += sorted(_glob.glob(os.path.join(here, "darksun-recompiled*", RECOMPILED_EXE)))
-    candidates += sorted(_glob.glob(os.path.join(parent, "darksun-recompiled*", RECOMPILED_EXE)))
-    candidates += sorted(_glob.glob(os.path.join(parent, "darksun-recompiled*", "windows", RECOMPILED_EXE)))
+    candidates += sorted(_glob.glob(os.path.join(inside, "darksun-recompiled*", RECOMPILED_EXE)))
+    candidates += sorted(_glob.glob(os.path.join(beside, "darksun-recompiled*", RECOMPILED_EXE)))
+    candidates += sorted(_glob.glob(os.path.join(beside, "darksun-recompiled*", "windows", RECOMPILED_EXE)))
     for c in candidates:
         if os.path.isfile(c) and native_program(c):
             return c
@@ -615,11 +631,14 @@ def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False)
     drives searched once a run: _SEARCHED). RECOMPILED_RUNNING: for a game running as Dark Sun
     Recompiled, `given` or the remembered folder needs only DSUN.EXE (is_game_dir), so another
     install found on the drives never stands in for it (#955)."""
+    from . import ravager
     for folder in (given, load_settings().get("game_dir")):
         if folder and is_game_dir(folder, recompiled_running):
+            if folder is not given and ravager.is_wotr_dir(folder):
+                continue  # (remembered for Shattered Lands by an earlier Loader: #1474)
             return os.path.abspath(folder)
     if "found" not in _SEARCHED:
-        _SEARCHED["found"] = next((os.path.abspath(f) for f in candidate_dirs() if is_game_dir(f)), None)
+        _SEARCHED["found"] = next((os.path.abspath(f) for f in candidate_dirs() if is_sl_dir(f)), None)
     return _SEARCHED["found"]
 
 
@@ -867,6 +886,24 @@ def content(settings: dict) -> dict:
     return {key: items if key in ITEM_PARTS else settings.get(key, True) is not False for key in CONTENT}
 
 
+# what the last start said of an area test's saves (areatest.recover): a line, or none
+RECOVERED: List[str] = []
+
+
+def recover_saves() -> Optional[str]:
+    """areatest.recover for the Loader's window as it opens, unless a game or another Loader is using the saves."""
+    from . import areatest
+    held = holds_game()
+    try:
+        hold_game("the Loader's window")
+        return None if running_game(_HELD.get("path")) else areatest.recover()
+    except GameBusy:
+        return None
+    finally:
+        if not held:
+            release_game()
+
+
 # what the last prepare_patched_game couldn't make, each "PART (FILE: why)": the game then runs with the
 # game's own file there, and a save that has the mod's objects or scripts in it may not load
 LEFT_OUT: List[str] = []
@@ -919,8 +956,68 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # from has changed (prepcache): the game's files, the mod's, the switches and Wake of the Ravager's
     # files, which give the walls and the 6th-level priest spells' icons (wotrart)
     from . import prepcache, wotrart
+    from . import areanumbers
+    areanumbers.fetch(game_dir, DOS_DIR, "sl")
     sequel = wotrart.find_resources(game_dir)
     made_from = (game_dir, os.path.dirname(sequel) if sequel else None)
+    # ... and all the copies together, with the new areas built into them, when nothing has changed at all: the
+    # areas take the greater part of a start's time (2026-12-24)
+    from . import areas, areatest
+    # (a folder that isn't there: None, as code_digest's key for one is never met again)
+    drawn = [prepcache.code_digest(f) if os.path.isdir(f) else None for f in (str(areas.LAYOUTS), os.path.join(HERE, "art"))]
+    start_key = prepcache.key(made_from, "start", on, chosen.get("night_tint", True) is not False, drawn)
+    kept, lantern_slot = (False, None) if areatest.CURRENT else prepcache.all_kept(DOS_DIR, SL_START, start_key, _sl_copies())
+    if kept:
+        try:
+            gamepatch.write_patched(source, os.path.join(DOS_DIR, PATCHED_EXE),
+                                    _skip_unmade(skip, lantern_slot))
+        except (gamepatch.PatchError, OSError) as e:
+            return str(e)
+        icons._palette(find_file(game_dir, icons.OBJECTS_FILE))  # (as below, for a kept copy)
+    else:
+        prepcache.forget(os.path.join(DOS_DIR, SL_START))
+        problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip)
+        if problem:
+            return problem
+        if not LEFT_OUT and not areatest.CURRENT:  # (something left out is tried again)
+            prepcache.note_all(DOS_DIR, SL_START, start_key, _sl_copies(), bool(lantern_slot))
+    # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
+    pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
+    if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
+                                      find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
+        _remove_override(pointer)
+    # the roster's sound effect volume for this engine, as the patched program starts a new game's,
+    # and its music volume held to the game's 100: last (as the sequel's, _prepare_wotr), so a start
+    # that fails (no program, one that can't be patched, a copy that can't be taken away) leaves the
+    # game's folder as it was
+    try:
+        ownsaves.bring(game_dir)
+    except OSError as e:
+        return f"the saves couldn't be copied to {ownsaves.folder(game_dir)}: {e}"
+    areanumbers.leave(game_dir, DOS_DIR, "sl")
+    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
+    return None
+
+
+SL_START = "SL-START"  # (prepcache's record of all of Shattered Lands' copies)
+
+
+def _sl_copies() -> List[str]:
+    """The names of every file a start of Shattered Lands can make in the dos folder, but the program and the
+    pointer, which each start writes again."""
+    from . import areanumbers, areas
+    regions = {areas.region_file("sl", n, True) for n in areas.SLOTS["sl"]}
+    regions |= {worldgear.region_file(n) for n in worldgear.regions(worldgear.GIFTS + worldgear.MAGIC)}
+    return sorted(regions | {icons.RESOURCE_FILE, icons.OBJECTS_FILE, kalzith.SCRIPTS_FILE, kalzith.REGION_FILE,
+                             "sl-areas.json", "sl-area-items.json", areanumbers.own_file(DOS_DIR, "sl").name})
+
+
+def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on: dict,
+                 skip: frozenset) -> Tuple[Optional[str], Optional[bool]]:
+    """Shattered Lands' program (SOURCE patched, without SKIP's patches) and its copies made for
+    prepare_patched_game, the new areas built into them. (Why the program can't be patched or None, whether
+    the lantern's square is in)."""
+    from . import alagorn, prepcache
     resources = find_file(game_dir, icons.RESOURCE_FILE)
     dest = os.path.join(DOS_DIR, icons.RESOURCE_FILE)
     resource_key = prepcache.key(made_from, icons.RESOURCE_FILE) if resources else None
@@ -928,10 +1025,11 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # Validate the EXE before building any copies. Enable the native sites only for a known-good window.
     native_slot = bool(kept and saved_slot)
     exe = os.path.join(DOS_DIR, PATCHED_EXE)
+    first = _skip_unmade(skip, native_slot)
     try:
-        gamepatch.write_patched(source, exe, skip if native_slot else skip | gamepatch.LANTERN_PATCHES)
+        gamepatch.write_patched(source, exe, first)
     except (gamepatch.PatchError, OSError) as e:
-        return str(e)
+        return str(e), None
     lantern_slot = resources_ok = False
     try:
         if resources:
@@ -941,12 +1039,13 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         LEFT_OUT.append(f"the new spells' icons and texts ({icons.RESOURCE_FILE}: {e})")
     if not resources_ok:  # (as the objects' copy: no earlier start's in its place)
         _remove_override(os.path.join(DOS_DIR, icons.RESOURCE_FILE))
-    if bool(lantern_slot) != native_slot:
+    made = _skip_unmade(skip, lantern_slot)
+    if made != first:  # (the copy made now has what the last start's hadn't, or the other way round)
         try:
-            gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
+            gamepatch.write_patched(source, exe, made)
         except (gamepatch.PatchError, OSError) as e:
-            return str(e)
-    from . import kraxis
+            return str(e), None
+    from . import areas, isles, kraxis
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
@@ -955,7 +1054,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
             pair = kraxis.prepare(objects, find_file(game_dir, kalzith.SCRIPTS_FILE))
             objects_ok, new_objects, kalzith_object = prepcache.built(
-                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on, bool(pair)),
+                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on, bool(pair),
+                                    prepcache.code_digest(str(isles.ROOT))),
                 lambda: icons.write_objects(objects, dest, on, commander=pair[0]) if pair else
                 icons.write_objects(objects, dest, on))
             new_objects = tuple(new_objects)  # (a kept copy's, as its record has it: a list)
@@ -997,12 +1097,17 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # copy has him too (the pens naming an object that isn't there would stop the game)
     # (Semyon, the vulture and the pens' questions are in the scripts' copy too: with Kalzith off,
     # or no objects copy with him, it is written without him, and the pens' region is the game's)
+    area_items = areas.item_numbers("sl")  # (Alagorn knows the new areas' items by them)
     files = [(kalzith.SCRIPTS_FILE, lambda source, dest: kalzith.write_scripts(
         source, dest, with_kalzith, on["semyon"], on["vulture"], on["arena_ring"],
         on["magic_arms"] and objects_ok, on["world_magic"] and objects_ok,
         worldgear.ELVEN_CLOAK_OBJECT in new_objects, tome.TOME_OBJECT in new_objects,
         on["pens_gear"] and objects_ok, worldgear.HAYNEEDLE_OBJECT in new_objects,
-        champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None))]  # (Alagorn knows
+        champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None,
+        night=chosen.get("night_tint", True) is not False,
+        spear=worldgear.ARANT_SPEARMAN in new_objects,
+        elves=elvenevenings.FIRE in new_objects, arena_foes=arenafoes.FIRST in new_objects,
+        messengers=messengers.FIELDS.obj in new_objects, area_items=area_items))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:
@@ -1026,10 +1131,13 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
             prepcache.forget(dest)
             try:
-                if not icons.write_objects(objects, dest, on)[0]:
-                    _remove_override(dest)
+                restored = icons.write_objects(objects, dest, on)[0]
             except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError):
+                restored = False
+            if not restored:  # (a disk with no room left: and with the objects go the regions naming them)
                 _remove_override(dest)
+                for region in worldgear.regions(worldgear.GIFTS + worldgear.MAGIC):
+                    _remove_override(os.path.join(DOS_DIR, worldgear.region_file(region)))
                 LEFT_OUT.append("the new items, people and icons (could not restore the original commander)")
         # ... but the item types and names, which the Loader's items need (itemtables.py), in a copy
         # of their own if they can be
@@ -1044,20 +1152,18 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             _remove_override(os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
         LEFT_OUT.append(f"the new scripts: Celgor, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
                         + gifts_too + items_too)
-    from . import areas
     areas.install(game_dir, DOS_DIR, "sl")  # (a layout that can't be built is left out, not a stopped start)
     LEFT_OUT.extend(areas.LEFT_OUT)
-    # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
-    pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
-    if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
-                                      find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
-        _remove_override(pointer)
-    # the roster's sound effect volume for this engine, as the patched program starts a new game's,
-    # and its music volume held to the game's 100: last (as the sequel's, _prepare_wotr), so a start
-    # that fails (no program, one that can't be patched, a copy that can't be taken away) leaves the
-    # game's folder as it was
-    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
-    return None
+    return None, bool(lantern_slot)
+
+
+def _skip_unmade(skip: frozenset, lantern_slot) -> frozenset:
+    """SKIP with the patches whose windows the copy of RESOURCE.GFF hasn't: the lantern's square (LANTERN_SLOT) and
+    the bigger game menu, whose patches alone would open the game's own menu with no frame."""
+    from . import menuwindow
+    if not lantern_slot:
+        skip |= gamepatch.LANTERN_PATCHES
+    return skip if menuwindow.made(os.path.join(DOS_DIR, icons.RESOURCE_FILE)) else skip | gamepatch.MENU_PATCHES
 
 
 def _remove_override(path: str) -> None:
@@ -1200,20 +1306,41 @@ def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
 
 
 GAME_LINE = "game"  # (the lock file's second line: "game PID PROGRAM", the game the holder started)
-MEMORY_LINE = "memory"  # (its third, for a game in DOSBox-X: "memory PATH", that game's memory file)
+MEMORY_LINE = "memory"  # (its next, for a game in DOSBox-X: "memory PATH", that game's memory file)
+FOLDER_LINE = "folder"  # (and its last: "folder PATH", the folder that game was started from)
 
 
-def lock_memory(path: Optional[str] = None) -> str:
-    """The memory file the lock file says its game has (DOSBox-X's: dosboxx.py), or ""."""
+def _lock_word(wanted: str, path: Optional[str]) -> str:
+    """What follows WANTED in the lock file's lines about its game, or ""."""
     try:
         with open(path or GAME_LOCK, encoding="utf-8", errors="replace") as f:
-            for line in f.read().splitlines()[1:]:
-                word, _, rest = line.strip().partition(" ")
-                if word == MEMORY_LINE and rest:
+            for line in f.read().split("\n")[1:]:  # (the rest whole: a folder's name may end in a space, Codex's #1659)
+                word, _, rest = line.partition(" ")
+                if word == wanted and rest:
                     return rest
     except OSError:
         pass
     return ""
+
+
+def lock_memory(path: Optional[str] = None) -> str:
+    """The memory file the lock file says its game has (DOSBox-X's: dosboxx.py), or ""."""
+    return _lock_word(MEMORY_LINE, path)
+
+
+def running_dir(sequel: bool, path: Optional[str] = None) -> Optional[str]:
+    """The folder the game now running was started from, by this Loader or one closed since: its saves are there,
+    whatever folder the Options tab names (a player may have two copies of a game). None if no game runs, it is the
+    other game (SEQUEL: Wake of the Ravager's folder is wanted), or its lock is an older Loader's, without the folder."""
+    from . import ravager
+    path = path or GAME_LOCK
+    if _HELD.get("path") == path:
+        game, folder = _HELD.get("game", (0, "")), _HELD.get("folder", "")
+    else:
+        game, folder = lock_game(path), _lock_word(FOLDER_LINE, path)
+    if not folder or not game[0] or not game_alive(*game) or not find_file(folder, "DSUN.EXE"):
+        return None
+    return folder if ravager.is_wotr_dir(folder) == bool(sequel) else None
 
 
 def memory_game(path: Optional[str] = None) -> Tuple[int, str]:
@@ -1308,7 +1435,8 @@ def hold_game(what: str, path: Optional[str] = None) -> None:
     memory = lock_memory(path)
     if memory and not alive:  # (a DOSBox-X game that ended with no Loader watching: its file left behind)
         dosboxx.remove_memory_file(memory)
-    _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "")
+    _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "",
+                 folder=_lock_word(FOLDER_LINE, path) if alive else "")
     _write_lock()
 
 
@@ -1320,6 +1448,8 @@ def _write_lock() -> None:
     text = f"{os.getpid()} {_HELD['what']}\n" + (f"{GAME_LINE} {pid} {name}\n" if pid else "")
     if pid and _HELD.get("memory"):
         text += f"{MEMORY_LINE} {_HELD['memory']}\n"
+    if pid and _HELD.get("folder"):
+        text += f"{FOLDER_LINE} {_HELD['folder']}\n"
     try:
         os.lseek(fd, 0, os.SEEK_SET)
         os.ftruncate(fd, 0)
@@ -1328,14 +1458,15 @@ def _write_lock() -> None:
         pass
 
 
-def note_game(pid: int, program: str, memory: str = "") -> None:
+def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> None:
     """The game this process started (its pid and program; MEMORY its memory file, for one in
-    DOSBox-X) written in the held lock file: while it runs, no Loader starts the game again from
+    DOSBox-X; FOLDER the one it was started from: running_dir) written in the held lock file: while it runs, no Loader starts the game again from
     this folder (running_game), even once this one has let the lock go (the window closed with the
     game still running), and a Loader opened later finds its memory (memory_game)."""
     if "fd" in _HELD:
         _HELD["game"] = (pid, os.path.basename(os.path.realpath(program)).lower() if program else "")
         _HELD["memory"] = memory
+        _HELD["folder"] = os.path.abspath(folder) if folder else ""
         _write_lock()
 
 
@@ -1345,6 +1476,7 @@ def release_game() -> None:
     _HELD.pop("what", None)
     game = _HELD.pop("game", (0, ""))
     memory = _HELD.pop("memory", "")
+    _HELD.pop("folder", None)
     if fd is None:
         return
     keep = bool(game[0]) and game_alive(*game)  # (the game still runs: its line stays for the next Loader)
@@ -1511,11 +1643,17 @@ RECOMPILED_LOG_NOISE = ("[resume]", "[port]", "[sb]", "(more lines like the last
 RECOMPILED_LOG_LINES = 150
 
 
+def recompiled_data(program: str) -> str:
+    """The folder the recompiled PROGRAM keeps its log and its builds in: the data folder it was started with, which
+    it passes on to the Loader (RecompLauncher's, or --data), else its own."""
+    return os.environ.get("RECOMPLAUNCHER_DATA") or os.path.dirname(os.path.abspath(program))
+
+
 def recompiled_log_tail(program: str, since: float) -> Optional[str]:
     """The last lines of PROGRAM's dsun.log, if it was written since SINCE (the run that just
     ended: the next start renames it dsun-previous.log, and two more starts lose it), without its
     noise; None if there is none."""
-    path = os.path.join(os.path.dirname(os.path.abspath(program)), RECOMPILED_LOG)
+    path = os.path.join(recompiled_data(program), RECOMPILED_LOG)
     try:
         if os.path.getmtime(path) < since - 1:
             return None
@@ -1552,12 +1690,12 @@ def recompiled_build_line(program: Optional[str], since: float = 0.0, now: Optio
     """What Dark Sun Recompiled's first-start build is doing, for the Loader's status line while the
     game can't be connected to yet (Daaki 2026-12-15: a red "can't find DOSBox guest RAM" all through a
     build looked like a fault); None when no build is running. The builder (darksun-recompiled's
-    tools/build_game.py) writes build/<tag>/progress.json beside the program every two seconds."""
+    tools/build_game.py) writes build/<tag>/progress.json in the program's data folder every two seconds."""
     if not program:
         return None
     now = time.time() if now is None else now
     # (the folder escaped: only the tag is a pattern; "Dark Sun [GOG]" is a folder, not a character class)
-    root = glob.escape(os.path.join(os.path.dirname(os.path.abspath(program)), "build"))
+    root = glob.escape(os.path.join(recompiled_data(program), "build"))
     newest = None
     for path in (os.path.join(root, "*", "progress.json"), os.path.join(root, "previous", "*", "progress.json")):
         for name in glob.glob(path):
@@ -1634,8 +1772,9 @@ AOO_COUNT = "aoo_count"
 SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear": True, "rings": "chosen",
                    "hit_chance": True, "hit_hover": True, AOO_COUNT: True, "night_tint": True, "move_back": True, "quick_save": True, "autosave": True,
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
-                   dosboxx.SETTING: None,  # (none chosen: DOSBox-X when one is found, else GOG's: dosboxx.engine)
+                   dosboxx.SETTING: None,  # (none chosen: Dark Sun Recompiled where it is set up, else DOSBox-X when one is found, else GOG's)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,  # (combat_log_level: combatlog.SHORT, the panel's level unless chosen)
+                   enemyspells.SETTING: True,  # (the games' own enemies' strongest spells)
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
@@ -1761,13 +1900,18 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
             raise GameBusy(game_running_line(running))
+        from . import areatest
+        RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
+        if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
+            raise LaunchError(f"{' '.join(RECOVERED)} No area test starts until they are back. To go on without them, "
+                              f"delete {areatest.KEPT}.")
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
         if not held:
             release_game()  # (nothing started: nothing held)
         raise
     args = proc.args if isinstance(proc.args, (list, tuple)) else [proc.args]
-    note_game(proc.pid, str(args[0]) if args else "", MEMORY_FILE or "")
+    note_game(proc.pid, str(args[0]) if args else "", MEMORY_FILE or "", game_dir)
     LAST_SETTINGS = settings
     global STARTED_DIR
     STARTED_DIR = game_dir
@@ -1790,16 +1934,33 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume).
     Raises LaunchError for a copy or a file that can't be made."""
     from . import ravager
-    from . import areas
+    from . import areanumbers, areas
+    areanumbers.fetch(game_dir, DOS_DIR, "wotr")
     problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
     try:
-        ravager.widen_files(game_dir)
+        saves = ownsaves.bring(game_dir)
+        ownsaves.bring_cloud(game_dir, saves)
+        ravager.widen_files(saves)
     except OSError as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
+    areanumbers.leave(game_dir, DOS_DIR, "wotr")
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
+
+
+def _start_gog_dosbox(exe: str, settings_conf: str, conf: str, dosbox_dir: str) -> subprocess.Popen:
+    """GOG's own DOSBox (either game) started with its settings and then ours. It is a Windows program:
+    where it can't run (Linux, macOS), a LaunchError that says what to do instead."""
+    try:
+        return subprocess.Popen([exe, "-conf", settings_conf, "-conf", conf, "-noconsole"], cwd=dosbox_dir)
+    except OSError as e:
+        if os.name == "nt":
+            raise LaunchError(f"The game's DOSBox couldn't be started ({exe}: {e.strerror or e}).") from None
+        raise LaunchError("The DOSBox that comes with the game is a Windows program and can't run here "
+                          f"({exe}: {e.strerror or e}). Install DOSBox-X (2025.01.01 or later) and choose its "
+                          "program on the Options tab, under DOSBox, or play with Dark Sun Recompiled.") from None
 
 
 def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
@@ -1826,7 +1987,7 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
     _prepare_wotr(game_dir, settings)
     _clear_end_files()
     conf = write_conf_wotr(game_dir, settings=settings)
-    return subprocess.Popen([exe, "-conf", settings_conf, "-conf", conf, "-noconsole"], cwd=dosbox_dir), None
+    return _start_gog_dosbox(exe, settings_conf, conf, dosbox_dir), None
 
 
 def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str,
@@ -1845,11 +2006,11 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     from game.gog), the Options tab's switches and Build both's offer in its environment."""
     global STARTED
     _clear_end_files()
-    from . import calendarscreen
+    from . import pagescreen
     env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
     proc = subprocess.Popen(recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=calendarscreen.environment(widesheet.environment(env)))
-    calendarscreen.started(proc.pid)
+                            env=pagescreen.environment(widesheet.environment(env)))
+    pagescreen.started(proc.pid)
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None
@@ -1958,6 +2119,4 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
     if exe is None:
         raise LaunchError(f"No DOSBox.exe in {dosbox_dir}")
     conf = write_conf(game_dir, dice_log=problem is None, settings=settings)
-    return subprocess.Popen(
-        [exe, "-conf", settings_conf, "-conf", conf, "-noconsole"],
-        cwd=dosbox_dir), problem
+    return _start_gog_dosbox(exe, settings_conf, conf, dosbox_dir), problem

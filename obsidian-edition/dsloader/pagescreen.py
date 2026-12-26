@@ -1,0 +1,410 @@
+"""Full-screen pages over the paused game: the Merchants' Calendar, the world map and the menu's own pages.
+
+`show` takes a function that makes a `Pages` for the game's folder and view. Dark Sun Recompiled gets it as one
+packet through a private file and shows it in its own window; for DOSBox a Tk window lies over the game.
+"""
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from contextlib import contextmanager
+from typing import NamedTuple
+
+from . import buttonlook, freeze, gff
+
+SIZES = ((320, 200), (480, 270))  # 4:3, wide
+CLOSE, ASK = 0xFFFF, 0x8000  # a button's targets besides a page's number: ASK + n asks `Pages.ask` for the next pages
+KEYS = (None, "Left", "Right", "Home", "Up", "Down")
+MOST_PAGES = MOST_BUTTONS = 64  # (what Recompiled's calendar.c takes)
+
+_session = None
+_pid = None
+_mail = threading.Lock()  # held to look in Recompiled's mailbox and write there
+_opening = 0  # the last opening's number: an older one's answers are never written
+
+
+class Button(NamedTuple):
+    """A rectangle, its edges inclusive, what a click there does, and the key that does the same."""
+    left: int
+    top: int
+    right: int
+    bottom: int
+    target: int
+    key: str = None
+
+
+class Pages:
+    """What a screen shows: `count` pages of RGB24 bytes, each with its buttons. Escape always closes."""
+    wide = False
+    first = 0
+    count = 1
+
+    def page(self, index):
+        raise NotImplementedError
+
+    def buttons(self, index):
+        raise NotImplementedError
+
+    def looks(self, button, pixels):
+        """BUTTON under the pointer and while pressed, from its PIXELS as they are: all three RGB24, row by row."""
+        return buttonlook.looks(pixels, button.right - button.left + 1)
+
+    def ask(self, number):
+        """The pages after a click on a button whose target is ASK + number, or None: they close."""
+        raise NotImplementedError
+
+
+def environment(env):
+    """Private mailbox for this instance only, including Recompiled in 4:3."""
+    global _session, _pid
+    _pid = None
+    try:
+        _session = tempfile.TemporaryDirectory(prefix="tyr-")
+        (Path(_session.name) / "calendar").write_bytes(b"?")
+        return dict(env, DS_CALENDAR=os.path.join(_session.name, "calendar"))
+    except OSError:
+        _session = None
+        return env
+
+
+def started(pid):
+    global _pid
+    _pid = pid
+
+
+def packet(pages, answer=False):
+    """PAG1, wide, an answer to an ask, first page, page count; each page's buttons; the RGB pages; then each button's
+    two looks, under the pointer and pressed (Recompiled's runtime/calendar.c reads it)."""
+    if not 0 <= pages.first < pages.count <= MOST_PAGES:
+        raise ValueError(f"Page {pages.first} of {pages.count}")
+    out, drawn, looks = [b"PAG1", bytes((pages.wide, answer, pages.first, pages.count))], [], []
+    for i in range(pages.count):
+        buttons = list(pages.buttons(i))
+        if len(buttons) > MOST_BUTTONS:
+            raise ValueError(f"{len(buttons)} buttons on a page")
+        out.append(bytes((len(buttons),)))
+        out += [struct.pack("<5HB", *b[:5], KEYS.index(b.key)) for b in buttons]
+        drawn.append(pages.page(i))
+        for b in buttons:
+            looks += pages.looks(b, cut(drawn[-1], pages.wide, b))
+    return b"".join(out + drawn + looks)
+
+
+def cut(page, wide, button):
+    """BUTTON's rectangle out of a PAGE's pixels."""
+    row = SIZES[wide][0] * 3
+    return b"".join(page[y * row + button.left * 3:y * row + button.right * 3 + 3]
+                    for y in range(button.top, button.bottom + 1))
+
+
+def closing(wide):
+    """The answer that closes the pages: one with none."""
+    return b"PAG1" + bytes((wide, True, 0, 0))
+
+
+def show(log, title, make, older=None):
+    """Open the pages MAKE(folder, wide) gives, None for none. Gives back a line for the combat log, or None.
+
+    OLDER makes the packet for a Recompiled that has the calendar alone; without it such a program gets the
+    window DOSBox does."""
+    from . import launch, ravlog
+    gd = log.game
+    guest = getattr(log.guest, "guest", log.guest)
+    proc = guest.proc
+    native = freeze.is_recompiled(guest.read)
+    folder = (ravlog.wotr_folder(log.game_dir) if gd.sequel
+              else launch.running_dir(False) or launch.find_game_dir(log.game_dir, native))
+    if not folder:
+        raise FileNotFoundError(f"Cannot find the game folder for {title}")
+    if native and _session and proc.pid == _pid:
+        path = Path(_session.name) / "calendar"
+        with _mail:
+            if path.exists():
+                with path.open("rb") as f:
+                    mode = f.read(2)
+                if mode[:1] in (b"T", b"P", b"R"):
+                    return None  # an opening is already pending
+                write = packet if mode[1:] == b"P" else older
+                if mode[:1] in (b"W", b"C") and write:
+                    pages = make(folder, mode[:1] == b"W")
+                    if pages:
+                        global _opening
+                        _opening += 1
+                        gff.write_atomic(str(path), write(pages))
+                        if type(pages).ask is not Pages.ask:
+                            threading.Thread(target=_answer, args=(path, pages, proc, _opening), daemon=True).start()
+                    return None
+    # DOSBox, or an older Recompiled. Make the pages before suspending. Always release, including on
+    # window errors.
+    try:
+        import tkinter as tk
+    except ImportError:
+        return f"{title} needs Tk"
+    pages = make(folder, native and launch.recompiled_wide(settings=launch.load_settings()))
+    if not pages:
+        return None
+    pages.page(pages.first)
+    try:
+        restore = _game_window(proc.pid, not native)
+    except (OSError, subprocess.SubprocessError):
+        restore = None
+    try:
+        with display(title, pages.wide) as present, paused(proc):
+            present(pages)
+    except tk.TclError:
+        return f"{title} needs Tk"
+    finally:
+        captured = False
+        if restore:
+            try:
+                captured = restore()
+            except (OSError, subprocess.SubprocessError):
+                pass
+    if not captured:
+        return "Click the game to recapture the mouse."
+    return None
+
+
+def _asked(path):
+    """The mailbox's first four bytes (none for a moment as the program writes), None when it is gone."""
+    try:
+        with path.open("rb") as f:
+            return f.read(4)
+    except FileNotFoundError:
+        return None  # the Loader's session has ended
+    except OSError:
+        return b"PAG1"  # (Windows: held for a moment by the program)
+
+
+def _answer(path, pages, proc, opening, wait=.02):
+    """Recompiled's asks ("R" and a number) answered until it closes the pages, opens others or is gone.
+
+    Drawing an answer takes a moment, in which Escape may close the pages and a click open the next ones: the ask
+    must still stand when its answer is written, or the answer would take the new opening's place."""
+    while proc.is_alive() and opening == _opening:
+        asked = _asked(path)
+        if asked is None or asked[:1] in (b"W", b"C"):
+            return
+        if len(asked) == 3 and asked[:1] == b"R":
+            answer = pages.ask(int.from_bytes(asked[1:], "little"))
+            data = packet(answer, True) if answer else closing(pages.wide)
+            with _mail:
+                if opening == _opening and _asked(path) == asked:
+                    gff.write_atomic(str(path), data)
+                    pages = answer
+            if not answer:
+                return
+        time.sleep(wait)
+
+
+def _xdo(*args):
+    return subprocess.check_output(["xdotool", *args], stderr=subprocess.DEVNULL,
+                                   text=True, timeout=1).strip()
+
+
+def _grabbed():
+    """Probe X11's pointer grab. Closing our connection releases a successful probe."""
+    import ctypes as c
+    x = c.CDLL("libX11.so.6")
+    x.XOpenDisplay.restype = c.c_void_p
+    display = c.c_void_p(x.XOpenDisplay(None))
+    if not display:
+        raise OSError("No X display")
+    try:
+        x.XDefaultRootWindow.restype = c.c_ulong
+        root = c.c_ulong(x.XDefaultRootWindow(display))
+        # Async for both devices, no confinement or cursor. AlreadyGrabbed = 1.
+        return x.XGrabPointer(display, root, 0, 0, 1, 1, 0, 0, 0) == 1
+    finally:
+        x.XCloseDisplay(display)
+
+
+def _game_window(pid, dosbox):
+    """Remember only the window that owned the click."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        user = ctypes.windll.user32
+        user.GetForegroundWindow.restype = wintypes.HWND
+        hwnd = wintypes.HWND(user.GetForegroundWindow())
+        owner = wintypes.DWORD()
+        user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value != pid:
+            return None
+        point = wintypes.POINT()
+        positioned = user.GetCursorPos(ctypes.byref(point))
+
+        def activate():
+            user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+            if owner.value != pid or not user.SetForegroundWindow(hwnd):
+                return False
+            if positioned:
+                user.SetCursorPos(point.x, point.y)
+            # SDL clips the pointer to the game while captured.
+            clip, rect = wintypes.RECT(), wintypes.RECT()
+            return (user.GetClipCursor(ctypes.byref(clip)) and user.GetWindowRect(hwnd, ctypes.byref(rect))
+                    and rect.left <= clip.left and rect.top <= clip.top
+                    and clip.right <= rect.right and clip.bottom <= rect.bottom)
+        return activate
+    elif sys.platform.startswith("linux"):
+        window = _xdo("getwindowfocus")
+        if _xdo("getwindowpid", window) != str(pid):
+            return None
+        captured = _grabbed()
+        position = _xdo("getmouselocation", "--shell").splitlines()
+        coords = dict(line.split("=", 1) for line in position if "=" in line)
+
+        def restore():
+            if _xdo("getwindowpid", window) != str(pid):
+                return False
+            _xdo("windowfocus", window)
+            if "X" in coords and "Y" in coords:
+                _xdo("mousemove", "--", coords["X"], coords["Y"])
+            if _xdo("getwindowfocus") != window:
+                return False
+            if dosbox and captured and not _grabbed():
+                # DOSBox's capture toggle. Never send a mouse click into the map.
+                _xdo("key", "--window", window, "ctrl+F10")
+                time.sleep(.08)
+            return _grabbed()
+        return restore
+
+
+@contextmanager
+def paused(proc):
+    if not proc.suspend():
+        raise OSError("Cannot pause the game")
+    try:
+        yield
+    finally:
+        proc.resume()
+
+
+@contextmanager
+def display(title, wide):
+    """Give DOSBox the focus loss before suspension so SDL releases its mouse grab."""
+    import tkinter as tk
+    window = tk.Toplevel() if tk._default_root is not None else tk.Tk()
+    try:
+        window.title(title)
+        window.configure(bg="black")
+        sw, sh = window.winfo_screenwidth(), window.winfo_screenheight()
+        window.geometry(f"{sw}x{sh}+0+0")
+        window.attributes("-fullscreen", True)
+        window.attributes("-topmost", True)
+        w, h = SIZES[wide]
+        scale = max(1, min(sw // w, sh // h))
+        view = tk.Label(window, borderwidth=0, highlightthickness=0)
+        view.pack(expand=True)
+        window.update_idletasks()
+        window.focus_force()
+        window.after(100)  # allow SDL to process the focus change
+        window.grab_set()
+        yield lambda pages: interact(window, view, scale, pages)
+    finally:
+        try:
+            window.destroy()
+        except tk.TclError:
+            pass  # already closed by a button, Escape or the window manager
+
+
+def interact(window, view, scale, pages):
+    import tkinter as tk
+    w, h = SIZES[pages.wide]
+    index, drawn, buttons = pages.first, b"", []
+    lit = down = None  # the button under the pointer, and the one the mouse was pressed on
+    pointer = None
+
+    def picture(data, width, height):
+        return tk.PhotoImage(master=window, data=f"P6\n{width} {height}\n255\n".encode() + data, format="PPM")
+
+    def under():
+        x, y = pointer or (-1, -1)
+        return next((b for b in buttons if b.left <= x <= b.right and b.top <= y <= b.bottom), None)
+
+    def dress(button, look):
+        """BUTTON as it is (None), under the pointer (0) or pressed (1), laid on the picture shown."""
+        data = cut(drawn, pages.wide, button)
+        if look is not None:
+            data = pages.looks(button, data)[look]
+        part = picture(data, button.right - button.left + 1, button.bottom - button.top + 1)
+        view.picture.tk.call(view.picture, "copy", part, "-zoom", scale, "-to", button.left * scale, button.top * scale)
+
+    def light(fresh=False):
+        """The button under the pointer lit, or pressed while the mouse is held on it."""
+        nonlocal lit
+        now = under()
+        if down is not None and now != down:
+            now = None  # (held down and moved off: no other button lights up, as in the games)
+        if lit is not None and lit[0] != now and not fresh:
+            dress(lit[0], None)
+        look = now and (now, int(down is not None))
+        if look and (fresh or look != lit):
+            dress(*look)
+        lit = look
+
+    def turn(target):
+        nonlocal pages, index, drawn, buttons, down
+        if target == CLOSE:
+            window.destroy()
+            return
+        if target >= ASK:
+            after = pages.ask(target - ASK)
+            if after is None:
+                window.destroy()
+                return
+            pages, target = after, after.first
+        index, down = target, None
+        drawn, buttons = pages.page(index), list(pages.buttons(index))
+        view.picture = picture(drawn, w, h).zoom(scale)
+        view.configure(image=view.picture)
+        light(fresh=True)
+
+    def move(event):
+        nonlocal pointer
+        pointer = event.x // scale, event.y // scale
+        light()
+
+    def leave(event):
+        nonlocal pointer
+        pointer = None
+        light()
+
+    def hold(event):
+        nonlocal down
+        move(event)
+        down = under()
+        light()
+
+    def release(event):
+        nonlocal down
+        move(event)
+        hit, down = under() == down and down, None
+        if hit:
+            turn(hit.target)
+        else:
+            light()
+
+    def press(key):
+        for b in buttons:
+            if b.key == key:
+                turn(b.target)
+                break
+
+    turn(index)
+    view.bind("<Motion>", move)
+    view.bind("<Leave>", leave)
+    view.bind("<ButtonPress-1>", hold)
+    view.bind("<ButtonRelease-1>", release)
+    for key in KEYS[1:]:
+        window.bind(f"<{key}>", lambda event, key=key: press(key))
+    # The mouse wheel is Up and Down: Windows' event, and X11's two buttons.
+    window.bind("<MouseWheel>", lambda event: press("Up" if event.delta > 0 else "Down"))
+    for number, key in ((4, "Up"), (5, "Down")):
+        window.bind(f"<Button-{number}>", lambda event, key=key: press(key))
+    window.bind("<Escape>", lambda event: turn(CLOSE))
+    window.wait_window()

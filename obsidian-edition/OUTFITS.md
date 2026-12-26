@@ -68,11 +68,16 @@ twice the size too, on the inventory's parchment.
 
 ## Humans
 
-Eight outfits, one for each class. On the map the Ranger stands out by a long green cloak and the
-Thief by a slate hood. The Fighter wears a leather jerkin with bone shoulder caps; the Gladiator fights
+Eight outfits, one for each class. On the map the Ranger wears a green cloak with a strap across the
+chest, and the Thief a slate hood. The Fighter wears a leather jerkin with bone shoulder caps; the Gladiator fights
 bare-chested in a leather kilt, a strap across from a single bronze shoulder guard. The Cleric's cream
-linen falls to the ankles, the Druid wears a green wrap over an ochre kilt, the Preserver a plum mantle
-and the Psionicist teal.
+linen falls to the ankles, the Druid wears a long green cape over a green tunic and an ochre kilt, the
+Preserver a plum mantle and the Psionicist teal.
+
+On the map every human, half-elf, halfling and mul Druid wears that cape, whatever other classes they
+have. Each race keeps its own tunic under it: the human man's has a leafy collar, laid over the cape, and
+the mul's leaves one shoulder bare. From behind, body armour, bracers and a belt don't show under the cape,
+and leg armour shows only below its hem.
 
 The inventory paintings are whole figures, face and hair too, painted in the same style as every other
 race's, so a class looks alike in every race: the Cleric in a draped cream toga, the Druid in a green
@@ -111,7 +116,7 @@ are below in three pictures: single classes, two classes and three.
 
 ### Cilla
 
-Cilla is the ready-made party’s elf Preserver, earth Druid and Thief. A plum mantle covers one
+Cilla is the ready-made party's elf Preserver, earth Druid and Thief. A plum mantle covers one
 shoulder of her moss-green wrap. A gold sash crosses her chest, and she carries her tools on a
 leather belt. The inventory painting shows her with a staff. On the map she wears the same outfit
 and carries her equipped weapon through her walking and combat animations.
@@ -172,8 +177,8 @@ the start.
 Started from the Loader, the sequel dresses the party as Shattered Lands does: the same outfits on the
 map, in a fight, in the party column and in the creation screen's small figure, the same paintings on
 the inventory and the creation screen, and the gear drawn over them. The pictures are taken from your
-Shattered Lands folder at each start and put in the sequel's colours, the ones no area of it changes, so
-they look a little different (the sequel's own colours are [left as they are](RAVAGER.md#the-sequels-colours)).
+Shattered Lands folder at each start and put in the sequel's colours, the ones no area of it changes.
+So they look a little different, the skin a little tanner (the sequel's own colours are [left as they are](RAVAGER.md#the-sequels-colours)).
 Without a Shattered Lands folder, the sequel's own pictures are used. More of Shattered Lands' look in the
 sequel, the talk portraits at Shattered Lands' size among it:
 [Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel).
@@ -186,7 +191,9 @@ sequel, the talk portraits at Shattered Lands' size among it:
 
 Much of the art on this page is Codex's: the class outfits themselves and their later folds and
 colours, the human paintings, Cilla's painting and outfit, the Thief hoods and the women Fighters' shoulder caps, and the repairs to the other
-races' paintings (the thri-kreen's arms among them).
+races' paintings (the thri-kreen's arms among them). The Druids' cape comes from the game itself: it is the cape of
+an old man on its maps, fitted to each race and dyed green. From the side and from behind, the human and half-elf
+women wear the human woman's own cape instead.
 
 They are drawn from the game's files by the Loader's own code, as the game draws them, so they show
 the outfits and paintings the mod has now. How the outfits

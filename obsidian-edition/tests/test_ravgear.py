@@ -8,12 +8,13 @@ import os
 import shutil
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dataitems, defaultparty, game, gff, ravager, ravgear, ravitems, ravscripts, ravspells  # noqa: E402
+from dsloader import dataitems, defaultparty, game, gff, ravager, ravgear, ravitems, ravscripts, ravspells, ravtransfer  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -59,19 +60,19 @@ def pack_chain(rdff):
 class TableTests(unittest.TestCase):
     def test_counts(self):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
-        self.assertEqual(len(magic), 22)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
-        # Protection, the Robe +3, the greater Chitinward, and Ar'Anda's Shadowseeker)
-        self.assertEqual(len(ravgear.GEAR) - len(magic), 18)
+        self.assertEqual(len(magic), 26)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
+        # Protection, the Robe +3, the greater Chitinward, the Warden's Plate, and Ar'Anda's Shadowseeker)
+        self.assertEqual(len(ravgear.GEAR) - len(magic), 20)  # (with the two continual lanterns)
 
     def test_greater_chitinward(self):
         """The greater Chitinward (the user's, 2026-11-30): the thri-kreen's types (ravager.KREEN_OWN on, made from
-        Shattered Lands' records), +2, 30,000 / 20,000 / 20,000, the chest of Free Action, amber shell plates with green
+        Shattered Lands' records), +1 (the user's, 2026-12-22), 8,000 / 6,000 / 6,000, the chest of Free Action, amber shell plates with green
         shine, on Gamemaster Yiss (531), whom the party kills for his piece of the tri-key."""
         from dsloader import npcitems, ravager, ravobjects, worldgear
         gear = [ravgear.GEAR[k] for k in ravgear.GREATER_CHITINWARD]
         self.assertEqual([(g.type, g.plus, g.value, g.power, g.picture.sl) for g in gear],
-                         [(ravager.KREEN_OWN, 2, 30000, ravobjects.FREE_ACTION_POWER, 2740),
-                          (ravager.KREEN_OWN + 1, 2, 20000, 0, 2742), (ravager.KREEN_OWN + 2, 2, 20000, 0, 2744)])
+                         [(ravager.KREEN_OWN, 1, 8000, ravobjects.FREE_ACTION_POWER, 2740),
+                          (ravager.KREEN_OWN + 1, 1, 6000, 0, 2742), (ravager.KREEN_OWN + 2, 1, 6000, 0, 2744)])
         self.assertEqual([g.name for g in gear], [worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
                                                   worldgear.CHITINWARD_LEGS])
         self.assertEqual(ravgear.WHERE[531], ravgear.GREATER_CHITINWARD)
@@ -83,12 +84,29 @@ class TableTests(unittest.TestCase):
             self.assertEqual(table[at:at + ravager.TYPE_SIZE], ravager.wotr_type(npcitems.TYPES[t - game.GAME_TYPES]))
         objects = {("RDFF", 834): dataitems.chunk([dataitems.Record(dataitems.FIRST, 0, dataitems.ITEM, 0, 0, bytes.fromhex(
             "befcb0000f27c05d0f27200000000000b00006ff450003"))], dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))}
-        chest = ravgear.item_record("chitinward chest +2", objects, b"")
-        arms = ravgear.item_record("chitinward arms +2", objects, b"")
+        chest = ravgear.item_record("chitinward chest +1", objects, b"")
+        arms = ravgear.item_record("chitinward arms +1", objects, b"")
         self.assertEqual(struct.unpack_from("<H", chest, 2)[0], ravobjects.FREE_ACTION_POWER)
         self.assertEqual(struct.unpack_from("<H", chest, 0x10)[0], ravobjects.FREE_ACTION_POWER)
         self.assertEqual((struct.unpack_from("<H", arms, 2)[0], struct.unpack_from("<H", arms, 0x10)[0]), (0, 0))
-        self.assertEqual((chest[0x16], struct.unpack_from("<H", chest, 0x0A)[0]), (2, ravager.KREEN_OWN))
+        self.assertEqual((chest[0x16], struct.unpack_from("<H", chest, 0x0A)[0]), (1, ravager.KREEN_OWN))
+
+    def test_wardens_plate(self):
+        """The Warden's Plate (Daaki's, 2026-12-21): Shattered Lands' set, piece for piece (its plus, price, name and
+        picture; the mod's plate types, the sequel's metal helm), each on one carrier, none of whom is placed twice."""
+        from dsloader import worldgear
+        for key, sl in zip(ravgear.WARDENS_PLATE, worldgear.WARDENS_PLATE):
+            g = ravgear.GEAR[key]
+            self.assertEqual((0x10000 - struct.unpack_from("<H", sl)[0], struct.unpack_from("<H", sl, 6)[0],
+                              struct.unpack_from("<H", sl, game.ITEM_NAME)[0], sl[game.ITEM_PLUS]),
+                             (g.picture.sl, g.value, g.name, g.plus), key)
+            self.assertEqual(bool(sl[ravtransfer.SL_ITEM_SPELL]), bool(g.power), key)
+        self.assertEqual([ravgear.GEAR[k].type for k in ravgear.WARDENS_PLATE],
+                         [ravager.mod_type(t) for t in (game.PLATE_CHEST_TYPE, game.PLATE_ARMS_TYPE,
+                                                        game.PLATE_LEGS_TYPE)] + [ravgear.METAL_HELM])
+        where = {k: obj for obj, keys in ravgear.WHERE.items() for k in keys if k in ravgear.WARDENS_PLATE}
+        self.assertEqual(where, dict(zip(ravgear.WARDENS_PLATE, (210, 5164, 195, 496))))
+        self.assertEqual(sum(k in ravgear.WARDENS_PLATE for keys in ravgear.WHERE.values() for k in keys), 4)
 
     def test_chitinward_shell_colours_and_shimmer(self):
         from dsloader import icons
@@ -109,23 +127,28 @@ class TableTests(unittest.TestCase):
         # drawn ones, never between them, or every saved piece after it shows the wrong picture.
         self.assertEqual({k: ravgear.picture_object(k) for k in ravgear.drawn()}, {
             "short sword +1": 19900, "short sword +2": 19901, "short sword +3": 19902, "pick +1": 19903,
-            "pick +3": 19904, "great axe +2": 19905, "cahulaks +1": 19906, "chitinward chest +2": 19907,
-            "chitinward arms +2": 19908, "chitinward legs +2": 19909})
+            "pick +3": 19904, "great axe +2": 19905, "cahulaks +1": 19906, "chitinward chest +1": 19907,
+            "chitinward arms +1": 19908, "chitinward legs +1": 19909})
 
-    def test_old_chitinward_picture_is_upgraded_only_for_plus_two(self):
-        for key in ravgear.GREATER_CHITINWARD:
+    def test_saved_chitinward_as_it_is_now(self):
+        """The greater set, +2 up to 2.21.7, is +1 on its own object (before #496 the lesser's); a lesser piece, +1
+        then, has no plus; a piece as it is now is left alone."""
+        from dsloader import worldgear
+        for key, lesser in zip(ravgear.GREATER_CHITINWARD, worldgear.CHITINWARD_VALUES):
             gear = ravgear.GEAR[key]
             old = ravitems.own_object(gear.picture.sl)
             new = ravgear.picture_object(key)
             self.assertNotEqual(old, new)
             record = bytearray(item(old))
             struct.pack_into("<H", record, ravitems.ITEM_TYPE, gear.type)
-            record[ravgear.ITEM_PLUS] = 1
-            self.assertIsNone(ravgear.legacy_shell(record))
+            for picture, plus, want in ((old, 0, None), (old, 1, (old, 0, lesser)), (old, 2, (new, 1, gear.value)),
+                                        (new, 1, None), (new, 2, (new, 1, gear.value))):
+                struct.pack_into("<h", record, 0, -picture)
+                record[ravgear.ITEM_PLUS] = plus
+                self.assertEqual(ravgear.mended_shell(record), want, (key, picture, plus))
+            struct.pack_into("<H", record, ravitems.ITEM_TYPE, 1)  # (another type's)
             record[ravgear.ITEM_PLUS] = 2
-            self.assertEqual(ravgear.legacy_shell(record), new)
-            struct.pack_into("<h", record, 0, -new)
-            self.assertIsNone(ravgear.legacy_shell(record))
+            self.assertIsNone(ravgear.mended_shell(record))
 
     def test_where_names_gear(self):
         for obj, keys in ravgear.WHERE.items():
@@ -218,8 +241,41 @@ class TableTests(unittest.TestCase):
 
     def test_plain_pictures_are_the_transfer_numbers(self):
         for key, g in ravgear.GEAR.items():
-            if g.picture.make is None:
+            if g.picture.make is None and key not in ravgear.ART:
                 self.assertEqual(ravgear.picture_object(key), ravitems.own_object(g.picture.sl), key)
+
+    def test_drawn_gear_has_its_own_objects(self):
+        """The gear drawn for the sequel (ART): object numbers saved in players' games, nobody else's, each with its
+        picture, one the item box draws small when it is taller or wider than 16."""
+        from dsloader import icons, itemart, ravager
+        self.assertEqual({k: n for k, (n, _) in ravgear.ART.items()}, {
+            "cahulaks +2": 19950, "polearm +1": 19951, "polearm +2": 19952, "pick +2": 19953, "staff sling +1": 19954,
+            "staff sling +2": 19955, "robe +3": 19956, "ring of protection +3": 19957})
+        for key, (number, name) in ravgear.ART.items():
+            self.assertIsNone(ravgear.GEAR[key].picture.make, key)
+            rows = icons.decode(itemart.chunk(name, "wr"))
+            self.assertEqual(max(len(rows), len(rows[0])) > icons.BOX_PICTURE, number in ravager.BOX_TALL, key)
+
+    def test_saved_drawn_gear_gets_its_own_object(self):
+        """A saved polearm +1 and the like leaves the object it shared with an item from Shattered Lands; that item,
+        of the same type and plus but its own name, stays; a Fine Bow gets its own."""
+        from dsloader import ravager
+        for key, (number, _) in ravgear.ART.items():
+            gear = ravgear.GEAR[key]
+            record = bytearray(item(ravitems.own_object(gear.picture.sl)))
+            struct.pack_into("<H", record, ravitems.ITEM_TYPE, gear.type)
+            struct.pack_into("<H", record, ravitems.ITEM_NAME, 20)
+            struct.pack_into("<H", record, ravgear.ITEM_VALUE, 777)
+            record[ravgear.ITEM_PLUS] = gear.plus
+            self.assertEqual(ravgear.mended(bytes(record)), (number, gear.plus, 777), key)
+            if key not in (ravgear.ROBE, ravgear.RING_OF_PROTECTION):
+                struct.pack_into("<H", record, ravitems.ITEM_NAME, ravager.NAMES_GAME + 5)
+                self.assertIsNone(ravgear.mended(bytes(record)), key)
+            struct.pack_into("<h", record, 0, -number)
+            self.assertIsNone(ravgear.mended(bytes(record)), key)
+        bow = bytearray(item(1017))
+        struct.pack_into("<H", bow, ravitems.ITEM_NAME, ravager.FINE_BOW_NAME)
+        self.assertEqual(ravgear.mended(bytes(bow))[0], ravgear.FINE_BOW)
 
     def test_magic_values(self):
         for key, g in ravgear.GEAR.items():
@@ -230,7 +286,7 @@ class TableTests(unittest.TestCase):
             elif key == ravgear.SHADOWSEEKER:
                 self.assertEqual(g.value, 22000, key)  # (Shattered Lands' price: arms.SWORD_VALUE)
             elif g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8 \
-                    and key not in ravgear.GREATER_CHITINWARD:  # (weapons: the armour's its own, test_greater_chitinward)
+                    and key not in ravgear.GREATER_CHITINWARD + ravgear.WARDENS_PLATE:  # (weapons: the armour's its own tests)
                 self.assertEqual(g.value, ravgear.MELEE_PLUS * g.plus, key)
 
     def test_protection_items(self):
@@ -349,7 +405,7 @@ class BookTests(unittest.TestCase):
             asked = []
             with mock.patch.object(ravager, "_write_copy", lambda g, n, d, fixed, s: fixed(b"", s)), \
                     mock.patch.object(ravager, "read_added", lambda d: {}), \
-                    mock.patch.object(ravager, "objects_fixed", lambda d, s, added, gear, arrows=None, party=None, funnel=None, pictures=None, glows=None: (gear({}), [])), \
+                    mock.patch.object(ravager, "objects_fixed", lambda d, s, added, gear, arrows=None, party=None, funnel=None, pictures=None, glows=None, given=None: (gear({}), [])), \
                     mock.patch.object(ravgear, "from_files", lambda c, sl, g, books=True: asked.append(books) or {}):
                 ravager.write_objects("wotr", "dos/OBJEX2.GFF", skip, sl_dir="sl")
             self.assertEqual(asked, [want], skip)
@@ -357,6 +413,23 @@ class BookTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR and SL, "needs DSUN_WOTR and DSUN_SL")
 class FilesTests(unittest.TestCase):
+    def test_every_carrier_in_the_copy(self):
+        """In the whole copy the Loader writes, every carrier has its own items and all of the mod's: Raenika, Fermin
+        and the Runner, whose bracers the copy also changes, had none of the mod's up to 2026-12-21."""
+        with tempfile.TemporaryDirectory() as d:
+            copy = os.path.join(d, "OBJEX2.GFF")
+            ravager.write_objects(WOTR, copy, frozenset(), SL)
+            with open(copy, "rb") as f:
+                made = gff.read_gff(f.read())
+        with open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            objects = gff.read_gff(f.read())
+
+        def held(chunks, obj):
+            return [r for r in dataitems.records(chunks[("RDFF", obj)])[0]
+                    if r.kind == dataitems.ITEM and len(r.data) >= 0x17]
+        short = [obj for obj, keys in ravgear.WHERE.items() if len(held(made, obj)) < len(held(objects, obj)) + len(keys)]
+        self.assertEqual(short, [])
+
     def test_built(self):
         with open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb") as f:
             objects = gff.read_gff(f.read())
@@ -398,16 +471,20 @@ class BoneHelmTests(unittest.TestCase):
         exe, cls.sym = build(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos", "dsclog2.asm"))
         cls.image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
 
-    def ac(self, probe, kind, rules, type_ac=0):
-        tsr, types, ss = 0x1000, 0x6000, 0x4000
+    def ac(self, probe, kind, rules, type_ac=0, name=0):
+        tsr, types, ss, items = 0x1000, 0x6000, 0x4000, 0x7000
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(tsr * 16, self.image)
         mu.mem_write(tsr * 16 + self.sym["rules"], struct.pack("<H", rules))
         mu.mem_write(tsr * 16 + 0xFFF0, b"\xf4")
         mu.mem_write(types * 16 + 0x0E, bytes([type_ac]))
+        mu.mem_write(0x5000 * 16 + 0x19C1, struct.pack("<HH", 0, items))  # (ITEMS_PTR; the item worn, record 3)
+        mu.mem_write(items * 16 + 3 * ravager.ITEM_SIZE + ravager.ITEM_NAME, struct.pack("<H", name))
+        mu.mem_write(ss * 16 + 0x606, struct.pack("<H", 3))
+        mu.mem_write(ss * 16 + 0x600 - 0x324, struct.pack("<H", 3))  # (HELM_LIST's first entry)
         mu.mem_write(ss * 16 + 0x7FA, struct.pack("<HHH", 0xFFF0, tsr, 0x202))
-        regs = dict(cs=tsr, ds=0x5000, es=types, ss=ss, esp=0x7FA, ebp=0x600, ebx=0, eax=0x7777)
+        regs = dict(cs=tsr, ds=0x5000, es=types, ss=ss, esp=0x7FA, ebp=0x600, ebx=0, eax=0x7777, edi=0)
         regs["ecx" if probe == "probe_helm_ac" else "esi"] = kind
         for name, value in regs.items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
@@ -420,6 +497,14 @@ class BoneHelmTests(unittest.TestCase):
             self.assertEqual(self.ac(probe, ravager.BONE_HELM_TYPE, 0), 0, probe)
             self.assertEqual(self.ac(probe, 60, game.RULE_HELMS, 3), 3, probe)
 
+    def test_named_helms_count_as_the_plain_one(self):
+        """The Cloud Helm and the Helm of Might (RAV_NAMED) are helms too; the hat of their type isn't."""
+        for name, want in ((0x24, 1), (ravager.rav_name(b"Cloud Helm"), 1), (ravager.rav_name(b"Helm of Might"), 1),
+                           (ravager.HAT_NAME, 0)):
+            for probe in ("probe_helm_ac", "probe_box_ac"):
+                with self.subTest(name=name, probe=probe):
+                    self.assertEqual(self.ac(probe, ravager.HELM_TYPE, game.RULE_HELMS, name=name), want)
+
     def test_the_gears_helm_is_that_type(self):
         self.assertEqual(ravgear.GEAR["bone helm"].type, ravager.BONE_HELM_TYPE)
 
@@ -431,13 +516,13 @@ if __name__ == "__main__":
 class MendTests(unittest.TestCase):
     def test_every_record_mended_bags_too(self):
         # A save from before #496: one +2 chest worn, one +2 legs in a bag (no thing's list reaches it
-        # directly), and a +1 chest left alone. The mend reads the whole table under the item gate.
+        # directly), and a lesser +1 chest, which loses its plus; and a +2 chest on its own object. The mend reads the whole table under the item gate.
         import contextlib
         from unittest import mock
         from dsloader import icons, itemgate, ring, ravlog
         size, base = ravager.ITEM_SIZE, 0x9000  # (the sequel's layout, as the running log has game's)
         memory = bytearray(itemgate.ITEM_RECORDS * size)
-        chest, legs = "chitinward chest +2", "chitinward legs +2"
+        chest, legs = "chitinward chest +1", "chitinward legs +1"
 
         def put(index, key, plus):
             rec = bytearray(item(ravitems.own_object(ravgear.GEAR[key].picture.sl)))
@@ -448,6 +533,8 @@ class MendTests(unittest.TestCase):
         put(3, chest, 2)
         put(250, legs, 2)
         put(7, chest, 1)
+        put(9, chest, 2)
+        struct.pack_into("<h", memory, 9 * size, -ravgear.picture_object(chest))
 
         class Guest:
             def read(self, at, n):
@@ -472,9 +559,14 @@ class MendTests(unittest.TestCase):
                 mock.patch.object(itemgate, "release"), \
                 mock.patch("builtins.open", mock.mock_open(read_data=b"")), \
                 mock.patch.object(gff, "read_gff", return_value=objects):
-            log._mend_chitinward()
+            log._mend_items()
         number = lambda i: struct.unpack_from("<h", memory, i * size)[0]
         cache = lambda i: struct.unpack_from("<H", memory, i * size + icons.PICTURE_CACHE)[0]
+        plus = lambda i: memory[i * size + ravgear.ITEM_PLUS]
+        self.assertEqual([plus(i) for i in (3, 250, 7, 9)], [1, 1, 0, 1])
+        self.assertEqual([struct.unpack_from("<H", memory, i * size + ravgear.ITEM_VALUE)[0] for i in (3, 250, 7, 9)],
+                         [8000, 6000, 1500, 8000])
+        self.assertEqual((number(9), cache(9)), (-ravgear.picture_object(chest), 1234))
         self.assertEqual((number(3), cache(3)), (-ravgear.picture_object(chest), 0))
         self.assertEqual((number(250), cache(250)), (-ravgear.picture_object(legs), 0))
         self.assertEqual((number(7), cache(7)), (-ravitems.own_object(ravgear.GEAR[chest].picture.sl), 1234))

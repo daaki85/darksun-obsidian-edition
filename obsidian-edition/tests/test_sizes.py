@@ -19,6 +19,7 @@ SS, BP, GAME_DS = td.SS, td.BP, td.GAME_DS
 RULE = 16384  # RULES_HI's RULE_HI_SIZE
 LONG_SWORD, MACE, AXE, STAFF = 41, 20, 22, 3  # (types of those kinds: DSCLOG's KIND_OF_TYPE)
 GYTHKA = game.GYTHKA_TYPE
+MOONLIGHT = game.MOONLIGHT_TYPE  # (moonlight.py: one die by day, two at night)
 
 
 def load_tests(loader, tests, pattern):
@@ -49,6 +50,30 @@ class Gd:
 
 
 class LoaderTests(unittest.TestCase):
+    def test_the_hammers_level(self):
+        """Spiritual Hammer's caster level: the best of an elf's classes, a human's class now, not the fighter it
+        was (#1473); in both games' sheets."""
+        from dsloader import ravlog
+
+        def bonus(race, *levels):
+            sheet = bytearray(0x48)
+            sheet[game.SHEET_RACE] = race
+            sheet[game.SHEET_LEVELS:game.SHEET_LEVELS + 3] = bytes(levels)
+            return sizes.blade_bonus(sizes.HAMMER_TYPE, bytes(sheet), b"")[0]
+        self.addCleanup(ravlog.restore_layout)
+        for layout in (ravlog.restore_layout, ravlog.apply_layout):
+            layout()
+            self.assertEqual([bonus(1, 6, 7, 0), bonus(1, 7, 6, 0), bonus(1, 13, 0, 0), bonus(3, 6, 7, 0)], [0, 1, 2, 1])
+
+    def test_the_sequels_enlarged(self):
+        """Wake of the Ravager's Enlarged is its effect 32 (SL's 16 another): Hold Person doesn't take on an
+        Enlarged man-sized one there either (DSCLOG2's IS_LARGE), and the dice log says it is too big."""
+        from dsloader import ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        gd = Gd(["Fermin", "Kovar"], [1, 1], effects=((0, 32), (1, 16)))
+        self.assertEqual([sizes.spared(gd, 30, who) for who in (0, 1)], [True, False])
+
     def test_rule(self):
         self.assertEqual(game.RULE_SIZE >> 16, RULE)
         self.assertIn(("creature_size", game.RULE_SIZE), game.RULE_SETTINGS_GONE)  # (always on: game.RULES_ALWAYS)
@@ -73,12 +98,22 @@ class LoaderTests(unittest.TestCase):
         table = sizes.large_table(gd)
         self.assertEqual(len(table), sizes.LARGE_BYTES)
         bits = {n for n in range(sizes.MAP_COUNT) if table[n // 8] >> (n % 8) & 1}
-        self.assertEqual(bits, {1, 2, 4, 5})  # (the monster Guard, not the human one; the half-giant)
+        self.assertEqual(bits, {1, 2, 4, 5, 6})  # (the monster Guard, not the human one; the half-giant; the Slig)
+
+    def test_a_member_named_as_a_kank(self):
+        """The Isles' kanks have the thri-kreen's race and are large beasts; a thri-kreen isn't for its name:
+        not one of the party's named Kank or Jaguar, nor another creature named Jaguar (Codex's review of #1651)."""
+        gd = Gd(["Kank", "Jaguar", "Soldier Kank", "Zik", "Kank", "Soldier Kank", "Jaguar"], [8] * 7)
+        table = sizes.large_table(gd)
+        self.assertEqual([n for n in range(7) if table[0] >> n & 1], [4, 5])
+        self.assertEqual([n for n in range(7) if sizes.is_large(gd, n)], [4, 5])
+        self.assertEqual([sizes.not_person(gd, 30, n) for n in range(7)],
+                         ["a thri-kreen"] * 4 + ["a creature"] * 2 + ["a thri-kreen"])
 
     def test_spared(self):
         """Hold Person and Charm Person on a large one (or an Enlarged); Charm Person or Mammal only
         on a large person (a mammal monster is charmed whatever its size); other spells never."""
-        gd = Gd(["Cermak", "Gerakis", "Bulette", "Tyr"], [1, 5, 12, 1], effects=((3, sizes.ENLARGED),))
+        gd = Gd(["Cermak", "Gerakis", "Bulette", "Tyr"], [1, 5, 12, 1], effects=((3, game.ENLARGE_EFFECT),))
         self.assertFalse(sizes.spared(gd, 30, 0))
         self.assertTrue(sizes.spared(gd, 30, 1))
         self.assertTrue(sizes.spared(gd, 86, 2))
@@ -145,8 +180,10 @@ class SizeTests(tc.CahulaksTests):
         for change in (dict(index=1), dict(item=-1)):
             self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8, **change), (1, 8, 0), change)
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8, index=2, made=2), (1, 12, 0))
+        self.assertEqual([self.dice(MOONLIGHT, count=n, sides=8) for n in (1, 2)], [(1, 12, 0), (2, 12, 0)])
         self.large(20, False)
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 8, 0))
+        self.assertEqual(self.dice(MOONLIGHT, count=2, sides=8), (2, 8, 0))
         self.assertEqual(self.dice(sizes.SHILLELAGH_TYPE), (1, 6, 1))
         self.assertEqual(self.dice(sizes.HAMMER_TYPE, count=1, sides=4, bonus=1), (1, 4, 1))
 
@@ -180,9 +217,9 @@ class SizeTests(tc.CahulaksTests):
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 12, 0))
         self.target(thing=22, race=1)
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 8, 0))
-        self.effects((22, sizes.ENLARGED))
+        self.effects((22, game.ENLARGE_EFFECT))
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 12, 0))
-        self.effects((23, sizes.ENLARGED), (22, 3))
+        self.effects((23, game.ENLARGE_EFFECT), (22, 3))
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 8, 0))
 
     def save(self, spell, thing, rules=RULE, mods=2):
@@ -264,6 +301,8 @@ class SizeTests(tc.CahulaksTests):
         weapon whose large dice are its own; the rule's bit clear as on."""
         box = lambda text, kind, **kw: self.pre(text, kind, box=True, x=13, **kw)[0]
         self.assertEqual(self.pre("1D8-1", LONG_SWORD, box=True, x=13), ("1D8-1/1D12-1", 0x2F, 0x1234, 0x7FE))
+        self.assertEqual(box("1D8+2", MOONLIGHT), "1D8+2/1D12+2")
+        self.assertEqual(box("2D8+4", MOONLIGHT), "2D8+4/2D12+4")
         self.assertEqual(box("1D6+1", MACE), "1D6+1/1D6")
         self.assertEqual(box("1D4+1", sizes.HAMMER_TYPE), "1D4+1/1D4")
         self.assertEqual(box("1D6+12", MACE), "1D6+12/1D6+11")

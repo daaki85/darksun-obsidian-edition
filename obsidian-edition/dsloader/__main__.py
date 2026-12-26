@@ -315,7 +315,7 @@ def _follow_once(args) -> None:
                     if entry.chosen:
                         print(f"    > {entry.chosen}", flush=True)
                         continue
-                    print(f"[{log.speaker(entry.portrait)}] {entry.text}", flush=True)
+                    print(f"[{log.speaker(entry.portrait, log.area())}] {entry.text}", flush=True)
                     if entry.title:
                         print(f"    ({entry.title})", flush=True)
                     for n, reply in enumerate(entry.replies, 1):
@@ -332,6 +332,8 @@ def _game_dir(args) -> str:
     given = getattr(args, "game_dir", None)
     if given and not launch.is_game_dir(given):  # (never a remembered copy, with its own saves, in its place: #712)
         raise CliError(f"{given} has no {launch.game_dir_wanted()}.")
+    if given and not launch.is_sl_dir(given):
+        raise CliError(f"{launch.why_not_sl(given)}, or start the sequel with --ravager.")
     game_dir = launch.find_game_dir(given)
     if game_dir is None:
         import tkinter
@@ -342,8 +344,8 @@ def _game_dir(args) -> str:
         root.destroy()
         if not game_dir:
             raise CliError("No game folder chosen.")
-        if not launch.is_game_dir(game_dir):
-            raise CliError(f"{game_dir} has no {launch.game_dir_wanted()}.")
+        if not launch.is_sl_dir(game_dir):
+            raise CliError(f"{launch.why_not_sl(game_dir)}.")
     _remember(args, game_dir=os.path.abspath(game_dir))
     return os.path.abspath(game_dir)
 
@@ -401,8 +403,13 @@ def cmd_launch(args) -> None:
     from . import launch
     ravager_dir = _ravager_dir(args)
     game_dir = ravager_dir or _game_dir(args)
+    from . import oldrecompiled
+    if not oldrecompiled.go_on(game_dir):
+        return
     dosbox, problem = launch.launch(game_dir, "the Loader's window")
     print(launch.started_line(game_dir))
+    for line in launch.RECOVERED:
+        print(line)
     if ravager_dir:
         print(launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + ".")
     if launch.left_out_line():
@@ -422,7 +429,7 @@ def cmd_play(args) -> Optional[int]:
     Wake of the Ravager's (its dice log the sequel's, ravlog.make, once its helper is loaded)."""
     import time
     import traceback
-    from . import launch
+    from . import areatest, launch
     from . import ravlog
     from .dicelog import DiceLogError, error_key
     from .guestmem import GuestMemoryError
@@ -430,8 +437,11 @@ def cmd_play(args) -> Optional[int]:
     log_path = os.path.join(launch.HERE, "play.log")
 
     def note(text: str) -> None:
-        with open(log_path, "a", encoding="utf-8") as f:
-            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+        try:
+            with open(log_path, "a", encoding="utf-8") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+        except OSError:  # (read-only, or held: the game goes on without its line, #1475)
+            print(text)
 
     def tell(text: str) -> None:
         note(text)
@@ -451,13 +461,22 @@ def cmd_play(args) -> Optional[int]:
         if ravager_dir:
             title = "Wake of the Ravager (no Loader window)"
         game_dir = ravager_dir or _game_dir(args)
+        from . import oldrecompiled
+        if not oldrecompiled.go_on(game_dir):
+            note("Not started: Dark Sun Recompiled is too old for this version of the mod.")
+            return
+        test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title)
+        if test:
+            test.keep_saves(game_dir)
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
             return
         note(launch.started_line(game_dir))
+        for line in launch.RECOVERED:
+            tell(line)
         if launch.left_out_line():
             tell(launch.left_out_line())
         settings = launch.LAST_SETTINGS  # (as launch() read them, strictly: the copies' switches)
@@ -478,6 +497,9 @@ def cmd_play(args) -> Optional[int]:
             made.use_settings(settings)  # as last set on the Loader's Options tab
             made.speaker_names = launch.speaker_names()
             made.learned_speakers = launch.learned_speakers()
+            made.area_test = test
+            if test:  # (its saves aren't kept)
+                made.quicksave.keys = made.quicksave.auto = False
             return made
         log = None
         said = collections.deque(maxlen=300)  # the dice log's and dialogue's last lines, for a crash report
@@ -530,7 +552,8 @@ def cmd_play(args) -> Optional[int]:
                 for entry in log.take_dialogue():
                     talk.extend(line for line in (entry.text, *entry.replies, entry.chosen and "You chose: " + entry.chosen) if line)
                 log.save_learned(launch.add_learned_speakers, launch.set_pickpocketed)  # (one refused: next pass)
-                log.follow_switches()  # (settings.json changed by hand: the quick save switches)
+                if not test:
+                    log.follow_switches()  # (settings.json changed by hand: the quick save switches)
             except ProcessError:
                 # (DOSBox closing, or gone: the loop's test says which; if it runs on, attached again)
                 attached = False
@@ -542,6 +565,8 @@ def cmd_play(args) -> Optional[int]:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
+        if test:  # (before any message box, which waits for a click)
+            test.restore_saves()
         if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
             # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
             other = launch.other_game_dir(game_dir)
@@ -582,6 +607,8 @@ def cmd_play(args) -> Optional[int]:
         note(traceback.format_exc())
         return 1
     finally:
+        if areatest.CURRENT:
+            areatest.CURRENT.restore_saves()
         launch.release_game()  # (the game closed: another Loader may have it now)
 
 
@@ -643,6 +670,7 @@ def main(argv=None) -> int:
     s.add_argument("--dosbox", action="store_true", help="back to starting the game in DOSBox")
     s.add_argument("--ravager", nargs="?", const=True, metavar="FOLDER",
                    help="start Wake of the Ravager instead (its folder found, or FOLDER)")
+    s.add_argument("--area-test", metavar="PLAN", help="the area editor's \"Test from here\": its test.json")
     s.set_defaults(func=cmd_play)
 
     s = sub.add_parser("transfer", help="take a Shattered Lands save's party to Wake of the Ravager (the Options "

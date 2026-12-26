@@ -21,7 +21,8 @@ cannot be loaded in a fresh install (2026-11-01).
   party at his stop (1592, 520), the arena count 1. With today's Loader `kincheck.py` shows the
   clones made 229 and 181 (`worldgear.mend_kin`); `setcount.py 4` and a rest make the next trip
   Scar's ([log](../logs/2026-12-08-scar-third-henchman.md)).
-- `pens-after-arena` (2026-11-01): a new game with the ready-made party, through the arena's
+- `pens-after-arena` (2026-11-01; its pens' people are made already, with the gear of that day: for a change to
+  their gear use `arena-celgor-user`, whose pens are entered fresh): a new game with the ready-made party, through the arena's
   waves and out by the gate; in the slave pens (region 29h), Kurzak just met, party at
   (1672, 344). Cermak is a 2nd-level preserver. Nothing else done in the pens. Its
   `DARKSAVE.GFF` is a stand-in (2026-11-01): the set was taken without one (with a copy of the
@@ -98,26 +99,25 @@ cannot be loaded in a fresh install (2026-11-01).
   (world 1569,387) and the knock.
 - `ravager-offices-chest` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
   `ravager-storeroom-done`: Sirah's orange (third talk), the knock (twice, then once), the overheard talk and the
-  gray chest in the offices' southwest room emptied (money 6200). No memory edit. Next: Oberhan in the north-east.
+  grey chest in the offices' southwest room emptied (money 6200). No memory edit. Next: Oberhan in the north-east.
 - `ravager-oberhan-done` (2026-11-30): **Wake of the Ravager**, from `ravager-offices-chest`: Oberhan's talk done,
   the party in the Templar building's east wing before the curtained cabinet. No memory edit. Its CHARSAVE's GREQ 1
   is the whole map; copied into another slot (SAVE04, its GREQ the east wing's) it shows the portal's view bug the
   `portal_view` fix mends (logs/2026-11-30-ravager-kalaobuta-reload.md).
-
+- `ravager-aurumvorax` (2026-11-30, made in DOSBox from `ravager-offices-chest`): **Wake of the Ravager**, the
+  Templars' offices: Oberhan talked round (5 "The Draxans plan to kill you all!", 2 "the evidence is in that
+  room"), his key dropped on the floor by his table; the Aurumvorax (object 521) waits behind the east door. To bring
+  it out: the eye (two right-clicks), a look click on the key (game 201,92, camera 1448,0: the key goes on the pointer,
+  mode 3), then a click on the door (277,100): the door opens with the Aurumvorax beside it. Ar'Anda and Terrannus
+  are at 1 HP. The party is on Computer Control: its fights run themselves, and in the meeting room
+  (2026-11-30) a member's Charm Mammal on Kalaobuta ended the fight and took her off the map with her loot; turn it off,
+  or reload, for the walkthrough's loot.
 
 ## The user's saves
 
 Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DARKSAVE.GFF` are
 `pens-after-scar`'s (it loads and plays), except where said.
 
-- `ravager-aurumvorax` (2026-11-30, made in DOSBox from `ravager-offices-chest`): **Wake of the Ravager**, the
-  Templars' offices: Oberhan talked round (5 "The Draxans plan to kill you all!", 2 "the evidence is in that
-  room"), his key dropped on the floor by his table; the Aurumvorax (object 521) waits behind the east door. To bring
-  it out: the eye (two right-clicks), a look click on the key (game 201,92, camera 1448,0: the key goes on the pointer,
-  mode 3), then a click on the door (277,100): the door opens with the Aurumvorax beside it. Ar'Anda and Terrannus
-  are at 1 HP The party is on Computer Control: its fights run themselves, and in the meeting room
-  (2026-11-30) a member's Charm Mammal on Kalaobuta ended the fight and took her off the map with her loot; turn it off,
-  or reload, for the walkthrough's loot.
 - `fountain-user`: the user's save "templar fountain" (2026-11-08): the slave pens, Pehtucl leading
   the party to the fountain, the ambush a moment away (its speech comes on loading). The ambush's
   fight: Pehtucl, 4 Arena Guards and a Guard; the script also sends every guard of those kinds in
@@ -165,7 +165,10 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   square (68,94) before the fountain; Legcrusher's fetching speech comes on loading (with the
   Loader's fountain branch: his lines, then a fight with him alone).
 - `selling-junk-user`: the user's save "selling junk" (2026-11-11), for selling the party's mundane
-  items in one go.
+  items in one go. Its number 138 is 0: since 2026-12-20 the Loader takes the pens' defiler off the map at the load.
+- `selling-junk-celgor` (2026-12-20): `selling-junk-user` with the game's number 138 at 5 in the save (its SAVE
+  chunk 30, the 200 global numbers, word 138), so the pens' defiler is there as Celgor (his pen, 1576,888) for
+  `openshop.sh`, `kalprobe.py` and pictures of him ([log](../logs/2026-12-20-kalzith-gone-on-load.md)).
 - `doorway-blocked-user`: the user's save "error doorway blocked" (2026-11-11): the party (leader
   1576,600) in the corridor south of Kurzak's entryway; the door's leaves open but square 99,34
   shut on the walk map, Legcrusher at 1704,328 with his fetching order. With the Loader's

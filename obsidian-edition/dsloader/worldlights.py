@@ -1,24 +1,66 @@
 """Light profiles for live map things, indexed by the picture the game is drawing, and which things stand
 in a light (LIT: the profile byte's top bit, the helpers' NIGHT_HIT reads it)."""
 import struct
-from typing import Set, Tuple
+from typing import Dict, Set, Tuple
 from . import game, npclights, rings, ssiart
 
 # A profile and the distance below the top of the sprite to its flame, wick or coals.
 # Profiles 1 and 2 share the carried torch and lantern. 4 is a wick, 5 is banked coal.
 # Fixed pictures from islesart.LIGHTS. The psionic orb uses the coin's cool light.
 ISLES = {8100: (1, 8), 8101: (1, 9), 8102: (3, 5)}
-SL = {**ISLES, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
+PYRES = {8180: (1, 11), 8181: (1, 11), 8182: (1, 7)}  # The signal pyre, lit, and the ember vent.
+EVENING = {7010: (1, 11)}  # (elvenevenings.FIRE_PICTURE)
+SL = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
       140: (1, 3), 255: (1, 9), 870: (1, 6), 532: (5, 4), 260: (2, 14),
       206: (4, 3), 208: (4, 2), 790: (4, 7), 882: (4, 3), 1033: (4, 7),
       1705: (4, 1), 1810: (4, 1), 1077: (2, 23)}
-RAV = {**ISLES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
+RAV = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
        2569: (5, 6), 3818: (5, 5), 3819: (5, 5), 3820: (5, 5),
        3121: (4, 5), 3821: (4, 5), 3822: (4, 4), 3343: (1, 30),
        1162: (1, 7), 2540: (2, 12), 2557: (2, 25)}
 ELEMENTALS = {1077, 2540, 2557}
+# {picture: the frame with no flame}: an empty bracket, a cold tripod, candles put out, an unlit pyre.
+DARK = {140: 2, 532: 1, 206: 1, 208: 1, 882: 0, 1033: 0, 1705: 0, 1810: 1, 8180: 0}
+
+# A light copied to a map of other colours, or into the other game, is a new picture (areaart.Imports).
+# Its number says which light it is of and which area it stands in, so it shines like the original.
+COPIES, AREAS = 23000, 70
+FIXED = {"sl": (140, 206, 208, 255, 260, 532, 790, 870, 882, 1033, 1705, 1810),
+         "wotr": (1162, 2569, 3121, 3343, 3818, 3819, 3820, 3821, 3822)}  # Only ever add a light at the end.
+COPIED = {(game_id, picture): COPIES + AREAS * i for i, (game_id, picture) in enumerate(
+    [("sl", n) for n in FIXED["sl"]] + [("wotr", n) for n in FIXED["wotr"]])}
+
+
+def copied(game_id, picture, area):
+    """The number for AREA's copy of a light's picture, or None for a picture that gives no light."""
+    first = COPIED.get((game_id, picture))
+    return None if first is None else first + area
+
+
+for _key, _first in COPIED.items():
+    _light = (SL if _key[0] == "sl" else RAV)[_key[1]]
+    for _table in (SL, RAV):
+        _table.update(dict.fromkeys(range(_first, _first + AREAS), _light))
+    if _key[0] == "sl" and _key[1] in DARK:
+        DARK.update(dict.fromkeys(range(_first, _first + AREAS), DARK[_key[1]]))
 COUNT = game.MAP_THING_COUNT
 EMPTY = bytes(2 * COUNT)
+# The game's draw list (DSCLOG's OBJ_LIST and OBJ_COUNT, DSCLOG2's): a far pointer to 8-byte entries, the
+# thing's number at +6, and how many. It holds every thing placed in the region, on the screen or not
+# (playtest/logs/2026-12-20-unlit-wick.md), so it does not change as the view pans.
+DRAW_LIST = {False: (0x6690, 0x1F72), True: (0x67B7, 0x264E)}
+DRAW_SIZE = 8
+
+
+def listed(gd, ravager) -> Set[int]:
+    """The map things on the game's draw list: the only ones the helpers' WORLD_COLLECT lets shine."""
+    pointer, count_at = DRAW_LIST[bool(ravager)]
+    count, = struct.unpack("<H", gd.guest.read(gd.ds * 16 + count_at, 2))
+    if not count:
+        return set()
+    raw = gd.guest.read(game.far_pointer(gd.guest, gd.ds, pointer), count * DRAW_SIZE)
+    things = (struct.unpack_from("<H", raw, i + 6)[0] for i in range(0, len(raw) - DRAW_SIZE + 1, DRAW_SIZE))
+    return {t for t in things if t < COUNT}
 
 
 def profiles(gd, ravager, *, daytime_sky=None):
@@ -29,7 +71,12 @@ def profiles(gd, ravager, *, daytime_sky=None):
     data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
     npc_rules = npclights.live_rules(gd, ravager, gd.region(), data)
     lights = bytearray(EMPTY)
+    # A thing taken off the draw list (its map record still loaded) is not drawn, so it gives no light
+    # here either: else its pool would waive the dark's penalty round an unlit lamp (issue #1162).
+    drawn = listed(gd, ravager)
     for thing in range(COUNT):
+        if thing not in drawn:
+            continue
         at = thing * size
         # Static fixtures can have flags zero even while the draw list contains them.
         # The native pass checks membership each frame. Reject an unloaded sprite here.
@@ -54,10 +101,8 @@ def profiles(gd, ravager, *, daytime_sky=None):
             continue
         if picture not in rules:
             continue
-        if not ravager:
-            frame = data[at + 0x11]
-            if (picture == 140 and frame == 2) or (picture == 532 and frame == 1):
-                continue  # Empty wall bracket or cold tripod.
+        if data[at + layout.height - 2] == DARK.get(picture):
+            continue
         if picture in ELEMENTALS:
             index = gd.combatant_creature(thing)
             if index is None:
@@ -69,7 +114,12 @@ def profiles(gd, ravager, *, daytime_sky=None):
     return bytes(lights)
 
 
-LIT = 0x80  # (a profile's kind byte: the thing stands in a light; the kinds are 1-5)
+LIT = 0x80  # (a profile's kind byte: the thing stands in a light; the kinds are 1-8)
+DARKNESS = 6  # (a continual darkness lantern's kind)
+IN_DARK = 0x40  # (... the thing stands in magical darkness: the helpers' IN_THE_DARK)
+CONTINUAL = 3  # (continual light: the coin's, the lantern's, the psionic orb's)
+COOL_TORCH, COOL_LANTERN = 7, 8  # (kinds 1 and 2 in the coin's blue-white: gearlight.py's)
+DARK_RADIUS = 60  # (the coin's: Daaki's, 2026-12-22)
 RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's, read from the helper when it has them)
 
 
@@ -84,40 +134,74 @@ def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool)
     return left + width // 2, top + kind_height[1] - rise
 
 
-def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
-    """The map things (combatants) standing in a light: inside the outer band of a party member's light
-    (its feet 8 above, as the helpers centre it), a map light's or a bearer's own, the same octagon the
-    helpers draw. An attack at a lit target has no moonlight or starlight penalty, and by starlight
-    may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
+def reaches(centre_, point) -> bool:
+    """POINT inside the octagon of CENTRE_ (x, y, radius), as the helpers' light_span draws it."""
+    (cx, cy, r), (x, y) = centre_, point
+    dy = abs(y - cy)
+    return dy < r and abs(x - cx) <= min(r - dy // 2, 2 * (r - dy))
+
+
+CARRIED = (1, 2, CONTINUAL, DARKNESS, COOL_TORCH, COOL_LANTERN)  # (the kinds a party member can carry)
+
+
+def reach(radii=RADII) -> Dict[int, int]:
+    """{each kind: its outer radius}, RADII those of kinds 1 to 5."""
+    return {**dict(enumerate(radii, 1)), DARKNESS: DARK_RADIUS, COOL_TORCH: radii[0], COOL_LANTERN: radii[1]}
+
+
+def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii):
+    """(the lights' [(kind, (x, y, radius))], a map thing's point): a party member's light at its feet 8 above,
+    as the helpers centre it, a map light's or a bearer's own."""
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
     size = layout.size
     data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
-    feet = layout.feet
 
     def place(thing):
-        x, y = struct.unpack_from("<hh", data, thing * size + feet)
+        x, y = struct.unpack_from("<hh", data, thing * size + layout.feet)
         return x, y - 8
-    centres = [place(t) + (radii[equipped[t] - 1],) for t in range(4) if 1 <= equipped[t] <= 3]
-    centres += [centre(data, t, (world[2 * t] & ~LIT, world[2 * t + 1]), ravager) + (radii[(world[2 * t] & ~LIT) - 1],)
-                for t in range(COUNT) if 1 <= world[2 * t] & ~LIT <= 5]
-    if not centres:
+    sizes = reach(radii)
+    out = [(equipped[t], place(t) + (sizes[equipped[t]],)) for t in range(4) if equipped[t] in CARRIED]
+    for t in range(COUNT):
+        kind = world[2 * t] & ~(LIT | IN_DARK)
+        if kind in sizes:
+            out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (sizes[kind],)))
+    return out, place
+
+
+def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
+    """The map things (combatants) standing in a light: inside the outer band of a party member's light, a map
+    light's or a bearer's own, the same octagon the helpers draw, and not of a continual darkness lantern's
+    (no light shines there). An attack at a lit target has no moonlight or starlight penalty, and by
+    starlight may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
+    lights, place = _scene(gd, ravager, world, equipped, radii)
+    if not any(kind != DARKNESS for kind, _ in lights):
         return set()
-    lit = set()
+    out = set()
     for thing in gd.combatants():
-        if thing >= COUNT:
-            continue
-        x, y = place(thing)
-        for cx, cy, r in centres:
-            dy = abs(y - cy)
-            if dy < r and abs(x - cx) <= min(r - dy // 2, 2 * (r - dy)):
-                lit.add(thing)
-                break
-    return lit
+        if thing < COUNT:
+            kinds = {kind for kind, at in lights if reaches(at, place(thing))}
+            if kinds and DARKNESS not in kinds:
+                out.add(thing)
+    return out
 
 
-def with_lit(world: bytes, lit) -> bytes:
-    """WORLD with LIT set in each lit thing's kind byte."""
+def dark_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
+    """The map things standing in a continual darkness lantern's dark, but where continual light meets it
+    (each cancels the other: the Player's Handbook's Continual Light)."""
+    lights, place = _scene(gd, ravager, world, equipped, radii)
+    out = set()
+    for thing in gd.combatants():
+        if thing < COUNT:
+            kinds = {kind for kind, at in lights if reaches(at, place(thing))}
+            if DARKNESS in kinds and CONTINUAL not in kinds:
+                out.add(thing)
+    return out
+
+
+def with_lit(world: bytes, lit, dark=()) -> bytes:
+    """WORLD with LIT set in each lit thing's kind byte and IN_DARK in each darkened one's."""
     out = bytearray(world)
-    for thing in lit:
-        out[2 * thing] |= LIT
+    for things, bit in ((lit, LIT), (dark, IN_DARK)):
+        for thing in things:
+            out[2 * thing] |= bit
     return bytes(out)

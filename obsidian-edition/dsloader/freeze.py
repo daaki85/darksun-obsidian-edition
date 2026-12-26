@@ -142,11 +142,14 @@ def ticks(read: Callable[[int, int], bytes], hdr: int) -> List[Tick]:
             for k in range(taken)]
 
 
-def place(cs: int, ip: int, tsr_seg: Optional[int], load_seg: Optional[int], sequel: bool = False) -> str:
-    """Whose code CS:IP is: DSCLOG's (DSCLOG2's in the SEQUEL), the BIOS's, or the game's (its place in
-    DSUN.EXE, which an overlay's code doesn't have)."""
+def place(cs: int, ip: int, tsr_seg: Optional[int], load_seg: Optional[int], sequel: bool = False,
+          tail_seg: Optional[int] = None) -> str:
+    """Whose code CS:IP is: DSCLOG's (DSCLOG2's in the SEQUEL), in its own segment or its tail's, the BIOS's,
+    or the game's (its place in DSUN.EXE, which an overlay's code doesn't have)."""
     if tsr_seg is not None and cs == tsr_seg:
         return f"{helper_name(sequel)} +{ip:04X}"
+    if tail_seg and cs == tail_seg:
+        return f"{helper_name(sequel)}'s tail +{ip:04X}"
     if cs >= BIOS_SEG:
         return "the BIOS"
     if load_seg is not None and cs >= load_seg:
@@ -164,7 +167,8 @@ def is_sequel(read: Callable[[int, int], bytes], hdr: int) -> bool:
     return read(hdr, len(SEQUEL_SIG)) == SEQUEL_SIG
 
 
-def summary(found: List[Tick], tsr_seg: Optional[int], load_seg: Optional[int], sequel: bool = False) -> List[str]:
+def summary(found: List[Tick], tsr_seg: Optional[int], load_seg: Optional[int], sequel: bool = False,
+            tail_seg: Optional[int] = None) -> List[str]:
     """A line or two on where the game spent its last strikes."""
     if not found:
         return [f"{helper_name(sequel)} has noted nothing yet (the game's timer hasn't struck since it started)."]
@@ -174,11 +178,11 @@ def summary(found: List[Tick], tsr_seg: Optional[int], load_seg: Optional[int], 
     segs = Counter(t.cs for t in last)
     lines = []
     if n == len(last) and len(last) > 1:
-        lines.append(f"The last {n} notes are all at {cs:04X}:{ip:04X}: {place(cs, ip, tsr_seg, load_seg, sequel)}.")
+        lines.append(f"The last {n} notes are all at {cs:04X}:{ip:04X}: {place(cs, ip, tsr_seg, load_seg, sequel, tail_seg)}.")
     elif len(segs) == 1:
         span = (min(t.ip for t in last), max(t.ip for t in last))
         lines.append(f"The last {len(last)} notes are all in segment {cs:04X}, {span[0]:04X} to {span[1]:04X}: "
-                     f"{place(cs, span[0], tsr_seg, load_seg, sequel)}.")
+                     f"{place(cs, span[0], tsr_seg, load_seg, sequel, tail_seg)}.")
     else:
         lines.append("The last notes are spread over " + ", ".join(f"{s:04X}" for s in segs) + ".")
     return lines
@@ -217,6 +221,7 @@ def report_text(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Optio
     else:
         name = helper_name(sequel)
         tsr_seg = (hdr - struct.unpack("<H", read(hdr + TSR_HDR_OFF, 2))[0]) // 16
+        tail_seg, = struct.unpack("<H", read(hdr + TSR_TAIL_SEG, 2))
         lines.append(f"{name}'s segment {tsr_seg:04X}; the game's load segment "
                      + (f"{load_seg:04X}, DS {ds:04X}" if ds is not None else
                         f"{load_seg:04X} (from its memory block: its DS not found)" if load_seg is not None else "not found"))
@@ -228,12 +233,12 @@ def report_text(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Optio
             lines += ["", f"(Where {name} noted the timer struck is left out: on Dark Sun Recompiled it is the "
                       "last call's place. The functions entered above stand for it.)"]
         else:
-            lines += [""] + summary(found, tsr_seg, load_seg, sequel)
+            lines += [""] + summary(found, tsr_seg, load_seg, sequel, tail_seg)
             lines += ["", "Where the game was as its timer struck, newest first (every 32nd strike):",
                       "  CS:IP      flags SS:SP      BP   DS   ES    whose"]
             for t in reversed(found):
                 lines.append(f"  {t.cs:04X}:{t.ip:04X}  {t.flags:04X}  {t.ss:04X}:{t.sp:04X}  {t.bp:04X} {t.ds:04X} "
-                             f"{t.es:04X}  {place(t.cs, t.ip, tsr_seg, load_seg, sequel)}")
+                             f"{t.es:04X}  {place(t.cs, t.ip, tsr_seg, load_seg, sequel, tail_seg)}")
             lines += ["", "The code at each place now:"]
             for cs, ip in dict.fromkeys((t.cs, t.ip) for t in reversed(found)):
                 lines.append(f"  {cs:04X}:{ip:04X}  {read(cs * 16 + ip, CODE_BYTES).hex(' ')}")
@@ -528,7 +533,7 @@ def _program_log(program: Optional[str], since: float) -> Optional[str]:
     tail = launch.recompiled_log_tail(program, since)
     if tail is not None:
         return tail
-    path = os.path.join(os.path.dirname(os.path.abspath(program)), launch.RECOMPILED_LOG)
+    path = os.path.join(launch.recompiled_data(program), launch.RECOMPILED_LOG)
     try:
         written = os.path.getmtime(path)
     except OSError:
@@ -557,7 +562,7 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
     logs = [launch.SETTINGS]
     program = _program(settings, recompiled)
     if program:
-        here = os.path.dirname(os.path.abspath(program))
+        here = launch.recompiled_data(program)
         logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
     logs += [launch.DBX_LOG, os.path.join(launch.HERE, "play.log")]
     # (the saves where the running game has them: a game seen in memory (SEQUEL known) by the engine its

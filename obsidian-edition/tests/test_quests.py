@@ -20,7 +20,7 @@ from types import SimpleNamespace
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, quests, ring, semyon, tyrcalendar, vulture
+from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, messengers, quests, ring, semyon, tyrcalendar, vulture
 from dsloader.quests import FINISHED, HIGH, MEDIUM, OPEN, F, N, State
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
@@ -36,10 +36,10 @@ def state(*flags, numbers=None):
         bits[n // 8] |= 1 << (n % 8)
     if numbers is None:
         return State(bytes(bits))
-    words = [0] * quests.NUMBER_COUNT
+    words = [0] * quests.READ_COUNT
     for n, value in numbers.items():
         words[n] = value
-    return State(bytes(bits), struct.pack(f"<{quests.NUMBER_COUNT}h", *words))
+    return State(bytes(bits), struct.pack(f"<{quests.READ_COUNT}h", *words))
 
 
 def conds(quest):
@@ -81,9 +81,150 @@ class TableTests(unittest.TestCase):
                 if cond[0] == "flag":
                     self.assertTrue(0 <= cond[1] < game.FLAG_COUNT)
                     self.assertEqual(cond[1] >= FIRST_OURS, q.ours, f"{q.key}: flag {cond[1]}")
+                elif cond[0] == "bit":  # (an area layout's packed flag: test_layout_bits)
+                    # (or the messengers', whose letters end one of the game's errands: test_messengers)
+                    self.assertTrue((q.ours or cond[1] == messengers.WORD) and 0 <= cond[2] < 16)
                 else:
                     self.assertTrue(0 <= cond[1] < journal.NUMBERS[0], "one of the game's own numbers")
                     self.assertFalse(q.ours)
+
+    def test_layout_bits(self):
+        """A quest's packed flag is the one its area layout names (areas/sl), so a layout edit that moves it
+        can't leave the Journal reading another flag."""
+        folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "areas", "sl")
+        named = {}
+        for path in glob.glob(os.path.join(folder, "*.json")):
+            with open(path, encoding="utf-8") as f:
+                for name, at in json.load(f).get("flags", {}).items():
+                    if isinstance(at, dict):
+                        named[at["number"], at["bit"]] = name
+        by = quests.BY_KEY
+        self.assertEqual([named[c[1:]] for c in by["isles-road"].given + by["isles-road"].done],
+                         ["Asked about Toma", "At the lamps", "Reached the fall"])
+        self.assertEqual([named[c[1:]] for c in by["isles-toma"].given + by["isles-toma"].done],
+                         ["Asked about Toma", "Found Toma", "Told Hadra", "Knows he's dead", "Won't believe it"])
+        self.assertEqual([named[c[1:]] for c, _text in by["isles-toma"].turns], ["Knows he's dead", "Won't believe it", "Toma dead", "Hadra dead"])
+        self.assertEqual([named[c[1:]] for c, _text in by["isles-toma"].ends], ["Hadra dead"])
+        seen = state(numbers={151: 0b100, 150: 0b10})
+        self.assertEqual(quests.status(by["isles-toma"], seen), OPEN)
+        self.assertEqual(quests.status(by["isles-toma"], state(numbers={151: 0b1100})), FINISHED)
+        self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
+        # Killed, he isn't told of as alive, whatever his sister has heard (issue 1491).
+        for told, dead, words in ((1 << 3 | 1 << 12, 0, "she was killed there"), (1 << 12, 1 << 1, "never learned"), (1 << 3, 0, "Toma is alive"), (1 << 3, 1 << 4, "he was killed there"),
+                                  (1 << 9, 1 << 4, "You brought Hadra"), (1 << 10, 1 << 4, "won't believe it")):
+            open_, finished = quests.listing(state(numbers={151: 0b100 | told, 150: dead}))
+            ended, = [q.ended for q in finished if q.key == "isles-toma"]
+            self.assertIn(words, ended)
+
+    def named_bits(self, files="*.json"):
+        """{(number, bit): the name the layouts FILES give it}."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        named = {}
+        for path in glob.glob(os.path.join(root, "areas", "sl", files)):
+            with open(path, encoding="utf-8") as f:
+                for name, at in json.load(f).get("flags", {}).items():
+                    if isinstance(at, dict):
+                        named[at["number"], at["bit"]] = name
+        return named
+
+    def check_bits(self, area, named, want):
+        ours = {q.key: q for q in quests.SL_QUESTS if q.area == area}
+        self.assertEqual(ours.keys(), want.keys())
+        for key, conds in want.items():
+            self.assertEqual(tuple([named[c[1:]] for c in part]
+                                   for part in (ours[key].given, ours[key].steps, ours[key].done)), conds, key)
+
+    def test_staged_isles_bits(self):
+        """The later acts' quests read the flags their layouts name (areas/sl)."""
+        self.check_bits(quests.ISLES, self.named_bits(), {
+            "isles-raiders": (["Hired"], [], ["Raid fought"]),
+            "isles-pens": (["Heard the raider", "Know the word", "Saw the pens"], [], ["Pens freed"]),
+            "isles-heir": (["Plea heard", "Flower wanted", "Flower cut", "Cure brewed"],
+                           ["Flower wanted", "Flower cut", "Cure brewed"], ["Heir cured"]),
+            "isles-chief": (["Kivssan spoke", "Tribe gathered"], [], ["Dirssa unmasked"]),
+            "isles-patriarch": (["Hall called"], [], ["Patriarch unmasked"]),
+            "isles-faces": (["Signet given", "Relic given"], ["Signet given", "Relic given"], ["Door opened"]),
+            "isles-flower": (["Flower wanted"], [], ["Flower cut"]),
+            "isles-cove": (["Cove asked"], [], ["Chief paid", "Cove cleared"]),
+            "isles-helm": (["Helm asked", "Earth taken", "Water taken", "Wind taken", "Fire taken"],
+                           ["Earth taken", "Water taken", "Wind taken", "Fire taken"], ["Helm enchanted"]),
+            "isles-judge": (["Judge seen"], [], ["Judge dead"]),
+            "isles-toma-cure": ([], [], ["Toma cured"]),
+            "isles-hunter": ([], [], ["Third measure"]),
+            "isles-peace": ([], [], ["Pact"]),
+            "isles-ruler": (["Door opened", "Mirror passed", "Device taken"], ["Mirror passed", "Device taken"], ["Ruler fallen"]),
+        })
+        # The other endings: a quest whose giver or subject was killed (issues 1485, 1492, 1493).
+        named = self.named_bits()
+        ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.ISLES and q.ends}
+        self.assertEqual(ends, {"isles-raiders": ["Pens freed"], "isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead"],
+                                "isles-flower": ["Bloom taken", "Druid dead"], "isles-cove": ["Giants fought"],
+                                "isles-helm": ["Druid dead", "Boy dead"], "isles-judge": ["Judge spared"]})
+
+    def test_the_boy_can_be_cured_after_his_mother_dies(self):
+        """He drinks the cure at his bed, from the party's hand: her death ends nothing (issue 1528)."""
+        heir = next(q for q in quests.SL_QUESTS if q.key == "isles-heir")
+        plea, mother, cured = {164: 1 << 11}, {165: 1 << 11}, {189: 1 << 5}
+        self.assertEqual(quests.status(heir, state(numbers={**plea, **mother})), OPEN)
+        self.assertNotIn("other", heir.told)
+        self.assertEqual(quests.ended(heir, state(numbers={**plea, **mother, **cured})), heir.ended)
+
+    def test_other_endings(self):
+        """A killed giver finishes the quest with its own words; a done condition still wins (issue 1492)."""
+        by = {q.key: q for q in quests.SL_QUESTS}
+        flower = by["isles-flower"]
+        taken = state(numbers={187: 1 << 5, 189: 1 << 3})
+        self.assertEqual(quests.status(flower, taken), FINISHED)
+        self.assertEqual(quests.ended(flower, taken), "The old gardener died, so you cut the healers' flower yourselves.")
+        cut = state(numbers={175: 1 << 7, 180: 1 << 3, 189: 1 << 3})  # cut by the gardener, then the Druid killed
+        self.assertEqual(quests.ended(flower, cut), flower.ended)
+        rows, _, finished = quests.rows(taken, wanted="gardener died")
+        self.assertEqual(finished, 1)
+        self.assertIn(("reward", quests.ended(flower, taken)), rows)
+
+    def test_the_judge_given_the_staff_back_or_killed(self):
+        """Open once the party has read the lid. The staff given back finishes it with words of its own, and the judge
+        killed after that has the last word."""
+        judge = next(q for q in quests.SL_QUESTS if q.key == "isles-judge")
+        seen, spared, dead, fought, woken = (1 << n for n in range(5))
+        words = lambda bits: (quests.status(judge, state(numbers={220: bits})), quests.ended(judge, state(numbers={220: bits})))
+        self.assertIsNone(quests.status(judge, state(numbers={220: 0})))
+        for bits in (seen, seen | woken, seen | woken | fought):  # (woken, and fought but not beaten)
+            self.assertEqual(quests.status(judge, state(numbers={220: bits})), OPEN)
+        self.assertEqual(words(seen | spared), (FINISHED, judge.ends[0][1]))
+        for bits in (seen | woken | fought | dead, seen | spared | woken | fought | dead):
+            self.assertEqual(words(bits), (FINISHED, judge.ended))
+
+    def test_the_cove_once_the_giants_are_fought(self):
+        """Nobody pays for the cove, or asks for it, once the party fights the giants (the chief killed first,
+        2026-12-24: the quest stayed open for ever); a cove cleared before or after still counts."""
+        cove = next(q for q in quests.SL_QUESTS if q.key == "isles-cove")
+        fought = state(numbers={175: 1 << 4 | 1 << 3})
+        self.assertEqual(quests.status(cove, state(numbers={175: 1 << 4})), OPEN)
+        self.assertEqual((quests.status(cove, fought), quests.ended(cove, fought)), (FINISHED, cove.ends[0][1]))
+        self.assertEqual(quests.ended(cove, state(numbers={175: 1 << 4 | 1 << 3, 187: 1 << 6})), cove.ended)
+
+    def test_draj_bits(self):
+        """Draj's quests read the flags its layouts name (areas/sl/draj-*.json)."""
+        self.check_bits(quests.DRAJ, self.named_bits("draj-*.json"), {
+            "draj-ylakez": (["News"], [], ["Met Ylakez"]),
+            "draj-basin": (["Sickness known", "Passage shown", "Met Chimali"], ["Passage shown", "Met Chimali"], ["Basin done"]),
+            "draj-golem": (["Golem broken"], [], ["Heart forged"]),
+            "draj-home": (["Basin done"], [], ["Serf home"]),
+            "draj-grain": (["Grain asked", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
+            "draj-pen": (["Met Xicotencatl"], [], ["Pen freed"]),
+            "draj-old-pens": (["Pens passed", "Pens key"], ["Pens key"], ["Old pens freed"]),
+            "draj-captives": ([], [], ["Captives freed"]),
+            "draj-tsalaxa": (["Met Ydris"], [], ["Tunnel", "House hostile", "Ydris dead", "Ydris refused"]),
+            "draj-count": (["Met Kalkin"], [], ["Izel has letter", "Pehtucl has letter", "Count dead"]),
+            "draj-braxat": (["Heard of braxat"], [], ["Braxat beaten", "Braxat gone"]),
+            "draj-well": (["Caravan told", "Road met"], [], ["Road beaten"]),
+        })
+        # The other endings: whoever the quest hangs on was killed (issue 1489).
+        named = self.named_bits("draj-*.json")
+        ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.DRAJ and q.ends}
+        self.assertEqual(ends, {"draj-ylakez": ["Ylakez dead"], "draj-golem": ["Smith dead"], "draj-home": ["Serf dead"],
+                                "draj-pen": ["Pen hurt"], "draj-old-pens": ["Cell hurt"]})
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
@@ -129,6 +270,9 @@ class LogicTests(unittest.TestCase):
         self.assertEqual(quests.progress(temple, state(616, 596)), "2 of 3")
         self.assertEqual(quests.status(temple, state(616, 595, 596, 597)), FINISHED)
         self.assertEqual(quests.progress(quests.BY_KEY["gilal"], state(527)), "")
+        # one step: "0 of 1" said no more than that the quest is open
+        one = quests.BY_KEY["temple"]._replace(steps=temple.steps[:1])
+        self.assertEqual((quests.progress(one, state(616)), quests.progress_line(one, state(616))), ("", ""))
 
     def test_rewards(self):
         self.assertEqual(quests.reward_of(EACH.format(3000), 8), (8, 3000, True))
@@ -215,8 +359,14 @@ class ReadingTests(unittest.TestCase):
         struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_NUMBERS, 0x0040, 0x2000)
         struct.pack_into("<h", gd.guest.mem, 0x2000 * 16 + 0x40 + 96 * 2, 4)
         read = quests.read_state(gd)
-        self.assertEqual((read.number(96), read.number(95), read.number(200)), (4, 0, None))
+        self.assertEqual((read.number(96), read.number(95), read.number(200)), (4, 0, 0))
         self.assertTrue(read.holds(N(96, 4)) and read.holds(F(528)) and not read.holds(N(96, 5)))
+        # The scripts' long numbers follow the 200, a half each, once they have their place.
+        struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_LONGS, 0x0020, 0x2800)
+        struct.pack_into("<I", gd.guest.mem, 0x2800 * 16 + 0x20 + 7 * 4, 0x80010002)
+        read = quests.read_state(gd)
+        self.assertEqual([read.number(n) for n in (96, 213, 214, 215, 216, 240)], [4, 0, 2, -0x7FFF, 0, None])
+        self.assertTrue(read.holds(quests.B(215, 15)) and not read.holds(quests.B(214, 15)))
 
     def test_the_dice_log_keeps_its_last_reading(self):
         gd = self.game()
@@ -283,7 +433,7 @@ class SaveTests(unittest.TestCase):
         for name in names:
             with self.subTest(name):
                 read = self.reading(name)
-                self.assertEqual((len(read.flags), len(read.numbers)), (101, 400))
+                self.assertEqual((len(read.flags), len(read.numbers)), (101, 480))
                 self.assertEqual(read.number(96), 0)  # (none has left Draj: Notaku not met)
                 for part in quests.listing(read):
                     for q in part:
@@ -372,6 +522,8 @@ class ScriptTests(unittest.TestCase):
     def test_done_is_set_by_the_reward(self):
         for q in self.game_quests:
             for cond in q.done:
+                if cond[0] == "bit":  # (set by the Loader's own scripts: test_messengers.test_a_letter_read_ends_the_errand)
+                    continue
                 with self.subTest(q.key, cond=cond):
                     if q.confidence == HIGH:
                         self.assertTrue(self.near(q, cond), "not beside a reward of its script")
@@ -402,7 +554,8 @@ class ScriptTests(unittest.TestCase):
         for q in quests.QUESTS:
             if q.ours:
                 for cond in conds(q):
-                    self.assertEqual(self.flags.uses.get(cond[1], []), [], f"{q.key}: the game uses flag {cond[1]}")
+                    if cond[0] == "flag":
+                        self.assertEqual(self.flags.uses.get(cond[1], []), [], f"{q.key}: the game uses flag {cond[1]}")
 
     def test_a_reward_told_by_its_message_is_like_no_other(self):
         self.assertEqual(set(quests.SCRIPT_REGIONS), {s.script[1] for s in self.flags.sites()})
@@ -518,7 +671,7 @@ class TabTests(unittest.TestCase):
         self.addCleanup(lambda: (setattr(launch, "SETTINGS", saved[0]), setattr(launch, "find_game_dir", saved[1]),
                                  setattr(journal, "JOURNAL", saved[2])))
         launch.SETTINGS = os.path.join(self.dir.name, "settings.json")
-        launch.find_game_dir = lambda: None
+        launch.find_game_dir = lambda *_: None
         journal.JOURNAL = os.path.join(self.dir.name, "Journal", "journal.jsonl")
 
         def no_game():
@@ -537,7 +690,7 @@ class TabTests(unittest.TestCase):
     def game(self, reading):
         """A game attached, its flags read as READING."""
         self.viewer.dice = SimpleNamespace(attached=True, quest_state=reading, journal=None,
-                                           speaker=lambda portrait: f"Portrait {portrait}",
+                                           speaker=lambda portrait, area=None: f"Portrait {portrait}",
                                            detach=lambda: None, close=lambda: None)
 
     def test_the_show_box_offers_them(self):
@@ -546,6 +699,20 @@ class TabTests(unittest.TestCase):
         v.journal_kind.set(viewer.JOURNAL_QUESTS)
         self.assertEqual(self.shown(), viewer.QUESTS_UNREAD + "\n\n")
         self.assertEqual(v.journal_count.get(), "No quests yet")
+
+    def test_the_count_is_whole_in_a_narrow_window(self):
+        """At 1320 wide it read "3 open, 11 f": the box for the words gives way, not the count."""
+        v = self.viewer
+        v.journal_count.set("23 open, 118 finished")
+        page = v.journal_text.master.master
+        self.root.geometry("1320x780")
+        self.root.deiconify()
+        page.master.select(page)
+        self.root.update()
+        count = next(w for frame in page.winfo_children() for w in frame.winfo_children()
+                     if w.winfo_class() == "TLabel" and str(w.cget("textvariable")) == str(v.journal_count))
+        self.assertGreaterEqual(count.winfo_width(), count.winfo_reqwidth())
+        self.assertLessEqual(count.winfo_x() + count.winfo_width(), count.master.winfo_width())
 
     def test_open_and_finished_from_the_game(self):
         v = self.viewer

@@ -18,12 +18,17 @@
   - [Natural aging](#natural-aging)
   - [The age on the creation screen](#the-age-on-the-creation-screen)
   - [Grey hair on the map](#grey-hair-on-the-map)
+  - [Ages in Wake of the Ravager](#ages-in-wake-of-the-ravager)
 - [Two weapons](#two-weapons)
 - [Half-giants' two-handed weapons](#half-giants-two-handed-weapons)
 - [Cahulaks](#cahulaks)
+- [The gythka's piercing attack](#the-gythkas-piercing-attack)
 - [Lotulis, double spear and trikal](#lotulis-double-spear-and-trikal)
 - [Creature size](#creature-size)
+  - [Wake of the Ravager's weapons](#wake-of-the-ravagers-weapons)
 - [Held targets](#held-targets)
+- [The Cloak of Displacement](#the-cloak-of-displacement)
+- [The Cloak of Arachnida](#the-cloak-of-arachnida)
 - [Attacks of opportunity](#attacks-of-opportunity)
 - [Staff sling stinkpots](#staff-sling-stinkpots)
 - [Polearm reach](#polearm-reach)
@@ -36,12 +41,15 @@
 - [Fire, cold and electricity: DEX instead of a doubled d20](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20)
 - [Enlarge multiplies the weapon's dice only](#enlarge-multiplies-the-weapons-dice-only)
 - [Spells roll to hit](#spells-roll-to-hit)
+- [The enemies' strongest spells](#the-enemies-strongest-spells)
+- [Travel time and waiting](#travel-time-and-waiting)
 - [Resting as in AD&D](#resting-as-in-add)
 - [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
   - [The spell records, Stinking Cloud, Chaos and Free Action](#the-spell-records-stinking-cloud-chaos-and-free-action)
   - [Turn Undead, Minute Meteors and Flame Arrow](#turn-undead-minute-meteors-and-flame-arrow)
   - [The saves, and the other spells and psionics](#the-saves-and-the-other-spells-and-psionics)
   - [The monsters](#the-monsters)
+  - [The braxat's acid breath](#the-braxats-acid-breath)
 
 ## The switches always on
 
@@ -54,8 +62,8 @@ settings keys: the rule changes' (`game.RULE_SETTINGS_GONE`: `class_restrictions
 `thief_table`, `stealth`), and `combat_log`, `spells_manual`, `spell_to_hit`, `roll_store`,
 `stealth_gear`, `pickpockets`, `elf_looks`, `cilla_elf`, `show_gear`, `shadows`, `dust`,
 `see_through`, `targeting`, `scroll_map`, `camera_still`, `scene_pointer`, `mouse_start`,
-`party_spread` and `effects_kept`. The rule changes still switched are `game.RULE_SETTINGS`
-(`best_hit_die`, `half_giant_hands`, `helm_ac`, `kits`, `new_spells`).
+`party_spread`, `effects_kept`, `show_usable` and `squares`. The rule changes still switched are `game.RULE_SETTINGS`
+(`best_hit_die`, `half_giant_hands`, `helm_ac`, `kits`, `new_spells`, `travel_time`).
 
 - `launch.load_settings` and `save_settings` drop those keys (`game.drop_always_on`, with the
   old names `no_doubled_save`, `buyback`, `backstab_dice` and `two_weapons`), so an older
@@ -78,8 +86,8 @@ switch attributes for them; `DiceLog.rules` and `game.RULES_IN_FORCE` start at `
 tests of its bit clear (`ProtectionRuleTests.test_rule_bit_clear`, `StealthTests.test_rule_bit_clear`,
 `SpecializeTests.test_rule_bit_clear` ...): the bit clear changes nothing.
 
-**What stays switchable**: the five rules of `game.RULE_SETTINGS` (`RULE_HELMS`, `RULE_HALF_GIANT`,
-`RULE_HP_BEST`, `RULE_NEW_SPELLS`, `RULE_HI_KITS`), DSCLOG's tests of them kept, and Steady pace's
+**What stays switchable**: the six rules of `game.RULE_SETTINGS` (`RULE_HELMS`, `RULE_HALF_GIANT`,
+`RULE_HP_BEST`, `RULE_NEW_SPELLS`, `RULE_HI_KITS`, `RULE_HI_TRAVEL`), DSCLOG's tests of them kept, and Steady pace's
 patches. **What stays in the code although unreached in play**: the kits' functions' `spec` and
 `adnd` arguments (`kits.war_hit`, `warrior_attacks`, `allows`, `slots`: their tests drive both), the
 header's `PICK_ON` and `SKILLS_ON` bits (always all set by the Loader now, but their zero also means
@@ -170,6 +178,11 @@ sheet 42h bytes (levels +1Eh, before any were lost +39h), CON the creature's +1B
 SL's own bytes at the load + 45BEh. DSCLOG2's MC_CON (site 25 at 95208h) and MC_UNCON (site 26 at
 954BDh) put in the same CON_SHARE, with the rule (RULE_MULTI_HP). The sequel works the most out only
 at a level up (957E2h) and when a character is made from a script (6E8CEh, the reverse).
+`ROLL_MAX_HP` (over 9506Ch) works it out as SL's does, right after each die. The sequel's level-up counts the
+new level in +1Eh before the die and in +39h only after it (9577Dh), where SL raises both before, so the total
+was scaled up by one level: the most hit points stood too high (82 for 80, a fighter 9/preserver 11) while
+CHOOSE A SPELL and the weapon window were open. `ROLL_MAX_HP` now holds +39h at least at +1Eh for its
+working out and puts it back, since the game picks the spells by the difference (2026-12-24).
 
 ## Hit dice: the better of two
 
@@ -207,7 +220,7 @@ its scores from `+22h`; `DS:119Ch` the sheet, the hit points its `+8`):
   of ten), then draws each value with the game's text routine.
 
 How (`RULE_HI_ROLLED`, the second rules word's 32: `game.RULE_ROLLED`): no
-interrupt vectors are left, so the eight sites share `PROBE_CR_SPELLS`'s
+interrupt vectors were left, so the eight sites share `PROBE_CR_SPELLS`'s
 (`INT 98h`), the byte after the `INT` saying which (`RL_SCORE` 1, `RL_HP` 2,
 `RL_ROLL` 3, `RL_SUM` 4, `RL_CON` 5, `RL_TRY` 6) where `PROBE_CR_SPELLS`'s own
 has its NOP; DSCLOG moves the return address past it.
@@ -321,10 +334,20 @@ and up (the fighter's) and the psionicist's 18th and 19th (1,400,000 and 1,700,0
 `XP_NEED` (site 32, `xp_need_*`) replaces `add sp,6 / imul eax,eax,64h` at each: the game's x 100 but
 for those (`XP_FIXES`, tables.RAV_XP), the arguments taken off as the ADD did. The THAC0 routine
 (9534Ch, run only at a level up, its answer the creature's +16h) and the slot routine (62A10h, asked
-from 62893h at a rest) are SL's: `PRIEST_THAC0` (site 33 at 95391h) and `ADND_SLOTS` (site 34 at
-62893h) do what DSCLOG's do, the slots AD&D's to 20th level at spell levels 1-9 (the Player's
-Handbook's tables, `tables.RAV_PRIEST_SLOTS`, `RAV_WIZARD_SLOTS`; the class byte is the low byte of
-the pushed word). The dice log's slot counts follow (`RavGameData.adnd_slots`).
+from 62893h at a rest) are SL's. `PRIEST_THAC0` (site 33 at 95391h) and `ADND_SLOTS` (site 34 at
+62893h) do what DSCLOG's do, with the sequel's own tables to 30th (`tables.RAV_PRIEST_SLOTS`,
+`RAV_WIZARD_SLOTS`, `RAV_DRUID_SLOTS`, `RAV_RANGER_SLOTS`, read by `tables.rav_slots`): the Player's
+Handbook's to 20th, then the owner's to 30th. The class byte is the low byte of the pushed word. From 20th
+the Dragon Kings' high levels are added: a wizard's 10th (`tables.DK_WIZARD_TENTH`, one slot at 20th to
+four at 29th) and a cleric's 8th to 10th (`DK_PRIEST_HIGH`, one 8th at 20th to 4/3/3 at 30th). The
+slot routine so answers spell levels 1-10 (`SPELL_LEVELS` 10 in `ravlog`; a druid's slots stop at 15th's
+and get none of these). The rest's refill of each member's slots left (693A2h) stopped at the 9th
+("cmp word [bp-2],9" at 693F3h). The `slots_tenth` patch makes it 0Ah, filling the wizard's +9 and the
+priest's +14h bytes, which no other code reads. The USE screen's SPELLS LEFT then has a line for each
+level ([USE screen](DEVELOPMENT-SCREENS.md#spell-slots-on-the-use-screen)); the player's table is
+[MAGIC's spell slots](MAGIC.md#spell-slots). The dice log's slot counts follow
+(`RavGameData.adnd_slots`). Shattered Lands' tables (`WIZARD_SLOTS`, `PRIEST_SLOTS`) end at 12th, its XP
+cap (#1053).
 
 ## CON as in AD&D
 
@@ -426,10 +449,10 @@ answer water and a barred sphere's class no change (948AAh). Tests: `tests/test_
 How: the Loader (`aging.py`, with `RULE_AGING`, RULES_HI's 256) keeps each
 party member's age in the sheet's +17h (`SHEET_AGE`: the age less the race's
 base starting age, plus 1; 0 none yet, a thri-kreen's 6 being its base), the
-byte the packed weapon specs leave free (Weapon specialization, below). A member
+byte the packed weapon specs leave free ([weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)). A member
 with none gets its starting age (`give_ages`, Table 7's dice rolled: the game's own party, one
 from before ages; the dice seeded with its name, race and scores, `starting_rng`, so a save with
-none loaded again gives the same age, as it didn't up to 2.21.5; in the dice log's item pass, not
+none loaded again gives the same age, as it didn't up to 2.21.5; no line in the log since 2.22.0, but for a made character's, `made_age`; in the dice log's item pass, not
 while DSCLOG's weapon window is up: its trial puts the four bytes back as they
 were). `age_by` moves an age (Haste, Restore Youth): the categories reached or
 left change the sheet's scores and the creature's (`changes`, Table 8, the
@@ -482,7 +505,7 @@ born is the present year less the age, less one more while this year's birthday 
 Characters tab shows).
 
 The dice log's `_natural_aging`, after `give_ages`, looks only when the look is steady (the same party as the
-last, the clock on by no more than 2 days, `NATURAL_JUMP`, and the year count as the last look found it: a game
+last, the clock on by no more than 49 hours, `NATURAL_JUMP`, and the year count as the last look found it: a game
 being loaded may have its flags before its clock, or its clock before its sheets, for a moment) and the flags
 have a place in memory (`flags_ready`: their far pointer not null); then `aging.birthdays` gives each living
 member a year for each of their birthdays the clock passed since the last look (`birthdays_passed`), the stored
@@ -531,7 +554,7 @@ again as the game draws it (centred on its x, 6 pixels a character: its own
 routine, 538h:43h, is an overlay stub, not for calling from an interrupt) and
 the age (`CR_NAME`). STORE and RECALL keep `CR_ROLL` and `CR_RACE` with the rest
 (`rs_xfer`). DONE puts the roll and the age in the new member's sheet
-(`AGE_PUT`, in `CR_WEAPONS`: the v2 layout, Weapon specialization below; no race
+(`AGE_PUT`, in `CR_WEAPONS`: the v2 layout of the [weapon specs](DEVELOPMENT-CHARACTERS.md#weapon-specialization); no race
 known, `ROLL_UNKNOWN` and no age), so the Loader's `give_ages` leaves it be.
 EDIT on a party member (the portrait's menu) opens the same screen on a copy of
 its sheet, which the game tells from a new member by DS:0E9Ch (-1 new, else the
@@ -590,7 +613,7 @@ The age is kept alone in the sheet's +41h (`SHEET_AGE` there, `AGE_PLAIN`: no ro
 beside it), a byte no instruction of the sequel's touches; the only other such bytes, +3Dh and +3Fh,
 hold CHARTRAN's kit and second sphere. The sequel's flags have no place for SL's count of the years,
 so only the birthdays the clock passes while the Loader watches count (as in SL now): one crossed with the
-Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (2 days), is lost.
+Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours: the caravan's two days and one more), is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
 by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
@@ -754,7 +777,7 @@ THAC0 is 4 over the set-up's. Tests: `test_piercing_attack` (`test_cahulaks`, `t
 
 Where the traits come from: [the Dark Sun weapons guide](https://www.geocities.ws/danach.geo/guide_1.html)'s
 entries for Wake of the Ravager's weapons, for a specialist (`SPEC_OF` at `SPEC_SPECIAL` or above:
-its weapon spec chosen, specialized or a master). The types (148-153, the last six of `npcitems.TYPES`, in the Loader's copy of GPLDATA, `game.RAVAGER_TYPES`) and their kinds (16-21, `KIND_OF_TYPE`) are the Loader's; the sequel's
+its weapon spec chosen, specialized or a master). The types (148-153, in `npcitems.TYPES`, in the Loader's copy of GPLDATA, `game.RAVAGER_TYPES`) and their kinds (16-21, `KIND_OF_TYPE`) are the Loader's; the sequel's
 net isn't brought over (it does no damage, so it is no weapon spec in either game: the user's call, 2026-11-23). Both traits ride the cahulaks' sites, with the same rule:
 
 - **The trikal** (type 151): `CAH_HIT` takes it as the cahulaks, a man-sized or smaller target not
@@ -805,6 +828,11 @@ Loader's `RULE_SIZE`), `IS_LARGE` counts a combatant large when it is Enlarged
   large dice are the small), the Spiritual Hammer (type 30) 1 off its bonus;
   against a smaller one, Shillelagh (type 28) 1d6+1 for its 2d4. The dice log
   reads the dice from its roll and notes the change (`sizes.dice_change`).
+- `SPELL_BLADES`, from `CAH_SWING` too, at the same first swing, in both helpers: the *Player's Handbook*'s
+  spells' weapons. The Flame Blade (type 29, the sequel's 47) does 2 more to an undead target. The
+  Spiritual Hammer (30, the sequel's 95), +1 in the game, is 1 better to hit and damage from its wielder's
+  7th level and 2 from 13th. The level is the best class's, a human's its class now. `sizes.blade_bonus`
+  is the Loader's twin, for the dice log, the chance to hit and the THAC0 shown.
 - `SIZE_SPARED`, from `SAVE_SUM` (79B97h, the save routine 79A71h: [BP+6] the
   target, [BP+0Ah] the spell): Charm Person (2), Hold Person (30, 86) and Charm
   Person or Mammal (82, only on a person: race 1-8) on a large target give the sum
@@ -860,7 +888,7 @@ DSCLOG2's `SIZE_PRE` (site 250 at 7B1B2h, the "push word [bp+14h]" in the line r
 "size_pre") makes Shillelagh's line 1D6+1 everywhere and adds an item box's dice against a large target
 (`SZ_CHANGE`: `RAV_LARGE` first, then `LARGE_DICE` by kind), and the same `BOX_FIT`
 (`dos/shared_routines.inc`; the sequel's helper runs it from its tail) cuts a line that would reach the
-box's INFO button to its first dice. Site 249, once `SIZE_LINE`'s, is kept free. Tests:
+box's INFO button to its first dice. Tests:
 `tests/test_ravsizeline.py` (emulated); played with the box's pictures
 ([log](../playtest/logs/2026-11-29-item-box-dice.md)).
 
@@ -890,6 +918,37 @@ line is written still reads right (an older DSCLOG's entries fall back to `GameD
 The attack's line says HIT, with `Paralyzed: hit
 automatically, for normal damage (AD&D's held target)` under it, and the damage line has no x2.
 
+## The Cloak of Displacement
+
+([Among the items](ITEMS.md#the-mods-new-items).) The *Dungeon Master's Guide*'s cloak: the first attack
+on its wearer in a fight misses, then AC 2 better, and +2 on saves. The AC is the game's own effect of
+Displacement (58, the sequel's 29), which the cloak puts on as the Serpent Boots do; those get the AC alone.
+Both helpers do the rest, always on:
+- `CLOAK_DISPLACES`: a creature wears it when its cloak slot's item has the power (153 at the item's +2,
+  the sequel's 250 at +10h) and the effect is on.
+- `HELD_HIT` first asks `DISPLACED_FIRST` (`shared_routines.inc`). For the first attack of the fight on the
+  wearer it sets the wearer's bit in `displaced_used` and makes the d20 a 1, so the game's own compare misses,
+  a natural 20 too. A fight's first round clears the bits, except after an attack made before the fight (the
+  blow that opens it): that one clears them itself and sets `displaced_open`, so the first round keeps them once.
+- The ring entry keeps state 3 at +188 for that attack (8003h in the sequel), read by `Entry.displaced`,
+  and the log writes "Cloak of Displacement: the first attack on its wearer in a fight misses".
+- `CLOAK_SAVE` adds 2 to a saving throw's modifiers.
+
+Tests: `tests/test_displacement.py`. Verified: [log](../playtest/logs/2026-12-22-cloak-of-displacement.md),
+[the opening blow](../playtest/logs/2026-12-24-cloak-opening-blow.md).
+
+## The Cloak of Arachnida
+
+Spider silk, for the Cloak Seller of Draj: worn, the game's own Free Action (power 118, the sequel's 176), and 4
+better on the first kind of save alone, Paralyzation, Poison or Death Magic (Daaki, 2026-12-22). The effect is
+the game's; the save is both helpers': `cloak_save` in DSCLOG, `p_spider` in DSCLOG2's `PROT_SAVE`, and in the
+sequel's race and poison save too (`RACE_POISON`). `GameData.arachnida` gives the log and the sheets the same 4.
+
+A Grey Isles item's power is a spell on its wearer, and on a weapon a spell on whoever it hits: `wornpower.worn`
+leaves a weapon's out, or a shopkeeper with a Smoking Mirror in stock stands Afraid of it.
+
+Tests: `tests/test_vendor_magic.py`. Verified: [log](../playtest/logs/2026-12-22-vendor-magic.md).
+
 ## Attacks of opportunity
 
 ([In the features page](FEATURES.md#attacks-of-opportunity).) Player's Option: Combat & Tactics' threatened
@@ -910,7 +969,7 @@ The mod's rule:
   pairs it struck (`AOO_PAIRS`: striker's creature, mover's) forgotten.
 - **A step** (`AOO_TEST`, at the free attack's distance test): the blow when the mover's last square (its
   square less the step just made, the walk's +11h) was beside the slot and its square now isn't, and the slot
-  may strike (`AOO_MAY`: a blow left, other sides, not helpless or Afraid, the pair not struck yet; with all 16 of `AOO_PAIRS`' places taken the blow is still struck, the pair not kept). The
+  may strike (`AOO_MAY`: a blow left, other sides, not helpless, Afraid or, in the sequel, Petrified (`AOO_BARRED`), the pair not struck yet; with all 16 of `AOO_PAIRS`' places taken the blow is still struck, the pair not kept). The
   striker's turn flags, attacks made and used and facing are kept (`AOO_KEEP`) and put back after
   (`AOO_POST`), so the blow is free; `AOO_ONE` makes a character's blow one swing (SL `AOO_SWING` at the swing
   loop's test, the sequel the loop's `SF_SITE`).
@@ -1068,6 +1127,9 @@ BONUS:" (`INT 88h`, at 8C15Ah), so a helm not worn yet shows its 1 too. (An
 earlier rule gave boots a move in a fight; it is gone, and the boots' names it
 changed go back to the game's.)
 
+In Wake of the Ravager DSCLOG2's `helm_named` gives the 1 to every item of the leather helm's type (55)
+but a hat, which shares it (`HAT_NAME`), and to the mod's Bone Helm (`BONE_HELM_TYPE`, 104).
+
 ## Items saving against acid
 
 ([In the features page](FEATURES.md#items-saving-against-acid).)
@@ -1116,7 +1178,10 @@ In Wake of the Ravager the two routines are the same: the caster level routine c
 ("sub dx,7" at 97E00h), the duration and damage level routine (628AFh) takes it whole. DSCLOG2's
 `RANGER_LEVEL` (`INT EAh` in place of "mov al,es:[bx+1Eh] / mov ah,0", 629F0h: the sheet's class at
 +1Bh, its level at +1Eh) takes the 7 off with `RULE_HI_RANGER` (`ravager.RULES_PORTED` has
-`RULE_RANGER_CAST`). No kits there, so no Seeker or Justifier. Played:
+`RULE_RANGER_CAST`). With the kits (`RULE_HI_KITS`) a Seeker's 5 and a Justifier's 9 come off in place of
+the 7 (`RANGER_DROP`). From 16th, which only the sequel's levels reach, the level is no more than AD&D's 9
+(a Seeker's 11, a Justifier's 7: `RANGER_MOST`, `kits.ranger_cast_most`). A Shinobi's thief class gets its
+casting level at the same site (`SH_PLACE_LEVEL`). Played:
 [the test log](../playtest/logs/2026-11-21-ravager-ranger.md).
 
 ## Preservers' INT
@@ -1170,6 +1235,9 @@ allows: as the inventory opens the box, the game tests the type's class mask
 scroll type (60h) allows wizards only, so a Shinobi, a thief to the game, could
 never click it. `SCROLL_USE` (`INT 98h` and its site number, in place of `test
 [es:bx+10h],ax`) makes the test and passes the scroll type for a Shinobi too.
+The Tome of Understanding and the Manual of Quickness in Action are scrolls to the
+game, so it passes those two (their spell byte, in the item's record) for anyone:
+before 2026-12-22 no one but a wizard could read the tome.
 
 What the box's handler says (4D0:2Ah, 8B810h: YOU LEARN THE SPELL, a Shinobi's
 answers, the tome's) is written, on the inventory screen, to its line under
@@ -1312,6 +1380,57 @@ Unicorn, the game's routines as stand-ins), test_gamepatch's
 `test_spell_to_hit` (the switch off leaves DSUN.EXE's bytes), test_dicelog's
 `test_spell_to_hit`.
 Verified: [log](../playtest/logs/2026-11-08-spell-to-hit.md).
+
+## The enemies' strongest spells
+
+([In the features page](FEATURES.md#the-enemies-strongest-spells).) `enemyspells.py`, the setting `strong_spells`, on
+unless unticked (the owner's choice, 2026-12-23). Both games pick a creature's spell by a weight from a list in the program ([a creature's own
+spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) has the choice). Two faults kept the strongest out:
+
+- **Shattered Lands** looks up a spell's place in its list by a signed byte (`cbw` at 5DCDFh), so 131 (Flame Strike) and 136
+  (Slay Living) were never found. `strong_spell_find` makes it a `nop`, always in: the high byte is 0 there already.
+  With the box unticked the log takes the two off lists 4 and 2 in memory (3FB9h:0110h, seven words a list), so the enemies
+  cast what they did. No creature with list 2 has a cast of 136's level, so it changes nothing yet.
+- **Wake of the Ravager** gives its wizard spells 66 to 114 and its priest spells 205 to 234, all but Wall of Fire, the weight 0 (3C78h:0000h, a
+  byte a spell). The log gives six of them `areacasts.WEIGHTS`' numbers, unless the box is unticked. Harm stays at 0: a stock caster steps back before it
+  casts, so a touch hardly ever lands.
+  Prismatic Spray is cast with [its seven rays](DEVELOPMENT-CONTENT.md#prismatic-sprays-seven-rays).
+
+`enemyspells.Switch` writes the words or bytes in the running game when the box changes, and only over the other value it knows. The
+casts are counted at a creature's first turn in a fight, so in Shattered Lands one that has had its turn takes the change in
+its next fight. Dark Sun Recompiled reads both tables from memory and needs no build for the switch.
+
+Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026-12-23-enemy-strong-spells.md).
+
+## Travel time and waiting
+
+([In the features page](FEATURES.md#travel-time-and-waiting).)
+
+- **The clock** is a dword of game seconds from 08:00 of the first day times the byte at DS:9B70h (Wake of the Ravager
+  9C0Ah), at the far pointer DS:9B72h (9C0Ch). The game's rest only adds to it, and the main loop's look at the event
+  queue (0D0h:348h) ends what has run out, so a trip or a wait adds to it and does nothing else (`clock_on`). The
+  regeneration (227E5h) then catches up too: 1 PSP for each 300 seconds gone by, and CON 20's hit points.
+- **The way between areas**: every move of the party to another area (a script's 5Eh, a door, the wilderness's edge)
+  goes through 69487h (70F62h; region, column, row); a loaded save doesn't. Patch `trip` takes its "the region is now"
+  (69588h, 71043h): `trip_taken` looks the two up in the tail's `roads`, either way round, and leaves out arrivals on
+  `trip_magic`'s squares. The skimmer's ride is an area of its own (49): boarding costs nothing, `boarded_at` keeps from
+  where, and a save made aboard goes by the ride's own rows. Loading runs no helper code, so the Loader forgets an earlier
+  ride's `boarded_at` (`camp.Ride`: on any map but 49, and on 49 when the clock jumps or its map is read in again). A new area on the map needs a row there, or its way takes no
+  time. The switch is `RULE_TRAVEL` (game.py), `RULE_HI_TRAVEL` in the helpers.
+- **A fire ring** (SL 1310, Wake 1317) was rested at by the program itself, with no script: 62C2Ch (69514h), "push dword
+  80000h / call the rest". Patch `fire_ring` makes it "run GPL script 262 (3880) from its first byte": `camp.py`'s menu,
+  whose first byte is no 19h, as a script run from there ends at one. The ring's own look script, where it has one (the
+  sequel's areas 50, 52 and 67), runs after it, as before. The paid inn room takes a night off then, so there `camp.py`
+  rests at once. The sequel's volcano ring (object 3119) is a script's (GPL 218), and rests for no hours.
+- **A wait** is the scripts' own rest (22h, action 4) with 1 (so many hours) or 2 (until that hour of the day) in the
+  high byte of its hours: REST_PRE goes to `wait_taken` before the rest has touched anything and leaves by its way out.
+  From eight hours on (`REST_LEAST`) it puts only the hours past eight on the clock, gives the rest its 8 and goes back to the
+  site's INT, so the game's own rest follows once and ends the wait on the hour. The way back from a site is the byte past its
+  INT and number, not past its NOPs: counted from there first, the wait came out two bytes early in the rest's end.
+- **The log**: `KIND_REST` with `RS_TIME`: a trip or a wait, its seconds, the two areas, the wait asked for. A rest's own
+  hours are read off the clock once its members' lines are told (`DiceLog._rest_pass`).
+- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and two days with Tyr's caravan are no
+  rest.
 
 ## Resting as in AD&D
 
@@ -1543,10 +1662,10 @@ creature and three words; dicelog's `_manual`).
   Site 14 does `hold_undead_level` at the sequel's own immunity routine's common way out (84A65h;
   the undead the sheet's race 9) ([played](../playtest/logs/2026-11-21-ravager-hold-undead.md)).
   Site 15 does `turn_undead_manual` (97C9Ch, `mov al,[es:bx+1Eh]`, the sequel's turning of one
-  undead at 97C50h, SL's 7ADB7h with the same frame; called from the case 310, Turn Undead's, of the
+  undead at 97C50h, SL's 7ADB7h with the same frame; called from the case 306, Turn Undead's, of the
   handler for spells with rules of their own): DSCLOG2's `TU_SITE`, SL's `tu_site` with the
   sequel's places (the destroy 97CFCh, the failure 97D12h, the end 97D1Bh), Afraid its 35 through
-  608h:3Eh (7F9E6h) for spell 310, the d20 and the 3d4 from `GAME_DIE`, the failures a byte a target
+  608h:3Eh (7F9E6h) for spell 306, the d20 and the 3d4 from `GAME_DIE`, the failures a byte a target
   in the helper (`TU_FAILED`, cleared with the tangles at a fight's first round and by a turning out
   of a fight), a D\*'s more cleared by `CAST_START`
   ([played](../playtest/logs/2026-11-21-ravager-turn-undead.md); the destroy's way read, not played).
@@ -1556,8 +1675,8 @@ creature and three words; dicelog's `_manual`).
   7F2FEh in the image, `spell_hit_immune`,
   [played](../playtest/logs/2026-11-25-ravager-illegal-op.md)): the sequel has no always-hit stub or missile
   table (SL's 78BA0h, 7A1A7h), so DSCLOG2's `TH_SITE` answers 1 ("immune") on a miss, and the damage
-  and effect routine (651A0h) skips both, as SL's. `PROBE_CAST` (80585h) arms it (`TH_CAST`) unless the
-  cast routine returns to the weapon's spell on a hit (5D2D1h's bytes). The spells by the sequel's
+  and effect routine (651A0h) skips both, as SL's. `PROBE_CAST` (80585h) arms it (`TH_CAST`) unless
+  `WEAPON_CAST` (site 46, 5D2C2h, SL's `ARROW_LEVEL`) has just marked the cast a weapon's spell on a hit. The spells by the sequel's
   numbers (Magic Stone 121, Condense 169, Vampiric Touch 38, the Cause spells 118, 149, 171, 195,
   Poison 179; no record for SL's spines); THAC0 creature +16h, side +15h; the adjustments 628h:66h,
   STR's and DEX's part 98h:2C0h and 2D9h, the AC 4671h:7Ah (5D520h), the difficulty DS:143Ah; the
@@ -1693,3 +1812,36 @@ record's +16h (0 people: no hit powers, 7A6BAh, and no special actions, 5A954h/5
 Not changed: the shadows' "light damage" (the shadow's own 1d4+1), the greater shadow's numbers (the
 manual's already), the Djinn's magic resistance (the manual promises none). Tests:
 tests/test_group4.py.
+
+### The braxat's acid breath
+
+No creature of the game's has it: it is for one that the mod adds, whose object is given **monster kind 18**
+(its record's +16h; "monster kind" in a layout's sheet). `dsloader/acidbreath.py` has the numbers; all of it
+is data, always on, and DSCLOG has no part in it.
+
+- Special actions (5A90Fh): on a creature's turn, 1 time in 4, the code goes through 11 bits of its kind's
+  properties (file 48F30h: 26, 20, 31, 30, 6, 12, 18, 19, 21, 22, 29) and casts the power of the first it has
+  (the 11 bytes after them: 27, 181, 185, 30, 138, 175, 179, 180, 182, 183, 43). Bit 26 (Fireball, power 27)
+  is on kind 18 alone, and no object has that kind.
+- `braxat_kind`: kind 18's properties 3C000400h made 04000400h: bit 10, which the kinds of its class have, and bit 26.
+  Its class stays 11: only +1 weapons hurt it.
+- `special_action_acid` (48F3Bh): bit 26's power 193, not 27. Nothing else names power 193: no script, no item's
+  record, no psionic list and no compare in the code (39BC2h's 0C1h is in the DOS extender's stubs).
+- `acid_breath` (43790h, the record of power 193): the Styr's breath (185) byte for byte, so the cone, the choice
+  of a target and the save are the game's, but for acid (+1Ah 40h), 2d10 (+1Dh, +1Eh), the flash on the
+  breather (+0Dh, object 8010), the sound (+0Fh 50h, Melf's Acid Arrow's), the splash (+14h, object 8200) and the
+  ground picture (+17h 2Bh).
+- `acid_breath_picture` (41F16h, entry 2Bh of the 45 at load segment 3C81h, 18 bytes each: spell word, byte,
+  object word...): the fire breath's entry (28h) for power 193 and object 8435, which only that record names.
+  `acidbreath.chunks` makes 8435 and its picture from the player's own fire burst (object 8208, picture 2179),
+  its fire colours (the cycling 240-248 too) made greens that no region changes.
+- The target (5A499h-5A72Ch): squares within 2 of the breather's foe, a clear line and range/16 squares (20 / 16 =
+  1, so it must stand beside its foe), scored by the hit points of enemies in the area less those of its own
+  side; at 0 or less it doesn't breathe, and the turn goes on as if the 1 in 4 had failed.
+- The save is petrification/polymorph, as for every breath in the game (kind 4 of the save bits, +1Fh's top
+  three). No kind reaches the breath weapon save: 6, its place in the table at DS:1E75h, is "no save" (79AE2h).
+  It halves the damage. Acid has no "can be dodged" flag, so no DEX bonus.
+- The words: `monsters.PROPERTY_TEXT` bit 26 (the Look box, the editor's list of protections),
+  `GameData.spell_name` ("Acid Breath", the dice log and the words over the fight).
+
+Tests: tests/test_acidbreath.py (with `DSUN_SL`, on the game's files).

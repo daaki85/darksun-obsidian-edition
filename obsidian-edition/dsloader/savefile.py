@@ -1,10 +1,13 @@
-"""Reading the party from a Shattered Lands save file (SAVEnn.SAV).
+"""Reading the party from a save file (SAVEnn.SAV).
 
 The save holds the same structures as memory, so the viewer's layout decodes
 it directly. That makes saves a quick way to check a layout without running
 the game:
-  SAVE chunk 5: the current region's creature table (58-byte records, party first)
-  SAVE chunk 6: the party's character sheets (71-byte records)
+  SAVE chunk 5: the current region's creature table (party first)
+  SAVE chunk 6: the party's character sheets
+In Shattered Lands these are 58-byte creature records and 71-byte sheets (SL_PARTY). A Wake of the
+Ravager save is read in the sequel's layout instead (__main__'s _sequel_party: ravlog.apply_layout, its
+sheets made the Loader's 48h first), so its sizes are game.py's as the sequel sets them.
 """
 
 import struct
@@ -16,6 +19,7 @@ from .layout import Layout
 
 CREATURE_CHUNK = ("SAVE", 5)
 SHEET_CHUNK = ("SAVE", 6)
+THINGS_CHUNK = ("SAVE", 3)  # (the region's things, 3 bytes each in both games: a kind, 2 a creature, and its number)
 
 
 # Shattered Lands' own sizes and offsets (game.py's PARTY_SIZE, CREATURE_SIZE, SHEET_SIZE, CREATURE_NAME,
@@ -44,6 +48,16 @@ def party_chunks(chunks: Chunks, shattered_lands: bool = False) -> Tuple[bytes, 
             if (index + 1) * sheet_size > len(sheets):
                 raise GffError("a party member's character sheet is missing")
     return creatures, sheets
+
+
+def in_party(chunks: Chunks, member: int, size: int = 4) -> bool:
+    """Whether slot MEMBER of the party (SIZE slots) in a parsed save holds someone who is in it, if it has a name:
+    game.GameData.in_party for a save. One dropped (VIEW CHARACTER's DROP) is still in the creature table, with item
+    lists that after an area change are somebody else's, and has no figure among the things. With no figure of the
+    party's there at all, a name is enough."""
+    things = chunks.get(THINGS_CHUNK, b"")
+    figures = [things[m * 3:m * 3 + 3] == struct.pack("<BH", 2, m) for m in range(size)]
+    return figures[member] or not any(figures)
 
 
 class SaveMemory:
@@ -82,8 +96,8 @@ def party_from_chunks(chunks: Chunks, layout: Layout, path: str = "the save") ->
     for slot in range(layout.count):
         layout.clear_slot(slot)
         base = slot * creature.stride
-        name = layout.name.display(mem.read(base, creature.stride), 0)
-        if name and name not in ("?", "-"):
+        # (the stored name itself, not its display: a leader named "?" or "-" is still there, #1200)
+        if layout.name.value(mem.read(base, creature.stride), 0) and in_party(chunks, slot, layout.count):
             creature.slots[slot] = base
             if sheet is not None:  # the game's own link: the creature's sheet number
                 if len(creatures) < base + creature.stride:

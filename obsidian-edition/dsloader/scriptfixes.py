@@ -234,9 +234,9 @@ _FOUNTAIN_NOW = (gpl.encode_op((TEST, [("expr", ["(", *_zone(*FOUNTAIN_ROOM), ")
 # field leads to it, 2026-11-11), only its kind (field 72, the item's +00h: minus the object it
 # was made from, which items of a kind share), so the test leaves out every kind held in a hand
 # whose type isn't a melee weapon (+00h without 1: bows, slings, chatkchas, shields, the Storm
-# Ring), the game's and the Loader's (its magic items: Skycutter, Dunesong, Gutterward, Windlash)
+# Ring), the game's and the Loader's (its magic items: Skycutter, Dunesong, the Fine Bow, Gutterward, Windlash)
 HELD, KIND = ("field", 0x802B, [85]), ("field", 0x802B, [72])
-NOT_MELEE = (-31010, -30016, -2646, -2644, -2596, -2594, -2586, -2533, -2498, -1604, -1189, -1039,
+NOT_MELEE = (-31010, -30016, -2748, -2646, -2644, -2596, -2594, -2586, -2533, -2498, -1604, -1189, -1039,
              -1020, -1017, -1016, -1015, -1010)
 _MELEE_WAS = bytes.fromhex("18e2b1802b0155d78f03e1" "3e0a8f")
 # what the game does on finding it (the flag at 14:3 set, command 41h naming it 2Ch: the item the
@@ -497,6 +497,10 @@ REPAIRS = SLIPS + RESTORATIONS + (
            "Darkhold: a creature in the queen's chamber keeps its look text"),
     Repair(203, 0x406, bytes.fromhex("66090900c8"), bytes.fromhex("66038900cb"),
            "Darkhold: another creature in the queen's chamber keeps its look text"),
+    # The edge to the ssurran camp says so whoever walks it: before Hototo's band is met Dagger's then never comes
+    # for the slave they gave the party, who stays drugged. After, the flag is set already
+    Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
+           "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
     Repair(100, 0x684, bytes.fromhex("1b00560064"), bytes.fromhex("1b01bd0064"),
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),

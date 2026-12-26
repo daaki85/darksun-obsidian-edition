@@ -1,0 +1,269 @@
+"""The numbers a save knows the new maps' parts by stay the same from one start to the next (dsloader/areanumbers.py)."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areanumbers, areas, gff, gpl, icons, kalzith, launch
+from dsloader.areanumbers import ENTRY, FIND, ITEM, KINDS, LIST, OBJECT, WORD, Book
+
+SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
+
+
+class Numbers(unittest.TestCase):
+    def test_a_number_stays_with_its_part(self):
+        book = Book()
+        numbers = book.of(5)
+        self.assertEqual([numbers.take(OBJECT, part, range(10, 20)) for part in ("a", "b", "b")], [10, 11, 12])
+        numbers.keep()
+        again = book.of(5)
+        self.assertEqual([again.take(OBJECT, part, range(10, 20)) for part in ("new", "b", "b")], [13, 11, 12])
+        self.assertEqual(again.retired(OBJECT), [10])  # (never given out again)
+        self.assertEqual(book.of(6).take(OBJECT, "a", range(10, 20)), 13)  # (what wasn't kept is free)
+        again.keep()
+        self.assertEqual(book.of(6).take(OBJECT, "a", range(10, 20)), 14)
+        self.assertEqual(book.of(6).take(FIND, "a", range(9)), 0)  # (each map has finds of its own)
+
+    def test_a_number_the_game_uses_now_is_given_up(self):
+        book = Book({"5": {OBJECT: {"a": 10}}})
+        self.assertEqual(book.of(5).take(OBJECT, "a", range(10, 20), lambda n: n != 10), 11)
+        self.assertIsNone(book.of(5).take(OBJECT, "b", range(10, 11)))
+
+    def test_someone_moved_keeps_their_number(self):
+        book = Book({"5": {OBJECT: {"guard @1,1": 10, "guard @2,2": 11, "cook @3,3": 12}}})
+        numbers = book.of(5)
+        names = numbers.moved(OBJECT, [("cook", "9,9"), ("guard", "2,2"), ("guard", "4,4"), ("guard", "5,5")])
+        self.assertEqual([numbers.take(OBJECT, name, range(10, 20)) for name in names], [12, 11, 10, 13])
+
+    def test_the_players_items_are_clear_of_the_ones_that_ship(self):
+        book = Book({"0": {ITEM: {"key": 0}}, "5": {ITEM: {"sword": 1}}})
+        ours, theirs = book.of(5), book.of(6)
+        self.assertEqual([ours.item("key", True), ours.item("sword"), ours.item("map", True), ours.item("hat")], [0, 1, 2, 3])
+        ours.keep()
+        self.assertEqual([theirs.item("mine"), theirs.item("both", True), theirs.item("key", True), theirs.item("last")],
+                         [40, 41, 0, 42])
+        theirs.keep()
+        self.assertEqual(set(book.own()), {"6", "-1"})
+
+    def test_a_map_left_out_keeps_no_shared_item(self):
+        """It took a slot for good, the last one from a map that could be built (#1572)."""
+        for shipped in ({}, {"5": {}}):  # (Wake has no shipped maps, Shattered Lands has)
+            book = Book(shipped, {"7": {ITEM: {f"old-{i}": i for i in range(299)}}})
+            trial = book.of(8)
+            self.assertEqual([trial.item("key", True), trial.item("sword")], [299, None])
+            self.assertEqual(set(book.own()), {"7"})
+            good = book.of(9)
+            self.assertEqual(good.item("other", True), 299)
+            good.keep()
+            self.assertEqual(book.own()["-1"][ITEM], {"other": 299})
+            self.assertEqual(book.of(10).item("other", True), 299)
+            self.assertIsNone(book.of(10).item("sword"))
+
+    @unittest.skipUnless(SL, "needs the game")
+    def test_every_maps_long_talks_share_one_pair_of_words(self):
+        """Two maps with a talk too long for one script take the same two saved numbers, and no more."""
+        from dsloader import areas, areastory
+        stock, book, taken, pairs = areas.Stock(SL, "sl", WOTR), Book({"5": {}}), {}, []
+        for area in (5, 6, 7):  # (5 ships, 6 and 7 are the player's)
+            story = areastory.Story(stock, {"area": area}, dict(stock.scripts))
+            story.numbers, story.taken = book.of(area), taken
+            pairs.append([story.automatic(name) for name in areastory.TALK_WORDS])
+            deaths = story.automatic("Deaths: Kin")
+            self.assertNotIn(deaths, pairs[-1])
+            claims = areastory.validate_flags(stock, {}, taken, story.counters)
+            taken.update({word: areastory.owner(name, f"{area}.json") for (word, bit), name in claims.items()})
+            story.numbers.keep()
+        self.assertEqual(pairs, [pairs[0]] * 3)
+        self.assertEqual(len(set(pairs[0])), 2)
+        with self.assertRaisesRegex(ValueError, "already used"):  # (nobody else may have them)
+            areastory.validate_flags(stock, {"Met": pairs[0][0]}, taken)
+
+    def test_a_cut_short_file_is_no_numbers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "x.json")
+            for data in ("", "[]", '{"5": 3}', '{"5": {"object": {"a": "b"}}}'):
+                path.write_text(data)
+                self.assertEqual(areanumbers.read(path), {})
+            path.write_text(areanumbers.text({"5": {OBJECT: {"a": 3}, WORD: {}}}))
+            self.assertEqual(areanumbers.read(path)["5"][OBJECT], {"a": 3})
+
+
+class BesideTheSaves(unittest.TestCase):
+    """A new version of the Loader is a new folder: the numbers its saves know a player's maps by came anew (#1517)."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.game, self.old, self.new = (Path(folder.name, name) for name in ("game", "old", "new"))
+        for path in (self.game, self.old, self.new):
+            path.mkdir()
+
+    def give(self, dos, *parts):
+        """What a start in DOS gives each (area, part): its row and its item's slot."""
+        areanumbers.fetch(str(self.game), dos, "sl")
+        book = areanumbers.load(dos, "sl")
+        given = {}
+        for area, part in parts:
+            numbers = book.of(area)
+            given[part] = numbers.take(ENTRY, part, numbers.entries()), numbers.item(part)
+            numbers.keep()
+        areanumbers.save(book, dos, "sl")
+        areanumbers.leave(str(self.game), dos, "sl")
+        return given
+
+    def test_a_new_folder_has_them(self):
+        ruby = self.give(self.old, (98, "ruby"))
+        both = self.give(self.old, (97, "amber"), (98, "ruby"))
+        self.assertEqual(both["ruby"], ruby["ruby"])
+        self.assertEqual(self.give(self.new, (97, "amber"), (98, "ruby")), both)
+
+    def test_two_folders_on_one_game(self):
+        """The saves' numbers stay. The other folder's map had the same: it gets others, and keeps them."""
+        with patch.object(areanumbers, "leave"), patch.object(areanumbers, "fetch"):
+            amber = self.give(self.new, (97, "amber"))
+        ruby = self.give(self.old, (98, "ruby"))
+        self.assertEqual(ruby["ruby"], amber["amber"])
+        both = self.give(self.new, (97, "amber"), (98, "ruby"))
+        self.assertEqual(both["ruby"], ruby["ruby"])
+        self.assertFalse(set(both["amber"]) & set(ruby["ruby"]))
+        self.assertEqual(self.give(self.old, (98, "ruby"), (97, "amber")), both)
+
+    def test_a_map_the_game_ships_now_brings_none(self):
+        """Its numbers came in and were left out again at every start, so each built all the maps."""
+        area = next(area for area in areanumbers.read(areanumbers.shipped_file("sl")) if area != areanumbers.SHARED)
+        areanumbers.beside(str(self.game), "sl").write_text(areanumbers.text({area: {ENTRY: {"door inside": 26001}}}))
+        areanumbers.fetch(str(self.game), self.new, "sl")
+        self.assertFalse(areanumbers.own_file(self.new, "sl").exists())
+
+    def test_nothing_of_the_players_leaves_no_file(self):
+        self.give(self.old)
+        self.assertEqual(list(self.game.iterdir()), [])
+
+
+class ItemsBook(unittest.TestCase):
+    def test_a_cut_short_one_is_made_again(self):
+        """It stopped every map from being built (#1518). With no numbers file it can be an older Loader's, the only
+        place that has the slots of the player's items: then it stays, and the start says so."""
+        from dsloader import areaitems
+        with tempfile.TemporaryDirectory() as dos:
+            book, mine = Path(dos, "sl-area-items.json"), Path(dos, "aaa.json")
+            areaitems.mend(dos, "sl", [mine])  # (no book: nothing to do)
+            mine.write_text('{"items": {}}')
+            for cut in ("{", "[]", '{"active": 3}'):
+                book.write_text(cut)
+                self.assertEqual(areaitems.read(dos, "sl"), {})
+                with self.assertRaisesRegex(ValueError, "Put it back from a backup"):
+                    areaitems.mend(dos, "sl", [mine])
+                self.assertEqual(book.read_text(), cut)
+                mine.write_text("{}")
+                areaitems.mend(dos, "sl", [mine])  # (no items of the player's)
+                self.assertFalse(book.exists())
+                book.write_text(cut)
+                mine.write_text('{"items": {}}')
+                areanumbers.own_file(dos, "sl").write_text("{}")
+                areaitems.mend(dos, "sl", [mine])
+                self.assertEqual((book.exists(), Path(dos, "sl-area-items.json.bad").read_text()), (False, cut))
+                areanumbers.own_file(dos, "sl").unlink()
+
+
+class ShippedNumbers(unittest.TestCase):
+    def test_no_number_is_given_twice(self):
+        """Two branches can each give the next number to a map of theirs, and git merges the file without a word: take
+        the base's file then and run python -m dsloader.areanumbers again."""
+        for path in areas.LAYOUTS.glob("*-numbers.json"):
+            maps = areanumbers.read(path)
+            self.assertTrue(maps, path.name)
+            for kind in KINDS:
+                given = [(area, part, n) for area, kinds in maps.items() for part, n in kinds[kind].items()]
+                for area in {area for area, _, _ in given} if kind == FIND else [None]:  # (a find is its own map's)
+                    # (a map's creatures with the same spells share a number, and the spells are kept beside it)
+                    counts = Counter(n for _, n in {(where, n) for where, _, n in given}) if kind == LIST else \
+                        Counter(n for where, _, n in given if area in (None, where))
+                    self.assertEqual([one for one in given if counts[one[2]] > 1 and area in (None, one[0])], [], kind)
+
+
+@unittest.skipUnless(SL and WOTR, "needs both games")
+class ShippedMaps(unittest.TestCase):
+    def test_every_number_of_the_maps_that_ship_is_recorded(self):
+        """After a change to a shipped map: python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER"""
+        for game, folder, other in (("sl", SL, WOTR), ("wotr", WOTR, SL)):
+            path = areanumbers.shipped_file(game)
+            if list((areas.LAYOUTS / game).glob("*.json")):
+                self.assertEqual(areanumbers.record(game, folder, other), path.read_text(encoding="utf-8"))
+
+    def start(self, dos):
+        with patch.object(launch, "DOS_DIR", str(dos)), patch.object(areanumbers, "leave"):
+            problem = launch.prepare_patched_game(SL, {})
+        self.assertFalse(problem or areas.LEFT_OUT, problem or areas.LEFT_OUT)
+        scripts = gff.read_gff((dos / kalzith.SCRIPTS_FILE).read_bytes())
+        objects = gff.read_gff((dos / icons.OBJECTS_FILE).read_bytes())
+        entries = list(kalzith.ENTRY.iter_unpack(scripts[kalzith.ENTRIES]))
+        named = {("n", script): ("entry", n) for n, _, script in entries if n >= areanumbers.SHIPPED_ENTRIES[0]}
+        rows = {}
+        for n, place, script in entries:
+            data = scripts.get(("GPL ", script))
+            if n >= areanumbers.SHIPPED_ENTRIES[0]:
+                # (a routine calls another, 14h, or gives it to a figure, 6Fh, by its script's number, which
+                # moves with the maps built before it: a save has the entry's)
+                data = gpl.decode(data, b"")
+                for op in gpl.walk(data):
+                    if op.code in (0x14, 0x6f):
+                        op.args[1] = named.get(op.args[1], op.args[1])
+            rows[n] = place, data
+        return rows, {key: data for key, data in objects.items() if key[0] in ("OJFF", "RDFF")}
+
+    def test_one_more_map_and_one_more_script_move_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, dos = Path(tmp), Path(tmp, "dos")
+            dos.mkdir()
+            shutil.copytree(areas.LAYOUTS, root / "areas")
+            with patch.object(areas, "LAYOUTS", root / "areas"):
+                rows, objects = self.start(dos)
+                taken = {json.loads(p.read_text())["area"] for p in (root / "areas" / "sl").glob("*.json")}
+                mine = dict(version=1, game="sl", source=2, area=max(areas.FREE["sl"] - taken), objects=[[None, [800, 800, 0, 0, -1063]]],
+                            actors=[{"at": [800, 800, 1063], "use": {"actions": [{"message": "Hello."}]}}])
+                # (its name comes first, so it is built before the maps that ship)
+                (root / "areas" / "sl" / "aaa.json").write_text(json.dumps(mine))
+                more, others = self.start(dos)
+                self.assertEqual({n: more[n] for n in rows}, rows)
+                self.assertEqual({key: others[key] for key in objects}, objects)
+                new = set(more) - set(rows)
+                self.assertTrue(new and all(n in areanumbers.OWN_ENTRIES for n in new), new)
+                # the chest is gone, and its row is left for a save that names it, doing nothing
+                (root / "areas" / "sl" / "aaa.json").write_text(json.dumps(dict(mine, actors=[], objects=[])))
+                after, _ = self.start(dos)
+                self.assertEqual({n: after[n] for n in rows}, rows)
+                nothing = kalzith.START, gpl.decode(b"\x19\x31", b"")
+                self.assertEqual([after[n] for n in new], [nothing] * len(new))
+
+    def test_a_players_map_gives_way_to_one_that_ships(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, dos = Path(tmp), Path(tmp, "dos")
+            dos.mkdir()
+            shutil.copytree(areas.LAYOUTS, root / "areas")
+            ours = areanumbers.shipped_layouts("sl")
+            self.assertEqual(ours, {path.name for path in (root / "areas" / "sl").glob("*.json")})
+            (root / "areas" / "sl" / "area-12.json").write_text(json.dumps(dict(version=1, game="sl", source=2, area=12)))
+            with patch.object(areas, "LAYOUTS", root / "areas"), patch.object(launch, "DOS_DIR", str(dos)):
+                self.assertIsNone(launch.prepare_patched_game(SL, {}))
+            left, = areas.LEFT_OUT
+            self.assertIn("area-12.json", left)
+            self.assertEqual(len(json.loads((dos / "sl-areas.json").read_text())), len(ours))
+
+    def test_a_trigger_taken_away_leaves_a_row_that_does_nothing(self):
+        numbers = Book({"5": {ENTRY: {"6a 1 1 1 1": 20000, "6a 2 2 1 1": 20001}}}).of(5)
+        from dsloader import areastory
+        chunks = {kalzith.ENTRIES: kalzith.ENTRY.pack(0, 1, 7), ("GPL ", 7): b"\x19\x31"}
+        self.assertEqual(areastory.entry_number(numbers, chunks, "6a 2 2 1 1"), 20001)
+        areastory.retire_entries(numbers, chunks)
+        self.assertEqual(list(kalzith.ENTRY.iter_unpack(chunks[kalzith.ENTRIES])), [(0, 1, 7), (20000, 1, 8)])
+        self.assertEqual(chunks["GPL ", 8], b"\x19\x31")
+
+
+if __name__ == "__main__":
+    unittest.main()

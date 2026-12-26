@@ -11,7 +11,7 @@ it is). A few pairs of classes (and one set of three) taken at once by one race 
 they have none yet ([Changing class](#changing-class)). The game's own party has no kits but features
 of its own ([The game's own party](FEATURES.md#the-games-own-party)).
 
-A party taken to Wake of the Ravager keeps its kits ([Taking the party to Wake of the
+A party taken to Wake of the Ravager (the sequel; the [Ravager](#ravager) is a fighter's kit) keeps its kits ([Taking the party to Wake of the
 Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)), and a new character takes a kit there
 as here. Every kit works there as in Shattered Lands: [In Wake of the Ravager](#in-wake-of-the-ravager).
 How the kits go on past the levels Shattered Lands reaches is in [Past 13th level](#past-13th-level).
@@ -180,7 +180,7 @@ A thief starts with a bone long sword, sling, leather chest armour.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Swashbuckler](#swashbuckler) | a [warrior's THAC0](#a-warriors-thac0) with its weapon of choice | bad luck: each thief skill roll 0 to 25 worse |
+| [Swashbuckler](#swashbuckler) | a [warrior's THAC0](#a-warriors-thac0) with its weapon of choice; +2 fast-talking | bad luck: each thief skill roll 0 to 25 worse |
 | [Assassin](#assassin) | hiding not halved in daylight; a backstab one step deadlier | −15 pick pockets and open locks; light armour only, even with an earlier warrior or cleric class |
 | [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level | only spells of its own list, even from a scroll; few weapons; no shield; light armour only, even with an earlier warrior or cleric class |
 
@@ -195,8 +195,10 @@ SPECIALIZE IN), in both games; its weapon of choice is the long sword
 for an EXIT.
 
 ![A new Swashbuckler's weapon window: only the long sword's, dagger's and short sword's pictures, over the window's crossed swords, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
- Its **bad luck** is rolled each time; the skills shown are without
-it, and the dice log names it. **Starts with** the thief's gear, and a plain
+
+Its **bad luck** is rolled each time; the skills shown are without
+it, and the dice log names it. When caught at a purse it has **+2** to [fast-talking](PLAYER-GUIDE.md#fast-talking):
+charm and grace are its trade. **Starts with** the thief's gear, and a plain
 weapon of its weapon of choice in place of the long sword. Can't dual to fighter, gladiator or ranger.
 
 #### Assassin
@@ -231,8 +233,8 @@ with fuller starting gear, a cloak. Can't dual to preserver.
 
 ## Preserver kits
 
-A preserver starts with a quarterstaff and sling, and picks two 1st-level
-spells.
+A preserver starts with a quarterstaff and sling, and [the spells it
+picks](CHARACTERS.md#preserver).
 
 | Kit | Gives | Costs |
 |---|---|---|
@@ -243,7 +245,7 @@ spells.
 #### Scholar
 
 **More spells learnt**: one more on CHOOSE A SPELL for each level it starts at (3
-at 1st level, a preserver's 2), one more at each level up (2, a preserver's 1),
+at 3rd level), one more at each level up (2, a preserver's 1),
 and one more on changing class to preserver; its slots are any preserver's. It
 learns from scrolls as any preserver (INT's chance and most a level).
 
@@ -415,23 +417,24 @@ As the Mind Bender's, the other way round. **Starts with** the psionicist's gear
 A character of two or three classes taken at once may take a kit if its race
 and classes have one, and only that race may: the table's second column says
 which. "Under the open sky"
-means an outdoor map, or open ground outside the buildings on a city map.
+means an outdoor map, or open ground outside the buildings on a city map. The
+roofless slave pens, the Gemfields and the serfs' trading field count as under a roof.
 
 | Kit | Race and classes | Gives | Costs |
 |---|---|---|---|
 | [Battle Dancer](#battle-dancer) | elf cleric/fighter | a dance as each fight starts: at best +1 to hit, damage and AC for some rounds; two weapons in light armour | long swords and bows only; no shield; −1 to hit, damage and AC for 1d8 rounds if it stumbles |
-| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy | −10 pick pockets; no shield; light armour only, even with its fighter class |
+| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy; +1 fast-talking | −10 pick pockets; no shield; light armour only, even with its fighter class |
 | [Military Scout](#military-scout) | half-elf fighter/thief | under the open sky, +10 to four thief skills, +2 initiative, +1 to hit with a bow, sling or staff sling | under a roof, −5 to the same skills; never backstabs |
 | [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage; Cause Wounds spells do 1 more a die; hides and moves silently as a ranger, 5 a level | no healing spells |
 | [Rescuer](#rescuer) | half-elf cleric/ranger | cures heal 1 more a die; +2 movement in a fight | their attacks from behind receive only a +1 to hit instead of +2; no shield |
-| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger; two daggers at −0/−2 (others −2/−4); +5 pick pockets and hide in shadows | −5 find/remove traps; −1 to hit with anything but a dagger; no shield |
-| [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently; Path-finder: the party +1 initiative, itself +3 | −10 pick pockets |
+| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger; two daggers at −0/−2 (others −2/−4); +5 pick pockets and hide in shadows | −5 find/remove traps; −1 to hit with anything but a dagger; no shield; −3 fast-talking with guards, templars and soldiers |
+| [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently; Path-finder: the party +1 initiative, itself +3 | −10 pick pockets; −2 fast-talking with other dwarves |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | spell arrows: a touch spell cast onto an arrow | its weapon spec the bow alone; never a second weapon spec (in Wake of the Ravager none at 13th, as a fighter would have); no armour, helm or shield |
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | psychometabolism powers cost 2 PSP less | telepathy powers (the defence modes too) cost 2 PSP more |
-| [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only, even with its fighter class |
+| [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only, even with its fighter class; −2 fast-talking, but not with halflings |
 | [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | under the open sky, cleric spells cast 2 levels higher | under a roof, 1 level lower |
 | [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells cast 2 levels higher and powers 2 PSP less | under a roof, spells 1 level lower and powers 1 PSP more |
-| [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting: at best one more attack a round in melee and +3 damage | fighting wild, −3 to hit and AC 3 worse |
+| [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting: at best one more attack a round in melee and +3 damage | in every fight, its check passed or not, −3 to hit and AC 3 worse |
 
 Each kit starts with its classes' gear, fitted as other kits' is ([Starting
 gear](#starting-gear)); where it differs, its section says. A thief skill a kit
@@ -455,7 +458,8 @@ shield; with fuller starting gear, a bow and arrows if it has no missile weapon.
 
 #### Shadowblade
 
-It tries to hide in shadows even with an enemy right beside it. **Starts with** its classes' gear, without the shield.
+It tries to hide in shadows even with an enemy right beside it. It has +1 to
+[fast-talking](PLAYER-GUIDE.md#fast-talking), for a trade in rumours and threats. **Starts with** its classes' gear, without the shield.
 
 #### Military Scout
 
@@ -491,14 +495,16 @@ with** its classes' gear, without the shield.
 +1 to hit and damage with a dagger in melee; no penalty in the main hand and −2 in
 the off hand with daggers (others: −2 and −4), DEX's adjustment still applying.
 **−1 to hit with anything but a dagger** (melee, missile or unarmed). Its weapon
-spec is the dagger if none is picked. **Starts with** its classes' gear, without
+spec is the dagger if none is picked. Those who keep the law know its kind: −3 to
+[fast-talking](PLAYER-GUIDE.md#fast-talking) a guard, templar or soldier. **Starts with** its classes' gear, without
 the shield, with a dagger in its hand (whatever its weapon spec).
 
 #### Wayfinder
 
 **Path-finder**: while it's up (Okay), every party member has +1 initiative in a
 fight, and the Wayfinder itself **+2 more** (+3 in all). The dice log's initiative
-lines say "Wayfinder's Path-finder" and "Wayfinder".
+lines say "Wayfinder's Path-finder" and "Wayfinder". Other dwarves distrust one of their own who
+left the stone behind: −2 to [fast-talking](PLAYER-GUIDE.md#fast-talking) them.
 
 #### Spellarcher
 
@@ -560,7 +566,8 @@ dagger in each hand, two doses a fight; not a shot or a throw): the monsters' ow
 poison (as a giant spider's bite), a save against paralysis/poison/death or 10
 damage; the dice log shows the save as "vs Poison (10 damage)". A weapon with a
 spell of its own casts it as well: the Terror Blade's first hit gives two saves, the
-dose's and its own Poison's. Its weapon spec is
+dose's and its own Poison's. People fear its trade: −2 to [fast-talking](PLAYER-GUIDE.md#fast-talking)
+anyone but a halfling. Its weapon spec is
 the dagger or the short sword only (the weapon window offers no other), the dagger
 if none is picked. **Starts with** its classes' gear, with one of its weapon spec
 (a dagger, or a short sword if that is picked) in each hand (its long sword made
@@ -605,8 +612,8 @@ SHADOWBLD, M-SCOUT, W-AVENGER, G-FIGHTER, SPELLARCH, S-CALLER, WASTE SEER). A
 multiclass character with kits finds KITS where its classes put it: under the
 clerical spheres if one class has them, else under the psionic disciplines.
 Choosing another class puts the kit back to none; a new roll of the die keeps
-it. The Effects screen names the kit (`KIT: RAVAGER`), as does the Loader's
-Characters tab.
+it. The Effects screen names the kit (`KIT: RAVAGER`), as does the Characters
+tab of the Loader (the program that starts the game with the mod).
 
 **EDIT** on a party member (its portrait's menu) opens the screen with its
 kit, and while its classes and kit stay the same, DONE keeps its weapon specs

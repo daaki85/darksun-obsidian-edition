@@ -8,28 +8,16 @@ import random
 from functools import lru_cache
 from pathlib import Path
 
-from . import art, game, tyrcalendar as cal, wotrart
+from . import art, game, pagescreen, seamless, tyrcalendar as cal, wotrart
 
 INK, DARK, GOLD, PAPER = (166, 60, 28), (105, 34, 15), (255, 218, 128), (255, 203, 166)
 WAX, SHADE, LIGHT = (223, 0, 0), (182, 4, 0), (255, 32, 12)
 EDGE, SHADOW = (203, 125, 89), (235, 170, 130)
 MONTHS = tuple(m for m in cal.MONTHS if m[0] not in cal.FESTIVALS)
 FEASTS = tuple(m for m in cal.MONTHS if m[0] in cal.FESTIVALS)
-# Before the festivals update, tyrcalendar exposes only the month table
-# and year length. Use its named sun days when available.
-if hasattr(cal, "today_name"):
-    today_name = cal.today_name
-    SUN_DAYS = tuple((today_name(day), day, 1) for day in (cal.HIGHEST_SUN, cal.LOWEST_SUN))
-else:
-    first = MONTHS[0][1]
-    SUN_DAYS = (("Highest Sun", first, 1), ("Lowest Sun", first + cal.YEAR_DAYS // 2, 1))
-
-    def today_name(day):
-        return next((name for name, date, _ in SUN_DAYS if date == day), None) or cal.day_name(day)
-
-
+SUN_DAYS = tuple((cal.today_name(day), day, 1) for day in (cal.HIGHEST_SUN, cal.LOWEST_SUN))
 FESTIVAL_LIST = tuple(sorted(FEASTS + SUN_DAYS, key=lambda f: f[1]))
-SIZES = ((320, 200), (480, 270))
+SIZES = pagescreen.SIZES
 
 
 def buttons(wide):
@@ -44,74 +32,107 @@ def month_of(day):
     return max(i for i, (_, start, _) in enumerate(MONTHS) if start <= day)
 
 
-def _extend(n, m, rng):
-    # Keep the burnt corners. Vary the lengths of the intervening strips
-    # so the same notches don't repeat at regular intervals.
-    indices = list(range(15))
-    while len(indices) < n - 15:
-        size = min(rng.randint(17, 36), n - 15 - len(indices))
-        start = rng.randint(12, m - 12 - size)
-        strip = range(start, start + size)
-        indices.extend(strip if rng.randrange(2) else reversed(strip))
-    return indices + list(range(m - 15, m))
+def _drawn_out(picture, height):
+    """The stone made HEIGHT high: its light falls from top to bottom, so it is drawn out, not repeated, its grain
+    mixed a little to hide the doubled rows. The rough edges top and bottom keep their size."""
+    have, edge, rng = len(picture), 24, random.Random(height)
+    if height == have:
+        return picture
+    rows, inner = [], range(edge, len(picture[0]) - edge)
+    for y in range(height):
+        if y < edge or y >= height - edge:
+            rows.append(picture[y if y < edge else y - height + have][:])
+            continue
+        at = edge + (y - edge) * (have - 2*edge) // (height - 2*edge)
+        row = picture[at][:]
+        for x in inner:
+            row[x] = picture[min(have - edge, max(edge, at + rng.randint(-2, 2)))][x + rng.randint(-4, 4)]
+        rows.append(row)
+    return rows
+
+
+def _paper(picture):
+    """The parchment without the bits of stone round its burnt edge: those are of another shade than the stone it is
+    laid on, and would show its corners as a straight cut. (Stone is blue, burnt parchment is red.)"""
+    return [[p if p and p[2] <= p[0] else None for p in row] for row in picture]
+
+
+def _burn(sheet):
+    """The sheet with its burnt edge all round: where plain parchment runs up to the picture's border, which would be a
+    straight cut, the border wanders a little and its last pixels are burnt."""
+    height, width, rng, done = len(sheet), len(sheet[0]), random.Random(len(sheet)), set()
+    burnt = [p for row in sheet for p in row if p and 60 < sum(p) < 260]
+    sheet = [row[:] for row in sheet]
+    for length, place in ((width, lambda i, d: (i, d)), (width, lambda i, d: (i, height - 1 - d)),
+                          (height, lambda i, d: (d, i)), (height, lambda i, d: (width - 1 - d, i))):
+        depth, left = 0, 0
+        for i in range(length):
+            if not left:
+                depth, left = min(2, max(0, depth + rng.choice((-1, 1)))), rng.randint(2, 5)
+            left -= 1
+            for d in range(depth):
+                x, y = place(i, d)
+                sheet[y][x] = None
+    singed = [p for row in sheet for p in row if p and 260 <= sum(p) < 420]
+    for shades, least, share in ((burnt, 260, 1), (singed, 420, 0.6)):  # (the rim itself, then the pixels behind it)
+        rim = {(x, y) for y in range(height) for x in range(width) if sheet[y][x] and
+               any(not (0 <= u < width and 0 <= v < height) or sheet[v][u] is None or (u, v) in done
+                   for u, v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))} - done
+        for x, y in sorted(rim):
+            if shades and sum(sheet[y][x]) >= least and rng.random() < share:
+                sheet[y][x] = rng.choice(shades)
+        done |= rim
+    return sheet
+
+
+def _resource(folder):
+    """A reader of the game's pictures as rows of colours (None: nothing there), and the font."""
+    resource = art.find_file(folder, "RESOURCE.GFF")
+    if not resource:
+        raise FileNotFoundError("The board needs RESOURCE.GFF")
+    chunks = art.read_gff(Path(resource).read_bytes())
+    palette = art.palette_colours(chunks["PAL ", 1000])
+
+    def picture(number):
+        chunk = chunks["BMP ", number]
+        planar = chunk.startswith(b"\xffPLNR", int.from_bytes(chunk[6:10], "little") + 4)
+        rows = wotrart.decode_plnr(chunk) if planar else art.decode_frame(chunk)[2]
+        return [[palette[p] if p else None for p in row] for row in rows]
+    return picture, art.Font(chunks["FONT", art.FONT_ID])
 
 
 @lru_cache(maxsize=2)
-def background(folder, wide):
-    resource = art.find_file(folder, "RESOURCE.GFF")
-    if not resource:
-        raise FileNotFoundError("Calendar needs RESOURCE.GFF")
-    chunks = art.read_gff(Path(resource).read_bytes())
-    palette = art.palette_colours(chunks["PAL ", 1000])
-    font = art.Font(chunks["FONT", art.FONT_ID])
+def stone(folder, wide):
+    """The stone board with nothing on it, one surface from edge to edge, and the font."""
+    picture, font = _resource(folder)
     width, height = SIZES[wide]
-    rows = [[DARK] * width for _ in range(height)]
+    return [[p or DARK for p in row] for row in seamless.widen(_drawn_out(picture(13001), height), width)], font
 
-    def tile(number, positions):
-        chunk = chunks["BMP ", number]
-        picture = wotrart.decode_plnr(chunk) if chunk.startswith(b"\xffPLNR", int.from_bytes(chunk[6:10], "little") + 4) else art.decode_frame(chunk)[2]
-        for left, top, w, h in positions:
-            rng = random.Random(w * 31 + h)
-            xs = _extend(w, len(picture[0]), rng)
-            for y, sy in enumerate(_extend(h, len(picture), rng)):
-                src, dst = picture[sy], rows[top + y]
-                for x, sx in enumerate(xs):
-                    if src[sx]:
-                        dst[left + x] = palette[src[sx]]
 
-    tile(13001, [(0, 0, width, height)])
-    tile(13005, [(8, 8, 308, 224), (321, 8, 151, 224)] if wide else [(5, 3, 310, 167)])
+@lru_cache(maxsize=4)
+def background(folder, wide, sheets=None):
+    """The stone board with its parchment SHEETS ((left, top, width, height) each; None: the calendar's), and the
+    game's font. Read once: draw on a copy of the rows."""
+    sheets = sheets or ([(8, 8, 308, 224), (321, 8, 151, 224)] if wide else [(5, 3, 310, 167)])
+    board, font = stone(folder, wide)
+    rows, paper = [row[:] for row in board], _paper(_resource(folder)[0](13005))
+    for left, top, width, height in sheets:
+        for y, row in enumerate(_burn(seamless.deepen(seamless.widen(paper, width), height))):
+            for x, pixel in enumerate(row):
+                if pixel:
+                    rows[top + y][left + x] = pixel
     return rows, font
 
 
-class Board:
-    def __init__(self, folder, wide, clock, sequel):
-        rows, self.font = background(folder, wide)
-        self.rows = [r[:] for r in rows]
-        self.wide = wide
-        year, self.day = cal.date_of(clock, sequel)
-        self.today = month_of(self.day)
-        self.sky(162 if wide else 160, 49 if wide else 39, cal.year_name(year))
-        x, y = (396, 74) if wide else (248, 90)
-        self.seal(x, y - (29 if wide else 24))
-        self.text(x, y, "TODAY")
-        self.text(x, y + 12, today_name(self.day), SHADE)
-        self.text(x, y + 25, f"Day {self.day} of {cal.YEAR_DAYS}", INK)
-        seconds = (clock + game.CLOCK_START) % game.DAY
-        self.text(x, y + 37, f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}")
-        if wide:
-            self.rule(341, 451, 131)
-            self.text(x, 139, "FESTIVALS")
-            for k, (name, first, count) in enumerate(FESTIVAL_LIST):
-                color = SHADE if first <= self.day < first + count else DARK
-                self.text(368, 152 + k*15, name, color)
-                self.text(427, 152 + k*15, f"{first}-{first + count - 1}" if count > 1 else str(first), INK)
-        else:
-            for y in range(45, 134):
-                self.rows[y][191] = EDGE
-        for rect, name in zip(buttons(wide), ("< PREV", "TODAY", "NEXT >", "DONE")):
-            self.button(*rect, name)
-        self.base = self.rows
+class Sheet:
+    """Rows of colours to draw on, with the game's font."""
+
+    def __init__(self, rows, font):
+        self.rows, self.font = [r[:] for r in rows], font
+
+    def data(self):
+        """The rows as RGB24 bytes."""
+        return bytes(channel for row in self.rows for pixel in row for channel in pixel)
 
     def span(self, left, right, y, color):
         self.rows[y][left:right+1] = [color] * (right - left + 1)
@@ -132,6 +153,47 @@ class Board:
         for x in (left, right):
             for i in range(-2, 3):
                 self.span(x - 2 + abs(i), x + 2 - abs(i), y + i, INK)
+
+    def button(self, l, y, r, b, label, color=(206, 206, 231)):
+        for j in range(y - 1, b + 2):
+            self.span(l - 1, r + 1, j, (19, 18, 34))
+            if y <= j <= b:
+                self.span(l, r, j, (82, 82, 107))
+        for k, hi, lo in [(0, (166, 166, 190), (36, 36, 57)), (1, (117, 117, 146), (57, 57, 82))]:
+            self.span(l + k, r - k, y + k, hi)
+            self.span(l + k, r - k, b - k, lo)
+            for j in range(y + k, b - k):
+                self.rows[j][l + k], self.rows[j][r - k] = hi, lo
+        self.text((l + r)//2, y + 4, label, color, (24, 24, 41))
+
+
+class Board(Sheet):
+    def __init__(self, folder, wide, clock, sequel):
+        super().__init__(*background(folder, wide))
+        self.wide = wide
+        year, self.day = cal.date_of(clock, sequel)
+        self.today = month_of(self.day)
+        self.sky(162 if wide else 160, 49 if wide else 39, cal.year_name(year))
+        x, y = (396, 74) if wide else (248, 90)
+        self.seal(x, y - (29 if wide else 24))
+        self.text(x, y, "TODAY")
+        self.text(x, y + 12, cal.today_name(self.day), SHADE)
+        self.text(x, y + 25, f"Day {self.day} of {cal.YEAR_DAYS}", INK)
+        seconds = (clock + game.CLOCK_START) % game.DAY
+        self.text(x, y + 37, f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}")
+        if wide:
+            self.rule(341, 451, 131)
+            self.text(x, 139, "FESTIVALS")
+            for k, (name, first, count) in enumerate(FESTIVAL_LIST):
+                color = SHADE if first <= self.day < first + count else DARK
+                self.text(368, 152 + k*15, name, color)
+                self.text(427, 152 + k*15, f"{first}-{first + count - 1}" if count > 1 else str(first), INK)
+        else:
+            for y in range(45, 134):
+                self.rows[y][191] = EDGE
+        for rect, name in zip(buttons(wide), ("< PREV", "TODAY", "NEXT >", "DONE")):
+            self.button(*rect, name)
+        self.base = self.rows
 
     def sky(self, x, y, year):
         self.disc(x - 108, y - 12, 11, INK)
@@ -171,18 +233,6 @@ class Board:
         self.disc(x, y, 6, LIGHT)
         self.disc(x, y, 5, DARK)
         self.disc(x, y + 1, 4, SHADE)
-
-    def button(self, l, y, r, b, label):
-        for j in range(y - 1, b + 2):
-            self.span(l - 1, r + 1, j, (19, 18, 34))
-            if y <= j <= b:
-                self.span(l, r, j, (82, 82, 107))
-        for k, hi, lo in [(0, (166, 166, 190), (36, 36, 57)), (1, (117, 117, 146), (57, 57, 82))]:
-            self.span(l + k, r - k, y + k, hi)
-            self.span(l + k, r - k, b - k, lo)
-            for j in range(y + k, b - k):
-                self.rows[j][l + k], self.rows[j][r - k] = hi, lo
-        self.text((l + r)//2, y + 4, label, (206, 206, 231), (24, 24, 41))
 
     def number(self, x, y, n, day, normal):
         if any(first == day for _, first, _ in SUN_DAYS):
@@ -228,4 +278,4 @@ class Board:
         else:
             label = f"Days {first}-{first + count - 1}"
         self.text(245, y - 4, label, GOLD, DARK)
-        return bytes(channel for row in self.rows for pixel in row for channel in pixel)
+        return self.data()

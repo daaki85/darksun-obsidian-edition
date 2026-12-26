@@ -45,11 +45,14 @@ from .ravager import SCRIPT_FILE, RavagerError
 #   Its right answer runs GPL 142 at 1 ((7,32) 255, (7,29) 7, "Your answer suffices") and returns.
 #   In the copy 331 does that from its start (after (14,0) 0, as its own start sets): no presence,
 #   no question; its first two commands (to 63) made those and the filler, so the rest still decodes.
+#   It goes back to 137 by 19h, the return from another script: after 15h, a return within one, the
+#   caller doesn't go on. 137 asks only of somebody outside the party (22h's action 50 gives 0, and
+#   gave 1 for the leader at Tyr's west gate), so no party has been seen to reach 331 yet.
 SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "inn_rest": (142, 1499, bytes.fromhex("1b002f00179105258f0f"), bytes.fromhex("6405e561616161616161")),
     "no_manual_check": (331, 1, bytes.fromhex(
         "2a4f00629205a9a32a0c3a7920c38b7f5e883cefea831f2c38f5eccbcd077d3d3420db873e9c787620c9a79e3d187967cbcd06141c37f7cbcb375d880180"),
-        bytes.fromhex("1600008e001600ff8720160007871d15") + b"\x61" * 46),
+        bytes.fromhex("1600008e001600ff8720160007871d19") + b"\x61" * 46),
     # Found by a sweep of every script (reports/ravager-script-bugs-2026-11-28.md), each checked with the
     # walkthrough where it says what was meant:
     #   ptar_key_*: the sleeping giant Ptar (Humbleton, GPL 47) can have his pocket picked for the key to
@@ -428,7 +431,7 @@ TEXT_FIXES = (
     # (not a typo: the Sorrows' chests open only for a character of strength 15 or more, GPL 325 at 6B7h, and the
     # lid "remains firmly shut" with no word of why, so a thief who has just disarmed one finds it won't open;
     # the sequel's other tests of strength say so: "isn't quite strong enough", GPL 313)
-    (325, 0x6C3, "The lid remains firmly shut.", "The lid remains firmly shut; it would take someone stronger to lift it."),
+    (325, 0x6C3, "The lid remains firmly shut.", "The lid remains firmly shut -- it would take someone stronger to lift it."),
 )
 
 #   Game-clock timers (the user's, 2026-11-30: the sequel's time kept as Shattered Lands keeps it). The two
@@ -763,8 +766,8 @@ MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
 
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
-    from . import festivals
-    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
+    from . import elvenevenings, festivals, tyrfeyrs
+    return [tyrfeyrs.SKIP, elvenevenings.SKIP] + list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
         + festivals.greeting_names(True)
 
 
@@ -822,13 +825,30 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
                 raise RavagerError(f"{SCRIPT_FILE}'s script {number} has no room for its fixes")
             added[key] = fixed
             done += [r.what for r in mine]
-    from . import festivals  # (three merchants' festival greetings: festivals.GREETINGS)
+    from . import elvenevenings, festivals, tyrfeyrs  # (three merchants' festival greetings: festivals.GREETINGS)
     try:
         greeted = festivals.greeting_chunks(gff.read_gff(bytes(out)), added, True, longest=SEQUEL_LONGEST, skip=skip)
     except gff.GffError:
         greeted = {}
     added.update(greeted)
     done += [festivals.greeting_name(key[1]) for key in sorted(greeted)]
+    if tyrfeyrs.SKIP not in skip:  # (the feyrs in Tyr's streets at night)
+        try:
+            feyrs = tyrfeyrs.script_chunks({**gff.read_gff(bytes(out)), **added}, skip)
+        except gff.GffError:
+            feyrs = {}
+        if feyrs:
+            added.update(feyrs)
+            done.append(tyrfeyrs.SKIP)
+    if elvenevenings.SKIP not in skip:  # (Shadow Square after dark)
+        try:
+            square = elvenevenings.script_chunks(gff.read_gff(bytes(out)), added, wake=True,
+                                                 night=elvenevenings.STILL not in skip)
+        except gff.GffError:
+            square = {}
+        if square:
+            added.update(square)
+            done.append(elvenevenings.SKIP)
     if ravportraits.SKIP not in skip:
         try:
             faces = ravportraits.script_chunks(gff.read_gff(bytes(out)), palette)

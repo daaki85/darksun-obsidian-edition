@@ -19,7 +19,9 @@ raised before stopping.
   creature record's +08h, held weapons at +0Ah, the backpack at +0Ch; the inventory screen files
   by the type's kind, and the game's AC counts +08h only. `itemlists.py` shows where things are;
   swapping two list words in memory (the record's +08h/+0Ah/+0Ch) is a quick, undoable test of
-  what a list does.
+  what a list does. The lists hold numbers of things, not of items. **A magic cloak on somebody for a test**: write it over the
+  item of a thing in their list (slot 12) and give them its effect as well (the Cloak of Displacement: 58 in Shattered Lands, 29 in the
+  sequel), since a cloak put on in memory casts nothing (logs/2026-12-24-cloak-opening-blow.md).
 - **Ability items and memory edits**: an item's +0Fh is also the spell the game casts on the wearer
   as it is put on (FAh-FFh: STR to CHA, +0Eh the amount), kept as an effect (the item's byte 2
   links it, for taking it off). Picking an item up or putting it down recounts the scores (opening
@@ -34,6 +36,11 @@ raised before stopping.
   (`SHEET_CLASSES`, 13 a ranger) and its flags (0200h a ranger, 0040h a gladiator). **party.py's
   classes don't tell a human**: a human who dual-classed lists two; read the race (sheet +18h, 1
   human) before making a priest with turnsetup.py (a human's added class is level 0).
+- **A member dropped from the party** (VIEW CHARACTER's DROP) keeps the creature record in its slot, name, hit points and
+  status Okay; what goes is the figure, the slot's entry in the things table (`gd.combatant_creature(slot)` is None; one dead or
+  out cold keeps it). The next area change gives every item and list a new number but the record's three list heads stay as they
+  were, so they lead to somebody else's items. `gd.in_party(slot)` tells, in both games.
+  [Draj](logs/2026-12-23-draj-side-by-side.md)
 - **A creature's name** for a test: its record's +28h (16 bytes); the Loader's lists that go by
   name (`cahulaks.big_table`) follow within a pass.
 - **An item type's record**: `gd.item_type_record(item)` through live.py reads an item's 20-byte
@@ -54,6 +61,10 @@ raised before stopping.
   Shinobi kit in memory (class 17 at sheet +21h, level +24h, kit byte +43h = 3, flags 0400h).
   `give` adds the defilers' scrolls (`defilerscrolls.scroll`). live.py's `gd` has no rules set, so
   `gd.kit_ids` reads []: use `kitpages.kits_of(gd.sheet(m))`.
+- **People left behind**: past an area's own people the creature table keeps an earlier area's, with their hit points
+  and list numbers (used again by then for somebody else's things) but the object number (+6) made 0, in both games.
+  Only those in `gd.combatants()` are on the map. `leftdefilers.py [--rav]` lists the defilers among both, and who holds
+  their scrolls (logs/2026-12-24-left-defilers.md).
 - **A Spellarcher for a test**: a sheet made a half-elf (+18h 4) fighter/preserver (+21h 9, 11)
   with kit byte +43h 1, **and the class mask (+12h) with the fighter's bit (20h)** (the game tests
   it before DSCLOG's kit checks: a preserver's alone, 80h, bars the arrows), and `spellsetup.py M=5
@@ -77,6 +88,10 @@ raised before stopping.
   `aging.sheet_address`) stands in for a kill's to check what follows an award (the prime
   requisite bonus). Then restart the dice log to run changed Loader code ([builds, the Loader and
   the tests](PLAYTESTING.md#builds-the-loader-and-the-tests)).
+- **A party award in the game waits on a level-up** (logs/2026-12-21-party-award-pause.md): GPL
+  21h to 7FFEh gives the members one by one, and a member's level-up (CHOOSE A SPELL for a preserver)
+  holds the rest until a spell is picked: read the later members' XP only after the pick (`levelup.sh`),
+  or they look skipped. EXIT and Escape don't close the pick without a choice.
 - **People's gear** (logs/2026-11-06-npcs-equip.md): the game makes a person's items in its
   backpack list (+0Ch) and puts them on itself at that person's first action in a fight (weapons
   held, armour worn: Legcrusher's Leather Inixhide +1 and both clubs, an Arena Guard's leather,
@@ -90,7 +105,7 @@ raised before stopping.
   something leaves a Dead Body (object 1101) with its things.
 - **A person's new gear and old saves**: the Loader's changes to a person's items (its object's
   record in SEGOBJEX, as worldgear's) reach only creatures the game makes after them: in
-  `fountain-user` Legcrusher still held his two Wooden Clubs (`npcgear.py`), not the Cahulaks +1,
+  `fountain-user` Legcrusher still held his two Wooden Clubs (`npcgear.py`), not his new weapon,
   since the save holds him as he was made. Test such a change in a new game, or an area not yet
   visited. Type 146 (the metal cahulaks) read from the game's type table as built
   (`gd.item_type_record`). The arena's people likewise: [made at its first
@@ -125,6 +140,9 @@ raised before stopping.
   In Wake of the Ravager, `ravitems.py N --unhand` moves only the right hand (slot 3): `ravager-after-ambush`'s
   Gerakis holds a second weapon (Longsword +1) in the off hand, so he stays armed and swings both
   (logs/2026-12-01-sequel-aoo-chitinward.md). Move the off hand's weapon too for a bare-handed test.
+  A thri-kreen's readied gythka also stayed in use after `--unhand` (2026-12-20,
+  logs/2026-12-20-body-weaponry.md): move it to the pack on the inventory screen (I, then the hand, then
+  the pack) before the fight instead.
 - **An item turned into another in memory** (a whole record but its link +4, flags +10h and slot
   +11h, so the price comes with it) shows in its box once the portrait is switched away and back.
   `setitem.py ITEM obj=N` takes object N's own item record (Tanelyv's chest piece: `obj=2004`),

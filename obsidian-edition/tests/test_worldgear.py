@@ -37,7 +37,7 @@ class WorldGearTests(unittest.TestCase):
 
     def test_merchants(self):
         """The Weapon Merchant stocks every new plain weapon (the great axes in every material, a
-        warrior's starting one being bone; every Wild Mul carries a bone one too) and metal cahulaks, Jark all but the
+        warrior's starting one being bone) and metal cahulaks, Jark all but the
         obsidian axe and the metal ones, and obsidian cahulaks;
         the kinds of people carry theirs each; no one the party wouldn't fight has one (Krikor, Uskuye,
         Lt. Kwerin), and no one Thieves' Tools (a thief's Pick Pockets button instead: pickpocket.py)."""
@@ -46,7 +46,9 @@ class WorldGearTests(unittest.TestCase):
         self.assertEqual(sold, ["Bone Short Sword", "Obsidian Short Sword", "Bone Axe", "Obsidian Axe", "Obsidian Mace",
                                 "Short Sword", "Bone Great Axe", "Obsidian Great Axe", "Metal Great Axe", "Metal Pick", "Bone Dagger",
                                 "Metal Cahulaks", "Great Sword", "Lotulis", "Javelin"])
-        self.assertEqual([icons.which(r) for r in gift("Wild Mul").items], ["Bone Axe", "Bone Great Axe"])
+        mul = gift("Wild Mul")  # (the game's bone cahulaks in place of both his clubs: Daaki's, 2026-12-22)
+        self.assertEqual([struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in mul.items], [game.CAHULAKS_TYPE])
+        self.assertEqual((mul.instead, mul.drop), ((worldgear.CLUB_TYPE, 0), (worldgear.CLUB_TYPE,)))
         self.assertEqual(([icons.which(r) for r in gift("Scar's henchman").items[:1]], gift("Scar's henchman").objects),
                          (["Bone Great Axe"], (229,)))
         defilers = [(g.objects, [icons.which(r) or struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in g.items])
@@ -56,9 +58,30 @@ class WorldGearTests(unittest.TestCase):
                          ["Bone Short Sword", "Obsidian Short Sword", "Bone Axe", "Obsidian Mace", "Bone Great Axe",
                           "Obsidian Great Axe", "Bone Dagger", "Obsidian Cahulaks", "Double Spear", "Trikal"])
         self.assertFalse([g.name for g in worldgear.GIFTS + worldgear.MAGIC if any(tools.is_tools(r) for r in g.items)])
-        self.assertNotIn("Mirlon", {g.name for g in worldgear.GIFTS})
         self.assertFalse({"Krikor", "Uskuye", "Kwerin"} & {g.name for g in worldgear.GIFTS + worldgear.MAGIC})
         self.assertEqual([gift(n).objects for n in ("Tari", "Renegade", "Wild Mul")], [(60, 243), (289,), (290,)])
+
+    def test_bare_people(self):
+        """The bare people the party fights that Daaki picked (2026-12-22): the high warren's Tari guards and Zeefram.
+        The Castle Guard whose polearm Zeefram has keeps his own object, with no gift, for saved games."""
+        gifts = {g.objects: g for g in worldgear.GIFTS if g.objects in ((65,), (223,), (55,))}
+        self.assertEqual([icons.which(r) for r in gifts[65,].items[:1]], ["Bone Axe"])
+        self.assertEqual(struct.unpack_from("<H", gifts[65,].items[1], game.ITEM_TYPE)[0], worldgear.CLUB_TYPE)
+        self.assertEqual(gifts[65,].items[2:], (worldgear.LEATHER_CHEST_ITEM,))
+        self.assertEqual([icons.which(r) for r in gifts[223,].items], ["Metal Polearm"])
+        more = {g.name: [icons.which(r) or struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in g.items]
+                for g in worldgear.GIFTS if g.name in ("Mirlon", "Trustee", "Dinos", "Demothi", "Seref", "Rogue Shaman")}
+        self.assertEqual(more, {"Mirlon": ["Bone Short Sword", 6], "Trustee": [worldgear.CLUB_TYPE], "Dinos": ["Bone Dagger"],
+                                "Demothi": ["Bone Short Sword", 6], "Seref": [6, 7], "Rogue Shaman": [6]})
+        self.assertEqual((gifts[55,].items, gifts[55,].clone), ((), (121, 2560)))
+
+    def test_drawn_armed(self):
+        """People whose figures hold a weapon but who carried none (Daaki's pick, 2026-12-22) carry it; the two
+        preservers a dagger, all their class may use."""
+        kinds = {g.objects[0]: [struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in g.items] for g in worldgear.GIFTS}
+        for obj, kind in ((23, game.BONE_AXE_TYPE), (83, game.BONE_AXE_TYPE), (8, worldgear.CLUB_TYPE), (25, worldgear.CLUB_TYPE),
+                          (17, 3), (72, 3), (19, game.BONE_DAGGER_TYPE), (78, game.BONE_DAGGER_TYPE)):
+            self.assertEqual(kinds[obj], [kind], obj)
 
     def test_ravager_kinds(self):
         """Wake of the Ravager's weapon kinds: each its own type and name (DSCLOG's), sold (the Bowyer the
@@ -115,7 +138,7 @@ class WorldGearTests(unittest.TestCase):
         self.assertEqual(worldgear.STAFF_SLING_1[0][3], 2800)
 
     def test_bracers(self):
-        """AC 5, 4 and 2, as a plus of 10 - AC, worn on the arms; the Loader's icon and name (AC 6 the
+        """AC 5 and 4, as a plus of 10 - AC, worn on the arms; the Loader's icon and name (AC 6 the
         champions' defiler's, test_champions; no longer Mikquetzl's)."""
         acs = {}
         self.assertFalse([g for g in worldgear.MAGIC if g.name == "Mikquetzl"])
@@ -133,7 +156,7 @@ class WorldGearTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<H", rec, game.ITEM_NAME)[0], worldgear.BRACERS_NAME)
             acs[name] = 10 - rec[game.ITEM_PLUS]
             self.assertEqual(struct.unpack_from("<H", rec, 6)[0], 3000 * rec[game.ITEM_PLUS])  # (the DMG's prices)
-        self.assertEqual(acs, {"Wyrmias": 5, "Balkazar": 4, "Dagolar": 2})
+        self.assertEqual(acs, {"Wyrmias": 4, "Balkazar": 4, "Dagolar": 5})
         self.assertEqual(names.NAMES[worldgear.BRACERS_NAME], b"Bracers/Defns")
 
     def test_bracer_models_keep_distinct_profiles_and_their_glints(self):
@@ -190,8 +213,7 @@ class WorldGearTests(unittest.TestCase):
     def test_wardens_plate(self):
         """The Warden's Plate: plate +1 of AC 3, 2, 2 (metal armour to the class rules) and the
         game's metal helm +1; the chest Resist Fire, the helm Cloak of Bravery, the arms and legs
-        none; the helm on Dagolar, the arms in the Lower Castle's chest with Dark Flame, the legs
-        in the Wagon Train's chest, the chest on Balkazar."""
+        none. No one has it here: it is the sequel's (ravgear), its records for older saves' pieces."""
         chest, arms, legs, helm = worldgear.WARDENS_PLATE
         for item, type_, slot, ac, spell, name in (
                 (chest, game.PLATE_CHEST_TYPE, 1, 3, 87, "Warden's Chest"),
@@ -208,9 +230,7 @@ class WorldGearTests(unittest.TestCase):
                 typ = npcitems.TYPES[type_ - game.GAME_TYPES]
                 self.assertEqual((typ[9], typ[0x12], typ[8]), (slot, ac, 4))  # (metal)
                 self.assertTrue(restrict.is_armour(typ))
-        where = {g.items[0]: (g.name, g.objects) for g in worldgear.MAGIC if set(g.items) & set(worldgear.WARDENS_PLATE)}
-        self.assertEqual(where, {helm: ("Dagolar", (26,)), arms: ("Treasure chest", (1360,)),
-                                 legs: ("Wagon Train chest", (1065,)), chest: ("Balkazar", (14,))})
+        self.assertFalse([g.name for g in worldgear.MAGIC + worldgear.GIFTS if set(g.items) & set(worldgear.WARDENS_PLATE)])
 
     def test_elvenkind(self):
         """The Cloak and Boots of Elvenkind: their own types (the Cloak's, the Boots'), names and
@@ -241,9 +261,11 @@ class WorldGearTests(unittest.TestCase):
         templar = next(g for g in worldgear.MAGIC if item in g.items)
         self.assertEqual((templar.region, templar.name, templar.objects), (0x23, "Templar", (34,)))
 
-    def test_mend_searing_blade(self):
+    def test_mend_items(self):
         """A saved game's Flame Blade (an obsidian long sword +1 of the name's entry) made the
-        Searing Blade wherever it is, once; any other obsidian long sword left alone."""
+        Searing Blade wherever it is, once, and its Grey's Scale with no plus made +2, and
+        its Chitinward +1 made plain; any other obsidian long sword, and a piece as it is now, left alone."""
+        from dsloader import greyscale
         from unittest import mock
         from dsloader import ring
         old = bytearray(worldgear.SEARING_BLADE)
@@ -252,7 +274,12 @@ class WorldGearTests(unittest.TestCase):
         struct.pack_into("<H", old, 6, 22000)
         self.assertEqual(icons.which(bytes(old)), "Searing Blade")  # (its own picture all along)
         plain = worldgear.weapon((worldgear.OBSIDIAN_LONG_SWORD, 0x15, 0x10000 - 1013, 150), 1)
-        records = [bytearray(old), bytearray(plain), bytearray(worldgear.SEARING_BLADE)]
+        grey = bytearray(21)
+        struct.pack_into("<H", grey, game.ITEM_TYPE, greyscale.ARMS_TYPE)
+        records = [bytearray(old), bytearray(plain), bytearray(worldgear.SEARING_BLADE), grey,
+                   bytearray(greyscale.plus2(bytes(grey))), *map(bytearray, worldgear.CHITINWARD)]
+        records[5][game.ITEM_PLUS] = records[6][game.ITEM_PLUS] = 1
+        struct.pack_into("<H", records[5], 6, 10000)
 
         class Guest:
             def write(self, at, data):
@@ -271,10 +298,13 @@ class WorldGearTests(unittest.TestCase):
         class Game:
             guest = Guest()
         with mock.patch.object(ring, "Items", Items):
-            self.assertEqual(worldgear.mend_searing_blade(Game()), 1)
+            self.assertEqual(worldgear.mend_items(Game()), 4)
             self.assertEqual(bytes(records[0]), worldgear.SEARING_BLADE)
             self.assertEqual(bytes(records[1]), plain)
-            self.assertEqual(worldgear.mend_searing_blade(Game()), 0)
+            self.assertEqual(records[3][game.ITEM_PLUS], greyscale.PLUS)
+            self.assertEqual(records[3], records[4])
+            self.assertEqual(tuple(map(bytes, records[5:])), worldgear.CHITINWARD)
+            self.assertEqual(worldgear.mend_items(Game()), 0)
 
     def test_kin(self):
         """Every clone of a person is made its kind's object on the map, so the game's scripts, which
@@ -283,7 +313,7 @@ class WorldGearTests(unittest.TestCase):
         Scar's henchmen are no clone in the pens' entity table any more, their old object kept."""
         self.assertEqual(worldgear.KIN[2611], worldgear.HENCHMAN)
         self.assertEqual(worldgear.KIN[2610], worldgear.ARENA_GLADIATOR)
-        self.assertEqual(worldgear.KIN[2560], 55)  # (the Castle Guard with the metal polearm)
+        self.assertEqual(worldgear.KIN[2560], 55)  # (the Castle Guard who had the metal polearm, for saved games)
         for obj in (worldgear.PENS_RACK_OBJECT, 2585, 2629):  # (the rack, the skeleton, the chest)
             self.assertNotIn(obj, worldgear.KIN)
         for gift in worldgear.GIFTS + worldgear.MAGIC:
@@ -398,6 +428,9 @@ class WorldGearTests(unittest.TestCase):
         """The Chitinward's arms on the Wyrm School's thri-kreen Guardian (with Ironbulwark) and its legs on
         Skycutter's Gemfields thri-kreen; the chest the champions' Tohr-kreen's alone (the user's, 2026-12-08)."""
         chest, arms, legs = worldgear.CHITINWARD
+        # (no plus, and AC 1 each as leather's: the user's, 2026-12-22)
+        self.assertEqual([p[game.ITEM_PLUS] for p in worldgear.CHITINWARD], [0, 0, 0])
+        self.assertEqual([npcitems.TYPES[t - game.GAME_TYPES][0x12] for t in game.KREEN_TYPES], [1, 1, 1])
         holders = lambda item: [(g.name, g.objects, g.region, g.clone) for g in worldgear.GIFTS + worldgear.MAGIC
                                 if item in g.items]
         self.assertEqual(holders(arms), [("Guardian", (worldgear.GUARDIAN,), worldgear.BALKAZARS, None)])
@@ -540,12 +573,14 @@ class DataTests(unittest.TestCase):
 
     def test_switches(self):
         """The plain weapons, the magic ones (and the cloak's object), the bone scale set: each by
-        its switch."""
-        from dsloader import bonescale, dataitems as d
+        its switch. What Kurzak sells is made whatever is on."""
+        from dsloader import bonescale, dataitems as d, kurzakweapons
+        kurzaks = set(kurzakweapons.object_chunks(self.chunks, {}))
+        self.assertIn(("RDFF", icons.STONE_PICK), kurzaks)
         none = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False, "pens_gear": False})
-        self.assertEqual(none, {})
+        self.assertEqual(set(none), kurzaks)
         pens = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False})
-        self.assertEqual(set(pens), {("RDFF", 1564)})
+        self.assertEqual(set(pens) - kurzaks, {("RDFF", 1564)})
         self.assertEqual([icons.which(r) for r in d.items_of(pens[("RDFF", 1564)])[2:]], [None, None, "Bone Helm"])
         self.assertEqual([r[:2] for r in d.items_of(pens[("RDFF", 1564)])[2:4]], [bonescale.ARM[:2], bonescale.LEG[:2]])
         magic = worldgear.data_chunks(self.chunks, {"world_gear": False, "pens_gear": False})
@@ -693,8 +728,8 @@ class FightersTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
     def test_cahulaks_placed(self):
-        """Legcrusher's two clubs a plain Cahulaks +1 (the game's, object 30003, its spell taken off), the caravan chest's Cahulaks
-        +2 (32,400, its own object, 2672: its own glow), the arena body's plain gythka plain bone cahulaks (with the champions on), and the
+        """Legcrusher's two clubs a plain bone polearm, Arant with a plain Cahulaks +1 (the game's, object
+        30003, its spell taken off), the caravan chest's Cahulaks +2 (32,400, its own object, 2672: its own glow), the arena body's plain gythka plain bone cahulaks (with the champions on), and the
         champions' mul with metal cahulaks (type 146, object 2670) in place of two bone axes."""
         from dsloader import arms, champions, dataitems, gff, npcitems
         with open(os.environ["DSUN_OBJECTS"], "rb") as f:
@@ -706,8 +741,14 @@ class FightersTests(unittest.TestCase):
                     for r in dataitems.items_of(out.get(("RDFF", obj)) or chunks[("RDFF", obj)])]
         legcrusher = items(npcitems.LEGCRUSHER)
         self.assertNotIn(18, [t for t, _, _, _ in legcrusher])
-        self.assertIn((21, 30003, 1, 11600), legcrusher)
-        cah = next(r for r in dataitems.items_of(out[("RDFF", npcitems.LEGCRUSHER)])
+        self.assertEqual([p for t, _, p, _ in legcrusher if t == 19], [0])
+        self.assertNotIn(21, [t for t, _, _, _ in legcrusher])
+        self.assertIn((21, 30003, 1, 11600), items(worldgear.ARANT))
+        for chief in (worldgear.DAGGER, worldgear.HOTOTO):  # (their magic weapon only, no spare long sword)
+            self.assertNotIn(worldgear.LONG_SWORD_BONE, [t for t, _, _, _ in items(chief)])
+        self.assertIn(worldgear.LONG_SWORD_BONE, [t for t, _, _, _ in items(201)])  # (their men keep theirs)
+        self.assertIn(game.OBSIDIAN_CAHULAKS_TYPE, [t for t, _, _, _ in items(worldgear.SCAR)])
+        cah = next(r for r in dataitems.items_of(out[("RDFF", worldgear.ARANT)])
                    if struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == 21)
         self.assertEqual((cah[0x0F], struct.unpack_from("<H", cah, 2)[0]), (0, 0))  # (no Cause Light Wounds)
         self.assertIn((21, 2672, 2, 32400), items(worldgear.CARAVAN_CHEST))
@@ -748,8 +789,8 @@ class FightersTests(unittest.TestCase):
         types = lambda obj: [struct.unpack_from("<H", r, game.ITEM_TYPE)[0]  # noqa: E731
                              for r in dataitems.items_of(out.get(("RDFF", obj)) or chunks[("RDFF", obj)])]
         L, J, D = game.LOTULIS_TYPE, game.JAVELIN_TYPE, game.DARTS_TYPE
-        self.assertEqual(types(181), [game.DOUBLE_SPEAR_TYPE, 13])  # (the arena's gladiators: the club's place, no shield)
-        self.assertEqual(types(2610), [game.TRIKAL_TYPE, 13])  # (one of them, its own object)
+        self.assertEqual(types(181), [game.DOUBLE_SPEAR_TYPE, 13, 6])  # (the arena's gladiators: the club's place, no shield, a leather chest)
+        self.assertEqual(types(2610), [game.TRIKAL_TYPE, 13, 6])  # (one of them, its own object)
         self.assertEqual(types(229), [game.BONE_GREAT_AXE_TYPE, 6, 7])  # (Scar's henchmen: the user's great axe)
         self.assertEqual(types(2611), [game.BONE_GREAT_AXE_TYPE, 6, 7])  # (one of them, its own object: the axe too, 2026-12-05)
         self.assertEqual(types(294), [J, 62, 62, 63, 6, 7, 8])  # (the Village Heroes: the bow's place)

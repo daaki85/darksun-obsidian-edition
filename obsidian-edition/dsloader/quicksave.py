@@ -56,12 +56,14 @@ SAVE_PATH = 0x4B81  # DS: the folder the game writes saves to, as it puts it bef
 NAME_FIND, NAME_SAVE = 0x1DCF + 3, 0x1DDA + 3  # DS: the page's letter in "SAVE??.SAV" and "SAVE%.2d.SAV"
 WINDOW_FROM_DS, CHOSEN = 0x4356 - 0x3BA7, 0x4E4  # the save window's data: the row chosen
 SCREEN_IS, ON_MAP = 0x0BC9, 1  # DS word: 1 on the map
+WINDOW_UP, MAP_LOADS = 2, 4  # (2 a window, a talk, a screen or a menu; 4 a map being read, for a way out or a saved game)
 CAMP_BYTE, CAMPING = 0x1D, 4  # a creature's record: 4 while the party is in the camp the game's rest
                               # routine at DSUN.EXE 80Fxxh makes (F9 is the game's key that breaks it)
 AREA_WAIT = 4.0  # seconds in a new area, the main loop running, before its autosave
 FIGHT_WAIT = 4.0  # ... and out of a fight (the arena's waves follow each other sooner)
 AUTO_GAP = 60.0  # seconds between two autosaves
 ANSWER_WAIT = 6.0  # seconds DSCLOG has to take a request (a window opened meanwhile: given up)
+LOG_PASSES = 2  # passes of the map's main loop for DSCLOG to take the combat log off (PANEL_TICK) before F9's window
 DISK_LEAST = 4 * 1024 * 1024  # bytes free in the saves' folder, or nothing is saved
 QUICK, AUTO = "Quick", "Auto"
 KEPT_PAGES = (b"E", b"B", b"C", b"D")  # the letters of pages 1 to 4 (DSCLOG's sp_letters)
@@ -90,10 +92,12 @@ class Layout(NamedTuple):
     name_most: int = NAME_MOST  # an autosave's name at most this long (the sequel's rows are narrower)
     name_join: str = " - "  # between an autosave name's parts
     after_fight: str = "after a fight"  # an autosave's after a fight, in its name
+    passing: Tuple[int, ...] = ()  # areas the party only passes through: no autosave there, but in the next one
+    hide_log: bool = True  # SCREEN_IS stays 1 under the LOAD window F9 opens: the combat log taken off first (LOAD_UP)
     page_back: bool = True  # the Loader puts the page back (_page_back); False: the helper does it itself
 
 
-SL_LAYOUT = Layout()
+SL_LAYOUT = Layout(passing=(49,))  # (the skimmer under way: areas/sl/skimmer-crossing.json)
 
 
 def slot_file(slot: int) -> str:
@@ -181,6 +185,9 @@ class QuickSave:
         self._ticks: Optional[int] = None
         self._running = False  # the map's main loop ran between the last two passes
         self._asked: Optional[Tuple[int, float, str, int, str]] = None  # (request, when, kind, slot, name)
+        self.load_up = False  # F9's LOAD window on its way or open: no combat log (Layout.hide_log)
+        self._load_due = False  # ... and not asked for yet
+        self._load_from: Optional[int] = None  # ... TSR_MAIN_TICKS as DSCLOG was told to take the log off
         self._region: Optional[int] = None  # the area last handled (or seen on the first look)
         self._arrival: Optional[Tuple[int, float]] = None  # (the new area, when its wait began)
         self._fought = False
@@ -248,9 +255,36 @@ class QuickSave:
         for at in (self.layout.name_find, self.layout.name_save):
             gd.guest.write(gd.ds * 16 + at, LETTER.encode("ascii"))
         gd.guest.write((gd.ds - self.layout.window_from_ds) * 16 + self.layout.chosen, struct.pack("<H", slot - 1))
-        gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", REQ_LOAD))
         self._asked = (REQ_LOAD, now, "", slot, "")
+        if self.layout.hide_log:  # (the log off first: taken off with the window up, the map is drawn over it)
+            gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
+            self.load_up, self._load_due, self._load_from = True, True, None
+        else:
+            gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", REQ_LOAD))
         return None
+
+    @property
+    def log_going(self) -> bool:
+        """F9 pressed, and DSCLOG not told yet to take the combat log off."""
+        return self._load_due and self._load_from is None
+
+    def log_hidden(self, gd) -> None:
+        """The dice log has told DSCLOG to take the combat log off for LOAD_UP: the window is asked for
+        LOG_PASSES passes of the map's main loop from here."""
+        if self.log_going:
+            self._load_from = self._word(gd, self.layout.main_ticks)
+
+    def _look_at_load(self, gd) -> None:
+        """The window asked for once the combat log is off the picture; LOAD_UP over once it is shut (DSCLOG has
+        answered)."""
+        if not self.load_up:
+            return
+        if self._load_due:
+            if self._load_from is not None and (self._ticks - self._load_from) & 0xFFFF >= LOG_PASSES:
+                gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", REQ_LOAD))
+                self._load_due = False
+        elif self._word(gd, self.layout.req) not in (0, REQ_LOAD):
+            self.load_up = False
 
     def _answer(self, gd, now: float) -> List[str]:
         """What came of the request, once DSCLOG says (or the wait is up)."""
@@ -261,6 +295,8 @@ class QuickSave:
                 return []
             if got == request:  # (never taken: a window, a screen or an enemy's turn in the way)
                 gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
+            if got == request or self._load_due:
+                self.load_up = self._load_due = False
             self._asked = None
             return [f"{kind} save: not made, the game was busy"] if request == REQ_SAVE and kind == QUICK else []
         gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
@@ -311,6 +347,9 @@ class QuickSave:
             self._region, self._arrival = region, None
             self._fought, self._fight_over_at = fighting, None
             return None
+        if region in self.layout.passing:
+            self._arrival = None
+            return None
         if self._arrival is not None and self._arrival[0] != region:
             self._arrival = None
         if fighting:
@@ -348,13 +387,14 @@ class QuickSave:
         out: List[str] = []
         if tsr_hdr != self._hdr:  # (a new DSCLOG: nothing asked, nothing pressed yet)
             self._hdr, self._seq, self._keys_set, self._ticks, self._asked = tsr_hdr, None, None, None, None
-            self._region, self._auto_at = None, None
+            self._region, self._auto_at, self.load_up, self._load_due = None, None, False, False
         self._set_keys(gd)
         ticks = self._word(gd, self.layout.main_ticks)
         self._running, self._ticks = self._ticks is not None and ticks != self._ticks, ticks
         seq = struct.unpack("<HH", gd.guest.read(self._hdr + self.layout.seq, 4))
         pressed = (False, False) if self._seq is None else (seq[0] != self._seq[0], seq[1] != self._seq[1])
         self._seq = seq
+        self._look_at_load(gd)
         if self._asked is not None:
             out += self._answer(gd, now)
         self._page_back(gd)

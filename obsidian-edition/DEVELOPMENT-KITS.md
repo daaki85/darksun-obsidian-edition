@@ -25,8 +25,9 @@ them all off.
 Two kits have tables of their own.
 
 The Seeker's and the Justifier's tables are AD&D's (*The Complete Ranger's
-Handbook*), up to 10th level, and the Shinobi has spells of its own (the
-game's and four new ones): both in
+Handbook*) to 13th level, then the owner's to 16th and on, for the sequel's higher levels
+(`kits.SEEKER_SLOTS`, `JUSTIFIER_SLOTS`, the helpers' `seeker_slots` and `justifier_slots`). The Shinobi has spells of its own (the
+game's and four new ones). Both are in
 [the Kits page's spell slots](KITS.md#kits-spell-slots). Their spells are
 cast at the table's casting level, not the ranger's or thief's.
 
@@ -237,8 +238,8 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
 - **A spell's damage.** Wilderness Avenger (+1 a die of Cause Light, Serious, Critical Wounds:
   spells 72, 113, 128). Where: `AV_CAUSE`, from `AREA_DMG` (754ECh, "mov [bp-12h],ax" where the
   routine dealing a spell's damage to the creatures it reaches, 7511Bh, the Cause spells' way too,
-  has rolled it, DI the spell; a helpless target's at `[BP-14h]`) and `HARM_SITE` (761A9h, the
-  one-target routine's, `[BP-8]`): when `CAST_SITE` last saw that spell cast by an Avenger
+  has rolled it, DI the spell; a helpless target's at `[BP-14h]`) and `WALL_DMG` (761A9h, a
+  lasting area's, `[BP-8]`): when `CAST_SITE` last saw that spell cast by an Avenger
   (`CAST_WHO`, `CAST_SPELL`), the bonus on the damage and on a helpless target's; the dice log's
   `_harm_bonus`, by the last `KIND_CAST`. And the Wanderer (half of a spell all fire or all cold, as Resist Fire and Resist
   Cold). Where: `WANDER_DMG` (an `NS_IMAGE` site: "test [bp+0Ch],di" at DSUN.EXE 7B56Fh, in the
@@ -356,7 +357,7 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
 - **Thief skills.** Assassin (pick pockets, open locks), Shadowblade, Ghetto Fighter, Wayfinder
   (`KIT_SKILLS`, a signed byte a skill), Military Scout (+10 or −5 by its `KIT_OUTDOORS` bit),
   Swashbuckler (its bad luck: a d26 less 1, 0 to `BAD_LUCK` 25, off each roll, from the game's
-  rand() seed, kept in the header's `BAD_LUCK` and `BAD_LUCK_WHO`, +1862, for the dice log;
+  rand() seed, kept in the header's `BAD_LUCK` (+1862) and `BAD_LUCK_WHO` (+1863) for the dice log;
   `kits.bad_luck` for the Loader's own rolls, pickpocket.py and stealth.py; the skills shown,
   `thief_skills_now`, without it). Where: `PROBE_BELT` (the
   thief skill routine's end, the chance a roll is held against: `KIT_SKILL`, no lower than 0).
@@ -447,14 +448,19 @@ up the frame if loading the other overlay moves the panel's. 655D6h copies
 the sheet being made to the party's sheet (66AC4h) before its rolls, so the
 kit byte goes with it; a kit left from the classes before a click on a class
 (`PROBE_WP_CLASS` clears it only after the click's rolls) is cleared first
-(`KIT_STALE`), so the class's own die is rolled.
+(`KIT_STALE`), so the class's own die is rolled. The backdrop put
+back under the hit points takes the THAC0 and the age beside them too, so both are
+drawn again after it (SL's `KIT_REDRAW`; in the sequel `KIT_ROW` through
+`CR_THAC0_DRAW`).
 
 The Elementalist's second sphere is the sheet's `+45h` (`SPHERE2`: 0 none,
 else the sphere + 1), free since the Arcanist's CON change went. The game
 gives each class a mask (load + 3800h, `+118h`, a dword a class: 1 wizard, 2
 priest, then a bit a class, 4 the air cleric to 20h the water cleric) and each
 spell one (load + 3FB9h, `+19Dh`, 7 bytes a spell); a class casts the spells
-whose masks meet its:
+whose masks meet its.
+
+More effects, each explained below the table:
 
 | Effect | Kits | Probe |
 |---|---|---|
@@ -506,7 +512,7 @@ How each of these is done:
   dual-classed Battle Mage's weapon spec as the kit's (none asleep, expertise awake), not a new
   warrior class's. The Effects screen has a `KIT:` line for each kit, the oldest class's first, `
   (ASLEEP)` after one asleep (`KIT_AT`, `KIT_OF_SHEET` with `KIT_SHORT`'s shorter names,
-  `KIT_LINE_ASLEEP`, `KIT_AWAKE`); see the next section for its pages. `kitpages.kit_place`,
+  `KIT_LINE_ASLEEP`, `KIT_AWAKE`); its pages: [Choosing one](#choosing-one). `kitpages.kit_place`,
   `kit_at`, `kit_awake`, `kits_of`, `kit_ids`, `kit_level`, `kit_class_of` are the Loader's.
 - **Classes barred to a dual-classing human.** Seeker, Justifier (cleric); Shinobi (preserver);
   Swashbuckler, Crusader, Battle Mage, Mind Warrior (fighter, gladiator, ranger); Arena Champion,
@@ -566,7 +572,7 @@ How each of these is done:
   bow and arrows, with fuller starting gear: `startgear.py`); Myrmidon (its second weapon spec's
   weapon, the polearm, in the backpack); Spellarcher (its armour, helm and shield left behind; a Fine
   Bow and arrows by its picks: [the Fine Bow](#where-each-effect-goes)). Where: the game
-  gives a new character its class's gear when DONE is clicked (the README's table).
+  gives a new character its class's gear when DONE is clicked ([Kits](KITS.md) has each class's).
   The dice log's `weaponchoice.kit_gear` (after `finish_new`, with the rule for kits; New characters
   only), for a hand's item `restrict.kit_forbids` forbids (the off hand as such): a weapon in the
   right hand becomes a plain one (`plain_weapon`) of the first kind it may use and the kit allows,
@@ -727,7 +733,7 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | casting after a hit | Battle Mage | `HIT_ROUND` (site 199, new) | the hit's mark `mov byte es:[si+0B2h],1` 5CD76h (58733h), SI the creature |
 | casting level for duration and damage | Arcanist (wizard spells +1), Spirit Caller, Wasteland Seer and the own thri-kreen psionicist (priest spells +2 under the open sky, -1 under a roof, at least 1) | `KIT_CAST_LEVEL` (site 205, new) | `inc byte [bp-1]` at the end of 628AFh's class loop (629FEh; SL's PROBE_SPELL_LEVEL at 5E3D1h): DI the level, `[BP+6]` the caster, `[BP+8]` the spell |
 | cures | Healer, Rescuer (+1 a die), Lifebinder (a die more; Blood Flow too); Cell Adjustment (+1, +1d4) | `KIT_CURE` (site 206, new); `CELL_MORE` in `CELL_HEAL` (site 11) | `push ax / jmp 65811h` at 66545h (SL's PROBE_CURE at 79619h), the healing pushed under the INT's frame; `[BP+0Eh]` the spell, `[BP+8]` the caster |
-| Cause Wounds | Wilderness Avenger (+1 a die) | `AVENGER_AREA`, `AVENGER_ONE` (sites 207, 208, new), `AV_CAUSE` | the damage stored after 80278h: `mov [bp-14h],ax` at 7E7A6h (SL's AREA_DMG at 754ECh), `mov [bp-6],ax` at 7F727h (HARM_SITE at 761A9h); DI the spell, `CAST_WHO`/`CAST_SPELL` TH_CAST's |
+| Cause Wounds | Wilderness Avenger (+1 a die) | `AVENGER_AREA`, `AVENGER_ONE` (sites 207, 208, new), `AV_CAUSE` | the damage stored after 80278h: `mov [bp-14h],ax` at 7E7A6h (SL's AREA_DMG at 754ECh), `mov [bp-6],ax` at 7F727h (WALL_DMG at 761A9h); DI the spell, `CAST_WHO`/`CAST_SPELL` TH_CAST's |
 | spells known | Healer (the cosmos: a spell's sphere byte 20h, or `COSMOS_MORE` at +2060), Healer and Lifebinder (no harming spells: SL's, and the sequel's own Heartseeker, Energy Drain and Symbol of Pain, `ravager.RAV_SEQUEL_HARMS`), Wilderness Avenger (no healing ones) | `HEALER_COSMOS`, `KIT_BARS` in `EL_SPHERE` (sites 90-92) | as the Elementalist's: the game's answer of 62B45h made yes or no |
 | a hit's poison | Poisoner (each hand's first melee hit a fight, `POISON_USED` at the header's +2088, cleared at the first round by `ACID_ROUND`; a weapon with a spell of its own casts that too, after the dose, as SL's does) | `POISON_HIT` (site 214, new), then `PLAIN_ARROW` (site 49) makes the hit's spell the monsters' poison, 273 (SL's 176 by its record), cast as a weapon's (`WEAPON_CAST`: level 6, no roll); for a weapon with its own spell, `POISON_HIT` puts 1 in an empty 308h:[7] (the attack's ammunition's spell), so the game's own second pass (5D2DCh, back to 5D202h) casts the weapon's spell after the dose | the hit's "does the weapon cast" test, `cmp word [es:bx+10h],0` at 5D20Dh (SL's 7A6DDh in the hit's special effects, which the sequel's weapon hits don't pass through) |
 | an arrow's plus | Spellarcher (its spell arrows from a bow, by name: +1 from 5th preserver level, +2 from 9th, +3 from 13th; anyone outside the party by its highest level) | `ARROW_PLUS` (site 215, new) | the ammunition routine's `mov es:[0009h],al`, 5D456h (SL's 58D27h): `308h:[9]` the plus the shot's damage adds (5D021h) and its magic takes where better than the bow's (5C7B5h) |

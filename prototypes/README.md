@@ -2,13 +2,18 @@
 
 Scripts used to design and check the party's class outfits, the races' bodies and the worn gear before
 the Loader drew them (`obsidian-edition/dsloader/`: `figures.py`, `classoutfits.py` and the rest). They are for
-developers. None ships in the release zip, and none is part of the Loader. They read the player's own
+developers. `world-map/draw.py` makes the world map's pictures (`obsidian-edition/art/world-map/`), and nothing else here is
+about the map. None ships in the release zip, and none is part of the Loader. They read the player's own
 installed game, and nothing made from it is committed. Two inputs are kept here: `inventory-human.png`
 (`inventoryart.py`'s plates) and `outfit_finishes.zip` (`outfitfinishes.py`'s hand-painted edits).
 `outfit_fixes.txt` (`outfitfixes.py`'s corrections by hand) stays on the player's machine (`.gitignore`). How to
 see a prototype's pictures in the game: [the playtest guide's research
 recipes](../playtest/RESEARCH-PICTURES.md#the-figure-prototypes-in-the-game-outfitgamepy).
 The review pages they made are in [`obsidian-edition/docs/class-outfits/`](../obsidian-edition/docs/class-outfits/).
+
+`wornreview.py` and `weaponmotionreview.py` follow the Loader. The other review scripts that cut its pictures to one
+margin for every frame (`sprites.room`) were written before the weapons in the hand gave each frame its own
+(`Pictures.margins`): run them on a checkout of `95343213` or older.
 
 Each script's first docstring sentence:
 

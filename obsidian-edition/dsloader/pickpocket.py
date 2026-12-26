@@ -8,13 +8,21 @@ person it is clicked on (DSCLOG's PP_HAND, instead of the conversation) has the 
 thief's pick pockets chance as it stands now (thief_skills_now). On a success the
 thief lifts one small thing (weight 10 or less, and nothing worn on the body) from the
 person into the backpack; a torch or a hooded lantern only by day, whatever its weight (_light: the
-user's rule, 2026-12-16: at night it is lit, and its owner would see the light go). On a failure, a move silently roll decides whether they got away
-unnoticed. With nothing else on them, the thief takes coins (party money: 2 to 5 for each thief level), and that is
-the last try on them. A thief can go on trying the same person until caught (both rolls
-failed) or until they take the coins; after that, their pockets are out of reach. With Thieves as
-in AD&D, a thief caught keeps from that person's pockets only until the thief gains a thief level
-(caught_key: the level is in what is remembered; the user's rule, 2026-11-11: one who fumbled but
-slipped away unnoticed may try again at once); another thief of the party may try them meanwhile.
+user's rule, 2026-12-16: at night it is lit, and its owner would see the light go). On a failure
+the thief is caught and the person attacks the party (the user's rule, 2026-12-23): Attempt.caught
+has the helper (DSCLOG's CAUGHT_FAR, DSCLOG2's CAUGHT_T) turn them on the party once the words are
+read, as a sword's blow does, so what their own script does when they are attacked happens too:
+their friends join in, and the story remembers. First the thief may talk the way out of it (fasttalk.py: the
+user's rule, 2026-12-25): believed, there is no fight, and the person only keeps a hand on the purse. With nothing else on them, the thief takes coins
+(party money: 2 to 5 for each thief level), and that is the last try on them. A thief caught keeps
+from that person's pockets (if they live) until the thief gains a thief level (caught_key: the
+level is in what is remembered); another thief of the party may try them meanwhile.
+
+At night (stealth.night), where no light falls on the thief, they hide in shadows first (the
+user's rule, 2026-12-23): hidden, the pick is HIDDEN better; seen, it is as ever. Any light counts
+that makes a target lit in a fight: the party's lanterns, torches and coins, the map's lamps and
+fires, a bearer's own (nighttint's LIT); a continual darkness lantern's dark is no place to hide,
+as nobody can hide in total darkness (the Player's Handbook, p. 56).
 The game's words stay in the story ("keeps a close hand on their purse"); the rule's reason is
 for the dice log alone.
 
@@ -27,12 +35,11 @@ Loader has DSCLOG call the game's own routine for it, which also sees to a level
 import random
 import struct
 from dataclasses import dataclass
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Container, List, Optional, Tuple
 
-from . import game, guestmem, restrict, ring
+from . import fasttalk, game, guestmem, restrict, ring
 from .game import GameData
 
-PICK_POCKETS, MOVE_SILENTLY = 0, 3  # thief skill numbers
 BACKPACK = range(14, 26)  # the backpack's 12 cells, as the inventory screen shows them (0-13: the body's)
 # A party member's items are in three lists: what it wears in the +08h one (armour, a shield,
 # rings, a cloak, ammunition: whatever is on the body and isn't a weapon), the weapons it holds in
@@ -59,6 +66,9 @@ OWN_POCKETS = ("Trustee",)  # people whose script has its own pickpocket
 SWORD_XP = 200  # for lifting Kurzak's Short Sword, Churrr's club or Maris's Mindshard
 SWORD_SEEN = "a metal short sword"  # what the conversation says was lifted
 MAX_ITEMS = 200
+# Hidden in shadows, the pick is this much better: the +4 a thief has at someone's back (the Player's Handbook's
+# backstab), on d100. (The books give no number of their own for it.)
+HIDDEN = 20
 NOT_IN_A_FIGHT = "No time to pick pockets in the middle of a fight."
 
 
@@ -70,6 +80,7 @@ class Attempt:
     xp_to: Optional[int] = None  # a party member given XP for what was lifted (the game's routine)
     xp: int = 0
     lifted: bool = False  # something (or the coins) taken: the purse's sound (sounds.PICK_SOUND)
+    caught: bool = False  # the person attacks the party once the text is read
     paid: Optional[str] = None  # SWORD_XP given for this weapon: remembered with the tries, once a game
 
 
@@ -82,9 +93,8 @@ def _seen(data: bytes) -> Optional[str]:
 
 
 def caught_key(key: str, thief: str, level: int) -> str:
-    """What is remembered of THIEF caught (the pick and the getaway both failed) at the pockets of KEY
-    at thief level
-    LEVEL: with Thieves as in AD&D that thief may try them again only at a higher level."""
+    """What is remembered of THIEF caught at the pockets of KEY at thief level LEVEL: that thief may
+    try them again only at a higher level."""
     return f"{key}|caught|{thief}|L{level}"
 
 
@@ -109,11 +119,23 @@ def _luck(gd: GameData, member: int, chance: int) -> Tuple[int, str]:
 
 def _drowsy(gd: GameData, chance: int, luck: str) -> Tuple[int, str]:
     """At night (stealth.night: Day and night on) the pocket's owner is drowsy: DROWSY more to picking the
-    pocket and to slipping away (at most THIEF_MOST; the user's pick, 2026-12-06)."""
+    pocket (at most THIEF_MOST; the user's pick, 2026-12-06)."""
     from . import stealth
     if not stealth.night(gd) or chance >= game.THIEF_MOST:
         return chance, luck
     return min(game.THIEF_MOST, chance + stealth.DROWSY), f"{luck} (+{stealth.DROWSY}, drowsy at night)"
+
+
+def _hides(gd: GameData, member: int, roll: Callable[[], int]) -> Tuple[bool, List[str]]:
+    """MEMBER, unlit at night, hides in shadows before the pick: (hidden, the log's line)."""
+    from . import stealth
+    found = stealth.hide_chance(gd, member, member)  # (a party member's map thing has its number)
+    if found is None:
+        return False, []
+    need, why, _ = found
+    d100 = roll()
+    return d100 <= need, [f"{gd.creature_name(member)} hides in shadows: d100 = {d100}, needs {need} or less ({why}) -> "
+                          + ("hidden" if d100 <= need else "seen")]
 
 
 def _skill(gd: GameData, member: int, name: str) -> Optional[int]:
@@ -136,8 +158,8 @@ def pocket_sized(typ: bytes) -> bool:
 def _light(data: bytes) -> bool:
     """Whether item record DATA is a torch or a hooded lantern (by its picture, lightart's: the sequel's past
     stealth.LIGHT_OFFSET, as ravlog sets it)."""
-    from . import lightart, stealth
-    return -struct.unpack_from("<h", data, 0)[0] - stealth.LIGHT_OFFSET in (lightart.TORCH, lightart.LANTERN)
+    from . import lightart
+    return lightart.picture(data) in (lightart.TORCH, *lightart.LANTERNS)
 
 
 def _carried(gd: GameData, it: ring.Items, creature: int,
@@ -319,7 +341,7 @@ def mend_lists(gd: GameData) -> List[str]:
     out: List[str] = []
     for member in range(game.PARTY_SIZE):
         rec = gd.creature(member)
-        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME]:
+        if not gd.in_party(member):
             continue
         wrong = []
         for offset in (HOLD_LIST, WEAR_LIST):
@@ -361,11 +383,17 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
     (npc_list_for), for those WHO picks (by creature record): an item in a slot of the body in the
     wrong list moved to its own (his robe and cloak to the worn list, where they count for AC; his
     quarterstaff to the held one, where he fights with it). Lines for the log. (The game's own
-    people need none: six saves looked at, 2026-12-14.)"""
+    people need none: six saves looked at, 2026-12-14.) Only somebody on the map: the game leaves the
+    records of the people of an earlier area behind, their lists the numbers of items that are others'
+    now (Celgor's, on the giants' isle, came to Cermak's staff, sling and armor: this and mend_lists
+    moved them from list to list for ever, 2026-12-24)."""
     out: List[str] = []
     table = gd.creatures(NPCS_SEEN)
     size = game.CREATURE_SIZE
+    here = set(gd.combatants().values())
     for creature in range(game.PARTY_SIZE, len(table) // size):
+        if creature not in here:
+            continue
         rec = table[creature * size:(creature + 1) * size]
         if not rec[game.CREATURE_NAME] or struct.unpack_from("<h", rec, 0)[0] <= 0 or not who(rec):
             continue
@@ -409,12 +437,28 @@ def give(gd: GameData, it: ring.Items, member: int, item: int, cell: int) -> boo
 COINS = (2, 5)  # ceramic pieces in a purse with nothing else worth taking, for each of the thief's levels
 
 
+# The game's saved number that says a fight begins with a caught thief: 1 from the failed pick to the fight's first
+# round, for a layout's `caught` actions (areastory.struck), which clear it too. No script of either game's uses it.
+CAUGHT_NUMBER = 196
+
+
+def mark_caught(gd: GameData, caught: bool) -> None:
+    """CAUGHT_NUMBER put at whether a thief was just CAUGHT, if it isn't (nothing while the numbers have no place)."""
+    if gd.number(CAUGHT_NUMBER) not in (None, int(caught)):
+        gd.guest.write(game.numbers_pointer(gd) + CAUGHT_NUMBER * 2, struct.pack("<H", caught))
+
+
 def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.randint(1, 100),
             coin_roll: Callable[[], int] = lambda: random.randint(*COINS),
-            who: Optional[int] = None, thief: Optional[int] = None) -> Optional[Attempt]:
+            who: Optional[int] = None, thief: Optional[int] = None,
+            bright: Container[int] = (),
+            talk: Callable[[GameData, int, int], "fasttalk.Talk"] = fasttalk.talk) -> Optional[Attempt]:
     """Party member THIEF (the one whose Pick Pockets button was pressed; not given, the leader)
-    tries the pocket of creature WHO (clicked on), or of whoever is talked to (WHO not given). None
+    tries the pocket of creature WHO (clicked on), or of whoever is talked to (WHO not given). BRIGHT:
+    the map's things with a light on them, or in a continual darkness lantern's dark: no hiding there. TALK: a
+    caught thief's fast talk (fasttalk.talk). None
     when there's no one to rob (a narration, someone in the party, a dead body)."""
+    from . import stealth
     if who is None:
         who = gd.talk_target_creature()
     elif not gd.living_npc(who):
@@ -449,9 +493,15 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     if cell is None:
         return Attempt(f"{thief}'s backpack is full.", [])
     chance, luck = _drowsy(gd, *_luck(gd, leader, chance))
+    hidden, lines = False, []
+    if stealth.night(gd) and leader not in bright and stealth.carried_light(gd, leader) is None:
+        hidden, lines = _hides(gd, leader, roll)
+    if hidden and chance < game.THIEF_MOST:
+        chance, luck = min(game.THIEF_MOST, chance + HIDDEN), f"{luck} (+{HIDDEN}, hidden in shadows)"
     d100 = roll()
-    lines = [f"{thief} picks {npc}'s pocket: d100 = {d100}, needs {chance} or less{luck} -> "
+    lines += [f"{thief} picks {npc}'s pocket: d100 = {d100}, needs {chance} or less{luck} -> "
              + ("success" if d100 <= chance else "failed")]
+    taker = f"From the shadows, {thief}" if hidden else thief
     if d100 <= chance:
         in_use: List[str] = []
         loot = _carried(gd, it, who, in_use)
@@ -463,7 +513,7 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
             rolls = [coin_roll() for _ in range(level)]
             coins = sum(rolls)
             gd.add_money(coins)
-            text = f"{thief} lifts {coins} ceramic pieces from {npc}'s purse, all there was to take."
+            text = f"{taker} lifts {coins} ceramic pieces, all there was in {npc}'s purse."
             lines.append(f"  coins: {level}d4+{level} (2 to 5 for each of {level} thief levels) = {coins}")
             lines.append("  " + text)
             return Attempt(text, lines, key, lifted=True)
@@ -481,28 +531,24 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
                 if not buyback.to_pack(gd, who, item):
                     ring.free(gd, item, f"lifted from {npc}, not given")
                 return Attempt(f"{thief} can't take anything now.", lines)
-            text = f"{thief} lifts {name} from {npc} unnoticed."
+            text = f"{taker} lifts {name} from {npc} unnoticed."
             special = _seen(data)
             # (paid once a game: a weapon sold and lifted back again is worth nothing more)
             paid = f"{gd.creature_name(0)}|paid|{special}" if special is not None else None
             if special is not None and paid not in tried:  # Kurzak's sword, Churrr's club, Maris's Mindshard
                 # (what it is, Shadowseeker, Gutterknot or Mindshard, is for the inventory screen to show: the log says)
-                seen = f"{thief} lifts {special} from {npc} unnoticed."
+                seen = f"{taker} lifts {special} from {npc} unnoticed."
                 reward = f"{thief} receives {SWORD_XP} experience points!"
                 lines += ["  " + text, "  " + reward]
                 return Attempt(f"{seen} {reward}", lines, xp_to=leader, xp=SWORD_XP, lifted=True, paid=paid)
         lines.append("  " + text)
         return Attempt(text, lines, lifted=True)  # free to try again
-    quiet, luck = _drowsy(gd, *_luck(gd, leader, _skill(gd, leader, "move silently") or 0))
-    d100 = roll()
-    lines.append(f"  {thief} moves silently to get away: d100 = {d100}, needs {quiet} or less{luck} -> "
-                 + ("success" if d100 <= quiet else "failed"))
-    if d100 <= quiet:
-        text = f"{thief} fumbles {npc}'s pockets, but slips away unnoticed."
-        lines.append("  " + text)
-        return Attempt(text, lines)  # (no key: free to try again)
-    # (Thieves as in AD&D: this thief again once a level is gained, others now; the game's "too wary
-    # to try again" went with the switch)
-    text = f"{npc} catches {thief}'s hand!"
-    lines += ["  " + text, f"  ({thief} may try {npc} again once a thief level is gained)"]
-    return Attempt(text, lines, caught)
+    said = talk(gd, leader, who)
+    lines.append("  " + said.log)
+    if said.words:  # (short in the shadows too: with the excuse and its answer, one box)
+        text = f"{npc} catches {thief}'s hand{' in the dark' if hidden else ''}! {said.words}"
+    else:
+        text = f"{thief} reaches out from the shadows, but {npc} grabs the hand!" if hidden else f"{npc} catches {thief}'s hand!"
+    lines += ["  " + text, f"  {npc} {'starts no fight' if said.out else 'attacks the party'} "
+                           f"({thief} may try {npc} again once a thief level is gained)"]
+    return Attempt(text, lines, caught, caught=not said.out)

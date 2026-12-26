@@ -268,13 +268,65 @@ class PolicyTests(unittest.TestCase):
         self.gd.guest.write(DS * 16 + 0x1DCF, b"SAVE??.SAV\0SAVE%.2d.SAV\0")
         self.press(1)
         self.assertEqual(self.tick(), [])
-        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+        self.window_asked()
         self.assertEqual(self.gd.guest.read(DS * 16 + 0x1DCF, 24), b"SAVQ??.SAV\0SAVQ%.2d.SAV\0")  # (the page)
         row = struct.unpack("<H", self.gd.guest.read((DS - q.WINDOW_FROM_DS) * 16 + q.CHOSEN, 2))[0]
         self.assertEqual(row, 6)  # (slot 7: the newest)
         self.answer(q.DONE)
         self.assertEqual(self.tick(), [])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+
+    def window_asked(self):
+        """The combat log hidden after F9 (the dice log's part) and the next pass: the LOAD window asked for."""
+        self.qs.log_hidden(self.gd)
+        self.tick()
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+
+    def f9(self):
+        with open(os.path.join(self.dir, q.slot_file(1)), "wb") as f:
+            f.write(b"x")
+        self.tick()
+        self.press(1)
+        self.tick()
+
+    def test_the_combat_log_goes_before_the_load_window(self):
+        """Off while the map's loop still runs: taken off under the window, the map was drawn over it."""
+        self.answer(q.DONE)  # (an old answer, never taken for this one's)
+        self.f9()
+        self.assertTrue(self.qs.load_up)
+        self.tick()
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (the log not off yet)
+        self.qs.log_hidden(self.gd)
+        self.tick(running=False)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (nor taken off by a pass of the loop)
+        self.tick()
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+        self.answer(0)  # (the window open, however long)
+        for _ in range(3):
+            self.tick(q.ANSWER_WAIT, running=False)
+            self.assertTrue(self.qs.load_up)
+        self.answer(q.DONE)
+        self.tick()
+        self.assertFalse(self.qs.load_up)
+
+    def test_a_load_window_never_opened_brings_the_log_back(self):
+        for hidden in (False, True):  # (the loop never ran again; the request never taken)
+            with self.subTest(hidden=hidden):
+                self.f9()
+                if hidden:
+                    self.window_asked()
+                self.tick(q.ANSWER_WAIT + 1, running=False)
+                self.assertFalse(self.qs.load_up)
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+                self.tick()
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+
+    def test_the_sequels_window_is_asked_for_at_once(self):
+        """(Its word for the screen changes under the window: the log goes by it.)"""
+        self.qs = q.QuickSave(q.SL_LAYOUT._replace(hide_log=False))
+        self.f9()
+        self.assertFalse(self.qs.load_up)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
 
     def page(self, letter=None):
         if letter is not None:
@@ -310,6 +362,7 @@ class PolicyTests(unittest.TestCase):
             f.write(b"x")
         self.press(1)
         self.tick()
+        self.window_asked()
         self.assertEqual((self.gd.hdr(q.TSR_SAVE_REQ), self.page()), (q.REQ_LOAD, b"QQ"))
         self.tick()
         self.assertEqual(self.page(), b"QQ")
@@ -329,6 +382,18 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.qs.label, "Autosave")
         self.tick(30)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (once for the area)
+
+    def test_no_autosave_on_the_way(self):
+        """The skimmer's crossing is a map the party only passes through: the save waits for the isle."""
+        self.tick()
+        self.gd.area = 49
+        self.tick()
+        self.tick(q.AREA_WAIT + 3)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+        self.gd.area = 0x2A
+        self.tick()
+        self.tick(q.AREA_WAIT)
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
 
     def test_area_autosave_waits_for_quick_save_key(self):
         self.tick()
@@ -386,7 +451,7 @@ class PolicyTests(unittest.TestCase):
                     save.write(b"x")
                 self.press(1)
                 self.tick(q.AREA_WAIT)
-                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+                self.window_asked()
 
                 self.tick(running=False)
                 self.answer(q.DONE)
@@ -512,6 +577,7 @@ class HelperTests(unittest.TestCase):
 
     SAVE = ((GAME_DS - 0x4356 + 0x4242) & 0xFFFF, 0x0089)
     LOADW = ((GAME_DS - 0x4356 + 0x428A) & 0xFFFF, 0x0020)
+    SCRIPT = ((GAME_DS - 0x4356 + 0x043D) & 0xFFFF, 0x0001)
     FIGHT = ((GAME_DS - (0x4356 - 0x377E)) & 0xFFFF) * 16 + 0x19
 
     def setUp(self):
@@ -520,7 +586,7 @@ class HelperTests(unittest.TestCase):
         self.calls = []
         self.result = 1
         mu = scene.mu
-        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW)):
+        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW), ("script", self.SCRIPT)):
             mu.mem_write(seg * 16 + off, b"\xcb")  # RETF
             mu.hook_add(UC_HOOK_CODE, lambda uc, *_, n=name: self.called(uc, n), begin=seg * 16 + off, end=seg * 16 + off)
 
@@ -528,7 +594,7 @@ class HelperTests(unittest.TestCase):
         sp = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_SP)
         args = struct.unpack("<HHHH", uc.mem_read(sp + 4, 8))
         text = lambda off, seg: bytes(uc.mem_read(seg * 16 + off, 64)).split(b"\0")[0]
-        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name,))
+        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name, *args[:3]) if name == "script" else (name,))
         self.during = self.req()  # (SAVE_REQ while the game's routine runs)
         uc.reg_write(r.UC_X86_REG_AX, self.result)
         uc.reg_write(r.UC_X86_REG_BX, 0xDEAD)  # (the game's routines keep neither BX nor ES)
@@ -566,7 +632,7 @@ class HelperTests(unittest.TestCase):
         tail_len = len(self.scene.image) - tail_paras * 16
         for name in ("save_far", "tint_far"):
             self.assertLess(sym[name], tail_len, name)  # (an offset in the tail)
-            self.assertNotIn(name, self.scene.sym)  # (not a label of the segment's)
+            self.assertEqual(self.scene.sym[name], tail_paras * 16 + sym[name])  # (its place in the image: the tail)
         self.assertEqual(tail_len % 16, 0)  # (KEPT_PARAS counts whole paragraphs: the code's end is kept)
         self.assertLess(self.scene.sym["tail_call"] - self.scene.sym["save_tick"], 0x20)  # (the stub is short)
         self.write_text(b"SAVQ01.SAV", b"x")
@@ -585,10 +651,19 @@ class HelperTests(unittest.TestCase):
         self.assertLessEqual(off + q.SAVE_FILE + q.SAVE_NAME, len(tail))
 
     def test_nothing_asked(self):
-        for value in (0, q.DONE, q.FAILED, q.IN_FIGHT, 77):  # (none, or an answer the Loader hasn't read)
+        for value in (0, q.DONE, q.FAILED, q.IN_FIGHT):  # (none, or an answer the Loader hasn't read)
             self.req(value)
             self.tick()
             self.assertEqual((self.req(), self.calls), (value, []))
+
+    def test_a_script(self):
+        """Any number past the answers is a script's, run from its first byte (travel.py), in the tail as the saves."""
+        for number in (300, 345):
+            self.req(number)
+            self.tick()
+            self.assertEqual((self.calls.pop(), self.during, self.req()), (("script", number, 0, 1), 0, q.DONE))
+            self.tick()
+            self.assertEqual(self.calls, [])  # (once)
 
     def test_save(self):
         self.write_text(b"C:\\DS\\SAVQ03.SAV", b"Quick - 26 Fifthover, 14:20")
@@ -648,6 +723,39 @@ class HelperTests(unittest.TestCase):
         scene.call("our_key", eax=0x1E61)  # a
         self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 0)
         self.assertEqual(struct.unpack("<HH", self.field(q.TSR_QS_SEQ, 4)), (1, 0))
+
+    def test_our_key_takes_all_while_spells_are_picked(self):
+        """The mod's CHOOSE A SPELL at DONE (PICK_CAP set): Escape lost the new character."""
+        scene = self.scene
+        for cap in (1, 2, 0):
+            scene.put("pick_cap", bytes((cap,)))
+            for key in (0x011B, 0x1265, 0x1E61, 0x1474):  # Escape, e, a, t
+                scene.call("our_key", eax=key)
+                self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1 if cap else 0, (cap, hex(key)))
+        from test_ravloot import window_list
+        scene.word("pointer_ds", GAME_DS)
+        listed = window_list(scene.mu, GAME_DS * 16 + 0xA12F)
+        def pressed(x, y, events=2):
+            scene.call("pick_mouse", eax=events, ecx=x, edx=y)
+            return scene.mu.reg_read(r.UC_X86_REG_AX)
+        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((17503,), 0)):
+            listed(*ids)
+            scene.call("our_key", eax=0x011B)
+            self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, up, ids)
+            self.assertEqual([pressed(294, 183), pressed(294, 161, 8), pressed(82, 42), pressed(238, 100)],
+                             [0, 0, 0, 0] if up else [2, 8, 2, 2], ids)
+            self.assertEqual([pressed(294, 183, 5), pressed(294, 183, 5)], [1 if up else 5, 5], ids)  # (its release)
+            self.assertEqual([pressed(82, 43), pressed(237, 154, 8), pressed(294, 183, 0x14)], [2, 8, 0x14], ids)
+        listed()
+        scene.call("our_key", eax=0xFFFF)  # (MAP_KEY's dropped O)
+        self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1)
+
+    def test_a_click_waiting_before_the_picks_is_dropped(self):
+        """PICK_PURGE: a quick second click on DONE, waiting in the game's queue, and a key made nothing."""
+        from test_ravloot import purged_queue
+        sym = self.scene.sym
+        self.assertEqual(purged_queue(self.scene.mu, TSR + sym["TAIL_PARAS"],
+                                      sym["pick_purge"] - sym["TAIL_PARAS"] * 16, GAME_DS, 0x3CDA), [4, 1, 0, 0, 0])
 
 
 if __name__ == "__main__":

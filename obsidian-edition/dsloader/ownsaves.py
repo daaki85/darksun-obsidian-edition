@@ -1,0 +1,113 @@
+"""The mod's saves in a folder of their own, when the program that starts the Loader asks for it.
+
+Dark Sun Recompiled, started by RecompLauncher, keeps everything it writes in RecompLauncher's data
+folder and leaves the game's folder as it was. When it starts the Loader it names the folder for saves
+in SAVES_ENV, and each game has its own folder there (NAMES), which the program reads and writes in place
+of the game folder's saves and roster. Without SAVES_ENV nothing changes: folder() is None.
+
+Only the mod's saves are kept there. The unmodded games have other folders: once the Loader has made Wake
+of the Ravager's character sheets bigger (ravager.widen_files), the unmodded game can't read them.
+"""
+
+import json
+import os
+import re
+from typing import Dict, List, Optional
+
+from .files import find_file, names_in
+
+SAVES_ENV = "DS_LOADER_SAVES"
+CLOUD_NOTE = "cloud-saves.json"  # (beside the saves: what bring_cloud copied there)
+CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
+SAVE_NAME = re.compile(r"SAVE\d\d\.SAV")  # (the unmodded game's ten)
+NAMES = ("shatteredlands-obsidian", "wakeofravager-obsidian")
+
+
+def folder(game_dir: Optional[str]) -> Optional[str]:
+    """The folder of the saves of the game in GAME_DIR, or None when they are in the game's folder."""
+    from . import ravager
+    base = os.environ.get(SAVES_ENV)
+    if not base or not game_dir:
+        return None
+    return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir)])
+
+
+def gone(path: str, own: str) -> bool:
+    """Whether the player deleted the game folder's save PATH in the game: Dark Sun Recompiled leaves the file
+    there and writes a note in OWN, the saves' own folder, with the size and time of the copy it is about."""
+    note = find_file(own, os.path.basename(path) + ".deleted")
+    if note is None:
+        return False
+    try:
+        with open(note, encoding="ascii") as f:
+            size, when = map(int, f.read().split())
+        found = os.stat(path)
+    except (OSError, ValueError):
+        return False
+    return (size, when) == (found.st_size, int(found.st_mtime))
+
+
+def bring(game_dir: str) -> str:
+    """Where the saves of the game in GAME_DIR are, with the game folder's saves and rosters copied there
+    first if it is a folder of their own and lacks them: the Loader changes some of them before the game
+    starts, and must not change the game folder's. GAME_DIR itself without such a folder."""
+    from . import ravager
+    from .gff import write_atomic
+    own = folder(game_dir)
+    if own is None:
+        return game_dir
+    os.makedirs(own, exist_ok=True)
+    there = names_in(own)  # (one that can't be listed stops here: every save in it looked missing, #1476)
+    for path in ravager.sheet_files(game_dir):  # (both games name their saves and rosters alike)
+        name = os.path.basename(path)
+        if name.lower() not in there and not gone(path, own):
+            with open(path, "rb") as f:
+                data = f.read()
+            to = os.path.join(own, name.upper())
+            write_atomic(to, data)
+            stamp = os.stat(path).st_mtime
+            os.utime(to, (stamp, stamp))  # (the date it was saved: the oldest quick save is written over)
+    return own
+
+
+def _cloud_note(saves: str) -> Dict[str, List[int]]:
+    """{save's name: [size, time] of the cloud_saves file it was copied from}. Not there or unreadable: none, so
+    the saves are copied as they were the first time."""
+    try:
+        with open(os.path.join(saves, CLOUD_NOTE), encoding="utf-8") as f:
+            note = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return note if isinstance(note, dict) else {}
+
+
+def bring_cloud(game_dir: str, saves: str) -> List[str]:
+    """Wake of the Ravager's saves made from GOG's own shortcut, copied to SAVES, the folder the Loader's game
+    reads. GOG's shortcut keeps them in the game folder's cloud_saves, which no engine the Loader starts mounts
+    for this game, so they didn't show in its load window. Only a slot SAVES has nothing in is filled: with a
+    save in both, the player's own choice is needed. cloud_saves is left as it is. One copied before whose slot is
+    empty now was taken out by the player: it isn't copied again (#1516) unless GOG's game has saved that slot
+    since. The names copied."""
+    from . import ravager
+    from .gff import write_atomic
+    cloud = find_file(game_dir, CLOUD_SAVES)
+    copied: List[str] = []
+    if cloud is None or not os.path.isdir(cloud):
+        return copied
+    there, note = names_in(saves), _cloud_note(saves)
+    for path in ravager.sheet_files(cloud):
+        name = os.path.basename(path).upper()
+        if not SAVE_NAME.fullmatch(name) or name.lower() in there:
+            continue  # (the roster and the running game's files belong with the saves already there)
+        found = os.stat(path)
+        if note.get(name) == [found.st_size, int(found.st_mtime)]:
+            continue
+        with open(path, "rb") as f:
+            data = f.read()
+        to = os.path.join(saves, name)
+        write_atomic(to, data)
+        os.utime(to, (found.st_mtime, found.st_mtime))
+        copied.append(name)
+        note[name] = [found.st_size, int(found.st_mtime)]
+        write_atomic(os.path.join(saves, CLOUD_NOTE), json.dumps(note).encode())  # (after the save, never before it)
+    return copied

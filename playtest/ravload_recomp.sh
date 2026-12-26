@@ -3,7 +3,7 @@
 # the Ravager with the mod) instead of DOSBox, for comparing the two. FOLDER (default $WORK/ravr) is a copy of
 # $WORK/rav (the big files linked) with the save in saves/NAME as slot 1, its sheets widened as the Loader
 # does; the program runs as the Loader starts it (--game FOLDER --cd the mod's dos folder: its patched copy,
-# DSCLOG2 and the CD on F:), its window 320x240 at 0,0, its pid in $WORK/dsun.pid, its log $WORK/dsun.log.
+# DSCLOG2 and the CD on F:), its window 330x273 (the 320x240 picture and its frame) at 0,0, its pid in $WORK/dsun.pid, its log $WORK/dsun.log.
 # Shift skips the intro, then LOAD SAVED GAME (game 159,110), the first slot (127,46), LOAD (252,47) through
 # ravclick.py (it reads the pointer in the program's memory as in DOSBox's). Kills only its own earlier
 # program ($WORK/dsun.pid). About 60 s. PT_AUDIO=FILE records its sound (raw 16-bit stereo at 49,716 Hz).
@@ -20,12 +20,15 @@ B=${DSUN_BUILD:-$(cd "$(dirname "$DSUN")/.." && pwd)/ds2o}   # (the program's bu
 # (the Loader's copies of the sequel in the mod's dos folder, DSUNLOG2.EXE and the rest: ravstart.sh makes them
 #  with RAV_LOADER=1, and a checkout that never ran it has none. The program then runs the plain game under the
 #  mod's build and misses a function at once ("not the mod's build" below, 2026-12-13). Made here when missing,
-#  as ravstart.sh makes them; copies that are there are left as they are: a control's, say.)
-[ -f "$REPO/obsidian-edition/dos/DSUNLOG2.EXE" ] || (cd "$REPO/obsidian-edition" && python3 -c "
-import os, sys; from dsloader import ravager
+#  as ravstart.sh makes them; copies that are there are left as they are: a control's, say. But for a map of the area
+#  editor's saved after them, which they can't hold: the jump to it ended the game at the DOS prompt, 2026-12-23.)
+MADE="$REPO/obsidian-edition/dos"   # (the scripts' copy tells the time: every run writes it, the program's only when it changes)
+{ [ -f "$MADE/DSUNLOG2.EXE" ] && [ -z "$(find "$REPO/obsidian-edition/areas/wotr" -name '*.json' -newer "$MADE/GPLDAT2.GFF" 2>/dev/null)" ]; } || (cd "$REPO/obsidian-edition" && python3 -c "
+import os, sys; from dsloader import areas, ravager
 sl = sys.argv[3] if os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
 problem = ravager.prepare(sys.argv[1], sys.argv[2], {}, sl)
-print('the Loader\'s copies made:', problem or 'ok'); sys.exit(1 if problem else 0)" "$WORK/rav" "$REPO/obsidian-edition/dos" "$GAME") || exit 1
+print('the Loader\'s copies made:', problem or 'ok', *('\nleft out: ' + what for what in areas.LEFT_OUT)); sys.exit(1 if problem else 0)" "$WORK/rav" "$MADE" "$GAME") || exit 1
+python3 "$PT/startat.py" --prepare --rav   # (startat.py's jump scripts in the copy, as ravstart.sh)
 [ -f "$WORK/dsun.pid" ] && kill -9 "$(cat "$WORK/dsun.pid")" 2>/dev/null; sleep 1
 if [ ! -d "$F" ]; then     # (the big files linked, the rest copied: the game writes its saves and roster)
   mkdir -p "$F"; for f in "$WORK/rav"/*; do
@@ -50,9 +53,9 @@ cd "$F" && (setsid "$DSUN" --game "$F" --build "$B" --cd "$REPO/obsidian-edition
 for i in $(seq 1 30); do W=$(timeout 5 xdotool search --name Recompiled | head -1); [ -n "$W" ] && break; sleep 1; done
 [ -z "$W" ] && { echo "no window (see $WORK/dsun.log)"; exit 1; }
 grep -q "Obsidian Edition" "$WORK/dsun.log" || { echo "not the mod's build: $(grep -m1 'Dark Sun' "$WORK/dsun.log")"; exit 1; }
-timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W 320 240; sleep 2
+timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W $RECOMP_W $RECOMP_H; sleep 2   # (a 320x240 picture under the bar)
 for t in 1 2 3; do xdotool keydown --window "$W" Shift_L; sleep 1; xdotool keyup --window "$W" Shift_L; sleep 3; done
-import -window "$W" "$WORK/ravr-menu.png"
+grab320 "$W" "$WORK/ravr-menu.png"
 # (RAV_MENU=1: stop at the title menu, as ravstart.sh's: its CD music plays there)
 [ -n "$RAV_MENU" ] && { echo "pid $(cat "$WORK/dsun.pid"), window $W: at the title menu ($WORK/ravr-menu.png)"; exit 0; }
 cd "$PT"
@@ -62,4 +65,4 @@ xdotool windowfocus "$W"; xdotool mousemove 160 120; sleep 1
 python3 ravclick.py 159 110 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 4
 python3 ravclick.py 127 46 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 1
 python3 ravclick.py 252 47 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 15
-import -window "$W" "$WORK/ravr-loaded.png"; echo "pid $(cat "$WORK/dsun.pid"), window $W: loaded $1: $WORK/ravr-loaded.png"
+grab320 "$W" "$WORK/ravr-loaded.png"; echo "pid $(cat "$WORK/dsun.pid"), window $W: loaded $1: $WORK/ravr-loaded.png"

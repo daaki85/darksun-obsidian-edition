@@ -39,6 +39,12 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   Flameblade). Tests: `tests/test_icons.py` (`test_glow_sparks`, and every Loader magic icon at 4 to its
   `glint_budget` with the game's files).
 
+- **Icons drawn as pictures** (`itemart.py`, by Codex): some items have a picture for each game,
+  `art/item-icons/sl/NAME.chunk` and `wr/NAME.chunk`, in that game's colours. `icons.py` gives a Shattered Lands item its
+  own with `itemart.drawing`. When a party takes the item into the sequel, it shows the `wr` picture
+  (`itemart.sequel_pictures`), not the other one in the nearest colours. The sequel's own gear with such a picture is in
+  `ravgear.ART`.
+
 - **A shop's magic items shine.** The colour cycler (22F8h; its table at
   CS:6, 16 x 8 bytes, set up by the region's load at 1CECFh: colours 1-5,
   6-10, 11-15 and 240-248) turns only from the map's main loop (1A935h:
@@ -118,7 +124,9 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   Bow, Tanelyv's arm and leg pieces plain chain, the Silk Armor +2 a plain Brigandine Armor) and Soulcrusher
   (into the Axe +1, as SL's Axe +1) are made as the Loader's own objects instead (`ravtransfer.loader_pairs`,
   `PAIR_DROPS`), their type still the pair's (a wearable chain arm piece); the Helm of Contemplation, which
-  ITEMS.BIN made a Brigandine chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). (4) Magic items
+  ITEMS.BIN made a Brigandine chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). Since 2026-12-24 the
+  items SSI's pairs turn into something else are too (`PAIR_DROPS`, the Light of Dawn's Rod among them), but the
+  sequel's objects they were keep the colour given here (`PICTURE_DROPS`), as older crossings have them. (4) Magic items
   with a glint of one or two cycled pixels, too small to see, shine as the rest, in their own colour: in SL
   twelve (`icons.SHINE`'s last: the Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff,
   El's Shield, the Helm of Contemplation, the Quicksilver Glove, three wands' and necklaces'), in the sequel
@@ -150,8 +158,8 @@ code that dresses the figures is below.
 How: the party's figures are objects 300 to 313 in `SEGOBJEX.GFF` (300 and the
 figure picked at character creation). The Loader's copy of the file (see
 [Icons and names](ITEMS.md#icons-and-names)) gives each its own walking and fighting
-pictures, the game's with room round them for gear (walking, 6 pixels at the
-sides and 2 above, as much as anything worn reaches; in a fight, 10), and free
+pictures, the game's with room round them for gear (frame by frame, as much as the
+longest weapon needs there: `partyweapons.room`), and free
 space after each in the file. The game draws a figure's whole picture at every
 step, so each picture is exactly as long as it needs to be. While the game
 runs, when someone's worn items change, the Loader draws their pictures anew
@@ -164,6 +172,90 @@ thousandths of a second (`dsloader/sprites.py`). When the Loader writes its copy
 a copy with more room), `Dresser._check_copy` forgets what it had shown and built for the old copy:
 plain pictures chosen to fit the old copy's room would otherwise be kept and the outfit never drawn
 (Codex's #846, `tests/test_sprites.py`).
+
+For the party in class outfits, both games use the same fitted equipment before
+Wake converts the palette. `spriterelease.py` replaces the bow in the three
+shooting frames (9–11) for a javelin, dart, chatkcha, sling or staff sling.
+The grip table uses the outfit layer, including the two half-elf layers.
+Real bows keep their original pictures. In Tyr the ordinary javelin (type 59)
+also needs a close attack. `ravdress.Sources.pictures` supplies it to the
+combat drawing only if neither hand has gear. It leaves the inventory alone.
+
+**The weapons in the hand** (`partyweapons.py`, its drawings in `party-weapons.txt`). The games' own
+armed people stand and strike in the party's poses, nearly to the pixel, so the party's weapons are
+lifted from theirs, frame by frame: the sword of picture 246, the axe of 239, the club of 1742, the staff
+of 1179, the gythka of the thri-kreen 2331. The kinds nobody carries (the mace, the pick, the polearm, the
+sequel's) have their heads on those hafts. Each drawing is a grid of shades round the fist, the wood apart
+from the blade or head, with what passes behind the body marked, and `paint_of` gives the shades their
+material's colours; a magic weapon's light ones shimmer. Bone is as pale as the desert's sand, so `_edged`
+keeps a bone blade light and unbroken from hand to tip, with bone's own dark shade along its lower right side and
+on the handle. The half-giants' and the thri-kreen's swords are drawn solid, two pixels wide and a great sword three,
+with one light edge and one grey: a one-pixel blade of the people's kind made larger breaks up into dashes.
+Cahulaks hang low from the fists while walking. Rules a change here must keep:
+
+- A weapon is held walking as well as fighting, in the hand the games' people use: the one to the right of
+  the picture (`LEFT_HANDED` lists the poses where that is the figure's left). The other hand has the shield
+  (`spriteshields.py`), the torch or a second weapon.
+- **No weapon floats.** The stock swords' handles are a thin grey that goes unseen on the desert's ground, and most
+  races' hands are smaller than the human man's (picture 246's body), so a fist placed at the fingertips leaves the
+  bright blade in the air. What shows of a weapon has to touch the body in the finished picture, on every figure:
+  `test_no_weapon_floats`. Judge a change on tan ground, not on white or black.
+- **The arm on a shaft stays whole**, shoulder to fingers. The shaft goes behind the arm and through the closed hand, and
+  shows above and below it; drawn over the elbow or the wrist, it leaves the hand loose in the air. The text file's
+  "arms" lines trace that arm on every body in every pose: `draw` moves a long shaft into the hand and keeps it off the arm
+  (`test_the_arm_on_a_shaft_is_whole`). [The people met](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) follow the same rule.
+- **A weapon looks the same in every step of the walk.** Toward the viewer and away, people and half-giants carry it one
+  way (`TOWARD`, `AWAY`): a long one upright at one height over the ground however the hand swings (the text file's
+  "slide" lines), any other in the swinging hand. Lifted from a picture of its own in each step, a staff hopped by up to six rows, and
+  a sword was whole in one step and a dot or nothing in the next, as the game's own swordsman still has it. In the side walk's second
+  step the half-giants' near arm is held out where the people's is back at the hip (`GIANTS_AS_NEXT`).
+  Tests: `test_a_long_weapon_keeps_its_height`, `test_a_weapon_shows_in_every_step`,
+  `test_the_half_giants_carry_theirs_in_the_forward_hand`. Look at every new drawing as a loop, not only frame by frame.
+- **Each frame's room is fixed** (the text file's "room" lines), whatever is held: the games put a figure on
+  its square by the frame's size (Shattered Lands the middle of its bottom edge, Wake of the Ravager the
+  script's bytes 5 and 6, which `ravdress.standing` sets), so a frame that grew with its weapon would shift
+  the figure as its gear changes.
+- **Frame 0 is the small figure** of the inventory's party column and the creation screen, in a box 32 rows
+  high that cuts a taller one's feet off. It keeps the rows above that the box has (the "small" lines), the half-giants, taller
+  than the box, two. The figure standing toward the viewer has
+  a frame of its own, the sixteenth (`STANDING`), which the party's script shows instead
+  (`sprites.standing_script`).
+- A save made with pictures of other sizes has its party standing by those: `sprites.stood_right` puts each
+  where its next step would, outside fights.
+- `sprites.padding` pads a drawing by 10 and whole twelves, so that the weave of cloth and the sparkle of
+  magic, counted from the drawing's corner, stay where they were.
+
+The wider pictures don't slow the walk in either game: measured with the longest weapon's room on four
+members. The [DOSBox checks](../playtest/logs/2026-12-23-weapons-in-hand.md).
+
+Bare skin under an outfit (the Gladiator's arms and chest, #1226) is drawn by `spriteskin.py`.
+`spritegear` tags every skin pixel of the undressed figure with a `spriteskin.Skin`. The tag keeps the
+old colour index for fitting gear and carries the new shade: the stroke and dark contour of the race's
+own party model (`DARK`, the deep folds under L* 25). A bare Gladiator so looks like that race's default
+figure. `sprites.py` writes the Shattered Lands shade and `ravdress.py` the sequel's (tan flesh in
+Tyr); a weapon painted in the same colour replaces the tag. The half-giants keep their own skin, and
+the halfling man keeps his. `tests/test_spriteskin.py`; the measurements and DOSBox comparison are in
+the [play log](../playtest/logs/2026-12-21-skin.md).
+
+`outfitrepairs.py` repairs the class outfits by the pixel after their layers are read: `SPOTS` for every
+outfit of a figure (the game's own white dots, holes), `PATCHES` for the outfits named (a piece one pose
+left out, a loose scrap). A patch joins its region, so armour covers it like the cloth round it; one marked
+`CLOTH` joins the outfit's own cape or hood, which a worn cloak dyes. Draw a patch with the light of the body
+under it and an uneven edge, and look at it in both games' colours: Wake of the Ravager shows 53 to 56 as teal
+and 188 and 189 as leaf green, so a fold needs 53 between them. (`ravdress.Colours.CLOTH` gives 53 to 56 four teals from
+dark to light. By distance alone 55 and 56 were one colour.) Where a figure of the game's own
+wears the garment on that body, recolour it rather than draw one. The Druids' cape, in the outfit archives, comes from two
+such figures. One is the caped old man (pictures 2123 and 2124), who stands on the human man's body. The other is the
+human woman's own green cape (2099 and 2100), which the two women keep from the side and from behind. To put the old man's
+cape on another body, the human man's plain picture (2095 and 2096) was bent, pixel by pixel, until it lay on that
+body in the same pose, with the wristbands matched first; the same bend then carried the cape. Each of its colours became
+the green of about the same light, up to the palest. Over and under it each figure keeps the cloth it had: the human man's
+leafy collar lies on the cape, and the Mul's tunic leaves one shoulder bare. The cape's folds are the outfit's `cloak`, so
+a worn cloak dyes them; the black lining (254) is not dyed. A worn belt lies under it (the archive's `-belt` layers leave
+the cape out). An outfit's image and its dye may be wider and taller than its masks, for a cape
+that reaches further than the body. Points are in the game's own picture; `Frame.corner` says where that picture begins on the layer's
+wider image. To see one picture of an outfit in the running game, use `playtest/outfitpose.py`
+([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
 
 The game keeps every picture it loads in a table of 300 slots and a store of
 a fixed 741,376 bytes, appends a slot (and the room after the last) for each
@@ -374,7 +466,7 @@ far) neither dying 4, dead 7 nor gone 8, so a creature's death takes its shadow 
 thing is 25h bytes at DS:67BBh (its picture's slot +10h, the frame +12h, SL's +0Fh and +11h; the placed entry's y
 less a word at +8, SL's byte); the picture cache's slot is SL's (+6 the number, +0Ah the picture, +0Eh bit 2 in
 memory) at load + 42A2h:0CA8h. The sequel's figures are runs as SL's (OBJEX.GFF: every picture of 8 frames or
-more; its planar "PLNR" and "PLAN" pictures cast none). **The sequel lets a picture go from memory as soon as it
+more; its planar "PLNR" pictures cast since 2026-11-28, as **Big figures** above has it, its "PLAN" ones none). **The sequel lets a picture go from memory as soon as it
 wants the room** (the slot's +0Eh bit 2 cleared, its memory given to another; in Tyr's street the leader's
 picture was out at nearly every floor drawing), so SL's shadow cache is here from the start and filled where the
 picture is sure to be in memory: as the thing drawer (2A28Fh) calls the picture routine for it (`call far
@@ -493,7 +585,7 @@ the tables' offsets in the far block +1988, +1990, +1992 (the Loader writes ther
 (`dsloader/ravlog.py`, on `ghost.Ghosts`, its colours parameterised): the sequel cycles 1-31, so REP is
 made of 32-255; Invisible is effect 53 and Detect Invisibility 25; the dice log's `_ghost_pass` writes the
 tables after the dust's. `RAV_NO_GHOST=1` (`playtest/ravdice.py`) leaves them unwritten: the control.
-Memory: DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832); without
+Memory at the port (2026-11-26; DSCLOG2.EXE is far bigger now): DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832). Without
 an HMA the far block, 8.5 KB bigger, goes to upper memory too. Played:
 [log](../playtest/logs/2026-11-26-ravager-see-through.md).
 Tests: `tests/test_ravghost.py`.
@@ -501,7 +593,7 @@ Tests: `tests/test_ravghost.py`.
 ## Day and night, and lights
 
 ([In the features page](FEATURES.md#day-and-night); the lights to carry: [ITEMS](ITEMS.md#carried-lights); the
-hour's rules: [DEVELOPMENT-RULES](DEVELOPMENT-CHARACTERS.md#day-and-night-rules).) Both games, with the Options tab's
+hour's rules: [DEVELOPMENT-CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules).) Both games, with the Options tab's
 **Day and night** (`night_tint` in the settings, on by default; the dice log's `night_tint` property sets
 `stealth.CLOCK` with it).
 
@@ -519,8 +611,18 @@ clock (`OPEN_SKY`: the region maps read from the RGN files, any case, by `files.
 Gemfields and the serfs' field count as open); roofed rooms and caves take the fixed warm `INDOOR_NIGHT` from 18:00
 to 06:00 and the plain palette by day. The leader's square decides for the whole view.
 
-**Carried lights.** Three new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
-2754 Eternal Light Coin, 8-bit indexed PNGs beside the module; the sequel's own numbers through
+**Going to another area** (`areapalette.py`). The helper reads the palette off the screen, so its copy is the last
+area's until the new one has been drawn, and its main loop stands still through the load. The new area's first pictures then went through
+the last area's table: Draj's palettes have 35 unused colours of bright pink, and its sand flashed pink (2026-12-23).
+The game writes the new region's number some 5 to 7 seconds before it draws, so the Loader makes the table from the region's own
+palette meanwhile: `PAL ` of the region's number, in GPLDATA.GFF in Shattered Lands (the Loader's copy has the added
+areas') and in the region's RGN file in the sequel. Once the helper's copy has the same colours, in any order, it is
+used again, since an area may cycle colours beyond `CYCLED` (the sequel's mosaic museum: 32-36). The combat log's
+picture is drawn anew in that palette too, the panel hidden or not (`Panel.stale`): DSCLOG puts the picture it has back on
+the new area's first view.
+
+**Carried lights.** Five new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
+2754 Eternal Light Coin, 2758 and 2760 the Lanterns of Continual Light and Continual Darkness, 8-bit indexed PNGs beside the module; the sequel's own numbers through
 `ravitems.own_object`). Where each counts (`lightslot.SLOTS`): a torch in either hand, the lantern in its own
 square or, in an older save, the girdle, the coin at the neck. `nighttint.carriers` gives each of the four party
 figures its strongest (1 torch, 2 lantern, 3 coin); the helpers draw a pool round each (`dos/carrier_light.inc`, SL;
@@ -532,6 +634,25 @@ radii and tables, the map's wicks (4) and coals (5) too, are `dos/light_sizes.in
 the same pools over the whole wider map. The sequel's one-light stamp
 covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's radius); a lone coin goes the way of two
 lights, `light_row`.
+
+**Gear that gives light** (`gearlight.py`). Weapons with a fire spell (`SL_FIRE`, `RAV_FIRE`) and the spells' blades are
+kind 1, the sequel's Fire Ruby kind 2. Kinds 7 and 8 (`COOL_TORCH`, `COOL_LANTERN`) have the coin's tables at a torch's
+and a lantern's size, for the Crystal Sword and the Light of Dawn: `light_row` takes the radius of the kind less 6. A
+helper without the mark `COOL` in `light_sizes.inc` gets the warm kinds in their place. `carriers` asks for the party,
+`bearers` for a foe, `stealth.carried_light` for a hider.
+
+**Continual light and darkness.** The Lantern of Continual Light is the coin's kind (3). Continual darkness is kind 6:
+its radii are the coin's (`dark_radius`, after the mark `DARK` in `light_sizes.inc`; a helper without the mark gets no
+dark), its tables the ninth to eleventh pages (`DARK_PAGE`; `nighttint.DARK_BANDS`: 0.6, 0.46 and 0.36 of the hour's
+colour, edge to core). `dark_row` runs after `light_row` has put the row's lights in: it marks continual light's
+pixels, darkens the rest and puts a pixel in both back to the hour's own table. The pass runs by day too while anyone
+wears the dark. Outside the party, `nighttint.bearers` gives the light to every living foe that wears one (`people.py` puts
+it on in Shattered Lands; the sequel's people aren't dressed by the Loader, so there a foe that carries one counts),
+never to a neutral, who may be a merchant with one the party sold. `worldlights.dark_things` marks who stands in it with
+40h (`IN_DARK`) in the thing's kind byte ([the rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)).
+The night pass keeps bit 40h of the graphics controller's mode register set while it reads and writes the planes
+(`4005h`, not `0005h`): with it off the VGA isn't in 256 colours, and a pass as long as the dark's now and then showed a
+frame of stripes in DOSBox.
 
 **The lantern square** (`lightslot.py`, `dos/inventory_light.inc`). The inventory (`WIND` 13500) gets a 15th
 worn square: form `APFM` 11271 at (57,141) below the waist, a copy of the girdle's form (11221), item slot 55
@@ -549,16 +670,18 @@ format.
 (`fresh`). As the game's minutes pass, with Day and night on, `burn` takes them off each torch held in a hand (the
 item gate held), and a spent torch is unlinked ("Dag's torch burns out."). A completed rest refills every party
 torch, worn or packed (`relight`); a rest broken by a fight does not.
+A jump of the clock of more than 10 minutes (a rest, a wait, a trip) burns none.
 
 **World lights** (`worldlights.py`). Each pass the Loader reads the area's map things in one go and gives each a
 light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and
-the flame's height below the picture's top); an empty wall bracket (picture 140, frame 2) or a cold tripod (532,
-frame 1) stays dark, and a fire elemental (`ELEMENTALS`) only while alive. The helpers draw them as the carried
+the flame's height below the picture's top); an empty wall bracket, a cold tripod or a candle put out stays dark (`DARK`), and a fire elemental (`ELEMENTALS`) only while alive. Only things on the game's draw list
+(`listed`) and with their picture loaded count, as the helpers' `WORLD_COLLECT` draws them: the list holds the
+whole area in both games, so the view panning changes nothing (#1162). The helpers draw them as the carried
 ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights). At night the
 top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
 ([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)); `lit_things` sets it and the light code masks it off.
 
-**People's lights** (`npclights.py`). 48 placements (29 in SL, 19 in the sequel), keyed by the region, the
+**People's lights** (`npclights.py`). 49 placements (30 in SL, 19 in the sequel), keyed by the region, the
 placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from
 the region copy the game opens (`region_homes`), and matched to the living creature by its slot
 (`_CREATURE_ROSTERS` for the scripted reinforcements). A friendly bearer's light is drawn only; a foe's is a real

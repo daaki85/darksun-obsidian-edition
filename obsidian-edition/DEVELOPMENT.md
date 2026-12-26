@@ -28,7 +28,7 @@ program named for this start (`--recompiled`, as its picker's OBSIDIAN EDITION b
 else the emulator chosen on the Options tab; with none chosen, a Dark Sun Recompiled program
 remembered or found beside the mod (unless `--dosbox` set it aside), else DOSBox-X whenever the Loader
 finds a usable one (it comes with the Windows release; on Linux and macOS it is the player's own;
-`dosboxx.py`), else GOG's DOSBox 0.74 ([which engine starts](README.md#which-engine-starts)). Under DOSBox-X the Loader writes it a configuration of its own and reads
+`dosboxx.py`), else GOG's DOSBox 0.74 ([which engine starts](ENGINES.md#which-engine-starts)). Under DOSBox-X the Loader writes it a configuration of its own and reads
 and writes the game's memory through DOSBox-X's memory file, not its process; DSCLOG and the patched
 game are the same under both ([the engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 Where these pages say "DOSBox" alone they mean 0.74, the engine the mod was built and measured on.
@@ -130,7 +130,8 @@ them (`launch --ravager`).
 ## Requirements
 
 - **Python 3.8 or later, 64-bit** (32-bit Python can't read 64-bit DOSBox's memory), with tkinter
-  for the window; no other package to play. `dsloader/find-python.bat` looks for one and offers to
+  for the window; no other package to play. On Debian and Ubuntu tkinter is `python3-tk`, and the commands
+  below are `python3`, not `python`. `dsloader/find-python.bat` looks for one and offers to
   install it. The workflows test on Windows with Python 3.12, x64.
 - **NASM 2.16.01** to rebuild DSCLOG and the other DOS programs: the committed files are built with
   it and the workflows install it (NASM 3 encodes DSCLOG otherwise, so the rebuild checks fail and
@@ -138,6 +139,8 @@ them (`launch --ravager`).
   rather than a skip.
 - **unicorn 2.1.4** (`pip install unicorn==2.1.4`) for the tests that run DSCLOG's code in a CPU
   emulator.
+- **Pillow and numpy** (`pip install pillow numpy`) for the area editor (Pillow alone, with its `ImageTk`: on Debian
+  and Ubuntu `python3-pil.imagetk`), `docoutfits` and the tests that draw pictures or whole regions.
 - **The GOG release** of the game (`DSUN.EXE` of 611,408 bytes) to play, and for the tests that
   read its files ([Tests](#tests)). Never from a public link: see the playtest kit's rule.
 
@@ -150,12 +153,14 @@ them (`launch --ravager`).
 | `dsloader/fonts/` | the Latin sets of the web pages' fonts, with their licences (`pagefonts.py`) |
 | `dsloader/sound-data/` | the samples of the sounds for hiding and picking pockets (`hide.wav`, `pick.wav`), and `make.py`, which made them (`sounds.py`) |
 | `dsloader/pagestyle.css` | the web pages' look, the manual's and the patch notes' |
-| `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm` and its table (assembled into a patch); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
+| `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), DSCLOG2 (`dsclog2.asm`, `DSCLOG2.EXE`), the `.inc` files they include (`shared_routines.inc` the routines both have), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm`, the sequel's `rav_least_scores.asm` and their table (assembled into a patch of each game); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
+| `art/` | pictures that ship with the mod, made for it: `art/celgor/` (`celgorart.py`), `art/item-icons/` (`itemart.py`), `art/world-map/` (`worldmapart.py`) and `art/grey-isles/`, the area editor's Grey Isles figures, tiles, scenery and worn layers (`isles.py`, `islesart.py`; [its README](art/grey-isles/README.md)) |
+| `grey-isles/`, `areas/` | the Grey Isles' writing style guide and a place to stage a map until it is ready (not in the release zip), and the layouts the Loader builds (`areas/sl/`, `areas/wotr/`): the Grey Isles' twelve and the City of Draj's eight in `areas/sl/`, which ship ([The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles), [The City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj)) |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
-| `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it |
-| `README.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it, `Area Editor.bat` the [area editor](DEVELOPMENT-AREAS.md) (`python -m dsloader.editor`; it installs Pillow first if missing) |
+| `README.md`, `ENGINES.md`, `RECOMPILED.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `AREA-EDITOR.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
@@ -166,21 +171,26 @@ them (`launch --ravager`).
 
 ## Build
 
-After changing `dos/dsclog.asm`, rebuild DSCLOG with NASM 2.16.01:
+Every command on this page runs from `obsidian-edition/`.
+
+After changing `dos/dsclog.asm`, `dos/dsclog2.asm` or a `.inc` file they include, rebuild both with NASM 2.16.01:
 
 ```
 nasm -f bin -I dos/ -o dos/DSCLOG.EXE dos/dsclog.asm
 nasm -f bin -I dos/ -o dos/DSCLOG2.EXE dos/dsclog2.asm
 ```
 
-Both include `dos/save_bands.inc` (the saving throws' code and tables), hence `-I dos/`. The build fails if DSCLOG outgrows its 64 KB segment or the room it has in upper memory ([Room
+Both include files of `dos/` (`save_bands.inc`, the saving throws' code and tables; `shared_routines.inc`), hence
+`-I dos/`. A build with no change gives the committed files byte for byte. The build fails if DSCLOG outgrows its 64 KB segment or the room it has in upper memory ([Room
 and memory](DEVELOPMENT-INTERNALS.md#room-and-memory)). The header's signature (`DSCLOGvf` now:
 after Z, lowercase) goes up whenever DSCLOG and the Loader must change together (`HDR_SIG` in
 `dsloader/dicelog.py`), so a Loader never talks to an older DSCLOG.
 
 The creation screen's least scores routine is assembled into `gamepatch.py`'s `least_scores` patch
 bytes from `dos/least_scores.asm` and its table `dos/least_scores_table.inc` (`test_least_scores`
-and `test_audit_builds` check the bytes match). The post-game check that keeps an error on screen
+and `test_audit_builds` check the bytes match); Wake of the Ravager's is `dos/rav_least_scores.asm`, in
+`ravager.PATCHES`. After a change, assemble it from `dos/` (`nasm -f bin -o OUT least_scores.asm`) and copy the bytes
+into the patch. The post-game check that keeps an error on screen
 for the crash report, and the program that moves upper memory down before DSCLOG loads, are built
 the same way:
 
@@ -189,17 +199,26 @@ nasm -f bin -o dos/GAMEEND.COM dos/gameend.asm
 nasm -f bin -o dos/UMBPLUS.COM dos/umbplus.asm
 ```
 
+`dos/ns_cmp_table.inc` is generated: the new spells' compares in Wake of the Ravager's program, read from the patched
+`DSUN.EXE`. After a change to `ravspells.py`'s sites or a patch near one, make it again (`test_ravspells` fails until
+then), rebuild DSCLOG2 and delete `x.exe`:
+
+```
+python -c "from dsloader import ravager, ravspells; ravager.write_patched('WOTR_FOLDER', 'x.exe'); open('dos/ns_cmp_table.inc', 'w').write(ravspells.cmp_table_asm(open('x.exe', 'rb').read()))"
+```
+
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): nineteen pages, each from its Markdown, which
+- **The manual**, `manual/` (`python -m dsloader.manual`): twenty-two pages, each from its Markdown, which
   stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
-  **Help** button opens, is made from `README.md`; then `loader.html`, `player-guide.html`, `characters.html`, `magic.html`,
+  **Help** button opens, is made from `README.md`; then `engines.html`, `recompiled.html`, `loader.html`, `player-guide.html`, `area-editor.html`, `characters.html`, `magic.html`,
   `playing-with-the-mod.html`, `features.html`,
   `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `items-ravager.html`, `creatures.html`, `people.html`,
   `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
   (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
   of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
-  of all nineteen (the spoiler pages marked) and an index
+  of all of them (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
+  text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
   of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
   `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
@@ -236,9 +255,13 @@ items](DEVELOPMENT-CONTENT.md#new-items)). For the sequel's, WOTR_FOLDER is a fo
 of its objects as `OBJEX.GFF` (`dos/OBJEX2.GFF`) beside the sequel's `RESOURCE.GFF`, not the game's own folder
 ([why](DEVELOPMENT-CONTENT.md#new-items)). `doccreatures` reads the game's `SEGOBJEX.GFF` and
 palette, and takes each creature's size from `sizes.py`, whether it can be tangled from
-`cahulaks.why_not`, and where a name more than one kind of creature has is met from
+`cahulaks.why_not`, what it carries from the copies a start with every switch at its default makes
+(`doccarried`, which makes both games' in a folder of its own), and where a name more than one kind of creature has is met from
 `doccreatures.NOTES` (found from the regions' ETAB and named as the clue book names the regions): run
-it again after changing any of them. Give it the sequel's folder too: it writes the whole page, and without
+it again after changing any of them, or anybody's pack (`tests/test_doccarried.py` holds the page to the games' files).
+The Grey Isles' and Draj's tables come from the layouts in `areas/sl` and the objects a start builds from them
+(`doccarried.Carried.places`): run it again after changing anyone in a layout, their loot, stock or what their talk
+gives. A person placed twice, with a pack in one place alone, needs a line in `doccarried.WITHOUT`. Give it the sequel's folder too: it writes the whole page, and without
 that folder the page loses Wake of the Ravager's tables (its `OBJEX.GFF`, drawn with the mod's redrawn
 figures, `ravfigures`; the Tarrasque's fight figure is two map things, so the page shows its front half:
 `RAV_FIGHT_DRAWN`). (CREATURES.md itself says nothing of how it is made.) `docoutfits` reads the game's
@@ -279,6 +302,10 @@ to trust when a test file is added):
 - **tkinter**: the window's tests (`test_theme`, `test_partyview`, `test_find`,
   `test_viewer_options` (the Engine section among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
   display, so run it under `xvfb-run` on a machine without one). Linux's Python often lacks it.
+- **Pillow** (`test_celgor_figure`, `test_ravportraits`, `test_codex_967`; with its `ImageTk`, `test_areaeditpages`,
+  `test_areahours` and `test_areaways`) and **numpy** with it (`test_regionmap`). `test_party_zoom_reset` and the tests
+  that import the area editor (`test_areaeditpages`, `test_areatalk`, most of `test_draj_*` and some twenty more) end in
+  an import error, not a skip, on a Python without tkinter.
 - **The game's files**, named by environment variables: `DSUN_GPLDATA` (its `GPLDATA.GFF`:
   `test_scriptnumbers`, `test_scriptfixes`, `test_pehtuclchest`, `test_champions`,
   `test_audit_flags`, `test_journal` (no script uses the journal's numbers), `test_quests` (the quest table held to
@@ -297,7 +324,8 @@ to trust when a test file is added):
 
 The **Obsidian Edition tests** workflow (`.github/workflows/tests.yml`) runs them on Windows, with
 unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request,
-whatever it touches (the tests read the playtest kit, the reports and the root's pages too). Its `game-files` job runs them again on Linux with both games'
+whatever it touches (the tests read the playtest kit, the reports and the root's pages too). Where the secret below is set, the same
+job also opens `Area Editor.bat` on Windows and builds an area in each game (`.github/scripts/windows_editor.py`). Its `game-files` job runs them again on Linux with both games'
 files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
 GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
 which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
@@ -307,8 +335,7 @@ log says "the tests with the games' files are skipped". A push or a run by hand 
 fails, so a secret gone or expired can't leave `obsidian-edition` green with these tests unrun.
 Nothing made from a game goes into an artifact.
 
-`python -m unittest discover -s tests` is the command that counts the tests (more than 3,400 with
-both games' files). pytest counts more, because it also runs the tests a class inherits from another
+`python -m unittest discover -s tests` is the command that counts the tests (more than 5,000). pytest counts more, because it also runs the tests a class inherits from another
 file's class and the imported classes that the files' own `load_tests` leave out. A page gives the
 first command's count in round figures, so that it needn't change with every test added.
 
@@ -345,12 +372,14 @@ DOSBox-X's own 64-bit Windows program to the zip's `dosbox-x` folder, with its l
 ([DOSBox-X in the release](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 
 The release zip is the `obsidian-edition` folder as `git archive` makes it, less what
-`obsidian-edition/.gitattributes` marks `export-ignore`: the developer pages (`DEVELOPMENT*.md`),
+`obsidian-edition/.gitattributes` marks `export-ignore`. Left out are the developer pages (`DEVELOPMENT*.md`),
 `tests/`, `docs/viewer.png`, `docs/class-outfits/` and the developers' tools `dsloader/questdraft.py`
-and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s), which stay in the repository and are linked from the manual at
-the release's tag (and from the Markdown pages at `obsidian-edition`), and git's own `.gitattributes` and
-`.gitignore`. It holds the player's pages, the manual (whose `changes.html` is the zip's copy of
-the patch notes), the Loader, `dos/`, `layouts/`, `docs/` and the .bat files. The top-level
+and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s).
+These stay in the repository and are linked from the manual at the release's tag (and from the
+Markdown pages at `obsidian-edition`). Also left out are git's own `.gitattributes` and `.gitignore`,
+`grey-isles/` (the writing style guide and any staged map), and the notes and trial script beside the layouts
+(`areas/sl/README.md`, `areas/sl/DRAJ.md`, `areas/sl/trial.py`). It holds the Isles' twelve layouts and Draj's eight in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
+`layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
 
 Before it:
@@ -375,12 +404,7 @@ Before it:
    guide](../playtest/PLAYTESTING.md)).
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
-   log](../playtest/logs/2026-11-29-release-pictures.md) is an example). Still to retake for the next
-   release: `docs/bonescale.png` (the inventory without the lantern square below the waist,
-   `lightslot.POSITION`, and the half-giant painting's holes that #733 filled);
-   `docs/default-party-gerakis.png`'s Characters cards (the paintings before #733; `docs/dicelog.png` was retaken 2026-12-16);
-   `docs/backstab-see-through.gif` and the fountain fight's pictures (`combat-log.png`, `combat-log-live.gif`,
-   `combat-log-expanded.png`, `hit-chance-hover.png`): the old Thief hoods, before #752.
+   log](../playtest/logs/2026-11-29-release-pictures.md) is an example).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.
@@ -392,21 +416,21 @@ Before it:
    the section labels New, Changed, Fixed, Docs and Dev. Point the release's link in the list of
    releases at the top of the CHANGELOG to the new heading's anchor (`#pull-request-N-merged-DATE`;
    `test_doclinks` fails otherwise).
-7. Merge to `main`, then push the tag `v<version>`, or run the workflow by hand (Actions → Release
-   → Run workflow), which makes the tag.
+7. Merge to `main`, then push the tag `v<version>`, or run the workflow by hand on `main` (Actions → Release
+   → Run workflow; on another branch it does nothing), which makes the tag.
 
-**The changelog's archive.** `CHANGELOG.md` keeps the unreleased work and the newest releases; an older
+**The changelog's archive.** `CHANGELOG.md` keeps the unreleased work and the newest releases. An older
 release's sections go to `CHANGELOG-archive.md` whole, their headings (and so their anchors) unchanged:
-2.17.1 and older are there. When moving more, point the release list's links at
-`CHANGELOG-archive.md#...`, change the line in each file's first paragraph that says where the split
-is, and run `test_doclinks` (it reads both files).
+2.20.0 and older are there. When moving more, point the release list's links at
+`CHANGELOG-archive.md#...` and change the line in each file's first paragraph that says where the split
+is. Then run `test_doclinks` (it reads both files).
 
 The zip's pages link to what stays outside it (the root's patch notes, CHANGELOG and release
 notes, these pages) by their GitHub address.
 
 ## From a command prompt
 
-What the `.bat` files do, from a command prompt (`dsloader` is the program's internal name):
+What the `.bat` files do, from a command prompt in `obsidian-edition/` (`dsloader` is the program's internal name):
 
 ```
 python -m dsloader launch                        # the game with the dice log, and the Loader's window
@@ -424,7 +448,7 @@ python -m dsloader processes                     # is DOSBox found?
 After `launch` or `play`, `--window-scale 1` to `4`, `--fullscreen` or `--windowed` choose the
 game's window as **Game window** does, for either game (with `--ravager` too), and `--recompiled PROGRAM` runs Dark Sun Recompiled for that start whatever engine is chosen, and
 remembers it for later starts with no engine chosen on the Options tab (`--dosbox` sets it aside: [which
-engine starts](README.md#which-engine-starts)).
+engine starts](ENGINES.md#which-engine-starts)).
 `--game-dir` names the game's folder (for `launch`, `play` and `checks`; remembered by `launch` and
 `play`). A folder that isn't the game is refused with a message, never replaced by the remembered one. `dicelog --all` also shows the rolls the log can't label (as **Show unlabelled rolls**), and
 `dicelog --raw` records every `rand()` call, not just rolls. If more than one DOSBox is running,
@@ -434,7 +458,7 @@ are in [Command-line mapping tools](DEVELOPMENT-INTERNALS.md#command-line-mappin
 
 ## Module map
 
-The Loader is the `dsloader/` package. Its modules fall into nine groups, each with a table of its own in
+The Loader is the `dsloader/` package. Its modules fall into ten groups, each with a table of its own in
 [the module map](DEVELOPMENT-MODULES.md): each module's first docstring line and the section that explains it.
 
 - Core: starting the game, DSCLOG's side, memory
@@ -445,6 +469,7 @@ The Loader is the `dsloader/` package. Its modules fall into nine groups, each w
 - Graphics and sound
 - UI: controls and the Loader's window
 - Wake of the Ravager: the sequel's side
+- The area editor and the Grey Isles
 - Docs generation
 
 Every module opens with a docstring saying what it does. A new module gets a row there, in its group.
@@ -455,13 +480,14 @@ Every module opens with a docstring saying what it does. A new module gets a row
 
 1. In `dsloader/gamepatch.py`, a `Patch(name, offset, original, replacement)` in `PATCHES`: the
    DSUN.EXE file offset, the bytes there, and an `INT` the same length (`_interrupt(VEC_X, n)`,
-   NOPs after it), or, with every vector taken, a site of the shared one (`_site(X_SITE, n)`: the
-   `INT`, the site's number, NOPs). Keep the game's far calls and their relocations where they are.
+   NOPs after it), or, as every new one since the vectors ran out, a site of the shared one (`_site(X_SITE, n)`: the
+   `INT`, the site's number, NOPs). Keep the game's far calls and their relocations where they are:
+   `gamepatch.patched` refuses a patch over a word DOS relocates or one the overlay manager fixes up.
 2. In `dos/dsclog.asm`: a new vector's handler in `ALL_VECTORS` (`vector VEC_X, probe_x`), or a
    site's routine in `site_tab` (`site X_SITE, x_site`, in number order: the build fails
    otherwise), with the number as an `equ` beside the Python constant of the same name. A new
-   site takes the next number (`NS_IMAGE + 149` and on); the numbers from `gamepatch.LIGHT_SITE`
-   (244) up are the lantern square's, which `RL_SITES` sends past the table, and the build fails if
+   site takes the next number (`NS_IMAGE + 160` and on). The numbers from `gamepatch.LIGHT_SITE`
+   (244) up are the lantern square's, which `RL_SITES` sends past the table; the build fails if
    the table reaches them. Say in the
    routine's comment what it replaces, at which address, and what it keeps. Code in overlays that
    can move needs its way back in a frame the overlay manager fixes up (`OVR_BACK`). The INT turns
@@ -490,7 +516,7 @@ table](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags), and `tests/test_flagran
 (or `_ranges`); `test_audit_flags` finds it by itself.
 
 **A header field** (shared by DSCLOG and the Loader): add it at the end of `hdr:` in
-`dos/dsclog.asm` with its offset in the comment (the next is `+1904`, after `FIRE_SUNS` at `+1903`), so
+`dos/dsclog.asm` with its offset in the comment (the next is `+1906`, after `CASTS_OFF` at `+1904`), so
 the others never move; name it `TSR_*` in the module that reads it (`test_header_offsets` checks both:
 the field at the offset its comment says, the constant a field's offset). If both sides must change
 together, take the signature up (`sig` in `dsclog.asm` and `HDR_SIG` in `dicelog.py`). See
@@ -535,8 +561,8 @@ its own:
   items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures). What
   the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is
   in the playtest guide's [Wake of the Ravager recipes](../playtest/RESEARCH-RAVAGER.md) and the three
-  pages it lists; what the sequel still lacks is on the player's [gap
-  list](RAVAGER.md#not-in-the-sequel-yet).
+  pages it lists; what the sequel has only in part, and why, is on the
+  player's page ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
 
 What was checked in the game, and how, is in the [playtest logs](../playtest/logs);
 the pages link the log where one was kept ("Verified: log").
@@ -544,7 +570,7 @@ the pages link the log where one was kept ("Verified: log").
 ## Unverified
 
 Read from the game's code and held by unit tests, but not yet seen in play (checked against the
-playtest logs and HISTORY, 2026-11-17):
+playtest logs and HISTORY, 2026-12-25):
 
 - The script repairs past the slave pens taken from OpenDS's darkfix: Darkhold's triggers, the Lava
   Rifts ranger, Linara ([script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs)).
@@ -557,7 +583,6 @@ playtest logs and HISTORY, 2026-11-17):
   pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)): a known race, not seen.
 - An item deleted at 67401h (675B4h) when a new class can't use a piece and the pack is full ([the
   item watch](DEVELOPMENT-INTERNALS.md#the-item-watch)).
-- A weapon breaking in a fight: the check's rolls are logged, but none has broken in testing.
 - The arena's 1000th trip ([the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout)): as
   its script reads; the 5000th was played with the count set in memory.
 
@@ -589,7 +614,9 @@ What these pages owe to others:
   author shared a test build with daaki85, 2026-12-14): the list of the original's quirks it reproduces on
   purpose gave the lead for [dwarves' and halflings' saves](GAME-BUGS.md#saving-throws) (its
   `DwarfSaveBonusByGroup`; read again in both games' code, none of its code used), and it found the shop's
-  stack price bug ([OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)), and its author worked out the GFF files' free list and header on our saves (`dsloader/gff.py`).
+  stack price bug ([OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)), and its author worked out the GFF files' free list and header on our saves (`dsloader/gff.py`). The
+  author's Preserver Decomp, which matches the games' routines one by one, found [three limits in the games'
+  code](DEVELOPMENT-CONTENT.md#three-limits-in-the-games-code) (none of its code used).
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
 - **[dsun_music](https://github.com/JohnGlassmyer/dsun_music)**, John Glassmyer's tools for the games' files

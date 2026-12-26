@@ -33,7 +33,7 @@ How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obs
 The weapon window shows the weapon specs a character can choose, six to a row, in this order: long sword, club, dagger, short sword, mace,
 axe; great axe, pick, quarterstaff, polearm, gythka, cahulaks; chatkcha, bow, sling, staff sling,
 two-handed sword, lotulis; double spear, trikal, javelin, darts. The last six are Wake of the
-Ravager's kinds, which the mod brings into Shattered Lands ([new items](FEATURES.md#new-items)):
+Ravager's kinds (the sequel's), which the mod brings into Shattered Lands ([new items](FEATURES.md#new-items)):
 the double spear and the trikal are for gladiators only, as in the sequel (hidden for a fighter or
 ranger). The net is no weapon spec in either game, as it does no damage: Shattered Lands has none, and Wake of the
 Ravager's counts as no kind (below). The lotulis, double spear and
@@ -150,7 +150,7 @@ A fighter's grand mastery (9th level, its chosen weapon spec) makes the weapon's
 next greater die size, against every target, as Player's Option: Combat & Tactics has it: d2,
 d3, d4, d6, d8, d10, d12, d20, each die of the weapon (a gythka's 2d4 2d6). Against a large
 target the step is made on the weapon's large dice ([creature size](FEATURES.md#creature-size)). The table gives each weapon spec's plain weapon's
-dice (the game's own, or the Loader's for the kinds the game has none of); a weapon's plus, a
+dice (the game's own, or the mod's for the kinds the game has none of); a weapon's plus, a
 weak material's penalty, STR and mastery's +3 damage add as ever.
 
 | Weapon spec | Man-sized or smaller | Large | Grand mastery, man-sized or smaller | Grand mastery, large |
@@ -261,7 +261,7 @@ warrior's THAC0, pictured with [the kit](KITS.md#swashbuckler); as CHOOSE A SPEL
 picked; off the slots the title comes back. The picks left are beside **EXIT** (which asks, as for
 powers, whether to leave with picks unmade: they're offered again at the next level).
 
-![The weapon window of a fighter (left) and of a fighter/air cleric (right): only the weapon specs each can choose, the pointer on the bow's, lit, and SPECIALIZE IN / BOW under them](docs/weapon-picker-options.png)
+![The weapon window of a fighter (left) and of a fighter/air cleric (right): only the weapon specs each can choose, the pointer on the bow's, lit, and SPECIALIZE IN / BOW under them, and the number of picks left beside EXIT](docs/weapon-picker-options.png)
 
 ## Changing class
 
@@ -278,11 +278,11 @@ sleeps and wakes with the kit ([Changing class](KITS.md#changing-class)).
 ## Where it shows
 
 The **Effects** screen lists the selected character's weapon specs under its effects
-("SPECIALIZED IN", "MASTER OF", "GRAND MASTER OF", "EXPERT IN"); View Character's DAM line and the
+("SPECIALIZED IN", "MASTER OF", "GRAND MASTER OF", "EXPERT IN"). View Character's DAM line and the
 inventory screen's weapon lines count it (a staff sling specialist's `1.5x1D3+2`, its stinkpots'
-1d3); the Characters tab lists them (**Weapons: long sword (grand mastery)**) and gives the attacks
+1d3). The Characters tab lists them (**Weapons: long sword (grand mastery)**) and gives the attacks
 a round with each weapon ready, a missile weapon's its own (**Attacks: 3/2 a round with Long Sword,
-1 with Axe, 3 with Bow**); and the dice log names it on each attack (`+1 specialized`, `+3 grand
+1 with Axe, 2 with Bow**). The dice log names it on each attack (`+1 specialized`, `+3 grand
 mastery`, `(d10 for d8: grand mastery)`; against a large target `(1d20 for 1d8: a large target,
 grand mastery)`). Both lists end with a ranger's bow, which every ranger but a Seeker is an expert
 with, chosen or not; and View Character, as the game has it, gives a character's melee rate
@@ -301,8 +301,8 @@ Justifier's, a Myrmidon's second kind).
 **A new character made in the sequel** picks its weapon specs as in Shattered Lands. After DONE (and
 its first spells and psionic powers), a fighter, gladiator or ranger (or a Battle Mage, Crusader, Mind
 Warrior or Swashbuckler) gets the weapon window, in the sequel's own colours and with its own weapons'
-pictures, and picks what it is due. The sequel's new characters start at 6th to 8th level, so a
-gladiator picks three. At creation, **EXIT fills the picks left** with the defaults (the kit's weapon
+pictures, and picks what it is due. The sequel's new characters start at 6th or 7th level (a
+gladiator at 7th), so a gladiator picks three. At creation, **EXIT fills the picks left** with the defaults (the kit's weapon
 first), and EDIT asks only for picks still due.
 
 **At a level up**, the same window asks for the picks the level brings, as in Shattered Lands (a

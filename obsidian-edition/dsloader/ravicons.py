@@ -44,12 +44,14 @@ import os
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
-from . import gff, icons, ravshine
+from . import art, gff, icons, ravshine, sprites
 
 SKIP = "item_icons"
 DRAWN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ravager-item-icons.txt")
 LONGER = "longer"  # (Swap.source: the sequel's own picture, its blade longer: sequelicons.SHAPES' great sword)
 OWN = "own"  # (Swap.source: the sequel's own picture as it stands, its head and what it cycles in the run: own())
+BAGS = (816, 3785, 3786)  # (SWAPS' bags: two pictures each, open and shut in the sequel, shut and open in SL)
+OPEN = "open "  # (sources(): a bag's second picture, by OPEN + its number)
 SHINE_LEAST, SHINE_SHADES, SHINE_PIXELS = 3, 3, 4
 FIRE, WATER, GREEN, VIOLET, BLUE = ravshine.FIRE, ravshine.WATER, ravshine.GREEN, ravshine.VIOLET, ravshine.BLUE
 
@@ -74,7 +76,7 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2242, "Axe (obsidian)", "mod:Obsidian Axe"),
     Swap(2296, "Club", 2158),
     Swap(2307, "Bow", 2121),
-    Swap(919, "Pick", 2396),
+    Swap(919, "Pick", 1494),  # (the Hot Springs' whole pick: 2396, once here, is the game's Broken Weapon, in two pieces)
     Swap(2033, "El's Drinker", 2134, FIRE),
     Swap(2041, "Flameblade (the spell's)", 2370, FIRE),  # (both burning whole, as Shattered Lands')
     Swap(2244, "Shillelagh (the spell's)", 2371, FIRE),
@@ -223,7 +225,25 @@ def sources(sl_objects: gff.Chunks) -> Dict[Source, icons.Rows]:
         number = mod.get(s.source[4:]) if isinstance(s.source, str) else s.source
         if ("BMP ", number) in sl_objects:
             out[s.source] = icons.decode(sl_objects[("BMP ", number)])
+            if s.picture in BAGS:
+                out[f"{OPEN}{number}"] = art.decode_frame(sl_objects[("BMP ", number)], 1)[2]
     return out
+
+
+def bag(objects: gff.Chunks, picture: int, frames: Sequence[icons.Rows]) -> gff.Chunks:
+    """The sequel's bag PICTURE as Shattered Lands' FRAMES (shut, open), and its script to go with them: the
+    sequel's names its own open one 0 and its shut one, which lies on the ground, 1. Each stands where the
+    game's stood. Nothing if OBJECTS has another script or picture there."""
+    from . import sequelicons
+    chunk, script = objects[("BMP ", picture)], bytearray(objects.get(("SCMD", picture), b""))
+    if struct.unpack_from("<H", chunk, 4)[0] != 2 or len(script) != 88 or (script[72], script[80]) != (1, 0):
+        return {}
+    for at in (72, 80):
+        old, new = sequelicons.decode(chunk, script[at]), frames[1 - script[at]]
+        script[at] = 1 - script[at]
+        script[at + 5] += (len(new[0]) - len(old[0])) // 2
+        script[at + 6] += len(new) - len(old)
+    return {("BMP ", picture): sprites.encode_frames(frames), ("SCMD", picture): bytes(script)}
 
 
 def chunks(objects: gff.Chunks, sl_pictures: Optional[Dict[Source, icons.Rows]] = None, sl_palette=None,
@@ -249,6 +269,10 @@ def chunks(objects: gff.Chunks, sl_pictures: Optional[Dict[Source, icons.Rows]] 
             continue
         if s.source == LONGER:
             rows = sequelicons.SHAPES["great sword"](sequelicons.decode(objects[("BMP ", s.picture)]))
+        elif s.picture in BAGS and f"{OPEN}{s.source}" in sl_pictures:
+            out.update(bag(objects, s.picture, [in_sequel(sl_pictures[key], sl_palette, stable)
+                                                for key in (s.source, f"{OPEN}{s.source}")]))
+            continue
         elif s.source in sl_pictures:
             rows = in_sequel(sl_pictures[s.source], sl_palette, stable, s.run)
         else:
@@ -262,7 +286,7 @@ def chunks(objects: gff.Chunks, sl_pictures: Optional[Dict[Source, icons.Rows]] 
 def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> gff.Chunks:
     """chunks() from the Shattered Lands in SL_DIR (None: the redraws and the OWN ones only) and the sequel in
     SEQUEL_DIR (its RESOURCE.GFF and region palettes, as ravgear's)."""
-    from . import art, ravager, ravitems
+    from . import ravager, ravitems
     from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
     def read(path):
@@ -282,7 +306,7 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
 def own_palette(sequel_dir: str):
     """The sequel's own colours (SEQUEL_DIR's RESOURCE.GFF, PAL 1000) for chunks()' OWN pictures; None if they
     can't be read."""
-    from . import art, ravager
+    from . import ravager
     from .files import find_file
     try:
         with open(find_file(sequel_dir, ravager.RESOURCE_FILE) or "", "rb") as f:

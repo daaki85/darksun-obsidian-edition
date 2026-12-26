@@ -1,5 +1,11 @@
 # Class outfits on the map
 
+> **Note, 21 December 2026.** These boards are the outfits' design reviews of 22 to 29 November 2026.
+> The outfits have changed since: the Thieves' hoods and the women Fighters' caps, the inventory
+> paintings, weapons and wooden shields in hand, the bare skin, and the Druids' cape, which is short on these
+> boards and long since 22 December 2026. For the outfits as the Loader draws
+> them now, see [Outfits and portraits](../../OUTFITS.md).
+
 The Loader draws class outfits ([What the party wears](../../FEATURES.md#what-the-party-wears), always on) on humans, dwarves, elves, half-elves, half-giants, halflings and the Mul. Humans wear the outfit for their active class. The loader selects from twelve dwarf builds, thirty-seven elf builds and forty-eight half-elf builds using all of the character’s class slots. Both half-giants have ten outfits each, both halflings have 21 each, and the male Mul has 18. The galleries below show the base colors with equipment slots empty.
 
 [Female human](#female-human) · [Male human](#male-human) · [Female dwarf](#female-dwarf) · [Male dwarf](#male-dwarf) · [Elf outfits](#elf-outfits) · [Half-elf outfit galleries](half-elves.md) · [Half-giant art study](half-giants.md) · [Halfling art study](halflings.md) · [Mul art study](muls.md) · [Thri-kreen · original figure](thri-kreen.md) · [Equipment](#equipment)
@@ -18,7 +24,7 @@ Compare the borrowed Thief hoods and Fighter shoulder guards across five races a
 
 ## Inventory portraits
 
-In Shattered Lands and Wake of the Ravager, every race's inventory figure wears the selected character's classes. The two humans show their active class in eight outfits. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for each class and multiclass a character of that race can take, 270 in all, and the thri-kreen has one painting for all its builds. A figure the Loader finds no painting for, or a game with figures of other sizes, keeps the retail picture. Individual equipped items appear in the surrounding slots. On the creation screen, in both games, the full-length picture at the top left is the same painting for the classes being picked, and the small figure beside it is a class preview built from the walking sprite. The small figures in the party column beside the portrait are each member's own map figure, standing, so they show the class outfit and what is worn on every race that has one. The full-length redraws here serve the inventory and the creation screen.
+In Shattered Lands and Wake of the Ravager, every race's inventory figure wears the selected character's classes. The two humans show their active class in eight outfits. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for each class and multiclass a character of that race can take (274 in all, and one more for the ready-made Cilla), and the thri-kreen has one painting for all its builds. A figure the Loader finds no painting for, or a game with figures of other sizes, keeps the retail picture. Individual equipped items appear in the surrounding slots. On the creation screen, in both games, the full-length picture at the top left is the same painting for the classes being picked, and the small figure beside it is a class preview built from the walking sprite. The small figures in the party column beside the portrait are each member's own map figure, standing, so they show the class outfit and what is worn on every race that has one. The full-length redraws here serve the inventory and the creation screen.
 
 ### Human inventory fittings
 
@@ -35,9 +41,9 @@ A class can also be painted as one whole figure at native size (48×95 for the m
 - It takes the whole figure, head and all: no stock face is kept.
 - It keeps every pixel that matches the stock.
 - It cuts back to the parchment wherever the picture leaves stock bare.
-- It moves every colour into the palette entries that no area changes (16–79 and 128–222, without 19 and 21).
+- It moves every colour into the palette entries that no area changes (16–79 and 128–222, without 19, 21 and 29).
 
-The inventory is drawn in the current area's palette. Entries 80–127 and 223–248 change from area to area, so a kilt painted tan in them shows grey-green in the slave pens. `python -m dsloader.inventoryart steady GAME_DIR` moves every layer that is already in the zip into the fixed colours.
+The inventory is drawn in the current area's palette. Entries 19, 21, 29, 80–127 and 223–239 change from area to area, so a kilt painted tan in them shows grey-green in the slave pens. `python -m dsloader.inventoryart steady GAME_DIR` moves every layer that is already in the zip into the fixed colours.
 
 ## Dwarf outfits
 
@@ -85,7 +91,7 @@ Each tile shows the female elf on the left and the male on the right, enlarged a
 
 ## Equipment
 
-[Watch the weapon grips, shield and bow on all 14 party figures](weapon-motion.md) · [Compare the hip fit through front, rear and profile walks](hip-walk.md)
+[Watch the weapon grips, shield and bow on all 14 party figures](weapon-motion.md) · [The cloak in profile, and how weapons once hung at the hip](hip-walk.md)
 
 [Compare rear cloak fittings on the half-giant and Mul](fitted-cloak-rear.gif) · [Watch Warden’s Plate on the chest, arms and legs separately](fitted-armor-slots.gif) · [Inspect plate on the clerical robes and the half-giant’s hem](plate-fit.md)
 

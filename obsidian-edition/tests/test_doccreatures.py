@@ -13,9 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # a person's row (with its race) and a monster's (its race the figure's name's last word); a name
 # may have where it is met in brackets after it (doccreatures.NOTES)
 PERSON = re.compile(r"^\| !\[\]\(docs/creatures/([a-z0-9-]+)\.png\) \| ([^|]+?) \| ([a-z -]+) \| ([TSMLHG])( \?)? "
-                    r"\| (yes|no: [^|]+?) \|$")
+                    r"\| (yes|no: [^|]+?) \| ([^|]+?) \|$")
 MONSTER = re.compile(r"^\| !\[\]\(docs/creatures/([a-z0-9-]+)\.png\) \| ([^|]+?) \| ([TSMLHG])( \?)? "
-                     r"\| (yes|no: [^|]+?) \|$")
+                     r"\| (yes|no: [^|]+?) \| ([^|]+?) \|$")
 
 
 RAVAGER = "## Wake of the Ravager"
@@ -31,7 +31,7 @@ def page(sequel: bool = False):
 
 # the sequel's rows: its figure (or "no figure"), name, race (people), size, the tangle column, how it's drawn
 RAV_ROW = re.compile(r"^\| (?:!\[\]\(docs/creatures/ravager/([a-z0-9-]+)\.png\)|no figure) \| ([^|]+?) \| (?:([a-z -]+) \| )?"
-                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|no figure) \|$")
+                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|no figure) \| [^|]+? \|$")
 
 
 def rav_rows():
@@ -99,6 +99,21 @@ class CreaturesTableTests(unittest.TestCase):
         self.assertFalse({name for _, name, _, _, _ in rows()} & doccreatures.PARTY)
 
 
+class PlaceTests(unittest.TestCase):
+    """The Grey Isles' and Draj's parts of the page (doccreatures.place_table)."""
+
+    def test_rows_and_figures(self):
+        lines = page()
+        self.assertEqual(set(doccreatures.PLACES), {line[3:] for line in lines if line.startswith("## ")} - {"Shattered Lands"})
+        for place in doccreatures.PLACES.values():
+            figures = [m[1] for m in (re.match(rf"^\| !\[\]\(docs/creatures/{place.folder}([a-z0-9-]+)\.png\) \| ", line)
+                                      for line in lines) if m]
+            self.assertGreater(len(figures), 30)
+            self.assertEqual(len(set(figures)), len(figures))
+            folder = os.path.join(ROOT, "docs", "creatures", place.folder)
+            self.assertEqual({f[:-4] for f in os.listdir(folder)}, set(figures))  # (none missing, none unused)
+
+
 class RavagerCreaturesTests(unittest.TestCase):
     """The sequel's part of the page (doccreatures.write_ravager)."""
 
@@ -132,7 +147,7 @@ class RavagerCreaturesTests(unittest.TestCase):
                 self.assertEqual(answer, "no: too big", name)
             else:
                 self.assertEqual(answer, "no: can't be tangled" if name in cahulaks.UNTANGLED else "yes", name)
-        self.assertLessEqual(set(sizes.RAV_NAMES), names)  # (no slip of a name in the sequel's table)
+        self.assertLessEqual(set(sizes.RAV_NAMES) - {"Feyr"}, names)  # (no slip of a name in the table; tyrfeyrs' own)
 
     def test_redrawn_marked(self):
         """The redrawn figures are marked so, and most of the sequel's figures are; the Tarrasque has its fight's

@@ -77,7 +77,9 @@ def decode_frame(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Opti
         pos += 1
         while True:
             x, flags, _, length = struct.unpack_from("<BBBB", chunk, pos)
+            x |= (flags & 1) << 8  # (a run past column 255, in a full-screen picture)
             pos += 4
+            x |= (flags & 1) << 8  # (a run right of x 255)
             end, row = pos + length, []
             while pos < end:
                 c = chunk[pos]
@@ -198,6 +200,8 @@ def decode_packed(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Opt
     if chunk[pos:pos + len(PLANAR)] != PLANAR:
         raise ValueError("not the packed form")
     bits = chunk[pos + len(PLANAR)]
+    if bits == 0:
+        return width, height, [[None] * width for _ in range(height)]
     pos += len(PLANAR) + 1
     palette = chunk[pos:pos + (1 << bits)]
     pos += 1 << bits
@@ -322,6 +326,9 @@ class GameArt:
             self.portraits.setdefault(kalzith.PORTRAIT, face)
         from . import celgor  # (and Celgor's)
         self.portraits.setdefault(celgor.FACE, celgor.face_chunk())
+        from . import isles  # (and those of the people on our own maps)
+        for name in isles.FACES:
+            self.portraits.setdefault(isles.face_number(name), isles.chunk(f"sl/{name}/talk.chunk", False))
         palette = chunks.get(("PAL ", PORTRAIT_PALETTE))
         if palette and len(palette) >= 768:
             self.colours = palette_colours(palette)

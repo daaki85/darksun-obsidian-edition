@@ -83,9 +83,16 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   GAME then a map click walks the caster instead. A caster hit before its turn can also fail to
   cast with its icons plain: try again the next round. Archers doing it turn after turn:
   [paralyze them](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight).
+- **Spell weapons (Shillelagh, Flame Blade, Spiritual Hammer)** need an empty hand: in Shattered
+  Lands the hands are item slots 3 and 10 (`itemedit.py 2 3 slot=22`, `2 10 slot=23`); in the sequel a
+  readied chatkcha or bow in slot 2 also stops the cast ("Failed, missile weapon in hand"): move it to
+  the pack on the inventory screen (U, then VIEW INVENTORY; `ravitems.py --unhand` leaves it readied).
+  The spell's weapon then sits in slot 2 and can't be moved while it lasts. The sequel's USE screen
+  names a spell in its bottom bar while the pointer rests on its icon (`ravclick.py X Y none`). A foe
+  made undead for a test: its sheet's race 9 (`ravfoeset.py N race=9`; SL's `setmem`). See
+  [logs/2026-12-20-body-weaponry.md](logs/2026-12-20-body-weaponry.md).
 - **Cancelling an aim**: a right-click while aiming cancels, and passes the turn. **Escape
-  while aiming** cancels the aim but opens EXIT GAME? (CANCEL 125,116), and that CANCEL leaves the
-  aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer
+  while aiming** opens the game menu, and closing that leaves the aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer
   stays up for its next target after a cast.
 - **A spell outside the caster's spheres is cast at level 0** (logs/2026-11-08-touch-level-and-hd.md):
   the USE screen lets it be cast, but its time and damage count only classes sharing a sphere with
@@ -168,10 +175,18 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   A failed power check costs 2 PSP and logs "psionic power check fails"; try again. In a fight U on
   the member's turn opens the PSIONIC page; icons in power order; Adrenalin Control and Cell
   Adjustment then take a portrait.
+- **A power in a fight that isn't on the first discipline** (Psychic Crush, logs/2026-12-20-body-weaponry.md):
+  `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22), then on the member's turn U
+  and the discipline button (197,171): the USE screen opens on the first discipline (Metabolic) every
+  time, so click it again before each cast and hover the icon to check its name.
+- **Dust Cloud and Wall of Fog block only under their pieces**: the squares under each copy of the
+  cloud's picture get bit 80h on the live walk map (DS:0556h); a line of sight crossing one is refused
+  ("no line of sight"), one through a gap between them is not. To test a spell or shot without the
+  cloud, clear those bits in memory (squares that read exactly 80h, or E0h with a figure on them).
 - **Spell arrows** (a Spellarcher): the USE screen on it shows, under its spells, a button for each
   touch spell it knows (Chill light blue, Shocking blue: 157,147 and 176,147 with those two; no
   Burning Hands button); a slow press makes one arrow ("makes one of the shocking arrows in the
-  pack (1 of 24 now)") and **closes the screen** (an Escape after it opens EXIT: SAVE GAME?). With
+  pack (1 of 24 now)") and **closes the screen** (an Escape after it opens the game menu). With
   wooden arrows in the quiver the new stack goes to the pack: swap them in the inventory (quiver
   66,26, a backpack cell). **In the sequel** the same buttons and places ([spell arrows made in
   the sequel](RESEARCH-RAVAGER-RECORDS.md): the party to ADD again at every start, the way out to a fight, the quiver).
@@ -195,8 +210,53 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   play](logs/2026-12-04-psionic-defence-modes.md)). Wake of the Ravager's side, and aiming a spell in
   its fights: [its spells](RESEARCH-RAVAGER.md#its-spells).
 
+### A whole fight with spells
+
+Computer Control never casts, so a fight it plays says how hard that fight is for weapons alone
+([Draj's plays](logs/2026-12-23-draj-side-by-side.md)). `castfight.py 900 PLAN` plays one with spells: each caster casts by a plan
+file, one spell a turn, and Computer Control does the rest.
+
+```
+1 strongman Hold Person
+1 area48 Flame Strike
+1 named:Moon,Maxt Flame Strike
+2 near Magic Missile
+3 m3 Stoneskin
+```
+
+- **Once for a game folder**, teach it the pages: the USE screen open on a caster's first page, then `castfight.py learn Wizard 1 2 3 5`
+  (the levels as the LEVEL button steps through them), and the same with `Priest`.
+- **The armour off first**: a wizard in armour can't cast, and a helm counts as armour. The screen still says 5 spells left and
+  the icons are plain, but no cast comes.
+- **Protection before the talk that starts the fight** (Stoneskin on the casters, Haste). Without it archers and swordsmen
+  hit the casters before nearly every turn, and a caster hit before its turn has every icon crossed out. The same party lost
+  to Maxtlixoco without protection and beat him with it.
+- **Enemy casters first, with spells that do damage** (2026-12-24, [log](logs/2026-12-24-playthrough-draj.md)): the priests' Insect
+  Plague hurts everybody in it each turn, so no caster in it casts again. Hold spells at Maxtlixoco fail 80 times in 100. Flame Strike,
+  Cone of Cold and Fireball at the priests in the first two rounds won the fight that Hold spells had lost.
+- **Out of a Blade Barrier, and wait**: nobody inside or outside it sees the other, so no spell is aimed through it, and it hurts its own
+  caster too. A summoned creature some squares outside draws him out into the open.
+- **A fight can end and begin again at round 1** while clouds hide the sides from each other: the game's own way, nothing is lost by it.
+- **"No slot gone yet"** isn't a miss: Hold Person takes its slot when the last target is chosen. The dice log has the saves.
+- **A Lightning Bolt runs on past its target**: it hit the party's own gladiator twice, and Cermak too. Aim along a line with no friend on it.
+- **Escape** on the bare map opens the game menu. Leave the USE screen by RETURN TO GAME (266,171), an aim by a right-click. The
+  right-click also passes the turn.
+- **Computer Control does nothing while an item or an aim is on the pointer** (DS:11B8h 3 or 5): put it back, and it goes on. The eye and
+  the sword stopped it too until 2026-12-24; the helpers put the walk arrow back now.
+
 ### Rests for a test
 
+- **Press the ring's stones, not its middle** (2026-12-24, [log](logs/2026-12-24-draj-rest-and-drain.md)): over the hole the
+  eye is red and the press does nothing. Any ring: `pointer.py look`, a slow press (button down 0.15 s) on the stones, about
+  2 s after a teleport, once the view stands still; then the ring's menu (since 2026-12-24): **1** rests ("THE PARTY RESTS"
+  and 8 hours on `gameclock.py`), 2 waits until dusk, 3 until dawn, 4 asks for the hours, 5 leaves. `ringrest.sh` and
+  `resthere.sh` press 1 themselves, `RING=2` another. An inn's paid room in the sequel rests at once.
+- **Hours without a rest**: a jump between two neighbours on the map takes the way's hours (`startat.py 38 40 40`, then
+  `startat.py 10 40 40`: 2 hours; [travel time](../obsidian-edition/PLAYING-WITH-THE-MOD.md#travel-and-waiting)). **A test that needs the clock to stand goes by way of an
+  area that is no neighbour**, or with the switch `travel_time` off. The rule reaches the helper from the dice log: with no dice log
+  attached no trip takes any time ([log](logs/2026-12-24-travel-time.md)).
+- **A free ring in Wake of the Ravager**: `startat.py --rav 51 8 63`, the ring at the leader's feet. Press 6 (the leader alone)
+  and step three squares up, or the click falls on a member.
 - `pens-fire-count4`, `ringrest.sh`; each rest test from a fresh load (two rests bring Kurzak's
   call, and his patience runs out). `setmem.py` sets HP (negative too, with status 3 for Out Cold),
   PSP, a power known (`power=1:13`, K'ratchek's Cell Adjustment) and DSCLOG's rules; K'ratchek (a

@@ -1,17 +1,17 @@
 """The creatures' table (CREATURES.md): every creature the game defines (its objects' records, RDFF,
 with a creature record and a sheet: monsters.RDFF_SIZES), one row a name and race, the default party
 left out, each with its figure as the game draws it standing (the object's picture, OJFF +0Ch: its
-first frame) and whether the cahulaks can tangle it (cahulaks.why_not). `python -m
-dsloader.doccreatures GAME_FOLDER` writes docs/creatures/*.png (twice their size, the rest
+first frame), whether the cahulaks can tangle it (cahulaks.why_not) and what it carries (doccarried).
+`python -m dsloader.doccreatures GAME_FOLDER [WOTR_FOLDER]` writes docs/creatures/*.png (twice their size, the rest
 transparent, as docicons' items) and CREATURES.md, from the game's SEGOBJEX.GFF and palette."""
 
 import os
 import re
 import struct
 import sys
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
-from . import art, cahulaks, docicons, game, gff, monsters, sizes
+from . import art, cahulaks, doccarried, docicons, game, gff, monsters, sizes
 
 PICTURE = 0x0C          # an object's picture (OJFF +0Ch, as sprites.OJFF_PICTURE)
 PARTY = frozenset(("Gerakis", "Cermak", "Cilla", "K'ratchek"))  # (the default party: not foes)
@@ -48,7 +48,11 @@ def creatures(chunks) -> List[Creature]:
         if not name or name in PARTY or (name, race) in seen or rows_of(chunks, obj) is None:
             continue
         seen[(name, race)] = Creature(obj, name, race)
-    return sorted(seen.values(), key=lambda c: (not 1 <= c.race <= 8, c.name.lower(), c.race))
+    return _sorted(seen.values())
+
+
+def _sorted(rows: Iterable[Creature]) -> List[Creature]:
+    return sorted(rows, key=lambda c: (not is_person(c), c.name.lower(), c.race))
 
 
 def _first(chunks, number: int) -> Optional[List[List[Optional[int]]]]:
@@ -78,9 +82,13 @@ def rows_of(chunks, obj: int, name: str = "") -> Optional[List[List[Optional[int
     return walking
 
 
+def is_person(c: Creature) -> bool:
+    return 1 <= c.race <= 8 and not sizes.borrowed(c.name, c.race)
+
+
 def slug(c: Creature) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", c.name.lower().replace("'", "")).strip("-")
-    return f"{base}-{RACES.get(c.race, 'monster').replace(' ', '-')}"
+    return f"{base}-{(RACES.get(c.race, 'monster') if not sizes.borrowed(c.name, c.race) else 'monster').replace(' ', '-')}"
 
 
 def race_name(race: int) -> str:
@@ -90,13 +98,13 @@ def race_name(race: int) -> str:
 def size_text(c: Creature) -> str:
     """The size's letter (the intro gives their words), and " ?" for the mod's guess."""
     letter = sizes.size(c.name, c.race)
-    unsure = c.race in sizes.UNSURE_RACES if 1 <= c.race <= 8 else c.name in sizes.UNSURE
+    unsure = c.race in sizes.UNSURE_RACES if is_person(c) else c.name in sizes.UNSURE
     return f"{letter}{' ?' if unsure else ''}"
 
 
-def name_text(c: Creature) -> str:
+def name_text(c: Creature, notes: Dict[Tuple[str, int], str] = NOTES) -> str:
     """The creature's name, and where it is met (NOTES) in brackets after it."""
-    note = NOTES.get((c.name, c.race))
+    note = notes.get((c.name, c.race))
     return f"{c.name} ({note})" if note else c.name
 
 
@@ -111,19 +119,29 @@ INTRO = """# Creatures
 those met late in the story too.*
 
 Every creature [Shattered Lands](#shattered-lands) and [Wake of the Ravager](#wake-of-the-ravager) define,
-each game's in its own tables, with its figure as the game draws it standing, its size, and whether
+each game's in its own tables, with its figure as the game draws it standing, its size, what it carries, and whether
 [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
 creature that fails a save against petrification, and it loses its next turn). The people the party meets
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
-arena's, and the champions) are on [their own page](PEOPLE.md).
+arena's, and the champions) are on [their own page](PEOPLE.md). Those the mod adds in its two new parts of Shattered
+Lands have tables of their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj).
 
 **Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
 one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
-from AD&D's and Dark Sun's monster books. A **?** marks the mod's estimate, for the games' own creatures
+from AD&D's and Dark Sun's monster books. A few differ from their book by the mod's own choice (the Xorn and
+the Psurlon, man-sized there, are large; so are both mastyrials, smaller there, as the game draws them
+taller than a half-giant). A **?** marks the mod's estimate, for the games' own creatures
 no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a large creature (or
 bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
 Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
 Hold Person on a big foe.
+
+**Carries** is what each has in a new game with the mod's switches as they come, the mod's own items among them.
+A merchant's list is what they sell. Where several people share a name (the Guards, the Templars), the list
+starts with what all of them carry. After **some** comes what only one or a few of them do. A number after × is how many,
+arrows counted one by one. Two things the list leaves out: [a scroll a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and
+the [torches and lanterns](ITEMS.md#carried-lights) some carry at night. The magic items are explained in
+[Shattered Lands' items](ITEMS.md) and [the sequel's](ITEMS-RAVAGER.md).
 
 ## Shattered Lands
 
@@ -139,17 +157,58 @@ says, in brackets, where each is met.
 """
 
 
-def table(rows: List[Creature]) -> str:
-    out = [INTRO.rstrip("\n")]
+def tables(rows: List[Creature], carried: doccarried.Carried, where: str, folder: str = "",
+           notes: Dict[Tuple[str, int], str] = NOTES) -> List[str]:
+    """ROWS' two tables, the people's and the monsters' of WHERE, their figures in docs/creatures/FOLDER, their
+    names with NOTES."""
+    out = []
     for title, people in (("People", True), ("Monsters", False)):
         race = "Race | " if people else ""  # (a monster's race is the figure's name's last word: monster, undead...)
-        out += ["", f"### {title} in Shattered Lands", "", f"| Figure | Creature | {race}Size | Cahulaks can tangle it |",
-                "|---" * (5 if people else 4) + "|"]
+        out += ["", f"### {title} {where}", "", f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Carries |",
+                "|---" * (6 if people else 5) + "|"]
         for c in rows:
-            if (1 <= c.race <= 8) == people:
-                cells = [f"![](docs/creatures/{slug(c)}.png)", name_text(c)] + ([race_name(c.race)] if people else [])
-                out.append("| " + " | ".join(cells + [size_text(c), tangle(c)]) + " |")
-    return "\n".join(out) + "\n"
+            if is_person(c) == people:
+                cells = [f"![](docs/creatures/{folder}{slug(c)}.png)", name_text(c, notes)] + ([race_name(c.race)] if people else [])
+                out.append("| " + " | ".join(cells + [size_text(c), tangle(c), carried.text((c.name, c.race))]) + " |")
+    return out
+
+
+def table(rows: List[Creature], carried: doccarried.Carried) -> str:
+    return "\n".join([INTRO.rstrip("\n")] + tables(rows, carried, "in Shattered Lands")) + "\n"
+
+
+# --- the Grey Isles' and Draj's people and creatures (areas/sl) ---
+
+class Place(NamedTuple):
+    folder: str  # (their figures': docs/creatures/FOLDER)
+    where: str   # (the tables' headings')
+    intro: str
+
+
+PLACES = {
+    doccarried.ISLES: Place("isles/", "of the Grey Isles", """The people and creatures the mod adds on [the Grey Isles](PEOPLE.md#on-the-grey-isles) and on
+[the road there](PEOPLE.md#the-grey-isles-road). **Carries** is the most a person has at any point of the story, and
+**gives** is what they can hand the party. Some of the people here are doppelgangers in another's shape. In that
+shape they carry nothing: what they drop is in the Doppelganger's row or the Ruler's. These foes' levels, hit points
+and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md)."""),
+    doccarried.DRAJ: Place("draj/", "of the City of Draj", """The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), after the last battle. **Carries** and
+**gives** are as for the Grey Isles."""),
+}
+
+
+ISLES_NOTES = {("Doppelganger", 12): "the lantern is the false patriarch's, the ring the false Dirssa's",
+               ("Matriarch", 12): "her double in the maze", ("Old Pilot", 12): "his double in the maze"}
+
+
+def place_creatures(carried: doccarried.Carried) -> List[Creature]:
+    """One for each name and race the layouts of CARRIED's place put there, in the page's order."""
+    return _sorted(Creature(obj, name, race) for (name, race), obj in carried.figures.items())
+
+
+def place_table(place: str, carried: doccarried.Carried) -> str:
+    folder, where, intro = PLACES[place]
+    return "\n".join([f"## {place}", "", intro] + tables(place_creatures(carried), carried, where, folder,
+                                                          ISLES_NOTES if place == doccarried.ISLES else {})) + "\n"
 
 
 # --- Wake of the Ravager: its creatures (OBJEX.GFF), drawn as the mod draws them ---
@@ -306,13 +365,22 @@ RAV_INTRO = """## Wake of the Ravager
 her near the crops after Gilad mentions her. She uses Helmine's figure. **El's spirit** in
 the Yuan-ti Tunnels uses the Shadow figure and speaks with El's recorded voice.
 
+**Surrakina's hires** keep their Wake figures when they flee El's Temple.
+Fleeing Humans 231 and 232 use warriors 458 and 459 (figures 2419 and 2462,
+portraits 99 and 97). Fleeing Dwarf 233 uses warrior 460 (figure 2422,
+portrait 86). All three leave without loot or an XP award.
+
+**Feyrs** come out in Tyr's streets at night, one to four together
+([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). They are the mod's: small (S), with the Great
+Feyr's figure made smaller, so the cahulaks can tangle them.
+
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
 out, and so are the leftovers it defines but never places (no object record, on no map: Jhathar, Jumper, a
-halfling Prisoner and the two Fleeing ones). A name in two rows is two kinds of creature, each with its own figure, and a
+halfling Prisoner). A name in two rows is two kinds of creature, each with its own figure, and a
 name met in both games is a different creature in each (its own figure and numbers), so it is in each
 game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
 
@@ -335,22 +403,23 @@ def rav_drawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> str:
     return "the game's (kept)" if c.picture in RAV_KEPT else "the game's"
 
 
-def rav_table(rows: List[RavCreature], chunks, mod, drawn: frozenset, data: Optional[dict] = None) -> str:
+def rav_table(rows: List[RavCreature], chunks, mod, drawn: frozenset, carried: doccarried.Carried,
+              data: Optional[dict] = None) -> str:
     """The sequel's part of CREATURES.md: ROWS, a figure for each object in DRAWN (its PNG written)."""
     out = [RAV_INTRO.rstrip("\n")]
     slugs = rav_slugs(rows)
     for title, people in (("People", True), ("Monsters", False)):
         race = "Race | " if people else ""
         out += ["", f"### {title} in Wake of the Ravager", "",
-                f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Drawn |",
-                "|---" * (6 if people else 5) + "|"]
+                f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Drawn | Carries |",
+                "|---" * (7 if people else 6) + "|"]
         for c in rows:
             if (1 <= c.race <= 8) != people:
                 continue
             figure = f"![](docs/creatures/{RAV_FOLDER}/{slugs[c.obj]}.png)" if c.obj in drawn else "no figure"
             cells = [figure, c.name] + ([rav_race_name(c.race)] if people else [])
-            out.append("| " + " | ".join(cells + [rav_size_text(c), rav_tangle(c), rav_drawn(c, chunks, mod, data)])
-                       + " |")
+            out.append("| " + " | ".join(cells + [rav_size_text(c), rav_tangle(c), rav_drawn(c, chunks, mod, data),
+                                                    carried.text((c.name, c.race))]) + " |")
     return "\n".join(out) + "\n"
 
 
@@ -365,7 +434,7 @@ def rav_mod_chunks(rav_dir: str):
     return chunks, mod
 
 
-def write_ravager(rav_dir: str, root: str) -> Tuple[str, int]:
+def write_ravager(rav_dir: str, root: str, game_dir: str) -> Tuple[str, int]:
     """docs/creatures/ravager/*.png under ROOT, and the sequel's part of CREATURES.md (returned)."""
     chunks, mod = rav_mod_chunks(rav_dir)
     name, key = RAV_PALETTE
@@ -391,7 +460,19 @@ def write_ravager(rav_dir: str, root: str) -> Tuple[str, int]:
         with open(os.path.join(out_dir, slugs[c.obj] + ".png"), "wb") as f:
             f.write(docicons.png(figure, palette, zoom))
         drawn.add(c.obj)
-    return rav_table(rows, chunks, mod, frozenset(drawn), data), len(rows)
+    return rav_table(rows, chunks, mod, frozenset(drawn), doccarried.wake(rav_dir, game_dir), data), len(rows)
+
+
+def draw(rows: List[Creature], chunks, palette, folder: str, clean: bool = False) -> None:
+    """ROWS' figures from CHUNKS as FOLDER's PNGs (CLEAN: the ones there before taken out)."""
+    os.makedirs(folder, exist_ok=True)
+    for old in os.listdir(folder) if clean else ():
+        os.remove(os.path.join(folder, old))
+    for c in rows:
+        figure = rows_of(chunks, c.obj, c.name)
+        zoom = 1 if max((len(r) for r in figure), default=0) > BIG else docicons.ZOOM
+        with open(os.path.join(folder, slug(c) + ".png"), "wb") as f:
+            f.write(docicons.png(figure, palette, zoom))
 
 
 def write(game_dir: str, root: str, rav_dir: Optional[str] = None) -> int:
@@ -401,17 +482,16 @@ def write(game_dir: str, root: str, rav_dir: Optional[str] = None) -> int:
         chunks = gff.read_gff(f.read())
     with open(os.path.join(game_dir, "GPLDATA.GFF"), "rb") as f:
         palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1)])
-    rows = creatures(chunks)
-    out_dir = os.path.join(root, "docs", "creatures")
-    os.makedirs(out_dir, exist_ok=True)
-    for c in rows:
-        figure = rows_of(chunks, c.obj, c.name)
-        zoom = 1 if max((len(r) for r in figure), default=0) > BIG else docicons.ZOOM
-        with open(os.path.join(out_dir, slug(c) + ".png"), "wb") as f:
-            f.write(docicons.png(figure, palette, zoom))
-    text, count = table(rows), len(rows)
+    rows, folder = creatures(chunks), os.path.join(root, "docs", "creatures")
+    draw(rows, chunks, palette, folder)
+    carried = doccarried.shattered_lands(game_dir)
+    text, count = table(rows, carried), len(rows)
+    for place, there in carried.places().items():
+        rows = place_creatures(there)
+        draw(rows, there.objects, palette, os.path.join(folder, PLACES[place].folder), clean=True)
+        text, count = text + "\n" + place_table(place, there), count + len(rows)
     if rav_dir:
-        rav_text, rav_count = write_ravager(rav_dir, root)
+        rav_text, rav_count = write_ravager(rav_dir, root, game_dir)
         text, count = text + "\n" + rav_text, count + rav_count
     with open(os.path.join(root, "CREATURES.md"), "w", encoding="utf-8") as f:
         f.write(text)

@@ -21,7 +21,7 @@ sys.path.insert(0, TESTS)
 sys.path.insert(0, os.path.dirname(TESTS))
 
 import test_dsclog_drawing as drawing  # noqa: E402
-from dsloader import nighttint  # noqa: E402
+from dsloader import areapalette, nighttint  # noqa: E402
 
 FLOOR_ON = 0x2F44
 UNTIL = 0x1234
@@ -409,6 +409,12 @@ class Game:
     def leader_square(self):
         return tuple(v >> 4 for v in self.pos)
 
+    def combatant_creature(self, thing):
+        return None
+
+    def combatants(self):
+        return {}
+
 
 MIDNIGHT = 16 * 3600  # (the clock's 0 is 08:00 to the light: game.CLOCK_START)
 HDR, TAIL, NIGHT, FAR, DAC = 0x10000, 0x2000, 0x40, 0x3000, 0x100
@@ -425,6 +431,22 @@ def game(seconds, outdoors=True):
     m.write(FAR * 16 + DAC, bytes((i * 7 + k * 13) % 64 for i in range(256) for k in range(3)))
     m.writes.clear()
     return gd
+
+
+class HelperMarkTests(unittest.TestCase):
+    def test_the_marks_where_the_loader_looks(self):
+        """Both helpers as they ship have every mark the Loader asks for before it writes a light: the lanterns'
+        and torches' right before the night's (2026-12-23: a table put between the two left every lamp of
+        Shattered Lands dark), the world's lights', the darkness lantern's and the small
+        lights' (gearlight.py) behind them."""
+        for name in ("DSCLOG.EXE", "DSCLOG2.EXE"):
+            with self.subTest(helper=name), open(os.path.join(drawing.DOS, name), "rb") as f:
+                data = f.read()
+                at = data.find(b"LIGHTNIGHT") + 10
+                self.assertGreaterEqual(at, 10, "no LIGHTNIGHT")
+                self.assertEqual(data[at + nighttint.LIGHT_BYTES:][:4], b"WLD1")
+                self.assertEqual(data[at + nighttint.DARK_AT:][:4], b"DARK")
+                self.assertEqual(data[at + nighttint.COOL_AT:][:4], b"COOL")
 
 
 class LoaderTests(unittest.TestCase):
@@ -476,6 +498,28 @@ class LoaderTests(unittest.TestCase):
         same = nighttint.night_table(dac, (1.0, 1.0, 1.0))
         for c in range(256):  # (each its own nearest, or a colour just like it)
             self.assertEqual(dac[same[c] * 3:same[c] * 3 + 3], dac[c * 3:c * 3 + 3])
+
+    def test_still_ground_stays_still_and_a_ripple_whole(self):
+        """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse, and a run
+        with some of its colours moved together or stopped would flicker."""
+        from dsloader import ravlog
+        ripples = set(range(224, 240))
+        dac = bytearray(768)
+        for i, value in ((40, 40), (50, 30), (60, 18), *((i, 34 + i % 8) for i in ripples)):
+            dac[3*i:3*i+3] = bytes([value] * 3)
+        dac, mild = bytes(dac), (0.95, 0.95, 0.95)
+        tab = nighttint.night_table(dac, mild)
+        self.assertEqual(tab[40], 40)  # (a ripple's 38 is the light's own shade: nearer)
+        self.assertEqual({i: tab[i] for i in ripples}, {i: i for i in ripples})
+        self.assertIn(nighttint.night_table(dac, mild, ravlog.RAV_CYCLED)[40], ripples)  # (still in the sequel)
+        dark = nighttint.night_table(dac, nighttint.light(0))
+        self.assertFalse({dark[i] for i in ripples} & ripples)
+        for tables in (nighttint.light_tables(dac, mild, nighttint.CYCLED),
+                       nighttint.dark_tables(dac, mild, nighttint.CYCLED)):
+            for k in range(0, len(tables), 256):
+                self.assertFalse({tables[k + i] for i in range(256) if i not in ripples} & ripples)
+        dark = nighttint.dark_tables(dac, mild, nighttint.CYCLED)
+        self.assertFalse(set(dark) & ripples)  # (a darkness lantern dims a ripple too, which then stands still)
 
     def at(self, gd, n=1):
         return gd.guest.read(TAIL * 16 + NIGHT, n)
@@ -563,6 +607,65 @@ class LoaderTests(unittest.TestCase):
                 nt.update(gd, HDR, True, 2, 11.0)
                 nt.update(gd, HDR, True, 2, 11.5)
                 self.assertEqual(gd.guest.writes, [])
+
+    def test_an_area_come_into_has_its_own_palette_s_table_before_it_is_drawn(self):
+        """The table made as the area loads, from its palette's file: DSCLOG's copy is still the last area's until
+        the new one is on the screen (the City of Draj's sand came up bright pink, 2026-12-23)."""
+        gd = game(MIDNIGHT)
+        old = gd.guest.read(FAR * 16 + DAC, 768)
+        new = bytes((i * 11 + k * 29) % 64 for i in range(256) for k in range(3))
+        asked = []
+
+        def palette(region):
+            asked.append(region)
+            return {0x02: old, 0x03: new}.get(region)
+        nt = nighttint.NightTint(area_palette=areapalette.AreaPalette(palette))
+        nt.update(gd, HDR, True, 1, 10.0)
+        gd.where = 0x03  # (DSCLOG has read no palette since)
+        nt.update(gd, HDR, True, 1, 10.25)
+
+        def table(colours):
+            cut = b"".join(bytes(3) if i in nighttint.CYCLED else colours[3 * i:3 * i + 3] for i in range(256))
+            return b"\x01" + nighttint.night_table(cut, nighttint.light(0))
+        self.assertNotEqual(table(old), table(new))
+        self.assertEqual(self.at(gd, 257), table(new))
+        nt.update(gd, HDR, True, 1, 11.0)  # (the view drawn again, then nothing more, DSCLOG's palettes read or not)
+        gd.guest.writes.clear()
+        nt.update(gd, HDR, True, 2, 12.0)
+        nt.update(gd, HDR, True, 3, 13.0)
+        self.assertEqual(gd.guest.writes, [])
+        # On the screen, colours the area cycles beyond KEEP are followed (the mosaic museum's portal, 32-36).
+        turned = new[:96] + new[108:111] + new[96:108] + new[111:]
+        gd.guest.write(FAR * 16 + DAC, turned)
+        nt.update(gd, HDR, True, 4, 13.5)
+        self.assertEqual(self.at(gd, 257), table(turned))
+        self.assertNotEqual(table(turned), table(new))
+        self.assertEqual(asked, [0x02, 0x03])
+        gd.where = 0x04  # (no palette to read: DSCLOG's copy, once it has been read again)
+        gd.guest.write(FAR * 16 + DAC, old)
+        nt.update(gd, HDR, True, 5, 14.0)
+        self.assertEqual(self.at(gd, 257), table(old))
+
+    def test_a_region_s_palette_from_the_loader_s_copy_first(self):
+        from dsloader import dicelog, launch, ravlog
+        from test_core import build_gff
+
+        ours, theirs = bytes([1, 2, 3]) * 256, bytes([4, 5, 6]) * 256
+        with TemporaryDirectory() as dos, TemporaryDirectory() as folder:
+            for reader, owner, lookup, name, region in (
+                (dicelog.DiceLog._region_palette, launch, "find_game_dir", "GPLDATA.GFF", 46),
+                (ravlog.RavDiceLog._region_palette, ravlog.ravager, "find_dir", "RGN02E.GFF", 46),
+            ):
+                with self.subTest(name=name), patch.object(owner, lookup, return_value=folder), \
+                        patch.object(launch, "DOS_DIR", dos):
+                    log = Mock(game_dir=folder)
+                    self.assertIsNone(reader(log, region))
+                    Path(folder, name.lower()).write_bytes(build_gff({("PAL ", region): theirs}))
+                    self.assertEqual(reader(log, region), theirs)
+                    Path(dos, name).write_bytes(build_gff({("PAL ", region): ours}))
+                    self.assertEqual(reader(log, region), ours)
+                    Path(dos, name).write_bytes(b"GFFI, cut short")
+                    self.assertEqual(reader(log, region), theirs)
 
     def test_ravager_humbleton_cave_and_forest_at_midnight(self):
         # The cave entrance in Humbleton moves the party within region 1.

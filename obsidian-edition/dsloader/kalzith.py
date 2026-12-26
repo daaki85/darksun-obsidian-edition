@@ -193,6 +193,11 @@ def _lines(text: str, width: int = LINE) -> List[str]:
     return out
 
 
+def indented(text: str) -> str:
+    """A reply as SSI's menus show it: a question two spaces in, the way out at the margin."""
+    return text if text.startswith("  ") or text.endswith("Goodbye.") else f"  {text}"
+
+
 class _Script:
     """A script built the way the game's are: structured, with no jump of its own.
 
@@ -272,10 +277,11 @@ class _Script:
         self.op(0x13, ("label", name))
         self.shown = 0
 
-    def menu(self, replies: List[Tuple[str, Callable[[], None], object]]) -> None:
+    def menu(self, replies: List[Tuple[str, Callable[[], None], object]], written: bool = False, title=TITLE) -> None:
         """A menu, shown again until a reply leaves it (leave()). Each reply (REPLIES: text, body,
         shown when) is a subroutine doing its own part (calling the rest of the talk, as the
-        game's replies do), so nothing branches after the menu."""
+        game's replies do), so nothing branches after the menu. WRITTEN: the texts have their indents. TITLE: the line
+        over them."""
         loop, out = self._new("menu"), self._new("menu out")
         names, conditions, asked = [], [], []
         for text, body, shown in replies:
@@ -303,8 +309,8 @@ class _Script:
         self.label(loop)
         self.op(0x18, ("expr", [("var", 0x8E, DONE), "==", ("n", 0)]))
         self.op(0x63, ("label", out))
-        self.op(0x48, {"before": [], "title": TITLE, "replies": [
-            {"text": ("str", f"  {text}"), "goto": ("label", name), "if": shown, "before": [], "after": []}
+        self.op(0x48, {"before": [], "title": title, "replies": [
+            {"text": ("str", text if written else indented(text)), "goto": ("label", name), "if": shown, "before": [], "after": []}
             for (text, _, _), shown, name in zip(replies, conditions, names)]})
         self.op(0x64, ("label", loop))
         self.label(out)
@@ -380,7 +386,7 @@ WINDOW = 4  # the lines the dialogue window shows
 # The escape's alarm: the game's flag, set as the guards raise it (the arena's breakout, script 3)
 # and tested by the pens' slaves to say so instead of their talk (scripts 142, 146)
 ALARM = 20
-ALARM_FRIENDLY = ("That's the alarm. So it's you breaking out. Go, and go quickly: if they find you "
+ALARM_FRIENDLY = ("That's the alarm. So it's you breaking out. Go, and go quickly! If they find you "
                   "at my cell, I burn with you.")
 ALARM_COLD = "The alarm's for you, isn't it? Good. Run, and let them chase you, not me."
 ALARM_STRANGER = "That's the alarm. Whoever you are, this is no time to talk. Go!"
@@ -445,7 +451,7 @@ def conversation() -> bytes:
         s.say("Hm. Slaves with manners. Rarer than water. Keep your voice down.")
         s.page()
         s.say("I have something you might want. I scribe spells on scraps of hide, at night. A "
-              "preserver could learn from them: the magic on the page doesn't care how you draw your "
+              "preserver could learn from them. The magic on the page doesn't care how you draw your "
               "power.")
         s.page()
         s.say("And I need ceramic for a guard who can look the other way.")
@@ -529,7 +535,7 @@ def conversation() -> bytes:
                lambda: s.say("So you survived the arena as well. I saw you watching as I felled the "
                              "rampager. Guess we've both disappointed the templars now. Do mind the "
                              "dead straw around me. There's little life left for me to drain from it."),
-               lambda: s.say("New faces in the pens. Mind the dust: nothing has grown in here since "
+               lambda: s.say("New faces in the pens. Mind the dust. Nothing has grown in here since "
                              "they put me in. What do you want?"))
         s.flag(MET, 1)
 
@@ -579,29 +585,40 @@ def with_talk(master: bytes, field_types: bytes = b"") -> bytes:
 ENTRY = struct.Struct("<HHH")  # GPLI: (entry number, place in the script, script), numbered from 0
 ENTRIES = ("GPLI", 1)
 # The Loader's own scripts (the game's run to 217): Kalzith's talk, Semyon's (semyon.SCRIPT), Alagorn's
-# copies of 212 (alagorn.COPY_OF), Pehtucl's chest (pehtuclchest.SCRIPT), the weapons' stories Alagorn's
-# 222 calls (alagorn.TOLD_IN): one number each (test_scriptnumbers)
+# copies of 212 (alagorn.COPY_OF), Pehtucl's chest (pehtuclchest.SCRIPT), Alagorn's own
+# parts (alagorn.OWN_SCRIPT): one number each (test_scriptnumbers)
 LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "Alagorn: rings and others",
-                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: the weapons' stories",
-                  225: "Festivals: the arena's words"}
+                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: arena weapons and missiles",
+                  225: "Festivals: the arena's words",
+                  **{n: "Elven evenings: the caravan by night" for n in range(226, 233)},  # (elvenevenings.SL)
+                  **{n: "The four messengers and their letters" for n in range(233, 261)},  # (messengers.SCRIPTS)
+                  261: "Count Kalkin's unsent letter",
+                  262: "A fire ring: rest or wait",  # (camp.SCRIPT)
+                  **{n: "Travel by the world map: a road" for n in range(300, 346)}}  # (travel.FIRST)
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
-def with_entry(entries: bytes, script: int = SCRIPT) -> bytes:
+def with_entry(entries: bytes, script: int = SCRIPT, place: int = START, number: Optional[int] = None) -> bytes:
     """The game's table of script entry points with his talk's (once). A save keeps each talk
     command as its entry's number, and loading turns the number back into place and script: one
-    not in the table is saved as 0 and comes back as entry 0, a dead one."""
+    not in the table is saved as 0 and comes back as entry 0, a dead one. NUMBER: the entry's own, else the
+    next after the table's last."""
     table = [ENTRY.unpack_from(entries, i) for i in range(0, len(entries) - ENTRY.size + 1, ENTRY.size)]
-    if any(e[1:] == (START, script) for e in table):
+    if any(e[1:] == (place, script) for e in table):
         return entries
-    return entries + ENTRY.pack(max((e[0] for e in table), default=-1) + 1, START, script)
+    if number is None:
+        number = max((e[0] for e in table), default=-1) + 1
+    return entries + ENTRY.pack(number, place, script)
 
 
 def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
                   vulture: bool = True, ring: bool = True, arms: bool = True,
                   magic: bool = True, cloak: bool = False, tome: bool = False,
                   pens: bool = True, hay: bool = False, champions: bool = False,
-                  lantern_slot: bool = True, commander: Optional[bytes] = None) -> Dict[Tuple[str, int], bytes]:
+                  lantern_slot: bool = True, commander: Optional[bytes] = None,
+                  night: bool = True, spear: bool = False, elves: bool = False,
+                  arena_foes: bool = False, messengers: bool = False,
+                  area_items: Optional[Dict[str, int]] = None) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: his conversation, and the master script running it (and
     Semyon's, semyon.py; Dinos's and the Trustee's questions, pensasks.py; Alagorn on Kreenfang
     and Shadowseeker, alagorn.py), each part only if switched on (the Options tab's new content)."""
@@ -614,7 +631,7 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if ("MAS ", MASTER) not in chunks:
         return items
     field_types = next((v for k, v in chunks.items() if k[0] == "GPLX"), b"")[gpl.FIELD_TYPES_AT:]
-    out: Dict[Tuple[str, int], bytes] = {}
+    out: Dict[Tuple[str, int], bytes] = dict(items)  # (first: a part may add a name of its own, as messengers.py does)
     # The scripts the pens' commands run (Kalzith's and Semyon's talks, the chest's use) and their
     # entry points: all of them, in this order, whatever the switches. A save keeps each command by
     # its entry's number, so the numbers mustn't move as the switches change (with them added only
@@ -648,9 +665,9 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     # the questions about either show only once he is in the pens (their flags)
     from . import pensasks
     out.update(pensasks.script_chunks(chunks, field_types, vulture=vulture))
-    if arms or magic or pens or ring:  # Alagorn tells of the new magic items (alagorn.py; the rings
+    if arms or magic or pens or ring or area_items:  # Alagorn tells of the new magic items (alagorn.py; the rings
         from . import alagorn  # and cloak of protection with the pens' people's or the arena's ring)
-        out.update(alagorn.script_chunks(chunks, field_types, arms, magic, pens or ring))
+        out.update(alagorn.script_chunks(chunks, field_types, arms, magic, pens or ring, area_items))
     if cloak:  # the Elven Leader gives the Cloak of Elvenkind (elvenleader.py; its object in the
         from . import elvenleader  # objects' copy)
         out.update(elvenleader.script_chunks(chunks, field_types))
@@ -664,17 +681,40 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(haysneak.script_chunks(chunks, field_types, out))
     from . import bowyer  # the Bowyer's archery target counts Dunesong among the bows (bowyer.py): always
     out.update(bowyer.script_chunks(chunks, out))
+    if night:  # the wilderness's wandering foes by the hour (nighthunters.py): with Day and night on
+        from . import nighthunters
+        out.update(nighthunters.script_chunks(chunks, field_types, out))
+    from . import arantnight  # Arant's guards in their tents by night, and back (arantnight.py)
+    out.update(arantnight.script_chunks(chunks, out, night, spear))
     from . import manualcheck  # no manual check (the dragon's question): always
     out.update(manualcheck.script_chunks(chunks, field_types))
     from . import scriptfixes  # the game's own script bugs mended (scriptfixes.py): always
     out.update(scriptfixes.script_chunks(chunks, out))
+    from . import camp  # a fire ring asks: the rest, or only a wait (camp.py; the program runs it): always
+    out.update(camp.script_chunks("sl"))
+    if elves:  # the Elven Caravan after dark (elvenevenings.py; its people and fire in the objects' copy).
+        # After scriptfixes, which mends Madame Larissa's menu by its place in the script
+        from . import elvenevenings
+        out.update(elvenevenings.script_chunks(chunks, out, night=night))
+    if messengers:  # four messengers with a letter each (messengers.py; their objects in the objects' copy)
+        from . import messengers as ms
+        out.update(ms.script_chunks(chunks, out))
     from . import alagorn as ag  # what Alagorn says of the Quicksilver Glove and the Helm of Contemplation: always
     out.update(ag.retold_chunks(chunks, field_types, out))
     from . import kurzak  # Kurzak noticing Legcrusher is gone (kurzak.py): always
     out.update(kurzak.script_chunks(chunks, field_types, out))
+    from . import kurzakweapons  # Kurzak, bribed, sells another weapon for a broken one (kurzakweapons.py): always
+    out.update(kurzakweapons.script_chunks(chunks, field_types, out))
+    from . import leftovers  # uses for the Sword Blank, a skull and Degula's Tear (leftovers.py): always
+    out.update(leftovers.script_chunks(chunks, field_types, out, arms))
+    from . import travel  # travel by the world map (travel.py): always. After whatever changes the edges' script
+    out.update(travel.script_chunks(chunks, out))
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))
+    if arena_foes:  # the Isles' creatures in the arena (arenafoes.py; their objects in the objects' copy)
+        from . import arenafoes
+        out.update(arenafoes.script_chunks(chunks, field_types, out))
     from . import festivals  # the arena on a festival day (festivals.py): always
     out.update(festivals.script_chunks(chunks, field_types, out))
     if kalzith:  # Celgor's win in the arena's opening show told, and his walk out (celgor.py)
@@ -689,7 +729,6 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
             changed = rg.with_xp(out.get(body, chunks[body]), field_types, chunks[body])
             if changed != out.get(body, chunks[body]):
                 out[body] = changed
-    out.update(items)
     return out
 
 
@@ -923,11 +962,15 @@ def _write(source: str, dest: str, added) -> None:
 def write_scripts(source: str, dest: str, kalzith: bool = True, semyon: bool = True, vulture: bool = True,
                   ring: bool = True, arms: bool = True, magic: bool = True, cloak: bool = False,
                   tome: bool = False, pens: bool = True, hay: bool = False, champions: bool = False,
-                  lantern_slot: bool = True, commander: Optional[bytes] = None) -> None:
+                  lantern_slot: bool = True, commander: Optional[bytes] = None,
+                  night: bool = True, spear: bool = False, elves: bool = False,
+                  arena_foes: bool = False, messengers: bool = False,
+                  area_items: Optional[Dict[str, int]] = None) -> None:
     """The game's GPLDATA.GFF (SOURCE, only read) with Kalzith's conversation (and the rest of
     the new content switched on), to DEST."""
     _write(source, dest, lambda data: script_chunks(data, kalzith, semyon, vulture, ring, arms, magic, cloak, tome, pens,
-                                                             hay, champions, lantern_slot, commander))
+                                                             hay, champions, lantern_slot, commander, night, spear, elves, arena_foes,
+                                                             messengers, area_items))
 
 
 def write_region(source: str, dest: str, gifts=()) -> None:

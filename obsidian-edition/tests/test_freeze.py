@@ -55,6 +55,17 @@ class FreezeTests(unittest.TestCase):
         self.assertEqual(freeze.place(load + 0x33A5, 0x4D9, TSR_SEG, load),
                          "game 33A5:04D9 (DSUN.EXE 39329h, unless an overlay)")
 
+    def test_the_helpers_tail_is_not_the_game(self):
+        """Both helpers run code from their tail's segment too: it was called the game's (#1646)."""
+        for sig, name in ((None, "DSCLOG"), (freeze.SEQUEL_SIG, "DSCLOG2")):
+            mem, hdr = memory([(TAIL_SEG, 0x120)] * 8)
+            if sig:
+                mem[hdr:hdr + len(sig)] = sig
+            text = freeze.report_text(lambda a, n: bytes(mem[a:a + n]), hdr, DS, "now", "test", {}, "", "", None)
+            self.assertIn(f"The last 8 notes are all at CF00:0120: {name}'s tail +0120.", text)
+            self.assertEqual(text.count(f"{name}'s tail +0120"), 9)
+            self.assertNotIn("DSUN.EXE", text)
+
     def test_stuck_in_one_place(self):
         load = DS - game.DGROUP
         mem, hdr = memory([(load + 0x33A5, 0x4D9)] * 10)

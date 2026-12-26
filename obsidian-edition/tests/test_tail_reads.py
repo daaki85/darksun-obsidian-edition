@@ -72,8 +72,8 @@ def build(source, folder=DOS):
 
 def source_lines(path, macros=None):
     """(file, line number, label or None, code without its label and comment), the includes in place, and
-    each macro of no arguments (shared_routines.inc's SHARED_name) where it is used, not where it is
-    defined: a shared routine is in the tail in one helper and in the image in the other."""
+    each macro of no arguments, and each of shared_routines.inc's (SHARED_name) with its arguments put in,
+    where it is used, not where it is defined: a shared routine is in the tail in one helper and in the image in the other."""
     folder = os.path.dirname(path)
     macros = {} if macros is None else macros
     with open(path, errors="replace") as f:
@@ -81,7 +81,7 @@ def source_lines(path, macros=None):
     body = None
     for n, line in enumerate(text, 1):
         code = line.split(";")[0]
-        m = re.match(r"\s*%macro\s+(\w+)\s+0\s*$", code)
+        m = re.match(r"\s*%macro\s+(SHARED_\w+(?=\s+[\d-]+\s*$)|\w+(?=\s+0\s*$))", code)
         if m:
             body = macros[m.group(1)] = []
             continue
@@ -96,9 +96,12 @@ def source_lines(path, macros=None):
         if m:
             yield from source_lines(os.path.join(folder, m.group(1)), macros)
             continue
-        m = re.fullmatch(r"\s*(\w+)\s*", code)
+        m = re.fullmatch(r"\s*(\w+)(?:\s+(\S.*?))?\s*", code)
         if m and m.group(1) in macros:
-            yield from macros[m.group(1)]
+            args = [a.strip() for a in (m.group(2) or "").split(",")]
+            for name, at, label, inner in macros[m.group(1)]:
+                yield name, at, label, re.sub(
+                    r"%([1-9])", lambda a: args[int(a.group(1)) - 1] if int(a.group(1)) <= len(args) else a.group(0), inner)
             continue
         label = LABEL.match(code)
         yield os.path.basename(path), n, label.group(1) if label else None, LABEL.sub("", code)

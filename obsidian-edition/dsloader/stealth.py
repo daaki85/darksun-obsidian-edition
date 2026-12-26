@@ -100,19 +100,27 @@ DROWSY = 10  # at night, out of a fight: moving silently past drowsy guards, pic
 
 def carried_light(gd: GameData, creature: int) -> Optional[str]:
     """The lit light a party member carries, its name ("torch", "lantern", "Eternal Light coin"), or None: a
-    torch held with fuel left, a lantern in its square or at the waist, the coin at the neck (nighttint.carriers)."""
-    from . import lightart, lightslot, torchfuel
+    torch held with fuel left, a lantern in its square or at the waist, the coin at the neck (nighttint.carriers), or
+    a magic weapon or worn item that shines (Moonlight; "fire weapon", "Fire Ruby": gearlight.py)."""
+    from . import gearlight, lightart, lightslot, moonlight, torchfuel
     found = None
     for _, item, _ in gd._worn(creature):
         obj = -struct.unpack_from("<h", item)[0] - LIGHT_OFFSET
         slot = item[game.ITEM_SLOT]
         if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN]:
             return "Eternal Light coin"
+        if obj == lightart.LIGHT_LANTERN and slot in lightslot.SLOTS[lightart.LIGHT_LANTERN]:
+            return "Continual Light lantern"
+        if moonlight.wielded(item, sequel=bool(LIGHT_OFFSET)):
+            return "Moonlight"
         if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
             found = "lantern"
         elif obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES] \
                 and found is None:
             found = "torch"
+    if found is None:
+        fire = gearlight.shed(gd, creature, sequel=bool(LIGHT_OFFSET))
+        found = fire[1] if fire else None
     return found
 
 
@@ -125,6 +133,8 @@ def daylight(gd: GameData, combatant: int) -> bool:
     """The thief stands under the open sky: an outdoor map, or open ground on a map with
     buildings (whatever the hour: sunlit adds the clock)."""
     region = gd.region()
+    if region in getattr(gd, "area_sky", {}):
+        return gd.area_sky[region]
     if region in OUTDOORS:
         return True
     floors = INDOOR_TILES.get(region)
@@ -204,6 +214,7 @@ ELVEN_HIDE_OUT, ELVEN_HIDE_IN, ELVEN_QUIET = 95, 90, 95  # the Cloak and Boots o
 # priced plain ones at (100)
 WORN_CLOAK, WORN_FEET, WORN_BELT, TYPE_WORN = 8, 4, 2, 0x09
 GEAR_VALUE, PLAIN_MOST, ITEM_VALUE = 24, 100, 0x06
+DEARER = 29  # a fifth more, left as it is: Draj's cloak seller to a party that walked out of the arena (draj-market.json)
 
 
 def reprice(gd: GameData) -> int:
@@ -219,7 +230,7 @@ def reprice(gd: GameData) -> int:
                 continue  # (past the game's types and the Loader's: no type record)
             value, = struct.unpack_from("<H", rec, ITEM_VALUE)
             if gd.item_type_record(rec)[TYPE_WORN] in (WORN_CLOAK, WORN_FEET, WORN_BELT) \
-                    and rec[game.ITEM_PLUS] == 0 and value <= PLAIN_MOST and value != GEAR_VALUE:
+                    and rec[game.ITEM_PLUS] == 0 and value <= PLAIN_MOST and value not in (GEAR_VALUE, DEARER):
                 gd.guest.write(it.items + index * game.ITEM_SIZE + ITEM_VALUE, struct.pack("<H", GEAR_VALUE))
                 done.add(index)
     return len(done)

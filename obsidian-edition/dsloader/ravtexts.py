@@ -7,7 +7,8 @@ spell review's (reports/spells-all-levels-review.md, 2026-12-17):
   Curse until Remove Curse): the sequel's own texts still described the rules before.
 - OWN: the sequel's 8th- and 9th-level spells whose description was the bare name (the game's placeholder)
   or another spell's (Mass Charm had Charm Person's, Mind Blank the psionic mode's), as each works in the game
-  (played 2026-12-17, playtest/logs/2026-12-17-ravager-stock-high-spells.md). In the game's form: the name in
+  (played 2026-12-17, playtest/logs/2026-12-17-ravager-stock-high-spells.md), and Prismatic Spray's with its rays
+  (prismatic.py). In the game's form: the name in
   capitals, two spaces, at most about 186 letters (the USE box's 7 lines of about 26).
 
 - FIXED: the sequel's own texts' slips (a misspelt name, "invisable", the priest's Conjure Greater Elementals
@@ -39,16 +40,26 @@ SHARED: Dict[int, int] = {
     158: 105,  # Bestow Curse (-1, until Remove Curse)
     166: 109,  # Blood Flow (a save)
     175: 118,  # Free Action (held fast too)
+    199: 133,  # Insect Plague (its record Shattered Lands' since ravager's insect_plague_damage: 1 a round, a save)
     200: 134,  # Ironskin (a blow a caster level)
     208: 205,  # Blade Barrier
     211: 204,  # Harm (no save)
     214: 206,  # Wall of Thorns
     215: 210,  # Water of Life (the caster keeps 5)
+    247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
+    241: 145,  # Animal Affinity (the claws cut: DSCLOG2's KREEN_CLAWS)
+    267: 171,  # Synaptic Static (the contest, as the game has it)
+    134: 86,  # Flame Blade (5 to 8, 7 to 10 on undead: DSCLOG2's SPELL_BLADES)
+    141: 90,  # Spiritual Hammer (its plus by level: DSCLOG2's SPELL_BLADES)
+    119: 74,  # Entangle (10 rounds: the record's fix)
+    257: 161,  # Psychic Crush (nothing on a save)
 }
 
 # The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"
 # (played 2026-12-17: Mind Blank's "75%" showed as "75" and its last line fell off the box).
 OWN: Dict[int, str] = {
+    90: "PRISMATIC SPRAY:  A random ray strikes each creature in a cone. Rays do 20, 40 or 80 pts, slay, petrify, "
+        "madden or banish. Blinds those under 8 Hit Dice.",
     93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds: each in it takes 1d2 fire "
         "a round per 2 caster levels (5d2 at most), half on a save.",
     94: "MASS CHARM:  Every creature in the area not on the caster's side that fails a saving throw at -2 "
@@ -61,16 +72,16 @@ OWN: Dict[int, str] = {
         "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
     99: "POWER WORD, BLIND:  Blinds the creatures in a small area, which makes them easier to hit. No saving "
         "throw. Lasts until cured.",
-    100: "PRISMATIC WALL:  A wall of seven colours stands where aimed. One crossing it saves against each "
-         "colour or is hurt, turned to stone or slain.",
+    100: "PRISMATIC WALL:  A wall of seven colors stands where aimed. One crossing it saves against each "
+         "color or is hurt, turned to stone or slain.",
     101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
          "spells. Lasts 1 round per level.",
     103: "CRYSTAL BRITTLE:  Turns the armor or weapon of the creature touched to brittle crystal: an item that "
          "fails its saving throw is destroyed.",
     104: "LEVEL DRAIN:  The creature touched loses two levels: -4 to saves, easier to hit. Kills one of 1st "
          "level, or of no more levels than 1 + those drained before.",
-    109: "PRISMATIC SPHERE:  A barrier of seven colours rises where aimed. A creature caught in it takes "
-         "10d8, half on a save, and may be turned to stone or slain.",
+    109: "PRISMATIC SPHERE:  A barrier of seven colors rises where aimed. Foes caught in it may be "
+         "turned to stone or slain. All in it take 10 to 80 pts a round.",
     105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "
          "damage, half on a saving throw.",
     107: "MORDENKAINEN'S DISJUNCTION:  Dispel Magic over a wide area: spells on every creature in it, "

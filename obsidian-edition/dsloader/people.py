@@ -18,7 +18,7 @@ log's pass): by its type's kind (TYPE_FLAGS) and where it is worn (TYPE_WORN), i
 is free: the best melee weapon (its plus) in the right hand, a shield in the left, or else a
 second melee weapon there (neither with a weapon that takes both hands); a missile weapon in the missile slot, its ammunition in the ammunition
 slot; chest, arm, leg armour and a helm in theirs, and a cloak, a belt, boots, an amulet and up to
-two rings (the game wasn't seen to put those on: they are worn as the party's are, and count by
+two rings, and a lantern of continual light or darkness (the game wasn't seen to put those on: they are worn as the party's are, and count by
 the same rules, a cloak of protection with a shield none under AD&D's). Keys, food, scrolls and
 the rest stay in the pack. Nothing is moved that the game has put in place already.
 """
@@ -26,7 +26,7 @@ the rest stay in the pack. Nothing is moved that the game has put in place alrea
 import struct
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from . import game, itemgate, pickpocket, restrict, ring
+from . import game, itemgate, lightart, pickpocket, restrict, ring, wornpower
 
 ARM, AMMO, MISSILE, RIGHT, FINGER, WAIST, LEGS, HEAD, NECK, CHEST, LEFT, FINGER2, CLOAK, FOOT = range(14)  # (the game's slots)
 TYPE_FLAGS, TYPE_WORN = restrict.TYPE_FLAGS, pickpocket.TYPE_WORN
@@ -66,6 +66,9 @@ def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: 
             finger = next((f for f in (FINGER, FINGER2) if free(f)), None)
             if finger is not None:
                 out.append((item, finger))
+        elif worn == game.LIGHT_CLASS:  # (a plain lantern stays packed, npclights' to light: a continual one is worn)
+            if lightart.is_continual(data) and free(game.LIGHT_SLOT):
+                out.append((item, game.LIGHT_SLOT))
         elif worn in WORN_SLOTS and free(WORN_SLOTS[worn]):
             out.append((item, WORN_SLOTS[worn]))
     melee.sort()
@@ -106,23 +109,28 @@ class People:
     def __init__(self):
         self.done: Set[Tuple[int, bytes, int]] = set()  # (creature, name, object) seen to, this area
         self.tries: Dict[Tuple[int, bytes, int], int] = {}  # (passes a person was left part-dressed)
+        self.wearers: Dict[int, Tuple[int, float]] = {}  # (who has an item with a spell on: wornpower.keep)
         self._region: Optional[int] = None
 
     def reset(self) -> None:
         """Forget who was seen to (a game loaded: its people are made again)."""
         self.done.clear()
         self.tries.clear()
+        self.wearers.clear()
 
     def watch(self, gd) -> List[str]:
         region = gd.region()
         if region != self._region:  # (another area: its people made anew)
             self._region = region
-            self.done.clear()
-            self.tries.clear()
+            self.reset()
         from .champions import CREATURE_OBJECT, DEAD_STATUS, champion_of
         table = gd.creatures(SEEN)
         size = game.CREATURE_SIZE
         on_map = set(gd.combatants().values())
+        # (one gone from the map forgotten: a newcomer later in its creature slot, the same name and
+        # object, is seen to afresh, not taken for the one dressed before, #1168)
+        self.done = {k for k in self.done if k[0] in on_map}
+        self.tries = {k: n for k, n in self.tries.items() if k[0] in on_map}
         for index in range(game.PARTY_SIZE, len(table) // size):
             rec = table[index * size:(index + 1) * size]
             if index not in on_map or len(rec) < size or champion_of(rec) is not None:
@@ -140,7 +148,13 @@ class People:
                     tries = self.tries[key] = self.tries.get(key, 0) + 1
                     if tries < TRIES:  # (no list to be had, the game's things all in use: the rest
                         continue       # a later pass; not every pass for good, each one pausing DOSBox)
+            if wornpower.worn(gd, index):
+                self.wearers[index] = wornpower.NEW
             self.done.add(key)
+        alive = {i: n for i, n in self.wearers.items() if i in on_map
+                 and struct.unpack_from("<h", table, i * size)[0] > 0
+                 and table[i * size + game.CREATURE_STATUS] not in DEAD_STATUS}
+        self.wearers = wornpower.keep(gd, alive) if alive else {}
         return []
 
     @staticmethod

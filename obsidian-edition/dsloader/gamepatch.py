@@ -29,7 +29,7 @@ original DSUN.EXE is only read.
 import struct
 from typing import NamedTuple, Tuple
 
-from . import gff
+from . import acidbreath, gff
 
 GOG_SIZE = 611408  # DSUN.EXE of the GOG release (1.1)
 
@@ -154,7 +154,7 @@ AMULET_SITE = NS_IMAGE + 27  # (a creature's magic resistance: the Amulet of Mag
 ARROW_HIT_SITE, ARROW_SPELL_SITE = NS_IMAGE + 28, NS_IMAGE + 29  # (a hit's spell: a spell arrow's, spellarrows.py)
 CAST_SITE = NS_IMAGE + 30  # (a spell cast: recorded, its name floated over the caster, labels.py)
 REST_SITE = NS_IMAGE + 31  # (the game's rest: recorded, the spell arrows fade, spellarrows.py)
-HARM_SITE = NS_IMAGE + 32  # (a one-target spell's damage: Harm's all but 1d4)
+WALL_DMG = NS_IMAGE + 32  # (a lasting area's damage: Wall of Thorns')
 AREA_SITE = NS_IMAGE + 33  # (the game's own code reading the ground pictures' table: DSCLOG's copy)
 ACID_SITE = NS_IMAGE + 34  # (an effect added: Acid's time made rounds as charges, DSCLOG's ACID_ROUNDS)
 BURN_SITE, ONCE_SITE = NS_IMAGE + 35, NS_IMAGE + 36
@@ -304,6 +304,11 @@ FL_WAIT_SITE = NS_IMAGE + 152  # (a foe's turn's wait for an event: the map drag
 FL_THING_SITE = NS_IMAGE + 153  # (the view centred on a thing: held while the player looks round, DSCLOG's FL_HOLD)
 FL_STEP_SITE = NS_IMAGE + 154  # (the view stepped toward a spot: the same)
 FL_VIEW_SITE = NS_IMAGE + 155  # (the game's test of a thing in the view: "in it" while held)
+TRIP_SITE = NS_IMAGE + 160  # (the party's way to another area: its hours, DSCLOG's TRIP_FAR)
+LIST_CARD_SITE = NS_IMAGE + 161  # (the ADD list's card of the chosen character, addlist.py: DSCLOG's LIST_CARD)
+DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
+ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
+CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
 # and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
@@ -365,6 +370,131 @@ OKAY_JUMPS = {0x74: 0x76, 0x75: 0x77}  # jz -> jbe, jnz -> ja
 RECORDS_TABLE = ((0x680FA, 0x96), (0x6813B, 0x96), (0x6814D, 0x86), (0x68198, 0x96), (0x681AA, 0x86),
                  (0x6820C, 0x96), (0x6821E, 0x86))
 RECORDS_MOST = 120
+
+
+def menu_places(offset: int, segment: bytes) -> "Patch":
+    """The talk menu's store of a line's place in the script, at OFFSET, left out past the table's 12 words
+    (the patch's comment in PATCHES); SEGMENT is the word of the scripts' data segment, relocated by DOS and
+    so left where it stands. The place is in ax and the line's number at [bp-1]; both are read again after."""
+    return Patch("menu_places", offset,
+                 bytes.fromhex("508a46ff98d1e0ba") + segment + bytes.fromhex("8bd88ec2582689877d02"),
+                 bytes.fromhex("0fb65eff"      # movzx bx,byte [bp-1]
+                               "80fb0c"        # cmp bl,12
+                               "68") + segment  # push the segment
+                 + bytes.fromhex("07"          # pop es
+                                 "7307"        # jnb the end (the flags are the compare's still)
+                                 "01db"        # add bx,bx
+                                 "2689877d02"))  # mov es:[bx+27Dh],ax
+
+
+def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
+                   store: bytes) -> Tuple["Patch", ...]:
+    """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
+    SAVE leaves for it: quit after the save. The games never cleared it, so a window left without saving kept it,
+    and the next save or load, however much later, ended the program.
+
+    EVENTS: the jump of the window's event routine to its answer -1, sent to the one at SAVED ("mov ax,-1 / jmp the
+    end", after such a save), which frees the answer's own bytes at the routine's end. LEFT: the end of the EXIT
+    button's path, CALL its call (with 0, taken off the stack as AX's 0) and BACK where it jumped after that;
+    STORE: the mark = AX or AL."""
+    def jump(at: int, to: int) -> bytes:
+        return b"\xe9" + struct.pack("<h", to - at - 3)
+    return (
+        Patch("save_exit_answer", events, jump(events, left + 0x13), jump(events, saved)),
+        Patch("save_exit_left", left, bytes.fromhex("3d0100740a6a00") + call + jump(left + 0xC, back),
+              bytes.fromhex("48740e"         # dec ax / jz the store below (AX 0)
+                            "90906a00") + call
+              + bytes.fromhex("58eb02")),    # pop ax (the 0 pushed) / jmp the store
+        Patch("save_exit_clear", left + 0xF, bytes.fromhex("33f6eb03beffff"),
+              bytes.fromhex("eb03") + store  # (every other answer 0: past the store)
+              + bytes.fromhex("33f6")),      # xor si,si, then the routine's "mov ax,si"
+    )
+
+
+# The start of a text the programs show only as the game quits, a picture of the fight's info bar unread ("FATAL:
+# Error loading BMP_CmbtInfoBar"): the bigger menu's click is kept over its first word.
+MENU_FATAL = b"FA"
+MENU_BUTTONS = (10300, 10301, 10302, 10303, 10305, 10306, 10308, 10310, 10311, 10312, 10313, 11304, 11305, 11306)
+MENU_WORD = 0x1CF3  # (DS: MENU_FATAL's place; the sequel's ravager.MENU_WORD)
+
+
+def big_menu(corner: int, frame: int, drawer: int, draws: int, search: int, table: int, ignored: int, leave: int, numbers: int,
+             word: int) -> Tuple["Patch", ...]:
+    """The bigger game menu (menuwindow.py).
+
+    CORNER: "push dword 2A0037h", where the window opens (55, 42), now menuwindow.CORNER. FRAME: where the window
+    is given the routine that draws the game's own frame (DRAWER:DRAWS), now none: the window names its own
+    (menuwindow.OUR_FRAME). SEARCH: the click's
+    search of the menu's 14 button numbers (TABLE, in the routine's own segment; NUMBERS in the file, where
+    menuwindow.COPIES take some of the game's places), whose last instruction jumps to
+    IGNORED for any other. The same search takes fewer bytes now, and a number above the table's last
+    (menuwindow.CLICKED: the new buttons', 8001h and on) goes in the word DS:WORD and on to LEAVE, where Return
+    closes the menu; the last is menuwindow.COPIES' for 11306, above every other number the menu tells. The Loader
+    sees the word and opens the screen (DiceLog._menu_click). The word is MENU_FATAL's. The search keeps the shape
+    the game's compiler gives one ("mov cx,14 / mov bx,TABLE" together), by which Recompiled finds its 14 answers."""
+    from .menuwindow import COPIES, CORNER as opens
+    find = b"\xbb" + struct.pack("<H", table)  # mov bx,TABLE
+    return (
+        Patch("menu_corner", corner, bytes.fromhex("666837002a00"), b"\x66\x68" + struct.pack("<HH", *opens)),
+        Patch("menu_frame", frame, b"\x68" + struct.pack("<H", drawer) + b"\x68" + struct.pack("<H", draws),
+              b"\xb9" + struct.pack("<H", drawer) + bytes.fromhex("666a00")),  # mov cx,DRAWER / push dword 0
+        Patch("menu_click", search,
+              bytes.fromhex("8b46088946feb90e00") + find + bytes.fromhex("2e8b073b46fe740883c302e2f3")
+              + b"\xe9" + struct.pack("<h", ignored - search - 28),
+              bytes.fromhex("8b4608b90e00") + find     # mov ax,[bp+8] / mov cx,14 / mov bx,TABLE
+              + bytes.fromhex("2e3b07740e4343e2f7")  # next: cmp ax,cs:[bx] / je past this / inc bx (twice) / loop next
+              + bytes.fromhex("72be")                # jb the routine's own jump to IGNORED, 46 bytes back
+              + b"\xa3" + struct.pack("<H", word)    # mov [WORD],ax
+              + b"\xe9" + struct.pack("<h", leave - search - 26) + bytes.fromhex("9090")),
+        *(Patch(f"menu_button_{button}", numbers + 2 * MENU_BUTTONS.index(button), struct.pack("<H", button),
+                struct.pack("<H", copy)) for button, copy in COPIES.items()),
+    )
+
+
+def menu_key(at: int, ask: int, menu: int, table: int, tab: int, end: int) -> Tuple["Patch", ...]:
+    """Escape opens the game menu, and Tab no longer does (Daaki's ask, 2026-12-25): with nothing open Escape asked
+    EXIT: SAVE GAME?, so one press too many was a step from leaving the game.
+
+    AT: the routine Escape, F3, Alt+X and Ctrl+C share on the map and its screens. With a screen up ([bp+1Eh], what
+    closes it) Escape closed it and still does; with none it now goes to MENU, the call that opens the menu (Tab's own).
+    The other three go to the question (ASK) as before. TABLE: where the keys' table holds Tab's routine, TAB; it is
+    END now, the routine's end."""
+    near = lambda to, after: struct.pack("<h", to - after)
+    return (
+        Patch("menu_key_esc", at,
+              bytes.fromhex("66837e1e0074") + bytes((ask - at - 7,))    # cmp dword [bp+1Eh],0 / jz ASK
+              + bytes.fromhex("817e121b0175") + bytes((ask - at - 14,)) + bytes.fromhex("ff5e1e"),  # Escape? jnz ASK / close
+              bytes.fromhex("807e121b75") + bytes((ask - at - 6,))      # cmp byte [bp+12h],1Bh / jnz ASK
+              + bytes.fromhex("837e20000f84") + near(menu, at + 14)     # cmp word [bp+20h],0 / jz MENU
+              + bytes.fromhex("ff5e1e")),
+        Patch("menu_key_tab", table, struct.pack("<H", tab), struct.pack("<H", end)),
+    )
+
+
+def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
+    """The map's own menu button (28 by 16 at 10, 10) taken off the picture as the bigger menu opens: a part of it showed
+    between the points of the menu's corner. The menu's opening drew it lit by the CALL at AT, its words the picture (1),
+    lit (1) and 0; OFF makes that the same segment's routine that puts the map back where the button was, its words the
+    picture (1) and how far the map has moved (0, 0). The map's next drawing brings the button back."""
+    return Patch("menu_map_button", at, call, off)
+
+
+def menu_map(at: int, close: bytes, target: int, answer: int) -> Tuple["Patch", ...]:
+    """The bigger menu gone from the picture before the area map opens: the map's frame is smaller, and the menu's
+    title and lower edge showed under it.
+
+    The map's click closed the menu and called the map with nothing drawn between. It now goes where Walk's, Look's
+    and Attack's end, which closes the menu and draws the view again; that part's jump out comes to a test for the
+    map's button (10305), which goes on to the call. AT: the options' jump out, just before the map's part, whose near call
+    CLOSE closes the menu. TARGET: the map's word in the click's table of answers, ANSWER what it holds."""
+    word = lambda v: struct.pack("<H", v)
+    return (
+        Patch("menu_map_test", at, bytes.fromhex("e9ab01900e") + close,
+              bytes.fromhex("eb0b"           # (the options') jmp the map's part's own jump out
+                            "807e08417505")),  # cmp byte [bp+8],41h (10305's) / jne that jump out; else the call
+        Patch("menu_map_answer", target, word(answer), word(answer + 0x1D)),
+        Patch("menu_map_drawn", at + 0x37, bytes.fromhex("e97401"), bytes.fromhex("e9c8ff")),  # jmp the test
+    )
 
 
 def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
@@ -527,15 +657,15 @@ PATCHES = (
     # ... and the routine that clears the Dead Bodies (object 1101) off the map as the party leaves an
     # area, before the area is kept (DSUN.EXE 69DA2h, from the area change at 694B2h: each thing of
     # object -1101 among the first 320 whose +0 & 7 is below 6 deleted, so bodies never outlive a
-    # visit): rewritten in its own bytes to go round twice, for -1101 and then for a dead
+    # visit): rewritten in its own bytes to go round four times, for -1101, for a dead
     # thri-kreen's (-2666, champions.BODY: kept for good before, the arena's from every bout of a
     # visit lying there at the next one, the user's find, 2026-12-04). The object is a local
-    # ([BP-4]: 464 at the start, 1565 taken off before each round: -1101, -2666; the high byte F5h
-    # ends it), the finder's index ([BP-2]) set to 0 for each round; the far calls' bytes (the
+    # ([BP-4]: 464 at the start, 1565 taken off before each round: -1101, -2666, a broken golem's
+    # -4231, champions.RUBBLE, and a braxat's -5796, champions.BRAXAT_BODY; the high byte E9h ends it), the finder's index ([BP-2]) set to 0 for each round; the far calls' bytes (the
     # delete at 69DD0h, the finder at 69DDFh) stay where they are, between the three patches.
     Patch("bodies_cleared", 0x69DA2,
           bytes.fromhex("558bec83ec02c746fe0000eb298bdac1e3058a879466b4002507003d06007d16666a006a018bdac1e305ffb79566"),
-          bytes.fromhex("5589e55068d001807efdf5743f8146fce3f98366fe00eb1e6bd8208a87946624073c067d11666a006a01ffb79566")),
+          bytes.fromhex("5589e55068d001807efde9743f8146fce3f98366fe00eb1e6bd8208a87946624073c067d11666a006a01ffb79566")),
     Patch("bodies_search", 0x69DD5, bytes.fromhex("83c40868b3fb8d46fe50"), bytes.fromhex("83c408ff76fc8d46fe50")),
     Patch("bodies_round", 0x69DE4, bytes.fromhex("83c4048bd03d0f2775c1c9cb"), bytes.fromhex("83c4043d0f2775ceebbbc9cb")),
     # the routine that lists a creature's weapons (the inventory screen, the Look box), straight
@@ -763,6 +893,15 @@ PATCHES = (
     # does both and sets the paging to 0 with them (ax is loaded again at once)
     Patch("menu_page", 0x7D4FF, bytes.fromhex("c6060a1fffc606025500"),
           bytes.fromhex("b8ff00a30a1f88260255")),
+    # ... and a talk's menu of 14 lines or more wrote over the scripts' own return places: the menu command
+    # (CB5Bh) keeps each line's place in the script in a table of 12 words (selector 2C0h:27Dh), and the
+    # places the running scripts go back to are the words after it (295h, one a depth). The 14th line was
+    # written over the outermost script's, the next over the one below's, so the talk went astray when it
+    # came back there, or at once when its own was hit (Alagorn's list of magic weapons, with enough of them in
+    # the packs). The window shows and answers ten lines at most, so a line past the 12th needs no place:
+    # it isn't written now. The segment's word (CBA2h, relocated) stays where it was
+    # (ElWardoLoco found it, 2026-12-24)
+    menu_places(0xCB9A, bytes.fromhex("8137")),
     # ... and an archer's pointer showed "can't shoot" (ICON 6006) after a shot that killed, with
     # shots left: the weapon attack routine (5883Ah) counts a combatant's attacks this round in a
     # byte (+181h of the round's tables, 37BDh) and makes it 63h (99) once all are made, and lets
@@ -803,6 +942,12 @@ PATCHES = (
     # creature but the region's first got another's level or a byte past the list. The SHL made two
     # NOPs: the creature's own level (found by CalvinRodo's yuan-ti, checked in DSUN.EXE)
     Patch("fight_music", 0x62FC0, bytes.fromhex("d1e3b848038ec0"), bytes.fromhex("9090b848038ec0")),
+    # ... and that music's end: the fight's end (63004h) asks for the walking music only when the latch, the level
+    # the scripts last asked for (DS:0D9Ah, REQUEST 16), isn't 1, and this routine asked the music driver for its
+    # level without telling the latch, so a fight no script gave music kept it after the last foe fell (seen in
+    # DOSBox and Dark Sun Recompiled on the Isles' maps). "mov al,dl / mov ah,0 / push ax" made "mov [0D9Ah],dl /
+    # push dx" (DH is 0 here): the latch knows the level too
+    Patch("fight_music_ends", 0x62FCC, bytes.fromhex("8ac2b40050"), bytes.fromhex("88169a0d52")),
     # ... and the music's volume after a fight: a fight's start (571B1h) sets the music driver's volume
     # (35D1:0Ah, which keeps it within 0-100) to its own volume + 15 and the fight's end (57298h) to its
     # volume - 15, so with the music at or near the top (100, the game's default) the +15 was cut at 100
@@ -812,6 +957,40 @@ PATCHES = (
     # give the driver): the music is back at its setting. The segment word before it (a fixup) stays put
     # (found by the Preserver Engine)
     Patch("fight_music_volume", 0x5729D, bytes.fromhex("26a0ae02b40005f1ff"), bytes.fromhex("a02e23b400909090" "90")),
+    # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
+    # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
+    # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
+    # there took the sign from a good one. "mov ax,si", the item's own, as the game's second copy of the test has
+    # it (8B4CDh, for the box put back after INFO). The bytes are the same in the sequel (found by ElWardoLoco's
+    # Preserver decompile, checked in both DSUN.EXEs)
+    Patch("use_sign_own_plus", 0x8B13A, bytes.fromhex("8bc76bc015"), bytes.fromhex("8bc66bc015")),
+    # ... and the spells waiting for a blow's or a spell's end (a poisoned hit's, a Cloak of Fear's Cause Fear:
+    # 790D2h, up to six, cast by 78FFAh when it is over): with six waiting, a seventh made the routine add a
+    # stand-in spell through itself (7AD8Ah), which found the list full too, and so on until the stack ran over
+    # the game's data (a Fireball on seven wearers of Cloak of Fear froze the game). The "push dx" before that
+    # call made a jump to the routine's end: the seventh is left out. The twin for items (7911Eh) comes through
+    # here for its own seventh (found by ElWardoLoco's Preserver decompile, seen in DOSBox)
+    Patch("spell_queue_full", 0x790E2, bytes.fromhex("52900e"), bytes.fromhex("eb380e")),
+    # ... and the list of timed events (3267:020Dh, 27C7Dh: each effect's end is one, sorted by time, 100 at
+    # most): with it full, a new event was dropped without a word, so that spell's effect never ended. Now the
+    # effect due to end first (the first event of kind 7, but not one ending with the new one: the same spell on the
+    # member before) ends at once, by the game's own routine for ending one early (27A7Ch), and the new event
+    # takes its place. The routine's middle (27C81h-27D2Dh, up to the
+    # far call that moves the later events along, whose segment is fixed up as the game loads) is written
+    # again, shorter: the range checks, the full list, the place by time, the move's arguments; the NOPs are
+    # never reached (found by ElWardoLoco's Preserver decompile, seen in DOSBox)
+    Patch("timed_events_full", 0x27C81, bytes.fromhex(
+              "807e06027c03e92b01807e0c097e03e922018a460698d1e08bd88b87c62f508a460698d1e08bd8583b87ca2f7c03e903"
+              "0133f6e982008a460698c1e0028bd8c49fbe2f8bc66bc01103d866268b07663b46087e638a460698d1e08bd839b7c62f"
+              "7e678a460698d1e08bd88b87c62f2bc6660fbfc0666bc01166508a460698c1e0028bd88b87be2f8bd66bd21103c2ffb7"
+              "c02f508a460698c1e0028bd88b87be2f8bd6426bd21103c2ffb7c02f50"),
+          bytes.fromhex(
+              "807e06020f8d2c01807e0c090f8f24010fbe7606d1e68b84c62f3b84ca2f7c34d1e6c49cbe2f9126807f0407750a2666"
+              "8b07663b4608750883c311e2eae9f4006a00068d4705506a0726ff77050ee8aafd83c40a0fbe5e06d1e38b8fc62f3b8f"
+              "ca2f0f8dce00d1e3c49fbe2f31f6e31026668b07663b46087f2283c31146e2f0e9460090909090909090909090909090"
+              "909090909090909090909090660fb7c9666bc911665106538d47110650")),
+    # (the old search loop's last jump, back into the bytes above: nothing reaches it now, and nothing may)
+    Patch("timed_events_loop", 0x27D47, bytes.fromhex("e96dff"), bytes.fromhex("909090")),
     # Scare's save (the save modifiers' routine, 80F5:119Ch: spell 15h): a target of 6th level or
     # more always saves, and one below may save as usual only if a priest whose race is elf (3)
     # and half-elf (4) at once ("cmp race,3 / jne fail", then "cmp race,4 / je save"), so no one
@@ -873,6 +1052,11 @@ PATCHES = (
     # shared with the damage formula, made 1: it was 2; its damage stays none)
     Patch("ironskin_charges", 0x43014, bytes.fromhex("6100"), bytes.fromhex("1001")),
     Patch("ironskin_per_level", 0x4302D, bytes.fromhex("02"), bytes.fromhex("01")),
+    # Psychic Crush (160): a save stops all its 1d8, as the Complete Psionics Handbook (p.76) has it, not half
+    Patch("psychic_crush_negates", 0x43382, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # Entangle (73): the plants hold a creature that fails its save for 1 turn (10 rounds), the Player's
+    # Handbook's (p.200), not 1 round: its time's dice 1d1 made 10d1
+    Patch("entangle_turn", 0x42894, bytes.fromhex("11"), bytes.fromhex("1a")),
     # Turn Pebble to Boulder (53): 3d6+8 (11-26), not 6d6
     Patch("pebble_damage", 0x4262C, bytes.fromhex("003106"), bytes.fromhex("081f06")),
     # Melf's Minute Meteors (33): five globes of 1d4, each its own cast and landing (each rolling
@@ -922,6 +1106,15 @@ PATCHES = (
     Patch("pic_place", 0x260CC, bytes.fromhex("c45efc"), _site(PIC_PLACE_SITE, 3)),
     Patch("pic_count", 0x2612B, bytes.fromhex("8b36841fff06841f"), _site(PIC_COUNT_SITE, 8)),
     Patch("pic_fail", 0x25FD0, bytes.fromhex("b8ffff"), _site(PIC_FAIL_SITE, 3)),
+    # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
+    # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
+    # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to
+    # reach past both edges was cut at both: a length below 0 (15BA0h), so tens of KB of the picture copied
+    # over the row's buffer and the drawer's own code ("Null pointer assignment" or a hang, 2026-12-25: the
+    # arena crowd's 108-pixel rail, a window of 188 to 135). Now such a window draws nothing: "cmp ax,[0E08h]
+    # / jl" to the drawer's own way out (15829h), in place of a sum of the window's width nothing reads
+    # (0E12h; the drawer's CS is its DS here, AX the right edge). Rows above or below are skipped already.
+    Patch("pic_window", 0x1535F, bytes.fromhex("d1e8d1e82bc140a3120e"), bytes.fromhex("3b06080e0f8cc2049090")),
     # Cahulaks as Dark Sun's rules have them (the Loader's rule "cahulaks", RULE_CAHULAKS; each site the
     # game's with it off): the two-weapon adjustment's "two weapons ready?" (595ECh: "cmp word [bp+6],1 /
     # jle") on for them too; the attack's swing (589B6h, "mov word [bp-4],0": the off head's, the round's
@@ -972,6 +1165,20 @@ PATCHES = (
     # ... and their STR drain for the shadow's 2d6 cold and the greater shadow's paralysis (DSCLOG's
     # SHADOW_DRAIN), in the routine giving a hit's power (7A9A7h): "mov si,[bp+8] / mov al,[bp+0Ah]"
     Patch("shadow_drain", 0x7A9AB, bytes.fromhex("8b76088a460a"), _site(DRAIN_SITE, 6)),
+    # The braxat's acid breath (acidbreath.py; none of the game's creatures has kind 18, bit 26 is its alone, and
+    # nothing names power 193 or picture 2Bh): the kind keeps its class (11, +1 weapons) and the breath's bit; the
+    # special actions' table (48F30h: 11 bits, then 11 powers) gives that bit power 193, not Fireball; the record is
+    # the Styr's breath (185: the same cone, target choice and save for half) with a green flash (8010), acid's splash
+    # (8200) and sound (50h), picture 2Bh, acid (40h) and 2d10; the picture's entry is the fire breath's (28h), keyed
+    # to 193, its object the green one.
+    Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
+    Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
+    Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,
+          bytes.fromhex("061c000010000001000c000001ffff4dff00404cffff622bff000200001104a1"),
+          bytes.fromhex("061400001000000100280000064a1f50ff0040490820622bff00400000110a81")),
+    Patch("acid_breath_picture", 0x5400 + 0x3C81 * 16 + acidbreath.PICTURE_ENTRY * 18,
+          bytes.fromhex("c10001d620c50001015504010200a000b0ff"),
+          struct.pack("<HBH", acidbreath.POWER, 1, acidbreath.OBJECT) + bytes.fromhex("4900050355040102002800d8ff")),
     # Chill Touch (3): the game takes 1 STR off a creature that fails its save (Weakened, its handler's
     # tail, 79855h), but its record gave the effect no time (0 rounds), so it ended at once: an hour
     # (60 rounds; AD&D's lost Strength comes back a point an hour): +4..+8 "10 00 00 3C 00" made 1 x 3600
@@ -1080,6 +1287,18 @@ PATCHES = (
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"
                                             "8b46fec1e00405080050"), _site(NS_WALL, 0x28)),
+    # ... and a creature casts only from ten lists of the program's, by a weight a spell: one of the area editor's maps
+    # can have a list of its own, the mod's spells among them (areacasts.py, DSCLOG's OWN SPELLS): the list read as its
+    # spells are counted out, a spell's place in it, its weight (the choice and the aim), the aim of one for itself, and
+    # the caster's step back from a foe close by, which one with a touch spell doesn't take
+    *(Patch(name, at, bytes.fromhex(code), bytes((0xCD, VEC_CR_SPELLS, CAST_LIST_SITE, place)) + b"\x90" * (len(code) // 2 - 4))
+      for name, at, code, place in (("own_spells_list", 0x5DB0B, "268b971001", 0), ("own_spells_find", 0x5DCBE, "807e060a7c05", 1),
+                                    ("own_spells_weight", 0x5A45E, "268a840000", 2), ("own_spells_harm", 0x5A48B, "268a840000", 2),
+                                    ("own_spells_aim", 0x5A4A2, "c746ea0000", 3), ("own_spells_near", 0x57AD5, "837ef6057d74", 4))),
+    # ... and that look-up made the spell's number a signed byte ("cbw", its high byte 0 already), so the games' own
+    # enemies never cast the two on their lists past 127, Flame Strike and Slay Living (the Options tab's box takes the two
+    # off the lists in the running game: enemyspells.py)
+    Patch("strong_spell_find", 0x5DCDF, bytes.fromhex("98"), bytes.fromhex("90")),
     # ... and a shop's magic items didn't shine: the map's main loop turns the palette's colour
     # cycles; a shop (opened from a conversation) runs a loop of its own and waits in the game's
     # wait for an event. The wait's test, "or di,di / jz 084Fh", and the shop's loop's, "cmp word
@@ -1104,6 +1323,14 @@ PATCHES = (
     # manual gives the class, 15 or more for the old, 17 or more for the new
     Patch("dual_old_prime", 0x86EFC, bytes.fromhex("26807f220f"), _site(DUAL_OLD_SITE, 5)),
     Patch("dual_new_prime", 0x86F31, bytes.fromhex("26807f2211"), _site(DUAL_NEW_SITE, 5)),
+    # The party's way to another area, the region set ("mov ax,[bp+6] / mov [117Ch],ax", as the new map loads): the
+    # hours between the two on the game's clock (DSCLOG's TRIP_FAR, RULE_TRAVEL)
+    Patch("trip", 0x69588, bytes.fromhex("8b4606a37c11"), _site(TRIP_SITE, 6)),
+    # A fire ring looked at: "push dword 80000h / call the rest / add sp,4" (its mode 0 and 8 hours) made "run script 262
+    # from its start / add sp,6", the Loader's menu (camp.py: the rest, or only a wait). The call stays where it was: its
+    # segment word is one the overlay manager fills in. AX is 0 there, the answer of the test for a door just before
+    Patch("fire_ring", 0x62C2C, bytes.fromhex("6668000008009a2000e80583c404"),
+          bytes.fromhex("6a01506806019a0100100083c406")),
     # a script's REQUEST (command 22h), its number read: recorded for the dice log (DSCLOG's REQ_SITE)
     Patch("script_request", 0x7FF42, bytes.fromhex("8b5e064b"), _site(REQ_SITE, 4)),
     # a click taking a readied spell's target, the aim check's answer: a refusal recorded (DSCLOG's AIM_SITE)
@@ -1114,6 +1341,14 @@ PATCHES = (
     Patch("arrow_hit", 0x58B63, bytes.fromhex("26807f0f00"), _site(ARROW_HIT_SITE, 5)),
     Patch("arrow_spell", 0x58B78, bytes.fromhex("268a4f0f"), _site(ARROW_SPELL_SITE, 4)),
     Patch("arrow_level", 0x58BE6, bytes.fromhex("6a068ac1b40050"), _site(ARROW_LEVEL, 7)),
+    # The dead leave the map ("push bp / mov bp,sp" of the routine that empties their list) only once the attack is over,
+    # not from inside the spell a weapon casts on its hit: that took a last foe away before its script ran, and the
+    # death counted for no quest (DSCLOG's DEAD_HELD; the attack's callers, "add sp,0Ah", end the wait at the latest)
+    Patch("dead_leave", 0x587A1, bytes.fromhex("558bec"), _site(DEAD_LEAVE_SITE, 3)),
+    *(Patch(f"attack_over_{at:x}", at, bytes.fromhex("83c40a"), _site(ATTACK_OVER_SITE, 3))
+      for at in ATTACK_OVER_SITES),
+    # (the fire hurts the body as well, and the game gave the kill's experience again each time: DSCLOG's DEAD_LISTED)
+    Patch("dead_listed", 0x586E4, bytes.fromhex("26807f1c02"), _site(DEAD_LISTED_SITE, 5)),
     Patch("scroll_use", 0x6D3B9, bytes.fromhex("26854710"), _site(SCROLL_USE, 4)),
     Patch("box_said", 0x8B815, bytes.fromhex("83c404"), _site(BOX_SAID, 3)),
     Patch("line_said_6E125", 0x6E125, bytes.fromhex("83c40a"), _site(LINE_SAID, 3)),
@@ -1130,15 +1365,15 @@ PATCHES = (
     # the game's rest (its REST and a script's request 1, past "NO RESTING DURING COMBAT"), each
     # member's turn as their slots refill: recorded as request 0 (DSCLOG's REST_SITE)
     Patch("game_rest", 0x806C3, bytes.fromhex("8bc66bc03a"), _site(REST_SITE, 5)),
-    # a one-target spell's rolled damage stored (76175h: SI the target, DI the spell): Harm's all the
-    # target's hit points but 1d4; Wall of Thorns' 8 + AC (DSCLOG's HARM_SITE)
-    Patch("harm_damage", 0x761A9, bytes.fromhex("8946fa"), _site(HARM_SITE, 3)),
+    # a lasting area's rolled damage stored (76175h: SI the one in it, DI the spell): Wall of Thorns'
+    # 8 + AC (DSCLOG's WALL_DMG)
+    Patch("wall_damage", 0x761A9, bytes.fromhex("8946fa"), _site(WALL_DMG, 3)),
     # the start of the one-target spell damage, which lasting areas deal at each creature's turn:
     # mov si,[bp+6] (DSCLOG's WW_GATE: Whirlwind's only once a round, at its start, and as cast)
     Patch("ww_gate", 0x7617D, bytes.fromhex("8b7606"), _site(WW_SITE, 3)),
     # ... and where the routine dealing a spell's damage to the creatures it reaches (7511Bh: DI the
     # spell; a touch spell's too) has rolled it: a Wilderness Avenger's Cause Wounds 1 more a die
-    # (DSCLOG's AREA_DMG and HARM_SITE's AV_CAUSE)
+    # (DSCLOG's AREA_DMG and WALL_DMG's AV_CAUSE)
     Patch("area_damage", 0x754EC, bytes.fromhex("8946ee"), _site(AREA_DMG, 3)),
     # the game's own code reading a ground picture's entry from its table, "mov ax,3C81h / mov es,ax
     # / mov al,es:[bx+2]": "cmp ax,3C81h" (the segment's word kept, as DOS fixes it up) and the
@@ -1360,18 +1595,44 @@ PATCHES = (
     # ... and where a click on a button it doesn't know goes to its end: jmp (DSCLOG: PAGE 1 to
     # PAGE 4 and QUICK, savepages.py)
     Patch("save_click", 0x74B9F, bytes.fromhex("e94302"), _interrupt(VEC_SAVE_CLICK, 3)),
+    # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
+    # a load at 74D33h); leaving the save window by EXIT or Esc clears it
+    *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),
     # the game's thief skill check (803B8h): its chance, "mov [bp-2],ax" at 803D3h: a lock the thief
     # failed at the thief level it has now is out of reach (DSCLOG's LOCK_SITE; the Loader's locks.py)
     Patch("lock_retry", 0x803D3, bytes.fromhex("8946fe"), _site(LOCK_SITE, 3)),
     Patch("thief_skill", 0x80307, bytes.fromhex("8bc6c1e00203d08bf2"),
           bytes((0xCD, VEC_THIEF_SKILL, 0x72, 0x80386 - 0x8030B)) + b"\x90" * 5),
-    # a bug of the game's own (DSUN.EXE 1DF3:142F, which makes two child pages of the view, frees
-    # them after): when the first can't be made, "jz" went to the freeing with the second's number
+    # two bugs of the game's own in its routine drawing a rectangle of the view (DSUN.EXE 1DF3:142F). It draws
+    # the rectangle, and the pointer on it, on the hidden page, makes a child page of the rectangle on each page,
+    # copies the one to the other and takes the pointer off the hidden page again. (1) DI, the right edge,
+    # is rounded up to 4 pixels and is then one past the last column: "dec" for the page drawn on, left as it is
+    # for the two that are copied. A rectangle at the screen's right edge so ran to column 320, neither page could
+    # be made, nothing was copied, and the pointer stayed on the hidden page, from where the next pass brought it
+    # to the screen: an hourglass on the ground after a door (2026-12-24, the Far Sands' east edge). Now DI
+    # is the last column: "dec di" in place of the flip wait's "pop cx", its word taken off with the next call's
+    Patch("page_edge", 0x2489A, bytes.fromhex("59"), bytes.fromhex("4f")),
+    Patch("page_edge_word", 0x248AA, bytes.fromhex("83c40a"), bytes.fromhex("83c40c")),
+    # (2) when the first page can't be made, "jz" went to the freeing with the second's number
     # never set, and the page routine was handed whatever was on the stack. Its size, read from past
     # the pages' table, took the top of video memory's pages down into the game's code, the next
     # pages were made there, and the game crashed (the opening fight, "Null pointer assignment").
-    # Now the first failing goes past both frees (the first is -1: nothing to free)
-    Patch("page_free", 0x248B3, bytes.fromhex("743b"), bytes.fromhex("7459")),
+    # Now either one failing goes to where the pointer is taken off the hidden page, and the first
+    # failing then past both frees (the first is -1: nothing to free)
+    Patch("page_free", 0x248B3, bytes.fromhex("743b"), bytes.fromhex("7426")),
+    Patch("page_free_second", 0x248CD, bytes.fromhex("7421"), bytes.fromhex("740c")),
+    Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
+    *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
+    *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
+    menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
+    # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
+    # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now
+    # the call that takes the button off (menu_map_button's; where the window's call stood, so the word the overlay
+    # manager fixes up keeps its place) and a jump to the first; Exit goes there too, by a jump one byte (a nop) longer.
+    Patch("menu_map_saves", 0x61867, bytes.fromhex("66ff36a4119a1806180183c4046a0566"),
+          bytes.fromhex("666a006a019add07900083c406" "e91dff")),
+    Patch("menu_map_exit", 0x6176F, bytes.fromhex("74073d02007410eb1c90"), bytes.fromhex("74083d02007410e9ee00")),
+    *menu_map(0x618FD, bytes.fromhex("e88203"), 0x61AE3, 0x2B0),
     # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
     # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set
     # in [BP-4] and [BP-2] only while the creature has that effect, but read on every call. Without it,
@@ -1392,6 +1653,12 @@ PATCHES = (
     # on: its two "not a psionic power" jumps (to the ending) go to the handler's way out instead.
     Patch("effects_click_low", 0x7F226, bytes.fromhex("7c51"), bytes.fromhex("7c73")),
     Patch("effects_click_high", 0x7F236, bytes.fromhex("7d41"), bytes.fromhex("7d63")),
+    # The ADD list with a card of the chosen character (addlist.py): the window's background drawn (its drawing
+    # jumped over, DSCLOG's instead), the window made, a character read into the list, a row chosen
+    Patch("list_card_draw", 0x53BA3, bytes.fromhex("6a00c45e06"), _site(LIST_CARD_SITE, 3) + bytes.fromhex("eb14")),
+    Patch("list_card_open", 0x53D33, bytes.fromhex("2689160600"), _site(LIST_CARD_SITE, 5)),
+    Patch("list_card_read", 0x53EBC, bytes.fromhex("268b4706"), _site(LIST_CARD_SITE, 4)),
+    Patch("list_card_row", 0x545D7, bytes.fromhex("8b7606"), _site(LIST_CARD_SITE, 3)),
     # The saved characters: CHARSAVE.GFF holds each under a number, 1 to 19, and the game's
     # loops over them stop at 20 (each "cmp ...,14h" or "push 14h" a byte); its roster list is
     # made 20 long and its "too many characters" check is for 19 found. The file's own writing
@@ -1534,9 +1801,11 @@ PATCHES = (
     # The classes a kit bars a human from changing to (kits.dual_banned), greyed on the DUAL window
     Patch("dual_ban", 0x866FF, bytes.fromhex("0bc0"), _interrupt(VEC_DUAL_BAN, 2)),
     # A preserver picks its two spells on CHOOSE A SPELL on changing class, as at a level up (the
-    # game gives Grease and Magic Missile)
+    # game gives Grease and Magic Missile). A jump past the two calls, not NOPs over them: the overlay
+    # manager puts a segment in each call's last word as it loads the code (OVERLAY_FIXED), and in a NOP's
+    # place a word of the game's data, which then ran
     Patch("dual_spells", 0x86DE4, bytes.fromhex("6a08569a4300000583c4046a07569a4300000583c404"),
-          _interrupt(VEC_DUAL_SPELLS, 22)),
+          bytes((0xCD, VEC_DUAL_SPELLS, 0xEB, 18)) + bytes.fromhex("4300000583c4046a07569a4300000583c404")),
     # A click on the Effects screen's lower panel shows the next page of the kits and weapon kinds
     Patch("ef_click", 0x7EC9E, bytes.fromhex("8b7608"), _interrupt(VEC_EF_CLICK, 3)),
     # A scroll's spell: the message once taught (a failed INT roll takes it back) and once refused
@@ -1798,10 +2067,19 @@ PATCHES = (
     # same code, and a recast there too (ravager.py's "ms_setup")
     Patch("ms_spend", 0x720F7, bytes.fromhex("803efb54ff"), _site(MS_SPEND_SITE, 5)),
     Patch("pp_pointer", 0x1D757, bytes.fromhex("be7717"), _site(PP_POINTER_SITE, 3)),
+    # The game's own keyboard interrupt (355FFh) asks the BIOS whether a key waits (INT 16h, AH 1) and then reads
+    # it (AH 0), interrupts on. Its guard against a second keyboard interrupt in between, "test byte [cs:0Ah],0",
+    # is never true, so that one took the key, and the first waited for a key for ever: every later key went the
+    # same way, and no key or click reached the game again. The 0 made 1: the second leaves the key to the first,
+    # which reads until none is left. The same in the sequel (ravager.py's "keys_once")
+    Patch("keys_once", 0x35608, bytes.fromhex("2ef6060a0000"), bytes.fromhex("2ef6060a0001")),
 )
 
 
 LANTERN_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith("light_"))
+# (the bigger game menu's, for a copy of RESOURCE.GFF without its window: the game's own menu then, both games)
+MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
+    ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
 class PatchError(Exception):
@@ -1820,7 +2098,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "bless_keeps_curse",
                  "flaming_sphere_negates", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
-                 "quicksand_no_save", "pebble_damage", "ironskin_charges", "ironskin_per_level",
+                 "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
                  "classless_save_level", "color_spray_level", "hold_undead_level",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",
@@ -1853,10 +2131,37 @@ def relocated(data: bytes) -> set:
     return out
 
 
+def overlay_fixed(data: bytes) -> set:
+    """The file offsets of the words the game's overlay manager fixes up as it loads an overlay of the EXE
+    DATA: each such word, a selector (a place in the segment table), gets the segment there, whatever a
+    patch put there (3BD54h in Shattered Lands': a patch's NOPs read far past the table, and what was found
+    there ran as code). "FBOV" heads the overlays: the segment table's place at +8, its entries at +12; an
+    overlay's entry (its flags' bit 1) names its stub: CD 3Fh, the code's place at +4, the code's length at
+    +8 and at +10 its fixups' (a word each, after the code: the word's place in it)."""
+    head = data.find(b"FBOV")
+    if len(data) < 0x1C or head < 0 or head + 16 > len(data):
+        return set()
+    header = struct.unpack_from("<H", data, 8)[0] * 16
+    table, count = struct.unpack_from("<II", data, head + 8)
+    out = set()
+    for i in range(count):
+        if table + i * 8 + 8 > len(data):
+            break
+        seg, _, flags = struct.unpack_from("<HHH", data, table + i * 8)
+        stub = header + seg * 16
+        if not flags & 2 or data[stub:stub + 2] != b"\xcd\x3f":
+            continue
+        at, code, length = struct.unpack_from("<IHH", data, stub + 4)
+        code += head + 16 + at
+        for word, in struct.iter_unpack("<H", data[code:code + (length & ~1)]):
+            out.add(head + 16 + at + word)
+    return out
+
+
 def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZE) -> bytes:
     """DSUN.EXE's bytes with the dice log patches applied (but those named in SKIP). A patch
-    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh")
-    and put as many bytes as it takes out (a longer or shorter one would move the program after it).
+    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh"), and those
+    the overlay manager fixes up (OVERLAY_FIXED) as they were or as another of its selectors (fire_ring's call), and put as many bytes as it takes out (a longer or shorter one would move the program after it).
     PATCHES and SIZE: another game's table and GOG size (Wake of the Ravager's: ravager.py);
     Shattered Lands' by default."""
     patches = PATCHES if patches is None else patches
@@ -1871,11 +2176,14 @@ def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZ
             raise PatchError(f"DSUN.EXE is not the version the dice log knows ({p.name} differs)")
         if p.name not in skip:
             data[p.offset:p.offset + len(p.original)] = p.replacement
-    moved = relocated(original)
+    fixed = overlay_fixed(original)
+    selectors = {bytes(original[at:at + 2]) for at in fixed}  # (one the program itself has it fix up: another routine's far call)
+    moved = {**dict.fromkeys(relocated(original), "DOS relocates"),
+             **{at: "the overlay manager fixes up" for at in fixed if bytes(data[at:at + 2]) not in selectors}}
     for p in patches:
         for at in range(p.offset - 1, p.offset + len(p.original)):
             if at in moved and data[at:at + 2] != original[at:at + 2]:
-                raise PatchError(f"the patch {p.name} changes a word DOS relocates (at {at:X}h)")
+                raise PatchError(f"the patch {p.name} changes a word {moved[at]} (at {at:X}h)")
     return bytes(data)
 
 

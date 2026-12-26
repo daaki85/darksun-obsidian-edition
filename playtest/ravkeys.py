@@ -11,9 +11,10 @@
                                and id (+6)
   python3 ravkeys.py marks     usable.marks through the dice log's own reading (a RavDiceLog attached read-only):
                                what Alt would ring, and why
-  python3 ravkeys.py effect OWNER EFFECT | del OWNER EFFECT   an untimed effect given to combatant OWNER in memory (the
+  python3 ravkeys.py effect OWNER EFFECT [SPELL CHARGES] | del OWNER EFFECT   an untimed effect given to combatant OWNER in memory (the
                                sequel's table, the load + 3E71h:24Dh, its count DS:2100h, 10 bytes a record as
-                               addeffect.py's), or taken out: a test edit, never saved (66 Cannot Move, 69 Paralyzed)"""
+                               addeffect.py's), or taken out: a test edit, never saved (66 Cannot Move, 69 Paralyzed).
+                               With 0 charges it never wears out: a Cloak of Fear needs 1, or two wearers frighten each other for ever"""
 import argparse, os, struct, sys
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
@@ -103,7 +104,8 @@ def effect():
     at = 0
     while at < count and struct.unpack_from('<h', recs[at])[0] <= owner:
         at += 1
-    recs.insert(at, struct.pack('<hhhBBBB', owner, owner, 0, eff, 0, 0, 0))
+    spell, charges = [int(a) for a in sys.argv[4:6]] or [0, 0]
+    recs.insert(at, struct.pack('<hhhBBBB', owner, owner, spell, eff, 0, charges, 0))
     g.write(base, b''.join(recs))
     g.write(cnt, struct.pack('<H', count + 1))
     print('given: %d records' % (count + 1))

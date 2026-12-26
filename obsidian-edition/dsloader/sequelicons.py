@@ -52,14 +52,12 @@ MATERIALS = {
 }
 
 # ICONS' names (and the game's Great Axe +3) drawn from the sequel's: (its picture, the material,
-# the glow: None, or (colours, every other pixel))
+# the glow: None, or (colours, every other pixel)). Not the Great Swords +2 and +3 and the Trikals: drawn (itemart)
 HALF, ALL = True, False
 SEQUEL: Dict[str, Tuple[str, str, Optional[Tuple[Tuple[int, ...], bool]]]] = {
     "Great Sword": ("great sword", "obsidian", None),
     "Metal Great Sword": ("great sword", "metal", None),
     "Bone Great Sword": ("great sword", "bone", None),
-    "Great Sword +2": ("great sword", "metal", (icons.RAVAGER_SHINE["Great Sword +2"], HALF)),
-    "Great Sword +3": ("great sword", "metal", (icons.RAVAGER_SHINE["Great Sword +3"], ALL)),
     "Bone Great Sword +1": ("great sword", "bone", (icons.WATER, HALF)),
     "Lotulis": ("lotulis", "stone", None),
     "Metal Lotulis": ("lotulis", "metal", None),
@@ -71,8 +69,6 @@ SEQUEL: Dict[str, Tuple[str, str, Optional[Tuple[Tuple[int, ...], bool]]]] = {
     "Double Spear +1": ("double spear", "flint", (icons.RAVAGER_SHINE["Double Spear +1"], HALF)),
     "Double Spear +2": ("double spear", "flint", (icons.RAVAGER_SHINE["Double Spear +2"], ALL)),
     "Trikal": ("trikal", "flint", None),
-    "Trikal +1": ("trikal", "flint", (icons.RAVAGER_SHINE["Trikal +1"], HALF)),
-    "Trikal +2": ("trikal", "flint", (icons.RAVAGER_SHINE["Trikal +2"], ALL)),
     "Darts": ("darts", "flint", None),
     "Darts +1": ("darts", "flint", (icons.RAVAGER_SHINE["Darts +1"], ALL)),
     "Great Axe": ("great axe", "metal", None),

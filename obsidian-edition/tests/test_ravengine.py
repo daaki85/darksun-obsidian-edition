@@ -80,7 +80,7 @@ class SiteTests(unittest.TestCase):
     def site(self, routine, **regs):
         """ROUTINE entered as SITE leaves it (the INT's frame on the stack, the game's BP); its flags as it returns."""
         sp = BP - 0x40
-        self.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", HALT, TSR, 0x2))
+        self.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", HALT, TSR, 0x202))
         for name, value in dict(cs=TSR, ds=SS, es=SS, ss=SS, esp=sp, eflags=0x2, ebp=BP, **regs).items():
             self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
         self.mu.emu_start(TSR * 16 + self.sym[routine], TSR * 16 + HALT, count=2000)
@@ -123,6 +123,7 @@ class SiteTests(unittest.TestCase):
     def turn(self, made):
         """AMMO_TURN with MADE attacks made: whether the game's "jl" (round not spent) is taken."""
         flags = self.site("ammo_turn", eax=made)
+        self.assertTrue(flags & 0x200)  # (interrupts back on: off, the game stops answering)
         return bool(flags & SF) != bool(flags & OF)
 
     def okay(self, attacker, status):
@@ -131,6 +132,7 @@ class SiteTests(unittest.TestCase):
         self.mu.mem_write(SS * 16 + 0x100 + 0x14, bytes((status,)))
         self.frame(-0x0E, attacker)
         flags = self.site("ammo_okay", ebx=0x100)
+        self.assertTrue(flags & 0x200)  # (interrupts back on)
         return bool(flags & (ZF | CF))
 
     def test_a_party_archer_keeps_the_turn(self):
@@ -158,6 +160,26 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(self.word("ammo_out"), -1)
         self.assertFalse(self.okay(1, 2))  # (a fallen target: the game's answer, fallen)
         self.assertTrue(self.okay(1, 0))  # (New counts as Okay)
+
+    def computer(self, member, on):
+        """MEMBER under Computer Control or not (its creature's record, at 9000:0)."""
+        self.mu.mem_write(SS * 16 + 0x19C9, struct.pack("<HH", 0, 0x9000))
+        self.mu.mem_write(0x90000 + member * 0x31 + 0x18, bytes((0x20 if on else 0xDF,)))
+
+    def test_a_computers_empty_bow_ends_its_turn(self):
+        """The computer shot an empty bow for ever, its turn kept (Draj's balance plays, 2026-12-22)."""
+        for member in (0, 3):
+            self.computer(member, True)
+            self.shot(member, 2, 0)
+            self.assertFalse(self.turn(0))  # (spent)
+            self.assertEqual(self.word("ammo_out"), -1)
+            self.assertTrue(self.okay(member, 1))  # (the target stands: the command ends the turn)
+            self.shot(member, 2, 1)
+            self.assertTrue(self.turn(1))  # (an arrow shot: the turn goes on, to close in or shoot again)
+            self.computer(member, False)
+            self.shot(member, 2, 0)
+            self.assertTrue(self.turn(0))  # (a person's: the turn stays, to ready arrows or draw a sword)
+            self.assertEqual(self.word("ammo_out"), member)
 
     def speed(self, halves, *effects, who=2):
         """SPEED_HALVES for thing WHO with EFFECTS on it (and Bless on another): its halves."""

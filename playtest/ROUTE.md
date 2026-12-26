@@ -15,8 +15,10 @@ the step forward) ends in the arena's first fight (region 2Ah), party at about (
   died); in the pens a won game has Celgor as their defiler, a lost one no defiler and no scroll shop
   ([logs/2026-12-14-celgor-replaces-kalzith.md](logs/2026-12-14-celgor-replaces-kalzith.md)). A save from before
   2.21.5 (138 at 0) loses its defiler (Kalzith) as the party next comes into the pens (138 then 7); loaded in the
-  pens he stays until then, so `selling-junk-user` and the other pens saves still have him: `gameflags.py n138=5`
-  makes him Celgor for a test ([logs/2026-12-15-no-kalzith.md](logs/2026-12-15-no-kalzith.md)).
+  pens, since 2026-12-20 he is taken off the map at the load too (DSCLOG's THING_OFF, 138 then 7:
+  [logs/2026-12-20-kalzith-gone-on-load.md](logs/2026-12-20-kalzith-gone-on-load.md)), so `selling-junk-user` and the
+  other pens saves have no defiler now: `selling-junk-celgor` (138 at 5 in the save) has him as Celgor for a test
+  ([logs/2026-12-15-no-kalzith.md](logs/2026-12-15-no-kalzith.md)).
 - The party then waits at the gate (488, 168-184): "Gladiators: Step forward, into the arena!".
   One step south takes it to (488, 232), between the gate and the bone wall; the game brings it
   into the arena (488, 424) and starts the fight on its own once some game time has passed:
@@ -201,6 +203,11 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ### Into the arena from the pens
 
+- **Any visit's fight in under two minutes, without Kurzak's call** (for a look at the foes, not for a kept save:
+  [log](logs/2026-12-22-arena-new-creatures.md)): `loadsave.sh pens-after-arena`, `setcount.py N` (N 1 for the second
+  trip's fight, 6 or more for the random waves, 16 or more for the big monsters), `healparty.py`, `startat.py 0x2A 30 14`,
+  `panel.sh hide`, `walkto.py 504 360`, `viewto.py 504 360`, then clicks at (144, 145), with `boxclick.sh` for the Announcer's
+  boxes, until `fight_on 1`.
 - (the user) After the call, Kurzak's entryway (`route.py 1592 584`), his stop (1592, 520), north
   to (1592, 440), east along the corridor at y 408 (walkto in two steps: further north, y 376,
   counts as escaping and sets off the alarm) to (1816, 408), then a click into the gap in the brick
@@ -237,6 +244,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ### Kalzith
 
+- **The save for it**: `selling-junk-celgor`, where Celgor stands in his pen. Since 2026-12-20 a save whose number 138
+  is 0 (`pens-after-scar`, `selling-junk-user`) has no defiler: the Loader takes Kalzith off the map as it loads. The
+  walk from `pens-after-scar` below is from before that; the places are the same.
 - **Kalzith**: from `pens-after-scar`, walkto (1816,408), (1704,408), (1592,440), then clicks at
   screen (200,178) (camera 1392,384; on 2026-12-08 the camera stayed at 1520,304 after the walks, and a
   `walkto.py 1592 570`, stopping at 1576,488, brought it to 1392,384) take the party through Kurzak's entryway past him (route.py
@@ -245,7 +255,15 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   pointer (two right-clicks on bare floor) on him opens the Look box (KALZITH, LEVEL 5), and its
   first button (163,150) talks. Replies are lines from y 162, 8 apart; "We mean no harm", then click
   the box twice, then "Show us what you have" opens his shop. `openshop.sh` does it from
-  `selling-junk-user` ([selling](PLAYTESTING.md#inventory-looting-selling-and-shops)).
+  `selling-junk-celgor` ([selling](PLAYTESTING.md#inventory-looting-selling-and-shops)).
+- **Alagorn himself** (logs/2026-12-23-alagorn-stories.md; the game's talk box names him Algernon), without the
+  next recipe's trick: from `pens-after-scar`, give the items, then `startat.py 7 55 30`. He wanders area 7, so if he
+  doesn't come up, `whereis.py Sage` gives his place in pixels: `startat.py 7 X/16+2 Y/16`, and he talks at once. If he has walked on by then,
+  put the party on his place in memory instead (`teleport.py X Y X-160 Y-100`, then `walkto.py X+16 Y 1`). 1, 1, Y
+  gives "What kind of magic item...". A story that is its menu's last waits for a key (Return) before the next menu.
+  A reply below a menu's fifth line needs the Down key first, then the number of the line it stands on. An item made in
+  memory from another's record needs its own type, plus and name too, or the Loader gives it back the other's picture
+  (logs/2026-12-23-item-icons.md).
 - **Someone else's talk through Kalzith** (logs/2026-11-10-outstanding-checks.md), for a talk whose
   speaker isn't in the pens (Alagorn's): a test build with Kalzith's entry (1139) pointed at the
   other talk's script and place (Alagorn's 211 at 1h) in `kalzith.script_chunks`, `loadsave.sh`
@@ -277,14 +295,57 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Leftover items](logs/2026-12-23-leftover-items.md), Cedrilte (31): the well at (82,83) is foul until Degula's Tear is dropped in,
+  and then the party drinks from it each time it comes by. No waterskin or jug noticed.
+
+- [The continual lanterns](logs/2026-12-22-continual-lanterns.md), El's temple (Wake's 37h) round (44,44) and the Crypt's
+  north end: no water, jug or waterskin noticed.
+
+- [Item moves](logs/2026-12-22-isles-item-moves.md), the curse ruins (12): a small dark pot in the rubble of the burial court, not
+  tried.
+
+- [The code audit's look](logs/2026-12-22-code-audit-colours.md), Wake's area 36h: two basins and a jug by (85,21),
+  not tried.
+
+- [Draj's three maps](logs/2026-12-22-draj-maps.md), 46, 47 and 48 (17, 23 and 32 in the logs before 2026-12-23), open once the last
+  battle is won. **The market (46)**: a roofed well before the obsidian smith's door (30-36, 60-65), its two well stones at (31, 65)
+  and (34, 65). **The villa (47)**: the fountain in the court's pool (44, 46; the pool is 38-50, 40-52). The Loader's build gives both
+  a drink when they are used (`areaart.at_home`): not seen in play yet, and the [first plays](logs/2026-12-22-draj-way-in.md) found that
+  the well did nothing. **The pyramid (48)**: only the bowl in the Crystal Garden (65, 48), which drinks from people. No waterskin,
+  and no jug to use, in any of them or in the pens (41).
+
+- [Elven evenings](logs/2026-12-22-elven-evenings.md), the Elven Caravan (26) round its fire ring and Tyr's Shadow
+  Square. No water, jug or waterskin noticed.
+
+- [Act 2 house](logs/2026-12-21-isles-act-2-house.md), staged 24's hall, family rooms, sickroom and barracks.
+  No water seen; the kitchen and the slave hold's trough not visited.
+
+- [Draj's way in](logs/2026-12-23-draj-opens.md): **Teaquetzl (11)** has two wells, (64, 56) and (63, 79). **The fields (38)** have
+  their canals and a stone well at (24, 82). **The sewers (40)** have only foul channels. **The old pens (41)** have a pool round a
+  fountain (62-74, 81-93), seen on the map's picture only.
+
+- [Draj's market](logs/2026-12-22-draj-market.md), 46 (17 in that log): the well above. The dye vats aren't for drinking.
+
+- [Act 2 crossing](logs/2026-12-21-isles-act-2-crossing.md), staged 22 and 36.
+  No water, jug or waterskin by the seal, on the crawl or at the isle's stair.
+
+- [SL staging walk](logs/2026-12-21-isles-landing.md), 36, 24 and 16.
+  No water source, usable jug or waterskin. The jars are scenery.
+
+- [Staged SL tunnel](logs/2026-12-20-isles-crossing.md), 19, 1 and 22.
+  No water or waterskins. The jars are scenery. The
+  [safe fire](logs/2026-12-20-isles-rewards.md) at (38,72) in 19
+  allows rest. The lantern, key and locker add no water.
+- [Wake area 68](logs/2026-12-20-wake-ground.md), landing at (33,43).
+  No water source, jug or skin visible from there.
+
 The [Kraxis test](logs/2026-12-18-kraxis.md) covered only the west edge of
 area 7 and part of the battlefield in area 10. No confirmed water on that route.
 
-- [Round 7 follow-up](logs/2026-12-18-area-round7-followup.md), SL 1 and Wake 53. Look at 1048,808 for water. The ring at 872,808 gives safe rest. No loose jugs or skins.
-
-- [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
-  (872,808) in the door test. Look and use the well or fountain to drink.
-  The drink is narration, as at SL well 1332. It gives no jug or waterskin.
+- [Round 7](logs/2026-12-18-area-items.md) and its [follow-up](logs/2026-12-18-area-round7-followup.md),
+  test maps SL 1 and Wake 53 (pixels). The water point (a well in SL, Tyr's fountain 2951 in Wake) is
+  at 1048,808. Use gives drinking narration, as at SL well 1332, and no jug or waterskin. The fire ring
+  at 872,808 gives safe rest. No loose jugs or skins.
 
 - [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
@@ -294,6 +355,8 @@ area 7 and part of the battlefield in area 10. No confirmed water on that route.
   In the test maps only, a water point at pixel 1048,808 in area 1 or
   53 gives drinking narration. No new usable jug or waterskin.
 - [Grey Isles galleries](logs/2026-12-18-grey-isles-assets.md), 2026-12-18. The market jars were scenery. No usable water or waterskins seen.
+- [Outer isles](logs/2026-12-22-outer-isles-relief.md), 2026-12-22. Area 25 has a spring at (63,49), area 37 a trough at (32,48). Scenery only so far.
+- [Act 2 maps](logs/2026-12-22-act-2-map-relief.md), 2026-12-22. The hold in area 24 has a trough at (77,66). Scenery only so far.
 - [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
   at the arrival squares. Both chests held a single weapon.
 - [Area script tests](logs/2026-12-17-area-scripts.md), 2026-12-17. No usable water, jugs or
@@ -339,7 +402,7 @@ map position. Nothing is built for it yet.
 - Wake of the Ravager, the four Mines 3 kitchen boxes contain cooking poisons or scripted crate contents including spices. [Kitchen visits](logs/2026-11-27-ravager-mine-kitchen-and-chests.md)
 - Wake of the Ravager, Mines 3. The kitchen kettle offers soup. The sealed laboratory safe yields a vial of greenish gas. Neither interaction supplied drinking water. [Room checks](logs/2026-11-27-ravager-mine-worktables-and-forge.md)
 - Wake of the Ravager, the narrow side-facing counters in both Volcano levels and the Alliance rooms show the same grey jug painted into picture 3486. The visual check did not exercise a drinking-water action. [Counter visits](logs/2026-11-27-ravager-silver-furniture.md)
-- Wake of the Ravager, Tyr: the Templars' storeroom and the Lyceum's south rooms (Sirah's door, the southwest room with the gray chest): no water seen. [Offices visit](logs/2026-11-29-recompiled-ravager-offices.md)
+- Wake of the Ravager, Tyr: the Templars' storeroom and the Lyceum's south rooms (Sirah's door, the southwest room with the grey chest): no water seen. [Offices visit](logs/2026-11-29-recompiled-ravager-offices.md)
 - Wake of the Ravager, Volcano 1 and 2. The grey jugs on the stocked counters and the bowls and goblets in the dining hall are painted into their tables. No drinking-water interaction was tested in these rooms. [Volcano room visits](logs/2026-11-27-ravager-volcano-furniture.md)
 - Wake of the Ravager, the Yuan-ti tunnels’ vessel room has a grey jar and two bowls with turquoise and blue contents. Their use as drinking water was untested. No rest-water source was identified at the Mines racks or the Volcano 2 stand. [Room visits](logs/2026-11-27-ravager-racks-and-polearms.md)
 - Wake of the Ravager, Mines 3 dining room and Elderbrain chamber. No rest-water source identified during the [encounter checks](logs/2026-11-27-ravager-mines-diners-and-elderbrain.md).
@@ -368,5 +431,5 @@ map position. Nothing is built for it yet.
   Churrr's: no water, jug or waterskin seen; the dry sewer drain on the entry room's north wall gave a shell.
   Mikquetzl's temple, the bone crank's wheel room (its chest: no water) and the Warren Chief's rooms and the
   Skull Temple: none seen either. The party carries an **Empty Water Pot** (Cromwell's pack since the pens), and
-  the walkthrough has a fire ring to rest at north of the chief, and later a container of water to fill liquid
-  holders at, not reached yet.
+  the fire ring north of the chief is at (90, 46) (2026-12-24, [log](logs/2026-12-24-draj-rest-and-drain.md): it still
+  rests after the war); the walkthrough's container of water to fill liquid holders at isn't reached yet.

@@ -19,7 +19,11 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 2. **Never `killfoes.py` in a fight a script waits on.** Kills made in memory bypass the scripts'
    reactions to them (in the arena, none of the Announcer's lines about the kills). It is only for
    fights no story depends on, and the fight still needs its turn ended. To kill one foe in memory
-   by name where the story doesn't matter: `aging.kill` (never save).
+   by name where the story doesn't matter: `aging.kill` (never save). `killfoes.py` kills friendly
+   people and those the scripts wait on too (2026-12-22: [the maze](logs/2026-12-22-isles-helm-and-talks.md)). It leaves the
+   dead standing at 0 hit points, so a layout's `gone` never holds after it ([the judge](logs/2026-12-25-judges-court.md)). With the party
+   stacked on one square `passn.sh` may not find the figure, and its E then opens the Effects screen:
+   Escape, walk the member off until its Move is 0, click its figure and press E in the END menu.
 3. **The arena sends waves.** After one fight ends, messages, then another fight: run
    `fightout.sh` again until the wave messages stop (a YES/NO question ends them).
 4. **Whose turn**: `state.py`'s `turn` (0-3 the party); never guess from sleeps. Act only on party
@@ -76,7 +80,7 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
    |---|---|---|---|
    | `passuntil.sh N` | passes turns to member N's through each END menu (a click on the figure, the menu checked by its pixels, then E) | the safe default when the party should only wait | stops "member N off screen": drag the view first (`scroll.py`) |
    | `toturn.sh N` | Tab + Return for each member's turn, E when a turn stays up (no Move) | getting to N with the party fighting | E with no END menu opens the Effects screen (closing it leaves the view at the map's corner) |
-   | `PARTY="A\|B\|C\|D" sh untilturn.sh NAME` | Tab + Return for the named members, messages clicked, foes waited out | the same, by name | keeps pressing Tab on a member with no Move left |
+   | `PARTY="A\|B\|C\|D" sh untilturn.sh NAME` | Tab + Return for the named members, messages clicked, foes waited out (a member not in `PARTY` is waited out too, for ever: with `fountain-user` give `PARTY="Lex\|Jenna\|Seneca"`, 2026-12-20) | the same, by name | keeps pressing Tab on a member with no Move left |
    | `passn.sh N` | passes N party turns by the END menu, dragging the view to each member | a party spread out | as passuntil.sh |
    | `fightout.sh` | finishes a story fight (foes at 1 HP, E for a member with no Move) | ending a fight the scripts watch | not for a fight whose foes must live (but `KEEP_HP=1`: their HP kept; `HEAL=1` heals the party each pass) |
 
@@ -109,6 +113,13 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 
 ### Foes in a test fight
 
+- **Put the walk arrow back before a Computer Control fight**: with the sword, the eye or an item on the pointer the computer's
+  turn waits for as long as it is there, in both games. It looks like a freeze (logs/2026-12-24-playthrough-recompiled.md).
+- **"HP 1/1" in Look after a fight** is `hp.py 1`'s work (fightout.sh runs it): it lowers everybody past the party, foe or not.
+- **`fightout.sh` under a short `timeout`** leaves the END TURN box up and the fight half done: run it detached. `PT_NO_EDIT=1`
+  makes it fight unedited.
+- **Who is in a fight** is what the dice log's "Round 1:" line lists. A fight can begin with only the party in it, so
+  for a test that somebody attacks, find their name there and let their turn come (logs/2026-12-23-caught-thief.md).
 - **The arena's opening show, either way** (logs/2026-12-14-celgor-replaces-kalzith.md): edits before Round 1 are
   lost (the bout makes its fighters afresh); a loop by name from "Watch and enjoy" on holds one fighter's HP (the
   Rampager at 1 for Celgor's win; the Defiler at 1, side 1 only, after the Loader's 45, for his death). A dead
@@ -117,6 +128,21 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   (`gameflags.py n138 n139`). A script's walk (3Ch) needs the creature near the party (one put back 18 squares
   off never moved, its 6Fh "arrived" ran at once) and its field 75 set to 8 first, as script 2 does Semyon's.
 - **A thrown weapon's power in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
+- **A creature's spells** (logs/2026-12-23-creature-spells.md): the quickest way to see one cast is a map of the area
+  editor's with casters whose lists hold only that spell. Raise the party's hit points (`setmem.py hp=0:400`), then end
+  its turns: Q for each member, E for the round, over and over. Press neither with no fight on (E opens EFFECTS).
+  - The computer draws its target at random and a spell by weight, so give it a dozen rounds. It needs INT 10.
+  - Its casts are counted at its first turn, from its level and times its hit points over its most: raise a caster's
+    hit points only before that. The count stands at selector 2F8h in Shattered Lands (rows of 10 bytes: the thing's
+    number, then for each place of its list the casts left in the high four bits) and 320h in Wake (rows of 21h: the
+    number, then 15 words, each 2 at most). A count going down is a cast, which is easier to watch than the dice log.
+  - In Wake give several creatures the same list: Thy'rokh paralyses or charms a lone caster before its turn.
+  - `placefoe.py` moves a creature's square, not its picture, until it next acts: to aim a touch, walk the caster
+    beside the foe instead.
+  - A new map's creatures come back at full hit points on each load. Its casters won't hit a crowd of their friends, so
+    stand the party apart from them.
+  - On Dark Sun Recompiled read the casts from the dice log ("Fire Seeds damage", "Caster 207's turn"): `ravdice.py` takes the
+    program with `cp $WORK/dsun.pid $WORK/rav.pid`. If the fight doesn't start by itself, walk two squares nearer.
 - **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the
   like, on by default; logs/2026-12-08-chitinward-spread.md).
 - **One foe's AC or attacks out of several** (logs/2026-11-18-champions-gear.md): name the foes
@@ -140,6 +166,13 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   shot). Between waves click the messages and walk about in the arena (staying brings more fights).
   It can lose the whole party ("YOUR PARTY HAS BEEN DEFEATED"; a level-1 party loses to the
   champions): have a save to go back to.
+- **The two braxat in Draj's arena after the war** (logs/2026-12-25-draj-braxat.md): a raised save after the war, day (`gameclock.py 10`),
+  `startat.py 0x2A 30 12`. At Papan's menus answer "We're looking for a fight.", "We'll fight your braxat.", "Yes. Open the gate!", click her
+  words on, then `camera.py 330 330` and a click at (158,110) with the walk arrow: the party walks out, and the braxat come and talk. A visit
+  before the war needs `pens-after-arena` (a bout) or `temple-saved` (nothing but the old Announcer in his box: `pointer.py look`, then
+  `camera.py 330 0`; with the walk arrow up the view stays where it is). `whereis.py` doesn't list who speaks from the box.
+- **An item nobody may use**: ask `canuse.py` about the party before suspecting the item. The kits forbid too, and a party of a Spellarcher, a Battle
+  Dancer, a Poisoner and a druid can use no shield at all.
 - **The ambush defeats the party when turns are only passed** (from `fountain-user`: a Templar's
   Hold Person, the archers): paralyze every foe first (`foeset.py C eff=34` on each, 17 to 47
   there, more coming as the guards are sent), free one with `addeffect.py del C 34` to watch its
@@ -210,6 +243,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 - **Hidden members** (logs/2026-11-05-fight-test.md): Cilla, thief level raised to 12 in memory,
   hides at 95. Hidden, Tab + Return walks the thief up and backstabs; it is drawn solid from the
   blow on. The see-through drawing: [see-through figures](RESEARCH-PICTURES.md#see-through-figures).
+- **A Cloak of Fear in memory needs its one charge** (`addeffect.py N 18 110 1`, `ravkeys.py effect N 36 168 1`): with 0 it never
+  wears out, and two wearers frighten each other for ever, which looks like a freeze ([log](logs/2026-12-23-three-original-faults.md)).
 - Foes and effects written in memory (`foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, a
   foe's saves, level and class, Psionic Blast without a blaster, held targets on any roll):
   [fights and foes in memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
@@ -229,7 +264,9 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
   **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
   Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
-  profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
+  profile byte only while its picture is loaded (on the screen or near it), so walk up to it before reading
+  (logs/2026-12-09-night-visibility.md). The draw list itself holds the whole area in both games, so only a thing
+  the game has taken out of the area is off it, and that gives no light (logs/2026-12-20-unlit-wick.md, #1162).
   **The opening show's Defiler** (`npclights.SL_SHOW`, logs/2026-12-13-opening-defiler-torch.md): creature 6,
   object 296, side 1, while the party's leader stands on side 4 (`rings.SIDE_NEUTRAL`) for the whole show; in the
   arena's own bouts the party is on side 1. If he dies, `bodyitems.py` straight after the show lists his body's
@@ -240,6 +277,71 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   survey (each creature's three lists, each item's slot and type, against `pickpocket.list_for`) shows
   any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
   box read -11).
+
+### Killing somebody to see what the story makes of it
+
+`whereis.py NAME` gives the person's place, `pointer.py attack 60 150` the attack pointer, and `click.py` at their chest (place less camera, 14
+pixels up) the first blow; then let the game play the fight. Read the flag with `gameflags.py nWORD` before leaving.
+
+- A kill with the Obsidian Chatkcha +1 counts since 2026-12-24; on an older build nobody may hold it for this ([why](../obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
+- Then leave for another map and come back, with the visits' bits cleared as a real exit clears them: an `every` encounter puts back
+  the dead unless a flag keeps them away ([Draj's people killed](logs/2026-12-24-draj-deaths.md)).
+- Ask everybody else who speaks of that person, before and after, and look at the Journal.
+- A friendly person's death line is narration, and `fightout.sh` clicks it away at once: keep a frame loop
+  (`import -window root -crop 320x240+0+0` every half second) running to catch it ([Isles deaths](logs/2026-12-24-isles-quest-deaths.md)).
+- A person with AC 0 (the old gardener, a raaig hurt only by +1 weapons) takes many rounds, and `fightout.sh` may report
+  STUCK with Tab + Return doing nothing: give a member a magic weapon (`itemplus.py ITEM 3`, never save) and click the
+  person with the attack pointer on each party turn (`foepos.py`'s screen x and y are its last two fields).
+- Attacking Dirssa turns the whole ssurran village on the party; the shaman stays friendly.
+
+### A whole fight played by the game
+
+For a balance test, let the game's Computer Control play the party, with no foe or member edited, so many fights can
+run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show what it can and can't tell):
+
+- **The switch in memory**: bit 20h of the byte at +21h of a member's creature record (`CREATURES_PTR`). Set it for
+  all four, and again every half second: a load or Space clears it. For one member to cast by hand, clear only theirs.
+  On the inventory screen it is the lower small icon by the portrait. `autoplay.py SECONDS` in the background does it
+  (2026-12-22: the Far Sands raid, [log](logs/2026-12-22-isles-people-gear.md)).
+- **Read the result from the dice log's `Fight over:` line** (rounds, damage taken). HP read after the jump misses
+  what the party lost before the script looked. No such line, with a member at 1 HP, is a defeat: the game never ends it
+  with everyone down.
+- **Computer Control never casts** in these fights, and it goes on swinging weapons that can't hurt the foe, walking
+  through attacks of opportunity. A person does better: read a defeat as "melee alone fails here".
+- **It stalled with a bow and no arrows** until 2026-12-23, our own fault ([log](logs/2026-12-23-fight-freezes.md)). If a turn still
+  stands for 14 seconds with no change, note it as a bug, then press E for the turn.
+- **To leave a fight half won** (some foes dead, some alive): end turns (Q, then E) until the leader's own turn, then
+  `startat.py AREA`. The fight stays on in the new area. [Hours and shifts](logs/2026-12-22-hours-and-shifts.md)
+- **`startat.py` skips a layout's exits**, so the "this visit" flags stay set and an encounter comes only once. Set the
+  roll and ready numbers to 0 with `gameflags.py` before each jump (Far Sands 153 and 155, tunnel 154).
+- **Check that the landing square is floor**: a jump into a wall shows the party there with an hourglass and no key
+  moves it. The squares with value 0 in the layout's `grid` are floor. The grid is a list of `[column, row, value]`: read it into a dict by
+  (column, row). On the giants' isle the gardener's stairs are columns 48-51 (`startat.py giants-isle 49 28`).
+- **A rested party without resting**: write each slot's most over its left count (`SLOTS_LEFT` + 1Eh x member + level).
+
+### Every pose of a figure, on film
+
+`figfilm.py record DIR` films a fight that is on, and `figfilm.py check DIR FOE=ART` lists which of an Isles figure's 26
+pictures the game drew and how many of their pixels match the art. Put three to five copies of the figure round the party
+in a test layout, each with its own name: two or three some squares off (the walks), one straight above a member and one
+straight below (the attacks to the front and the back). [What a map thing's record holds, and why no foe is ever drawn
+hurt or fallen](logs/2026-12-22-figures-on-film.md) In Wake, end the last DOSBox by its pid before `ravload.sh`
+starts another: its window stays on top at the same place, and the film shows the old game.
+The hit and the fallen picture (24, 25) never come up by themselves: `figfilm.py --fallen record DIR 20` asks for them.
+In Shattered Lands one copy is enough: in the party's turn `figfilm.py --every record DIR 28` asks the first foe of each name for
+every stance, walk and swing, the hit and the fall, and all 26 come up. Click the last box of a talk away first (`click.py 160 30`):
+a fight that a talk starts waits for that click, and the film shows nothing but the box.
+
+Place them in the layout, never by writing their places in memory: Wake goes on drawing a foe moved so at its old square
+until it acts, and in the film it seems to vanish. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at
+columns 91 to 93, rows 50 to 73. If the area is missing (`RGN035.GFF`, or the game stops on arrival), read what the start
+script says: "left out: the area in tyr.json" and why. A foe goes for the nearest member. Stop `record` before a third of its time, when
+the foes go to 1 HP, or take a longer one. A black shape for an instant as a foe's turn begins is Shattered Lands' own
+signal (Wake paints the member whose turn it is yellow). [The jaguar's films](logs/2026-12-23-draj-jaguar.md)
+
+**People with two-handed weapons**, for a look at their pictures (jump with `startat.py`): Merzol's three gladiators, 0x29 122 43; Zeefram
+and his polearm, 0x2D; in Wake a Draxan with a great sword and a gladiator with a lotulis, `--rav 0x34 30 23`. Those two are neutral until
+the creature's side byte (+15h) is 7. [How they were filmed](logs/2026-12-23-two-handed-arms.md)
 
 ### An archer's shots
 
@@ -252,7 +354,10 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   whatever is left; a kill with attacks left keeps it (walk, ready, strike again). For a kill on
   demand, `foeset.py C hp=1`. **Arrows set in memory must be set before the fight starts**
   ([arrows in memory](RESEARCH-MEMORY.md#items-in-memory)). With no arrows at all, a click on a far foe
-  walks the member up and strikes with its melee weapon instead of shooting.
+  with the attack pointer says "Out of ammo" and puts the walk arrow back; the next click walks the member up
+  to strike with its melee weapon (logs/2026-12-23-empty-quiver-label.md). Wake of the Ravager bars
+  the attack pointer instead, and a stack made 0 in memory still shoots there. A held foe's label is "Hits" whatever the weapon: free it (its effect 34) to
+  compare numbers.
 - **Readying arrows in a fight** (logs/2026-11-14-quiver-turn.md): on the member's turn, I, then
   the quiver (66,26) and a backpack cell (195,26) by clicks; another member's arrows: its portrait
   (20,63 the second), its quiver, the archer's portrait (20,104 the third), the archer's quiver

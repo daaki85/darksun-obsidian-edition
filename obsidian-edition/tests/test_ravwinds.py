@@ -39,8 +39,12 @@ class WindsTests(unittest.TestCase):
         struct.pack_into("<H", self.guest.mem, HDR + dicelog.TSR_TAIL_SEG, TAIL_SEG)
         struct.pack_into("<H", self.guest.mem, HDR + ravlog.RAV_RW_OFF, RW_AT)
         self.effects = {}
-        self.log.game = types.SimpleNamespace(_effect_ids=lambda c: self.effects.get(c, set()),
-                                              rules=0)
+        self.records = {}
+        self.fighting = True
+        self.log.game = types.SimpleNamespace(fight_on=lambda: self.fighting,
+                                              _effect_ids=lambda c: self.effects.get(c, set()),
+                                              _first_effect=lambda c, eid: self.records.get((c, eid)),
+                                              combatant_creature=lambda c: c, dual_level=lambda c, cls: 10, rules=0)
 
     def mark(self, combatant, last=False):
         at = TAIL_SEG * 16 + RW_AT + (ravlog.RW_BITS if last else 0) + (combatant >> 3)
@@ -53,6 +57,14 @@ class WindsTests(unittest.TestCase):
         self.assertTrue(self.log.in_winds(9))
         self.assertFalse(self.log.in_winds(0))
         self.assertFalse(self.log.in_winds(None))
+
+    def test_none_out_of_a_fight(self):
+        """The shot that starts a fight comes before its first round: the last fight's marks don't count."""
+        self.mark(21)
+        self.mark(9, last=True)
+        self.fighting = False
+        self.assertFalse(self.log.in_winds(21))
+        self.assertFalse(self.log.in_winds(9))
 
     def test_older_helper_has_no_marks(self):
         """A helper whose header ends before RW_OFF: nobody is in the winds (its words there aren't RW_OFF)."""
@@ -83,6 +95,24 @@ class WindsTests(unittest.TestCase):
             got = self.log._predict(0, 21)
             self.assertEqual([s.need for s in got], [16, 21])
             self.assertEqual([s.thac0 for s in got], [17, 22])
+
+    def test_tab_chance_with_what_the_routine_works_out(self):
+        """Tab's line counts what the sequel's to-hit routine (8599Eh) works out from an effect, as the
+        attack's own line does: the target's Life Drained, 2 worse a level; a Berserk's 6 better at 10th
+        level; a Soothe's Extra Hit Points 2 worse in melee alone."""
+        swings = [hitchance.Swing("Shadowseeker", False, 12, thac0=13, ac=1),
+                  hitchance.Swing("Leather Sling", True, 12, thac0=13, ac=1)]
+        needs = lambda: [s.need for s in self.log._predict(0, 21)]
+        with mock.patch.object(dicelog.DiceLog, "_predict", lambda self, a, t: list(swings)):
+            self.records[(21, ravlog.LIFE_DRAINED)] = bytes(8) + bytes((2, 0))
+            self.assertEqual(needs(), [16, 16])
+            self.records.clear()
+            self.effects[0] = {ravlog.BERSERK}
+            self.assertEqual(needs(), [6, 6])
+            self.effects[0] = {ravlog.EXTRA_HP}
+            self.records[(0, ravlog.EXTRA_HP)] = struct.pack("<hhHBBBB", 0, 0, ravlog.SOOTHE, ravlog.EXTRA_HP, 0, 0, 0)
+            self.assertEqual(needs(), [14, 12])
+        self.assertEqual({(e, n) for e, n, _ in ravlog.HIT_EFFECTS_RAV} - set(ravlog.layout()["HIT_EFFECTS"]), set())  # (and THAC0 the rest)
 
 
 if __name__ == "__main__":
