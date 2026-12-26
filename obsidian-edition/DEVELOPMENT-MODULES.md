@@ -12,6 +12,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `__init__.py` | the package, its `__version__` | [Making a release](DEVELOPMENT.md#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](DEVELOPMENT.md#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
+| `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
+| `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
 | `widesheet.py` | Dark Sun Recompiled's selected-party sheet text (`DSS1`: four rows, the natural attacks' THAC0, then each row's birthday and birth year, 24 + 40 bytes) and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait), a private folder for each start | [README: Dark Sun Recompiled](RECOMPILED.md) |
 | `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md at run time (the class lines, "How it plays", kit, race and sphere text and the multiclass table: reword those with this module beside you) | [README: Dark Sun Recompiled](RECOMPILED.md) |
@@ -34,6 +36,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `freeze.py` | the freeze report, from DSCLOG's notes of the timer (Dark Sun Recompiled: its status record, and `Watch`'s report by itself when it stops) | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |
 | `namedsaves.py` | the game's saves kept a second time under their names in the game | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
+| `folderlock.py` | one Loader at a time on a game, whichever Obsidian Edition folder it runs from (`obsidian-edition.lock` beside the saves) | the module's note |
 | `ownsaves.py` | the mod's saves in a folder of their own, for Dark Sun Recompiled started by RecompLauncher (`DS_LOADER_SAVES`) | the module's note |
 
 **Game data: the game's files and records**
@@ -230,6 +233,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
 | `partyview.py` | the Characters tab's cards | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
+| `startpanel.py` | the Start here panel over the cards until a game runs | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
 | `spellbook.py` | what each spell really does, read from its record (the Loader's Spells tab's until it was taken out; the dice log names damage kinds with it) | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
 | `ledger.py` | the dice log's lines laid out for reading | [DICE-LOG](DICE-LOG.md) |
 | `fighttally.py` | a fight's tally as it ends | [DICE-LOG](DICE-LOG.md) |

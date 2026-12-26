@@ -185,6 +185,7 @@ class OwnSaves(unittest.TestCase):
     def test_an_area_test_puts_the_saves_back(self):
         (self.game / "SAVE01.SAV").write_bytes(b"mine")
         test = areatest.Test.__new__(areatest.Test)
+        test.game = "sl"
         test.keep_saves(self.game)
         (self.own() / "SAVE01.SAV").write_bytes(b"the test's")
         (self.own() / "SAVE02.SAV").write_bytes(b"the test's")

@@ -1,6 +1,6 @@
 """DOSBox-X as the game's engine: its configuration, its memory file, its version.
 
-The default engine (the Options tab's Engine; `engine` in settings.json) whenever a DOSBox-X is
+The default engine (the Options tab's What runs the game; `engine` in settings.json) whenever a DOSBox-X is
 found: the one the release zip brings for Windows (BUNDLED_DIR, the Loader's dosbox-x folder; the
 release workflow puts it there with its licence and a pointer to its source), or the player's own
 (`dosbox_x_path`). Without one, or with `engine` "gog", GOG's DOSBox 0.74 runs the game as before.
@@ -234,19 +234,19 @@ def problem(settings: dict) -> Optional[str]:
     if path is None:
         if isinstance(named, str) and named:
             return (f"DOSBox-X is chosen as the engine, but its program isn't there any more ({named}): choose it "
-                    "again on the Options tab (Engine), or go back to GOG's DOSBox there.")
+                    "again on the Options tab (What runs the game), or go back to GOG's DOSBox there.")
         return (f"DOSBox-X is chosen as the engine, but no DOSBox-X program was found: the mod's own dosbox-x "
                 f"folder ({BUNDLED_DIR}) has no {BUNDLED_NAMES[0]}, and none is chosen on the Options tab. The mod's "
                 "release zip brings it (a download of the source code doesn't). Choose a DOSBox-X program on the "
-                "Options tab (Engine), or go back to GOG's DOSBox there.")
+                "Options tab (What runs the game), or go back to GOG's DOSBox there.")
     if os_free(path):
-        return (f"{path} is {OS_FREE_HELP}. Choose it on the Options tab (Engine), or go back to GOG's DOSBox "
+        return (f"{path} is {OS_FREE_HELP}. Choose it on the Options tab (What runs the game), or go back to GOG's DOSBox "
                 "there.")
     found = version(path)
     if found is not None and not new_enough(found):
         return (f"{path} is DOSBox-X {version_text(found)}, too old for the Loader: it follows the game "
                 "through DOSBox-X's memory file, which came with 2025.01.01. Get a newer DOSBox-X, or go back "
-                "to GOG's DOSBox on the Options tab (Engine).")
+                "to GOG's DOSBox on the Options tab (What runs the game).")
     return None
 
 

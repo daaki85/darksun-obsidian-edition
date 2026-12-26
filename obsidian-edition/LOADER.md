@@ -42,7 +42,7 @@ a glance](#the-options-tab-at-a-glance), below, lists every switch with its defa
 takes effect. **Restore defaults**, at the bottom of the tab, asks first, then sets every switch back
 but those under **For developers**.
 
-![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, travel time, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
+![The Options tab with every section open: What runs the game (DOSBox-X found and chosen), In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, travel time, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
 *An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
 was taken on, and differ on yours. The defaults are in the table below.*
@@ -54,6 +54,9 @@ and are hidden unless **For developers** on the Options tab shows them. What eac
 [the manual's magic page](MAGIC.md#spells-and-psionics-as-the-manual-describes-them).
 
 ### The Characters tab
+
+Until a game runs, a **Start here** panel is in its place: which button to press, whether both games are found (the mod
+needs both), what runs them, what each tab is for and the keys to know. It goes when the Loader finds the game running.
 
 Widening the Characters pane gives each portrait more room. On a wide screen the portrait doubles in size and the six scores sit alongside it. Drag the divider or use **Text size** to adjust the layout.
 
@@ -256,6 +259,14 @@ settings](#settings-restore-defaults-leaves-alone).
 Most of the mod has no switch and is always on ([always on](FEATURES.md#always-on) lists it). Those
 parts are on even when a settings file from an older Loader has their old switch unticked.
 
+**What runs the game (from the next start)**. In a Loader window opened from Dark Sun Recompiled it is greyed out: that
+program runs the games started there.
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Dark Sun Recompiled (the default when it is found) / DOSBox-X (the default when there is no Recompiled: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: Dark Sun Recompiled when it is found (only then is it in the list), else DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
+| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
+
 **In fights**
 
 | Loader label | Default | Takes effect | More |
@@ -305,19 +316,17 @@ once; in Wake of the Ravager the new spells from its next start.")
 | Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
 | New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers); [player guide](PLAYER-GUIDE.md#new-items) |
 
-**DOSBox (from the next start)**: the engine, its speed, its picture and its music. Dark Sun
-Recompiled reads none of them, so in a Loader window opened from it they are greyed out.
+**DOSBox: speed, picture and music (from the next start)**. Dark Sun Recompiled uses none of these, so in a
+Loader window opened from it they are greyed out.
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Dark Sun Recompiled (the default when it is found) / DOSBox-X (the default when there is no Recompiled: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: Dark Sun Recompiled when it is found (only then is it in the list), else DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
-| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
 | As the game ships (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
 | Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](ENGINES.md#the-picture) |
 | Music device | Windows' default | next start | [Music](ENGINES.md#the-music-device) |
 | Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](ENGINES.md#why-dosbox-x) |
 
-**Dark Sun Recompiled (from the next start)**
+**Dark Sun Recompiled: wide view and music (from the next start)**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
@@ -335,11 +344,11 @@ switches](RECOMPILED.md#its-switches-on-the-options-tab). On Windows `dsun.log` 
 `dsun-previous.log`. On Linux the program writes those lines to its standard error: the terminal the
 Loader was started from.
 
-**Wake of the Ravager (optional)** and **Saves**
+**Wake of the Ravager** and **Saves**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Choose its folder... | found by itself where it can be | next start | a folder with no Wake of the Ravager RESOURCE.GFF in it is refused; the line under the button says whether the sequel can be started from there or only its pictures used: [Requirements](README.md#requirements) |
+| Choose its folder... | found by itself where it can be | next start | a folder with no Wake of the Ravager RESOURCE.GFF in it is refused; the line under the button says whether the sequel can be started from there or only its pictures used. Not found, a start of either game asks for it: [Requirements](README.md#requirements) |
 | Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | Take the party to Wake of the Ravager... | (a button) |  | [Taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save](FEATURES.md#quick-save-quick-load-and-autosave) |

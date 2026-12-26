@@ -1692,7 +1692,13 @@ so they stand round `leader_square()` and follow it. The records'
 addresses are `playtest/startat.py`'s. The saves are read as the game starts
 and put back, with their dates, when it closes. A copy is on the disk
 meanwhile (`area-test-saves`), for a Loader that ends before its test:
-`areatest.recover` puts it back at the Loader's next start.
+`areatest.recover` puts it back at the Loader's next start. It writes and takes away save files
+alone, in folders that hold a game (`DSUN.EXE`), their `cloud_saves` and the saves' own folders
+(`ownsaves.NAMES`), whatever the list says. A game moved since is found where the Loader finds it
+now, if the test's mark is in it (`areatest.MARK`, a file put in the game's folder while its saves
+wait, which goes where the folder goes); otherwise the copy waits. A save that is the same proves
+nothing: two copies of a game can share one (#1696). The locks it takes are those of the folders it
+writes in, wherever this start keeps its own saves (#1694).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

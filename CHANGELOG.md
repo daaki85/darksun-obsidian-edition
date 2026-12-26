@@ -95,6 +95,59 @@ Releases, newest first (2.20.0 and older in the archive):
   they do. DSCLOG's segment has 1,040 bytes past its margin (0 before), DSCLOG2's 912 (112 before), for 2 and 4 paragraphs of
   upper memory. DSCLOG's tail code calls a routine of the segment through the new macro `SEG_NEAR`. No hook number taken.
 
+**The Loader tells a new player what to do** (both games, branch `claude/loader-start-here`, Daaki's choice)
+
+- **New**: until a game runs, a **Start here** panel takes the place of the four empty character cards: which button to press,
+  whether both games are found, what runs them, what each tab is for and the keys to know.
+- **Changed**: the Options tab opens with **What runs the game** (Dark Sun Recompiled, DOSBox-X or DOSBox 0.74), which was inside
+  the DOSBox section; that section keeps the speed, the picture and the music. The sections' text sits on one even background.
+- **Fixed**: on Windows the Loader's window isn't titled "Not Responding", or left half drawn, while it makes the game's files;
+  and while Dark Sun Recompiled asks whether to build the game, the status line says to press Build it (it read "Could not find
+  DOSBox guest RAM").
+- **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
+  after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
+  that couldn't be read made the Loader say that the running game wasn't started (#1699).
+- **Dev**: `startpanel.py`; `docs/options.png` retaken.
+
+**The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
+
+- **Fixed**: a start from Dark Sun Recompiled's start screen showed nothing at all until the game's files were ready (18 seconds on a
+  first start, with the new maps), and never said why a start had failed. The Loader's window now opens first, says it is getting
+  the files ready, and shows what went wrong.
+- **Fixed**: a Play button's wait no longer reads "Not connected"; a game closed reads "the game has closed", not a memory address;
+  a fault the Loader didn't foresee is told in a box; maps left out because a game file is damaged fill one line, not nineteen.
+- **Fixed**: on a small screen (a 7-inch handheld's 1280x720 or 1280x800) the window fits, where its edges were off the screen; the
+  dice log's "Readable layout" isn't cut off any more; Recompiled's line on the Options tab follows the engine chosen.
+- **Dev**: `viewer.run` starts the game itself (`_start_first`); `tests/test_start_window.py`.
+
+**Both games are needed** (both games, branch `claude/require-both-games`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **Changed**: the mod starts only with Shattered Lands and Wake of the Ravager both on the computer, whichever one is played, as it
+  takes pictures from the files of both. The Loader looks beside the game and in GOG's and Steam's usual folders; a game it can't
+  find is asked for before the start, and its folder remembered. GOG's, Steam's and the original disc's copies all count. With none
+  chosen nothing is started or changed, saves included.
+- **New**: Steam's folders are found without asking.
+- **Fixed**: Wake of the Ravager takes Shattered Lands' pictures from a copy that has no `DOSBOX` folder too.
+- **Dev**: `bothgames.py`, `askwindow.py` ([INTERNALS](obsidian-edition/DEVELOPMENT-INTERNALS.md#both-games-needed)).
+
+**Saves guarded where the outside review of 2026-12-26 found gaps** (both games, branch `claude/loader-save-guards`)
+
+- **Fixed**: two Loader folders, an old version's and a new one's, could run one game at the same time and write over each
+  other's saves. A lock beside the saves now stops the second (`folderlock.py`). Loaders before 2.22.0 don't know it.
+- **Fixed**: after an area test cut short, the Loader wrote to any path its list named. It writes save files alone now, in the
+  games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
+- **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
+  one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
+- **Fixed**: the lock counts when its file alone is read-only (#1695).
+- **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
+  flushed to the disk too (`gff.write_atomic`, `write_save`).
+- **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
+- **Fixed**: a folder's name with a quote mark or a line break is refused rather than written into DOSBox's settings, and a
+  damaged picture can't ask for gigabytes of memory.
+- **Fixed**: on Windows, Wake of the Ravager in a folder that can't be written left the Loader hanging without a word. It says
+  what is wrong now (`files.temporary_beside`, for settings.json and the memory search too).
+- **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
+
 **With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
 
 - **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
@@ -103,16 +156,18 @@ Releases, newest first (2.20.0 and older in the archive):
   started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
   same could happen only to a Loader opened again, another folder chosen since, with the game still running.
 
-**Wake of the Ravager with no Shattered Lands on the computer** (branch `claude/running-game-folder`)
+**The Journal names Bakula in the opening talk** (Wake of the Ravager, branch `claude/running-game-folder`)
 
-- **Fixed**: the combat log was an empty box, and no names showed over the map or with Alt held: the letters were read from
-  Shattered Lands' folder alone. They come from Wake's own files now (the same letters).
-- **Fixed**: Ar'Anda's Shadowseeker, and the short sword, great axe, pick, polearm, cahulaks, staff sling or obsidian mace a new
-  character starts with, had no picture in the inventory. Saved games show them too (`ravgear.HANDED`).
-- **Fixed**: a seller met in such a game is no longer marked as stocked with the mod's new items when there were none to give,
-  so the shops fill once Shattered Lands' folder is set.
-- **Fixed** (every player of Wake): the Journal names the woman of the opening talk Bakula, as the game does later. It said
+- **Fixed**: the Journal names the woman of the opening talk Bakula, as the game does later. It said
   "Kael / Acar's servant" or "Draxan"; talks already written down are put right as well.
+- **Dev**: a Wake of the Ravager whose Shattered Lands files can't be read keeps its combat log's letters, the pictures of the
+  weapons it gives and its shops' stock for later (`ravgear.HANDED`, `tests/test_wake_alone.py`).
+
+**A fight is over when the only foe left is your own charmed companion** (both games, branch `claude/charm-ends-with-fight`)
+
+- **Fixed**: with every real foe dead, the fight went on against a party member one of them had charmed, until the charm ran out or the
+  party, under Computer Control, had killed its own companion. It ends there now, and the end takes the charm off
+  ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#a-fight-against-a-charmed-companion-alone)).
 
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
@@ -126,9 +181,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Wyverns move 24** (Shattered Lands, branch `claude/wyvern-speed`, Daaki's ask)
 
-- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Darkhold's and the Curse
-  Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
-- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`).
+- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Cedrilte's, the Lower
+  Castle's and the Curse Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
+- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`; [played](playtest/logs/2026-12-26-wyverns-at-24.md)).
 
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
@@ -156,6 +211,29 @@ Releases, newest first (2.20.0 and older in the archive):
   a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
   (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
   Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+
+**No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
+`claude/editor-and-kill-names`, #1689 to #1692)
+
+- **Fixed**: on Items, Keep item refuses a script key that another item has. It took that item's place before (#1691).
+- **Fixed**: Healer asks before it replaces a talk also when another choice, such as Peaceful, came between (#1692).
+- **Fixed**: a creature that takes over another's record in the same place is said by its own name when killed (#1690), and one healed
+  before its kill was said is no longer logged as killed (#1689).
+
+**The dice log says both kills when one creature takes another's place** (both games, branch `claude/second-kill-in-one-slot`, #1676)
+
+- **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the
+  XP line didn't name it. The party's XP was right.
+
+**The area editor keeps what is half written** (both games, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+
+- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
+- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
+- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
+- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
+- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
+  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
+  was lost without a word.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
