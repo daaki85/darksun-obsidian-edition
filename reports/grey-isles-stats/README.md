@@ -145,7 +145,7 @@ keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isle
 
 | Layout and placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
 |---|---|---|---|---|
-| Far Sands 19, soldier kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun MC12 *Terrors of the Desert*, Kank, Wild, PDF p. 56 | 3 / 13 / 5 / 17 · 1×1d8 · 175 each | 15 / L / 0 / 0 | 13/15/14/16/16 |
+| Far Sands 19, soldier kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun MC12 *Terrors of the Desert*, Kank, Wild, PDF p. 56 | 6 / 51 (CON 18) / 5, 3 with DEX 16 / 15 · 1×1d8 and the paralysing bite · 650 each (the book's: 3 / 13 / 5 / 17, 175) | 15 / L / 0 / 0 | warrior 6 |
 | Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53), (66,44), (69,46), (73,45), (67,53) | MC12, Floater, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
 | Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
 | Tunnel 22, wandering Wall-Walkers at (36,53) and (39,50) | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
@@ -157,10 +157,14 @@ keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isle
 **Wash.** The five on the trail are soldiers guarding eggs at the edge of
 a hive. The book gives 50–500 for a whole hive. Only the guard is on
 the map. Five guards and the 35% entry roll are scenario choices.
-The neutral soldiers use the wild kank's pincer attack. The engine has
-no matching class O paralysis or grapple on a hit of 15+ with ongoing
-1d6 crush and escape. A second unconditional strike would give that
-damage every round. No loot. The editor's default pack mount is unchanged.
+The soldiers have twice the book's hit dice since 2.22.0: three were no
+fight for the parties that come here. The pincer attack is the wild
+kank's. The class O paralysis is the thri-kreen's bite, which both games
+give a creature of that race from the 5th level: a save, or paralysed at
+once for 2d8 rounds. The book's takes hold after 2d12 rounds and lasts
+2d6 hours (DMG p. 73). The grapple on a hit of 15+, with an ongoing
+1d6 crush and an escape, has no match. A second unconditional strike
+would give that damage every round. No loot. The editor's default pack mount is unchanged.
 
 **Shore.** Eight neutral floaters are the top of 2d4. There is no
 matching poison-save paralysis rider, so the increase is in numbers
