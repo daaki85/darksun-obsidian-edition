@@ -592,7 +592,7 @@ class AreaChecks:
         imports = areaart.Imports(self.stock)
         self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
         for name in isles.ART_BASES:
-            for part, count in (("base", 15), ("combat", 11)):
+            for part, count in (("base", 15), ("combat", 14 if name == "ular-lael" else 11)):  # (she has a bow)
                 bank = isles.picture(name, part, rav)
                 self.assertIn(bank, imports.chunks.values())
                 anchors = isles.bank(name, rav)[part]
@@ -647,7 +647,7 @@ class AreaChecks:
         # Lands' own)
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
-                          "captain", "obsidian-golem", "jaguar", "braxat", "salt-trader", "survivor", "heir",
+                          "captain", "obsidian-golem", "jaguar", "white-jaguar", "braxat", "salt-trader", "survivor", "heir",
                           "heir-well", "survivor-well", "salt-guard", "cell-guard", "meorty", "court-guard"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)

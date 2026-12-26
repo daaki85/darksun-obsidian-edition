@@ -111,7 +111,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1563 / 1564, robed man | `patriarch`, `tlotipec`, `meorty` |
 | 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
-| 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
+| 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco`, `ohtli` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin`, `kalkin-unarmed` |
 | 154 / 155, robed woman | `watcher`, `tionaca` |
 | 2329 / 2330, bare man | `doppelganger`, `cocoton` |
@@ -122,6 +122,10 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
+| 7492 / 7493, woman with a sword | `ular-lael` |
+| 7408 / 7409, robed woman with a dagger | `citlali` |
+| 150 / 151, man in hides | `tochtli` |
+| 7412 / 7413, man with a staff | `cipac` |
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
 warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His dagger shows only in
@@ -177,6 +181,11 @@ brought down to the coat's own eight shades (170 to 208). The rosettes sit at fi
 the shade, and the heads are drawn by hand. From the front the head is low and the back rises behind it, darker and
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at twice the hit dice, eight (`islesrules.JAGUAR`).
+`white-jaguar` is the same beast in a white coat with gray rosettes and blue eyes, with one hit die more (`islesrules.WHITE_JAGUAR`).
+
+`ular-lael`, `citlali`, `ohtli`, `tochtli` and `cipac` are the people of Draj's three side stories. Each is a body of the game's own
+in new colors, every garment in one run of shades: Ular in spotted hides with an iron short sword, Citlali in yellow and red silk with
+a dagger, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
 
 `braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88) and drawn again (2026-12-25): a hunched
 beast that walks upright in a deep crouch, its arms and legs clear of a domed shell. The shell is six rows of gold-brown plates,
