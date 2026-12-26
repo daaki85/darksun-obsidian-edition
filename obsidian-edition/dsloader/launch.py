@@ -655,11 +655,6 @@ def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False)
 _SEARCHED: Dict[str, Optional[str]] = {}  # (find_game_dir's search of the drives, kept for the run)
 
 
-def forget_searches() -> None:
-    """Search the drives again the next time: the game may have been installed since."""
-    _SEARCHED.clear()
-
-
 def sl_files_dir() -> Optional[str]:
     """Shattered Lands' folder for its files, which Wake of the Ravager takes pictures from: any copy of it, one
     with no DOSBOX folder too (Steam's, the original disc's), so not only one that DOSBox can start here."""
