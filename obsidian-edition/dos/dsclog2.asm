@@ -24954,6 +24954,7 @@ panel_tick:
         mov es, ax
         mov ax, [es:0x46C]
         mov [cs:map_tick], ax
+        mov byte [cs:qs_saving], 0
         mov byte [cs:overhead], 0       ; (the map's main loop ran: no screen of MAP_KEY's up)
         cmp word [cs:panel_seg], 0
         je .ret
@@ -28502,7 +28503,8 @@ WAY_AREA      equ 30                ;   start in)
 
 ; QS_KEY: (OUR_KEY's) AX a key: CF set, and counted in its word of QS_SEQ, if it is the Loader's quick save
 ; or quick load key with the map's main loop run within the last BIOS tick or two (no window, talk or
-; menu waiting on keys), the map on show and the Loader there; else CF clear. Registers kept.
+; menu waiting on keys) and the map on show, or the loop standing still for a save the Loader asked for (QS_SAVING:
+; the game's own F5 would switch the sound effects), and the Loader there; else CF clear. Registers kept.
 qs_key:
         push bx
         xor bx, bx
@@ -28513,7 +28515,9 @@ qs_key:
         mov bl, 2
         cmp ax, [cs:qs_keys + 2]
         jne .no
-.ours:  push ax
+.ours:  cmp byte [cs:qs_saving], 0
+        jne .take
+        push ax
         push es
         xor ax, ax
         mov es, ax
@@ -28525,7 +28529,7 @@ qs_key:
         ja .no
         call on_map
         jne .no
-        call loader_fresh
+.take:  call loader_fresh
         jne .no
         inc word [cs:qs_seq + bx]
         pop bx
@@ -28534,6 +28538,7 @@ qs_key:
 .no:    pop bx
         clc
         ret
+qs_saving db 0                          ; (1 from SAVE_WORK's call of the game's save to the loop's next pass)
 
 ; SAVE_TICK: from PROBE_SCROLL (DS the game's, interrupts off): what the Loader asked in SAVE_REQ, once,
 ; with interrupts on again if the game's loop had them on. PROBE_SCROLL's way back (S_IP, S_CS, S_FL, S_FAR)
@@ -28618,6 +28623,7 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         mov ax, QS_SAVE_SEG
         mov bx, QS_SAVE_ENTRY
         call .entry
+        mov byte [gs:qs_saving], 1
         push cs                         ; save(file, name): SAVE_TEXT, here
         push word save_text + SAVE_FILE
         push cs

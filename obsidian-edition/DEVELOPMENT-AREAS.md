@@ -1507,7 +1507,9 @@ A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
 Wake of the Ravager), in ranges of their own: people and things take `areanumbers.OWN_OBJECTS`, which no map that ships
 may use, doors pair up from the far end, and items without a type of their own go up from slot 200 after `OWN_LAST`. So neither side's
 numbers move when the other grows. The book also keeps each map's `file`: when two maps claim one area, the one that has its numbers
-stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A copy for
+stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A friend's map
+can say that it had the same area, so the maps whose numbers are known are built first (`Book.turn`), and others get only what
+those leave. For two maps from 2.21.7 that both say so at the first start, nothing tells whose the numbers are. A copy for
 2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
@@ -1538,7 +1540,9 @@ and its words 188–195, the story a party brings (`carried.WORDS`)
 **Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
 leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its
 flags read as ours (`tests/test_areanumbers.py` keeps them free). They were packed so on 2026-12-26, before any of them was
-released: a new flag of a shipped map goes in a word that map has, else in the last free word, not the first.
+released: a new flag of a shipped map goes in a word that map has, else in the last free word, not the first. 2.21.7 also gave
+out words that the Loader has a use for now (195 to 197 in Shattered Lands, 188 to 197 in Wake of the Ravager): the editor
+counts them as taken when it opens such a map, and offers free ones (`areastory.outside`).
 
 **The hour** (`areastory.CLOCK_WORDS`): Shattered Lands' words 197 (`night flag`) and 195 (`starlight flag`) belong to every
 map, a player's too, as the Loader writes the same hour for each. A flag that is a clock takes one of them, whole.
@@ -1659,8 +1663,8 @@ its own locals. For a split talk the editor therefore reserves two whole
 numbers in `counters`, named `Talk: next line` and `Talk: current line`.
 All long conversations of every map use the same pair: the numbers only
 count while a talk is open. The shipped maps' pair is kept under area 0 of
-`areas/sl-numbers.json`. Leave these
-and the automatic death counters in place when editing a saved layout.
+`areas/sl-numbers.json`. 2.21.7 gave each map a pair of its own: what a layout says of them is not used now, and of all those
+pairs one is kept free (`reservations`). Leave the automatic death counters in place when editing a saved layout.
 When typing a flag name that begins with a test word, use `if flag Has a
 blade` to keep the word “Has” as part of the name.
 

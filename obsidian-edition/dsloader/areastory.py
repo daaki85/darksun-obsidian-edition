@@ -107,7 +107,8 @@ def location(value):
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
 
 
-# A long talk's place, counted only while it is open: one pair of saved numbers does for every map's talks.
+# A long talk's place, counted only while it is open: one pair of saved numbers does for every map's talks. What a layout
+# says of them (2.21.7's have a pair each) is not used: the build gives every map the pair (Story.automatic).
 TALK_WORDS = ("Talk: next line", "Talk: current line")
 LONG_TALKS = "the long talks of every map"
 
@@ -162,7 +163,7 @@ def slots(value, name=""):
 def reservations(game, exclude=None, *, staged=True, recorded=True):
     """{number: the layout and the flag or counter that has it}, but for EXCLUDE's. With RECORDED, those that the
     shipped maps took for themselves too."""
-    result = {}
+    result, pairs = {}, []
     if recorded:
         result = {word: f"{file} ({part})" if file else LONG_TALKS
                   for word, (file, part) in areanumbers.shipped_words(game).items()
@@ -178,8 +179,25 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
                         continue  # The Loader reports malformed layouts separately.
                     if words[0] in CLOCK_WORDS[game].values():
                         continue
-                    result.update(dict.fromkeys(words, owner(name, f"{path.name} ({name})")))
+                    if name in TALK_WORDS:
+                        pairs.append(words)
+                        continue
+                    result.update(dict.fromkeys(words, f"{path.name} ({name})"))
+    # (one pair is kept free for them all: the first that no flag has)
+    talks = [word for words in pairs for word in words if word not in result]
+    if LONG_TALKS not in result.values():
+        result.update(dict.fromkeys(list(dict.fromkeys(talks))[:2], LONG_TALKS))
     return result
+
+
+def outside(stock, layout):
+    """The flags and counters in a word that no map can have in this version: an earlier one's editor gave some that the
+    Loader has a use for by now."""
+    clocks, whole, bits = CLOCK_WORDS[stock.game].values(), wholes(stock), places(stock)
+    return [name for table in ("flags", "counters") for name, value in layout.get(table, {}).items()
+            for word, bit in [location(value)] if name not in TALK_WORDS
+            and not (table == "flags" and bit is None and word in clocks)
+            and word not in (whole if bit is None and not finds(name) else bits)]
 
 
 def owner(name, file):
@@ -206,6 +224,8 @@ def validate_flags(stock, flags, taken, counters=None):
     whole, bits = (wholes(stock), places(stock)) if flags or counters else ((), ())
     clocks = set(CLOCK_WORDS[stock.game].values())
     for name, value in {**flags, **counters}.items():
+        if name in TALK_WORDS and name in counters:
+            continue  # (the build's to give, Story.automatic)
         word, bit = location(value)
         if word in clocks and bit is None and name in flags and isinstance(name, str) and name.strip():
             claims[word, 0] = name
@@ -215,9 +235,13 @@ def validate_flags(stock, flags, taken, counters=None):
             raise ValueError(f"Invalid quest number {word} for {name}")
         for slot in slots(value, name):
             conflict = claims.get(slot) or taken.get(slot[0])
-            if conflict and not (name in TALK_WORDS and conflict == LONG_TALKS):
+            if conflict:
                 raise ValueError(f"Quest number {slot[0]}, bit {slot[1]} for {name} is already used by {conflict}")
             claims[slot] = name
+    for name in counters.keys() & set(TALK_WORDS):  # (last: a flag may have a number that an older version gave them)
+        for slot in slots(counters[name], name):
+            if taken.get(slot[0], LONG_TALKS) == LONG_TALKS:
+                claims.setdefault(slot, name)
     return claims
 
 
@@ -993,6 +1017,8 @@ class Story:
         self.search_gives = []
         self.gifts = {}
         self.counters = layout.get("counters", {})
+        if not self.counters.keys().isdisjoint(TALK_WORDS):
+            self.counters = layout["counters"] = {name: word for name, word in self.counters.items() if name not in TALK_WORDS}
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
         self.hooks = []
@@ -1007,14 +1033,18 @@ class Story:
             # declared words of later files as well as earlier installations.
             used = {**reservations(self.stock.game, staged=self.editing, recorded=False), **self.taken}
             talk = name in TALK_WORDS
-            used = {word for word, whose in used.items() if not (talk and whose == LONG_TALKS)}
+            whose = used
+            used = {word for word, who in used.items() if not (talk and who == LONG_TALKS)}
             used |= {word for word, bit in validate_flags(self.stock, self.flags, {}, self.counters)}
             upper = f"{name} (upper half)"
             numbers = self.numbers.common(areanumbers.WORD, name) if talk else self.numbers
             others = numbers.held(areanumbers.WORD, name, upper)
             if talk:
                 others |= set(self.numbers.parts[areanumbers.WORD].values())
-            word = numbers.take(areanumbers.WORD, name, (places if finds(name) else wholes)(self.stock),
+            candidates = (places if finds(name) else wholes)(self.stock)
+            if talk:  # (first the pair that the others' talks have)
+                candidates = sorted(candidates, key=lambda n: whose.get(n) != LONG_TALKS)
+            word = numbers.take(areanumbers.WORD, name, candidates,
                                      lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
             if word is None:
                 raise ValueError(NO_COUNTER)

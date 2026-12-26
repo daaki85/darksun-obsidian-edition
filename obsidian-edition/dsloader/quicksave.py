@@ -122,6 +122,7 @@ UNKNOWN_AGE, UNWRITABLE = -1, -2  # (next_slot: a save's date unread; no slot th
 UNREAD_DATE = "{}: not made (a save in its slots couldn't be read, so the oldest isn't known; none written over)"
 UNREAD_ORDER = ("{}: not made, for {} can't be read. It has the order of your quick saves. Save again, or delete that file if "
                 "that doesn't help")
+DAMAGED_ORDER = "{} is damaged. It has the order of your quick saves. Delete that file, then start the game again"
 NO_FOLDER = ("{} off: the Loader can't find this game's saves folder. Save with F1 and load with F2. To turn them on, start the "
              "game with a Play button")
 UNSEEN = "{}: the game's new save isn't in {}. Save with F1 to be sure"
@@ -167,13 +168,23 @@ ORDER = "quick-saves.json"  # beside the saves: [[slot, its save's SHA-256], ...
 Order = Sequence[Sequence]
 
 
+class Damaged(OSError):
+    """A note of the order that says nothing: it can't be read either, and is no empty one (#1808)."""
+
+
 def read_order(folder: str) -> Order:
-    """The order noted in FOLDER, none where there is no note or it is damaged; OSError where it can't be read."""
-    data = ownfiles.read(os.path.join(folder, ORDER))
-    try:
-        return [[int(slot), str(digest)] for slot, digest in json.loads(data or b"[]")]
-    except (ValueError, TypeError, OverflowError, RecursionError):
+    """The order noted in FOLDER, none where there is no note; OSError where it can't be read, Damaged where it is."""
+    path = os.path.join(folder, ORDER)
+    data = ownfiles.read(path)
+    if data is None:
         return []
+    try:
+        noted = json.loads(data)
+        if isinstance(noted, list):
+            return [[int(slot), str(digest)] for slot, digest in noted]
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        pass
+    raise Damaged(DAMAGED_ORDER.format(path))
 
 
 def brought(game_dir: str, own: str, saves: Mapping[str, bytes]) -> None:
@@ -477,7 +488,8 @@ class QuickSave:
             if noted is None or areatest.CURRENT:
                 raise OSError
             folder = namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure=True)
-            read_order(folder)  # (not over a note that can't be read: another Loader may have added to it)
+            with contextlib.suppress(Damaged):
+                read_order(folder)  # (not over a note that can't be read: another Loader may have added to it)
             gff.write_atomic(os.path.join(folder, ORDER), json.dumps(order).encode())
             self._order[self._game_dir] = order
             self._to_note.pop(self._game_dir, None)

@@ -479,6 +479,16 @@ class HelperTests(HelperRig):
         self.assertEqual(self.key(q.KEY_SAVE, screen=2), (0, 1, 1))  # (not the map)
         self.assertEqual(self.key(q.KEY_SAVE, loader=200), (0, 1, 1))  # (the Loader gone)
         self.assertEqual(self.key(0x1E61), (0, 1, 1))  # (a: the game's)
+        # The loop stands still while the game saves: its own F5 would switch the sound effects. Until its next pass.
+        during = []
+        at = (self.LOAD + 0x46EF) * 16 + 0x84
+        self.mu.hook_add(UC_HOOK_CODE, lambda *_: during.append(self.word("qs_saving") & 0xFF), begin=at, end=at)
+        self.ask(q.REQ_SAVE, 101)
+        self.assertEqual(during, [1])
+        self.assertEqual(self.key(q.KEY_LOAD, age=18, screen=2), (1, 1, 2))
+        self.assertEqual(self.key(q.KEY_SAVE, age=18, loader=200), (0, 1, 2))
+        self.go("panel_tick")
+        self.assertEqual(self.key(q.KEY_SAVE, age=18), (0, 1, 2))
 
     def test_greq_load(self):
         """Site 84: "mov ax,es:[2]", 100 more on the quick saves' page."""
