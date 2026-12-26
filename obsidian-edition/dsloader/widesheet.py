@@ -248,6 +248,8 @@ BLURBS = {
     "rod": "A rod about three feet long, of metal, wood or bone, plain or carved; most hold charges that each use "
            "spends.",
     "scroll": "A spell written in its own magic cipher; read aloud, its magic is cast and the writing is gone.",
+    "spell scroll": "A spell written in its own magic cipher. A preserver can learn it from the scroll, and then the "
+                    "writing is gone.",
     "psionic": "A psionic item: a psionicist poured a mental power into it, and something of a mind lives on "
                "inside.",
     "lyre": "A small harp, plucked by hand; a magic one works its power when it is played.",
@@ -627,7 +629,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     if not restrict.is_armour(typ):
         sequel = type(gd).__name__ == "RavGameData"
         if not sequel and item_type == SL_SCROLL and name not in LETTERS:
-            return "scroll"
+            return "spell scroll"
         if not sequel and item_type == SL_PSIONIC:
             return "psionic"
         if not sequel and item_type in SL_WANDS:

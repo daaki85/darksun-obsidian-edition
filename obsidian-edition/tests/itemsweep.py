@@ -6,7 +6,7 @@ import struct
 import tempfile
 from pathlib import Path
 
-from dsloader import dataitems, game, gff, itempowers, ravager, ravitems, ravlog, specialize, widesheet
+from dsloader import dataitems, game, gff, itempowers, ravager, ravitems, ravlog, ravspells, specialize, widesheet
 
 ITEM, NAME, TYPE = 1, 3, 5  # (an object's records: the item, its name's number, its type's)
 # What an item does by itself, not by a spell or a score in its record: its Shattered Lands object or type, what a row says
@@ -16,6 +16,7 @@ BY_TYPE = {game.BACK_GIRDLE_TYPE: "backstab", game.URNST_GIRDLE_TYPE: "against s
 RAV_TYPE = {ravager.mod_type(kind): words for kind, words in BY_TYPE.items()}
 RINGS = {False: (game.RING_TYPE, game.CLOAK_TYPE), True: (ravlog.PROT_RING, ravlog.PROT_CLOAK)}
 ROBE = {False: game.ROBE_TYPE, True: ravager.mod_type(game.ROBE_TYPE)}
+UNARMORED = {False: (game.ROBE_TYPE, game.BRACERS_TYPE), True: (ravager.mod_type(game.ROBE_TYPE), ravager.mod_type(game.BRACERS_TYPE))}
 SCENERY = 0x60
 BATCH = 12
 
@@ -55,7 +56,7 @@ class Games:
 
     def spell_name(self, n):
         if self.sequel:
-            return self.powers.spell_name(self.stock, n)
+            return ravspells.SPELLS.get(n) or self.powers.spell_name(self.stock, n)
         if n in game.NEW_SPELLS:
             return game.NEW_SPELLS[n]
         return self.powers.spell_name(self.stock, n) if n < 138 else self.powers.spell_name(self.stock, n - 138, True)
@@ -93,6 +94,8 @@ def wanted(games, rec, typ, name):
     out = []
     if plus > 0 and kind in RINGS[sequel]:
         out += [("AC bonus", str(plus)), ("Saving throws", f"+{plus}")]
+    if plus > 0 and kind in UNARMORED[sequel]:
+        out.append(("AC counts", "Only without armor"))
     if plus > 0 and kind == ROBE[sequel]:
         out.append(("Saving throws", "+1"))
         if plus > 1:
@@ -107,6 +110,8 @@ def wanted(games, rec, typ, name):
         return out + [("On a hit", arrows[name])]
     if not sequel and name in ("Tome/Understand", "Manual/Quicknss"):  # (their power is what the game takes a scroll by)
         return out + [("Reading it", "+1 WIS for good" if name[0] == "T" else "+1 DEX for good")]
+    if power and (name in ("Spellbook", "Bracelet") if sequel else kind in (96, 99)):  # (learnt from: each scroll in Shattered Lands)
+        return out + [("Teaches", itempowers.spell_name(games, power - 1))]
     first = 0x140 if sequel else 250
     if not power or name == "Grappling hook":
         return out
@@ -122,7 +127,10 @@ def wanted(games, rec, typ, name):
         return out  # (a monster's power, on what a spell makes)
     if sequel and kind == 13:
         return out + [("Cursed", "AC 4 worse")]
-    return out + [(None, itempowers.spell_name(games, power - 1))]
+    spell = itempowers.spell_name(games, power - 1)
+    if typ[9] and "Fire" in spell.split()[-1] and spell.split()[0] in ("Resist", "Protection"):
+        out.append(("Saving throws", f"+{(4 if sequel else 3) + (kind == ROBE[sequel])} against fire"))
+    return out + [(None, spell)]
 
 
 def _rows(games, rec):

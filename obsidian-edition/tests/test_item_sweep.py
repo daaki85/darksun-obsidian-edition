@@ -24,7 +24,7 @@ class ItemSweepTests(unittest.TestCase):
                 self.assertIsNone(launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS)))
             items, spoken = itemsweep.check(self, dos, SL, False)
         print(f"Shattered Lands: {items} different items, {spoken} with powers")
-        self.assertGreaterEqual((items, spoken), (369, 112))  # (as of 2026-12-26: fewer, and the sweep missed some)
+        self.assertGreaterEqual((items, spoken), (369, 115))  # (as of 2026-12-26: fewer, and the sweep missed some)
 
     def test_taken_across(self):
         """Those of Shattered Lands' that say something, brought into Wake by a party: the same rows there."""
@@ -35,14 +35,14 @@ class ItemSweepTests(unittest.TestCase):
                 self.assertIsNone(launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS)))
             items = itemsweep.check_taken_across(self, dos, SL, WOTR, save)
         print(f"Taken into Wake: {items} items with powers")
-        self.assertGreaterEqual(items, 60)
+        self.assertGreaterEqual(items, 82)
 
     def test_wake_of_the_ravager(self):
         with tempfile.TemporaryDirectory() as dos:
             self.assertIsNone(ravager.prepare(WOTR, dos, dict(launch.SWITCH_DEFAULTS), SL))
             items, spoken = itemsweep.check(self, dos, WOTR, True)
         print(f"Wake of the Ravager: {items} different items, {spoken} with powers")
-        self.assertGreaterEqual((items, spoken), (442, 184))
+        self.assertGreaterEqual((items, spoken), (442, 193))
 
 
 if __name__ == "__main__":

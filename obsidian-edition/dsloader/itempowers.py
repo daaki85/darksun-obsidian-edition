@@ -55,11 +55,14 @@ SL_RESTORE, RAV_RESTORE = 249, 0x146  # (the Lemon's and the Psionic Powerstone'
 RAV_BOOKS = {318: "+1 WIS for good", 317: "+1 DEX for good"}  # (ravtransfer.WOTR_TOME_SPELL and WOTR_MANUAL_SPELL, and one)
 PROMERE = {802: 3, 803: 2, 804: 2}  # (the sequel's objects: the movement they take, whatever their +0Eh)
 BLOODLETTER = 13  # (the sequel's item type, of that sword alone)
-SPELLBOOK = "Spellbook"
 METAL_WAND = 30120  # (Shattered Lands' Wand of Metal Detection, whose power the game's scripts are)
+# The objects a member learns the spell of, where any other scroll casts it (DSUN.EXE 8B6A3h; the sequel's 999A9h)
+TAUGHT = {False: (range(1400, 1500),), True: (range(31000, 31200), range(31400, 31500))}
+RAV_FIRE = "+4 against fire"  # (where Shattered Lands' spells give +3: ravlog.PROT_KINDS)
 RAV_MONSTERS = range(269, 320)  # (its monsters' powers, on the blades and bows some spells make; and its Grappling hook
 # has Armor's number, which it never casts)
 AC = "AC bonus"  # (the games' box's own line, which it doesn't print for these: the program leaves out a label it has)
+UNARMORED = "AC counts", "Only without armor or a helm"  # (bracers of defense and the robes: the helpers' BRACERS_AX)
 HAND, CLOAK = 5, 8  # (an item type's slot, +09h, as widesheet's)
 WIELDED = HAND, 11, 12  # (... and the quiver's and the missile weapons')
 
@@ -99,11 +102,13 @@ def _own(rec: bytes, item_type: int, plus: int, mod) -> Tuple[int, str, List[Row
         return plus, "", [(AC, str(plus)), ("Not with", "A shield, or armor that is metal or magical")]
     if item_type == mod(game.ROBE_TYPE):
         if plus == robes.ASHEN_PLUS:
-            return 0, "+1 against spells", []
+            return 0, "+1 against spells", [UNARMORED]
         power = game.item_power(rec)
         if robes.changes(plus, power):
-            return 1, "", [("Druid", "+1 Shapeshift a day")]
-        return (1, "", [("Wizard", "+1 spell a day at each of levels 1 to 3")]) if plus >= robes.VEILED_PLUS else (0, "", [])
+            return 1, "", [UNARMORED, ("Druid", "+1 Shapeshift a day")]
+        return (1, "", [UNARMORED, ("Wizard", "+1 spell a day at each of levels 1 to 3")]) if plus >= robes.VEILED_PLUS else (0, "", [])
+    if plus > 0 and item_type == mod(game.BRACERS_TYPE):
+        return 0, "", [UNARMORED]
     # (the first three are the sequel's own by now in its games: ravlog.layout)
     does = {game.BACK_GIRDLE_TYPE: ("While worn", "No bonus to hit you from behind, and no backstab"),
             game.URNST_GIRDLE_TYPE: ("While worn", f"AC {worldgear.URNST_AC} better against swords"),
@@ -130,7 +135,12 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
     first = RAV_SCORES if sequel else SL_SCORES
     arrow = next((a for a in spellarrows.ARROWS if spellarrows.NAMES[a.name].decode() == name), None)
     held = "While held" if weapon or restrict.is_shield(typ) else "While worn"
-    if sequel and obj in PROMERE:
+    tomes = sequel and slot == 0 and power in RAV_BOOKS or not sequel and (tome.is_book(rec, tome.TOME) or tome.is_book(rec, tome.MANUAL))
+    taught = power and not tomes and any(obj in objects for objects in TAUGHT[sequel])
+    casts = "Teaches" if taught else USED.get(blurb, "Casts")
+    if taught:  # (the mod's spells have the numbers of the scores and Psionic Restore)
+        out.append((casts, spell_name(gd, power - 1)))
+    elif sequel and obj in PROMERE:
         out.append(("Movement", f"-{PROMERE[obj]}"))
     elif sequel and item_type == BLOODLETTER:
         out.append(("Cursed", "AC 4 worse while held"))
@@ -140,7 +150,7 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
         out += [(game.ABILITY_NAMES[power - first], _score(charges))] if charges else []
     elif power == (RAV_RESTORE if sequel else SL_RESTORE):
         out.append((USED.get(blurb, "Casts"), "Psionic Restore: all psionic strength back"))
-    elif sequel and slot == 0 and power in RAV_BOOKS or not sequel and (tome.is_book(rec, tome.TOME) or tome.is_book(rec, tome.MANUAL)):
+    elif tomes:
         out.append(("Reading it", RAV_BOOKS[power] if sequel else
                     RAV_BOOKS[318 if tome.is_book(rec, tome.TOME) else 317]))
     elif arrow:
@@ -149,9 +159,11 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
         spell = spell_name(gd, power - 1)
         helpful = gd.spell_record(power - 1)[:1] == bytes((HELPFUL,))
         if slot == 0:
-            out.append(("Teaches" if name == SPELLBOOK else USED.get(blurb, "Casts"), spell))
+            out.append((casts, spell))
         elif helpful:
             save, does = KEPT.get(spell.lower(), ("", ""))
+            if sequel and "against fire" in save:
+                save = RAV_FIRE
             if spell.lower() == "displacement" and slot == CLOAK:  # (the Cloak of Displacement: game.displaced)
                 every, does = game.DISPLACED_SAVE, "the first attack in a fight misses, then AC 2 better"
             elif spell.lower() == "free action" and slot == CLOAK:  # (the Cloak of Arachnida: game.arachnida)
@@ -160,11 +172,11 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
                 every += int(save)
             else:
                 some = save or some
-            out.insert(0, (held, f"{spell}: {does}" if does else spell))
+            out.insert(out[:1] == [UNARMORED], (held, f"{spell}: {does}" if does else spell))
         else:
             out.append(("On a hit" if weapon or "Glove" in name else "Casts", spell))
     if every or some:
-        out.insert(1 if out and out[0][0] == AC else 0, ("Saving throws", _joined(every, some)))
+        out.insert(1 if out and out[0][0] in (AC, UNARMORED[0]) else 0, ("Saving throws", _joined(every, some)))
     light = _light(rec, typ, sequel)
     if light:
         out.append(("Light", light))

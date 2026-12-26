@@ -12,7 +12,7 @@ FINGER, NECK, CHEST = 7, 1, 2  # (any slot but the hand's, the quiver's, the clo
 
 class Data:
     SPELLS = {1: ("Resist Fire", 5), 2: ("Fireball", 4), 3: ("prot'n from normal missiles", 5), 4: ("Monster Summoning Iii", 4),
-              5: ("Displacement", 5), 6: ("Bless", 5)}
+              5: ("Displacement", 5), 6: ("Bless", 5), 325: ("Friends", 4)}
 
     def spell_name(self, spell):
         return self.SPELLS.get(spell, ("?", 0))[0]
@@ -45,6 +45,8 @@ def rows(rec, typ=None, name="Thing", blurb=""):
 class BothGames:
     mod = staticmethod(int)
     ring, cloak, neck, scores = game.RING_TYPE, game.CLOAK_TYPE, 200, itempowers.SL_SCORES
+    fire = 4  # (1 and Resist Fire's 3: the sequel's is 4)
+    scrolls = (1400, "Teaches"), (1499, "Teaches"), (1500, "Casts")
 
     def test_protection(self):
         """A ring's and a cloak's AC, which the games' box leaves out, before their saving throws."""
@@ -54,11 +56,12 @@ class BothGames:
 
     def test_robes(self):
         robe = self.mod(game.ROBE_TYPE)
-        self.assertEqual(rows(item(robe, plus=1), kind(CHEST)), [("Saving throws", "+1 against spells")])
+        self.assertEqual(rows(item(robe, plus=1), kind(CHEST)), [itempowers.UNARMORED, ("Saving throws", "+1 against spells")])
+        self.assertEqual(rows(item(self.mod(game.BRACERS_TYPE), plus=4)), [itempowers.UNARMORED])
         self.assertEqual(rows(item(robe, plus=2), kind(CHEST)),
-                         [("Saving throws", "+1"), ("Wizard", "+1 spell a day at each of levels 1 to 3")])
+                         [itempowers.UNARMORED, ("Saving throws", "+1"), ("Wizard", "+1 spell a day at each of levels 1 to 3")])
         self.assertEqual(rows(item(robe, power=2, plus=2), kind(CHEST)),
-                         [("Saving throws", "+1, or +4 against fire"), ("While worn", "Resist Fire: half damage from fire"),
+                         [itempowers.UNARMORED, ("Saving throws", f"+1, or +{self.fire} against fire"), ("While worn", "Resist Fire: half damage from fire"),
                           ("Druid", "+1 Shapeshift a day")])
 
     def test_scores(self):
@@ -74,7 +77,11 @@ class BothGames:
                          [("While worn", "Protection from Normal Missiles: missiles that aren't magical do no harm")])
         self.assertEqual(rows(item(self.neck, power=7), kind(0), "Pear", "fruit"), [("Eating it", "Bless")])
         self.assertEqual(rows(item(self.neck, power=7), kind(0), "Potion", "potion"), [("Drinking it", "Bless")])
-        self.assertEqual(rows(item(self.neck, power=3), kind(0), "Spellbook"), [("Teaches", "Fireball")])
+
+    def test_scrolls(self):
+        """The scrolls the game teaches from, by their objects, and those it casts."""
+        for obj, does in self.scrolls:
+            self.assertEqual(rows(item(self.neck, power=3, obj=obj), kind(0)), [(does, "Fireball")], obj)
 
     def test_nothing_to_say(self):
         self.assertEqual(rows(item(self.neck)), [])
@@ -96,6 +103,8 @@ class ShatteredLands(BothGames, unittest.TestCase):
 class Ravager(BothGames, unittest.TestCase):
     mod = staticmethod(ravager.mod_type)
     ring, cloak, scores = ravlog.PROT_RING, ravlog.PROT_CLOAK, itempowers.RAV_SCORES
+    fire = 5
+    scrolls = (31000, "Teaches"), (31199, "Teaches"), (31302, "Casts"), (31400, "Teaches")
 
     def setUp(self):
         ravlog.apply_layout()
@@ -104,6 +113,11 @@ class Ravager(BothGames, unittest.TestCase):
     def test_the_sequels_own(self):
         self.assertEqual(rows(item(self.neck, power=itempowers.RAV_MOVEMENT, charges=6)), [("Movement", "+6")])
         self.assertEqual(rows(item(self.neck, power=318), kind(0)), [("Reading it", "+1 WIS for good")])
+        # (the mod's spells in the sequel have the scores' and Psionic Restore's numbers: on a scroll they are spells)
+        self.assertEqual(rows(item(77, power=itempowers.RAV_RESTORE, obj=31195), kind(0)),
+                         [("Teaches", "Friends")])
+        self.assertEqual(rows(item(77, power=itempowers.RAV_RESTORE), kind(0)),
+                         [("Casts", "Psionic Restore: all psionic strength back")])
 
 
 class Words(unittest.TestCase):
