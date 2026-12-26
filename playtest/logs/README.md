@@ -816,6 +816,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
+| [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
 
 ## files/
 

@@ -31,6 +31,7 @@ glossary](DEVELOPMENT.md#glossary).*
   - [The item watch](#the-item-watch)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
   - [Dark Sun Recompiled's settings](#dark-sun-recompileds-settings)
+  - [Both games needed](#both-games-needed)
 - [Reading and writing memory](#reading-and-writing-memory)
   - [The item gate](#the-item-gate)
   - [Mapping memory](#mapping-memory)
@@ -998,6 +999,22 @@ and the program's build question offers **Build both** (darksun-recompiled's bui
 builds the game it was started with and ends with code 75; only the Loader makes a game's files for the mod, so it
 makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
 neither game started. Tests: `tests/test_launch.py`.
+
+### Both games needed
+
+The mod starts only with both games on the computer, whichever is started (Daaki, 2026-12-26). `bothgames.go_on` is
+asked before every start, beside `oldrecompiled.go_on`: the window's Play buttons (`viewer._start`), `launch` and
+`play`. It looks for the other game (`bothgames.missing`): the folder in the settings (`game_dir`, `wotr_dir`), one
+beside the game being started, GOG's and Steam's usual folders (`launch.candidate_dirs`, `wotrart.folders_beside`), then
+the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. Any copy counts, as only its files are read: Shattered Lands by
+DSUN.EXE and SEGOBJEX.GFF, Wake of the Ravager by its RESOURCE.GFF. Playing Wake of the Ravager still needs GOG's
+DSUN.EXE (`ravager.is_wotr_dir`).
+
+Not found, the player is asked for the folder (`bothgames.ask`), and it is remembered. With none chosen nothing is
+started or written. `launch` then ends with code 0: Dark Sun Recompiled takes any other early end for a Loader that
+can't run, and would start the mod without it. What Wake of the Ravager falls back on without Shattered
+Lands' files stays, for a folder that is known but can't be read (`tests/test_wake_alone.py`). Tests:
+`tests/test_bothgames.py`.
 
 ## Reading and writing memory
 

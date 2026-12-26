@@ -388,10 +388,14 @@ def _ravager_dir(args) -> Optional[str]:
     if args.ravager is not True and not args.ravager.strip():  # (an empty "$folder": not Shattered Lands, #832)
         raise CliError("--ravager was given an empty folder: give Wake of the Ravager's folder, or --ravager "
                        "alone to find it.")
-    from . import launch, ravager
+    from . import bothgames, launch, ravager
     _engine_args(args)
     given = None if args.ravager is True else args.ravager
     folder = ravager.find_dir(launch.load_settings().get("game_dir"), given)
+    if folder is None and given is None and bothgames.find(bothgames.WOTR, launch.sl_files_dir()) is None:
+        if not bothgames.ask(bothgames.WOTR):  # (as _game_dir asks for Shattered Lands')
+            raise CliError("No game folder chosen.")
+        folder = ravager.find_dir()
     if folder is None:
         raise CliError(f"Wake of the Ravager (GOG 1.1, DSUN.EXE {ravager.WOTR_SIZE:,} bytes) isn't "
                        f"{'in ' + given if given else 'found'}: give its folder, --ravager FOLDER.")
@@ -403,9 +407,9 @@ def cmd_launch(args) -> None:
     from . import launch
     ravager_dir = _ravager_dir(args)
     game_dir = ravager_dir or _game_dir(args)
-    from . import oldrecompiled
-    if not oldrecompiled.go_on(game_dir):
-        return
+    from . import bothgames, oldrecompiled
+    if not (bothgames.go_on(game_dir) and oldrecompiled.go_on(game_dir)):
+        return  # (0, as a choice not made: Dark Sun Recompiled takes another status for a Loader that can't run)
     dosbox, problem = launch.launch(game_dir, "the Loader's window")
     print(launch.started_line(game_dir))
     for line in launch.RECOVERED:
@@ -461,7 +465,10 @@ def cmd_play(args) -> Optional[int]:
         if ravager_dir:
             title = "Wake of the Ravager (no Loader window)"
         game_dir = ravager_dir or _game_dir(args)
-        from . import oldrecompiled
+        from . import bothgames, oldrecompiled
+        if not bothgames.go_on(game_dir):
+            note(f"Not started: {bothgames.TITLE}, and one of them isn't found.")
+            return
         if not oldrecompiled.go_on(game_dir):
             note("Not started: Dark Sun Recompiled is too old for this version of the mod.")
             return

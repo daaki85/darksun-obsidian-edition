@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Both games are needed** (both games, branch `claude/require-both-games`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **Changed**: the mod starts only with Shattered Lands and Wake of the Ravager both on the computer, whichever one is played, as it
+  takes pictures from the files of both. The Loader looks beside the game and in GOG's and Steam's usual folders; a game it can't
+  find is asked for before the start, and its folder remembered. GOG's, Steam's and the original disc's copies all count. With none
+  chosen nothing is started or changed, saves included.
+- **New**: Steam's folders are found without asking.
+- **Fixed**: Wake of the Ravager takes Shattered Lands' pictures from a copy that has no `DOSBOX` folder too.
+- **Dev**: `bothgames.py`, `askwindow.py` ([INTERNALS](obsidian-edition/DEVELOPMENT-INTERNALS.md#both-games-needed)).
+
 **With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
 
 - **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
@@ -67,16 +77,12 @@ Releases, newest first (2.20.0 and older in the archive):
   started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
   same could happen only to a Loader opened again, another folder chosen since, with the game still running.
 
-**Wake of the Ravager with no Shattered Lands on the computer** (branch `claude/running-game-folder`)
+**The Journal names Bakula in the opening talk** (Wake of the Ravager, branch `claude/running-game-folder`)
 
-- **Fixed**: the combat log was an empty box, and no names showed over the map or with Alt held: the letters were read from
-  Shattered Lands' folder alone. They come from Wake's own files now (the same letters).
-- **Fixed**: Ar'Anda's Shadowseeker, and the short sword, great axe, pick, polearm, cahulaks, staff sling or obsidian mace a new
-  character starts with, had no picture in the inventory. Saved games show them too (`ravgear.HANDED`).
-- **Fixed**: a seller met in such a game is no longer marked as stocked with the mod's new items when there were none to give,
-  so the shops fill once Shattered Lands' folder is set.
-- **Fixed** (every player of Wake): the Journal names the woman of the opening talk Bakula, as the game does later. It said
+- **Fixed**: the Journal names the woman of the opening talk Bakula, as the game does later. It said
   "Kael / Acar's servant" or "Draxan"; talks already written down are put right as well.
+- **Dev**: a Wake of the Ravager whose Shattered Lands files can't be read keeps its combat log's letters, the pictures of the
+  weapons it gives and its shops' stock for later (`ravgear.HANDED`, `tests/test_wake_alone.py`).
 
 **A fight is over when the only foe left is your own charmed companion** (both games, branch `claude/charm-ends-with-fight`)
 
