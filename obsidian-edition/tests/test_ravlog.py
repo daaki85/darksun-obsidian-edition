@@ -1431,7 +1431,8 @@ class CeramicsPassTests(unittest.TestCase):
 
     def run_pass(self):
         self.log._ceramics_at, self.log._ceramics_up = None, 0.0
-        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name), \
+                mock.patch.object(ravlog.ownsaves, "bring", side_effect=AssertionError("a look copies no save")):
             return self.log._ceramics_pass()
 
     def money(self):

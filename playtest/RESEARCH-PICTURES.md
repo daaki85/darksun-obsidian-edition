@@ -159,6 +159,11 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   before and after DSCLOG's VIEW_REDRAW, header +242, and the pixels changed round each member: a
   figure missing then drawn shows hundreds). An inventory move in a test: `click.py` the item, then
   the place.
+- **A thing of ours that comes and goes on the map** (logs/2026-12-26-crowd-comes-in-once.md): read the map's list (DS:6690h, a far
+  pointer to 8 bytes a thing; DS:57C8h the count) a few hundred times a second. If the thing leaves it and comes back, a script sets
+  it down anew: some of the game's scripts, the arena's GPL 2 for one, run again on every pass of its loop. A layout with an error
+  is left out of the kit's start without a word, and so are the maps that need it: print `areas.LEFT_OUT` after
+  `launch.prepare_patched_game`.
 - **The store itself** (logs/2026-11-09-picture-store.md): an XMS block behind the game's paged
   memory manager (handle DS:4C33h, pages through the directory at DS:42D2h); in DOSBox it was guest
   RAM at 110000h, XMS pages 2-2Fh in one run. `picstore.py` finds it and checks every in-memory

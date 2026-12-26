@@ -1120,7 +1120,7 @@ class Viewer:
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         if there is not None and not messagebox.askyesno(
                 "Put a save in a slot", f"{place} has \"{there}\". Put this save there instead? "
-                f"(It is kept in the {os.path.basename(folder)} folder as \"Replaced - ...\".)", parent=self.root):
+                f"(It is kept in the {os.path.basename(folder)} folder, under {namedsaves.EARLIER}.)", parent=self.root):
             return
         try:
             name = namedsaves.restore(copy, game_dir, page, slot, folder, wotr, overlay)
@@ -3035,7 +3035,7 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
     elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=parent):
         return None
     try:
-        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace)
+        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same)
     except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)

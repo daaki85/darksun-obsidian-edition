@@ -515,8 +515,8 @@ class Editor:
             self.status.set("Open an area first.")
             return
         try:
-            if dialog and dialog.flush:
-                dialog.flush()
+            if dialog:
+                dialog.kept()
             layout = dialog.data if dialog else self.layout
             issues = areacheck.check(self.stock, layout, self.region)
         except ERRORS as error:

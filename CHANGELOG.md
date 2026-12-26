@@ -179,8 +179,22 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: saves kept by an area test in 2.21.7 or older, which can't tell whose the folder's saves are now, are laid out
   by name for the player instead of being put back (#1727).
 - **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
-- **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
-  don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
+- **Changed**: no named copy is written over or deleted any more. When a slot is saved over, its old copy moves to
+  `Earlier saves` in the Named saves folder, with its date in its name, and what **Put a save in a slot** replaces goes
+  there too. The Loader used to replace the slot's copy, and lost a save where it was wrong about whose or how old one was:
+  a backup unpacked with today's date (#1749), another copy of the game (#1746, #1747), another mod folder's area
+  test (#1748), a second window (#1757), a save stopped half way (#1750).
+- **Fixed**: a save made in the moment the Loader waits to try a refused replacement again is no longer written over (#1745).
+- **Fixed**: a save that isn't whole yet is not copied to the saves' own folder (#1750), nor one beside a newer
+  one spelt in small letters (#1759). The party transfer's question copies nothing (#1753), and the transfer stops if the roster changed since.
+- **Fixed**: an area test whose list of saves is held open by another program ends all the same (#1754). A list with one figure
+  wrong is not used (#1755), and a disk that says it couldn't write a folder stops the test (#1761).
+- **Fixed**: an area test's saves don't replace the player's named copies. Putting a save in a slot, or a party in the
+  roster, waits for the lock too.
+- **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
+  a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
+  save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
+  (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
@@ -289,6 +303,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a name typed on Quest flags and not added yet went without a word at the next tab (#1705). The page stays now and says which
   button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
   Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
+
+**One guard for every page of the area editor's scripts** (both games, branch `claude/editor-one-guard`)
+
+- **Fixed**: words typed in a box that another box had switched off, or picked before a button cleared the page, still went without a word: a
+  chance typed while resting is off (#1731), another map's flag picked before Remove or before a change of map (#1732, #1733) and a new hour
+  for the night with the last lane taken out (#1734). Every page is now read back through one check, which asks of each box
+  whether it makes any difference to the map. The page stays and says which words aren't used.
+- **Fixed**: closing asked to discard changes when something was changed and changed back (#1735), or when the map's file names a map that isn't
+  there and nothing was typed (#1736). Such a page no longer holds the player on it either.
+- **Dev**: `tests/test_areaeditwalk.py` types in every box of every page, alone and in pairs, and leaves by the tabs and by each button.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 

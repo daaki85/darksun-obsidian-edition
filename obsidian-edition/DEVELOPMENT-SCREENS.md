@@ -1916,11 +1916,11 @@ over in turn, each with the day and time in its name, so a copy of each would on
 GOG's DOSBox mounts it over the folder), and copies a save whose bytes differ to
 `Named saves/` as `Page P slot NN - NAME.SAV`, the name from the save's
 `STXT 1` (up to its first NUL; characters Windows won't take become `_`). A
-slot's copy under another name is removed, unless it is of another game folder's slot (`copied-from.json`) or later than the slot's save,
-which is kept as `Replaced - ...`. **Put a save in a slot...** copies
+slot's other copy moves to `Earlier saves` there, its save's date added to its name
+(`Page P slot NN - NAME - 2026-12-26 21.40.SAV`): no copy is ever written over or deleted
+([why](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it)). **Put a save in a slot...** copies
 a file with valid party tables back as `SAVE`/`SAVB`/`SAVC`/`SAVD` + the slot, through a temporary file,
-the slot's save first kept as `Replaced - Page P slot NN - NAME.SAV` (which
-`sync` doesn't match, so never removes).
+the slot's save first kept in `Earlier saves` too.
 
 **In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h) and the
 same buttons. The sequel's save and load window is WIND 18500 (Shattered Lands' 3009, the same items at the same

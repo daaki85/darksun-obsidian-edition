@@ -1462,6 +1462,8 @@ each down on its own square and 5Eh takes it off).
   the middle of a square, so put it on one (8 past a multiple of 16).
 - They block no square and nobody can speak to them. A shut square, as the gallery's are, is opened for as long as it takes to set one down.
   Keep them off the ways people walk. **Check area** asks for no path to them.
+- `show` leaves a picture that is in as it is. A hook on a script that the game runs again and again may hold one: the arena's
+  waits for the party that way, and set down anew on each pass the groups took turns vanishing and never moved.
 - Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
   that was left with them in still has them.
 
