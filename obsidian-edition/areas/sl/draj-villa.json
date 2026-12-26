@@ -3279,7 +3279,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3371,7 +3371,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3460,7 +3460,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3534,7 +3534,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3614,7 +3614,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3749,7 +3749,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4118,7 +4118,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4210,7 +4210,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4299,7 +4299,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4373,7 +4373,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4453,7 +4453,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4588,7 +4588,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": ["Citlali dead"],
+                    "unless": "Citlali dead",
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
