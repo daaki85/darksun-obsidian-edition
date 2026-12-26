@@ -1833,7 +1833,7 @@
         "psionic set": 0,
         "award": 3000
       },
-      "face": "papan",
+      "face": "ular-lael",
       "gear": {},
       "loot": [{"item": "ular-sword"}],
       "sight": {
@@ -2692,7 +2692,7 @@
                     "else": [
                       {
                         "voice": {
-                          "face": "papan",
+                          "face": "ular-lael",
                           "text": "Your packs are full. I'll keep my collar on till you come for it."
                         }
                       }
@@ -2806,6 +2806,7 @@
     }
   ],
   "requires": [
+    "draj-hemp.json",
     "draj-market.json",
     "draj-villa.json",
     "draj-pyramid.json",
