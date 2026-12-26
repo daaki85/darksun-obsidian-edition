@@ -1656,6 +1656,36 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(ops[-1], (0x64, [("n", 0x41C)]))  # (back to the view's unfreeze)
         self.assertEqual(fixed[0x411], 0x64)
 
+    def test_tapestry_warnings(self):
+        """The temple's tapestry in the eruption (GPL 218) and the archives' one after it (GPL 163) ask first. A no ends
+        the script; a yes, or no eruption, runs the command the detour took the place of and goes back after it."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        test, jump, jump_if = scriptfixes.TEST, scriptfixes.JUMP, scriptfixes.IF
+        for name, flags, question in (
+                ("tapestry_leaves_eruption", (ravscripts.ERUPTING, ravscripts.TAPESTRY_ON), ravscripts.LEAVE_TEMPLE),
+                ("tapestry_into_lava", (ravscripts.VOLCANO_LOST,), ravscripts.ENTER_LAVA)):
+            with self.subTest(name):
+                repair, = (r for r in ravscripts.SCRIPT_DETOURS if r.what == name)
+                code = own[("GPL ", repair.script)]
+                fixed = scriptfixes.repaired(repair.script, code, [repair], ravscripts.SEQUEL_LONGEST)
+                self.assertEqual(fixed[repair.at], jump)
+                ops = [o for o in gplmod.decode(fixed, types) if o.at > len(code)]
+                self.assertEqual(ops[0].code, test)
+                self.assertTrue(all(repr(flag) in repr(ops[0].args) for flag in flags))
+                self.assertIn(("str", question), [a for o in ops for a in o.args])
+                after = {o.at: o for o in ops}
+                asked = [o.args[0][1] for o in ops if o.code == jump_if and o.args[0][1] in after]
+                self.assertEqual(len(asked), 2)  # (no eruption: past the question; a yes: past the exit)
+                self.assertEqual([after[at].code for at in asked], [scriptfixes.ENDIF] * 2)
+                leaves, = (o.at for o in ops if o.code == scriptfixes.EXIT)
+                self.assertLess(leaves, asked[1])
+                own_ops = [(o.code, repr(o.args)) for o in gplmod.decode(code, types)
+                           if repair.at <= o.at < repair.at + len(repair.was)]
+                self.assertEqual([(o.code, repr(o.args)) for o in ops if o.at > asked[0]][:-1], own_ops)
+                self.assertEqual(ops[-1].args, [("n", repair.at + len(repair.was))])
+
     def test_charm_drops(self):
         """Kalaobuta's leaving handler (GPL 133) takes her Pebble to Boulder book and Toothed Club +2 from her and
         leaves each where she stood, before the game's own test of the note's flag (350) and its IF."""

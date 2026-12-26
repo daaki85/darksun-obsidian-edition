@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The volcano's tapestries warn** (Wake of the Ravager, branch `claude/volcano-tapestry-warning`)
+
+- **Fixed**: leaving the erupting temple by its tapestry lost the volcano for good, and going back through Tyr's archives killed the
+  party on a slab in the lava, with no warning of either. Each tapestry asks first now (GPL 218, GPL 163; scripts only, no helper change).
+
 **The Loader's title** (both games, issue #1799)
 
 - **Fixed**: the window said Shattered Lands while Wake of the Ravager was built and started. Its title now names the game being
