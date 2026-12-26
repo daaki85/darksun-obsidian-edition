@@ -355,7 +355,7 @@ Loader these cross as themselves, with their own name, picture, power and place 
 
 Plain things keep the sequel's own word (a Long Sword is a Longsword there, Leather Chest Armor an Armor, a scroll a
 Spellbook or a One-use Scroll, a psionic scroll a Bracelet of the same power). The Drake Shield keeps its
-AC of 2 beside its +1, where the sequel's own leather shields have 1. A party taken across before 2.22.0 keeps the items it has; take it across again to have these.
+AC of 2 beside its +1, where the sequel's own leather shields have 1. A party taken across before 3.0.0 keeps the items it has; take it across again to have these.
 
 Some of the sequel's objects are in no person, body or chest of it, and come only by the transfer: El's Shield,
 a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring and El's Ring, four Rings. The four Rings do what Shattered

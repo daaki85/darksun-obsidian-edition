@@ -122,7 +122,7 @@ before the message boxes; the order between them isn't kept.
 
 **The file.** `Journal/journal.jsonl`, a line of JSON for each entry, only ever
 added to: `id` (counted from a random place each time the Loader starts, `journal.first_id`, so that two Loaders,
-two computers or a new folder never give one number twice; before 2.22.0 from 1), `parent` (the entry before it in that game; 0 for a game's
+two computers or a new folder never give one number twice; before 3.0.0 from 1), `parent` (the entry before it in that game; 0 for a game's
 first), `kind` (`talk`, `chosen`, `message`, `reward`), `clock` (game seconds),
 `region`, `portrait`, `speaker` (the name as known when it was said; the tab
 shows the name as known now), `text`, `replies`, `title`, `game` (`sl` or `wotr`: the

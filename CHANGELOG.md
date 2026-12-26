@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.22.0](#pull-request-1206-merged-2026-12-21) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.0](#pull-request-1206-merged-2026-12-21) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -61,7 +61,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Pull request #1206 ([merged 2026-12-21](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
-Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
+Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
+and reports from before then call it so. The new number is for the new places to play, and because both games are now needed.
 
 **The Loader's title** (both games, issue #1799)
 
@@ -282,7 +283,7 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
   one closed under a message of its start no longer leaves an error in `loader.log`.
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 
-**The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
+**The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 3.0.0)
 
 - **Fixed**: a start from Dark Sun Recompiled's start screen showed nothing at all until the game's files were ready (18 seconds on a
   first start, with the new maps), and never said why a start had failed. The Loader's window now opens first, says it is getting
@@ -306,7 +307,7 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
 **Saves guarded where the outside review of 2026-12-26 found gaps** (both games, branch `claude/loader-save-guards`)
 
 - **Fixed**: two Loader folders, an old version's and a new one's, could run one game at the same time and write over each
-  other's saves. A lock beside the saves now stops the second (`folderlock.py`). Loaders before 2.22.0 don't know it.
+  other's saves. A lock beside the saves now stops the second (`folderlock.py`). Loaders before 3.0.0 don't know it.
 - **Fixed**: after an area test cut short, the Loader wrote to any path its list named. It writes save files alone now, in the
   games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
 - **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
@@ -473,7 +474,7 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
   names her face now (`"speakers"`). A place heading the Loader had no name for, such as White Sands, said "Area 0Ah"; it takes the world
   map's name of the place now (`journal.region_name`), and so do Shattered Lands' autosaves. The temple beneath Teaquetzl is "The buried temple", as its quests call it.
 
-**The docs read once more before 2.22.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
+**The docs read once more before 3.0.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
 page and the guide no longer tell how the Isles' and Draj's stories go; travel by the world map, the two braxat's armour class, the room left for
 flags in the area editor, updating Dark Sun Recompiled and other facts put right; travel added to the sequel's features, three of its fixes to the
 patch notes; five old pictures taken again and two of Shapeshift added ([the report](reports/docs-review-2026-12-25.md)). The front page begins with
@@ -1049,7 +1050,7 @@ Jaguar Warriors who step in front of the party say so once, not again in the mid
 cloud hid it from the party as it came. **Fixed: the Loader**: the item watch no
 longer reports an item gone while the game frees the area just left.
 
-**Both games played through before 2.22.0** (both games but where one is named, branches `claude/playthrough-fixes` and
+**Both games played through before 3.0.0** (both games but where one is named, branches `claude/playthrough-fixes` and
 `claude/playthrough-round-two`; #1536 and #1544). **Fixed: the Loader**: a person gone from the map kept a record whose
 item lists the game had given to somebody else, and the Loader moved that gear as theirs: an Arena Guard's loot could then go round without end,
 which froze a fight, and Cermak's armour left his body again and again. **Fixed: the dice log**: the party's levels were told again after a way
@@ -1061,7 +1062,7 @@ once the giants are fought. **Fixed: City of Draj**: the crowd at the grate goes
 Ydris and Balint fight when the first blow kills their master, the count's bed no longer promises morning. **Fixed: area editor**: a hut or
 warehouse laid mirrored keeps its parts in order. **Dev**: five play logs, and their lessons in the guide.
 
-**The docs read in full before 2.22.0** (#1534, branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
+**The docs read in full before 3.0.0** (#1534, branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
 a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
@@ -1130,7 +1131,7 @@ the page isn't made again.
 instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
 a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
 
-**Faults of the full playthrough before 2.22.0** (#1536; Shattered Lands' new maps; the way they are built is shared). **Fixed: the maps**:
+**Faults of the full playthrough before 3.0.0** (#1536; Shattered Lands' new maps; the way they are built is shared). **Fixed: the maps**:
 - people who come at nightfall or daybreak while the party stands on the map notice it again: the village's silt runners stood by
   without attacking, and Draj's night watch let everybody pass;
 - the giants' chief's hut and two more, and the merchants' warehouse, are laid in parts: after a load the hut stood 256 pixels too
@@ -1165,7 +1166,7 @@ and what it put in ended the way out as well (`manualcheck.py`: 19h, a return fr
 had the wrong return too (15h), at a question no party has been seen to reach.
 **Docs**: where to rest in Draj; the manual said the pyramid has no fire, and it has two.
 
-**A bug hunt before 2.22.0** (both games but where one is named, #1499, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
+**A bug hunt before 3.0.0** (both games but where one is named, #1499, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
 second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a
 Spiritual Hammer's bonus from 7th and 13th level, which the THAC0 on the inventory and in the combat log name now, too; no chance is shown for a shot
@@ -1207,7 +1208,7 @@ the Ravager's Pot and Scale (area 60), and one door of a crowbar's. Their names 
 ("Door (object 2193)"), an event that several scripts set up names them all, and one that arriving sets up only at times also names
 the scripts that can do it later.
 
-**Nine finds of Codex's in the 2.22.0 release** (both games, #1481, branch `claude/release-review-fixes`, issues #1469 to #1477).
+**Nine finds of Codex's in the 3.0.0 release** (both games, #1481, branch `claude/release-review-fixes`, issues #1469 to #1477).
 
 **Fixed: the Loader**: a **Test from here** cut short (the Loader stopped, a power cut) lost the player's own saves; they are on the
 disk meanwhile and the next start puts them back (#1469), and after any test they keep their dates, so F9 still loads the newest (#1471).
@@ -1505,7 +1506,7 @@ boxes, and a copy of unsaved work, offered at the next start if the editor was c
 documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
 wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
 and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
-after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
+after an update (#1351), so the warning against it is gone.
 
 **The new spells' effects keep their names** (Wake of the Ravager, #1393, branch `claude/effect-names-room`, seen in play). **Fixed: the
 game**: after some minutes of play Cat's Grace lost its icon on the EFFECTS screen and read "C" under the portrait, and Erdlu Claw
@@ -1620,7 +1621,7 @@ Xicotencatl still said "Tlotipec told me about you."; he wants proof from the pa
 killed, Chimali still said that he trusts the party; she has another greeting for it. **Dev**: `test_quest_deaths.py` reads every line of
 Draj that names somebody the party can kill, by name or as "your father" and the like, and lists the ones that stay true with the reason.
 
-**Three small faults in Draj** (Shattered Lands, #1500, branch `claude/draj-names-the-dead`, from the bug hunt before 2.22.0). **Fixed**:
+**Three small faults in Draj** (Shattered Lands, #1500, branch `claude/draj-names-the-dead`, from the bug hunt before 3.0.0). **Fixed**:
 Pehtucl, killed after he gave the key for Count Kalkin's letter, had "Your 1,000 ceramic" in his purse, though the party never paid
 him. The villa's back door asked twice whether to let the people in, when its watch had been paid and then killed. House Tsalaxa's
 half-giants had a monster's race on their sheets, and so counted as man-sized: weapons rolled their small dice against them, and

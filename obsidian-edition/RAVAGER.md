@@ -132,7 +132,7 @@ turns the mod's into money bags.
   The sequel's own people don't speak of it. Maps made for the sequel with the [area editor](AREA-EDITOR.md#what-the-party-brings-into-wake)
   can. The dice log tells it on the first day (`Lex brings the story so far from Shattered Lands`), so start
   the sequel from the Loader. With members from several saves, the first one with a story tells it.
-- **A party taken across before 2.22.0**: its letters can be read once the game is loaded with the Loader. Its changed items and
+- **A party taken across before 3.0.0**: its letters can be read once the game is loaded with the Loader. Its changed items and
   its story were not kept then: take the party across again from its Shattered Lands save, for a new game.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.

@@ -1147,7 +1147,7 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
 11. **A look changes nothing.** What only reads (a question to the player, the dice log) copies no save and
    takes no lock: `ownsaves.roster`, not `ravtransfer.roster_file`.
 
-What they don't cover: the game's own writes, a Loader from before 2.22.0 and the game's own shortcut
+What they don't cover: the game's own writes, a Loader from before 3.0.0 and the game's own shortcut
 (neither knows the lock), the instant of a renaming or a deletion itself, and one synced folder used on
 two computers at once (a lock is one computer's). The game writes over a save in place, so one stopped half way
 for more than two seconds can have a whole index and part of its old contents: the Loader can't tell it from a
@@ -1213,7 +1213,7 @@ player's folders that once got around them.
    script that started the emulator (`process.parents`). It says the engine too (`launch.ENGINE_LINE`), and with it
    the `cloud_saves` that DOSBox was given to mount, or the folder RecompLauncher keeps the saves in: while a game runs,
    `ownsaves.folder`, `namedsaves.saves_dir` and `launch.saves_overlay` go by that, never by this Loader's own environment or by
-   what is on the disk by then. A Loader before 2.22.0 says no engine and no folder (`launch.game_there`): its Dark Sun
+   what is on the disk by then. A Loader before 3.0.0 says no engine and no folder (`launch.game_there`): its Dark Sun
    Recompiled has the game's folder on its command line and the saves in it; of its DOSBox only the engine is known, by the
    program's name. The folders on the
    Options tab aren't asked: a player may have two copies of a game. Where nothing says it, the player is told that this

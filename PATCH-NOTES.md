@@ -1,6 +1,6 @@
 # Obsidian Edition: Changes from the Original Game
 
-*A Dark Sun: Shattered Lands mod · Current version 2.22.0 · What the mod adds and changes, and its main bug fixes*
+*A Dark Sun: Shattered Lands mod · Current version 3.0.0 · What the mod adds and changes, and its main bug fixes*
 
 Obsidian Edition is a free mod for the GOG releases of Dark Sun: Shattered Lands and its sequel, Wake of the Ravager. It needs both games installed. It brings the rules closer to AD&D 2nd Edition and shows every roll the games keep hidden. You can tell your party apart on the map by the clothes and gear they wear. The mod adds kits, weapons, magic items and people to Athas, and fixes bugs left over since 1993. Start the game through the Loader: it loads the mod with your options and logs every roll as it happens. The new content and a few rules have a switch.
 
@@ -8,7 +8,7 @@ The Loader patches copies of the program, and your saves stay where they are. Wa
 
 **Download:** https://github.com/daaki85/darksun-obsidian-edition#start-here
 
-*These notes describe version 2.22.0; on GitHub they also hold any later change not yet in a release. For what a version changed from the one before, read its [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes). To find the pull request behind a change, see the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md).*
+*These notes describe version 3.0.0; on GitHub they also hold any later change not yet in a release. For what a version changed from the one before, read its [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes). To find the pull request behind a change, see the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md).*
 
 Each release also has these notes as a web page, [`patch-notes.html`](https://github.com/daaki85/darksun-obsidian-edition/releases/latest/download/patch-notes.html), with a button that copies them as Markdown for forums.
 
@@ -372,7 +372,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 **You don't need to start a new game for these fixes.** They're in the patched game and the Loader, not in your saves, so they work from the moment you load. The fixes stop the old bugs from happening, but don't undo what they already did to a save.
 
-**A save isn't for an older version** where a release changed what a save holds: 2.13.0, 2.13.2, 2.14.0, 2.15.0, 2.18.0 and 2.22.0 did. A save made with one of them or later may not load, or may play wrongly, in the versions before it. Older saves load in newer versions as they are.
+**A save isn't for an older version** where a release changed what a save holds: 2.13.0, 2.13.2, 2.14.0, 2.15.0, 2.18.0 and 3.0.0 did. A save made with one of them or later may not load, or may play wrongly, in the versions before it. Older saves load in newer versions as they are.
 
 **Wake of the Ravager's saves are converted.** Each start of the sequel from the Loader makes its roster and saves hold the Loader's longer character sheet, in the sequel's folder, keeping each file first as `NAME.42H` (a later conversion of the same file replaces that copy). The sequel started by itself can't read them; to play it without the Loader, or before uninstalling, turn them back with the Loader ([how](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#your-sequel-saves-are-converted)).
 

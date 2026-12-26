@@ -64,7 +64,7 @@ py -3-64 -m dsloader launch --dosbox
 installed beside it and first on the path, which can't follow the game. These pages' other
 commands are typed the same way.)
 
-**Update both together.** From 2.22.0 the mod needs Dark Sun Recompiled 0.3.0 or newer. With an older one the Loader
+**Update both together.** From 3.0.0 the mod needs Dark Sun Recompiled 0.3.0 or newer. With an older one the Loader
 says so before the game starts, and asks whether to start it anyway: **No** opens the download page. On the older
 program a game can stop after a save loads, or its first build may never end.
 

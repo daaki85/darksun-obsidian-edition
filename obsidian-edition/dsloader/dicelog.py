@@ -3250,7 +3250,7 @@ class DiceLog:
         """Weapon hits that took no HP (HIT_WAIT seconds on with the turn passed to another, HIT_WAIT_MOST
         without, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
         The game takes the HP off before the next turn, but on a busy machine that is later than HIT_WAIT
-        (up to 2.22 "takes none of the 17 damage", then "(-17)")."""
+        (up to 2.21.7 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
             if not force:
@@ -3603,7 +3603,7 @@ class DiceLog:
     def _save_read(self, known: bool) -> bool:
         """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the
         party's XP changed over a map read straight from a window (LOAD): the same party's save with a
-        later clock (up to 2.22 its XP was told as the party's own gain or loss at its next kill, a gain
+        later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
         map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
         if self._map_loads():

@@ -2,7 +2,8 @@
 
 Research, reviews and audits. Each report records what was found on its day, and is kept as it was.
 For how the mod works now, read the player's and developer's pages the reports changed. Finished
-research is in [archive/](archive/); a folder holds a report's pictures.
+research is in [archive/](archive/); a folder holds a report's pictures. The 2.22.0 of the December
+reports was released as 3.0.0.
 
 ## Reviews and audits, newest first (each round's open items are taken up by the next)
 

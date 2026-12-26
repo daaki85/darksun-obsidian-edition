@@ -3,7 +3,7 @@
 A last chapter after the last battle: the sorcerer-king Tectuktitlay is awake in his pyramid, the crops around Draj die in
 one night, and people in the city fall asleep and don't wake. Nine layouts make it, four new maps and five of the
 game's own with something added. The Loader builds them in Shattered Lands beside [the Grey Isles](README.md), and the
-release zip ships the nine JSON files (this page stays out). Players have it from release 2.22.0.
+release zip ships the nine JSON files (this page stays out). Players have it from release 3.0.0.
 
 **Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
 `obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The nine layouts name each other
@@ -487,7 +487,7 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 
 ### Who notices race and class
 
-Added 2026-12-26 (Daaki's ask, for 2.22.0). The one who talks counts, not the whole party (`race` and `class` in the area
+Added 2026-12-26 (Daaki's ask, for 3.0.0). The one who talks counts, not the whole party (`race` and `class` in the area
 builder's tests), so somebody else can do the talking. People remark unasked only on what they can see, a race. A class
 shows when the player picks its reply. No new saved numbers: the greetings go by the flags of a first meeting.
 

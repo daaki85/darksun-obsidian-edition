@@ -284,7 +284,7 @@ switch); the new items, the new people and the cooked vulture are there too.
 If anything goes wrong it tells you in a message box and writes the details to
 `play.log`. Only one Loader (a window, or a start with no Loader window) can start or follow the
 game at a time, from this folder or another version's: a second one says which has it and leaves the game
-alone. A Loader from before 2.22.0 and the game's own shortcut don't check, so
+alone. A Loader from before 3.0.0 and the game's own shortcut don't check, so
 [don't run them at the same time](#updating).
 
 **Wake of the Ravager:** the Loader's **Play Wake of the Ravager** button, beside
@@ -375,7 +375,7 @@ The first rows are in the Loader's own folder. From **your saves** on they are i
 |---|---|
 | `settings.json` | your options, and what the Loader remembers (who has had their pockets picked, speakers' names); if it is ever damaged, it is kept as `settings.json.bad` (then `settings.json.bad-2` and on, none written over) and the defaults used |
 | `crash-logs` | crash, freeze and item reports |
-| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot. In it, `Earlier saves` has what the slots held before, by date. The Loader deletes none of them: delete the ones you don't need yourself. Copies from before 2.22.0 can be there as `Replaced - ...` |
+| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot. In it, `Earlier saves` has what the slots held before, by date. The Loader deletes none of them: delete the ones you don't need yourself. Copies from before 3.0.0 can be there as `Replaced - ...` |
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](LOADER.md#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
@@ -410,12 +410,13 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
    items depend on it.
 2. Unzip the new release into a new, empty folder. The Loader's title bar shows which version you are playing.
 
-   Do you play on [Dark Sun Recompiled](#dark-sun-recompiled)? Update it too: 2.22.0 needs 0.3.0 or newer, and 0.2.7 and
-   older can't play it. From 0.3.0 its download has the mod in it, so that download is the whole update, and its
-   `obsidian-edition` folder is the new Loader folder. When you click a game marked OBSIDIAN EDITION, the program asks
-   about your old Loader folder, and **New version** does step 3 for you. It finds that folder, whatever its name, inside its
-   own, beside it, or beside the folder that holds it. With the old one in `C:\Games`, both `C:\Games\darksun-recompiled` and
-   `C:\Games\0.3.0\darksun-recompiled` will do. **If it doesn't ask**, it didn't find the old folder: do step 3 yourself.
+   Do you play on [Dark Sun Recompiled](#dark-sun-recompiled)? Update it too: the mod's 3.0.0 needs Dark Sun Recompiled
+   0.3.0 or newer, and the program's 0.2.7 and older can't play it. From 0.3.0 the program's download has the mod in it,
+   so that download is the whole update, and its `obsidian-edition` folder is the new Loader folder. When you click a game
+   marked OBSIDIAN EDITION, the program asks about your old Loader folder, and **New version** does step 3 for you. It
+   finds that folder, whatever its name, inside its own, beside it, or beside the folder that holds it. With the old one in
+   `C:\Games`, both `C:\Games\darksun-recompiled` and `C:\Games\Recompiled-0.3.0\darksun-recompiled` will do. **If it
+   doesn't ask**, it didn't find the old folder: do step 3 yourself.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
    - **Named saves** keeps the named copies of manual saves, the ones in its `Earlier saves` folder and the
@@ -425,10 +426,10 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
      contains a reference to its journal history here.
    - `dos/sl-area-items.json` and `dos/wotr-area-items.json`, **if you made items in the [area editor](AREA-EDITOR.md)**,
      keep the numbers your saves know those items by. Without them an item of yours can turn into another one. Copy them
-     into the new `dos` folder before you first start the new Loader. (From 2.22.0 on the Loader keeps the numbers beside
+     into the new `dos` folder before you first start the new Loader. (From 3.0.0 on the Loader keeps the numbers beside
      your saves too, and finds them there.)
    - `dos/RAVITEMS.GFF`, **if you have taken a party to Wake of the Ravager**, keeps the items the
-     Loader made for it: without it the party loses them. (From 2.22.0 on the Loader keeps a copy beside the sequel's
+     Loader made for it: without it the party loses them. (From 3.0.0 on the Loader keeps a copy beside the sequel's
      saves too, and finds it there by itself.) Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.
    - `area-test-saves`, if it is still there, keeps your saves from before a map's test that was cut short and what was
@@ -471,7 +472,7 @@ the save still finds them after an update. The City of Draj opens in an older sa
 A save made in Teaquetzl, the fields, the sewers or the slave pens needs the party to leave the map and come back first.
 
 A save made with a newer version may not load, or may play wrongly, in an older one: one made with
-2.22.0 can hold places and items that 2.21 and earlier don't have. Each release that changed what a
+3.0.0 can hold places and items that 2.21 and earlier don't have. Each release that changed what a
 save holds explains this in [its release
 notes](https://github.com/daaki85/darksun-obsidian-edition/releases), with what follows an older save.
 

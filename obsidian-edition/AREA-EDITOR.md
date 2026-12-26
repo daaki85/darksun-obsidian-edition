@@ -649,7 +649,7 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
   clears the stack flag. Keep quest items out of shop stock.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working
-  folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`). Versions before 2.22.0
+  folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`). Versions before 3.0.0
   kept no copy, so take `dos/sl-area-items.json` or `dos/wotr-area-items.json` along when you
   [update](README.md#updating).
   Keep the layout installed when returning to a save that uses its items.
@@ -969,7 +969,7 @@ number finds only the plain one, and **Check area** warns you. A scroll with a s
 an item [from the other game](#use-an-item-the-mod-or-another-map-has) instead.
 
 **A deed** goes after `past`: `if past won the last battle`. It is false for a party that didn't do it, and for one made in
-Wake or taken across before 2.22.0. So write the line for a party you know nothing about too. The deeds are:
+Wake or taken across before 3.0.0. So write the line for a party you know nothing about too. The deeds are:
 
 - `escaped the slave pens`
 - `won the last battle`

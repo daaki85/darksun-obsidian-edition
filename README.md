@@ -42,11 +42,11 @@ Recompiled may read different copies of the same save slot** ([which copy each
 reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
 other.
 
-**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\0.3.0`, say, with your old
-mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks about the old
-folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't ask, or you play
-in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). 2.22.0 needs Dark Sun Recompiled 0.3.0 or newer.
-The Loader's title bar shows which version you are playing.
+**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.0`, say,
+with your old mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
+about the old folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't
+ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). The mod's 3.0.0 needs Dark Sun
+Recompiled 0.3.0 or newer. The Loader's title bar shows which version you are playing.
 
 ![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
 
@@ -71,11 +71,11 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 2.22.0** is out, and **the mod now needs both games installed**, whichever one you play. Shattered
+**Obsidian Edition 3.0.0** is out, and **the mod now needs both games installed**, whichever one you play. Shattered
 Lands gets two new journeys: the Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In
 both games druids can fight in a beast's shape, and Esc opens a bigger game menu, with the Journal and a world map to
 travel by. On Dark Sun Recompiled 0.3.0 a game controller works too, and creatures and people move while they stand
-([release notes](release-notes/v2.22.0.md)).
+([release notes](release-notes/v3.0.0.md)).
 
 [Every earlier release](release-notes) has its notes too, also on the [Releases
 page](https://github.com/daaki85/darksun-obsidian-edition/releases).
