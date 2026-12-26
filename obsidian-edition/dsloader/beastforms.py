@@ -162,6 +162,16 @@ def scripts(folder: str, wake: bool) -> Set[int]:
         return set()
 
 
+def script_in(folder: str, wake: bool, number: int) -> bytes:
+    """The animation script NUMBER of the Loader's copy in FOLDER (b"": none there)."""
+    try:
+        data, places = _copy(folder, wake)
+        _, at, size = places["SCMD"][number]
+        return data[at:at + size]
+    except (OSError, KeyError, gff.GffError, struct.error):
+        return b""
+
+
 def shown(folder: str, wake: bool) -> Dict[str, Form]:
     """The forms the running game can show, by the Loader's copy in FOLDER: Wake of the Ravager without Shattered Lands
     beside it has no wyvern and no mastyrial."""

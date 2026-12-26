@@ -10,9 +10,10 @@ more: a figure at rest on a step with flag 8, a bit neither game uses, goes on t
 Such a step is an end step too, so the bit stays clear and every wait in the game sees a figure at rest. It moves only
 in view or nearly (no picture is loaded for a figure nobody sees) and not with the animations turned off (the A key).
 
-FIGURES names what moves, and how. The stance slots go to the loops, added past the script's own steps; the held step
-at the end of a blow becomes a jump there, and a walk's last stride a short rest before it (a foe's walk ends on that
-stride, not on the stance). The steps' own numbers stay, so a saved game's fit either script.
+FIGURES names what moves, and how. The stance slots go to the loops, added past the script's own steps; the step each
+stance, blow and walk ended on becomes a jump there, by way of a short rest for a walk (a foe's walk ends on its last
+stride, not on the stance). The steps' own numbers stay, so a saved game's fit either script: a figure it has at rest on
+one goes to the loop (Waker), and one about to show it (flag THERE) to where the jump goes, its last stride still to make.
 
 A game saved here can go on in DOSBox. A step past a script's end is no trouble there: both programs take the script's
 first for it, and it is only asked for once the figure is told to move. A frame past a picture's end is drawn as nobody,
@@ -22,13 +23,15 @@ the picture again: a fight in Shattered Lands stopped the game on places that do
 import itertools
 import struct
 import time
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from . import art, gff
+from .idlebreath import breath, stands
 
 SKIP = "idle"  # (the switch: in a set of what is left out, or Shattered Lands' dictionary of what is on)
 SLOTS, STEP = 36, 8
 JUMP, END, MIRROR, FIGHTING, FOOT, IDLE = 0x01, 0x02, 0x04, 0x20, 0x40, 0x08
+THERE = 0x80  # (a jump in the place of one of the script's own steps: followed by a figure that is on it already too)
 AWAY, EAST, TOWARD, WEST = 0, 8, 16, 24  # the four stances' slots
 FALLEN = 32  # (this slot and those past it aren't stances)
 SETTLE = 12  # 96ths of a second on a walk's last stride before the stance
@@ -39,25 +42,44 @@ Loop = Sequence[Tuple[int, int]]  # (frame of the walking picture, wait in 96ths
 # (file offset, the games' bytes, ours: made by playtest/idle/build.py from stepper.asm)
 SL_STEPPER = (
     (0x25723, "807c1463761d8a4414b4006bc00a660fbfc0668b541c6603d0663b16d611761de91b028a4414b400660fbfc0668b541c6603d0663b16d6117603e90102",
-     "660fb644143c637604666bc00a6603441c663b06d6110f872402eb218b44032b460605e0003d0003770c8b44052b46080590003de801c3909090909090"),
-    (0x2576F, "e9ef01",      "e9b600"),
+     "660fb644143c637604666bc00a6603441c663b06d6110f872402eb21bbf4008b44032b4606260307263b4702770e8b44052b460826034704263b4706c3"),
+    (0x2576F, "e9ef01", "e9b600"),
     (0x257EF, "8a4c178ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef88ac1b4008b5c156bdb093b8757647c178b5e0e6bdb03b872398ec0268a87360cb0008024feb1008ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef8",
-     "e80e007c078024fec6441700e8dc00eb530fb644176b5c15093b875764c3807c140a723cff760e0ee8aff459837c15007d19e9ce0090907239833eac11007420e80dff771b837c15007cd3e8c3ff7d10e8980026f64702087406e87a00e923ffe90f0190"),
+     "e815007c078024fec6441700e8da0084c07951e8c800ebe80fb644176b5c15093b875764c3c06c14037435ff760e0ee8a8f459eb1390907239833eac110074206a4007e80aff7718837c15007cd7e8c7ff7d0de89300a8087406e87b00e923ffe90f0190"),
     (0x258B2, "c45ef8268a4702b400a9020075278a4417fec08844178ac88ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef8c45ef826f6470201740b268a07884417eb03",
-     "c45ef826f64702027505e80700eb3be80800eb36fe4417e80e0026f64702017406268a07884417c30fb64417c1e0036b5c1509c49f536401c3895ef88c46fac3c6441400eb6990"),
+     "c45ef8268a4702a8027505e80700eb3ae80800eb35fe4417e80b00a8017406268a07884417c30fb64417c1e0036b5c1509c49f536401c3895ef88c46fa268a4702c39090909090"),
 )
 WAKE_STEPPER = (
     (0x29884, "807d1563761d8a4515b4006bc00a660fbfc0668b551d6603d0663b165e14761de94d028a4515b400660fbfc0668b551d6603d0663b165e147603e93302",
-     "660fb645153c637604666bc00a6603451d663b065e140f875602eb218b45032b460605e0003d0003770c8b45052b46080590003de801c3909090909090"),
-    (0x298D0, "e92102",      "e9d200"),
+     "660fb645153c637604666bc00a6603451d663b065e140f875602eb21bbf4008b45032b4606260307263b4702770e8b45052b460826034704263b4706c3"),
+    (0x298D0, "e92102", "e9d200"),
     (0x2996C, "8a4d188ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef88ac1b4008b5d166bdb093b877e657c178b5e0e6bdb03b8493f8ec0268a87330cb0008025feb1008ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef8",
-     "e80e007c078025fec6451800e8e100eb530fb645186b5d16093b877e65c3807d150a723cff760e0ee871ee59837d16007d19e9d3009090493f803e3714007420e8f1fe771b837d16007cd3e8c3ff7d10e89d0026f64702087406e87f00e907ffe9250190"),
+     "e815007c078025fec6451800e8df0084c07951e8cd00ebe80fb645186b5d16093b877e65c3c06d15037435ff760e0ee86aee59eb139090493f803e37140074206a4007e8eefe7718837d16007cd7e8c7ff7d0de89800a8087406e88000e907ffe9250190"),
     (0x29A34, "c45ef8268a4702b400a9020075278a4518fec08845188ac88ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef8c45ef826f6470201740b268a07884518eb03",
-     "c45ef826f64702027505e80700eb3be80800eb36fe4518e80e0026f64702017406268a07884518c30fb64518c1e0036b5d1609c49f7a6501c3895ef88c46fac3c6451500eb7a90"),
+     "c45ef8268a4702a8027505e80700eb3ae80800eb35fe4518e80b00a8017406268a07884518c30fb64518c1e0036b5d1609c49f7a6501c3895ef88c46fa268a4702c39090909090"),
+)
+# (what starts the stance of each who isn't going anywhere, every pass of the main loop: playtest/idle/stance.asm)
+SL_STANCE = (
+    (0x1C365, "268b87370c6bc03ac41e651603d8268b77380bf67c0583fe077e0233f68a848c11b400d1e0c45efc268b57156bd248c41ecc5703da03d8268b078946fac45efc268a4717b4003b46fa74108a46fa50ff367949",
+     "266b9f370c3ac4366516268b703883fe07760231f60fb6b48c1101f68b5efc6b4f15096bc10801c60fb65717c41ecc57268b0089cbc49f53646bf20838c2741b4a83ee0826f6400a0875f150ff367949909090"),
+    (0x1C710, "268b87370c6bc03ac41e651603d8268b7f380bff7c0583ff077e0233ff",
+     "266b9f370c3ac43e6516268b793883ff07760231ff0fb6bd8c1101ff90"),
+    (0x1C734, "8a858c11b400d1e0c45ef8268b57156bd248c41ecc5703da03d8268b078946f6c45ef8268a4717b4003b46f6740d8a46f65056",
+     "8b5ef86b4f15096bc10801c70fb65717c41ecc57268b0189cbc49f53646bfa0838c274174a83ef0826f6410a0875f150569090"),
+)
+WAKE_STANCE = (
+    (0x1F7CE, "268b87340c6bc031c41ec91903d8268a471fb4008bf00bf67c0583fe077e0233f68a841c14b400d1e0c45efc268b57166bd248c41e736503da03d8268b078946fac45efc268a4718b4003b46fa74108a46fa50ff366d42",
+     "266b9f340c31c436c919260fb6701f83fe07760231f60fb6b41c1401f68b5efc6b4f16096bc10801c60fb65718c41e7365268b0089cbc49f7a656bf20838c2741e4a83ee0826f6400a0875f150ff366d42909090909090"),
+    (0x1FBF2, "268b87340c6bc031c41ec91903d88a46ec2688471fc45ef626800f20e98900",
+     "266b87340c31c41ec91901c38a46ec2688471f8b5ef6800f208a46f4e98c00"),
+    (0x1FC44, "268b87340c6bc031c41ec91903d8268a471fb4008bf80bff7c0583ff077e0233ff",
+     "266b9f340c31c43ec919260fb6791f83ff07760231ff0fb6bd1c1401ff90909090"),
+    (0x1FC6C, "8a851c14b400d1e0c45ef6268b57166bd248c41e736503da03d8268b078946f4c45ef6268a4718b4003b46f4740d8a46f4",
+     "8b5ef66b4f16096bc10801c70fb65718c41e7365268b0189cbc49f7a656bfa0838c274174a83ef0826f6410a0875f19090"),
 )
 
 
-PATCH_NAMES = frozenset(f"idle_{at:x}" for at, _, _ in SL_STEPPER + WAKE_STEPPER)
+PATCH_NAMES = frozenset(f"idle_{at:x}" for at, _, _ in SL_STEPPER + SL_STANCE + WAKE_STEPPER + WAKE_STANCE)
 
 
 def steps(script: bytes) -> List[bytes]:
@@ -77,6 +99,10 @@ def sequence(slots: Sequence[int], made: Sequence[bytes], slot: int) -> List[int
 
 def frame_count(picture: bytes) -> int:
     return struct.unpack_from("<H", picture, 4)[0]
+
+
+def frame_size(picture: bytes, frame: int) -> Tuple[int, int]:
+    return struct.unpack_from("<HH", picture, struct.unpack_from("<I", picture, 6 + 4 * frame)[0])
 
 
 def with_frames(picture: bytes, rows: Sequence[Rows]) -> bytes:
@@ -100,14 +126,15 @@ def feet(script: bytes, picture: bytes) -> Dict[int, Point]:
         if step[0] != 0xFF and step[2] & FOOT and not step[2] & (FIGHTING | JUMP):
             places.setdefault(step[0], (step[5], step[6]))
     for frame in range(frame_count(picture)):
-        width, height = struct.unpack_from("<HH", picture, struct.unpack_from("<I", picture, 6 + 4 * frame)[0])
+        width, height = frame_size(picture, frame)
         places.setdefault(frame, (width // 2, height))
     return places
 
 
-def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> bytes:
+def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop], points: bool = False) -> bytes:
     """SCRIPT with its stances in LOOPS ({slot: frames and their waits}) going on while the figure stands, each frame
-    on the ground at its point in PLACES."""
+    on the ground at its point in PLACES. (Without a script's word for it, flag 40h, both games stand a frame on the
+    middle of its last row whatever its steps say. POINTS: these steps say it.)"""
     slots, made = list(struct.unpack_from(f"<{SLOTS}H", script)), steps(script)
     stance = {slot: made[slots[slot]] for slot in loops}
     if any(not s[2] & END or s[3] or s[4] for s in stance.values()):
@@ -119,10 +146,22 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> b
     out, added = list(made), {}
     for slot, loop in sorted(loops.items()):  # (in this order: facing)
         added[slot] = len(out)
-        flags = stance[slot][2] & (MIRROR | FOOT) | END | IDLE
+        flags = stance[slot][2] & (MIRROR | FOOT) | (FOOT if points else 0) | END | IDLE
         out += [bytes((frame, wait, flags, 0, 0, *places[frame], 0)) for frame, wait in loop]
         out.append(jump(added[slot]))
-    starts, ends = set(slots), {}  # (ends: each step that ends a walk or a blow, by the side it is played on)
+    ends: Dict = {}  # (each step that is a jump now: the side it goes on to; with the side, where from there)
+    kept = {n for slot in range(FALLEN, SLOTS) if 0 < slots[slot] < len(made) for n in sequence(slots, made, slot)}
+
+    def passed(last: int, facing: int, goes: int) -> bool:
+        """Whether step LAST, played on the side FACING, goes on to step GOES now (not one two sides end on, nor one of
+        the fallen's)."""
+        if last in kept or ends.setdefault(last, facing) != facing:
+            return False
+        out[last] = jump(goes, made[last])
+        return True
+
+    for slot in sorted(loops):
+        passed(slots[slot], slot, added[slot])
     for slot in range(FALLEN):
         facing = slot // 8 * 8
         if slot % 8 == 7 and slots[slot] < len(made):
@@ -134,20 +173,16 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> b
         last = played[-1]
         if not made[last][2] & END:
             continue
-        held = made[last][0] == stance[facing][0] and not made[last][3] and not made[last][4]
-        if held and len(played) == 1:
-            slots[slot] = added[facing]
-            continue
-        if held:
+        if made[last][0] == stance[facing][0] and not made[last][3] and not made[last][4]:
             goes = added[facing]
         else:  # a walk's last stride is its end too: a moment on it, for the next square's walk to begin, then the stance
-            goes = ends.get((last, facing)) or len(out)
+            goes = ends.setdefault((last, facing), len(out))
             if goes == len(out):
                 out += [made[last][:1] + bytes((SETTLE, made[last][2] | IDLE)) + made[last][3:], jump(added[facing])]
-                ends[last, facing] = goes
-        if last not in starts and ends.setdefault(last, facing) == facing:
-            out[last] = jump(goes, made[last])
-        else:  # (a step two sides end on, or one that a slot starts at: a copy of the way to it)
+        there = passed(last, facing, goes)
+        if len(played) == 1:  # (never a jump: the game draws the first step of what it starts before it goes on, #1719)
+            slots[slot] = goes
+        elif not there:  # (a copy of the way to it)
             slots[slot] = len(out)
             out += [made[n] for n in played[:-1]] + [jump(goes)]
     if len(out) > 256:
@@ -182,14 +217,17 @@ def facing(made: Sequence[bytes], step: int) -> Optional[int]:
     return loops.index(at) if len(loops) == 4 and at in loops else None
 
 
-def jump(to: int, instead: bytes = bytes(STEP)) -> bytes:
-    """The record that goes to step TO (INSTEAD: the step in whose place it is, for a figure a saved game left on it)."""
-    return bytes((to, instead[1], instead[2] & ~(END | IDLE) | JUMP)) + instead[3:]
+def jump(to: int, instead: Optional[bytes] = None) -> bytes:
+    """The record that goes to step TO (INSTEAD: the game's step in whose place it is)."""
+    if instead is None:
+        return bytes((to, 0, JUMP)) + bytes(STEP - 3)
+    return bytes((to, instead[1], instead[2] & ~(END | IDLE) | JUMP | THERE)) + instead[3:]
 
 
 def stood(made: Sequence[bytes]) -> Dict[int, int]:
     """Where a figure at rest on a step of the game's own script goes on in ours, whose steps are MADE: the same steps at
-    the same numbers, those of ours after them. {the step a saved game has it on: ours}."""
+    the same numbers, those of ours after them. {the step a saved game has it on: ours, in the stance's loop}. (Never the
+    rest on a walk's last stride before it: that stride's way would be gone once more, #1717.)"""
     moving = [n for n, s in enumerate(made) if s[2] & IDLE]
     if not moving:
         return {}
@@ -201,7 +239,7 @@ def stood(made: Sequence[bytes]) -> Dict[int, int]:
     for n, s in enumerate(made[:moving[0]]):
         if s[2] & JUMP:
             if s[0] >= moving[0]:
-                out[n] = s[0]
+                out[n] = rest(made, s[0])
         elif s[2] & END and not s[2] & FIGHTING and (s[0], s[2] & MIRROR) in loops:
             out[n] = loops[s[0], s[2] & MIRROR]
     return out
@@ -214,26 +252,31 @@ class Waker:
     PLACES = {False: (0x6694, 32, 0x15, 0x18, 0x6450), True: (0x67BB, 37, 0x16, 0x19, 0x6577)}  # DS: the map's
     # things, their size, a thing's script (its number less, or the slot it is loaded in; then its step) and picture; the slots
     FRAME = 0x11  # (the frame a thing shows; the sequel's a byte on)
+    OBJECT = 0x1A  # (Shattered Lands' object)
     MOST, SLOTS, SHOWN, RUNNING, EVERY = 0x140, 64, 0x10, 0x01, 1.0
 
     def __init__(self, gd, wake: bool):
         self.gd, self.wake, self.next = gd, wake, 0.0
         self.scripts: Dict[int, Dict[int, int]] = {}  # a script that moves: stood's
         self.own: Dict[Tuple[int, int], int] = {}  # Shattered Lands' (picture, the game's script): ours
+        self.drawn: Dict[int, Tuple[int, int]] = {}  # an object: the (picture, script) the copy draws it with
         self.still: gff.Chunks = {}  # a copy whose figures stand still
-        self.moves: Dict[int, Callable] = {}  # how its beasts move, by their pictures
+        self.beasts: Dict[int, Callable] = {}  # a picture of its that moves in its own way: how
 
     def learn(self, objects: gff.Chunks) -> None:
         """The figures of the copy the game reads (OBJECTS)."""
         self.scripts = {n: goes for (kind, n), data in objects.items() if kind == "SCMD" and (goes := stood(steps(data)))}
-        self.own, self.still = {}, {} if self.scripts else objects
-        self.moves = {figure.wake if self.wake else figure.sl: figure.move for figure in beasts(self.still, self.wake)}
+        self.own, self.drawn, self.still, self.beasts = {}, {}, {}, {}
+        if not self.scripts:
+            self.still = objects
+            self.beasts = {figure.wake if self.wake else figure.sl: figure.move for figure in beasts(objects, self.wake)}
         if self.wake or not self.scripts:
             return
+        self.drawn = {n: struct.unpack_from("<HH", data, 12) for (kind, n), data in objects.items()
+                      if kind == "OJFF" and len(data) >= 16}
         game = {n: steps(data) for (kind, n), data in objects.items() if kind == "SCMD" and n < SCRIPTS}
         ours = {n: steps(objects["SCMD", n]) for n in self.scripts if n >= SCRIPTS}
-        for script, picture in {(struct.unpack_from("<H", data, 14)[0], struct.unpack_from("<H", data, 12)[0])
-                                for (kind, _), data in objects.items() if kind == "OJFF" and len(data) >= 16}:
+        for picture, script in set(self.drawn.values()):
             if script in ours:
                 self.own.update({(picture, n): script for n, theirs in game.items() if alike(theirs, ours[script])})
 
@@ -248,7 +291,7 @@ class Waker:
         if drawn is None or game is None or frame < frame_count(drawn):
             return None
         try:
-            _, places, loops = self.moves.get(picture, breathing)(drawn, game)
+            _, places, loops, *_ = self.beasts.get(picture, breathing)(drawn, game)
             looks = facing(steps(idling(game, places, loops)), step)
         except (ValueError, IndexError, struct.error):  # (not a figure that moves)
             return None
@@ -275,6 +318,9 @@ class Waker:
                 ours, goes = number, self.settle(picture, number, step, thing[self.FRAME + self.wake])
             else:
                 ours = self.own.get((picture, number), number)
+                drawn = self.drawn.get(struct.unpack_from("<H", thing, self.OBJECT)[0], (0, 0))
+                if ours != number and drawn[0] == picture and drawn[1] != ours:
+                    ours = number  # (one that stands still, drawn as another who doesn't: a zombie)
                 goes = self.scripts.get(ours, {}).get(step)
             where = base + things + n * size
             if goes is None or guest.read(where, size) != thing:  # (it has begun to walk meanwhile)
@@ -304,7 +350,7 @@ def held(settings: dict) -> bool:
 def patches(wake: bool) -> tuple:
     from .gamepatch import Patch
     return tuple(Patch(f"idle_{at:x}", at, bytes.fromhex(old), bytes.fromhex(new))
-                 for at, old, new in (WAKE_STEPPER if wake else SL_STEPPER))
+                 for at, old, new in (WAKE_STEPPER + WAKE_STANCE if wake else SL_STEPPER + SL_STANCE))
 
 
 def around(away: Loop, toward: Loop, side: Loop) -> Dict[int, Loop]:
@@ -316,23 +362,7 @@ def frames(*numbers: int, wait: int) -> Loop:
 
 
 # ---- new frames, made from the player's own pictures -----------------------------------------------------------------
-def risen(rows: Rows, row: int, neck: int = 0) -> Rows:
-    """ROWS with everything above ROW a dot higher (ROW is drawn twice), or, with a NECK, only what is below that."""
-    if neck:
-        return rows[:neck] + rows[neck + 1:row + 1] + rows[row:]
-    return rows[:row + 1] + rows[row:]
-
-
-NECK, KNEES = .30, .62  # how far down a standing person's neck and the top of the legs are
 SIDES = (AWAY, EAST, TOWARD)  # (the stances with pictures of their own, in the order of the new frames)
-
-
-def breath(rows: Rows, body: int) -> List[Rows]:
-    """The two new frames of a person standing in ROWS, their BODY rows tall (a raised weapon stands over it): the
-    chest risen, and the head after it."""
-    top = len(rows) - body
-    knees = top + round(body * KNEES)
-    return [risen(rows, knees, top + round(body * NECK)), risen(rows, knees)]
 
 
 def breaths(frame: int, half: int, full: int, pace: int) -> Loop:
@@ -347,10 +377,10 @@ def breathing(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], D
     pace = len(picture) // 2  # (one of its own for each picture: a crowd that breathes as one looks wrong)
     for slot in SIDES:
         frame = made[slots[slot]][0]
-        _, height, rows = art.decode_frame(picture, frame)
+        rows = art.decode_frame(picture, frame)[2]
         x, y = places[frame]
         half, full = first + len(new), first + len(new) + 1
-        new += breath(rows, height)
+        new += breath(rows, *stands(rows))
         places[half], places[full] = (x, y), (x, y + 1)
         loops[slot] = breaths(frame, half, full, pace)
     loops[WEST] = loops[EAST]
@@ -358,12 +388,16 @@ def breathing(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], D
 
 
 def dressed(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
-    """One of the party, whose picture has the new frames already, at its end (sprites.Pictures, as they dress)."""
+    """One of the party, whose picture has the new frames already, at its end (sprites.Pictures, as they dress). Without
+    the outfits' sources it is the game's own still: anybody's breath then."""
     places, loops = feet(script, picture), {}
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     first = frame_count(picture) - 2 * len(SIDES)
-    if max(made[slots[slot]][0] for slot in SIDES) >= first:
-        raise ValueError("a party picture without the frames that breathe")
+    standing = [made[slots[slot]][0] for slot in SIDES]
+    if max(standing) >= first or any(frame_size(picture, first + 2 * n + more) != (width, height + more)
+                                     for n, (width, height) in enumerate(frame_size(picture, s) for s in standing)
+                                     for more in (0, 1)):
+        return breathing(picture, script)
     for n, slot in enumerate(SIDES):
         frame, half = made[slots[slot]][0], first + 2 * n
         x, y = places[frame]
@@ -379,10 +413,20 @@ def breathes(objects: gff.Chunks) -> bool:
                for (kind, _), script in objects.items())
 
 
-def flying(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
-    """One whose moving frames are its flight: they go on, a little slower than on the move (7)."""
-    return picture, feet(script, picture), around(frames(7, 8, 9, 10, wait=10), frames(3, 4, 5, 6, wait=10),
-                                                  frames(11, 12, 13, 14, wait=10))
+# How far right and up the wyvern's flying frames are drawn while it hovers. On its way the lowest dot of each is on the
+# ground, so that from the side the body jumps up 12 dots as the wings come down under it and falls 16 as they go up. In
+# one place it rises 3 with the stroke, from every side; and it hovers as high up from the side as from the others.
+HOVER = {3: (1, -1), 4: (0, 1), 5: (0, 0), 6: (0, 1), 7: (0, -1), 8: (0, 1), 9: (0, 1), 10: (0, 1),
+         11: (0, -7), 12: (0, 7), 13: (0, 5), 14: (0, 3)}
+
+
+def flying(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop], bool]:
+    """The wyvern, whose moving frames are its flight: they go on, slower than on the move (7), the body in its place."""
+    places = feet(script, picture)
+    for frame, (right, up) in HOVER.items():
+        x, y = places[frame]
+        places[frame] = x - right, y + up
+    return picture, places, around(frames(7, 8, 9, 10, wait=12), frames(3, 4, 5, 6, wait=12), frames(11, 12, 13, 14, wait=12)), True
 
 
 def moved(rows: Rows, part: Callable[[int, int], bool], by: Callable[[int, int], Point]) -> Rows:
@@ -410,11 +454,19 @@ def room(rows: Rows, dots: int) -> Rows:
     return [[None] * width for _ in range(dots)] + [[None] * dots + list(row) + [None] * dots for row in rows]
 
 
+def level(rows: Rows, x: int, off: int) -> Tuple[Rows, int]:
+    """ROWS widened on one side, till their middle, by which the games place a frame, is OFF dots right of the figure's
+    foot, now at X; and where that foot is then."""
+    width = len(rows[0])
+    left, right = next((left, right) for more in itertools.count() for left, right in ((0, more), (more, 0))
+                       if (width + more) // 2 - (x + left) == off)
+    return [[None] * left + list(row) + [None] * right for row in rows], x + left
+
+
 def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
     """The mastyrial: the tail leans over, one way and the other, and the claws work. (Its standing frames: 0 toward,
     1 away, 2 from the side, 49x53, 49x52 and 58x54 in both games.)"""
-    sizes = [struct.unpack_from("<HH", picture, struct.unpack_from("<I", picture, 6 + 4 * n)[0]) for n in range(3)]
-    if sizes != [(49, 53), (49, 52), (58, 54)]:
+    if [frame_size(picture, n) for n in range(3)] != [(49, 53), (49, 52), (58, 54)]:
         raise ValueError("not the mastyrial's own frames")
     e = 2  # the room round them
     toward, away, side = (room(art.decode_frame(picture, n)[2], e) for n in range(3))
@@ -445,14 +497,19 @@ def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Di
 
 
 def jaguar(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
-    """Draj's jaguar, ours: the tail sways and the ribs rise (art/grey-isles/sl/jaguar/idle.chunk)."""
+    """Draj's jaguar, ours: the tail sways and the ribs rise; from the front the tail comes up behind it, a little more
+    each frame (art/grey-isles/sl/jaguar/idle.chunk)."""
     from . import isles
     wake = picture != isles.picture("jaguar", "base", False)
     more, first, places = isles.picture("jaguar", "idle", wake), frame_count(picture), feet(script, picture)
-    for n, point in enumerate(isles.bank("jaguar", wake)["idle"]):
-        places[first + n] = tuple(point)
     away, side, toward = ([first + n for n in numbers] for numbers in ((0, 1), (2, 3, 4), (5, 6, 7)))
-    return (with_frames(picture, [art.decode_frame(more, n)[2] for n in range(frame_count(more))]), places, around(
+    bank, new = isles.bank("jaguar", wake), []
+    for n, (x, y) in enumerate(bank["idle"]):
+        stands = 1 if first + n in away else 2 if first + n in side else 0
+        rows, x = level(art.decode_frame(more, n)[2], x, frame_size(picture, stands)[0] // 2 - bank["base"][stands][0])
+        new.append(rows)
+        places[first + n] = (x, y)
+    return (with_frames(picture, new), places, around(
         [(1, 70), (away[1], 60), (1, 40), (away[0], 50)],
         [(0, 90), (toward[0], 10), (toward[1], 14), (toward[2], 30), (toward[1], 14), (toward[0], 10)],
         [(2, 60), (side[0], 12), (side[1], 40), (side[0], 12), (2, 24), (side[2], 40)]))
@@ -461,31 +518,37 @@ def jaguar(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict
 class Figure(NamedTuple):
     sl: int  # the walking picture's number (0: not in this game)
     wake: int
-    move: Callable[[bytes, bytes], Tuple[bytes, Dict[int, Point], Dict[int, Loop]]]
+    move: Callable[[bytes, bytes], tuple]  # (its picture and script) -> its new picture and what idling takes after the script
 
 
 FIGURES = (
     Figure(1204, 8602, flying),  # the wyvern
     Figure(2159, 8604, scorpion),  # the mastyrial
+    Figure(2101, 0, scorpion),  # the black one
     Figure(8600, 8600, jaguar),
 )
-
-
-def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
-    """The figures that move in a way of their own: FIGURES, and idlebeasts.py's."""
-    from . import idlebeasts
-    return [*FIGURES, *idlebeasts.figures(objects, wake)]
 
 
 SCRIPTS = 20000  # (Shattered Lands' scripts are shared by many figures: a moving one gets its own, this and its picture's
 # number, which a saved game keeps: the same whatever else moves)
 
 
+def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
+    """The figures that move in a way of their own: FIGURES, Draj's jaguar under the numbers its maps give it too, and
+    idlebeasts.py's."""
+    from . import idlebeasts, isles
+    drawn = isles.picture("jaguar", "base", wake)
+    return [*FIGURES, *(Figure(n, n, jaguar) for (kind, n), data in sorted(objects.items())
+                        if kind == "BMP " and data == drawn and n != 8600), *idlebeasts.figures(objects, wake)]
+
+
 # Everyone else's breath: the size of a person, whose three standing pictures and walk the rule needs. STILL: those that
-# don't breathe, by their pictures (Shattered Lands', Wake's): the outlines of the unseen, the dead, the golems and the
-# earth elementals.
-STILL = (frozenset((2195, 2197, 2199, 2206, 1131)),
-         frozenset((693, 1753, 1754, 1881, 2022, 2536, 2539)))
+# don't breathe, by what the game calls them (the dead that walk, Draj's court guards among them, golems, the earth's
+# elementals: some are drawn as living people are, #1712, #1713), and by their pictures (Shattered Lands', Wake's) the
+# outlines of the unseen, which have no name, and what only a map's own numbers or a spell show: a golem, an earth elemental,
+# three of the dead, Mordenkainen's sword and Bigby's fist.
+STILL_NAMES = ("zombie", "skelet", "golem", "earth elem", "court guard")
+STILL = (frozenset((2195, 2197, 2199, 2206, 2403, 2405, 2407, 2409, 2411)), frozenset((2022, 2394, 2536, 2539, 3238, 3954, 3957, 3958, 3959, 4000)))
 PERSON = ((36, 36), (52, 62))  # (Shattered Lands, Wake: the widest and the tallest)
 # The larger ones who breathe (a size that beasts have too): half-giants, giants, slaadi, braxat, erdlus, and people whose
 # weapon makes their picture wide.
@@ -500,6 +563,14 @@ def party_pictures(objects: gff.Chunks, wake: bool) -> List[int]:
     if wake:
         return [*ravdress.party_pictures(objects).values(), *ravdress.SPARES]
     return [sprites.picture_ids(obj)[0] for obj in sprites.PARTY_OBJECTS]
+
+
+def still_ones(objects: gff.Chunks, wake: bool) -> Set[int]:
+    """The objects that don't breathe, by their names."""
+    from . import dataitems, game, ravager
+    name = dataitems.HEADER.size + (ravager.creature_field(game.CREATURE_NAME) if wake else game.CREATURE_NAME)
+    return {obj for (kind, obj), data in objects.items() if kind == "RDFF" and len(data) > name and data[2] == 2
+            and any(word in data[name:name + 16].split(b"\0")[0].decode("latin1").lower() for word in STILL_NAMES)}
 
 
 def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
@@ -522,7 +593,7 @@ def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
         standing = {made[slots[slot]][0] for slot in (TOWARD, AWAY, EAST)}
         if len(standing) < 3 or max(standing) >= count or count < 8:
             continue
-        sizes = [struct.unpack_from("<HH", picture, struct.unpack_from("<I", picture, 6 + 4 * n)[0]) for n in standing]
+        sizes = [frame_size(picture, n) for n in standing]
         if number in LARGE[wake] or all(w <= widest and h <= tallest for w, h in sizes):
             found.append(Figure(0, number, breathing) if wake else Figure(number, 0, breathing))
     return found
@@ -534,17 +605,20 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
     Recompiled keeps, each the game's own script."""
     made: gff.Chunks = {}
     moves = {n for (kind, n), data in objects.items() if kind == "SCMD" and any(step[2] & IDLE for step in steps(data))}
-    beings = beasts(objects, wake)
-    named = {figure.wake if wake else figure.sl for figure in beings}
+    figures, still, drawn = beasts(objects, wake), still_ones(objects, wake), {}
+    for (kind, obj), data in objects.items():
+        if kind == "OJFF" and len(data) >= 16:
+            drawn.setdefault(struct.unpack_from("<H", data, 12)[0], set()).add(obj)
+    named = {figure.wake if wake else figure.sl for figure in figures}
     others = [f for f in people(objects, wake) if (f.wake if wake else f.sl) not in named]
     party = [Figure(number, number, dressed) for number in party_pictures(objects, wake)]
-    for figure in (*beings, *others, *party):
+    for figure in (*figures, *others, *party):
         number = figure.wake if wake else figure.sl
-        if not number or ("BMP ", number) not in objects:
+        if not number or ("BMP ", number) not in objects or drawn.get(number) and drawn[number] <= still:
             continue
         users: Dict[int, List[int]] = {}  # (the objects drawn with it, by their script)
         for (kind, obj), data in sorted(objects.items()):
-            if not wake and kind == "OJFF" and len(data) >= 16 and struct.unpack_from("<H", data, 12)[0] == number:
+            if not wake and kind == "OJFF" and obj in drawn.get(number, ()) and obj not in still:
                 users.setdefault(struct.unpack_from("<H", data, 14)[0], []).append(obj)
         if set(users) <= {number}:  # (a script of its own number: all of the sequel's, and ours in both games)
             users = {number: []}
@@ -564,8 +638,8 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
                     made["SCMD", own] = objects["SCMD", script]
                 continue
             try:
-                picture, places, loops = figure.move(objects["BMP ", number], objects["SCMD", script])
-                moving = idling(objects["SCMD", script], places, loops)
+                picture, *how = figure.move(objects["BMP ", number], objects["SCMD", script])
+                moving = idling(objects["SCMD", script], *how)
             except (ValueError, IndexError, struct.error):
                 continue  # (it moves already, or it is drawn some other way)
             made["BMP ", number] = picture

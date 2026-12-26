@@ -434,7 +434,7 @@ FIRE = own({idle.TOWARD: Side((33, 48), burning(31, either(box(0, 27, 6, 33), bo
 # ---- which creature is which ------------------------------------------------------------------------------------------
 NUMBERED = (
     idle.Figure(2079, 0, BEETLE),
-    idle.Figure(0, 1756, SNAKE),
+    *(idle.Figure(0, number, SNAKE) for number in (1756, 1757, 1758)),
     *(idle.Figure(0, number, YUAN) for number in (1755, 2843, 2844, 2895)),
     idle.Figure(0, 3855, RYBOCHKA),
     idle.Figure(0, 3955, WAVE),
