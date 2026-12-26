@@ -2803,6 +2803,7 @@ class DiceLog:
         out = []
         if needed and fired:
             itemgate.hold(self.game)  # (ItemsBusy: the search is answered in a later pass)
+            needed = ring.ring_needed(self.game)
         self._swap_seq = seq
         if needed and fired:
             icons.COPY_OPEN = icons.ready(self.game, self.tsr_hdr)  # (its own icon from the start: icons.fit)
