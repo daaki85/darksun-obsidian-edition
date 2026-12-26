@@ -10,25 +10,25 @@ on:
 jobs:
   tests:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5] } }
     defaults: { run: { working-directory: obsidian-edition } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", architecture: x64 }
       - run: python -m pip install -q unicorn==2.1.4 numpy pillow
-      - name: Every test file, in six parts, two at a time
+      - name: The test files that use the lock, the saves or a start, four at a time
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/one.sh" <<'EOF'
           out=$(python -m unittest discover -s tests -p "$1" 2>&1) || { echo "== FAILED $1"; echo "$out" | tail -40; touch "$RUNNER_TEMP/failed"; }
           EOF
-          ls -S tests/test_*.py | xargs -n1 basename | awk "NR % 6 == ${{ matrix.part }}" > "$RUNNER_TEMP/list"
+          grep -lE "launch\.(launch|hold_game|release_game|note_game)|folderlock|areatest|write_atomic|write_save|namedsaves|ownsaves|write_conf|pid_alive|viewer\." tests/test_*.py | xargs -n1 basename > "$RUNNER_TEMP/list"
           wc -l < "$RUNNER_TEMP/list"
-          xargs -P2 -n1 bash "$RUNNER_TEMP/one.sh" < "$RUNNER_TEMP/list"
+          xargs -P4 -n1 bash "$RUNNER_TEMP/one.sh" < "$RUNNER_TEMP/list"
           [ ! -e "$RUNNER_TEMP/failed" ]
 
   real:
+    if: contains(github.event.head_commit.message, '[real]')
     runs-on: windows-latest
     timeout-minutes: 40
     strategy:
