@@ -35,3 +35,8 @@ a feyr whose walking picture is empty.
   the later visits: an object of our own without a height should do (not tried here).
 - **A person's own things apart from the body**: the party's looks and shifts are made from the member without gear, and the staff, blade or bow
   is put on whole after it. A sheet of five members with a staff, a sword and shield, and a bow, on three sides, showed none bent.
+- **Two on one spot** (Daaki saw it in the films): the thri-kreen and a human of the party changed places as they breathed, 27 times in 20
+  seconds in Wake's street and 18 times in 12 in Draj's pens; of the 75 and 94 figures there no other pair at rest did. The cause and the mend:
+  [Who is in front](../../obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand). After it: none, with three of the
+  party on one spot in Wake's cave too, and none among the people of the Draj market. Look for such a pair before filming: the party spreads
+  out where there is room, and stands on one spot in a gateway.

@@ -41,7 +41,7 @@ Point = Tuple[int, int]
 Rows = List[List[Optional[int]]]
 Loops = Dict[int, Union[Loop, Rounds]]  # (a stance's slot: what is played there)
 
-# (file offset, the games' bytes, ours: made by playtest/idle/build.py from stepper.asm)
+# (file offset, the games' bytes, ours: made by playtest/idle/build.py from the .asm files there)
 SL_STEPPER = (
     (0x25723, "807c1463761d8a4414b4006bc00a660fbfc0668b541c6603d0663b16d611761de91b028a4414b400660fbfc0668b541c6603d0663b16d6117603e90102",
      "660fb644143c637604666bc00a6603441c663b06d6110f872402eb21bbf4008b44032b4606260307263b4702770e8b44052b460826034704263b4706c3"),

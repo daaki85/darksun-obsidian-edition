@@ -640,6 +640,11 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
   time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
   while the steps have the flag 8, and leave alone one that comes to the stance's first.
+- **Who is in front**: both games draw the figures from a list, back to front, in the order of the row of their feet, the column and the height
+  (Shattered Lands' at DS:6690h, the sequel's at DS:67B7h, 8 bytes an entry). Each step took the figure out of the list and put it in again, and
+  the search for its place ends at any of those with the same three. So two on the very same spot, as the party often stands in a narrow place,
+  changed places with every breath. That routine (1AAE4h, the sequel's 1DD04h, the same bytes) is written again, shorter, in its own place
+  (`playtest/idle/order.asm`): a figure whose spot is the same is written over its old entry.
 - **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
   that ended in a stance goes on into the loop: the step it ended on becomes a jump with the flag 80h (`THERE`), which the
   routine follows for a figure that is on that very step too, as in a save made before. Many figures of Shattered Lands share script 2, so there a picture that
@@ -714,7 +719,8 @@ both stood. The game has no chance in a script, so the step routine got one:
   by how far along the limb it is. Limbs a dot thick (a spider's legs) break into notches however they are bent: leave them.
 - **Look at them as silhouettes first, and have somebody look who doesn't know which version is which**: that found the bent spears,
   a seam through the Sand Howler's teeth and the giants that stood still. Played: [log](../playtest/logs/2026-12-26-varied-idle-movements.md).
-  Tests: `tests/test_idlerounds.py`, `tests/test_idlecrowds.py`, `tests/test_idlestepper.py`.
+  Tests: `tests/test_idlerounds.py`, `tests/test_idlecrowds.py`, `tests/test_idlestepper.py`,
+  `tests/test_idleorder.py`.
 
 ### Creatures with a movement of their own
 
