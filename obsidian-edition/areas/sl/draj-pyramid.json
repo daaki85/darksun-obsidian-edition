@@ -3810,6 +3810,7 @@
             {"text": "  What's making your people sick?", "next": "ill"},
             {"text": "  Can't your magic stop the sickness?", "next": "burn"},
             {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
+            {"text": "  I'm a preserver.", "next": "preserver", "if": {"class": "Preserver"}},
             {"text": "Goodbye."}
           ]
         },
@@ -3820,6 +3821,7 @@
           "answers": [
             {"text": "  What's making your people sick?", "next": "ill"},
             {"text": "  Can't your magic stop the sickness?", "next": "burn"},
+            {"text": "  I'm a preserver.", "next": "preserver", "if": {"class": "Preserver"}},
             {"text": "Goodbye."}
           ]
         },
@@ -3829,6 +3831,7 @@
           "answers": [
             {"text": "  What's making your people sick?", "next": "ill"},
             {"text": "  Can't your magic stop the sickness?", "next": "burn"},
+            {"text": "  I'm a preserver.", "next": "preserver", "if": {"class": "Preserver"}},
             {"text": "Goodbye."}
           ]
         },
@@ -3886,6 +3889,15 @@
           "answers": [
             {"text": "  How do we get up there?", "next": "up", "if": "Garden known"},
             {"text": "  Can you hide what we steal from up there?", "next": "hide", "if": "Garden known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "preserver",
+          "text": "I know. We keep old skulls down here that chatter at defilers. They were quiet when you came in.",
+          "answers": [
+            {"text": "  What's making your people sick?", "next": "ill"},
+            {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
             {"text": "Goodbye."}
           ]
         }
@@ -3951,6 +3963,7 @@
             {"text": "  We haven't seen her cast a spell.", "next": "spell"},
             {"text": "  What do you do here?", "next": "do"},
             {"text": "  Can you fight?", "next": "fight"},
+            {"text": "  You're a mul, like me.", "next": "mul", "if": {"race": "Mul"}},
             {"text": "Goodbye."}
           ]
         },
@@ -3978,6 +3991,16 @@
           "answers": [
             {"text": "  We haven't seen her cast a spell.", "next": "spell"},
             {"text": "  What do you do here?", "next": "do"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mul",
+          "text": "Then you know. They always hand us the heavy end.",
+          "answers": [
+            {"text": "  We haven't seen her cast a spell.", "next": "spell"},
+            {"text": "  What do you do here?", "next": "do"},
+            {"text": "  Can you fight?", "next": "fight"},
             {"text": "Goodbye."}
           ]
         }
