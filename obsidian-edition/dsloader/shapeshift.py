@@ -19,9 +19,10 @@ then the day (`Used`).
 
 import random
 import struct
+import time
 from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
-from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, shapekits
+from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, shapeanim, shapekits
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
 # The answer to the button (USE_TAKEN, the sequel's SHAPE_TURN): refused; the change made; the druid's turn over with it;
@@ -44,6 +45,7 @@ NO_POWER = 0xFFFF
 WYVERN_KIND, MASTYRIAL_KIND = 2, 10  # Shattered Lands' kinds with these beasts' stings (gamepatch "wyvern_shape", "mastyrial_shape")
 CRUSHING_CLASS = 8  # the sequel's resistance class that crushing weapons do nothing to (ravager "mastyrial_class")
 WAKE_POISONER = 0x0E  # the sequel's monster kind whose hits ask SHAPE_POISON for a power
+ANIMATION_MOST = 6.0  # seconds: an animation not over by then (the game paused) is cut short
 STANCES = (0, 17, 34, 51)  # the steps a figure's script stands at: its back to us, then a quarter turn each
 
 
@@ -145,6 +147,8 @@ class Shape:
         self.shown: Optional[Collection[str]] = None  # (the beasts this copy of the game has pictures of: beast)
         self.healing: Dict[int, int] = {}  # (by member, for the dice log: what a change healed, till it is seen)
         self.mended: Dict[int, int] = {}  # (the same of a mastyrial's healing each round)
+        self._leaving: Dict[int, float] = {}  # changing back: each one's figure's animation, when it must be over (_settle)
+        self._moving: Dict[int, float] = {}  # ... and changing into a beast
         self._rounds: Dict[int, Optional[int]] = {}  # (the game's time, one a round, each of them last healed at: _mend)
         self._heads: Dict[int, bytes] = {}  # what the rows' buttons and words were last written as
         self._rows: Optional[Tuple[int, int]] = None  # (the helper's header, its rows)
@@ -222,11 +226,15 @@ class Shape:
             if live >> member & 1:
                 if member not in self.live:  # (a Loader started in the middle of the fight)
                     self.live[member] = ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
-                if fighting:
+                self._settle(gd, hdr, rows, member)
+                if fighting and member in self.live and member not in self._leaving:
                     self._mend(gd, member)
             elif member in self.live:
                 name = self.live.pop(member)
                 self._heads.pop(member, None)
+                self._moving.pop(member, None)
+                if self._leaving.pop(member, None):
+                    continue  # (told of as it was asked)
                 who = gd.creature_name(member)
                 fallen = fighting and struct.unpack_from("<h", gd.creature(member), 0)[0] <= 0
                 out.append(f"{who} {'falls and is' if fallen else 'is'} no longer a {name}" if fighting else
@@ -272,7 +280,7 @@ class Shape:
         rows = self.rows(gd, hdr)
         if rows is None or not 0 <= member < game.PARTY_SIZE or not gd.fight_on():
             return None, REFUSED
-        if back != bool(self._live(gd, hdr) >> member & 1):
+        if back != bool(self._live(gd, hdr) >> member & 1) or member in self._leaving:
             return None, REFUSED
         who, kids = gd.creature_name(member), gd.kit_ids(member)
         row = rows + member * ROW
@@ -282,8 +290,10 @@ class Shape:
         if back:
             if gd.guest.read(row + FORM, 1)[0] & STUCK:
                 return pickpocket.Attempt(f"The beast won't let go of {who} until the fight is over.", []), REFUSED
-            name = self.live.pop(member, "beast")
-            self._undo(gd, hdr, rows, member)
+            name = self.live.get(member, "beast")
+            if not self._leave(gd, rows, member, name):
+                self.live.pop(member, None)
+                self._undo(gd, hdr, rows, member)
             log = f"{who} is no longer a {name}{self._heal(gd, member, kids)}"
         else:
             name, refused = self.beast(gd, member), None
@@ -355,16 +365,19 @@ class Shape:
         sheet = game.far_pointer(gd.guest, gd.ds, lay.sheets) + number * lay.sheet_size
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
         form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
-        step = sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])  # (faces the same way)
+        step = form.stances[sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])]  # (faces the same way)
+        picture, script, moving = form.picture, form.script, self._animation(gd, thing, name)
+        if moving:
+            picture, script, step = moving, moving, shapeanim.OUT_STEP
         scores = bytes(score(SCORE + now - own) for now, own in  # (what the druid's spells give it, the beast has too)
                        zip(gd.guest.read(creature + lay.creature_scores, 2), gd.guest.read(sheet + lay.scores, 2)))
         blows, thac0 = self.blows(gd, member), creature + lay.thac0
         attacks = [(halves, dice, sides, bonus + blows.damage) for halves, dice, sides, bonus in beast.attacks]  # (the game's least is 1)
         attacks[0] = (attacks[0][0] + blows.halves, *attacks[0][1:])
         attacks = (*attacks, *((0, 0, 0, 0),) * 3)[:3]
-        out = [(thing + lay.picture, struct.pack("<H", form.picture)),
+        out = [(thing + lay.picture, struct.pack("<H", picture)),
                (thing + lay.slot, b"\xff\xff"),  # (its picture loaded again)
-               (thing + lay.script, struct.pack("<hB", -form.script, form.stances[step])),
+               (thing + lay.script, struct.pack("<hB", -script, step)),
                (creature + game.CREATURE_ITEM_LISTS[0], NO_ITEMS * 2),  # (what it wears and shoots, not its pack)
                (sheet + lay.scores, bytes(2 * [SCORE])),
                (creature + lay.creature_scores, scores),
@@ -408,6 +421,68 @@ class Shape:
         self._write(gd, hdr + lay.saves + member, struct.pack("b", save))
         self.live[member] = name
         self._rounds[member] = gd.game_time()
+        if struct.unpack("<H", written[0][1])[0] in shapeanim.OWN:
+            self._moving[member] = time.monotonic() + ANIMATION_MOST
+
+    def _thing(self, gd, member: int) -> int:
+        return gd.ds * 16 + self.layout.things + member * self.layout.thing_size
+
+    def _animation(self, gd, thing: int, name: str) -> Optional[int]:
+        """The picture that shows the druid drawn at THING become a NAME, None without one."""
+        figure, = struct.unpack("<H", gd.guest.read(thing + self.layout.picture, 2))
+        return shapeanim.number(figure, name, self.wake)
+
+    def _show(self, gd, rows: int, member: int, picture: int, script: int, step: int) -> None:
+        """A changed member's figure is PICTURE now, at STEP of SCRIPT: in its row too, or the helper would put nothing back."""
+        itemgate.hold(gd)
+        lay, thing = self.layout, self._thing(gd, member)
+        self._let_go(gd, thing)
+        self._write(gd, rows + member * ROW + CHECK + 4, struct.pack("<H", picture))
+        self._write(gd, thing + lay.picture, struct.pack("<H", picture))
+        self._write(gd, thing + lay.slot, b"\xff\xff")
+        self._write(gd, thing + lay.script, struct.pack("<hB", -script, step))
+        self._run_figure(gd, member)
+
+    def _leave(self, gd, rows: int, member: int, name: str) -> bool:
+        """The change back begun as an animation: the druid is a beast until it is over (_settle). False without one."""
+        row = gd.guest.read(rows + member * ROW, ROW)
+        moving = shapeanim.number(struct.unpack_from("<H", row, PIECES + 6)[0], name, self.wake)
+        if not moving:
+            return False
+        self._moving.pop(member, None)
+        self._show(gd, rows, member, moving, moving, shapeanim.BACK_STEP)
+        self._leaving[member] = time.monotonic() + ANIMATION_MOST
+        return True
+
+    def _settle(self, gd, hdr: int, rows: int, member: int) -> None:
+        """An animation that has run out: the beast's own figure, or the druid itself again."""
+        thing, lay = self._thing(gd, member), self.layout
+        picture, = struct.unpack("<H", gd.guest.read(thing + lay.picture, 2))
+        if picture not in shapeanim.OWN:
+            return
+        script, step = struct.unpack("<hB", gd.guest.read(thing + lay.script, 3))
+        leaving = member in self._leaving or step >= shapeanim.BACK_STEP  # (the last for a Loader started meanwhile)
+        until = (self._leaving if leaving else self._moving).get(member, 0)
+        if not (script > 0 and step in (0, shapeanim.OUT_LAST, shapeanim.BACK_LAST) or time.monotonic() > until):
+            return
+        itemgate.hold(gd)
+        if leaving:
+            self._leaving.pop(member, None)
+            self.live.pop(member, None)
+            self._undo(gd, hdr, rows, member)
+        else:
+            self._moving.pop(member, None)
+            form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[self.live[member]]
+            self._show(gd, rows, member, form.picture, form.script, form.stances[shapeanim.FACES])
+
+    def _let_go(self, gd, thing: int) -> None:
+        """The script THING has loaded let go of, as the game does."""
+        script, = struct.unpack("<h", gd.guest.read(thing + self.layout.script, 2))
+        if script > 0:
+            users = gd.ds * 16 + self.layout.scripts + 9 * script
+            count = gd.guest.read(users, 1)[0]
+            if count:
+                self._write(gd, users, bytes((count - 1,)))
 
     def _run_figure(self, gd, member: int) -> None:
         """The figure's script to be run: the game skips one at rest, and the new picture would not be loaded (nothing was drawn
@@ -423,12 +498,7 @@ class Shape:
         self._write(gd, hdr + self.layout.live, struct.pack("<H", self._live(gd, hdr) & ~(1 << member)))
         lay, at = self.layout, PIECES
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
-        script, = struct.unpack("<h", gd.guest.read(thing + lay.script, 2))
-        if script > 0:
-            users = gd.ds * 16 + lay.scripts + 9 * script
-            count = gd.guest.read(users, 1)[0]
-            if count:
-                self._write(gd, users, bytes((count - 1,)))
+        self._let_go(gd, thing)
         own = b""
         for piece in range(row[COUNT]):
             off, seg, size = struct.unpack_from("<HHH", row, at)

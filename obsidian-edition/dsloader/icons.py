@@ -1567,6 +1567,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(npcgear.object_chunks({**chunks, **added}))
     from . import beastforms  # (the jaguar a druid turns into)
     added.update(beastforms.sl_chunks({**chunks, **added}))
+    from . import shapeanim
+    added.update(shapeanim.chunks({**chunks, **added}, False))
     from . import messengers  # (the messengers past the first, and their scrolls: the first's figure, sword and all)
     riders = messengers.object_chunks({**chunks, **added})
     items.update(riders)
