@@ -120,6 +120,8 @@ are the game's own, and only the crowd in the stands is ours.
   in all, once (`Braxat beaten`). They lie on the sand until somebody picks them up. A bargain brings none.
 - **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25) sits in the stands all round and in the gallery
   beside the box. Nobody is at the bone gate or on the sand.
+  - *The east stands* go on far past the first rows, and Recompiled's wide view shows them (#1664). The people there sit in groups, thick by the
+    sand and thinner behind, the last at column 91; past them the seats are empty. They are the crowd's own strips again, no new pictures.
   - *The slaves' bouts.* It is there on every way in while the war isn't won (`show` before GPL 2's own arrival, which runs on as it was).
     The game holds its bouts on each of those visits, also when a party comes back after the escape.
   - *After the war* the stands are empty until the party agrees to fight and Papan calls Draj in from the market (`Crowd in`). People shout as they
