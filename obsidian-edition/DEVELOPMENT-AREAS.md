@@ -1785,7 +1785,7 @@ picked (`areaitems.elsewhere`, `adopt`).
 Slots start at object and icon 4600. The shipped maps' items leave the low slots to a player's own maps, which 2.21.7
 gave 0, 1, 2 and on: one with a type of its own takes a slot from 84 down, another from 85 up (`areanumbers.TYPED_LAST`).
 A player's map from then whose area a shipped map has now finds its items' slots again after the editor gives it another
-area (`areanumbers.LEFT`). Shattered Lands names start at 400.
+area (`areanumbers.LEFT`; the map's `was` lists the areas it had). Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.

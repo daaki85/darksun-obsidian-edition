@@ -217,7 +217,7 @@ def prepare(imports, layout):
         slot = None if home is None else imports.numbers.item_of(areas.number(home, 1, 255), key)
         if slot is None:  # (a map built by itself, without the numbers' book: as its own)
             typed = loader_type is None and (bool(spec.get("quest")) or any(field in spec for field in RULES))
-            slot = imports.numbers.item(key, shared, typed)
+            slot = imports.numbers.item(key, shared, typed, layout.get("was", ()))
         if slot is None:
             raise ValueError("No item numbers left")
         number = OBJECT_FIRST + slot

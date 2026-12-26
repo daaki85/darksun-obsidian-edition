@@ -48,8 +48,10 @@ def renumbered(stock, layout, path):
 
 
 def move(layout, area):
-    """LAYOUT on the free number AREA, with what it says of itself."""
+    """LAYOUT on the free number AREA, with what it says of itself. It keeps the number it had ("was"), by which the
+    saves' items from it are found again (areanumbers.inherit)."""
     old, layout["area"] = layout["area"], area
+    layout["was"] = [*layout.get("was", []), old]
     for node in areaset.walk(layout):
         places = [node["move"]] if "move" in node else []
         if isinstance(node.get("send"), dict):

@@ -438,7 +438,8 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   arrow buttons made from it were left out without a word, at later starts too. The Loader tries again for a moment, says what is missing,
   and makes it at the next start.
 - **Fixed**: an unsaved map that can't be drawn no longer hides older ones from the area editor's offer to bring them back.
-- **Changed**: the items on the new maps have other numbers, so that items on your own maps from 2.21.7 stay what they were.
+- **Changed**: the items on the new maps have other numbers, so that items on your own maps from 2.21.7 stay what they were,
+  also on a map that has to take another area number.
 - **Dev**: a file of the game's is read with `files.opened`; `files.unread` hears what couldn't be, and `prepcache.built` records no copy made
   without it. `launch.change_settings` is how a setting is changed.
 - **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.

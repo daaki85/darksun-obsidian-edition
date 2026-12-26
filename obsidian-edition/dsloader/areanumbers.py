@@ -27,7 +27,7 @@ SHIPPED_ENTRIES, OWN_ENTRIES = range(20000, 26000), range(26000, 32000)
 # (areaitems.TYPE_FIRST and it are a byte), so ours take those from there down, and the others the ones after it.
 TYPED_LAST = 84
 SHARED, OWN_SHARED = 0, -1  # The "areas" of the items and saved words that several maps share.
-LEFT = -2  # ... and of the items, as "AREA/NAME", of a player's map from 2.21.7 whose area a shipped map has now
+LEFT = -2  # ... and of the items, as "AREA/NAME", of a player's map whose area a shipped map has now
 
 
 def shipped_file(game):
@@ -105,6 +105,16 @@ def text(maps, files=None):
     return json.dumps(out, indent=1, sort_keys=True) + "\n"
 
 
+def parted(own, ships):
+    """OWN, the player's maps' numbers, with the items of a map whose area a shipped one has now put under LEFT."""
+    out = {area: kinds for area, kinds in own.items() if area not in ships}
+    for area in sorted(own.keys() & ships.keys() - {str(SHARED)}, key=int):
+        left = out.setdefault(str(LEFT), {kind: {} for kind in KINDS})[ITEM]
+        for part, n in own[area][ITEM].items():
+            left.setdefault(f"{area}/{part}", n)
+    return out
+
+
 class Book:
     """The numbers of every map of one game: those that ship, and the player's own maps'."""
 
@@ -176,10 +186,10 @@ class Numbers:
         """NUMBER is NAME's in COMMON, for every map, once this one is kept."""
         self.shared.setdefault((common.area, kind), {})[name] = number
 
-    def item(self, name, shared=False, typed=False):
+    def item(self, name, shared=False, typed=False, was=()):
         """The slot of a map's new item, 0 to 299. A SHARED one has one slot for every map: the shipped maps' is
         kept under area 0, the player's under -1. TYPED: with a type of its own. The player's go up from 0, the
-        shipped maps' have places of their own (TYPED_LAST)."""
+        shipped maps' have places of their own (TYPED_LAST). WAS: the areas the map had before (arearenumber.move)."""
         mine = self.common(ITEM, name) if shared else self
         given = {n for numbers in (self, *self.apart(ITEM)) if numbers.area != mine.area
                  for n in numbers.parts[ITEM].values()}
@@ -187,17 +197,19 @@ class Numbers:
         plain_first = [*range(TYPED_LAST + 1, 300), *range(TYPED_LAST, -1, -1)]
         order = range(300) if not self.ships else typed_first if typed else plain_first
         if not self.ships and not shared and name not in self.parts[ITEM]:
-            self.inherit(name)
+            self.inherit(name, was)
         slot = mine.take(ITEM, name, order, lambda n: n not in given)
         if shared and slot is not None:
             self.share(mine, ITEM, name, slot)
         return slot
 
-    def inherit(self, name):
+    def inherit(self, name, was=()):
         """The slot that NAME had while its map was on an area that a shipped map has now, if one is left: the editor
-        gave the map another area, and the saves know the item by it."""
+        gave the map another area, and the saves know the item by it. Two such maps can each have a NAME: WAS tells."""
         left = self.book.maps.get(str(LEFT), {}).get(ITEM, {})
-        part = next((part for part in sorted(left) if part.partition("/")[2] == name and part not in self.inherited), None)
+        parts = [part for part in sorted(left) if part.partition("/")[2] == name and part not in self.inherited]
+        mine = [part for part in parts if part.partition("/")[0] in map(str, was)]
+        part = next(iter(mine or ([] if was else parts)), None)
         if part is not None:
             self.inherited.append(part)
             self.parts[ITEM][name] = left[part]
@@ -237,7 +249,8 @@ class Numbers:
 
 def load(dos, game):
     """An OSError or a ValueError where a file of them can't be read: then no map is built (areas.install says so)."""
-    own, ships = whole(own_file(dos, game)), whole(shipped_file(game))
+    ships = whole(shipped_file(game))
+    own = parted(whole(own_file(dos, game)), ships)
     from . import areaitems
     kept = {n for kinds in own.values() for n in kinds[ITEM].values()}
     for name, slot in areaitems.read(dos, game).get("reserved", {}).items():  # (as an older Loader kept them)
@@ -274,13 +287,12 @@ def fetch(game_dir, dos, game):
         ships = whole(shipped_file(game))
     except (OSError, ValueError) as e:
         raise launch.LaunchError(f"{e}. Start again. If that doesn't help, unpack Obsidian Edition again over this folder") from e
-    # (a map number the game has a map of its own for now: nothing of the player's)
-    maps = {area: kinds for area, kinds in _kept(beside(game_dir, game)).items() if area not in ships}
+    maps = parted(_kept(beside(game_dir, game)), ships)
     here = _kept(own_file(dos, game), read if maps else whole)
     if not maps:
         return
     given = {kind: {n for kinds in maps.values() for n in kinds[kind].values()} for kind in KINDS}
-    for area, kinds in here.items():
+    for area, kinds in parted(here, ships).items():
         mine = maps.setdefault(area, {kind: {} for kind in KINDS})
         for kind, parts in kinds.items():
             taken = set(mine[kind].values()) if kind == FIND else given[kind]  # (a find is a bit in its own map's words)

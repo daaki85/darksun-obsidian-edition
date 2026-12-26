@@ -214,6 +214,33 @@ class FromAnOlderLoader(unittest.TestCase):
             self.assertEqual(self.items(dos, 97, "ring", "blade", "more"), [1, 0, 4])
             self.assertEqual(self.items(dos, 98, "blade"), [5])
 
+    def test_two_maps_that_moved_and_have_items_of_one_name(self):
+        ships = [int(area) for area in areanumbers.read(areanumbers.shipped_file("sl")) if int(area) > 0][:2]
+        with tempfile.TemporaryDirectory() as dos:
+            Path(dos, "sl-area-items.json").write_text(json.dumps({"reserved": {f"{ships[0]}/club": 0, f"{ships[1]}/club": 1}}))
+            book = areanumbers.load(dos, "sl")
+            for area, was, slot in (97, ships[1:], 1), (96, [95], 2), (98, [5, ships[0]], 0):
+                numbers = book.of(area)
+                self.assertEqual(numbers.item("club", was=was), slot)
+                numbers.keep()
+
+    def test_an_area_that_ships_in_a_later_version(self):
+        """The player's map had its numbers in this version's own file by then, and the copy of it beside the saves."""
+        with tempfile.TemporaryDirectory() as folder:
+            dos, game = Path(folder, "dos"), Path(folder, "game")
+            for path in (dos, game):
+                path.mkdir()
+            self.assertEqual(self.items(dos, 98, "cap", "club"), [0, 1])
+            self.assertIsNone(areanumbers.leave(str(game), dos, "sl"))
+            ships = {**areanumbers.whole(areanumbers.shipped_file("sl")), "98": {kind: {} for kind in KINDS}}
+            whole = areanumbers.whole
+            for again in False, True:  # (the same Loader folder, and a new one)
+                if again:
+                    areanumbers.own_file(dos, "sl").unlink()
+                with patch.object(areanumbers, "whole", lambda path: ships if path == areanumbers.shipped_file("sl") else whole(path)):
+                    areanumbers.fetch(str(game), dos, "sl")
+                    self.assertEqual(self.items(dos, 97, "club", "new"), [1, 2])
+
     def test_the_low_slots_are_the_players(self):
         """An item with a type of its own needs one up to 84 (the type's number is a byte)."""
         from dsloader import areaitems
