@@ -306,9 +306,9 @@ gold hoops and a wrap with a yellow edge.
 
 ## The crowd in Draj's arena
 
-Shattered Lands only, on a map made from area 42. Ten strips of people of all sizes, some turned to a neighbor, drawn from nothing in
-that map's colors and lit as the game's townsfolk are, from above and a little left, the back rows duskier: `crowd-1` to `crowd-4` for three tiers of the seats above the box, `crowd-rail-1` and `-2` for the gallery on both sides of it,
-`crowd-west`, `crowd-east` and `crowd-south-1` and `-2` (seen from behind) for the other stands, never two alike side by side. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
+Shattered Lands only, on a map made from area 42. Two strips of people of all sizes, some turned to a neighbor, drawn from nothing in
+that map's colors and lit as the game's townsfolk are, from above and a little left: `crowd-rail-1` and `-2`, for the gallery on both
+sides of the box. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
 of its own (`islesart.CROWD`): place it on the middle of a square. They block no square. A layout brings them in and sends them home with
 [`show` and `hide`](../../DEVELOPMENT-AREAS.md#a-crowd).
 
