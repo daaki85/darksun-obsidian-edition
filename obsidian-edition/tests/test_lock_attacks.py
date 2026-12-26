@@ -1295,6 +1295,7 @@ class TheFourthAttack(Attack):
         self.assertIn("ValueError: odd", (self.root / "play.log").read_text())
         self.assertNotIn("locks", [thread.name for thread in threading.enumerate()])
 
+    @unittest.skipUnless(LINUX, "containers")
     def test_a_loader_elsewhere_that_was_killed(self):
         """On a drive that can't lock files only its words are left: they name a number of its container's."""
         self.no_locks()
@@ -1527,6 +1528,7 @@ class TheFourthAttack(Attack):
             launch.note_game(pid, "x")
         self.assertEqual([launch._HELD["began"], folderlock._HELD[str(self.lock)]["game"]["began"]], [began, began])
 
+    @unittest.skipUnless(POSIX, "Windows moves no folder with an open file in it")
     def test_the_mod_folder_away_for_a_while(self):
         """On a drive that is off for a moment: nothing to tell, and it is looked at again."""
         mod, away = self.root / "mod", self.root / "away"
