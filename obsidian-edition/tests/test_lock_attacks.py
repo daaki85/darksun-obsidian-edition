@@ -2251,7 +2251,7 @@ class JoiningAGame(Attack):
         def slot():
             return quicksave.next_slot(str(self.game), quicksave.QUICK_SLOTS, overlay=launch.saves_overlay({}))
         for engine in ("gog", "dosbox-x"):
-            for comes in (True, False):
+            for comes in (True, False) if POSIX else (True,):  # (Windows moves no folder with an open file in it)
                 with self.subTest(engine=engine, comes=comes):
                     saves(self.game, *range(1700000000, 1700000005))
                     saves(away, *([0] * 4 + [1600000000] if comes else range(1700000014, 1700000009, -1)))
@@ -2286,6 +2286,7 @@ class JoiningAGame(Attack):
                     self.assertEqual(slot(), 5 if comes else 1)  # (the next start mounts what is there then)
                     shutil.rmtree(cloud if comes else away)
 
+    @unittest.skipUnless(POSIX, "Windows moves no folder with an open file in it")
     def test_the_saves_own_folder_goes_during_play(self):
         """Dark Sun Recompiled's, from RecompLauncher: no slot is chosen by the game folder's saves meanwhile."""
         own = self.root / "data" / ownsaves.NAMES[0]

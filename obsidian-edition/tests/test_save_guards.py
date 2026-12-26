@@ -781,9 +781,9 @@ class TwoLoaderFolders(Folders):
         proc.wait()
         if LINKS:
             self.assertEqual(lock.stat().st_mode & 0o777, 0)
-        with not_root(), self.assertRaisesRegex(launch.GameBusy, "move that file"):  # (left behind: that is all it takes)
+        with not_root(), self.assertRaisesRegex(launch.GameBusy, "delete that file"):  # (left behind: that is all it takes)
             launch.launch(str(self.folder))
-        lock.rename(self.root / "away")
+        lock.unlink()
         with not_root():
             self.goes_on()
 

@@ -1689,8 +1689,9 @@ LOCK_WAIT = 0.05  # (seconds between tries at a lock file that can't be opened)
 
 
 def unreadable_lock_line(path: str) -> str:
+    """(Deleted, not moved: Windows deletes a file that this account has no rights to, and often doesn't move it.)"""
     return (f"Another Loader may be running: its lock file, {path}, can't be read. Two at once would write over each "
-            "other's saves. If no other Loader and no game is open, move that file to another place, then start the game again.")
+            "other's saves. If no other Loader and no game is open, delete that file, then start the game again.")
 
 
 def nobodys_lock_line(path: str) -> str:
