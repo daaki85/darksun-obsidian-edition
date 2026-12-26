@@ -16,6 +16,7 @@ and follows the game through DOSBox-X's memory file.
 """
 
 import contextlib
+import errno
 import glob
 import json
 import os
@@ -1312,7 +1313,6 @@ def game_alive(pid: int, name: str) -> bool:
 def _lock_file(fd: int) -> Optional[bool]:
     """The system's lock on FD: True taken, False held by another process, None if the system
     can't lock it."""
-    import errno
     try:
         if os.name == "nt":
             import msvcrt
@@ -1328,31 +1328,38 @@ def _lock_file(fd: int) -> Optional[bool]:
         return None
 
 
+def _open_lock(path: str, flags: int) -> int:
+    """PATH opened if it is a file, or none yet: never through a link (Windows' open knows no way not to follow one)."""
+    if os.path.lexists(path) and not _plain_file(path):
+        raise OSError(errno.EINVAL, "no plain file", path)
+    return os.open(path, flags | getattr(os, "O_NOFOLLOW", 0), 0o644)
+
+
 def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[], bool]) -> Optional[int]:
     """The lock file PATH held by this process: its descriptor, or None in a folder that can't be written (no lock
     to be had, and none kept from the player). Raises BUSY() if another process holds it; where the system can't
     lock the file, HOLDER_RUNS says whether the one it names still does. A file that is only read-only (another
-    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said. One
-    that can't be opened at all where the saves can be changed may be in use: GameBusy too, with what to do (#1704)."""
-    renewed, no_link, tries = False, getattr(os, "O_NOFOLLOW", 0), 0
+    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said.
+    Where the saves can be changed there is a lock or no start: GameBusy too, with what to do, for one that can't be
+    opened at all (it may be in use, #1704), a link in its place (never followed) and a folder that takes no new
+    file (#1728)."""
+    renewed, tries = False, 0
     while True:
         only_read = False
         try:
-            fd = os.open(path, os.O_RDWR | os.O_CREAT | no_link, 0o644)
+            fd = _open_lock(path, os.O_RDWR | os.O_CREAT)
             if os.name != "nt" and os.fstat(fd).st_mode & 0o444 != 0o444:
                 with contextlib.suppress(OSError):
                     os.fchmod(fd, 0o644)  # (another account's Loader must see it held, whatever this one's umask)
         except OSError:
             try:
-                fd, only_read = os.open(path, os.O_RDONLY | no_link), True
+                fd, only_read = _open_lock(path, os.O_RDONLY), True
             except OSError:
                 there = _plain_file(path)
                 if not _can_change(os.path.dirname(path) or "."):
                     return None
                 if tries == 10:  # (Windows: one being deleted as another Loader ends opens for nobody a moment)
-                    if there:
-                        raise GameBusy(unreadable_lock_line(path)) from None
-                    return None
+                    raise GameBusy(unreadable_lock_line(path) if there else no_lock_line(path)) from None
                 if there and not tries:
                     with contextlib.suppress(OSError):
                         os.chmod(path, 0o644)
@@ -1386,6 +1393,14 @@ def unreadable_lock_line(path: str) -> str:
             "other's saves. If no other Loader and no game is open, delete that file, then start the game again.")
 
 
+def no_lock_line(path: str) -> str:
+    """Why nothing starts where the saves can be changed and no lock can be made."""
+    why = (f"{path} isn't the Loader's own file. Move it away" if os.path.lexists(path) else
+           "this account can change the saves there but can't make a new file. Let it write in that folder")
+    return (f"The Loader can't keep a second one from {os.path.dirname(path)}, and two at once would write over each "
+            f"other's saves: {why}, then start the game again.")
+
+
 def _plain_file(path: str) -> bool:
     try:
         return stat.S_ISREG(os.lstat(path).st_mode)
@@ -1403,7 +1418,7 @@ def _can_change(folder: str) -> bool:
     except OSError:
         pass
     try:
-        names = [n for n in os.listdir(folder) if n.lower().endswith(".sav") or n.lower() == "charsave.gff"]
+        names = [n for n in os.listdir(folder) if ownsaves.is_save(n)]
     except OSError:
         return False
     for name in names:
@@ -2062,7 +2077,7 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
         RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
         if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
             raise LaunchError(f"{' '.join(RECOVERED)} No area test starts until they are back. To go on without them, "
-                              f"delete {areatest.KEPT}.")
+                              f"move {areatest.KEPT} to another place.")
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
         folderlock.release()

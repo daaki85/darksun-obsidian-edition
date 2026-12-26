@@ -21,6 +21,12 @@ CLOUD_NOTE = "cloud-saves.json"  # (beside the saves: what bring_cloud copied th
 CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
 SAVE_NAME = re.compile(r"SAVE\d\d\.SAV")  # (the unmodded game's ten)
 NAMES = ("shatteredlands-obsidian", "wakeofravager-obsidian")
+CHARACTERS = "CHARSAVE.GFF"  # (the roster, saved beside the saves)
+
+
+def is_save(name: str) -> bool:
+    """A save's or the roster's name, however it is spelt: on Linux too the game and the Loader find Save01.Sav."""
+    return name.upper().endswith(".SAV") or name.upper() == CHARACTERS
 
 
 def folder(game_dir: Optional[str]) -> Optional[str]:
@@ -30,6 +36,19 @@ def folder(game_dir: Optional[str]) -> Optional[str]:
     if not base or not game_dir:
         return None
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir)])
+
+
+def played(game_dir: str, game_folder_too: bool) -> List[str]:
+    """The folders the game in GAME_DIR has its saves in: the one of the saves' own alone, unless there is none or
+    the engine doesn't use it (GAME_FOLDER_TOO); then the game's folder and its cloud_saves."""
+    own = folder(game_dir)
+    out = [own] if own else []
+    if game_folder_too or not own:
+        out.append(game_dir)
+        cloud = find_file(game_dir, CLOUD_SAVES)
+        if cloud and os.path.isdir(cloud):
+            out.append(cloud)
+    return out
 
 
 def gone(path: str, own: str) -> bool:

@@ -3561,5 +3561,7 @@ if __name__ == "__main__":
         sys.exit("usage: python -m dsloader.ravager widen|narrow RAVAGER_FOLDER\n"
                  "  narrow: the roster and the saves the game's 42-byte sheets again, for the sequel started\n"
                  "  by itself (the weapon specs dropped); widen: the Loader's 48 (it does so at each start)")
-    changed = widen_files(sys.argv[2], SHEET_SIZE if sys.argv[1] == "widen" else GAME_SHEET_SIZE)
+    from . import folderlock
+    with folderlock.asked(sys.argv[2], "a command changing the sheets"):
+        changed = widen_files(sys.argv[2], SHEET_SIZE if sys.argv[1] == "widen" else GAME_SHEET_SIZE)
     print("\n".join(changed) if changed else "nothing to change")
