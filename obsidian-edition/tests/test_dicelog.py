@@ -2665,18 +2665,19 @@ class NewLinesTests(unittest.TestCase):
         from unittest import mock
         log = make_game()
         tracker, m = log.tracker, log.guest.mem
-        slot, other = next(c for c, i in log.game.combatants().items() if i == STALKER), STALKER + 1
+        slot = next(c for c, i in log.game.combatants().items() if i == STALKER)
         holder = [STALKER]
 
         def set_hp(index, value):
             struct.pack_into("<h", m, CREATURES + index * game.CREATURE_SIZE, value)
-        struct.pack_into("<I", m, SHEETS + other * game.SHEET_SIZE + game.SHEET_XP_VALUE, 800)
         tracker.said_hp = lambda index: log._hp.get(index)
         log._hp[STALKER] = 20
-        for came_back in (False, True):
+        # (the newcomer's record after the first one's, or before it: then nobody in a slot reaches the first one's)
+        for came_back, other in ((False, STALKER + 1), (True, STALKER + 1), (False, STALKER - 1), (True, STALKER - 1)):
+            struct.pack_into("<I", m, SHEETS + other * game.SHEET_SIZE + game.SHEET_XP_VALUE, 800)
             tracker.monsters, tracker.kills, tracker.held = {}, [], {}
             holder[0] = STALKER
-            with self.subTest(came_back=came_back), \
+            with self.subTest(came_back=came_back, other=other), \
                     mock.patch.object(log.game, "combatants", side_effect=lambda: {slot: holder[0]}), \
                     mock.patch.object(log.game, "sheet", side_effect=lambda i: bytes(
                         m[SHEETS + i * game.SHEET_SIZE:][:game.SHEET_SIZE])), \
@@ -2693,10 +2694,33 @@ class NewLinesTests(unittest.TestCase):
                 else:
                     log._hp[STALKER] = None
                 set_hp(other, -1)
-                said = tracker._check_monsters(1.02) + tracker._check_monsters(2.5)
+                said = [line for now in (1.02, 1.03, 2.5) for line in tracker._check_monsters(now)]
                 self.assertEqual(said, ["Defiler is killed"] if came_back else ["Stalker is killed", "Defiler is killed"])
                 self.assertEqual([(k.name, k.xp) for k in tracker.kills],
                                  [("Defiler", 800)] if came_back else [("Stalker", 500), ("Defiler", 800)])
+
+    def test_a_kill_in_a_record_used_again_has_its_own_name(self):
+        """Another creature in the same slot and the same record, in the same area: its kill by its own name (issue #1690)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m, name = log.tracker, log.guest.mem, ["Stalker"]
+
+        def set_hp(value):
+            struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, value)
+        with mock.patch.object(log.game, "creature_name", side_effect=lambda i: name[0]):
+            set_hp(20)
+            self.assertEqual(tracker._check_monsters(1.0), [])
+            name[0] = "Defiler"
+            set_hp(10)
+            self.assertEqual(tracker._check_monsters(1.01), [])
+            set_hp(-1)
+            self.assertEqual(tracker._check_monsters(1.02), ["Defiler is killed"])
+            # (renamed only as it lies dead: the name it fell with, once)
+            set_hp(10)
+            self.assertEqual(tracker._check_monsters(2.0), [])
+            name[0] = "Remains"
+            set_hp(-1)
+            self.assertEqual(tracker._check_monsters(2.1) + tracker._check_monsters(9.0), ["Defiler is killed"])
 
     def test_gear_due(self):
         """DSCLOG's GEAR_DUE (a new member's DONE): the gear pass at once, the members whose items it
