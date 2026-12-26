@@ -208,6 +208,12 @@ pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, i
 both legs trailing behind it and the club under its chin. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
+`guard` holds his spear as the game's own staff bearers of his body do (1179 and 559, combat pictures one number higher): the shaft lies
+where their staff lies, in front of his wrist, and his own hand closes over it. Nothing else of the body is changed, so his shoulders,
+elbows and stride are the game's. From behind he isn't turned round: the spear stands clear of him in the hand he holds out, the same
+hand as from the front. It is one spear in all 38 pictures: 30 dots long and two wide, 138 beside 128, its head 253, 215, 213 and 212. Only the
+blow that points at us or away shows it shorter.
+
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
 2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armour. Now each is one of the
 game's own men in new colours, pixel for pixel, so the folds, the stride and the blows are the game's. The judge is the robed man in
