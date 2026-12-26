@@ -19770,8 +19770,9 @@ others_on dw 0                  ; 1 once it has opened one of the other regions'
 ; 2026-11-16, up to 2.17 each entry's own 16 bytes). An entry is as long as its name (2026-11-28,
 ; up to then 15 bytes each: 43 bytes of upper memory).
 %macro COPY 2
-        times -(%strlen(%1) > OBJ_NAME_LEN) db 0
-        db %strlen(%1), %1
+        %strlen %%len %1                ; (not %strlen(): NASM 2.15 has the directive alone, Recompiled issue 405)
+        times -(%%len > OBJ_NAME_LEN) db 0
+        db %%len, %1
         dw %2
 %endmacro
 copy_path db 'D:\'

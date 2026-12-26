@@ -136,7 +136,9 @@ them (`launch --ravager`).
 - **NASM 2.16.01** to rebuild DSCLOG and the other DOS programs: the committed files are built with
   it and the workflows install it (NASM 3 encodes DSCLOG otherwise, so the rebuild checks fail and
   the emulated tests read the wrong symbols). `DSUN_REQUIRE_NASM=1` makes its absence a failure
-  rather than a skip.
+  rather than a skip. The sources must also assemble, to the same bytes, with NASM 2.15.05, which Dark Sun
+  Recompiled's Linux download carries: no `%strlen()` and the like (2.16's), only the directives. The `older-nasm`
+  job checks it.
 - **unicorn 2.1.4** (`pip install unicorn==2.1.4`) for the tests that run DSCLOG's code in a CPU
   emulator.
 - **Pillow and numpy** (`pip install pillow numpy`) for the area editor (Pillow alone, with its `ImageTk`: on Debian
