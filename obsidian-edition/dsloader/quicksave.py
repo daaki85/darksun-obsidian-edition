@@ -619,7 +619,6 @@ class QuickSave:
         if got == IN_FIGHT:
             return ["Quick save: not in a fight (the game saves none there)"] if kind == QUICK else []
         if got == DONE:
-            self._unseen.pop((self._game_dir, kind), None)
             self._note(slot)
             if kind == AUTO:
                 self._auto_at = now

@@ -202,6 +202,8 @@ class GameLockTests(unittest.TestCase):
             game.kill()
             game.wait()
             self.assertIsNone(launch.running_dir(False))
+            with mock.patch.object(launch, "running_dir", lambda sequel: folders["wake 2"]):  # (not the window's last start's)
+                self.assertEqual(ravlog.wotr_folder(folders["wake"]), folders["wake 2"])
             self.assertEqual(ravlog.wotr_folder(folders["sl"]), folders["wake"])
 
     @staticmethod
@@ -239,6 +241,17 @@ class GameLockTests(unittest.TestCase):
                 self.assertEqual(asked, [(100.0 + 2 * n, log.guest.guest.proc.pid) for n in range(5)])
                 self.assertEqual([look(110, None), look(111, (own, "dosbox")), look(112, (other, "dosbox"))], [""] * 3)
                 self.assertEqual([look(114, (own, "dosbox")), look(200, None)], [own] * 2)
+
+    def test_a_game_loaded_where_the_quick_saves_have_no_turn(self):
+        """A road is asked for in their place, or the sequel's helper has none yet: they are told of the load all the same,
+        and make no autosave of that game."""
+        for sequel, trip, ranges in ((False, mock.Mock(asked=1), True), (True, None, False)):
+            log = self.log(sequel, "")
+            log._trip = trip
+            with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=ranges):
+                for loading in (False, True):
+                    self.assertEqual(log._quick_pass(loading, 1.0), [])
+                    self.assertEqual(log.quicksave.loaded.call_count, loading)
 
     @staticmethod
     def page_dir(sequel, game_dir):

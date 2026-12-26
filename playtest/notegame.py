@@ -10,7 +10,7 @@ from dsloader import launch, process  # noqa: E402
 pid = int(open(sys.argv[1]).read())
 try:
     launch.hold_game('the playtest kit')
-    launch.note_game(pid, process.arguments(pid)[0], folder=sys.argv[2])
+    launch.note_game(pid, process.arguments(pid)[0], folder=sys.argv[2], engine=launch.DOSBOX)
 except launch.LaunchError as e:
     print('quick saves off in this game: %s' % e)
 finally:

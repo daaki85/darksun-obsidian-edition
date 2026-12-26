@@ -4399,9 +4399,11 @@ class RingAndAttachTests(unittest.TestCase):
         game.GameData(log.guest, DS + 0x100)  # (the viewer's, each tick: the gate kept)
         self.assertIs(log.guest.item_gate, first)
         log._dresser, log._dresser_at = object(), 99.0
+        log._quick_dir, log._quick_look = "another copy's", (1.0, 3.0)
         log._destroyed[STALKER] = "destroyed by Turn Undead"
         self.assertEqual(log.attach(), "Dice log attached.")
         self.assertEqual((log._dresser, log._dresser_at), (None, 0.0))
+        self.assertEqual((log._quick_dir, log._quick_look), (None, (None, 0.0)))
         self.assertIsNot(log.guest.item_gate, first)  # (the new game's own)
         self.assertIs(log.guest.item_gate.gd, log.game)
         self.assertEqual(log._destroyed, {})

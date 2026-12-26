@@ -669,7 +669,7 @@ class PolicyTests(unittest.TestCase):
         self.full()
         self.tick()
         path = os.path.join(self.dir, q.ORDER)
-        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]'):
+        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]', b"[[1e999, 1]]", b"[" * 100000):
             with open(path, "wb") as f:
                 f.write(data)
             self.assertIsNotNone(self.f5()[0])
@@ -693,6 +693,7 @@ class PolicyTests(unittest.TestCase):
             with open(path, "rb") as f:
                 self.assertEqual(f.read(), before)
             self.assertEqual([self.f5()[0], q.read_order(self.dir)[-2][0]], [slots[1], slots[0]])  # (noted late, all of them)
+            self.assertEqual((len(q.read_order(self.dir)), self.qs._to_note), (10, {}))
             with open(path, "wb") as f:
                 f.write(before)
         self.qs = q.QuickSave()  # (never read: the oldest isn't known, and a new save never told from an old one)
@@ -741,6 +742,47 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(q.next_slot(self.dir, q.QUICK_SLOTS, refused=self.qs._refused.get(self.dir, {})), 1)
         self.assertEqual(self.qs._refused.get(self.dir, {}), {})
 
+    def test_the_same_save_made_again_as_the_note_cannot_be_written(self):
+        """Its bytes are noted already, further back: it is the newest all the same."""
+        self.full()
+        self.tick()
+        for _ in q.QUICK_SLOTS:
+            self.f5()
+        path = os.path.join(self.dir, "SAVQ01.SAV")
+        with open(path, "rb") as f:
+            same = f.read()
+        with mock.patch.object(q.gff, "write_atomic", side_effect=OSError(28, "full")):
+            self.press(0)
+            self.tick()
+            self.write(1, 9000, same)
+            self.gd.hdr(q.TSR_SAVE_REQ, q.DONE)
+            self.assertIn("slot 1", self.tick()[0])
+            self.assertEqual(self.f5()[0], 2)
+
+    def test_in_an_area_test_the_order_is_known_and_not_noted(self):
+        """Also of saves that were in no note before."""
+        self.full()
+        self.tick()
+        with mock.patch("dsloader.areatest.CURRENT", object()):
+            self.assertEqual([self.f5()[0] for _ in range(7)], [1, 2, 3, 4, 5, 1, 2])
+            self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order()), 2)
+        self.assertEqual(q.read_order(self.dir), [])
+
+    def test_a_slot_that_takes_nothing_beside_one_that_cannot_be_read(self):
+        """The one that can't be read is said, not a full disk."""
+        self.full()
+        for n in (2, 3, 4, 5):
+            os.remove(os.path.join(self.dir, q.slot_file(n)))
+        order = [[1, q._saved(1, os.path.join(self.dir, "SAVQ01.SAV")).stamp[1]]]
+        read = open
+
+        def held(name, *mode, **how):
+            if str(name).endswith("SAVQ01.SAV") and mode[:1] == ("rb",):
+                raise PermissionError(13, "held open", name)
+            return read(name, *mode, **how)
+        with mock.patch("builtins.open", held), mock.patch.object(q, "_writable", return_value=False):
+            self.assertEqual(q.next_slot(self.dir, q.QUICK_SLOTS, order=order), q.UNKNOWN_AGE)
+
     def test_a_free_slot_that_fails_takes_no_good_save(self):
         """A full disk: the game can't make the new file, and would cut a good save off in its place."""
         self.full()
@@ -769,6 +811,13 @@ class PolicyTests(unittest.TestCase):
         for _ in range(8):
             self.assertEqual(self.tick(), [])
         self.assertEqual((self.asked()[0], self.f5()[0]), (0, 1))
+        self.dir = ""
+        self.gd.area = 0x2B
+        self.assertEqual([self.tick() for _ in range(3)], [[f"Quick saves and autosaves are {rest}"], [], []])  # (another game: said again)
+        self.dir = folder
+        for _ in range(8):
+            self.tick()
+        self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
 
     def test_saves_brought_and_made_wider_keep_their_places(self):
         """Their order goes with them, whatever their dates say, before the saves that are in the new folder already."""
@@ -1055,6 +1104,18 @@ class PolicyTests(unittest.TestCase):
                         if not loads:
                             self.answer(q.DONE)
                             self.tick()
+
+    def test_no_autosave_again_for_a_game_loaded_since(self):
+        """An autosave asked for and not taken as the player loads a game: it isn't made of that one."""
+        self.tick()
+        self.gd.area = 0x2A
+        while self.asked()[0] != q.REQ_SAVE:
+            self.tick()
+        self.assertEqual(self.tick(loading=True), [])
+        self.assertEqual((self.asked()[0], self.qs._asked), (0, None))
+        for _ in range(8):
+            self.tick()
+        self.assertEqual(self.asked()[0], 0)
 
     def test_no_autosave_for_a_game_loaded_under_a_banner(self):
         self.tick()
