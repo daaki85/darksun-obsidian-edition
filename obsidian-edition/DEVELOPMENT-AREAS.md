@@ -1495,6 +1495,8 @@ A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
 Wake of the Ravager), in ranges of their own. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
+A numbers file that can't be read, or is damaged, is never taken for an empty one: the start stops and says so, or
+goes on without the new maps, and gives no new numbers.
 A number is never given to
 another part. A talk or trigger taken away leaves a row that runs nothing.
 Someone moved keeps their number. Someone taken away doesn't leave an object:

@@ -16,7 +16,9 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from gamefolder import stand_in  # noqa: E402
 from dsloader import areaitems, areas, dataitems, game, gff, names, ravager, ravitems, ravtransfer as rt  # noqa: E402
 
 WOTR, SL = os.environ.get("DSUN_WOTR"), os.environ.get("DSUN_SL")
@@ -219,6 +221,7 @@ class GameTests(unittest.TestCase):
     def test_trap_user_carries_isles_items(self):
         """The trap-user party with Grey's Scale's chest, a Javelin and the Skimmer Key in place of three of its
         items: each the Loader's object of the type the layout's fits, under its own name."""
+        wake = stand_in(WOTR, os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "wake"))
         save = gff.read_gff(open(os.path.join(SAVES, "trap-user", "SAVE01.SAV"), "rb").read())
         _, moved = rt.roster(save, self.sequel)
         carried = [old for m in moved for old, _ in m.items][:3]
@@ -255,7 +258,7 @@ class GameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dos:
             self.book(dos)
             Path(dos, "SEGOBJEX.GFF").write_bytes(rt._gff_file(objects))
-            sequel, failed = rt.with_added(save, rt.load_sequel(WOTR), SL, WOTR, dos)
+            sequel, failed = rt.with_added(save, rt.load_sequel(WOTR), SL, wake, dos)
             kept = ravager.read_added(dos)
         self.assertEqual(failed, [])
         text = gff.read_gff(open(os.path.join(WOTR, "RESOURCE.GFF"), "rb").read())[("TEXT", 1000)].split(b"\n")
@@ -279,6 +282,7 @@ class GameTests(unittest.TestCase):
     def test_a_loader_that_never_started_shattered_lands(self):
         """Its dos folder has no copy of the objects yet: Moonlight and Moonscale are made for the transfer, not
         money bags (#1470), and nothing is left in that folder but the transfer's own file."""
+        wake = stand_in(WOTR, os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "wake"))
         with tempfile.TemporaryDirectory() as dos:
             made = rt.made_objects(SL, dos)
             wanted = [4630, 4631, 4632, 4633]
@@ -293,7 +297,7 @@ class GameTests(unittest.TestCase):
                     for a, b in ((0, 2), (0x0A, 0x0C), (0x12, 0x14)):
                         items[at + a:at + b] = rec[a:b]
             save[("SAVE", rt.ITEMS)] = bytes(items)
-            sequel, failed = rt.with_added(save, rt.load_sequel(WOTR), SL, WOTR, dos)
+            sequel, failed = rt.with_added(save, rt.load_sequel(WOTR), SL, wake, dos)
             _, moved = rt.roster(save, sequel)
             self.assertEqual(os.listdir(dos), [ravitems.ADDED_FILE])
         self.assertEqual(failed, [])

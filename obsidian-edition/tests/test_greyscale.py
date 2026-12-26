@@ -125,7 +125,9 @@ class GreyScaleTests(unittest.TestCase):
         from dsloader import gff, icons, ravager, ravitems, ravtransfer as rt
         sys.path.insert(0, os.path.dirname(__file__))
         from test_ravtransfer import made_save, sl_item
+        from gamefolder import stand_in
         sl_dir, wotr = os.environ["DSUN_SL"], os.environ["DSUN_WOTR"]
+        wake = stand_in(wotr, os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "wake"))
         with open(rt.game_file(sl_dir, "SEGOBJEX.GFF"), "rb") as f:
             updated = greyscale.object_chunks(gff.read_gff(f.read()), {})
         for copy in (False, True):
@@ -143,7 +145,7 @@ class GreyScaleTests(unittest.TestCase):
                     if copy:
                         with open(os.path.join(dos, icons.OBJECTS_FILE), "wb") as f:
                             f.write(rt._gff_file(updated))
-                    sequel, failed = rt.with_added(save, rt.load_sequel(wotr), sl_dir, wotr, dos)
+                    sequel, failed = rt.with_added(save, rt.load_sequel(wotr), sl_dir, wake, dos)
                     self.assertEqual(failed, [])
                     out, moved = rt.roster(save, sequel)
                 got = {old: new for m in moved for old, new in m.items
