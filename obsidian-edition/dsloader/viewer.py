@@ -2996,6 +2996,9 @@ def run(layout: Layout, connect: Callable[[], GuestMemory], game_dir: Optional[s
         connect_pid: Optional[Callable[[int], GuestMemory]] = None) -> None:
     """The Loader's window; the game in GAME_DIR, if given, is started as soon as the window is up;
     CONNECT_PID attaches to a DOSBox by its pid (the one started), CONNECT to whichever runs."""
+    if os.name == "nt":  # (the window stands still while a start makes the game's files: Windows would title it
+        import ctypes    #  "Not Responding" after five seconds, and offer to end it: PREPARING says what goes on)
+        ctypes.windll.user32.DisableProcessWindowsGhosting()
     root = tk.Tk()
     viewer = Viewer(root, layout, connect, connect_pid, opening=game_dir is not None)
     if game_dir is not None:  # (its first lines need the window drawn: a moment after it opens)
