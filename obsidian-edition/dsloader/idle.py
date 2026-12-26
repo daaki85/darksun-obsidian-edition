@@ -552,3 +552,12 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
             if figure in party and theirs and ("SCMD", script) not in made:
                 made["SCMD", script] = moving  # (the ready-made party's: objects of their own, drawn as the party is)
     return made
+
+
+def again(objects: gff.Chunks, wake: bool) -> gff.Chunks:
+    """chunks for what the maps have added to a copy (OBJECTS) gone over before, moving or held as it is; nothing for the
+    game's own file, or a copy that has none of this."""
+    moving = breathes(objects)
+    if not moving and not any(kind == "SCMD" and n >= SCRIPTS for kind, n in objects):
+        return {}
+    return chunks(objects, wake, not moving)
