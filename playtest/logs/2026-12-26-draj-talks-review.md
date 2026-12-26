@@ -6,7 +6,7 @@ Under test: branch `claude/draj-talks-review` on `claude/joined-2-22-0`. SL in D
 
 | Issue | Played | What came of it |
 |---|---|---|
-| #1769 | Pehtucl killed, the captives let out by a thief; again with the key paid for as well | Free: he dies with no purse and no word of a key (only `Old pens freed` and `Old master dead` are set). Paid: PAID |
+| #1769 | Pehtucl killed, the captives let out by a thief; again with the key paid for as well | Free: he dies with no purse and no word of a key (only `Old pens freed` and `Old master dead` are set). Paid: "Your 1,000 ceramic is still in his purse." |
 | #1770 | The serf on a second visit: a preserver with Ylakez dead, a druid with her found, and nobody of the sort | "What killed the crops?" is there each time, with the ash and the drain |
 | #1771 | A cleric and a druid back at Ylakez, who had told them who falls sick | The examination from her greeting and from "Who falls sick?"; she ends on the pyramid and doesn't tell of the doors again |
 | #1772 | Xicotencatl by night, to a fighter, before and after the hungry woman is fed | "What's the meat for?" and on to the braxat; "That woman was hungry." only once she is |
