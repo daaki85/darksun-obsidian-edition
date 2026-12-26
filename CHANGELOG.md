@@ -81,6 +81,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a thief's fast talk is colored in the dice log as other rolls are, good or bad.
 - **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
 
+**A banner when foes cut a trip short** (both games, branch `claude/waylaid-banner`, ElWardoLoco's idea)
+
+- **New**: when foes stop travel by the world map, the game's own banner, as SAVING GAME, says YOU HAVE BEEN WAYLAID! for two
+  seconds before they reach the party.
+- **Dev**: `SAVE_REQ` 8000h in both helpers shows words of the Loader's in that banner (`QuickSave.notice`).
+
 **No travel over the wall of El's Temple** (Wake of the Ravager, branch `claude/temple-grounds-travel`, from issue #1631)
 
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
