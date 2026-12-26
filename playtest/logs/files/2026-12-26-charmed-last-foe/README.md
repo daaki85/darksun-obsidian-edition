@@ -9,3 +9,4 @@ The scripts of [the log](../../2026-12-26-charmed-last-foe.md). Run from `playte
 - `emu.py`: a stopped game run on in an emulated processor from its own memory.
 
 The archer's: `cc_archer.py` and `cc_archer_rav.py` of [the freezes' log](../2026-12-23-fight-freezes/README.md).
+`foehp.py HP` and `foehp_rav.py HP`: every foe's hit points made HP (Shattered Lands; Wake).
