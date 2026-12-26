@@ -142,11 +142,12 @@ class RowChosenTests(unittest.TestCase):
     with the game's routine for a button's state stubbed (Wake of the Ravager's: test_ravquicksave)."""
 
     def pick(self, row, load):
-        image, sym = drawing.build()
+        exe, sym = drawing.build()
+        image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
         r, tsr, ds, ss = drawing.r, drawing.TSR, drawing.GAME_DS, drawing.SS
         mu = drawing.Uc(drawing.UC_ARCH_X86, drawing.UC_MODE_16)
         mu.mem_map(0, 0x110000)
-        mu.mem_write(tsr * 16, bytes(image))
+        mu.mem_write(tsr * 16, image)
         saves = (ds + 0x3BA7 - 0x4356) * 16
         for n in range(10):
             mu.mem_write(saves + n * 0x7D + 2, b"x" if n == 1 else b"\0")
