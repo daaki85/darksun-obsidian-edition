@@ -9,6 +9,7 @@ from itertools import product, zip_longest
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from .idlerounds import LONGEST, Loop, Rounds, held
+from .idlewhole import Places, places, whole
 
 Rows = List[List[Optional[int]]]
 
@@ -88,28 +89,29 @@ def head(one: Build, side: bool) -> Dict[int, Tuple[int, int]]:
     return {y: one.body[y] for y in range(one.top, one.top + round(one.height * share)) if y in one.body}
 
 
-def wider(rows: Rows) -> Rows:
+def wider(rows: List[list]) -> List[list]:
     return [[None] * MARGIN + list(row) + [None] * MARGIN for row in rows]
 
 
-def aside(rows: Rows, part: Dict[int, Tuple[int, int]], right: int, down: int = 0) -> Rows:
+def aside(rows: Rows, part: Dict[int, Tuple[int, int]], right: int, down: int = 0) -> Places:
     """ROWS, with room round them, and PART of them gone RIGHT and DOWN. Where it leaves a gap inside the figure, the dot that was
     there stays."""
-    out = wider(rows)
+    dots = places(rows)
+    out = wider(dots)
     for y, (first, last) in part.items():
         for x in range(first, last + 1):
             out[y][x + MARGIN] = None
     for y, (first, last) in part.items():
         for x in range(first, last + 1):
-            if rows[y][x] is not None:
-                out[y + down][x + MARGIN + right] = rows[y][x]
+            if dots[y][x] is not None:
+                out[y + down][x + MARGIN + right] = dots[y][x]
     for y, (first, last) in part.items():
         for x in range(first, last + 1):
             at = x + MARGIN
-            if out[y][at] is None and rows[y][x] is not None and (
+            if out[y][at] is None and dots[y][x] is not None and (
                     out[y][at - 1] is not None and out[y][at + 1] is not None
                     or 0 < y < len(out) - 1 and out[y - 1][at] is not None and out[y + 1][at] is not None):
-                out[y][at] = rows[y][x]
+                out[y][at] = dots[y][x]
     return out
 
 
@@ -179,7 +181,7 @@ def shafts(rows: Rows, one: Build) -> List[Shaft]:
     return out
 
 
-def leaning(rows: Rows, one: Build, right: int) -> Rows:
+def leaning(rows: Rows, one: Build, right: int) -> Places:
     """ROWS, with room round them, and the weight shifted: everything over the hips a dot to the RIGHT (-1: left), with what
     hangs or is held there down to its end (a hand, a shaft and the blade on it), so that it stays whole. The legs, or a robe,
     stay."""
@@ -191,16 +193,16 @@ def leaning(rows: Rows, one: Build, right: int) -> Rows:
               or shaft.off(x, y) <= BLADE and rows[y][x] in shaft.blade}
         hangs = min(y for _, y in piece) == hips and lowest < one.low - FEET
         goes |= piece if hangs or len(on) > len(piece) / 2 else on
-    out = wider([[None if (x, y) in goes else dot for x, dot in enumerate(row)] for y, row in enumerate(rows)])
+    out = wider([[None if dot and dot[:2] in goes else dot for dot in row] for row in places(rows)])
     for x, y in goes:
-        out[y][x + MARGIN + right] = rows[y][x]
+        out[y][x + MARGIN + right] = x, y, rows[y][x]
     for x, y in goes:  # (the leg behind a shaft that has gone on)
         if y >= hips and out[y][x + MARGIN] is None and out[y][x + MARGIN - right] is not None:
             out[y][x + MARGIN] = out[y][x + MARGIN - right] if (x - right, y) not in goes else None
     return out
 
 
-def poses(rows: Rows, one: Build, side: bool) -> List[Rows]:
+def poses(rows: Rows, one: Build, side: bool) -> List[Places]:
     """The new frames of one SIDE of a person: the head turned one way and the other (from the side: drawn back, and bowed), and
     the weight shifted, the way the first of them looks. A shaft that touches the head stays where it is."""
     face = head(one, side)
@@ -216,18 +218,18 @@ def poses(rows: Rows, one: Build, side: bool) -> List[Rows]:
     return [*looks, leaning(rows, one, -1 if side else 1)]
 
 
-def carrying(pose: Rows, rows: Rows, bare: Rows, right: int) -> Rows:
+def carrying(pose: Places, rows: Rows, bare: Rows, right: int) -> Places:
     """POSE, made of the BARE figure, with what the figure carries in ROWS put on whole, gone RIGHT with the body."""
     out = [list(row) for row in pose]
     for y, row in enumerate(rows):
         for x, dot in enumerate(row):
             if dot is not None and dot != bare[y][x]:
-                out[y][x + MARGIN + right] = dot
+                out[y][x + MARGIN + right] = x, y, dot
     for y, row in enumerate(rows):
         for x, dot in enumerate(row):  # (a gap in the body between the two: what was there stays)
             at = x + MARGIN
             if dot is not None and dot == bare[y][x] and out[y][at] is None and None not in (out[y][at - 1], out[y][at + 1]):
-                out[y][at] = dot
+                out[y][at] = x, y, dot
     return out
 
 
@@ -239,7 +241,7 @@ def stirring(sides: Sequence[Rows], side: int, bare: Sequence[Optional[Rows]] = 
         made = [poses(rows, one, n == side) for n, (rows, one) in enumerate(zip(bodies, builds(bodies)))]
     except ValueError:
         return [[wider(rows)] * POSES for rows in sides]
-    return [frames if rows is body else [carrying(pose, rows, body, right) for pose, right in zip(frames, (0, 0, -1 if n == side else 1))]
+    return [[whole(rows, pose if rows is body else carrying(pose, rows, body, right)) for pose, right in zip(frames, (0, 0, -1 if n == side else 1))]
             for n, (frames, rows, body) in enumerate(zip(made, sides, bodies))]
 
 

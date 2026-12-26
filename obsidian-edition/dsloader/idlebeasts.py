@@ -192,7 +192,7 @@ def hovering(bell: int, ends: Sequence[Tuple[Part, int]]) -> Callable[[Dots], Li
 HOVER = seconds((0, .8), (1, .35), (2, 1.2), (3, .35))
 FLOATER_ENDS = ((box(1, 22, 3, 24), -1), (box(5, 24, 6, 27), -1), (strokes((7, 29), (8, 29), (8, 30)), -1),
                 (box(14, 27, 16, 30), 1), (box(18, 24, 19, 27), 1), (box(19, 23, 22, 24), 1))
-FLOATER_SIDE_ENDS = ((box(0, 22, 2, 24), -1), (box(3, 24, 5, 27), -1), (strokes((4, 29), (5, 29), (5, 30)), -1),
+FLOATER_SIDE_ENDS = ((box(0, 22, 2, 24), -1), (box(3, 24, 5, 27), -1), (strokes((4, 29), (5, 29), (6, 29), (5, 30)), -1),
                      (box(11, 27, 13, 30), 1), (box(16, 24, 18, 27), 1), (box(19, 23, 21, 24), 1))
 FLOATER = own({idle.TOWARD: Side((27, 34), hovering(23, FLOATER_ENDS), HOVER),
                idle.AWAY: Side((27, 34), hovering(23, FLOATER_ENDS), HOVER),

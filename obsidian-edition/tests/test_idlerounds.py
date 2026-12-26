@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import idle, idlepeople, idlerounds
+from dsloader import idle, idlepeople, idlerounds, idlewhole
 from dsloader.idlerounds import CHANCE, LONGEST, ROOM, Rounds
 
 AT = 40
@@ -170,7 +170,7 @@ class People(unittest.TestCase):
             left = round(23.4 - .26 * y)
             rows[y][left - (y == 3):left + (2 if y else 1)] = [6] * (1 + (y > 0) + (y == 3))  # (its tip one dot, its barb the third row)
         for pose, way in ((idlepeople.leaning(rows, idlepeople.build(rows), way), way) for way in (-1, 1)):
-            self.assertEqual(self.gone(rows, pose, 6), {(way, 0)}, way)
+            self.assertEqual(self.gone(rows, idlewhole.whole(rows, pose), 6), {(way, 0)}, way)
 
     def test_a_shaft_that_touches_the_head_stays_straight_as_it_turns(self):
         rows = figure(shaft=True)
@@ -178,6 +178,16 @@ class People(unittest.TestCase):
             rows[y][14:18] = [1] * 4  # (hair as far as the shaft)
         for pose in idlepeople.stirring([rows] * 3, 1)[0][:2]:
             self.assertEqual(self.gone(rows, pose, 6), {(0, 0)})
+
+    def test_feelers_stay_on_the_head(self):
+        """Strokes a dot thick that slant away from it: they came off as it turned or bowed (#1739)."""
+        rows = figure()
+        for x, y in [(13 + n, 4 - n) for n in range(1, 5)] + [(9 - n, 5 - n) for n in range(1, 5)]:
+            rows[y][x] = 6
+        for side in (0, 1):
+            for n, pose in enumerate(idlepeople.stirring([rows] * 3, 1)[side]):
+                drawn = {(x, y) for y, row in enumerate(pose) for x, dot in enumerate(row) if dot is not None}
+                self.assertEqual((len(idlewhole.parts(drawn)), len(self.dots(pose, 6))), (1, 8), (side, n))
 
     def test_someone_without_a_head_to_find_stands_still(self):
         rows = [[1] * 4 for _ in range(6)]

@@ -1045,6 +1045,7 @@ schedules and diffs a log made or used.
 | [2026-12-26-own-idle-put.py](files/2026-12-26-own-idle-put.py) | [Creatures that move in a way of their own](2026-12-26-creature-idle-movements.md): creatures put on the map where the party stands, by the game's own command |
 | [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
 | [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |
+| [2026-12-26-idle-figures-catch.py](files/2026-12-26-idle-figures-catch.py) | [The same](2026-12-26-idle-figures.md): a picture of the window as a standing figure shows a wanted drawing |
 | [2026-12-26-idle-figures-insave.py](files/2026-12-26-idle-figures-insave.py) | [The same](2026-12-26-idle-figures.md): the figures in a saved game, their script, step and frame |
 | [2026-12-26-whole-map-drive.py](files/2026-12-26-whole-map-drive.py) | [The whole map](2026-12-26-whole-map.md): clicks the area editor's real windows with `xdotool` and writes down every message box; the other three use it |
 | [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
