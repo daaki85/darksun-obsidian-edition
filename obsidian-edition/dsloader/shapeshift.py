@@ -21,7 +21,7 @@ import random
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import beastforms, game, itemgate, journal, pickpocket, ravager, shapekits
+from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, shapekits
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
 # The answer to the button (USE_TAKEN, the sequel's SHAPE_TURN): refused; the change made; the druid's turn over with it;
@@ -48,16 +48,19 @@ class Beast(NamedTuple):
     ac: int
     move: int
     attacks: Tuple[Tuple[int, int, int, int], ...]  # (halves a round, dice, sides, bonus), the poisoned one last
+    names: Tuple[str, ...]  # (each one's, for the dice log)
     kind: int = 0  # Shattered Lands' monster kind, for its poison (the last attack's); 0 leaves the druid's
     power: int = NO_POWER  # the power the sequel's last attack casts, for the same (SHAPE_POWERS)
 
 
 # The numbers are the games' own (their monsters' sheets) but the wyvern's movement: 24, its flying speed (Daaki)
 BEASTS = {
-    "jaguar": Beast("jaguar", 6, 15, ((4, 1, 3, 0), (2, 1, 8, 0))),
-    "wyvern": Beast("wyvern", 3, 24, ((2, 2, 8, 0), (2, 1, 6, 0)), 0x1A, 179),
-    "mastyrial": Beast("mastyrial", 0, 15, ((4, 1, 10, 0), (2, 2, 6, 0), (2, 1, 6, 0)), 0x0B, 274),
-    "fire drake": Beast("fire drake", -3, 12, ((4, 1, 10, 10), (2, 3, 8, 0), (2, 4, 8, 0))),
+    "jaguar": Beast("jaguar", 6, 15, ((4, 1, 3, 0), (2, 1, 8, 0)), ("a claw", "its bite")),
+    "wyvern": Beast("wyvern", 3, 24, ((2, 2, 8, 0), (2, 1, 6, 0)), ("its bite", "its sting"), 0x1A, 179),
+    "mastyrial": Beast("mastyrial", 0, 15, ((4, 1, 10, 0), (2, 2, 6, 0), (2, 1, 6, 0)),
+                       ("a pincer", "its bite", "its sting"), 0x0B, 274),
+    "fire drake": Beast("fire drake", -3, 12, ((4, 1, 10, 10), (2, 3, 8, 0), (2, 4, 8, 0)),
+                        ("a claw", "its bite", "its tail")),
 }
 ORDER = tuple(BEASTS)  # (a row's form: its place here)
 
@@ -279,6 +282,11 @@ class Shape:
         self._write(gd, self._creature(gd, member), struct.pack("<h", now + healed))
         return f", healed {healed} HP: d6 = {d6}, {shapekits.heal_percent(kids, d6)}% of the {most - now} lost"
 
+    def attack(self, gd, member: int, place: Optional[int], effects=()) -> Optional[Tuple[str, str]]:
+        """The attack in PLACE of a changed member's: its name and dice, with its EFFECTS (GameData.natural_attack)."""
+        names = BEASTS[self.live[member]].names if member in self.live else ()
+        return gd.natural_attack(member, place, effects, dict(enumerate(names))) if names else None
+
     # the records
     def _creature(self, gd, member: int) -> int:
         lay = self.layout
@@ -293,7 +301,8 @@ class Shape:
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
         form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
         step = sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])  # (faces the same way)
-        attacks = (*beast.attacks, *((0, 0, 0, 0),) * 3)[:3]
+        less = shapekits.LIFEBINDER_DAMAGE if kits.LIFEBINDER in gd.kit_ids(member) else 0  # (the game's least is 1)
+        attacks = (*((*attack[:3], attack[3] + less) for attack in beast.attacks), *((0, 0, 0, 0),) * 3)[:3]
         out = [(thing + lay.picture, struct.pack("<H", form.picture)),
                (thing + lay.slot, b"\xff\xff"),  # (its picture loaded again)
                (thing + lay.script, struct.pack("<hB", -form.script, form.stances[step])),

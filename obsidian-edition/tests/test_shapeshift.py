@@ -212,6 +212,13 @@ class ShapeshiftTests(unittest.TestCase):
             self.assertEqual(loader.update(gd, HDR), ["The fight is over, and Taru is no longer a wyvern"])
             self.assertEqual(gd.row(sh.TIME, 4), bytes(4))
 
+    def test_lifebinder(self):
+        """A Lifebinder heals a tenth more, and each of its beast's hits does 1 less; an attack it hasn't stays none."""
+        for wake in (False, True):
+            gd, _ = self.start(wake, kids=(kits.LIFEBINDER,))
+            self.assertIn("healed 16 HP: d6 = 3, 40% of the 40 lost", self.ask()[0].log[0])
+            self.assertEqual(struct.unpack_from("9B3b", gd.guest.mem, gd.sheet_at + gd.lay.natural)[9:], (-1, -1, 0))
+
     def test_scores_wait(self):
         """Strength cast on a beast shows on the druid once it is itself again, not on the beast."""
         for wake in (False, True):
@@ -252,7 +259,7 @@ class ShapeshiftTests(unittest.TestCase):
         self.assertEqual((sh.WAKE.ac, sh.WAKE.sheet_ac, sh.WAKE.natural, sh.WAKE.kind), (0x12, 0x21, 0x25, 0x0E))
         self.assertEqual((sh.WAKE.creature_scores, sh.WAKE.scores), (0x19, 0x15))
         self.assertEqual({p.offset for p in ravager.PATCHES if p.name.startswith("shape_")},
-                         {0x5B0AD, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7})
+                         {0x5B0AD, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7, 0x652A4})
 
 
 class IconTests(unittest.TestCase):

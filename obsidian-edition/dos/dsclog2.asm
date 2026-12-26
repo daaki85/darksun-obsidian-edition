@@ -6956,7 +6956,7 @@ site_table:
         dw shape_item                        ; 135 SITE_SHAPE_ITEM (999B4h: an item's own use, its power tested)
         dw shape_put                         ; 136 SITE_SHAPE_PUT (77647h: an item put on the inventory, its owner's life tested)
         dw shape_poison                      ; 137 SITE_SHAPE_POISON (873A7h: the power a natural attack casts on a hit)
-        dw site_none                        ; 138 (another's)
+        dw shape_kreen                       ; 138 SITE_SHAPE_KREEN (652A4h: whether the one who hit is a thri-kreen)
         dw site_none                        ; 139 (another's)
         dw ns_cmp                           ; 140 SITE_NS_CMP (a spell's compare with a range's end: a new spell a wizard's)
         dw ns_know                          ; 141 SITE_NS_KNOW (62625h: "does member know spell": a new one's sheet bit)
@@ -32565,20 +32565,27 @@ shape_item:                             ; "cmp word es:[bx+10h],0" (5 bytes)
         jc shape_none
         cmp word [es:bx + 0x10], 0
         jmp ns_flags_iret
+shape_kreen:                            ; "cmp byte es:[bx+12h],8" (5 bytes; [BP+8] the one who hit)
+        pushad
+        push es
+        mov di, sp
+        mov dl, [es:bx + 0x12]
+        mov ax, [bp + 8]
+        jmp shape_kreen_of
 ; SHAPE_POISON: "mov si,ax / cmp si,11Fh" (6 bytes) as a natural attack hits: AX the power its attacker's kind casts, SI
-; it from here on (FFFFh none); [BP+6] the attacker, [BP+0Ch] the attack of its set, [BP+10h] the last one. A beast's last
+; it from here on (FFFFh none); [BP+8] the attacker, [BP+0Ch] the attack of its set, [BP+10h] the last one (bytes). A beast's last
 ; attack casts its own (SHAPE_POWERS), the others nothing.
 shape_poison:
         mov si, ax
         push ax
-        mov ax, [bp + 6]
+        mov ax, [bp + 8]
         call shape_is
         jnc .cmp
         mov si, ax
         shl si, 1
         mov si, [cs:si + shape_powers]
-        mov ax, [bp + 0x0C]
-        cmp ax, [bp + 0x10]
+        mov al, [bp + 0x0C]
+        cmp al, [bp + 0x10]
         je .cmp
         mov si, 0xFFFF
 .cmp:   pop ax

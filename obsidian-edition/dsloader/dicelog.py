@@ -1101,7 +1101,8 @@ class DiceLog:
                                         self.guest.read(self.tsr_hdr + TSR_USE_WHO, 2))
             it = ring.Items(self.game)
             kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
-            if spellarrows.ARROWS_BY <= item < 0xFFFF and not self._fighting():
+            if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY or \
+                    spellarrows.ARROWS_BY <= item < 0xFFFF and not self._fighting():
                 # (the gate held, DOSBox paused, before anything is moved: then DSCLOG's answer
                 # looked at again. One it gave up waiting for (PICK_WAIT, the game gone its own
                 # way) is dropped, nothing moved and no pocket marked tried)
@@ -4325,12 +4326,13 @@ class DiceLog:
         weapon = g.weapon(item, item_type)
         # a party thri-kreen with nothing in hand: a claw or its bite, by the set of natural attacks
         # the melee routine is on (its [BP-22h])
-        natural = g.natural_attack(attacker, e.parent_local(game.SETUP_NATURAL_LOCAL),
-                                   [x.id for x in g.effects() if x.owner == attacker_combatant]) \
-            if not weapon and item == -1 and mode is not None and mode <= 1 else None
-        self._last_natural = (attacker, natural[0]) if natural else None
+        natural = None
+        if not weapon and item == -1 and mode is not None and mode <= 1:
+            asked = attacker, e.parent_local(game.SETUP_NATURAL_LOCAL), [x.id for x in g.effects() if x.owner == attacker_combatant]
+            natural = self._shape.attack(g, *asked) if attacker in self._shape.live else g.natural_attack(*asked)
+        self._last_natural = (attacker, natural[0].split()[-1]) if natural else None
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
-            f" with {'its' if natural[0] == 'bite' else 'a'} {natural[0]} ({natural[1]})" if natural else ""
+            f" with {natural[0]} ({natural[1]})" if natural else ""
         target = g.combatant_name(target_combatant)
         # the attack's own arguments: [BP+1Eh] a backstab, [BP+20h] from behind (a missile only as a
         # hidden archer's shot, DSCLOG's MISSILE_REAR: unseen)

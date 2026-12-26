@@ -307,7 +307,7 @@ TRIP_SITE = NS_IMAGE + 160  # (the party's way to another area: its hours, DSCLO
 LIST_CARD_SITE = NS_IMAGE + 161  # (the ADD list's card of the chosen character, addlist.py: DSCLOG's LIST_CARD)
 DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
-SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
+SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
@@ -877,7 +877,8 @@ PATCHES = (
     Patch("kreen_bite_race", 0x7A6BA, bytes.fromhex("c45ef226837f1600751c8b46f86bc047c41e611603d8268a47189889"
                                                      "46fc3d08007403"),
           bytes.fromhex("c45ef226837f16009c8b46f86bc047c41e611601c3268a47188846fc9d75073c087403")),
-    Patch("kreen_bite_test", 0x7A7A5, bytes((0x83,)), bytes((0x80,))),
+    # (SHAPE_KREEN's test of the byte: a druid in a beast's shape bites as the beast, shapeshift.py)
+    Patch("kreen_bite_test", 0x7A7A5, bytes.fromhex("837efc08"), _site(SHAPE_KREEN_SITE, 4)),
     # ... a spell's area laid out piece by piece (7586Ah: Grease, Web, the clouds and fogs, Entangle, the walls,
     # Insect Plague, Quicksand and the like) skips a square that bars the way, but meant to let one through
     # when what bars it is a figure: its test asked whether the walk map's figure bit (20h, 1983Bh's answer)

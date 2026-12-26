@@ -3806,6 +3806,14 @@ shape_say:                              ; SHAPE_IS, and the refusals' words set
         jmp shape_is
 shape_who dw 0
 
+; SHAPE_KREEN: the test that the one who hit is a thri-kreen, whose bite paralyses: not as a beast. ZF set if it is.
+shape_kreen_of:                         ; combatant AX the one who hit, its race in DL
+        call shape_is
+        jnc .race
+        mov dl, 0
+.race:  cmp dl, 8
+        jmp ns_flags_iret
+
 ; SHAPE_DISARM: each spell weapon of member [SHAPE_WHO] ended, by the game's own routine, which takes the weapon off the
 ; member's list: a beast's list is empty, and the weapon would stay for good. DS the game's; AX-DX and SI lost.
 shape_disarm:

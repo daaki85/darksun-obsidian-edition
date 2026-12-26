@@ -16775,6 +16775,7 @@ TRIP_SITE    equ NS_IMAGE + 160  ; 69588h: the party's way to another area, the 
 LIST_CARD_SITE equ NS_IMAGE + 161 ; 53BA3h, 53D33h, 53EBCh, 545D7h: the ADD list, its card (LIST_CARD)
 SHAPE_HIT_SITE equ NS_IMAGE + 162 ; 892F3h, 55BD0h: whether a member was hit this round, so can't cast (SHAPESHIFT)
 SHAPE_ITEM_SITE equ NS_IMAGE + 163 ; 8B689h: an item's own use, its power tested (SHAPESHIFT)
+SHAPE_KREEN_SITE equ NS_IMAGE + 165 ; 7A7A5h: whether the one who hit is a thri-kreen, whose bite paralyses (SHAPESHIFT)
 SHAPE_PUT_SITE equ NS_IMAGE + 164 ; 6EF7Eh: an item put somewhere on the inventory, its owner's life tested (SHAPESHIFT)
 DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
 CAST_LIST_SITE equ NS_IMAGE + 156 ; six places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
@@ -20697,6 +20698,7 @@ site_tab:
         site SHAPE_HIT_SITE, shape_hit
         site SHAPE_ITEM_SITE, shape_item
         site SHAPE_PUT_SITE, shape_put
+        site SHAPE_KREEN_SITE, shape_kreen
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -22525,6 +22527,13 @@ END_TURN_OFF equ 0x009D
 %endmacro
 shape_blades db 70, 71, 72, 0           ; (effects: Flame Blade, Spiritual Hammer, Shillelagh)
         SHARED_shape_sites USE_WHO_SEG, 0x25B, 0x4979, 0xAF, 0x10
+shape_kreen:                            ; "cmp byte [bp-4],8" (4 bytes; DI the one who hit)
+        pushad
+        push es
+        mov dl, [bp - 4]
+        mov ax, di
+        mov di, sp
+        jmp shape_kreen_of
 shape_item:                             ; "cbw / or ax,ax" (3 bytes)
         cbw
         pushad
