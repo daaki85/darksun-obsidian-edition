@@ -7037,7 +7037,7 @@ site_table:
         dw aoo_round_s                      ; 213 SITE_AOO_ROUND (5BAE0h: a creature's turn's start, its blows)
         dw poison_hit                       ; 214 SITE_POISON_HIT (5D20Dh: a weapon hit's "does it cast": a Poisoner's poison)
         dw arrow_plus                       ; 215 SITE_ARROW_PLUS (5D456h: the ammunition's plus kept: a Spellarcher's spell arrows')
-        dw page_open_s                      ; 216 SITE_PAGE_OPEN (7D691h: the save or load window drawn as it opens: its page's label)
+        dw page_open_s                      ; 216 SITE_PAGE_OPEN (7D691h: the save or load window drawn as it opens: its page's label; 7E0F8h: a row shown as chosen: LOAD's state)
         dw ammo_cap                         ; 217 SITE_AMMO_CAP (5D031h: a shot's attacks cut to the arrows left: the round's kept)
         dw ammo_turn                        ; 218 SITE_AMMO_TURN (5D32Ch: the attacks spent: a party member's turn kept with shots due)
         dw ammo_okay                        ; 219 SITE_AMMO_OKAY (5CA92h, 5CAF7h, 5CB64h: the attack command's target Okay: fallen for it)
@@ -29010,7 +29010,16 @@ page_key:
 ; PAGE_OPEN (site 216, "save_page_open"): "add sp,4" (7D691h, 3 bytes) after the window's opening routine
 ; draws it (the far call before it is fixed up as the overlay loads, so no site there): the page buttons'
 ; states (PAGE_BUTTONS), then the routine's own "add sp,4" done under the way back. AX to DI, ES kept.
+;
+; LOAD_PICK (the same site at 7E0F8h, "load_pick": "mov si,[bp+6]" where the window's routine shows a row as
+; chosen, by a click, Up or Down): LOAD in use or not for that row too. Until 2.22.0 it was set only as the
+; window opened or its page changed, so with the first row empty LOAD stayed out of use on a row with a save.
 page_open:
+        push bp
+        mov bp, sp
+        test byte [bp + 2], 8           ; (the way back: 7D694h or 7E0FBh, the overlay's segment on a 16-byte edge)
+        pop bp
+        jnz .pick
         inc word [cs:pg_opens]
         pushad
         push es
@@ -29024,6 +29033,14 @@ page_open:
         push word [cs:pg_far + 2]
         push word [cs:pg_far]
         push word [cs:pg_near]
+        iret
+.pick:  mov si, [bp + 6]                ; (the game's own: the row, PG_LIST's already)
+        sti
+        pushad
+        push es
+        call load_button
+        pop es
+        popad
         iret
 
 ; PG_PAGE: page BL's letter put in the names (QS_PAGE), and the folder searched again (PG_SCAN).
@@ -29113,9 +29130,21 @@ page_buttons:
         inc si
         cmp si, PAGE_COUNT
         jb .button
+        call load_button
+        call pg_es_window
+        push dword [es:0]
+        mov ax, ds
+        add ax, PG_WIN_SEG
+        mov [cs:pg_far + 2], ax
+        mov word [cs:pg_far], PG_WIN_OFF
+        call far [cs:pg_far]
+        add sp, 4
+.ret:   ret
+
+load_button:                            ; (PAGE_BUTTONS' and LOAD_PICK's: LOAD, by the row chosen; changes all but DS, BP)
         call pg_es_window
         cmp byte [es:4], 0
-        je .win
+        je .ret
         call pg_es_list
         mov di, [es:0]
         add di, [es:2]
@@ -29125,14 +29154,6 @@ page_buttons:
         push cx
         mov ax, PG_LOAD_ID
         call pg_button_id
-.win:   call pg_es_window
-        push dword [es:0]
-        mov ax, ds
-        add ax, PG_WIN_SEG
-        mov [cs:pg_far + 2], ax
-        mov word [cs:pg_far], PG_WIN_OFF
-        call far [cs:pg_far]
-        add sp, 4
 .ret:   ret
 
 ; PAGE_NOW_T: PAGE_NOW, the tail's (BL the page shown, by PAGE_LETTERS_T).

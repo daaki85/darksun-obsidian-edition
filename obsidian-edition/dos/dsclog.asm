@@ -2280,6 +2280,7 @@ KEY_PGUP   equ 0x4900
 KEY_PGDN   equ 0x5100
 ROW_ID     equ 0x80B            ; the rows' buttons: 80Bh on
 LOAD_ID    equ 0x809            ; LOAD (in the save window, SAVE)
+LOAD_SITE  equ NS_IMAGE + 167   ; 74ED1h: a row of the save/load window shown as chosen (LOAD_PICK)
 probe_save_page:
         push bp
         mov bp, sp              ; BP+2 the way back, BP+4 its segment
@@ -2472,7 +2473,7 @@ sp_zero   db 0                  ; 1: a click (the routine to return 0)
 
 ; SAVE_LABEL: (PROBE_WIN; EAX the window drawn, DS the game's) on the save/load window, the
 ; button of the page shown (PAGE 1 to PAGE 4 and QUICK, savepages.py) out of use: so it shows which; and in
-; the load window, LOAD out of use while the row chosen has no save (an empty page's).
+; the load window, LOAD out of use while the row chosen has no save (an empty page's): LOAD_BUTTON's.
 save_label:
         pushad
         push es
@@ -2499,8 +2500,29 @@ save_label:
         inc si
         cmp si, PAGES
         jb .button
+        call load_button
+        mov byte [cs:sl_busy], 0
+.out:   pop es
+        popad
+        ret
+
+; LOAD_PICK (LOAD_SITE, 74ED1h: "mov si,[bp+6]" where the window's routine shows a row as chosen, by a click,
+; Up or Down): LOAD in use or not for that row too. Until 2.22.0 it was set only as the window was drawn, so
+; with the first row empty LOAD stayed out of use on a row with a save.
+load_pick:
+        mov si, [bp + 6]        ; (the game's own: the row, SAVE_CHOSEN already)
+        sti
+        pushad
+        push es
+        call sp_es
+        call load_button
+        pop es
+        popad
+        iret
+
+load_button:                    ; (ES the window's data; changes AX to DX)
         cmp word [es:SAVE_LOADING], 0
-        je .done
+        je .ret
         imul bx, [es:SAVE_CHOSEN], SAVE_SIZE
         xor cx, cx
         cmp byte [es:bx + 2], 0
@@ -2509,10 +2531,7 @@ save_label:
 .load:  push cx
         mov ax, LOAD_ID
         call sp_button_id
-.done:  mov byte [cs:sl_busy], 0
-.out:   pop es
-        popad
-        ret
+.ret:   ret
 
 sl_busy    db 0
 sl_page    db 0
@@ -20727,6 +20746,7 @@ site_tab:
         site SHAPE_PUT_SITE, shape_put
         site SHAPE_KREEN_SITE, shape_kreen
         site SHAPE_BLAST_SITE, shape_blast
+        site LOAD_SITE, load_pick
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
