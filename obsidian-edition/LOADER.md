@@ -224,7 +224,7 @@ The game's save files have numbers, not names: only its own list says which file
 while the Loader's window is open, the Loader keeps **one copy of each manual save slot** (the mod's save window has [four pages of
 ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
 When you save over a slot, the new copy replaces that slot's old one: the folder is not an archive of
-every save. If you delete a save file, its named copy stays until that slot is saved again. The QUICK page's quick saves and autosaves are not copied ([saving and
+every save. With two copies of a game, or a backup of it put back, the copy of the other or later save is kept, as `Replaced - ...`. If you delete a save file, its named copy stays until that slot is saved again. The QUICK page's quick saves and autosaves are not copied ([saving and
 loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
 the `.bat` files that run it without the Loader's window. Wake of the Ravager's copies go into a
 folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).

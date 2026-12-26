@@ -182,6 +182,17 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
   damaged picture can't ask for gigabytes of memory.
 - **Fixed**: on Windows, Wake of the Ravager in a folder that can't be written left the Loader hanging without a word. It says
   what is wrong now (`files.temporary_beside`, for settings.json and the memory search too).
+- **Fixed**: an area test's ordinary end puts the saves back as carefully as a later start does: only in the folders it
+  marked as the test began, `cloud_saves` by its own mark (#1724, #1725). What the test saved moves to `made-in-test`.
+- **Fixed**: a slot that is a link is written only where it led before the test, with that folder locked too (#1726).
+- **Fixed**: an area test starts only once the saves are copied to the disk. With no room for them it played on without.
+- **Fixed**: saves an area test kept before the folders had marks (in no release) are laid out by name for the player instead
+  of being put back: nothing tells whose the folder's saves are now (#1727).
+- **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
+- **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
+  don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
+- **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
+- **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
 
 **With two copies of a game, the one being played is used** (both games, #1659, branch `claude/running-game-folder`)

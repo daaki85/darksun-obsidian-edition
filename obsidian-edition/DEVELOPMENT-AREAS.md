@@ -1692,18 +1692,11 @@ hour and puts a box trigger that runs the script on the eight squares round
 the leader, once for each load (a clock that goes back). Only the leader's
 own step sets off such a box (its byte +0Ah is 0), and any member can lead,
 so they stand round `leader_square()` and follow it. The records'
-addresses are `playtest/startat.py`'s. The saves are read as the game starts
-and put back, with their dates, when it closes. A copy is on the disk
-meanwhile (`area-test-saves`), for a Loader that ends before its test:
-`areatest.recover` puts it back at the Loader's next start. It writes and takes away save files
-alone, in folders that hold a game (`DSUN.EXE`), their `cloud_saves` and the saves' own folders
-(`ownsaves.NAMES`), whatever the list says. A game moved since is found where the Loader finds it
-now, if the test's mark is in it (`areatest.MARK`, a file put in the game's folder while its saves
-wait, which goes where the folder goes); otherwise the copy waits. A save that is the same proves
-nothing: two copies of a game can share one (#1696). The mark is asked for where the game was, too:
-another copy may stand there now (#1703). Then the saves are laid out by name in `from-before`, for
-a player who has installed the game again. Each kept save is checked against its sum first. The locks
-it takes are those of the folders it writes in, wherever this start keeps its own saves (#1694).
+addresses are `playtest/startat.py`'s. The saves are copied to `area-test-saves` just before the game's
+program starts, or the test doesn't start, and put back with their dates when it closes, or at the
+Loader's next start if the test was cut short (`areatest.recover`). What the test left in the slots
+goes to `made-in-test` there. Which folders it may write in, and what it does with a game moved,
+replaced or in use since, is in [whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

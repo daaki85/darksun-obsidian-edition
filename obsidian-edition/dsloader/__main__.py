@@ -471,9 +471,7 @@ def cmd_play(args) -> Optional[int]:
             return
         test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
-        dosbox, problem = launch.launch(game_dir, "Play " + title)
-        if test:
-            test.keep_saves(game_dir)
+        dosbox, problem = launch.launch(game_dir, "Play " + title, **({"go_on": lambda: _saves_kept(test, game_dir)} if test else {}))
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
@@ -569,8 +567,9 @@ def cmd_play(args) -> Optional[int]:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
-        if test:  # (before any message box, which waits for a click)
-            test.restore_saves()
+        left = test and test.restore_saves()  # (before any message box, which waits for a click)
+        if left:
+            tell(left)
         if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
             # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
             other = launch.other_game_dir(game_dir)
@@ -611,9 +610,19 @@ def cmd_play(args) -> Optional[int]:
         note(traceback.format_exc())
         return 1
     finally:
-        if areatest.CURRENT:
-            areatest.CURRENT.restore_saves()
+        left = areatest.CURRENT and areatest.CURRENT.restore_saves()
+        if left:
+            note(left)  # (the Loader's window and the next start say it too)
         launch.release_game()  # (the game closed: another Loader may have it now)
+
+
+def _saves_kept(test, game_dir: str) -> bool:
+    """An area test's saves kept as the game is about to start (launch's GO_ON), or no test."""
+    from . import launch
+    try:
+        return test.keep_saves(game_dir)
+    except (OSError, ValueError) as e:
+        raise launch.LaunchError(f"The test isn't started: your saves couldn't be kept safe first ({e}).") from None
 
 
 def cmd_transfer(args) -> int:

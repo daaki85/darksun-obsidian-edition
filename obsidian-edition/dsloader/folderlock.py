@@ -3,16 +3,18 @@
 launch.GAME_LOCK is the mod folder's own: an old version's folder and a new one's side by side, as an update
 leaves them, each had its own and could run one game together, changing the same saves and roster under each
 other. This second lock, NAME, is in the folder the game's saves are in (the game's own, or the one Dark Sun
-Recompiled was given for them: ownsaves), so every Loader that uses those saves meets it.
+Recompiled was given for them: ownsaves), so every Loader that uses those saves meets it. Where a save is a link,
+or the folder is, the one it really is in has the lock too (places): it may be another game's. cloud_saves has one of its own.
 
 It is the operating system's lock on the file, as GAME_LOCK is, so it goes with the Loader that held it, however
 that ended. The file says who holds it and which game runs, with the time each began: a number the system has
-since given to another program is never taken for them. A file left behind is therefore no lock, a folder that
-can't be written has none, and neither keeps the player from the game. A Loader from before 2.22.0 doesn't know
-this file, and nor does the game's own shortcut.
+since given to another program is never taken for them. A file left behind is therefore no lock, and keeps nobody
+from the game. A folder where nothing can be changed has none; one where the saves can be, and no lock made, is
+refused (launch.take_lock). A Loader from before 2.22.0 doesn't know this file, and nor does the game's own shortcut.
 """
 
 import contextlib
+import errno
 import json
 import os
 import subprocess
@@ -24,6 +26,7 @@ from .process import process_running
 
 NAME = "obsidian-edition.lock"
 _HELD: Dict[str, dict] = {}  # {the lock file's path: {"fd", "what", "game": what note() was told, or None}}
+PLAYED: Dict[str, List[str]] = {}  # {the game's folder of the start that holds them: the folders of its saves}
 
 
 def path_for(game_dir: str) -> str:
@@ -32,6 +35,26 @@ def path_for(game_dir: str) -> str:
 
 def _lock_in(folder: str) -> str:
     return os.path.join(os.path.realpath(folder), NAME)
+
+
+def places(folders: Iterable[str]) -> List[str]:
+    """The lock files that guard the saves in FOLDERS: each folder's, and that of the folder a linked save is
+    really in (a slot kept in a synced folder, or led into another game's: #1726)."""
+    from . import ravager
+    out: List[str] = []
+    for folder in folders:
+        out.append(os.path.realpath(folder))
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            continue  # (a folder of the saves' own, not made yet)
+        for name in names:
+            path = os.path.join(folder, name)
+            if (ownsaves.is_save(name) or name.upper() in ravager.SHEET_FILES) and os.path.islink(path):
+                real = os.path.dirname(os.path.realpath(path))
+                if os.path.isdir(real):
+                    out.append(real)
+    return [os.path.join(folder, NAME) for folder in dict.fromkeys(out)]
 
 
 def _began(pid: int) -> str:
@@ -126,12 +149,12 @@ def _drop(path: str) -> None:
 
 
 def hold(game_dir: str, what: str, game_folder_too: bool = False) -> None:
-    """The lock of the game in GAME_DIR taken for WHAT, before a start, and its own folder's besides
-    (GAME_FOLDER_TOO). GameBusy if another Loader has one, or the game one started still runs."""
-    paths = [path_for(game_dir)]
-    if game_folder_too and _lock_in(game_dir) not in paths:
-        paths.append(_lock_in(game_dir))
+    """The locks of the game in GAME_DIR's saves taken for WHAT, before a start: the folder of their own, or the
+    game's, or both (GAME_FOLDER_TOO). GameBusy if another Loader has one, or the game one started still runs."""
+    folders = ownsaves.played(game_dir, game_folder_too)
+    paths = places(folders)
     release(but=paths)
+    PLAYED[game_dir] = folders
     for path in paths:
         if path not in _HELD:
             with contextlib.suppress(OSError):  # (a folder of the saves' own is made by the start anyway)
@@ -153,33 +176,40 @@ def note(pid: int, program: str) -> None:
 
 def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
     """Before a Loader follows the running game PID, which one from another folder may have started in one of
-    GAME_DIRS: that folder's lock taken over if its Loader has closed, GameBusy if it still follows the game."""
-    paths = [path_for(folder) for folder in game_dirs if folder]
-    if any(path in _HELD for path in paths):  # (this Loader's own game)
+    GAME_DIRS: that game's locks taken over if its Loader has closed, GameBusy if it still follows the game."""
+    folders = [folder for folder in game_dirs if folder]
+    if any(path_for(folder) in _HELD for folder in folders):  # (this Loader's own game)
         return
-    for path in paths:
-        if not os.path.lexists(path):
-            continue
-        said = _read(path)
-        if _runs(said.get("game")):
-            if said["game"]["pid"] == pid:
-                _take(path, what)
-                return
-        elif (not said or _runs(said.get("loader"))) and _take(path, what):
-            _drop(path)  # (it can't be read, or names no game yet: held by nobody, or GameBusy)
+    for folder in folders:
+        theirs = False
+        for path in places(ownsaves.played(folder, True)):
+            if not os.path.lexists(path):
+                continue
+            said = _read(path)
+            if _runs(said.get("game")):
+                if said["game"]["pid"] == pid:
+                    _take(path, what)
+                    theirs = True
+            elif (not said or _runs(said.get("loader"))) and _take(path, what):
+                _drop(path)  # (it can't be read, or names no game yet: held by nobody, or GameBusy)
+        if theirs:
+            return
 
 
 @contextlib.contextmanager
-def held(folders: Iterable[str], what: str):
-    """The locks in FOLDERS, those of the saves themselves, for as long as these are being changed, with no game
-    running on them. GameBusy otherwise. Those this process holds already stay held. (Never path_for's: where this
-    start's saves go says nothing of who is playing from FOLDERS now, #1694.)"""
+def held(folders: Iterable[str], what: str, own_game: bool = False):
+    """The locks of the saves in FOLDERS (places) for as long as these are being changed. GameBusy if another
+    Loader has one, or a game runs on them (OWN_GAME: but for this Loader's own, whose player asked for the
+    change), PermissionError where none can be had. Those this process holds already stay held. (Never path_for's:
+    where this start's saves go says nothing of who is playing from FOLDERS now, #1694.)"""
     mine: List[str] = []
     try:
-        for path in dict.fromkeys(map(_lock_in, folders)):
-            if path not in _HELD and _take(path, what):
+        for path in places(folders):
+            if path not in _HELD:
+                if not _take(path, what):
+                    raise PermissionError(errno.EACCES, "Nothing can be changed there", os.path.dirname(path))
                 mine.append(path)
-            if path in _HELD and _runs(_HELD[path]["game"]):
+            if _runs(_HELD[path]["game"]) and not (own_game and path not in mine):
                 raise _running(path, _HELD[path]["game"])
         yield
     finally:
@@ -187,6 +217,19 @@ def held(folders: Iterable[str], what: str):
             _drop(path)
 
 
+@contextlib.contextmanager
+def asked(folder: str, what: str):
+    """held for a change of the saves in FOLDER the player asked for, this Loader's own game running or not. An
+    OSError, as from the change itself, where another has them."""
+    from . import launch
+    try:
+        with held([folder], what, own_game=True):
+            yield
+    except launch.GameBusy as e:
+        raise OSError(str(e)) from None
+
+
 def release(but: Iterable[str] = ()) -> None:
+    PLAYED.clear()
     for path in [p for p in _HELD if p not in but]:
         _drop(path)
