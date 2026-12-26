@@ -922,6 +922,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   `ravload.sh`, which puts a slot 1 back. Then a click on row 2, Down and Up from it, and an empty page (PAGE 2), each with a look at LOAD.
 - **Walk first, then change, in one turn**: the arrow keys walk whose turn it is, 16 pixels a press. The thing's feet (+0Ah and +0Ch, words) less its foot
   point (+7 a byte, +8 a word) are its place (+3, +5): that must hold before a change, as a beast, after it and after the next step.
+  Two traps: a step into a foe's square is an attack, which ends the turn after a few, so look where everyone stands first; and a key pressed while a
+  blow is shown (an attack of opportunity at the walk) is lost, so wait three seconds before `U`.
 - **The party's outfits are drawn only if the Loader finds both games**: put `game_dir` (Shattered Lands) and `wotr_dir` in the checkout's
   `obsidian-edition/settings.json`. Without them `ravdice.py` runs on and says nothing, and the figures keep the copy's plain pictures.
 - **A save made without the mod's figures**: load with `RAV_SKIP=class_outfits`, walk a step and save (Escape, then `ravclick.py` 210,49, 145,105, a row, 252,47). To
