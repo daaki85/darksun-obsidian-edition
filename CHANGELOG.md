@@ -221,6 +221,14 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
   save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
   (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
+- **Fixed**: a lock file that can't be read for a moment is no longer taken for one with no game (#1764); a save that is one
+  file with another game's or a kept copy (a hard link) gets a file of its own before the game runs (#1765); the lock is
+  taken anew where the mod's folder was replaced (#1766); a file of the player's under the lock's name is never emptied
+  (#1767).
+- **Fixed**: which folders need a lock is asked again just before the game runs; a game started through a script, such as
+  Flatpak's DOSBox-X, counts as running after its Loader closed; one failed lock is no longer taken for a drive without locks;
+  a lock file deleted while the game runs is made anew; a stopped start, or a game folder copied with hard links, no
+  longer locks the player out.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.

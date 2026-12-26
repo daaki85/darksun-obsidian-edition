@@ -1099,26 +1099,62 @@ another doesn't count as a copy.
 
 Both locks, `game.lock` in the Loader's folder and `obsidian-edition.lock` beside the saves, are taken,
 written and let go by the same code (`launch.take_lock`, `write_lock`, `unsure_lock`, `drop_lock`).
-`tests/test_lock_promise.py` has a test for each line.
+`tests/test_lock_promise.py` has a test for each line; `tests/test_lock_attacks.py` has the states of a
+player's folders that once got around them.
 
 1. **While a Loader holds a lock, or a game one started runs, no other Loader gets it.** The first
    part is the system's lock on the open file. The second is what the file says, as the game outlives
-   its Loader's lock.
-2. **A game never runs unrecorded** (#1751). The file has its full size (`RECORD`) from the moment it is
-   taken, so naming the game needs no more room on the disk; one that can't be written refuses the start.
-   Just before the program runs (`launch._may_run`), its first byte becomes `?` (`UNSURE`). Once the game
-   is named, that byte is put right, last of all. If the disk fails or the Loader is killed in between, the
+   its Loader's lock. The words are read through the held file; where they can't be read, the start is
+   refused and they stay (#1764, `launch.lock_text`). The game is known by its number and by when it
+   began (`folderlock.same_process`), not by its program's name: a script may have started it.
+2. **A game the Loader starts never runs unrecorded** (#1751). The file has its full size (`RECORD`) from the
+   moment it is taken, so naming the game needs no more room on the disk; one that can't be written refuses
+   the start. Just before the program runs (`launch._may_run`), its first byte becomes `?` (`UNSURE`). Once the
+   game is named, that byte is put right, last of all. If the disk fails or the Loader is killed in between, the
    mark stays. A marked file is taken by nobody, and the player is told what to do.
-3. **Nothing is written in a file that isn't the Loader's** (#1756). It must be blank, or begin as the
-   Loader's own does (`{`, or a digit in `game.lock`), and have no second name (a hard link). That
-   is looked at before its permissions or its words are changed.
+   This rests on the mark: `note_game` and `folderlock.note` alone, on a disk that takes nothing more, leave the
+   old words. So only `launch._run` starts a game, and it marks first. A game that couldn't be named is tried
+   once more as the lock is let go. Before the mark, and where no game runs, the words are written in one
+   piece without it, so a Loader stopped there keeps nobody out.
+3. **Nothing is written in a file that isn't the Loader's** (#1756, #1767). It must be blank, or all of it be
+   what a Loader writes (`launch._ours`, `folderlock._ours`: every line, every word of the JSON and its kind).
+   That is looked at before its permissions or its words are changed; one that can't be read is left as it is.
+   One with a second name (a game's folder copied with hard links) isn't written in either: a new file takes its
+   place under this name, and the other name keeps the old one.
 4. **Letting go touches the open file only** (#1758). It is emptied, never deleted: at its path there may be
    another folder's by now. So an empty lock file stays in the folder, and does nothing.
-5. **A lock is on the folder that is there now.** Before one already held is counted on, the Loader looks
-   whether the path still leads to its file (`launch.still_there`), and if not takes the new folder's.
-6. **In doubt, the saves can be changed** (#1752). Only a plain refusal from the system, for the folder and for
-   each save in it, tried for writing alone, says that they can't (`launch._can_change`). A folder that
-   can't be listed is refused.
+5. **A lock is on the folder that is there now.** Before one already held is counted on, by a new start
+   (`hold_game`, #1766, and `folderlock.hold`) or a change of a save (`folderlock.held`), the Loader looks
+   whether the path still leads to its file (`launch.still_there`). If not, it takes the new folder's, with its own
+   game that still runs. Just before the game's program runs, everything is asked again (`folderlock.ready`): which
+   folders have saves, where linked ones lead, and that each lock is held and still there. If anything changed since
+   the start began, nothing runs. While the game runs, the locks are looked at every two seconds
+   (`launch.keep_locks`): a file that was deleted, or whose folder was replaced, is made anew.
+6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the
+   system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
+   (`launch._can_change`). A folder that can't be listed is refused. "Not there" counts only where the system says so
+   twice (`look.py`); any other failure stops the start. That a drive can't lock files at all is believed after ten
+   tries (`launch._locked`), and the files' words then say who runs.
+7. **A game writes in no save that has a second name** (#1765). A lock guards a folder, and a hard link is the same
+   file in another one. The game writes in a save where it is, so another game's save or a kept copy changed with
+   it. Once the locks are held, and again just before the program runs, each such save is made a file of its own,
+   with its bytes and its date; the other name keeps the old file (`folderlock._part_saves`). Where that can't be
+   done, there is no start. The Loader's own changes put a new file in a save's place (`gff.write_save`), which
+   parts it too.
+
+What the rules above don't cover, the locks don't either. What else no lock file can do, and why:
+
+- **A change in the instant between the last look and the program's first step.** The system has no way to do
+  both as one. The same goes for a folder replaced while the game runs: another Loader could start in the up
+  to two seconds before the file is made anew. That one's start is told to the player; it can't be taken back.
+- **A save joined to another one by some program while the game runs.** The game would have to part them itself.
+- **A program given as DOSBox-X that starts the game and ends at once.** The Loader knows the program it
+  started, not what that one started. One that waits for the game, as Flatpak's does, is fine.
+- **A game started in another container** (its own process numbers), once its Loader has closed: nobody outside can
+  see whether it runs. It counts as running, and the player is told what to do if it has ended.
+- **Two Loaders at once on a drive that can't lock files,** where one of them stands still for more than half a second
+  between its look and its writing. Each waits that long to see whether the other wrote over its words
+  (`launch.still_first`).
 
 ### An area test, step by step
 

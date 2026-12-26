@@ -329,10 +329,10 @@ def process_running(pid: int) -> bool:
     if sys.platform == "win32":
         handle = _k32.OpenProcess(0x1000, False, pid)  # (PROCESS_QUERY_LIMITED_INFORMATION)
         if not handle:
-            return ctypes.get_last_error() == 5  # (access denied: there, someone else's)
+            return ctypes.get_last_error() != 87  # (no such process: gone. Any other answer, as access denied: there)
         try:
             code = wintypes.DWORD()
-            return bool(_k32.GetExitCodeProcess(handle, ctypes.byref(code))) and code.value == 259
+            return not _k32.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value == 259
         finally:
             _k32.CloseHandle(handle)
     try:

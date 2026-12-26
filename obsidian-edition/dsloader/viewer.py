@@ -1902,6 +1902,9 @@ class Viewer:
     def _dice_tick(self) -> None:
         try:
             self._dosbox_closed()
+            lost = launch.keep_locks()
+            if lost:
+                self._append_dice([lost])
             self._watch_freeze()
             try:
                 self._dice_step()
