@@ -3871,8 +3871,7 @@
                         "else": [{"message": "Chimali, Cocoton and Ohtli are waiting for you between the rows."}]
                       }
                     },
-                    {"set": "Fight won"},
-                    {"talk": "Test cell"}
+                    {"set": "Fight won"}
                   ]
                 }
               }
@@ -3885,8 +3884,7 @@
                     {"spawn": {"group": "Test cell", "at": [[34, 58], [31, 60], [38, 59]], "side": "ally"}},
                     {
                       "message": "Chimali steps out of the hemp. Cocoton is behind her, with a nervous young man."
-                    },
-                    {"talk": "Test cell"}
+                    }
                   ]
                 }
               }
@@ -4168,7 +4166,7 @@
           }
         ]
       },
-      "sight": {"range": 2, "unless": "Field burnt", "actions": [{"talk": true}]}
+      "sight": {"range": 5, "unless": "Field burnt", "actions": [{"say": "Over here! Quietly!"}]}
     },
     {
       "at": [496, 960, {"art": "grey-isles/cocoton", "base": 181}],
