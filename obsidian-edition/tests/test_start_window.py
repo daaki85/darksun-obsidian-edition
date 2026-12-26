@@ -19,7 +19,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs tkinter")
 
-from dsloader import __main__ as cli, bothgames, launch, unblock, viewer
+from dsloader import __main__ as cli, bothgames, dicelog, launch, ravager, ravlog, unblock, viewer
 from dsloader.layout import Layout
 
 LAYOUT = Path(__file__).resolve().parents[1] / "layouts" / "shattered_lands.json"
@@ -214,6 +214,45 @@ class WindowTests(unittest.TestCase):
         viewer.messagebox.showerror.assert_called_once()
         self.assertFalse(launch.holds_game())
         self.assertFalse(v.start_button.instate(["disabled"]))
+
+    def test_the_title_names_the_game_being_started(self):
+        """Wake of the Ravager was built under Shattered Lands' name (issue #1799): the title has no game until one is
+        started, then that one from before its files are made until it has closed or wasn't started."""
+        own = f"{viewer.theme.NAME} {viewer.__version__}"
+        for sequel, name in ((True, "Wake of the Ravager"), (False, "Shattered Lands")):
+            with self.subTest(name=name), mock.patch.object(ravager, "is_wotr_dir", return_value=sequel):
+                named, titles = f"{own} - Dark Sun: {name}", []
+                v = self.window(opening=True)
+                self.assertEqual(self.root.title(), own)
+                with mock.patch.object(launch, "launch", side_effect=lambda *_, **__: titles.append(self.root.title()) or (Game(), None)):
+                    v._start_first("game")
+                v._start_state()
+                self.assertEqual(titles + [self.root.title()], [named, named])
+                v.dosbox.returncode = 0
+                with mock.patch.object(launch, "game_end_note", return_value=None):
+                    v._dosbox_closed()
+                self.assertEqual(self.root.title(), own)
+                with mock.patch.object(launch, "launch", side_effect=launch.LaunchError("no room")):
+                    v._begin("game", "Play")
+                self.assertEqual(self.root.title(), own)
+
+    def test_the_title_names_the_game_followed(self):
+        """A game this window didn't start: named once its dice log is attached, not before."""
+        own = f"{viewer.theme.NAME} {viewer.__version__}"
+        for kind, name in ((ravlog.RavDiceLog, "Wake of the Ravager"), (dicelog.DiceLog, "Shattered Lands")):
+            with self.subTest(name=name), mock.patch.object(viewer.folderlock, "follow"):
+                v = self.window()
+                v.guest, v.dice, v.next_try = mock.Mock(), mock.Mock(spec=kind, attached=False), 0.0
+                v.dice.attach.return_value = "Waiting for the game..."
+                v._dice_step()
+                self.assertEqual(self.root.title(), own)
+                v.dice.attach.side_effect = lambda: setattr(v.dice, "attached", True) or "Attached."
+                v.next_try = 0.0
+                v._dice_step()
+                self.assertEqual(self.root.title(), f"{own} - Dark Sun: {name}")
+                v.guest = v.dice = None
+                v._start_state()
+                self.assertEqual(self.root.title(), own)
 
     def test_a_fault_after_the_start_is_not_a_failed_start(self):
         """The title's lettering can't be read, or anything else goes wrong, with the game up: it is said to run, its

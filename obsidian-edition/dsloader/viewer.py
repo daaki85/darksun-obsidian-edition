@@ -166,7 +166,7 @@ class Viewer:
         self._images: Dict[Tuple[int, int], tk.PhotoImage] = {}
         self._widest: Tuple[str, str] = ("", "")  # the All fields table's longest label and value
 
-        root.title(f"{theme.NAME} {__version__} - {layout.game or 'party viewer'}")
+        self._name_game()
         # (smaller than 1080x640, the right-hand tabs and rows of buttons lose their ends)
         root.geometry(first_size(root.winfo_screenwidth(), root.winfo_screenheight()))
         root.minsize(min(1080, root.winfo_screenwidth()), min(640, root.winfo_screenheight() - SCREEN_EDGES))
@@ -1494,9 +1494,11 @@ class Viewer:
         # missing. The events may be a click too: _opening keeps the buttons off and looks for no game. A close
         # waits its turn while the files are made, and is seen just before the program runs: no game comes up
         # without its window.)
+        from . import ravager
         self._opening = True
         self._start_state()
         self.status.set(PREPARING)
+        self._name_game(bothgames.WOTR if ravager.is_wotr_dir(game_dir) else bothgames.SL)
         try:
             if not self._still_open():
                 raise launch.Cancelled()
@@ -1643,6 +1645,19 @@ class Viewer:
         running = self._opening or self.guest is not None or (self.dosbox is not None and self.dosbox.poll() is None)
         for button in (self.start_button, self.ravager_button):
             button.state(["disabled"] if running else ["!disabled"])
+        if not running:
+            self._name_game()
+
+    def _name_game(self, which: Optional[str] = None) -> None:
+        """The window's title: with the game WHICH (bothgames.SL or WOTR) once it is known, being started or
+        followed, else the Loader's own name alone. A layout of the player's own names its game."""
+        if self.layout.raw.get("auto_locate"):
+            name = f"Dark Sun: {bothgames.NAMES[which]}" if which else ""
+        else:
+            name = self.layout.game or "party viewer"
+        title = f"{theme.NAME} {__version__}" + (f" - {name}" if name else "")
+        if self.root.title() != title:  # (_tick comes here several times a second)
+            self.root.title(title)
 
     def reload_layout(self) -> None:
         """The layout file again; while the sequel runs, made the sequel's before it replaces the one in use,
@@ -1931,6 +1946,7 @@ class Viewer:
     def _dice_step(self) -> None:
         if not self.guest:
             return
+        from . import ravlog
         now = time.monotonic()
         if self.dice is None or not self.dice.attached:
             if now < self.next_try:
@@ -1941,7 +1957,6 @@ class Viewer:
                     saved, known = launch.load_settings(strict=True), True
                 except launch.SettingsUnreadable:
                     saved, known = {}, False
-                from . import ravlog
                 self.dice = ravlog.make(self.guest)  # (Wake of the Ravager's when its helper is loaded)
                 self._layout_for_game()
                 self.dice.use_settings(saved, picked_known=known)  # (the panel's size and state as saved; then the tab's own)
@@ -1976,9 +1991,10 @@ class Viewer:
                 return
             try:
                 self.dice_status.set(self.dice.attach())
+                if self.dice.attached:  # (a game this window didn't start is known only now)
+                    self._name_game(bothgames.WOTR if isinstance(self.dice, ravlog.RavDiceLog) else bothgames.SL)
             except DiceLogError as e:
                 self.dice_status.set(str(e))
-                from . import ravlog
                 if ravlog.running(self.guest) is not None and \
                         ravlog.running(self.guest) != isinstance(self.dice, ravlog.RavDiceLog):
                     self.dice = None  # (the other game's helper: made afresh for it at the next try)
