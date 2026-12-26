@@ -333,12 +333,13 @@ class Shape:
             blades = WAKE_BLADES if self.wake else BLADES
             if any(e.owner == member and e.id in blades for e in gd.effects()):
                 return None, AGAIN
+            left = self.left(gd, member) - 1  # (counted now: the beast's gear is put aside, and a robe's change with it)
             self._change(gd, hdr, rows, member, name)
             stuck, saved = self._sticks(gd, member, kids)
             if stuck:
                 self._write(gd, row + FORM, bytes((ORDER.index(name) | STUCK,)))
             self._use_up(gd, member, stuck)
-            log = f"{who} becomes a {name}{self._heal(gd, member, kids)} ({self.left(gd, member)} left today){saved}"
+            log = f"{who} becomes a {name}{self._heal(gd, member, kids)} ({left} left today){saved}"
         self._write(gd, row + TIME, now)
         self._drop_aim(gd)
         self._heads.pop(member, None)
