@@ -140,8 +140,10 @@ Releases, newest first (2.20.0 and older in the archive):
 **A banner when foes cut a trip short** (both games, branch `claude/waylaid-banner`, ElWardoLoco's idea)
 
 - **New**: when foes stop travel by the world map, the game's own banner, as SAVING GAME, says YOU HAVE BEEN WAYLAID! for two
-  seconds before they reach the party.
-- **Dev**: `SAVE_REQ` 8000h in both helpers shows words of the Loader's in that banner (`QuickSave.notice`).
+  seconds, just before the fight.
+- **Fixed**: a trip now ends when foes near the way in are close enough to see the party. Before, only a fight or a talk ended it.
+- **Dev**: `WAY_ROUND` in both helpers shows the Loader's words in that banner before a fight's first round in the area they are for
+  (`QuickSave.banner`); `SAVE_REQ` 8000h shows them at once (`QuickSave.notice`).
 
 **No travel over the wall of El's Temple** (Wake of the Ravager, branch `claude/temple-grounds-travel`, from issue #1631)
 

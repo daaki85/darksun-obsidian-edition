@@ -32609,6 +32609,8 @@ arrows_ask:
         jmp arrows_ask
 .shaped: push ax                        ; (the shape changed: its sound, and the turn over as the END MOVE menu's END
         call .made                      ;   TURN has it, 6A57Ah)
+        mov di, [cs:arrows_who]
+        call shape_play
         pop ax
         cmp ax, SHAPE_TURN
         jne .done
@@ -32630,6 +32632,13 @@ END_TURN_OFF equ 0x0098
         add sp, 2
         inc word [cs:arrows_sounds]
         ret
+%macro shape_frame 0                    ; (8F39Eh)
+        mov ax, 0x4799
+        mov dx, 0x34
+        call pp_aim
+        call far [cs:pp_call]
+%endmacro
+        SHARED_shape_play 0x67BB, 0x25, 0x10, 0x19
 
 %macro shape_tail 1
         push word %1

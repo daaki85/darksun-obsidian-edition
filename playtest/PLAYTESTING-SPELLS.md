@@ -92,7 +92,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   made undead for a test: its sheet's race 9 (`ravfoeset.py N race=9`; SL's `setmem`). See
   [logs/2026-12-20-body-weaponry.md](logs/2026-12-20-body-weaponry.md).
 - **Cancelling an aim**: a right-click while aiming cancels, and passes the turn. **Escape
-  while aiming** opens the game menu, and closing that leaves the aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer
+  while aiming** opens the game menu, and closing that leaves the aim up (the next map click casts at it, and Guard ends no turn till then). Escape on the USE screen is safer. Hold Person's pointer
   stays up for its next target after a cast.
 - **A spell outside the caster's spheres is cast at level 0** (logs/2026-11-08-touch-level-and-hd.md):
   the USE screen lets it be cast, but its time and damage count only classes sharing a sphere with

@@ -1966,10 +1966,21 @@ then leaves 3 (saved), 4 (the routine returned 0) or 5 (a fight). The routine wr
 chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing. The Loader
 gives up a request not taken within 6 seconds.
 
-**A banner.** `SAVE_REQ` 8000h (`REQ_NOTICE`) shows the words in `SAVE_TEXT` in the box of the game's own SAVING GAME and
-PLEASE WAIT (its overlay entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). The routine draws the box once and
-returns, and the map's next picture is drawn over it, so the helper then waits two seconds with the game standing still
-(`NOTICE_TICKS`). About 20 letters fit well.
+**A banner.** The helpers show words of the Loader's in the box of the game's own SAVING GAME and PLEASE WAIT (its overlay
+entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). `WAY_TEXT`, 32 bytes just before `SAVE_TEXT`, holds them: up to
+29 letters and a 0, then at +30 (`WAY_AREA`) the number of the area they are for (`QuickSave.banner`). The 22 of YOU HAVE BEEN WAYLAID! fit well.
+
+- As a fight starts in that area, `ACID_ROUND`'s first round calls `WAY_ROUND`, so the banner stands before round 1 even when the
+  foes attack at once: the Loader's look at the game would come too late.
+- `SAVE_REQ` 8000h (`REQ_NOTICE`, `QuickSave.notice`) shows them at once. The Loader asks for no save while it is there.
+
+`WAY_SAY` takes the combat log's panel off and draws the view again (`WAY_CLEAR`), has the box drawn, waits 36 changes of the BIOS
+clock (two seconds; counted, as the clock starts over at midnight) with the game standing still, draws the view once more, or the
+fight's first moves would scroll the box about the map, and empties the words, so they come once.
+
+In Shattered Lands `WAY_CLEAR` is called through `seg_near`, whose way back lies after a `retf`. A Dark Sun Recompiled whose lists
+lack those addresses begins the round again and again until the game ends with "Stack overflow!": build it with a finder that reads
+`seg_near` (`seg_near_returns`, tools/helper_symbols.py there).
 
 What the window does besides, and why the direct call needs none of it (Verified:
 [log](../playtest/logs/2026-11-17-quick-save.md)):

@@ -890,6 +890,33 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   memory (its readied list is the fight's start's), it closes in and strikes; with its bow +15 (`ravitems.py N
   --bow15`, a test edit, never saved) it shoots every turn. `--fine` names its bows the Fine Bow.
 
+### A druid's beast in the sequel
+
+(Shattered Lands' side, in the guide: [A druid in a beast's shape](PLAYTESTING-FIGHTS.md#a-druid-in-a-beasts-shape). Played in
+[2026-12-26's log](logs/2026-12-26-shapeshift-wake-plays.md).)
+
+- **The button** is at 175,146 for a druid with Turn Undead too, else at 156,146, as in Shattered Lands.
+- **Is it the same druid after the change back?** Keep four records before the change and compare: the creature (49 bytes at far DS:19C9h),
+  the sheet (72 bytes at far DS:19C5h), the map thing (37 bytes at DS:67BBh) and the carried items (23 bytes each at far DS:19C1h).
+  Hit points, the place, the turn's bytes and the lists' item numbers may differ. Restarting the game leaves the numbers in another order.
+- **A foe that casts any harmful power on a hit** (gear, poison, holds): in the item table put charges in its held weapon's +0Eh and the power's
+  number + 1 in +10h (slot +13h is 2, 3 or 0Ah for a hand). Lower the druid's AC (creature +12h) and the foe's THAC0 (+16h), and hold the
+  party's hit points up. A weapon's plus is its +16h. Spells that help don't land this way: cast those from USE.
+- **A fight anywhere**: put creatures by the leader with `startat.py --rav AREA COL ROW --run HEX`. One script holds 32 bytes, about two
+  creatures with their sides, so a bigger fight takes several. The triggers it leaves round the leader can start a fight again later:
+  a second fight right after the first is startat.py's, not the game's.
+- **Wait for the walk to the fight to end** before the next script touches the game: one that sets hit points while the party still walks spoils the
+  play, and it must be loaded again.
+- **The look pointer is barred on party members**: a beast's Look text is read with `ravlog.monster_lines(gd, MEMBER, None)`.
+- **Its game menu in a fight has LOAD and RESTART only**, no SAVE. Escape while aiming a spell opens that menu too.
+- **The pointer**: DS:1440h is 1 with the walk arrow, 5 with an aim up, 0 with a screen or a message open.
+- **The dice log started in mid-fight knows no turn until the next one begins**: press G once first.
+- **"You have been waylaid!" without a trip**: attach `pagedice.py` in place of the dice log, `echo waylaid > $WORK/page`, then walk into a
+  fight in that area. For a real trip, `echo "trip PLACE" > $WORK/page` from open ground; the foes come by a roll, so load again if none do.
+- **Never let the last member fall in a test of a druid's fall**: the game ends and there is nothing left to compare.
+- **On Dark Sun Recompiled play a fall and a win as well as the change**: they reach helper routines the change doesn't, and one missing from the
+  lists shows only there (the fallen druid stayed a beast; grep `dsun.log` for "no function").
+
 ### Its spells
 
 (Shattered Lands' side, in the guide: [Casting spells for a test](PLAYTESTING.md#casting-spells-for-a-test).)
