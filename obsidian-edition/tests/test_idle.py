@@ -153,9 +153,28 @@ class Saved(unittest.TestCase):
         self.assertEqual(self.memory[slot], 1)
 
     def test_a_dosbox_copy_wakes_nobody(self):
-        waker = self.waker(True, {("SCMD", 7000): person()})
+        waker = self.waker(True, {("SCMD", 7000): person(), ("BMP ", 7000): picture()})
         self.figure(waker, 0, -7000, 2)
         self.assertEqual(waker.update(), 0)
+
+    def test_in_dosbox_one_saved_on_a_new_frame_stands_as_it_did(self):
+        """Such a picture has no such frame there: the figure was drawn as nobody until it next moved."""
+        ours, count = idle.steps(self.script), idle.frame_count(picture())
+        for wake, number in ((True, 7000), (False, idle.SCRIPTS + 7000), (False, 174)):
+            waker = self.waker(wake, {("SCMD", number): person(), ("BMP ", 7000): picture()})
+            new = [(n, s[0]) for n, s in enumerate(ours) if s[2] & idle.IDLE and s[0] >= count]
+            self.assertEqual(len(new), 12)  # (three a side)
+            for n, (step, frame) in enumerate(new):
+                where, _ = self.figure(waker, n, -number, step)
+                self.memory[where + waker.FRAME + wake] = frame
+            standing, _ = self.figure(waker, 20, -number, 2)
+            self.assertEqual(waker.update(), 12)
+            things, size, at, _, _ = waker.PLACES[wake]
+            for n, (step, _) in enumerate(new):
+                where = self.DS * 16 + things + n * size
+                self.assertEqual(struct.unpack_from("<hB", self.memory, where + at), (-number, idle.facing(ours, step)))
+                self.assertEqual(self.memory[where], 0x11)
+            self.assertEqual(self.memory[standing], 0x10)
 
 
 @unittest.skipUnless(SL and WOTR, "both games' files")
@@ -178,6 +197,23 @@ class Copies(unittest.TestCase):
         for wake in (False, True):
             self.assertFalse(idle.breathes(self.copies[wake, False]))
             self.assertTrue(idle.breathes(self.copies[wake, True]))
+
+    def test_dosbox_has_the_scripts_a_save_names(self):
+        """Shattered Lands' of ours, each the game's own there; the rest of DOSBox's copies as without all this."""
+        moving, still = self.copies[False, True], self.copies[False, False]
+        ours = {n for kind, n in moving if kind == "SCMD" and n >= idle.SCRIPTS}
+        self.assertEqual({n for kind, n in still if kind == "SCMD" and n >= idle.SCRIPTS}, ours)
+        for n in ours:
+            self.assertIn(still["SCMD", n], [data for (kind, m), data in still.items() if kind == "SCMD" and m < idle.SCRIPTS])
+        self.assertEqual(idle.chunks(self.copies[True, False], True, True), {})
+
+    def test_the_numbers_a_save_keeps_are_free_and_fit(self):
+        """Shattered Lands' scripts of ours: past every one of the game's, and in the save's signed word."""
+        still = self.copies[False, False]
+        ours = {n for kind, n in self.copies[False, True] if kind == "SCMD" and n >= idle.SCRIPTS}
+        self.assertGreater(len(ours), 40)
+        self.assertLess(max(ours), 0x8000)
+        self.assertTrue(all(("BMP ", n - idle.SCRIPTS) in still for n in ours))
 
     def test_every_figure_has_the_frames_its_script_names(self):
         for wake in (False, True):

@@ -596,8 +596,8 @@ Tests: `tests/test_ravghost.py`.
 ([In Dark Sun Recompiled's page](RECOMPILED.md#figures-that-move-while-they-stand).)
 
 **Dark Sun Recompiled only** (`idle.held`): a start in DOSBox or DOSBox-X gets neither the patches (`idle.PATCH_NAMES`) nor the
-frames and scripts, so its copies are as they would be without `idle.py`. Dark Sun Recompiled redraws a small part of its
-map for such a figure; DOSBox draws its whole view again.
+frames and the moving scripts, so there the game is as it would be without `idle.py`. Dark Sun Recompiled redraws a small part of
+its map for such a figure; DOSBox draws its whole view again.
 
 How the game animates: a figure's script (SCMD: 36 words, the step each animation starts at, then steps of 8 bytes: frame,
 wait, flags, movement, foot, sound) is run by one routine (Shattered Lands' at 256D9h, the sequel's at 29837h). A stance is one step
@@ -611,7 +611,8 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   that moves has its own loaded again.
 - **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
   that ended in a stance goes on into the loop. Many figures of Shattered Lands share script 2, so there a picture that
-  moves gets a script of its own, from 8620 on; the sequel's scripts are each one picture's already.
+  moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
+  other figures. The sequel's scripts are each one picture's already.
 - **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). People get two
   new frames for each side they stand on, made from the standing one (`risen`): the row over the knees twice, so that chest, arms
   and head stand a pixel higher, then the neck. A tall person's staff rises with them. Each picture has a pace of its own, or a crowd
@@ -624,9 +625,12 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 - **A game saved before all this** keeps its people on a step of the game's own script, at rest: once a second `Waker`, which the party's
   dressers run, puts each on our step for the same stance and has the script run.
 
-A game saved with a figure on one of the new steps loads without them: that figure stands undrawn, now and then, until it moves
-(seen: Shattered Lands, a save from Dark Sun Recompiled opened in a build without them). Its cost on Dark Sun Recompiled: that
-program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
+- **A game saved with this and opened in DOSBox**: DOSBox's copy has Shattered Lands' scripts of ours too, each the game's own there. A step
+  past the script's end does no harm (the routine takes the script's first), but a figure showing a new frame was drawn as nobody
+  until it moved. Within a second of the load `Waker.settle` puts it on the game's own stance for the side it looks to. Don't put
+  the new frames in DOSBox's pictures as places that point back at the standing one: tried, and the next fight stopped Shattered Lands.
+
+Its cost on Dark Sun Recompiled: that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
 `tests/test_shapeshift.py`.
 
 ## Day and night, and lights

@@ -1,4 +1,4 @@
-"""Figures that move while they stand, in Dark Sun Recompiled (held: DOSBox keeps the games' still ones).
+"""Figures that move while they stand, in Dark Sun Recompiled (held: in DOSBox they stand still, as in the games).
 
 A figure's animation is a script (SCMD): 36 slots, each naming the 8-byte step its sequence starts at. A standing figure
 is held on one step with flag 2, which also clears the "animating" bit of its map thing. The games' own sleepers loop
@@ -12,8 +12,12 @@ in view or nearly (no picture is loaded for a figure nobody sees) and not with t
 
 FIGURES names what moves, and how. The stance slots go to the loops, added past the script's own steps; the held step
 at the end of a blow becomes a jump there, and a walk's last stride a short rest before it (a foe's walk ends on that
-stride, not on the stance). The steps' own numbers stay, so a saved game's fit either script; but a game saved here and
-played without this shows nobody whose saved frame was one of the new ones, until they next move."""
+stride, not on the stance). The steps' own numbers stay, so a saved game's fit either script.
+
+A game saved here can go on in DOSBox. A step past a script's end is no trouble there: both programs take the script's
+first for it, and it is only asked for once the figure is told to move. A frame past a picture's end is drawn as nobody,
+so the Loader puts such a figure on its feet (Waker.settle). Those frames can't be there as the standing one's place in
+the picture again: a fight in Shattered Lands stopped the game on places that don't rise."""
 
 import struct
 import time
@@ -191,20 +195,23 @@ def stood(made: Sequence[bytes]) -> Dict[int, int]:
 
 class Waker:
     """Has the figures of a game saved without all this move where they stand: such a save keeps each on a step of the
-    game's own script (and in Shattered Lands under that script's number), and one at rest is never looked at again."""
+    game's own script (and in Shattered Lands under that script's number), and one at rest is never looked at again.
+    And the other way round, in DOSBox: a figure saved while it showed one of the new frames is there again (settle)."""
     PLACES = {False: (0x6694, 32, 0x15, 0x18, 0x6450), True: (0x67BB, 37, 0x16, 0x19, 0x6577)}  # DS: the map's
     # things, their size, a thing's script (its number less, or the slot it is loaded in; then its step) and picture; the slots
+    FRAME = 0x11  # (the frame a thing shows; the sequel's a byte on)
     MOST, SLOTS, SHOWN, RUNNING, EVERY = 0x140, 64, 0x10, 0x01, 1.0
 
     def __init__(self, gd, wake: bool):
         self.gd, self.wake, self.next = gd, wake, 0.0
         self.scripts: Dict[int, Dict[int, int]] = {}  # a script that moves: stood's
         self.own: Dict[Tuple[int, int], int] = {}  # Shattered Lands' (picture, the game's script): ours
+        self.still: gff.Chunks = {}  # a copy whose figures stand still
 
     def learn(self, objects: gff.Chunks) -> None:
         """The figures of the copy the game reads (OBJECTS)."""
         self.scripts = {n: goes for (kind, n), data in objects.items() if kind == "SCMD" and (goes := stood(steps(data)))}
-        self.own = {}
+        self.own, self.still = {}, {} if self.scripts else objects
         if self.wake or not self.scripts:
             return
         game = {n: steps(data) for (kind, n), data in objects.items() if kind == "SCMD" and n < SCRIPTS}
@@ -218,10 +225,25 @@ class Waker:
         things, size, _, _, slots = self.PLACES[self.wake]
         return [(self.gd.ds * 16 + things, self.MOST * size), (self.gd.ds * 16 + slots, self.SLOTS * 9)]
 
+    def settle(self, picture: int, script: int, step: int, frame: int) -> Optional[int]:
+        """The step on which the game's own SCRIPT has a figure drawn with PICTURE stand as it does on our STEP (None: the
+        FRAME it shows is one of the picture's)."""
+        drawn, game = self.still.get(("BMP ", picture)), self.still.get(("SCMD", script))
+        if drawn is None or game is None or frame < frame_count(drawn):
+            return None
+        move = next((figure.move for figure in FIGURES if picture == (figure.wake if self.wake else figure.sl)), breathing)
+        try:
+            _, places, loops = move(drawn, game)
+            looks = facing(steps(idling(game, places, loops)), step)
+        except (ValueError, IndexError, struct.error):  # (not a figure that moves)
+            return None
+        return struct.unpack_from(f"<{SLOTS}H", game)[TOWARD if looks is None else 8 * looks]
+
     def update(self) -> int:
-        """Each such figure at rest put on our step for the same stance, its script to be run. How many."""
+        """Each such figure at rest put on our step for the same stance, or on the game's own, its script to be run. How
+        many."""
         now = time.monotonic()
-        if not self.scripts or now < self.next:
+        if not self.scripts and not self.still or now < self.next:
             return 0
         self.next = now + self.EVERY
         things, size, at, picture_at, slots = self.PLACES[self.wake]
@@ -234,8 +256,11 @@ class Waker:
                 continue
             number = -script if script < 0 else struct.unpack_from("<H", used, 9 * script + 1)[0]
             picture, = struct.unpack_from("<H", thing, picture_at)
-            ours = self.own.get((picture, number), number)
-            goes = self.scripts.get(ours, {}).get(step)
+            if self.still:
+                ours, goes = number, self.settle(picture, number, step, thing[self.FRAME + self.wake])
+            else:
+                ours = self.own.get((picture, number), number)
+                goes = self.scripts.get(ours, {}).get(step)
             where = base + things + n * size
             if goes is None or guest.read(where, size) != thing:  # (it has begun to walk meanwhile)
                 continue
@@ -429,7 +454,8 @@ FIGURES = (
     Figure(2159, 8604, scorpion),  # the mastyrial
     Figure(8600, 8600, jaguar),
 )
-SCRIPTS = 8620  # (Shattered Lands' scripts are shared by many figures: a moving one gets its own, from here on)
+SCRIPTS = 20000  # (Shattered Lands' scripts are shared by many figures: a moving one gets its own, this and its picture's
+# number, which a saved game keeps: the same whatever else moves)
 
 
 # Everyone else's breath: the size of a person, whose three standing pictures and walk the rule needs. STILL: those that
@@ -479,10 +505,11 @@ def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
     return found
 
 
-def chunks(objects: gff.Chunks, wake: bool) -> gff.Chunks:
-    """For the Loader's copy of the objects' file (OBJECTS: the copy so far; done again when the maps have added theirs)."""
+def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
+    """For the Loader's copy of the objects' file (OBJECTS: the copy so far; done again when the maps have added theirs).
+    HELD: for DOSBox, where the figures stand still: only the numbers of our own scripts, which a game saved in Dark Sun
+    Recompiled keeps, each the game's own script."""
     made: gff.Chunks = {}
-    own_script = max((n + 1 for kind, n in objects if kind == "SCMD" and SCRIPTS <= n < SCRIPTS + 200), default=SCRIPTS)
     moves = {n for (kind, n), data in objects.items() if kind == "SCMD" and any(step[2] & IDLE for step in steps(data))}
     named = {figure.wake if wake else figure.sl for figure in FIGURES}
     others = [f for f in people(objects, wake) if (f.wake if wake else f.sl) not in named]
@@ -505,6 +532,13 @@ def chunks(objects: gff.Chunks, wake: bool) -> gff.Chunks:
                 for obj in theirs:
                     made["OJFF", obj] = objects["OJFF", obj][:14] + struct.pack("<H", ours[0]) + objects["OJFF", obj][16:]
                 continue
+            own = SCRIPTS + number if theirs else script
+            if theirs and (("SCMD", own) in objects or ("SCMD", own) in made):
+                continue  # (done already, or drawn with two scripts: the first alone moves)
+            if held:
+                if theirs:
+                    made["SCMD", own] = objects["SCMD", script]
+                continue
             try:
                 picture, places, loops = figure.move(objects["BMP ", number], objects["SCMD", script])
                 moving = idling(objects["SCMD", script], places, loops)
@@ -513,9 +547,8 @@ def chunks(objects: gff.Chunks, wake: bool) -> gff.Chunks:
             made["BMP ", number] = picture
             for obj in theirs:
                 data = objects["OJFF", obj]
-                made["OJFF", obj] = data[:14] + struct.pack("<H", own_script) + data[16:]
-            made["SCMD", own_script if theirs else script] = moving
-            own_script += bool(theirs)
+                made["OJFF", obj] = data[:14] + struct.pack("<H", own) + data[16:]
+            made["SCMD", own] = moving
             if figure in party and theirs and ("SCMD", script) not in made:
                 made["SCMD", script] = moving  # (the ready-made party's: objects of their own, drawn as the party is)
     return made

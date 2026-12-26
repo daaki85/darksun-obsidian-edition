@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, idle, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -28,6 +28,13 @@ def helper_vectors(exe):
     image, hdr, _, install = helper_parts(exe)
     table = install + struct.unpack_from("<H", image, hdr + 144)[0]
     return {image[at] for at in range(table, len(image), 3)}
+
+
+def recompiled():
+    """A start of Dark Sun Recompiled, which has all there is: in DOSBox the figures that move while they stand are
+    left out (idle.held)."""
+    from unittest.mock import patch
+    return patch.object(launch, "RECOMPILED_NOW", "dsun")
 
 
 class TableTests(unittest.TestCase):
@@ -56,7 +63,7 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+        self.assertEqual(own - {p.name for p in idle.patches(True)}, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
                                "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
@@ -335,11 +342,10 @@ class TableTests(unittest.TestCase):
         spells kept on the Effects screen and the rest) leave nothing out of the sequel's copy, whatever
         an older settings file says, as in Shattered Lands. The sequel alone still read two of them.
         Its own manual patches are in its table by name."""
-        self.assertEqual(ravager.skipped({}), frozenset())
-        self.assertEqual(ravager.skipped({"spells_manual": False}), frozenset())
-        self.assertEqual(ravager.skipped({"effects_kept": False}), frozenset())
         gone = {key: False for key in game.ALWAYS_ON | frozenset(game.ALWAYS_ON_OLD_NAMES)}
-        self.assertEqual(ravager.skipped(gone), frozenset())
+        with recompiled():
+            for settings in ({}, {"spells_manual": False}, {"effects_kept": False}, gone):
+                self.assertEqual(ravager.skipped(settings), frozenset(), settings)
         self.assertLessEqual(set(ravager.RAV_SPELLS_MANUAL), {p.name for p in ravager.PATCHES})
 
     def test_conf_lines(self):
@@ -760,7 +766,7 @@ class PrepareTests(unittest.TestCase):
                 patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
                 patch.object(ravager, "write_patched", writer("program")), \
                 patch.object(ravager, "write_scripts", writer("scripts")), \
-                patch.object(ravager, "write_objects", writer("objects", people)):
+                patch.object(ravager, "write_objects", writer("objects", people)), recompiled():
             self.assertIsNone(ravager.prepare(game_dir, dos, {}))
         return skips
 
@@ -892,7 +898,8 @@ class GameFileTests(unittest.TestCase):
             with patch.object(ravager, "find_file", side_effect=lambda folder, name:
                               other if name == ravager.RESOURCE_FILE else find(folder, name)), \
                     patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
-                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write):
+                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write), \
+                    recompiled():
                 self.assertIsNone(ravager.prepare(WOTR, dos, {}))
             with open(os.path.join(dos, ravager.RESOURCE_COPY), "rb") as f:
                 self.assertFalse(("ICON", icons.RAV_PICK_POINTER) in gff.read_gff(f.read()))
@@ -963,7 +970,8 @@ class GameFileTests(unittest.TestCase):
             exe = open(os.path.join(d, ravager.PATCHED_EXE), "rb").read()
             orig = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
             for p in ravager.PATCHES:
-                self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+                if p.name not in idle.PATCH_NAMES:  # (Dark Sun Recompiled's alone)
+                    self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
             changed = sum(len(p.original) for p in ravager.PATCHES)
             self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)
             res = gff.read_gff(open(os.path.join(d, ravager.RESOURCE_COPY), "rb").read())

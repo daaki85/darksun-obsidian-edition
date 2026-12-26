@@ -1022,3 +1022,4 @@ schedules and diffs a log made or used.
 | [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |
 | [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
 | [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |
+| [2026-12-26-idle-figures-insave.py](files/2026-12-26-idle-figures-insave.py) | [The same](2026-12-26-idle-figures.md): the figures in a saved game, their script, step and frame |

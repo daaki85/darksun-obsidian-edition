@@ -1510,8 +1510,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(sequel_chunks(os.path.dirname(os.path.abspath(source)), chunks, added))
     room: Dict[Tuple[str, int], int] = {}
     _palette(source)
+    breath = bool(on and on.get("idle"))  # (idle.SKIP: the party breathes too)
     try:  # (the party's own sprites, for what they wear: room after each to be dressed in place)
-        breath = bool(on and on.get("idle"))  # (idle.SKIP: the party breathes too)
         pictures = sprites.new_chunks(chunks, breath)  # (elves' ears, half-elves' figures)
         room = sprites.new_room(chunks, pictures, breath)
         added.update(pictures)
@@ -1573,8 +1573,7 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     items.update(riders)
     added.update(riders)
     from . import idle  # (figures that move while they stand: with the program that moves them alone)
-    if on and on.get(idle.SKIP):
-        added.update(idle.chunks({**chunks, **added}, False))
+    added.update(idle.chunks({**chunks, **added}, False, not breath))
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \
