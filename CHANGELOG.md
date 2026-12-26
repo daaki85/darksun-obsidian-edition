@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Two names in the Journal** (Shattered Lands, branch `claude/release-2-21-8`, found in the rehearsal)
+
+- **Fixed**: Papan, the arena's new announcer, showed as "Someone" in the Journal and as "Portrait 242" in the dice log; the arena's layout
+  names her face now (`"speakers"`). A place heading the Loader had no name for, such as White Sands, said "Area 0Ah"; it takes the world
+  map's name of the place now (`journal.region_name`).
+
 **The docs read once more before 2.22.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
 page and the guide no longer tell how the Isles' and Draj's stories go; travel by the world map, the two braxat's armour class, the room left for
 flags in the area editor, updating Dark Sun Recompiled and other facts put right; travel added to the sequel's features, three of its fixes to the
