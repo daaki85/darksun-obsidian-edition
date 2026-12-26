@@ -227,6 +227,7 @@ dead_listed:                            ; "cmp byte es:[bx+status],2" (5 bytes; 
         push es
         cmp byte [es:bx + %4], 2
         jbe .flags
+        call shape_fall                 ; (a changed druid falls in its own shape)
         mov ax, ds
         add ax, %2
         mov es, ax
@@ -3610,4 +3611,351 @@ lc_aim:
         pop ax
         pop bp
         ret 4
+%endmacro
+
+; ---- SHAPESHIFT: the druid's button and its way back (dsloader/shapeshift.py) ----
+; The Loader makes a druid the beast by writing the beast's numbers over the druid's, in the game's own records, and
+; keeps what stood there in the druid's row of SHAPE_ROWS, as pieces to be put back. The helper puts them back, so
+; the druid is itself again whatever becomes of the Loader: as the fight ends (SHAPE_TICK, before anything is saved)
+; and as the druid falls (SHAPE_FALL, before its body is drawn).
+; A row: +0 the button (0 none, SHAPE_BUTTON, SHAPE_BUTTON + 1 to change back), +1 its name, NUL-ended, +28 the form,
+; +29 how many pieces, +30 the druid's picture's address (far) and the beast's picture there (another there: a game was
+; loaded, and nothing is put back), +36 the pieces: an address (far), a length, the bytes.
+SHAPE_BUTTON equ 6                      ; (PP_PUT's kinds: ICON 3053 and 3054)
+SHAPE_BY     equ 0xFD00                 ; (USE_ITEM for the button's click, the member its low byte: SL's)
+SHAPE_TURN   equ 2                      ; (the Loader's answer: changed, and the turn is over)
+SHAPE_AGAIN  equ 3                      ; (... : end the member's spell weapons (SHAPE_BLADES), then ask again; nothing done yet)
+SHAPE_COUNT  equ 29
+SHAPE_CHECK  equ 30
+SHAPE_PIECES equ 36
+SHAPE_OWN    equ 77                     ; (in the pieces: the druid's own STR and DEX, its sheet's; the creature's piece
+SHAPE_SCORES equ 79                     ;  is the next: Shape._written's order)
+SHAPE_SCORE  equ 12                     ; (a beast's STR and DEX)
+SHAPE_ROW    equ 192
+SHAPE_ANIMATIONS equ 8610               ; (the first of the pictures that show a change, and how many: dsloader/shapeanim.py's OWN)
+SHAPE_ANIMATED   equ 80
+SHAPE_PLAY_MOST  equ 4                  ; (the clock's seconds may change this often: 3 to 4 seconds)
+
+; SHAPE_PLAY: member DI's change shown before anything else goes on, as the game shows a blow: its frames drawn while the
+; member's figure has a picture of the change, until the Loader has given it its next one and the game has loaded that. The
+; turn over at once, the view was on the next in turn, and in a wide one the druid was not drawn at all. SHAPE_FRAME is the
+; game's own "so many frames" (Shattered Lands' 8256Bh). Arguments: thing 0's record, their size, its slot and its picture.
+; DS the game's; registers changed.
+%macro SHARED_shape_play 4
+shape_play:
+        imul di, di, %2
+        call rtc_begin
+.next:  call rtc_waited
+        cmp byte [cs:w_flips], SHAPE_PLAY_MOST
+        jae .over
+        mov ax, [di + %1 + %4]
+        sub ax, SHAPE_ANIMATIONS
+        cmp ax, SHAPE_ANIMATED
+        jb .frame
+        cmp word [di + %1 + %3], byte -1
+        jne .over
+.frame: push di
+        push word 1
+        shape_frame
+        pop ax
+        pop di
+        jmp .next
+.over:  ret
+%endmacro
+
+; The two helpers' own ways between their two parts: SHAPE_TAIL X, from the segment, runs X (SHAPE_ENTRY's) in the tail;
+; there GS is the segment (SHAPE_LIVE and SHAPE_WHO), CS the tail (the rows), DS the game's.
+
+; The tail's. Arguments: the DS places of the USE screen's and the quick bar's YOU WERE HIT and of INACTIVE CHARACTER, of
+; thing 0's animation script (the slot it is loaded in, or less its number until it is), how far apart things are, and of
+; slot 0's count of the things using it (9 bytes apart), and of thing 0 (its flags).
+%macro SHARED_shape_tail 7
+shape_all:                              ; every changed druid itself again
+        push ax
+        xor ax, ax
+.each:  call shape_undo
+        inc ax
+        cmp ax, 4
+        jb .each
+        pop ax
+        ret
+shape_undo_who:                         ; party member SHAPE_WHO
+        push ax
+        mov ax, [gs:shape_who]
+        call shape_undo
+        pop ax
+        ret
+shape_undo:                             ; member AX (0-3) itself again, if it is changed; all registers kept
+        pushad
+        push es
+        push ds
+        mov cx, ax
+        mov dx, 1
+        shl dx, cl
+        test [gs:shape_live], dx
+        jz .out
+        not dx
+        and [gs:shape_live], dx
+        imul si, ax, SHAPE_ROW
+        add si, shape_rows
+        mov byte [cs:si], 0             ; (its button the Loader's to set again)
+        les di, [cs:si + SHAPE_CHECK]
+        mov dx, [cs:si + SHAPE_CHECK + 4]
+        cmp [es:di], dx
+        jne .out
+        imul bx, ax, %5
+        or byte [bx + %7], 1            ; (its script to be run: the game skips a figure at rest)
+                                        ; (the beast's script let go of, as the game does: 24EF7h, the sequel's 28B38h; the
+        mov bx, [bx + %4]               ;  druid's own is held all the while)
+        cmp bx, 0
+        jle .held
+        imul bx, bx, 9
+        cmp byte [bx + %6], 0
+        je .held
+        dec byte [bx + %6]
+.held:  push cs
+        pop ds
+        les di, [si + SHAPE_SCORES]     ; (the druid's own STR and DEX, and what its spells give it now: the game has
+        xor bx, bx                      ;  worked the beast's out again as each started or ended, #1672)
+.score: mov al, [es:bx + di]
+        sub al, SHAPE_SCORE
+        add al, [bx + si + SHAPE_OWN]
+        cmp al, 1
+        jge .least
+        mov al, 1
+.least: cmp al, 25
+        jle .most
+        mov al, 25
+.most:  mov [bx + si + SHAPE_SCORES + 6], al
+        inc bx
+        cmp bx, 2
+        jb .score
+        movzx dx, byte [si + SHAPE_COUNT]
+        add si, SHAPE_PIECES
+        cld
+.piece: dec dx
+        js .out
+        les di, [si]
+        mov cx, [si + 4]
+        add si, 6
+        rep movsb
+        jmp .piece
+.out:   pop ds
+        pop es
+        popad
+        ret
+shape_words_set:                        ; the refusals' words the beast's if SHAPE_WHO is one, else the game's
+        pusha
+        push es
+        push ds
+        push ds
+        pop es
+        push cs
+        pop ds
+        mov ax, [gs:shape_who]
+        mov bx, shape_words
+        cld
+.each:  mov di, [bx]
+        lea si, [bx + 3]
+        movzx cx, byte [bx + 2]
+        add bx, cx
+        add bx, 3
+        cmp ax, 4
+        jae .words
+        bt word [gs:shape_live], ax
+        jnc .words
+        mov si, shape_cant
+        mov cx, SHAPE_CANT
+.words: rep movsb
+        cmp bx, shape_words_end
+        jb .each
+        pop ds
+        pop es
+        popa
+        ret
+shape_words:                            ; (where, how long, the words)
+        dw %1
+        db 13, "YOU WERE HIT", 0
+        dw %2
+        db 13, "YOU WERE HIT", 0
+        dw %3
+        db 19, "INACTIVE CHARACTER", 0
+shape_words_end:
+shape_cant db "BEASTS CAN'T", 0
+SHAPE_CANT equ $ - shape_cant
+shape_mark db 'SHAPE'                   ; (the Loader changes nobody without this mark)
+%endmacro
+
+; The segment's. Arguments: the segment (from DS) and offset of the member on show, the word of whose turn it is, the
+; offset of a member's "hit this round" and of a sheet's word that is 0 for the dead, and the code testing an item's power.
+; PP_TURN: PP_CLICK's second place, a few instructions on in the same handler: "cmp word es:[19h],0" (6 bytes), whether a fight
+; is on, where letting go of Turn Undead ends the turn. Shapeshift's button ends it itself, and only for a change that takes
+; the turn, so for a button of ours the answer is no. The place is known by the INT's third NOP (the first has two). %1 the flags.
+%macro SHARED_pp_turn 1
+        push bp
+        mov bp, sp                      ; [BP+2] the way back, [BP+6] the INT's flags
+        push ds
+        push bx
+        lds bx, [bp + 2]
+        cmp byte [bx + 2], 0x90
+        pop bx
+        pop ds
+        jne .click
+        push ax
+        cmp byte [cs:pp_arming], 0
+        je .fight
+        xor ax, ax
+        jmp .answer
+.fight: cmp word [es:0x19], 0
+.answer: pushf
+        pop ax
+        and ax, %1
+        and word [bp + 6], ~%1
+        or [bp + 6], ax
+        pop ax
+        pop bp
+        iret
+.click: pop bp
+%endmacro
+
+%macro SHARED_shape_sites 5
+; SHAPE_ROW_SHOWN: ES:BX the row of the party member on show, if it is its turn; CF set if not. AX lost.
+shape_row_shown:
+        call shape_shown
+        mov bx, ax
+        cmp bx, 4
+        jae .no
+        cmp bx, [%3]
+        jne .no
+        imul bx, bx, SHAPE_ROW
+        add bx, shape_rows
+        mov es, [cs:tail_seg]
+        clc
+        ret
+.no:    stc
+        ret
+
+; SHAPE_SHOWN: AX the member on show, CF set if it is a beast; ES lost. SHAPE_IS: CF set if party member (or its thing) AX
+; is a beast now; all registers kept.
+shape_shown:
+        mov ax, ds
+        add ax, %1
+        mov es, ax
+        movzx ax, byte [es:%2]
+shape_is:
+        cmp ax, 4
+        jae .no
+        bt word [cs:shape_live], ax
+        ret
+.no:    clc
+        ret
+
+; SHAPE_HIT: "cmp byte es:[bx+%4],0" (6 bytes; not 0: member BX was hit this round) where the USE screen and the quick
+; bar would cast a spell or a power in a fight, refused with YOU WERE HIT: a beast is refused too, in BEASTS CAN'T's words.
+; SHAPE_ITEM: the test of an item's power (0: NOTHING HAPPENS) as the member on show uses it: a beast's has none.
+; SHAPE_PUT: "cmp word es:[bx+%5],0" (5 bytes; 0: INACTIVE CHARACTER) where an item in hand is put anywhere on the
+; inventory of the member on show: a beast takes none, so its lists stay as SHAPE_UNDO is to leave them.
+shape_hit:
+        pushad
+        push es
+        mov di, sp
+        mov ax, bx
+        call shape_say
+        jc .beast
+        cmp byte [es:bx + %4], 0
+        jmp ns_flags_iret
+.beast: or di, di
+        jmp ns_flags_iret
+shape_put:
+        pushad
+        push es
+        mov di, sp
+        push es
+        call shape_shown
+        pop es
+        call shape_say
+        jc shape_none
+        cmp word [es:bx + %5], 0
+        jmp ns_flags_iret
+shape_none:
+        cmp ax, ax
+        jmp ns_flags_iret
+shape_say:                              ; SHAPE_IS, and the refusals' words set
+        mov [cs:shape_who], ax
+        shape_tail shape_words_far
+        jmp shape_is
+shape_who dw 0
+
+; SHAPE_KREEN: the test that the one who hit is a thri-kreen, whose bite paralyses: not as a beast. ZF set if it is.
+shape_kreen_of:                         ; combatant AX the one who hit, its race in DL
+        call shape_is
+        jnc .race
+        mov dl, 0
+.race:  cmp dl, 8
+        jmp ns_flags_iret
+
+; SHAPE_BLAST: "mov cx,ax / xor dx,dx" (4 bytes; AX how many things the target [BP+6] carries) as Detonate looks for one
+; to break: a beast's gear went into the shape with it, its pack too, so there is none.
+shape_blast:
+        push ax
+        mov ax, [bp + 6]
+        call shape_is
+        pop ax
+        mov cx, ax
+        mov dx, 0
+        jnc .ret
+        mov cx, dx
+.ret:   iret
+
+; SHAPE_DISARM: each spell weapon of member [SHAPE_WHO] ended, by the game's own routine, which takes the weapon off the
+; member's list: a beast's list is empty, and the weapon would stay for good. DS the game's; AX-DX and SI lost.
+shape_disarm:
+        mov si, shape_blades
+.each:  movzx ax, byte [cs:si]
+        or ax, ax
+        jz .ret
+        inc si
+        push si
+        push ax
+        push word [cs:shape_who]
+        shape_end_effect
+        add sp, 4
+        pop si
+        jmp .each
+.ret:   ret
+
+; SHAPE_OVER: "mov si,270Fh" (3 bytes) as a fight ends, before its effects end, its fallen rise and its experience is given:
+; every druid itself again. SHAPE_TICK, from the map's main loop: the same with no fight on, for a game loaded in one; and
+; for each member changed or itself again since the last pass (SHAPE_SEEN), the scores worked out by the game's own routine, as
+; when an effect ends: what it wears gives STR or DEX to the druid and nothing to the beast (SHAPE_SCORES_OF: member CX's).
+; SHAPE_FALL: from DEAD_LISTED, creature SI. All registers kept.
+shape_over:
+        shape_tail shape_all_far
+        mov si, 0x270F
+        iret
+shape_tick:
+        cmp word [cs:shape_live], 0
+        je .seen
+        call pp_fighting
+        jne .seen
+        shape_tail shape_all_far
+.seen:  pushad
+.next:  mov ax, [cs:shape_live]
+        xor ax, [cs:shape_seen]
+        jz .done
+        bsf cx, ax
+        btc [cs:shape_seen], cx
+        push es
+        shape_scores_of
+        pop es
+        jmp .next
+.done:  popad
+        ret
+shape_seen dw 0
+shape_fall:
+        mov [cs:shape_who], si
+        cmp si, 4
+        jae .ret
+        shape_tail shape_undo_far
+.ret:   ret
 %endmacro

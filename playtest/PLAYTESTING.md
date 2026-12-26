@@ -276,6 +276,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 - **The window's page buttons** are at x 253: PAGE 1 at y 76-87, QUICK at 165 (drawn 18 under
   their y in `savepages.PAGES`); rows are 11 apart from y 46 (row 5 at 90, row 7 at 112). The window opens on the
   page last shown.
+  The window opens on the page's first row, so a save in slot 2 alone opens with LOAD greyed until its row is chosen
+  (a click at y 57, or Down): with a new helper, load from slot 2 once too, not only from slot 1 (2026-12-26).
 - **A line in the log is not the change**: read the value back from the game's memory some seconds after the line. While a map
   is read in the game puts the party's sheets back, and a birthday's new age was told, then lost (2026-12-24).
 - **Quick saves and autosaves** (`dsloader/quicksave.py`; the dice log does them, so `start.sh`'s
@@ -1580,7 +1582,7 @@ to check the clear approach to the seat.
   are at y 114, 122, 130 (fighter: Myrmidon, Sentinel, Ravager; gladiator: Champion, Twin-blade,
   Brute; ranger: Stalker, Justifier, Seeker; thief: Swashbuckler, Assassin, Shinobi; preserver:
   Scholar, Battle Mage, Arcanist; cleric: Elementalist, Healer, Crusader, the Healer offered with
-  WATER marked; druid: Warden, Lifebinder, Wanderer); a multiclass race's own kit is the only row (a
+  WATER marked; druid: Warden, Lifebinder, Shapeshifter); a multiclass race's own kit is the only row (a
   mul druid/fighter: WILD FURY; a dwarf fighter/thief: G-FIGHTER, WAYFINDER). `sheetinfo.py` lists
   each member's classes, kits and weapon specs by name; `known.py M` its spells; `canuse.py M
   TYPE...` the kit rules for item types; `carried.py NAME` what it holds.

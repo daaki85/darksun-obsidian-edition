@@ -1,13 +1,15 @@
 """Tests for savepages.py: the save/load window's PAGE 1 to PAGE 4 and QUICK buttons."""
 
 import os
+import shutil
 import struct
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, savepages
+import test_dsclog_drawing as drawing
+from dsloader import art, gamepatch, savepages
 
 
 def fake_window(items=14):
@@ -132,6 +134,54 @@ class PictureTests(unittest.TestCase):
         for (stone, ink, shadow), (_, _, push), rows in zip(LOOKS, savepages.FRAMES, frames):
             self.assertEqual(rows[2][2], stone)
             self.assertEqual({p for p in rows[savepages.TEXT_TOP + push + 2]}, {stone, ink})
+
+
+@unittest.skipIf(drawing.Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class RowChosenTests(unittest.TestCase):
+    """DSCLOG's LOAD_PICK, in place of "mov si,[bp+6]" where the window shows a row as chosen, run in an emulator
+    with the game's routine for a button's state stubbed (Wake of the Ravager's: test_ravquicksave)."""
+
+    def pick(self, row, load):
+        exe, sym = drawing.build()
+        image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
+        r, tsr, ds, ss = drawing.r, drawing.TSR, drawing.GAME_DS, drawing.SS
+        mu = drawing.Uc(drawing.UC_ARCH_X86, drawing.UC_MODE_16)
+        mu.mem_map(0, 0x110000)
+        mu.mem_write(tsr * 16, image)
+        saves = (ds + 0x3BA7 - 0x4356) * 16
+        for n in range(10):
+            mu.mem_write(saves + n * 0x7D + 2, b"x" if n == 1 else b"\0")
+        mu.mem_write(saves + 0x4E4, struct.pack("<HIH", row, 0x7E290004, int(load)))
+        mu.mem_write(ss * 16 + 0x706, struct.pack("<H", row))  # (the routine's [BP+6])
+        mu.mem_write(ss * 16 + 0x7F0, struct.pack("<HHH", 0x10, 0x6000, 0x2))
+        button, calls = (ds + 0x2A1D - 0x4356) * 16 + 0x71A, []
+
+        def called(uc, *_):
+            sp = ss * 16 + uc.reg_read(r.UC_X86_REG_SP)
+            calls.append(struct.unpack("<IIH", uc.mem_read(sp + 4, 10)))
+            uc.reg_write(r.UC_X86_REG_BX, 0xDEAD)
+            uc.reg_write(r.UC_X86_REG_ES, 0xBEEF)
+        mu.mem_write(button, b"\xcb")
+        mu.hook_add(drawing.UC_HOOK_CODE, called, begin=button, end=button)
+        for name, value in dict(CS=tsr, DS=ds, SS=ss, ES=0x3000, ESP=0x7F0, EBP=0x700, ESI=0x5555, EDI=0x6666).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name), value)
+        mu.emu_start(tsr * 16 + sym["load_pick"], 0x60010, count=100000)
+        self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("SP", "BP", "SI", "DI", "DS", "ES", "CS")],
+                         [0x7F6, 0x700, row, 0x6666, ds, 0x3000, 0x6000])
+        return calls
+
+    def test_a_row_chosen_sets_load(self):
+        """A save in the second row alone (2026-12-26: LOAD stayed out of use): in use once that row is chosen, out
+        of use again on an empty one; the save window's button left alone."""
+        window, load = 0x7E290004, 0x809
+        self.assertEqual(self.pick(1, True), [(window, load, 0)])
+        self.assertEqual(self.pick(2, True), [(window, load, 1)])
+        self.assertEqual(self.pick(2, False), [])
+
+    def test_the_patch(self):
+        patch = next(p for p in gamepatch.PATCHES if p.name == "load_pick")
+        self.assertEqual((patch.offset, patch.original.hex()), (0x74ED1, "8b7606"))
+        self.assertEqual(patch.replacement, bytes((0xCD, gamepatch.VEC_CR_SPELLS, gamepatch.LOAD_SITE)))
 
 
 if __name__ == "__main__":

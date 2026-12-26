@@ -1,0 +1,129 @@
+"""The beasts a druid turns into, as pictures both games can show (Shapeshift).
+
+Each form is a picture number: a map thing given it is drawn as the beast. Shattered Lands has its walking frames in
+BMP n, its fighting frames in BMP n + 1 and its script (SCMD) under a number of its own. Wake of the Ravager has BMP n,
+CBMP n and SCMD n.
+
+- The wyvern and the mastyrial are Shattered Lands' own. Wake gets them made from the player's files, in colours no
+  region of Wake changes (WYVERN, MASTYRIAL). Without Shattered Lands Wake has neither (forms says so).
+- The jaguar is ours (art/grey-isles), under one number in both games.
+- The fire drake is Wake's own, and only there: 11006 of RESOURCE.GFF. (3313, its object's number, is a single
+  still drawing.)
+"""
+
+import os
+import struct
+from typing import Dict, List, NamedTuple, Optional, Set, Tuple
+
+from . import art, gff, isles, ravdress, sprites
+
+
+class Form(NamedTuple):
+    picture: int
+    script: int
+    stances: Tuple[int, int, int, int] = (0, 17, 34, 52)  # the script's steps standing still: its slots 0, 8, 16 and 24
+
+
+JAGUAR, WYVERN_FORM, MASTYRIAL_FORM = 8600, 8602, 8604  # (free in both games' files and in the mod's copies)
+JAGUAR_STANCES = (0, 17, 34, 51)
+SL_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, JAGUAR_STANCES), "wyvern": Form(1204, 2), "mastyrial": Form(2159, 2)}
+WAKE_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, JAGUAR_STANCES), "wyvern": Form(WYVERN_FORM, WYVERN_FORM),
+              "mastyrial": Form(MASTYRIAL_FORM, MASTYRIAL_FORM), "fire drake": Form(11006, 11006, (0, 18, 33, 50))}
+SKIP = "beast_forms"  # (left out whole)
+
+# Shattered Lands' colour: Wake's, by hand, so that every step of a ramp stays a step (the nearest colours by number
+# make one of the wyvern's two brightest browns, and peach of its gold). A pair is a checkerboard: Wake has no steady
+# gold like the wyvern's, but its orange and yellow by turns come to the same colour.
+WYVERN = {129: 223, 133: 219, 134: 220, 135: 181, 137: 199, 138: 197, 139: 196, 163: 187, 168: 195, 169: 194, 170: 193,
+          171: 192, 179: 207, 180: 198, 181: 206, 182: (205, 177), 183: (100, 176), 184: 100, 188: 127, 190: 115,
+          191: 114, 202: 188, 203: 182, 204: 222, 207: 230, 254: 254}
+MASTYRIAL = {52: 233, 168: 195, 169: 194, 170: 193, 171: 192, 172: 96, 173: 240, 179: 207, 180: 198, 181: 206, 182: 205,
+             183: 176, 186: 202, 208: 252, 209: 251, 210: 250, 211: 249, 213: 246, 214: 245, 215: 244, 216: 242,
+             254: 254}
+COLOURS = {"wyvern": WYVERN, "mastyrial": MASTYRIAL}
+FALLEN = 32  # the script's slot for a creature killed
+
+
+def recoloured(picture: bytes, colours: Dict[int, object]) -> bytes:
+    """PICTURE (every frame) in COLOURS, a pair by turns."""
+    def pixel(p, x, y):
+        new = None if p is None else colours[p]
+        return new[(x + y) % 2] if isinstance(new, tuple) else new
+    count, = struct.unpack_from("<H", picture, 4)
+    return sprites.encode_frames([[[pixel(p, x, y) for x, p in enumerate(row)] for y, row in
+                                   enumerate(art.decode_frame(picture, i)[2])] for i in range(count)])
+
+
+def script(data: bytes, walk: bytes, fight: bytes) -> bytes:
+    """Shattered Lands' SCMD in Wake's form for a figure with WALK and FIGHT. Many figures share the script, and it
+    names frames these two don't have: a shot (the figure stands instead) and a body (none, as Wake's own beasts)."""
+    counts = [struct.unpack_from("<H", bank, 4)[0] for bank in (walk, fight)]
+    out = bytearray(ravdress.wr_script(data, b""))
+    first, size = 2 * ravdress.SLOTS, ravdress.STEP
+    for at in range(first, len(out), size):
+        fighting = bool(out[at + ravdress.FLAGS] & ravdress.WR_FIGHTING)
+        if out[at + ravdress.FRAME] < counts[fighting]:
+            continue
+        step = (at - first) // size
+        if step == struct.unpack_from("<H", out, 2 * FALLEN)[0]:
+            struct.pack_into("<H", out, 2 * FALLEN, ravdress.WR_NONE)
+            stand = first
+        else:
+            stand = at + size  # (a shot is the one frame, then the stance)
+        out[at + ravdress.FRAME] = out[stand + ravdress.FRAME]
+        out[at + ravdress.FLAGS] &= ~ravdress.WR_FIGHTING
+    return ravdress.standing(bytes(out), walk, fight)
+
+
+def sl_chunks(objects: gff.Chunks) -> gff.Chunks:
+    """For the Loader's copy of SEGOBJEX.GFF: the jaguar. The other two are in the game."""
+    made = {("BMP ", JAGUAR): isles.picture("jaguar", "base", False),
+            ("BMP ", JAGUAR + 1): isles.picture("jaguar", "combat", False), ("SCMD", JAGUAR): isles.motion("jaguar", False)}
+    return {} if any(key in objects for key in made) else made
+
+
+def wake_chunks(objects: gff.Chunks, sl_objects: Optional[gff.Chunks] = None) -> gff.Chunks:
+    """For the Loader's copy of OBJEX.GFF: the jaguar, and from SL_OBJECTS (SEGOBJEX.GFF) the wyvern and the mastyrial."""
+    made = {("BMP ", JAGUAR): isles.picture("jaguar", "base", True),
+            ("CBMP", JAGUAR): isles.picture("jaguar", "combat", True), ("SCMD", JAGUAR): isles.motion("jaguar", True)}
+    for name, colours in COLOURS.items():
+        theirs, number = SL_FORMS[name], WAKE_FORMS[name].picture
+        try:
+            walk, fight = (recoloured(sl_objects["BMP ", theirs.picture + i], colours) for i in (0, 1))
+            steps = script(sl_objects["SCMD", theirs.script], walk, fight)
+        except (KeyError, TypeError, ValueError, IndexError, struct.error):
+            continue  # (no Shattered Lands, or other pictures there than the game's own)
+        made.update({("BMP ", number): walk, ("CBMP", number): fight, ("SCMD", number): steps})
+    return {} if any(key in objects for key in made) else made
+
+
+def from_files(objects: gff.Chunks, sl_dir: Optional[str]) -> gff.Chunks:
+    """wake_chunks from the Shattered Lands in SL_DIR (None: the jaguar alone)."""
+    from . import icons
+    from .files import find_file
+    try:
+        with open(find_file(sl_dir, icons.OBJECTS_FILE) or "", "rb") as f:
+            theirs = gff.read_gff(f.read())
+    except (OSError, TypeError, gff.GffError, struct.error):
+        theirs = None
+    return wake_chunks(objects, theirs)
+
+
+def forms(objects: gff.Chunks, wake: bool) -> Dict[str, Form]:
+    """The forms that can be shown with OBJECTS, the Loader's copy (the fire drake is in Wake's RESOURCE.GFF)."""
+    kinds: List[Tuple[str, int]] = [("BMP ", 0), ("CBMP", 0)] if wake else [("BMP ", 0), ("BMP ", 1)]
+    return {name: form for name, form in (WAKE_FORMS if wake else SL_FORMS).items() if name == "fire drake" or
+            ("SCMD", form.script) in objects and all((kind, form.picture + i) in objects for kind, i in kinds)}
+
+
+def shown(folder: str, wake: bool) -> Set[str]:
+    """The forms the running game can show, by the Loader's copy in FOLDER: Wake of the Ravager without Shattered Lands
+    beside it has no wyvern and no mastyrial."""
+    from . import icons, ravager
+    copy, kinds = (ravager.OBJECTS_COPY, ("BMP ", "CBMP", "SCMD")) if wake else (icons.OBJECTS_FILE, ("BMP ", "SCMD"))
+    try:
+        with open(os.path.join(folder, copy), "rb") as f:
+            data = f.read()
+        return set(forms({(kind, number): b"" for kind in kinds for number in gff.index_places(data, kind)}, wake))
+    except (OSError, gff.GffError, struct.error):
+        return {"fire drake"} if wake else {"wyvern", "mastyrial"}  # (no copy: the game's own)

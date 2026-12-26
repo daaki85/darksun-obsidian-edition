@@ -36,11 +36,13 @@ class KitEffectTests(unittest.TestCase):
     def test_brute(self):
         self.assertEqual((kits.melee(kits.BRUTE, True), kits.melee(kits.BRUTE, False)), (2, 0))
 
-    def test_wanderer(self):
-        self.assertEqual(kits.ac(kits.WANDERER, True), 1)
-        self.assertEqual([kits.save(kits.WANDERER, 0, k) for k in (kits.FIRE, kits.COLD, 1, 0x08)], [3, 3, 0, 0])
-        self.assertEqual(kits.save(kits.WANDERER, 300, kits.FIRE), 0)
-        self.assertEqual(kits.save(kits.SENTINEL, 0, kits.FIRE), -1)
+    def test_shapeshifter(self):
+        """The Shapeshifter has the Wanderer's number (11, a druid's kit byte 3), so a Wanderer of an older save
+        is one; nothing of the Wanderer's is left (AC 1 worse, +3 on saves against fire and cold)."""
+        self.assertEqual(kits.SHAPESHIFTER, 11)
+        self.assertEqual(kits.ac(kits.SHAPESHIFTER, True), 0)
+        self.assertEqual({kits.save(kits.SHAPESHIFTER, s) for s in range(256)}, {0})
+        self.assertEqual(kits.save(kits.SENTINEL, 0), -1)
 
     def test_champion(self):
         self.assertEqual((kits.ac(kits.CHAMPION, True), kits.ac(kits.CHAMPION, False)), (-1, 0))

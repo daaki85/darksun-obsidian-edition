@@ -1695,7 +1695,10 @@ meanwhile (`area-test-saves`), for a Loader that ends before its test:
 `areatest.recover` puts it back at the Loader's next start. It writes and takes away save files
 alone, in folders that hold a game (`DSUN.EXE`), their `cloud_saves` and the saves' own folders
 (`ownsaves.NAMES`), whatever the list says. A game moved since is found where the Loader finds it
-now, if a save kept from before the test is there unchanged; otherwise the copy waits.
+now, if the test's mark is in it (`areatest.MARK`, a file put in the game's folder while its saves
+wait, which goes where the folder goes); otherwise the copy waits. A save that is the same proves
+nothing: two copies of a game can share one (#1696). The locks it takes are those of the folders it
+writes in, wherever this start keeps its own saves (#1694).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:
@@ -2108,7 +2111,7 @@ What the helpers do at the games' places (OWN SPELLS in `dsclog.asm` and `dsclog
 | the list read as the day's casts are counted, and as a spell is looked up | 5DB0Bh, 5DCBEh | 622A4h, 622EFh, 624C2h, 624E1h, 62E94h, 62ED8h, 62F80h, 62FC4h |
 | a spell's weight | 5A45Eh, 5A48Bh | 5EF46h, 5EF73h |
 | where to cast it | 5A4A2h | 5EF8Ah |
-| the caster's step back from a foe nearer than five squares | 57AD5h | 5BE32h |
+| the caster's step back from a foe nearer than five squares (a changed druid under Computer Control goes past its cast there: [KITS](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)) | 57AD5h | 5BE32h |
 
 - **A touch.** The game draws a creature's target at random from all in sight, and its casters step back before they
   cast. So one with a touch spell of its own stays, and turns to a foe next to it if the one drawn stands further off.

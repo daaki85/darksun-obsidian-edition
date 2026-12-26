@@ -22,7 +22,7 @@ from . import weaponpages as wp
 KIT_BYTE = 0x43  # (the sequel's +3Dh: ravlog's layout; the race, classes and levels by game.SHEET_*)
 # By class as the creation screen numbers them (game.CREATION_CLASS_NAMES): the kits' names
 KITS = {1: ("Elementalist", "Healer", "Crusader"),
-        2: ("Grove Warden", "Lifebinder", "Wanderer"),
+        2: ("Grove Warden", "Lifebinder", "Shapeshifter"),
         3: ("Myrmidon", "Sentinel", "Ravager"),
         4: ("Arena Champion", "Twin-blade", "Brute"),
         5: ("Scholar", "Battle Mage", "Arcanist"),
@@ -47,7 +47,7 @@ MULTI = {9: (ELF, frozenset((1, 3))),  # elf cleric/fighter
          19: (MUL, frozenset((2, 3)))}  # mul druid/fighter
 # the rows' text where the name is too long for the panel
 SHORT = {"Arena Champion": "CHAMPION", "Swashbuckler": "SWASHBUCK", "Elementalist": "ELEMENTAL",
-         "Grove Warden": "WARDEN", "Battle Mage": "BATTLMAGE", "Mind Bender": "M-BENDER", "Mind Warrior": "M-WARRIOR",
+         "Grove Warden": "WARDEN", "Shapeshifter": "SHAPESHIFT", "Battle Mage": "BATTLMAGE", "Mind Bender": "M-BENDER", "Mind Warrior": "M-WARRIOR",
          "Battle Dancer": "B-DANCER", "Shadowblade": "SHADOWBLD", "Military Scout": "M-SCOUT",
          "Wilderness Avenger": "W-AVENGER", "Ghetto Fighter": "G-FIGHTER",
          "Spellarcher": "SPELLARCH", "Spirit Caller": "S-CALLER", "Wasteland Seer": "WASTE SEER"}
