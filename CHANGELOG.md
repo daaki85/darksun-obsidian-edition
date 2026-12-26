@@ -75,6 +75,13 @@ be asked about the crops and the sick man on a second visit; everybody can ask X
 Alliance after the basin has stopped, too; with a captive killed nobody offers to fetch the others, at the south gate or from Izel and Pehtucl.
 Six lines say it more plainly.
 
+**The House Guard holds his spear** (both games, Daaki's ask)
+
+- **Fixed**: the shaft ran behind an open hand. He stands, walks and strikes with the game's own body, his fist closed on one spear
+  that is the same from every side; from behind it stands clear of him in his outstretched hand (that view after Codex's drawing, #1768).
+  A doppelganger who wears his shape keeps hold of it from behind, too, as he changes.
+- **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
