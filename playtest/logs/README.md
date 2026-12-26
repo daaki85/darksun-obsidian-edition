@@ -825,6 +825,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
 | [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
+| [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
 
 ## files/
 
@@ -1020,6 +1021,7 @@ schedules and diffs a log made or used.
 | [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
 | [2026-12-26-shapeshift-drv.py](files/2026-12-26-shapeshift-drv.py) | [Shapeshift in Shattered Lands](2026-12-26-shapeshift-sl-plays.md): up to four games driven from Python: a fight, turns, the button, snapshots of a member before and after |
 | [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |
+| [2026-12-26-own-idle-put.py](files/2026-12-26-own-idle-put.py) | [Creatures that move in a way of their own](2026-12-26-creature-idle-movements.md): creatures put on the map where the party stands, by the game's own command |
 | [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
 | [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |
 | [2026-12-26-idle-figures-insave.py](files/2026-12-26-idle-figures-insave.py) | [The same](2026-12-26-idle-figures.md): the figures in a saved game, their script, step and frame |
