@@ -1907,7 +1907,6 @@ def _take_game(what: str, path: str, old: Dict[str, object]) -> None:
     _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "",
                  folder=_word_in(said, FOLDER_LINE) if alive else "", began=began if alive else "", unsure=False)
     if old and alive and game[0] != old["game"][0]:
-        _HELD["memory"] = ""  # (that game's own)
         _let_go()
         raise GameBusy(game_running_line(game[0]))
     _HELD.update({word: old.get(word, "") for word in ("game", "memory", "folder", "began") if old})
