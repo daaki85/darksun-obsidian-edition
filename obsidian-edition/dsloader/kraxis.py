@@ -6,7 +6,7 @@ commander saved on the battlefield before the update gets the old reward.
 import struct
 
 from . import dataitems, game, gff, gpl
-from .files import opened
+from .files import opened, without
 from .kalzith import _Script
 from .pensasks import GOTO, LONGEST
 
@@ -35,7 +35,8 @@ def prepare(objects, scripts):
         pack = worldgear.object_chunks(source, (), [(OBJECT, [sword])])["RDFF", OBJECT]
         if dataitems.items_of(pack).count(dataitems.placed(sword)) == 1:
             return pack, ending[KEY]
-    except (OSError, gff.GffError, gpl.ScriptError, KeyError, ValueError, IndexError, struct.error):
+    except (OSError, gff.GffError, gpl.ScriptError, KeyError, ValueError, IndexError, struct.error) as e:
+        without(e)
         return None
     return None
 

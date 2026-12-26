@@ -30,7 +30,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, game, gff, spelltexts, wotrart
 from .gamepatch import Patch
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 FIRST = 320  # (past the sequel's 320 records: DATA 0-319)
 GRACE, CLAW, FOG, REFLECT, SPOOK, FRIENDS = range(FIRST, FIRST + 6)
@@ -189,8 +189,8 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
             return out
         for spell, rows in drawn.items():
             out[("ICON", ICON_BASE + spell)] = art.plnr_frames([in_sequel(rows, sl_palette, palette, colours)])
-    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError):
-        pass  # (Shattered Lands' files unreadable: the templates' icons)
+    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError) as e:
+        without(e)  # (Shattered Lands' files unreadable: the templates' icons)
     return out
 
 

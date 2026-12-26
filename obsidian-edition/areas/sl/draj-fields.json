@@ -56,12 +56,12 @@
     "draj-arena.json"
   ],
   "flags": {
-    "Road met": {"number": 222, "bit": 2},
-    "Road beaten": {"number": 222, "bit": 3},
-    "Bearer roll": {"number": 222, "bit": 4},
-    "Mate roll": {"number": 222, "bit": 5},
-    "Bearer dead": {"number": 222, "bit": 6},
-    "Mate dead": {"number": 222, "bit": 7}
+    "Road met": {"number": 174, "bit": 0},
+    "Road beaten": {"number": 174, "bit": 1},
+    "Bearer roll": {"number": 174, "bit": 2},
+    "Mate roll": {"number": 174, "bit": 3},
+    "Bearer dead": {"number": 174, "bit": 4},
+    "Mate dead": {"number": 174, "bit": 5}
   },
   "items": {
     "braxat-shield": {

@@ -1678,7 +1678,7 @@ after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prize
 (`haysneak.HIDE_NEED` to `QUIET_ROLL`: [Merzol's hay, unseen](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)).
 **196** is 1 while a caught thief's fight begins
 (`pickpocket.CAUGHT_NUMBER`, both games: [caught, and attacked](DEVELOPMENT-CHARACTERS.md#picking-pockets)).
-147-189, 194, 195 and 197 are free: the area editor's quest words take them ([sharing saved
+147-189 and 194 are free: the area editor's quest words take them, and 197 and 195 are the hour on its maps ([sharing saved
 numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165

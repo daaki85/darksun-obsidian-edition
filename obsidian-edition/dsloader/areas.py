@@ -1,5 +1,6 @@
 """Build area layouts from stock art. The editor and the Loader use the same builder."""
 import collections
+import contextlib
 import errno
 import json
 import struct
@@ -107,24 +108,35 @@ def read_layout(path):
     return json.loads(data)
 
 
+def folders_in_play(game, staged=True):
+    """The folders whose maps have numbers: the players', and the staged ones of the editor's."""
+    return [LAYOUTS / game, *(LAYOUTS.parent / stage / "areas" / game for stage in STAGES if staged)]
+
+
+def in_play(game, path):
+    """A map at PATH is one of them. One saved elsewhere, a copy to keep or to give away, is not."""
+    return Path(path).resolve().parent in {folder.resolve() for folder in folders_in_play(game)}
+
+
 def saved_layouts(game, exclude=None, *, staged=True, sure=True):
-    """Reserve staged numbers in the editor only. Installation reads active files alone. SURE: as layout_files."""
-    folders = [LAYOUTS / game]
-    if staged:
-        folders += [LAYOUTS.parent / stage / "areas" / game for stage in STAGES]
+    """Reserve staged numbers in the editor only. Installation reads active files alone. SURE: as layout_files, and for
+    each file too: the numbers of one passed over would be given to another map."""
+    folders = folders_in_play(game, staged)
     # An active file and its staged replacement share a name within these
     # folders. A Save As elsewhere owns neither reservation.
     owner = None
-    if exclude:
-        target = exclude.resolve()
-        if target.parent in {folder.resolve() for folder in folders}:
-            owner = target.name
+    if exclude and in_play(game, exclude):
+        owner = Path(exclude).resolve().name
     for path in (p for folder in folders for p in layout_files(folder, sure)):
         if owner and path.name == owner:
             continue
         try:
             data = read_layout(path)
-        except (ValueError, OSError):
+        except ValueError:
+            continue
+        except OSError:
+            if sure:
+                raise
             continue
         if isinstance(data, dict) and type(data.get("area")) is int and data.get("game", game) == game:
             yield path, data
@@ -616,6 +628,16 @@ def install(folder, dos, game, other_folder=None):
     return None
 
 
+def areas_of(paths, but=()):
+    """{file: its area} of the layouts in PATHS, BUT for those named, and those that can't be read (said as they are built)."""
+    out = {}
+    for path in paths:
+        if path.name not in but:
+            with contextlib.suppress(*ERRORS):
+                out[path.name] = number(read_layout(path)["area"], 1, 255)
+    return out
+
+
 def _install(folder, dos, game, other_folder, paths=None):
     from . import areacasts, arealights, arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
     if paths is None:
@@ -630,6 +652,10 @@ def _install(folder, dos, game, other_folder, paths=None):
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
     inventory = {}
     numbers = areanumbers.load(dos, game)
+    on = areas_of(paths, areanumbers.shipped_layouts(game))
+    numbers.settle(on)
+    # (of two of the player's maps on one area, the one that has its numbers: the saves know that one)
+    paths = sorted(paths, key=lambda p: p.name in on and numbers.owner(on[p.name]) not in (None, p.name))
     if Path(folder).resolve() == dos.resolve():
         raise ValueError("The game folder must be separate from the Loader's dos folder")
     if book.get("active"):
@@ -671,20 +697,20 @@ def _install(folder, dos, game, other_folder, paths=None):
                 raise ValueError(f"area {dst} is not free in these files ({reasons[dst]})")
             name = stock.filename(number(src, 1, 255))
             override = dos / stock.filename(src, True)
-            original = override if src == dst and name in normal and override.exists() else stock.files[name]
+            original = override if src == dst and name in normal and not ownfiles.gone(override) else stock.files[name]
             data = opened(original).read()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
             # (the map goes in the Loader's copy of the objects file, which the game searches for pictures
             # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
-            overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
+            overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and not ownfiles.gone(object_path)
                         and areamap.needed(stock.resources, dst))
             # (its own actors, or the ones the builder adds for its wells and borrowed fire rings, #1329)
             acted = "actors" in areaart.at_home(stock, layout)
             if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
                                     layout.get("items") or areamade.used(layout) or acted or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object") or
-                                    object_path.exists() and areaart.uneven(stock, layout)):
+                                    not ownfiles.gone(object_path) and areaart.uneven(stock, layout)):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
                 # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
@@ -703,6 +729,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             doorway(trial, layout, borrowed.numbers)
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
+            if misplaced := areastory.misplaced({**layout, "game": game}):
+                raise ValueError(f"The number of {misplaced[0]} is the hour's. Open the map in the area editor: it offers a free one")
             edits = borrowed.chunks
             if acted or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
                     layout.keys() & {"hooks", "questions", "shifts", "obelisk"}:
@@ -738,11 +766,13 @@ def _install(folder, dos, game, other_folder, paths=None):
         except ERRORS as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
             continue
-        taken.update({word: areastory.owner(name, path.name) for (word, bit), name in claims.items()})
+        taken.update({word: areastory.owner(name, path.name) for (word, bit), name in claims.items()
+                      if word not in areastory.CLOCK_WORDS[game].values()})
         if edits:
             objects.update(edits)
             objects_changed = True
         borrowed.numbers.keep()
+        numbers.files[str(dst)] = path.name
         casters += len(borrowed.casts)
         inventory = borrowed.inventory
         dependencies[path.name] = set(required)
@@ -775,14 +805,15 @@ def _install(folder, dos, game, other_folder, paths=None):
         # space silently replaces larger outfits with plain figures.
         packed_objects = gff.write_gff(object_data, objects, preserve_room=("BMP ", "CBMP", "SCMD"))
         writes.append((object_path, packed_objects))
-    if inventory:
-        writes.append((item_path, json.dumps({**before_numbers, "active": inventory}).encode()))
+    reserved = before_numbers.get("reserved", {}) if numbers.odd else numbers.reserved()
+    if inventory or reserved:
+        writes.append((item_path, json.dumps({**({"reserved": reserved} if reserved else {}), "active": inventory}).encode()))
     writes.append((marker, json.dumps(weather if any(weather.values()) else list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
     writes += areamusic.files(stock, dos, music)
     writes.append((scripts, packed))
     areanumbers.save(numbers, dos, game)
-    before = [(f, f.read_bytes() if f.exists() else None) for f, _ in writes]
+    before = [(f, ownfiles.read(f)) for f, _ in writes]
     done = []
     try:
         for f, data in writes:

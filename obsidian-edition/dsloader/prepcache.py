@@ -74,7 +74,7 @@ def game_files(folder: Optional[str]) -> list:
     try:
         names = sorted(os.listdir(folder))
     except OSError:
-        return [("?", folder)]
+        return [("?", folder, os.urandom(16).hex())]  # (as code_digest's: nothing is kept)
     for name in names:
         upper = name.upper()
         if upper in PLAYED_FILES or not upper.endswith(READ_SUFFIXES):

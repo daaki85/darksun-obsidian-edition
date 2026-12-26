@@ -1786,13 +1786,6 @@ class RavDiceLog(dicelog.DiceLog):
             self.text = SequelText(self.text)
         return result
 
-    def _journal_sync(self) -> None:
-        """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers
-        (game.numbers_pointer, journal.NUMBERS): a game loaded shows its own journal, as in SL. The head is
-        written past the read-only view (the game's own numbers, saved with the game)."""
-        if self.journal is not None:
-            self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
-
     def _journal_numbers(self) -> Optional[int]:
         """Where the journal's two numbers are now (the last two of the game's 200), or None while the
         numbers have no place in memory."""
@@ -1804,6 +1797,7 @@ class RavDiceLog(dicelog.DiceLog):
         return None if at is None else struct.unpack("<I", self.guest.read(at, 4))[0]
 
     def _journal_write(self, head: int) -> bool:
+        """HEAD past the read-only view (the game's own numbers, saved with the game)."""
         at = self._journal_numbers()
         if at is None:
             return False

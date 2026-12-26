@@ -119,10 +119,22 @@ def map_page(dialog):
 
     def store():
         *clocks, arrivals, requires = fields
-        before = {data.get(key) for key in CLOCKS}
+        was = {key: data.get(key) for key in CLOCKS}
+        before = set(was.values())
         for key, field in zip(("sky", *CLOCKS), clocks):
             put(data, key, field.get())
         now = {data[key]: None for key in CLOCKS if key in data}  # (the clock sets it, no script does)
+        for key, word in areastory.CLOCK_WORDS[dialog.stock.game].items():
+            if data.get(key) != was[key] and data.get(key) in data.get("flags", {}):
+                data["flags"][data[key]] = word  # (one number for every map's)
+        for name in areastory.misplaced(data):  # (the hour no more: the number it had, or a free one)
+            others = {n: value for n, value in data["flags"].items() if n != name}
+            claims = areastory.validate_flags(dialog.stock, others, dialog.taken, data.get("counters", {}))
+            old = dialog.start.get("flags", {}).get(name)
+            if old is None or (old_word := areastory.location(old)[0]) in areastory.CLOCK_WORDS[data["game"]].values() or \
+                    any(word == old_word for word, _ in claims):
+                old = areastory.free_counter(dialog.stock, dialog.taken, claims)
+            data["flags"][name] = old
         external = [name for name in data.get("external", []) if name in now or name not in before]
         put(data, "external", [*external, *(name for name in now if name not in external)])
         put(data, "arrivals", squares(arrivals.get()))

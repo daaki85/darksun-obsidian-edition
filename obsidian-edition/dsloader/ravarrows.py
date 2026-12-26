@@ -27,7 +27,7 @@ from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from . import game, gff, pickpocket, spellarrows, weaponchoice
 from .game import GameData
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 
 class SequelArrow(NamedTuple):
@@ -331,8 +331,8 @@ def _button_icons(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str
             touch, *how = icons.ARROW_BUTTONS[ICON_FIRST + a.row]
             rows = icons.arrow_spell_icon(icons.decode(sl[("ICON", 21000 + touch)]), *how)
             out[("ICON", ICON_FIRST + a.row)] = art.plnr_frames([ravspells.in_sequel(rows, sl_palette, palette, colours)])
-    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError):
-        pass  # (Shattered Lands' files unreadable: the sequel's touch spells' icons)
+    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError) as e:
+        without(e)  # (Shattered Lands' files unreadable: the sequel's touch spells' icons)
     return out
 
 
