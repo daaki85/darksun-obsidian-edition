@@ -652,6 +652,7 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   and head stand a pixel higher, then the neck. A tall person's staff rises with them. Each picture has a pace of its own, or a crowd
   breathes as one. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
+- **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.breath`), and the room kept
   for each picture grows by them.
 - **A druid's beast** needs the script and the steps the copy has for it: `beastforms.shown` reads them there, and
@@ -666,6 +667,26 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 
 Its cost on Dark Sun Recompiled: that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
 `tests/test_shapeshift.py`.
+
+### Creatures with a movement of their own
+
+`idlebeasts.py` has the beetle, the wall-walker, the floater, the erdlu, the braxat, the giant snake, Rybochka, the greater water
+elemental, both games' fire elemental, and the yuan-ti (whose breath leaves the lower coils alone). Every new frame is the player's own standing
+frame with parts of it moved a dot or two, so nothing of the games is in the code.
+
+- **A creature** is `own({side: Side(size, poses, round)})`: the standing frame's size (another size is refused: the picture isn't
+  the one the poses were made for), a function that gives the new poses, and the round they are shown in. `figures` finds the games'
+  creatures by their picture's number and ours by their drawing, for each map gives ours another number.
+- **Moving a part**: `moved` takes a rigid part (a shell, a claw, an eye) whole. Where a gap would open to a neighbour that stays,
+  the dot's colour is drawn from the old place to the new; `drawn_out=False` for a drop or an end that still touches what it hangs from.
+  Cut a part where the outline has no step yet, or the step becomes two dots high.
+- **The lowest row stays**: the game starts the shadow at the lowest dot, so a raised lowest foot makes the shadow jump.
+- **A wait is 96ths of a second up to 99.** A higher number counts ten times as long, the whole of it (112 is 11.7 seconds, not
+  1.2), so `seconds` makes a longer pause of several steps with the same frame.
+- **Colours the game itself has run** (Shattered Lands' fire, 240 to 248; the sequel's foam) shimmer in the game and not on a sheet.
+
+Played: [log](../playtest/logs/2026-12-26-creature-idle-movements.md). Tests: `tests/test_idlebeasts.py` (the parts that should stay still do, the original
+frames are unchanged, no wait over 99).
 
 ## Day and night, and lights
 

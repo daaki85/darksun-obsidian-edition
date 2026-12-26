@@ -289,9 +289,8 @@ class Waker:
         drawn, game = self.still.get(("BMP ", picture)), self.still.get(("SCMD", script))
         if drawn is None or game is None or frame < frame_count(drawn):
             return None
-        move = self.beasts.get(picture, breathing)
         try:
-            _, places, loops = move(drawn, game)
+            _, places, loops, *_ = self.beasts.get(picture, breathing)(drawn, game)
             looks = facing(steps(idling(game, places, loops)), step)
         except (ValueError, IndexError, struct.error):  # (not a figure that moves)
             return None
@@ -545,24 +544,28 @@ FIGURES = (
     Figure(2101, 0, scorpion),  # the black one
     Figure(8600, 8600, jaguar),
 )
+
+
 SCRIPTS = 20000  # (Shattered Lands' scripts are shared by many figures: a moving one gets its own, this and its picture's
 # number, which a saved game keeps: the same whatever else moves)
 
 
 def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
-    """FIGURES as OBJECTS have them: Draj's jaguar under the numbers its maps give it too."""
-    from . import isles
+    """The figures that move in a way of their own: FIGURES, Draj's jaguar under the numbers its maps give it too, and
+    idlebeasts.py's."""
+    from . import idlebeasts, isles
     drawn = isles.picture("jaguar", "base", wake)
     return [*FIGURES, *(Figure(n, n, jaguar) for (kind, n), data in sorted(objects.items())
-                        if kind == "BMP " and data == drawn and n != 8600)]
+                        if kind == "BMP " and data == drawn and n != 8600), *idlebeasts.figures(objects, wake)]
 
 
 # Everyone else's breath: the size of a person, whose three standing pictures and walk the rule needs. STILL: those that
 # don't breathe, by what the game calls them (the dead that walk, Draj's court guards among them, golems, the earth's
-# elementals: some are drawn as living people are, #1712, #1713), and the outlines of the unseen, which have no name, by
-# their pictures (Shattered Lands', Wake's).
+# elementals: some are drawn as living people are, #1712, #1713), and by their pictures (Shattered Lands', Wake's) the
+# outlines of the unseen, which have no name, and what only a map's own numbers or a spell show: a golem, an earth elemental,
+# three of the dead, Mordenkainen's sword and Bigby's fist.
 STILL_NAMES = ("zombie", "skelet", "golem", "earth elem", "court guard")
-STILL = (frozenset((2195, 2197, 2199, 2206, 2403, 2405, 2407, 2409, 2411)), frozenset((2022, 2536, 2539)))
+STILL = (frozenset((2195, 2197, 2199, 2206, 2403, 2405, 2407, 2409, 2411)), frozenset((2022, 2394, 2536, 2539, 3238, 3954, 3957, 3958, 3959, 4000)))
 PERSON = ((36, 36), (52, 62))  # (Shattered Lands, Wake: the widest and the tallest)
 # The larger ones who breathe (a size that beasts have too): half-giants, giants, slaadi, braxat, erdlus, and people whose
 # weapon makes their picture wide.
