@@ -54,6 +54,11 @@ def saves(folder):
             if p.suffix.lower() == ".sav" or p.name.upper() == "CHARSAVE.GFF"}
 
 
+def empty(lock):
+    """Let go: nothing in it any more but blanks."""
+    return not lock.exists() or not lock.read_bytes().strip(b" \0\r\n")
+
+
 class Loader:
     """One mod folder's "play"."""
 
@@ -186,7 +191,7 @@ def closed_normally(loader, game, before, what):
     check(f"{what}: the game closes", bool(ends(*pids)))
     code = loader.ended()
     check("its Loader ends well", code == 0, f"code {code}; {loader.new_log()[-300:]}")
-    check("the lock is gone", not lock.exists())
+    check("the lock is empty", empty(lock))
     check("saves as they were", saves(game) == before)
 
 
@@ -249,7 +254,7 @@ def play(old, new, game, temp):
     kill(pid)
     code = third.ended()
     check("the game killed: its Loader ends", code is not None)
-    check("the lock is gone", not lock.exists())
+    check("the lock is empty", empty(lock))
 
     fourth = started(new, game, temp, "a start after that")
     if not fourth:
@@ -285,7 +290,7 @@ def area_test(mod, game, temp):
     if plan.returncode:
         return
     slot = sorted(n for n in before if n.upper().endswith(".SAV"))[0]
-    for end in ("closed", "killed", "copied over"):
+    for end in ("closed", "held open", "killed", "copied over"):
         test = started(mod, game, temp, f"an area test, to be {end}", ("--area-test", plan.stdout.strip()))
         if not test:
             return
@@ -298,6 +303,22 @@ def area_test(mod, game, temp):
                 close_window(pid)
             check("the game closes", bool(ends(*pids)))
             check("its Loader ends well", test.ended() == 0, test.new_log()[-300:])
+        elif end == "held open":  # (saves.json, by a virus scanner say: #1754)
+            with open(kept / "saves.json", "rb"):
+                for pid in pids:
+                    close_window(pid)
+                check("the game closes", bool(ends(*pids)))
+                check("its Loader ends well", test.ended() == 0, test.new_log()[-300:])
+                check("the saves are back with the list held open", saves(game) == before)
+                check("the list is there yet, and said to be done with", not WINDOWS or
+                      (kept / "saves.json").exists() and (kept / "saves-are-back").exists())
+            mine = (game / slot).read_bytes()
+            (game / slot).write_bytes(b"played on")
+            theirs = saves(game)
+            again = started(mod, game, temp, "a start after more was played")
+            if again:
+                closed_normally(again, game, theirs, "a normal close")
+            (game / slot).write_bytes(mine)
         else:
             kill(test.proc.pid)
             for pid in pids:
@@ -387,7 +408,7 @@ def play_read_only(old, new, game, temp):
         for pid in games():
             close_window(pid)
         check("a normal close", third.ended() == 0)
-    check("and that file is gone", not (game / NAME).exists())
+    check("and that file is empty, or as it was", empty(game / NAME) or (game / NAME).read_text() == "{}")
 
 
 def main():
