@@ -10,7 +10,9 @@
     [null,[928,704,0,14,-127]], [null,[928,848,0,14,-90]], [null,[992,832,0,14,-90]],
     [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]],
     [null,[800,720,0,14,-37]], [null,[832,736,0,14,{"art":"grey-isles/kalkin-unarmed","base":26}]],
-    [null,[704,720,0,14,-29]], [null,[800,560,0,14,-90]]
+    [null,[704,720,0,14,-29]], [null,[800,560,0,14,-90]],
+    [null,[944,736,0,14,{"art":"grey-isles/ular-lael"}]],
+    [null,[976,736,0,14,{"art":"grey-isles/white-jaguar"}]]
   ],
   "shared": {
     "Izel dead": "draj-market.json",
@@ -41,7 +43,24 @@
     "Cell roll": "draj-villa.json",
     "Count cell roll": "draj-villa.json",
     "Count named": "draj-villa.json",
-    "Count hostile": "draj-villa.json"
+    "Count hostile": "draj-villa.json",
+    "Braxat beaten": "draj-arena.json",
+    "Braxat gone": "draj-arena.json",
+    "Met Ular": "draj-hemp.json",
+    "Jaguar told": "draj-hemp.json",
+    "Hunt agreed": "draj-hemp.json",
+    "Hunt on": "draj-hemp.json",
+    "Jaguar caged": "draj-hemp.json",
+    "Jaguar free": "draj-hemp.json",
+    "Hunt lost": "draj-hemp.json",
+    "Ular beaten": "draj-hemp.json",
+    "Collar given": "draj-hemp.json",
+    "Tochtli clawed": "draj-hemp.json",
+    "Hunt over": "draj-hemp.json",
+    "Ular roll": "draj-hemp.json",
+    "Caged roll": "draj-hemp.json",
+    "Ular gone": "draj-hemp.json",
+    "Cage empty": "draj-hemp.json"
   },
   "shifts": [
     {
@@ -1774,6 +1793,812 @@
       "face": 5,
       "killed": {"actions": [{"clear": "Kurzak spared"}, {"clear": "Kurzak has keys"}, {"clear": "Met Kurzak"}]},
       "caught": {"actions": [{"say": "After my keys, are you? Come here!"}, {"fight": ["Kurzak", "Pens guards"]}]}
+    },
+    {
+      "at": [944, 736, {"art": "grey-isles/ular-lael"}],
+      "mood": "talk",
+      "group": "Ular",
+      "sheet": {
+        "name": "Ular Lael",
+        "class 1": 9,
+        "level 1": 11,
+        "hp": 122,
+        "max hp": 122,
+        "rolled hp": 122,
+        "thac0": 10,
+        "save death": 7,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 8,
+        "save spell": 10,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 19,
+        "base DEX": 19,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 17,
+        "base INT": 17,
+        "WIS": 18,
+        "base WIS": 18,
+        "CHA": 17,
+        "base CHA": 17,
+        "sex": 2,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "award": 3000
+      },
+      "face": "papan",
+      "gear": {},
+      "loot": [{"item": "ular-sword"}],
+      "sight": {
+        "range": 6,
+        "unless": "Met Ular",
+        "actions": [
+          {
+            "message": "A woman gets up out of the straw in an open cage. She has a black glass sword in her hand, and straw in her hair."
+          },
+          {"talk": true}
+        ]
+      },
+      "attacked": {"actions": [{"fight": ["self", "Caged jaguar"]}]},
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Ular gone",
+              "actions": [
+                {"set": "Ular gone"},
+                {
+                  "message": "Ular drops onto all fours. Before you can move, a spotted cat is through the gate and gone!"
+                },
+                {"leave": true}
+              ]
+            }
+          }
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "I've slept beside things that would eat me. Did you think I wouldn't wake up?"},
+          {"fight": ["self", "Caged jaguar"]}
+        ]
+      },
+      "talk": [
+        {
+          "text": "You let my jaguar out! Do you know how long I looked for that cat?",
+          "if": "Cage empty",
+          "answers": [
+            {
+              "text": "  Did you see the jaguar?",
+              "next": "field",
+              "if": "Jaguar free",
+              "unless": "Ular beaten"
+            },
+            {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
+            {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "My ribs still hurt. What do you want now?",
+          "if": "Ular beaten",
+          "answers": [
+            {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I went back to the field last night. I left the net at home.",
+          "if": "Jaguar free",
+          "answers": [
+            {
+              "text": "  Did you see the jaguar?",
+              "next": "field",
+              "if": "Jaguar free",
+              "unless": "Ular beaten"
+            },
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Not so loud. The jaguar's asleep, and so was I.",
+          "if": "Jaguar caged",
+          "answers": [
+            {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
+            {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The jaguar won't come back to that field. It knows what a net smells like now.",
+          "if": "Hunt lost",
+          "answers": [
+            {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "It's dark out, and the men are waiting. Are you coming?",
+          "if": ["Hunt agreed", {"hour": [18, 6]}],
+          "answers": [
+            {"text": "  Lead the way.", "next": "go"},
+            {"text": "  What will you pay?", "next": "pay"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "text": "It's still light out. The jaguar's asleep somewhere, and I'd like to be. Come back after dark.",
+          "if": "Hunt agreed",
+          "answers": [
+            {"text": "  Why do you want a white one?", "next": "special"},
+            {"text": "  What will you pay?", "next": "pay"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Did you make up your mind about the jaguar?",
+          "if": "Jaguar told",
+          "answers": [
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you catch last?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you catch last?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": ["Jaguar told", {"hour": [18, 6]}]
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": ["Jaguar told", {"hour": [6, 18]}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I was almost asleep. What is it?",
+          "if": "Met Ular",
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you catch last?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you catch last?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "  Do you have any work for us?", "next": "work", "unless": "Jaguar told"},
+            {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": ["Jaguar told", {"hour": [18, 6]}]
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": ["Jaguar told", {"hour": [6, 18]}]
+            },
+            {"text": "  You smell like a wet kank.", "next": "rude", "unless": "Jaguar told"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Go away. The straw's mine.",
+          "actions": [{"set": "Met Ular"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you catch last?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you catch last?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "  Do you have any work for us?", "next": "work", "unless": "Jaguar told"},
+            {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": ["Jaguar told", {"hour": [18, 6]}]
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": ["Jaguar told", {"hour": [6, 18]}]
+            },
+            {"text": "  You smell like a wet kank.", "next": "rude", "unless": "Jaguar told"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "Ular Lael. I catch beasts for the arena. Since the war, the templars won't pay for any.",
+          "answers": [
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you catch last?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you catch last?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "  Do you have any work for us?", "next": "work", "unless": "Jaguar told"},
+            {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": ["Jaguar told", {"hour": [18, 6]}]
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": ["Jaguar told", {"hour": [6, 18]}]
+            },
+            {"text": "  You smell like a wet kank.", "next": "rude", "unless": "Jaguar told"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "straw",
+          "text": "It's warm. My mother left me on the feed cart when I was a baby. I've slept down here ever since.",
+          "answers": [
+            {"text": "  On the feed cart?!", "next": "cart"},
+            {"text": "  Let's talk about something else.", "next": "else", "unless": "Hunt over"},
+            {"text": "  Let's talk about something else.", "next": "else2", "if": "Hunt over"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "cart",
+          "text": "With the meat. The beast master pulled me out before the beasts got to me.",
+          "answers": [
+            {"text": "  Let's talk about something else.", "next": "else", "unless": "Hunt over"},
+            {"text": "  Let's talk about something else.", "next": "else2", "if": "Hunt over"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "else",
+          "text": "Make it quick. The straw's getting cold.",
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {
+              "text": "  What did you catch last?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you catch last?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "  Do you have any work for us?", "next": "work", "unless": "Jaguar told"},
+            {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": ["Jaguar told", {"hour": [18, 6]}]
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": ["Jaguar told", {"hour": [6, 18]}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "else2",
+          "text": "Go on. I'm awake now.",
+          "answers": [
+            {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
+            {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
+            {
+              "text": "  Did you see the jaguar?",
+              "next": "field",
+              "if": "Jaguar free",
+              "unless": "Ular beaten"
+            },
+            {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
+            {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rude",
+          "text": "The animals never minded. What do you want?",
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you catch last?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you catch last?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "  Do you have any work for us?", "next": "work", "unless": "Jaguar told"},
+            {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": ["Jaguar told", {"hour": [18, 6]}]
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": ["Jaguar told", {"hour": [6, 18]}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "catch",
+          "text": "Two braxat. They're under the stands right now. Forty of us went out to get them, and twelve came back.",
+          "answers": [
+            {"text": "  What happened to the other 28?", "next": "paid"},
+            {"text": "  Let's talk about something else.", "next": "else", "unless": "Hunt over"},
+            {"text": "  Let's talk about something else.", "next": "else2", "if": "Hunt over"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "catch-dead",
+          "text": "Two braxat. Forty of us went out, and twelve came back. Then you killed them both in one afternoon!",
+          "answers": [
+            {"text": "  What happened to the other 28?", "next": "paid"},
+            {"text": "  Let's talk about something else.", "next": "else", "unless": "Hunt over"},
+            {"text": "  Let's talk about something else.", "next": "else2", "if": "Hunt over"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "catch-gone",
+          "text": "Two braxat. Forty of us went out, and twelve came back. Then somebody opened a door and let them walk!",
+          "answers": [
+            {"text": "  What happened to the other 28?", "next": "paid"},
+            {"text": "  Let's talk about something else.", "next": "else", "unless": "Hunt over"},
+            {"text": "  Let's talk about something else.", "next": "else2", "if": "Hunt over"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "paid",
+          "text": "The braxat ate them. I'd paid them before we left. What else was I supposed to do?",
+          "answers": [
+            {"text": "  Let's talk about something else.", "next": "else", "unless": "Hunt over"},
+            {"text": "  Let's talk about something else.", "next": "else2", "if": "Hunt over"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "work",
+          "text": "Maybe. A guard saw a white jaguar in the hemp fields outside the wall. I want it.",
+          "actions": [{"set": "Jaguar told"}],
+          "answers": [
+            {
+              "text": "  What did you catch last?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you catch last?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": ["Jaguar told", {"hour": [18, 6]}]
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": ["Jaguar told", {"hour": [6, 18]}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "special",
+          "text": "By our calendar, these are the years of the White Jaguar. They're almost over, and I've never seen a white one.",
+          "answers": [
+            {"text": "  You'd sell it to the arena?", "next": "keep"},
+            {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": {"hour": [18, 6]},
+              "unless": "Hunt agreed"
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": {"hour": [6, 18]},
+              "unless": "Hunt agreed"
+            },
+            {"text": "  Lead the way.", "next": "go", "if": ["Hunt agreed", {"hour": [18, 6]}]},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "keep",
+          "text": "No! It'd sleep in here with me. The arena's never going to get it.",
+          "answers": [
+            {"text": "  What will you pay?", "next": "pay"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": {"hour": [18, 6]},
+              "unless": "Hunt agreed"
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": {"hour": [6, 18]},
+              "unless": "Hunt agreed"
+            },
+            {"text": "  Lead the way.", "next": "go", "if": ["Hunt agreed", {"hour": [18, 6]}]},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pay",
+          "text": "5,000 ceramic, once the jaguar's in a cage. It has to be alive.",
+          "answers": [
+            {"text": "  Why do you want a white one?", "next": "special"},
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-night",
+              "if": {"hour": [18, 6]},
+              "unless": "Hunt agreed"
+            },
+            {
+              "text": "  We'll help you catch the jaguar.",
+              "next": "agree-day",
+              "if": {"hour": [6, 18]},
+              "unless": "Hunt agreed"
+            },
+            {"text": "  Lead the way.", "next": "go", "if": ["Hunt agreed", {"hour": [18, 6]}]},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "agree-night",
+          "text": "Good. I've hired two men to carry the net. We can go right now.",
+          "actions": [{"set": "Hunt agreed"}],
+          "answers": [{"text": "  Lead the way.", "next": "go"}, {"text": "Not yet. Goodbye."}]
+        },
+        {
+          "id": "agree-day",
+          "text": "Good. Come back after dark. Jaguars sleep through the day, and so do I.",
+          "actions": [{"set": "Hunt agreed"}],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "id": "go",
+          "text": "Stay close. The guards at the gate never ask me anything, but they might ask you.",
+          "actions": [
+            {"set": "Hunt on"},
+            {"message": "Ular leads you out through the gate and into the hemp fields beyond the wall."},
+            {"move": [50, 8, 69]}
+          ]
+        },
+        {
+          "id": "cat",
+          "text": "It watches the gate all night. I haven't opened it.",
+          "answers": [
+            {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
+            {
+              "text": "  Did you see the jaguar?",
+              "next": "field",
+              "if": "Jaguar free",
+              "unless": "Ular beaten"
+            },
+            {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
+            {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "boy",
+          "text": "He shows people the scars, and they buy him drinks. He's never been so happy.",
+          "answers": [
+            {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
+            {
+              "text": "  Did you see the jaguar?",
+              "next": "field",
+              "if": "Jaguar free",
+              "unless": "Ular beaten"
+            },
+            {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
+            {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "field",
+          "text": "It saw me first. It sat down. We looked at each other until the sun came up.",
+          "answers": [
+            {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
+            {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
+            {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
+            {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "again",
+          "text": "When I can find two men who haven't heard about the last time.",
+          "answers": [
+            {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
+            {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
+            {
+              "text": "  Did you see the jaguar?",
+              "next": "field",
+              "if": "Jaguar free",
+              "unless": "Ular beaten"
+            },
+            {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "men",
+          "text": "With who? Cipac told the whole market what I turned into. I can't hire a soul.",
+          "answers": [
+            {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
+            {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
+            {
+              "text": "  Did you see the jaguar?",
+              "next": "field",
+              "if": "Jaguar free",
+              "unless": "Ular beaten"
+            },
+            {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
+            {"text": "  We came for your collar.", "next": "collar", "unless": ["Collar given", "Hunt lost"]},
+            {"text": "  Why do you sleep in a cage?", "next": "straw"},
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {
+              "text": "  What did you hunt before the jaguar?",
+              "next": "catch-dead",
+              "if": "Braxat beaten",
+              "unless": "Braxat gone"
+            },
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "collar",
+          "text": "It's yours. My neck feels cold already.",
+          "answers": [
+            {
+              "text": "  Thank you. Goodbye.",
+              "next": "sleep",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "papan",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {"text": "Not now. Goodbye."}
+          ]
+        },
+        {"id": "sleep", "text": "Now let me sleep."}
+      ]
+    },
+    {
+      "at": [976, 736, {"art": "grey-isles/white-jaguar"}],
+      "mood": "peaceful",
+      "group": "Caged jaguar",
+      "sheet": {"name": "White Jaguar"},
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Ular"]}]},
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Cage empty",
+              "actions": [
+                {"set": "Cage empty"},
+                {
+                  "message": "The white jaguar slips past you and out through the gate. Somewhere above, people scream."
+                },
+                {"leave": true}
+              ]
+            }
+          }
+        ]
+      }
     }
   ],
   "encounter": [
@@ -1831,6 +2656,22 @@
       "chance": 100,
       "group": "Pens guards",
       "unless": ["Old pens freed", "Old master dead"]
+    },
+    {
+      "visit": "Ular roll",
+      "every": true,
+      "if": {"fact": 138},
+      "chance": 100,
+      "group": "Ular",
+      "unless": "Ular gone"
+    },
+    {
+      "visit": "Caged roll",
+      "every": true,
+      "if": [{"fact": 138}, "Jaguar caged"],
+      "chance": 100,
+      "group": "Caged jaguar",
+      "unless": ["Cage empty", "Ular gone"]
     }
   ],
   "requires": [
@@ -1840,6 +2681,11 @@
     "draj-sewers.json",
     "draj-teaquetzl.json",
     "draj-fields.json",
-    "draj-arena.json"
-  ]
+    "draj-arena.json",
+    "draj-hemp.json"
+  ],
+  "items": {
+    "ulars-collar": {"base": 1107, "name": "Ular's Collar", "icon": "ulars-collar", "power": 197, "value": 15000, "of": 50},
+    "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 20, "of": 50}
+  }
 }
