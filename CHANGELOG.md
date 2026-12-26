@@ -1877,6 +1877,12 @@ and the well apart.
 `test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
 and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
 
+**The checks share the tests out** (both games, branch `claude/faster-checks`)
+
+- **Dev**: a pull request's tests ran one after another, 34 minutes with both games' files. Three machines now share the test
+  files, each a file a core (`.github/scripts/run_tests.py`), and `game-files` adds them up: it fails when a file ran in none of
+  them, or when more than two tests were skipped. The Windows tests run a file a core too.
+
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).
