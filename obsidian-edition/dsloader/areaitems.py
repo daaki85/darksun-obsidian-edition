@@ -346,12 +346,13 @@ def sl_made(dos, sl_objects, sl_table):
     (TYPE_FIRST on: each its base's type, None where that isn't known, and its record) and the names (SL_NAME_FIRST
     on), which the game's own tables don't hold. Read from the layouts and the slots the book in DOS (the Loader's
     dos folder) keeps for their items, then the book's items of the last start, then the Loader's copy of
-    GPLDATA.GFF there (the tables the game had), each later one winning. SL_OBJECTS and SL_TABLE are Shattered
+    GPLDATA.GFF there (the tables the game had), each later one winning. An OSError where one of them is there and
+    can't be read: the transfer would take an item of a layout's for one it doesn't know. SL_OBJECTS and SL_TABLE are Shattered
     Lands' objects and item types (the base's)."""
     from . import areanumbers, areas, kalzith
     try:
         book = read(dos, "sl")
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (ValueError, TypeError, AttributeError):
         book = {}
     # (the item slots the area numbers give out: the player's own maps', then the shipped maps', which win)
     maps = {**areanumbers.read(areanumbers.own_file(dos, "sl")), **areanumbers.read(areanumbers.shipped_file("sl"))}
@@ -362,12 +363,12 @@ def sl_made(dos, sl_objects, sl_table):
         return next((maps[a][areanumbers.ITEM][key] for a in areas_of
                      if key in maps.get(a, {}).get(areanumbers.ITEM, {})), None)
     bases, records, names = {}, {}, {}
-    for path in areas.layout_files(areas.LAYOUTS / "sl", sure=False):
+    for path in areas.layout_files(areas.LAYOUTS / "sl"):
         try:
-            layout = json.loads(path.read_text(encoding="utf-8"))
+            layout = areas.read_layout(path)
             items = dict(layout.get("items") or {})
-        except (OSError, ValueError, TypeError, AttributeError):
-            continue  # (a layout that can't be read: it builds nothing either)
+        except (ValueError, TypeError, AttributeError):
+            continue  # (a damaged layout: it builds nothing either)
         for key, spec in items.items():
             try:
                 slot = slot_of(layout, key, spec)
@@ -390,12 +391,12 @@ def sl_made(dos, sl_objects, sl_table):
             bases[TYPE_FIRST + slot] = spec["base"]
         except (KeyError, TypeError, AttributeError, UnicodeError):
             continue
-    copy = Path(dos) / kalzith.SCRIPTS_FILE
-    if copy.exists():
+    copy = ownfiles.read(Path(dos) / kalzith.SCRIPTS_FILE)
+    if copy is not None:
         from . import gff, itemtables
         try:
-            chunks = gff.read_gff(copy.read_bytes())
-        except (gff.GffError, struct.error, OSError):
+            chunks = gff.read_gff(copy)
+        except (gff.GffError, struct.error):
             chunks = {}
         table, text = chunks.get(itemtables.TYPES_CHUNK, b""), chunks.get(itemtables.NAMES_CHUNK, b"")
         for kind in range(TYPE_FIRST, min(255, len(table) // 20)):

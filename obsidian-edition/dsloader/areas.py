@@ -108,7 +108,8 @@ def read_layout(path):
 
 
 def saved_layouts(game, exclude=None, *, staged=True, sure=True):
-    """Reserve staged numbers in the editor only. Installation reads active files alone. SURE: as layout_files."""
+    """Reserve staged numbers in the editor only. Installation reads active files alone. SURE: as layout_files, and for
+    each file too: the numbers of one passed over would be given to another map."""
     folders = [LAYOUTS / game]
     if staged:
         folders += [LAYOUTS.parent / stage / "areas" / game for stage in STAGES]
@@ -124,7 +125,11 @@ def saved_layouts(game, exclude=None, *, staged=True, sure=True):
             continue
         try:
             data = read_layout(path)
-        except (ValueError, OSError):
+        except ValueError:
+            continue
+        except OSError:
+            if sure:
+                raise
             continue
         if isinstance(data, dict) and type(data.get("area")) is int and data.get("game", game) == game:
             yield path, data
@@ -671,20 +676,20 @@ def _install(folder, dos, game, other_folder, paths=None):
                 raise ValueError(f"area {dst} is not free in these files ({reasons[dst]})")
             name = stock.filename(number(src, 1, 255))
             override = dos / stock.filename(src, True)
-            original = override if src == dst and name in normal and override.exists() else stock.files[name]
+            original = override if src == dst and name in normal and not ownfiles.gone(override) else stock.files[name]
             data = opened(original).read()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
             # (the map goes in the Loader's copy of the objects file, which the game searches for pictures
             # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
-            overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
+            overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and not ownfiles.gone(object_path)
                         and areamap.needed(stock.resources, dst))
             # (its own actors, or the ones the builder adds for its wells and borrowed fire rings, #1329)
             acted = "actors" in areaart.at_home(stock, layout)
             if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
                                     layout.get("items") or areamade.used(layout) or acted or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object") or
-                                    object_path.exists() and areaart.uneven(stock, layout)):
+                                    not ownfiles.gone(object_path) and areaart.uneven(stock, layout)):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
                 # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
@@ -782,7 +787,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     writes += areamusic.files(stock, dos, music)
     writes.append((scripts, packed))
     areanumbers.save(numbers, dos, game)
-    before = [(f, f.read_bytes() if f.exists() else None) for f, _ in writes]
+    before = [(f, ownfiles.read(f)) for f, _ in writes]
     done = []
     try:
         for f, data in writes:

@@ -744,13 +744,16 @@ class Changed(Copies):
 
 class NoGuesses(unittest.TestCase):
     """Rule 6: os.path's exists, isfile and the like, pathlib's and glob answer "no" to any error."""
-    MODULES = ("areatest", "folderlock", "namedsaves", "ownsaves", "quicksave", "ravtransfer")
+    MODULES = ("areaeditrecovery", "areaitems", "areanumbers", "arearenumber", "areas", "areatest", "files", "folderlock",
+               "journal", "layoutfile", "ownfiles", "prepcache", "quests", "namedsaves", "ownsaves", "quicksave", "ravtransfer")
     ASKING = {"exists", "lexists", "isfile", "isdir", "islink", "is_file", "is_dir", "is_symlink", "glob", "rglob", "names_in"}
     # {module.function: why a wrong "no" loses nothing there}
     ALLOWED = {
         "areatest._bring_back": "whether a line for the player names made-in-test",
         "areatest.install": "no map for the test then, which is said",
+        "areas.other": "no map built with the other game's things then, which is said",
         "areatest.write": "the plan's own maps of the test before, not saves",
+        "files.worth": "which of two files that differ by their case: one that can't be told is the worst",
         "namedsaves.saves_dir": "for readers only; what writes asks SURE",
         "ravtransfer.made_objects": "its own copy, just made in a folder of its own",
     }
