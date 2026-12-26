@@ -11,7 +11,8 @@ ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "d
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
          "displacement-cloak", "tally-cord", "mysk", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
          "protection-cloak-2", "skimmer-key", "golem-heart", "stoneheart", "moonlight", "jaguar-helm",
-         "moonscale-chest", "moonscale-arms", "moonscale-legs", "last-word", "braxat-shield")
+         "moonscale-chest", "moonscale-arms", "moonscale-legs", "last-word", "braxat-shield",
+         "founders-ring", "silk-robe", "ulars-collar")
 WORN = ICONS[:4]
 SHELLS = ("braxat-shield",)  # (the pictures of a shield drawn on an arm in shell, whatever its material: spritegear.SHELL)
 PLAIN_CLOAK = 65

@@ -17,7 +17,9 @@ TALKS = {
     ("draj-pyramid.json", "Slave", "Hall priests' slave"): states((), ("Basin done",)),
     ("draj-pyramid.json", "Kitchen Slave", None): states((), ("Basin done",)),
     ("draj-pyramid.json", "Xicotencatl", "Cage keeper"): states((), ("Passage shown",), ("Basin done",), ("Alliance gone",)),
-    ("draj-pyramid.json", "Cocoton", None): states((), ("Basin done",)),
+    ("draj-pyramid.json", "Cocoton", None): states(
+        (), ("Basin done",), *(("Basin done", "Test over", *more) for more in (
+            (), ("Secret known",), ("Secret known", "Secret kept"), ("Secret known", "Secret kept", "Chimali taught")))),
     **{("draj-pyramid.json", "Jaguar Warrior", group): states(
         (), ("Robes",), (WARNED,), (WARNED, "Robes"), (WARNED, "Queen dead"), ("Queen betrayed",), ("Basin done",), gone=((), ("High templar",)))
        for group in ("Stair guards", "Garden guards")},

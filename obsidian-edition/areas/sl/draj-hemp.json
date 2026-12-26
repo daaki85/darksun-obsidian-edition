@@ -3587,10 +3587,7 @@
     [null,[1808,756,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1866,756,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[2007,756,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,788,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[70,788,0,8,{"art":"grey-isles/hemp-4"}]], [null,[332,788,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[388,788,0,8,{"art":"grey-isles/hemp-1"}]], [null,[446,788,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[503,788,0,8,{"art":"grey-isles/hemp-2"}]], [null,[561,788,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[618,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[673,788,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[729,788,0,8,{"art":"grey-isles/hemp-1"}]], [null,[787,788,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[388,788,0,8,{"art":"grey-isles/hemp-1"}]], [null,[787,788,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[843,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[899,788,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[1132,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1187,788,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[1242,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1565,788,0,8,{"art":"grey-isles/hemp-1"}]],
@@ -3599,7 +3596,6 @@
     [null,[1894,788,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1997,788,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[2038,788,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[343,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[400,820,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[449,820,0,8,{"art":"grey-isles/hemp-5"}]], [null,[710,820,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[766,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[823,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[881,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1143,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[1199,820,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1255,820,0,8,{"art":"grey-isles/hemp-1"}]],
@@ -3609,7 +3605,6 @@
     [null,[1808,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1866,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[2007,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[30,852,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[70,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[333,852,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[391,852,0,8,{"art":"grey-isles/hemp-2"}]], [null,[748,852,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[804,852,0,8,{"art":"grey-isles/hemp-2"}]], [null,[862,852,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[902,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1133,852,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[1191,852,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1248,852,0,8,{"art":"grey-isles/hemp-1"}]],
@@ -3619,185 +3614,209 @@
     [null,[1799,852,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1855,852,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[1894,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1997,852,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[2038,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,884,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[343,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[399,884,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[759,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[816,884,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[874,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[914,884,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1143,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1200,884,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1258,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1314,884,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1353,884,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1495,884,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1552,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1601,884,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1750,884,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1806,884,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1863,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[2007,884,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[30,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[70,916,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[332,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[388,916,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[797,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[855,916,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[903,916,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1133,916,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1191,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1247,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1303,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1352,916,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1485,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1543,916,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1600,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1740,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1796,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1853,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1892,916,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1996,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[2035,916,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,948,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[199,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[256,948,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[313,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[368,948,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[407,948,0,8,{"art":"grey-isles/hemp-4"}]], [null,[807,948,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[864,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[905,948,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1142,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1197,948,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1252,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1308,948,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1357,948,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1495,948,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1551,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1598,948,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1751,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1808,948,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1865,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2007,948,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[30,980,0,8,{"art":"grey-isles/hemp-1"}]], [null,[70,980,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[189,980,0,8,{"art":"grey-isles/hemp-2"}]], [null,[247,980,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[304,980,0,8,{"art":"grey-isles/hemp-1"}]], [null,[362,980,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[410,980,0,8,{"art":"grey-isles/hemp-5"}]], [null,[748,980,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[804,980,0,8,{"art":"grey-isles/hemp-2"}]], [null,[861,980,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[908,980,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1996,980,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[2035,980,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,1012,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[199,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[256,1012,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[314,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[370,1012,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[427,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[484,1012,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[631,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[687,1012,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[743,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[801,1012,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[858,1012,0,8,{"art":"grey-isles/hemp-3"}]], [null,[905,1012,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[2007,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,1044,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[70,1044,0,8,{"art":"grey-isles/hemp-4"}]], [null,[189,1044,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[246,1044,0,8,{"art":"grey-isles/hemp-3"}]], [null,[302,1044,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[359,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[417,1044,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[474,1044,0,8,{"art":"grey-isles/hemp-3"}]], [null,[513,1044,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[621,1044,0,8,{"art":"grey-isles/hemp-1"}]], [null,[679,1044,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[736,1044,0,8,{"art":"grey-isles/hemp-1"}]], [null,[794,1044,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[851,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[900,1044,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1996,1044,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,1044,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1143,1076,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1200,1076,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1258,1076,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1314,1076,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1361,1076,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1511,1076,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1567,1076,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1622,1076,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1679,1076,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1736,1076,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1793,1076,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1849,1076,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1889,1076,0,8,{"art":"grey-isles/hemp-4"}]], [null,[2007,1076,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1132,1108,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1171,1108,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1324,1108,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1371,1108,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1501,1108,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1558,1108,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1614,1108,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1671,1108,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1728,1108,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1783,1108,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1839,1108,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1880,1108,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1997,1108,0,8,{"art":"grey-isles/hemp-1"}]], [null,[2038,1108,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1134,1140,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1367,1140,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1510,1140,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1565,1140,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1620,1140,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1675,1140,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1731,1140,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1789,1140,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1847,1140,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1887,1140,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[2007,1140,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1357,1172,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1501,1172,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1558,1172,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1613,1172,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1669,1172,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1726,1172,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1782,1172,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1839,1172,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1880,1172,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1996,1172,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,1172,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1367,1204,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1511,1204,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1568,1204,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1625,1204,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1681,1204,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1738,1204,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1795,1204,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1850,1204,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1889,1204,0,8,{"art":"grey-isles/hemp-4"}]], [null,[2006,1204,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[30,1236,0,8,{"art":"grey-isles/hemp-1"}]], [null,[70,1236,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1357,1236,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1501,1236,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1559,1236,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1616,1236,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1674,1236,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1730,1236,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1786,1236,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1844,1236,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1885,1236,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1996,1236,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[2035,1236,0,8,{"art":"grey-isles/hemp-4"}]], [null,[38,1268,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[198,1268,0,8,{"art":"grey-isles/hemp-3"}]], [null,[254,1268,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[311,1268,0,8,{"art":"grey-isles/hemp-2"}]], [null,[369,1268,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[418,1268,0,8,{"art":"grey-isles/hemp-5"}]], [null,[567,1268,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[624,1268,0,8,{"art":"grey-isles/hemp-1"}]], [null,[682,1268,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[739,1268,0,8,{"art":"grey-isles/hemp-2"}]], [null,[797,1268,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[855,1268,0,8,{"art":"grey-isles/hemp-1"}]], [null,[895,1268,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1134,1268,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1366,1268,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[2006,1268,0,8,{"art":"grey-isles/hemp-3"}]], [null,[30,1300,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[70,1300,0,8,{"art":"grey-isles/hemp-4"}]], [null,[188,1300,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[244,1300,0,8,{"art":"grey-isles/hemp-2"}]], [null,[301,1300,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[357,1300,0,8,{"art":"grey-isles/hemp-2"}]], [null,[415,1300,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[557,1300,0,8,{"art":"grey-isles/hemp-2"}]], [null,[614,1300,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[669,1300,0,8,{"art":"grey-isles/hemp-3"}]], [null,[724,1300,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[780,1300,0,8,{"art":"grey-isles/hemp-1"}]], [null,[838,1300,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[886,1300,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1133,1300,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1174,1300,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1325,1300,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1374,1300,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1996,1300,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[2035,1300,0,8,{"art":"grey-isles/hemp-4"}]], [null,[38,1332,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[199,1332,0,8,{"art":"grey-isles/hemp-2"}]], [null,[256,1332,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[313,1332,0,8,{"art":"grey-isles/hemp-3"}]], [null,[369,1332,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[418,1332,0,8,{"art":"grey-isles/hemp-5"}]], [null,[567,1332,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[624,1332,0,8,{"art":"grey-isles/hemp-1"}]], [null,[681,1332,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[737,1332,0,8,{"art":"grey-isles/hemp-2"}]], [null,[795,1332,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[852,1332,0,8,{"art":"grey-isles/hemp-2"}]], [null,[893,1332,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1143,1332,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1199,1332,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1254,1332,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1310,1332,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1366,1332,0,8,{"art":"grey-isles/hemp-1"}]], [null,[2006,1332,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[30,1364,0,8,{"art":"grey-isles/hemp-2"}]], [null,[70,1364,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[189,1364,0,8,{"art":"grey-isles/hemp-2"}]], [null,[247,1364,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[304,1364,0,8,{"art":"grey-isles/hemp-1"}]], [null,[362,1364,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[419,1364,0,8,{"art":"grey-isles/hemp-1"}]], [null,[556,1364,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[611,1364,0,8,{"art":"grey-isles/hemp-3"}]], [null,[667,1364,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[725,1364,0,8,{"art":"grey-isles/hemp-2"}]], [null,[782,1364,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[838,1364,0,8,{"art":"grey-isles/hemp-1"}]], [null,[886,1364,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1133,1364,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1191,1364,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1247,1364,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1303,1364,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1360,1364,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1997,1364,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[2038,1364,0,8,{"art":"grey-isles/hemp-4"}]], [null,[38,1396,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[199,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[256,1396,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[314,1396,0,8,{"art":"grey-isles/hemp-2"}]], [null,[371,1396,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[420,1396,0,8,{"art":"grey-isles/hemp-5"}]], [null,[566,1396,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[622,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[678,1396,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[735,1396,0,8,{"art":"grey-isles/hemp-2"}]], [null,[792,1396,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[850,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[890,1396,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1143,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1200,1396,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1258,1396,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1315,1396,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1364,1396,0,8,{"art":"grey-isles/hemp-5"}]], [null,[2007,1396,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[30,1428,0,8,{"art":"grey-isles/hemp-1"}]], [null,[70,1428,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[188,1428,0,8,{"art":"grey-isles/hemp-3"}]], [null,[243,1428,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[298,1428,0,8,{"art":"grey-isles/hemp-3"}]], [null,[354,1428,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[412,1428,0,8,{"art":"grey-isles/hemp-2"}]], [null,[556,1428,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[611,1428,0,8,{"art":"grey-isles/hemp-3"}]], [null,[667,1428,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[725,1428,0,8,{"art":"grey-isles/hemp-2"}]], [null,[783,1428,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[840,1428,0,8,{"art":"grey-isles/hemp-2"}]], [null,[889,1428,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1133,1428,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1191,1428,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1247,1428,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1303,1428,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1360,1428,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1997,1428,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[2038,1428,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,1460,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[199,1460,0,8,{"art":"grey-isles/hemp-2"}]], [null,[255,1460,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[310,1460,0,8,{"art":"grey-isles/hemp-3"}]], [null,[366,1460,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[415,1460,0,8,{"art":"grey-isles/hemp-5"}]], [null,[567,1460,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[624,1460,0,8,{"art":"grey-isles/hemp-1"}]], [null,[682,1460,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[739,1460,0,8,{"art":"grey-isles/hemp-2"}]], [null,[797,1460,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[855,1460,0,8,{"art":"grey-isles/hemp-1"}]], [null,[895,1460,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1142,1460,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1197,1460,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1253,1460,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1311,1460,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1359,1460,0,8,{"art":"grey-isles/hemp-5"}]], [null,[2007,1460,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[30,1492,0,8,{"art":"grey-isles/hemp-2"}]], [null,[70,1492,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[1996,1492,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,1492,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[39,1524,0,8,{"art":"grey-isles/hemp-2"}]], [null,[2006,1524,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[30,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[87,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[143,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[198,1556,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[254,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[310,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[367,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[424,1556,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[480,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[537,1556,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[592,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[648,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[705,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[760,1556,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[816,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[874,1556,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[931,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[989,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1047,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1104,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1162,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1219,1556,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1277,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1335,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1392,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1450,1556,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1507,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1565,1556,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1622,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1680,1556,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1738,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1794,1556,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1849,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1906,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1963,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[2021,1556,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[668,612,0,11,-9405]], [null,[790,590,0,11,-9404]], [null,[900,618,0,11,-9286]],
-    [null,[738,672,0,11,-9175]], [null,[856,694,0,11,-9405]], [null,[948,682,0,11,-9285]]
+    [null,[343,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[759,884,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[816,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[874,884,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[914,884,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1143,884,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1200,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1258,884,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1314,884,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1353,884,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[1495,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1552,884,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1601,884,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1750,884,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1806,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1863,884,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[2007,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,916,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[70,916,0,8,{"art":"grey-isles/hemp-4"}]], [null,[332,916,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[388,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[797,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[855,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[903,916,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1133,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1191,916,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1247,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1303,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1352,916,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1485,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1543,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1600,916,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1740,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1796,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1853,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1892,916,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[1996,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,916,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[39,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[199,948,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[256,948,0,8,{"art":"grey-isles/hemp-2"}]], [null,[313,948,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[368,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[407,948,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[807,948,0,8,{"art":"grey-isles/hemp-2"}]], [null,[864,948,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[905,948,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1142,948,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1197,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1252,948,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1308,948,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1357,948,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1495,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1551,948,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1598,948,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1751,948,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1808,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1865,948,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[2007,948,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,980,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[70,980,0,8,{"art":"grey-isles/hemp-4"}]], [null,[189,980,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[247,980,0,8,{"art":"grey-isles/hemp-2"}]], [null,[304,980,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[362,980,0,8,{"art":"grey-isles/hemp-1"}]], [null,[410,980,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[748,980,0,8,{"art":"grey-isles/hemp-3"}]], [null,[804,980,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[861,980,0,8,{"art":"grey-isles/hemp-3"}]], [null,[908,980,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1996,980,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,980,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[39,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[199,1012,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[256,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[314,1012,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[370,1012,0,8,{"art":"grey-isles/hemp-3"}]], [null,[427,1012,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[484,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[631,1012,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[687,1012,0,8,{"art":"grey-isles/hemp-3"}]], [null,[743,1012,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[801,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[858,1012,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[905,1012,0,8,{"art":"grey-isles/hemp-5"}]], [null,[2007,1012,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[30,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[70,1044,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[189,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[246,1044,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[302,1044,0,8,{"art":"grey-isles/hemp-1"}]], [null,[359,1044,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[417,1044,0,8,{"art":"grey-isles/hemp-1"}]], [null,[474,1044,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[513,1044,0,8,{"art":"grey-isles/hemp-4"}]], [null,[621,1044,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[679,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[736,1044,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[794,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[851,1044,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[900,1044,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1996,1044,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[2035,1044,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1143,1076,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1200,1076,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1258,1076,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1314,1076,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1361,1076,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1511,1076,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1567,1076,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1622,1076,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1679,1076,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1736,1076,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1793,1076,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1849,1076,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1889,1076,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[2007,1076,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1132,1108,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1171,1108,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1324,1108,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1371,1108,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1501,1108,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1558,1108,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1614,1108,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1671,1108,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1728,1108,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1783,1108,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1839,1108,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1880,1108,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1997,1108,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[2038,1108,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1134,1140,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1367,1140,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1510,1140,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1565,1140,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1620,1140,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1675,1140,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1731,1140,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1789,1140,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1847,1140,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1887,1140,0,8,{"art":"grey-isles/hemp-4"}]], [null,[2007,1140,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1357,1172,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1501,1172,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1558,1172,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1613,1172,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1669,1172,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1726,1172,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1782,1172,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1839,1172,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1880,1172,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1996,1172,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[2035,1172,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1367,1204,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1511,1204,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1568,1204,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1625,1204,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1681,1204,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1738,1204,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1795,1204,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1850,1204,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1889,1204,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[2006,1204,0,8,{"art":"grey-isles/hemp-3"}]], [null,[30,1236,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[70,1236,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1357,1236,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1501,1236,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1559,1236,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1616,1236,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1674,1236,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1730,1236,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1786,1236,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1844,1236,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1885,1236,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[1996,1236,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,1236,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[38,1268,0,8,{"art":"grey-isles/hemp-3"}]], [null,[198,1268,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[254,1268,0,8,{"art":"grey-isles/hemp-1"}]], [null,[311,1268,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[369,1268,0,8,{"art":"grey-isles/hemp-2"}]], [null,[418,1268,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[567,1268,0,8,{"art":"grey-isles/hemp-2"}]], [null,[624,1268,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[682,1268,0,8,{"art":"grey-isles/hemp-1"}]], [null,[739,1268,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[797,1268,0,8,{"art":"grey-isles/hemp-2"}]], [null,[855,1268,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[895,1268,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1134,1268,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1366,1268,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2006,1268,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[30,1300,0,8,{"art":"grey-isles/hemp-2"}]], [null,[70,1300,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[188,1300,0,8,{"art":"grey-isles/hemp-3"}]], [null,[244,1300,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[301,1300,0,8,{"art":"grey-isles/hemp-3"}]], [null,[357,1300,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[415,1300,0,8,{"art":"grey-isles/hemp-2"}]], [null,[557,1300,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[614,1300,0,8,{"art":"grey-isles/hemp-3"}]], [null,[669,1300,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[724,1300,0,8,{"art":"grey-isles/hemp-3"}]], [null,[780,1300,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[838,1300,0,8,{"art":"grey-isles/hemp-1"}]], [null,[886,1300,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1133,1300,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1174,1300,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[1325,1300,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1374,1300,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1996,1300,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,1300,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[38,1332,0,8,{"art":"grey-isles/hemp-3"}]], [null,[199,1332,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[256,1332,0,8,{"art":"grey-isles/hemp-1"}]], [null,[313,1332,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[369,1332,0,8,{"art":"grey-isles/hemp-1"}]], [null,[418,1332,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[567,1332,0,8,{"art":"grey-isles/hemp-1"}]], [null,[624,1332,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[681,1332,0,8,{"art":"grey-isles/hemp-3"}]], [null,[737,1332,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[795,1332,0,8,{"art":"grey-isles/hemp-2"}]], [null,[852,1332,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[893,1332,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1143,1332,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1199,1332,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1254,1332,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1310,1332,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1366,1332,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[2006,1332,0,8,{"art":"grey-isles/hemp-3"}]], [null,[30,1364,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[70,1364,0,8,{"art":"grey-isles/hemp-4"}]], [null,[189,1364,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[247,1364,0,8,{"art":"grey-isles/hemp-1"}]], [null,[304,1364,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[362,1364,0,8,{"art":"grey-isles/hemp-2"}]], [null,[419,1364,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[556,1364,0,8,{"art":"grey-isles/hemp-3"}]], [null,[611,1364,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[667,1364,0,8,{"art":"grey-isles/hemp-2"}]], [null,[725,1364,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[782,1364,0,8,{"art":"grey-isles/hemp-3"}]], [null,[838,1364,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[886,1364,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1133,1364,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1191,1364,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1247,1364,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1303,1364,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1360,1364,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1997,1364,0,8,{"art":"grey-isles/hemp-1"}]], [null,[2038,1364,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[38,1396,0,8,{"art":"grey-isles/hemp-3"}]], [null,[199,1396,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[256,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[314,1396,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[371,1396,0,8,{"art":"grey-isles/hemp-2"}]], [null,[420,1396,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[566,1396,0,8,{"art":"grey-isles/hemp-3"}]], [null,[622,1396,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[678,1396,0,8,{"art":"grey-isles/hemp-3"}]], [null,[735,1396,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[792,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[850,1396,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[890,1396,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1143,1396,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1200,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1258,1396,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1315,1396,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1364,1396,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[2007,1396,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,1428,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[70,1428,0,8,{"art":"grey-isles/hemp-4"}]], [null,[188,1428,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[243,1428,0,8,{"art":"grey-isles/hemp-3"}]], [null,[298,1428,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[354,1428,0,8,{"art":"grey-isles/hemp-1"}]], [null,[412,1428,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[556,1428,0,8,{"art":"grey-isles/hemp-3"}]], [null,[611,1428,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[667,1428,0,8,{"art":"grey-isles/hemp-1"}]], [null,[725,1428,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[783,1428,0,8,{"art":"grey-isles/hemp-1"}]], [null,[840,1428,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[889,1428,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1133,1428,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1191,1428,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1247,1428,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1303,1428,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1360,1428,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1997,1428,0,8,{"art":"grey-isles/hemp-1"}]], [null,[2038,1428,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[39,1460,0,8,{"art":"grey-isles/hemp-1"}]], [null,[199,1460,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[255,1460,0,8,{"art":"grey-isles/hemp-3"}]], [null,[310,1460,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[366,1460,0,8,{"art":"grey-isles/hemp-1"}]], [null,[415,1460,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[567,1460,0,8,{"art":"grey-isles/hemp-1"}]], [null,[624,1460,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[682,1460,0,8,{"art":"grey-isles/hemp-2"}]], [null,[739,1460,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[797,1460,0,8,{"art":"grey-isles/hemp-2"}]], [null,[855,1460,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[895,1460,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1142,1460,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1197,1460,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1253,1460,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1311,1460,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1359,1460,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[2007,1460,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,1492,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[70,1492,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1996,1492,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[2035,1492,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,1524,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[2006,1524,0,8,{"art":"grey-isles/hemp-3"}]], [null,[30,1556,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[87,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[143,1556,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[198,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[254,1556,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[310,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[367,1556,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[424,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[480,1556,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[537,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[592,1556,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[648,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[705,1556,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[760,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[816,1556,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[874,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[931,1556,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[989,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1047,1556,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1104,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1162,1556,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1219,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1277,1556,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1335,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1392,1556,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1450,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1507,1556,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1565,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1622,1556,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1680,1556,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1738,1556,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1794,1556,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1849,1556,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[1906,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1963,1556,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[2021,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[668,612,0,11,-9405]],
+    [null,[790,590,0,11,-9404]], [null,[900,618,0,11,-9286]], [null,[738,672,0,11,-9175]],
+    [null,[856,694,0,11,-9405]], [null,[948,682,0,11,-9285]],
+    [null,[440,792,0,8,{"art":"grey-isles/hemp-2"}]], [null,[504,792,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[568,792,0,8,{"art":"grey-isles/hemp-2"}]], [null,[616,792,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[680,792,0,8,{"art":"grey-isles/hemp-3"}]], [null,[728,792,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[456,824,0,8,{"art":"grey-isles/hemp-5"}]], [null,[712,824,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[392,856,0,8,{"art":"grey-isles/hemp-2"}]], [null,[744,856,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[392,888,0,8,{"art":"grey-isles/hemp-3"}]], [null,[440,792,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[504,792,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[568,792,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[616,792,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[680,792,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[728,792,0,8,{"art":"grey-isles/hemp-ash-1"}]],
+    [null,[456,824,0,8,{"art":"grey-isles/hemp-ash-5"}]],
+    [null,[712,824,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[392,856,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[744,856,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[392,888,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[528,912,0,14,{"art":"grey-isles/chimali","base":118}]],
+    [null,[496,928,0,14,{"art":"grey-isles/cocoton","base":181}]],
+    [null,[576,848,0,14,{"art":"grey-isles/ohtli","base":87}]],
+    [null,[592,848,0,14,{"art":"grey-isles/ohtli","base":87}]], [null,[528,816,0,14,321]],
+    [null,[640,816,0,14,321]], [null,[464,848,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[688,864,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[464,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[688,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]]
   ],
   "triggers": [
     {
@@ -3810,6 +3829,892 @@
           }
         }
       ]
+    },
+    {"rect": [2, 64, 9, 13], "unless": "Field burnt", "actions": [{"show": "Test hemp"}]},
+    {
+      "rect": [27, 50, 21, 17],
+      "if": "Field burnt",
+      "unless": ["Test over", "Alliance gone"],
+      "actions": [
+        {"when": {"unless": {"gone": "Test hunters"}, "actions": [{"fight": "Test hunters"}]}},
+        {"when": {"unless": {"gone": "Test clerk"}, "actions": [{"fight": "Test clerk"}]}},
+        {
+          "when": {
+            "if": [{"gone": "Test hunters"}, {"gone": "Test clerk"}, {"gone": "Test cell"}],
+            "actions": [
+              {"set": "Fight won"},
+              {"leave": "Test clerk"},
+              {"spawn": {"group": "Test cell", "at": [[33, 57], [31, 58], [36, 53]], "side": "ally"}},
+              {
+                "message": "Cocoton comes back out of the hemp and sets Chimali on her feet. Then he pulls Ohtli up by the collar."
+              },
+              {"talk": "Test cell"}
+            ]
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "actors": [
+    {"at": [440, 792, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [504, 792, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [568, 792, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [616, 792, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [680, 792, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [728, 792, {"art": "grey-isles/hemp-1"}], "group": "Test hemp"},
+    {"at": [456, 824, {"art": "grey-isles/hemp-5"}], "group": "Test hemp"},
+    {"at": [712, 824, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [392, 856, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [744, 856, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [392, 888, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [440, 792, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [504, 792, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [568, 792, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [616, 792, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [680, 792, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [728, 792, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
+    {"at": [456, 824, {"art": "grey-isles/hemp-ash-5"}], "group": "Test ash"},
+    {"at": [712, 824, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [392, 856, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [744, 856, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [392, 888, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {
+      "at": [528, 912, {"art": "grey-isles/chimali", "base": 118}],
+      "mood": "talk",
+      "group": "Test cell",
+      "sheet": {
+        "name": "Chimali",
+        "class 1": 11,
+        "level 1": 4,
+        "hp": 14,
+        "max hp": 14,
+        "rolled hp": 14,
+        "thac0": 17,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 12,
+        "base STR": 12,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 13,
+        "base WIS": 13,
+        "CHA": 21,
+        "base CHA": 21,
+        "sex": 2,
+        "alignment": 1
+      },
+      "face": "chimali",
+      "gear": {},
+      "talk": [
+        {
+          "id": "gt-judge",
+          "text": "The priests won't tell anybody about us now. That leaves Ohtli. You all saw the hemp die.",
+          "if": "Fight won",
+          "answers": [
+            {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
+            {"text": "  He gave up. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
+            {"text": "  What happened to your spell?", "next": "gt-not-here"},
+            {"text": "We'll talk to Ohtli first. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-field",
+          "text": "Keep your voices down. This is Ohtli. He's going to cast a spell for us.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-knows",
+          "text": "My own people. They know better than to talk.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-do",
+          "text": "Watch the rows while he casts. If a templar comes, don't let him get home.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-ready",
+          "text": "He should be. I couldn't eat for two days before mine.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-start",
+          "text": "Ohtli! Any spell you like. Make it a small one.",
+          "actions": [
+            {"set": "Field burnt"},
+            {"message": "Ohtli mumbles and holds out his hands. A small light starts to glow between them."},
+            {"hide": "Test hemp"},
+            {"show": "Test ash"},
+            {"sound": 72},
+            {"message": "All around him, the hemp turns to gray ash!"},
+            {"voice": {"face": "draj-serf", "text": "I'm sorry! It always does that!"}},
+            {"message": "The rows shake. Moon Priests and Jaguar Warriors step out between the plants!"},
+            {
+              "voice": {
+                "face": "moon-priest",
+                "text": "Good work, clerk. Now burn them, or you're on the altar tomorrow!"
+              }
+            },
+            {"say": "On your knees, all of you! You know what I can do!"},
+            {
+              "message": "The priests stare at Chimali's raised hands. One of them starts to kneel. Nothing happens."
+            },
+            {"message": "Cocoton throws Chimali over his shoulder and runs into the hemp!"},
+            {"leave": "Test cell"},
+            {
+              "spawn": {
+                "group": "Test hunters",
+                "at": [[33, 51], [40, 51], [29, 53], [43, 54], [29, 58], [43, 58]],
+                "side": "foe"
+              }
+            },
+            {"spawn": {"group": "Test clerk", "at": [[37, 53]], "side": "foe"}},
+            {"fight": ["Test hunters", "Test clerk"]}
+          ]
+        },
+        {
+          "id": "gt-not-here",
+          "text": "I'm not talking about that in a field.",
+          "answers": [
+            {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
+            {"text": "  He gave up. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
+            {"text": "  What happened to your spell?", "next": "gt-not-here"},
+            {"text": "We'll talk to Ohtli first. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-ask-him",
+          "text": "He gave up because he was losing. Ask him who sent him, and then tell me he's sorry.",
+          "answers": [
+            {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
+            {"text": "  He gave up. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
+            {"text": "  What happened to your spell?", "next": "gt-not-here"},
+            {"text": "We'll talk to Ohtli first. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-spare",
+          "text": "Who would teach him to cast without killing everything? That takes years.",
+          "answers": [
+            {"text": "  You would. You're the best wizard in Draj.", "next": "gt-best"},
+            {"text": "  Nobody. Let him count your food.", "next": "gt-count"},
+            {"text": "  Then follow your rule. Kill him.", "next": "gt-rule"}
+          ]
+        },
+        {
+          "id": "gt-best",
+          "text": "Yes.... Yes, of course I am. Get up, Ohtli. You're coming with us.",
+          "actions": [
+            {"set": "Ohtli spared"},
+            {"say": "Come and see me once you've washed the blood off."},
+            {"set": "Test over"},
+            {"leave": "Test cell"},
+            {"message": "They walk away between the rows, and the hemp closes behind them."}
+          ]
+        },
+        {
+          "id": "gt-count",
+          "text": "We do run out of everything. Get up, Ohtli. You can start with the beans.",
+          "actions": [
+            {"set": "Ohtli spared"},
+            {"say": "Come and see me once you've washed the blood off."},
+            {"set": "Test over"},
+            {"leave": "Test cell"},
+            {"message": "They walk away between the rows, and the hemp closes behind them."}
+          ]
+        },
+        {
+          "id": "gt-rule",
+          "text": "Cocoton. Please be quick.",
+          "actions": [
+            {
+              "message": "Cocoton puts a hand on Ohtli's neck, and it's over. They leave the body by the road, for other defilers to see."
+            },
+            {"say": "Come and see me once you've washed the blood off."},
+            {"set": "Test over"},
+            {"leave": "Test cell"},
+            {"message": "They walk away between the rows, and the hemp closes behind them."}
+          ]
+        }
+      ],
+      "attacked": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      },
+      "killed": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      },
+      "caught": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"say": "I asked you here to guard me, thief!"},
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      },
+      "sight": {"range": 6, "unless": "Field burnt", "actions": [{"talk": true}]}
+    },
+    {
+      "at": [496, 928, {"art": "grey-isles/cocoton", "base": 181}],
+      "mood": "talk",
+      "group": "Test cell",
+      "sheet": {
+        "name": "Cocoton",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 45,
+        "max hp": 45,
+        "rolled hp": 45,
+        "thac0": 11,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 20,
+        "base STR": 20,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 20,
+        "base CON": 20,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 15,
+        "base WIS": 15,
+        "CHA": 12,
+        "base CHA": 12,
+        "race": 7,
+        "class 2": 12,
+        "level 2": 7,
+        "class flags": 288,
+        "alignment": 1,
+        "psp": 31,
+        "max psp": 31,
+        "attacks x2": 3,
+        "sides 1": 2,
+        "base ac": 8,
+        "ac": 8
+      },
+      "face": "cocoton",
+      "gear": {},
+      "talk": [
+        {
+          "id": "gt-co-after",
+          "text": "Chimali isn't hurt. Neither am I.",
+          "if": "Fight won",
+          "answers": [{"text": "  What happened to her spell?", "next": "gt-co-spell"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "gt-co-field",
+          "text": "I walked the road twice. It's empty.",
+          "answers": [
+            {"text": "  Are you worried about Ohtli?", "next": "gt-co-boy"},
+            {"text": "  What will you do if there's trouble?", "next": "gt-co-run"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-co-boy",
+          "text": "Not about him. He's too scared to lie well.",
+          "answers": [
+            {"text": "  Are you worried about Ohtli?", "next": "gt-co-boy"},
+            {"text": "  What will you do if there's trouble?", "next": "gt-co-run"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-co-run",
+          "text": "Pick her up and run.",
+          "answers": [
+            {"text": "  Are you worried about Ohtli?", "next": "gt-co-boy"},
+            {"text": "  What will you do if there's trouble?", "next": "gt-co-run"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "gt-co-spell", "text": "Ask me when there's a door I can close."}
+      ],
+      "attacked": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      },
+      "killed": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      },
+      "caught": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"say": "Wrong pocket. Wrong night."},
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      }
+    },
+    {
+      "at": [576, 848, {"art": "grey-isles/ohtli", "base": 87}],
+      "mood": "talk",
+      "group": "Test cell",
+      "sheet": {
+        "name": "Ohtli",
+        "class 1": 11,
+        "level 1": 3,
+        "hp": 12,
+        "max hp": 12,
+        "rolled hp": 12,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 9,
+        "base STR": 9,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 11,
+        "base CON": 11,
+        "INT": 16,
+        "base INT": 16,
+        "WIS": 10,
+        "base WIS": 10,
+        "CHA": 11,
+        "base CHA": 11,
+        "sex": 1,
+        "ac": 10,
+        "base ac": 10,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0,
+        "award": 175
+      },
+      "face": "draj-serf",
+      "gear": {},
+      "talk": [
+        {
+          "id": "gt-oh-after",
+          "text": "Is Chimali going to kill me? I'll do anything! I can count!",
+          "if": "Fight won",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-field",
+          "text": "I counted the rows on the way in. I might have to find my way back alone.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-light",
+          "text": "A light, a small one. It's the only spell I can get through without stopping.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-taught",
+          "text": "An old man with a book. He... I don't think he'd want me to talk about him.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-clerk",
+          "text": "I counted grain for the templars. I was good at it, too! Sacks don't stare at you while you work.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-sent",
+          "text": "An old templar. He gave me half a burned book, and a month to learn a spell.",
+          "actions": [{"set": "Ohtli heard"}],
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-run",
+          "text": "There were two of us he could have picked. The other clerk ran. They made me watch him die.",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-told",
+          "text": "The old templar knew about it before I did. One of Chimali's people told him!",
+          "actions": [{"set": "Traitor named"}],
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-cough",
+          "text": "They walked behind me. I was supposed to cough if I got lost.",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-book",
+          "text": "I thought that happened to everybody! The page about it must have been one of the burned ones.",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        }
+      ],
+      "attacked": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      },
+      "killed": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      },
+      "caught": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"say": "There's nothing in there! It's only chalk!"},
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+          }
+        ]
+      }
+    },
+    {
+      "at": [592, 848, {"art": "grey-isles/ohtli", "base": 87}],
+      "mood": "peaceful",
+      "group": "Test clerk",
+      "sheet": {
+        "name": "Ohtli",
+        "class 1": 11,
+        "level 1": 3,
+        "hp": 12,
+        "max hp": 12,
+        "rolled hp": 12,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 9,
+        "base STR": 9,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 11,
+        "base CON": 11,
+        "INT": 16,
+        "base INT": 16,
+        "WIS": 10,
+        "base WIS": 10,
+        "CHA": 11,
+        "base CHA": 11,
+        "sex": 1,
+        "ac": 10,
+        "base ac": 10,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0,
+        "award": 175
+      },
+      "gear": {},
+      "spells": [1, 4, 8],
+      "attacked": {
+        "unless": "Ohtli beaten",
+        "actions": [
+          {"set": "Ohtli beaten"},
+          {"leave": true},
+          {"message": "Ohtli drops flat on his face with his hands on his head."}
+        ]
+      },
+      "killed": {
+        "unless": "Ohtli beaten",
+        "actions": [
+          {"set": "Ohtli beaten"},
+          {"leave": true},
+          {"message": "Ohtli drops flat on his face with his hands on his head."}
+        ]
+      }
+    },
+    {
+      "at": [528, 816, 321],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 16,
+        "base WIS": 16,
+        "spell set": 7,
+        "award": 1400
+      }
+    },
+    {
+      "at": [640, 816, 321],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 16,
+        "base WIS": 16,
+        "spell set": 7,
+        "award": 1400
+      }
+    },
+    {
+      "at": [464, 848, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
+    },
+    {
+      "at": [688, 864, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
+    },
+    {
+      "at": [464, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
+    },
+    {
+      "at": [688, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
+    }
+  ],
+  "encounter": [
+    {
+      "visit": "Test roll",
+      "every": true,
+      "if": ["Test asked", {"hour": [18, 6]}],
+      "chance": 100,
+      "group": "Test cell",
+      "unless": ["Field burnt", "Alliance gone"]
+    }
+  ],
+  "flags": {
+    "Test asked": {"number": 226, "bit": 0},
+    "Field burnt": {"number": 226, "bit": 1},
+    "Fight won": {"number": 226, "bit": 2},
+    "Ohtli heard": {"number": 226, "bit": 3},
+    "Ohtli spared": {"number": 226, "bit": 4},
+    "Test over": {"number": 226, "bit": 5},
+    "Secret known": {"number": 226, "bit": 6},
+    "Secret kept": {"number": 226, "bit": 7},
+    "Chimali taught": {"number": 226, "bit": 8},
+    "Ring given": {"number": 226, "bit": 9},
+    "Traitor named": {"number": 226, "bit": 10},
+    "Favor used": {"number": 226, "bit": 11},
+    "Test roll": {"number": 226, "bit": 12},
+    "Ohtli roll": {"number": 226, "bit": 13},
+    "Ohtli village": {"number": 226, "bit": 14},
+    "Wizard here": {"number": 226, "bit": 15},
+    "First scroll": {"number": 227, "bit": 0},
+    "Two scrolls": {"number": 227, "bit": 1},
+    "Ohtli beaten": {"number": 227, "bit": 2}
+  },
+  "shared": {"Alliance gone": "draj-market.json", "Nauhyotl shamed": "draj-pyramid.json"},
+  "external": ["Test asked", "Ohtli spared", "Traitor named"]
 }
