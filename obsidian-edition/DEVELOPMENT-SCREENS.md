@@ -136,8 +136,8 @@ numbers](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)), read where the
 game's own far pointer says (`game.numbers_pointer`), which the game saves whole (`SAVE` chunk 30, 400 bytes, 200
 words) and loads back. The game's scripts read and set numbers 0-136 only
 (`ScriptNumbersTests`, with `DSUN_GPLDATA`), and 137-199 are zero in every
-save in `playtest/saves`. Every quarter second, not while a game is loading
-(`_journal_sync`, with the party's watches), `Journal.sync` reads the id:
+save in `playtest/saves`. Every pass, right after what was said is taken in (`_journal_sync`, so that a save made at
+once has it), but not while the game reads a map, `Journal.sync` reads the id:
 
 - the one last written: the chain's new entries are flushed to disk before their
   head is written into the game's numbers. A refused write leaves the last head
@@ -156,9 +156,12 @@ save in `playtest/saves`. Every quarter second, not while a game is loading
   earlier than the loaded game's. An entry from the same game second can
   belong to play after the save was made.
 
-A load or a new game is noticed at the party's own watch, a pass before the numbers are read: `Journal.loading` tells the
-Journal then, and what is said from there on waits for the game that `sync` finds, with its clock. A load back to the id
-last written takes away what was said since. If the file can't be read at that moment, `sync` sorts it out once it can.
+Each entry is added with the id that the game's numbers held as it was heard (`Journal.add`, `under`), and joins that
+game's chain. With another id than the one last written, it waits for `sync`; if `sync` finds a third one by then, that game
+was left again, and the entry is dropped. What is heard while a map is read waits too (`wait`), as the map can be a saved
+game's whose id isn't there yet. A clock gone back means a load also with the id unchanged (`Journal.loading`), and takes away what
+was said since. A talk still waiting for its END belongs to the game before the load (`DiceLog._journal_before`). If the file can't
+be read at that moment, `sync` sorts it out once it can.
 
 Before the first id is read (the Loader just started), entries wait
 and join the game's chain when it is known; until then the tab shows the
