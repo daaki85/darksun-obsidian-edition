@@ -1,6 +1,6 @@
 # The druid's Shapeshift, its balance (2026-12-26)
 
-Shattered Lands, DOSBox 0.74, branch `claude/druid-shapeshift` from 6e74179f to 5f01efcf. 442 fights by a script, one druid (Cermak) alone
+[Wake of the Ravager's fights](#the-same-in-wake-of-the-ravager) are below. Shattered Lands, DOSBox 0.74, branch `claude/druid-shapeshift` from 6e74179f to 5f01efcf. 442 fights by a script, one druid (Cermak) alone
 against the same foes, as itself and as the beast. The kits, gear and faults of the same day: [the plays](2026-12-26-shapeshift-plays.md).
 
 ## How they were played
@@ -36,5 +36,29 @@ against the same foes, as itself and as the beast. The kits, gear and faults of 
   staff at STR 19, Elite Guard (90 HP) 9.3 and 10.7, Braxat (147 HP) 26 (3 to 68) and 28. The mean is no better than a strong arm; the luck is: a
   90 HP foe dead in round 3.
 - A sting's chance to kill, worked out from the log's numbers: Tribesman 27%, Jaguar-Warrior 16%, Giant 11%, Elite Guard 10%, Braxat 1.5%.
+
+## The same in Wake of the Ravager
+
+Helper build 4af8ad2d, 133 fights: Terrannus (`ravager-after-ambush`) as a druid with no kit, 64, 88 and 98 HP at levels 7, 12 and 17, in his own armor
+(+0, +1, +3) with a longsword +1, +2 or +3; STR 19, his own, or 13. One foe put down beside the party in Tyr. The rest as above. Won (rounds, the wins' mean):
+
+| Level | Foe | Beast | Longsword, STR 19 | Longsword, STR 13 |
+|---|---|---|---|---|
+| 7, wyvern | Treasure Guard | 8 of 9 (3.8) | 9 of 9 (5.3) | 0 of 3 |
+| 7, wyvern | Revenant | 9 of 9 (7) | 8 of 8 (5.4) | 0 of 3 |
+| 7, wyvern | Thug | 0 of 4 | 0 of 3 | |
+| 12, mastyrial | Magma Golem | 7 of 10 (8.1) | 5 of 6 (6.6) | 1 of 2 (9) |
+| 12, mastyrial | Yuan-ti | 2 of 9 (10.5) | 0 of 9 | 0 of 2 |
+| 17, fire drake | Obsidian Golem | 10 of 11 (4.2) | 11 of 11 (7.1) | 3 of 3 (10.3) |
+| 17, fire drake | Beasthead Giant | 1 of 9 (5) | 2 of 10 (8.5) | 0 of 3 |
+
+- **The fire drake** deals about one and a half times as much a turn as the sword at STR 19 (15 to 22 HP, against 12 to 14), but is hit far more: its AC is -3,
+  the druid's in armor +3 is -9. So it wins as often and sooner, or loses sooner.
+- **The wyvern's sting** failed 8 of the Treasure Guard's 10 saves, a death each. The undead Revenant takes no poison: bite and tail alone won.
+- **The mastyrial** has THAC0 14 with nothing added, and the Yuan-ti's AC is -4 in a fight: 36 of 241 attacks hit. The Magma Golem takes no poison.
+- Left out: 11 fights with the wrong sword, 7 where the script's own key guarded a turn away.
+
+**Found on the way** (d53e258e, Wake): under Computer Control a changed druid went on casting its own spells (Slay Living, Charm Mammal). Mended in
+4af8ad2d: 26 turns as a beast with every slot full and none cast, while the unchanged druid, and Thy'rokh beside the beast, cast as before.
 
 Water: none seen at the place of the fights.

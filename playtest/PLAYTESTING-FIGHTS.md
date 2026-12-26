@@ -376,6 +376,8 @@ How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a 
   leaves out the lines with its HP.
 - **Look at every fight's log before counting it**: the foes in the round's order must be the ones asked for, and a win needs a foe killed.
 - **What the member wears**: play the same test on an unchanged member too. An acid test on Cermak proved nothing at first, since he wears no armor.
+- **In Wake of the Ravager** put the foe down the same way (`startat.py --rav`) and start the game afresh after some 20 fights: with the street full of bodies
+  no more foes come. A member with spell slots left casts under Computer Control and steps back to do it, so empty the slots for a test of arms.
 
 ### An archer's shots
 
