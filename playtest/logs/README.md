@@ -824,6 +824,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
+| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 
 ## files/
 
@@ -1019,3 +1020,7 @@ schedules and diffs a log made or used.
 | [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
 | [2026-12-26-shapeshift-drv.py](files/2026-12-26-shapeshift-drv.py) | [Shapeshift in Shattered Lands](2026-12-26-shapeshift-sl-plays.md): up to four games driven from Python: a fight, turns, the button, snapshots of a member before and after |
 | [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |
+| [2026-12-26-whole-map-drive.py](files/2026-12-26-whole-map-drive.py) | [The whole map](2026-12-26-whole-map.md): clicks the area editor's real windows with `xdotool` and writes down every message box; the other three use it |
+| [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
+| [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
+| [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |
