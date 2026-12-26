@@ -178,12 +178,12 @@ class NamedCopies(Copies):
                 game = self.game()
                 self.put(game, save("Tyr"))
                 Path(self.named).mkdir()
-                real = gff._put_new
+                real = gff.put_new
 
                 def last(tmp, dest):
                     Path(dest).write_bytes(b"another window's")
                     return real(tmp, dest)
-                with mock.patch.object(gff, "_put_new", last):
+                with mock.patch.object(gff, "put_new", last):
                     self.assertEqual(self.sync(game), [])
                 self.assertEqual(Path(self.named, FIRST + "Tyr.SAV").read_bytes(), b"another window's")
                 self.assertEqual(os.listdir(self.named), [FIRST + "Tyr.SAV"])
@@ -221,6 +221,21 @@ class NamedCopies(Copies):
             for window in windows:
                 window.join()
         self.assertEqual(list(earlier(self.named).values()), [save("Tyr")])
+
+    def test_a_copy_that_is_one_file_with_its_slot(self):
+        """A tool that finds files alike may make them one: the game writes in place, and the copy changes with it."""
+        game = self.game()
+        self.put(game, save("Tyr"))
+        self.sync(game)
+        copy = next(Path(self.named).glob("*.SAV"))
+        copy.unlink()
+        os.link(game / "SAVE01.SAV", copy)
+        self.sync(game)
+        self.assertEqual(self.sync(game), [])  # (once)
+        with open(game / "SAVE01.SAV", "r+b") as f:  # (the game's next save)
+            f.write(save("Draj"))
+        self.sync(game)
+        self.assertLessEqual({save("Tyr"), save("Draj")}, self.kept())
 
     @unittest.skipUnless(LINKS, "links")
     def test_a_link_to_the_only_copy_is_no_second_one(self):
@@ -406,12 +421,34 @@ class SlotsWritten(Copies):
             put_back()
         self.assertEqual((elsewhere / "SAVE01.SAV").read_bytes(), save("Restore"))
 
+    def test_a_temporary_file_changed_before_it_has_its_name(self):
+        """Cut off, or another put there: it never becomes the save, and another's is left alone."""
+        slot, real = self.game() / "SAVE01.SAV", gff.replace_retried
+        slot.write_bytes(b"before")
+
+        def cut(tmp):
+            with open(tmp, "r+b") as f:
+                f.truncate(2)
+
+        def swapped(tmp):
+            os.remove(tmp)
+            Path(tmp).write_bytes(b"somebody's file")
+        for damage in (cut, swapped):
+            def put(tmp, *args):
+                damage(tmp)
+                return real(tmp, *args)
+            with self.subTest(damage=damage.__name__), mock.patch.object(gff, "replace_retried", put), \
+                    self.assertRaises(gff.Changed):
+                gff.write_save(str(slot), b"after", b"before")
+            self.assertEqual(slot.read_bytes(), b"before")
+        self.assertIn(b"somebody's file", [p.read_bytes() for p in slot.parent.iterdir()])
+
     def test_the_systems_own_renaming_comes_first(self):
         """The one that writes over nothing, in one step: a drive without hard links has it too, and no empty file is
         left if the Loader is stopped."""
         folder = self.game()
         with mock.patch.object(os, "link", side_effect=AssertionError, create=True), \
-                mock.patch.object(gff, "claimed", side_effect=AssertionError):
+                mock.patch.object(gff, "_claimed", side_effect=AssertionError):
             gff.write_new(str(folder / "SAVE01.SAV"), b"one")
             with self.assertRaises(FileExistsError):
                 gff.write_new(str(folder / "SAVE01.SAV"), b"two")
@@ -423,12 +460,12 @@ class SlotsWritten(Copies):
         for drive in (contextlib.nullcontext, links, no_links):
             with self.subTest(drive=drive.__name__), drive():
                 path = self.game() / "SAVE01.SAV"
-                real = gff._put_new
+                real = gff.put_new
 
                 def last(tmp, dest):
                     path.write_bytes(b"just saved")
                     return real(tmp, dest)
-                with mock.patch.object(gff, "_put_new", last), self.assertRaises(OSError):
+                with mock.patch.object(gff, "put_new", last), self.assertRaises(OSError):
                     gff.write_save(str(path), b"brought", None)
                 self.assertEqual(path.read_bytes(), b"just saved")
                 self.assertEqual(sorted(os.listdir(path.parent)), ["DSUN.EXE", "SAVE01.SAV"])
@@ -570,6 +607,36 @@ class Brought(Copies):
                 if left[0] >= 0:
                     break
             self.assertGreater(nth, 0)
+
+    def test_cloud_saves_in_two_spellings_or_away(self):
+        """Both are the game's as far as the Loader can tell, and a link to a drive that is away is no "there is none"."""
+        game = self.game()
+        (game / "cloud_saves").mkdir()
+        if os.path.exists(game / "CLOUD_SAVES"):
+            self.skipTest("one folder here")
+        (game / "CLOUD_SAVES").mkdir()
+        self.assertLessEqual({str(game / "cloud_saves"), str(game / "CLOUD_SAVES")}, set(ownsaves.played(str(game), True)))
+        other = self.game("Other")
+        (other / "cloud_saves").symlink_to(self.root / "away")
+        with self.assertRaises(launch.GameBusy):
+            folderlock.hold(str(other), "test", True)
+
+    def test_a_cloud_save_made_again_as_it_was_brought(self):
+        """The note is of the one that was copied, so the later one still comes once its slot is empty."""
+        game = self.game()
+        (game / "cloud_saves").mkdir()
+        self.put(game / "cloud_saves", save("Early"))
+
+        def brought(to, *read, real=ownsaves._bring):
+            self.put(game / "cloud_saves", save("Late"), 5000)
+            return real(to, *read)
+        with mock.patch.object(ownsaves, "_bring", brought):
+            self.assertEqual(ownsaves.bring_cloud(str(game), ownsaves.bring(str(game))), ["SAVE01.SAV"])
+        slot = self.own(game) / "SAVE01.SAV"
+        self.assertEqual(slot.read_bytes(), save("Early"))
+        slot.unlink()
+        self.assertEqual(ownsaves.bring_cloud(str(game), str(slot.parent)), ["SAVE01.SAV"])
+        self.assertEqual(slot.read_bytes(), save("Late"))
 
     def test_an_archive_with_nothing_in_it_is_no_save(self):
         game = self.game()
@@ -838,6 +905,139 @@ class AreaTests(Copies):
                 self.assertEqual(self.saves(), before)
                 self.assertEqual([(areatest.KEPT / f"{n}.sav").read_bytes() for n in (0, 1)], [b"first", b"second"])
                 shutil.rmtree(areatest.KEPT)
+
+    def test_copies_that_cannot_be_read_back(self):
+        """One spoiled or taken away before the list is written, or the mod's folder changed for another: no test."""
+        aside, real = self.root / "aside", gff.write_atomic
+
+        def spoiled():
+            (areatest.KEPT / "1.sav").write_bytes(b"")
+
+        def taken():
+            (areatest.KEPT / "1.sav").unlink()
+
+        def moved():
+            areatest.KEPT.rename(aside)
+            areatest.KEPT.mkdir()
+        for damage in (spoiled, taken, moved):
+            for name, data in self.MINE.items():
+                self.put(self.folder, data, name=name)
+
+            def write(dest, *args, **kw):
+                if dest == str(areatest.KEPT / areatest.LIST):
+                    damage()
+                return real(dest, *args, **kw)
+            with self.subTest(damage=damage.__name__), mock.patch.object(gff, "write_atomic", write), \
+                    self.assertRaisesRegex(OSError, "can't be read back"):
+                self.begun()
+            self.assertFalse(areatest.pending())
+            self.assertEqual(self.saves(), self.MINE)
+            self.assertEqual([p.name for p in self.folder.iterdir() if areatest.MARK in p.name], [])
+        self.assertIsNone(self.begun().restore_saves())
+        self.assertEqual(self.saves(), self.MINE)
+
+    def test_a_look_that_fails_once(self):
+        """Each look at a file or a folder fails in turn, as the test begins and as it ends: no test starts, or all is
+        kept, and the saves are back by the next start at the latest."""
+        for module, name in ((os, "stat"), (os, "lstat"), (os, "listdir"), (Path, "read_bytes")):
+            real, left, counts = getattr(module, name), [-1], []
+
+            def look(*args, **kw):
+                left[0] -= 1
+                if left[0] == -1:
+                    raise OSError(errno.EIO, os.strerror(errno.EIO))
+                return real(*args, **kw)
+
+            def fresh():
+                left[0] = -1
+                shutil.rmtree(areatest.KEPT, ignore_errors=True)
+                for path in self.folder.iterdir():
+                    if path.name != "DSUN.EXE":
+                        path.unlink()
+                for slot, data in self.MINE.items():
+                    self.put(self.folder, data, name=slot)
+            for ending in (False, True):
+                for at in range(1000):
+                    fresh()
+                    with mock.patch.object(module, name, look):
+                        left[0] = -1 if ending else at
+                        try:
+                            test = self.begun()
+                        except (OSError, ValueError):
+                            test = None
+                            self.assertEqual(self.saves(), self.MINE, (name, at))
+                        if ending:
+                            left[0] = at
+                        else:
+                            done, left[0] = left[0] >= 0, -1
+                        if test is not None:
+                            test.restore_saves()
+                        if ending:
+                            done, left[0] = left[0] >= 0, -1
+                    areatest.recover()
+                    self.assertEqual(self.saves(), self.MINE, (name, ending, at))
+                    self.assertFalse(areatest.pending(), (name, ending, at))
+                    if done:
+                        break
+                counts.append(at)
+            self.assertGreater(sum(counts), 5, name)
+
+    def test_a_drive_that_goes_as_the_saves_are_back(self):
+        """Its folders' flush can't be told of then: the copies wait."""
+        test, real = self.begun(), areatest.Kept.forget
+
+        def forget(kept, places):
+            self.folder.rename(self.root / "away")
+            return real(kept, places)
+        with mock.patch.object(areatest.Kept, "forget", forget):
+            self.assertIn("couldn't be put away", test.restore_saves())
+        self.assertEqual([(areatest.KEPT / f"{n}.sav").read_bytes() for n in (0, 1)], [b"first", b"second"])
+        (self.root / "away").rename(self.folder)
+        self.assertIn("are back", areatest.recover())
+        self.assertEqual(self.saves(), self.MINE)
+
+    def test_a_save_with_a_second_name(self):
+        """The game writes in place, so the test would change the other name's save too."""
+        other = self.game("Another game") / "SAVE05.SAV"
+        os.link(self.folder / "SAVE01.SAV", other)
+        with self.assertRaisesRegex(ValueError, "one file with a save"):
+            self.begun()
+        self.assertEqual((self.saves(), other.read_bytes()), (self.MINE, b"first"))
+        self.assertFalse(areatest.KEPT.exists())
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_a_slot_that_leads_to_a_drive_that_is_away(self):
+        (self.folder / "SAVE03.SAV").symlink_to(self.root / "away" / "SAVE03.SAV")
+        with self.assertRaisesRegex(ValueError, "isn't there"):
+            self.begun()
+        self.assertFalse(areatest.KEPT.exists())
+
+    def test_the_saves_made_in_two_tests_are_both_there(self):
+        """One of the same name that came at the last moment, too."""
+        aside, real = areatest.KEPT / areatest.FROM_TEST, areatest._bytes
+
+        def late(path):
+            if path.parent == aside and not path.exists() and not late.done:
+                late.done = True
+                path.write_bytes(b"another test's")
+                return None
+            return real(path)
+        late.done = False
+        test = self.begun()
+        with mock.patch.object(areatest, "_bytes", late):
+            self.assertIsNone(test.restore_saves())
+        self.assertTrue(late.done)
+        self.assertIn(b"another test's", [p.read_bytes() for p in aside.iterdir()])
+        self.assertGreater(len(list(aside.iterdir())), 1)
+
+    def test_two_games_folders_alike_but_for_their_letters(self):
+        """Laid out for the player, each in a folder of its own on Windows too."""
+        one, two = self.root / "a" / "Dark Sun", self.root / "b" / "DARK SUN"
+        kept = areatest.Kept.__new__(areatest.Kept)
+        kept.saves = {one / "SAVE01.SAV": (b"one", None, None), two / "SAVE01.SAV": (b"two", None, None)}
+        self.assertTrue(kept.lay_out())
+        names = [p.name for p in (areatest.KEPT / areatest.BEFORE).iterdir()]
+        self.assertEqual(len({name.lower() for name in names}), 2)
 
     def test_a_list_that_names_a_slot_twice_as_written(self):
         self.begun()

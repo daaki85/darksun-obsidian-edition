@@ -30,7 +30,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import folderlock, ownsaves
 from .files import find_file
-from .gff import Changed, GffError, claimed, make_folder, read_gff, replace_retried, write_new, write_save
+from .gff import Changed, GffError, make_folder, put_new, read_gff, replace_retried, write_new, write_save
 from .savefile import party_chunks
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -158,6 +158,15 @@ def _same_bytes(copy: str, data: bytes) -> bool:
         return False
 
 
+def _copy_of(path: str, data: bytes) -> bool:
+    """Whether PATH is a copy of DATA in a file of its own. One with a second name (a tool that looks for files alike
+    may make one file of a slot and its copy) changes with that one, as the game writes in place."""
+    try:
+        return stat.S_ISREG((found := os.lstat(path)).st_mode) and found.st_nlink <= 1 and _same_bytes(path, data)
+    except OSError:
+        return False
+
+
 def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match), and any other copy of that slot moved to EARLIER. A save
@@ -179,7 +188,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
                 continue
             data, stamp = read
             others = [name for name in copies.get((page, slot), ()) if os.path.lexists(os.path.join(folder, name))]
-            copy = next((name for name in others if _same_bytes(os.path.join(folder, name), data)), None)
+            copy = next((name for name in others if _copy_of(os.path.join(folder, name), data)), None)
             if copy is not None:
                 others.remove(copy)
                 if not others:
@@ -228,8 +237,7 @@ def _to_earlier(folder: str, name: str) -> None:
     for new in _numbered(_dated(name, os.stat(path).st_mtime)):
         to = os.path.join(earlier, new)
         try:
-            with claimed(to):
-                replace_retried(path, to)
+            replace_retried(path, to, put=put_new)
             break
         except FileExistsError:
             continue
@@ -246,7 +254,7 @@ def _kept_already(earlier: str, name: str, data: bytes, below: Optional[str] = N
     for other in os.listdir(earlier):
         m = COPY.match(other)
         if m and slot and m.groups() == slot.groups() and (below is None or (len(other), other) < (len(below), below)) \
-                and not os.path.islink(there := os.path.join(earlier, other)) and _same_bytes(there, data):
+                and _copy_of(os.path.join(earlier, other), data):
             return True
     return False
 
