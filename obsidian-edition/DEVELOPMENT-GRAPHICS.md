@@ -609,6 +609,11 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   figure's script to end, a save, a walk that begins. Only a figure in view, with a margin for the wide view, is moved, and only
   with animations on. The game puts every script out of memory now and then (a new area, a big picture): a figure
   that moves has its own loaded again.
+- **What stands the party** (#1722): each pass of its main loop the game looks up the stance for the side a figure looks to, for each
+  of the party walking about (Shattered Lands' 1C6E0h, the sequel's 1FC11h) and for the one whose turn it is in a fight (1C324h,
+  1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
+  time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
+  while the steps have the flag 8, and leave alone one that comes to the stance's first.
 - **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
   that ended in a stance goes on into the loop. Many figures of Shattered Lands share script 2, so there a picture that
   moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the

@@ -12,6 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import beastforms, gff, icons, idle, launch, ravager, shapeanim, sprites
 from dsloader.files import find_file
 
+try:
+    from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16
+    from unicorn import x86_const as x86
+except ImportError:
+    Uc = None
+
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
 
@@ -177,6 +183,120 @@ class Saved(unittest.TestCase):
             self.assertEqual(self.memory[standing], 0x10)
 
 
+class Program:
+    """The game's own DSUN.EXE in an emulated CPU, with one figure on a made-up map: what starts the stance of somebody who
+    isn't going anywhere, and the step routine. PATCHES: which of idle.py's are in it."""
+    BASE, STACK, SCRIPTS, RECORDS, VIEW, END = 0x100, 0x7000, 0x7800, 0x7900, 0x7A00, 0x7FF0
+    # (File offsets: what stands ALL of the party and the ONE whose turn it is, the step routine, what it draws with, the calls
+    # that have no part in this, and where the segment of the first two starts. DS: the steps of the scripts in memory, their
+    # slots, the creatures' records, one's size and its side, the first of those to stand, whose turn it is, what must be on,
+    # the draw list, the clock. FAR: a segment, and in it each thing's kind and record, what it does, and the next one)
+    GAMES = {
+        False: SimpleNamespace(ds=0x4356, all=0x1C3C4, one=0x1BFB6, step=0x256D9, draw=0x24F1F, idle=(0x206BD, 0x22489), cs=0x1AC70,
+                               steps=0x6453, slots=0x57CC, records=0x1665, size=0x3A, side=0x38, first=0x4D78, now=0x4979,
+                               on=(0xBB6, 0x1F80, 0x1F7E, 0x1F82, 0x11AC), view=0x6690, clock=0x11D6, far=(0x3972, 0xC36, 0x8AA, 0x8B8)),
+        True: SimpleNamespace(ds=0x47E0, all=0x1FCD1, one=0x1F414, step=0x29837, draw=0x28B60, idle=(0x23F7A, 0x26043), cs=0x1DE90,
+                              steps=0x657A, slots=0x6573, records=0x19C9, size=0x31, side=0x1F, first=0x5AF5, now=0x426D,
+                              on=(0xD9C, 0x265A, 0x265B, 0x265C, 0x1437), view=0x67B7, clock=0x145E, far=(0x3F49, 0xC33, 0x8A7, 0x8B5))}
+
+    def __init__(self, wake, script, patches, who=0):
+        self.wake, self.who, self.at = wake, who, self.GAMES[wake]
+        at, (things, size, field, _, _) = self.at, idle.Waker.PLACES[wake]
+        exe = bytearray(Path(find_file(WOTR if wake else SL, "DSUN.EXE")).read_bytes())
+        for patch in patches:
+            assert exe[patch.offset:patch.offset + len(patch.original)] == patch.original
+            exe[patch.offset:patch.offset + len(patch.original)] = patch.replacement
+        count, header, table = (struct.unpack_from("<H", exe, n)[0] for n in (6, 8, 24))
+        self.header = header * 16
+        for n in range(count):
+            offset, segment = struct.unpack_from("<HH", exe, table + 4 * n)
+            place = self.header + segment * 16 + offset
+            struct.pack_into("<H", exe, place, (struct.unpack_from("<H", exe, place)[0] + self.BASE) & 0xFFFF)
+        for place in (*at.idle, at.draw):
+            exe[place:place + 3] = b"\x31\xC0\xCB"
+        self.cpu = Uc(UC_ARCH_X86, UC_MODE_16)
+        self.cpu.mem_map(0, 0x200000)
+        self.cpu.mem_write(self.BASE * 16, bytes(exe[self.header:self.header + (self.STACK - self.BASE) * 16]))
+        self.cpu.hook_add(UC_HOOK_CODE, self.draw, None, self.linear(at.draw), self.linear(at.draw))
+        self.ds = self.BASE + at.ds
+        self.thing, self.field = self.ds * 16 + things + size * who, field
+        for word in at.on:
+            self.poke(word, "<B", 1)
+        self.poke(at.records, "<HH", 0, self.RECORDS)
+        self.poke(at.view, "<HH", 0, self.VIEW)
+        self.poke(at.slots, "<HH", 0, self.SCRIPTS)
+        self.poke(at.steps + 9, "<HHH", 0x100, self.SCRIPTS, (len(script) - 72) // 8)  # (the script is the second in memory)
+        self.cpu.mem_write(self.SCRIPTS * 16 + 72, script[:72])
+        self.cpu.mem_write(self.SCRIPTS * 16 + 0x100, script[72:])
+        self.cpu.mem_write(self.thing, bytes((0x10, who, 0, 100, 0, 100, 0)))
+        self.cpu.mem_write(self.thing + field, struct.pack("<h", 1))
+        if wake:  # (a figure of one part)
+            self.cpu.mem_write(self.thing + 0x21, b"\xFF\xFF")
+        segment, kind, does, after = at.far
+        self.far = (self.BASE + segment) * 16
+        self.cpu.mem_write(self.far + kind + 3 * who, struct.pack("<BH", 2, 1))
+        self.cpu.mem_write(self.far + does + 19 * who, struct.pack("<H", 2))
+        self.cpu.mem_write(self.far + after + 19 * who, b"\xFF")
+        self.poke(at.first, "<H", who)
+        self.poke(at.now, "<H", who)
+        self.clock, self.shown = 5000, None
+
+    def linear(self, place):
+        return place - self.header + self.BASE * 16
+
+    def poke(self, place, form, *values):
+        self.cpu.mem_write(self.ds * 16 + place, struct.pack(form, *values))
+
+    def draw(self, cpu, *_):
+        """What the game's own does with a step's record: its frame, its wait, the time, and at rest on an end step."""
+        sp = cpu.reg_read(x86.UC_X86_REG_SP)
+        where, offset, segment = struct.unpack("<HHH", cpu.mem_read(self.STACK * 16 + sp + 4, 6))
+        assert self.ds * 16 + where == self.thing
+        frame, wait, flags = cpu.mem_read(segment * 16 + offset, 3)
+        self.shown = frame
+        cpu.mem_write(self.thing + self.field - 1, bytes((wait,)))
+        cpu.mem_write(self.thing + self.field + 7, struct.pack("<I", self.clock))
+        if flags & idle.END:
+            self.running(False)
+
+    def running(self, on):
+        first = self.cpu.mem_read(self.thing, 1)[0]
+        self.cpu.mem_write(self.thing, bytes((first & 0xFE | on,)))
+
+    def call(self, routine, *words):
+        sp = 0x800
+        self.cpu.mem_write(self.STACK * 16 + sp, struct.pack(f"<{2 + len(words)}H", 0, self.END, *words))
+        for register, value in ((x86.UC_X86_REG_SS, self.STACK), (x86.UC_X86_REG_SP, sp), (x86.UC_X86_REG_DS, self.ds),
+                                (x86.UC_X86_REG_ES, 0), (x86.UC_X86_REG_CS, self.linear(self.at.cs) // 16)):
+            self.cpu.reg_write(register, value)
+        self.cpu.emu_start(self.linear(routine), self.END * 16, count=100000)
+        assert self.cpu.reg_read(x86.UC_X86_REG_SP) == sp + 4, "it didn't come back"
+
+    def look(self, side):
+        self.cpu.mem_write(self.RECORDS * 16 + self.at.size + self.at.side, bytes((side,)))
+
+    def stand(self, routine):
+        self.call(routine, 0x900)  # (the place for a side, which it leaves 8: nobody goes anywhere)
+
+    def turn(self, routine, ticks):
+        """TICKS of the clock (96 a second): the main loop's two calls each. {frame shown: ticks}, in the order seen."""
+        seen = []
+        for _ in range(ticks):
+            self.clock += 1
+            self.poke(self.at.clock, "<I", self.clock)
+            self.stand(routine)
+            self.call(self.at.step, 0, 0, 319, 199, self.who, 0)
+            if not seen or seen[-1][0] != self.shown:
+                seen.append([self.shown, 0])
+            seen[-1][1] += 1
+        return seen
+
+    def step(self, to=None):
+        if to is not None:
+            self.cpu.mem_write(self.thing + self.field + 2, bytes((to,)))
+        return self.cpu.mem_read(self.thing + self.field + 2, 1)[0]
+
+
 @unittest.skipUnless(SL and WOTR, "both games' files")
 class Copies(unittest.TestCase):
     """The Loader's copies of the figures' files, for a start of the recompiled program and for DOSBox's."""
@@ -313,6 +433,77 @@ class Copies(unittest.TestCase):
                     last = idle.steps(objects["SCMD", n])[shapeanim.OUT_LAST]
                     with self.subTest(wake=wake, name=name, figure=figure):
                         self.assertEqual(dots(objects, n, last), dots(objects, form.picture, first))
+
+
+@unittest.skipIf(Uc is None or not (SL and WOTR), "needs unicorn, DSUN_SL and DSUN_WOTR")
+class Standing(unittest.TestCase):
+    """The game puts each of the party on the stance for the side they look to, every pass of its main loop."""
+    def setUp(self):
+        shown, places, loops = idle.breathing(picture(), person())
+        self.script = idle.idling(person(), places, loops)
+        self.slots = struct.unpack_from(f"<{idle.SLOTS}H", self.script)
+        self.waits = {s[0]: s[1] for s in idle.steps(self.script)[self.slots[idle.AWAY]:][:4]}
+
+    def program(self, wake, stance=True):
+        """One who begins to stand, looking away."""
+        stepper = [f"idle_{at:x}" for at, _, _ in (idle.WAKE_STEPPER if wake else idle.SL_STEPPER)]
+        game = Program(wake, self.script, [p for p in idle.patches(wake) if stance or p.name in stepper])
+        game.step(self.slots[idle.AWAY])
+        game.running(True)
+        return game
+
+    def test_the_breath_goes_round(self):
+        for wake in (False, True):
+            for routine in ("all", "one"):
+                with self.subTest(wake=wake, routine=routine):
+                    game = self.program(wake)
+                    seen = game.turn(getattr(game.at, routine), 600)
+                    self.assertEqual([frame for frame, _ in seen[:9]], [1, 12, 13, 12, 1, 12, 13, 12, 1])
+                    self.assertTrue(all(abs(ticks - self.waits[frame]) < 2 for frame, ticks in seen[1:8]), (seen, self.waits))
+
+    def test_the_games_own_stops_it_at_the_second_frame(self):
+        for wake in (False, True):
+            for routine in ("all", "one"):
+                game = self.program(wake, stance=False)
+                self.assertEqual({frame for frame, _ in game.turn(getattr(game.at, routine), 600)}, {1, 12})
+
+    def test_only_a_step_of_that_stance_is_left_alone(self):
+        """Every step a figure can be on, for each side it can look to (8: none, which is away)."""
+        made = idle.steps(self.script)
+        for wake in (False, True):
+            game, theirs = self.program(wake), self.program(wake, stance=False)
+            for routine in ("all", "one"):
+                for side, slot in enumerate((0, 8, 8, 8, 16, 24, 24, 24, 0)):
+                    first = self.slots[slot]
+                    for step in range(len(made)):
+                        for each in (game, theirs):
+                            each.look(side)
+                            each.running(False)
+                            each.step(step)
+                            each.stand(getattr(each.at, routine))
+                        goes_on = first <= step < first + 4
+                        self.assertEqual((game.step(), game.cpu.mem_read(game.thing, 1)[0] & 1),
+                                         (step, 0) if goes_on else (first, 1), (wake, routine, side, step))
+                        self.assertEqual(theirs.step(), first)
+
+    def test_the_sequels_party_still_walks_on(self):
+        """The end of a step begun (1FBE8h), which is shorter there to make room: the side it goes to, its step and the walk's bit."""
+        for stance in (False, True):
+            game = self.program(True, stance)
+            frame = game.STACK * 16 + 0x800
+            game.cpu.mem_write(frame - 0x1E, struct.pack("<HH", 0x1111, 0x2222))  # (its di and si, kept)
+            game.cpu.mem_write(frame, struct.pack("<HHHH", 0x3333, 0, game.END, 0))
+            for place, value in ((-0x14, 6), (-0x0C, self.slots[17]), (-8, game.ds), (-0x0A, game.thing - game.ds * 16)):
+                game.cpu.mem_write(frame + place, struct.pack("<H", value))
+            for register, value in ((x86.UC_X86_REG_SS, game.STACK), (x86.UC_X86_REG_SP, 0x800 - 0x1E), (x86.UC_X86_REG_BP, 0x800),
+                                    (x86.UC_X86_REG_DS, game.ds), (x86.UC_X86_REG_SI, 0),
+                                    (x86.UC_X86_REG_CS, game.linear(game.at.cs) // 16)):
+                game.cpu.reg_write(register, value)
+            game.cpu.emu_start(game.linear(0x1FBE8), game.END * 16, count=10000)
+            self.assertEqual((game.step(), game.cpu.mem_read(game.thing, 1)[0]), (self.slots[17], 0x31))
+            self.assertEqual(game.cpu.mem_read(game.RECORDS * 16 + game.at.size + game.at.side, 1)[0], 6)
+            self.assertEqual([game.cpu.reg_read(r) for r in (x86.UC_X86_REG_DI, x86.UC_X86_REG_SI, x86.UC_X86_REG_BP, x86.UC_X86_REG_SP)],
+                             [0x1111, 0x2222, 0x3333, 0x806])
 
 
 if __name__ == "__main__":
