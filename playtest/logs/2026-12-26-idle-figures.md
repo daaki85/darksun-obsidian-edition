@@ -138,3 +138,24 @@ Mod 231c1f664 and Recompiled b11db6a (each step of a standing figure slides into
 - **A fight in Wake** (area 32h, two Beasthead Giants, 451 and 198): walks, seven blows, damage numbers, a web, a falling half-giant and the scrolling map
   had no ghost and no blur. No "no function" line in either log.
 - The fight started by `--run` began only when the party took its first step: click a square after it.
+
+## Sixth round: feelers that came loose (#1739)
+
+Codex, on the build of all of 2.22.0: a tohr-kreen's feelers left the head as it looked about (pictures 2331 and 7572; the sequel's 1412).
+Every frame made for a standing figure was compared with the standing picture, for parts that hang on nothing now and did there: 64 frames of
+33 pictures in Shattered Lands, 49 of 16 in the sequel. Those of three elementals are sparks and drops and stay. All the rest are whole
+with `idlewhole.py`, and no other frame changed. The party, with each outfit and each kind of weapon in each hand (about 15,000 frames a game):
+42 and 43 loose, now none.
+
+Played on Recompiled at 1920x1080, mod 9db1f3613 without the change and with it, autosave and quick save off:
+
+| Where | Who | Seen |
+|---|---|---|
+| Shattered Lands, area 5 at (88, 32) | Tohr-kreen 292, Guardian 216, Kalkin 5278, a floater | without: a gap in the right feeler in frames 27 and 28; with: both feelers whole |
+| Wake of the Ravager, a test map | Beasthead Giant 140, Gladiator 514, Draxan 203, elf 7011 | without: a splinter of the giant's mask in the air in frame 42; with: on the mask |
+
+- [idle-figures-catch.py](files/2026-12-26-idle-figures-catch.py) grabs the window as a figure shows a wanted frame, and waits until it has slid there.
+- **A wanderer who talks to the party stops every figure**: in areas 5 and 7 one does within a minute. End the talk and go on.
+- `ravload_recomp.sh` keeps the copies it finds in the mod's `dos` folder. After a change of the Loader's drawing remove
+  `dos/DSUNLOG2.EXE` first, or the sequel shows the old pictures; `start_recomp.sh` makes Shattered Lands' anew each time.
+- Water: none seen in either place.

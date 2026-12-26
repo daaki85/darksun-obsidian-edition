@@ -59,6 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader's title** (both games, issue #1799)
+
+- **Fixed**: the window said Shattered Lands while Wake of the Ravager was built and started. Its title now names the game being
+  started or followed, and none before one is started or after it has closed.
+
+**The Journal's names** (Shattered Lands)
+
+- **Fixed**: Papan was "Someone" in the Journal, and an area without a name of its own was a number: White Sands was "Area 0Ah".
+  It has the world map's name of the place now.
+
+**The wide item box lists what an item does** (both games on Dark Sun Recompiled 0.3.0, branch `claude/item-powers-listed`, Daaki's ask)
+
+- **New**: under the value, the damage and the rest, the box says what the item adds to saving throws ("+1, or +4 against fire") and ability
+  scores, the AC of a ring or cloak of protection, the spell it casts on a hit, when used or while worn and what that does, a robe's extra
+  Shapeshift or wizard spells, movement and light. **Dev**: `itempowers.py`, sent after the item rows (`PWR1`); an older program
+  leaves it out. `tests/test_itempowers.py`; `tests/test_item_sweep.py` goes through every item of both games, and those a party brings over,
+  and fails on one with a power, saving throw, ability score or class extra that its box leaves out.
+  Compared row by row with an independent list (#1804). A *Shattered Lands* spell scroll's text no longer says that reading it casts the spell: it teaches it.
+
 **F9, then F1** (both games, branch `claude/quick-load-row`)
 
 - **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
@@ -84,11 +103,18 @@ Six lines say it more plainly.
 - **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
 - **Dev**: `playtest/walkfilm.py` films every walk and blow of a fight's foes side by side with another build's.
 
+**Six more hold their weapons** (both games, Daaki's ask): Cipac, the Silt Runner with a spear, the Runner Leader, the Shaman, the Druid and the
+Tsalaxa Captain.
+
+- **Fixed**: in the frames where the spear, staff, sword or axe ran behind the arm or beside the hand, it lies in front of the arm, in the same
+  place, and goes through the fist. Only colors changed. Where a closed fist lay on it already the older frame stays; the two plain shafts got grain.
+- **Fixed**: their bodies jumped aside in a blow, by up to 8 dots, as the guard's did (`isles.BEARERS`).
+
 **The Wyrm Silk Robe is a robe, and Ular's Collar no longer rolls** (branch `claude/silk-robe-chest`). **New: City of Draj**: the robe is worn on
 the chest, by preservers, psionicists and druids, as the other two robes: AC 2 better, +1 on every save, Resist Fire, and one more change of shape a
 day for a druid. It was a cloak with Resist Fire alone. The collar gives DEX +3 while worn. It put Cat's Grace on its wearer, which rolled anew each
-time it was put on. In *Wake of the Ravager* a collar taken off and put on again gave DEX 25 to anybody: the game wrote the number of a neck
-item's power over its charges, here the 3 (`worn_keeps_charges`). **Dev**: a layout's item can have the type `robe` (`areaitems.LOADER_TYPES`), and the powers 250 to 255 add to an ability score. Both helpers
+time it was put on. In *Wake of the Ravager* a collar taken off and put on again gave DEX 25 to anybody: the game takes
+neck items for a stack, and wrote the number of the item's power over its charges, here the 3. They no longer stack (`ravager.single`). A necklace already worn there in a saved game gets back the charges it had when new (`ravgear.lost_charges`, #1802): how many were left isn't known. **Dev**: a layout's item can have the type `robe` (`areaitems.LOADER_TYPES`), and the powers 250 to 255 add to an ability score. Both helpers
 give no wizard slot for a robe +2 with a power of its own (DSCLOG's `PROBE_SLOTS`, DSCLOG2's `VEILED_SLOT`); `robes.changes` adds the change of
 shape. The dice log names the robe a save's +1 comes from by the item's own name.
 
@@ -114,6 +140,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
   eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
   begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Mended before the release**, from Codex's look at the finished build: a tohr-kreen's feelers no longer come loose from the head as it looks
+  about. Every standing figure of both games was looked through for more of it, and 46 pictures had some: Kalkin's plume, elves' ears, the
+  mace that hangs from a gladiator's hand, and in the party's hands the head of a cahulaks (`idlewhole.py`; #1739).
 - **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
@@ -126,6 +155,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
 - **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
   moves where they stand keeps their place among the figures drawn.
+- **Mended before the release**: a staff or a spear stays whole down to its foot as its bearer shifts their weight. The Silt Runner's and the
+  House Guard's had dots left behind or doubled under the hand. The shift is drawn anew in 94 pictures of both games, by a dot or two in most.
+  The tips of the Shaman's feathers and of the Jaguar Warrior's ear no longer stay up as they nod.
 - **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
 - **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
   Giants, Melantha and the party's half-giants breathe and look one way.
@@ -296,6 +328,15 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   could write over all five quick saves. F1 and F2 work as always.
 - **Fixed**: one failed look at a quick save, or at the note of their order, no longer makes an old one count as the newest. The order goes along
   when the saves get a folder of their own (RecompLauncher's), and when the Loader makes the sequel's saves wider.
+- **Fixed**: a damaged note of the quick saves' order no longer lets F5 write over the save just made (#1808). The Loader goes on with the
+  order it knows. If it knows none, F5 fills free slots only and says what to do.
+- **Fixed**: Put a save in a slot waits until the file you pick is finished, or says that it is still being written (#1807). One in a synced
+  folder could go in as part of one save and part of another.
+- **Fixed**: putting a save in a slot that is a link to a file in Earlier saves keeps a copy of what was there first (#1805).
+- **Fixed**: F5 or F9 pressed while the game was writing a save, or in the first three seconds after a load, did nothing and said nothing. In
+  Wake of the Ravager such an F5 switched the sound effects off. Both keys wait now and are done after it. With the Loader closed while you
+  play on, they are the game's own again in Shattered Lands too.
+- **Fixed**: a quick save whose file is away for a moment, as a synced folder writes it anew, no longer counts as the newest one.
 - **Fixed**: one quick save that fails after another no longer takes a good one each time, nor do saves that the game writes to another folder.
 - **Fixed**: an autosave that a window came before is made once the map is back. One due as you loaded a game is no longer made of that game.
 - **Fixed**: saves made in an area test, also one of another copy of the mod, are no longer copied to RecompLauncher's saves folder as
@@ -305,6 +346,14 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: a save you put in `from-before` yourself stays there, and one that was cut off is named, with what to do.
 - **Fixed**: the numbers your saves know your own maps by, and the items of a party taken to the sequel, come along when the saves get a folder of
   their own.
+- **Fixed**: with two folders of the mod on one Wake of the Ravager, a party taken across in one had money bags for its items in the other. Each
+  now has the items of both. If a character or save has items whose file is missing, the Loader names it as the game starts.
+- **Fixed**: with RecompLauncher, taking a party across put a file in the sequel's own folder, and failed if that folder is read-only.
+- **Fixed**: RecompLauncher's first start of GOG's Shattered Lands copied an old save from the game folder and left out the newer one in
+  `cloud_saves`. It copies the newer now, and names the other.
+- **Fixed**: a save copied to RecompLauncher's folder could have another person in the place of one on your own maps, if another folder of
+  the mod had numbered them in another way. The Loader names such saves.
+- **Fixed**: putting a save in a slot in RecompLauncher's folder no longer keeps another copy's area test save as yours.
 - **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
   them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
   gone, the next transfer says whose they were and asks first.
@@ -332,9 +381,13 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: a Loader that joins a running game guards the folder that game was started from, not the one on the Options tab,
   also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. It looks for the saves
   where that game has them, also one started from RecompLauncher, or in a DOSBox-X that a script or a link starts: before, a
-  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out. A lock
+  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out, nor its own
+  folder's. A lock
   file that can't be emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
   second build of Build both is guarded as the first.
+- **Fixed**: F5 no longer writes over the newest quick save when a syncing program brings the game's `cloud_saves` folder back
+  during play: the Loader looks for the saves where the running game was started to have them, not where they would be now. Where that
+  folder has gone since, F5 saves nothing and says so.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
@@ -485,10 +538,16 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: an unsaved map that can't be drawn no longer hides older ones from the area editor's offer to bring them back.
 - **Fixed**: what was said within three seconds of loading a save, or as a new game began, was missing from that game's Journal for good
   (2.21.7 has this too). And a talk that you undid by loading at once, or while the Journal couldn't be written, could stay in it.
+- **Fixed**: a save made within seconds of loading, of a new game or of someone joining lacked the last lines in its Journal, and with two saves
+  loaded one after the other, the lines of the first could show in the second.
 - **Fixed**: Wake of the Ravager never said that the Journal can't be written. Both games say it now, and say when it is written again:
   save your game then, as an earlier save may lack what was new.
 - **Fixed**: with a friend's map put beside your own of the same number, giving yours a free number turned its items in your saves into
   others. The numbers go with your map's file now, and of two maps with one number yours is the one that stays in the game.
+- **Fixed**: a friend's map that once had the same number as yours could take over the items of your map in your saves.
+- **Fixed**: maps from 2.21.7 with a long talk each held two of the story's numbers, so that after five such maps there was no room for new flags.
+  They share one pair now.
+- **Fixed**: the area editor stopped at "Invalid quest number" for some maps from 2.21.7. It offers them free numbers now.
 - **Fixed**: going back to 2.21.7 and here again could give two items one number, and the map was left out from then on.
 - **Fixed**: a map whose area number was taken while you made it couldn't be saved. The area editor offers a free one, and saves a copy in a
   folder of your own whatever its number.
@@ -501,6 +560,7 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   your own. Those keep their flags in your saves, and new ones have room. A save made on the Grey Isles or in Draj with a test
   version from before 26 December 2026 has other quest flags set there now.
 - **Changed**: the hour a map asks for (**Set at night**, **Set on moonless nights**) has one number for all maps, yours too.
+- **Dev**: `python -m dsloader.areanumbers` records new parts of the shipped maps again.
 - **Dev**: a file of the game's is read with `files.opened`; `files.unread` hears what couldn't be, and `prepcache.built` records no copy made
   without it. `launch.change_settings` is how a setting is changed.
 - **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.

@@ -72,7 +72,15 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
     else:
         table = REGIONS
     from . import areaquests  # (here: it imports quests)
-    return table.get(region) or areaquests.place(region, game or quests.GAME) or f"Area {region:02X}h"
+    return (table.get(region) or areaquests.place(region, game or quests.GAME) or _map_place(region, game)
+            or f"Area {region:02X}h")
+
+
+def _map_place(region: int, game: Optional[str]) -> Optional[str]:
+    """The world map's name of the place REGION is part of in GAME (White Sands for area 0Ah), or None."""
+    from . import worldmap  # (here: it imports what imports this module)
+    places = worldmap.RAVAGER if (game or quests.GAME) == quests.WOTR else worldmap.SL
+    return next((name for name, areas in places.items() if region in areas), None)
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:
@@ -222,6 +230,7 @@ class Journal:
         self._told = False  # the player knows that the file can't be written
         self._added: List[Entry] = []
         self._unsynced: List[Entry] = []  # entries whose game's head isn't known yet (ids and parents not given)
+        self._under: Dict[int, int] = {}  # ... {id() of one: the game's id as it was heard}
         self._loading = False  # a game was loaded (or may have been), and its head isn't followed yet
         self._behind = False  # ... nor could it be, since the file can't be read now
         self._back = False  # ... and the clock went back: surely one, and not a member who joined
@@ -388,9 +397,11 @@ class Journal:
     # ---- entries ----------------------------------------------------------------
 
     def add(self, kind: str, text: str = "", clock: Optional[int] = None, region: Optional[int] = None,
-            portrait: Optional[int] = None, speaker: str = "", replies: Sequence[str] = (), title: str = "") -> Entry:
-        """An entry added after the chain's newest. Before the game's id is known (sync), and while a game loads, it
-        waits, and joins the chain then."""
+            portrait: Optional[int] = None, speaker: str = "", replies: Sequence[str] = (), title: str = "",
+            under: Optional[int] = None, wait: bool = False) -> Entry:
+        """An entry added after the chain's newest. Before the game's id is known (sync), while a game loads and with
+        another id than the one last written UNDER it (the game's as it was heard, None: not known), it waits, and
+        joins that game's chain then. WAIT: the game reads a map, a saved game's perhaps: its id isn't sure."""
         plain = lambda said: said.encode("utf-8", "replace").decode("utf-8")  # (half a character stopped every write)
         entry = Entry(0, 0, kind, clock, region, portrait, plain(speaker), plain(text), [plain(r) for r in replies],
                       plain(title), quests.GAME)
@@ -398,8 +409,10 @@ class Journal:
             if self.clock is not None and clock < self.clock:
                 self.loading(clock, True)
             self.clock = clock
-        if self._unknown():
+        if wait or self._unknown() or under not in (None, self.written):
             self._unsynced.append(entry)
+            if under is not None and not wait:
+                self._under[id(entry)] = under
         else:
             self._append(entry)
         return entry
@@ -454,8 +467,8 @@ class Journal:
         self._refresh_needed = True
 
     def loading(self, clock: Optional[int], back: bool = False) -> None:
-        """The party changed: a game was loaded or begun, or a member joined or left. What is said from now waits until the
-        numbers are looked at again (sync): it joined the game played before, where no save showed it. BACK: the
+        """A game was loaded or begun, perhaps. What is said from now waits until the numbers are looked at again (sync):
+        it joined the game played before, where no save showed it. BACK: the
         clock went back too, so it is a game loaded, also when its id is the one last written."""
         if back or not self._loading:
             self._loading, self._before, self._loaded_at = True, len(self._unsynced), clock
@@ -480,7 +493,7 @@ class Journal:
             self.clock = clock
         self._whose = quests.GAME
         self._seen = (seen, self._seen[1] + 1 if self._seen[0] == seen else 1)
-        if seen != self.written or self._unknown():
+        if seen != self.written or self._unknown() or self._unsynced:
             if self._seen[1] < STEADY:
                 return
             self._undone(seen)
@@ -517,6 +530,9 @@ class Journal:
             self._unsynced[:before] = [e for e in self._unsynced[:before]
                                        if e.clock is not None and e.clock < self._loaded_at]
         self._before = 0
+        # (a save loaded and left again for another within a second or two)
+        self._unsynced = [e for e in self._unsynced if self._under.get(id(e), seen) == seen]
+        self._under = {}
 
     def _hold(self) -> None:
         """The newest entries noted while their id can't be put in the game: a save made now lacks it (_follow)."""

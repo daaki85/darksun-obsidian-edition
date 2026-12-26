@@ -820,7 +820,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-shapeshift-balance.md) | The druid's Shapeshift, its balance: 442 fights as itself and as the beast at levels 2, 7 and 12, and what the stings did; 133 more in Wake of the Ravager at 7, 12 and 17 |
 | [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner, the animation, LOAD with an empty first slot, Dark Sun Recompiled at 1920x1080, a save made without the mod's figures |
 | [2026-12-26](2026-12-26-shapeshift-animation.md) | The druid's change drawn as an animation, both games: eleven faults found on sheets and in films, each fixed and filmed again; the last three with the figures that move while they stand |
-| [2026-12-26](2026-12-26-weapon-bearers.md) | The House Guard's spear in his hand by colors alone, beside the body he is drawn on, in both games: why a long weapon pushed him aside, and how three builds are filmed in step |
+| [2026-12-26](2026-12-26-weapon-bearers.md) | The House Guard's spear in his hand by colors alone, and the weapons of six more the same way, in both games: why a long weapon pushed them aside, how three builds are filmed in step, and why new colors are checked through Wake's table |
 | [2026-12-26](2026-12-26-wyverns-at-24.md) | Wyverns at 24 against wyverns at 6: 66 fights at levels 5 and 7 in the Curse Ruins, the Lower Castle and Cedrilte, and an old save |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
@@ -838,12 +838,14 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-chimali.md) | Chimali's side story in Draj, every ending: a test that played off the screen, a scroll that stayed in the pack, waiting in the field until dark |
 | [2026-12-26](2026-12-26-draj-three-stories.md) | Draj's three side stories in one build, on Recompiled: a beat of each with its sounds heard, their Journal entries, Citlali's knife |
 | [2026-12-26](2026-12-26-draj-stories-mended.md) | Draj's three side stories mended (issues 1779 to 1792): Citlali's 900 ceramic, the tunnel's award once, Ular's collar; Alagorn tells of their three items |
-| [2026-12-26](2026-12-26-silk-robe-and-collar.md) | The Wyrm Silk Robe worn on the chest (AC 2, saves, Resist Fire, a druid's extra Shapeshift) and Ular's Collar at DEX +3, on Recompiled; the party taken across to Wake of the Ravager, where the collar gave 25 when put on again |
+| [2026-12-26](2026-12-26-silk-robe-and-collar.md) | The Wyrm Silk Robe worn on the chest (AC 2, saves, Resist Fire, a druid's extra Shapeshift) and Ular's Collar at DEX +3, on Recompiled; the party taken across to Wake of the Ravager, where the collar gave 25 when put on again until neck items stopped stacking |
 | [2026-12-26](2026-12-26-f9-then-f1.md) | F9, then F1 in both games: the SAVE window on the page and row the player left, also with F1 pressed through the load |
 | [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
 | [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
 | [2026-12-26](2026-12-26-leave-in-stride.md) | The game stood still at PLEASE WAIT as the party left an area with somebody in mid-stride: the cause, the mend |
 | [2026-12-26](2026-12-26-quick-saves-in-order.md) | Quick saves in both games: the order kept, a wrong clock, a slot that cannot be written, F2, F1 and loads right behind F5 |
+| [2026-12-26](2026-12-26-quick-saves-two-mod-folders.md) | Quick saves with two mod folders on one game, and off where nobody names the game's folder |
+| [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
 
 ## files/
 
@@ -1046,6 +1048,7 @@ schedules and diffs a log made or used.
 | [2026-12-26-own-idle-put.py](files/2026-12-26-own-idle-put.py) | [Creatures that move in a way of their own](2026-12-26-creature-idle-movements.md): creatures put on the map where the party stands, by the game's own command |
 | [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
 | [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |
+| [2026-12-26-idle-figures-catch.py](files/2026-12-26-idle-figures-catch.py) | [The same](2026-12-26-idle-figures.md): a picture of the window as a standing figure shows a wanted drawing |
 | [2026-12-26-idle-figures-insave.py](files/2026-12-26-idle-figures-insave.py) | [The same](2026-12-26-idle-figures.md): the figures in a saved game, their script, step and frame |
 | [2026-12-26-whole-map-drive.py](files/2026-12-26-whole-map-drive.py) | [The whole map](2026-12-26-whole-map.md): clicks the area editor's real windows with `xdotool` and writes down every message box; the other three use it |
 | [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |

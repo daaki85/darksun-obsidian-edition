@@ -301,7 +301,9 @@ class SettingsTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         self.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
         self.dir = d
+        self.addCleanup(launch.release_game)
         for patcher in (mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json")),
+                        mock.patch.object(launch, "GAME_LOCK", os.path.join(d, "game.lock")),
                         mock.patch.object(bothgames, "missing", return_value=None)):  # (its question: test_bothgames)
             patcher.start()
             self.addCleanup(patcher.stop)

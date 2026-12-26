@@ -122,6 +122,7 @@ UNKNOWN_AGE, UNWRITABLE = -1, -2  # (next_slot: a save's date unread; no slot th
 UNREAD_DATE = "{}: not made (a save in its slots couldn't be read, so the oldest isn't known; none written over)"
 UNREAD_ORDER = ("{}: not made, for {} can't be read. It has the order of your quick saves. Save again, or delete that file if "
                 "that doesn't help")
+DAMAGED_ORDER = "{} is damaged. It has the order of your quick saves. Delete that file, then start the game again"
 NO_FOLDER = ("{} off: the Loader can't find this game's saves folder. Save with F1 and load with F2. To turn them on, start the "
              "game with a Play button")
 UNSEEN = "{}: the game's new save isn't in {}. Save with F1 to be sure"
@@ -167,13 +168,23 @@ ORDER = "quick-saves.json"  # beside the saves: [[slot, its save's SHA-256], ...
 Order = Sequence[Sequence]
 
 
+class Damaged(OSError):
+    """A note of the order that says nothing: it can't be read either, and is no empty one (#1808)."""
+
+
 def read_order(folder: str) -> Order:
-    """The order noted in FOLDER, none where there is no note or it is damaged; OSError where it can't be read."""
-    data = ownfiles.read(os.path.join(folder, ORDER))
-    try:
-        return [[int(slot), str(digest)] for slot, digest in json.loads(data or b"[]")]
-    except (ValueError, TypeError, OverflowError, RecursionError):
+    """The order noted in FOLDER, none where there is no note; OSError where it can't be read, Damaged where it is."""
+    path = os.path.join(folder, ORDER)
+    data = ownfiles.read(path)
+    if data is None:
         return []
+    try:
+        noted = json.loads(data)
+        if isinstance(noted, list):
+            return [[int(slot), str(digest)] for slot, digest in noted]
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        pass
+    raise Damaged(DAMAGED_ORDER.format(path))
 
 
 def brought(game_dir: str, own: str, saves: Mapping[str, bytes]) -> None:
@@ -313,6 +324,7 @@ class QuickSave:
         self.label: Optional[str] = None  # a word to float over the leader (taken by the dice log)
         self._hdr: Optional[int] = None  # (the DSCLOG the rest is about)
         self._seq: Optional[Tuple[int, int]] = None  # QS_SEQ as last acted on
+        self._held: Tuple[bool, bool] = (False, False)  # the keys pressed while something was under way, for after it
         self._keys_set: Optional[Tuple[int, int]] = None
         self._ticks: Optional[int] = None
         self._running = False  # the map's main loop ran between the last two passes
@@ -469,15 +481,18 @@ class QuickSave:
         an area test, whose saves don't stay."""
         from . import areatest
         noted = self._known_order()
-        saves = _by_age(_all_saved(self._game_dir, QUICK_SLOTS + AUTO_SLOTS, self.wotr, self.overlay), noted or ())
+        last = dict(noted or ())  # (one that can't be read now, by a virus scanner perhaps, keeps its place ...
+        saves = _all_saved(self._game_dir, QUICK_SLOTS + AUTO_SLOTS, self.wotr, self.overlay)
+        there = {save.slot for save in saves}  # ... and so does one that is away: what keeps a folder in step may write it anew)
+        saves = _by_age([*saves, *(Saved(away, "", (None, None), None) for away in last if away not in there)], noted or ())
         saves.sort(key=lambda save: save.slot == slot)
-        last = dict(noted or ())  # (one that can't be read now, by a virus scanner perhaps, keeps its place)
         order = [[save.slot, save.stamp[1] or last.get(save.slot)] for save in saves if save.stamp[1] or save.slot in last]
         try:
             if noted is None or areatest.CURRENT:
                 raise OSError
             folder = namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure=True)
-            read_order(folder)  # (not over a note that can't be read: another Loader may have added to it)
+            with contextlib.suppress(Damaged):
+                read_order(folder)  # (not over a note that can't be read: another Loader may have added to it)
             gff.write_atomic(os.path.join(folder, ORDER), json.dumps(order).encode())
             self._order[self._game_dir] = order
             self._to_note.pop(self._game_dir, None)
@@ -699,6 +714,14 @@ class QuickSave:
                 return self.layout.after_fight if spaced else None
         return None
 
+    def _pressed_again(self, pressed: Tuple[bool, bool], out: List[str]) -> Tuple[bool, bool]:
+        """The keys of PRESSED, as a request is on its way, that still have something to do after it. The game stands still
+        while it saves: a second F5 asks for the save that is being made. With F9's window on its way there is no saving."""
+        if self._asked[0] == REQ_LOAD:
+            out += [BUSY] * pressed[0]
+            return False, False
+        return pressed[0] and (self._asked[2] != QUICK or self._done_at is not None), pressed[1]
+
     def loaded(self) -> None:
         """A game is being loaded: where its party is, there is nothing to save."""
         self._region = None
@@ -716,6 +739,7 @@ class QuickSave:
             self._other = self._done_at = None
             self._hdr, self._seq, self._keys_set, self._ticks, self._asked = tsr_hdr, None, None, None, None
             self._region, self._auto_at, self.load_up, self._load_due = None, None, False, False
+            self._held = False, False
         self._set_keys(gd)
         ticks = self._word(gd, self.layout.main_ticks)
         self._running, self._ticks = self._ticks is not None and ticks != self._ticks, ticks
@@ -724,19 +748,25 @@ class QuickSave:
                 self.loaded()
             return out  # (a key pressed now is taken after it)
         seq = struct.unpack("<HH", gd.guest.read(self._hdr + self.layout.seq, 4))
-        pressed = (False, False) if self._seq is None else (seq[0] != self._seq[0], seq[1] != self._seq[1])
+        pressed = (False, False) if self._seq is None or not self.keys else (seq[0] != self._seq[0], seq[1] != self._seq[1])
         self._seq = seq
         self._look_at_load(gd)
         if self._asked is not None:
+            pressed = self._pressed_again(pressed, out)
             out += self._answer(gd, now, loading)
-        can_request = self._asked is None and not (self.keys and any(pressed))
+        pressed = self._held = pressed[0] or self._held[0], pressed[1] or self._held[1]
+        if any(pressed) and gd._word(self.layout.screen_is) != ON_MAP:  # (a window since: as a request not taken yet)
+            out += [BUSY] * pressed[0]
+            pressed = self._held = False, False
+        can_request = self._asked is None and not any(pressed)
         if not game_dir:
             self.loaded()
             if game_dir == "" and self._asked is None:
-                if self.keys and any(pressed):
-                    out.append(NO_FOLDER.format("Quick save is" if pressed[0] else "Quick load is"))
-                elif not self._said_off and (self.keys or self.auto):
+                if not self._said_off and (self.keys or self.auto):
                     out.append(NO_FOLDER.format("Quick saves and autosaves are"))
+                elif any(pressed):
+                    out.append(NO_FOLDER.format("Quick save is" if pressed[0] else "Quick load is"))
+                self._held = False, False
                 self._said_off = True
             return out
         self._said_off = False
@@ -747,14 +777,15 @@ class QuickSave:
         if not self.auto:
             self._region = None  # (switched on later: from where the party is then)
         if self._asked is not None or loading:
-            return out  # (one at a time; a key pressed meanwhile is dropped)
+            return out  # (one at a time; a key pressed meanwhile is held till this is over)
         line = None
-        if self.keys and pressed[0]:
+        self._held = False, pressed[0] and pressed[1]
+        if pressed[0]:
             if gd.fight_on():
                 line = "Quick save: not in a fight (the game saves none there)"
             elif self._disk_ok(game_dir, out, True):
                 line = self._save(gd, QUICK, QUICK_SLOTS, quick_name(gd.game_time(), self.wotr), now)
-        elif self.keys and pressed[1]:
+        elif pressed[1]:
             line = self._ask_load(gd, game_dir, now)
         elif due is not None and self._disk_ok(game_dir, out, False):
             name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join,

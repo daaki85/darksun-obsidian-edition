@@ -16,6 +16,7 @@ stand](2026-12-26-idle-figures.md) and [the nine creatures](2026-12-26-creature-
 Counted from the figures' steps in the game's memory, 25 times a second. In the files: 247 of Shattered Lands' pictures move (242 before) and 188
 of Wake's (194 before). Those left out are meant to be: the outlines of the unseen, the dead (Draj's court guards), Wake's golem and spells' things, and
 a feyr whose walking picture is empty.
+| Both games, a test map with the redrawn bearers of the Isles (`claude/staffs-in-front`), three of each, 30 seconds from the front and 30 from the side | the Silt Runner's spear is straight and two dots thick in every movement, the Shaman's feathers go with the head, and every staff stays whole |
 
 ## Lessons
 
@@ -52,3 +53,14 @@ a feyr whose walking picture is empty.
   30,510 bytes. My first count, "no gear a member can hold is over it", had left that rule out: try both hands with everything.
 - **The Loader's dressing beside a game without the Loader**: a script that makes its own `RavDresser` must add `dresser.writable()` to the
   dice log's guest, which drops every other write. Without it the gate (`loadgate`) never opens, and nothing says so.
+- **A shaft is followed down, not guessed by a line.** The line through the few rows over the hips pointed past the foot of a slanted spear, and dots stayed
+  behind or came twice under the hand. `idlepeople.lower` goes down from row to row. Three things misled it on the way:
+  a finger's color taken for the shaft's (it bent by a dot below the Silt Runner's tail, and only the game showed it, not the sheets), a foot
+  taken for its end, and a cloak over half of it. `test_the_grey_isles_spears_stay_straight` holds the two that were worst.
+  It draws the shift anew in 94 pictures of both games (46 and 48), by a dot or two in most.
+- **A figure's three stances stand in the picture as front, back, side** (frames 0, 1, 2 of `isles.picture`), and `idle.SIDES` asks for back, side, front:
+  (1, 2, 0). In the wrong order the poses come out plausible and wrong.
+- **People of a test map all face the front**, and a nod is seen from the side only. [`2026-12-26-varied-idle-turn.py`](files/2026-12-26-varied-idle-turn.py)
+  turns all who stand. What our own step means to one of the game's people is another stance: look at ours alone after it.
+- **Left as it is**: at least six of the game's own axe bearers (7412, 7414, 7422, 7508, 7544, 7578) have the inner half of the blade beside the head, and it goes down a dot with
+  the nod.

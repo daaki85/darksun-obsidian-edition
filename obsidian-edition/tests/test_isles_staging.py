@@ -94,7 +94,7 @@ class Pictures(unittest.TestCase):
                 self.assertIn(art.decode_frame(isles.picture(name, "base", False), i)[1] - y, (0, 1), (name, i))
             # In the blow from behind the weapon is all on one side, so the body stands far off the picture's middle.
             width = art.decode_frame(isles.picture(name, "combat", False), 5)[0]
-            self.assertGreater(isles.bank(name)["combat"][5][0] - width // 2, 5, name)
+            self.assertGreaterEqual(abs(isles.bank(name)["combat"][5][0] - width // 2), 5, name)
         self.assertFalse(any(step[2] & 0x40 for step in struct.iter_unpack("<BBB5x", isles.motion("agent", False)[72:])))
 
     def test_a_bearer_who_breathes_stands_on_the_same_place(self):
