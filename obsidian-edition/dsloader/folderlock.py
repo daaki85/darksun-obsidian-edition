@@ -26,7 +26,11 @@ _HELD: Dict[str, dict] = {}  # {the lock file's path: {"fd", "what", "game": wha
 
 
 def path_for(game_dir: str) -> str:
-    return os.path.join(os.path.realpath(ownsaves.folder(game_dir) or game_dir), NAME)
+    return _lock_in(ownsaves.folder(game_dir) or game_dir)
+
+
+def _lock_in(folder: str) -> str:
+    return os.path.join(os.path.realpath(folder), NAME)
 
 
 def _began(pid: int) -> str:
@@ -153,12 +157,13 @@ def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
 
 
 @contextlib.contextmanager
-def held(game_dirs: Iterable[str], what: str):
-    """The locks of the games in GAME_DIRS for as long as their saves are being changed, no game running in them.
-    GameBusy otherwise. Those this process holds already stay held."""
+def held(folders: Iterable[str], what: str):
+    """The locks in FOLDERS, those of the saves themselves, for as long as these are being changed, with no game
+    running on them. GameBusy otherwise. Those this process holds already stay held. (Never path_for's: where this
+    start's saves go says nothing of who is playing from FOLDERS now, #1694.)"""
     mine: List[str] = []
     try:
-        for path in dict.fromkeys(map(path_for, game_dirs)):
+        for path in dict.fromkeys(map(_lock_in, folders)):
             if path not in _HELD and _take(path, what):
                 mine.append(path)
             if path in _HELD and _runs(_HELD[path]["game"]):
