@@ -457,6 +457,11 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 - **The shadow cache in use** (logs/2026-11-28-memory-pass-play.md): `scwatch.py SECONDS` reads DSCLOG's
   SHADOW CACHE every second (slots filled, the next, the rounds); the fountain ambush fills all 80 slots,
   a big fight's test of it.
+- **A start asks for the other game** (logs/2026-12-26-both-games.md): the mod needs both games, so a Loader window or
+  `dsloader play` with only one in reach stops at a question and waits. Put the two folders side by side, or `wotr_dir` and
+  `game_dir` in `settings.json`. A run with `--headless`, `start.sh` and the tests that call `launch.launch` are not asked. To try the
+  question itself use scratch copies in folders apart from each other. In Recompiled's own message boxes move the pointer
+  first, then hold the button about 0.2 s (`xdotool mousedown 1; sleep 0.2; xdotool mouseup 1`): a plain click is missed.
 - **Checking map skin** ([pens and Tyr](logs/2026-12-21-skin.md)). Compare
   `pens-after-arena` at camera (1512, 240) and `ravager-roost` on the rug.
   Check the image after loading. A busy machine can still show the slot

@@ -113,6 +113,12 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
 
 ## Requirements
 
+- **Both games installed**: Dark Sun: Shattered Lands and Dark Sun: Wake of the Ravager, whichever one you
+  play. The mod takes pictures from the files of both. GOG and Steam sell the two together, so you probably own both
+  already. The game you play must be the GOG release (below); for the other any copy will do, GOG's, Steam's or
+  the original disc's. The Loader looks beside the game you start and in GOG's and Steam's usual folders. If it
+  can't find one, it says which when you press Play: answer **Yes** and choose that game's folder, and the
+  Loader remembers it. **No** starts nothing and changes nothing, your saves included.
 - **Windows** and the **GOG release** of Dark Sun: Shattered Lands (its
   `DSUN.EXE` is 611,408 bytes; with another version the Loader starts the
   original game, without the mod, and says why). The Loader runs it in DOSBox-X, which
@@ -140,15 +146,13 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
   window opens. On macOS the Python installer from python.org includes Tk. On Linux
   with X11, `xdotool` lets the Loader return the mouse to DOSBox after **Done**.
   Recompiled builds with the built-in calendar draw it in the game window without Tk.
-- **Wake of the Ravager** (optional; GOG sells it with Shattered Lands): the
+- **What each game takes from the other**, as it starts: in Shattered Lands the
   [6th-level priest spells](FEATURES.md#6th-level-priest-spells) take their icons, and Blade
-  Barrier and Wall of Thorns their pictures on the map, from your copy as the game starts; so do the
+  Barrier and Wall of Thorns their pictures on the map, from Wake of the Ravager; so do the
   weapons taken from it and the great axes their inventory icons (in the game's colours, each head
-  in its material). Without it they have icons of their own (the game's, recoloured), and the walls
-  are the game's fire wall in grey or dark brown; Fire Seeds bursts as a fireball either way. The
-  Loader looks beside Shattered Lands and in GOG's usual folders; the Options tab's **Wake of the
-  Ravager** section says whether it found it, and **Choose its folder...** points it anywhere else.
-  The sequel can be played from the Loader too: [Wake of the Ravager](#other-ways-to-start).
+  in its material). The sequel takes figures, screens and icons from Shattered Lands. The Options tab's
+  **Wake of the Ravager** section says where the sequel was found, and **Choose its folder...** points the
+  Loader anywhere else.
 
 **On Linux**, step by step:
 
@@ -166,7 +170,7 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
 6. **Before the first Play**, open the Options tab's **DOSBox** section, press **Choose the DOSBox-X
    program...** and pick yours. The line under the engine must name it.
 7. Press **Play Shattered Lands**. The Loader has no usual places to look in on Linux, so the first time
-   it asks for the folder that holds `DSUN.EXE`.
+   it asks for the folder that holds `DSUN.EXE`, and then for Wake of the Ravager's unless that is beside it.
 
 ### Suggested system requirements
 
@@ -212,7 +216,7 @@ slows instead of speeding up: choose the next setting down.
    and tick **"Add python.exe to PATH"** on the installer's first screen.)
 3. **Back up your saves.** Before the first game with the mod, copy the game's whole folder somewhere
    safe: the one with `DSUN.EXE` in it. Your saves (`SAVE*`) and characters (`CHARSAVE.GFF`) are in it,
-   or in its `cloud_saves` folder. If you have Wake of the Ravager, copy its folder too. Later the mod
+   or in its `cloud_saves` folder. Copy Wake of the Ravager's folder too. Later the mod
    adds saves of its own (`SAVB*`, `SAVC*`, `SAVD*` and `SAVQ*`); which folder each engine reads is in
    [where your saves are](#where-your-saves-are). The Loader never changes the game's programs or data,
    but your saves are written by the patched game: one made with the Options tab's *New items* on (the
@@ -280,7 +284,7 @@ as above, or the folder chosen on the Options tab) in the same engine as Shatter
 (DOSBox-X, or its own GOG DOSBox), with the mod's fixes, rules, in-game additions
 and the Loader's tabs ported to it ([what comes
 across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)). Not found,
-the button tells you and points to the Options tab's **Choose its folder...**. **Each start converts
+the button asks for its folder. **Each start converts
 the sequel's roster and saves** in its folder for the mod (each file kept first as `NAME.42H`); after
 that they load only from the Loader until you convert them back ([your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted)).

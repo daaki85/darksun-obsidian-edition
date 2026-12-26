@@ -185,7 +185,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **[New]** Elves have pointed ears, half-elves no longer look like humans, and hair greys with age ([elves and half-elves](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#elves-and-half-elves)).
 - **[Changed]** The people you fight show their own weapons and shields in the reviewed figures (both games): Kraxis his sword and axe, Chahl two swords, and people who share a face can carry different weapons.
 - **[New]** Every figure casts a soft shadow, walkers kick up dust, and the hidden and invisible are drawn half see-through ([shadows](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#shadows)).
-- **[New]** The 6th-level priest spells that stay on the map have pictures of their own, some from Wake of the Ravager when installed ([spells on the ground](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#spells-on-the-ground)).
+- **[New]** The 6th-level priest spells that stay on the map have pictures of their own, some from Wake of the Ravager ([spells on the ground](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#spells-on-the-ground)).
 
 ## Quality of Life
 
@@ -230,7 +230,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 
 ## Wake of the Ravager
 
-The sequel, started from the Loader when it is installed (GOG sells it with Shattered Lands), has most of the mod too ([what differs there](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#the-mod-in-the-sequel)); what it doesn't have yet is listed on [its page](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#not-in-the-sequel-yet). Its own bugs that the mod mends are under [Bug Fixes](#bug-fixes).
+The sequel, started from the Loader, has most of the mod too ([what differs there](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#the-mod-in-the-sequel)); what it doesn't have yet is listed on [its page](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#not-in-the-sequel-yet). Its own bugs that the mod mends are under [Bug Fixes](#bug-fixes).
 
 **The party and its saves**
 

@@ -780,7 +780,7 @@ class Viewer:
             return (f"Its pictures found in {os.path.dirname(found)}: the 6th-level priest spells and its weapons "
                     f"use its icons and pictures, but Play Wake of the Ravager can't start it (no DSUN.EXE of "
                     f"GOG's release, {ravager.WOTR_SIZE:,} bytes, there).")
-        return ("Not found (looked beside the game's folder and in GOG's usual folders). Obsidian Edition needs "
+        return ("Not found (looked beside the game's folder and in GOG's and Steam's usual folders). Obsidian Edition needs "
                 "both games, whichever you play: if this one is installed, choose its folder.")
 
     @staticmethod

@@ -47,7 +47,7 @@ def _is_sl(folder: str) -> bool:
 
 def find(game: str, beside: Optional[str] = None) -> Optional[str]:
     """GAME's folder as the Loader finds it by itself: the one remembered, one next to the other game's (BESIDE),
-    or GOG's usual places. None when it isn't found."""
+    or GOG's and Steam's usual places. None when it isn't found."""
     if game == WOTR:
         found = wotrart.find_resources(beside)
         return os.path.dirname(found) if found else None

@@ -723,9 +723,10 @@ switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager
 
-The Options tab's **Wake of the Ravager (optional)** section says where the sequel was found, and
+The mod needs both games installed, whichever one you play ([requirements](README.md#requirements)). The
+Options tab's **Wake of the Ravager** section says where the sequel was found, and
 **Choose its folder...** points the Loader to it (from the next start). Its icons and pictures serve
-the new priest spells and weapons ([requirements](README.md#requirements)). The sequel itself starts
+the new priest spells and weapons. The sequel itself starts
 from the Loader, with most of the mod, its saves converted, and **Take the party to Wake of the
 Ravager...** carries a party across, its items, ceramic pieces and story too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the

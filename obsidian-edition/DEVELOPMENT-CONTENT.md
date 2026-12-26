@@ -834,8 +834,8 @@ Wake of the Ravager's spell icons (`wotrart.py`, for the 6th-level priest
 spells) are read from the player's own copy of that game, and never kept in the
 repository: the folder chosen on the Options tab (`wotr_dir` in the settings),
 else any folder beside Shattered Lands' (those named Ravager, Wake or Dark Sun
-first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`), else GOG's usual folders
-on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
+first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`; Steam's is two folders over), else GOG's and Steam's usual
+folders on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
 description is Wake of the Ravager's (`find_resources`; the chosen folder looked
 at each time, as a drive can come back, #811, and the search's answer kept for the
 run, as the Options tab asks each time it is built, and the drives looked at one at

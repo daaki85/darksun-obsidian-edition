@@ -34,6 +34,8 @@ These four pages hold the rules in full. The [features page](FEATURES.md) is the
 a few lines, its switch, and a link here); the [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md)
 pages have their numbers.
 
+The mod needs **both games** installed, whichever one you play ([requirements](README.md#requirements)).
+
 [Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
 
 ## Contents
