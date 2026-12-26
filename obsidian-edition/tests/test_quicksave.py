@@ -587,6 +587,7 @@ class HelperTests(unittest.TestCase):
         self.calls = []
         self.result = 1
         mu = scene.mu
+        mu.mem_write((GAME_DS - 0x4356 + 0x191F) * 16 + 0x281, b"\xcb")  # (the view drawn again: WAY_CLEAR)
         for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW), ("script", self.SCRIPT), ("notice", self.NOTICE)):
             mu.mem_write(seg * 16 + off, b"\xcb")  # RETF
             mu.hook_add(UC_HOOK_CODE, lambda uc, *_, n=name: self.called(uc, n), begin=seg * 16 + off, end=seg * 16 + off)
@@ -702,8 +703,6 @@ class HelperTests(unittest.TestCase):
         self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
 
         panel = TSR * 16 + self.scene.sym["panel_shown"]
-        centre = GAME_DS * 16 - 0x43560 + 0x191F0 + 0x281  # (the game's: the view drawn again)
-        mu.mem_write(centre, b"\xcb")
 
         def moved(uc, *_):
             frame = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_BP)

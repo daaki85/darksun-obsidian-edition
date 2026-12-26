@@ -25973,10 +25973,12 @@ panel_tick:
         mov [cs:panel_ly], ax
         call panel_draw_pointer
         ret
-; WAY_CLEAR: the panel off the view until PANEL_TICK's next pass: it would cover the banner (WAY_SAY, the tail's).
+; WAY_CLEAR: the view drawn again without the panel (until PANEL_TICK's next pass) for the banner, which it would
+; cover, and without the banner after (WAY_SAY, the tail's).
 way_clear:
         mov byte [cs:va_done], 0
-        call panel_tick.off
+        mov byte [cs:panel_shown], 0
+        call view_again
         retf
 PANEL_TICKS equ 1               ; (BIOS ticks, 18.2 a second, between puts with nothing new)
 
@@ -28884,6 +28886,9 @@ way_say:
         je .hold
         mov bx, ax
         loop .hold
+        push gs
+        seg_near way_clear              ; (no banner left for the fight to scroll about)
+        pop gs
         mov byte [cs:way_text], 0
 .ret:   ret
 

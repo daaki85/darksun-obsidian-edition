@@ -24920,10 +24920,12 @@ loader_fresh_t:                         ; (LOADER_FRESH, the tail's: TAIL_CALL, 
         ret
 section image
 
-; WAY_CLEAR: DSCLOG's: the panel off the view until PANEL_TICK's next pass: it would cover the banner (WAY_SAY).
+; WAY_CLEAR: DSCLOG's: the view drawn again without the panel (until PANEL_TICK's next pass) for the banner, and
+; without the banner after (WAY_SAY).
 way_clear:
         mov byte [cs:va_done], 0
-        jmp panel_tick.off
+        mov byte [cs:panel_shown], 0
+        jmp view_again
 ; PANEL_TICK: from the main loop (DS the game's; AX to DI not kept)
 panel_tick:
         xor ax, ax
@@ -28662,6 +28664,8 @@ way_say:
         je .hold
         mov bx, ax
         loop .hold
+        push word way_clear             ; (no banner left for the fight to scroll about)
+        call seg_call
         mov byte [cs:way_text], 0
 .ret:   ret
 way_round:

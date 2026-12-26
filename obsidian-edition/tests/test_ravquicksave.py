@@ -230,6 +230,7 @@ class HelperRig(unittest.TestCase):
         routines = {"save": (0x46EF, 0x84), "load": (0x4736, 0x20), "open": (0x46E9, 0x52), "close": (0x46E9, 0x57),
                     "check": (0x27ED, 0x64), "delete": (0x27FC, 0x5C5), "write": (0x27FC, 0xE8),
                     "script": (0x072C, 0x0C), "notice": (0x466A, 0x20)}
+        mu.mem_write((self.LOAD + 0x1C5F) * 16 + 0x1F3, b"\xcb")  # (the view drawn again: WAY_CLEAR)
         for name, (seg, off) in routines.items():
             at = (self.LOAD + seg) * 16 + off
             mu.mem_write(at, b"\xcb")  # RETF
