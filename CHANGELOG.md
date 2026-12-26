@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader's title** (both games, issue #1799)
+
+- **Fixed**: the window said Shattered Lands while Wake of the Ravager was built and started. Its title now names the game being
+  started or followed, and none before one is started or after it has closed.
+
 **F9, then F1** (both games, branch `claude/quick-load-row`)
 
 - **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
