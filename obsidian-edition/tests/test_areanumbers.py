@@ -133,6 +133,36 @@ class BesideTheSaves(unittest.TestCase):
         self.assertFalse(set(both["amber"]) & set(ruby["ruby"]))
         self.assertEqual(self.give(self.old, (98, "ruby"), (97, "amber")), both)
 
+    def test_numbers_that_cannot_be_read_are_not_given_anew(self):
+        """The saves know the player's maps by them: the start is refused, and the file stays as it is."""
+        from dsloader import launch
+        self.give(self.old, (97, "amber"))
+        ruby = self.give(self.old, (98, "ruby"))
+        for kept in (areanumbers.beside(str(self.game), "sl"), areanumbers.own_file(self.old, "sl")):
+            whole = kept.read_bytes()
+            if kept.parent == self.old:
+                areanumbers.beside(str(self.game), "sl").unlink()  # (else that one has them)
+            for data in (whole[:-9], b"[]", b""):
+                kept.write_bytes(data)
+                with self.assertRaisesRegex(launch.LaunchError, "from a backup"):
+                    self.give(self.new if kept.parent == self.game else self.old, (98, "ruby"))
+                self.assertEqual(kept.read_bytes(), data)
+            kept.write_bytes(whole)
+            real, left = Path.read_text, [1]
+
+            def once(path, *args, **kw):
+                if path == kept and left:
+                    left.clear()
+                    raise OSError(5, "Input/output error")
+                return real(path, *args, **kw)
+            with patch.object(Path, "read_text", once):
+                try:
+                    self.assertEqual(self.give(self.old, (98, "ruby")), ruby)
+                except launch.LaunchError:
+                    pass
+            self.assertFalse(left)
+            self.assertEqual(self.give(self.old, (98, "ruby")), ruby)
+
     def test_a_map_the_game_ships_now_brings_none(self):
         """Its numbers came in and were left out again at every start, so each built all the maps."""
         area = next(area for area in areanumbers.read(areanumbers.shipped_file("sl")) if area != areanumbers.SHARED)

@@ -30,7 +30,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import folderlock, ownsaves
 from .files import find_file
-from .gff import Changed, GffError, make_folder, put_new, read_gff, replace_retried, write_new, write_save
+from .gff import Changed, GffError, flush_folder, make_folder, put_new, read_gff, replace_retried, write_new, write_save
 from .savefile import party_chunks
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -82,27 +82,31 @@ def _maybe_file(path: str) -> bool:
         return True
 
 
-def existing_slot(folder: str, name: str) -> Optional[str]:
+def existing_slot(folder: str, name: str, sure: bool = False) -> Optional[str]:
     """FOLDER's file NAME as spelt on disk (the exact spelling first where two differ only in case), or None.
     (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)
     A slot that can't be checked is never taken for an empty one (Codex's #957): a folder that can't be listed
     (on Linux, write and search without read) still holds NAME if it is there, and a file whose metadata can't
-    be read is taken as there (its read, or the restore, then fails and says so)."""
+    be read is taken as there (its read, or the restore, then fails and says so). SURE, for one that writes to an
+    empty slot: an OSError where the listing fails for any other reason than that this account may not."""
     try:
         exact = name in os.listdir(folder)
-    except OSError:
+    except OSError as e:
+        if sure and not isinstance(e, (PermissionError, FileNotFoundError)):
+            raise
         path = os.path.join(folder, name)
         return path if _maybe_file(path) else None
     if exact and _maybe_file(os.path.join(folder, name)):
         return os.path.join(folder, name)
-    found = find_file(folder, name)
+    found = find_file(folder, name, sure)
     return found if found and _maybe_file(found) else None
 
 
-def visible_save(game_dir: str, name: str, wotr: bool, overlay: bool = True) -> Optional[str]:
-    """The save file NAME as the game sees it (saves_dir's over the game folder's), or None."""
-    for folder in dict.fromkeys((saves_dir(game_dir, wotr, overlay), game_dir)):
-        path = existing_slot(folder, name)
+def visible_save(game_dir: str, name: str, wotr: bool, overlay: bool = True, sure: bool = False) -> Optional[str]:
+    """The save file NAME as the game sees it (saves_dir's over the game folder's), or None. SURE: an OSError where
+    that can't be told."""
+    for folder in dict.fromkeys((saves_dir(game_dir, wotr, overlay, sure), game_dir)):
+        path = existing_slot(folder, name, sure)
         if path:
             return path
     return None
@@ -238,17 +242,31 @@ def _numbered(name: str) -> Iterator[str]:
         yield f"{name[:-len('.SAV')]} ({n}).SAV"
 
 
+def _earlier(folder: str) -> str:
+    """FOLDER's EARLIER, made if it isn't there; the next free name where that one is a file, or a link to a place that
+    is away."""
+    for n in itertools.count(1):
+        path = os.path.join(folder, EARLIER + (f" ({n})" if n > 1 else ""))
+        try:
+            if stat.S_ISDIR(os.stat(path).st_mode):
+                return path
+        except FileNotFoundError:
+            if not os.path.islink(path):
+                make_folder(path)
+                return path
+
+
 def _to_earlier(folder: str, name: str) -> None:
     """The copy NAME in FOLDER moved to EARLIER, whole and in one step, under a name nothing there has."""
-    path, earlier = os.path.join(folder, name), os.path.join(folder, EARLIER)
-    make_folder(earlier)
-    for new in _numbered(_dated(name, os.stat(path).st_mtime)):
+    path, earlier = os.path.join(folder, name), _earlier(folder)
+    for new in _numbered(_dated(name, os.lstat(path).st_mtime)):
         to = os.path.join(earlier, new)
         try:
             replace_retried(path, to, put=put_new)
             break
         except FileExistsError:
             continue
+    flush_folder(earlier)
     # (a player who goes from one engine to the other and back, each with saves of its own, gets no pile of the same
     # ones: the copy just moved goes if one with a lower name has its bytes, so of two Loaders each with one, one stays)
     data = _bytes(to)
@@ -269,9 +287,9 @@ def _kept_already(earlier: str, name: str, data: bytes, below: Optional[str] = N
 
 def _keep(folder: str, name: str, data: bytes, when: int) -> None:
     """DATA, the save of a slot about to be given another, kept in FOLDER's EARLIER, unless it is there already."""
-    earlier = os.path.join(folder, EARLIER)
-    make_folder(earlier)
+    earlier = _earlier(folder)
     if _kept_already(earlier, name, data):
+        flush_folder(earlier)  # (that of a try that failed may not be on the disk yet)
         return
     for new in _numbered(_dated(name, when / 1e9)):
         try:
@@ -322,7 +340,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
     to = saves_dir(game_dir, wotr, overlay, sure=True)
     os.makedirs(to, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
     filename, what = slot_file(page, slot), "a Loader putting a save in a slot"
-    path = existing_slot(to, filename) or os.path.join(to, filename)
+    path = existing_slot(to, filename, sure=True) or os.path.join(to, filename)
     real = os.path.realpath(path)
 
     def led_there_yet():
@@ -331,12 +349,14 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
     # (the folder a linked slot is really in has a lock of its own, which TO's stands for only where TO can be listed)
     with folderlock.asked(to, what), folderlock.asked(os.path.dirname(real), what):
         there = None
-        old = slot_path(game_dir, page, slot, wotr, overlay)
+        old = visible_save(game_dir, filename, wotr, overlay, sure=True)
         if old is not None:
-            with open(old, "rb") as f:
-                before = f.read()
+            read = ownsaves.waited(old)
+            if read is None:
+                raise Changed(f"{old} is being saved at this moment")
+            before, when = read
             there = before if old == path else None
             if before != data:
-                _keep(folder, copy_name(page, slot, save_name(before, wotr) or "no name"), before, os.stat(old).st_mtime_ns)
+                _keep(folder, copy_name(page, slot, save_name(before, wotr) or "no name"), before, when)
         write_save(path, data, there, led_there_yet)
     return name

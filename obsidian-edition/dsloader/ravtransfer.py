@@ -35,6 +35,8 @@ What it writes, for party member M, in the sequel's CHARSAVE.GFF under number 35
   object's own (the sequel's OBJEX.GFF), with the save's item's links, flags, slot and plus.
 """
 
+import contextlib
+import itertools
 import os
 import struct
 from typing import Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Tuple
@@ -960,23 +962,20 @@ def _named_alike(save, current) -> List[Tuple[str, int]]:
 
 
 def kept_backup(path: str, data: bytes) -> None:
-    """The roster DATA (at PATH) kept as PATH.BAK before the first transfer changes it: written whole or
-    not at all (a full disk leaves no part-written copy to be taken for the backup at the next try).
-    An existing one, from an earlier transfer, is kept as it is when it is a roster the game can read;
-    one that isn't (a part-written copy of an older Loader's) stops the transfer before anything is
-    changed (GffError, with what to do)."""
-    from .gff import read_gff, write_new
-    backup = path + ".BAK"
-    if not os.path.exists(backup):
-        write_new(backup, data)  # (one that is there all the same, or came meanwhile, stops the transfer)
-        return
-    try:
-        with open(backup, "rb") as f:
-            read_gff(f.read())
-    except (OSError, GffError, struct.error) as e:
-        raise GffError(f"{backup}, the copy of the roster from before the first transfer, can't be read ({e}), "
-                       "so nothing was changed. If you have a good copy of it, put it back; if you don't need it, "
-                       "rename or move it away, and the roster as it is now is kept in its place at the next try") from e
+    """The roster DATA (at PATH) kept before a transfer changes it, whole or not at all: as PATH.BAK, or PATH.BAK-2 and
+    on where an earlier transfer's is there. None is ever written over, nor made twice of the same bytes."""
+    from .gff import flush_folder, write_new
+    for n in itertools.count(1):
+        backup = path + ".BAK" + (f"-{n}" if n > 1 else "")
+        with contextlib.suppress(OSError), open(backup, "rb") as f:
+            if f.read() == data:
+                break
+        try:
+            write_new(backup, data)
+            return
+        except FileExistsError:
+            continue
+    flush_folder(os.path.dirname(path) or ".")  # (one of a try that failed may not be on the disk yet)
 
 
 def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
@@ -984,13 +983,13 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
                rng=None, replace: bool = True,
                agreed: Optional[List[Tuple[str, int]]] = None) -> Tuple[List[Moved], List[Tuple[int, str]]]:
     """The party of the Shattered Lands save SAVE_PATH written into the roster in the sequel's
-    FOLDER (CHARSAVE.GFF, kept first as CHARSAVE.GFF.BAK when there is none yet). With SL_DIR (the
+    FOLDER (CHARSAVE.GFF, kept first: kept_backup). With SL_DIR (the
     Shattered Lands folder) and DOS_DIR (the mod's dos folder), the items the sequel lacks become the
     Loader's own objects (with_added) instead of money bags, and the party takes free places in the
     roster (places; REPLACE: a character of a member's name is replaced) instead of 32-35, its ages
     with it; with MONTHS (roll_gap: the age rule on) each member a year older with a chance of MONTHS
-    in 12 (RNG). The save is only read. Nothing is written before every check has passed (a backup
-    that can't be read, the items of earlier transfers unreadable, too few places). What moved, and
+    in 12 (RNG). The save is only read. Nothing is written before every check has passed (the items of
+    earlier transfers unreadable, too few places). What moved, and
     the items that couldn't be made (each SL object and why), are returned for the report. OSError while another
     Loader or its game has the sequel's saves (folderlock), or where the characters that would be replaced aren't the
     ones the player was asked about (AGREED: same_named_in's)."""
@@ -1012,18 +1011,18 @@ def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace, 
     current = read_gff(data)  # (a roster the game can read, before anything is written)
     if agreed is not None and _named_alike(save, current) != agreed:
         raise OSError("its characters changed since you were asked: try again")
-    kept_backup(path, data)  # (first: a backup that can't be read stops the transfer before the items' file is
-    #   written, with_added)
     place_of = years = None
     failed: List[Tuple[int, str]] = []
     if sl_dir and dos_dir:
         import random
-        place_of = places(save, current, replace)
+        place_of = places(save, current, replace)  # (it may refuse: then nothing is kept either)
+        kept_backup(path, data)
         save[("SAVE", ITEMS)] = own_picks(_chunk(save, ITEMS))
         sequel, failed = with_added(save, sequel, sl_dir, folder, dos_dir)
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
     new, moved = roster(save, sequel, place_of, years)
+    kept_backup(path, data)
     write_save(path, icons.with_chunks(data, new), data)
     return moved, failed
 

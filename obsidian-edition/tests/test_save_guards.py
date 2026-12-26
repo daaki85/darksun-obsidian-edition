@@ -1192,20 +1192,24 @@ class Names(Folders):
         os.utime(self.path, (time.time() - age,) * 2)
 
     def test_a_save_still_being_written_waits(self):
-        self.put("Before the arena", 60)
+        self.put("Before the arena", 7200)
         self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Before the arena.SAV"])
-        self.put("Half of it", 0)
-        self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
-        self.assertEqual(copies(self.named), ["Page 1 slot 01 - Before the arena.SAV"])
-        self.put("Whole", 10)
-        self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Whole.SAV"])
-
-    def test_a_clock_put_back_never_stops_the_copies(self):
-        self.put("Tomorrow", -86400)
-        self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Tomorrow.SAV"])
+        now = [1000.0]
+        with mock.patch.object(ownsaves.time, "monotonic", lambda: now[0]):
+            for n, age in enumerate((0, 10, -60, -86400)):  # (a shared drive's clock behind this one's, or ahead)
+                self.put(f"Half of it {n}", age)
+                self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
+                now[0] += 1.9
+                self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
+                self.put(f"Whole {n}", age)
+                now[0] += 1.9
+                self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
+                now[0] += 2
+                self.assertEqual(namedsaves.sync(str(self.folder), self.named), [f"Page 1 slot 01 - Whole {n}.SAV"])
+        self.assertNotIn("Half", " ".join(earlier(self.named)))
 
     def test_a_save_changed_as_it_is_read_waits(self):
-        self.put("Read", 60)
+        self.put("Read", 7200)
         real, looks = os.fstat, []
 
         def fstat(fd):
@@ -1218,7 +1222,7 @@ class Names(Folders):
 
     def test_a_long_name_is_cut_not_left_out(self):
         for name in ("A" * 300, "\xe9" * 300):
-            self.put(name, 60)
+            self.put(name, 7200)
             made, = namedsaves.sync(str(self.folder), self.named)
             self.assertLess(len(namedsaves._dated(made, 0).encode()), 240)
             self.assertEqual(copies(self.named), [made])

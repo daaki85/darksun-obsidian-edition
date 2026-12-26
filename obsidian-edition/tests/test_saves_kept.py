@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import areatest, folderlock, gff, launch, namedsaves, ownsaves, ravager, ravtransfer  # noqa: E402
+from dsloader import areatest, folderlock, gff, launch, namedsaves, ownsaves, quicksave, ravager, ravtransfer  # noqa: E402
 from test_namedsaves import earlier, save  # noqa: E402
 from test_ravtransfer import _gff, listed, made_save  # noqa: E402
 from test_save_guards import LINKS, Folders, copies  # noqa: E402
@@ -236,6 +236,60 @@ class NamedCopies(Copies):
             f.write(save("Draj"))
         self.sync(game)
         self.assertLessEqual({save("Tyr"), save("Draj")}, self.kept())
+
+    def test_names_taken_by_something_else(self):
+        """A file called "Earlier saves", and a link to nowhere with a copy's name: the slot is still copied."""
+        game = self.game()
+        self.put(game, save("Tyr"))
+        self.sync(game)
+        Path(self.named, namedsaves.EARLIER).write_bytes(b"a file")
+        self.put(game, save("Draj"))
+        self.sync(game)
+        self.assertEqual(self.kept() - {b"a file"}, {save("Tyr"), save("Draj")})
+        if LINKS:
+            copy = next(Path(self.named).glob("Page*.SAV"))
+            copy.unlink()
+            copy.symlink_to(self.root / "away")
+            self.sync(game)
+            self.assertEqual(copy.read_bytes(), save("Draj"))
+            self.assertFalse(copy.is_symlink())
+            Path(self.named, namedsaves.EARLIER).unlink()
+            Path(self.named, namedsaves.EARLIER).symlink_to(self.root / "away")
+            self.put(game, save("Urik"))
+            self.sync(game)
+            self.assertLessEqual({save("Draj"), save("Urik")}, {p.read_bytes() for p in Path(self.named).rglob("*.SAV") if p.is_file()})
+            self.assertEqual(next(Path(self.named).glob("Page*.SAV")).read_bytes(), save("Urik"))
+
+    def test_a_copy_whose_folder_was_not_written(self):
+        """The disk couldn't: at the next try the copy is there, and counts once its folder is written."""
+        game, copy = self.game(), self.root / "copy.SAV"
+        copy.write_bytes(save("Draj"))
+        self.put(game, save("Tyr"))
+        real = gff.flush_folder
+
+        def flush(folder):
+            if folder.endswith(namedsaves.EARLIER):
+                raise OSError(errno.EIO, "Input/output error")
+            real(folder)
+        with mock.patch.object(gff, "flush_folder", flush), mock.patch.object(namedsaves, "flush_folder", flush):
+            for _ in range(3):
+                with self.assertRaises(OSError):
+                    namedsaves.restore(str(copy), str(game), 1, 1, self.named)
+                self.assertEqual((game / "SAVE01.SAV").read_bytes(), save("Tyr"))
+        namedsaves.restore(str(copy), str(game), 1, 1, self.named)
+        self.assertEqual(list(earlier(self.named).values()), [save("Tyr")])
+
+    def test_a_copy_moved_to_a_folder_that_was_not_written(self):
+        """No double of it is deleted then."""
+        game = self.game()
+        for name in ("Tyr", "Draj", "Tyr", "Draj"):
+            self.put(game, save(name))
+            self.sync(game)
+        before = sorted(earlier(self.named).values())
+        self.put(game, save("Tyr"))
+        with mock.patch.object(namedsaves, "flush_folder", side_effect=OSError(errno.EIO, "Input/output error")):
+            self.sync(game)
+        self.assertGreater(len(earlier(self.named)), len(before))
 
     @unittest.skipUnless(LINKS, "links")
     def test_a_link_to_the_only_copy_is_no_second_one(self):
@@ -491,9 +545,52 @@ class SlotsWritten(Copies):
         path = self.game() / "CHARSAVE.GFF"
         backup = Path(f"{path}.BAK")
         backup.write_bytes(b"from before the first transfer")
-        with mock.patch.object(os.path, "exists", return_value=False), self.assertRaises(FileExistsError):
+        with mock.patch("builtins.open", side_effect=OSError(errno.EIO, "Input/output error")):
             ravtransfer.kept_backup(str(path), b"now")
-        self.assertEqual(backup.read_bytes(), b"from before the first transfer")
+        self.assertEqual((backup.read_bytes(), Path(f"{path}.BAK-2").read_bytes()), (b"from before the first transfer", b"now"))
+
+    def test_a_slot_the_game_is_writing_as_a_save_is_put_in_it(self):
+        """It is waited for, and kept; one that goes on changing stops it."""
+        self.patch(ownsaves, "SETTLED", 0.2)
+        game, copy, named = self.game(), self.root / "copy.SAV", str(self.root / "named")
+        copy.write_bytes(save("Draj"))
+        slot = game / "SAVE01.SAV"
+        slot.write_bytes(save("Half"))
+        timer = threading.Timer(0.1, lambda: slot.write_bytes(save("Whole")))
+        timer.start()
+        namedsaves.restore(str(copy), str(game), 1, 1, named)
+        timer.join()
+        self.assertEqual((slot.read_bytes(), list(earlier(named).values())), (save("Draj"), [save("Whole")]))
+        with mock.patch.object(ownsaves, "finished", return_value=None), self.assertRaisesRegex(OSError, "is being saved"):
+            namedsaves.restore(str(copy), str(game), 1, 1, named)
+
+    def test_a_quick_save_after_a_look_that_failed(self):
+        """Each look in turn: the oldest slot, or none, never the first as if it were free."""
+        game = self.game()
+        (game / "cloud_saves").mkdir()
+        for slot in quicksave.QUICK_SLOTS:
+            self.put(game / "cloud_saves", save("Quick"), 9000 - slot, f"savq{slot:02d}.sav")
+        oldest = max(quicksave.QUICK_SLOTS)
+        for name in ("stat", "listdir"):
+            real = getattr(os, name)
+            for at in range(100):
+                left = [at]
+
+                def look(path=".", *args, **kw):
+                    left[0] -= 1
+                    if left[0] == -1:
+                        raise OSError(errno.EIO, os.strerror(errno.EIO))
+                    return real(path, *args, **kw)
+                with mock.patch.object(os, name, look):
+                    self.assertIn(quicksave.next_slot(str(game), quicksave.QUICK_SLOTS), (oldest, quicksave.UNKNOWN_AGE), (name, at))
+                if left[0] >= 0:
+                    break
+            self.assertGreater(at, 2)
+
+    def test_a_folder_of_saves_that_cannot_be_listed_is_not_fitted(self):
+        """The sequel's sheets: "none to fit" would start the game on saves it reads wrongly."""
+        with mock.patch.object(os, "listdir", side_effect=OSError(errno.EIO, "Input/output error")), self.assertRaises(OSError):
+            ravager.widen_files(str(self.game()))
 
     def test_the_systems_own_renaming_comes_first(self):
         """The one that writes over nothing, in one step: a drive without hard links has it too, and no empty file is
@@ -689,6 +786,28 @@ class Brought(Copies):
         slot.unlink()
         self.assertEqual(ownsaves.bring_cloud(str(game), str(slot.parent)), ["SAVE01.SAV"])
         self.assertEqual(slot.read_bytes(), save("Late"))
+
+    def test_a_note_of_the_cloud_saves_that_cannot_be_read(self):
+        """A save the player took out isn't brought back for it."""
+        game = self.game()
+        (game / "cloud_saves").mkdir()
+        self.put(game / "cloud_saves", save("Taken out"))
+        own = ownsaves.bring(str(game))
+        self.assertEqual(ownsaves.bring_cloud(str(game), own), ["SAVE01.SAV"])
+        os.remove(os.path.join(own, "SAVE01.SAV"))
+        with mock.patch.object(json, "load", side_effect=OSError(errno.EIO, "Input/output error")):
+            self.assertEqual(ownsaves.bring_cloud(str(game), own), [])
+        self.assertEqual(ownsaves.bring_cloud(str(game), own), [])
+
+    def test_the_sequel_in_dosbox_with_its_saves_elsewhere(self):
+        """A Dark Sun Recompiled that can't play it hands it to DOSBox, which would play from the game folder's."""
+        game = self.game()
+        os.truncate(game / "DSUN.EXE", ravager.WOTR_SIZE)
+        self.patch(launch, "RECOMPILED_NOW", str(self.root / "darksun-recompiled"))
+        prepared = self.patch(launch, "_prepare_wotr")
+        with self.assertRaisesRegex(launch.LaunchError, "DOSBox can't use the saves"):
+            launch._launch_wotr(str(game), {})
+        prepared.assert_not_called()
 
     def test_an_archive_with_nothing_in_it_is_no_save(self):
         game = self.game()
@@ -1123,6 +1242,21 @@ class AreaTests(Copies):
         self.assertTrue(late.done)
         self.assertIn(b"another test's", [p.read_bytes() for p in aside.iterdir()])
         self.assertGreater(len(list(aside.iterdir())), 1)
+
+    def test_a_copy_kept_by_an_ending_that_failed(self):
+        """made-in-test couldn't be written to the disk: the slots stay the test's till it can."""
+        test, real = self.begun(), gff.flush_folder
+
+        def flush(folder):
+            if folder == str(areatest.KEPT / areatest.FROM_TEST):
+                raise OSError(errno.EIO, "Input/output error")
+            real(folder)
+        with mock.patch.object(gff, "flush_folder", flush):
+            for line in (test.restore_saves(), areatest.recover(), areatest.recover()):
+                self.assertIn("couldn't be put back", line)
+                self.assertNotEqual(self.saves(), self.MINE)
+        self.assertIn("are back", areatest.recover())
+        self.assertEqual(self.saves(), self.MINE)
 
     def test_two_games_folders_alike_but_for_their_letters(self):
         """Laid out for the player, each in a folder of its own on Windows too."""

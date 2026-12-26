@@ -615,6 +615,7 @@ def _set_aside(path, data):
     for n in itertools.count():
         to = aside / (f"{n}-" * bool(n) + path.name)
         if _bytes(to) == data:
+            gff.flush_folder(str(aside))  # (that of a try that failed may not be on the disk yet)
             return
         try:
             gff.write_new(str(to), data, when=when)

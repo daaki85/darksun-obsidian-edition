@@ -1064,8 +1064,9 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    renaming itself refuses to write over anything (`gff.write_new`), however the name is spelt. (On a drive with
    neither such a renaming nor hard links, the name is claimed with an empty file first: an empty
    file that has been so for five seconds is no save, and a newer one is a save the game has just begun to write.)
-5. **A save is copied only when it is finished** (`ownsaves.finished`): not written in the last two
-   seconds, the same before and after the reading, and whole: everything its own index names is in the
+5. **A save is copied, or replaced, only when it is finished** (`ownsaves.finished`): the same at two looks two
+   seconds apart (its date says so only when it is more than an hour old, for a shared drive's clock can be
+   wrong), the same before and after the reading, and, to be brought to another folder, whole: everything its own index names is in the
    file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way.
 6. **A look that fails is no "nothing there".** Only "no such file" says that a save, a folder or a `cloud_saves`
    isn't there; any other error stops the work (`files.find_file`'s and `ownsaves.folder`'s `sure`, `areatest._is`).
@@ -1077,7 +1078,8 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
 8. **A change is whole or not there** (`gff.write_atomic`: a temporary file, flushed, then put in
    place, unless it was changed meanwhile). `gff.write_save` follows a link, so only code that has checked where it leads uses it.
    A disk that says it couldn't write the folder is a failure too (`gff.flush_folder`): nothing is deleted
-   on the strength of a file that may be gone tomorrow. A system that can't flush folders is none.
+   on the strength of a file that may be gone tomorrow, and a copy found there from a try that failed counts once
+   its folder is written. A system that can't flush folders is none.
 9. **A look changes nothing.** What only reads (a question to the player, the dice log) copies no save and
    takes no lock: `ownsaves.roster`, not `ravtransfer.roster_file`.
 
@@ -1159,13 +1161,13 @@ What is found as the saves are to be put back:
 | Where | What it writes | By which rules |
 |---|---|---|
 | `areatest.py` | the tested game's saves, put back | all of them, above |
-| `namedsaves.restore` | a save put in a slot by the player | lock; the slot's save kept first in `Earlier saves` |
+| `namedsaves.restore` | a save put in a slot by the player | lock; the slot's save waited for if the game is writing it, and kept first in `Earlier saves` |
 | `namedsaves.sync` | only the copies in `Named saves`, never the game's | nothing there is written over or deleted, so it needs no lock and needn't know whose a copy is: a slot's other copies are moved to `Earlier saves`, each under a name claimed for it, and the new one goes in where there is nothing. Only a second copy of the same bytes is deleted, and only while one with a lower name has them. An area test's saves are left out |
 | `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), never over a save that is there, nor one that came meanwhile, in small letters too |
 | `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; the file as it was kept first as `NAME.42H`, the last one only |
-| `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; `CHARSAVE.GFF.BAK` kept before the first transfer, and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
+| `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; the roster kept before every transfer that goes through, each time under a new name (`CHARSAVE.GFF.BAK`, `.BAK-2` and on), and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
 | `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks |
-| `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them |
+| `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them: numbers that can't be read are never given anew, the start is refused and says what to do |
 
 ## Reading and writing memory
 
