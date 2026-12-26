@@ -343,6 +343,8 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: a save copied to RecompLauncher's folder, or from GOG's `cloud_saves`, while a sync had stopped in the middle of writing it stayed
   half old and half new for good (#1814). The next start that finds the file changed copies it again and keeps the first copy beside it as
   `NAME.BAK`. A copy you have saved over stays, and the Loader names the other once.
+- **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
+  is copied again too (#1818).
 - **Fixed**: putting a save in a slot that is a link to a file in Earlier saves keeps a copy of what was there first (#1805).
 - **Fixed**: F5 or F9 pressed while the game was writing a save, or in the first three seconds after a load, did nothing and said nothing. In
   Wake of the Ravager such an F5 switched the sound effects off. Both keys wait now and are done after it. With the Loader closed while you
