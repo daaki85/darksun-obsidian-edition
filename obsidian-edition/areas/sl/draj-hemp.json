@@ -6794,7 +6794,7 @@
   "shared": {"Alliance gone": "draj-market.json", "Nauhyotl shamed": "draj-pyramid.json"},
   "external": ["Test asked", "Ohtli spared", "Traitor named"],
   "items": {
-    "ulars-collar": {"base": 1107, "name": "Ular's Collar", "icon": "ulars-collar", "power": 197, "value": 15000},
+    "ulars-collar": {"base": 1107, "name": "Ular's Collar", "icon": "ulars-collar", "power": 251, "charges": 3, "value": 15000},
     "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 20}
   }
 }

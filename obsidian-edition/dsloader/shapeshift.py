@@ -22,7 +22,7 @@ import struct
 import time
 from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
-from . import (beastforms, game, idle, itemgate, journal, kits, pickpocket, ravager, ravdress, shapeanim, shapekits, sprites,
+from . import (beastforms, game, idle, itemgate, journal, kits, pickpocket, ravager, ravdress, robes, shapeanim, shapekits, sprites,
                stuckwalk)
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
@@ -226,7 +226,7 @@ class Shape:
 
     def left(self, gd, member: int) -> int:
         """The changes member MEMBER has left today."""
-        most = shapekits.changes_a_day(gd.kit_ids(member), gd.outdoors(member))
+        most = shapekits.changes_a_day(gd.kit_ids(member), gd.outdoors(member)) + robes.changes(*gd.robe_worn(member))
         return max(0, most - self.used(gd)[member].changes)
 
     def _use_up(self, gd, member: int, stuck: bool) -> None:

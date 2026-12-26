@@ -2082,9 +2082,10 @@ class GameData:
             if kits.save(kid, spell):
                 out.append((kits.save(kid, spell), kits.name(kid)))
         from . import robes
-        robe = robes.worn_plus(self._worn(ti))
-        if robes.save(robe, spell):
-            out.append((robes.save(robe, spell), "Veiled Robe" if robe >= robes.VEILED_PLUS else "Ashen Robe"))
+        worn = self._worn(ti)
+        robe = robes.save(robes.worn_plus(worn), spell)
+        if robe:
+            out.append((robe, self.item_name(struct.unpack_from("<H", robes.worn_robe(worn), ITEM_NAME)[0])))
         if EFFECT_SAVE_PENALTY in mine:
             out.append((-1, EFFECT_NAMES[EFFECT_SAVE_PENALTY]))
         if spell == SPOOK_SPELL and self.rules & RULE_NEW_SPELLS and len(caster_sheet) >= SHEET_SIZE:
@@ -2295,7 +2296,14 @@ class GameData:
         """TOTAL slots at SPELL_LEVEL with the member's worn robe's (the Veiled Robe's one more:
         robes.slots, DSCLOG's PROBE_SLOTS)."""
         from . import robes
-        return robes.slots(robes.worn_plus(self._worn(member)), bit, spell_level, total)
+        plus, power = self.robe_worn(member)
+        return robes.slots(plus, bit, spell_level, total, power)
+
+    def robe_worn(self, member: int) -> Tuple[int, int]:
+        """The plus and the magical power of the robe the member has on (robes.py), 0 and 0 with none."""
+        from . import robes
+        rec = robes.worn_robe(self._worn(member))
+        return (struct.unpack_from("b", rec, ITEM_PLUS)[0], item_power(rec)) if rec else (0, 0)
 
     def class_level(self, creature: int, cls: int) -> int:
         """The creature's level in one class (0 if it hasn't that class)."""
