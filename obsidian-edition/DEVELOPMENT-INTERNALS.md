@@ -1014,8 +1014,8 @@ asked before every start, beside `oldrecompiled.go_on`: the window's Play button
 beside the game being started, GOG's and Steam's usual folders (`launch.candidate_dirs`, `wotrart.folders_beside`), then
 the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. Any copy counts, as only its files are read, but a whole one
 (`bothgames.whole`): DSUN.EXE and RESOURCE.GFF with SEGOBJEX.GFF (Shattered Lands) or OBJEX.GFF (Wake of the Ravager),
-files with their names in any case and the archives not cut short, so not what a move left behind (darksun-recompiled
-#387, #1697). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
+files with their names in any case and each archive with its table of contents, so not what a move or a copy that
+stopped left behind (darksun-recompiled #387, #1697, #1706). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
 same file in both repositories. Playing Wake of the Ravager still needs GOG's DSUN.EXE (`ravager.is_wotr_dir`).
 
 Not found, the player is asked for the folder (`bothgames.ask`), and it is remembered. With none chosen nothing is
