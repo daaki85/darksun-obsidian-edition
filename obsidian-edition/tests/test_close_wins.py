@@ -56,6 +56,7 @@ class CloseWinsTests(unittest.TestCase):
             tk.Tk().destroy()
         except tk.TclError:
             self.skipTest("needs a display")
+        self.addCleanup(setattr, launch, "_go_on", launch._go_on)
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir, True)
         self.games = {game: os.path.join(self.dir, game) for game in MAKING}
