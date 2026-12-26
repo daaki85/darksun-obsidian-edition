@@ -23,14 +23,13 @@ import struct
 import subprocess
 from . import widesheet
 
-import tempfile
 import threading
 import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
 from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons,
                itemtables, kalzith, messengers, midiout, ownsaves, scenepointer, sfxvolume, tome, worldgear)
-from .files import find_file
+from .files import find_file, temporary_beside
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOS_DIR = os.path.join(HERE, "dos")
@@ -484,8 +483,7 @@ def save_settings(settings: dict) -> None:
     game.drop_always_on(settings)  # (a switch now always on isn't kept: game.ALWAYS_ON)
     settings["settings_version"] = SETTINGS_VERSION
     with SETTINGS_LOCK:
-        fd, tmp = tempfile.mkstemp(prefix=os.path.basename(SETTINGS) + ".", suffix=".tmp",
-                                   dir=os.path.dirname(SETTINGS) or ".")
+        fd, tmp = temporary_beside(SETTINGS)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(settings, f, indent=2)
