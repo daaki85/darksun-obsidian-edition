@@ -11,8 +11,8 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
-from dsloader import (areaart, areacheck, arealimits, areapowers, areas, areasheet, areastory, art, dataitems, game, isles, islesart,
-                      islesrules, monsters, sizes)
+from dsloader import (areaart, areacheck, arealimits, areapowers, areas, areasheet, areastory, art, dataitems, game, idle, idlepeople,
+                      isles, islesart, islesrules, monsters, sizes)
 
 SL = os.environ.get("DSUN_SL")
 LIVE = MOD / "areas/sl"
@@ -75,7 +75,37 @@ class Pictures(unittest.TestCase):
                 chunk = isles.picture(name, part, False)
                 for i, (x, y) in enumerate(anchors):
                     w, h, _ = art.decode_frame(chunk, i)
+                    if name in isles.BEARERS:  # (as the game stands the original: just under its last row)
+                        h += 1
                     self.assertTrue(0 <= x < w and 0 <= y < h, (name, part, i))
+
+    def test_a_weapon_held_out_does_not_push_its_bearer(self):
+        """Both games stand a picture on its middle, but for steps with the flag 40h, which name the foot point."""
+        for name in isles.BEARERS:
+            for rav, change in itertools.product((False, True), (False, True) if name == "guard" else (False,)):
+                data, points = isles.motion(name, rav, change), isles.bank(name, rav)
+                for frame, _, flags, _, _, x, y, _ in struct.iter_unpack("<BBBbbBBB", data[72:]):
+                    part = "change" if change else "combat" if flags & 32 else "base"
+                    if flags & 4:  # (to the west the picture is turned round, and its foot point with it)
+                        x = art.decode_frame(isles.picture(name, part, rav), frame)[0] - x
+                    self.assertTrue(flags & 0x40, name)
+                    self.assertEqual([x, y], points[part][frame])
+            # In the blow from behind the weapon is all on one side, so the body stands far off the picture's middle.
+            width = art.decode_frame(isles.picture(name, "combat", False), 5)[0]
+            self.assertGreater(isles.bank(name)["combat"][5][0] - width // 2, 7, name)
+        self.assertFalse(any(step[2] & 0x40 for step in struct.iter_unpack("<BBB5x", isles.motion("agent", False)[72:])))
+
+    def test_a_bearer_who_breathes_stands_on_the_same_place(self):
+        """To the west the picture is turned round, and so is the foot point of every drawing of the breath."""
+        for name, rav in itertools.product(isles.BEARERS, (False, True)):
+            script = isles.motion(name, rav)
+            picture, places, loops = idle.breathing(isles.picture(name, "base", rav), script, poses=idlepeople.POSES)
+            shown = [step for step in idle.steps(idle.idling(script, places, loops)) if step[2] & idle.IDLE and not step[2] & idle.JUMP]
+            self.assertTrue(any(step[2] & idle.MIRROR for step in shown), name)
+            for step in shown:
+                width, _ = idle.frame_size(picture, step[0])
+                self.assertTrue(step[2] & idle.FOOT, name)
+                self.assertEqual(places[step[0]], (width - step[5] if step[2] & idle.MIRROR else step[5], step[6]), (name, step[0]))
 
 
 @unittest.skipUnless(SL, "needs Shattered Lands")

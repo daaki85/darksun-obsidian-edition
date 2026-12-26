@@ -837,6 +837,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-chimali.md) | Chimali's side story in Draj, every ending: a test that played off the screen, a scroll that stayed in the pack, waiting in the field until dark |
 | [2026-12-26](2026-12-26-draj-three-stories.md) | Draj's three side stories in one build, on Recompiled: a beat of each with its sounds heard, their Journal entries, Citlali's knife |
 | [2026-12-26](2026-12-26-f9-then-f1.md) | F9, then F1 in both games: the SAVE window on the page and row the player left, also with F1 pressed through the load |
+| [2026-12-26](2026-12-26-weapon-bearers.md) | Seven figures with a spear, a staff or an axe beside the bodies they are drawn on, in both games: why a long weapon pushed the body aside, and how three builds are filmed in step |
 | [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
 | [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
 | [2026-12-26](2026-12-26-leave-in-stride.md) | The game stood still at PLEASE WAIT as the party left an area with somebody in mid-stride: the cause, the mend |

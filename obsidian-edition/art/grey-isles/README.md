@@ -186,11 +186,10 @@ Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at 
 `ular-lael`, `citlali`, `ohtli`, `tochtli` and `cipac` are the people of Draj's three side stories. Each is a body of the game's own
 in new colors, every garment in one run of shades: Ular in spotted hides with a short sword of dark glass, Citlali in yellow and red silk with
 empty hands, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
-Ular's short sword is the dark glass of the court guard's (27 with 17 beside it), 8 or 9 pixels long, drawn from the fist. Cipac's staff goes
-through one closed hand of four by four pixels, behind the whole arm, which is that of picture 150, the same body with nothing in its hands.
-**Both stay in the same hand**, so their pictures from behind, their blows to the north and their first blow to the east are the game's turned
-round. Seen from behind, Cipac and Tochtli have hair alone: the band across the back of a head looks like a face. Citlali, Ohtli and Tochtli are hit
-and fallen as their own standing picture, thrown back and turned over, since the game's fallen people wear other clothes.
+Ular's short sword is the dark glass of the court guard's (27 with 17 beside it), 8 or 9 pixels long, drawn from the fist.
+**It stays in the same hand**, so Ular's pictures from behind, the blows to the north and the first blow to the east are the game's turned
+round. Cipac holds his staff as the bearers below do. Seen from behind, Cipac and Tochtli have hair alone: the band across the back of a
+head looks like a face. Citlali, Ohtli and Tochtli are hit and fallen as their own standing picture, thrown back and turned over, since the game's fallen people wear other clothes.
 
 `braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88) and drawn again (2026-12-25): a hunched
 beast that walks upright in a deep crouch, its arms and legs clear of a domed shell. The shell is six rows of gold-brown plates,
@@ -208,11 +207,18 @@ pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, i
 both legs trailing behind it and the club under its chin. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
-`guard` holds his spear as the game's own staff bearers of his body do (1179 and 559, combat pictures one number higher): the shaft lies
-where their staff lies, in front of his wrist, and his own hand closes over it. Nothing else of the body is changed, so his shoulders,
-elbows and stride are the game's. From behind he isn't turned round: the spear stands clear of him in the hand he holds out, the same
-hand as from the front. It is one spear in all 38 pictures: 30 dots long and two wide, 138 beside 128, its head 253, 215, 213 and 212. Only the
-blow that points at us or away shows it shorter.
+**The bearers**: `guard`, `cipac`, `silt-spearman`, `silt-leader`, `shaman`, `druid` and `captain` (`isles.BEARERS`) hold a spear, a staff
+or a long axe in one closed fist, as the game's own staff bearers do (1179 and 559, combat pictures one number higher): the shaft lies where
+their staff lies, in front of the wrist, and the figure's own hand closes over it. Nothing else of the body is changed, so its shoulders,
+elbows and stride are the game's (150, 280 and 2123). From behind they aren't turned round: the weapon stands clear of them in the hand they
+hold out, the same hand as from the front, and Runner Leader has his shield on the other arm. Each weapon is one size in all its pictures;
+only the blow that points at us or away shows it shorter. The guard's spear is 30 dots long and two wide, 138 beside 128, its head 253, 215,
+213 and 212.
+
+**Where a bearer stands**: both games stand a picture on the middle of its last row, so a weapon held out to one side pushes the body to the
+other, up to 12 dots in the blow from behind. The bearers' steps have the flag 40h (`isles.motion`), and `anchors.json` gives each picture
+the point where the game stands the body it is drawn on. A new picture with a long weapon needs both: lay the game's own picture under it
+and take the middle of that one, just under its last row.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
 2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the
