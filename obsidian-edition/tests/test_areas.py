@@ -1207,9 +1207,9 @@ class AreaChecks:
             self.assertEqual(saved["flags"], {"old": first, "Beacon": {"number": third, "bit": 0},
                                              "Gate": {"number": third, "bit": 1}})
             window.layout["flags"]["Gate"] = dict(reserved, bit=0)
-            with patch.object(editor.messagebox, "showerror") as error:
+            with patch.object(editor.messagebox, "askyesno", return_value=False) as ask:  # (no free numbers wanted)
                 window.save()
-            self.assertIn("other.json", error.call_args.args[1])
+            self.assertIn("a quest flag or counter", ask.call_args.args[1])
             self.assertEqual(json.loads(window.path.read_text()), saved)
 
     def watch(self):
@@ -2414,9 +2414,9 @@ class AreaChecks:
             window.save()
             other = folder / "duplicate.json"
             with patch.object(editor.filedialog, "asksaveasfilename", return_value=str(other)), \
-                    patch.object(editor.messagebox, "showerror") as error:
+                    patch.object(editor.messagebox, "askyesno", return_value=False) as ask:
                 window.save(True)
-            self.assertIn(self.example, error.call_args.args[1])
+            self.assertIn(f"which {self.example} has", ask.call_args.args[1])
             self.assertFalse(other.exists())
 
     def editor_window(self):
@@ -2427,9 +2427,10 @@ class AreaChecks:
         except tk.TclError as e:
             self.skipTest(f"No Tk display: {e}")
         self.addCleanup(root.destroy)
-        errors = patch.object(editor.messagebox, "showerror", side_effect=AssertionError)
-        errors.start()
-        self.addCleanup(errors.stop)
+        for box in ("showerror", "askyesno"):  # (one that nobody answers would hold the test for good)
+            asked = patch.object(editor.messagebox, box, side_effect=AssertionError)
+            asked.start()
+            self.addCleanup(asked.stop)
         window = editor.Editor(root)
         window.start(self.stock, self.layout)
         root.update_idletasks()
