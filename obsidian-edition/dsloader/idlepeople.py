@@ -239,7 +239,9 @@ class Pace(NamedTuple):
     rest: int
 
 
-ALERT, PEACEFUL, HUGE = Pace(16, 50, 85), Pace(20, 62, 184), Pace(28, 80, 170)
+# (RISE is as long as Dark Sun Recompiled takes to glide a figure from step to step, its runtime/wide_ease.h, or the chest
+# and the head would rise in two jerks.)
+ALERT, PEACEFUL, HUGE = Pace(28, 42, 69), Pace(28, 58, 172), Pace(28, 80, 170)
 
 # Who goes about it in which way, by their pictures (Shattered Lands', Wake's); everyone else, those with a weapon drawn first of
 # all, is ALERT. EMPTY_HANDED: townspeople, traders, captives and slaves. GIANTS: the half-giants too, the party's with them.

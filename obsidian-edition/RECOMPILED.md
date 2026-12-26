@@ -109,6 +109,7 @@ wyvern keeps its wings going where it stands, a mastyrial works its pincers, a j
 looks about, and most people breathe, your own party with them, whatever they wear and hold. Now and then
 they look about, bow their heads or shift their weight, each in their own time: two guards side by side
 don't move as one. Townspeople and captives rest longer in between, and giants breathe slower.
+Each drawing slides into the next, so a chest rises and a head sinks without a jump.
 Some creatures have a movement of their own: a screamer beetle clicks its jaws, a floater rises and sinks,
 a giant snake sways and flicks its tongue, a silt spawn's arms writhe, a Sand Howler blinks, a mind flayer's
 tentacles stir, and a fire elemental's flames burn.
