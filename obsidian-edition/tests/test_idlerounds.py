@@ -213,12 +213,14 @@ class People(unittest.TestCase):
                     self.assertEqual(after[y][new:new + thick], spear, (name, side, wake, y))
                     self.assertNotIn(after[y][new - 1], spear, (name, side, wake, y))  # (no thicker)
 
-    def test_an_ears_tip_goes_with_the_head(self):
-        """The Jaguar Warrior's, as it nods: it hung on the dot that fills the gap, and made the ear longer."""
-        for wake in (False, True):
-            stands = own_figure("jaguar-warrior", wake)
-            nod = idlepeople.stirring(stands, 1)[1][1]
-            self.assertEqual((set(nod[0]), set(nod[1])), ({None}, set(stands[1][0])))
+    def test_the_tips_on_a_head_go_with_it(self):
+        """The Jaguar Warrior's ear and the Shaman's feathers, as they nod: a tip hung on the dot that fills the gap, and seemed longer."""
+        for name, top, left, right in (("jaguar-warrior", 0, 0, 24), ("shaman", 2, 10, 22)):
+            for wake in (False, True):
+                stands = own_figure(name, wake)
+                nod = [row[left + idlepeople.MARGIN:right + idlepeople.MARGIN] for row in idlepeople.stirring(stands, 1)[1][1]]
+                self.assertEqual(set(nod[top]), {None}, (name, wake))
+                self.assertLessEqual(set(stands[1][top][left:right]), set(nod[top + 1]), (name, wake))
 
     def test_a_shaft_that_touches_the_head_stays_straight_as_it_turns(self):
         rows = figure(shaft=True)

@@ -10,7 +10,7 @@ from itertools import product, zip_longest
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from .idlerounds import LONGEST, Loop, Rounds, held
-from .idlewhole import Places, places, together, whole
+from .idlewhole import Places, around, places, together, whole
 
 Rows = List[List[Optional[int]]]
 
@@ -97,25 +97,26 @@ def wider(rows: List[list]) -> List[list]:
 
 
 def aside(rows: Rows, part: Dict[int, Tuple[int, int]], right: int, down: int = 0) -> Places:
-    """ROWS, with room round them, and PART of them gone RIGHT and DOWN. Where it leaves a gap inside the figure, the dot that was
-    there stays."""
+    """ROWS, with room round them, and PART of them gone RIGHT and DOWN, and with it, DOWN, a dot on its top that touches
+    nothing else (a feather's tip). Where it leaves a gap inside the figure, the dot that was there stays."""
     dots = places(rows)
     out = wider(dots)
-    for y, (first, last) in part.items():
-        for x in range(first, last + 1):
-            out[y][x + MARGIN] = None
-    for y, (first, last) in part.items():
-        for x in range(first, last + 1):
-            if dots[y][x] is not None:
-                out[y + down][x + MARGIN + right] = dots[y][x]
+    goes = {(x, y) for y, (first, last) in part.items() for x in range(first, last + 1)}
+    if down and part:
+        drawn = {(x, y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot is not None}
+        goes |= {at for at in drawn - goes if at[1] < min(part) + 2 and drawn.intersection(around(*at)) <= goes}
+    for x, y in goes:
+        out[y][x + MARGIN] = None
+    for x, y in goes:
+        if dots[y][x] is not None:
+            out[y + down][x + MARGIN + right] = dots[y][x]
     out = together(rows, out)  # (before the gaps are filled: a feather's tip, an ear's, would hang on the dot that stays there)
-    for y, (first, last) in part.items():
-        for x in range(first, last + 1):
-            at = x + MARGIN
-            if out[y][at] is None and dots[y][x] is not None and (
-                    out[y][at - 1] is not None and out[y][at + 1] is not None
-                    or 0 < y < len(out) - 1 and out[y - 1][at] is not None and out[y + 1][at] is not None):
-                out[y][at] = dots[y][x]
+    for x, y in sorted(goes, key=lambda at: at[::-1]):
+        at = x + MARGIN
+        if out[y][at] is None and dots[y][x] is not None and (
+                out[y][at - 1] is not None and out[y][at + 1] is not None
+                or 0 < y < len(out) - 1 and out[y - 1][at] is not None and out[y + 1][at] is not None):
+            out[y][at] = dots[y][x]
     return out
 
 
