@@ -24,4 +24,9 @@ needs it, was left out of the game without a word in the kit's start (`areas.LEF
 **Seen after**, with the same save: both groups in for as long as the game ran, and both went through all their frames, two of a kind
 every 0.09 seconds. By day, at dusk (19:00) and at night (22:00).
 
-**Not played**: the way down to the pens and back, and Papan's call after the war. `show` runs the same two commands there as before.
+**The new pictures** (branch `claude/arena-crowd-art`, 30 KB in place of 13.5 KB for the two): the same save on Recompiled, by day, at
+dusk and at night; down to the pens and back up (`startat.py`), both groups still in; and in DOSBox. There, standing by the gate for
+14 seconds at a time (`framerate.py`), 11.3 and 11.6 frames a second with them and 10.9 twice with the old ones: no slower. The
+picture memory is full by the gate with either.
+
+**Not played**: a bout with the new pictures, and Papan's call after the war. `show` runs the same two commands there as before.

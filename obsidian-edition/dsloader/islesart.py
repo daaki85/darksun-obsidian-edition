@@ -81,11 +81,17 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
 # black (254) and its dark red (80, which only area 42's palette has). Nothing can be set down in the box itself (25h
 # takes the nearest open square), so she is anchored in the middle of the way in under it, square (30, 10).
 BOX = {"papan-box": (10, 95)}
-# The people of Draj in the arena's gallery, on both sides of the box. Each strip goes round four steps (crowd_script). A
-# script brings them in and sends them home (`show` and `hide`), and the game sets a thing down in the middle of a square,
-# so every anchor is one's.
-CROWD = {"crowd-rail-1": (56, 29), "crowd-rail-2": (50, 29)}
-CROWD_WAIT = 9  # how long each of the crowd's steps stands
+# The people of Draj in the arena's gallery, on both sides of the box. A script brings them in and sends them home (`show`
+# and `hide`), and the game sets a thing down in the middle of a square, so every anchor is one's.
+CROWD = {"crowd-rail-1": (56, 32), "crowd-rail-2": (50, 32)}
+# Each strip's round (crowd_script): its frames, with how long each stands (96 a second). Frames 0 and 1 are the group at
+# rest, 2 to 4 one of them with an arm up and 5 to 7 another. The two rounds differ in length, so the groups drift apart.
+FIRST_CHEERS = ((2, 7), (3, 9), (4, 9), (3, 9), (4, 9), (3, 9), (4, 9), (2, 7))
+SECOND_CHEERS = ((5, 7), (6, 9), (7, 9), (6, 9), (7, 9), (5, 7))
+CROWD_ROUND = {
+    "crowd-rail-1": ((0, 45), (1, 40), *FIRST_CHEERS, (0, 40), (1, 35), *SECOND_CHEERS),
+    "crowd-rail-2": ((1, 30), *SECOND_CHEERS, (0, 60), (1, 50), *FIRST_CHEERS, (0, 40)),
+}
 ANCHORS = {**PARKED, **BOX, **CROWD}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127
@@ -145,9 +151,9 @@ def toggle_script(dx, dy):
     return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, dx, dy, 0]) + bytes([1, 0, hold, 0, 0, dx, dy, 0])
 
 
-def crowd_script(name, frames):
-    """SCMD for a strip of the crowd, played round and round from slot 0."""
-    steps = [*((frame, CROWD_WAIT, 0, 0, 0, *CROWD[name], 0) for frame in range(frames)), (0, 0, 1, 0, 0, *CROWD[name], 0)]
+def crowd_script(name):
+    """SCMD for a strip of the crowd, its round (CROWD_ROUND) played again and again from slot 0."""
+    steps = [*((frame, wait, 0, 0, 0, *CROWD[name], 0) for frame, wait in CROWD_ROUND[name]), (0, 0, 1, 0, 0, *CROWD[name], 0)]
     return struct.pack("<36H", *[0] * 36) + b"".join(struct.pack("<BBBbbbbB", *step) for step in steps)
 
 
@@ -311,7 +317,7 @@ def place(chunks, game, name, obj, pic, source=None):
             chunks["SCMD", script] = crossing_script(piece, height, struct.unpack_from("<H", data, 4)[0])
     if piece in CROWD:
         script = pic
-        chunks["SCMD", script] = crowd_script(piece, struct.unpack_from("<H", data, 4)[0])
+        chunks["SCMD", script] = crowd_script(piece)
     dx, dy = ANCHORS.get(piece, (dx, dy))
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
 
