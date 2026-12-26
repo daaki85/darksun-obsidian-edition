@@ -592,7 +592,7 @@ class AreaChecks:
         imports = areaart.Imports(self.stock)
         self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
         for name in isles.ART_BASES:
-            for part, count in (("base", 15), ("combat", 14 if name == "ular-lael" else 11)):  # (she has a bow)
+            for part, count in (("base", 15), ("combat", 11)):
                 bank = isles.picture(name, part, rav)
                 self.assertIn(bank, imports.chunks.values())
                 anchors = isles.bank(name, rav)[part]

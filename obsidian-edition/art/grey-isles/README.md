@@ -122,10 +122,10 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
-| 7492 / 7493, woman with a sword | `ular-lael` |
-| 7408 / 7409, robed woman with a dagger | `citlali` |
+| 987 / 988, woman in straps | `ular-lael` |
+| 154 / 155, robed woman | `citlali` |
 | 150 / 151, man in hides | `tochtli` |
-| 7412 / 7413, man with a staff | `cipac` |
+| 195 / 196, man in hides, with `npcgear`'s quarterstaff | `cipac` |
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
 warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His dagger shows only in
@@ -186,6 +186,11 @@ Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at 
 `ular-lael`, `citlali`, `ohtli`, `tochtli` and `cipac` are the people of Draj's three side stories. Each is a body of the game's own
 in new colors, every garment in one run of shades: Ular in spotted hides with an iron short sword, Citlali in yellow and red silk with
 a dagger, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
+Ular's short sword is the dark glass of the court guard's (27 with 17 beside it), 8 or 9 pixels long, drawn from the fist. Cipac's staff goes
+through one closed hand of four by four pixels, behind the whole arm, which is that of picture 150, the same body with nothing in its hands.
+**Both stay in the same hand**, so their pictures from behind, their blows to the north and their first blow to the east are the game's turned
+round. Seen from behind, Cipac and Tochtli have hair alone: the band across the back of a head looks like a face. Citlali, Ohtli and Tochtli are hit
+and fallen as their own standing picture, thrown back and turned over, since the game's fallen people wear other clothes.
 
 `braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88) and drawn again (2026-12-25): a hunched
 beast that walks upright in a deep crouch, its arms and legs clear of a domed shell. The shell is six rows of gold-brown plates,
