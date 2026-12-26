@@ -4860,8 +4860,8 @@
                 {
                   "when": {
                     "if": {"check": ["STR", 0, -4]},
-                    "actions": [{"clear": "Net weak"}],
-                    "else": [{"set": "Net weak"}]
+                    "actions": [{"clear": "Net torn"}],
+                    "else": [{"set": "Net torn"}]
                   }
                 }
               ]
@@ -4912,8 +4912,8 @@
                 {
                   "when": {
                     "if": {"check": ["STR", 0, -4]},
-                    "actions": [{"clear": "Net weak"}],
-                    "else": [{"set": "Net weak"}]
+                    "actions": [{"clear": "Net torn"}],
+                    "else": [{"set": "Net torn"}]
                   }
                 }
               ]
@@ -4928,7 +4928,7 @@
             {
               "text": "  Pull!",
               "next": "caught",
-              "unless": "Net weak",
+              "unless": "Net torn",
               "actions": [
                 {
                   "message": "The jaguar hits the net and drags you halfway across the clearing. You don't let go!"
@@ -4942,13 +4942,14 @@
             {
               "text": "  Pull!",
               "next": "torn",
-              "if": "Net weak",
-              "actions": [{"set": "Net torn"}, {"message": "The net tears from end to end, and the jaguar comes out claws first!"}]
+              "if": "Net torn",
+              "actions": [{"message": "The net tears from end to end, and the jaguar comes out claws first!"}]
             },
             {
               "text": "  Let go of the net!",
               "next": "letgo",
               "actions": [
+                {"clear": "Net torn"},
                 {"set": "Hunt lost"},
                 {"message": "You let go. The jaguar shakes off the net, and it's gone between the rows."},
                 {"leave": "Tochtli ahead"},
@@ -5115,8 +5116,8 @@
                 {
                   "when": {
                     "if": {"check": ["STR", 0, -4]},
-                    "actions": [{"clear": "Net weak"}],
-                    "else": [{"set": "Net weak"}]
+                    "actions": [{"clear": "Net torn"}],
+                    "else": [{"set": "Net torn"}]
                   }
                 }
               ]
@@ -5185,7 +5186,6 @@
                 }
               ]
             },
-            {"text": "  They never stop, do they?", "next": "stop", "if": "Ular swayed"},
             {"text": "  You'll have to get past us first.", "next": "draw"},
             {"text": "  Fine. Catch your jaguar.", "next": "ran2", "if": "Bait out"},
             {"text": "  Fine. Catch your jaguar.", "next": "ran3", "unless": "Bait out"}
@@ -6760,7 +6760,6 @@
     "Blur given": {"number": 227, "bit": 5},
     "Blink given": {"number": 227, "bit": 6},
     "Field betrayed": {"number": 227, "bit": 7},
-    "Net weak": {"number": 227, "bit": 8},
     "Met Ular": {"number": 230, "bit": 0},
     "Jaguar told": {"number": 230, "bit": 1},
     "Hunt agreed": {"number": 230, "bit": 2},
