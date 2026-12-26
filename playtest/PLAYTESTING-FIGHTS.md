@@ -362,6 +362,18 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
 - **Dice log restarted for new Loader code**: `sh -c '. ./env.sh; python3 session.py stop $WORK/dice.pid; cd ../obsidian-edition; start_dice' /full/path/playtest/x.sh`
   (env.sh finds the kit by the script's own path, so sourced from a bare shell it takes `/` for the repository).
 
+### The same fight many times, for a balance question
+
+How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a script read and wrote the game's memory, four to six games side by side.
+
+- **New dice for each fight**: every load of a save rolls the same dice. Write a random number to the game's seed, the 32 bits at DS:4122h, before the fight.
+- **`startat.py`'s boxes stay** round the leader and put the foes down again at the next step into one. Take them away once the fight is on
+  (its `take_boxes`). Its scripts hold 32 bytes, room for one foe: raise `ROOM` in a copy for two.
+- **A loss without the party's defeat**: give the member 1000 HP more and count the fight lost when its own HP are gone. Not 9000: the dice log then
+  leaves out the lines with its HP.
+- **Look at every fight's log before counting it**: the foes in the round's order must be the ones asked for, and a win needs a foe killed.
+- **What the member wears**: play the same test on an unchanged member too. An acid test on Cermak proved nothing at first, since he wears no armor.
+
 ### An archer's shots
 
 - **A Computer Control archer in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
