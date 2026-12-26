@@ -275,7 +275,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   no window up walks the party).
 - **The window's page buttons** are at x 253: PAGE 1 at y 76-87, QUICK at 165 (drawn 18 under
   their y in `savepages.PAGES`); rows are 11 apart from y 46 (row 5 at 90, row 7 at 112). The window opens on the
-  page last shown.
+  page last shown, and on the row last picked; F9's own page and row are put back by the helper on the map's next pass
+  ([F9, then F1](logs/2026-12-26-f9-then-f1.md)).
   The window opens on the page's first row, so a save in slot 2 alone opens with LOAD greyed until its row is chosen
   (a click at y 57, or Down): with a new helper, load from slot 2 once too, not only from slot 1 (2026-12-26).
 - **A line in the log is not the change**: read the value back from the game's memory some seconds after the line. While a map
@@ -864,14 +865,17 @@ who stands there, the ground and the doors.
   (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
-  Never run it with a talk open: the jump waits and fires when the talk ends. After a talk wait until the speaker is out of
-  sight: three jumps made sooner stood still at PLEASE WAIT (logs/2026-12-26-hemp-fields.md).
+  Never run it with a talk open: the jump waits and fires when the talk ends.
 - **Who is on the screen when a talk opens** (2026-12-26, [log](logs/2026-12-26-chimali.md)): a talk opened by `sight` or a walked-on
   trigger leaves the view where the walk left it, often with the leader near the edge walked toward, and the box hides the top 57
   lines. A talk the player clicks on brings the view to the speaker. For a scene with people to be seen, let somebody call with `say`,
   and leave the talk to the click. Play it by walking in, not from a jump to the middle.
 - **A story's people come at an arrival only** (`encounter`), so try the wait as well: be on the map before the hour comes, then move the clock.
 - **A `whereis.py` click that opens nothing** near the map's edge or under the log: stand elsewhere (20 left or right and 40 up) and try again.
+- **The game stands still at PLEASE WAIT**: `gdb -p PID -batch -ex "thread apply all bt 40"` on Recompiled (every frame `ds1o_fn_XXXXX`
+  is a routine of the game's), three times over: the innermost frame that stays is the loop. Its C, with the game's
+  instructions as comments, is in `build/ds1o/gen/`; the same bytes are in DSUN.EXE (logs/2026-12-26-leave-in-stride.md). Try a jump's freeze by a real
+  exit too before calling it the tool's: that one was the game's, and met by the jump because the leader's step has the others walking.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's eight are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
@@ -1383,6 +1387,19 @@ to check the clear approach to the seat.
   run with no change to passability. Close the gate after trying the
   key, then test the lever and walk through. Record party positions
   as well as the grid. An occupied cell can read 96.
+
+**An ambush the party can run from.** Play the flight too, and come back by day and by night:
+
+- Whoever lives stays where the fight left them, in daylight too, until something takes them away. An `every` encounter with a chance of 0 does.
+- A side ally isn't one any more on the next visit: `spawn` them again.
+- `killed` hears only a blow. Acid, poison or a cloud kills without it (`gone` sees those), so end a fight with a party that carries acid.
+- A caster with a foe next to him stabs. Set him eight squares off with a clear view, and look for his spells in the log.
+- A friend's `gear` is only drawn. In a fight they hit with their sheet's `dice 1` and `sides 1`.
+
+**A talk left open swallows every click after it.** Answer Goodbye before the next jump or Look.
+
+**A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
+plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
 
 ## Talking
 

@@ -124,7 +124,7 @@ LOOKS = {
     **dict.fromkeys((9559, 9560, 9561, 9902, 9232), 188), 9948: 282,  # Skeleton, Animal Bones
     **dict.fromkeys((9428, 9552), 52), **dict.fromkeys((9539, 9541, 10432), 148),  # Chest and crate, Cabinet
     9579: 297, 10385: 297, 9943: 179,  # Shelf (two), Junk
-    "strongbox": 52,
+    "strongbox": 52, **dict.fromkeys(("spice-stall", "silk-stall", "relic-stall"), STAND),
 }
 # Of those, what can hold things: an actor's `loot` gives it a chest's record (areastory.container).
 HOLDS = frozenset(("crate", "chest", "strongbox", "jars", "bone-heap", "tomb", 9565, 9579, 10385, 9943, 9948, 9559, 9560,

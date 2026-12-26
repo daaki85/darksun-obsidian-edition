@@ -1922,10 +1922,13 @@ sheet_classes:
 ; SAVE_REQ (quicksave.py), once: 1 the game saved by its own routine (the one its SAVE window
 ; calls: an overlay's entry, save(far file, far name); it shows nothing), from the file and the name
 ; the Loader wrote in SAVE_TEXT, but not in a fight (where the game refuses a save); 2 the game's
-; LOAD window opened (the Loader has made its page the quick saves'); any number past the answers
+; LOAD window opened on the QUICK page, the row in SAVE_TEXT's first word chosen; any number past the answers
 ; (3 to 5) that script run from its first byte (travel.py). SAVE_REQ is 0 while the
 ; routine runs (a pass of this loop inside it asks nothing again), then what came of it. AX, BX,
 ; CX, DX, ES changed. The work is SAVE_FAR's, in the tail (TAIL_CALL).
+; Before it, on the map (PAGE_KEEP, the tail's): the save window's page of 1 to 4 and its row noted, or, with the QUICK
+; page left there by F9's window (or by its button), both put back. So F1's window opens where it was: a save by hand
+; went to the quick save's row of page 1 (2026-12-26), and never belongs on QUICK, whose slots are written over in turn.
 SAVE_SEG2  equ 0x4242           ; (DSUN.EXE segments, less the load segment) an overlay's entry:
 SAVE_ENTRY equ 0x0089           ;   save(far file, far name), 0 if it failed
 LOADW_SEG  equ 0x428A           ; the save window's overlay's entry that opens it to load a game
@@ -1940,6 +1943,8 @@ WAY_AREA   equ 30
 SAVE_FILE  equ 64               ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME  equ 48               ; (the game writes 45 bytes of it)
 save_tick:
+        mov ax, page_keep
+        call tail_call
         cmp word [cs:save_req], 0
         je .ret
         mov ax, save_far
@@ -28849,6 +28854,27 @@ dex_table:
         retf
 %%back:
 %endmacro
+page_keep:
+        cmp word [SCREEN_IS], 1
+        jne .ret
+        mov ax, ds
+        add ax, SAVE_SEG
+        mov es, ax              ; (the window's data)
+        mov bx, [es:SAVE_CHOSEN]
+        mov al, [NAME_FIND]
+        cmp al, 'Q'
+        je .back
+        mov [cs:pg_kept], al
+        mov [cs:pg_row], bx
+.ret:   retf
+.back:  mov al, [cs:pg_kept]
+        mov [NAME_FIND], al
+        mov [NAME_SAVE], al
+        mov bx, [cs:pg_row]
+        mov [es:SAVE_CHOSEN], bx
+        retf
+pg_row  dw 0
+pg_kept db 'E'
 ; SAVE_FAR: SAVE_TICK's work (from TAIL_CALL: GS DSCLOG's segment, DS the game's). GS is kept on the
 ; stack over the game's routines (the game, and DSCLOG's handlers under it, may change it).
 save_far:
@@ -28862,6 +28888,14 @@ save_far:
         mov word [gs:save_req], 0
         push gs                 ; (MOV and PUSH keep the flags)
         jb .save
+        mov ax, ds              ; (page and row only now: a window opened since F9 has its own)
+        add ax, SAVE_SEG
+        mov es, ax
+        mov ax, [cs:save_text]
+        mov [es:SAVE_CHOSEN], ax
+        mov al, 'Q'
+        mov [NAME_FIND], al
+        mov [NAME_SAVE], al
         mov bx, LOADW_ENTRY
         mov ax, LOADW_SEG - DGROUP_SEG
         call .entry

@@ -27,9 +27,8 @@ the four in the pyramid are now laid as copies without a height.
 Not looked at: the pyramid's south-west head, and any of it on DOSBox. Wake of the Ravager has no map of ours that ships;
 its side of the change has the unit test only.
 
-**Open: the game stood still at PLEASE WAIT three times** when the party left the council hall's area (0x0B) with `startat.py`
-within ten seconds of the end of the talk with the thankful fighter, who was still walking away. It was still running, in the game's save of the area
-being left. After a wait of 40 seconds it left without trouble. Not traced: the talk, the walking man or the jump tool may be the cause.
+**The game stood still at PLEASE WAIT three times** when the party left the council hall's area (0x0B) soon after the talk with the
+thankful fighter. Neither the talk nor the jump tool was the cause: see [the log of its mend](2026-12-26-leave-in-stride.md).
 
 No water to fill a skin: the ditches are the fields' own, as on the game's map.
 
