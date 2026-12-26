@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**F9, then F1** (both games, branch `claude/quick-load-row`)
+
+- **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
+  own page: a name and Return then wrote over a save the player hadn't picked. The window now always opens on the page and the row it
+  was left on. The helpers keep both themselves (`PAGE_KEEP`, in their tails) where the Loader did it a moment later from outside.
+
 **Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
 race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
 bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
@@ -71,6 +77,8 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   looks about, and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
+- **Smoother** (Daaki's ask): each drawing of a standing figure slides into the next (Dark Sun Recompiled's window does it), a person's breath takes
+  about two seconds, the wyvern beats its wings in 12 drawings instead of 4 (9 or 10 in Wake) and the jaguar's tail swings in a wave.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
   most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
   names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).

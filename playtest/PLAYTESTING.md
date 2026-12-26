@@ -275,7 +275,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   no window up walks the party).
 - **The window's page buttons** are at x 253: PAGE 1 at y 76-87, QUICK at 165 (drawn 18 under
   their y in `savepages.PAGES`); rows are 11 apart from y 46 (row 5 at 90, row 7 at 112). The window opens on the
-  page last shown.
+  page last shown, and on the row last picked; F9's own page and row are put back by the helper on the map's next pass
+  ([F9, then F1](logs/2026-12-26-f9-then-f1.md)).
   The window opens on the page's first row, so a save in slot 2 alone opens with LOAD greyed until its row is chosen
   (a click at y 57, or Down): with a new helper, load from slot 2 once too, not only from slot 1 (2026-12-26).
 - **A line in the log is not the change**: read the value back from the game's memory some seconds after the line. While a map

@@ -20,11 +20,15 @@ first for it, and it is only asked for once the figure is told to move. A frame 
 so the Loader puts such a figure on its feet (Waker.settle). Those frames can't be there as the standing one's place in
 the picture again: a fight in Shattered Lands stopped the game on places that don't rise."""
 
+import functools
 import itertools
+import json
+import os
 import struct
 import time
+import zipfile
 from functools import partial
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
+from typing import Callable, Container, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from . import art, gff, idlepeople, idlerounds, picturelimit
 from .idlebreath import breath, stands
@@ -499,20 +503,56 @@ def breathes(objects: gff.Chunks) -> bool:
                for (kind, _), script in objects.items())
 
 
-# How far right and up the wyvern's flying frames are drawn while it hovers. On its way the lowest dot of each is on the
-# ground, so that from the side the body jumps up 12 dots as the wings come down under it and falls 16 as they go up. In
-# one place it rises 3 with the stroke, from every side; and it hovers as high up from the side as from the others.
-HOVER = {3: (1, -1), 4: (0, 1), 5: (0, 0), 6: (0, 1), 7: (0, -1), 8: (0, 1), 9: (0, 1), 10: (0, 1),
-         11: (0, -7), 12: (0, 7), 13: (0, 5), 14: (0, 3)}
+BEATS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wing-beats.zip")
+# How long each drawing of a wing beat is shown: longest with the wings at the bottom and at the top, where they turn
+# (the drawings' order: coming down, down and up again, the top, and half down)
+BEAT = (5, 5, 6, 5, 4, 4, 6, 6, 5, 5, 4, 4)
 
 
-def flying(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Loops, bool]:
-    """The wyvern, whose moving frames are its flight: they go on, slower than on the move (7), the body in its place."""
-    places = feet(script, picture)
-    for frame, (right, up) in HOVER.items():
-        x, y = places[frame]
-        places[frame] = x - right, y + up
-    return picture, places, around(frames(7, 8, 9, 10, wait=12), frames(3, 4, 5, 6, wait=12), frames(11, 12, 13, 14, wait=12)), True
+@functools.lru_cache(maxsize=1)
+def wing_beats() -> dict:
+    """The wyvern's wing beat from each side: its own four frames and what is drawn between them, each new dot by its
+    place in one of its frames, and where each stands (playtest/idle/wings.py)."""
+    with zipfile.ZipFile(BEATS) as z:
+        return json.loads(z.read("wyvern.json"))
+
+
+def flying(picture: bytes, script: bytes, spare: Container[Tuple[str, str]] = ()) -> Tuple[bytes, Dict[int, Point], Loops, bool]:
+    """The wyvern: its wings go on beating as in its flight, with drawings between its own four, the body in its place. (On
+    its way the lowest dot of each frame is on the ground, so that from the side the body jumps up 12 dots as the wings
+    come down and falls 16 as they go up. It rises 3 here, a dot at a time, from every side.) SPARE: drawings left out, by
+    side and name; the one before each stays the longer. A picture that isn't the game's own goes round its own frames
+    alone."""
+    beats, places = wing_beats(), feet(script, picture)
+    count, new = frame_count(picture), []
+    own = [frame_size(picture, n) for n in range(count)]
+    known = own == [tuple(size) for size in beats["frames"]]
+    source = [art.decode_frame(picture, n)[2] for n in range(count)] if known else []
+    loops: Loops = {}
+    for slot, side in ((AWAY, "away"), (EAST, "side"), (TOWARD, "toward")):
+        loops[slot], late = [], 0
+        for beat, wait in zip(beats[side], BEAT):
+            if (side, beat.get("name")) in spare:
+                if loops[slot]:
+                    loops[slot][-1] = (loops[slot][-1][0], loops[slot][-1][1] + wait)
+                else:
+                    late += wait  # (the round's last comes before its first)
+                continue
+            frame = beat.get("frame", count + len(new))
+            if "runs" in beat:
+                if not known:
+                    continue
+                width, height = beat["size"]
+                rows: Rows = [[None] * width for _ in range(height)]
+                for y, x, n, sy, sx, dots in beat["runs"]:
+                    rows[y][x:x + dots] = source[n][sy][sx:sx + dots]
+                new.append(rows)
+            places[frame] = tuple(beat["foot"])
+            loops[slot].append((frame, wait if known else 12))
+        if known and late:
+            loops[slot][-1] = (loops[slot][-1][0], loops[slot][-1][1] + late)
+    loops[WEST] = loops[EAST]
+    return with_frames(picture, new), places, loops, True
 
 
 def moved(rows: Rows, part: Callable[[int, int], bool], by: Callable[[int, int], Point]) -> Rows:
@@ -582,23 +622,36 @@ def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Lo
     return with_frames(picture, made), places, loops
 
 
+# How long each drawing of the jaguar's tail is shown as it swings, once round: longest where the tip turns (Shattered
+# Lands, and Wake, whose picture has no room for as many: picturelimit.LIMIT). From the front: how many drawings raise the tail,
+# how many sway it (the rest let it sink), and how long each is shown.
+SWING = ((12, 10, 10, 13, 15, 17, 17, 14, 12, 10, 10, 13, 15, 17, 17, 14), (18, 17, 22, 27, 24, 18, 17, 22, 27, 24))
+RAISED = ((8, 6, 9, 15, 10), (4, 6, 18, 15, 17))
+
+
 def jaguar(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Loops]:
-    """Draj's jaguar, ours: the tail sways and the ribs rise; from the front the tail comes up behind it, a little more
-    each frame (art/grey-isles/sl/jaguar/idle.chunk)."""
+    """Draj's jaguar, ours (art/grey-isles/sl/jaguar/idle.chunk, fewer in wr). From behind and from the side the tail swings round, the
+    tip after the root, and the ribs rise and then the head. From the front it breathes once; then the tail comes up behind
+    it, a dot or two at a time, sways and sinks."""
     from . import isles
     wake = picture != isles.picture("jaguar", "base", False)
     more, first, places = isles.picture("jaguar", "idle", wake), frame_count(picture), feet(script, picture)
-    away, side, toward = ([first + n for n in numbers] for numbers in ((0, 1), (2, 3, 4), (5, 6, 7)))
+    drawn = iter(range(first, first + frame_count(more)))
+    away, side = (list(itertools.islice(drawn, len(SWING[wake]) - 1)) for _ in range(2))
+    ribs, chest_and_head, head, *tail = drawn
     bank, new = isles.bank("jaguar", wake), []
-    for n, (x, y) in enumerate(bank["idle"]):
-        stands = 1 if first + n in away else 2 if first + n in side else 0
-        rows, x = level(art.decode_frame(more, n)[2], x, frame_size(picture, stands)[0] // 2 - bank["base"][stands][0])
+    for n, (x, y) in enumerate(bank["idle"], first):
+        stands = 1 if n in away else 2 if n in side else 0
+        rows, x = level(art.decode_frame(more, n - first)[2], x, frame_size(picture, stands)[0] // 2 - bank["base"][stands][0])
         new.append(rows)
-        places[first + n] = (x, y)
-    return (with_frames(picture, new), places, around(
-        [(1, 70), (away[1], 60), (1, 40), (away[0], 50)],
-        [(0, 90), (toward[0], 10), (toward[1], 14), (toward[2], 30), (toward[1], 14), (toward[0], 10)],
-        [(2, 60), (side[0], 12), (side[1], 40), (side[0], 12), (2, 24), (side[2], 40)]))
+        places[n] = (x, y)
+    ups, swayed, rising, swaying, sinking = RAISED[wake]
+    up, sways, down = tail[:ups], tail[ups:ups + swayed], tail[ups + swayed:]
+    return with_frames(picture, new), places, around(
+        list(zip([1, *away], SWING[wake])),
+        [(0, 90), (ribs, 14), (chest_and_head, 60), (head, 14), (0, 70), *frames(*up, wait=rising),
+         *frames(*sways, wait=swaying), *frames(*down, wait=sinking)],
+        list(zip([2, *side], SWING[wake])))
 
 
 class Figure(NamedTuple):
@@ -607,8 +660,13 @@ class Figure(NamedTuple):
     move: Callable[[bytes, bytes], tuple]  # (its picture and script) -> its new picture and what idling takes after the script
 
 
+# Wake draws no picture as large as the wyvern's whole beat makes it (picturelimit.LIMIT). So it goes without these there:
+# where the wings move least, and never two one after the other, or the body would rise two dots at once.
+SPARE = frozenset((("away", "nearly down"), ("away", "wide"), ("side", "nearly down"), ("side", "nearly up"), ("side", "opening"),
+                   ("toward", "nearly down"), ("toward", "sinking")))
 FIGURES = (
-    Figure(1204, 8602, flying),  # the wyvern
+    Figure(1204, 0, flying),  # the wyvern
+    Figure(0, 8602, partial(flying, spare=SPARE)),
     Figure(2159, 8604, scorpion),  # the mastyrial
     Figure(2101, 0, scorpion),  # the black one
     Figure(8600, 8600, jaguar),

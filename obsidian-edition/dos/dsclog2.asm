@@ -28533,25 +28533,9 @@ qs_key:
 ; with interrupts on again if the game's loop had them on. PROBE_SCROLL's way back (S_IP, S_CS, S_FL, S_FAR)
 ; kept on the stack meanwhile, in case the game's routine runs a pass of its loop. AX to DI, ES changed.
 save_tick:
-        cmp word [cs:save_req], 2       ; (no quick load waiting: the page the game's own, PAGE_BACK)
-        je .req
-        cmp word [SCREEN_IS], 1         ; (nor a window up: F9's LOAD window, its own passes of the main
-        jne .req                        ;   loop coming here, has the screen word 2)
-        mov al, [QS_LETTER]
-        cmp al, QS_PAGE_QUICK
-        je .back
-        mov [cs:pg_kept], al            ; (a page of 1 to 4: the window opens on it again)
-        jmp .req
-.back:  mov al, [cs:pg_kept]            ; (QUICK: back to the page of 1 to 4 shown last)
-        call qs_page
-        push es
-        mov ax, ds
-        add ax, PG_LIST
-        mov es, ax
-        mov dword [es:0], 0             ; (and on its first row: the one chosen there may be empty here)
-        pop es
-        inc word [cs:pages_back]
-.req:   cmp word [cs:save_req], 0
+        push word page_keep
+        call tail_call
+        cmp word [cs:save_req], 0
         je .ret
         mov ax, [cs:save_req]
         sub ax, 3
@@ -28580,6 +28564,32 @@ save_work:
         call tail_call
         ret
 section tail
+; PAGE_KEEP: the save window's page and row kept, or put back over F9's (PAGE_BACK, below).
+page_keep:
+        cmp word [SCREEN_IS], 1         ; (no window up: F9's LOAD window, its own passes of the main
+        jne .ret                        ;   loop coming here, has the screen word 2)
+        mov ax, ds
+        add ax, PG_LIST
+        mov es, ax
+        mov al, [QS_LETTER]
+        cmp al, QS_PAGE_QUICK
+        je .back
+        mov [cs:pg_kept], al            ; (a page of 1 to 4: the window opens on it again, and on its row)
+        push dword [es:0]
+        pop dword [cs:pg_row]
+.ret:   ret
+.back:  mov al, [cs:pg_kept]            ; (QUICK: back to the page of 1 to 4 shown last)
+        mov [QS_LETTER], al
+        mov [QS_NAME_SAVE], al
+        push dword [cs:pg_row]
+        pop dword [es:0]
+        push gs
+        call seg_gs
+        inc word [gs:pages_back]
+        pop gs
+        ret
+pg_kept db QS_PAGE_GAME
+pg_row  dd 0
 save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS the segment)
         push gs
         call seg_gs
@@ -28617,7 +28627,13 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         call seg_call
         mov ax, 3
         jmp .set
-.load:  mov al, QS_PAGE_QUICK           ; (the QUICK page for the window, and only for it: PAGE_BACK)
+.load:  mov ax, ds                      ; (the row the Loader chose: SAVE_TEXT's first word)
+        add ax, PG_LIST
+        mov es, ax
+        mov ax, [cs:save_text]
+        mov [es:0], ax
+        mov word [es:2], 0
+        mov al, QS_PAGE_QUICK           ; (the QUICK page for the window, and only for it: PAGE_BACK)
         mov [QS_LETTER], al
         mov [QS_NAME_SAVE], al
         mov ax, QS_LOAD_SEG
@@ -28706,20 +28722,12 @@ way_round:
         ret
 section image
 
-; QS_PAGE: AL the page's letter put in the game's two save file names (QS_LETTER, QS_NAME_SAVE; DS the
-; game's). PAGE_BACK: the QUICK page (Q) is F9's LOAD window's (SAVE_WORK puts it there as it opens it) and
-; its button's or PgDn's; SAVE_TICK, whenever the main loop runs on the map (SCREEN_IS 1) with no quick load
-; waiting (the Loader writes Q before asking), notes the page of 1 to 4 shown (PG_KEPT) and puts Q back to it:
-; so F1's SAVE window (or F2's LOAD) opens on the page of 1 to 4 shown last, as Shattered Lands' (the Loader's
-; _page_back there), never on Q, where a save by hand would go to SAVQnn.SAV (its slots written over in turn).
+; PAGE_BACK: the QUICK page (Q) is F9's LOAD window's (SAVE_WORK puts it there as it opens it) and
+; its button's or PgDn's; SAVE_TICK (PAGE_KEEP), whenever the main loop runs on the map (SCREEN_IS 1), notes the page of 1 to 4
+; shown and its row (PG_KEPT, PG_ROW) and puts Q back to them: so F1's SAVE window (or F2's LOAD) opens where it was
+; last, as Shattered Lands' (DSCLOG's SAVE_TICK), never on Q, where a save by hand would go to SAVQnn.SAV (its slots written over in turn).
 ; The window's routine returns with the window up (seen in play: SAVE_REQ 3 0.4 s after F9, the window
-; still open) and the main loop runs it, with the screen word 2: Q is kept until it shuts. (The Loader's
-; own page-back is off in the sequel: ravlog.QUICK_LAYOUT's page_back.)
-qs_page:
-        mov [QS_LETTER], al
-        mov [QS_NAME_SAVE], al
-        ret
-
+; still open) and the main loop runs it, with the screen word 2: Q is kept until it shuts.
 ; QS_FAR: QS_CALL made the game's routine at AX (less the load segment):BX (DS the game's)
 qs_far:
         mov [cs:qs_call], bx
@@ -28807,7 +28815,7 @@ greq_load:
         iret
 
 ; ---- MORE SAVES: SL's PROBE_SAVE_PAGE (savepages.py's pages) on the sequel's save and load window ----
-; The window shows ten saves, on five pages, each a letter of the game's two save file names (QS_PAGE):
+; The window shows ten saves, on five pages, each a letter of the game's two save file names:
 ; the game's own (SAVE01.SAV to SAVE10.SAV), then SAVB, SAVC and SAVD01.SAV to 10.SAV, and the quick
 ; saves' (SAVQ: QUICK SAVES), in that order. PgDn shows the next page, PgUp the one before, the PAGE 1 to
 ; PAGE 4 and QUICK buttons under EXIT theirs (savepages.rav_chunks, in the Loader's copy of RESOURCE.GFF):
@@ -28884,7 +28892,6 @@ page_base:
 
 page_letters db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
 page_bases   db 0, 2, 3, 4, GREQ_PAGE / 100
-pg_kept      db QS_PAGE_GAME    ; (the page of 1 to 4 shown last: SAVE_TICK's page-back)
 section tail                            ; (MORE SAVES' window routines: the tail's code, its data with it;
 ;   PAGE_NOW_T the tail's PAGE_NOW, on its own copy of the letters)
 page_key:
@@ -29043,11 +29050,11 @@ page_open:
         popad
         iret
 
-; PG_PAGE: page BL's letter put in the names (QS_PAGE), and the folder searched again (PG_SCAN).
+; PG_PAGE: page BL's letter put in the names, and the folder searched again (PG_SCAN).
 pg_page:
         movzx bx, bl
         mov al, [cs:page_letters_t + bx]
-        mov [QS_LETTER], al     ; (QS_PAGE's)
+        mov [QS_LETTER], al
         mov [QS_NAME_SAVE], al
         push word 10
         mov ax, PG_SCAN
