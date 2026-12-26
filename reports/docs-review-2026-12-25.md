@@ -180,8 +180,8 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
    sequel's names, it would fit.
 6. **An old copy of the mod beside Dark Sun Recompiled 0.3.0** is started instead of the 2.22.0 in its download (`mod_place` in its
    `runtime/main.c`: a folder under a zip's name goes before its own, whatever its version). The guide long had players unzip both
-   into `C:\Games`, so somebody who updates there plays the old mod without being told. Tried with stand-in folders on 26 December and
-   reported. The front pages, the update steps and Dark Sun Recompiled's guide say to use a new, empty folder.
+   into `C:\Games`, so somebody who updates there played the old mod without being told. Tried with stand-in folders on 26 December and
+   reported. Done the same night: the program asks which to play, and copies the player's files to the new one first.
 
 ## A new player's eyes (26 December)
 

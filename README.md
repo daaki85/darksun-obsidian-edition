@@ -41,10 +41,10 @@ Recompiled may read different copies of the same save slot** ([which copy each
 reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
 other.
 
-**Updating?** Unzip the new version into a folder of its own, not over the old one. If Dark Sun Recompiled finds an older
-copy of the mod beside it, it asks which to play: **New version** first copies your options, Journal, named saves and own
-maps over. Otherwise [copy them yourself](obsidian-edition/README.md#updating). 2.22.0 needs Dark Sun Recompiled 0.3.0 or
-newer. The Loader's title bar shows which version you are playing.
+**Updating?** Unzip the new version into a folder of its own, not over the old one. If your old mod folder is beside it
+(both in `C:\Games`, say), Dark Sun Recompiled asks which to play: **New version** first copies your options, Journal,
+named saves and own maps over. Otherwise [copy them yourself](obsidian-edition/README.md#updating). 2.22.0 needs Dark Sun
+Recompiled 0.3.0 or newer. The Loader's title bar shows which version you are playing.
 
 ![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
 
