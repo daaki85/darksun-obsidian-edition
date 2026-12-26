@@ -68,6 +68,7 @@ RETURNS.update({
 
 # Facts that stay true after the person whose talk set them dies, and why.
 LASTING = {
+    "Silk seized": "the templars did take the silk, whatever became of Izel since",
     "Braxat gone": "the two did walk out of the arena; what became of them by the well is Road beaten",
     "Walked out": "the party did leave the crowd without its fight; the death of both braxat clears it",
     "Told Hadra": "she did set out: Toma speaks of her death first, and Garr hasn't heard of it",

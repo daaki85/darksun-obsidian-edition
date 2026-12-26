@@ -219,12 +219,15 @@ class TableTests(unittest.TestCase):
             "draj-count": (["Met Kalkin"], [], ["Izel has letter", "Pehtucl has letter", "Count dead"]),
             "draj-braxat": (["Heard of braxat"], [], ["Braxat beaten", "Braxat gone"]),
             "draj-well": (["Caravan told", "Road met"], [], ["Road beaten"]),
+            "draj-silk": (["Knots known", "Knots found", "Silk shown"], ["Knots found", "Silk shown"],
+                          ["Bodies taken", "Bodies refused", "Back door opened", "Silk warned", "Silk seized"]),
         })
         # The other endings: whoever the quest hangs on was killed (issue 1489).
         named = self.named_bits("draj-*.json")
         ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.DRAJ and q.ends}
         self.assertEqual(ends, {"draj-ylakez": ["Ylakez dead"], "draj-golem": ["Smith dead"], "draj-home": ["Serf dead"],
-                                "draj-pen": ["Pen hurt"], "draj-old-pens": ["Cell hurt"]})
+                                "draj-pen": ["Pen hurt"], "draj-old-pens": ["Cell hurt"],
+                                "draj-silk": ["Citlali dead"]})
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
@@ -435,6 +438,8 @@ class SaveTests(unittest.TestCase):
                 read = self.reading(name)
                 self.assertEqual((len(read.flags), len(read.numbers)), (101, 480))
                 self.assertEqual(read.number(96), 0)  # (none has left Draj: Notaku not met)
+                if name.startswith("ravager-"):  # (its own game's numbers: SL's table would misread them)
+                    continue
                 for part in quests.listing(read):
                     for q in part:
                         self.assertIn(q.area, (quests.ARENA, quests.PENS)

@@ -31,9 +31,9 @@ class Market(unittest.TestCase):
             hours.update(dict.fromkeys(areastory.group_names(place["group"]), kept))
         self.assertTrue(all(place["every"] for place in MARKET["encounter"]))
         # The captives in the pen never leave but by the party's hand, and two bands and the crowd wait for it at the grate.
-        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, {*hours, "Pen captives", "Crowd", *AT_THE_GRATE})
+        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, {*hours, "Pen captives", "Crowd", "Silk killers", *AT_THE_GRATE})
         self.assertEqual({group for group, (start, _) in hours.items() if start == 18},
-                         {"Night watch", "Pen watch", "Drinkers", "Tavern", "Knives", "Keeper"})
+                         {"Night watch", "Pen watch", "Drinkers", "Tavern", "Knives", "Keeper", "Citlali, by night"})
 
     def test_the_crowd_at_the_grate_goes_home_once_the_party_climbs_down(self):
         # (Left standing, they were second copies of the market's people, and joined every later fight there: 2026-12-24.)
@@ -53,7 +53,7 @@ class Market(unittest.TestCase):
 
     def test_only_the_guards_and_the_hired_knives_can_be_fought_or_looted(self):
         armed = named("Drajian Guard") + named("Hired Knife") + [
-            actor for actor in MARKET["actors"] if actor.get("group") in AT_THE_GRATE]
+            actor for actor in MARKET["actors"] if actor.get("group") in (*AT_THE_GRATE, "Silk killers")]
         for actor in MARKET["actors"]:
             self.assertEqual(areastory.fought(MARKET, actor) or actor.get("mood") == "hostile", actor in armed)
             self.assertFalse("loot" in actor and "mood" in actor and actor not in armed)  # (a chest has loot and no mood)
