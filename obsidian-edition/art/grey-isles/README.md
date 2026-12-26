@@ -208,11 +208,14 @@ pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, i
 both legs trailing behind it and the club under its chin. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
-`guard` holds his spear as the game's own staff bearers of his body do (1179 and 559, combat pictures one number higher): the shaft lies
-where their staff lies, in front of his wrist, and his own hand closes over it. Nothing else of the body is changed, so his shoulders,
-elbows and stride are the game's. From behind he isn't turned round: the spear stands clear of him in the hand he holds out, the same
-hand as from the front. It is one spear in all 38 pictures: 30 dots long and two wide, 138 beside 128, its head 253, 215, 213 and 212. Only the
-blow that points at us or away shows it shorter.
+`guard` is the game's body with a spear laid over it. He was given his grip by colors alone (Daaki's way): the spear is drawn in front of the
+arm it ran behind, in the very same place, its shaft has light and dark spots that keep their place along it from picture to picture, and
+the dots at the hand that is there are colored as fingers closed over it, with a shadow on both sides. No dot was added, taken away or moved in any of
+the 38 pictures. One picture of his walk seen from behind (frame 10) hides the hand, so the last dots of the sleeve are the hand there.
+
+A weapon held out to one side makes a picture wider on that side, and both games stand a picture on its middle: a bearer's body jumped
+aside in a blow, the guard's by up to 7 dots. The scripts of those in `isles.BEARERS` name the foot point (flag 40h) from `anchors.json`, where
+the game stands the body they are drawn on.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
 2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the

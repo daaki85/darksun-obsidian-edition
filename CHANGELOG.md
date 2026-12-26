@@ -77,10 +77,12 @@ Six lines say it more plainly.
 
 **The House Guard holds his spear** (both games, Daaki's ask)
 
-- **Fixed**: the shaft ran behind an open hand. He stands, walks and strikes with the game's own body, his fist closed on one spear
-  that is the same from every side; from behind it stands clear of him in his outstretched hand (that view after Codex's drawing, #1768).
-  A doppelganger who wears his shape keeps hold of it from behind, too, as he changes.
+- **Fixed**: the shaft ran behind an open hand. It lies in front of his arm now, in the same place, and his fingers close over it, standing, walking,
+  striking and when a doppelganger drops his shape. Only colors changed, no dot was added or moved (`art/grey-isles/README.md`).
+- **Fixed**: he jumped aside in a blow, up to 7 dots, as the spear made his picture wider on one side. He stands where the game's own body does
+  (`isles.BEARERS`, the flag 40h).
 - **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
+- **Dev**: `playtest/walkfilm.py` films every walk and blow of a fight's foes side by side with another build's.
 
 **Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
 sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,

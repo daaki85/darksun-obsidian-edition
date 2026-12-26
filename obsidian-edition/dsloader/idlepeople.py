@@ -143,6 +143,15 @@ class Shaft(NamedTuple):
         return abs(x - self.at - self.rise * y)
 
 
+def nearest(line: Sequence[Tuple[int, int, int]]) -> Tuple[float, float]:
+    """The straight line nearest to the middles of the runs in LINE (row, first and last column): its column at row 0, and the
+    columns it goes a row."""
+    half_way, middle = sum(y for y, _, _ in line) / len(line), sum((first + last) / 2 for _, first, last in line) / len(line)
+    rise = (sum((y - half_way) * ((first + last) / 2 - middle) for y, first, last in line)
+            / sum((y - half_way) ** 2 for y, _, _ in line))
+    return middle - rise * half_way, rise
+
+
 def shafts(rows: Rows, one: Build) -> List[Shaft]:
     """The shafts that stand free beside the body of ONE somewhere over the hips."""
     hips, lines, going = one.low - round(one.height * HIPS), [], []
@@ -158,15 +167,15 @@ def shafts(rows: Rows, one: Build) -> List[Shaft]:
         going = now
     out = []
     for line in lines:
-        middles = [(first + last) / 2 for _, first, last in line]
-        half_way, middle = (line[0][0] + line[-1][0]) / 2, sum(middles) / len(line)
-        rise = (sum((y - half_way) * (x - middle) for x, (y, _, _) in zip(middles, line))  # (the straight line nearest to every row
-                / sum((y - half_way) ** 2 for y, _, _ in line))  # of it: a barb at the top of a spear would tilt one through its ends)
-        at = middle - rise * half_way
+        at, rise = nearest(line)
+        straight = [(y, first, last) for y, first, last in line if abs((first + last) / 2 - at - rise * y) <= .5]
+        if len(straight) >= SHAFT:  # (without a crook or a barb at its top, which would tilt it)
+            at, rise = nearest(straight)
         colours = {rows[y][x] for y, first, last in line for x in range(first, last + 1)}
         top = line[0][0]
         blade = {dot for y in range(max(0, top - BLADE), top) for x, dot in enumerate(rows[y]) if abs(x - at - rise * y) <= BLADE}
-        out.append(Shaft(at, rise, max(last - first for _, first, last in line) / 2 + .5, colours, blade - colours - {None}))
+        half = max(last - first for _, first, last in line) / 2 + (.75 if abs(rise) > .1 else .5)  # (a slanted one goes in steps)
+        out.append(Shaft(at, rise, half, colours, blade - colours - {None}))
     return out
 
 
