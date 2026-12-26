@@ -628,21 +628,27 @@ def install(folder, dos, game, other_folder=None):
     return None
 
 
-def areas_of(paths, but=()):
-    """{file: its area} of the layouts in PATHS, BUT for those named, and those that can't be read (said as they are built)."""
+def areas_of(paths):
+    """{file: its area} of the layouts in PATHS, but for those that can't be read (said as they are built)."""
     out = {}
     for path in paths:
-        if path.name not in but:
-            with contextlib.suppress(*ERRORS):
-                out[path.name] = number(read_layout(path)["area"], 1, 255)
+        with contextlib.suppress(*ERRORS):
+            out[path.name] = number(read_layout(path)["area"], 1, 255)
     return out
+
+
+def says_was(path):
+    """Whether the layout in PATH says that it had another area (arearenumber.move)."""
+    with contextlib.suppress(*ERRORS):
+        return bool(read_layout(path).get("was"))
+    return False
 
 
 def _install(folder, dos, game, other_folder, paths=None):
     from . import areacasts, arealights, arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
+    ours = areanumbers.shipped_layouts(game)
     if paths is None:
         # (the maps that ship first: a player's own with one's area would leave out all that need it)
-        ours = areanumbers.shipped_layouts(game)
         paths = sorted(layout_files(LAYOUTS / game), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
     from . import areaitems, areamusic, carried, messengers, ravitems
@@ -652,10 +658,10 @@ def _install(folder, dos, game, other_folder, paths=None):
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
     inventory = {}
     numbers = areanumbers.load(dos, game)
-    on = areas_of(paths, areanumbers.shipped_layouts(game))
-    numbers.settle(on)
-    # (of two of the player's maps on one area, the one that has its numbers: the saves know that one)
-    paths = sorted(paths, key=lambda p: p.name in on and numbers.owner(on[p.name]) not in (None, p.name))
+    theirs = [p for p in layout_files(LAYOUTS / game) if p.name not in ours]  # (those left out too)
+    numbers.settle(areas_of(theirs))
+    moved = {p.name for p in theirs if says_was(p)}
+    paths = sorted(paths, key=lambda p: numbers.turn(p.name, p.name in moved) if p.name not in ours else -1)
     if Path(folder).resolve() == dos.resolve():
         raise ValueError("The game folder must be separate from the Loader's dos folder")
     if book.get("active"):

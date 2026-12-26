@@ -284,10 +284,10 @@ class Editor:
             messagebox.showerror("Cannot open game", str(e))
 
     def start(self, stock, layout, path=None, compiled=True):
-        borrowed = areaart.Imports(stock)
-        region, _ = stock.build(layout, borrowed=borrowed)
+        borrowed, tried = areaart.Imports(stock), copy.deepcopy(layout)  # (the story gives counters: Save's to keep)
+        region, _ = stock.build(tried, borrowed=borrowed)
         chunks = dict(stock.scripts)
-        areas.doorway(chunks, layout)
+        areas.doorway(chunks, tried)
         if compiled:  # (a map brought back may be half made)
             areastory.compile_story(borrowed, region, chunks)
         if self.stock is not stock:

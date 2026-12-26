@@ -344,6 +344,24 @@ class TwoMapsOnOneArea(unittest.TestCase):
         mine = book.of(97)
         self.assertEqual([mine.item("sword", was=[98]), mine.item("well", was=[98])], [0, 2])
 
+    def test_a_friends_map_that_says_it_was_there_too(self):
+        """The friend had given it another number for himself. Built first, it took the player's sword (round 9, 9M2)."""
+        for files in (("98", "mine.json"),), ():
+            book = self.book(*files)
+            book.settle({"friend.json": 97, "mine.json": 98})
+            self.assertLess(book.turn("mine.json", False), book.turn("friend.json", True))
+            friend = book.of(97)  # (as where mine is left out for a fault of its own)
+            self.assertEqual([friend.item("sword", was=[98]), friend.item("hat", was=[98])], [2, 3])
+            friend.keep()
+            self.assertEqual(book.of(98).item("sword"), 0)
+
+    def test_what_a_map_waiting_for_a_number_had(self):
+        """An area that ships now: the map still on it keeps its items from another with one of that name."""
+        for stand, slot in (({"friend.json": 97, "mine.json": 5}, 1), ({"mine.json": 97}, 0)):
+            book = Book({"5": {}}, areanumbers.parted({"5": {ITEM: {"sword": 0}}}, {"5": {}}))
+            book.settle(stand)
+            self.assertEqual(book.of(97).item("sword"), slot)
+
 
 class RangesOfTheirOwn(unittest.TestCase):
     def test_a_release_moves_nothing_for_who_has_a_map(self):
@@ -372,6 +390,40 @@ class RangesOfTheirOwn(unittest.TestCase):
                 self.assertEqual([part for part, n in kinds[OBJECT].items() if any(n in own for own in areanumbers.OWN_OBJECTS)], [], area)
 
     @unittest.skipUnless(SL, "needs Shattered Lands")
+    @unittest.skipUnless(SL and WOTR, "needs both games")
+    def test_a_number_the_loader_has_a_use_for_by_now(self):
+        """2.21.7's editor gave a map these. The editor only said "Invalid quest number" to it (round 9, 9M4)."""
+        from dsloader import arearenumber, areastory
+        for game, folder, words in (("sl", SL, (195, 196, 197)), ("wotr", WOTR, (188, 190, 197))):
+            stock = areas.Stock(folder, game)
+            for word in words:
+                layout = {"game": game, "area": max(areas.PAST[game]), "flags": {"Told": {"number": word, "bit": 3}}, "counters": {"Deaths: Rats": word}}
+                self.assertEqual(arearenumber.clashes(stock, layout, None)[1], ["Told", "Deaths: Rats"])
+                made = arearenumber.renumbered(stock, layout, None)
+                self.assertEqual(set(made["counters"]), set())
+                areastory.validate_flags(stock, made["flags"], areastory.reservations(game), made["counters"])
+
+    @unittest.skipUnless(WOTR, "needs Wake of the Ravager")
+    def test_the_talks_of_older_maps_leave_the_numbers_free(self):
+        """2.21.7 gave each map with a long talk two numbers of its own: a few such maps had them all (round 9, 9M3)."""
+        from dsloader import arearenumber, areastory
+        stock = areas.Stock(WOTR, "wotr")
+        whole = areastory.wholes(stock)
+        pairs = [dict(zip(areastory.TALK_WORDS, pair)) for pair in zip(whole[::2], whole[1::2])]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            Path(tmp, "wotr").mkdir()
+            for i, counters in enumerate(pairs[:6]):
+                Path(tmp, "wotr", f"m{i}.json").write_text(json.dumps({"game": "wotr", "area": 190 + i, "counters": counters}))
+            taken = areastory.reservations("wotr")
+            self.assertEqual(taken, dict.fromkeys(pairs[0].values(), areastory.LONG_TALKS))  # (one pair for them all)
+            layout = {"game": "wotr", "area": 40, "flags": {"Met": pairs[1][areastory.TALK_WORDS[0]]}, "counters": dict(pairs[1])}
+            areastory.validate_flags(stock, layout["flags"], taken, layout["counters"])
+            self.assertEqual(arearenumber.clashes(stock, layout, None)[1], [])
+            self.assertEqual(arearenumber.renumbered(stock, layout, None)["counters"], {})
+            story = areastory.Story(stock, {"area": 40, **layout}, dict(stock.scripts))
+            story.taken = taken
+            self.assertEqual([story.automatic(name) for name in areastory.TALK_WORDS], list(pairs[0].values()))
+
     def test_the_first_numbers_2217_gave_flags_are_free(self):
         """2.21.7's editor gave a player's maps the numbers from 147: a save read as done what was theirs, on our maps."""
         from dsloader import areastory
@@ -455,6 +507,20 @@ class ShippedMaps(unittest.TestCase):
             path = areanumbers.shipped_file(game)
             if list((areas.LAYOUTS / game).glob("*.json")):
                 self.assertEqual(areanumbers.record(game, folder, other), path.read_text(encoding="utf-8"))
+
+    def test_the_number_of_a_new_part_is_recorded(self):
+        """The command answered with a book no map was built with: a new item had another number in each release (9M1)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(areas.LAYOUTS / "sl", Path(tmp, "sl"))
+            shutil.copy(areanumbers.shipped_file("sl"), tmp)
+            path = Path(tmp, "sl", "far-sands.json")
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            layout.setdefault("items", {})["new-cup"] = {"base": 1033, "name": "New Cup"}
+            layout["triggers"].append({"rect": [3, 5, 1, 1], "actions": [{"give": {"item": "new-cup"}}]})
+            path.write_text(json.dumps(layout), encoding="utf-8")
+            with patch.object(areas, "LAYOUTS", Path(tmp)):
+                made = json.loads(areanumbers.record("sl", SL, WOTR))
+            self.assertIn("new-cup", made[str(layout["area"])][ITEM])
 
     def start(self, dos):
         with patch.object(launch, "DOS_DIR", str(dos)), patch.object(areanumbers, "leave"):
