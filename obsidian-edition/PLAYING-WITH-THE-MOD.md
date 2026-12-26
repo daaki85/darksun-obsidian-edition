@@ -381,7 +381,8 @@ slots](MAGIC.md#spell-slots)).
 - a cloak's, boots' or belt's box shows what it adds to thief skills;
 - a plain weapon of a weaker material shows its to-hit penalty ("Hit -3" wood, "Hit -1" bone, "Hit
   -2" stone and obsidian; not for clubs, staves or the chatkcha, nor metal or a weapon with a plus:
-  [weaker materials](CHARACTERS.md#what-each-class-may-use)), and the Spellarcher's Fine Bow "Hit +1";
+  [weaker materials](CHARACTERS.md#what-each-class-may-use)), and the Spellarcher's Fine Bow "Hit +1"
+  (in Wake of the Ravager only in Dark Sun Recompiled's wide view);
 - a weapon shows its dice against a large target too ([size](PLAYER-GUIDE.md#size)).
 
 ![The Wand of Missiles' item box in the game: 65000 coins, "Wand of Missiles", "Charges: 50"](docs/wand-charges.png)

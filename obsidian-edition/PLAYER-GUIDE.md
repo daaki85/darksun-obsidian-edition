@@ -963,14 +963,14 @@ Loader's Characters tab shows the AC of the last attack and what made it.
 ### Protection
 
 Rings and cloaks of protection give +1 AC and +1 on every
-save (one cloak +2), by AD&D's rules: two rings don't add up (the better counts, the left
+save (one cloak and one ring +2), by AD&D's rules: two rings don't add up (the better counts, the left
 hand's if they're equal); a ring gives no AC with magical armour (its saves
 still count), so with a ring on, leather +1 gives the same AC as plain
 leather (its +1 gained, the ring's 1 lost); a cloak does nothing with magical or metal armour or a shield
 (leather, bone and plain helms are fine), and still adds to a ring. A cloak isn't armour: any class may wear one, druids too.
-**Bracers of Defense** give their AC (8, 6, 5, 4 or 2), and the mod's two
+**Bracers of Defense** give their AC (8, 6, 5, 4 or 2), and the mod's three
 **robes** their plus, only with no armour worn, and a preserver casts in
-either. These are rare finds.
+all of them. These are rare finds.
 
 ### Acid
 
@@ -1009,6 +1009,7 @@ gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken
 | Double spear, trikal | Wake of the Ravager's, for gladiators only: wood, 1d8 and 1d10, two-handed ([above](#lotulis-double-spear-and-trikal)) |
 | Javelin, darts | Wake of the Ravager's, thrown from the missile slot: javelins (obsidian or metal) 1d6, one a round; darts 1d3, two a round; a specialist throws either faster ([rates of fire](WEAPON-SPECS.md)) |
 | Judge's Collar | a broad gold collar, worn on the neck: no magic, but worth 18,000 ceramic pieces |
+| Golem's Heart | the heart of an obsidian golem: no magic of its own, but the right smith makes a weapon of it |
 
 New characters with weapon specialization start with a plain weapon of their
 chosen type, often one of these.
@@ -1067,7 +1068,7 @@ own Polearm +1, which it never placed, can be found now.
 | Ular's Collar | DEX +3 while worn |
 | Bracers of Defense (five pairs: AC 8, sold by Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
-| Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
+| Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at each of spell levels 1 to 3 you can cast |
 | Wyrm Silk Robe | the same, AC 2 better, +1 on every save, Resist Fire, and for a druid one change of [shape](#shapeshift) more a day |
 | Inixhide | leather chest armour +1 |
 | Moonscale Chest, Arms and Legs | bone scale armour +1: the chest 3 points of AC better, the arms and legs 2 each |
@@ -1081,6 +1082,9 @@ own Polearm +1, which it never placed, can be found now.
 | Girdle of Back Defense | a belt: no enemy gets the bonuses for attacking its wearer from behind, and no backstab |
 | Golden Girdle of Urnst | a belt: AC 3 better against long and short swords |
 | Amulet of Magic Resistance | 15% magic resistance, added to any the wearer has |
+| Kalkin's Necklace | 75% magic resistance against charms, holds, fear and other spells on the mind, while worn |
+| Eternal Light Coin (two), Lantern of Continual Light | [a light](ITEMS.md#carried-lights) that never runs out: the coin is worn on the neck, the lantern below the waist |
+| Lantern of Continual Darkness | [magical darkness](#magical-darkness) around its wearer, day and night |
 | Sunking Crown | a crown: Protection from Evil while worn; not armour |
 | Cloak of Displacement | the first attack on its wearer in a fight misses, whatever its roll; then AC 2 better, and +2 on every save |
 | Cloak of Elvenkind, Boots of Elvenkind | help a thief or ranger [hide and move silently](#hiding-in-shadows); thieves and rangers only |

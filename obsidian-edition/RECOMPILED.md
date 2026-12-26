@@ -199,7 +199,7 @@ places to click:
 - **What a magic item does** is listed there too, with the Loader running and from Dark Sun Recompiled 0.3.0: the
   saving throws and ability scores it raises, the spells it casts, how far its light reaches.
 
-![Six item boxes of the wide view in Shattered Lands. Under each item's value and material stands what it does: the Cahulaks cast Cause Light Wounds on a hit, the Ring of Protection +2 adds 2 to AC and saving throws, the Ring of Insight 2 to WIS](docs/wide-item-box.png)
+![Six item boxes of the wide view in Shattered Lands. Under each item's value and material stands what it does: the Cahulaks cast Cause Light Wounds on a hit, the Ring of Protection +1 adds 1 to AC and saving throws, the Veiled Robe +2 gives a wizard more spells a day](docs/wide-item-box.png)
 
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
