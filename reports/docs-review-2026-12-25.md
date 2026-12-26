@@ -173,4 +173,7 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 2. **Tests that would have caught what drifted**: every module has a row in the module map; the script sizes DEVELOPMENT-CONTENT gives are
    those of the built copies; a page's list of contents names all its sections; release-notes/README lists every file beside it.
 3. **Watch two scripts**: 12 bytes are left in the arena's second script and 21 in the Trustee's (146), of the 11,376 a script may have.
-4. **The Journal** heads a talk in one of the game's own areas "Area 1Fh". The world map knows those areas' names.
+4. **The Journal** headed a talk in one of the game's own areas "Area 1Fh". Done on 26 December: it takes the world map's names. One
+   place with people to talk to has none there, the temple beneath Teaquetzl ("Area 2Dh"), which the quests call "The buried temple".
+5. **An autosave's name** has room for 42 letters, so one made in the Tribe's Village ends "The Tribe's Villa". Without the hour, as in the
+   sequel's names, it would fit.

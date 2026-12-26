@@ -182,7 +182,7 @@ back when you load an older one.
   so, if the journal shown is the one it was reading then. Otherwise it can only show the quests
   whose reward the journal itself holds, and says that instead.
 
-An area the Loader has no name for yet is shown by its number ("Area 1Fh"). The game started
+An area with no name of its own is shown by its number ("Area 63h"). The game started
 without the Loader's window (`Play Shattered Lands (no Loader window).bat`) keeps the journal too.
 ([How it works](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).)
 

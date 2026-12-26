@@ -176,8 +176,10 @@ again (`journal.chosen` keeps an answer with its talk). The switch is `journal`
 in `settings.json` (**Keep a journal**, on the tab); the windowless starts keep
 the journal too.
 
-Region names (`journal.region_name`): `journal.REGIONS` has the slave pens and the arena, a map of ours has its
-layout's name (`areaquests.place`), and any other is `Area 1Fh`, its number.
+Region names (`journal.region_name`): `journal.REGIONS` has the slave pens and the arena (all the areas, in the sequel:
+`ravlog.REGIONS`), a map of ours has its layout's name (`areaquests.place`), any other the world map's name of the place it is
+part of (`_map_place`: White Sands for 0Ah), and one with none of these is `Area 63h`, its number. Shattered Lands' autosaves
+take the same names; the sequel's have shorter ones (`ravlog.region_short`).
 
 A message box is a reward (`journal.kind_of_message`) when it says someone
 receives, gains or earns a number of experience (or "exp"): the game's routine
