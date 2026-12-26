@@ -46,7 +46,7 @@ class Game:
     def __init__(self, wake, level=8, kids=()):
         self.wake, self.level, self.kids, self.lay = wake, level, tuple(kids), sh.WAKE if wake else sh.SL
         self.guest, self.ds, self.load_seg = Guest(wake), DS, LOAD
-        self.time, self.fighting, self.outside, self.running = TIME, True, True, []
+        self.time, self.fighting, self.outside, self.running, self.wild = TIME, True, True, [], {}
         mem, lay = self.guest.mem, self.lay
         for n in range(0x40000, 0x90000):  # (anything at all where nothing is said)
             mem[n] = n * 7 & 0xFF
@@ -233,6 +233,48 @@ class ShapeshiftTests(unittest.TestCase):
                 sh.Shape(wake)._undo(gd, HDR, shape.rows(gd, HDR), DRUID)  # (as the helper does)
                 self.assertEqual(shape.update(gd, HDR), [line])
 
+    def test_blows(self):
+        """A Wilderness Avenger's and a Wild Fury's numbers in the beast's own THAC0 and attacks, and gone with it."""
+        for wake in (False, True):
+            for kid, wild, better, damage, more in ((kits.AVENGER, {}, 1, 1, 0), (kits.WILD_FURY, {DRUID: True}, -3, 3, 2),
+                                                    (kits.WILD_FURY, {DRUID: False}, -3, 0, 0), (kits.WILD_FURY, {}, 0, 0, 0)):
+                with self.subTest(wake=wake, kid=kid, wild=wild):
+                    gd, _ = self.start(wake, kids=(kid,))
+                    lay, gd.wild = gd.lay, wild
+                    own = gd.guest.mem[gd.at + lay.thac0]
+                    self.ask()
+                    self.assertEqual(gd.guest.mem[gd.at + lay.thac0], own - better)
+                    natural = struct.unpack_from("9B3b", gd.guest.mem, gd.sheet_at + lay.natural)
+                    self.assertEqual((natural[:3], natural[9:]), ((2 + more, 2, 0), (damage, damage, 0)))
+                    self.ask(back=True)
+                    self.assertEqual(gd.guest.mem[gd.at + lay.thac0], own)
+
+    def test_mastyrial_mends(self):
+        """3 HP each new round in the sequel, whose monsters don't, never past the most; crushing weapons do nothing to it there
+        either. (Shattered Lands' kind does both.)"""
+        for wake in (False, True):
+            gd, shape = self.start(wake, level=13)
+            hp = lambda: struct.unpack_from("<h", gd.guest.mem, gd.at)[0]
+            resist = gd.guest.mem[gd.at + sh.WAKE_RESIST]
+            self.ask()
+            self.assertEqual(hp(), 32)
+            if wake:
+                self.assertEqual(gd.guest.mem[gd.at + sh.WAKE_RESIST], sh.CRUSHING_CLASS)
+            shape.update(gd, HDR)
+            self.assertEqual(hp(), 32)
+            for _ in range(2):
+                gd.time += 60
+                for _ in range(3):
+                    shape.update(gd, HDR)
+            self.assertEqual(hp(), 38 if wake else 32)
+            for now, want in ((59, 60), (60, 60), (0, 0), (-3, -3)):
+                struct.pack_into("<h", gd.guest.mem, gd.at, now)
+                gd.time += 60
+                shape.update(gd, HDR)
+                self.assertEqual(hp(), want if wake else now)
+            self.ask(back=True)
+            self.assertEqual(gd.guest.mem[gd.at + sh.WAKE_RESIST], resist)
+
     def test_lifebinder(self):
         """A Lifebinder heals a tenth more, and each of its beast's hits does 1 less; an attack it hasn't stays none."""
         for wake in (False, True):
@@ -263,7 +305,7 @@ class ShapeshiftTests(unittest.TestCase):
         self.assertEqual((sh.WAKE.ac, sh.WAKE.sheet_ac, sh.WAKE.natural, sh.WAKE.kind), (0x12, 0x21, 0x25, 0x0E))
         self.assertEqual((sh.WAKE.creature_scores, sh.WAKE.scores), (0x19, 0x15))
         self.assertEqual({p.offset for p in ravager.PATCHES if p.name.startswith("shape_")},
-                         {0x5B0AD, 0x70F6A, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7, 0x652A4})
+                         {0x5B0AD, 0x70F6A, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7, 0x652A4, 0x7CF70})
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -315,6 +357,42 @@ class HelperTests(unittest.TestCase):
                 gd, before, after = self.undone(wake, spells)
                 self.assertEqual(gd.guest.read(gd.at + gd.lay.creature_scores, 2), bytes(want))
                 self.assertEqual(after[1], before[1])
+
+    def site(self, wake, name, live, words, nops=0, **regs):
+        """NAME's code as its INT runs it for a party with LIVE changed, WORDS put at (segment, offset): the registers after."""
+        from test_dsclog_drawing import build
+        exe, sym = build(os.path.join(DOS, "dsclog2.asm" if wake else "dsclog.asm"))
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        start = struct.unpack_from("<H", exe, 8)[0] * 16
+        mu.mem_write(self.HELPER * 16, exe[start:start + 0xF000])
+        mu.mem_write(self.HELPER * 16 + sym["shape_live"], struct.pack("<H", live))
+        for (seg, off), value in words.items():
+            mu.mem_write(seg * 16 + off, struct.pack("<H", value))
+        for (label, at), value in ((("pp_arming", 0), nops >> 8),) if name == "pp_click" else ():
+            mu.mem_write(self.HELPER * 16 + sym[label] + at, bytes((value,)))
+        mu.mem_write(LOAD * 16, bytes((0x90, 0x90, 0x90 if nops & 1 else 0x26, 0x90, 0xF4)))
+        mu.mem_write(self.STACK * 16 + 0x800, struct.pack("<3H", 0, LOAD, 0x202))
+        for reg, value in dict(dict(ds=DS, es=0x3000, ss=self.STACK, sp=0x800, bp=0x900, cs=self.HELPER), **regs).items():
+            mu.reg_write(getattr(x86, "UC_X86_REG_" + reg.upper()), value)
+        mu.emu_start(self.HELPER * 16 + sym[name], LOAD * 16, count=500)
+        self.assertEqual(mu.reg_read(x86.UC_X86_REG_SP), 0x806)
+        return {reg: mu.reg_read(getattr(x86, "UC_X86_REG_" + reg.upper())) for reg in ("ax", "bx", "cx", "dx", "bp", "ds", "es", "eflags")}
+
+    def test_detonate_finds_nothing_on_a_beast(self):
+        """Its pack is safe too (#1677)."""
+        for wake in (False, True):
+            for target, want in ((DRUID, 0), (0, 5), (9, 5)):
+                after = self.site(wake, "shape_blast", 1 << DRUID, {(self.STACK, 0x906): target}, ax=5, cx=77, dx=88)
+                self.assertEqual((after["ax"], after["cx"], after["dx"]), (5, want, 0))
+
+    def test_the_button_ends_no_turn(self):
+        """Where letting go of Turn Undead asks whether a fight is on, to end the turn: no for our buttons, which end it themselves."""
+        for wake in (False, True):
+            for arming, fight, zero in ((0, 1, False), (0, 0, True), (6, 1, True), (7, 1, True)):
+                after = self.site(wake, "pp_click", 0, {(0x3000, 0x19): fight}, nops=arming << 8 | 1, ax=5, bx=6, cx=7)
+                self.assertEqual(bool(after["eflags"] & 0x40), zero)
+                self.assertEqual((after["ax"], after["bx"], after["cx"], after["bp"], after["ds"]), (5, 6, 7, 0x900, DS))
 
 
 class IconTests(unittest.TestCase):

@@ -1467,6 +1467,7 @@ class GameData:
         self.rules = RULES_IN_FORCE if rules is None else rules
         self.belt = BELT_IN_FORCE
         self.dance: Dict[int, int] = {}  # each party member's Battle Dancer's dance now (+1, -1: dance.py)
+        self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py)
         self.wild: Dict[int, bool] = {}  # each Wild Fury (or Gerakis) fighting wild this fight: whether its check passed (wild.py)
 
     def _word(self, offset: int) -> int:
@@ -2827,7 +2828,7 @@ class GameData:
                 kit = kits.ghetto_to_hit(kid, None)
                 if kit:
                     parts.append((kits.name(kid), kit))
-            if creature in self.wild:
+            if creature in self.wild and creature not in self.beasts:  # (a druid's beast has it in its THAC0: shapeshift.py)
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(-1, -1, "unarmed", base - sum(n for _, n in parts), parts))

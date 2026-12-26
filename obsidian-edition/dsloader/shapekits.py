@@ -6,15 +6,16 @@ A druid takes a beast's shape in a fight: wyvern at 7th level, mastyrial at 12th
 It keeps its hit points, THAC0 and saves and takes the beast's AC, movement and attacks. The
 Player's Handbook (PDF p. 38) and The Complete Druid's Handbook (book p. 7) have three changes a day
 and the healing. The Shapeshifter is that handbook's (book pp. 37-38), without its permanent beast.
-What the other five kits make of it is the owner's (2026-12-26): here what is Shapeshift's own. A Grove
-Warden's AC, a Wilderness Avenger's +1 and a Wild Fury's fighting are kits.py's, as on the druid itself.
+What the other five kits make of it is the owner's (2026-12-26). A Grove Warden's AC and a Wild Fury's are the
+helpers' own, as on the druid itself; what a kit gives to hit, damage and attacks they give a weapon only, so a beast's
+is here (blows).
 
 KIDS below are a sheet's kits that count, by number (kitpages.kit_ids): none for no kit, the rule
 off, or a druid's kit asleep after a change of class. OUTDOORS is the Military Scout's and Wasteland
 Seer's sky (game.GameData.outdoors: an outdoor map, or open ground in a city).
 """
 
-from typing import Collection, Optional
+from typing import Collection, NamedTuple, Optional
 
 from . import game, kitpages, kits
 
@@ -32,6 +33,26 @@ HEAL_DIE = 6  # (1d6 x 10% of the hit points lost)
 HEAL_STEP, AVENGER_HEAL_STEP = 10, 5
 LIFEBINDER_HEAL_MORE = 1  # (on the die: 20 to 70%)
 LIFEBINDER_DAMAGE = -1  # (each of the beast's hits, which does 1 at least)
+
+
+class Blows(NamedTuple):
+    """What a kit makes of a beast's attacks."""
+    name: str = ""
+    to_hit: int = 0
+    damage: int = 0  # each hit's
+    halves: int = 0  # more attacks of the first kind, in halves a round
+
+
+def blows(kids: Collection[int], wild: Optional[bool] = None) -> Blows:
+    """A Wilderness Avenger's 1 to hit and damage, a Wild Fury's Wild Fighting (WILD whether its check passed, None when it
+    doesn't fight wild), a Lifebinder's 1 less damage."""
+    if kits.AVENGER in kids:
+        return Blows(kits.name(kits.AVENGER), kits.extra(kits.AVENGER), kits.extra(kits.AVENGER))
+    if wild is not None:
+        return Blows("Wild Fighting", kits.WILD_TO_HIT_MOD, *((kits.WILD_DAMAGE, kits.WILD_HALVES) if wild else ()))
+    if kits.LIFEBINDER in kids:
+        return Blows(kits.name(kits.LIFEBINDER), 0, LIFEBINDER_DAMAGE)
+    return Blows()
 
 
 def druid_level(sheet: bytes) -> int:

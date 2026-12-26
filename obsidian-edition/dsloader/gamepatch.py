@@ -307,7 +307,7 @@ TRIP_SITE = NS_IMAGE + 160  # (the party's way to another area: its hours, DSCLO
 LIST_CARD_SITE = NS_IMAGE + 161  # (the ADD list's card of the chosen character, addlist.py: DSCLOG's LIST_CARD)
 DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
-SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
+SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165, NS_IMAGE + 166  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
@@ -879,6 +879,8 @@ PATCHES = (
           bytes.fromhex("c45ef226837f16009c8b46f86bc047c41e611601c3268a47188846fc9d75073c087403")),
     # (SHAPE_KREEN's test of the byte: a druid in a beast's shape bites as the beast, shapeshift.py)
     Patch("kreen_bite_test", 0x7A7A5, bytes.fromhex("837efc08"), _site(SHAPE_KREEN_SITE, 4)),
+    # (SHAPE_BLAST: Detonate finds nothing to break on a druid in a beast's shape, its pack included)
+    Patch("shape_blast", 0x7AB0B, bytes.fromhex("8bc833d2"), _site(SHAPE_BLAST_SITE, 4)),
     # ... a spell's area laid out piece by piece (7586Ah: Grease, Web, the clouds and fogs, Entangle, the walls,
     # Insect Plague, Quicksand and the like) skips a square that bars the way, but meant to let one through
     # when what bars it is a figure: its test asked whether the walk map's figure bit (20h, 1983Bh's answer)
@@ -1173,6 +1175,10 @@ PATCHES = (
     # the Styr's breath (185: the same cone, target choice and save for half) with a green flash (8010), acid's splash
     # (8200) and sound (50h), picture 2Bh, acid (40h) and 2d10; the picture's entry is the fire breath's (28h), keyed
     # to 193, its object the green one.
+    # A druid in a wyvern's shape (shapeshift.WYVERN_KIND): kind 2, which no creature has, with the wyverns' deadly sting (bit 15)
+    # and not what their flying gives them, spells on the ground passing them by (bit 1); its class, all of whose damage counts
+    Patch("wyvern_shape", _kind(2), struct.pack("<I", 0), struct.pack("<I", 1 << 15)),
+    Patch("wyvern_shape_class", KINDS_FILE + 0xA8 + 2, bytes((2,)), bytes((0,))),
     Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
     Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
     Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,
@@ -1504,6 +1510,8 @@ PATCHES = (
     # the pointer for talking, "mov si,[bp+6]" (the thing clicked on)
     Patch("pp_show", 0x89979, bytes.fromhex("833e829b00"), _site(PP_SHOW, 5)),
     Patch("pp_click", 0x8959B, bytes.fromhex("833edc9c00"), _site(PP_CLICK, 5)),
+    # (... and a few instructions on, "cmp word es:[19h],0": in a fight the button ends the turn, Shapeshift's its own way)
+    Patch("pp_turn", 0x895D8, bytes.fromhex("26833e190000"), _site(PP_CLICK, 6)),
     Patch("pp_lit", 0x895F2, bytes.fromhex("a1de9c"), _site(PP_LIT, 3)),
     # ... and its name under the screen ("push ds / push 3262h", "TURN UNDEAD"), as the pointer is
     # on it and on a right click, and the description of its spell on the right click

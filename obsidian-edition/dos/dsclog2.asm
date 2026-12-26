@@ -6957,7 +6957,7 @@ site_table:
         dw shape_put                         ; 136 SITE_SHAPE_PUT (77647h: an item put on the inventory, its owner's life tested)
         dw shape_poison                      ; 137 SITE_SHAPE_POISON (873A7h: the power a natural attack casts on a hit)
         dw shape_kreen                       ; 138 SITE_SHAPE_KREEN (652A4h: whether the one who hit is a thri-kreen)
-        dw site_none                        ; 139 (another's)
+        dw shape_blast                       ; 139 SITE_SHAPE_BLAST (7CF70h: how many things Detonate's target carries)
         dw ns_cmp                           ; 140 SITE_NS_CMP (a spell's compare with a range's end: a new spell a wizard's)
         dw ns_know                          ; 141 SITE_NS_KNOW (62625h: "does member know spell": a new one's sheet bit)
         dw ns_level                         ; 142 SITE_NS_LEVEL (62AD0h: a spell's level: a new one's own)
@@ -31922,7 +31922,10 @@ pp_show:
         cmp cx, 4
         jb .arrow
         jmp .icon
-.fight: call shape_row_shown            ; a druid's Shapeshift, on its own turn
+.fight: call shape_shown          ; (a beast turns no undead)
+        jnc .own
+        mov word [TU_ELEMENT], 0
+.own:   call shape_row_shown            ; a druid's Shapeshift, on its own turn
         jc .icon
         mov al, [es:bx]
         or al, al
@@ -31998,6 +32001,7 @@ pp_show:
         SHARED_pp_mine
 
 pp_click:
+        SHARED_pp_turn PP_FLAGS
         push bx
         push ax
         mov bx, bp                      ; (the handler's frame: its +8 the button)
@@ -32544,6 +32548,14 @@ END_TURN_OFF equ 0x0098
 %macro shape_tail 1
         push word %1
         call tail_call
+%endmacro
+%macro shape_scores_of 0                 ; (8527Bh, 628h's stub)
+        push cx
+        mov ax, 0x475A
+        mov dx, 0x39
+        call pp_aim
+        call far [cs:pp_call]
+        add sp, 2
 %endmacro
 %macro shape_end_effect 0
         mov ax, SHAPE_END_SEG

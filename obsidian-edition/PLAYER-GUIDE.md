@@ -701,6 +701,7 @@ The druid's level picks the beast:
 - **The druid keeps** its own hit points, THAC0 and saving throws.
 - **A beast can't** cast spells, use powers or use items (`BEASTS CAN'T`), and its weapons, armour and
   rings do nothing until it is itself again.
+- **A mastyrial heals 3 hit points every round**, and crushing weapons, such as clubs and maces, do nothing to it.
 - **Its gear is safe.** All of it goes into the shape with the druid, so no acid, Detonate or corroding touch can destroy
   a piece while it is a beast, and a beast's own attacks never break a weapon.
 - **Spells already on the druid carry on**, such as Bless, Haste, Strength and Stoneskin. Armor and Barkskin count if
@@ -718,7 +719,7 @@ the 30 lost (2 left today)`.
 
 *From the books:* the *Player's Handbook* lets a druid of 7th level take an animal's shape three times a day and heals
 1d6 x 10% of its wounds with it; *Earth, Air, Fire, and Water* and the *Dark Sun Rules Book* open it to
-Athas's own beasts. *Without the mod:* druids don't change shape.
+Athas's own beasts. The mastyrial heals and shrugs off crushing weapons in *Terrors Beyond Tyr*. *Without the mod:* druids don't change shape.
 
 ## Psionics
 

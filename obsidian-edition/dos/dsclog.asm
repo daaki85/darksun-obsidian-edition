@@ -16775,6 +16775,7 @@ TRIP_SITE    equ NS_IMAGE + 160  ; 69588h: the party's way to another area, the 
 LIST_CARD_SITE equ NS_IMAGE + 161 ; 53BA3h, 53D33h, 53EBCh, 545D7h: the ADD list, its card (LIST_CARD)
 SHAPE_HIT_SITE equ NS_IMAGE + 162 ; 892F3h, 55BD0h: whether a member was hit this round, so can't cast (SHAPESHIFT)
 SHAPE_ITEM_SITE equ NS_IMAGE + 163 ; 8B689h: an item's own use, its power tested (SHAPESHIFT)
+SHAPE_BLAST_SITE equ NS_IMAGE + 166 ; 7AB0Bh: how many things Detonate's target carries, for one to break (SHAPESHIFT)
 SHAPE_KREEN_SITE equ NS_IMAGE + 165 ; 7A7A5h: whether the one who hit is a thri-kreen, whose bite paralyses (SHAPESHIFT)
 SHAPE_PUT_SITE equ NS_IMAGE + 164 ; 6EF7Eh: an item put somewhere on the inventory, its owner's life tested (SHAPESHIFT)
 DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
@@ -20699,6 +20700,7 @@ site_tab:
         site SHAPE_ITEM_SITE, shape_item
         site SHAPE_PUT_SITE, shape_put
         site SHAPE_KREEN_SITE, shape_kreen
+        site SHAPE_BLAST_SITE, shape_blast
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -21588,7 +21590,10 @@ pp_show:
         cmp cx, 4
         jb .arrow
         jmp .icon
-.fight: call shape_row_shown          ; a druid's Shapeshift, on its own turn
+.fight: call shape_shown        ; (a beast turns no undead)
+        jnc .own
+        mov word [TU_ELEMENT], 0
+.own:   call shape_row_shown          ; a druid's Shapeshift, on its own turn
         jc .icon
         mov al, [es:bx]
         or al, al
@@ -21662,6 +21667,7 @@ pp_show:
         SHARED_pp_mine
 
 pp_click:
+        SHARED_pp_turn FLAGS_MASK
         push bx
         push ax
         mov bx, bp
@@ -22521,6 +22527,11 @@ END_TURN_OFF equ 0x009D
         mov ax, %1
         call tail_call
         pop ax
+%endmacro
+%macro shape_scores_of 0                 ; (7B758h)
+        push cx
+        game_far TH_STUB_5B8 - DGROUP_SEG, 0x7F
+        add sp, 2
 %endmacro
 %macro shape_end_effect 0
         game_far TU_STUB - DGROUP_SEG, 0x4D

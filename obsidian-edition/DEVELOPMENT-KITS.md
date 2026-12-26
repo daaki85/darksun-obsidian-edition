@@ -658,11 +658,26 @@ routine puts that back. The Loader answers `AGAIN`, the helper ends those effect
 
 **What a beast can't do** is stopped where the game asks whether a member was hit this round, or is awake
 (`shape_hit_use`, `shape_hit_bar`, `shape_item`, `shape_put`), with the words `BEASTS CAN'T`. A thri-kreen's paralysing
-bite is left out by `shape_kreen`.
+bite is left out by `shape_kreen`, and Turn Undead by `PP_SHOW`.
 
 **STR and DEX.** The beast's are 12, so they neither help nor hurt. The game works the scores out again from the sheet as
 any effect starts or ends, so the sheet has the 12 too. As the druid turns back its scores are its own sheet's and what the beast has above 12 then
 (`SHAPE_UNDO`), so a spell cast on the beast stays and one that ended meanwhile is gone.
+
+What the druid wears gives STR or DEX to the druid alone: `SHAPE_TICK` has the game work the member's scores out again after each change (`SHAPE_SEEN`).
+
+**The turn.** The game's handler of the Turn Undead button ends the turn itself as a fight is on. `PP_TURN` (895D8h; Wake 97661h) answers that
+none is for a button of ours, so only a change that takes the turn ends it (`TURN_OVER`).
+
+**The gear.** The worn and held lists are empty, so nothing is found there to destroy. The pack's stays, and Detonate looks there too: `SHAPE_BLAST` (7AB0Bh; Wake 7CF70h) has it find nothing.
+
+**The kits.** What a kit adds to hit, damage and attacks the helpers give a weapon only, so the Loader writes it into the beast's THAC0
+and attacks (`shapekits.blows`), and the dice log takes it out again to name it.
+
+**The kinds.** Shattered Lands' monster kinds bring more than poison. The mastyrial's (0Bh) heals 3 HP a round and takes nothing from
+crushing weapons, and the druid has both, as in Terrors Beyond Tyr. Wake's kinds have neither: the Loader heals there (`Shape._mend`), and resistance class 8, which no
+creature has, is made the crushing one (`mastyrial_class`). The wyverns' own (1Ah) lets spells on the ground pass a flier by, so the druid gets kind 2, which
+no creature has, with the sting alone (`wyvern_shape`).
 
 **What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
 (`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.

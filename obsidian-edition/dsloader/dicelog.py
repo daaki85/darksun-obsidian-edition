@@ -1754,6 +1754,9 @@ class DiceLog:
         KIT_TO_HIT, KIT_ATTACK_DAMAGE and KIT_EXTRA: a Ravager's, a Brute's, a Ghetto Fighter's (in
         melee), an Arena Champion's; a Battle Dancer's dance, a Wilderness Avenger's; and Wild Fighting, a Wild Fury's or Gerakis's (WILD_*)."""
         g = self.game
+        if attacker in self._shape.live:  # (a druid's beast: the numbers written with it)
+            blows = self._shape.blows(g, attacker)
+            return blows.name if blows.to_hit or blows.damage else "", blows.to_hit, blows.damage
         names, to_hit, damage = [], 0, 0
         melee = mode is not None and mode <= 1
         kind = specialize.kind_of(item_type) if item_type is not None else None
@@ -2988,6 +2991,8 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
+            elif index in self._shape.live and hp - before == shapeshift.BEASTS[self._shape.live[index]].mends:
+                out.append(f"  {who} regains {hp - before} HP, as a {self._shape.live[index]} does each round, {left}")
             elif spell_on and hp > before and not changed:
                 out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
             elif hp < before:
@@ -3160,8 +3165,8 @@ class DiceLog:
 
     def _weapon_reason(self, index: int) -> Optional[str]:
         """What the creature's defences say about weapons, if anything."""
-        if index < game.PARTY_SIZE:
-            return None
+        if index < game.PARTY_SIZE:  # (a druid's beast)
+            return shapeshift.BEASTS[self._shape.live[index]].proof or None if index in self._shape.live else None
         try:
             d = monsters.creature_defences(self.game, self._kind_tables(), index)
         except (struct.error, IndexError, ValueError):
@@ -4397,6 +4402,10 @@ class DiceLog:
         (and SKILL, weapon specialization's (name, to-hit), which DSCLOG takes off after them)."""
         g = self.game
         base = struct.unpack("b", g.creature(attacker)[game.CREATURE_THAC0:game.CREATURE_THAC0 + 1])[0]  # (signed)
+        beast = kit[0] if attacker in self._shape.live and kit and kit[0][0] == self._shape.blows(g, attacker).name \
+            else None  # (a druid's beast: in its own THAC0 already)
+        if beast:
+            base, kit = base + beast[1], kit[1:]
         after_f1, hit_bonus = e.parent_local(game.SETUP_THAC0_LOCAL), e.parent_local(game.SETUP_BONUS_LOCAL)
         rear, backstab = (None if v is None else v & game.SETUP_FLAG_MASK
                           for v in (e.parent_local(game.SETUP_REAR_LOCAL), e.parent_local(game.SETUP_BACKSTAB_LOCAL)))
@@ -4429,6 +4438,9 @@ class DiceLog:
         situational = base - after_f1 - rear_hit * bool(rear) - 2 * bool(backstab)
         effects = g.effects()
         on = lambda combatant, eid: any(x.owner == combatant and x.id == eid for x in effects)
+        if beast:
+            parts.append(beast)
+            situational -= beast[1]
         for name, value in self._hit_effects(attacker, attacker_combatant, target_combatant, mode, item_type, e):
             parts.append((name, value))
             situational -= value

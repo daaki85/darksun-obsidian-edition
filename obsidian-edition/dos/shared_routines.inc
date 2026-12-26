@@ -3756,6 +3756,36 @@ shape_mark db 'SHAPE'                   ; (the Loader changes nobody without thi
 
 ; The segment's. Arguments: the segment (from DS) and offset of the member on show, the word of whose turn it is, the
 ; offset of a member's "hit this round" and of a sheet's word that is 0 for the dead, and the code testing an item's power.
+; PP_TURN: PP_CLICK's second place, a few instructions on in the same handler: "cmp word es:[19h],0" (6 bytes), whether a fight
+; is on, where letting go of Turn Undead ends the turn. Shapeshift's button ends it itself, and only for a change that takes
+; the turn, so for a button of ours the answer is no. The place is known by the INT's third NOP (the first has two). %1 the flags.
+%macro SHARED_pp_turn 1
+        push bp
+        mov bp, sp                      ; [BP+2] the way back, [BP+6] the INT's flags
+        push ds
+        push bx
+        lds bx, [bp + 2]
+        cmp byte [bx + 2], 0x90
+        pop bx
+        pop ds
+        jne .click
+        push ax
+        cmp byte [cs:pp_arming], 0
+        je .fight
+        xor ax, ax
+        jmp .answer
+.fight: cmp word [es:0x19], 0
+.answer: pushf
+        pop ax
+        and ax, %1
+        and word [bp + 6], ~%1
+        or [bp + 6], ax
+        pop ax
+        pop bp
+        iret
+.click: pop bp
+%endmacro
+
 %macro SHARED_shape_sites 5
 ; SHAPE_ROW_SHOWN: ES:BX the row of the party member on show, if it is its turn; CF set if not. AX lost.
 shape_row_shown:
@@ -3832,6 +3862,19 @@ shape_kreen_of:                         ; combatant AX the one who hit, its race
 .race:  cmp dl, 8
         jmp ns_flags_iret
 
+; SHAPE_BLAST: "mov cx,ax / xor dx,dx" (4 bytes; AX how many things the target [BP+6] carries) as Detonate looks for one
+; to break: a beast's gear went into the shape with it, its pack too, so there is none.
+shape_blast:
+        push ax
+        mov ax, [bp + 6]
+        call shape_is
+        pop ax
+        mov cx, ax
+        mov dx, 0
+        jnc .ret
+        mov cx, dx
+.ret:   iret
+
 ; SHAPE_DISARM: each spell weapon of member [SHAPE_WHO] ended, by the game's own routine, which takes the weapon off the
 ; member's list: a beast's list is empty, and the weapon would stay for good. DS the game's; AX-DX and SI lost.
 shape_disarm:
@@ -3850,7 +3893,9 @@ shape_disarm:
 .ret:   ret
 
 ; SHAPE_OVER: "mov si,270Fh" (3 bytes) as a fight ends, before its effects end, its fallen rise and its experience is given:
-; every druid itself again. SHAPE_TICK: the same from the map's main loop with no fight on, for a game loaded in one.
+; every druid itself again. SHAPE_TICK, from the map's main loop: the same with no fight on, for a game loaded in one; and
+; for each member changed or itself again since the last pass (SHAPE_SEEN), the scores worked out by the game's own routine, as
+; when an effect ends: what it wears gives STR or DEX to the druid and nothing to the beast (SHAPE_SCORES_OF: member CX's).
 ; SHAPE_FALL: from DEAD_LISTED, creature SI. All registers kept.
 shape_over:
         shape_tail shape_all_far
@@ -3858,11 +3903,23 @@ shape_over:
         iret
 shape_tick:
         cmp word [cs:shape_live], 0
-        je .ret
+        je .seen
         call pp_fighting
-        jne .ret
+        jne .seen
         shape_tail shape_all_far
-.ret:   ret
+.seen:  pushad
+.next:  mov ax, [cs:shape_live]
+        xor ax, [cs:shape_seen]
+        jz .done
+        bsf cx, ax
+        btc [cs:shape_seen], cx
+        push es
+        shape_scores_of
+        pop es
+        jmp .next
+.done:  popad
+        ret
+shape_seen dw 0
 shape_fall:
         mov [cs:shape_who], si
         cmp si, 4
