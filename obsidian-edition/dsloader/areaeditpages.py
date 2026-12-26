@@ -119,11 +119,12 @@ def map_page(dialog):
 
     def store():
         *clocks, arrivals, requires = fields
+        before = {data.get(key) for key in CLOCKS}
         for key, field in zip(("sky", *CLOCKS), clocks):
             put(data, key, field.get())
-        for key in CLOCKS:
-            if data.get(key) and data[key] not in data.get("external", []):
-                data.setdefault("external", []).append(data[key])  # (the clock sets it, no script does)
+        now = {data[key]: None for key in CLOCKS if key in data}  # (the clock sets it, no script does)
+        external = [name for name in data.get("external", []) if name in now or name not in before]
+        put(data, "external", [*external, *(name for name in now if name not in external)])
         put(data, "arrivals", squares(arrivals.get()))
         put(data, "requires", [name.strip() for name in requires.get().split(",") if name.strip()])
         missing = set(data.get("requires", [])) - maps.keys()
@@ -134,13 +135,15 @@ def map_page(dialog):
 
     def leave():
         store()
-        if flag.get() in maps.get(owner.get(), {}):
+        if flag.get() not in ("", nothing):  # (whichever map is chosen now)
             raise ValueError("Press Use its flag first, or leave that flag empty.")
     dialog.flush = leave
     bar = dialog.row()
     owner = choice(bar, sorted(name for name, flags in maps.items() if flags), "Choose a map")
     owner.pack(side="left", padx=4)
-    flag = choice(bar, [], "Choose a flag")
+    owner.only_finds = True
+    nothing = "Choose a flag"
+    flag = choice(bar, [], nothing)
     flag.pack(side="left", padx=4)
     owner.bind("<<ComboboxSelected>>", lambda e: flag.configure(
         values=["", *sorted(set(maps[owner.get()]) - set(data.get("flags", {})))]))
@@ -157,7 +160,7 @@ def map_page(dialog):
 
     def remove():
         if box.curselection():
-            store()
+            dialog.kept()
             del shared[list(shared)[box.curselection()[0]]]
             put(data, "shared", shared)
             reload(dialog, lambda: map_page(dialog))
@@ -177,12 +180,12 @@ def record_page(dialog, title, rows, index, page, caption, new):
     bar = dialog.row()
 
     def add():
-        if dialog.flush:
-            dialog.flush()
+        dialog.kept()
         record = new()  # (either refuses first, with the page still there)
         rows().append(record)
         last = len(rows()) - 1
         reload(dialog, lambda: page(dialog, last))
+        dialog.known = None  # (nobody has filled it in yet: read back even if nothing is typed)
     dialog.button(bar, "New", lambda: dialog.attempt(add))
     if not rows():
         return None
