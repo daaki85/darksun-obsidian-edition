@@ -639,7 +639,7 @@ area on the way by the game's own roads, so an area's hours, master script, foes
   its values), and `SAVE_TICK` runs it from the map's loop, where the player could have opened a menu.
 - **The trip** (`Trip.tick`): the next road is asked for once the area is up for `SETTLE` seconds. It ends at a fight, a
   talk or a box, an area it didn't ask for, a road that did nothing for `STUCK` seconds, and random foes within `SEEN`
-  (18) squares, the distance from which the game's own packs hunt the party (`foes_near`). The combat log holds the hours back and gives them in one line.
+  (18) squares, the distance from which the game's own packs hunt the party (`foes_near`): then `QuickSave.notice` puts `WAYLAID` in the game's own banner first. The combat log holds the hours back and gives them in one line.
 - **The screen**: `Choice` in `worldmapscreen.py` is what a click on a place gives, the areas or why not.
 
 Tests: `test_travel.py`. To make a trip with no clicks: `echo "trip White Sands" > $WORK/page` with `playtest/pagedice.py`.
@@ -1899,7 +1899,10 @@ buttons are the game's kind, in the Loader's copy of `RESOURCE.GFF`: placed
 in the window under EXIT, with pictures made from EXIT's, its letters taken
 away and the page's put in with the game's text font
 (`dsloader/savepages.py`; the buttons' own carved letters have no P, G or
-digits).
+digits). LOAD is out of use while the load window's chosen row has no save: set as the window is drawn, and as a
+row is shown as chosen (LOAD_PICK, at 74ED1h, 7E0F8h in the sequel), which a click, Up and Down all come to. The game's
+own Down stopped on an empty first row after the last one, with no row shown as chosen and LOAD still lit, and LOAD then began
+a broken game; it goes on as Up does now, to the last save (`load_down`, 749E0h, 7DB8Ah in the sequel).
 
 The other pages are `SAVB`, `SAVC`, `SAVD` and `SAVQ` (the QUICK page, DSCLOG's fifth letter:
 `PAGES`, `sp_letters`), not `SAVE11` on, so the game's own
@@ -1913,7 +1916,8 @@ over in turn, each with the day and time in its name, so a copy of each would on
 GOG's DOSBox mounts it over the folder), and copies a save whose bytes differ to
 `Named saves/` as `Page P slot NN - NAME.SAV`, the name from the save's
 `STXT 1` (up to its first NUL; characters Windows won't take become `_`). A
-slot's copy under another name is removed. **Put a save in a slot...** copies
+slot's copy under another name is removed, unless it is of another game folder's slot (`copied-from.json`) or later than the slot's save,
+which is kept as `Replaced - ...`. **Put a save in a slot...** copies
 a file with valid party tables back as `SAVE`/`SAVB`/`SAVC`/`SAVD` + the slot, through a temporary file,
 the slot's save first kept as `Replaced - Page P slot NN - NAME.SAV` (which
 `sync` doesn't match, so never removes).
@@ -1966,6 +1970,22 @@ then leaves 3 (saved), 4 (the routine returned 0) or 5 (a fight). The routine wr
 chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing. The Loader
 gives up a request not taken within 6 seconds.
 
+**A banner.** The helpers show words of the Loader's in the box of the game's own SAVING GAME and PLEASE WAIT (its overlay
+entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). `WAY_TEXT`, 32 bytes just before `SAVE_TEXT`, holds them: up to
+29 letters and a 0, then at +30 (`WAY_AREA`) the number of the area they are for (`QuickSave.banner`). The 22 of YOU HAVE BEEN WAYLAID! fit well.
+
+- As a fight starts in that area, `ACID_ROUND`'s first round calls `WAY_ROUND`, so the banner stands before round 1 even when the
+  foes attack at once: the Loader's look at the game would come too late.
+- `SAVE_REQ` 8000h (`REQ_NOTICE`, `QuickSave.notice`) shows them at once. The Loader asks for no save while it is there.
+
+`WAY_SAY` takes the combat log's panel off and draws the view again (`WAY_CLEAR`), has the box drawn, waits 36 changes of the BIOS
+clock (two seconds; counted, as the clock starts over at midnight) with the game standing still, draws the view once more, or the
+fight's first moves would scroll the box about the map, and empties the words, so they come once.
+
+In Shattered Lands `WAY_CLEAR` is called through `seg_near`, whose way back lies after a `retf`. A Dark Sun Recompiled whose lists
+lack those addresses begins the round again and again until the game ends with "Stack overflow!": build it with a finder that reads
+`seg_near` (`seg_near_returns`, tools/helper_symbols.py there).
+
 What the window does besides, and why the direct call needs none of it (Verified:
 [log](../playtest/logs/2026-11-17-quick-save.md)):
 
@@ -1993,9 +2013,9 @@ the arena and after Scar's bout there (the arena's patience running), each loade
 start and played on: the call still stood, the Announcer and the bout began, the arena's next
 bout came.
 
-**Quick load.** The Loader pokes Q into the two file names (as DSCLOG's page buttons do), sets
-the window's chosen row (3BA7h:04E4h) to the newest save of the page, and sets `SAVE_REQ` to 2:
-`SAVE_TICK` calls the overlay entry that opens the LOAD window (428Ah:0020h, what F2 and the
+**Quick load.** The Loader writes the row of the page's newest save into `SAVE_TEXT` and sets `SAVE_REQ` to 2:
+`SAVE_TICK` puts Q into the two file names (as DSCLOG's page buttons do), chooses that row
+(3BA7h:04E4h) and calls the overlay entry that opens the LOAD window (428Ah:0020h, what F2 and the
 menus call). The load itself is the window's (Enter or LOAD). In Shattered Lands DS:0BC9h
 stays 1 under this window (the menu's own LOAD makes it 2), so the combat log stayed over PAGE 3,
 PAGE 4 and QUICK; and the log taken off with the window up has the map drawn over the window with
@@ -2004,9 +2024,10 @@ the wrong tiles. So the Loader has DSCLOG take the log off first (`QuickSave.loa
 puts the log back once DSCLOG has answered. The sequel's word changes under its window, so
 nothing waits there (`Layout.hide_log`). The window never opens on
 the QUICK page by itself: whenever it is shut (the map's loop running, DS:0BC9h 1) and the page's
-letter is Q, the Loader writes back the letter of pages 1 to 4 it saw last (`_page_back`), so a
-save made by hand doesn't land in a slot that is written over in turn. Seen in the game: an F1
-save after an F9 window had gone to `SAVQ01.SAV` before this.
+letter is Q, DSCLOG and DSCLOG2 put back the letter of pages 1 to 4 they saw last, and the row
+chosen on it (`PAGE_KEEP`, `PAGE_BACK`), so a save made by hand doesn't land in a slot that is written over in
+turn, nor on the quick save's row of page 1. Seen in the game: an F1 save after an F9 window had gone to
+`SAVQ01.SAV` before the letter was put back, and to page 1's slot 7 before the row was.
 
 **Autosave.** The Loader asks for one when the region (DS:117Ch) has changed, or a fight has
 ended, and for 4 seconds since the map's loop has run with the game on the map (DS:0BC9h 1) and

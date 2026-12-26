@@ -41,10 +41,13 @@ LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant
 # The thorns the Druid's maze is grown from. They stand close, each over its neighbour.
 THICKETS = tuple(f"{kind}-{n}" for kind, count in (("thicket", 6), ("wide-thicket", 4), ("low-thicket", 3))
                  for n in range(1, count + 1))
+# The hemp of Draj, 8 to 10 feet tall, in the greens and earth of area 38's palette. Each stands over the row behind it.
+# The ash ones are the same clumps after a defiler's spell, of the same size, so one can take the other's place.
+HEMP = tuple(f"hemp{ash}-{n}" for ash in ("", "-ash") for n in range(1, 6))
 # Columns lying where they fell, in the greys of the game's own standing ones, and the fear maze's marks on its walls
 # and floor. New names go on the end of LATER.
 LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum", "carved-eye", "claw-marks", "wall-crack",
-                    "floor-mask", "fallen-column-earth", "fallen-shaft-earth", "fallen-drum-earth")
+                    "floor-mask", "fallen-column-earth", "fallen-shaft-earth", "fallen-drum-earth") + HEMP
 # The same columns for red earth. Their pictures hold the shade they throw, in the paving's colours, so on
 # earth it takes the earth's: {the file's colour: this one's}, on a map from area 6.
 EARTH = {f"fallen-{piece}-earth": f"fallen-{piece}" for piece in ("column", "shaft", "drum")}
@@ -78,12 +81,17 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
 # black (254) and its dark red (80, which only area 42's palette has). Nothing can be set down in the box itself (25h
 # takes the nearest open square), so she is anchored in the middle of the way in under it, square (30, 10).
 BOX = {"papan-box": (10, 95)}
-# The people of Draj in the arena's seats: strips of three tiers above the box, the gallery beside it, the west and east
-# seats and the backs of those in the south. Each goes round four steps (crowd_script). A script brings them in and sends
-# them home (`show` and `hide`), and the game sets a thing down in the middle of a square, so every anchor is one's.
-CROWD = {**{f"crowd-{i}": (64, 40) for i in range(1, 5)}, "crowd-rail-1": (56, 29), "crowd-rail-2": (50, 29),
-         "crowd-west": (26, 104), "crowd-east": (36, 104), "crowd-south-1": (64, 56), "crowd-south-2": (64, 56)}
-CROWD_WAIT = 9  # how long each of the crowd's steps stands
+# The people of Draj in the arena's gallery, on both sides of the box. A script brings them in and sends them home (`show`
+# and `hide`), and the game sets a thing down in the middle of a square, so every anchor is one's.
+CROWD = {"crowd-rail-1": (56, 32), "crowd-rail-2": (50, 32)}
+# Each strip's round (crowd_script): its frames, with how long each stands (96 a second). Frames 0 and 1 are the group at
+# rest, 2 to 4 one of them with an arm up and 5 to 7 another. The two rounds differ in length, so the groups drift apart.
+FIRST_CHEERS = ((2, 7), (3, 9), (4, 9), (3, 9), (4, 9), (3, 9), (4, 9), (2, 7))
+SECOND_CHEERS = ((5, 7), (6, 9), (7, 9), (6, 9), (7, 9), (5, 7))
+CROWD_ROUND = {
+    "crowd-rail-1": ((0, 45), (1, 40), *FIRST_CHEERS, (0, 40), (1, 35), *SECOND_CHEERS),
+    "crowd-rail-2": ((1, 30), *SECOND_CHEERS, (0, 60), (1, 50), *FIRST_CHEERS, (0, 40)),
+}
 ANCHORS = {**PARKED, **BOX, **CROWD}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127
@@ -116,7 +124,7 @@ LOOKS = {
     **dict.fromkeys((9559, 9560, 9561, 9902, 9232), 188), 9948: 282,  # Skeleton, Animal Bones
     **dict.fromkeys((9428, 9552), 52), **dict.fromkeys((9539, 9541, 10432), 148),  # Chest and crate, Cabinet
     9579: 297, 10385: 297, 9943: 179,  # Shelf (two), Junk
-    "strongbox": 52,
+    "strongbox": 52, **dict.fromkeys(("spice-stall", "silk-stall", "relic-stall"), STAND),
 }
 # Of those, what can hold things: an actor's `loot` gives it a chest's record (areastory.container).
 HOLDS = frozenset(("crate", "chest", "strongbox", "jars", "bone-heap", "tomb", 9565, 9579, 10385, 9943, 9948, 9559, 9560,
@@ -143,9 +151,9 @@ def toggle_script(dx, dy):
     return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, dx, dy, 0]) + bytes([1, 0, hold, 0, 0, dx, dy, 0])
 
 
-def crowd_script(name, frames):
-    """SCMD for a strip of the crowd, played round and round from slot 0."""
-    steps = [*((frame, CROWD_WAIT, 0, 0, 0, *CROWD[name], 0) for frame in range(frames)), (0, 0, 1, 0, 0, *CROWD[name], 0)]
+def crowd_script(name):
+    """SCMD for a strip of the crowd, its round (CROWD_ROUND) played again and again from slot 0."""
+    steps = [*((frame, wait, 0, 0, 0, *CROWD[name], 0) for frame, wait in CROWD_ROUND[name]), (0, 0, 1, 0, 0, *CROWD[name], 0)]
     return struct.pack("<36H", *[0] * 36) + b"".join(struct.pack("<BBBbbbbB", *step) for step in steps)
 
 
@@ -309,7 +317,7 @@ def place(chunks, game, name, obj, pic, source=None):
             chunks["SCMD", script] = crossing_script(piece, height, struct.unpack_from("<H", data, 4)[0])
     if piece in CROWD:
         script = pic
-        chunks["SCMD", script] = crowd_script(piece, struct.unpack_from("<H", data, 4)[0])
+        chunks["SCMD", script] = crowd_script(piece)
     dx, dy = ANCHORS.get(piece, (dx, dy))
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
 

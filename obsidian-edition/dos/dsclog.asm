@@ -796,6 +796,10 @@ fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N
                                 ;      festival day of the Merchants' Calendar (festivals.py: CHA_PRICE)
 casts_off  dw own_casts         ; +1904 offset of OWN_CASTS in the tail: the Loader's: the spells of the area
                                 ;      editor's casters, behind CASTS_MARK (OWN SPELLS; areacasts.py)
+shape_live dw 0                 ; +1906 bit N while party member N is a beast (SHAPESHIFT): the Loader sets it once
+                                ;      the member's row is written, the helper clears it as it puts them back
+shape_off  dw shape_rows        ; +1908 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
+shape_saves times 4 db 0        ; +1910 the Loader's: what a foe adds to its save against each member's sting as a beast (SHAPE_SAVE)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -1918,19 +1922,29 @@ sheet_classes:
 ; SAVE_REQ (quicksave.py), once: 1 the game saved by its own routine (the one its SAVE window
 ; calls: an overlay's entry, save(far file, far name); it shows nothing), from the file and the name
 ; the Loader wrote in SAVE_TEXT, but not in a fight (where the game refuses a save); 2 the game's
-; LOAD window opened (the Loader has made its page the quick saves'); any number past the answers
+; LOAD window opened on the QUICK page, the row in SAVE_TEXT's first word chosen; any number past the answers
 ; (3 to 5) that script run from its first byte (travel.py). SAVE_REQ is 0 while the
 ; routine runs (a pass of this loop inside it asks nothing again), then what came of it. AX, BX,
 ; CX, DX, ES changed. The work is SAVE_FAR's, in the tail (TAIL_CALL).
+; Before it, on the map (PAGE_KEEP, the tail's): the save window's page of 1 to 4 and its row noted, or, with the QUICK
+; page left there by F9's window (or by its button), both put back. So F1's window opens where it was: a save by hand
+; went to the quick save's row of page 1 (2026-12-26), and never belongs on QUICK, whose slots are written over in turn.
 SAVE_SEG2  equ 0x4242           ; (DSUN.EXE segments, less the load segment) an overlay's entry:
 SAVE_ENTRY equ 0x0089           ;   save(far file, far name), 0 if it failed
 LOADW_SEG  equ 0x428A           ; the save window's overlay's entry that opens it to load a game
 LOADW_ENTRY equ 0x0020
 SCRIPT_SEG equ 0x043D           ; (resident) the routine that runs a script (selector 10h)
 SCRIPT_ENTRY equ 0x0001
+NOTICE_SEG equ 0x41B4           ; the message boxes' overlay: its entry that puts up a notice, as SAVING GAME
+NOTICE_ENTRY equ 0x0020
+NOTICE_TICKS equ 36             ; (two seconds)
+WAY_SIZE   equ 32               ; (WAY_TEXT: the words and their NUL, then the area a fight has to start in)
+WAY_AREA   equ 30
 SAVE_FILE  equ 64               ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME  equ 48               ; (the game writes 45 bytes of it)
 save_tick:
+        mov ax, page_keep
+        call tail_call
         cmp word [cs:save_req], 0
         je .ret
         mov ax, save_far
@@ -2271,6 +2285,7 @@ KEY_PGUP   equ 0x4900
 KEY_PGDN   equ 0x5100
 ROW_ID     equ 0x80B            ; the rows' buttons: 80Bh on
 LOAD_ID    equ 0x809            ; LOAD (in the save window, SAVE)
+LOAD_SITE  equ NS_IMAGE + 167   ; 74ED1h: a row of the save/load window shown as chosen (LOAD_PICK)
 probe_save_page:
         push bp
         mov bp, sp              ; BP+2 the way back, BP+4 its segment
@@ -2463,7 +2478,7 @@ sp_zero   db 0                  ; 1: a click (the routine to return 0)
 
 ; SAVE_LABEL: (PROBE_WIN; EAX the window drawn, DS the game's) on the save/load window, the
 ; button of the page shown (PAGE 1 to PAGE 4 and QUICK, savepages.py) out of use: so it shows which; and in
-; the load window, LOAD out of use while the row chosen has no save (an empty page's).
+; the load window, LOAD out of use while the row chosen has no save (an empty page's): LOAD_BUTTON's.
 save_label:
         pushad
         push es
@@ -2490,8 +2505,29 @@ save_label:
         inc si
         cmp si, PAGES
         jb .button
+        call load_button
+        mov byte [cs:sl_busy], 0
+.out:   pop es
+        popad
+        ret
+
+; LOAD_PICK (LOAD_SITE, 74ED1h: "mov si,[bp+6]" where the window's routine shows a row as chosen, by a click,
+; Up or Down): LOAD in use or not for that row too. Until 2.22.0 it was set only as the window was drawn, so
+; with the first row empty LOAD stayed out of use on a row with a save.
+load_pick:
+        mov si, [bp + 6]        ; (the game's own: the row, SAVE_CHOSEN already)
+        sti
+        pushad
+        push es
+        call sp_es
+        call load_button
+        pop es
+        popad
+        iret
+
+load_button:                    ; (ES the window's data; changes AX to DX)
         cmp word [es:SAVE_LOADING], 0
-        je .done
+        je .ret
         imul bx, [es:SAVE_CHOSEN], SAVE_SIZE
         xor cx, cx
         cmp byte [es:bx + 2], 0
@@ -2500,10 +2536,7 @@ save_label:
 .load:  push cx
         mov ax, LOAD_ID
         call sp_button_id
-.done:  mov byte [cs:sl_busy], 0
-.out:   pop es
-        popad
-        ret
+.ret:   ret
 
 sl_busy    db 0
 sl_page    db 0
@@ -3436,6 +3469,17 @@ probe_ring_save:
         mov ax, [ss:bx + 0x14]
         call kit_save
         call cloak_save
+        mov ax, [ss:bx + 8]     ; SHAPE_SAVE: the save against the sting of a druid's beast (SHAPE_SAVES), the
+        call shape_is           ;   caster ([BP+8]) a party member changed. No beast casts, but a spell
+        jnc .own                ;   cast before may still be running, so only the stings' own powers
+        cmp word [ss:bx + 0x14], SHAPE_POISON
+        je .sting
+        cmp word [ss:bx + 0x14], SHAPE_VENOM
+        jne .own
+.sting: mov bx, ax
+        movsx ax, byte [cs:bx + shape_saves]
+        add si, ax
+.own:
         pop es
         pop dx
         pop cx
@@ -3444,6 +3488,8 @@ probe_ring_save:
         pop bp
         iret
 
+SHAPE_POISON equ 119            ; (the wyvern's: the priests' Poison; the monsters' kinds, 7A796h)
+SHAPE_VENOM  equ 177            ; (the mastyrial's: 30 damage, 7A786h)
 ring_plus:                      ; DS = the game's, AX = the things table's segment, DI = a
         mov [cs:r_things], ax   ; creature's thing: SI += the pluses of the rings it wears
         call prot_scan          ; (AD&D's: the better ring only, whatever the armour;
@@ -4534,216 +4580,22 @@ kit_light:
         ret
 light_kits db KIT_ASSASSIN, KIT_SHINOBI, KIT_SHADOWBLADE, KIT_POISONER, 0
 
-; KF_CAHULAKS: ZF set if item type DX is the cahulaks (bone, metal or obsidian:
-; game.CAHULAKS_TYPES). All registers kept.
-kf_cahulaks:
-        cmp dx, TH_CAHULAKS
-        je .ret
-        cmp dx, 115 + 31        ; (METAL_CAHULAKS)
-        je .ret
-        cmp dx, 115 + 32        ; (OBSIDIAN_CAHULAKS)
-.ret:   ret
-
 kit_forbids_one:                ; (AL the kit, KIT_WHERE its class's place)
-        push ax
-        push bx
-        push cx
-        push si
-        push es
-        mov cl, al              ; CL the kit, CH 1 for a half-giant with RULE_HALF_GIANT
-        xor ch, ch
-        cmp byte [es:bx + 0x18], HALF_GIANT
-        jne .type
-        test word [cs:rules], RULE_HALF_GIANT
-        jz .type
-        cmp dx, TH_CAHULAKS
-        je .type                ; (a blade in each hand: both hands, a half-giant's too)
-        cmp dx, 115 + 31        ; (the metal ones: METAL_CAHULAKS)
-        je .type
-        cmp dx, 115 + 32        ; (the obsidian ones: OBSIDIAN_CAHULAKS)
-        je .type
-        inc ch
-.type:  call kit_class_of_sheet     ; (the class's sphere, a Seeker's ranger's or a Grove Warden's
-        dec al                          ;   druid's: its class less 1, mod 4)
-        and al, 3
-        mov [cs:kf_sphere], al
-        mov byte [cs:kf_chosen], 0      ; (a weapon of a kind it specialized in: the kit keeps
-        cmp byte [cs:kf_spec], 0        ; it from none, but for the off hand's rules)
-        jne .forbids
-        call specs_awake                ; (its weapon specs counting: their class or kit awake)
-        jc .forbids
-        cmp dx, KIND_TYPES
-        jae .forbids
-        push si
-        mov si, dx
-        mov al, [cs:si + kind_of_type]
-        pop si
-        or al, al
-        jz .forbids
+        call tail_go
+        dw kit_forbids_one_far
+        ret
+kit_class_far:                  ; (KIT_FORBIDS_ONE_FAR's ways back here: SEG_NEAR)
+        call kit_class_of_sheet
+        retf
+specs_awake_far:
+        call specs_awake
+        retf
+spec_find_far:
         call spec_find
-        jne .forbids
-.chosen:
-        mov byte [cs:kf_chosen], 1
-.forbids:
-        les bx, [ITEM_TYPES]
-        imul ax, dx, 0x14
-        add bx, ax
-        mov al, [es:bx]         ; AL the flags, AH the kind flags
-        mov ah, [es:bx + 0x0F]
-        cmp byte [cs:kf_off_hand], 0    ; the off hand: nothing for a Battle Mage, no weapon for a Healer
-        je .ravager
-        cmp cl, KIT_BATTLE_MAGE
-        je .no
-        cmp cl, KIT_HEALER
-        jne .ravager
-        test al, KT_MELEE | KT_MISSILE | KT_THROWN
-        jnz .no
-.ravager:
-        cmp byte [cs:kf_chosen], 0
-        jne .ok
-        cmp cl, KIT_SHADOWBLADE ; a Shadowblade, Ghetto Fighter or Rescuer: no shield
-        je .unshielded
-        cmp cl, KIT_RESCUER
-        je .unshielded
-        cmp cl, KIT_GHETTO
-        jne .ravager_kit
-.unshielded:
-        test al, KT_SHIELD
-        jnz .no
-        jmp .ok
-.ravager_kit:
-        cmp cl, KIT_RAVAGER     ; a Ravager: no shield, no missile or thrown weapon, light armour only
-        jne .twin
-        test al, KT_SHIELD
-        jnz .no
-        test al, KT_MISSILE | KT_THROWN
-        jnz .no
-        jmp .light
-.twin:  cmp cl, KIT_TWIN_BLADE
-        jne .brute
-        test al, KT_SHIELD
-        jnz .no
-        test al, KT_MELEE | KT_MISSILE
-        jz .ok
-        call kf_cahulaks        ; (the cahulaks: a blade in each hand, a Twin-blade's own)
-        je .ok
-        test ah, KT_TWO_HANDED
-        jz .ok
-        or ch, ch
-        jnz .ok
-        jmp .no
-.brute: cmp cl, KIT_BRUTE
-        jne .stalker
-        test al, KT_SHIELD
-        jz .melee
-        or ch, ch
-        jnz .ok
-        jmp .no
-.melee: test al, KT_MELEE
-        jz .missile
-        call kf_cahulaks        ; (the cahulaks: two weapons, not one two-handed one)
-        je .no
-        test ah, KT_TWO_HANDED
-        jz .no
-        jmp .ok
-.missile:
-        test al, KT_MISSILE
-        jz .ok
-        cmp byte [cs:kf_spec], 0
-        jne .no
-        jmp .ok
-.stalker:
-        cmp cl, KIT_STALKER
-        jne .warden
-.light: test ah, KT_ARMOUR
-        jz .ok
-        test al, KT_SHIELD
-        jnz .ok
-        mov al, [es:bx + 8]     ; (the material: leather, or none)
-        and al, 0x4F
-        cmp al, LEATHER
-        je .ok
-        cmp al, 0x40
-        je .ok
-        jmp .no
-.warden:
-        cmp cl, KIT_GROVE_WARDEN        ; a Grove Warden: its druid sphere's weapons, as a cleric's
-        je .sphere
-.lifebinder:
-        cmp cl, KIT_SEEKER      ; a Seeker: its ranger sphere's weapons (SPHERE_ALLOWS), the bow too
-        jne .blunt
-.sphere:
-        test al, KT_MELEE | KT_MISSILE
-        jz .ok
-        cmp dx, KIND_TYPES
-        jae .ok
-        mov si, dx
-        mov ah, [cs:si + kind_of_type]
-        sub ah, 1
-        jc .ok                  ; (no kind: as the game has it)
-        mov [cs:cu_kind], ah
-        mov [cs:cu_flags], al
-        mov al, [es:bx + 8]     ; (the material, as CLASS_FORBIDS keeps it)
-        mov ah, al
-        and al, 0x0F
-        jnz .mat
-        test ah, 0x40
-        jz .mat
-        mov al, NO_MATERIAL
-.mat:   mov [cs:cu_mat], al
-        mov al, [cs:kf_sphere]
+        retf
+sphere_allows_far:
         call sphere_allows
-        jc .no
-        jmp .ok
-.blunt: mov si, kit_blunt
-        cmp cl, KIT_LIFEBINDER
-        je .kind
-        mov si, kit_dancer      ; a Battle Dancer: no shield, the long sword and the bow only
-        cmp cl, KIT_BATTLE_DANCER
-        jne .shinobi
-        test al, KT_SHIELD
-        jnz .no
-        jmp .kind
-.shinobi:
-        cmp cl, KIT_SHINOBI
-        jne .ok
-        test al, KT_SHIELD      ; a Shinobi: no shield, light armour, its own weapons
-        jnz .no
-        test ah, KT_ARMOUR
-        jz .weapon
-        mov al, [es:bx + 8]
-        and al, 0x4F
-        cmp al, LEATHER
-        je .ok
-        cmp al, 0x40
-        je .ok
-        jmp .no
-.weapon:
-        mov si, kit_shinobi
-.kind:  cmp dx, KIND_TYPES      ; a weapon's kind in the mask at CS:SI (no kind: as the game has it)
-        jae .ok
-        push si
-        mov si, dx
-        movzx ax, byte [cs:si + kind_of_type]
-        pop si
-        dec ax
-        js .ok
-        bt word [cs:si], ax
-        jc .ok
-.no:    pop es
-        pop si
-        pop cx
-        pop bx
-        pop ax
-        stc
-        ret
-.ok:    pop es
-        pop si
-        pop cx
-        pop bx
-        pop ax
-        clc
-        ret
+        retf
 ; KIT_ALLOWS: carry set if the kit of the character whose sheet is at ES:BX lets it use item type
 ; DX whatever its classes' lists and restrictions (kits.allows): a Battle Mage the weapons of its
 ; chosen weapon spec (SPEC_SLOTS' first) and light armour (leather, or of no
@@ -5582,7 +5434,7 @@ KIT_HEALER   equ 6
 KIT_CRUSADER equ 7
 KIT_GROVE_WARDEN equ 9
 KIT_LIFEBINDER equ 10
-KIT_WANDERER equ 11
+KIT_SHAPESHIFTER equ 11         ; (the Wanderer's number till 2.21: a Wanderer in an older save is a Shapeshifter)
 KIT_MYRMIDON equ 13
 KIT_SENTINEL equ 14
 KIT_RAVAGER  equ 15
@@ -6863,7 +6715,7 @@ cr_is:
 
 ; KIT_AC: AX (the AC the game's AC routine has for its creature, whose thing is its [BP+6]) with
 ; the creature's kit's (kits.ac): a Ravager's base AC by its level (RAVAGER_AC) where it is better
-; than its sheet's (+27h), its armour improving it as before; a Wanderer's 1 worse; a Sentinel's 2
+; than its sheet's (+27h), its armour improving it as before; a Sentinel's 2
 ; better with a shield in a hand, an Arena Champion's 1; a Grove Warden's 1 better for every 3 druid levels. DS the game's;
 ; a Wild Fury fighting wild (KIT_WILD's bit N, whatever its check) 3 worse, no worse than 10.
 ; others kept.
@@ -6894,19 +6746,14 @@ kit_ac:
 .sheet: call creature_sheet     ; (each of its kits' awake: a human may have two or three)
         call kit_is_b           ; (a Battle Dancer's dance: 1 better, or 1 worse, KIT_DANCE)
         db KIT_BATTLE_DANCER
-        jne .wanderer
+        jne .ravager
         cmp ax, 3
-        ja .wanderer
+        ja .ravager
         push si
         mov si, ax
         movsx si, byte [cs:si + kit_dance]
         sub cx, si
         pop si
-.wanderer:
-        call kit_is_b
-        db KIT_WANDERER
-        jne .ravager
-        inc cx
 .ravager:
         call kit_is_b
         db KIT_RAVAGER
@@ -7400,6 +7247,11 @@ probe_slots:
         call robe_plus
         cmp ax, 2
         jb .out
+        imul bx, [cs:ws_item], 0x15     ; (not a robe with a power of its own, the Wyrm Silk Robe)
+        les ax, [ITEMS]
+        add bx, ax
+        cmp byte [es:bx + ITEM_POWER_AT], 0
+        jne .out
         inc cx
 .out:   mov ax, cx
         pop es
@@ -10198,11 +10050,10 @@ probe_ranger_cast:
 
 ; KIT_SAVE: SI (a saving throw's modifiers) with the kit's of the one saving (thing DI) against
 ; spell AX: a Sentinel's -1 against a wizard's or priest's spell (0-137, not a psionic power or a
-; monster's), a Myrmidon's -4 against a charm (KIT_CHARMS), a Wanderer's +3 against fire and cold
+; monster's), a Myrmidon's -4 against a charm (KIT_CHARMS)
 ; (kits.save). DS the game's; others kept.
 KIT_SPELL_LAST equ 137
-KIT_SPELLS equ 256              ; (the spell records: DS - SPELLS_FROM_DS, +40h, 20h each)
-SPELLS_FROM_DS equ 0x4356 - 0x3CB4
+SPELLS_FROM_DS equ 0x4356 - 0x3CB4 ; (the spell records: DS less this, +40h, 20h each)
 kit_save:
         push ax
         push bx
@@ -10235,32 +10086,16 @@ kit_save:
 .myrmidon:
         call cr_is
         db KIT_MYRMIDON
-        jne .wanderer
+        jne .out
         mov bx, kit_charms
 .charm: cmp [cs:bx], cx
         je .charmed
         add bx, 2
         cmp bx, kit_charms_end
         jb .charm
-        jmp .wanderer
+        jmp .out
 .charmed:
         sub si, 4
-.wanderer:
-        call cr_is
-        db KIT_WANDERER    ; +3 against a fire or cold spell (its record's +1Ah: 2 fire, 4 cold),
-        jne .out                ;   as the game's Resist Fire and Resist Cold
-        cmp cx, KIT_SPELLS
-        jae .out
-        push ds
-        mov ax, ds
-        sub ax, SPELLS_FROM_DS
-        mov ds, ax
-        mov bx, cx
-        shl bx, 5
-        test byte [bx + 0x40 + 0x1A], 0x06
-        pop ds
-        jz .out
-        add si, 3
 .out:   pop es
         pop cx
         pop bx
@@ -12597,24 +12432,6 @@ det_item:
         mov cx, ITEM_DETONATE
         jmp item_record
 
-; WANDER_DMG: "test [bp+0Ch],di" (7B56Fh; 3 bytes: the INT and the site's number) in the routine
-; giving the share of a spell's damage a creature takes (7B492h; [BP-4] the creature, [BP+0Ch] the
-; spell's kinds, DI the kinds its effects guard it from: Resist Fire 2, Resist Cold 4, Protection
-; from Lightning 80h; a spell all of those kinds does half): a Wanderer is guarded from fire and
-; cold, as by Resist Fire and Resist Cold (kits.halves). The test made, its flags returned.
-wander_dmg:
-        pushad
-        push es
-        mov di, sp
-        mov ax, [bp - 4]
-        call cr_is
-        db KIT_WANDERER
-        jne .test
-        or word [ss:di + NS_DI], 6
-.test:  mov ax, [ss:di + NS_DI]
-        test [bp + 0x0C], ax
-        jmp ns_flags_iret
-
 ; AV_GRANT: "test es:[bx+19Dh],edx" (5E499h; 6 bytes: the INT, the site's number and 3 NOPs) in
 ; the routine giving a priest the spells of its spheres (5E401h: [BP+6] the character, SI the spell,
 ; EDX its priest classes' mask; a spell meeting it learnt; no caller found, guarded as PROBE_EL_GRANT
@@ -13860,6 +13677,8 @@ acid_round:
         mov bx, sp                      ; (BX+34: the INT's way back, its IP then CS)
         cmp word [0x55A], 0
         je .marks
+        mov ax, way_round               ; (a trip's foes: their banner)
+        call tail_call
         inc word [cs:initiative_fight]
         mov word [cs:initiative_round], 0
         mov word [cs:pc_used], 0        ; (a fight's first round: no gythka wounds, PIERCE_HIT)
@@ -17004,6 +16823,11 @@ DEAD_LEAVE_SITE equ NS_IMAGE + 157 ; 587A1h: the dead taken off the map (DEAD_HE
 ATTACK_OVER_SITE equ NS_IMAGE + 158 ; 57CD6h and 3 more: an attack command over (DEAD_HELD)
 TRIP_SITE    equ NS_IMAGE + 160  ; 69588h: the party's way to another area, the region set (TRIP_FAR)
 LIST_CARD_SITE equ NS_IMAGE + 161 ; 53BA3h, 53D33h, 53EBCh, 545D7h: the ADD list, its card (LIST_CARD)
+SHAPE_HIT_SITE equ NS_IMAGE + 162 ; 892F3h, 55BD0h: whether a member was hit this round, so can't cast (SHAPESHIFT)
+SHAPE_ITEM_SITE equ NS_IMAGE + 163 ; 8B689h: an item's own use, its power tested (SHAPESHIFT)
+SHAPE_BLAST_SITE equ NS_IMAGE + 166 ; 7AB0Bh: how many things Detonate's target carries, for one to break (SHAPESHIFT)
+SHAPE_KREEN_SITE equ NS_IMAGE + 165 ; 7A7A5h: whether the one who hit is a thri-kreen, whose bite paralyses (SHAPESHIFT)
+SHAPE_PUT_SITE equ NS_IMAGE + 164 ; 6EF7Eh: an item put somewhere on the inventory, its owner's life tested (SHAPESHIFT)
 DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
 CAST_LIST_SITE equ NS_IMAGE + 156 ; six places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
 CT_ROWS      equ 32             ; (... OWN_CASTS' rows, each its number, CT_MOST spells, their weights and kinds)
@@ -17544,13 +17368,15 @@ held_damage:                        ; (normal damage: the game's doubling gone w
 ; spent (+181h 63h at 58C45h, "cmp ax,[bp-8] / jl" at 58C38h), which ends the turn (5844Eh): so a
 ; party member whose quiver ran dry lost the turn with shots still due, as did a shot tried with an
 ; empty quiver, and could ready no more arrows for them. (The game's bug.)
-; AMMO_CAP: "mov [bp-8],dx" (5899Ah; 3 bytes), the cut: the round's attacks before it kept
-; (AMMO_REAL), then cut as before, so no shot is made without an arrow.
+; AMMO_CAP: "mov [bp-8],dx" (5899Ah; 3 bytes), the cut: to the shots made this round ([BP-0Ah]) and the
+; arrows left, where the game's took the arrows alone, though its loop counts on from the shots made: with
+; one of two made and an arrow left it shot no more (#1686). The round's attacks before it are kept (AMMO_REAL);
+; with arrows for all of them there is no cut.
 ; AMMO_TURN: "cmp ax,[bp-8]" (58C38h; 3 bytes), the attacks made against the round's: for a party
 ; member (the attacker, [BP+0Eh], 0-3) whose shot was cut, against the round's attacks before the
 ; cut, so the turn stays its own (to ready arrows, or end it) while attacks are left; the others,
-; and every attack not cut, against [BP-8] as the game has it. So too a member under Computer Control
-; with no shot left: the computer never ends a turn that stays its own, it shoots again, for ever. The
+; and every attack not cut, against [BP-8] as the game has it. So too a member under Computer Control:
+; the computer never ends a turn that stays its own, it takes the bow again, for ever. The
 ; flags its JL takes go into the INT's frame. With attacks left so (the shots cut, the round not spent), the member is AMMO_OUT.
 ; AMMO_OKAY: "cmp byte es:[bx+1Ch],1" (5843Fh, 584A4h, 5850Eh; 5 bytes each), the attack command's
 ; (58019h) tests of its target still Okay after the attacks (its jumps NEW_AS_OKAY's jbe/ja): Okay,
@@ -17561,9 +17387,14 @@ held_damage:                        ; (normal damage: the game's doubling gone w
 AMMO_FLAGS equ 0x08D5               ; (CF, PF, AF, ZF, SF, OF: a compare's)
 ammo_cap:
         push ax
+        push dx                     ; (the arrows left: the game asks for none, next)
+        add dx, [bp - 0x0A]
         mov ax, [bp - 8]
+        cmp dx, ax
+        jge .out
         mov [cs:ammo_real], ax
         mov [bp - 8], dx
+.out:   pop dx
         pop ax
         iret
 ammo_turn:
@@ -17591,10 +17422,8 @@ ammo_turn:
         je .plain
         cmp word [bp + 0x0E], 3
         ja .plain
-        cmp word [bp - 8], 0
-        jne .cmp                    ; (a party member: the round's attacks before the cut)
-        push es                     ; (no shot left at all, and the computer plays the member: the
-        push bx                     ;   game's way, which ends the turn. It shot for ever)
+        push es                     ; (the computer plays the member: the game's way, which ends the
+        push bx                     ;   turn. Told to go on, it chose the empty bow again, for ever)
         imul bx, [bp + 0x0E], CREATURE_SIZE
         add bx, [CREATURES]
         mov es, [CREATURES + 2]
@@ -18028,6 +17857,8 @@ aoo_bare:
         push word [cs:r_things]
         call combatant_creature
         jc .armed
+        call shape_is
+        jc .armed                       ; (a changed druid: the beast's own weapons)
         mov dx, ax
         call creature_sheet
         cmp byte [es:bx + 0x21], 0
@@ -19949,8 +19780,9 @@ others_on dw 0                  ; 1 once it has opened one of the other regions'
 ; 2026-11-16, up to 2.17 each entry's own 16 bytes). An entry is as long as its name (2026-11-28,
 ; up to then 15 bytes each: 43 bytes of upper memory).
 %macro COPY 2
-        times -(%strlen(%1) > OBJ_NAME_LEN) db 0
-        db %strlen(%1), %1
+        %strlen %%len %1                ; (not %strlen(): NASM 2.15 has the directive alone, Recompiled issue 405)
+        times -(%%len > OBJ_NAME_LEN) db 0
+        db %%len, %1
         dw %2
 %endmacro
 copy_path db 'D:\'
@@ -20171,19 +20003,8 @@ probe_grace_ability:
 ; has them now (see NEW SPELLS), and flight 15 Fogbolt's grey bolt once the game has the objects'
 ; copy open (FLIGHTS). DS the game's; all registers kept.
 ns_state     db 0xFF            ; RULE_NEW_SPELLS and NS_OBJECTS as last set up (0FFh: not yet)
-ns_levels    db 2, 1, 1, 1, 1, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 ; each one's spell level ...
-ns_templates db STRENGTH_SPELL, ENLARGE_SPELL, CHARM_SPELL, MIRROR_SPELL, CHARM_SPELL, STRENGTH_SPELL
-             db CURE_CRITICAL, CAUSE_CRITICAL, PRIEST_WALL_FIRE, PRIEST_WALL_FIRE, HOLD_PERSON
-             db FLAME_STRIKE, SLAY_LIVING, CURE_CRITICAL, STINKING_CLOUD, CURE_CRITICAL
-                                ; ... the spell whose record it takes ...
-ns_effects   db GRACE_EFFECT, CLAW_EFFECT, FOG_EFFECT, MIRROR_EFFECT, AFRAID_EFFECT, FRIENDS_EFFECT
-             times NS_COUNT - PRIEST6 db 0
-                                ; ... its effect ...
-ns_effect_how db 2, 1, 1, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; ... put in the record and named by the helper (1), put in
-                                ;   the record, the game's own (3), the template's (0), or by the
-                                ;   handler (PROBE_GRACE_EFFECT) and named by the helper (2) ...
-ns_landing   db 96, 77, FOG_HIT_SOUND, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; ... the sound as it lands (+16h): Haste's, Shocking
-                                ;   Grasp's, Fog Cloud's (0: the template's) ...
+ns_levels    db 2, 1, 1, 1, 1, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 ; each one's spell level (its template, its
+                                ;   effect and its sound: NS_TEMPLATES on, the tail's) ...
 ns_known_at  db NS_SHEET, NS_SHEET, NS_SHEET, NS_SHEET, NS_SHEET, KIT_BYTE ; ... and the sheet's
 ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80 ;   byte and bit that say a member knows it
                                 ;   (KIT_BYTE's 0FFh, KIT_OPEN, none: NS_BIT_AT); a priest
@@ -20228,175 +20049,15 @@ ns_setup:
         je .state
         or al, NS_MOVED
 .state: cmp al, [cs:ns_state]
-        jne .do
-        pop ax
+        je .kept
+        mov [cs:ns_state], al
+        call tail_go
+        dw ns_setup_far
+.kept:  pop ax
         ret
-.do:    mov [cs:ns_state], al
-        pusha
-        push es
-        cld
-        mov dl, al              ; (DL not 0 while the rule is on)
-        and dl, RULE_NEW_SPELLS
-        xor si, si              ; (SI each new spell, 0 to NS_COUNT - 1)
-.spell: cmp si, REFLECT_SPELL - NS_FIRST
-        jb .row
-        cmp byte [cs:seg_moved], 0
-        je .next                ; (no room for its record: SEG_MOVE)
-.row:   mov ax, ds              ; its row: the level and a wizard's mask (spell 0's), or nothing
-        add ax, SPELL_LEVELS_SEG
-        mov es, ax
-        imul di, si, 7
-        add di, SPELL_LEVELS + NS_FIRST * 7
-        push di
-        xor ax, ax
-        mov cx, 7
-        rep stosb
-        pop di
-        or dl, dl
-        jz .record
-        mov al, [cs:si + ns_levels]
-        mov [es:di], al
-        mov eax, [es:SPELL_LEVELS + 1]
-        cmp si, PRIEST6
-        jb .mask
-        push bx                 ; (a priest spell: its sphere's)
-        mov bx, si
-        shl bx, 2
-        mov eax, [cs:bx + P6_MASKS - 4 * PRIEST6]
-        pop bx
-.mask:  mov [es:di + 1], eax
-.record:
-        mov ax, ds              ; its record: its template's, changed, or nothing
-        sub ax, SPELLS_FROM_DS
-        mov es, ax
-        imul di, si, 0x20
-        add di, SPELL_RECS + NS_FIRST * 0x20
-        push di
-        xor ax, ax
-        mov cx, 0x10
-        rep stosw
-        pop di
-        or dl, dl
-        jz .effect
-        movzx bx, byte [cs:si + ns_templates]
-        shl bx, 5
-        add bx, SPELL_RECS
-        push di
-        mov cx, 0x10
-.copy:  mov ax, [es:bx]
-        stosw
-        add bx, 2
-        loop .copy
-        pop di
-        mov al, [cs:si + ns_landing]
-        or al, al
-        jz .own_landing
-        mov [es:di + 0x16], al
-.own_landing:
-        test byte [cs:si + ns_effect_how], 1
-        jz .patches             ; (Cat's Grace, Friends: Strength's, the effect PROBE_GRACE_EFFECT's)
-        mov al, [cs:si + ns_effects]
-        mov [es:di + 0x19], al
-.patches:
-        push fs
-        mov fs, [cs:tail_seg]   ; (NS_PATCHES: the tail's)
-        mov bx, ns_patches      ; (and NS_PATCHES' changes for it)
-.patch: movzx ax, byte [fs:bx]
-        cmp al, 0xFF
-        je .flight
-        cmp ax, si
-        jne .skip
-        movzx cx, byte [fs:bx + 1]
-        push di
-        add di, cx
-        mov ax, [fs:bx + 3]
-        cmp byte [fs:bx + 2], 1
-        jne .word
-        mov [es:di], al
-        jmp .put
-.word:  mov [es:di], ax
-.put:   pop di
-.skip:  add bx, 5
-        jmp .patch
-.flight:
-        pop fs
-        cmp si, FOG_SPELL - NS_FIRST
-        jne .effect
-        test byte [cs:ns_state], NS_OBJECTS
-        jz .effect
-        mov byte [es:di + 0x10], FOG_FLIGHT ; (Fogbolt's grey bolt flies, where the copy has it)
-.effect:
-        mov al, [cs:si + ns_effect_how]
-        or al, al
-        jz .next                ; (the game's effect: its name and icon its own)
-        cmp al, 3
-        je .next
-        mov ax, ds              ; its effect: the name and icon, or none
-        sub ax, EFFECT_TABLE_FROM_DS
-        mov es, ax
-        movzx di, byte [cs:si + ns_effects]
-        dec di
-        imul di, di, 6
-        mov word [es:di], EFFECT_NO_NAME
-        mov [es:di + 2], ds
-        mov word [es:di + 4], 0
-        or dl, dl
-        jz .next
-        mov bx, si
-        shl bx, 1
-        mov ax, [cs:bx + ns_name_at]
-        mov [es:di], ax
-        mov [es:di + 2], cs
-        lea ax, [si + NS_ICON + NS_FIRST]
-        mov [es:di + 4], ax
-.next:  inc si
-        cmp si, NS_COUNT
-        jb .spell
-        mov ax, ds              ; Reflected Image's entry (NS_ENTRY), or nothing
-        sub ax, EFFECT_TABLE_FROM_DS
-        mov es, ax
-        xor ax, ax
-        mov [es:REFLECT_ENTRY], ax
-        mov [es:REFLECT_ENTRY + 2], ax
-        mov [es:REFLECT_ENTRY + 4], ax
-        or dl, dl
-        jz .flights
-        test byte [cs:ns_state], NS_MOVED
-        jz .flights
+ns_reflect_far:                 ; (NS_SETUP_FAR's way back here: SEG_NEAR)
         call ns_reflect_entry
-.flights:
-        mov ax, ds              ; flight 15: Fogbolt's grey bolt, as fast as Magic Missile's; else the game's
-        sub ax, SPELLS_FROM_DS
-        mov es, ax
-        mov word [es:FLIGHTS + FOG_FLIGHT * 3], FLIGHT15_OBJECT
-        mov byte [es:FLIGHTS + FOG_FLIGHT * 3 + 2], FLIGHT15_BYTE
-        or dl, dl
-        jz .areas
-        test byte [cs:ns_state], NS_OBJECTS
-        jz .areas
-        mov word [es:FLIGHTS + FOG_FLIGHT * 3], FOG_BOLT
-        mov al, [es:FLIGHTS + MISSILE_FLIGHT * 3 + 2]
-        mov [es:FLIGHTS + FOG_FLIGHT * 3 + 2], al
-.areas: mov ax, [cs:area_seg]   ; Blade Barrier's and Wall of Thorns' pictures: the copy's
-        or ax, ax               ;   blades and thorns, else the fire walls'
-        jz .done
-        mov es, ax
-        mov ax, FIRE_WALL_OBJECT
-        mov bx, ax
-        mov cx, SAND_STORM_OBJECT
-        test byte [cs:ns_state], NS_OBJECTS
-        jz .walls
-        mov ax, BLADE_OBJECT
-        mov bx, THORNS_OBJECT
-        mov cx, WHIRL_OBJECT
-.walls: mov [es:AREA_BLADE + 3], ax
-        mov [es:AREA_THORNS + 3], bx
-        mov [es:AREA_WHIRL + 3], cx
-        or byte [es:AREA_WHIRL + AREA_DOES], AREA_SIGHT ; (Whirlwind's dust: no shots through it)
-.done:  pop es
-        popa
-        pop ax
-        ret
+        retf
 
 ; NS_NEW: CF set if spell AX is a new one and the rule is on, AX then its place (0 to NS_COUNT - 1);
 ; else AX kept. Those from REFLECT_SPELL on only once their records have room (SEG_MOVED). Others
@@ -20818,7 +20479,7 @@ SHOP_LOOP equ NS_IMAGE + 22      ; 7DE11h: a shop's own event loop, its test (..
 DET_ITEM  equ NS_IMAGE + 23      ; 7AB95h: Detonate's blast on an item, the number its d20 must be under
 AV_GRANT  equ NS_IMAGE + 53     ; 5E499h: a priest given its spells, one's mask tested (AV_GRANT)
 AREA_DMG  equ NS_IMAGE + 54     ; 754ECh: a spell's damage to the creatures it reaches, rolled (AREA_DMG)
-WANDER_DMG equ NS_IMAGE + 24     ; 7B56Fh: a spell's damage, the kinds a creature is protected from
+SHAPE_OVER_SITE equ NS_IMAGE + 24 ; 572ADh: a fight over, before its effects end and its experience (SHAPESHIFT)
 REQ_SITE  equ NS_IMAGE + 25      ; 7FF42h: a script's REQUEST, its number read
 AIM_SITE  equ NS_IMAGE + 26      ; 8455Bh: a spell cast with a click, the aim check's answer
 AMULET_SITE equ NS_IMAGE + 27    ; 7A4FDh: a creature's magic resistance against a spell
@@ -20953,7 +20614,7 @@ site_tab:
         site SHOP_SHINE, shop_shine
         site SHOP_LOOP, shop_loop
         site DET_ITEM, det_item
-        site WANDER_DMG, wander_dmg
+        site SHAPE_OVER_SITE, shape_over
         site REQ_SITE, req_site
         site AIM_SITE, aim_site
         site AMULET_SITE, amulet_mr
@@ -21091,6 +20752,12 @@ site_tab:
         site DEAD_LISTED_SITE, dead_listed
         site TRIP_SITE, trip_site
         site LIST_CARD_SITE, list_card
+        site SHAPE_HIT_SITE, shape_hit
+        site SHAPE_ITEM_SITE, shape_item
+        site SHAPE_PUT_SITE, shape_put
+        site SHAPE_KREEN_SITE, shape_kreen
+        site SHAPE_BLAST_SITE, shape_blast
+        site LOAD_SITE, load_pick
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -21251,7 +20918,9 @@ ns_name:
         popad
         iret
 
-; NS_CLAW: "or dx,dx / jne 7B755h" (7B70Ah; 4 bytes: the site's number and a NOP after the INT) in
+; NS_CLAW: (a changed druid's first attack, SHAPESHIFT: the claws' as above, and the game goes on to Body Weaponry's
+; and Animal Affinity's only where the beast's own is worse than their 2d4 and 1d10.)
+; "or dx,dx / jne 7B755h" (7B70Ah; 4 bytes: the site's number and a NOP after the INT) in
 ; the routine giving natural attack DX of thing SI (7B66Ch; its dice's number to the far word at
 ; [BP+0Eh], their sides to [BP+12h], its bonus to [BP+16h], all set by now), where the game goes on
 ; to its effects only for the first (Body Weaponry's 2d4, Animal Affinity's 1d10). With Erdlu
@@ -21270,15 +20939,7 @@ ns_claw:
         mov cl, CLAW_EFFECT
         call ns_has
         jne .on
-        les bx, [bp + 0x0E]     ; (its average, twice over: dice x (sides + 1) + 2 x bonus)
-        mov ax, [es:bx]
-        les bx, [bp + 0x12]
-        mov cx, [es:bx]
-        inc cx
-        imul ax, cx
-        les bx, [bp + 0x16]
-        add ax, [es:bx]
-        add ax, [es:bx]
+        call .twice
         cmp ax, 9               ; (1d6+1's: 4.5)
         jge .on
         mov word [es:bx], 1
@@ -21287,11 +20948,27 @@ ns_claw:
         les bx, [bp + 0x12]
         mov word [es:bx], 6
 .on:    cmp word [ss:di + NS_DX], 0
-        je .out
-        add word [ss:di + 34], NS_CLAW_PAST
+        jne .past
+        mov ax, si
+        call shape_is
+        jnc .out
+        call .twice
+        cmp ax, 10              ; (2d4's: 5)
+        jb .out
+.past:  add word [ss:di + 34], NS_CLAW_PAST
 .out:   pop es
         popad
         iret
+.twice: les bx, [bp + 0x0E]     ; (AX the attack's average, twice over: dice x (sides + 1) + 2 x bonus; ES:BX the
+        mov ax, [es:bx]         ;   bonus; CX lost)
+        les bx, [bp + 0x12]
+        mov cx, [es:bx]
+        inc cx
+        imul ax, cx
+        les bx, [bp + 0x16]
+        add ax, [es:bx]
+        add ax, [es:bx]
+        ret
 
 ; NS_IMAGE: "cmp ax,4Bh" (7A5CDh; 3 bytes) where a spell of thing DI lands on thing SI with Mirror
 ; Images (25) on it: a spell for one creature (not an area's, a cone's or a wall's: 618:20h's 8 or
@@ -21935,10 +21612,10 @@ pp_show:
         push es
         mov byte [cs:pp_shown], 0
         mov dword [cs:pp_extra], 0
+        call pp_fighting
+        jne .fight
         test byte [cs:pick_on], PICK_BUTTON
         jz .icon
-        call pp_fighting
-        jne .icon
         mov di, -1              ; (DI: where the next goes: -1 Turn Undead's place while no
         cmp word [TU_ELEMENT], 0 ;   priest's element has it, then the slots beside it)
         je .kinds
@@ -21969,6 +21646,20 @@ pp_show:
 .anext: inc cx
         cmp cx, 4
         jb .arrow
+        jmp .icon
+.fight: call shape_shown        ; (a beast turns no undead)
+        jnc .own
+        mov word [TU_ELEMENT], 0
+.own:   call shape_row_shown          ; a druid's Shapeshift, on its own turn
+        jc .icon
+        mov al, [es:bx]
+        or al, al
+        jz .icon
+        mov di, -1
+        cmp word [TU_ELEMENT], 0
+        je .shape
+        xor di, di
+.shape: call pp_put
 .icon:  mov ax, [TU_ICON]       ; the icon to be shown: the element's, or as it is
         mov bx, [TU_ELEMENT]
         cmp bx, PP_ELEMENT
@@ -22033,6 +21724,7 @@ pp_show:
         SHARED_pp_mine
 
 pp_click:
+        SHARED_pp_turn FLAGS_MASK
         push bx
         push ax
         mov bx, bp
@@ -22634,6 +22326,18 @@ pp_text:
         mov word [bp + 8], pp_name
         sub al, PP_ARROWS
         jb .cs
+        cmp al, SHAPE_BUTTON - PP_ARROWS
+        jb .arrow
+        push es
+        push bx
+        call shape_row_shown          ; (Shapeshift's: the Loader's words, with the changes left)
+        inc bx
+        mov [bp + 8], bx
+        mov [bp + 10], es
+        pop bx
+        pop es
+        jmp .out
+.arrow:
         push bx
         movzx bx, al
         shl bx, 1
@@ -22818,9 +22522,14 @@ arrows_ask:
         cmp di, 4
         jae .done
         movzx ax, byte [cs:arrows_which]
-        mov [cs:use_who], ax
-        mov word [cs:use_taken], 0
         or di, ARROWS_BY
+        sub ax, SHAPE_BUTTON - PP_ARROWS
+        jae .beast              ; (USE_WHO 0 to change, 1 to change back)
+        add ax, SHAPE_BUTTON - PP_ARROWS
+        jmp .which
+.beast: xor di, ARROWS_BY ^ SHAPE_BY
+.which: mov [cs:use_who], ax
+        mov word [cs:use_taken], 0
         mov [cs:use_item], di
         mov byte [cs:pick_text], 0
         inc word [cs:use_seq]
@@ -22845,12 +22554,73 @@ arrows_ask:
 .ready: pop es
         cmp byte [cs:pick_text], 0
         jne .say
+        cmp word [cs:use_taken], SHAPE_AGAIN
+        je .turn
         mov ax, 0xFFFF          ; (made: nothing to say, and the spell's cast sound, PICK_SOUND,
         xchg ax, [cs:pick_sound] ;  now: the map's main loop, SOUND_REQ's, waits for the screen)
-        jmp play_sound
+        call play_sound
+        jmp .turn
 .say:   mov word [cs:show_text], pick_text
         call show_window
+.turn:  cmp word [cs:use_taken], SHAPE_AGAIN
+        jne .over
+        mov ax, [cs:use_item]
+        xor ax, SHAPE_BY
+        mov [cs:shape_who], ax
+        call shape_disarm
+        jmp arrows_ask
+.over:  mov di, [cs:use_item]
+        sub di, SHAPE_BY
+        cmp di, 4               ; (not the arrows')
+        jae .done
+        call shape_play
+        cmp word [cs:use_taken], SHAPE_TURN
+        jne .done
+        push word 0             ; (the turn over, as the END MOVE menu's END TURN has it: 1DC3Bh)
+        push word [0x4979]
+        game_far END_TURN_SEG - DGROUP_SEG, END_TURN_OFF
+        add sp, 4
 .done:  ret
+END_TURN_SEG equ 0x41BE
+END_TURN_OFF equ 0x009D
+%macro shape_frame 0                     ; (8256Bh)
+        game_far 0x42F2 - DGROUP_SEG, 0x34
+%endmacro
+        SHARED_shape_play 0x6694, 32, 0x0F, 0x18
+
+%macro shape_tail 1                     ; (TAIL_CALL's: AX kept)
+        push ax
+        mov ax, %1
+        call tail_call
+        pop ax
+%endmacro
+%macro shape_scores_of 0                 ; (7B758h)
+        push cx
+        game_far TH_STUB_5B8 - DGROUP_SEG, 0x7F
+        add sp, 2
+%endmacro
+%macro shape_end_effect 0
+        game_far TU_STUB - DGROUP_SEG, 0x4D
+%endmacro
+shape_blades db 70, 71, 72, 0           ; (effects: Flame Blade, Spiritual Hammer, Shillelagh)
+        SHARED_shape_sites USE_WHO_SEG, 0x25B, 0x4979, 0xAF, 0x10
+shape_kreen:                            ; "cmp byte [bp-4],8" (4 bytes; DI the one who hit)
+        pushad
+        push es
+        mov dl, [bp - 4]
+        mov ax, di
+        mov di, sp
+        jmp shape_kreen_of
+shape_item:                             ; "cbw / or ax,ax" (3 bytes)
+        cbw
+        pushad
+        push es
+        mov di, sp
+        mov bx, ax
+        call shape_shown
+        jc shape_none
+        or bx, bx
+        jmp ns_flags_iret
 
 ; ARROW_KNOWS: CF set if party member AX (0-3) is a Spellarcher who knows the touch spell of
 ; ARROW_SPELLS' CLth (the game's known table); never the first, Burning Hands (a cone, not a touch:
@@ -23414,7 +23184,7 @@ ns_hit:
 ; weapon. Its talons, Body Weaponry's arm (effect 62, the first set: the broadsword its description
 ; names), Animal Affinity's claws (effect 61, the first set), and a thri-kreen of the party's claws
 ; and bite, cut: a natural attack of any of them is
-; slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside). Then that compare.
+; slashing, not crushing (monsters' own as the game has them, but Body Weaponry's and any on a druid's beast). Then that compare.
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
 PARTY_COUNT  equ 4             ; (game.PARTY_SIZE)
@@ -23449,9 +23219,14 @@ ns_fist:
         mov cl, AFFINITY_EFFECT
         call ns_has
         je .claws
-.kreen: cmp si, PARTY_COUNT     ; (the party's combatants are their creatures)
-        jae .test
+.kreen: mov ax, [bp + 8]                ; (a druid's beast, struck or striking: a mastyrial is safe from crushing
+        call shape_is                   ;   weapons alone, and claws, bites and stings cut: SHAPESHIFT)
+        jc .claws
         mov ax, si
+        call shape_is
+        jc .claws
+        cmp si, PARTY_COUNT             ; (the party's combatants are their creatures)
+        jae .test
         call creature_sheet
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
         jne .test
@@ -25313,6 +25088,7 @@ probe_scroll:
         call whirl_tick
         popf
         call sound_tick
+        call shape_tick                 ; (before SAVE_TICK: no save holds a beast)
         call save_tick
         call stink_sides                ; (the rule switched since: the staff sling's dice)
         call target_click
@@ -26258,6 +26034,13 @@ panel_tick:
         mov [cs:panel_ly], ax
         call panel_draw_pointer
         ret
+; WAY_CLEAR: the view drawn again without the panel (until PANEL_TICK's next pass) for the banner, which it would
+; cover, and without the banner after (WAY_SAY, the tail's).
+way_clear:
+        mov byte [cs:va_done], 0
+        mov byte [cs:panel_shown], 0
+        call view_again
+        retf
 PANEL_TICKS equ 1               ; (BIOS ticks, 18.2 a second, between puts with nothing new)
 
 ; The game's moves of the view (the sequel's PROBE_CENTRE and PROBE_FOLLOW): its drawing of a moved
@@ -28870,6 +28653,7 @@ section tail follows=image vstart=0 align=16
 tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
+way_text   times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 ; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1888):
 sell_box:
@@ -28879,6 +28663,17 @@ sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer 
 sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
 sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
+        SHARED_shape_tail 0x323E, 0x0442, 0x181E, 0x6694 + 0x15, 32, 0x6450, 0x6694
+shape_rows times 4 * SHAPE_ROW db 0
+shape_all_far:                          ; (SHAPE_TAIL's entries)
+        call shape_all
+        retf
+shape_undo_far:
+        call shape_undo_who
+        retf
+shape_words_far:
+        call shape_words_set
+        retf
 casts_mark db 'CASTS'                   ; (the Loader writes OWN_CASTS only behind this mark, as NIGHT_ON's)
 own_casts  times CT_ROWS * CT_ROW db 0  ; (the Loader's, +1904: OWN SPELLS)
            db 'LIGHT'                   ; (right before NIGHT_MARK, or the Loader lights no lamp: NightTint._night_on)
@@ -28952,7 +28747,7 @@ ef_kinds:
 .k19    db '  TRIKAL', 0
 .k20    db '  JAVELIN', 0
 .k21    db '  DARTS', 0
-; NS_PATCHES (read through TAIL_SEG by NS_SETUP): the records' changes from their templates': the new spell (0 to NS_COUNT - 1), the
+; NS_PATCHES (NS_SETUP_FAR's): the records' changes from their templates': the new spell (0 to NS_COUNT - 1), the
 ; place, 1 (a byte) or 2 (a word), the value; 0FFh ends them.
 %macro NS_PATCH 4
         db %1 - NS_FIRST, %2, %3
@@ -29054,6 +28849,37 @@ dex_table:
         db 27, 30, 17, 30, 22
         align 16, db 0
 ; the tail's code (TAIL_CALL)
+; SEG_NEAR X_FAR: a routine of the segment's run from the tail's code (GS the segment) by its far entry there,
+; "X_FAR: call X / retf", with every register and flag as the caller has them, and back as the routine leaves them.
+%macro seg_near 1
+        push cs
+        push word %%back
+        push gs
+        push word %1
+        retf
+%%back:
+%endmacro
+page_keep:
+        cmp word [SCREEN_IS], 1
+        jne .ret
+        mov ax, ds
+        add ax, SAVE_SEG
+        mov es, ax              ; (the window's data)
+        mov bx, [es:SAVE_CHOSEN]
+        mov al, [NAME_FIND]
+        cmp al, 'Q'
+        je .back
+        mov [cs:pg_kept], al
+        mov [cs:pg_row], bx
+.ret:   retf
+.back:  mov al, [cs:pg_kept]
+        mov [NAME_FIND], al
+        mov [NAME_SAVE], al
+        mov bx, [cs:pg_row]
+        mov [es:SAVE_CHOSEN], bx
+        retf
+pg_row  dw 0
+pg_kept db 'E'
 ; SAVE_FAR: SAVE_TICK's work (from TAIL_CALL: GS DSCLOG's segment, DS the game's). GS is kept on the
 ; stack over the game's routines (the game, and DSCLOG's handlers under it, may change it).
 save_far:
@@ -29067,6 +28893,14 @@ save_far:
         mov word [gs:save_req], 0
         push gs                 ; (MOV and PUSH keep the flags)
         jb .save
+        mov ax, ds              ; (page and row only now: a window opened since F9 has its own)
+        add ax, SAVE_SEG
+        mov es, ax
+        mov ax, [cs:save_text]
+        mov [es:SAVE_CHOSEN], ax
+        mov al, 'Q'
+        mov [NAME_FIND], al
+        mov [NAME_SAVE], al
         mov bx, LOADW_ENTRY
         mov ax, LOADW_SEG - DGROUP_SEG
         call .entry
@@ -29098,6 +28932,7 @@ save_far:
         mov word [gs:save_req], 0
         push gs
         inc ax
+        js .notice
         push 1                  ; run(script, place, 1), as the patch "fire_ring" has it
         push 0
         push ax
@@ -29107,11 +28942,67 @@ save_far:
         call far [gs:sp_call]
         add sp, 6
         jmp .done
+.notice:                        ; 8000h: WAY_TEXT's words
+        call way_say
+        jmp .done
 .entry: mov [gs:sp_call], bx    ; SP_CALL: the game's routine at AX (from its DS):BX
         mov bx, ds
         add ax, bx
         mov [gs:sp_call + 2], ax
         ret
+
+; WAY_SAY: WAY_TEXT, if the Loader has written one, in the game's own banner, as SAVING GAME, held there two
+; seconds, the game standing still; then the text is gone, so it is said once (travel.py: foes on the way of a trip
+; by the world map). GS DSCLOG's segment, DS the game's; AX, BX, CX, DX, ES and GS changed.
+way_say:
+        cmp byte [cs:way_text], 0
+        je .ret
+        push gs
+        seg_near way_clear              ; (no log's panel over it)
+        pop gs
+        push gs                         ; (the game's routines may change it)
+        push cs
+        push word way_text
+        mov bx, NOTICE_ENTRY
+        mov ax, NOTICE_SEG - DGROUP_SEG
+        call save_far.entry
+        call far [gs:sp_call]
+        add sp, 4
+        xor ax, ax
+        mov es, ax
+        mov cx, NOTICE_TICKS            ; (the ticks counted, not subtracted: the clock starts over at midnight)
+        mov bx, [es:0x46C]
+.hold:  mov ax, [es:0x46C]
+        cmp ax, bx
+        je .hold
+        mov bx, ax
+        loop .hold
+        pop gs
+        seg_near way_clear              ; (no banner left for the fight to scroll about)
+        mov byte [cs:way_text], 0
+.ret:   ret
+
+; WAY_ROUND: WAY_SAY as a fight starts in the area the words are for, before its first round (ACID_ROUND's, from TAIL_CALL: a pack can start it
+; sooner than the Loader looks): SS:BX+34 the INT's way back, in a frame the overlay manager can fix up, as in
+; BURN_PASS (the banner's overlay may load over the caller's code). BX kept.
+way_round:
+        push bx
+        push word [ss:bx + 36]
+        push word [ss:bx + 34]
+        push bp
+        mov bp, sp
+        mov ax, [REGION_AT]
+        cmp ax, [cs:way_text + WAY_AREA]
+        jne .not
+        call way_say
+.not:
+        pop bp
+        pop ax
+        pop cx
+        pop bx
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], cx
+        retf
 
 ; The inventory's full-length picture. Its key in RESOURCE.GFF matches
 ; inventoryart.py: 6000h + figure * 256 + one bit per class group.
@@ -29573,12 +29464,8 @@ tint_far:
 .light: pushad
         mov si, sq_dots
         mov cx, SQ_DOTS
-        push cs                         ; (RING_POINTS, in DSCLOG's segment: RING_POINTS_FAR)
-        push word .back
-        push gs
-        push word ring_points_far
-        retf
-.back:  popad
+        seg_near ring_points_far        ; (RING_POINTS, in DSCLOG's segment)
+        popad
 .next:  add si, 16
         or edx, edx
         jnz .col
@@ -31925,6 +31812,391 @@ sp_now_t:
 .found: mov al, bl
         pop bx
         ret
+kit_forbids_one_far:              ; (KIT_FORBIDS_ONE, through TAIL_GO: AL the kit, KIT_WHERE its class's place)
+        push ax
+        push bx
+        push cx
+        push si
+        push es
+        mov cl, al              ; CL the kit, CH 1 for a half-giant with RULE_HALF_GIANT
+        xor ch, ch
+        cmp byte [es:bx + 0x18], HALF_GIANT
+        jne .type
+        test word [gs:rules], RULE_HALF_GIANT
+        jz .type
+        cmp dx, TH_CAHULAKS
+        je .type                ; (a blade in each hand: both hands, a half-giant's too)
+        cmp dx, 115 + 31        ; (the metal ones: METAL_CAHULAKS)
+        je .type
+        cmp dx, 115 + 32        ; (the obsidian ones: OBSIDIAN_CAHULAKS)
+        je .type
+        inc ch
+.type:  seg_near kit_class_far     ; (the class's sphere, a Seeker's ranger's or a Grove Warden's
+        dec al                          ;   druid's: its class less 1, mod 4)
+        and al, 3
+        mov [gs:kf_sphere], al
+        mov byte [gs:kf_chosen], 0      ; (a weapon of a kind it specialized in: the kit keeps
+        cmp byte [gs:kf_spec], 0        ; it from none, but for the off hand's rules)
+        jne .forbids
+        seg_near specs_awake_far        ; (its weapon specs counting: their class or kit awake)
+        jc .forbids
+        cmp dx, KIND_TYPES
+        jae .forbids
+        push si
+        mov si, dx
+        mov al, [gs:si + kind_of_type]
+        pop si
+        or al, al
+        jz .forbids
+        seg_near spec_find_far
+        jne .forbids
+.chosen:
+        mov byte [gs:kf_chosen], 1
+.forbids:
+        les bx, [ITEM_TYPES]
+        imul ax, dx, 0x14
+        add bx, ax
+        mov al, [es:bx]         ; AL the flags, AH the kind flags
+        mov ah, [es:bx + 0x0F]
+        cmp byte [gs:kf_off_hand], 0    ; the off hand: nothing for a Battle Mage, no weapon for a Healer
+        je .ravager
+        cmp cl, KIT_BATTLE_MAGE
+        je .no
+        cmp cl, KIT_HEALER
+        jne .ravager
+        test al, KT_MELEE | KT_MISSILE | KT_THROWN
+        jnz .no
+.ravager:
+        cmp byte [gs:kf_chosen], 0
+        jne .ok
+        cmp cl, KIT_SHADOWBLADE ; a Shadowblade, Ghetto Fighter or Rescuer: no shield
+        je .unshielded
+        cmp cl, KIT_RESCUER
+        je .unshielded
+        cmp cl, KIT_GHETTO
+        jne .ravager_kit
+.unshielded:
+        test al, KT_SHIELD
+        jnz .no
+        jmp .ok
+.ravager_kit:
+        cmp cl, KIT_RAVAGER     ; a Ravager: no shield, no missile or thrown weapon, light armour only
+        jne .twin
+        test al, KT_SHIELD
+        jnz .no
+        test al, KT_MISSILE | KT_THROWN
+        jnz .no
+        jmp .light
+.twin:  cmp cl, KIT_TWIN_BLADE
+        jne .brute
+        test al, KT_SHIELD
+        jnz .no
+        test al, KT_MELEE | KT_MISSILE
+        jz .ok
+        call kf_cahulaks        ; (the cahulaks: a blade in each hand, a Twin-blade's own)
+        je .ok
+        test ah, KT_TWO_HANDED
+        jz .ok
+        or ch, ch
+        jnz .ok
+        jmp .no
+.brute: cmp cl, KIT_BRUTE
+        jne .stalker
+        test al, KT_SHIELD
+        jz .melee
+        or ch, ch
+        jnz .ok
+        jmp .no
+.melee: test al, KT_MELEE
+        jz .missile
+        call kf_cahulaks        ; (the cahulaks: two weapons, not one two-handed one)
+        je .no
+        test ah, KT_TWO_HANDED
+        jz .no
+        jmp .ok
+.missile:
+        test al, KT_MISSILE
+        jz .ok
+        cmp byte [gs:kf_spec], 0
+        jne .no
+        jmp .ok
+.stalker:
+        cmp cl, KIT_STALKER
+        jne .warden
+.light: test ah, KT_ARMOUR
+        jz .ok
+        test al, KT_SHIELD
+        jnz .ok
+        mov al, [es:bx + 8]     ; (the material: leather, or none)
+        and al, 0x4F
+        cmp al, LEATHER
+        je .ok
+        cmp al, 0x40
+        je .ok
+        jmp .no
+.warden:
+        cmp cl, KIT_GROVE_WARDEN        ; a Grove Warden: its druid sphere's weapons, as a cleric's
+        je .sphere
+.lifebinder:
+        cmp cl, KIT_SEEKER      ; a Seeker: its ranger sphere's weapons (SPHERE_ALLOWS), the bow too
+        jne .blunt
+.sphere:
+        test al, KT_MELEE | KT_MISSILE
+        jz .ok
+        cmp dx, KIND_TYPES
+        jae .ok
+        mov si, dx
+        mov ah, [gs:si + kind_of_type]
+        sub ah, 1
+        jc .ok                  ; (no kind: as the game has it)
+        mov [gs:cu_kind], ah
+        mov [gs:cu_flags], al
+        mov al, [es:bx + 8]     ; (the material, as CLASS_FORBIDS keeps it)
+        mov ah, al
+        and al, 0x0F
+        jnz .mat
+        test ah, 0x40
+        jz .mat
+        mov al, NO_MATERIAL
+.mat:   mov [gs:cu_mat], al
+        mov al, [gs:kf_sphere]
+        seg_near sphere_allows_far
+        jc .no
+        jmp .ok
+.blunt: mov si, kit_blunt
+        cmp cl, KIT_LIFEBINDER
+        je .kind
+        mov si, kit_dancer      ; a Battle Dancer: no shield, the long sword and the bow only
+        cmp cl, KIT_BATTLE_DANCER
+        jne .shinobi
+        test al, KT_SHIELD
+        jnz .no
+        jmp .kind
+.shinobi:
+        cmp cl, KIT_SHINOBI
+        jne .ok
+        test al, KT_SHIELD      ; a Shinobi: no shield, light armour, its own weapons
+        jnz .no
+        test ah, KT_ARMOUR
+        jz .weapon
+        mov al, [es:bx + 8]
+        and al, 0x4F
+        cmp al, LEATHER
+        je .ok
+        cmp al, 0x40
+        je .ok
+        jmp .no
+.weapon:
+        mov si, kit_shinobi
+.kind:  cmp dx, KIND_TYPES      ; a weapon's kind in the mask at GS:SI (no kind: as the game has it)
+        jae .ok
+        push si
+        mov si, dx
+        movzx ax, byte [gs:si + kind_of_type]
+        pop si
+        dec ax
+        js .ok
+        bt word [gs:si], ax
+        jc .ok
+.no:    pop es
+        pop si
+        pop cx
+        pop bx
+        pop ax
+        stc
+        retf
+.ok:    pop es
+        pop si
+        pop cx
+        pop bx
+        pop ax
+        clc
+        retf
+; KF_CAHULAKS: ZF set if item type DX is the cahulaks (bone, metal or obsidian:
+; game.CAHULAKS_TYPES). All registers kept.
+kf_cahulaks:
+        cmp dx, TH_CAHULAKS
+        je .ret
+        cmp dx, 115 + 31        ; (METAL_CAHULAKS)
+        je .ret
+        cmp dx, 115 + 32        ; (OBSIDIAN_CAHULAKS)
+.ret:   ret
+; NS_SETUP_FAR: NS_SETUP's work once the rule has changed (through TAIL_GO; AL the state as it is now, NS_STATE).
+; Its tables are here with it but the new spells' levels, names and spheres, which others read (the segment's).
+ns_templates db STRENGTH_SPELL, ENLARGE_SPELL, CHARM_SPELL, MIRROR_SPELL, CHARM_SPELL, STRENGTH_SPELL
+             db CURE_CRITICAL, CAUSE_CRITICAL, PRIEST_WALL_FIRE, PRIEST_WALL_FIRE, HOLD_PERSON
+             db FLAME_STRIKE, SLAY_LIVING, CURE_CRITICAL, STINKING_CLOUD, CURE_CRITICAL
+                                ; (each new spell's: the spell whose record it takes ...
+ns_effects   db GRACE_EFFECT, CLAW_EFFECT, FOG_EFFECT, MIRROR_EFFECT, AFRAID_EFFECT, FRIENDS_EFFECT
+             times NS_COUNT - PRIEST6 db 0
+                                ; ... its effect ...
+ns_effect_how db 2, 1, 1, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; ... put in the record and named by the helper (1), put in
+                                ;   the record, the game's own (3), the template's (0), or by the
+                                ;   handler (PROBE_GRACE_EFFECT) and named by the helper (2) ...
+ns_landing   db 96, 77, FOG_HIT_SOUND, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; ... and the sound as it lands (+16h): Haste's,
+                                ;   Shocking Grasp's, Fog Cloud's (0: the template's))
+ns_setup_far:
+        pusha
+        push es
+        cld
+        mov dl, al              ; (DL not 0 while the rule is on)
+        and dl, RULE_NEW_SPELLS
+        xor si, si              ; (SI each new spell, 0 to NS_COUNT - 1)
+.spell: cmp si, REFLECT_SPELL - NS_FIRST
+        jb .row
+        cmp byte [gs:seg_moved], 0
+        je .next                ; (no room for its record: SEG_MOVE)
+.row:   mov ax, ds              ; its row: the level and a wizard's mask (spell 0's), or nothing
+        add ax, SPELL_LEVELS_SEG
+        mov es, ax
+        imul di, si, 7
+        add di, SPELL_LEVELS + NS_FIRST * 7
+        push di
+        xor ax, ax
+        mov cx, 7
+        rep stosb
+        pop di
+        or dl, dl
+        jz .record
+        mov al, [gs:si + ns_levels]
+        mov [es:di], al
+        mov eax, [es:SPELL_LEVELS + 1]
+        cmp si, PRIEST6
+        jb .mask
+        push bx                 ; (a priest spell: its sphere's)
+        mov bx, si
+        shl bx, 2
+        mov eax, [gs:bx + P6_MASKS - 4 * PRIEST6]
+        pop bx
+.mask:  mov [es:di + 1], eax
+.record:
+        mov ax, ds              ; its record: its template's, changed, or nothing
+        sub ax, SPELLS_FROM_DS
+        mov es, ax
+        imul di, si, 0x20
+        add di, SPELL_RECS + NS_FIRST * 0x20
+        push di
+        xor ax, ax
+        mov cx, 0x10
+        rep stosw
+        pop di
+        or dl, dl
+        jz .effect
+        movzx bx, byte [cs:si + ns_templates]
+        shl bx, 5
+        add bx, SPELL_RECS
+        push di
+        mov cx, 0x10
+.copy:  mov ax, [es:bx]
+        stosw
+        add bx, 2
+        loop .copy
+        pop di
+        mov al, [cs:si + ns_landing]
+        or al, al
+        jz .own_landing
+        mov [es:di + 0x16], al
+.own_landing:
+        test byte [cs:si + ns_effect_how], 1
+        jz .patches             ; (Cat's Grace, Friends: Strength's, the effect PROBE_GRACE_EFFECT's)
+        mov al, [cs:si + ns_effects]
+        mov [es:di + 0x19], al
+.patches:
+        mov bx, ns_patches      ; (and NS_PATCHES' changes for it)
+.patch: movzx ax, byte [cs:bx]
+        cmp al, 0xFF
+        je .flight
+        cmp ax, si
+        jne .skip
+        movzx cx, byte [cs:bx + 1]
+        push di
+        add di, cx
+        mov ax, [cs:bx + 3]
+        cmp byte [cs:bx + 2], 1
+        jne .word
+        mov [es:di], al
+        jmp .put
+.word:  mov [es:di], ax
+.put:   pop di
+.skip:  add bx, 5
+        jmp .patch
+.flight:
+        cmp si, FOG_SPELL - NS_FIRST
+        jne .effect
+        test byte [gs:ns_state], NS_OBJECTS
+        jz .effect
+        mov byte [es:di + 0x10], FOG_FLIGHT ; (Fogbolt's grey bolt flies, where the copy has it)
+.effect:
+        mov al, [cs:si + ns_effect_how]
+        or al, al
+        jz .next                ; (the game's effect: its name and icon its own)
+        cmp al, 3
+        je .next
+        mov ax, ds              ; its effect: the name and icon, or none
+        sub ax, EFFECT_TABLE_FROM_DS
+        mov es, ax
+        movzx di, byte [cs:si + ns_effects]
+        dec di
+        imul di, di, 6
+        mov word [es:di], EFFECT_NO_NAME
+        mov [es:di + 2], ds
+        mov word [es:di + 4], 0
+        or dl, dl
+        jz .next
+        mov bx, si
+        shl bx, 1
+        mov ax, [gs:bx + ns_name_at]
+        mov [es:di], ax
+        mov [es:di + 2], gs
+        lea ax, [si + NS_ICON + NS_FIRST]
+        mov [es:di + 4], ax
+.next:  inc si
+        cmp si, NS_COUNT
+        jb .spell
+        mov ax, ds              ; Reflected Image's entry (NS_ENTRY), or nothing
+        sub ax, EFFECT_TABLE_FROM_DS
+        mov es, ax
+        xor ax, ax
+        mov [es:REFLECT_ENTRY], ax
+        mov [es:REFLECT_ENTRY + 2], ax
+        mov [es:REFLECT_ENTRY + 4], ax
+        or dl, dl
+        jz .flights
+        test byte [gs:ns_state], NS_MOVED
+        jz .flights
+        seg_near ns_reflect_far
+.flights:
+        mov ax, ds              ; flight 15: Fogbolt's grey bolt, as fast as Magic Missile's; else the game's
+        sub ax, SPELLS_FROM_DS
+        mov es, ax
+        mov word [es:FLIGHTS + FOG_FLIGHT * 3], FLIGHT15_OBJECT
+        mov byte [es:FLIGHTS + FOG_FLIGHT * 3 + 2], FLIGHT15_BYTE
+        or dl, dl
+        jz .areas
+        test byte [gs:ns_state], NS_OBJECTS
+        jz .areas
+        mov word [es:FLIGHTS + FOG_FLIGHT * 3], FOG_BOLT
+        mov al, [es:FLIGHTS + MISSILE_FLIGHT * 3 + 2]
+        mov [es:FLIGHTS + FOG_FLIGHT * 3 + 2], al
+.areas: mov ax, [gs:area_seg]   ; Blade Barrier's and Wall of Thorns' pictures: the copy's
+        or ax, ax               ;   blades and thorns, else the fire walls'
+        jz .done
+        mov es, ax
+        mov ax, FIRE_WALL_OBJECT
+        mov bx, ax
+        mov cx, SAND_STORM_OBJECT
+        test byte [gs:ns_state], NS_OBJECTS
+        jz .walls
+        mov ax, BLADE_OBJECT
+        mov bx, THORNS_OBJECT
+        mov cx, WHIRL_OBJECT
+.walls: mov [es:AREA_BLADE + 3], ax
+        mov [es:AREA_THORNS + 3], bx
+        mov [es:AREA_WHIRL + 3], cx
+        or byte [es:AREA_WHIRL + AREA_DOES], AREA_SIGHT ; (Whirlwind's dust: no shots through it)
+.done:  pop es
+        popa
+        retf
 is_preserver_far:                 ; (IS_PRESERVER, through TAIL_GO)
         call is_preserver_t
         retf
@@ -31954,7 +32226,8 @@ is_preserver_t:
 ; CT_AIM_AT   5A4A2h "mov word [bp-16h],0", where to cast spell [BP+8] of thing [BP+6]: a spell for itself at
 ;             its own square, on to the routine's end with "yes"; any other as the game aims it;
 ; CT_NEAR_AT  57AD5h "cmp word [bp-0Ah],5 / jge 57B4Fh": thing SI's caster steps back from a foe nearer than that
-;             before it picks a spell, so a touch never reached anyone: one with a touch spell stays.
+;             before it picks a spell, so a touch never reached anyone: one with a touch spell stays. And a druid in
+;             a beast's shape (SHAPE_LIVE) under Computer Control casts nothing.
 CT_FIRST     equ 10
 CT_HEAL      equ 0xFF
 CT_TOUCH     equ 0xFE
@@ -31967,6 +32240,7 @@ CT_FIND_ON   equ 0x5DCC9 - 0x5DCC2      ; (from the way back, past the INT's two
 CT_FIND_OUT  equ 0x5DCF4 - 0x5DCC2      ;   ... and the routine's end, the place in AX)
 CT_AIM_OUT   equ 0x5A729 - 0x5A4A6
 CT_NEAR_CAST equ 0x57B4F - 0x57AD9
+CT_NEAR_NONE equ 0x57B86 - 0x57AD9      ; (... and past its cast, as with no spell left)
 CT_TARGETS_SEG equ 0x3931 - 0x4356      ; (from DS: the thing each creature is after, a word a creature)
 CT_TARGETS   equ 0x1DD
 CT_PLACES    equ 0x669D                 ; (DS: each thing's place, 20h bytes a thing, sixteenths of a square)
@@ -31995,6 +32269,13 @@ own_spells_far:
 ; CT_NEAR_AT
         mov dx, [ss:di + CT_SI]
         mov ax, dx
+        cmp ax, 4
+        jae .near_own
+        bt word [gs:shape_live], ax     ; (a beast casts none of its druid's: SHAPESHIFT)
+        jnc .near_own
+        add word [ss:di + CT_IP], CT_NEAR_NONE
+        jmp .out
+.near_own:
         call ct_has_touch
         jc .near_game
         call ct_turn_to

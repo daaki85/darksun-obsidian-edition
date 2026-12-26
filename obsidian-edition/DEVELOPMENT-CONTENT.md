@@ -10,6 +10,7 @@
   - [Worn items, the gladiator's armour and Psionic Blast](#worn-items-the-gladiators-armour-and-psionic-blast)
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Three limits in the game's code](#three-limits-in-the-games-code)
+  - [A fight against a charmed companion alone](#a-fight-against-a-charmed-companion-alone)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
   - [Restored people and answers](#restored-people-and-answers)
@@ -380,14 +381,18 @@ of ammo" with none) and, once that many are made, writes 63h to the attacker's +
 which ends the turn (5844Eh). A kill with attacks left lets anyone go on (the caller's loop), so an
 archer that killed with its last arrow lost a turn any other kill keeps. `AMMO_CAP` (5899Ah) keeps
 the round's attacks before the cut, and `AMMO_TURN` (58C38h) compares a party member's attacks made
-with them, so the turn goes on after such a kill; monsters as the game has them. A party member whose
+with them, so the turn goes on after such a kill; monsters as the game has them. The loop counts on from the
+shots already made this round ([BP-0Ah]; the sequel's [BP-0Ch]), but the game's cut was to the arrows left alone:
+with one of two shots made on a foe that fell and an arrow left, the second was never shot. `AMMO_CAP` cuts
+to the shots made and the arrows left together, for everyone (#1686). A party member whose
 volley its quiver cut short also keeps its turn against a target still standing: the `AMMO_OKAY`
 sites (5843Fh, 584A4h, 5850Eh) make the attack command's "target still Okay" tests answer "fallen"
-for it, `NEW_AS_OKAY`'s jbe/ja kept in the same patches. **Not under Computer Control with no arrow
-left** (the creature's flags, bit 20h of +21h; the sequel's +18h): when nobody is in reach the computer
+for it, `NEW_AS_OKAY`'s jbe/ja kept in the same patches. **Not under Computer Control**
+(the creature's flags, bit 20h of +21h; the sequel's +18h): when nobody is in reach the computer
 (57E67h) shoots the first missile weapon it finds (5AE08h, its arrows not looked at), and with the turn
-kept it did so for ever ([log](../playtest/logs/2026-12-23-fight-freezes.md)). There the game's own way
-stands, and the turn ends. The computer already draws a melee weapon and walks up when it can reach a foe. The count over the archer: [the quiver's
+kept it did so for ever: with the quiver empty ([log](../playtest/logs/2026-12-23-fight-freezes.md)), and with
+an arrow left and as many shots made already (by the game's cut;
+[log](../playtest/logs/2026-12-26-charmed-last-foe.md)). There the game's own way stands, and the turn ends. The computer already draws a melee weapon and walks up when it can reach a foe. The count over the archer: [the quiver's
 count](DEVELOPMENT-SCREENS.md#names-over-figures). Verified: [log](../playtest/logs/2026-11-14-quiver-turn.md). Tests: `test_quiver.py`, `test_gamepatch`'s
 `test_new_counts_as_okay`.
 
@@ -412,6 +417,23 @@ Preserver Decomp, read again in both games' code here. Byte patches in the progr
   (8B4CDh; 997D2h, for the box put back after INFO). No item in either game's own records has a plus below 0, so it was only seen with one made in memory.
 
 Verified in both games: [log](../playtest/logs/2026-12-23-three-original-faults.md). Tests: `test_original_faults.py`.
+
+## A fight against a charmed companion alone
+
+([In the bugs fixed](GAME-BUGS.md#sides-and-blows).)
+
+Whether a fight goes on is asked at each turn's end and each round's start (594DFh; the sequel's 5DC24h). It goes through the
+combatants and lists the living creatures of a hostile side near each and in sight (56CC0h; 5A920h: 24 squares, each entry
+the distance and the thing). A member under Domination or a charm (Controlled in the sequel) stands on the foes' side, so it was
+enough to keep the fight going when nobody else was left. Domination lasts 5 rounds in the game, its caster dead or not, and nothing
+in the game ends a charm early except the end of a fight. Byte patches in the program itself, no helper code:
+
+- **`fight_over_charmed`** (59537h; 5DCD5h). One of those listed must be a thing past the party's four, or the fight is over. The
+  fight's end (57291h on) takes the charm off and gives the member its side back, as it always did. In the sequel both sides look, so there
+  a member on another side than the party's looks for nobody, nor does a dead foe or ally, and a foe that sees a member of the party's
+  side still keeps the fight going. The middle of each loop is written again, shorter, to make room; the rest is as it was.
+
+Verified in both games: [log](../playtest/logs/2026-12-26-charmed-last-foe.md). Tests: `test_fight_over_charmed.py`.
 
 ## Graphics disappearing in a busy area
 
@@ -834,8 +856,8 @@ Wake of the Ravager's spell icons (`wotrart.py`, for the 6th-level priest
 spells) are read from the player's own copy of that game, and never kept in the
 repository: the folder chosen on the Options tab (`wotr_dir` in the settings),
 else any folder beside Shattered Lands' (those named Ravager, Wake or Dark Sun
-first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`), else GOG's usual folders
-on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
+first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`; Steam's is two folders over), else GOG's and Steam's usual
+folders on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
 description is Wake of the Ravager's (`find_resources`; the chosen folder looked
 at each time, as a drive can come back, #811, and the search's answer kept for the
 run, as the Options tab asks each time it is built, and the drives looked at one at
@@ -1527,7 +1549,8 @@ bracers branch). The Ashen Robe is +1, the Veiled Robe +2, and the plus tells
 them apart: `ROBE_PLUS` finds the one worn on the chest (`WORN_SCAN`).
 `KIT_SAVE` adds 1 to every save for +2, and for +1 to a save against a wizard's
 or priest's spell (0-137); `PROBE_SLOTS` adds a wizard slot at spell levels 1-3
-for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
+for +2 where there are any, unless the robe has a power of its own (+0Fh, the sequel's word at +10h): the Wyrm Silk
+Robe, which gives a druid a change of shape a day more instead (`robes.changes`, `Shape.left`). The Loader: `restrict.is_robe`, `robes.save`,
 `robes.slots`, `GameData.protection` (not armour). The icons are drawn
 (`icons.robe_icon`, objects 2580 and 2582); Kel's object (107) carries the
 Veiled Robe in the data (`worldgear.MAGIC`), and the pens' defiler's Ashen Robe is put

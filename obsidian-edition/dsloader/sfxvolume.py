@@ -173,7 +173,7 @@ def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_to
                 new = music_mended(data, music_top) or data
                 new = with_effects(new, wanted[1], (pair[1] for pair in replaces)) or new
             if new != data:
-                gff.write_atomic(path, new)
+                gff.write_save(path, new, data)
                 changed.append(path)
         except (OSError, gff.GffError):
             continue

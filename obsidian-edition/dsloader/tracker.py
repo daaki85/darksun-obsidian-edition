@@ -280,9 +280,13 @@ class PartyTracker:
 
         # (a slot keeps its name only while it holds the same creature: one that now holds another, in the
         # same area, is said by the new one's name, issue #980)
-        seen = {c: (i, self.monsters[c][1] if self.monsters.get(c, (None,))[0] == i else self.game.creature_name(i),
-                    hp(i))
-                for c, i in combatants.items() if hp(i) is not None}
+        def named(combatant: int, index: int) -> str:
+            before, name, _ = self.monsters.get(combatant, (None, "", 0))
+            # (one lying dead keeps the name it fell with; one up by another name is somebody new in the same
+            # record, or the same one renamed: issue #1690)
+            return name if before == index and (hp(index) or 0) <= 0 else self.game.creature_name(index)
+
+        seen = {c: (i, named(c, i), hp(i)) for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
             out = [self._killed(name, xp, now) for name, xp, _ in self.held.values()]

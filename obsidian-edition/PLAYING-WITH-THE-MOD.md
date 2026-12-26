@@ -588,7 +588,7 @@ The trip is the walk you would have made, area by area, by roads you have alread
 - **Time passes** as on foot, the [hours of each stretch](#travel-and-waiting) added up. The combat log gives them in one line
   at the end. With **Travel time** off the trip takes none, and the bar gives no hours.
 - **Foes can stop you.** Each area on the way has its usual chance of random foes. When they are close enough to see the
-  party, the trip ends there and you deal with them. Someone on the road who has something to say, or a scene of the
+  party, a banner says YOU HAVE BEEN WAYLAID!, the trip ends there and you deal with them. Someone on the road who has something to say, or a scene of the
   story, ends it too. Open the map again to go on.
 
 The bar says why when a place can't be reached. Travel starts on open ground only, so leave a city, a cave or a house
@@ -862,8 +862,7 @@ shared Spell Turning's).
 
 **Spells on the ground.** With the new spells, the 6th-level priest spells that stay on the map have
 pictures of their own: Blade Barrier's ring of circling blades and Wall of Thorns' tangle (from Wake
-of the Ravager, read from your copy; without it, the game's fire wall recoloured, grey or dark
-brown), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and Whirlwind's funnel of
+of the Ravager, read from your copy), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and Whirlwind's funnel of
 dust, which turns as you watch.
 
 ![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)

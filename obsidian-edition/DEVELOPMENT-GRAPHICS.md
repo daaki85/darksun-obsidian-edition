@@ -14,6 +14,7 @@ with the others on [the spells, items and people page](DEVELOPMENT-CONTENT.md#gr
 - [Shadows](#shadows)
 - [Dust](#dust)
 - [See-through figures](#see-through-figures)
+- [Figures that move while they stand](#figures-that-move-while-they-stand)
 - [Day and night, and lights](#day-and-night-and-lights)
 
 ## Magic items' shine and item pictures
@@ -165,13 +166,39 @@ step, so each picture is exactly as long as it needs to be. While the game
 runs, when someone's worn items change, the Loader draws their pictures anew
 (`dsloader/spritegear.py`, from where `dsloader/spriteparts.py` finds the
 head, hair, hands and the rest in each frame), writes them into its copy of
-the file with their new lengths in the file's index (the game reads a
-picture's place and length there each time it loads one), and empties the
+the file ([how](#a-picture-changed-while-the-game-runs)), and empties the
 figure's slot on the map: the game draws the new pictures at once, in a few
 thousandths of a second (`dsloader/sprites.py`). When the Loader writes its copy anew (the next start,
 a copy with more room), `Dresser._check_copy` forgets what it had shown and built for the old copy:
 plain pictures chosen to fit the old copy's room would otherwise be kept and the outfit never drawn
 (Codex's #846, `tests/test_sprites.py`).
+
+### A picture changed while the game runs
+
+The game may be loading the very picture the Loader changes. To load one (DSUN.EXE 25FA6h, the sequel's 2A568h) it takes the
+next free slot of its picture table (16 bytes: the number, the length at +2) and
+
+1. makes the slot's length 0;
+2. reads the picture's place and length in the file's index (29FABh, 2E7A5h: 8 bytes in one read), and puts the length in the slot;
+3. makes room for that much (265FDh, 2AC02h);
+4. reads the place and length **again** (29EA4h, 2E69Bh), and the picture there, as long as they say now.
+
+So a longer picture that comes between 2 and 4 is read past the end of its room, and the slot has the old length: later the game keeps
+only that much of it, and the drawing never finds the picture's end (#1710). No order of writing, and no wait between two writes, helps.
+
+- **`gff.CopyIndex.write`** never writes over a picture the index names. The new one goes whole into another place, then the index's 8
+  bytes are changed in one write. A reader stopped anywhere between the index and the picture finds the one it was told of. The places
+  are at the end of the file, past its table of contents, each as big as the picture's room, with 12 bytes before it (`PLACE`) by
+  which a Loader started again knows that room. A place is used again once it was left 5 seconds ago (`REST`) and another since: about three
+  for each picture changed, some 300 KB for a party. The next start makes the copy anew.
+- **`loadgate.LoadGate`** makes that last change with the game held still, and only if its table shows that it isn't between 1 and 4 with
+  this picture: the picture is in the table already, or the free slot's length is another picture's. A free slot of length
+  0 is given a mark that step 1 or 2 takes away; if it is still there after 0.2 seconds of the game running (the BIOS timer, or the game's own
+  clock, 96 a second), no load was under way. Till then the dressers keep the outfit for their next pass, a quarter of a second later.
+
+One case is left: the free slot, from an earlier area, holds just this picture's old length, has done for 0.2 seconds, and the game
+begins to load the picture in the thousandth of a second in which the Loader looks. `tests/test_loadgate.py` runs both games' own loaders with the
+write tried all through a load.
 
 For the party in class outfits, both games use the same fitted equipment before
 Wake converts the palette. `spriterelease.py` replaces the bow in the three
@@ -589,6 +616,157 @@ Memory at the port (2026-11-26; DSCLOG2.EXE is far bigger now): DSCLOG2.EXE 55,8
 an HMA the far block, 8.5 KB bigger, goes to upper memory too. Played:
 [log](../playtest/logs/2026-11-26-ravager-see-through.md).
 Tests: `tests/test_ravghost.py`.
+
+## Figures that move while they stand
+
+([In Dark Sun Recompiled's page](RECOMPILED.md#figures-that-move-while-they-stand).)
+
+**Dark Sun Recompiled only** (`idle.held`): a start in DOSBox or DOSBox-X gets neither the patches (`idle.PATCH_NAMES`) nor the
+frames and the moving scripts, so there the game is as it would be without `idle.py`. Dark Sun Recompiled redraws a small part of
+its map for such a figure; DOSBox draws its whole view again.
+
+How the game animates: a figure's script (SCMD: 36 words, the step each animation starts at, then steps of 8 bytes: frame,
+wait, flags, movement, foot, sound) is run by one routine (Shattered Lands' at 256D9h, the sequel's at 29837h). A stance is one step
+with the end flag (2), and the routine passes over a figure at rest, so it can't move.
+
+- **The routine** is written again, shorter, in its own place (`playtest/idle/stepper.asm`; `build.py` makes `idle.py`'s
+  bytes), with room for one more thing: a step with the flag 8 (`IDLE`) goes on to the next while the figure is at rest.
+  Such a step has the end flag too, so to the rest of the game the figure rests all the while: a blow that waits for a
+  figure's script to end, a save, a walk that begins. Only a figure in view is moved, and only with animations on; how wide the view
+  is, Dark Sun Recompiled says in four words at 0040:00F4h (its `runtime/wide_view.h`). The game puts every script out of memory now and then (a new area, a big picture): a figure
+  that moves has its own loaded again.
+- **What stands the party** (#1722): each pass of its main loop the game looks up the stance for the side a figure looks to, for each
+  of the party walking about (Shattered Lands' 1C6E0h, the sequel's 1FC11h) and for the one whose turn it is in a fight (1C324h,
+  1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
+  time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
+  while the steps have the flag 8, and leave alone one that comes to the stance's first.
+- **Who is in front**: both games draw the figures from a list, back to front, in the order of the row of their feet, the column and the height
+  (Shattered Lands' at DS:6690h, the sequel's at DS:67B7h, 8 bytes an entry). Each step took the figure out of the list and put it in again, and
+  the search for its place ends at any of those with the same three. So two on the very same spot, as the party often stands in a narrow place,
+  changed places with every breath. That routine (1AAE4h, the sequel's 1DD04h, the same bytes) is written again, shorter, in its own place
+  (`playtest/idle/order.asm`): a figure whose spot is the same is written over its old entry.
+- **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
+  that ended in a stance goes on into the loop: the step it ended on becomes a jump with the flag 80h (`THERE`), which the
+  routine follows for a figure that is on that very step too, as in a save made before. Many figures of Shattered Lands share script 2, so there a picture that
+  moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
+  other figures. The sequel's scripts are each one picture's already.
+- **Leaving an area in mid-stride** (`leave_in_stride`, gamepatch.py): as the party leaves, the game takes each figure off the map and plays the
+  walk of one in mid-stride to its end first (23FCCh). By then the figure's record holds its script's number below 0, for the save,
+  and Shattered Lands took that for a place in its table of loaded scripts and looked for the walk's end in some other part of memory. The game's
+  own 256 numbers all lead to the interrupt table, where an end is always found. 23 of our 53 from 20000 on led to places with none, and the game
+  stood still at PLEASE WAIT. Now a number below 0 is passed by, as the sequel's own test does (279FAh). [Played](../playtest/logs/2026-12-26-leave-in-stride.md).
+- **The frames**: the mastyrial's are its standing ones with parts moved; the jaguar has frames of its own (`idle` in its art folder). The
+  wyvern goes round its own four with eight between them, twelve a beat. Those are bent from its own frames, root first and tip last, and
+  `wing-beats.zip` holds only where each dot comes from (frame, column, row), no colour: the Loader puts them together from the player's
+  file. `playtest/idle/wings.py` makes the zip. The wyvern's
+  steps have the flag 40h and a foot point each (in the zip): both games stand a frame on its last row otherwise, and the wing tips, which
+  reach the ground in one frame and not in the next, had the body jump 12 and 16 dots. It rises and sinks 3 now, from every side. A
+  figure that should hang in the air does the same: `idling`'s `points`. People get two
+  new frames for each side they stand on, made from the standing one (`idlebreath.py`, below), and three more for what else a person does
+  (below). Each picture has a pace of its own. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
+  breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
+- **The glide**: Dark Sun Recompiled fades each dot that changed on a standing figure from the old frame to the new over the step's own wait,
+  0.06 to 0.3 seconds (its `runtime/wide_ease.h`), which moves a part by less than a dot at a time. Walks, blows and turns change at once. So a
+  breath's two steps between rest and full (`idlepeople.Pace`'s `rise`) last as long as the longest glide. More drawings between them were tried for people:
+  over one dot there is nothing left between them, and mixed ones lose the eyes. The wyvern's wings go far, and have 12 drawings a beat.
+- **What comes next** as a figure stands is picked by chance (`idlerounds.py`): below.
+- **A frame's place**: both games stand a frame without the flag 40h on the middle of its last row, but only when its step names another
+  foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
+  low for a moment, once a round. The steps name the true point now (`grounded`).
+  With the flag it stands on the step's own point. Facing west the picture is turned round and the point isn't: the step names it from the
+  turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.BEARERS`; `aside` here).
+- **How large a picture may be** (`picturelimit.py`): Wake of the Ravager draws no picture over 37,600 bytes and Shattered Lands none over
+  60,000, and neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
+  Of a picture of the sequel's over it, the frames its script never comes to are emptied (`lean`): a figure redrawn with its weapon in hand
+  has the game's own frames before the new ones, a third of the picture or more. One that is still over it gets fewer new frames, or none
+  (`idle.tries`, the one with the most first: a person gives up two of the three poses, then the
+  third, then the breath), and stands still. The sequel's half-giants in the party have one pose (`idlepeople.party_poses`): with a great weapon in
+  each hand, as they may have, three were too many. `within` goes over all that is written to either game's copy, the maps' own
+  people too. More frames for anybody: see that `tests/test_idle.py`'s `test_none_is_too_large_to_be_drawn` passes, and look at them in the game.
+  The wyvern and the jaguar have fewer drawings in the sequel for this (`SPARE`; the jaguar's `idle` in `wr`), in a round as long.
+- **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
+- **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.build`), and the room kept
+  for each picture grows by them.
+- **A druid's beast** needs the script and the steps the copy has for it: `beastforms.shown` reads them there, and
+  `Shape._facing` finds which way a druid looks whose own stance is a loop.
+- **A game saved before all this** keeps its people on a step of the game's own script, at rest: once a second `Waker`, which the party's
+  dressers run, puts each on our step for the same stance and has the script run.
+
+- **A game saved with this and opened in DOSBox**: DOSBox's copy has Shattered Lands' scripts of ours too, each the game's own there. A step
+  past the script's end does no harm (the routine takes the script's first), but a figure showing a new frame was drawn as nobody
+  until it moved. Within a second of the load `Waker.settle` puts it on the game's own stance for the side it looks to. Don't put
+  the new frames in DOSBox's pictures as places that point back at the standing one: tried, and the next fight stopped Shattered Lands.
+
+Its cost on Dark Sun Recompiled: that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
+`tests/test_idlebreath.py`, `tests/test_shapeshift.py`.
+
+### A person's breath
+
+`idlebreath.py` makes it from the standing picture. The chest rises a dot, the head after it, and the feet stay: in the first
+new frame a dot of each column is left out at the neck and one is drawn twice at the waist, in the second only the waist's.
+
+- **The seams** (`seam`): with one straight row for all columns, an eye, a row of teeth, a buckle or a feeler went or came twice
+  as the row ran through it (#1739, #1740, #1741, #1743). So each column has a place of its own, and the way from column to column that costs least is
+  found. A dot is dear where its colour stands alone (`detail`) or where its neighbours would no longer fit (`apart`), and a little dearer
+  the farther it is from the neck or the waist (`HOME`). Over both games' figures, 5,933 thin dots were lost
+  before and 147 are now, none of them a face's by eye.
+- **Where the head starts** (`stands`): a raised weapon beside the head doesn't count, or the neck's seam would run through the eyes.
+- **What the party carries** is moved whole. `Pictures.build` draws the member without it (`Load`: the bare figure, and with what hangs
+  on it), the seams bend only that, and each thing is put back on: a weapon or shield up with the hand (`held`), one that stands on
+  the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
+- **A new figure** needs nothing for this. Look at it with its frames side by side all the same, for a thin line that crosses
+  the whole body has no way round.
+
+### What comes next is left to chance
+
+Everyone comes to rest at the same moment as a place is entered, so two with one picture went round their loop in step for good, as long as
+both stood. The game has no chance in a script, so the step routine got one:
+
+- **The choice** (`stepper.asm`'s `chosen`): a jump's last byte is 0 in every script of both games. In ours it says which bits of the goal are
+  left open: the routine takes the high byte of (the game's clock times the figure's place in the map's list), keeps those bits and adds them to the
+  goal. The goal must be a step that is drawn: a jump it lands on isn't followed. As even as true chance in a simulation, with the figures' own places.
+- **The room** for it came from the routine's end, which finds whether the figure is in view: written shorter, with one check called
+  twice. `tests/test_idlestepper.py` runs the games' and ours on the same random figures.
+- **A stance** (`laid`) is a stand of half a second, a jump, and four rooms of eight steps: a round of up to seven and a jump to any of the
+  four. The first jump also goes partway into a round (its first four steps), so that those who arrive together begin at one of sixteen
+  places; the later ones to a round's first or second step (`Rounds.late`). A loop with one rest is played with four lengths of
+  it (`varied`); one with none (a flight, flames) only begins at another place. The jumps in a stance have the flag 8 too, all but its last
+  (`onward`): the two places that stand the party go back over it to the stance's first. So a record with the flag 8 is a step only
+  without the flag 1; `turn` and `beats` give a round's steps.
+- **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
+  (`TooLong`). Without that, Wake's giants stood still.
+- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
+  long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+  dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
+  its blade, also where it crosses a leg: `shafts` finds it by its line and its colours). The party needs no such guess: its frames are made
+  from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
+  `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
+- **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes
+  by how far along the limb it is. Limbs a dot thick (a spider's legs) break into notches however they are bent: leave them.
+- **Look at them as silhouettes first, and have somebody look who doesn't know which version is which**: that found the bent spears,
+  a seam through the Sand Howler's teeth and the giants that stood still. Played: [log](../playtest/logs/2026-12-26-varied-idle-movements.md).
+  Tests: `tests/test_idlerounds.py`, `tests/test_idlecrowds.py`, `tests/test_idlestepper.py`,
+  `tests/test_idleorder.py`.
+
+### Creatures with a movement of their own
+
+`idlebeasts.py` has the beetle, the wall-walker, the floater, the erdlu, the braxat, the giant snake and the sequel's two like it, Rybochka, the greater water
+elemental, both games' fire elemental, and the yuan-ti (whose breath leaves the lower coils alone). Every new frame is the player's own standing
+frame with parts of it moved a dot or two, so nothing of the games is in the code.
+
+- **A creature** is `own({side: Side(size, poses, round)})`: the standing frame's size (another size is refused: the picture isn't
+  the one the poses were made for), a function that gives the new poses, and the round they are shown in. `figures` finds the games'
+  creatures by their picture's number and ours by their drawing, for each map gives ours another number.
+- **Moving a part**: `moved` takes a rigid part (a shell, a claw, an eye) whole. Where a gap would open to a neighbour that stays,
+  the dot's colour is drawn from the old place to the new; `drawn_out=False` for a drop or an end that still touches what it hangs from.
+  Cut a part where the outline has no step yet, or the step becomes two dots high.
+- **The lowest row stays**: the game starts the shadow at the lowest dot, so a raised lowest foot makes the shadow jump.
+- **A wait is 96ths of a second up to 99.** A higher number counts ten times as long, the whole of it (112 is 11.7 seconds, not
+  1.2), so `seconds` makes a longer pause of several steps with the same frame.
+- **Colours the game itself has run** (Shattered Lands' fire, 240 to 248; the sequel's foam) shimmer in the game and not on a sheet.
+
+Played: [log](../playtest/logs/2026-12-26-creature-idle-movements.md). Tests: `tests/test_idlebeasts.py` (the parts that should stay still do, the original
+frames are unchanged, no wait over 99).
 
 ## Day and night, and lights
 

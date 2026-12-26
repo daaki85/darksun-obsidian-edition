@@ -45,6 +45,8 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the spell's line before going on. If none appears, look at the screen: usually a menu left open,
   the wrong spell page, or no Move or slots left. Try Tab + Return at the targeting step before
   clicking a figure. In a fight U opens the USE screen for the one whose turn it is.
+- **SPELLS LEFT is text the Loader writes** (`_watch_slots`, then `_write_slots`), painted once, about 10 ms after the cast on Dark Sun Recompiled:
+  a count that lags there is a late Loader, so check that its dice log runs (`dice.txt`) first. A late write shows only now and then: count 20 casts or more.
 - **The USE screen remembers the spell level page** each caster was last on: the LEVEL button is
   at **(196,171)** (not y 187) and steps 1, 2, ... 5, 1; shoot the page before clicking an icon.
   The arc at (266,171) is RETURN TO GAME. Icons are about 18 apart, five a row: x 176, 194, 212,
@@ -92,7 +94,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   made undead for a test: its sheet's race 9 (`ravfoeset.py N race=9`; SL's `setmem`). See
   [logs/2026-12-20-body-weaponry.md](logs/2026-12-20-body-weaponry.md).
 - **Cancelling an aim**: a right-click while aiming cancels, and passes the turn. **Escape
-  while aiming** opens the game menu, and closing that leaves the aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer
+  while aiming** opens the game menu, and closing that leaves the aim up (the next map click casts at it, and Guard ends no turn till then). Escape on the USE screen is safer. Hold Person's pointer
   stays up for its next target after a cast.
 - **A spell outside the caster's spheres is cast at level 0** (logs/2026-11-08-touch-level-and-hd.md):
   the USE screen lets it be cast, but its time and damage count only classes sharing a sphere with
@@ -197,7 +199,8 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   USE screen (Fire Shield's and Cat's Grace's, logs/img/2026-11-09-group-3-*.png); a known bit or
   `spellsetup.py 0=10 44` first. **All six new wizard spells known**: `sheetbyte.py M 0x45 or0xF8` and
   `sheetbyte.py M 0x43 or0x80` (Friends' bit is the kit byte's); **a new 6th-level priest page**:
-  `spellsetup.py M=12 200` for a cleric or druid, then LEVEL (197,171) five times. Friends, which works on
+  `spellsetup.py M=12 200` for a cleric or druid, then LEVEL (197,171) five times. DSCLOG writes the new spells' records in
+  memory at the first spell list or fight, not at a load: before that they read as zeros or old data (2026-12-26). Friends, which works on
   its caster, was cast by the left-click on its icon alone ("FRIENDS" under the portrait at once; the SPELLS
   LEFT line caught up at the next click on the portrait). Seven
   lines fill the box: an eighth spills over its edge, so check a lengthened text in the game (the

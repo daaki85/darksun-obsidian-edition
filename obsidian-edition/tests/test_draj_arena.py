@@ -9,7 +9,7 @@ from pathlib import Path
 from dsloader import (alagorn, areaart, areacheck, areaeditstory, areaitems, areas, areastory, art, dataitems, gpl, islesart,
                       islesrules, spritegear, spriteparts, spriteshields, widesheet)
 from tests.test_areahooks import GAMES, ops, ops_of
-from tests.test_talk_lists import Party
+from tests.test_talk_lists import Party, personal
 
 LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "areas/sl/draj-arena.json").read_text(encoding="utf-8"))
 SHIPPED = [json.loads(path.read_text(encoding="utf-8")) for path in
@@ -105,7 +105,7 @@ class Talk(unittest.TestCase):
                         self.assertLessEqual(len(replies), 5, replies)
                         self.assertEqual(len(replies), len(set(replies)), replies)
                         self.assertTrue(replies[-1].endswith("Goodbye."), replies)
-        self.assertEqual([line["text"] for line in PAPAN["talk"] if line["text"] not in said], [])
+        self.assertEqual([line["text"] for line in PAPAN["talk"] if line["text"] not in said and not personal(line)], [])
 
     def test_the_fight_is_offered_once_heard_of_and_only_once(self):
         fight, yes = "We'll fight your braxat.", "Yes. Open the gate!"
@@ -214,8 +214,8 @@ class Story(unittest.TestCase):
                 self.assertEqual({*map(str, seen)} - {str({"hide": "Crowd"}), str({"show": "Crowd"})}, set())
 
     def test_nobody_is_at_the_gate_or_on_the_sand(self):
-        """The crowd sits: every strip of it stands on a shut square of the stands or the gallery."""
-        self.assertTrue(CROWD)
+        """The crowd is in the gallery on both sides of the announcer's box and nowhere else (Daaki, 2026-12-26), on shut squares."""
+        self.assertEqual([actor["at"][2]["art"] for actor in CROWD], ["grey-isles/crowd-rail-1", "grey-isles/crowd-rail-2"])
         for actor in CROWD:
             self.assertTrue(areastory.pictured(actor), actor)
             x, y = actor["at"][0] // 16, actor["at"][1] // 16
@@ -264,7 +264,7 @@ class Story(unittest.TestCase):
         """Papan calls the city in again as the party arrives, and what the crowd does then stood under her face (played)."""
         code = ops(arena()[1], 2)
         said, = [i for i, op in enumerate(code) if op.code == 0x4F and op.args[1][0] == "str"
-                 and op.args[1][1].startswith("The stands fill again.")]
+                 and op.args[1][1].startswith("The gallery fills again.")]
         face = next(op for op in reversed(code[:said]) if op.code == 0x54)
         self.assertEqual(face.args[0], ("n", 0))
 
@@ -399,7 +399,7 @@ class Game(unittest.TestCase):
         """What the scripts that only set things down and take them away do: (the coming of the crowd and of those on the
         sand, their going)."""
         found = [ops(self.scripts, key[1]) for key in self.scripts if key[0] == "GPL " and key not in self.stock.scripts]
-        found = [code for code in found if {op.code for op in code} <= {0x5E, 0x25, 0x22, 0x19, 0x31}]
+        found = [code for code in found if {op.code for op in code} <= {0x5E, 0x25, 0x22, 0x18, 0x3E, 0x67, 0x19, 0x31}]
         coming, going = [], []
         for code in found:
             (coming if any(op.code == 0x25 for op in code) else going).extend(code)
@@ -422,6 +422,17 @@ class Game(unittest.TestCase):
                 shut += 1
                 self.assertEqual([[a[1] for a in show[j].args[:2]] for j in (i - 1, i + 1)], [[11, 42], [10, 42]])
         self.assertEqual(sum(op.code == 0x22 for op in show), 2 * shut)
+
+    def test_a_picture_that_is_in_stays_as_it_is(self):
+        """GPL 2 runs again on every pass of the game's loop while it waits for the party: set down again each time, the
+        two strips took turns vanishing and never moved (2026-12-26). So one is set down only while it is off the map."""
+        show, _ = self.moves()
+        for i, op in enumerate(show):
+            if op.code == 0x5E:
+                obj, test = op.args[0], show[i - 2].args[0][1]
+                self.assertEqual(([o.code for o in show[i - 2:i]], test[2][1].args[1], test[4:]), ([0x18, 0x3E], obj, ["==", ("n", 999), ")"]))
+                inside = show[i:next(j for j in range(i, len(show)) if show[j].code == 0x67)]
+                self.assertEqual([o.args[0] for o in inside if o.code == 0x25], [obj])
 
     def test_only_a_plain_picture_is_shown_and_hidden(self):
         """A creature (a townsman) in the crowd's place needs a mood, and so does a thing with a use."""

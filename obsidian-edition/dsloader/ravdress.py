@@ -12,8 +12,8 @@ sequel's form (darksun-recompiled's `tools/sl_figures.py build`: empty slots FFF
 when the sequel's own script has it on all of them), with room kept after each picture for a dressed one.
 
 In the running game (`RavDresser`) the Loader writes each party figure's two pictures in the class outfit of
-the first member who has that figure (classoutfits.for_sheet, on the sequel's sheet) over the old in the copy,
-their new lengths in the file's index, and has the game load them anew as Shattered Lands' Dresser does: the
+the first member who has that figure (classoutfits.for_sheet, on the sequel's sheet) into the copy, beside the
+old (gff.CopyIndex, loadgate), and has the game load them anew as Shattered Lands' Dresser does: the
 picture cache's slots holding that number made STALE (FFFEh: the sequel's cache, load + 42A2h:0CA8h, 300 slots of
 16 bytes, SL's layout; DS:265Dh of them) and each map thing drawn with it (DS:67BBh + 25h n, its picture's number
 at +19h, its cache slot at +10h) given no slot (FFFFh), which the game fills by loading the picture again
@@ -38,7 +38,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 (inventoryart.picture_id's, from SMALL_BASE), which DSCLOG2's SMALL_FIG names for the creature's classes."""
 
 import struct
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff, spriteskin
 from .files import find_file
@@ -56,7 +56,7 @@ ROOM = 1.25  # (room after a picture: the largest outfit's size, as sprites' cap
 CREATURE_FIGURE = 0x10  # (the sequel's creature: 300 + this is its object; SL's +18h)
 CACHE_SEG, CACHE_OFF, CACHE_COUNT, CACHE_MOST, CACHE_ENTRY = 0x42A2, 0x0CA8, 0x265D, 300, 16
 STALE = 0xFFFE
-THINGS, THING_SIZE, THING_ANCHOR, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x08, 0x10, 0x19
+THINGS, THING_SIZE, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x10, 0x19
 PARTY_SIZE = 4
 # The small figures (6F7EAh, "mov ax,[es:bx+10h] / add ax,23h", the figure's preloaded picture, SL's 6797Ah: the
 # inventory's party column and the creation screen's): DSCLOG2's SMALL_FIG (site 254) asks for BMP SMALL_BASE +
@@ -417,10 +417,12 @@ class RavDresser:
     the Loader's OBJEX2.GFF (COPY_FILE), and the game made to load them from there."""
 
     def __init__(self, gd, sources: Sources, copy_file: str):
-        from . import areaitems
+        from . import areaitems, idle, loadgate
+        self.waker = idle.Waker(gd, True)
         self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
-        self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"))  # (the party pictures' places and room)
+        self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"),  # (the party pictures' places and room)
+                                  loadgate.LoadGate(gd, CACHE_SEG, CACHE_OFF, CACHE_COUNT, loadgate.WR_CLOCK))
         self.objects: Dict[int, int] = {}  # party object: its picture
         self.shown: Dict[int, object] = {}  # picture: the look (object, role, gear, armour, age) it shows in the copy
         self._built: Dict[Tuple[int, object], Tuple[bytes, bytes]] = {}
@@ -429,6 +431,7 @@ class RavDresser:
         self.drawn: Dict[int, int] = {}  # party member: the picture they are drawn from (their figure's, or a spare)
         self._reloads: Set[int] = set()  # pictures written to the copy whose _reload hasn't finished yet (a short
         # read stopped it): tried again each pass until it does, so the game never keeps drawing the old picture
+        self._changing: Dict[int, bytes] = {}  # druid's object: its walking picture, for its changes (shapeanim.dress)
 
     def _check_copy(self) -> bool:
         """The copy's index read (again, if the Loader has written it anew since: then it shows the plain
@@ -446,7 +449,9 @@ class RavDresser:
                     if self.sources.sl_table else {}
             except (ValueError, IndexError, KeyError, struct.error):
                 self.types = {}
-            self.shown, self._built, self._reloads = {}, {}, set()
+            self.shown, self._built, self._reloads, self._changing = {}, {}, set(), {}
+            self.sources.pics.breathe(self.copy_objects)
+            self.waker.learn(self.copy_objects)
         return ok
 
     def wanted(self) -> Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]]:
@@ -491,6 +496,13 @@ class RavDresser:
             if struct.unpack("<H", g.read(at + THING_PICTURE, 2))[0] == picture:
                 g.write(at + THING_SLOT, struct.pack("<H", WR_NONE))
 
+    def _load_again(self, pictures: Iterable[int]) -> None:
+        """PICTURES, written into the copy, loaded anew: _RELOADS holds each till its _reload is through."""
+        self._reloads.update(pictures)
+        for picture in pictures:
+            self._reload(picture)
+            self._reloads.discard(picture)
+
     def _point(self) -> List[int]:
         """Each party member's map thing (things 0-3, the member's own) drawn from the picture wanted gives them
         where it names another of the party's (the figure's own, which the game puts back as it makes the thing,
@@ -514,20 +526,21 @@ class RavDresser:
                 moved.append(member)
             built = self._built.get(self.shown.get(want))
             if picture in party and built is not None and not gd.in_combat():
-                sprites.stood_right(g, at + THING_ANCHOR, built)
+                sprites.stood_right(g, at, THING_SLOT, built)
         return moved
 
     def writable(self) -> List[Tuple[int, int]]:
         """What update writes in the game's memory (ravlog's _writable)."""
         gd = self.gd
-        return [((gd.load_seg + CACHE_SEG) * 16 + CACHE_OFF, CACHE_MOST * CACHE_ENTRY),
-                (gd.ds * 16 + THINGS, PARTY_SIZE * THING_SIZE)]
+        return [((gd.load_seg + CACHE_SEG) * 16 + CACHE_OFF, CACHE_MOST * CACHE_ENTRY), *self.waker.writable()]
 
-    def update(self) -> List[int]:
+    def update(self, beasts: Collection[int] = ()) -> List[int]:
         """Each party member's figure in their outfit, where it has changed, and their things drawn from the picture
-        that shows it. The pictures written."""
+        that shows it. The pictures written. BEASTS: members in a beast's shape, whose gear is put by: left as they were."""
+        from . import shapeanim
         if not self._check_copy():
             return []
+        self.waker.update()
         changed = []
         for picture in sorted(self._reloads):  # (a reload a short read stopped: the copy already has the picture)
             self._reload(picture)
@@ -536,7 +549,7 @@ class RavDresser:
         wanted = self.wanted()
         self.drawn = {member: picture for picture, (member, _) in wanted.items()}
         for picture, (member, look) in wanted.items():
-            if self.shown.get(picture) == look:
+            if self.shown.get(picture) == look or member in beasts:
                 continue
             built = self._built.get(look)
             if built is None:
@@ -556,9 +569,14 @@ class RavDresser:
                 continue
             self.shown[picture] = look  # (before the reload: were it left out, the next pass's reconnect
             # shortcut above would find the copy holding it and take it for loaded)
-            self._reloads.add(picture)
-            self._reload(picture)
-            self._reloads.discard(picture)
+            if look[1] == shapeanim.ROLE and look[0] in shapeanim.FIGURES:  # (its change into a beast begins so)
+                self._changing[look[0]] = built[0]
+            self._load_again([picture])
             changed.append(picture)
+        for figure, walk in list(self._changing.items()):
+            again = shapeanim.dress(self.copy, figure, walk, wake=True)
+            if again is not None:  # (else tried again in the next pass)
+                del self._changing[figure]
+                self._load_again(again)
         self._point()
         return changed

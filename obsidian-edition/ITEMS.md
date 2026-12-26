@@ -38,8 +38,8 @@ readied. The powers here are the item's own, from the data. What Alagorn says of
 an item when shown it isn't always what it does: the Golden Torque has no power
 (two of his stories are corrected: [Alagorn's stories](#alagorns-stories)). **The Loader** is the
 program that starts the game with the mod. The items that change a
-score (Draketooth, Dag's Dagger, the Helm and Belt of Might, El's Ring, the
-Steadfast Ring and the Ring of Insight) do it while worn (the two weapons while
+score (Draketooth, Dag's Dagger, the Helm and Belt of Might, El's Ring, Ular's
+Collar, the Steadfast Ring and the Ring of Insight) do it while worn (the two weapons while
 wielded), the Belt of Might making STR at least 24.
 
 ### Weapons
@@ -251,6 +251,7 @@ Worn in a hand, in this game.
 | ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, from the cloak slot | sold by the **Cloak Seller** in the market of Draj |
 | ![](docs/items/cloak-of-displacement.png) | Cloak | ***Cloak of Displacement*** | its wearer seems to stand a little to one side: the first attack on them in a fight always misses, whatever its roll; after it AC 2 better and +2 on every saving throw; any class may wear it | worn by the **ruler** of the Grey Isles' fear maze, the last foe there: beat him and look at his body |
 | ![](docs/items/cloak-of-the-arachnida.png) | Cloak | ***Cloak of Arachnida*** | Free Action on its wearer while worn (no web or hold sticks), and 4 better on saves against paralysis, poison and death magic | sold by the **Cloak Seller** in the market of Draj |
+| ![](docs/items/wyrm-silk-robe.png) | Chest | ***Wyrm Silk Robe*** | +2 AC; +1 on every save; a druid one change of [shape](PLAYER-GUIDE.md#shapeshift) more a day; Resist Fire on its wearer while worn: 3 better on saves against fire, and half the damage from it ([Robes](#robes)) | **Citlali**'s thanks in the market of Draj, once House Tsalaxa's killers lie dead in her store ([Stolen silk](PEOPLE.md#the-way-through-draj)). If she dies there, it is in her strongbox |
 | ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is); Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/silver-necklace.png) | Neck | ***Kalkin's Necklace*** | Mind Bar on its wearer while worn: 75% magic resistance against charms, holds, fear, confusion and other spells on the mind | worn by **Count Kalkin**, the guest in House Tsalaxa's villa in Draj: a thief can take it, and so can a fight ([his letter](PEOPLE.md#the-way-through-draj)) |
@@ -632,7 +633,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ### Robes
 
-Two magic robes for those who go without armour: preservers, psionicists and
+Three magic robes for those who go without armour: preservers, psionicists and
 druids alone may wear them. A robe is worn on the chest, in the chest armour's
 place; like the bracers its plus betters AC only while no armour is worn on
 the arms, legs or head, and it isn't armour to anything else: a preserver
@@ -643,10 +644,11 @@ it.
 |---|---|---|
 | ![](docs/items/ashen-robe.png) | **Ashen Robe** (+1) | AC 1 better; +1 on saves against wizards' and priests' spells |
 | ![](docs/items/veiled-robe.png) | **Veiled Robe** (+2), a robe of the Veiled Alliance | AC 2 better; +1 on every save; a wizard spell slot more at spell levels 1, 2 and 3 where the wearer has any |
+| ![](docs/items/wyrm-silk-robe.png) | **Wyrm Silk Robe** (+2) | AC 2 better; +1 on every save; Resist Fire while worn; a druid changes [shape](PLAYER-GUIDE.md#shapeshift) once more a day |
 
 Where they are: [Every magic item](#every-magic-item); their prices: [Prices](#prices).
 
-The dice log and the Loader name a robe among a save's modifiers. Alagorn tells both their stories.
+The dice log and the Loader name a robe among a save's modifiers. Alagorn tells the story of each.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#robes).
 

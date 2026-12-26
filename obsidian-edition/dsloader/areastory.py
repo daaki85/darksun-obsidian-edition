@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import (areacasts, arealights, areanumbers, areas, carried, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
-               journal, kalzith, pensasks, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               journal, kalzith, pensasks, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, shapeshift, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -25,7 +25,8 @@ POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
 # The scripts' long numbers past the game's own and the Loader's (`place`)
 MESSENGERS_LONG = 19  # (messengers.py)
-LOADER_LONGS = {"sl": {MESSENGERS_LONG, pensasks.TALK}, "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
+LOADER_LONGS = {"sl": {MESSENGERS_LONG, pensasks.TALK, shapeshift.LONG},
+                "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR, shapeshift.LONG}}
 LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
 
 
@@ -1025,21 +1026,31 @@ class Story:
 
     def showing(self, key, group):
         """The routine that sets each of GROUP's pictures down at its own square, or takes them off the map: the arena's
-        crowd. 25h takes the nearest open square, so a shut one is opened for as long as that takes."""
+        crowd. 25h takes the nearest open square, so a shut one is opened for as long as that takes. A picture that is
+        in already stays as it is: the arena's script runs again a few hundred times a second while it waits for the
+        party, and each new setting down began the picture's motion again and left it out of the drawing meanwhile."""
         if (key, group) not in self.shown:
             script = kalzith._Script()
+
+            def leave(obj):
+                command(script, 0x5E, -obj, OFF_MAP, 99, 99, 0)
+
+            def come(obj):
+                leave(obj)
+                x, y = self.squares[obj]
+                shut = self.grid[areas.square(x, y)] & 0x40
+                if shut:
+                    command(script, 0x22, 11, self.layout["area"], x, y)
+                command(script, 0x25, -obj, 1, x, y, 6, 0)
+                if shut:
+                    command(script, 0x22, 10, self.layout["area"], x, y)
             for obj in self.members_of(group):
                 if obj not in self.pictures:
                     raise ValueError(f"Only a group of pictures can be shown and hidden: {group}")
-                command(script, 0x5E, -obj, OFF_MAP, 99, 99, 0)
                 if key == "show":
-                    x, y = self.squares[obj]
-                    shut = self.grid[areas.square(x, y)] & 0x40
-                    if shut:
-                        command(script, 0x22, 11, self.layout["area"], x, y)
-                    command(script, 0x25, -obj, 1, x, y, 6, 0)
-                    if shut:
-                        command(script, 0x22, 10, self.layout["area"], x, y)
+                    script.when(("expr", absent([obj])), lambda obj=obj: come(obj))
+                else:
+                    leave(obj)
             script.op(0x19)
             self.shown[key, group] = self.routine(script, f"{key} {group}", end=False)
         return self.shown[key, group]
@@ -1433,7 +1444,7 @@ class Story:
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
                                     lambda: self.notice(script, "You can't carry any more!"))
                 else:
-                    command(script, 0x5c, 1, self.party_item(value), gpl.PARTY, 9999)
+                    command(script, 0x5c, self.taken_count(value), self.party_item(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
                 price = areas.number(value, 1, 32767)
 
@@ -1614,7 +1625,7 @@ class Story:
                 script.say(words(value["text"]))
                 script.page()
                 if "rect" not in node:
-                    # (With no talk on, narration comes next, or a stock scene. "The stands fill again" came under Papan's face.)
+                    # (With no talk on, narration comes next, or a stock scene. "The gallery fills again" came under Papan's face.)
                     command(script, 0x54, self.talk_face or 0)
             elif key in ("hurt", "graze"):
                 self.hurt(script, areas.number(value, 1, 100), spare=key == "graze")
@@ -1779,6 +1790,17 @@ class Story:
     def known_by(self, value):
         """What the games' queries know object VALUE's item by. One of the mod's own goes by its picture's object."""
         return (self.imports.shown if self.imports else {}).get(value, -value)
+
+    def taken_count(self, value):
+        """How much of an item the game's TAKE must ask for to get one. It reads the word at +2 as the item's count,
+        where a spell scroll keeps its spell: 1 taken from Enlarge's 5 left the scroll, of another spell (played, 2026-12-26)."""
+        if self.stock.game != "sl" or not isinstance(value, int):
+            return 1
+        from . import worldgear
+        record = worldgear.game_object_item(self.objects, value)
+        if not record or struct.unpack_from("<H", record, game.ITEM_TYPE)[0] != kalzith.SCROLL_TYPE:
+            return 1
+        return struct.unpack_from("<H", record, kalzith.ITEM_SPELL)[0]
 
     def party_item(self, value):
         """What the queries know an item by that a test asks for or a talk takes: object VALUE's, or one the party brought

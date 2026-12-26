@@ -12,6 +12,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `__init__.py` | the package, its `__version__` | [Making a release](DEVELOPMENT.md#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](DEVELOPMENT.md#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
+| `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
+| `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
 | `widesheet.py` | Dark Sun Recompiled's selected-party sheet text (`DSS1`: four rows, the natural attacks' THAC0, then each row's birthday and birth year, 24 + 40 bytes) and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait), a private folder for each start | [README: Dark Sun Recompiled](RECOMPILED.md) |
 | `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md at run time (the class lines, "How it plays", kit, race and sphere text and the multiclass table: reword those with this module beside you) | [README: Dark Sun Recompiled](RECOMPILED.md) |
@@ -34,6 +36,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `freeze.py` | the freeze report, from DSCLOG's notes of the timer (Dark Sun Recompiled: its status record, and `Watch`'s report by itself when it stops) | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |
 | `namedsaves.py` | the game's saves kept a second time under their names in the game | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
+| `folderlock.py` | one Loader at a time on a game, whichever Obsidian Edition folder it runs from (`obsidian-edition.lock` beside the saves) | [INTERNALS: whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it) |
 | `ownsaves.py` | the mod's saves in a folder of their own, for Dark Sun Recompiled started by RecompLauncher (`DS_LOADER_SAVES`) | the module's note |
 
 **Game data: the game's files and records**
@@ -42,7 +45,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `game.py` | where the game keeps things in memory: offsets, tables, `GameData` | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `files.py` | a game's files found by name, whatever their case (`find_file`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
-| `gff.py` | reads SSI's GFF files (the game's data and saves) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
+| `gff.py` | reads SSI's GFF files (the game's data and saves), and changes the Loader's copies while the game runs (`CopyIndex`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
+| `loadgate.py` | the party's pictures changed in the copy only while the game isn't loading one of them | [GRAPHICS: a picture changed while the game runs](DEVELOPMENT-GRAPHICS.md#a-picture-changed-while-the-game-runs) |
 | `gpl.py` | reads and decodes the game's scripts (GPLDATA.GFF) | [INTERNALS: ability checks](DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions) |
 | `savefile.py` | the party stored in a save (`Show Save.bat`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `layout.py` | the memory layout files (`layouts/`) | [INTERNALS: mapping memory](DEVELOPMENT-INTERNALS.md#mapping-memory) |
@@ -104,6 +108,11 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `kits.py` | the kits' effects, as DSCLOG makes them | [KITS: where each effect goes](DEVELOPMENT-KITS.md#where-each-effect-goes) |
 | `dance.py` | a Battle Dancer's dance, rolled and counted down | [KITS: multiclass kits](DEVELOPMENT-KITS.md#multiclass-kits) |
 | `wild.py` | Wild Fighting, a Wild Fury's and Gerakis's | [KITS: multiclass kits](DEVELOPMENT-KITS.md#multiclass-kits) |
+| `shapekits.py` | the druid's Shapeshift: the forms by level, the day's changes, the healing, and what each druid kit makes of them | [KITS: Shapeshift and the druid kits](DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits) |
+| `shapeshift.py` | the druid's Shapeshift button: the beast's numbers written over the druid's, and the way back | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
+| `shapeanim.py` | the frames of a druid's change into each beast and back (`shape-change.zip`), and their pictures for the games' copies | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
+| `beastforms.py` | the beasts' pictures, and which of them the game's copy has | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
+| `druidicons.py` | the button's two green icons | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `spellarrows.py` | the Spellarcher's spell arrows and starting gear | [KITS: spell arrows](DEVELOPMENT-KITS.md#spell-arrows) |
 
 **Content: items, people, scripts**
@@ -226,6 +235,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
 | `partyview.py` | the Characters tab's cards | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
+| `startpanel.py` | the Start here panel over the cards until a game runs | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
 | `spellbook.py` | what each spell really does, read from its record (the Loader's Spells tab's until it was taken out; the dice log names damage kinds with it) | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
 | `ledger.py` | the dice log's lines laid out for reading | [DICE-LOG](DICE-LOG.md) |
 | `fighttally.py` | a fight's tally as it ends | [DICE-LOG](DICE-LOG.md) |

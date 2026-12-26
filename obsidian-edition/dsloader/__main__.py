@@ -54,7 +54,7 @@ def _the_dosbox(found, engine: str) -> int:
     that is the ENGINE's kind (DOSBox-X, or not). CliError when there is none, or no telling."""
     from .dosboxx import DOSBOX_X
     if not found:
-        raise CliError("No DOSBox process found: start the game (Play Shattered Lands, top left).")
+        raise CliError("No game is running. Start one with its Play button, top left.")
     mine = [(p, n) for p, n in found if is_dosbox_x(n) == (engine == DOSBOX_X)]
     if len(found) > 1 and len(mine) != 1:
         listing = ", ".join(f"{p} ({n})" for p, n in found)
@@ -255,6 +255,7 @@ def _follow(args) -> None:
 
 def _follow_once(args) -> None:
     import time
+    from . import folderlock, launch, ravlog
     from .dicelog import DiceLog, DiceLogError
     from .guestmem import GuestMemoryError
     from .launch import (SettingsUnreadable, add_learned_speakers, learned_speakers, load_settings,
@@ -268,7 +269,10 @@ def _follow_once(args) -> None:
             time.sleep(2)
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
-        from . import ravlog
+        try:  # (nor may one from another Obsidian Edition folder follow it)
+            folderlock.follow(guest.proc.pid, (launch.find_game_dir(), ravlog.wotr_folder(None)), "the dicelog command")
+        except launch.GameBusy as e:
+            raise CliError(str(e)) from None
         log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
         connection.callback(log.close, stats_timeout=None)
         connection.callback(log.detach)
@@ -388,10 +392,14 @@ def _ravager_dir(args) -> Optional[str]:
     if args.ravager is not True and not args.ravager.strip():  # (an empty "$folder": not Shattered Lands, #832)
         raise CliError("--ravager was given an empty folder: give Wake of the Ravager's folder, or --ravager "
                        "alone to find it.")
-    from . import launch, ravager
+    from . import bothgames, launch, ravager
     _engine_args(args)
     given = None if args.ravager is True else args.ravager
     folder = ravager.find_dir(launch.load_settings().get("game_dir"), given)
+    if folder is None and given is None and bothgames.find(bothgames.WOTR, launch.sl_files_dir()) is None:
+        if not bothgames.ask(bothgames.WOTR):  # (as _game_dir asks for Shattered Lands')
+            raise CliError("No game folder chosen.")
+        folder = ravager.find_dir()
     if folder is None:
         raise CliError(f"Wake of the Ravager (GOG 1.1, DSUN.EXE {ravager.WOTR_SIZE:,} bytes) isn't "
                        f"{'in ' + given if given else 'found'}: give its folder, --ravager FOLDER.")
@@ -403,23 +411,16 @@ def cmd_launch(args) -> None:
     from . import launch
     ravager_dir = _ravager_dir(args)
     game_dir = ravager_dir or _game_dir(args)
-    from . import oldrecompiled
-    if not oldrecompiled.go_on(game_dir):
-        return
-    dosbox, problem = launch.launch(game_dir, "the Loader's window")
-    print(launch.started_line(game_dir))
-    for line in launch.RECOVERED:
-        print(line)
-    if ravager_dir:
-        print(launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + ".")
-    if launch.left_out_line():
-        print(launch.left_out_line())
-    if problem:
-        print(f"The dice log can't run with this copy of the game ({problem}); starting the game without it.")
+    from . import bothgames, oldrecompiled
+    if not (bothgames.go_on(game_dir) and oldrecompiled.go_on(game_dir)):
+        return  # (0, as a choice not made: Dark Sun Recompiled takes another status for a Loader that can't run)
     from .viewer import run
-    # (the DOSBox it started, by its pid: another DOSBox running beside it doesn't stop the attach)
-    run(Layout.load(args.layout), lambda: connect(args), dosbox, game_dir,
-        connect_pid=lambda pid: connect(args, pid))
+    # (the window starts the game: making the game's files can take a minute, and Dark Sun Recompiled's
+    # picker has closed by then, so with the game first the player saw nothing at all, not even why a start
+    # failed. The lock is taken before it, as the picker tells of a game already running, loader_said_busy)
+    launch.hold_game("the Loader's window")
+    # (the DOSBox it starts, by its pid: another DOSBox running beside it doesn't stop the attach)
+    run(Layout.load(args.layout), lambda: connect(args), game_dir=game_dir, connect_pid=lambda pid: connect(args, pid))
 
 
 def cmd_play(args) -> Optional[int]:
@@ -461,15 +462,16 @@ def cmd_play(args) -> Optional[int]:
         if ravager_dir:
             title = "Wake of the Ravager (no Loader window)"
         game_dir = ravager_dir or _game_dir(args)
-        from . import oldrecompiled
+        from . import bothgames, oldrecompiled
+        if not bothgames.go_on(game_dir):
+            note(f"Not started: {bothgames.TITLE}, and one of them isn't found.")
+            return
         if not oldrecompiled.go_on(game_dir):
             note("Not started: Dark Sun Recompiled is too old for this version of the mod.")
             return
         test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
-        dosbox, problem = launch.launch(game_dir, "Play " + title)
-        if test:
-            test.keep_saves(game_dir)
+        dosbox, problem = launch.launch(game_dir, "Play " + title, **({"go_on": lambda: _saves_kept(test, game_dir)} if test else {}))
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
@@ -565,8 +567,9 @@ def cmd_play(args) -> Optional[int]:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
-        if test:  # (before any message box, which waits for a click)
-            test.restore_saves()
+        left = test and test.restore_saves()  # (before any message box, which waits for a click)
+        if left:
+            tell(left)
         if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
             # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
             other = launch.other_game_dir(game_dir)
@@ -607,9 +610,19 @@ def cmd_play(args) -> Optional[int]:
         note(traceback.format_exc())
         return 1
     finally:
-        if areatest.CURRENT:
-            areatest.CURRENT.restore_saves()
+        left = areatest.CURRENT and areatest.CURRENT.restore_saves()
+        if left:
+            note(left)  # (the Loader's window and the next start say it too)
         launch.release_game()  # (the game closed: another Loader may have it now)
+
+
+def _saves_kept(test, game_dir: str) -> bool:
+    """An area test's saves kept as the game is about to start (launch's GO_ON), or no test."""
+    from . import launch
+    try:
+        return test.keep_saves(game_dir)
+    except (OSError, ValueError) as e:
+        raise launch.LaunchError(f"The test isn't started: your saves couldn't be kept safe first ({e}).") from None
 
 
 def cmd_transfer(args) -> int:

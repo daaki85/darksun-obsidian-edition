@@ -117,6 +117,8 @@ def page(dialog, index=0):
     choice.bind("<<ComboboxSelected>>", select)
 
     def remove():
+        if not dialog.lets_go():
+            return
         del dialog.data[kind][i]
         if not dialog.data[kind]:
             del dialog.data[kind]
@@ -145,7 +147,7 @@ def page(dialog, index=0):
 
     if kind == "hooks" and isinstance(node["before"], int):
         def read_it():
-            store()  # (what the fields say now, not what the page opened with)
+            dialog.kept()  # (what the fields say now, not what the page opened with)
             n, at = (dialog.data[kind][i][key] for key in ("script", "before"))
             ops = story.stock_steps(dialog.stock)[0].get(("GPL ", n))
             if ops is None:

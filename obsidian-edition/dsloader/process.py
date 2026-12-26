@@ -238,7 +238,8 @@ else:
                 data = os.pread(self._mem.fileno(), size, addr)
             except (OSError, ValueError, OverflowError) as e:
                 raise ProcessError(f"Read at {addr:#x} failed: {e}") from e
-            if len(data) < size and not self.is_alive():
+            # (nothing at all is a process whose memory is gone, ending: a place it doesn't have is an error above)
+            if len(data) < size and (not data or not self.is_alive()):
                 raise ProcessError(f"process {self.pid} has ended")
             return data
 

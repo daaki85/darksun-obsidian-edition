@@ -1,5 +1,7 @@
 """Tk script pages and their line-oriented editing format. JSON keeps structured values."""
+import contextlib
 import copy
+import re
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -372,6 +374,11 @@ REACTIONS = {"sight": "First sight", "attacked": "When attacked", "caught": "Cat
 
 
 SAMPLE = parse("Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
+HEALER = parse("Line Shall I heal your party for 25 ceramics?\nAnswer end Yes.\nheal 25\nAnswer end No.", True)
+
+
+CHOICES = {"use": "Search once", "exposed": "Exposed camp", "rest": "Safe camp", "loot": "Choose loot",
+           "hostile": "Attack on sight", **{key: key.capitalize() for key in ("switch", "water", "door", "peaceful", "talk", "merchant")}}
 
 
 def role(actor):
@@ -384,11 +391,51 @@ def role(actor):
         (key for key in ("rest", "use", "switch", "door", "water") if key in actor), "loot")
 
 
+PLAIN = SAMPLE, HEALER, {"actions": [{"message": "You search."}]}  # what a choice on the Placement page starts with
 STONE = "#6d6590"  # the other maps' part of the story memory's bar
 
 
 def new_trigger(rect):
     return {"rect": rect, "actions": [{"message": "Welcome."}]}
+
+
+def holders(data):
+    """Every dict and list in DATA, each with what it holds now."""
+    found = [data]
+    for each in found:
+        found += [v for v in (each.values() if isinstance(each, dict) else each) if isinstance(v, (dict, list))]
+    return [(each, each.copy()) for each in found]
+
+
+def put_back(held):
+    """Undo what was done to the data since `holders`, in the same dicts and lists: the open page writes to those."""
+    for each, was in held:
+        each.clear()
+        each.update(was) if isinstance(each, dict) else each.extend(was)
+
+
+def plain(words):
+    """WORDS with nothing left of how they are set out: spaces, commas, capitals, leading zeros, the order of lines."""
+    return sorted(w.lstrip("0") or "0" if w.isdigit() else w for w in re.split(r"[\s,]+", str(words).casefold()) if w)
+
+
+@contextlib.contextmanager
+def saying(box, words):
+    """BOX answers WORDS to whoever reads it. A box typed in keeps its cursor, and what it shows."""
+    if isinstance(box, (ttk.Combobox, tk.Checkbutton)):
+        now, say = ((box.get(), box.set) if isinstance(box, ttk.Combobox) else
+                    (box.getvar(str(box["variable"])), lambda value: box.setvar(str(box["variable"]), value)))
+        say(words)
+        try:
+            yield
+        finally:
+            say(now)
+    else:
+        box.get = lambda *where: words
+        try:
+            yield
+        finally:
+            del box.get
 
 
 class StoryDialog:
@@ -410,7 +457,8 @@ class StoryDialog:
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack(side="bottom")  # (before the page, so that a small screen cuts the page and never these)
         self.scrolling(panel)
-        self.flush = None
+        self.flush = self.known = None
+        self.opened = {}
         self.taken = areastory.reservations(self.stock.game, editor.path)
         self.tabs, named = {}, {}
         for bar, pages in zip(tabs, ((
@@ -432,6 +480,7 @@ class StoryDialog:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         keys(self.window, self.undo, self.redo)
         self.settled, self.steps = copy.deepcopy(self.data), Steps()
+        self.start = copy.deepcopy(self.data)  # what closing would go back to
         self.shown = None  # the page on the screen, the placement selected then and the button it is under
         self.tab = None
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
@@ -490,8 +539,7 @@ class StoryDialog:
 
     def switch(self, page, tab=None):
         try:
-            if self.flush:
-                self.flush()
+            self.kept()
             if page == self.apply:
                 self.apply()
                 return
@@ -506,11 +554,17 @@ class StoryDialog:
                 if each in (tab, self.tab):
                     self.menu.mark(button, each == tab)
             self.tab = tab
-        self.flush = None
+        before = copy.deepcopy(self.data)
         for widget in self.body.winfo_children():
             widget.destroy()
-        page()
-        self.settle()
+        self.flush = lambda: None  # (a page with boxes sets its own; without one, `kept` lets nothing typed pass)
+        try:
+            page()
+        except Exception:
+            self.flush = None  # (half a page has nothing to keep)
+            raise
+        self.settle(before)
+        self.opened = self.known = self.typed()  # as the page opened, and as the data has it
         self.shown = page, self.editor.selected, tab
         self.measure()
         self.fit()
@@ -525,8 +579,7 @@ class StoryDialog:
     def travel(self, way):
         """Undo or Redo here. What was done on the open page since it opened is a step too."""
         try:
-            if self.flush:
-                self.flush()
+            self.kept()
         except self.errors as error:
             return messagebox.showerror("Check the script", str(error), parent=self.window)
         self.changed()
@@ -545,35 +598,116 @@ class StoryDialog:
     def note(self):
         """Something changed without a new page: a step of its own."""
         try:
-            if self.flush:
-                self.flush()
+            self.kept()
         except self.errors:
             pass  # (what it can't read back it says when the page is left)
         self.changed()
 
-    def settle(self):
-        """Take the page as it opens for unchanged. Reading one back can write the same thing another way."""
+    def settle(self, before):
+        """Take the page as it opens for unchanged. Reading one back can write the same thing another way. BEFORE: the
+        data before the page opened. What only opening it changed isn't a change to close over either."""
+        held = holders(self.data)
         try:
             if self.flush:
                 self.flush()
         except self.errors:
-            pass  # (what it can't read back it says when the page is left)
+            put_back(held)  # (nobody typed that: it stays as the file has it)
+        for key in before.keys() | self.data.keys():
+            if (before.get(key) or None) == (self.start.get(key) or None):
+                self.start.pop(key, None)
+                if key in self.data:
+                    self.start[key] = copy.deepcopy(self.data[key])
         self.settled = copy.deepcopy(self.data)
 
+    def typed(self):
+        """What each of the page's boxes says now. Those marked `only_finds` search a list and hold nothing to keep."""
+        found = [self.body]
+        for widget in found:
+            found += widget.winfo_children()
+        return {w: w.get("1.0", "end") if isinstance(w, tk.Text) else w.get() if isinstance(w, tk.Entry) else
+                w.getboolean(w.getvar(str(w["variable"]))) for w in found if isinstance(w, (tk.Text, tk.Entry, tk.Checkbutton)) and
+                not hasattr(w, "only_finds") and not (isinstance(w, tk.Text) and w["state"] == "disabled")}
+
+    def kept(self):
+        """Read the page back, before anything takes it away: every way off a page, and every button that clears or
+        replaces something on it, goes through here. Raises where the page can't be read, or where a box says something
+        new that the page has no use for, and the data is then as it was. An untouched page has nothing to say.
+
+        A box is of use if the data would be different with that box as it opened. So no page needs to know which of
+        its boxes the others switch off, and a new page is watched from its first day."""
+        if not self.flush:
+            return  # (its button has dealt with the page)
+        now = self.typed()
+        if now == self.known:
+            return
+        new = [box for box, words in now.items() if words != self.opened.get(box)]
+        held = holders(self.data)
+        try:
+            self.flush()
+            made, after = copy.deepcopy(self.data), holders(self.data)
+
+            def matters(box, words):
+                put_back(held)
+                with saying(box, words):
+                    try:
+                        self.flush()
+                    except self.errors:
+                        return True
+                return self.data != made
+            for box in new:
+                was = self.opened.get(box, "")
+                # (another way to write the same instructions changes nothing either, but without them something would)
+                if plain(was) != plain(now[box]) and not matters(box, was) and not (
+                        isinstance(box, tk.Text) and matters(box, "\n")):
+                    box.focus_set()
+                    raise ValueError(self.unused(box, was, now[box]))
+            put_back(after)
+            self.known = now
+        except Exception:
+            put_back(held)
+            raise
+
+    @staticmethod
+    def unused(box, was, now):
+        if isinstance(box, tk.Checkbutton):
+            return f"{box['text']} does nothing as this page stands. Set it back, or change what it goes with."
+        if isinstance(box, tk.Text):
+            return "What you wrote in the big box isn't used as this page stands. Put it back as it was, or change what it goes with."
+        return (f'"{now.strip()}" isn\'t used as this page stands. ' if now.strip() else "The box you emptied isn't used as this page stands. ") + (
+            f'Put "{was}" back there, or change what it goes with.' if was.strip() else "Empty that box, or change what it goes with.")
+
+    def lets_go(self):
+        """A button is about to clear this page, or take away what it is about. What was typed becomes a step first, for
+        Undo to bring back. What can't be read back yet, or waits for Keep item, is asked about: False if it stays.
+        Every button that clears or replaces something here goes through this, or reads the page back itself."""
+        try:
+            self.kept()
+        except self.errors:
+            if self.typed() != self.opened and not messagebox.askyesno(
+                    "Not kept yet", "What you wrote here isn't kept yet, and Undo can't bring it back. Drop it?",
+                    parent=self.window):
+                return False
+        self.changed()
+        return True
+
     def changed(self):
-        """Something here differs from what it opened with. What is new since the last look becomes a step for Undo."""
+        """What is new since the last look becomes a step for Undo."""
         if self.data != self.settled:
             self.steps.mark(self.settled, self.shown)
             self.settled = copy.deepcopy(self.data)
-        return bool(self.steps.past)
+
+    def differs(self):
+        """Closing would lose something: the data isn't what this window opened with. Changed and changed back is not."""
+        return any((self.data.get(key) or None) != (self.start.get(key) or None)
+                   for key in self.data.keys() | self.start.keys())
 
     def close(self):
         try:
-            if self.flush:
-                self.flush()
-            lost = self.changed()
+            self.kept()
+            lost = self.differs() or bool(self.left_out())
         except self.errors:
-            lost = True  # (half-written lines)
+            lost = True  # (half-written lines, or words nothing uses)
+        self.changed()
         if not lost or messagebox.askyesno("Unsaved changes", "Discard your changes to the scripts?", parent=self.window):
             self.window.destroy()
 
@@ -590,6 +724,14 @@ class StoryDialog:
             self.gauge.create_rectangle(x, 22, x+wide, 36, fill=colour, outline="")
             x += wide
 
+    def left_out(self):
+        """The choices on the Placement page that hold something written, are not in use and are nowhere else: this window
+        alone keeps them (`put_by`), so they go as it closes."""
+        now, before = ({str(a["at"]): a for a in data.get("actors", [])} for data in (self.data, self.editor.layout))
+        return sorted({value for (at, value), actor in self.put_by.items() if any(
+            spec and key not in ("at", "mood", "rest") and spec not in PLAIN and
+            all(side.get(at, {}).get(key) != spec for side in (now, before)) for key, spec in actor.items())})
+
     def apply(self):
         borrowed = areaart.Imports(self.stock)
         region, _ = self.stock.build(self.data, borrowed=borrowed)
@@ -599,7 +741,12 @@ class StoryDialog:
         areastory.compile_story(borrowed, region, chunks, self.taken)
         if "counters" in borrowed.layout:
             self.data["counters"] = borrowed.layout["counters"]
-        if self.changed() or self.drawn:
+        names = ", ".join(CHOICES.get(value, value) for value in self.left_out())
+        if names and not messagebox.askyesno(
+                "Not in use", f"What you wrote under {names} isn't in use now, and it goes when this window closes. Apply?",
+                parent=self.window):
+            return
+        if self.differs() or self.drawn:
             self.editor.before()
             self.editor.layout = self.data
             self.editor.commit()
@@ -670,6 +817,11 @@ class StoryDialog:
         field = self.menu.entry(bar, 25)
         field.pack(side="left")
 
+        def waiting():
+            if field.get().strip():
+                raise ValueError("Press Add flag, Add counter or Add visit flag first, or empty the name box.")
+        self.flush = waiting
+
         def add(counter=False, visit=False):
             name = field.get().strip()
             if (not name or name in flags or name in counters or
@@ -686,6 +838,7 @@ class StoryDialog:
                 flags[name] = {"number": word, "bit": bit}
             else:
                 return messagebox.showerror("Quest", "No free quest flags remain.", parent=self.window)
+            self.flush = None  # (the name is in)
             self.switch(self.flags)
         self.button(bar, "Add flag", add)
         self.button(bar, "Add counter", lambda: add(True))
@@ -732,6 +885,7 @@ class StoryDialog:
                     control.delete(0, "end")
                     control.insert(0, key if k == "key" else spec.get(k, ""))
             loaded.update({k: c.get() for k, c in controls.items()})
+            self.opened = self.known = self.typed()
 
         def leave():
             if any(c.get() != loaded[k] for k, c in controls.items()):
@@ -757,6 +911,8 @@ class StoryDialog:
 
         def new():
             nonlocal at
+            if not self.lets_go():
+                return
             at = None
             box.selection_clear(0, "end")
             load()
@@ -764,6 +920,8 @@ class StoryDialog:
         def save():
             values = {k: c.get().strip() for k, c in controls.items()}
             key = values["key"]
+            if key in definitions and (at is None or key != list(definitions)[at]):
+                raise ValueError(f"There is an item @{key} already. Pick it in the list to change it, or write another script key.")
             spec = dict(name=values["name"], base=int(values["base"]))
             if "shared" in definitions.get(key, {}):  # (kept: no box shows it)
                 spec["shared"] = definitions[key]["shared"]
@@ -787,7 +945,7 @@ class StoryDialog:
             self.switch(self.definitions)
 
         def remove():
-            if box.curselection():
+            if box.curselection() and self.lets_go():
                 del definitions[list(definitions)[box.curselection()[0]]]
                 self.flush = None
                 self.switch(self.definitions)
@@ -944,7 +1102,7 @@ class StoryDialog:
         chance.pack(side="left", padx=6)
         self.menu.label(row, "Group").pack(side="left")
         groups = sorted({a["group"] for a in self.data.get("actors", []) if a.get("group")})
-        group = ttk.Combobox(row, values=groups, state="readonly")
+        group = ttk.Combobox(row, values=["", *groups], state="readonly")
         group.set(policy.get("group", ""))
         group.pack(side="left", padx=6)
 
@@ -952,6 +1110,8 @@ class StoryDialog:
             value = areas.number(int(chance.get()), 0, 100)
             if allowed.get() and value and not group.get():
                 raise ValueError("Choose a group for the encounter")
+            if allowed.get() and group.get() and not value and "group" not in policy:
+                raise ValueError("Set a chance above 0 for that group, or leave the group empty")
             if not allowed.get():
                 self.data["rest"] = {"allowed": False}
             elif value:
@@ -977,16 +1137,20 @@ class StoryDialog:
 
         def change(value):
             try:
-                if self.flush:
-                    self.flush()  # (a group name just typed goes along)
+                self.kept()  # (a group name just typed goes along)
+                self.changed()  # (and Undo has the words as they are now)
             except self.errors as error:  # (going on would drop the words that can't be read yet)
                 return messagebox.showerror("Check the script", str(error), parent=self.window)
-            if (value == "healer" and actor and actor.get("talk", SAMPLE) != SAMPLE and not messagebox.askyesno(
+            # (what was written before another choice, such as Peaceful, waits in put_by, and the healer's goes over it)
+            written = [node["talk"] for node in (actor, self.put_by.get((str(at), "talk"))) if node and "talk" in node]
+            if (value == "healer" and any(talk not in (SAMPLE, HEALER) for talk in written) and not messagebox.askyesno(
                     "Healer", "Replace this conversation with a healer's?", parent=self.window)):
                 return
             if actor:
                 actors.remove(actor)
                 self.put_by[str(at), role(actor)] = actor
+            if value == "healer":
+                self.put_by.pop((str(at), "talk"), None)  # (asked about above; Undo has it)
             if value:
                 # What was written for it before comes back: a talk is long to write and one click away from Peaceful.
                 new = self.put_by.get((str(at), value), {"at": at})
@@ -997,8 +1161,7 @@ class StoryDialog:
                 elif value != "loot":
                     new["mood"] = "talk" if value == "healer" else value
                     if value == "healer":
-                        new["talk"] = parse("Line Shall I heal your party for 25 ceramics?\n"
-                                            "Answer end Yes.\nheal 25\nAnswer end No.", True)
+                        new["talk"] = copy.deepcopy(HEALER)
                     for key in ("group", "sheet", "gear", "light", "unmasked", "bound", *areastory.EVENTS) if actor else ():
                         if key != "sight" or "hostile" not in (value, actor.get("mood")):
                             new.pop(key, None)
@@ -1131,7 +1294,8 @@ class StoryDialog:
         if event == "sight":
             self.menu.label(bar, "Squares away").pack(side="left")
             reach = self.menu.entry(bar, 4)
-            reach.insert(0, str(node.get("range", 5)))
+            opened = str(node.get("range", 5))
+            reach.insert(0, opened)
             reach.pack(side="left", padx=6)
         self.button(bar, "Back", lambda: self.switch(self.placement))
         self.menu.label(self.body, "say speaks the creature's own words. Leave the box empty for nothing.").pack()
@@ -1140,6 +1304,8 @@ class StoryDialog:
         def store():
             edited = parse(text.get("1.0", "end"), False)
             if not edited:
+                if event == "sight" and reach.get() != opened:
+                    raise ValueError("Write what happens at that distance, or put Squares away back to " + opened + ".")
                 actor.pop(event, None)
                 return
             if event == "sight":
@@ -1227,8 +1393,7 @@ class StoryDialog:
         rows = self.data.setdefault("triggers", [])
 
         def add():
-            if self.flush:
-                self.flush()
+            self.kept()
             x = min(areas.COLS-2, max(0, self.editor.map.canvasx(40)//(16*self.editor.zoom)))
             y = min(areas.ROWS-2, max(0, self.editor.map.canvasy(60)//(16*self.editor.zoom)))
             rows.append(new_trigger([int(x), int(y), 2, 2]))
@@ -1237,6 +1402,8 @@ class StoryDialog:
             self.switch(lambda: self.triggers(last))
 
         def remove():
+            if not self.lets_go():
+                return
             rows.pop(index)
             self.flush = None
             self.switch(self.triggers)

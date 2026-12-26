@@ -339,6 +339,20 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
   caller's segment word on the stack is not the game's. Add a step to the INT's way back, and tell callers
   apart by segment * 16 + offset.
+- **A new helper feature on it** (2026-12-26, the druid's Shapeshift, both games): a clean convergence says nothing about
+  helper code that only the Loader or a rare event reaches. Play the feature with the dice log attached, to the end of a
+  fight, then `grep "no function" $WORK/dsun.log`: a fight won in Wake as a beast left the druid a beast that way.
+  - One guard key a turn: end another member's turn once per "'s turn" line of the log, after a second's wait. A second
+    `g` waits in the keyboard and ends the turn you came for, which looks like a fault of the feature.
+  - With `DS_WIDE` unset, `loadsave.sh` stops at Shattered Lands' title (it comes up later): the script's three `click.py`
+    lines by hand load the save. The small window is then the wide picture made small; the kit's clicks and keys work in it,
+    and `xdotool windowsize $W 1930 1113` gives 1920x1080 for a picture.
+  - `click.py` misses in the 1920x1080 window. Click there by screen place: `xdotool mousemove X+5 Y+28` (X, Y on the picture),
+    then mousedown and mouseup 0.12 s apart. The display must be bigger than the window (1940x1130): on the kit's own
+    1024x768 the grab shows a corner of the picture only.
+  - `dispatch nested 2001 deep` in the log is helper code whose way back runs one call deeper each time round a loop (a
+    druid's change animation, 2026-12-26). The line above it names the functions that repeat: the last one is where to look.
+  - Any program's fault in a turn: try the same steps in DOSBox before looking for it in the program.
 - **An arena fight on it** (logs/2026-12-22-arena-new-creatures.md): export `DS_WIDE=0`, then [the route's steps](ROUTE.md#into-the-arena-from-the-pens).
   With the wide view on, `walkto.py` misses the bone wall's gap in the kit's small window. `loadsave.sh` keeps its first clicks
   off the title's menu there (they started a new game until then).

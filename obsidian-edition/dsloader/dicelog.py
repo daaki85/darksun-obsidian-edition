@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks
+from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -679,6 +679,7 @@ class DiceLog:
         self._recent_damage: Deque[Tuple[int, int]] = deque(maxlen=RECENT_DAMAGE)
         self._turn: Optional[int] = None  # whose turn it was when last looked at
         self.round_order: List[Tuple[Optional[int], str, int]] = []  # this round: (combatant, name, score)
+        self._round_rows: List[tuple] = []  # ... and what it is made of, for the round's later rolls (initiative_lines)
         self.round_number = 0
         self._acted: set = set()  # combatants whose turn has come this round
         self._reply: Optional[Tuple[int, str]] = None  # the reply being flashed when last looked at
@@ -725,6 +726,7 @@ class DiceLog:
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
+        self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self.hit_chance = True  # what the d20 must show to hit the chosen enemy (hitchance.py)
         self.ac_gap: Dict[int, int] = {}  # creature index -> the game's AC for it less attack_ac's, when last attacked
         self.pierced: Dict[int, int] = {}  # combatant -> its wounds from the gythka's piercing hits this fight (MANUAL_PIERCE)
@@ -771,6 +773,8 @@ class DiceLog:
         self._learn_seq: Optional[int] = None  # DSCLOG's count of tries at a scroll's spell, last read
         self._look_seq = 0
         self._slots_written = b""
+        self._slots_counts = b""  # the game's own counts of the party's slots left, as the stats thread last saw them
+        self._slots_lock = threading.Lock()  # (the two threads' writes of the slots: never held while they are worked out)
         self._stats_written = b""
         self._stats_lock = threading.Lock()  # (the stats thread's and the main loop's writes of STATS)
         self._stats_thread: Optional[threading.Thread] = None
@@ -827,7 +831,7 @@ class DiceLog:
         self._initiative_at = 0.0
         self._names: Dict[int, str] = {}  # combatant -> name, for effects that end after a fight
         self._last_attacker = ""
-        self._last_natural: Optional[Tuple[int, str]] = None  # (attacker, "claw"): a thri-kreen's last
+        self._last_natural: Optional[Tuple[int, str, int]] = None  # (attacker, "claw", its set): a thri-kreen's last
         self._break_first: Optional[int] = None  # the 0-7 roll of a break check in progress
         self._ability_tries: List[int] = []  # character creation: this ability's 4d4 totals so far
         self._ability_of: Optional[int] = None  # ... and which ability they are for
@@ -885,7 +889,7 @@ class DiceLog:
         if hdr is None:
             if re.search(rb"DSCLOGv[0-9A-Za-z]", low):
                 raise DiceLogError("An older DSCLOG is loaded. Close the game and start it again from the Loader (Play Shattered Lands).")
-            raise DiceLogError("DSCLOG is not loaded. Start the game from the Loader (Play Shattered Lands).")
+            raise DiceLogError("Waiting for the game to load. If this stays, start it with a Play button.")
         ds = game.find_data_segment(self.guest, low)
         if ds is None:
             raise DiceLogError("Shattered Lands is not running yet.")
@@ -893,8 +897,9 @@ class DiceLog:
         if low[rand_addr:rand_addr + 2] != RAND_PATCHED:
             raise DiceLogError("The game was started without the dice log. "
                                "Close it and start it again from the Loader (Play Shattered Lands).")
-        with self._stats_lock:  # (the stats thread sees the new DSCLOG and game together)
+        with self._stats_lock, self._slots_lock:  # (the stats thread sees the new DSCLOG and game together)
             self.tsr_hdr, self.rand_addr = hdr, rand_addr
+            self._stats_written = self._slots_written = self._slots_counts = b""  # (a new DSCLOG: all written anew)
             # (the seed and three captures: the fourth word, +30, is DSCLOG2's HDR_LEN, never written)
             self.guest.write(hdr + TSR_SEED_OFF, struct.pack("<4H", SEED, TARGET_GLOBAL, 0, 0))
             self.game = GameData(self.guest, ds)
@@ -936,6 +941,7 @@ class DiceLog:
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
+        self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self._targeting.forget()
         # (a game restarted in the same DOSBox has a new DSCLOG at the same header: its lock table
         # written anew, and its T and S counts taken afresh as the start, audit 2026-11-11)
@@ -1105,7 +1111,8 @@ class DiceLog:
                                         self.guest.read(self.tsr_hdr + TSR_USE_WHO, 2))
             it = ring.Items(self.game)
             kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
-            if spellarrows.ARROWS_BY <= item < 0xFFFF and not self._fighting():
+            if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY or \
+                    spellarrows.ARROWS_BY <= item < 0xFFFF and not self._fighting():
                 # (the gate held, DOSBox paused, before anything is moved: then DSCLOG's answer
                 # looked at again. One it gave up waiting for (PICK_WAIT, the game gone its own
                 # way) is dropped, nothing moved and no pocket marked tried)
@@ -1114,7 +1121,10 @@ class DiceLog:
                     return []
                 it = ring.Items(self.game)  # (the lists read again, held: ring.held)
                 kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
-            if spellarrows.ARROWS_BY <= item < PICKED_BY:
+            if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY:
+                result, taken = self._shape.ask(self.game, self.tsr_hdr, item & 0xFF, bool(thing))
+                cast = shapeshift.CHANGE_SOUND if taken in (shapeshift.MADE, shapeshift.TURN_OVER) else 0
+            elif spellarrows.ARROWS_BY <= item < PICKED_BY:
                 taken = True
                 if self._fighting():
                     result = pickpocket.Attempt(spellarrows.NOT_IN_A_FIGHT, [])
@@ -1436,21 +1446,55 @@ class DiceLog:
         base = self.tsr_hdr - struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_HDR_OFF, 2))[0]
         return base + struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_SLOTS_OFF, 2))[0]
 
+    def _slots_now(self) -> bytes:
+        """The game's own counts of the party's spell slots left (none while no game is attached)."""
+        if self.game is None:
+            return b""
+        return self.guest.read(self.game.ds * 16 + min(game.SLOTS_LEFT.values()), game.PARTY_SIZE * game.SLOTS_STRIDE)
+
+    def _watch_slots(self) -> None:
+        """A slot spent or given back since the stats thread's last look: its number in DSCLOG's copy at once. The USE
+        screen paints its line once, 7 to 14 ms after the cast in Dark Sun Recompiled, and SPELLS LEFT stayed a cast behind
+        until the page changed: the main loop writes the lines every EFFECT_INTERVAL, and working them all out
+        (_write_slots) takes some 20 ms. That still puts right whatever else changed."""
+        with self._slots_lock:
+            if self.tsr_hdr is None or self.rand_addr is None:
+                return
+            counts = self._slots_now()
+            was, self._slots_counts = self._slots_counts, counts
+            if counts == was or len(counts) != len(was) or not self._slots_written or not self._same_game():
+                return
+            first, table = min(game.SLOTS_LEFT.values()), b""
+            for member in range(game.PARTY_SIZE):
+                text = self._slots_written[member * SLOTS_SIZE:(member + 1) * SLOTS_SIZE].rstrip(b"\0")
+                for kind, base in game.SLOTS_LEFT.items():
+                    for level in range(1, game.SPELL_LEVELS + 1):
+                        left = member * game.SLOTS_STRIDE + base - first + level
+                        if counts[left] != was[left]:
+                            line = bytes([SLOT_KEY | SLOT_LIST[kind] << 4 | level]) + SLOT_KINDS[kind].encode()
+                            text = re.sub(re.escape(line) + rb" \d+/", line + b" %d/" % counts[left], text)
+                table += text[:SLOTS_SIZE - 1].ljust(SLOTS_SIZE, b"\0")
+            self._put_slots(table)
+
     def _write_slots(self) -> None:
         """Keep DSCLOG's copy of the party's spell slots current."""
         if self.tsr_hdr is None:
             return
-        table = self._slots_at()
-        data = b""
+        counts, data = self._slots_now(), b""
         for member in range(game.PARTY_SIZE):
             try:
                 text = self.slots_lines(member)
             except (struct.error, IndexError, ValueError):
                 text = ""
             data += text.encode("latin-1", "replace")[:SLOTS_SIZE - 1].ljust(SLOTS_SIZE, b"\0")
-        if data != self._slots_written:
-            self.guest.write(table, data)
-            self._slots_written = data
+        with self._slots_lock:
+            if self._slots_now() == counts:  # (a slot spent meanwhile: the stats thread has it, the next pass the rest)
+                self._put_slots(data)
+
+    def _put_slots(self, table: bytes) -> None:
+        if table != self._slots_written:
+            self.guest.write(self._slots_at(), table)
+            self._slots_written = table
 
     def stats_head(self, member: int) -> bytes:
         """A STATS entry's first STATS_HEAD bytes (DSCLOG's layout, all DSCLOG2's entry has): +0 1 in use,
@@ -1519,7 +1563,10 @@ class DiceLog:
         """A game screen is about to show THAC0 and the saves: bring them up to date first (the
         game waits for this, so an item just put on counts). False while no game is attached
         (nothing to look at: the stats thread then takes its idle step)."""
-        with self._stats_lock:
+        self._watch_slots()
+        if not self._stats_lock.acquire(blocking=False):  # (the main loop is writing them: it takes 20 ms, too long a
+            return True                                   #   wait for a slot spent meanwhile, so look again at the next step)
+        try:
             if self.tsr_hdr is None or self.rand_addr is None:
                 return False
             now = time.monotonic()
@@ -1533,6 +1580,8 @@ class DiceLog:
                 self._write_stats_now()
                 self.guest.write(self.tsr_hdr + TSR_STATS_REPLY, req)
             return True
+        finally:
+            self._stats_lock.release()
 
     def answer_stats_in_background(self) -> None:
         """Answer DSCLOG's requests for fresh STATS from a thread of their own, within a
@@ -1754,6 +1803,9 @@ class DiceLog:
         KIT_TO_HIT, KIT_ATTACK_DAMAGE and KIT_EXTRA: a Ravager's, a Brute's, a Ghetto Fighter's (in
         melee), an Arena Champion's; a Battle Dancer's dance, a Wilderness Avenger's; and Wild Fighting, a Wild Fury's or Gerakis's (WILD_*)."""
         g = self.game
+        if attacker in self._shape.live:  # (a druid's beast: the numbers written with it)
+            blows = self._shape.blows(g, attacker)
+            return blows.name if blows.to_hit or blows.damage else "", blows.to_hit, blows.damage
         names, to_hit, damage = [], 0, 0
         melee = mode is not None and mode <= 1
         kind = specialize.kind_of(item_type) if item_type is not None else None
@@ -1828,7 +1880,7 @@ class DiceLog:
             return []
         if load or not trip.over and not trip.tick(self, now):
             if not trip.over:
-                trip.take_back(self)
+                trip.take_back(self, load)
             trip.over = trip.over or now
         if not trip.over or now - trip.over < 1.0 and not loading:  # (the last road's hours may still be on their way)
             return []
@@ -2498,8 +2550,9 @@ class DiceLog:
             self._labels.font = _game_font(self.game_dir)
         self._hover.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels,
                            lambda: self._foes, self._predict)
+        # the attacks of opportunity a walk draws
         self._aoo_count.update(self.game, self.tsr_hdr, self.aoo_count, now, self._labels, self._foes,
-                               self._hover.thing is not None)  # (the attacks of opportunity a walk draws)
+                               self._hover.thing is not None, self._shape.changing)
         self._labels_gone()
 
     def _labels_gone(self) -> None:
@@ -2692,7 +2745,7 @@ class DiceLog:
         """The party's sprites in what they wear, once the game has the Loader's SEGOBJEX (whose
         party pictures the Loader keeps dressed); as the game's own when switched off."""
         if self._made_dresser(now) is not None:
-            self._dresser.update(True, now)
+            self._dresser.update(True, now, self._shape.live)
             if self.tsr_hdr is not None:
                 self._dresser.write_small(self.tsr_hdr, self.game.creating())
 
@@ -2750,6 +2803,7 @@ class DiceLog:
         out = []
         if needed and fired:
             itemgate.hold(self.game)  # (ItemsBusy: the search is answered in a later pass)
+            needed = ring.ring_needed(self.game)
         self._swap_seq = seq
         if needed and fired:
             icons.COPY_OPEN = icons.ready(self.game, self.tsr_hdr)  # (its own icon from the start: icons.fit)
@@ -2804,12 +2858,13 @@ class DiceLog:
     def ability_changes(self) -> List[str]:
         """The party's ability scores going up or down, once a change holds at two looks: a
         spell's or an effect's (Strength, Remove Curse giving back a lowered STR, Raise Dead's
-        point of CON), and the game's own as time passes."""
+        point of CON), and the game's own as time passes. Not a druid's in a beast's shape: those are the beast's."""
         out = []
         quiet = self._creation_quiet("abilities")
         for index in range(game.PARTY_SIZE):
             rec = self.game.creature(index)
-            if len(rec) < game.CREATURE_ABILITIES + len(ABILITIES) or not rec[game.CREATURE_NAME]:
+            if len(rec) < game.CREATURE_ABILITIES + len(ABILITIES) or not rec[game.CREATURE_NAME] \
+                    or index in self._shape.live:
                 self._abilities.pop(index, None)
                 continue
             seen = (self.game.creature_name(index), tuple(rec[game.CREATURE_ABILITIES:game.CREATURE_ABILITIES + len(ABILITIES)]))
@@ -2930,11 +2985,19 @@ class DiceLog:
                 mosts[index] = most
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
-            before = self._hp.get(index)
+            before, mended = self._hp.get(index), self._shape.mended.pop(index, 0)
             if quiet or self._hp_who.get(index, (None, name))[1] != name:
                 continue  # (first seen: the creation screen's, a record given to someone new)
+            if mended and before is not None:
+                # (told apart from what else changed the HP: a hit for as many was "none of the 3 damage", 2026-12-26)
+                before += mended
+                if (self._hits.get(index) or {}).get("hp") is not None:
+                    self._hits[index]["hp"] += mended
+                out.append(f"  {g.creature_name(index)} regains {mended} HP, as a {self._shape.live.get(index, 'beast')} does "
+                           f"each round, now {before}" + (f"/{most} HP" if most and most > 0 else " HP"))
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
+            changed = hp > before and self._shape.healing.pop(index, 0)  # (a druid's change of shape: no spell's healing)
             who = g.creature_name(index)
             gone = self._destroyed.get(index)
             self._forget_destroyed(index)
@@ -2986,7 +3049,7 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif spell_on and hp > before:
+            elif spell_on and hp > before and not changed:
                 out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
             elif hp < before:
                 out.append(f"  {who} {left} (-{before - hp}{resisted})")
@@ -3158,8 +3221,8 @@ class DiceLog:
 
     def _weapon_reason(self, index: int) -> Optional[str]:
         """What the creature's defences say about weapons, if anything."""
-        if index < game.PARTY_SIZE:
-            return None
+        if index < game.PARTY_SIZE:  # (a druid's beast)
+            return shapeshift.BEASTS[self._shape.live[index]].proof or None if index in self._shape.live else None
         try:
             d = monsters.creature_defences(self.game, self._kind_tables(), index)
         except (struct.error, IndexError, ValueError):
@@ -3855,7 +3918,11 @@ class DiceLog:
                 score = stored
             steps = f"{roll} (0-9 roll)" + "".join(f" {signed(v)} {name}" for v, name in parts)
             rows.append((score, tie, f"{g.creature_name(index)} {score}", steps, combatant, g.creature_name(index)))
-        rows.sort(key=lambda r: (-r[0], -r[1]))
+        # the rest of the round shown last (the game finds each foe's way to the party before its roll: on a busy
+        # computer the rolls come one by one, INITIATIVE_WAIT apart): added to its order, with no heading again
+        late = bool(latest.number) and (latest.fight, latest.number) == (self._initiative_fight, self._round)
+        shown = {id(r) for r in rows}
+        self._round_rows = rows = sorted((self._round_rows if late else []) + rows, key=lambda r: (-r[0], -r[1]))
         scores = Counter(r[0] for r in rows)
         if latest.number:
             if self._initiative_fight != latest.fight:
@@ -3893,11 +3960,14 @@ class DiceLog:
             self._acted = set()
             self._stale_turn, self._turn = self._turn, None
         order = ", ".join(r[2] for r in rows)
-        out = [f"Round {number}" + (f": {order}" if order else "") if number else f"Initiative: {order}"]
+        out = [] if late else [f"Round {number}" + (f": {order}" if order else "") if number else f"Initiative: {order}"]
         if passed:
             gone = f"Round {first} goes" if passed == 1 else f"Rounds {first}-{number - 1} go"
             out.insert(0, f"{gone} by at once: no one in the fight can act")
-        for score, tie, who, steps, _, _ in rows:
+        for row in rows:
+            if id(row) not in shown:
+                continue
+            score, tie, who, steps, _, _ = row
             tied = f", tie broken by {tie} (0-199 roll)" if scores[score] > 1 else ""
             out.append(f"    {who} = {INITIATIVE_BASE} + {steps}{tied}")
         return unhurt + out + danced
@@ -4326,12 +4396,13 @@ class DiceLog:
         weapon = g.weapon(item, item_type)
         # a party thri-kreen with nothing in hand: a claw or its bite, by the set of natural attacks
         # the melee routine is on (its [BP-22h])
-        natural = g.natural_attack(attacker, e.parent_local(game.SETUP_NATURAL_LOCAL),
-                                   [x.id for x in g.effects() if x.owner == attacker_combatant]) \
-            if not weapon and item == -1 and mode is not None and mode <= 1 else None
-        self._last_natural = (attacker, natural[0]) if natural else None
+        natural = None
+        if not weapon and item == -1 and mode is not None and mode <= 1:
+            asked = attacker, e.parent_local(game.SETUP_NATURAL_LOCAL), [x.id for x in g.effects() if x.owner == attacker_combatant]
+            natural = self._shape.attack(g, *asked) if attacker in self._shape.live else g.natural_attack(*asked)
+        self._last_natural = (attacker, natural[0].split()[-1], asked[1]) if natural else None
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
-            f" with {'its' if natural[0] == 'bite' else 'a'} {natural[0]} ({natural[1]})" if natural else ""
+            f" with {natural[0]} ({natural[1]})" if natural else ""
         target = g.combatant_name(target_combatant)
         # the attack's own arguments: [BP+1Eh] a backstab, [BP+20h] from behind (a missile only as a
         # hidden archer's shot, DSCLOG's MISSILE_REAR: unseen)
@@ -4394,6 +4465,10 @@ class DiceLog:
         (and SKILL, weapon specialization's (name, to-hit), which DSCLOG takes off after them)."""
         g = self.game
         base = struct.unpack("b", g.creature(attacker)[game.CREATURE_THAC0:game.CREATURE_THAC0 + 1])[0]  # (signed)
+        beast = kit[0] if attacker in self._shape.live and kit and kit[0][0] == self._shape.blows(g, attacker).name \
+            else None  # (a druid's beast: in its own THAC0 already)
+        if beast:
+            base, kit = base + beast[1], kit[1:]
         after_f1, hit_bonus = e.parent_local(game.SETUP_THAC0_LOCAL), e.parent_local(game.SETUP_BONUS_LOCAL)
         rear, backstab = (None if v is None else v & game.SETUP_FLAG_MASK
                           for v in (e.parent_local(game.SETUP_REAR_LOCAL), e.parent_local(game.SETUP_BACKSTAB_LOCAL)))
@@ -4426,6 +4501,9 @@ class DiceLog:
         situational = base - after_f1 - rear_hit * bool(rear) - 2 * bool(backstab)
         effects = g.effects()
         on = lambda combatant, eid: any(x.owner == combatant and x.id == eid for x in effects)
+        if beast:
+            parts.append(beast)
+            situational -= beast[1]
         for name, value in self._hit_effects(attacker, attacker_combatant, target_combatant, mode, item_type, e):
             parts.append((name, value))
             situational -= value
@@ -4732,10 +4810,10 @@ class DiceLog:
                                               g.sheet(g.combatant_creature(e.glob[0])) if weapon
                                               and g.combatant_creature(e.glob[0]) is not None else b"")
         own -= blade
-        natural = self._last_natural[1] if not weapon and self._last_natural \
-            and self._last_natural[0] == attacker else "weapon"  # (a thri-kreen's bite's +1)
+        natural, later = self._last_natural[1:] if not weapon and self._last_natural \
+            and self._last_natural[0] == attacker else ("weapon", 0)  # (a thri-kreen's bite's +1)
         # Body Weaponry's arm on a large target: a broadsword's 1d6+1 for its 2d4 (DSCLOG's SIZE_DICE)
-        body_large = not weapon and (count, sides) == (1, 6) and any(
+        body_large = not weapon and (count, sides) == (1, 6) and not later and any(
             x.owner == e.parent_arg(0x18) and x.id == game.BODY_WEAPONRY_EFFECT for x in g.effects())
         if body_large:
             natural = "Body Weaponry"
@@ -6036,6 +6114,8 @@ DiceLog.PASS = (
     PassStep("locks", lambda log, now, loading: log._locks_pass(), says=False),
     PassStep("answer_look", lambda log, now, loading: log._answer_look()),
     PassStep("changes", lambda log, now, loading: log._changes(now)),
+    PassStep("shapeshift", lambda log, now, loading: log._shape.update(log.game, log.tsr_hdr) if log.game else []),
+    # (after "changes": the HP it heals are in the next pass's records)
     PassStep("take_text", lambda log, now, loading: log._take_text(now)),
     PassStep("effect_changes", lambda log, now, loading: log.effect_changes(now), EFFECTS),
     PassStep("write_slots", lambda log, now, loading: log._write_slots(), EFFECTS, says=False),

@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsloader import gff, namedsaves, quicksave as q, ravager, ravlog  # noqa: E402
 
 try:
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_MEM_READ
     from unicorn import x86_const as r
 except ImportError:
     Uc = None
@@ -55,8 +55,6 @@ class Game:
         struct.pack_into("<H", self.guest.m, HDR + LAY.save_off, SAVE_OFF)
         struct.pack_into("<HH", self.guest.m, HDR + LAY.keys, 0xFFFF, 0xFFFF)
         struct.pack_into("<H", self.guest.m, DS * 16 + LAY.screen_is, q.ON_MAP)
-        self.guest.write(DS * 16 + LAY.name_find, b"E")
-        self.guest.write(DS * 16 + LAY.name_save, b"E")
 
     def creature(self, n):
         return bytes((4,)) * 0x31  # (SL's camp byte would read 4 here: the sequel has none)
@@ -101,8 +99,7 @@ class LoaderTests(unittest.TestCase):
         """DSCLOG2's fields past DSCLOG's (whose +1878 to +1889 are other fields in DSCLOG2), MAIN_TICKS at
         DSCLOG's +260; the game's addresses the sequel's."""
         self.assertEqual((LAY.keys, LAY.seq, LAY.req, LAY.save_off, LAY.greq, LAY.main_ticks), (1904, 1908, 1912, 1914, 1916, 260))
-        self.assertEqual((LAY.screen_is, LAY.save_path, LAY.name_find, LAY.name_save), (0x0DAB, 0x44F2, 0x2088, 0x20B9))
-        self.assertEqual((ravager.DGROUP - LAY.window_from_ds, LAY.chosen, LAY.camp, LAY.kept_pages), (0x3C4C, 0, None, (b"E",)))
+        self.assertEqual((LAY.screen_is, LAY.save_path, LAY.camp), (0x0DAB, 0x44F2, None))
 
     def test_quick_save_with_its_greq(self):
         self.tick()
@@ -116,20 +113,14 @@ class LoaderTests(unittest.TestCase):
         self.gd.hdr(LAY.req, q.DONE)
         self.assertEqual(self.tick(), ['Quick save: "Quick - 15 Octavus, 09:05" (the QUICK page, slot 1)'])
 
-    def test_quick_load_and_the_page_back(self):
+    def test_quick_load(self):
         with open(os.path.join(self.tmp.name, "SAVQ07.SAV"), "wb") as f:
             f.write(b"x")
         self.tick()
         self.gd.hdr(LAY.seq + 2, 1)
         self.tick()
         self.assertEqual(self.gd.hdr(LAY.req), q.REQ_LOAD)
-        self.assertEqual(self.gd.guest.read(DS * 16 + LAY.name_find, 1) + self.gd.guest.read(DS * 16 + LAY.name_save, 1), b"QQ")
-        self.assertEqual(struct.unpack_from("<H", self.gd.guest.m, 0x3C4C * 16 - (ravager.DGROUP - DS) * 16)[0], 6)
-        for _ in range(int(q.ANSWER_WAIT) + 3):  # (F9's window open, the main loop running in it: SAVE_REQ 0)
-            self.gd.hdr(LAY.req, 0)
-            self.tick()
-        self.assertEqual(self.gd.guest.read(DS * 16 + LAY.name_find, 1), b"Q")  # (left: DSCLOG2's PAGE_BACK)
-        self.assertFalse(LAY.page_back)
+        self.assertEqual(struct.unpack("<H", self.gd.guest.read(TAIL_SEG * 16 + SAVE_OFF, 2))[0], 6)  # (its row)
 
     def test_autosave_named_by_the_sequels_areas(self):
         self.tick()
@@ -187,6 +178,7 @@ class NamedSavesTests(unittest.TestCase):
                             ("SAVQ01.SAV", "Quick")):
             with open(os.path.join(self.game, name), "wb") as f:
                 f.write(save_file(title, ravager.GAME_SHEET_SIZE if name == "SAVE03.SAV" else ravager.SHEET_SIZE))
+            os.utime(os.path.join(self.game, name), (1000, 1000))  # (one just written waits: namedsaves.SETTLED)
         made = namedsaves.sync(self.game, self.named, wotr=True)
         self.assertEqual(sorted(made), ["Page 1 slot 01 - AFTER AMBUSH.SAV", "Page 1 slot 03 - AT THE ROOST.SAV",
                                        "Page 2 slot 02 - PAGE TWO.SAV"])
@@ -229,7 +221,8 @@ class HelperRig(unittest.TestCase):
         self.calls, self.results = [], {"save": 1, "check": 0}
         routines = {"save": (0x46EF, 0x84), "load": (0x4736, 0x20), "open": (0x46E9, 0x52), "close": (0x46E9, 0x57),
                     "check": (0x27ED, 0x64), "delete": (0x27FC, 0x5C5), "write": (0x27FC, 0xE8),
-                    "script": (0x072C, 0x0C)}
+                    "script": (0x072C, 0x0C), "notice": (0x466A, 0x20)}
+        mu.mem_write((self.LOAD + 0x1C5F) * 16 + 0x1F3, b"\xcb")  # (the view drawn again: WAY_CLEAR)
         for name, (seg, off) in routines.items():
             at = (self.LOAD + seg) * 16 + off
             mu.mem_write(at, b"\xcb")  # RETF
@@ -249,6 +242,8 @@ class HelperRig(unittest.TestCase):
             self.calls.append((name, text(*args[0:2]), text(*args[2:4])))
         elif name == "script":
             self.calls.append((name, *args[:3]))
+        elif name == "notice":
+            self.calls.append((name, bytes(uc.mem_read(args[1] * 16 + args[0], 64)).split(b"\0")[0]))
         elif name == "check":
             self.calls.append((name, args[0] | args[1] << 16))
         elif name == "delete":
@@ -283,9 +278,9 @@ class HelperRig(unittest.TestCase):
         mu.emu_start(self.TSR * 16 + self.sym[routine], self.TSR * 16 + 0xFFF0, count=200000)
         self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_DS)), (0x7F2, regs["ds"]))
 
-    def ask(self, request, greq=0):
+    def ask(self, request, greq=0, text=b"SAVQ03.SAV"):
         off = self.sym["save_text"]
-        self.mu.mem_write(self.TSR * 16 + off, b"SAVQ03.SAV".ljust(64, b"\0") + b"Quick - Day 1".ljust(48, b"\0"))
+        self.mu.mem_write(self.TSR * 16 + off, text.ljust(64, b"\0") + b"Quick - Day 1".ljust(48, b"\0"))
         self.word("save_greq", greq)
         self.word("save_req", request)
         for name, value in (("s_ip", 0x1111), ("s_cs", 0x2222), ("s_fl", 0x0202)):
@@ -353,9 +348,19 @@ class HelperTests(HelperRig):
         self.ask(q.DONE)
         self.assertEqual((self.letters_now(), self.word("pages_back")), (b"EE", 1))
 
+    def test_the_row_after_a_quick_load(self):
+        """The window's next opening is where the last ordinary one was: a save went to page 1's first row."""
+        ds, rows = self.GAME_DS * 16, (self.LOAD + 0x3C4C) * 16
+        self.mu.mem_write(ds + 0x2088, b"C")
+        self.mu.mem_write(rows, struct.pack("<HH", 4, 0))
+        self.ask(q.REQ_LOAD, text=struct.pack("<H", 6))
+        self.assertEqual((self.letters_now(), struct.unpack("<HH", self.mu.mem_read(rows, 4))), (b"QQ", (6, 0)))
+        self.ask(q.DONE)
+        self.assertEqual((self.letters_now(), struct.unpack("<HH", self.mu.mem_read(rows, 4))), (b"CC", (4, 0)))
+
     def test_page_back(self):
-        """The QUICK page left (the Loader's Q written, no load asked): the game's again at the main loop's
-        next pass, so F1's SAVE window never opens on it; kept while a quick load waits for its window."""
+        """The QUICK page left by its button: the game's again at the main loop's next pass, so F1's SAVE window
+        never opens on it."""
         ds = self.GAME_DS * 16
         self.mu.mem_write(ds + 0x2088, b"Q")
         self.mu.mem_write(ds + 0x20B9, b"Q")
@@ -366,7 +371,7 @@ class HelperTests(HelperRig):
         self.mu.mem_write(ds + 0x2088, b"Q")
         self.word("s_fl", 0x0002)
         self.ask(q.REQ_LOAD)
-        self.assertEqual((self.letters, self.letters_now(), self.word("pages_back")), (b"QQ", b"QQ", 1))
+        self.assertEqual((self.letters, self.letters_now(), self.word("pages_back")), (b"QQ", b"QQ", 2))
 
     def test_page_kept_off_the_map(self):
         """A window up (the screen word not 1; F9's LOAD window's 2, seen in play): the QUICK page kept."""
@@ -398,6 +403,40 @@ class HelperTests(HelperRig):
         """Any number past the answers is a script's, run from its first byte (travel.py)."""
         self.ask(3917)
         self.assertEqual((self.calls, self.during, self.word("save_req")), ([("script", 3917, 0, 1)], 0, q.DONE))
+
+    def test_a_notice(self):
+        """The game's banner with the Loader's words, two seconds of the BIOS clock, once: asked for, and as a fight starts
+        (ACID_ROUND), its way back where the overlay manager says the game's code is by then."""
+        looks = []
+
+        def ticking(uc, *_):
+            looks.append(1)
+            uc.mem_write(0x46C, struct.pack("<H", len(looks)))
+        self.addCleanup(self.mu.hook_del, self.mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
+        words = self.TSR * 16 + self.sym["way_text"]
+        self.assertEqual(self.sym["save_text"] - self.sym["way_text"], q.WAY_SIZE)
+        self.mu.mem_write(words, b"HO!\0")
+        for _ in range(2):
+            self.ask(q.REQ_NOTICE)
+            self.assertEqual((self.calls, self.during, self.word("save_req")), ([("notice", b"HO!")], 0, q.DONE))
+        self.assertGreaterEqual(len(looks), 36)
+        self.mu.mem_write(self.GAME_DS * 16 + 0x54E, b"\x01")
+
+        def moved(uc, *_):
+            frame = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_BP)
+            self.assertEqual(struct.unpack("<HH", uc.mem_read(frame + 2, 4)), (0x10, 0x3F80))
+            uc.mem_write(frame + 2, struct.pack("<HH", 0x10, 0x3F90))
+        at = (self.LOAD + 0x466A) * 16 + 0x20
+        self.addCleanup(self.mu.hook_del, self.mu.hook_add(UC_HOOK_CODE, moved, begin=at, end=at))
+        self.mu.mem_write(words, b"HO!\0")
+        for back, said in ((0x3F90, [("notice", b"HO!")]), (0x3F80, [])):
+            self.calls.clear()
+            self.mu.mem_write(self.SS * 16 + 0x700, struct.pack("<HHH", 0x10, 0x3F80, 2))
+            for name, value in dict(CS=self.TSR, DS=self.GAME_DS, SS=self.SS, SP=0x700, BP=0x900, GS=0x7777).items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + name), value)
+            self.mu.emu_start(self.TSR * 16 + self.sym["acid_round"], back * 16 + 0x10, count=1_000_000)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("CS", "SP", "GS")], [back, 0x706, 0x7777])
+            self.assertEqual(self.calls, said)
 
     def key(self, key, age=0, screen=1, loader=0):
         mu = self.mu
@@ -452,7 +491,7 @@ class HelperTests(HelperRig):
 
     def test_pages_kept_and_quick_back(self):
         """A page of 1 to 4 PgDn or its button turned to (C, say) kept once the map is the screen (the window
-        opens on it again, as Shattered Lands'); QUICK back to it then, on its first row."""
+        opens on it again, as Shattered Lands'); QUICK back to it then, on its row."""
         ds = self.GAME_DS * 16
         lst = (self.LOAD + 0x3C4C) * 16
         self.mu.mem_write(ds + 0x2088, b"C")
@@ -463,9 +502,10 @@ class HelperTests(HelperRig):
                          (b"CC", 0, struct.pack("<HH", 6, 3)))
         self.mu.mem_write(ds + 0x2088, b"Q")
         self.mu.mem_write(ds + 0x20B9, b"Q")
+        self.mu.mem_write(lst, struct.pack("<HH", 1, 0))
         self.ask(0)
         self.assertEqual((self.letters_now(), self.word("pages_back"), bytes(self.mu.mem_read(lst, 4))),
-                         (b"CC", 1, bytes(4)))
+                         (b"CC", 1, struct.pack("<HH", 6, 3)))
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -640,6 +680,34 @@ class PageKeyTests(HelperRig):
         self.assertEqual(self.page_calls, self.states(4, load_out=True))
         self.assertEqual(self.word("pg_opens"), 1)
 
+    def pick(self, row, load=True):
+        """Site 216 in place of "mov si,[bp+6]" (7E0F8h) where the window shows row ROW as chosen (a click, Up, Down)."""
+        mu = self.mu
+        mu.mem_write((self.LOAD + 0x40AF) * 16 + 4, bytes((1 if load else 0,)))
+        mu.mem_write((self.LOAD + 0x3C4C) * 16, struct.pack("<HH", row, 0))
+        mu.mem_write(self.SS * 16 + 0x706, struct.pack("<H", row))  # (the routine's [BP+6])
+        back = self.BACK + 0x7E0FB - 0x7DABF
+        mu.mem_write(self.SS * 16 + 0x7F0, struct.pack("<HHH", back, self.OVL, 0x2))
+        for name, value in dict(cs=self.TSR, ds=self.GAME_DS, ss=self.SS, esp=0x7F0, ebp=0x700, esi=0x5555, edi=0x6666,
+                                es=0x3000).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        self.page_calls.clear()
+        mu.emu_start(self.TSR * 16 + self.sym["page_open_s"], self.OVL * 16 + back, count=200000)
+        self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("SP", "BP", "SI", "DI", "DS", "ES", "CS", "IP")],
+                         [0x7F6, 0x700, row, 0x6666, self.GAME_DS, 0x3000, self.OVL, back])
+        self.assertEqual(self.word("pg_opens"), 0)
+        return self.page_calls
+
+    def test_a_row_chosen_sets_load(self):
+        """A save in the second row alone (2026-12-26: LOAD stayed out of use): in use once that row is chosen, out
+        of use again on an empty one; the save window's button left alone."""
+        for row in range(10):
+            self.mu.mem_write(self.SAVES * 16 + row * 0x7D, b"x" if row == 1 else b"\0")
+        load = 0x477D - 0x4780
+        self.assertEqual(self.pick(1), [("button", load, 0)])
+        self.assertEqual(self.pick(2), [("button", load, 1)])
+        self.assertEqual(self.pick(2, load=False), [])
+
 
 class PatchTests(unittest.TestCase):
     def test_site(self):
@@ -656,7 +724,7 @@ class PatchTests(unittest.TestCase):
     def test_page_sites(self):
         """MORE SAVES' sites in the window's overlay: none on a far call's fixed-up segment."""
         for name, at, before, site in (("save_page", 0x7DABC, "e95005", 238), ("save_click", 0x7DD51, "e9b402", 238),
-                                       ("save_page_open", 0x7D691, "83c404", 216),
+                                       ("save_page_open", 0x7D691, "83c404", 216), ("load_pick", 0x7E0F8, "8b7606", 216),
                                        ("greq_save", 0x7D8A1, "8bc640", 239), ("greq_save_2", 0x7D8BA, "8bc640", 239)):
             p = next(p for p in ravager.PATCHES if p.name == name)
             self.assertEqual((p.offset, p.original.hex(), p.replacement), (at, before, bytes((0xCD, ravager.VEC_SITE, site))))

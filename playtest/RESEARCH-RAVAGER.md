@@ -185,7 +185,8 @@ no name): an area copy of Fireball numbered 331 did nothing until those compares
 copies), else it casts the template. The fight test: `logs/files/2026-12-06-ravager-high-spells-run.sh TAG`
 (Ar'anda at preserver 18 with all nine, HP 250 for all, base AC -10, the Draxans 400 HP). **A cast is spoiled**
 (USE's icons crossed out) when the caster was hit earlier that round ("YOU WERE HIT") or moved: AC -10 and no
-step before a cast. USE's LEVEL goes round only the levels she has spells of (1, 2, 3, 8, 9 here) and keeps its
+step before a cast (or set the caster's byte at the load segment + 3C4Fh:0B2h + the member to 0, then press LEVEL:
+logs/2026-12-26-beast-form-study.md, with a way to end a timed effect at once). USE's LEVEL goes round only the levels she has spells of (1, 2, 3, 8, 9 here) and keeps its
 level between openings; give it 2.5 s between clicks. An offensive single-target spell won't take an ally
 ("INVALID TARGET"), and Hold Person found NO TARGET on a Draxan. `ravknow.py N` writes her slots again when a
 level shows 0. **DOSBox died, the game quitting to DOS (an empty STDOUT.TXT), at the fight's first blow** when
@@ -888,6 +889,56 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (logs/2026-11-26-ravager-poison-arrows.md): with a short sword in hand, or with it put in the pack in
   memory (its readied list is the fight's start's), it closes in and strikes; with its bow +15 (`ravitems.py N
   --bow15`, a test edit, never saved) it shoots every turn. `--fine` names its bows the Fine Bow.
+
+### A druid's beast in the sequel
+
+(Shattered Lands' side, in the guide: [A druid in a beast's shape](PLAYTESTING-FIGHTS.md#a-druid-in-a-beasts-shape). Played in
+[2026-12-26's log](logs/2026-12-26-shapeshift-wake-plays.md).)
+
+- **The button** is at 175,146 for a druid with Turn Undead too, else at 156,146, as in Shattered Lands.
+- **Is it the same druid after the change back?** Keep four records before the change and compare: the creature (49 bytes at far DS:19C9h),
+  the sheet (72 bytes at far DS:19C5h), the map thing (37 bytes at DS:67BBh) and the carried items (23 bytes each at far DS:19C1h).
+  Hit points, the place, the turn's bytes and the lists' item numbers may differ. Restarting the game leaves the numbers in another order.
+- **A foe that casts any harmful power on a hit** (gear, poison, holds): in the item table put charges in its held weapon's +0Eh and the power's
+  number + 1 in +10h (slot +13h is 2, 3 or 0Ah for a hand). Lower the druid's AC (creature +12h) and the foe's THAC0 (+16h), and hold the
+  party's hit points up. A weapon's plus is its +16h. Spells that help don't land this way: cast those from USE.
+- **A fight anywhere**: put creatures by the leader with `startat.py --rav AREA COL ROW --run HEX`. One script holds 32 bytes, about two
+  creatures with their sides, so a bigger fight takes several. The triggers it leaves round the leader can start a fight again later:
+  a second fight right after the first is startat.py's, not the game's.
+- **The change's animation** is timed by the map thing: picture 8610 to 8689 at +19h, the step at +18h (1 to 12 there, 13 to 24 back), whose turn at
+  DS:426Dh. Film it at the Loader's own speed (`RAV_CYCLES=35000`; the kit starts at 15000): with a label drawn on the map each step takes longer.
+- **Try a change after a walk too**, in the same turn: a walk's order (the word at load + 3F49h:08A7h, 13h a thing, 0Fh) stays up for the rest of the turn and
+  stops a script the figure is given on that square, and its walk's last step is still in the map thing (+18h). `(load + 3F49h):08A3h` is where it walks to.
+- **Foes are not held as in Shattered Lands**: Paralyzed is effect 69 here (34 there; 34 here is Extra Hit Points), but a record of it written into the list by
+  hand did not hold four thugs, nor did a movement of 0 in their creatures: they still struck, and one walked up. To film a figure in the open, walk it
+  five or six squares off first; it stood alone for about two rounds. Film the smallest beast in a fight of its own.
+- **A new picture is not a new frame**: after a figure's picture and script are written, the game runs the script 0.4 to 2.4 seconds later in a fight, and
+  draws the old frame number and place till then. Read +3 to +8 (place, foot point) and +12h to +14h (frame, size) of the map thing for 3 seconds.
+- **A script step's own foot point counts only with the step's flag 40h** (`idle.FOOT`), as in Shattered Lands: without it the figure stands on the middle of
+  its picture's last row, whatever the step's two bytes say.
+- **Tyr's market fills the table of pictures**: 272 of its 300 places are taken as the thieves' fight begins (`sprites.PICTURES_MOST`), so whatever loads a new
+  picture is best tried there. The count is the word at `shapeshift.WAKE.loaded`.
+- **LOAD with an empty first slot**: save in slot 2 in the game, take SAVE01.SAV out of the folder, and start with `ravstart.sh` (`RAV_LOADER=1 RAV_MENU=1`), not
+  `ravload.sh`, which puts a slot 1 back. Then a click on row 2, Down and Up from it, and an empty page (PAGE 2), each with a look at LOAD.
+- **Walk first, then change, in one turn**: the arrow keys walk whose turn it is, 16 pixels a press. The thing's feet (+0Ah and +0Ch, words) less its foot
+  point (+7 a byte, +8 a word) are its place (+3, +5): that must hold before a change, as a beast, after it and after the next step.
+  Two traps: a step into a foe's square is an attack, which ends the turn after a few, so look where everyone stands first; and a key pressed while a
+  blow is shown (an attack of opportunity at the walk) is lost, so wait three seconds before `U`.
+- **The party's outfits are drawn only if the Loader finds both games**: put `game_dir` (Shattered Lands) and `wotr_dir` in the checkout's
+  `obsidian-edition/settings.json`. Without them `ravdice.py` runs on and says nothing, and the figures keep the copy's plain pictures.
+- **A save made without the mod's figures**: load with `RAV_SKIP=class_outfits`, walk a step and save (Escape, then `ravclick.py` 210,49, 145,105, a row, 252,47). To
+  see what the Loader does while a save loads, start the dice log at the title menu, and film the map coming up at 50 frames a second.
+- **Wait for the walk to the fight to end** before the next script touches the game: one that sets hit points while the party still walks spoils the
+  play, and it must be loaded again.
+- **The look pointer is barred on party members**: a beast's Look text is read with `ravlog.monster_lines(gd, MEMBER, None)`.
+- **Its game menu in a fight has LOAD and RESTART only**, no SAVE. Escape while aiming a spell opens that menu too.
+- **The pointer**: DS:1440h is 1 with the walk arrow, 5 with an aim up, 0 with a screen or a message open.
+- **The dice log started in mid-fight knows no turn until the next one begins**: press G once first.
+- **"You have been waylaid!" without a trip**: attach `pagedice.py` in place of the dice log, `echo waylaid > $WORK/page`, then walk into a
+  fight in that area. For a real trip, `echo "trip PLACE" > $WORK/page` from open ground; the foes come by a roll, so load again if none do.
+- **Never let the last member fall in a test of a druid's fall**: the game ends and there is nothing left to compare.
+- **On Dark Sun Recompiled play a fall and a win as well as the change**: they reach helper routines the change doesn't, and one missing from the
+  lists shows only there (the fallen druid stayed a beast; grep `dsun.log` for "no function").
 
 ### Its spells
 

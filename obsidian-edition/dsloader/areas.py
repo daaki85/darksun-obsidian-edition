@@ -6,7 +6,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, islesart, kalzith
+from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, idle, islesart, kalzith, picturelimit
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles",)  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
@@ -194,7 +194,7 @@ class Stock:
         from . import launch, ravager
         folder = self.other_folder
         if folder is None:
-            folder = launch.find_game_dir() if self.game == "wotr" else ravager.find_dir(str(self.folder))
+            folder = launch.sl_files_dir() if self.game == "wotr" else ravager.find_dir(str(self.folder))
         if folder and Path(folder).is_dir():
             stock = Stock(folder, self.other_game)
             if ("SEGOBJEX.GFF" if self.game == "wotr" else "OBJEX.GFF") in stock.files:
@@ -663,7 +663,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             acted = "actors" in areaart.at_home(stock, layout)
             if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
                                     layout.get("items") or areamade.used(layout) or acted or areaart.has_art(layout) or
-                                    areaart.needs_other(layout, "object")):
+                                    areaart.needs_other(layout, "object") or
+                                    object_path.exists() and areaart.uneven(stock, layout)):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
                 # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
@@ -686,6 +687,10 @@ def _install(folder, dos, game, other_folder, paths=None):
             if acted or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
                     layout.keys() & {"hooks", "questions", "shifts", "obelisk"}:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
+            if objects is not None:
+                own = set(OBJECT.iter_unpack(stock.region(src)["ETAB", src])) if src == dst else ()
+                region["ETAB", dst] = b"".join(OBJECT.pack(*row) for row in borrowed.level(
+                    OBJECT.iter_unpack(region["ETAB", dst]), own))
             key = "BMP ", areamap.picture_number(dst)
             if overhead and key not in edits and key not in objects:
                 # M opens picture 20120 + the area; a free slot has none (an empty map, an hourglass).
@@ -744,6 +749,8 @@ def _install(folder, dos, game, other_folder, paths=None):
     writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
     # once left the new map in place without its doorway)
     if objects_changed:
+        objects.update(idle.again(objects, game == "wotr"))  # (the maps' own people move while they stand too)
+        objects = picturelimit.within(gff.read_gff(object_data), objects, game == "wotr")  # (none too large to be drawn)
         # Dressers rewrite the party banks in place. Packing away the reserved
         # space silently replaces larger outfits with plain figures.
         packed_objects = gff.write_gff(object_data, objects, preserve_room=("BMP ", "CBMP", "SCMD"))

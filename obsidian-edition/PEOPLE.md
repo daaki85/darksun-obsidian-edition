@@ -554,6 +554,8 @@ How it works:
   and the **Fruit Seller**. The **potter** knows what became of the obelisk's gem.
 - **Izel** keeps the templars' post on the east side by day. She can't stand Balint, who makes her wait in line
   for her own bread.
+- **Citlali** of House Voyan sells silk in the market by day. House Tsalaxa sells it for half her price, and she wants
+  to know how.
 - **Cuetzal**, Ylakez's brother, drinks at the **Headless Giant**, the pulque house in the north-west, by night.
   By day he counts sacks in Balint's office. He knows how much grain his father hides, and he can lend the party
   templars' robes.
@@ -685,6 +687,17 @@ it by day, so take it at night. Set it in the obelisk, and Llod's Rod can take t
 
 **The arena.** Take the corridor from the old slave pens up to the arena and speak to Papan in the box: "We're looking for a fight.", then
 "We'll fight your braxat." and "Yes. Open the gate!". Walk out through the gap in the bones, onto the sand.
+
+**Stolen silk** (**5,000 XP**, however it ends). Talk to Citlali in her store by day, until she tells you about her red knots. The silk is in
+a crate in House Tsalaxa's villa, in the room with the oil jars past the big scales. Cut off a hem, and take it to one person only:
+
+- *Citlali* shows it to the whole market. Go back to her store after dark: four hired knives, two half-giants and a defiler
+  come for her. Win, and her robe of wyrm silk is yours. She asks you to lay the bodies at House Tsalaxa's door, down the alley. Do it,
+  and Ydris bricks up his tunnel, unless you have news of his brother for him. You can also say no.
+- *Ydris* pays 4,000 ceramic for the hem and your silence. Ask him what else he needs: move the crates from Citlali's back door at night,
+  and he pays 4,000 more. She loses everything.
+- *Both.* Take Ydris's money, then warn Citlali. She keeps her store, and the robe too.
+- *Izel* takes all the silk in Draj for the templars.
 
 **The count's letter.** Count Kalkin's room is off the villa's north corridor, near its east end. The letter he won't
 show says that Pehtucl knew of the escape all along, and that the count knew it too. A thief can take it out of his

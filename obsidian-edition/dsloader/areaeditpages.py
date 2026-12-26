@@ -119,11 +119,12 @@ def map_page(dialog):
 
     def store():
         *clocks, arrivals, requires = fields
+        before = {data.get(key) for key in CLOCKS}
         for key, field in zip(("sky", *CLOCKS), clocks):
             put(data, key, field.get())
-        for key in CLOCKS:
-            if data.get(key) and data[key] not in data.get("external", []):
-                data.setdefault("external", []).append(data[key])  # (the clock sets it, no script does)
+        now = {data[key]: None for key in CLOCKS if key in data}  # (the clock sets it, no script does)
+        external = [name for name in data.get("external", []) if name in now or name not in before]
+        put(data, "external", [*external, *(name for name in now if name not in external)])
         put(data, "arrivals", squares(arrivals.get()))
         put(data, "requires", [name.strip() for name in requires.get().split(",") if name.strip()])
         missing = set(data.get("requires", [])) - maps.keys()
@@ -131,14 +132,21 @@ def map_page(dialog):
             raise ValueError(f"No map file {', '.join(sorted(missing))}")
         put(data, "shared", shared)
         store_music()
-    dialog.flush = store
+
+    def leave():
+        store()
+        if flag.get() not in ("", nothing):  # (whichever map is chosen now)
+            raise ValueError("Press Use its flag first, or leave that flag empty.")
+    dialog.flush = leave
     bar = dialog.row()
     owner = choice(bar, sorted(name for name, flags in maps.items() if flags), "Choose a map")
     owner.pack(side="left", padx=4)
-    flag = choice(bar, [], "Choose a flag")
+    owner.only_finds = True
+    nothing = "Choose a flag"
+    flag = choice(bar, [], nothing)
     flag.pack(side="left", padx=4)
     owner.bind("<<ComboboxSelected>>", lambda e: flag.configure(
-        values=sorted(set(maps[owner.get()]) - set(data.get("flags", {})))))
+        values=["", *sorted(set(maps[owner.get()]) - set(data.get("flags", {})))]))
 
     def add():
         if flag.get() not in maps.get(owner.get(), {}):
@@ -152,7 +160,7 @@ def map_page(dialog):
 
     def remove():
         if box.curselection():
-            store()
+            dialog.kept()
             del shared[list(shared)[box.curselection()[0]]]
             put(data, "shared", shared)
             reload(dialog, lambda: map_page(dialog))
@@ -172,12 +180,12 @@ def record_page(dialog, title, rows, index, page, caption, new):
     bar = dialog.row()
 
     def add():
-        if dialog.flush:
-            dialog.flush()
+        dialog.kept()
         record = new()  # (either refuses first, with the page still there)
         rows().append(record)
         last = len(rows()) - 1
         reload(dialog, lambda: page(dialog, last))
+        dialog.known = None  # (nobody has filled it in yet: read back even if nothing is typed)
     dialog.button(bar, "New", lambda: dialog.attempt(add))
     if not rows():
         return None
@@ -192,6 +200,8 @@ def record_page(dialog, title, rows, index, page, caption, new):
     pick.bind("<<ComboboxSelected>>", select)
 
     def remove():
+        if not dialog.lets_go():
+            return
         del rows()[index]
         reload(dialog, lambda: page(dialog))
     dialog.button(bar, "Remove", remove)
@@ -266,6 +276,8 @@ def visits_page(dialog, index=0):
         for key in ("every", "appeared", "if", "unless", "pack"):
             node.pop(key, None)
         if more[0] == "on every visit":
+            if more[1]:
+                raise ValueError("Choose once in the game for that flag, or leave the flag empty")
             node.update(every=True, **tests, **({"pack": packed} if packed else {}))
             if not packed:
                 node.pop("more", None)  # (only a pack brings more with it)
@@ -301,6 +313,7 @@ def nightfall_page(dialog):
     flag, night = form(dialog, [
         ("Flag kept for this", lambda p: choice(p, ["", *data.get("flags", {})], dusk.get("flag", ""))),
         ("It is night if", entry(dialog, story.test_text(dusk.get("night", {"hour": [18, 6]})), 24))])
+    opened = night.get()
     menu.label(dialog.body, "Lanes the party walks over   (column row width height, one a line)").pack()
     text = tk.Text(dialog.body, width=30, height=6, bg=WELL, fg=GOLD, insertbackground=INK)
     text.pack()
@@ -313,6 +326,8 @@ def nightfall_page(dialog):
         rows = lanes(text.get("1.0", "end"))
         if rows and not flag.get():
             raise ValueError("Choose a flag. Add a new one on the Quest flags page: nothing else may use it")
+        if not rows and not dusk and (flag.get() or night.get() != opened):
+            raise ValueError(f"Write a lane for that, or leave the flag empty and the night at {opened}")
         put(data, "dusk", rows and {"flag": flag.get(), "night": story.parse_test(night.get().strip()), "lanes": rows})
     dialog.flush = store
 
