@@ -191,6 +191,20 @@ class TheGameIsWrittenDown(Locks):
         launch.release_game()
         self.start()
 
+    def test_a_disk_that_fails_for_a_moment(self):
+        """Written at the second try: nothing to tell the player."""
+        real, failed = launch.write_lock, []
+
+        def once(fd, text):
+            if self.games and fd not in failed:
+                failed.append(fd)
+                raise OSError(errno.EIO, "for a moment")
+            real(fd, text)
+        with mock.patch.object(launch, "write_lock", once):
+            self.start()
+        self.assertEqual((len(failed), launch.RECOVERED), (2, []))
+        self.assertEqual(launch.lock_game()[0], self.games[-1].pid)
+
     def test_no_room_is_needed_once_the_game_runs(self):
         launch.hold_game("the Loader's window")
         folderlock.hold(str(self.game), "the Loader's window")
