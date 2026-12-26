@@ -11213,7 +11213,16 @@
         {
           "if": ["Silk settled", {"hour": [18, 6]}],
           "text": "Go and get some sleep. I'm going to sit here and count my bolts again.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Will there be more killers?", "next": "more"},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "if": "Bodies left",
@@ -11554,7 +11563,15 @@
         {
           "id": "next",
           "text": "Sell the table, and then the chairs. After that, I'll carry water until the next caravan comes.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "  Who told the templars?", "next": "who-told"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "who-told",
+          "text": "I don't know. If I ever find out, I'm going to knot a red thread around somebody's neck!"
+        },
+        {
+          "id": "more",
+          "text": "Not tonight! House Tsalaxa has to find new ones first, and they'll want to be paid double."
         },
         {
           "id": "warned-again",
@@ -11642,7 +11659,16 @@
         {
           "if": ["Silk settled", {"hour": [18, 6]}],
           "text": "Go and get some sleep. I'm going to sit here and count my bolts again.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Will there be more killers?", "next": "more"},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "if": "Bodies left",
@@ -11983,7 +12009,15 @@
         {
           "id": "next",
           "text": "Sell the table, and then the chairs. After that, I'll carry water until the next caravan comes.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "  Who told the templars?", "next": "who-told"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "who-told",
+          "text": "I don't know. If I ever find out, I'm going to knot a red thread around somebody's neck!"
+        },
+        {
+          "id": "more",
+          "text": "Not tonight! House Tsalaxa has to find new ones first, and they'll want to be paid double."
         },
         {
           "id": "warned-again",
