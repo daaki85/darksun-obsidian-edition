@@ -1070,7 +1070,7 @@ The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
 amber when less than a tenth is left. With no other maps installed there is
-room for 1,120 flags in Shattered Lands and 560 in Wake of the Ravager.
+room for 1,056 flags in Shattered Lands and 528 in Wake of the Ravager.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
