@@ -70,7 +70,7 @@ class RestoreUnlistedTests(unittest.TestCase):
                 (game / "SAVB03.SAV").write_bytes(make("Keep"))
                 with unlisted(game):
                     namedsaves.restore(str(src), str(game), 2, 3, str(backups), wotr)
-                kept = list(backups.glob("*.SAV"))
+                kept = list((backups / namedsaves.EARLIER).glob("*.SAV"))
                 self.assertEqual(len(kept), 1)
                 self.assertEqual(kept[0].read_bytes(), make("Keep"))
 

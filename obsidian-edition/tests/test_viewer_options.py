@@ -586,7 +586,7 @@ class OptionsTests(unittest.TestCase):
         wotrart._FOUND.clear()
         errors = []
         with mock.patch.object(wotrart, "is_wotr_resources", lambda path: True), \
-                mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder in (mine, gog)), \
+                mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: folder in (mine, gog)), \
                 mock.patch.object(wotrart, "_gog_folders", lambda: iter([gog])), \
                 mock.patch.object(viewer.messagebox, "showerror", lambda title, text, **k: errors.append(text)):
             v._save_settings({wotrart.SETTING: mine})
@@ -772,7 +772,7 @@ class OptionsTests(unittest.TestCase):
         calls, told, asked, same = [], [], [], []
         patches = [mock.patch.object(launch, "find_game_dir", lambda *_: "/sl"),
                    mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
-                   mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder == "/wotr"),
+                   mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: folder == "/wotr"),
                    mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
                    mock.patch.object(mod.messagebox, "showinfo", lambda *a, **kw: told.append(a)),
                    mock.patch.object(mod.messagebox, "showerror", lambda *a, **kw: told.append(a)),
@@ -788,7 +788,7 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(calls, [])  # (said no)
         with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: True):
             self.viewer.take_party_to_wotr()
-        self.assertEqual(calls, [(args, {"replace": False})])
+        self.assertEqual(calls, [(args, {"replace": False, "agreed": []})])
         texts = [w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel)]
         self.assertTrue(any("Lex: place 4" in c.get("1.0", "end") for t in texts for c in t.winfo_children()
                             if isinstance(c, tk.Text)))
@@ -798,7 +798,7 @@ class OptionsTests(unittest.TestCase):
             with mock.patch.object(mod.messagebox, "askyesnocancel",
                                    lambda *a, **kw: asked.append(a[1]) or answer):
                 self.viewer.take_party_to_wotr()
-            self.assertEqual(calls, [] if want is None else [(args, want)])
+            self.assertEqual(calls, [] if want is None else [(args, {**want, "agreed": same})])
             self.assertIn("Jenna, place 7 of the roster", asked[-1])
         same.clear()
         with mock.patch.object(ravtransfer, "same_named_in", side_effect=OSError(2, "No such file")):
@@ -806,7 +806,7 @@ class OptionsTests(unittest.TestCase):
             self.viewer.take_party_to_wotr()
         self.assertEqual(calls, [])
         self.assertIn("the roster wasn't changed", told[-1][1])
-        with mock.patch.object(ravager, "is_wotr_dir", lambda folder: False):
+        with mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: False):
             self.viewer.take_party_to_wotr()
         self.assertEqual(calls, [])
         self.assertIn("hasn't found Wake of the Ravager", told[-1][1])
@@ -822,7 +822,7 @@ class OptionsTests(unittest.TestCase):
         calls, told = [], []
         patches = [mock.patch.object(launch, "find_game_dir", lambda *_: "/sl"),
                    mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
-                   mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder in ("/wotr", "/rav")),
+                   mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: folder in ("/wotr", "/rav")),
                    mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
                    mock.patch.object(mod.messagebox, "showinfo", lambda *a, **kw: told.append(a)),
                    mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: True),

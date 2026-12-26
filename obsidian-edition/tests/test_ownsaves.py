@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import areatest, folderlock, gff, launch, namedsaves, ownsaves, quicksave, ravager, ravtransfer, sfxvolume  # noqa: E402
-from test_namedsaves import build_gff, save  # noqa: E402
+from test_namedsaves import build_gff, earlier, save  # noqa: E402
 from test_ravsheet import gff_file, record_list  # noqa: E402
 from test_sfxvolume import roster, sl_pref  # noqa: E402
 
@@ -27,7 +27,7 @@ class OwnSaves(unittest.TestCase):
         self.game.mkdir()
         self.sequel = False
         for patch in (mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "saves")}),
-                      mock.patch.object(ravager, "is_wotr_dir", lambda folder: self.sequel),
+                      mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: self.sequel),
                       mock.patch.object(ownsaves, "SETTLED", 0),
                       mock.patch.object(areatest, "KEPT", self.root / "area-test-saves")):
             patch.start()
@@ -48,7 +48,7 @@ class OwnSaves(unittest.TestCase):
 
     def test_the_saves_are_brought_once_with_their_dates(self):
         for self.sequel in (False, True):
-            (self.game / "save01.sav").write_bytes(b"old")
+            (self.game / "save01.sav").write_bytes(save("Old"))
             os.utime(self.game / "save01.sav", (1000, 1000))
             self.assertEqual(ownsaves.bring(str(self.game)), str(self.own()))
             self.assertEqual(os.stat(self.own() / "SAVE01.SAV").st_mtime, 1000)
@@ -76,15 +76,15 @@ class OwnSaves(unittest.TestCase):
         """Dark Sun Recompiled notes a save the player deleted instead of deleting the game folder's (recompiled #343)."""
         for self.sequel in (False, True):
             there = self.game / "SAVE03.SAV"
-            there.write_bytes(b"deleted")
+            there.write_bytes(save("Deleted"))
             os.utime(there, (1000, 1000))
             self.own().mkdir(parents=True)
-            (self.own() / "SAVE03.SAV.deleted").write_text("7 1000\n")
+            (self.own() / "SAVE03.SAV.deleted").write_text(f"{there.stat().st_size} 1000\n")
             ownsaves.bring(str(self.game))
             self.assertFalse((self.own() / "SAVE03.SAV").exists())
-            there.write_bytes(b"another save")  # (put there since: not the one deleted)
+            there.write_bytes(save("Another save"))  # (put there since: not the one deleted)
             ownsaves.bring(str(self.game))
-            self.assertEqual((self.own() / "SAVE03.SAV").read_bytes(), b"another save")
+            self.assertEqual((self.own() / "SAVE03.SAV").read_bytes(), save("Another save"))
 
     def test_wakes_saves_from_gogs_shortcut_fill_only_empty_slots(self):
         """Wake's saves in cloud_saves, where GOG's shortcut keeps them, never showed in the Loader's game: each
@@ -93,11 +93,11 @@ class OwnSaves(unittest.TestCase):
         cloud = self.game / "cloud_saves"
         cloud.mkdir()
         for name in ("save01.sav", "SAVE02.SAV", "CHARSAVE.GFF", "DARKRUN.GFF", "SAVE01-backup.SAV"):
-            (cloud / name).write_bytes(b"cloud")
+            (cloud / name).write_bytes(save("Cloud"))
         os.utime(cloud / "save01.sav", (1000, 1000))
         (self.game / "SAVE02.SAV").write_bytes(b"game")
         self.assertEqual(ownsaves.bring_cloud(str(self.game), str(self.game)), ["SAVE01.SAV"])
-        self.assertEqual((self.game / "SAVE01.SAV").read_bytes(), b"cloud")
+        self.assertEqual((self.game / "SAVE01.SAV").read_bytes(), save("Cloud"))
         self.assertEqual(os.stat(self.game / "SAVE01.SAV").st_mtime, 1000)
         self.assertEqual((self.game / "SAVE02.SAV").read_bytes(), b"game")
         self.assertFalse((self.game / "DARKRUN.GFF").exists())
@@ -109,7 +109,7 @@ class OwnSaves(unittest.TestCase):
         cloud, here = self.game / "cloud_saves", self.game / "SAVE01.SAV"
         cloud.mkdir()
         for name in ("SAVE01.SAV", "SAVE02.SAV"):
-            (cloud / name).write_bytes(b"cloud")
+            (cloud / name).write_bytes(save("Cloud"))
             os.utime(cloud / name, (1000, 1000))
         bring = lambda: ownsaves.bring_cloud(str(self.game), str(self.game))
         self.assertEqual(bring(), ["SAVE01.SAV", "SAVE02.SAV"])
@@ -125,7 +125,7 @@ class OwnSaves(unittest.TestCase):
             if note is not None:
                 (self.game / ownsaves.CLOUD_NOTE).write_bytes(note)
             self.assertEqual(bring(), ["SAVE01.SAV"])
-        self.assertEqual({p.read_bytes() for p in cloud.iterdir()}, {b"cloud"})
+        self.assertEqual({p.read_bytes() for p in cloud.iterdir()}, {save("Cloud")})
 
     def test_each_save_is_read_from_its_own_folder_first(self):
         for self.sequel in (False, True):
@@ -176,9 +176,9 @@ class OwnSaves(unittest.TestCase):
 
     def test_the_party_transfer_writes_the_saves_own_roster(self):
         self.sequel = True
-        (self.game / "CHARSAVE.GFF").write_bytes(b"roster")
+        (self.game / "CHARSAVE.GFF").write_bytes(save("roster"))
         self.assertEqual(ravtransfer.roster_file(str(self.game)), str(self.own() / "CHARSAVE.GFF"))
-        self.assertEqual((self.own() / "CHARSAVE.GFF").read_bytes(), b"roster")
+        self.assertEqual((self.own() / "CHARSAVE.GFF").read_bytes(), save("roster"))
 
     def test_a_save_put_back_goes_to_the_saves_own_folder(self):
         self.assertEqual(namedsaves.saves_dir(str(self.game), False, False), str(self.own()))
@@ -189,26 +189,26 @@ class OwnSaves(unittest.TestCase):
         path, cloud = self.game / "SAVE02.SAV", self.game / "cloud_saves" / "SAVE03.SAV"
         cloud.parent.mkdir()
         for file in (path, cloud):
-            file.write_bytes(b"half")
+            file.write_bytes(save("Whole")[:-40])
         with mock.patch.object(ownsaves, "SETTLED", 60), mock.patch.object(ownsaves.time, "sleep"), \
                 mock.patch.object(ownsaves.time, "monotonic", iter(range(0, 9000, 30)).__next__):
             ownsaves.bring(str(self.game))
             ownsaves.bring_cloud(str(self.game), str(self.own()))
             self.assertEqual(list(self.own().glob("*.SAV")), [])
         for file in (path, cloud):
-            file.write_bytes(b"half and the rest")
+            file.write_bytes(save("Whole"))
             os.utime(file, (1000, 1000))
         ownsaves.bring(str(self.game))
         ownsaves.bring_cloud(str(self.game), str(self.own()))
         self.assertEqual([(p.name, p.read_bytes(), p.stat().st_mtime) for p in sorted(self.own().glob("*.SAV"))],
-                         [("SAVE02.SAV", b"half and the rest", 1000), ("SAVE03.SAV", b"half and the rest", 1000)])
+                         [("SAVE02.SAV", save("Whole"), 1000), ("SAVE03.SAV", save("Whole"), 1000)])
 
     def test_a_save_made_meanwhile_is_not_written_over(self):
         """The game of another Loader saving a slot in the saves' own folder, just as the game folder's is brought."""
         cloud = self.game / "cloud_saves" / "SAVE03.SAV"
         cloud.parent.mkdir()
-        (self.game / "SAVE05.SAV").write_bytes(b"the game folder's")
-        cloud.write_bytes(b"the game folder's")
+        (self.game / "SAVE05.SAV").write_bytes(save("The game folder's"))
+        cloud.write_bytes(save("The game folder's"))
         real = ownsaves.finished
 
         def meanwhile(path):
@@ -234,18 +234,18 @@ class OwnSaves(unittest.TestCase):
             (self.game / "SAVE01.SAV").write_bytes(save(name))
             namedsaves.sync(str(self.game), str(self.root / "named"), overlay=False)
         self.assertEqual(set(self.files()), set(before))
-        self.assertIn("Replaced - Page 1 slot 01 - Mine.SAV", os.listdir(self.root / "named"))  # (whose, it can't be told)
+        self.assertEqual(earlier(str(self.root / "named")), {"Page 1 slot 01 - Mine.SAV": save("Mine")})
 
     def test_an_area_test_puts_the_saves_back(self):
         (self.game / "DSUN.EXE").touch()
-        (self.game / "SAVE01.SAV").write_bytes(b"mine")
+        (self.game / "SAVE01.SAV").write_bytes(save("Mine"))
         test = areatest.Test.__new__(areatest.Test)
         test.game, test.kept = "sl", False
         test.keep_saves(self.game)
         (self.own() / "SAVE01.SAV").write_bytes(b"the test's")
         (self.own() / "SAVE02.SAV").write_bytes(b"the test's")
         self.assertIsNone(test.restore_saves())
-        self.assertEqual({p.name: p.read_bytes() for p in self.own().iterdir()}, {"SAVE01.SAV": b"mine", folderlock.NAME: b""})
+        self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([self.own()])}, {"SAVE01.SAV": save("Mine")})
 
 
 if __name__ == "__main__":

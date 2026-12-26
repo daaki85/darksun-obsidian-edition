@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
@@ -2927,7 +2927,7 @@ class RavDiceLog(dicelog.DiceLog):
             self._ceramics_at = loaded
             return []
         try:
-            with open(ravtransfer.roster_file(folder), "rb") as f:  # (any case: charsave.gff too, #775)
+            with open(ownsaves.roster(folder), "rb") as f:  # (any case: charsave.gff too, #775)
                 roster = gff.read_gff(f.read())
                 shares = ravtransfer.ceramics_of(roster)
         except (OSError, gff.GffError, struct.error, ValueError):

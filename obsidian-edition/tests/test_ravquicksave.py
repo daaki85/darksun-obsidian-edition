@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import gff, namedsaves, quicksave as q, ravager, ravlog  # noqa: E402
+from test_namedsaves import earlier  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_MEM_READ
@@ -204,7 +205,7 @@ class NamedSavesTests(unittest.TestCase):
         self.assertEqual(namedsaves.restore(copy, self.game, 1, 4, self.named, wotr=True), "OLD")
         chunks = gff.read_gff(open(os.path.join(self.game, "SAVE04.SAV"), "rb").read())
         self.assertEqual(len(chunks[ravager.SHEETS_CHUNK]), 17 * ravager.SHEET_SIZE)
-        self.assertTrue(os.path.exists(os.path.join(self.named, "Replaced - Page 1 slot 04 - THERE.SAV")))
+        self.assertEqual(earlier(self.named), {"Page 1 slot 04 - THERE.SAV": save_file("THERE")})
         self.assertEqual(namedsaves.restore(copy, self.game, 4, 10, self.named, wotr=True), "OLD")  # (page 4: SAVD)
         self.assertTrue(os.path.exists(os.path.join(self.game, "SAVD10.SAV")))
         with self.assertRaises(ValueError):

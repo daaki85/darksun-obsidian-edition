@@ -1120,7 +1120,7 @@ class Viewer:
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         if there is not None and not messagebox.askyesno(
                 "Put a save in a slot", f"{place} has \"{there}\". Put this save there instead? "
-                f"(It is kept in the {os.path.basename(folder)} folder as \"Replaced - ...\".)", parent=self.root):
+                f"(It is kept in the {os.path.basename(folder)} folder, under {namedsaves.EARLIER}.)", parent=self.root):
             return
         try:
             name = namedsaves.restore(copy, game_dir, page, slot, folder, wotr, overlay)
@@ -1559,10 +1559,11 @@ class Viewer:
             self._append_dice([launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + "."])
 
     def _tell_recovered(self, lines: List[str]) -> None:
-        """What became of the saves of an area test that ended early (areatest.recover)."""
+        """What became of the saves of an area test that ended early (areatest.recover), and what else
+        launch.RECOVERED has to say."""
         if lines:
             self._append_dice(lines)
-            messagebox.showinfo("Area test", "\n".join(lines), parent=self.root)
+            messagebox.showinfo("Dark Sun Obsidian Edition", "\n".join(lines), parent=self.root)
 
     def _dosbox_closed(self) -> None:
         """DOSBox started from here has closed: say how, in the log (an exit code a crash of
@@ -1901,6 +1902,9 @@ class Viewer:
     def _dice_tick(self) -> None:
         try:
             self._dosbox_closed()
+            lost = launch.keep_locks()
+            if lost:
+                self._append_dice([lost])
             self._watch_freeze()
             try:
                 self._dice_step()
@@ -3021,7 +3025,7 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
                              parent=parent)
         return None
     ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({ownsaves.folder(wotr_dir) or wotr_dir})? The save "
-           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time). It can take half a minute.")
+           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (then .BAK-2 and on). It can take half a minute.")
     replace = False
     if same:
         listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
@@ -3035,7 +3039,7 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
     elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=parent):
         return None
     try:
-        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace)
+        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same)
     except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
@@ -3064,7 +3068,7 @@ def take_party_alone(sl_dir: Optional[str], wotr_dir: Optional[str]) -> bool:
     try:
         recovered = launch.recover_saves()  # (before a save is chosen)
         if recovered:
-            messagebox.showinfo("Area test", recovered, parent=root)
+            messagebox.showinfo("Dark Sun Obsidian Edition", recovered, parent=root)
         sl_dir = sl_dir or launch.find_game_dir()
         if not sl_dir:
             messagebox.showinfo(TAKE_PARTY, "The Loader hasn't found Shattered Lands yet: start it once from the "

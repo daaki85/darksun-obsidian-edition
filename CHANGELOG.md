@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
+race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
+bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
+chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
+**Dev**: `test_draj_race_class.py` walks every road of them.
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
@@ -66,8 +72,12 @@ Releases, newest first (2.20.0 and older in the archive):
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
-  most likely as a save loaded: the picture came without its end (`gff.CopyIndex.write` gives the longer length first).
-- **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
+  most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
+  names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
+- **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
+  eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
+  begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
@@ -75,6 +85,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
   ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+
+**Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
+
+- **New**: where a person's breath doesn't suit the body, a creature has a movement of its own while it stands: the screamer beetle's jaws
+  click, the wall-walker's sting curls, the floater hovers, the erdlu turns and pecks, the braxat's chest lifts its shell whole, the giant snake sways
+  and tastes the air, Rybochka pulses, foam runs along the greater water elemental's lip, and the fire elementals burn. The yuan-ti's
+  lower coils lie still as it breathes.
+- **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
 
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
@@ -179,12 +197,38 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: saves kept by an area test in 2.21.7 or older, which can't tell whose the folder's saves are now, are laid out
   by name for the player instead of being put back (#1727).
 - **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
+- **Changed**: no named copy is written over or deleted any more. When a slot is saved over, its old copy moves to
+  `Earlier saves` in the Named saves folder, with its date in its name, and what **Put a save in a slot** replaces goes
+  there too. The Loader used to replace the slot's copy, and lost a save where it was wrong about whose or how old one was:
+  a backup unpacked with today's date (#1749), another copy of the game (#1746, #1747), another mod folder's area
+  test (#1748), a second window (#1757), a save stopped half way (#1750).
+- **Fixed**: a save made in the moment the Loader waits to try a refused replacement again is no longer written over (#1745).
+- **Fixed**: a save that isn't whole yet is not copied to the saves' own folder (#1750), nor one beside a newer
+  one spelt in small letters (#1759). The party transfer's question copies nothing (#1753), and the transfer stops if the roster changed since.
+- **Fixed**: an area test whose list of saves is held open by another program ends all the same (#1754). A list with one figure
+  wrong is not used (#1755), and a disk that says it couldn't write a folder stops the test (#1761).
+- **Fixed**: the sequel's roster is kept before every party transfer that goes through, each time under a new name
+  (`CHARSAVE.GFF.BAK`, `.BAK-2` and on). It was kept once, even by a transfer that was then refused for want of places.
+- **Fixed**: a disk or a shared drive that fails for a moment is never taken for "no save there": the start, the copy, the
+  quick save or the area test waits or stops instead. Saves on a drive whose clock is wrong are copied only once finished.
+- **Fixed**: an area test reads its copies back before it starts. It doesn't start on a slot that is one file with another
+  save, or that leads to a drive that is away.
+- **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
+  are never given anew when their file can't be read: the start says so.
+- **Fixed**: an area test's saves don't replace the player's named copies. Putting a save in a slot, or a party in the
+  roster, waits for the lock too.
 - **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
   a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
   save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
   (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
-- **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
-  don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
+- **Fixed**: a lock file that can't be read for a moment is no longer taken for one with no game (#1764); a save that is one
+  file with another game's or a kept copy (a hard link) gets a file of its own before the game runs (#1765); the lock is
+  taken anew where the mod's folder was replaced (#1766); a file of the player's under the lock's name is never emptied
+  (#1767).
+- **Fixed**: which folders need a lock is asked again just before the game runs; a game started through a script, such as
+  Flatpak's DOSBox-X, counts as running after its Loader closed; one failed lock is no longer taken for a drive without locks;
+  a lock file deleted while the game runs is made anew; a stopped start, or a game folder copied with hard links, no
+  longer locks the player out.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.

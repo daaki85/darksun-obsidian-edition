@@ -224,7 +224,7 @@ class LaunchTests(unittest.TestCase):
             program, sl, wotr = os.path.join(d, "dsun.exe"), os.path.join(d, "sl"), os.path.join(d, "wotr")
             saved = (launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir)
             try:
-                ravager.is_wotr_dir = lambda path: path == wotr
+                ravager.is_wotr_dir = lambda path, *_: path == wotr
                 launch.recompiled_has_sequel = lambda prog: True
                 launch.other_game_dir = lambda game: wotr if game == sl else sl
                 self.assertEqual(launch.build_both_env({}, program, sl), {launch.BUILD_BOTH_ENV: "1"})

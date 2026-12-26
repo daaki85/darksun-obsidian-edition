@@ -12,11 +12,13 @@ ends, or by a later start (recover), in the same way. Nothing is written or take
 test's mark and without its lock held, and whatever is there instead is copied to made-in-test first.
 """
 import hashlib
+import itertools
 import json
 import os
 import re
 import secrets
 import shutil
+import stat
 import struct
 import time
 from contextlib import nullcontext
@@ -37,6 +39,7 @@ ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
 # them here, and the next one puts them back (recover, #1469).
 KEPT = Path(__file__).resolve().parent.parent / "area-test-saves"
 LIST = "saves.json"  # (written last: without it a copy is not whole)
+BACK = "saves-are-back"  # (written once all of LIST's are back: LIST itself may be held open, #1754)
 FROM_TEST = "made-in-test"
 BEFORE = "from-before"  # (in KEPT: the saves by their names, for a player who has to put them back)
 MARK = "obsidian-edition.area-test"  # (in each folder of saves while they wait here: it goes where the folder goes)
@@ -255,26 +258,49 @@ def _is_save(path):
 
 
 def _saves(folders):
-    return sorted(path for folder in folders for path in folder.iterdir() if _is_save(path) and path.is_file())
+    return sorted(path for folder in folders for path in folder.iterdir() if _is_save(path) and _is(stat.S_ISREG, path))
+
+
+def _is(kind, path, look=os.stat):
+    """Whether PATH is there and KIND (stat.S_ISREG...). OSError where that can't be told: pathlib's is_file and the
+    like say no then, and a save would count as none."""
+    try:
+        return kind(look(path).st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
 
 
 def _leads(path):
     """The file a linked slot really is, or None for a file of its own."""
-    return Path(os.path.realpath(path)) if path.is_symlink() else None
+    return Path(os.path.realpath(path)) if _is(stat.S_ISLNK, path, os.lstat) else None
+
+
+def _testable(folders):
+    """ValueError for a slot in FOLDERS whose save the game would change in a place that isn't kept: one that leads to
+    no save, or to a file that isn't there now (its drive may be back before the test ends), or a file with a second
+    name in another folder, as the game writes in place."""
+    for path in (path for folder in folders for path in folder.iterdir() if _is_save(path)):
+        real = _leads(path)
+        if real and not _is_save(real):
+            raise ValueError(f"{path} leads to {real}, which is no save")
+        if real and not _is(stat.S_ISREG, real):
+            raise ValueError(f"{path} leads to {real}, which isn't there")
+        if _is(stat.S_ISREG, path) and os.stat(path).st_nlink > 1:
+            raise ValueError(f"{path} is one file with a save somewhere else on the disk, which the test would change too")
 
 
 def _keep(folders, game_name):
     """The saves of FOLDERS copied to KEPT, for GAME_NAME ("sl" or "wotr"); FileExistsError over a copy that still
     waits. The folders are marked first and looked at again last, so the copies are of what has the marks. A stop on
-    the way leaves no list, and the saves as they are: the test hasn't started."""
+    the way leaves no list, and the saves as they are: the test hasn't started. The copies are read back last, as the
+    test's end will read them: a disk or a virus scanner may have spoiled one."""
     from . import launch
     if pending():
         raise FileExistsError(str(KEPT / LIST))
+    _tidy()
+    _testable(folders)
     links = {path: real for path in _saves(folders) if (real := _leads(path))}
-    for path, real in links.items():
-        if not _is_save(real):
-            raise ValueError(f"{path} leads to {real}, which is no save")
-    KEPT.mkdir(exist_ok=True)
+    gff.make_folder(str(KEPT))
     _set_aside_unlisted()
     mark, rows, marked = secrets.token_hex(16), [], []
     try:
@@ -294,9 +320,16 @@ def _keep(folders, game_name):
         if not all(_marked(folder, mark) for folder in marked) or now != {
                 name: (whole, Path(real) if real else None) for name, _, whole, real in rows}:
             raise OSError("the saves are being changed by another program")
-        gff.write_atomic(str(KEPT / LIST), json.dumps({
-            "game": game_name, "mark": mark, "folders": [str(f.absolute()) for f in folders],
-            "unmarked": [str(f.absolute()) for f in folders if f not in marked], "saves": rows}).encode())
+        listed = {"game": game_name, "mark": mark, "folders": [str(f.absolute()) for f in folders],
+                  "unmarked": [str(f.absolute()) for f in folders if f not in marked], "saves": rows}
+        gff.write_atomic(str(KEPT / LIST), json.dumps({**listed, "whole": _digest(listed)}).encode())
+        try:
+            kept = Kept()  # (each copy against the list's number of it)
+            if (kept.mark, len(kept.saves)) != (mark, len(rows)):
+                raise ValueError("another test's are there")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            _gone(KEPT / LIST)
+            raise OSError(f"the copies in {KEPT} can't be read back: {e}") from None
     except BaseException:
         if not pending():
             _unmark(marked, mark)
@@ -334,9 +367,49 @@ def _unmark(folders, mark):
             pass
 
 
+def _digest(listed):
+    """A number of LISTED's own, for the list to tell that it is as it was written: one figure of it wrong could name
+    a slot twice, or another one (#1755)."""
+    return hashlib.sha256(json.dumps(listed, sort_keys=True).encode()).hexdigest()
+
+
 def pending():
     """Whether KEPT holds the saves of a test that aren't back yet: in either game, there is one copy."""
-    return (KEPT / LIST).exists()
+    try:
+        listed = (KEPT / LIST).read_bytes()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        return True
+    return _bytes(KEPT / BACK) != hashlib.sha256(listed).hexdigest().encode()
+
+
+def all_back():
+    """Whether the saves of the list that still waits are in their places, and only the list can't be put away. A game
+    saved now would have its saves taken for the test's by the next start."""
+    try:
+        return pending() and not Kept().places()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def _tidy():
+    """The list of a test whose saves are all back taken away, with its copies, as far as they can be: BACK, which
+    says so, goes last."""
+    if pending() or not os.path.exists(KEPT / BACK):
+        return
+    try:
+        listed = json.loads(_bytes(KEPT / LIST) or b"{}")
+        for n in range(len(listed.get("saves", ()))):
+            _gone(KEPT / f"{n}.sav")
+        if (KEPT / BEFORE).exists():
+            shutil.rmtree(KEPT / BEFORE)
+        _gone(KEPT / LIST)
+        gff.flush_folder(str(KEPT))  # (the list may never come back from a power cut without BACK)
+        _gone(KEPT / BACK)
+        KEPT.rmdir()
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass  # (made-in-test in it, or a file held: the next start tries again, and BACK keeps the list from counting)
 
 
 def waiting(folder):
@@ -358,20 +431,26 @@ class Kept:
     of the mod: it says what to look for, and the marks and the locks say what may be changed."""
 
     def __init__(self):
-        listed = json.loads((KEPT / LIST).read_text(encoding="utf-8"))
+        self.raw = (KEPT / LIST).read_bytes()
+        listed = json.loads(self.raw)
         self.game, self.mark = listed.get("game"), listed.get("mark")
         if not (self.mark is None or isinstance(self.mark, str) and re.fullmatch("[0-9a-f]{32}", self.mark)):
             raise ValueError("its mark")
+        whole = listed.pop("whole", None)
+        if self.mark and whole != _digest(listed):
+            raise ValueError(f"{LIST} isn't as it was written")
         self.folders = [Path(name) for name in listed["folders"]]
         self.unmarked = [Path(name) for name in listed.get("unmarked", ())]
+        self.found = {}  # {each listed folder: where it is now} (places)
         self.saves = {}  # {file: (its bytes, its time, the file it led to)}
         for n, (name, when, *more) in enumerate(listed["saves"]):
             data = (KEPT / f"{n}.sav").read_bytes()
             whole, real = (*more, None, None)[:2]
             if whole and whole != hashlib.sha256(data).hexdigest():  # (cut off, by a power cut perhaps)
                 raise ValueError(f"{n}.sav, {name}, isn't whole")
+            if Path(name) in self.saves:
+                raise ValueError(f"{LIST} names {name} twice")
             self.saves[Path(name)] = data, _date(when), Path(real) if real else None
-        self.count = len(listed["saves"])
 
     def of(self, folder):
         return {path.name: kept for path, kept in self.saves.items() if path.parent == folder}
@@ -397,6 +476,7 @@ class Kept:
                             f"an older version of the mod kept them, so it can't be told whose the saves in {folder} are")
         if lost:
             raise ValueError(f"{lost[0]} isn't there, or isn't a Dark Sun game's folder")
+        self.found = out
         out = {folder: to for folder, to in out.items() if not self.same(folder, to)}
         for folder, to in out.items():
             self._links(folder, to)
@@ -423,7 +503,7 @@ class Kept:
         if folder.name in ownsaves.NAMES:
             to = ownsaves.folder(now)
         else:
-            to = find_file(now, ownsaves.CLOUD_SAVES) if folder.name.lower() == ownsaves.CLOUD_SAVES else now
+            to = os.path.join(now, folder.name) if folder.name.lower() == ownsaves.CLOUD_SAVES else now
         return Path(to) if to and _holds_saves(Path(to)) and _marked(Path(to), self.mark) else None
 
     def _links(self, folder, to):
@@ -474,17 +554,25 @@ class Kept:
             raise OSError(f"{path} is being changed by another program")
 
     def forget(self, places):
-        """All back: the list taken away first (a part of it is never put back), then the copies and the marks."""
+        """All back: said so first, in a file of its own, for the list may be held open; from then on nothing is put
+        back. Then the marks go, and the list and its copies. OSError if it can't be said and the list can't be
+        deleted either, or the disk can't write the folders the saves are in (this time, or the last: #1761): then the
+        marks stay, and the next start goes on from there."""
+        folders = {*self.found.values(), *places.values()}
+        for folder in folders:  # (one that isn't there any more is an error too: its drive went with what was written)
+            gff.flush_folder(str(folder))
+        others = {*self.folders, *(real.parent for _, _, real in self.saves.values() if real)} - folders
+        for folder in others:
+            if _is(stat.S_ISDIR, folder):
+                gff.flush_folder(str(folder))
+        folders |= others
         try:
-            _gone(KEPT / LIST)
-            for n in range(self.count):
-                (KEPT / f"{n}.sav").unlink(missing_ok=True)
-            shutil.rmtree(KEPT / BEFORE, ignore_errors=True)
-            KEPT.rmdir()
+            gff.write_atomic(str(KEPT / BACK), hashlib.sha256(self.raw).hexdigest().encode())
         except OSError:
-            pass  # (made-in-test in it, or a file held: without its list, or without the marks, nothing is put back)
+            _gone(KEPT / LIST)
         if self.mark:
-            _unmark([*self.folders, *places.values(), *(real.parent for _, _, real in self.saves.values() if real)], self.mark)
+            _unmark(folders, self.mark)
+        _tidy()
 
     def lay_out(self):
         """The saves in KEPT's from-before under their own names, for a player to put back by hand. False if they
@@ -496,7 +584,8 @@ class Kept:
                     continue
                 name = path.parent.name if path.parent.name not in ("", "..") else "saves"
                 if path.parent not in names:
-                    names[path.parent] = name if name not in names.values() else f"{name} ({len(names) + 1})"
+                    taken = {given.lower() for given in names.values()}
+                    names[path.parent] = name if name.lower() not in taken else f"{name} ({len(names) + 1})"
                 to = KEPT / BEFORE / names[path.parent] / path.name
                 if _bytes(to) != data:
                     to.parent.mkdir(parents=True, exist_ok=True)
@@ -521,21 +610,26 @@ def _gone(path):
 def _set_aside(path, data):
     """DATA, the save at PATH now, copied whole to KEPT's made-in-test."""
     aside = KEPT / FROM_TEST
-    aside.mkdir(parents=True, exist_ok=True)
-    n = 0
-    while (to := aside / (f"{n}-" * bool(n) + path.name)).exists():
+    gff.make_folder(str(aside))
+    when = path.stat().st_mtime_ns
+    for n in itertools.count():
+        to = aside / (f"{n}-" * bool(n) + path.name)
         if _bytes(to) == data:
+            gff.flush_folder(str(aside))  # (that of a try that failed may not be on the disk yet)
             return
-        n += 1
-    gff.write_atomic(str(to), data, when=path.stat().st_mtime_ns)
+        try:
+            gff.write_new(str(to), data, when=when)
+            return
+        except FileExistsError:
+            continue
 
 
 def _holds_saves(folder):
     """Whether FOLDER is one the Loader keeps a game's saves in."""
-    if not folder.is_dir():
+    if not _is(stat.S_ISDIR, folder):
         return False
     game_folder = folder.parent if folder.name.lower() == ownsaves.CLOUD_SAVES else folder
-    return folder.name in ownsaves.NAMES or find_file(str(game_folder), "DSUN.EXE") is not None
+    return folder.name in ownsaves.NAMES or find_file(str(game_folder), "DSUN.EXE", sure=True) is not None
 
 
 def _bytes(path):
@@ -573,9 +667,13 @@ def _bring_back(what):
             return False, line + (f"They are kept in {KEPT / BEFORE}, and the next start tries again. If the folder is "
                                   f"the one you tested in, copy them into it yourself, then delete {KEPT / LIST}.")
         return False, line + f"They are kept in {KEPT}, and the next start tries again."
-    kept.forget(places)
+    try:
+        kept.forget(places)
+    except OSError as e:
+        return False, (f"{what}. Your saves from before it are back, but {KEPT / LIST} couldn't be put away ({e}). Before "
+                       "you play, close what uses it, or see to the disk it is on, and start again.")
     line = f"{what}. Your saves from before it are back."
-    if (KEPT / FROM_TEST).is_dir():
+    if os.path.isdir(KEPT / FROM_TEST):
         line += f" The ones made since are in {KEPT / FROM_TEST}."
     return True, line
 
@@ -583,7 +681,10 @@ def _bring_back(what):
 def recover():
     """The saves of a test whose Loader ended before it could put them back, put back now, with the game closed
     (launch.launch, the Loader's window). A line that says so, or None with nothing to do."""
-    if CURRENT and CURRENT.kept or not pending():
+    if CURRENT and CURRENT.kept:
+        return None
+    if not pending():
+        _tidy()
         return None
     return _bring_back("The last area test ended early")[1]
 
