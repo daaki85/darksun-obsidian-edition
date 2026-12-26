@@ -39,6 +39,8 @@ Ward's idea: YOU HAVE BEEN WAYLAID! in the game's own box when foes cut a trip s
 |---|---|
 | Shattered Lands, DOSBox: `legcrusher-fountain-user`, the banner set for area 41 by hand, his speech closed (a fight on purpose, no trip) | the banner alone, two seconds, gone cleanly, round 1 once |
 | The same on Dark Sun Recompiled, wide, with a helper two builds older (6bb47f78) | "Stack overflow!" until its lists had C2B14 and C2B51; right with them |
+| Shattered Lands, Dark Sun Recompiled, wide: a real trip, Wagon Train to the White Sands, STAGED: the slavers the Red Sands rolled were put seven squares from the party as it came in (memory only, random foes' odds at 100) | the trip ends in the Red Sands, the banner alone, round 1, "The party traveled 6 hours." |
+| Wake, Dark Sun Recompiled, wide: Humbleton to the Jann, robbers in Tyr | their talk, the banner alone, the fight |
 | Wake, DOSBox: Humbleton to the Jann, robbers in Tyr | the trip ends in Tyr, their talk, the banner alone, round 1 once |
 
 Learned:
@@ -48,3 +50,5 @@ Learned:
 - **Every start of the game writes `dos/GPLDATA.GFF` anew**: raise the random foes' odds in it for a test after the start, and give
   two games at once a worktree each. Two dice logs from one folder also shut each other out.
 - Foes near the way in were never noticed before this: the number read is negative there. Only a fight or a talk stopped a trip.
+- Trips left to luck met nobody: the foes a map rolls mostly stand more than 18 squares from the way in. Move them for a test.
+- A frozen Xvfb looks like a game that never starts: a screenshot that doesn't change is the sign. Start the screen again.
