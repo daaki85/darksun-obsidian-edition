@@ -109,6 +109,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `wild.py` | Wild Fighting, a Wild Fury's and Gerakis's | [KITS: multiclass kits](DEVELOPMENT-KITS.md#multiclass-kits) |
 | `shapekits.py` | the druid's Shapeshift: the forms by level, the day's changes, the healing, and what each druid kit makes of them | [KITS: Shapeshift and the druid kits](DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits) |
 | `shapeshift.py` | the druid's Shapeshift button: the beast's numbers written over the druid's, and the way back | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
+| `shapeanim.py` | the frames of a druid's change into each beast and back (`shape-change.zip`), and their pictures for the games' copies | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `beastforms.py` | the beasts' pictures, and which of them the game's copy has | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `druidicons.py` | the button's two green icons | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `spellarrows.py` | the Spellarcher's spell arrows and starting gear | [KITS: spell arrows](DEVELOPMENT-KITS.md#spell-arrows) |

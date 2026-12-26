@@ -689,6 +689,13 @@ frames (its own "so many frames", Shattered Lands' 8256Bh, Wake 8F39Eh) while th
 numbers from 8610) or its new one isn't loaded, 4 seconds at most. The game runs only the figures in its own 4:3 part of a wide view, so with the
 turn over at once the druid stood undrawn until the view came back to it.
 
+**The change seen** (`shapeanim.py`, `shape-change.zip`). Twelve frames there and twelve back, about 0.1 seconds each, one picture for each druid's
+figure and beast (from 8610, `shapeanim.picture`), drawn by `playtest/shapechange/`. The Loader puts the pictures into its copies of both games.
+As it writes a change it gives the figure that picture and script (`Shape._show`), and the beast's or the druid's own as the script
+ends (`_settle`), 6 seconds at most after the start (`ANIMATION_MOST`). With no picture for the pair, or no room for it in the
+game's store of pictures (`_animation`), the figure changes at once, as before. If the helper turns the druid back meanwhile, the
+helper's word stands.
+
 **The save against a sting.** `SHAPE_SAVES` (DSCLOG +1910, DSCLOG2 +2162, a signed byte a party member) is what a foe adds to its save
 against that druid's sting, filled as the druid changes from `shapekits.STING_SAVES` (by beast and druid level). It is empty: the game's
 own save, as against a wild wyvern's. The helpers add it where the game adds up a save's modifiers (`PROBE_RING_SAVE`; Wake `PROT_SAVE`), only for
