@@ -166,6 +166,7 @@ class UnreadDateTests(unittest.TestCase):
         t.tick()
         for n in q.QUICK_SLOTS:
             Path(t.dir, q.slot_file(n)).write_bytes(test_quicksave.SAVE)
+        Path(t.dir, q.ORDER).unlink()  # (else the oldest is known without its date)
         t.answer(0)
         t.press(0)
         with self.unread("SAVQ03.SAV"):

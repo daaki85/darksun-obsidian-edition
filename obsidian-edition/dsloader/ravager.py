@@ -3243,9 +3243,8 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
             return {}  # (not a GFF file the game wrote: left alone)
     done, needed = [], []
     for path in sheet_files(game_dir):
-        with open(path, "rb") as f:
-            if resized(f.read()):
-                needed.append(path)
+        if resized(ownsaves.read(path)):
+            needed.append(path)
     settled = ownsaves.settled(needed)
     for path in needed:
         if path not in settled:

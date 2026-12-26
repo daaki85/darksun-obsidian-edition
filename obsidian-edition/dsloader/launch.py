@@ -2516,6 +2516,7 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
         if areatest.all_back():
             raise LaunchError(" ".join(RECOVERED))
         proc, problem = _launch(game_dir, settings, build_only)
+        RECOVERED.extend(filter(None, [ownsaves.not_brought()]))
     except BaseException:
         folderlock.release(idle=True)  # (nothing started; a game this Loader started before keeps its own)
         if not held:

@@ -64,3 +64,9 @@ def real(path: str) -> str:
     if os.path.realpath(path) != where:
         raise OSError(errno.EIO, "where it leads can't be told", path)
     return where
+
+
+def away(link: str) -> OSError:
+    """The error for a LINK to a place that isn't there."""
+    return FileNotFoundError(errno.ENOENT, "it leads to a place that isn't there now, on a drive that is off perhaps. Bring "
+                             "it back and try again. If it is gone for good, delete the link", link)
