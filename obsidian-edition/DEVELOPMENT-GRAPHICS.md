@@ -650,6 +650,11 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   routine follows for a figure that is on that very step too, as in a save made before. Many figures of Shattered Lands share script 2, so there a picture that
   moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
   other figures. The sequel's scripts are each one picture's already.
+- **Leaving an area in mid-stride** (`leave_in_stride`, gamepatch.py): as the party leaves, the game takes each figure off the map and plays the
+  walk of one in mid-stride to its end first (23FCCh). By then the figure's record holds its script's number below 0, for the save,
+  and Shattered Lands took that for a place in its table of loaded scripts and looked for the walk's end in some other part of memory. The game's
+  own 256 numbers all lead to the interrupt table, where an end is always found. 23 of our 53 from 20000 on led to places with none, and the game
+  stood still at PLEASE WAIT. Now a number below 0 is passed by, as the sequel's own test does (279FAh). [Played](../playtest/logs/2026-12-26-leave-in-stride.md).
 - **The frames**: the mastyrial's are its standing ones with parts moved; the jaguar has frames of its own (`idle` in its art folder). The
   wyvern goes round its own four with eight between them, twelve a beat. Those are bent from its own frames, root first and tip last, and
   `wing-beats.zip` holds only where each dot comes from (frame, column, row), no colour: the Loader puts them together from the player's
