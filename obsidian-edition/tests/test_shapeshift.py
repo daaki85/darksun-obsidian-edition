@@ -254,7 +254,7 @@ class ShapeshiftTests(unittest.TestCase):
         self.assertEqual((sh.WAKE.ac, sh.WAKE.sheet_ac, sh.WAKE.natural, sh.WAKE.kind), (0x12, 0x21, 0x25, 0x0E))
         self.assertEqual((sh.WAKE.creature_scores, sh.WAKE.scores), (0x19, 0x15))
         self.assertEqual({p.offset for p in ravager.PATCHES if p.name.startswith("shape_")},
-                         {0x5B0AD, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7, 0x652A4})
+                         {0x5B0AD, 0x70F6A, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7, 0x652A4})
 
 
 class IconTests(unittest.TestCase):

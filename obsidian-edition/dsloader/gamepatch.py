@@ -1354,6 +1354,10 @@ PATCHES = (
     Patch("shape_item", 0x8B689, bytes.fromhex("980bc0"), _site(SHAPE_ITEM_SITE, 3)),
     Patch("shape_put", 0x6EF7E, bytes.fromhex("26837f1000"), _site(SHAPE_PUT_SITE, 5)),
     Patch("shape_over", 0x572AD, bytes.fromhex("be0f27"), _site(SHAPE_OVER_SITE, 3)),
+    # ... and as the party leaves an area with the fight on (69487h), before the game numbers its items anew: the two words
+    # it clears first (bp-4, bp-6) cleared as one
+    Patch("shape_leave", 0x6948F, bytes.fromhex("c746fc0000c746fa0000"),
+          _site(SHAPE_OVER_SITE, 3) + bytes.fromhex("6633c0668946fa")),
     Patch("scroll_use", 0x6D3B9, bytes.fromhex("26854710"), _site(SCROLL_USE, 4)),
     Patch("box_said", 0x8B815, bytes.fromhex("83c404"), _site(BOX_SAID, 3)),
     Patch("line_said_6E125", 0x6E125, bytes.fromhex("83c40a"), _site(LINE_SAID, 3)),

@@ -946,16 +946,17 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and the party's priests spending their spells left on the party first (SL's rest_spells): the
     # rest's first move (8CA82h, "mov word [bp-6],0", SL's 80675h), DSCLOG2's REST_PRE
     Patch("rest_spells", 0x8CA82, bytes.fromhex("c746fa0000"), _site(18, 5)),
-    # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
-    # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)
     # the druid's Shapeshift (shapeshift.py): Shattered Lands' five, and the power a natural attack casts on a hit
     Patch("shape_over", 0x5B0AD, bytes.fromhex("be0f27"), _site(102, 3)),
+    Patch("shape_leave", 0x70F6A, bytes.fromhex("c646fe00c646fd00"), _site(102, 3) + bytes.fromhex("c746fd0000")),
     Patch("shape_hit_use", 0x97384, bytes.fromhex("2680bfb20000"), _site(134, 6)),
     Patch("shape_hit_bar", 0x5A150, bytes.fromhex("2680bfb20000"), _site(134, 6)),
     Patch("shape_item", 0x999B4, bytes.fromhex("26837f1000"), _site(135, 5)),
     Patch("shape_put", 0x77647, bytes.fromhex("26837f0e00"), _site(136, 5)),
     Patch("shape_kreen", 0x652A4, bytes.fromhex("26807f1208"), _site(138, 5)),
     Patch("shape_poison", 0x873A7, bytes.fromhex("8bf081fe1f01"), _site(137, 6)),
+    # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
+    # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)
     Patch("trip", 0x71043, bytes.fromhex("8b4606a30c14"), _site(132, 6)),
     # A fire ring looked at (SL's fire_ring): its rest made "run script 3880 from its start", the Loader's menu
     # (camp.py: the rest, or only a wait); the call stays where it was
