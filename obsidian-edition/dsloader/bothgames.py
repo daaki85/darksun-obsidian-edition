@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import itertools
 import os
+import struct
 from typing import Dict, Optional
 
 from . import askwindow, launch, ravager, wotrart
@@ -41,9 +42,23 @@ def folder_in(game: str, folder: Optional[str]) -> Optional[str]:
 
 
 def whole(game: str, folder: str) -> bool:
-    """FOLDER holds GAME, any copy of it, with every file of FILES."""
-    found = [find_file(folder, name) for name in FILES[game]]
-    return all(found) and (game == SL or wotrart.is_wotr_resources(found[1]))
+    """FOLDER holds GAME, any copy of it, with every file of FILES. Dark Sun Recompiled has the same rule (holds_copy
+    in its runtime/main.c), tested on the same cases (tests/whole_copies.py)."""
+    return all(_all_there(find_file(folder, name)) for name in FILES[game])
+
+
+def _all_there(path: Optional[str]) -> bool:
+    """PATH is a file with something in it, and an archive isn't cut short: its table of contents (its place and length
+    are at 12 and 16) is the last thing in a GFF file, so an empty one or one half copied hasn't got it (#1697)."""
+    try:
+        with open(path or "", "rb") as f:  # (a folder of that name can't be opened)
+            start = f.read(20)
+            size = os.fstat(f.fileno()).st_size
+    except OSError:
+        return False
+    if not (path or "").upper().endswith(".GFF"):
+        return size > 0
+    return len(start) == 20 and start[:4] == b"GFFI" and sum(struct.unpack_from("<II", start, 12)) <= size
 
 
 def find(game: str, beside: Optional[str] = None) -> Optional[str]:

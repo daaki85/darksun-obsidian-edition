@@ -812,7 +812,8 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    `game.lock` is the Loader folder's. A second lock, `obsidian-edition.lock` in the folder the
    game's saves are in (`folderlock.py`), keeps two Loader folders, an old version's and a new
    one's, off one game: a start, the dice log and an area test's recovery all ask it. It names
-   processes by pid and starting time, so one left behind never locks the player out.
+   processes by pid and starting time, so one left behind never locks the player out. A lock file that
+   is only read-only counts all the same (#1695); a whole folder that can't be written has no lock.
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
@@ -1010,9 +1011,10 @@ asked before every start, beside `oldrecompiled.go_on`: the window's Play button
 `play`. It looks for the other game (`bothgames.missing`): the folder in the settings (`game_dir`, `wotr_dir`), one
 beside the game being started, GOG's and Steam's usual folders (`launch.candidate_dirs`, `wotrart.folders_beside`), then
 the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. Any copy counts, as only its files are read, but a whole one
-(`bothgames.whole`): DSUN.EXE and RESOURCE.GFF with SEGOBJEX.GFF (Shattered Lands) or OBJEX.GFF (Wake of the Ravager), so
-not what a move left behind (darksun-recompiled #387). Playing Wake of the Ravager still needs GOG's DSUN.EXE
-(`ravager.is_wotr_dir`).
+(`bothgames.whole`): DSUN.EXE and RESOURCE.GFF with SEGOBJEX.GFF (Shattered Lands) or OBJEX.GFF (Wake of the Ravager),
+files with their names in any case and the archives not cut short, so not what a move left behind (darksun-recompiled
+#387, #1697). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
+same file in both repositories. Playing Wake of the Ravager still needs GOG's DSUN.EXE (`ravager.is_wotr_dir`).
 
 Not found, the player is asked for the folder (`bothgames.ask`), and it is remembered. With none chosen nothing is
 started or written. `launch` then ends with code 0: Dark Sun Recompiled takes any other early end for a Loader that

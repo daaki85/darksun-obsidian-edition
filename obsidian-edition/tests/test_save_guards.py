@@ -5,6 +5,7 @@ permissions and, when it is a link, the link; a save is copied under its name on
 a crafted picture can't ask for gigabytes. Run from the obsidian-edition folder with
 "python -m unittest tests.test_save_guards"."""
 
+import contextlib
 import json
 import os
 import shutil
@@ -21,10 +22,21 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import areatest, art, dosboxx, folderlock, gff, launch, namedsaves, ownsaves, ravager, wotrart  # noqa: E402
+from dsloader import areatest, art, dosboxx, folderlock, gff, launch, namedsaves, ownsaves, ravager, search, wotrart  # noqa: E402
 from test_namedsaves import save  # noqa: E402
 
 LINKS = os.name == "posix"  # (Windows lets only some users make a link)
+
+
+# another Loader that has a game's folder till its stdin closes
+HOLDER = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from dsloader import folderlock
+folderlock.hold(sys.argv[2], "the Loader's window")
+print("held", flush=True)
+sys.stdin.read()
+"""
 
 
 class Folders(unittest.TestCase):
@@ -36,6 +48,13 @@ class Folders(unittest.TestCase):
         patch = mock.patch.object(*args, **kw)
         self.addCleanup(patch.stop)
         return patch.start()
+
+    def holder(self, folder):
+        proc = subprocess.Popen([sys.executable, "-c", HOLDER, HERE, str(folder)], stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, text=True)
+        self.addCleanup(lambda: (proc.kill(), proc.wait(), proc.stdout.close(), proc.stdin.close()))
+        self.assertEqual(proc.stdout.readline().strip(), "held")
+        return proc
 
     def game(self, name="Dark Sun"):
         folder = self.root / name
@@ -163,6 +182,66 @@ class Recovery(Folders):
         (self.root / "unplugged").rename(game)
         self.back(game)
 
+    def test_a_copy_that_shares_a_save_is_not_the_moved_game(self):
+        """Two installs with one slot in common, and the test's away (#1696): the other's campaign is left alone."""
+        game, copy = self.game("away"), self.game("copy")
+        self.cut_short(game)
+        campaign = {"SAVE01.SAV": b"another", "SAVE02.SAV": b"mine too", "SAVE04.SAV": b"its own", "CHARSAVE.GFF": b"party"}
+        for name, data in campaign.items():
+            (copy / name).write_bytes(data)
+        game.rename(self.root / "unplugged")
+        self.found["sl"] = str(copy)
+        self.assertIn("couldn't be put back", areatest.recover())
+        self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([copy])}, campaign)
+        self.assertTrue(areatest.pending())
+        (self.root / "unplugged").rename(game)
+        self.back(game)
+
+    def test_nothing_is_left_in_the_games_folder(self):
+        game = self.game()
+        self.cut_short(game)
+        self.assertTrue((game / areatest.MARK).exists())
+        self.assertIn("are back", areatest.recover())
+        self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", "CHARSAVE.GFF"})
+        shutil.rmtree(areatest.KEPT)
+        test = areatest.Test.__new__(areatest.Test)
+        test.game, test.saves, test.kept = "sl", None, False
+        test.keep_saves(str(game))
+        test.restore_saves()
+        self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", "CHARSAVE.GFF"})
+
+    def test_a_game_played_is_left_alone_whatever_folder_the_saves_go_to_now(self):
+        """The test's saves were in the game's folder; the start now has a folder of its own for them
+        (RecompLauncher's). Another Loader playing from the game's folder still keeps the recovery out (#1694)."""
+        game = self.game()
+        self.cut_short(game)
+        self.holder(game)
+        for env in ({}, {ownsaves.SAVES_ENV: str(self.root / "data")}):
+            with self.subTest(env=env), mock.patch.dict(os.environ, env):
+                self.assertIn("couldn't be put back", areatest.recover())
+                self.assertEqual((game / "SAVE01.SAV").read_bytes(), b"the test's")
+                self.assertTrue(areatest.pending())
+
+    def test_a_test_with_saves_of_its_own_leaves_a_game_being_played_alone(self):
+        """A test in RecompLauncher's folder, another Loader playing from the game's own: what is saved there
+        meanwhile isn't the test's to take away."""
+        game = self.game()
+        (game / "SAVE01.SAV").write_bytes(b"mine")
+        self.holder(game)
+        self.patch(launch, "STARTED", "dsun")
+        with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):
+            test = areatest.Test.__new__(areatest.Test)
+            test.game, test.saves, test.kept = "sl", None, False
+            test.keep_saves(str(game))
+            own = Path(ownsaves.folder(str(game)))
+            (own / "SAVE01.SAV").write_bytes(b"the test's")
+            (game / "SAVE01.SAV").write_bytes(b"played on")
+            (game / "SAVE02.SAV").write_bytes(b"new")
+            test.restore_saves()
+        self.assertEqual([(game / n).read_bytes() for n in ("SAVE01.SAV", "SAVE02.SAV")], [b"played on", b"new"])
+        self.assertEqual((own / "SAVE01.SAV").read_bytes(), b"mine")
+        self.assertEqual({p.name for p in game.iterdir()}, {"DSUN.EXE", "SAVE01.SAV", "SAVE02.SAV", folderlock.NAME})
+
     def test_cloud_saves_and_a_folder_of_their_own(self):
         game = self.game()
         (game / "cloud_saves").mkdir()
@@ -192,6 +271,19 @@ sys.stdin.read()
 if sys.argv[4] == "close":
     launch.release_game()
 """
+
+
+@contextlib.contextmanager
+def not_root():
+    """Root may write any file: here a read-only one refuses it, as it does everyone else."""
+    real = os.open
+
+    def asked(path, flags, *args, **kw):
+        if flags & (os.O_RDWR | os.O_WRONLY) and os.path.exists(path) and not os.stat(path).st_mode & 0o200:
+            raise PermissionError(13, "Permission denied", path)
+        return real(path, flags, *args, **kw)
+    with mock.patch.object(os, "open", asked):
+        yield
 
 
 class TwoLoaderFolders(Folders):
@@ -259,6 +351,49 @@ class TwoLoaderFolders(Folders):
             return real(path, *args, **kw)
         with mock.patch.object(os, "open", refused):
             self.goes_on()
+
+    def test_a_read_only_lock_still_keeps_a_second_loader_out(self):
+        """#1695: the lock's file read-only (another account's, or made so), the folder not: held all the same."""
+        proc = self.holder(self.folder)
+        lock = self.folder / folderlock.NAME
+        lock.chmod(0o444)
+        self.addCleanup(lambda: lock.exists() and lock.chmod(0o644))
+        with not_root(), self.assertRaises(launch.GameBusy) as caught:
+            launch.launch(str(self.folder))
+        self.assertIn(f"process {proc.pid}", str(caught.exception))
+        self.started.assert_not_called()
+        proc.kill()
+        proc.wait()
+        with not_root():
+            self.goes_on()  # (and one left behind keeps nobody out)
+
+    def test_a_read_only_lock_of_a_game_still_running(self):
+        """The Loader killed with its game on, its lock read-only: refused till the game ends, and a Loader that
+        follows meanwhile keeps the game's line."""
+        proc, game, end_game = self.other("die")
+        self.close(proc)
+        lock = self.folder / folderlock.NAME
+        lock.chmod(0o444)
+        with not_root():
+            with self.assertRaisesRegex(launch.GameBusy, f"still running \\(process {game}\\)"):
+                launch.launch(str(self.folder))
+            end_game()
+            self.goes_on()
+
+    def test_another_accounts_lock_that_cannot_be_changed(self):
+        """Neither its permissions nor its place: read, and held as it is."""
+        lock = self.folder / folderlock.NAME
+        lock.write_text(json.dumps({"loader": {"pid": -1}}))
+        lock.chmod(0o444)
+        self.addCleanup(lambda: lock.exists() and lock.chmod(0o644))
+        no = mock.Mock(side_effect=PermissionError(1, "not yours"))
+        with not_root(), mock.patch.object(os, "chmod", no), mock.patch.object(os, "replace", no):
+            folderlock.hold(str(self.folder), "the Loader's window")
+            self.assertIn(folderlock.path_for(str(self.folder)), folderlock._HELD)
+            with self.assertRaises(launch.GameBusy):
+                fd = launch.take_lock(str(lock), lambda: launch.GameBusy("busy"), lambda: False)
+                os.close(fd)
+            folderlock.release()
 
     @unittest.skipUnless(LINKS and shutil.which("ps"), "ps")
     def test_a_start_is_told_without_proc(self):
@@ -367,6 +502,34 @@ class Writing(Folders):
                 path.chmod(mode)
                 gff.write_atomic(str(path), b"again")
                 self.assertEqual(path.stat().st_mode & 0o777, after)
+
+    def test_a_folder_that_cannot_be_written_is_said_at_once(self):
+        """tempfile.mkstemp goes on trying names there on Windows: Wake of the Ravager in a read-only folder hung the
+        Loader without a word. The real folder on Windows, and its refusal played on any system."""
+        writers = {"a save": lambda: gff.write_atomic(str(self.root / "SAVE01.SAV"), b"new"),
+                   "the settings": lambda: launch.save_settings({}),
+                   "a search": lambda: search.SearchSession("u8", {}).save(str(self.root / "search.json"))}
+        self.patch(launch, "SETTINGS", str(self.root / "settings.json"))
+        for what, write in writers.items():
+            tries = []
+
+            def refused(path, *args, **kw):
+                if tries:
+                    raise AssertionError("tried again")
+                tries.append(path)
+                raise PermissionError(13, "read-only", path)
+            with self.subTest(what=what), mock.patch.object(os, "name", "nt"), mock.patch.object(os, "open", refused), \
+                    self.assertRaises(PermissionError):
+                write()
+        if not LINKS:
+            who = os.environ["USERNAME"]
+            subprocess.run(["icacls", str(self.root), "/deny", f"{who}:(OI)(CI)(WD,AD)"], check=True, capture_output=True)
+            try:
+                for what, write in writers.items():
+                    with self.subTest(what=what, real=True), self.assertRaises(PermissionError):
+                        write()
+            finally:
+                subprocess.run(["icacls", str(self.root), "/remove:d", who], check=True, capture_output=True)
 
     @unittest.skipUnless(LINKS, "links")
     def test_the_folder_is_flushed_too(self):
