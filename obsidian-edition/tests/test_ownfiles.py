@@ -112,6 +112,21 @@ class Settings(Folder):
         self.assertTrue(self.path.is_symlink())
         self.assertEqual(json.loads((drive / "s.json").read_text()), {**self.MINE, "cycles": "y"})
 
+    @unittest.skipIf(os.name == "nt", "links need rights there")
+    def test_a_damaged_file_that_a_link_leads_to(self):
+        """A sync tool may be half way through it: the link stays, and one copy is kept of each damaged text."""
+        there = self.folder / "s.json"
+        self.path.symlink_to(there)
+        for text in "damaged", "damaged", "damaged again":
+            there.write_text(text)
+            with mock.patch.object(launch.time, "sleep"):
+                self.assertEqual(launch.load_settings(), {})
+            self.assertEqual((self.path.is_symlink(), there.read_text()), (True, text))
+        self.assertEqual(sorted(p.read_text() for p in self.folder.glob("settings.json.bad*")), ["damaged", "damaged again"])
+        there.write_text(json.dumps(self.MINE))
+        launch.update_settings({"cycles": "y"})
+        self.assertEqual((self.path.is_symlink(), json.loads(there.read_text())), (True, {**self.MINE, "cycles": "y"}))
+
     def test_a_damaged_file_kept_before_is_never_written_over(self):
         self.path.write_text("damaged now")
         kept = self.folder / "settings.json.bad"
@@ -206,6 +221,89 @@ class Journal(Folder):
         book.close()
         self.assertEqual(self.shown(6), [f"old{n}" for n in range(1, 7)])
         self.assertEqual(self.shown(game.head), [*self.OLD, "a", "b", "c"])
+
+    def test_the_file_changed_for_another_in_every_way(self):
+        """Another computer's, that played on from the same Journal or began one of its own; an older copy; none. The
+        game's lines, and every line of the other file, are found again by the numbers of the saves."""
+        def theirs(first, count, parent):
+            return "".join(journal.Entry(first + n, first + n - 1 if n else parent, "message", 9, text=f"their{n}").line() + "\n"
+                           for n in range(count))
+        for before in 0, 1, 3:
+            for ours in 1, 4:
+                for count in 0, 1, 2, 9, None:
+                    for shared in True, False:
+                        self.fill(before)
+                        old = self.path.read_text() if shared else ""
+                        with self.subTest(before=before, ours=ours, count=count, shared=shared):
+                            book, game = journal.Journal(str(self.path)), self.Game(before)
+                            game.play(book, *(f"a{n}" for n in range(ours)))
+                            if count is None:
+                                self.path.unlink()
+                            else:
+                                first = before + 1 if shared else 1
+                                self.path.write_text(old + theirs(first, count, first - 1))
+                            game.play(book, "b", "c")
+                            self.assertTrue(book.close())
+                            self.assertEqual(self.shown(game.head), self.OLD[:before] + [f"a{n}" for n in range(ours)] + ["b", "c"])
+                            if count:
+                                self.assertEqual(self.shown(first + count - 1),
+                                                 (self.OLD[:before] if shared else []) + [f"their{n}" for n in range(count)])
+                            lines = self.path.read_text().splitlines()
+                            self.assertTrue(all(journal.Entry.parse(line) for line in lines))
+
+    def test_a_line_alike_after_one_that_is_not(self):
+        """Both computers' third entry says the same, after a second of their own."""
+        def line(ident, text):
+            return journal.Entry(ident, ident - 1, "message", 9, text=text).line() + "\n"
+        self.path.write_text(line(1, "one") + line(2, "mine") + line(3, "Yes"))
+        book, game = journal.Journal(str(self.path)), self.Game(3)
+        game.play(book)
+        self.path.write_text(line(1, "one") + line(2, "theirs") + line(3, "Yes"))
+        game.play(book, "on")
+        book.close()
+        self.assertEqual((self.shown(game.head), self.shown(3)), (["one", "mine", "Yes", "on"], ["one", "theirs", "Yes"]))
+
+    def test_a_save_of_this_evening_loaded_after_the_change(self):
+        book, game = journal.Journal(str(self.path)), self.Game(3)
+        game.play(book, "a")
+        saved = game.head
+        game.play(book, "b")
+        self.fill(6)
+        game.play(book, "c")
+        game.head = saved
+        game.play(book)
+        self.assertEqual([entry.text for entry in book.chain()], [*self.OLD, "a"])
+
+    def test_two_loaders_and_a_disk_that_refuses_one_for_a_while(self):
+        for old in 0, 3:
+            for refused in 1, 3:
+                for other in 1, 4:
+                    self.fill(old)
+                    a, game = journal.Journal(str(self.path)), self.Game(old)
+                    game.play(a)
+                    with mock.patch.object(journal.os, "fsync", side_effect=OSError(errno.ENOSPC, "full")):
+                        game.play(a, *(f"a{n}" for n in range(refused)))
+                    b, second = journal.Journal(str(self.path)), self.Game(0)
+                    second.play(b, *(f"b{n}" for n in range(other)))
+                    b.close()
+                    game.play(a, "last")
+                    a.close()
+                    with self.subTest(old=old, refused=refused, other=other):
+                        self.assertEqual(self.shown(game.head), self.OLD[:old] + [f"a{n}" for n in range(refused)] + ["last"])
+                        self.assertEqual(self.shown(second.head), [f"b{n}" for n in range(other)])
+
+    def test_a_disk_that_goes_on_refusing_is_told(self):
+        book, game = journal.Journal(str(self.path)), self.Game(3)
+        with mock.patch.object(journal.os, "makedirs", side_effect=OSError(errno.ENOSPC, "No space left")), \
+                mock.patch.object(journal.time, "sleep"):
+            game.play(book, "a")
+            self.assertEqual(book.trouble(), "")  # (a moment's says nothing)
+            with mock.patch.object(journal, "TOLD_AFTER", 0):
+                self.assertIn("No space left", book.trouble())
+            self.assertFalse(book.close())
+        self.assertTrue(book.close())
+        with mock.patch.object(journal, "TOLD_AFTER", 0):
+            self.assertEqual(book.trouble(), "")
 
     def test_the_last_lines_are_tried_again_at_the_close(self):
         book = journal.Journal(str(self.path))
@@ -317,6 +415,48 @@ class Copies(Folder):
             {"path": None, "layout": self.LAYOUT, "saved": None}))  # (an older Loader's, whose number this one has now)
         self.assertEqual(len(self.recovery.left("sl")), 1)
 
+    def test_a_lock_the_system_refuses_for_a_moment(self):
+        """A second editor took the first for cut off, and No deleted its unsaved copy."""
+        real, left = launch._lock_file, [1, 1]
+        with mock.patch.object(launch, "_lock_file", lambda fd: left.pop() and None if left else real(fd)), \
+                mock.patch.object(launch.time, "sleep"):
+            self.change("one")
+            self.clock.wait(self.recovery.WAIT)
+        with mock.patch.object(launch, "pid_alive", return_value=False):
+            self.assertEqual(self.recovery.left("sl"), [])
+        self.keeper.forget()
+
+    def test_a_drive_without_locks(self):
+        """No lock file is left that says "cut off": the process number tells, and the lock is tried again."""
+        with mock.patch.object(launch, "_locked", return_value=None):
+            self.change("one")
+            self.clock.wait(self.recovery.WAIT)
+        self.assertEqual([p.name for p in self.folder.iterdir()], [self.keeper.file.name])
+        self.change("two")
+        self.clock.wait(self.recovery.WAIT)
+        self.assertIsNotNone(self.keeper.held)
+
+    def test_a_copy_that_cannot_be_looked_at(self):
+        """Once: it is offered all the same. For longer: that is said, and it stays."""
+        copy = self.folder / "area-recovery-999999999-1.json"
+        copy.write_text(json.dumps({"path": None, "layout": self.LAYOUT, "saved": None}))
+        real = Path.stat
+        for times in 1, 99:
+            left, said = [times], []
+
+            def stat(path, **how):
+                if path == copy and left[0]:
+                    left[0] -= 1
+                    raise OSError(errno.EIO, "disk")
+                return real(path, **how)
+            with mock.patch.object(Path, "stat", stat), mock.patch.object(ownfiles.time, "sleep"):
+                found = self.recovery.left("sl", said.append)
+            self.assertEqual((len(found), len(said)), (1, 0) if times == 1 else (0, 1))
+        self.assertIn("still there", said[0])
+        with mock.patch.object(ownfiles, "names", side_effect=OSError(errno.EIO, "disk")):
+            self.assertEqual(self.recovery.left("sl", said.append), [])
+        self.assertEqual(len(said), 2)
+
     def test_a_copy_with_something_missing_is_passed_over(self):
         (self.folder / "area-recovery-999999999-1.json").write_text(json.dumps({"layout": self.LAYOUT}))
         self.assertEqual(self.recovery.left("sl"), [])
@@ -335,7 +475,7 @@ class Saving(Folder):
         ask.start()
         self.addCleanup(ask.stop)
         self.put(1)
-        self.editor = SimpleNamespace(layout={"area": 2}, saved={"area": 1}, path=self.path)
+        self.editor = SimpleNamespace(layout={"area": 2}, saved={"area": 1}, path=self.path, tried={})
         self.editor.is_saved = lambda there: editor.Editor.is_saved(self.editor, there)
         self.write = lambda path=self.path, there=None: editor.Editor.write(self.editor, path, there)
 
@@ -402,6 +542,23 @@ class Saving(Folder):
         self.assertTrue(self.write())
         self.assertTrue(self.path.is_symlink())
         self.assertEqual(json.loads(real.read_text())["area"], 2)
+
+    def test_a_map_written_before_the_disk_said_no_is_this_editors_own(self):
+        """The next Save said "changed outside the editor", and a No there went back on the player's own work."""
+        with mock.patch.object(gff, "flush_folder", side_effect=OSError(errno.EIO, "disk")), self.assertRaises(OSError):
+            self.write()
+        self.editor.layout = {"area": 3}
+        self.assertTrue(self.write())
+        self.assertEqual((self.area(), self.asked), (3, []))
+
+    def test_the_longest_name_a_file_can_have(self):
+        for letter in "m", "\u00e9":
+            name = letter * (250 // len(letter.encode())) + ".json"
+            self.path = self.editor.path = self.folder / name
+            self.put(1)
+            self.assertTrue(self.write(self.path))
+            self.assertEqual((self.area(), [p.name for p in self.folder.iterdir() if p.name != "mine.json"]), (2, [name]))
+            self.path.unlink()
 
     def test_a_read_only_map_is_left(self):
         self.path.chmod(0o444)

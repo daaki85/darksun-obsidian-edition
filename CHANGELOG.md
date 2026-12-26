@@ -408,6 +408,10 @@ Six lines say it more plainly.
   `settings.json.bad`.
 - **Fixed**: with the Journal's file away for a while, or replaced by another computer's, new entries got numbers it had already, and an old
   save then showed another game's lines. They get free numbers now, and the last lines are tried again as the Loader closes.
+- **Fixed**: with the Journal's file changed for another while you play (a synced folder, a second Loader), or deleted, the evening's lines ended
+  at the first number both had, or showed another game's. A Journal that can't be written, on a full disk say, is told in the log now.
+- **Fixed**: with one failed lock a second area editor offered to delete the first one's unsaved copy, and with one failed look a copy wasn't
+  offered at all. A map name of 243 letters or more can be saved.
 - **Fixed**: one failed listing of the maps' folder left your own maps out of the game without a word, at later starts too.
 - **Fixed**: a save or map that another program wrote in the last instant before the Loader put its own there was replaced. The two files change
   places in one step now, and one that came in between goes back or stays beside it under a name the message gives.
