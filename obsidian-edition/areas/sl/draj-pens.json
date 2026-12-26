@@ -1910,10 +1910,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -1930,10 +1930,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -1967,10 +1967,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2000,10 +2000,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2021,10 +2021,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2059,10 +2059,10 @@
             {
               "text": "  What did you catch last?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you catch last?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
             {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
             {
@@ -2087,7 +2087,7 @@
             {
               "text": "  What did you catch last?",
               "next": "catch",
-              "if": ["Jaguar told"],
+              "if": "Jaguar told",
               "unless": ["Braxat beaten", "Braxat gone"]
             },
             {
@@ -2123,7 +2123,7 @@
             {
               "text": "  What did you catch last?",
               "next": "catch",
-              "if": ["Jaguar told"],
+              "if": "Jaguar told",
               "unless": ["Braxat beaten", "Braxat gone"]
             },
             {
@@ -2163,10 +2163,10 @@
             {
               "text": "  What did you catch last?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you catch last?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "  Do you have any work for us?", "next": "work", "unless": "Jaguar told"},
             {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
             {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
@@ -2211,7 +2211,7 @@
             {
               "text": "  What did you catch last?",
               "next": "catch",
-              "if": ["Jaguar told"],
+              "if": "Jaguar told",
               "unless": ["Braxat beaten", "Braxat gone"]
             },
             {
@@ -2270,10 +2270,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2286,7 +2286,7 @@
             {
               "text": "  What did you catch last?",
               "next": "catch",
-              "if": ["Jaguar told"],
+              "if": "Jaguar told",
               "unless": ["Braxat beaten", "Braxat gone"]
             },
             {
@@ -2364,10 +2364,10 @@
             {
               "text": "  What did you catch last?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you catch last?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you catch last?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "  Why do you want a white one?", "next": "special", "if": "Jaguar told"},
             {"text": "  What will you pay?", "next": "pay", "if": "Jaguar told"},
             {
@@ -2515,10 +2515,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2555,10 +2555,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2590,10 +2590,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2630,10 +2630,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -2670,10 +2670,10 @@
             {
               "text": "  What did you hunt before the jaguar?",
               "next": "catch-dead",
-              "if": ["Braxat beaten"],
+              "if": "Braxat beaten",
               "unless": "Braxat gone"
             },
-            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": ["Braxat gone"]},
+            {"text": "  What did you hunt before the jaguar?", "next": "catch-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },

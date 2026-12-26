@@ -3922,18 +3922,18 @@
               {"leave": "Ular start"},
               {"leave": "Tochtli start"},
               {"leave": "Cipac start"},
-              {"spawn": {"group": "White jaguar", "at": [[87, 40]], "side": "ally"}},
-              {"spawn": {"group": "Ular ahead", "at": [[86, 46]], "side": "ally"}},
+              {"spawn": {"group": "White jaguar", "at": [[92, 45]], "side": "ally"}},
+              {"spawn": {"group": "Ular ahead", "at": [[87, 46]], "side": "ally"}},
               {
                 "when": {
                   "unless": "Cipac gone",
-                  "actions": [{"spawn": {"group": "Cipac ahead", "at": [[90, 46]], "side": "ally"}}]
+                  "actions": [{"spawn": {"group": "Cipac ahead", "at": [[85, 46]], "side": "ally"}}]
                 }
               },
               {
                 "when": {
                   "unless": "Bait out",
-                  "actions": [{"spawn": {"group": "Tochtli ahead", "at": [[84, 45]], "side": "ally"}}]
+                  "actions": [{"spawn": {"group": "Tochtli ahead", "at": [[83, 45]], "side": "ally"}}]
                 }
               },
               {
@@ -4295,7 +4295,7 @@
         },
         {
           "id": "job",
-          "text": "To sit down! She points at a spot, and I sit there till she tells me to get up.",
+          "text": "To sit down! She points at a spot, and I sit there till she's done.",
           "answers": [
             {"text": "  Did you ask Ular?", "next": "ask", "unless": "Bait known"},
             {"text": "  You're the bait!", "next": "bait", "if": "Bait known"},
@@ -4710,7 +4710,7 @@
         },
         {
           "id": "torn",
-          "text": "Don't kill it! I want it alive!",
+          "text": "Get it down again! And don't kill it!",
           "actions": [
             {"message": "The net tears from end to end, and the jaguar comes out of it with its claws first!"},
             {"leave": "Tochtli ahead"},
