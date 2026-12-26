@@ -30,7 +30,8 @@ import os
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
-from . import game, gamepatch, gff, ravarrows, ravdress, ravfigures, ravicons, ravportraits, ravspells, ravui
+from . import game, gamepatch, gff, look, picturelimit, ravarrows, ravdress, ravfigures, ravicons, ravportraits, \
+    ravspells, ravui
 from .gamepatch import Patch
 from .files import find_file
 
@@ -3153,6 +3154,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if idle.SKIP not in skip:  # (figures that move while they stand)
         new.update(idle.chunks({**chunks, **new}, True))
         new.update(shapeanim.onward({**chunks, **new}, True))
+    new = picturelimit.within(chunks, new, True)  # (none too large to be drawn)
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
@@ -3216,10 +3218,7 @@ def sheet_files(game_dir: str) -> List[str]:
     """The files of GAME_DIR that may hold sheets (SHEET_FILES, the saves SAVEnn.SAV, SAVB, SAVC and SAVDnn.SAV,
     and the quick saves SAVQnn.SAV, nn 01 to 10, any case), only files: a copy the player named
     otherwise (SAVE01-backup.SAV) or a folder is left alone. OSError for a folder that is there and can't be listed."""
-    try:
-        names = sorted(os.listdir(game_dir))
-    except FileNotFoundError:
-        return []
+    names = sorted(look.names(game_dir) or ())
     wanted = {n.upper() for n in SHEET_FILES} | {f"{p}{i:02d}.SAV" for p in SAVE_PREFIXES for i in range(1, 11)}
     return [os.path.join(game_dir, n) for n in names
             if n.upper() in wanted and os.path.isfile(os.path.join(game_dir, n))]
@@ -3251,22 +3250,64 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
 
 def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
     """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if there is no such
-    file. One that can't be read or isn't whole is {} too for a start (the items arrive as money bags,
-    and the next transfer is stopped) but STRICT (a transfer, which writes the file again: what it
-    holds from earlier transfers must not be lost) raises GffError, with the file's path."""
+    file. One that can't be read or isn't whole is {} too for a reader, but STRICT (a transfer, which writes the file
+    again: what it holds from earlier transfers must not be lost; a start, whose copy of the game's objects would lack
+    them, and be kept for the next starts) raises GffError, with the file's path."""
     from . import ravitems
     path = os.path.join(dos_dir, ravitems.ADDED_FILE)
     try:
-        with open(path, "rb") as f:
-            return ravitems.papers_moved(gff.read_gff(f.read()))
-    except FileNotFoundError:
-        return {}
+        data = added_bytes(path)
+        return {} if data is None else ravitems.papers_moved(gff.read_gff(data))
     except (OSError, gff.GffError, struct.error) as e:
         if strict:
-            raise gff.GffError(f"{path} holds the items of earlier party transfers and couldn't be read ({e}): "
-                               "nothing was changed. Close anything that has it open, or put back a good copy "
-                               "of it (from the old Loader folder after an update), and try again") from e
+            raise _added_unread(path, e) from e
         return {}
+
+
+def added_bytes(path: str) -> Optional[bytes]:
+    """The file PATH, or None if it isn't there: by its folder's listing too."""
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        if find_file(os.path.dirname(path), os.path.basename(path), sure=True):
+            raise
+        return None
+
+
+def _added_unread(path: str, e: Exception) -> gff.GffError:
+    return gff.GffError(f"{path} holds the items of earlier party transfers and couldn't be read ({e}): "
+                        "nothing was changed. Close anything that has it open, or put back a good copy "
+                        "of it (from the old Loader folder after an update), and try again. If there is none, take the "
+                        "file away: those items are money bags then")
+
+
+def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
+    """The party transfer's objects (read_added's file) kept beside the sequel's saves too, whose items need them: a new
+    version of the Loader is a new folder, and has none. DOS_DIR's comes from there when it has none, and goes there
+    when it has all that is there, and more. (Of two mod folders with other transfers each keeps its own.) With the
+    saves' lock held. GffError for one that can't be read. Where the copy can't be written, no error unless MUST."""
+    from . import ownsaves, ravitems
+    here = os.path.join(dos_dir, ravitems.ADDED_FILE)
+    there = os.path.join(ownsaves.folder(game_dir, sure=True) or game_dir, ravitems.ADDED_FILE)
+
+    def read(path):
+        try:
+            data = added_bytes(path)
+            return data, {} if data is None else gff.read_gff(data)
+        except (OSError, gff.GffError, struct.error) as e:
+            raise _added_unread(path, e) from e
+    (mine, my_objects), (kept, kept_objects) = read(here), read(there)
+    if mine == kept:
+        return
+    if mine is None:
+        gff.write_new(here, kept)
+    elif set(kept_objects) <= set(my_objects):
+        try:
+            gff.write_save(there, mine, kept)
+        except OSError:
+            if must:
+                raise
 
 
 def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[str] = None) -> List[str]:
@@ -3275,7 +3316,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
     (ravgear.HANDED), written to DEST unless already so."""
     from . import beastforms, ravgear, shapeanim, sprites
-    added = read_added(os.path.dirname(dest))
+    added = read_added(os.path.dirname(dest), strict=True)
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
     given = None if sl_dir else (lambda chunks: ravgear.given_from_files(chunks, game_dir))
@@ -3464,6 +3505,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
             skip |= set(ravspells.SUNSTROKE_PATCHES)
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
+        share_added(dos_dir, game_dir)
         objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
                          prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)

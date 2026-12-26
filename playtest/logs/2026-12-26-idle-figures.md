@@ -111,3 +111,19 @@ Not explained: the sequel's dice log said twice in the museum (area 3Ch) "Butler
   is in: with another number the party goes there. `ravager-roost` is area 32h.
 - **Beside the road in area 1 a bandit talks to the party as it arrives.** Nobody moves until that talk is done with (2, then 4).
 - Water: none in either place.
+
+## Fourth round: figures the sequel didn't draw at all
+
+Wake of the Ravager draws no picture over 37,600 bytes ("Smooth the wyvern's and jaguar's movements" found it: objects 198, 140, 214 and
+139 on a map, all four with slot FFFF and nothing to see). With 8936155ac and `picturelimit.py`, on Recompiled at 1920x1080, `ravager-roost`
+(area 32h), the four in the street at (94, 79), (98, 79), (102, 79) and (106, 79):
+
+| Object | Picture | Bytes before, and now | Seen |
+|---|---|---|---|
+| 198, 451 Beasthead Giant | 914 | 40,925, now 24,309 | there, breathing; walked in by the door and fought, seen from the side too |
+| 140 Ptar's Friend, 199, 522 Beasthead Giant | 1412 | 49,952, now 32,639 (42,154 with nobody moving, so by its size gone in DOSBox and in 2.21.7 as well: not played there) | there, breathing |
+| 214 Gilad, 217 Davin, 218 Velden | 2469 | 40,600, now 28,674 | there, breathing |
+| 139 Ptar | 7404 | 42,726, now 26,110 | there, breathing |
+
+- Object 3330 (picture 3154, 64,828 bytes as the game ships it) isn't drawn either: the limit holds for the game's own.
+- `python3 startat.py --rav 50 107 84 --run HEX`, with script commands 22h (18, the creature, 7, 0), 08h and 35h, starts a fight with who is there.

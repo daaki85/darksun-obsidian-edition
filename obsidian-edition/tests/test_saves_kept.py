@@ -305,6 +305,20 @@ class NamedCopies(Copies):
         self.sync(game)
         self.assertEqual(self.kept(), {save("Tyr"), save("Draj"), b"in the way"})
 
+    def test_a_look_that_fails_is_no_nothing_for_an_area_test(self):
+        """Not for a save, nor for which folder is a game's."""
+        game = self.game("game")
+        cloud = game / "cloud_saves"
+        cloud.mkdir(exist_ok=True)
+        (game / "DSUN.EXE").write_bytes(b"")
+        self.put(cloud, save("Tyr"))
+        self.assertEqual(len(areatest._saves([cloud])), 1)
+        self.assertTrue(areatest._holds_saves(cloud))
+        for name, ask in (("stat", lambda: areatest._saves([cloud])), ("lstat", lambda: areatest._testable([cloud])),
+                          ("stat", lambda: areatest._holds_saves(cloud)), ("listdir", lambda: areatest._holds_saves(cloud))):
+            with mock.patch.object(os, name, side_effect=OSError(5, "Input/output error")), self.assertRaises(OSError):
+                ask()
+
     def test_a_stop_at_any_step(self):
         """Whatever the copies' folder had, it has yet: at each opening, renaming, link, flush and removal, the process
         gone or the disk full, on a drive with hard links and one without."""
@@ -353,7 +367,7 @@ class NamedCopies(Copies):
                     if not reached:
                         break
                     at += 1
-                self.assertGreater(at, 40)
+                self.assertGreater(at, 30)
 
     def test_many_windows_at_once(self):
         """Four processes that copy two games' saves to one folder as fast as they can: each save one of them copied

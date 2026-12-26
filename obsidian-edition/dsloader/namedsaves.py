@@ -28,7 +28,7 @@ import stat
 import time
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import folderlock, ownsaves
+from . import folderlock, look, ownsaves
 from .files import find_file
 from .gff import Changed, GffError, flush_folder, make_folder, put_new, read_gff, replace_retried, write_new, write_save
 from .savefile import party_chunks
@@ -63,23 +63,23 @@ def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True, sure: boo
     cloud = os.path.join(game_dir, "cloud_saves")
     if not overlay or wotr:
         return game_dir
-    try:
-        return cloud if stat.S_ISDIR(os.stat(cloud).st_mode) else game_dir
-    except OSError as e:
-        if sure and not isinstance(e, FileNotFoundError):
-            raise
-        return game_dir
+    if not sure:
+        return cloud if os.path.isdir(cloud) else game_dir
+    if look.is_folder(cloud):
+        return cloud
+    if look.is_link(cloud):
+        raise OSError(f"{cloud} leads to a place that isn't there now")
+    return game_dir
 
 
 def _maybe_file(path: str) -> bool:
     """PATH a file, or one that may be (its metadata unread: a stat refused or failing): never taken for a slot
     with no save, so nothing writes over it unasked (Codex's #957 review)."""
     try:
-        return stat.S_ISREG(os.stat(path).st_mode)
-    except (FileNotFoundError, NotADirectoryError):
-        return False
+        there = look.found(path)
     except OSError:
         return True
+    return there is not None and stat.S_ISREG(there.st_mode)
 
 
 def existing_slot(folder: str, name: str, sure: bool = False) -> Optional[str]:
@@ -90,9 +90,9 @@ def existing_slot(folder: str, name: str, sure: bool = False) -> Optional[str]:
     be read is taken as there (its read, or the restore, then fails and says so). SURE, for one that writes to an
     empty slot: an OSError where the listing fails for any other reason than that this account may not."""
     try:
-        exact = name in os.listdir(folder)
+        exact = name in (look.names(folder) or ())
     except OSError as e:
-        if sure and not isinstance(e, (PermissionError, FileNotFoundError)):
+        if sure and not isinstance(e, PermissionError):
             raise
         path = os.path.join(folder, name)
         return path if _maybe_file(path) else None
@@ -247,13 +247,11 @@ def _earlier(folder: str) -> str:
     is away."""
     for n in itertools.count(1):
         path = os.path.join(folder, EARLIER + (f" ({n})" if n > 1 else ""))
-        try:
-            if stat.S_ISDIR(os.stat(path).st_mode):
-                return path
-        except FileNotFoundError:
-            if not os.path.islink(path):
-                make_folder(path)
-                return path
+        if look.itself(path) is None:
+            make_folder(path)
+            return path
+        if look.is_folder(path):
+            return path
 
 
 def _to_earlier(folder: str, name: str) -> None:
@@ -341,10 +339,10 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
     os.makedirs(to, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
     filename, what = slot_file(page, slot), "a Loader putting a save in a slot"
     path = existing_slot(to, filename, sure=True) or os.path.join(to, filename)
-    real = os.path.realpath(path)
+    real = look.real(path)
 
     def led_there_yet():
-        if os.path.realpath(path) != real:
+        if look.real(path) != real:
             raise Changed(f"{path} leads to another place since")
     # (the folder a linked slot is really in has a lock of its own, which TO's stands for only where TO can be listed)
     with folderlock.asked(to, what), folderlock.asked(os.path.dirname(real), what):

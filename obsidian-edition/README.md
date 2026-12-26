@@ -403,7 +403,8 @@ leave somebody out of sight until they first move; the mod shows everyone, on an
    - **Journal** keeps your journal history and the last quest reading. Each game save
      contains a reference to its journal history here.
    - `dos/RAVITEMS.GFF`, **if you have taken a party to Wake of the Ravager**, keeps the items the
-     Loader made for it: without it the party loses them. Copy this one file into the new `dos` folder;
+     Loader made for it: without it the party loses them. (From 2.22.0 on the Loader keeps a copy beside the sequel's
+     saves too, and finds it there by itself.) Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.
    - `area-test-saves`, if it is still there, keeps your saves from before a map's test that was cut short and what was
      saved during your tests: the only copies of them.

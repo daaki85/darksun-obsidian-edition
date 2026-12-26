@@ -9,7 +9,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import beastforms, gff, icons, idle, launch, ravager, shapeanim, sprites
+from dsloader import (art, beastforms, classoutfits, gff, icons, idle, launch, picturelimit, ravager, ravdress, shapeanim,
+                      sprites)
 from dsloader.files import find_file
 
 try:
@@ -370,6 +371,59 @@ class Copies(unittest.TestCase):
             icons.write_objects(find_file(SL, icons.OBJECTS_FILE), sl, {idle.SKIP: moving})
             ravager.write_objects(WOTR, wake, frozenset() if moving else frozenset({idle.SKIP}), SL)
             cls.copies[False, moving], cls.copies[True, moving] = (gff.read_gff(Path(f).read_bytes()) for f in (sl, wake))
+
+    def test_none_is_too_large_to_be_drawn(self):
+        """Four of the sequel's figures were not there at all, in any program one of them (picturelimit)."""
+        for wake, folder, name in ((False, SL, icons.OBJECTS_FILE), (True, WOTR, ravager.OBJECTS_FILE)):
+            stock = gff.read_gff(Path(find_file(folder, name)).read_bytes())
+            for moving in (False, True):
+                large = {key: len(data) for key, data in self.copies[wake, moving].items()
+                         if key[0] in picturelimit.KINDS and not picturelimit.fits(data, wake)
+                         and picturelimit.fits(stock.get(key, b""), wake)}
+                self.assertEqual(large, {}, (wake, moving))
+
+    def test_the_large_ones_breathe_and_lose_nothing_that_is_seen(self):
+        stock = ravager.ravfigures.load()["files"]["OBJEX.GFF"]
+        for moving in (False, True):
+            copy = self.copies[True, moving]
+            for number in (914, 1412, 2469, 2470, 7404):
+                script, picture = copy["SCMD", number], copy["BMP ", number]
+                self.assertEqual(any(step[2] & idle.IDLE for step in idle.steps(script)), moving, number)
+                for frame in picturelimit.shown(script, False):
+                    drawn = art.decode_frame(picture, frame)[2]
+                    self.assertTrue(any(dot is not None for row in drawn for dot in row), (number, frame))
+                    if number == 1412 and frame < idle.frame_count(stock["BMP ", number]):
+                        self.assertEqual(drawn, art.decode_frame(stock["BMP ", number], frame)[2])
+
+    def test_no_frame_stays_where_the_last_one_stood(self):
+        """The games set a figure's place anew only for a step that names another than it has (idle.grounded)."""
+        for wake in (False, True):
+            copy = self.copies[wake, True]
+            drawn = {struct.unpack_from("<HH", data, 12) for (kind, _), data in copy.items() if kind == "OJFF" and len(data) >= 16}
+            for number, script in sorted((p, p if wake else s) for p, s in drawn):
+                if ("BMP ", number) not in copy or ("SCMD", script) not in copy:
+                    continue
+                picture = copy["BMP ", number]
+                rounds = [step for slot in (idle.TOWARD, idle.AWAY, idle.EAST) for step in idle.beats(copy["SCMD", script], slot)]
+                if max((step[0] for step in rounds), default=0) >= idle.frame_count(picture):
+                    continue  # (the ready-made party's, drawn with the party's own pictures)
+                for step in rounds:
+                    if not step[2] & idle.FOOT:
+                        width, height = idle.frame_size(picture, step[0])
+                        self.assertEqual((step[5], step[6]), (width // 2, height), (wake, number, step[0]))
+
+    def test_the_party_in_all_its_gear_is_drawn(self):
+        """The largest of the sequel's party, breathing: in each of their outfits, armed in both hands and all else on."""
+        sources = ravdress.Sources.from_files(SL, WOTR)
+        sources.pics.breath = sprites.BREATH
+        blade = (2, 1, "magic", 1)
+        gear = {"right": blade, "left": (19, 1), "missile": (1, 1), "ammo": (62, 1), "cloak": (108, 1)}
+        roles = {308: classoutfits.HALF_GIANT_ROLES, 309: classoutfits.HALF_GIANT_ROLES, 313: {}}
+        for obj, wear in roles.items():
+            for role in (None, *sorted(set(wear.values()))):
+                for held in (gear, {**gear, "left": (44, 1)}):
+                    for picture in sources.pictures(obj, role, held):
+                        self.assertLess(len(picture), picturelimit.LIMIT[True], (obj, role))
 
     def test_a_dosbox_start_has_none_of_it(self):
         for wake in (False, True):

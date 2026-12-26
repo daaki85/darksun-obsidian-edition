@@ -1205,6 +1205,17 @@ class Names(Folders):
                 self.assertEqual(namedsaves.sync(str(self.folder), self.named), [f"Page 1 slot 01 - Whole {n}.SAV"])
         self.assertNotIn("Half", " ".join(earlier(self.named)))
 
+    def test_a_save_of_the_same_date_with_other_bytes_waits(self):
+        """A drive that counts by two seconds gives two writes one date."""
+        now, when = [1000.0], time.time()
+        with mock.patch.object(ownsaves.time, "monotonic", lambda: now[0]):
+            for name in ("Half", "Full"):
+                self.path.write_bytes(save(name))
+                os.utime(self.path, (when, when))
+                self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
+                now[0] += 2 if name == "Full" else 1.9
+            self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Full.SAV"])
+
     def test_a_save_changed_as_it_is_read_waits(self):
         self.put("Read", 7200)
         real, looks = os.fstat, []
