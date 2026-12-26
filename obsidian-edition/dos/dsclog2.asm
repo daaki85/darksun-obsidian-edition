@@ -1032,7 +1032,12 @@ casts_off  dw own_casts         ; +2144 offset of OWN_CASTS in the tail: the Loa
                                 ;      editor's casters (OWN SPELLS; areacasts.py; DSCLOG's +1904)
 walls_off  dw wall_areas        ; +2146 offset of WALL_AREAS in the tail: the Loader's: it takes out an area whose
                                 ;      walls were changed in the area editor (WALL SHADOWS; wallshade.py)
-hdr_end:                        ; +2148 (HDR_LEN: the header's end; new words go above this line)
+shape_live dw 0                 ; +2148 bit N while party member N is a beast (SHAPESHIFT): the Loader sets it once
+                                ;      the member's row is written, the helper clears it as it puts them back
+shape_off  dw shape_rows        ; +2150 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
+shape_turn dw 0                 ; +2152 the Loader's, with ARROWS_REPLY: 1 the change is made and the turn over, 2 it is made
+shape_powers times 4 dw 0xFFFF  ; +2154 the Loader's: the power each member's last attack casts as a beast (its poison)
+hdr_end:                        ; +2162 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -6915,7 +6920,7 @@ site_table:
         dw pick_top                        ; 99 SITE_PICK_TOP (93831h: CHOOSE A SPELL's level button: no higher than CR_CAP)
         dw f10_pin                          ; 100 SITE_F10_PIN (1EC36h: F10's standing-still test: a pinned member left where it is)
         dw dv_kill_s                        ; 101 SITE_DV_KILL (86EC7h: Death Spell slays a creature: a devourer's chance)
-        dw site_none                       ; 102 (free: the Wanderer's fire and cold, till the Shapeshifter took that kit's place)
+        dw shape_over                      ; 102 SITE_SHAPE_OVER (5B0ADh: a fight over: SHAPESHIFT)
         dw dual_sphere                      ; 103 SITE_DUAL_SPHERE (94880h: the sphere menu after DUAL: a Healer's water, a barred sphere no change)
         dw rs_weapon_s                      ; 104 SITE_RS_WEAPON (7AE9Bh: a weapon's lines listed: its THAC0 at their right, the Loader's)
         dw formation_s                      ; 105 SITE_FORMATION (24557h: the party walking in formation, a member's goal chosen: by the leader, the square nearest)
@@ -6947,10 +6952,10 @@ site_table:
         dw pr_load_s                        ; 131 SITE_PR_LOAD (21834h: a spell's record read in: PRISMATIC SPRAY's ray put in it again)
         dw trip_s                           ; 132 SITE_TRIP
         dw list_card_s                      ; 133 SITE_LIST_CARD (58213h, 583B1h, 58539h, 58C5Ah: the ADD list, its card: LIST_CARD)
-        dw site_none                        ; 134 (another's)
-        dw site_none                        ; 135 (another's)
-        dw site_none                        ; 136 (another's)
-        dw site_none                        ; 137 (another's)
+        dw shape_hit                         ; 134 SITE_SHAPE_HIT (97384h, 5A150h: a member hit this round can't cast)
+        dw shape_item                        ; 135 SITE_SHAPE_ITEM (999B4h: an item's own use, its power tested)
+        dw shape_put                         ; 136 SITE_SHAPE_PUT (77647h: an item put on the inventory, its owner's life tested)
+        dw shape_poison                      ; 137 SITE_SHAPE_POISON (873A7h: the power a natural attack casts on a hit)
         dw site_none                        ; 138 (another's)
         dw site_none                        ; 139 (another's)
         dw ns_cmp                           ; 140 SITE_NS_CMP (a spell's compare with a range's end: a new spell a wizard's)
@@ -8846,15 +8851,7 @@ ns_claw:
         mov cl, NS_CLAW_EFFECT
         call has_effect
         jne .on
-        les bx, [bp + 0x0E]             ; (its average, twice over: dice x (sides + 1) + 2 x bonus)
-        mov ax, [es:bx]
-        les bx, [bp + 0x12]
-        mov cx, [es:bx]
-        inc cx
-        imul ax, cx
-        les bx, [bp + 0x16]
-        add ax, [es:bx]
-        add ax, [es:bx]
+        call .twice
         cmp ax, 9                       ; (1d6+1's: 4.5)
         jge .on
         mov word [es:bx], 1
@@ -8864,11 +8861,27 @@ ns_claw:
         mov word [es:bx], 6
         inc word [cs:ns_claws]
 .on:    cmp word [ss:di + 22], 0        ; (the game's DX: "jnz 86A90h")
-        je .out
-        add word [ss:di + 34], NS_CLAW_PAST
+        jne .past
+        mov ax, si                      ; (a changed druid's first attack: the game goes on to Body Weaponry's 2d4 and
+        call shape_is                   ;   Animal Affinity's 1d10 only where the beast's own is worse)
+        jnc .out
+        call .twice
+        cmp ax, 10
+        jb .out
+.past:  add word [ss:di + 34], NS_CLAW_PAST
 .out:   pop es
         popad
         iret
+.twice: les bx, [bp + 0x0E]             ; (AX the attack's average, twice over: dice x (sides + 1) + 2 x bonus;
+        mov ax, [es:bx]                 ;   ES:BX the bonus; CX lost)
+        les bx, [bp + 0x12]
+        mov cx, [es:bx]
+        inc cx
+        imul ax, cx
+        les bx, [bp + 0x16]
+        add ax, [es:bx]
+        add ax, [es:bx]
+        ret
 ; NS_SWING (from STINK_SWING, each call's first swing: [BP+18h] the attacker, [TARGET] the target, [BP+0Ah]
 ; the THAC0, [BP+12h] the item): Fogbolt's 3 worse for a fogged attacker and 2 better against a fogged
 ; target; Erdlu Claw's 1 better for an unarmed attack (no item) of the first set (the set-up's natural
@@ -23771,6 +23784,7 @@ probe_scroll:
         call pan_tick                   ; (the view to the enemy chosen with Tab: the Loader's PAN)
         push word sound_tick            ; (the sound the Loader asked for: SOUND_TICK, the tail's)
         call tail_call
+        call shape_tick                 ; (SHAPESHIFT, before SAVE_TICK: no save holds a beast)
         call save_tick                  ; (the Loader's quick save or quick load: QUICK SAVES)
         pop es
         popa
@@ -31874,7 +31888,7 @@ pp_show:
         mov byte [cs:pp_shown], 0
         mov dword [cs:pp_extra], 0
         call pp_fighting
-        jne .icon
+        jne .fight
         mov di, -1                      ; (DI: where the next goes: -1 Turn Undead's place while no
         cmp word [TU_ELEMENT], 0        ;   priest's element has it, then the slots beside it: PP_PUT)
         je .kinds
@@ -31907,6 +31921,17 @@ pp_show:
 .anext: inc cx
         cmp cx, 4
         jb .arrow
+        jmp .icon
+.fight: call shape_row_shown            ; a druid's Shapeshift, on its own turn
+        jc .icon
+        mov al, [es:bx]
+        or al, al
+        jz .icon
+        mov di, -1
+        cmp word [TU_ELEMENT], 0
+        je .shape
+        xor di, di
+.shape: call pp_put
 .icon:  mov ax, [TU_ICON]               ; the icon to be shown: the element's, or as it is
         mov bx, [TU_ELEMENT]
         cmp bx, PP_ELEMENT
@@ -32063,7 +32088,16 @@ pp_text:
         mov word [bp + 8], pp_name
         sub al, PP_ARROWS
         jb .cs
-        movzx bx, al
+        cmp al, SHAPE_BUTTON - PP_ARROWS
+        jb .arrow
+        push es
+        call shape_row_shown            ; (Shapeshift's: the Loader's words, with the changes left)
+        inc bx
+        mov [bp + 8], bx
+        mov [bp + 10], es
+        pop es
+        jmp .out
+.arrow: movzx bx, al
         shl bx, 1
         mov ax, [cs:bx + arrows_names]
         mov [bp + 8], ax
@@ -32466,13 +32500,32 @@ arrows_ask:
         mov [cs:arrows_reply], ax
         inc word [cs:arrows_late]
         ret
-.ready: cmp byte [cs:pick_text], 0
+.ready: xor ax, ax
+        xchg ax, [cs:shape_turn]
+        or ax, ax
+        jnz .shape
+        cmp byte [cs:pick_text], 0
         je .made                        ; (made: nothing to say)
         cmp byte [cs:showing], 0
         jne .done
         mov word [cs:show_text], pick_text
         call show_window
 .done:  ret
+.shape: push ax                         ; (the shape changed: its sound, and the turn over as the END MOVE menu's END
+        call .made                      ;   TURN has it, 6A57Ah)
+        pop ax
+        cmp ax, 1
+        jne .done
+        push word 0
+        push word [WHOSE_TURN]
+        mov ax, END_TURN_SEG
+        mov dx, END_TURN_OFF
+        call pp_aim
+        call far [cs:pp_call]
+        add sp, 4
+        ret
+END_TURN_SEG equ 0x4671
+END_TURN_OFF equ 0x0098
 .made:  mov ax, ds                      ; (the cast sound, as SL's plays the spell's own: ARROWS_SOUND)
         sub ax, DGROUP_GAP - SOUND_SEG
         mov [cs:sound_far + 2], ax
@@ -32481,6 +32534,58 @@ arrows_ask:
         add sp, 2
         inc word [cs:arrows_sounds]
         ret
+
+%macro shape_tail 1
+        push word %1
+        call tail_call
+%endmacro
+        SHARED_shape_sites USE_WHO_SEG, USE_WHO_OFF, WHOSE_TURN, 0xB2, 0x0E
+shape_item:                             ; "cmp word es:[bx+10h],0" (5 bytes)
+        pushad
+        push es
+        mov di, sp
+        push es
+        call shape_shown
+        pop es
+        jc shape_none
+        cmp word [es:bx + 0x10], 0
+        jmp ns_flags_iret
+; SHAPE_POISON: "mov si,ax / cmp si,11Fh" (6 bytes) as a natural attack hits: AX the power its attacker's kind casts, SI
+; it from here on (FFFFh none); [BP+6] the attacker, [BP+0Ch] the attack of its set, [BP+10h] the last one. A beast's last
+; attack casts its own (SHAPE_POWERS), the others nothing.
+shape_poison:
+        mov si, ax
+        push ax
+        mov ax, [bp + 6]
+        call shape_is
+        jnc .cmp
+        mov si, ax
+        shl si, 1
+        mov si, [cs:si + shape_powers]
+        mov ax, [bp + 0x0C]
+        cmp ax, [bp + 0x10]
+        je .cmp
+        mov si, 0xFFFF
+.cmp:   pop ax
+        pushad
+        push es
+        mov di, sp
+        cmp si, 0x11F
+        jmp ns_flags_iret
+section tail
+        SHARED_shape_tail 0x2CE4, 0x0504, 0x1AB2
+shape_rows times 4 * SHAPE_ROW db 0
+%macro shape_entry 2                    ; (SHAPE_TAIL's entries: GS the segment)
+%1:     push gs
+        call seg_gs
+        call %2
+        pop gs
+        ret
+%endmacro
+        shape_entry shape_all_far, shape_all
+        shape_entry shape_undo_far, shape_undo_who
+        shape_entry shape_words_far, shape_words_set
+section image
 ; The game's sound routine (B8h:0A22h, resident: the load + 1C5Fh; a byte, the sound, FFh none: the turn
 ; sounds' and the spells' own, [BP+6]). As an arrow is made SL plays its touch spell's cast sound (the
 ; record's +0Fh: Chill Touch's 4Eh, Shocking Grasp's 51h, Vampiric Touch's 6Eh); the sequel's records have
@@ -34324,6 +34429,9 @@ aoo_bare:
         push word fighter_creature
         call seg_call
         jc .armed
+        push word shape_is
+        call seg_call
+        jc .armed                       ; (a changed druid: the beast's own weapons)
         mov dx, ax
         push word kit_sheet
         call seg_call

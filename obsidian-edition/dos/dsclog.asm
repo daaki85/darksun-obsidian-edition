@@ -21586,7 +21586,7 @@ pp_show:
         cmp cx, 4
         jb .arrow
         jmp .icon
-.fight: call shape_row          ; a druid's Shapeshift, on its own turn
+.fight: call shape_row_shown          ; a druid's Shapeshift, on its own turn
         jc .icon
         mov al, [es:bx]
         or al, al
@@ -22265,7 +22265,7 @@ pp_text:
         jb .arrow
         push es
         push bx
-        call shape_row          ; (Shapeshift's: the Loader's words, with the changes left)
+        call shape_row_shown          ; (Shapeshift's: the Loader's words, with the changes left)
         inc bx
         mov [bp + 8], bx
         mov [bp + 10], es
@@ -22505,118 +22505,23 @@ arrows_ask:
 END_TURN_SEG equ 0x41BE
 END_TURN_OFF equ 0x009D
 
-; SHAPE_ROW: ES:BX the row (SHAPE_ROWS) of the party member on show, if it is its turn; CF set if not. AX lost.
-shape_row:
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
-        movzx bx, byte [es:0x25B]
-        cmp bx, 4
-        jae .no
-        cmp bx, [0x4979]
-        jne .no
-        imul bx, bx, SHAPE_ROW
-        add bx, shape_rows
-        mov es, [cs:tail_seg]
-        clc
-        ret
-.no:    stc
-        ret
-
-; SHAPE_IS: CF set if party member (or its thing) AX is a beast now. All registers kept.
-shape_is:
-        cmp ax, 4
-        jae .no
-        bt word [cs:shape_live], ax
-        ret
-.no:    clc
-        ret
-
-; SHAPE_HIT: "cmp byte es:[bx+0AFh],0" (6 bytes; not 0: member BX was hit this round) where the USE screen and the quick
-; bar would cast a spell or a power in a fight, refused with YOU WERE HIT: a beast is refused too, in BEASTS CAN'T's words.
-; SHAPE_ITEM: "cbw / or ax,ax" (3 bytes; 0: the item has no power, NOTHING HAPPENS) as the member on show uses an item:
-; a beast's has none. SHAPE_PUT: "cmp word es:[bx+10h],0" (5 bytes; 0: INACTIVE CHARACTER) where an item in hand is put
-; anywhere on the inventory of the member on show: a beast takes none, so its lists stay as SHAPE_UNDO left them.
-shape_hit:
-        pushad
-        push es
-        mov di, sp
-        mov ax, bx
-        call shape_say
-        jc .beast
-        cmp byte [es:bx + 0xAF], 0
-        jmp ns_flags_iret
-.beast: or di, di
-        jmp ns_flags_iret
-shape_item:
+%macro shape_tail 1                     ; (TAIL_CALL's: AX kept)
+        push ax
+        mov ax, %1
+        call tail_call
+        pop ax
+%endmacro
+        SHARED_shape_sites USE_WHO_SEG, 0x25B, 0x4979, 0xAF, 0x10
+shape_item:                             ; "cbw / or ax,ax" (3 bytes)
         cbw
         pushad
         push es
         mov di, sp
         mov bx, ax
         call shape_shown
-        jc .beast
+        jc shape_none
         or bx, bx
         jmp ns_flags_iret
-.beast: cmp ax, ax
-        jmp ns_flags_iret
-shape_put:
-        pushad
-        push es
-        mov di, sp
-        push es
-        call shape_shown
-        pop es
-        call shape_say
-        jc shape_item.beast
-        cmp word [es:bx + 0x10], 0
-        jmp ns_flags_iret
-shape_shown:                    ; AX the member on show, CF set if it is a beast; ES lost
-        mov ax, ds
-        add ax, USE_WHO_SEG
-        mov es, ax
-        movzx ax, byte [es:0x25B]
-        jmp shape_is
-
-; SHAPE_SAY: SHAPE_IS for AX, and the game's words for the refusals (DS) made the beast's or its own again.
-shape_say:
-        push ax
-        mov [cs:shape_who], ax
-        mov ax, shape_say_far
-        call tail_call
-        pop ax
-        jmp shape_is
-shape_who dw 0
-
-; SHAPE_OVER: "mov si,270Fh" (3 bytes) as a fight ends, before its effects end, its fallen rise and its experience is given:
-; every druid itself again.
-shape_over:
-        push ax
-        mov ax, shape_tick_far
-        call tail_call
-        pop ax
-        mov si, 0x270F
-        iret
-
-; SHAPE_TICK: from the map's main loop, SHAPE_FALL: from DEAD_LISTED, SI the creature. All registers kept.
-shape_tick:
-        cmp word [cs:shape_live], 0
-        je .ret
-        call pp_fighting
-        jne .ret
-        push ax
-        mov ax, shape_tick_far
-        call tail_call
-        pop ax
-.ret:   ret
-shape_fall:
-        cmp si, 4
-        jae .ret
-        push ax
-        mov ax, shape_fall_far
-        call tail_call
-        pop ax
-.ret:   ret
 
 ; ARROW_KNOWS: CF set if party member AX (0-3) is a Spellarcher who knows the touch spell of
 ; ARROW_SPELLS' CLth (the game's known table); never the first, Burning Hands (a cone, not a touch:
@@ -28646,49 +28551,17 @@ sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer 
 sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
 sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
-        SHARED_shape_far gs
-shape_say_far:                          ; (SHAPE_SAY's; all registers kept)
-        pusha
-        push es
-        push ds
-        pop es
-        push cs
-        pop ds
-        mov ax, [gs:shape_who]
-        mov bx, shape_words
-        cld
-.each:  mov di, [bx]
-        lea si, [bx + 3]
-        movzx cx, byte [bx + 2]
-        add bx, cx
-        add bx, 3
-        cmp ax, 4
-        jae .words
-        bt word [gs:shape_live], ax
-        jnc .words
-        mov si, shape_cant
-        mov cx, SHAPE_CANT
-.words: rep movsb
-        cmp bx, shape_words_end
-        jb .each
-        push es
-        pop ds
-        pop es
-        popa
+        SHARED_shape_tail 0x323E, 0x0442, 0x181E
+shape_rows times 4 * SHAPE_ROW db 0
+shape_all_far:                          ; (SHAPE_TAIL's entries)
+        call shape_all
         retf
-%macro shape_word 2                     ; where in DS the game has them, the words
-        dw %1
-        db %%end - $ - 1
-        db %2, 0
-%%end:
-%endmacro
-shape_words:
-        shape_word 0x323E, "YOU WERE HIT"
-        shape_word 0x0442, "YOU WERE HIT"
-        shape_word 0x181E, "INACTIVE CHARACTER"
-shape_words_end:
-shape_cant db "BEASTS CAN'T", 0
-SHAPE_CANT equ $ - shape_cant
+shape_undo_far:
+        call shape_undo_who
+        retf
+shape_words_far:
+        call shape_words_set
+        retf
 casts_mark db 'CASTS'                   ; (the Loader writes OWN_CASTS only behind this mark, as NIGHT_ON's)
 own_casts  times CT_ROWS * CT_ROW db 0  ; (the Loader's, +1904: OWN SPELLS)
            db 'LIGHT'                   ; (right before NIGHT_MARK, or the Loader lights no lamp: NightTint._night_on)
