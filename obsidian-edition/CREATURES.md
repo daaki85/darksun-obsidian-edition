@@ -318,7 +318,9 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/balint-human.png) | Balint | human | M | yes | Obsidian Long Sword, Wooden Shield, Scale Armor (chest, arms, legs) |
 | ![](docs/creatures/draj/bartender-human.png) | Bartender | human | M | yes | nothing |
 | ![](docs/creatures/draj/captive-human.png) | Captive | human | M | yes | nothing |
-| ![](docs/creatures/draj/chimali-human.png) | Chimali | human | M | yes | nothing |
+| ![](docs/creatures/draj/chimali-human.png) | Chimali | human | M | yes | nothing; gives: Ring of Protection +2 |
+| ![](docs/creatures/draj/cipac-human.png) | Cipac | human | M | yes | nothing |
+| ![](docs/creatures/draj/citlali-human.png) | Citlali | human | M | yes | nothing; gives: Wyrm Silk Robe |
 | ![](docs/creatures/draj/cloak-seller-human.png) | Cloak Seller | human | M | yes | Cloak ×2, Boots ×2, Belt ×2; some also: Cloak of Arachnida, Cloak of Protection +2 |
 | ![](docs/creatures/draj/cocoton-mul.png) | Cocoton | mul | M | yes | nothing |
 | ![](docs/creatures/draj/cook-human.png) | Cook | human | M | yes | nothing |
@@ -330,12 +332,13 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/dyer-human.png) | Dyer | human | M | yes | nothing |
 | ![](docs/creatures/draj/elite-guard-human.png) | Elite Guard | human | M | yes | Metal Long Sword, Scale Armor (chest, arms, legs); some also: Pear |
 | ![](docs/creatures/draj/fruit-seller-human.png) | Fruit Seller | human | M | yes | Pear ×3, Grapes, Lime, Corn |
-| ![](docs/creatures/draj/hired-knife-human.png) | Hired Knife | human | M | yes | Bone Long Sword, Leather Armor (chest, arms); some also: Pear |
+| ![](docs/creatures/draj/hired-defiler-human.png) | Hired Defiler | human | M | yes | Obsidian Dagger, Belt, Cloak, Gem |
+| ![](docs/creatures/draj/hired-knife-human.png) | Hired Knife | human | M | yes | Bone Long Sword, Leather Armor (chest, arms); some also: Stone Dagger, Pear, Grapes |
 | ![](docs/creatures/draj/house-giant-half-giant.png) | House Giant | half-giant | L | no: too big (a half-giant) | Obsidian Long Sword ×2, Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/draj/house-guard-human.png) | House Guard | human | M | yes | Bone Long Sword, Leather Armor (chest, arms, legs), Boots; some also: Grapes |
 | ![](docs/creatures/draj/hungry-woman-human.png) | Hungry Woman | human | M | yes | nothing |
 | ![](docs/creatures/draj/izel-human.png) | Izel | human | M | yes | Stone Lotulis, Brigandine Armor (chest, arms, legs) |
-| ![](docs/creatures/draj/jaguar-warrior-human.png) | Jaguar Warrior | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms, legs); some also: Pear, Grapes |
+| ![](docs/creatures/draj/jaguar-warrior-human.png) | Jaguar Warrior | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms, legs); some also: Grapes, Pear |
 | ![](docs/creatures/draj/kalkin-human.png) | Kalkin | human | M | yes | Obsidian Dagger, Kalkin's Necklace, Cloak, Boots, Unsent Letter; nothing in a cell; gives: Gem ×3 |
 | ![](docs/creatures/draj/kitchen-slave-human.png) | Kitchen Slave | human | M | yes | nothing |
 | ![](docs/creatures/draj/kurzak-human.png) | Kurzak | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms), Slave pen key; nothing in chains |
@@ -344,6 +347,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/nauhyotl-human.png) | Nauhyotl | human | M | yes | nothing |
 | ![](docs/creatures/draj/neighbor-human.png) | Neighbor | human | M | yes | nothing |
 | ![](docs/creatures/draj/obsidian-smith-human.png) | Obsidian Smith | human | M | yes | Obsidian Long Sword, Obsidian Dagger ×2, Arrows ×24, Bow, Leather Armor (chest, arms, legs), Wooden Shield; some also: Smoking Mirror +3, Maca +2; gives: Stoneheart +4 |
+| ![](docs/creatures/draj/ohtli-human.png) | Ohtli | human | M | yes | nothing |
 | ![](docs/creatures/draj/pehtucl-human.png) | Pehtucl | human | M | yes | Obsidian Long Sword, Wooden Shield, Scale Armor (chest, arms, legs); nothing in a cell |
 | ![](docs/creatures/draj/potter-human.png) | Potter | human | M | yes | nothing |
 | ![](docs/creatures/draj/pupil-human.png) | Pupil | human | M | yes | nothing |
@@ -353,6 +357,8 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/temple-guard-human.png) | Temple Guard | human | M | yes | Bow, Stone Lotulis, Arrows ×24, Leather Armor (chest, arms, legs); some also: Pear |
 | ![](docs/creatures/draj/tionaca-human.png) | Tionaca | human | M | yes | nothing |
 | ![](docs/creatures/draj/tlotipec-human.png) | Tlotipec | human | M | yes | nothing |
+| ![](docs/creatures/draj/tochtli-human.png) | Tochtli | human | M | yes | nothing |
+| ![](docs/creatures/draj/ular-lael-human.png) | Ular Lael | human | M | yes | some: Obsidian Short Sword; gives: Ular's Collar |
 | ![](docs/creatures/draj/weaver-human.png) | Weaver | human | M | yes | nothing |
 | ![](docs/creatures/draj/xicotencatl-human.png) | Xicotencatl | human | M | yes | nothing |
 | ![](docs/creatures/draj/ydris-human.png) | Ydris | human | M | yes | Obsidian Dagger, Leather Armor (chest, arms) |
@@ -363,8 +369,11 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
 | ![](docs/creatures/draj/braxat-monster.png) | Braxat | H | no: too big | Spiked Club; some also: Braxat Shield +2, Gem ×2 |
+| ![](docs/creatures/draj/daggoran-monster.png) | Daggoran | L ? | no: too big | nothing |
 | ![](docs/creatures/draj/jaguar-monster.png) | Jaguar | L | no: too big | nothing |
 | ![](docs/creatures/draj/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | Golem's Heart |
+| ![](docs/creatures/draj/spotted-cat-monster.png) | Spotted Cat | M | yes | nothing |
+| ![](docs/creatures/draj/white-jaguar-monster.png) | White Jaguar | L | no: too big | nothing |
 
 ## Wake of the Ravager
 

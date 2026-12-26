@@ -83,7 +83,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(sorted(n for n in names if n.startswith("areas/") and not n.endswith("/")),
                          ["areas/sl-numbers.json",  # (the numbers saves know the maps' parts by: areanumbers.py)
                           "areas/sl/cliff.json", "areas/sl/collapsed-tunnel.json", "areas/sl/curse-ruins.json",
-                          "areas/sl/draj-arena.json", "areas/sl/draj-fields.json", "areas/sl/draj-market.json", "areas/sl/draj-pens.json",
+                          "areas/sl/draj-arena.json", "areas/sl/draj-fields.json", "areas/sl/draj-hemp.json", "areas/sl/draj-market.json", "areas/sl/draj-pens.json",
                           "areas/sl/draj-pyramid.json", "areas/sl/draj-sewers.json",
                           "areas/sl/draj-teaquetzl.json", "areas/sl/draj-villa.json",
                           "areas/sl/druids-isle.json", "areas/sl/elven-pass.json", "areas/sl/far-sands.json",

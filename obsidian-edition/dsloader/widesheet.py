@@ -495,6 +495,9 @@ OWN_BLURBS = {
                          "questioning.",
     "Last Word": "A judge's staff from the Green Age. One end is worn flat from banging on the floor for silence.",
     "Judge's Collar": "A broad gold collar with a city's laws cut into it. The last few had to go on the inside.",
+    "Wyrm Silk Robe": "A robe of silk spun by a wyrm. Two hunters brought the silk home. Four had gone out for it.",
+    "Ular's Collar": "A leather collar hung with bone claws. A beast mistress of Draj wore it into every new "
+                     "jaguar's cage, and out again.",
     "Messenger's Scroll": "A letter, rolled up tight. The messenger carried it inside his jerkin, and it smells like "
                           "him.",
     "Unsent Letter": "A letter to Tectuktitlay in a careful hand. It stops in the middle of a sentence.",

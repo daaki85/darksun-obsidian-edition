@@ -175,10 +175,10 @@ class TheLetter(unittest.TestCase):
     def test_who_stands_in_the_pens(self):
         """Pehtucl in his room or his cell, Kurzak in chains or with his keys, and nobody in two places."""
         won = [WON]
-        self.assertEqual(there(PENS, *won), {"Old master", "Old captives", "Pens guards"})
+        self.assertEqual(there(PENS, *won), {"Old master", "Old captives", "Pens guards", "Ular"})
         self.assertEqual(there(PENS, *won, "Kurzak spared") - there(PENS, *won), {"Kurzak in chains"})
         after = there(PENS, *won, "Kurzak spared", "Izel has letter")
-        self.assertEqual(after, {"Cell", "Count's cell", "Kurzak in chains", "Old captives", "Pens guards"})
+        self.assertEqual(after, {"Cell", "Count's cell", "Kurzak in chains", "Old captives", "Pens guards", "Ular"})
         self.assertIn("Kurzak", there(PENS, *won, "Kurzak spared", "Izel has letter", "Kurzak has keys"))
         self.assertNotIn("Kurzak in chains", there(PENS, *won, "Kurzak spared", "Izel has letter", "Kurzak has keys"))
         self.assertEqual({"Cell", "Count's cell"} & there(PENS, *won, "Izel has letter", "Count dead", "Old master dead"), set())

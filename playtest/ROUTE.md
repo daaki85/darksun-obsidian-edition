@@ -430,3 +430,5 @@ map position. Nothing is built for it yet.
   Skull Temple: none seen either. The party carries an **Empty Water Pot** (Cromwell's pack since the pens), and
   the fire ring north of the chief is at (90, 46) (2026-12-24, [log](logs/2026-12-24-draj-rest-and-drain.md): it still
   rests after the war); the walkthrough's container of water to fill liquid holders at isn't reached yet.
+- City of Draj, hemp fields and old pens: stone-lined ditches along the hemp's paths, not looked at up close, and a clay jug in the pens'
+  corridor south of Ular Lael's cell, about (558, 947). Nobody sells water at either ([log](logs/2026-12-26-draj-white-jaguar.md)).
