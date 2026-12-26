@@ -42,7 +42,7 @@ import struct
 import tempfile
 from typing import Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Set, Tuple
 
-from . import dataitems, game, icons, ownsaves, ravager
+from . import dataitems, game, icons, look, ownsaves, ravager
 from .gff import Chunks, GffError
 from .files import find_file
 from .savefile import in_party
@@ -823,7 +823,7 @@ def made_objects(sl_dir: str, dos_dir: str) -> Chunks:
             icons.write_objects(objects, dest, launch.content({}), commander=pair[0] if pair else None)
             itemtables.write(scripts, os.path.join(made, kalzith.SCRIPTS_FILE))
             for kept in (areanumbers.own_file(dos_dir, "sl"), os.path.join(dos_dir, "sl-area-items.json")):
-                if os.path.exists(kept):  # (the numbers the player's own maps' items were given)
+                if look.found(kept) is not None:  # (the numbers the player's own maps' items were given)
                     shutil.copy(kept, made)
             areas.install(sl_dir, made, "sl")
         except areas.ERRORS:
@@ -867,7 +867,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     sl_objects = read(game_file(sl_dir, "SEGOBJEX.GFF"))
     sl_objects.update(icons.new_chunks(sl_objects))
     loader_copy = os.path.join(dos_dir, icons.OBJECTS_FILE)  # (the Loader's copy for Shattered Lands:
-    if os.path.exists(loader_copy):  # its own objects too, Kalzith's scrolls, the tome, the new items)
+    if look.found(loader_copy) is not None:  # its own objects too, Kalzith's scrolls, the tome, the new items)
         sl_objects.update(read(loader_copy))
     from . import greyscale  # (Grey's Scale +2 with or without that copy: its arms its own type, not the sequel's
     sl_objects.update(greyscale.object_chunks(sl_objects, {}))  # chain arm armour, loader_pairs, #1254)

@@ -468,15 +468,14 @@ class Recovery(Folders):
         from dsloader import __main__
         game = self.game()
         (game / "SAVE01.SAV").write_bytes(b"mine")
-        real = gff.write_atomic
-        for stop in ("0.sav", areatest.LIST):
-            def full(path, data, stop=stop):
+        for stop, name in (("0.sav", "write_new"), (areatest.LIST, "write_atomic")):
+            def full(path, data, stop=stop, real=getattr(gff, name)):
                 if path.endswith(stop):
                     raise OSError(28, "No space left on device")
                 real(path, data)
             test = areatest.Test.__new__(areatest.Test)
             test.game, test.kept = "sl", False
-            with self.subTest(stop=stop), mock.patch.object(gff, "write_atomic", full), \
+            with self.subTest(stop=stop), mock.patch.object(gff, name, full), \
                     self.assertRaisesRegex(launch.LaunchError, "The test isn't started"):
                 __main__._saves_kept(test, str(game))
             self.assertFalse(areatest.pending())
@@ -544,18 +543,36 @@ class Recovery(Folders):
         self.assertGreater(at, 20)
 
     def test_two_mod_folders_each_with_a_test_cut_short(self):
-        """The second's marks don't take the first's away."""
+        """The second would keep the first test's saves for the player's. It starts once the first has put them back; until
+        then every start with it says whose they are, and none of them goes to its Named saves. So too where the first
+        can't be found: its drive may be off."""
         game, first = self.game(), areatest.KEPT
         self.cut_short(game)
+
+        def in_slots():
+            return {p.name: p.read_bytes() for p in game.glob("SAVE*.SAV")}
+        saves = in_slots()
         with mock.patch.object(areatest, "KEPT", self.root / "mod 2" / "area-test-saves"):
             areatest.KEPT.parent.mkdir()
             test = areatest.Test.__new__(areatest.Test)
             test.game, test.kept = "sl", False
-            test.keep_saves(str(game))
-            test.restore_saves()
+            for away in (False, True):
+                if away:
+                    first.parent.rename(self.root / "away")
+                with self.assertRaisesRegex(ValueError, "in another copy of the mod"):
+                    test.keep_saves(str(game))
+                self.assertIn(str(first), areatest.told_of_others([str(game)]))
+                self.assertTrue(areatest.waiting(str(game)))
+                self.assertEqual((in_slots(), areatest.pending(), test.kept), (saves, False, False))
+            (self.root / "away").rename(first.parent)
         self.assertEqual(areatest.KEPT, first)
         self.back(game)
         self.assertEqual([p.name for p in game.iterdir() if areatest.MARK in p.name], [])
+        (game / f"{areatest.MARK}-left").write_bytes(b"left\n" + os.fsencode(first))  # (it couldn't be deleted: that test is over)
+        with mock.patch.object(areatest, "KEPT", self.root / "mod 2" / "area-test-saves"):
+            self.assertIsNone(areatest.told_of_others([str(game)]))
+            test.keep_saves(str(game))
+            self.assertIsNone(test.restore_saves())
 
     def test_a_kept_save_cut_off_by_a_power_cut_is_never_put_back(self):
         game = self.game()
@@ -1107,6 +1124,10 @@ class Writing(Folders):
 class CopiesOfTwoGames(Folders):
     """The named copies, and whose each is."""
 
+    def setUp(self):
+        super().setUp()
+        self.patch(ownsaves, "SETTLED", 0)
+
     def test_another_games_copies_are_kept(self):
         named, first, second = str(self.root / "named"), self.game("first"), self.game("second")
         for game, name in ((first, "Before the arena"), (second, "Elsewhere")):
@@ -1189,11 +1210,9 @@ class Names(Folders):
         os.utime(self.path, (time.time() - age,) * 2)
 
     def test_a_save_still_being_written_waits(self):
-        self.put("Before the arena", 7200)
-        self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Before the arena.SAV"])
         now = [1000.0]
         with mock.patch.object(ownsaves.time, "monotonic", lambda: now[0]):
-            for n, age in enumerate((0, 10, -60, -86400)):  # (a shared drive's clock behind this one's, or ahead)
+            for n, age in enumerate((0, 10, -60, -86400, 7200, 10 ** 8)):  # (a shared drive's clock behind this one's, or ahead)
                 self.put(f"Half of it {n}", age)
                 self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
                 now[0] += 1.9
@@ -1229,6 +1248,7 @@ class Names(Folders):
             self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
 
     def test_a_long_name_is_cut_not_left_out(self):
+        self.patch(ownsaves, "SETTLED", 0)
         for name in ("A" * 300, "\xe9" * 300):
             self.put(name, 7200)
             made, = namedsaves.sync(str(self.folder), self.named)

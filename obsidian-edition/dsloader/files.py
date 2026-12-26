@@ -3,7 +3,7 @@ copy on Linux, or one moved by hand, may not be. One helper for every module tha
 
 import os
 import secrets
-from typing import Optional, Set, Tuple
+from typing import Optional, Tuple
 
 from . import look
 
@@ -41,12 +41,6 @@ def worth(path: str) -> int:
     if not path.lower().endswith(".gff"):
         return FILE
     return {None: BROKEN, False: FILE, True: PICTURES}[pictures_in(path)]
-
-
-def names_in(folder: str) -> Set[str]:
-    """The names in FOLDER in lower case, to see that a file isn't there before one is written in its place:
-    unlike find_file, an OSError when FOLDER can't be read."""
-    return {entry.lower() for entry in os.listdir(folder)}
 
 
 NAME_MOST = 255  # bytes a file's name can have

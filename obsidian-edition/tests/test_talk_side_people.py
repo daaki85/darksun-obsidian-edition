@@ -39,7 +39,7 @@ TALKS = {
         *((*killed, *tip, *kurzak, *basin) for killed in ((), ("fact 218",)) for tip in ((), ("fact 551",)) for basin in ((), ("Basin done",))
           for kurzak in ((), ("Kurzak asked",), ("Kurzak asked", "Kurzak spared"), ("Kurzak asked", "Kurzak spared", "Met Kurzak"))),
         ("Old master scared", "Pens key"), ("Old master scared", "Pens key", "Old pens freed"), ("Pehtucl has letter", "Pens key", "Old pens freed"),
-        ("Old pens freed", "Pens key"), ("fact 218", "Old pens freed", "Pens key"),  # (a thief has been at the lock)
+        ("Old pens freed",), ("fact 218", "Old pens freed"),  # (a thief has been at the lock)
         items=((), (30063,))),
     ("draj-market.json", "Drajian Guard", "Gate guards"): states((), ("Robes",), ("Alarm",)),
     ("draj-market.json", "Drajian Guard", "Post guards"): states((), ("Grain opened",), ("Izel has tally",), ("Izel dead",), ("Alarm",), ("Alarm", "Izel dead")),

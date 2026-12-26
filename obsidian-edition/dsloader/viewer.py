@@ -32,6 +32,7 @@ from .process import ProcessError
 
 REFRESH_MS = 500
 SAVES_EVERY = 3.0  # seconds between looks at the game's saves (namedsaves.py)
+NOT_COPIED = "Not copied to Named saves: "  # (then each save, and why)
 DICE_MS = 50
 RETRY_SECONDS = 2.0
 MAX_LOG_LINES = 3000
@@ -1065,9 +1066,10 @@ class Viewer:
         if game_dir is None and not wotr:
             return
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
+        failed: List[str] = []
         try:
             if game_dir is not None:
-                namedsaves.sync(game_dir, folder, wotr, launch.saves_overlay())
+                namedsaves.sync(game_dir, folder, wotr, launch.saves_overlay(), failed)
             os.makedirs(folder, exist_ok=True)
         except OSError as err:
             self.status.set(f"Couldn't open the named saves: {err}")
@@ -1079,6 +1081,9 @@ class Viewer:
                 subprocess.Popen(["xdg-open", folder])
         except OSError:
             self.status.set(f"The named saves are in {folder}")
+            return
+        if failed:
+            self.status.set(NOT_COPIED + "; ".join(failed))
 
     def restore_save(self) -> None:
         """A save file (a named copy) put in a page and slot of the game's list, to be loaded from there:
@@ -1859,20 +1864,23 @@ class Viewer:
             return
         self._saves_due = now + SAVES_EVERY
         from . import ravager
-        made = []
+        made: List[str] = []
+        failed: List[str] = []
         game_dir = self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
-                made += namedsaves.sync(game_dir, overlay=launch.saves_overlay())
-            except OSError:
-                pass
+                made += namedsaves.sync(game_dir, overlay=launch.saves_overlay(), failed=failed)
+            except OSError as e:  # (which program plays can't be told)
+                failed.append(str(e))
         wotr_dir = self._wotr_saves_dir()  # (Wake of the Ravager's, into its own folder)
         if wotr_dir:
-            try:
-                made += namedsaves.sync(wotr_dir, namedsaves.NAMED_WOTR, True)
-            except OSError:
-                pass
-        if made:
+            made += namedsaves.sync(wotr_dir, namedsaves.NAMED_WOTR, True, failed=failed)
+        before, told = getattr(self, "_saves_failed", ([], []))
+        lasting = [line for line in failed if line in before]  # (not one that another program held for a moment)
+        self._saves_failed = (failed, lasting)
+        if lasting and lasting != told:
+            self.status.set(NOT_COPIED + "; ".join(lasting))
+        elif made:
             self.status.set("Save copied to Named saves: " + ", ".join(made))
 
     def _auto_locate(self) -> None:

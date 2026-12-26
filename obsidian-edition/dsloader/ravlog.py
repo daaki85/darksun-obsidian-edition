@@ -1618,10 +1618,10 @@ def region_short(region: Optional[int]) -> str:
 # 00:06 - after a fight" at 29 in its name field, and the row ran past its edge at 32)
 RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
-                                greq=1916, screen_is=0x0DAB, save_path=0x44F2, camp=None, region_name=region_short,
-                                name_most=RAV_NAME_MOST, name_join=" ", after_fight="fight",
-                                hide_log=False)
-QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = 1918, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
+                                greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
+                                save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
+                                name_join=" ", after_fight="fight", hide_log=False)
+QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
 def wotr_folder(given: Optional[str]) -> Optional[str]:

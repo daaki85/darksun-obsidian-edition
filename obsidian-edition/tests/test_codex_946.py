@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import dicelog, freeze, launch, quicksave, ravager, ravlog
 from test_dicelog import FakeGuest
+from test_quicksave import SAVE
 
 
 class QuickSaveEngineTests(unittest.TestCase):
@@ -38,7 +39,7 @@ class QuickSaveEngineTests(unittest.TestCase):
             settings.write_text(json.dumps({"game_dir": tmp, "recompiled": str(program) if next_native else False}))
             for n in range(1, 6):  # (1-4 in the game folder, oldest first; a newer 5 in cloud_saves only)
                 path = (cloud if n == 5 else root) / quicksave.slot_file(n)
-                path.write_bytes(b"fixture")
+                path.write_bytes(SAVE)
                 os.utime(path, (1700000000 + n,) * 2)
             with patch.multiple(launch, SETTINGS=str(settings), GAME_LOCK=str(root / "none.lock")):
                 for key in (0, 1):
@@ -73,8 +74,7 @@ class QuickSaveEngineTests(unittest.TestCase):
                         if key == 0:
                             out.append(bytes(g.read(0x28100, 10)))
                         else:
-                            addr = (log.game.ds - lay.window_from_ds) * 16 + lay.chosen
-                            out.append(int.from_bytes(g.read(addr, 2), "little") + 1)
+                            out.append(int.from_bytes(g.read(0x28100, 2), "little") + 1)  # (the row, for DSCLOG)
                     finally:
                         if sequel:
                             ravlog.restore_layout()
