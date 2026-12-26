@@ -155,6 +155,14 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
 
+**No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
+`claude/editor-and-kill-names`, #1689 to #1692)
+
+- **Fixed**: on Items, Keep item refuses a script key that another item has. It took that item's place before (#1691).
+- **Fixed**: Healer asks before it replaces a talk also when another choice, such as Peaceful, came between (#1692).
+- **Fixed**: a creature that takes over another's record in the same place is said by its own name when killed (#1690), and one healed
+  before its kill was said is no longer logged as killed (#1689).
+
 **The dice log says both kills when one creature takes another's place** (both games, branch `claude/second-kill-in-one-slot`, #1676)
 
 - **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the

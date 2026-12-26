@@ -271,7 +271,7 @@ class PartyTracker:
     def _check_monsters(self, now: float) -> List[str]:
         out = []
         combatants = {c: i for c, i in self.game.combatants().items() if c >= game.PARTY_SIZE and i >= game.PARTY_SIZE}
-        count = max(list(combatants.values()) + [i for i, _, _ in self.monsters.values()] + [0]) + 1
+        count = max(list(combatants.values()) + [i for i, _, _ in self.monsters.values()] + list(self.held) + [0]) + 1
         table = self.game.creatures(count)
 
         def hp(index: int) -> Optional[int]:
@@ -280,9 +280,13 @@ class PartyTracker:
 
         # (a slot keeps its name only while it holds the same creature: one that now holds another, in the
         # same area, is said by the new one's name, issue #980)
-        seen = {c: (i, self.monsters[c][1] if self.monsters.get(c, (None,))[0] == i else self.game.creature_name(i),
-                    hp(i))
-                for c, i in combatants.items() if hp(i) is not None}
+        def named(combatant: int, index: int) -> str:
+            before, name, _ = self.monsters.get(combatant, (None, "", 0))
+            # (one lying dead keeps the name it fell with; one up by another name is somebody new in the same
+            # record, or the same one renamed: issue #1690)
+            return name if before == index and (hp(index) or 0) <= 0 else self.game.creature_name(index)
+
+        seen = {c: (i, named(c, i), hp(i)) for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
             out = [self._killed(name, xp, now) for name, xp, _ in self.held.values()]
