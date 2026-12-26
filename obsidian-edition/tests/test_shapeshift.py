@@ -112,6 +112,7 @@ class Game:
 
 class ShapeshiftTests(unittest.TestCase):
     FACES = 2  # (as the druid stood)
+    COPY = frozenset()  # (no pictures of the change in this copy of the game: AnimationTests)
 
     def setUp(self):
         level = mock.patch.object(sh.shapekits, "druid_level", lambda sheet: self.gd.level)
@@ -120,7 +121,7 @@ class ShapeshiftTests(unittest.TestCase):
         shown = mock.patch.object(sh.beastforms, "shown", lambda folder, wake: sh.shapekits.EVERY_FORM)
         shown.start()
         self.addCleanup(shown.stop)
-        plain = mock.patch.object(sh.shapeanim, "number", lambda figure, beast, wake: None)  # (AnimationTests have them)
+        plain = mock.patch.object(sh.beastforms, "in_copy", lambda folder, wake: self.COPY)
         plain.start()
         self.addCleanup(plain.stop)
 
@@ -396,19 +397,19 @@ class ShapeshiftTests(unittest.TestCase):
 
 class AnimationTests(ShapeshiftTests):
     """Every rule again, and the changes as they are seen: the animation's figure until it is over, there and back."""
-    SHIFT, FACES = 8620, sh.shapeanim.FACES
+    FACES, FIGURE, COPY = sh.shapeanim.FACES, 11, {("SCMD", number) for number in sh.shapeanim.OWN}
 
     def setUp(self):
         super().setUp()
         self.clock = 100.0
-        for thing, name, value in ((sh.shapeanim, "number", lambda figure, beast, wake: self.SHIFT if figure == self.own else None),
-                                   (sh.shapeanim, "OWN", {self.SHIFT}), (sh.time, "monotonic", lambda: self.clock)):
-            patch = mock.patch.object(thing, name, value)
-            patch.start()
-            self.addCleanup(patch.stop)
+        patch = mock.patch.object(sh.time, "monotonic", lambda: self.clock)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def start(self, wake, rolls=(3,), **how):
         gd, shape = super().start(wake, rolls, **how)
+        struct.pack_into("<H", gd.guest.mem, gd.at + gd.lay.figure, self.FIGURE)
+        self.pictures(20)
         self.own, = struct.unpack_from("<H", gd.guest.mem, gd.thing + gd.lay.picture)
         return gd, shape
 
@@ -418,9 +419,17 @@ class AnimationTests(ShapeshiftTests):
         self.over(sh.shapeanim.BACK_LAST if back else sh.shapeanim.OUT_LAST)
         return said, answer
 
+    def pictures(self, count, end=400000):
+        """The game has COUNT pictures loaded, the last of them up to END in its store."""
+        gd = self.gd
+        struct.pack_into("<H", gd.guest.mem, gd.ds * 16 + gd.lay.loaded, count)
+        for n in range(count):
+            struct.pack_into("<HIi", gd.guest.mem, gd.load_seg * 16 + gd.lay.table + 16 * n, 100 + n, 1000, end - 1000 * (count - n))
+        struct.pack_into("<HIi", gd.guest.mem, gd.load_seg * 16 + gd.lay.table, 100, 9999999, -1)  # (one that isn't in it)
+
     def over(self, step):
         gd = self.gd
-        if self.figure()[0] == self.SHIFT:
+        if self.figure()[0] in sh.shapeanim.OWN:
             struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)  # (the game has loaded and run it)
             gd.guest.mem[gd.users + 9 * 12] += 1
             self.assertEqual(self.shape.update(gd, HDR), [])
@@ -432,16 +441,16 @@ class AnimationTests(ShapeshiftTests):
 
     def test_seen(self):
         """The animation's steps, then the beast's own figure; back the same way, a beast until it is over."""
-        anim, press = sh.shapeanim, super().ask
+        anim, press, shift = sh.shapeanim, super().ask, sh.shapeanim.picture(300 + self.FIGURE, "wyvern")
         for wake in (False, True):
             gd, shape = self.start(wake)
             before, form = gd.records(), (beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS)["wyvern"]
             press()
-            self.assertEqual(self.figure(), (self.SHIFT, -self.SHIFT, anim.OUT_STEP))
+            self.assertEqual(self.figure(), (shift, -shift, anim.OUT_STEP))
             for step in (anim.OUT_STEP, anim.OUT_LAST - 1):
                 struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)
                 shape.update(gd, HDR)
-                self.assertEqual(self.figure(), (self.SHIFT, 12, step))
+                self.assertEqual(self.figure(), (shift, 12, step))
             self.over(anim.OUT_LAST)
             beast = (form.picture, -form.script, form.stances[anim.FACES])
             self.assertEqual(self.figure(), beast)
@@ -449,12 +458,27 @@ class AnimationTests(ShapeshiftTests):
             shape.update(gd, HDR)
             self.assertEqual(self.figure(), beast)
             press(back=True)
-            self.assertEqual((self.figure(), gd.live()), ((self.SHIFT, -self.SHIFT, anim.BACK_STEP), 1 << DRUID))
+            self.assertEqual((self.figure(), gd.live()), ((shift, -shift, anim.BACK_STEP), 1 << DRUID))
             self.assertEqual(press(back=True), (None, sh.REFUSED))
             self.over(anim.BACK_LAST)
             self.assertEqual((gd.live(), shape.live, self.figure()[0]), (0, {}, self.own))
             self.assertEqual([part[:1] for part in gd.records()[:2]], [part[:1] for part in before[:2]])
             self.assertEqual(gd.records()[:2], before[:2])
+
+    def test_no_room(self):
+        """The game's store of pictures full, its table, or a figure without a picture: changed at once, as before."""
+        press = super().ask
+        for wake in (False, True):
+            for how in ("store", "table", "figure"):
+                gd, _ = self.start(wake)
+                if how == "figure":
+                    struct.pack_into("<H", gd.guest.mem, gd.at + gd.lay.figure, 2)
+                else:
+                    self.pictures(20 if how == "store" else 280, gd.lay.store - (100000 if how == "store" else 700000))
+                press()
+                self.assertNotIn(self.figure()[0], sh.shapeanim.OWN)
+                press(back=True)
+                self.assertEqual((self.figure()[0], gd.live()), (self.own, 0))
 
     def test_cut_short(self):
         """An animation the game doesn't get on with, one the druid acts in, and one a Loader started anew finds."""
@@ -475,7 +499,7 @@ class AnimationTests(ShapeshiftTests):
                         self.assertEqual(self.shape.update(gd, HDR), [])
                     press()
                     cut(anim.OUT_STEP + 2)
-                    self.assertNotIn(self.figure()[0], (self.SHIFT, self.own))
+                    self.assertNotIn(self.figure()[0], (*sh.shapeanim.OWN, self.own))
                     self.assertEqual(gd.live(), 1 << DRUID)
                     press(back=True)
                     cut(anim.BACK_STEP + 2)

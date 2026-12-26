@@ -22,7 +22,7 @@ import struct
 import time
 from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
-from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, shapeanim, shapekits
+from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, ravdress, shapeanim, shapekits, sprites
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
 # The answer to the button (USE_TAKEN, the sequel's SHAPE_TURN): refused; the change made; the druid's turn over with it;
@@ -46,6 +46,9 @@ WYVERN_KIND, MASTYRIAL_KIND = 2, 10  # Shattered Lands' kinds with these beasts'
 CRUSHING_CLASS = 8  # the sequel's resistance class that crushing weapons do nothing to (ravager "mastyrial_class")
 WAKE_POISONER = 0x0E  # the sequel's monster kind whose hits ask SHAPE_POISON for a power
 ANIMATION_MOST = 6.0  # seconds: an animation not over by then (the game paused) is cut short
+# What an animation leaves free in the game's store of pictures, which nothing is taken out of until the next area
+# (sprites.STORE_SIZE): its own two and the beast's, the game's own new ones
+ANIMATION_ROOM, ANIMATION_SLOTS = 0x10000 + sprites.STORE_SPARE, 6 + sprites.SLOTS_SPARE
 STANCES = (0, 17, 34, 51)  # the steps a figure's script stands at: its back to us, then a quarter turn each
 
 
@@ -99,15 +102,21 @@ class Layout(NamedTuple):
     live: int  # ... SHAPE_LIVE, and after it SHAPE_ROWS' offset
     saves: int  # ... and SHAPE_SAVES
     pointers: Tuple[int, int]  # DS: the pointer's mode, and what the screens put back as it (words)
+    figure: int  # creature: the figure picked for it (a word)
+    loaded: int  # DS: how many pictures the game has loaded (a word)
+    table: int  # the load segment's: their table (sprites.PICTURE_ENTRY)
+    store: int  # the bytes of its store of them (arealimits.STORE)
 
 
 SL = Layout(game.CREATURES_PTR, game.CREATURE_SIZE, game.SHEETS_PTR, game.SHEET_SIZE, 0x16, 2, 0x1A,
             game.CREATURE_THAC0, game.CREATURE_ABILITIES, 0x1B, game.SHEET_BASE_AC, game.SHEET_NATURAL_HALVES, 0x6694, 32, 0x0F, 0x15, 0x6450, 0x18,
-            1834, TSR_SHAPE_LIVE, TSR_SHAPE_SAVES, (0x11B8, 0x4C25))
+            1834, TSR_SHAPE_LIVE, TSR_SHAPE_SAVES, (0x11B8, 0x4C25),
+            sprites.CREATURE_FIGURE, sprites.PICTURE_COUNT, sprites.PICTURE_TABLE_SEG * 16, sprites.STORE_SIZE)
 WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, ravager.SHEET_SIZE,
               *(ravager.creature_field(0x16), 1, *map(ravager.creature_field, (0x1A, game.CREATURE_THAC0, 0x22))),
               *map(ravager.sheet_field, (0x1B, SL.sheet_ac, SL.natural)),
-              ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148, 2162, (0x1440, 0x4596))
+              ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148, 2162, (0x1440, 0x4596),
+              ravdress.CREATURE_FIGURE, ravdress.CACHE_COUNT, ravdress.CACHE_SEG * 16 + ravdress.CACHE_OFF, 0x123360)
 WALKING, AIMING = 1, 5  # (the pointer's modes)
 WAKE_RESIST = 0x0F  # (the creature's resistance class: ravlog.CREATURE_RESIST)
 WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2166  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
@@ -145,6 +154,7 @@ class Shape:
         self.layout, self.wake, self.roll = WAKE if wake else SL, wake, roll
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
         self.shown: Optional[Collection[str]] = None  # (the beasts this copy of the game has pictures of: beast)
+        self.seen: Optional[Collection[int]] = None  # (the changes this copy has pictures of: _animation)
         self.healing: Dict[int, int] = {}  # (by member, for the dice log: what a change healed, till it is seen)
         self.mended: Dict[int, int] = {}  # (the same of a mastyrial's healing each round)
         self._leaving: Dict[int, float] = {}  # changing back: each one's figure's animation, when it must be over (_settle)
@@ -225,7 +235,7 @@ class Shape:
         for member in range(game.PARTY_SIZE):
             if live >> member & 1:
                 if member not in self.live:  # (a Loader started in the middle of the fight)
-                    self.live[member] = ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
+                    self.live[member] = self._form(gd, rows, member)
                 self._settle(gd, hdr, rows, member)
                 if fighting and member in self.live and member not in self._leaving:
                     self._mend(gd, member)
@@ -243,6 +253,10 @@ class Shape:
                 self._write(gd, rows + member * ROW + TIME, bytes(4))
             self._head(gd, rows, member)
         return out
+
+    def _form(self, gd, rows: int, member: int) -> str:
+        """The beast a changed member is, by the helper's row."""
+        return ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
 
     def _mend(self, gd, member: int) -> None:
         """A mastyrial heals each new round."""
@@ -290,7 +304,7 @@ class Shape:
         if back:
             if gd.guest.read(row + FORM, 1)[0] & STUCK:
                 return pickpocket.Attempt(f"The beast won't let go of {who} until the fight is over.", []), REFUSED
-            name = self.live.get(member, "beast")
+            name = self.live.get(member) or self._form(gd, rows, member)
             if not self._leave(gd, rows, member, name):
                 self.live.pop(member, None)
                 self._undo(gd, hdr, rows, member)
@@ -366,7 +380,7 @@ class Shape:
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
         form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
         step = form.stances[sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])]  # (faces the same way)
-        picture, script, moving = form.picture, form.script, self._animation(gd, thing, name)
+        picture, script, moving = form.picture, form.script, self._animation(gd, member, name)
         if moving:
             picture, script, step = moving, moving, shapeanim.OUT_STEP
         scores = bytes(score(SCORE + now - own) for now, own in  # (what the druid's spells give it, the beast has too)
@@ -427,10 +441,23 @@ class Shape:
     def _thing(self, gd, member: int) -> int:
         return gd.ds * 16 + self.layout.things + member * self.layout.thing_size
 
-    def _animation(self, gd, thing: int, name: str) -> Optional[int]:
-        """The picture that shows the druid drawn at THING become a NAME, None without one."""
-        figure, = struct.unpack("<H", gd.guest.read(thing + self.layout.picture, 2))
-        return shapeanim.number(figure, name, self.wake)
+    def _animation(self, gd, member: int, name: str) -> Optional[int]:
+        """The picture that shows MEMBER become a NAME: None if this copy of the game has none, or the store no room."""
+        if self.seen is None:
+            from . import launch
+            copy = beastforms.in_copy(launch.DOS_DIR, self.wake) or ()
+            self.seen = {number for kind, number in copy if kind == "SCMD" and number in shapeanim.OWN}
+        lay = self.layout
+        figure = sprites.PARTY_OBJECTS[0] + struct.unpack_from("<H", gd.creature(member), lay.figure)[0]
+        picture = shapeanim.picture(figure, name) if figure in shapeanim.FIGURES else None
+        if picture not in self.seen:
+            return None
+        count, = struct.unpack("<H", gd.guest.read(gd.ds * 16 + lay.loaded, 2))
+        if count + ANIMATION_SLOTS > sprites.PICTURES_MOST:
+            return None
+        table = gd.guest.read(gd.load_seg * 16 + lay.table, count * sprites.PICTURE_ENTRY)
+        ends = [length + place for _, length, place in struct.iter_unpack("<HIi6x", table) if place >= 0]
+        return picture if max(ends, default=0) + ANIMATION_ROOM <= lay.store else None
 
     def _show(self, gd, rows: int, member: int, picture: int, script: int, step: int) -> None:
         """A changed member's figure is PICTURE now, at STEP of SCRIPT: in its row too, or the helper would put nothing back."""
@@ -445,8 +472,7 @@ class Shape:
 
     def _leave(self, gd, rows: int, member: int, name: str) -> bool:
         """The change back begun as an animation: the druid is a beast until it is over (_settle). False without one."""
-        row = gd.guest.read(rows + member * ROW, ROW)
-        moving = shapeanim.number(struct.unpack_from("<H", row, PIECES + 6)[0], name, self.wake)
+        moving = self._animation(gd, member, name)
         if not moving:
             return False
         self._moving.pop(member, None)
