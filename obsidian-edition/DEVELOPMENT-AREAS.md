@@ -901,7 +901,7 @@ A profile marked `armed` (the spearmen and leaders) strikes once with its
 weapon, the second set (the bite) beside it.
 A profile may have three sets of blows (the jaguar's front claws, hind claws
 and bite). A kank has the thri-kreen's race: from the 5th level its bite can
-paralyze, as that race's does in both games (`sizes.borrowed` keeps it a large
+paralyse, as that race's does in both games (`sizes.borrowed` keeps it a large
 monster everywhere else). Give a kank no goods: a dead creature of that race
 that carries something leaves a thri-kreen's body.
 

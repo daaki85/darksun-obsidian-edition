@@ -59,13 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Stronger jaguars and soldier kanks** (Shattered Lands, branch `claude/stronger-animals`, Daaki's ask)
+**Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
 - **Changed**: the parties that reach them had little to fear, so both have about twice the book's hit dice, with the CON, DEX, THAC0,
   saves and experience that go with them. Under Draj's pyramid there are two jaguars, not one: 8th level, 76 hit points (CON 20), DEX 18,
   THAC0 13, 1,400 XP each. The Far Sands' five soldier kanks: 6th level, 51 hit points (CON 18), DEX 16, THAC0 15, 650 XP each. The
   arena's Soldier Kank is as it was.
-- **New**: the kanks' bite can paralyze, with a saving throw (the thri-kreen's bite, which both games give that race from 5th level;
+- **New**: the kanks' bite can paralyse, with a saving throw (the thri-kreen's bite, which both games give that race from 5th level;
   for the soldier kank's poison, Terrors of the Desert p. 56). A jaguar rakes with its hind claws, two blows of 1d4+1.
 - **Dev**: a profile in `islesrules` may have three sets of attacks ([played](playtest/logs/2026-12-25-stronger-animals.md)).
 

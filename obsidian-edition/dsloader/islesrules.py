@@ -85,8 +85,8 @@ DRUID = Profile(9, 47, 6, 16, 12, "M", 2000, ((1, 1, 6, 0),), race=1, profession
 FLOATER = Profile(3, average(3), 8, 17, 12, "S", 420, ((6, 1, 4, 0),), psp=90, psionics=9)
 GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment=6)
 # The thri-kreen's race is for its bite: from the 5th level both games make it paralyse for 2d8 rounds, unless saved against,
-# close to the soldier kank's poison (2d12 rounds: Terrors of the Desert, PDF p. 56). Only the Far Sands' soldiers have the
-# level (the layout's); the pack kank here and the arena's don't bite so. sizes.py keeps them large.
+# in place of the soldier kank's poison (class O: it takes hold after 2d12 rounds, Terrors of the Desert, PDF p. 56, and lasts
+# 2d6 hours, DMG p. 73). Only the Far Sands' soldiers have the level (the layout's); the pack kank here and the arena's don't bite so. sizes.py keeps them large.
 KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),), race=8)
 ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
 

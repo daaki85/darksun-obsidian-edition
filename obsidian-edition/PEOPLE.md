@@ -216,7 +216,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 ## The arena's new creatures
 
 The creatures made for the Grey Isles fight in the arena too, as strong as they are there but for the Soldier Kank: the Far Sands have full-grown
-ones of the 6th level, whose bite can paralyze, and the arena a weaker one. A pair of silt
+ones of the 6th level, whose bite can paralyse, and the arena a weaker one. A pair of silt
 runners, one bare-handed and one with a bone polearm and an obsidian javelin, joins the two muls and two
 halflings on the party's second trip. The rest come in the arena's random fights, up to one kind of them in a
 fight, among the game's own creatures and in place of some of them:
