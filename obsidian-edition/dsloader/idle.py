@@ -353,8 +353,8 @@ class Waker:
             return
         self.drawn = {n: struct.unpack_from("<HH", data, 12) for (kind, n), data in objects.items()
                       if kind == "OJFF" and len(data) >= 16}
-        game = {n: steps(data) for (kind, n), data in objects.items() if kind == "SCMD" and n < SCRIPTS}
-        ours = {n: steps(objects["SCMD", n]) for n in self.scripts if n >= SCRIPTS}
+        game = {n: data for (kind, n), data in objects.items() if kind == "SCMD" and n < SCRIPTS}
+        ours = {n: objects["SCMD", n] for n in self.scripts if n >= SCRIPTS}
         for picture, script in set(self.drawn.values()):
             if script in ours:
                 self.own.update({(picture, n): script for n, theirs in game.items() if alike(theirs, ours[script])})
@@ -414,9 +414,18 @@ class Waker:
         return done
 
 
-def alike(theirs: Sequence[bytes], made: Sequence[bytes]) -> bool:
-    """Whether MADE is THEIRS with stances that go on: the same steps but those that are now a jump."""
-    return bool(theirs) and len(theirs) < len(made) and all(a == b or b[2] & JUMP for a, b in zip(theirs, made))
+def alike(theirs: bytes, made: bytes) -> bool:
+    """Whether the script MADE is THEIRS with stances that go on (with_rounds): the same steps, but for those that are jumps now
+    and lost only their frame, ours after them, and each slot at its old step or where that one goes on. (A jump alone says too
+    little: a stock script of a single still frame was taken for every one of ours, #1822.)"""
+    old, new = steps(theirs), steps(made)
+    if not old or next((n for n, s in enumerate(new) if s[2] & IDLE), 0) != len(old):
+        return False
+    if any(a != b and b != jump(b[0], a) for a, b in zip(old, new)):
+        return False
+    slots = zip(*(struct.unpack_from(f"<{SLOTS}H", script) for script in (theirs, made)))
+    return all(was == now or was < len(old) <= now < len(new) and (new[was][2] & JUMP and new[was][0] == now or new[now] == old[was])
+               for was, now in slots)
 
 
 def held(settings: dict) -> bool:
@@ -784,7 +793,7 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
         for script, theirs in sorted(users.items()):
             if ("SCMD", script) not in objects or script in moves:
                 continue
-            ours = [n for n in moves.intersection(users) if alike(steps(objects["SCMD", script]), steps(objects["SCMD", n]))]
+            ours = [n for n in moves.intersection(users) if alike(objects["SCMD", script], objects["SCMD", n])]
             if ours:  # (a map's own object, drawn with a picture that moves already)
                 for obj in theirs:
                     made["OJFF", obj] = objects["OJFF", obj][:14] + struct.pack("<H", ours[0]) + objects["OJFF", obj][16:]
