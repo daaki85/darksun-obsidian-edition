@@ -5458,10 +5458,9 @@
           {
             "when": {
               "if": "Hunt on",
-              "actions": [{"leave": "Tochtli ahead"}, {"leave": "Cipac ahead"}, {"set": "Net torn"}]
+              "actions": [{"leave": "Tochtli ahead"}, {"leave": "Cipac ahead"}, {"set": "Net torn"}, {"fight": "self"}]
             }
-          },
-          {"fight": "self"}
+          }
         ]
       },
       "killed": {

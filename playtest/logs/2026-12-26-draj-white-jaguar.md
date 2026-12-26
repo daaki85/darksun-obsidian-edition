@@ -20,9 +20,14 @@ for the single scenes, nothing saved. Computer Control played the fights.
 | Home by the west edge mid-hunt | The fields of Draj at (120, 41); the hunt can start again |
 | The collar with full packs | She keeps it, and still has it in the pens |
 | The pens afterwards | The right greeting for a caught jaguar, a free one, and Ular beaten |
+| Chimali's test on the same fields, with the jaguar free | It jumps out of the rows and fights the priests beside the party; gone at the next step |
+| The hunt while Chimali's test is still to come | Nobody of hers is in the west clearing; the hunt goes on to its end |
+| The joined version in the wide window | The clearing, Ular's fight, the cat, Ular giving up with no body beside her, the pens with the caged jaguar |
 
 ## Found and mended
 
+- **The freed jaguar turned on the party in Chimali's fight.** Its `attacked` starts a fight with whoever is there, and a priest's blow ran
+  it. It does so only in Ular's hunt now.
 - **Her body lay there while she stood and talked.** A `killed` that spawns, fights and only then leaves keeps the body. With `leave` first or
   second there is no body, but the fight ends and the spawned cat is gone too. Now she leaves, and a trigger brings the cat at the next step.
 - **"The net drops in the dirt." came three times**, once for each arrow of a volley: `attacked` runs at each blow, so it has a flag.

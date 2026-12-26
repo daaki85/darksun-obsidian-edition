@@ -66,6 +66,11 @@ class InTheHemp(unittest.TestCase):
             actor, = people(group=group)
             self.assertFalse({"spawn", "fight"} & {key for key, _ in does(actor["killed"])}, group)
 
+    def test_the_freed_jaguar_stays_a_friend(self):
+        """In Chimali's fight a templar's blow turned it on the party it had come to help (played, 2026-12-26)."""
+        actor, = people(group="White jaguar")
+        self.assertEqual(["Hunt on"], [action["when"]["if"] for action in actor["attacked"]["actions"]])
+
     def test_the_cat_springs_wherever_the_fight_ended(self):
         springs = [t["rect"] for t in HEMP["triggers"] if ("fight", "Ular's cat") in does(t)]
         self.assertEqual(springs, [[80, 35, 16, 10], [80, 45, 16, 4]])

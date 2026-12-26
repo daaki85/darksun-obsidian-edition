@@ -107,7 +107,7 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 
 ### The white jaguar
 
-Ular Lael sleeps in the westernmost cell (35-39), the cage open, once the war is won. She caught the arena's two braxat, and wants
+Ular Lael sleeps in the westernmost cell (35-39) once the war is won. The gate is shut, but not locked. She caught the arena's two braxat, and wants
 the white jaguar that was seen in the hemp. Her page is *The Complete Gladiator's Handbook*, p. 27: Fighter 11, 122 hit points,
 STR 17, DEX 19, lawful evil. Her CON is 17, a point over the book's, so that eleven levels can hold the hit points. The jaguar, the two hired
 men and the hunt are ours, and so is the collar. **Nobody has to die** (Daaki, 2026-12-26): whoever falls gets away.
