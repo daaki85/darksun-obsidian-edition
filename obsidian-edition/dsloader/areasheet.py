@@ -366,6 +366,7 @@ def dialog(editor, actor, chunk):
         editor.note()
         window.destroy()
 
+    menu.asks(window, lambda: ([box.get() for box in (*boxes.values(), *gear.values())], list(spells)))
     menu.button(body, "Keep changes", save).pack(pady=5)
     menu.show(window)
 

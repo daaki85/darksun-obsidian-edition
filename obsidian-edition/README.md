@@ -367,11 +367,11 @@ What the mod writes, and where (in the games' own folders only the two last rows
 |---|---|
 | `settings.json` | your options, and what the Loader remembers (who has had their pockets picked, speakers' names); if it is ever damaged, it is kept as `settings.json.bad` (then `settings.json.bad-2` and on, none written over) and the defaults used |
 | `crash-logs` | crash, freeze and item reports |
-| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot, replaced when the game saves over that slot (not a backup history), and the `Replaced -` copies a restore keeps |
+| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot, replaced when the game saves over that slot (not a backup history), and the `Replaced -` copies: what a restore replaced, and the copies of another game folder's saves |
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](LOADER.md#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
-| `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps the saves made after a test that was cut short, and `from-before` the ones from before it, by name, if another copy of the game is where the tested one was |
+| `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's |
 | `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off |
 | `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
 | `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. One file is yours: `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across ([updating](#updating)) |
@@ -387,8 +387,8 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
 ## Updating
 
 1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery). If the old Loader's folder
-   has an `area-test-saves` folder (a map's test from the area editor that was cut short), open the old Loader once
-   more first: it puts your own saves back. If you have
+   has a `saves.json` in its `area-test-saves` folder (a map's test from the area editor that was cut short), open the
+   old Loader once more first: it puts your own saves back. If you have
    taken a party to Wake of the Ravager, keep `dos/RAVITEMS.GFF` too (step 3): the party's mod
    items depend on it.
 2. Unzip the new release into a folder of its own. If you play on [Dark Sun Recompiled](#dark-sun-recompiled), update
@@ -403,8 +403,8 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
    - `dos/RAVITEMS.GFF`, **if you have taken a party to Wake of the Ravager**, keeps the items the
      Loader made for it: without it the party loses them. Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.
-   - `area-test-saves`, if it is still there, keeps your saves from before a map's test and any made after one that
-     was cut short: the only copies of them.
+   - `area-test-saves`, if it is still there, keeps your saves from before a map's test that was cut short and what was
+     saved during your tests: the only copies of them.
    - Your own areas from the [area editor](AREA-EDITOR.md), in `areas/sl` and `areas/wotr`: copy
      only your own `.json` files. The new release brings its own: the Grey Isles' twelve
      (`cliff.json`, `collapsed-tunnel.json`, `curse-ruins.json`, `druids-isle.json`, `elven-pass.json`,

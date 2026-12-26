@@ -1518,6 +1518,11 @@ PATCHES: Tuple[Patch, ...] = (
                               bytes.fromhex("a27c62")),
     Patch("save_page_open", 0x7D691, bytes.fromhex("83c404"), _site(216, 3)),
     Patch("load_pick", 0x7E0F8, bytes.fromhex("8b7606"), _site(216, 3)),  # (a row shown as chosen: LOAD in use or not)
+    # Down from the last row with the first one empty (SL's load_down): on at 7DC7Fh, where Up looks for a save. "cmp byte
+    # [es:4],0" for "mov al / mov ah,0 / or", BX 0 for the row's address and a needless "mov es,dx" gone make the room.
+    Patch("load_down_room", 0x7DB74, bytes.fromhex("26a00400b4000bc0"), bytes.fromhex("31db26803e040000")),
+    Patch("load_down", 0x7DB8A, bytes.fromhex("8ec226030600006bc07dc41e786203d826803f007437"),
+          bytes.fromhex("2603076bc07dc41e786203d826803f007504e9e00090")),
     Patch("greq_save", 0x7D8A1, bytes.fromhex("8bc640"), _site(239, 3)),
     Patch("greq_save_2", 0x7D8BA, bytes.fromhex("8bc640"), _site(239, 3)),
     # S on a shop's screen sells the member's plain gear (DSCLOG's SELL_KEY, SHOP_LOOP; sell.py): the test of
@@ -1893,6 +1898,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
           bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
+from . import idle  # noqa: E402  (its patches are made with Patch)
+PATCHES += idle.patches(True)
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
 # Found by Shattered Lands' spell names (Ironskin is "Iron Skin" in the sequel, Turn Pebble into
@@ -2987,7 +2994,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -3138,7 +3145,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         made = beasts({**chunks, **new})
         if made:
             new.update(made)
+            room = {**room, **shapeanim.room(made)}
             done.append(beastforms.SKIP)
+    if idle.SKIP not in skip:  # (figures that move while they stand)
+        new.update(idle.chunks({**chunks, **new}, True))
+        new.update(shapeanim.onward({**chunks, **new}, True))
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
@@ -3261,7 +3272,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     SL_DIR (Shattered Lands' folder: their pictures are its), the mod's new items (ravgear; the new spells'
     spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
     (ravgear.HANDED), written to DEST unless already so."""
-    from . import beastforms, ravgear
+    from . import beastforms, ravgear, shapeanim, sprites
     added = read_added(os.path.dirname(dest))
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
@@ -3280,6 +3291,8 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
 
     def party(chunks):
         sources = ravdress.Sources.from_files(sl_dir, game_dir)
+        if sources is not None and idle.SKIP not in skip:  # (the party breathes too)
+            sources.pics.breath = sprites.BREATH
         return ravdress.copy_chunks(chunks, sources) if sources is not None else ({}, {})
     def pictures(chunks):
         try:
@@ -3297,9 +3310,13 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
                 return ravglow.from_files(chunks, None, game_dir)
             except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError):
                 return {}
+
+    def beasts(chunks):  # (and how a druid becomes each of them)
+        made = beastforms.from_files(chunks, sl_dir)
+        return {**made, **shapeanim.from_files({**chunks, **made}, sl_dir, game_dir)}
     return _write_copy(game_dir, OBJECTS_FILE, dest,
                        lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
-                                                  glows, lambda c: beastforms.from_files(c, sl_dir), given),
+                                                  glows, beasts, given),
                        skip)
 
 
@@ -3399,7 +3416,8 @@ def skipped(settings: dict) -> frozenset:
     feyrs in Tyr's streets and the elves of Shadow Square ("night_tint": tyrfeyrs', elvenevenings'). The
     switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
     manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
-    screen, gamepatch.EFFECTS_KEPT, among them)."""
+    screen, gamepatch.EFFECTS_KEPT, among them). And the figures that move while they stand, but for a start
+    of Dark Sun Recompiled (idle.held)."""
     items = settings.get("new_items", True) is not False
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
@@ -3408,6 +3426,7 @@ def skipped(settings: dict) -> frozenset:
     night = settings.get("night_tint", True) is not False  # (Day and night, Shattered Lands' switch)
     return (frozenset() if night else {tyrfeyrs.STILL, elvenevenings.STILL}) \
         | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
+        | ({idle.SKIP, *idle.PATCH_NAMES} if idle.held(settings) else frozenset()) \
         | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
@@ -3542,5 +3561,7 @@ if __name__ == "__main__":
         sys.exit("usage: python -m dsloader.ravager widen|narrow RAVAGER_FOLDER\n"
                  "  narrow: the roster and the saves the game's 42-byte sheets again, for the sequel started\n"
                  "  by itself (the weapon specs dropped); widen: the Loader's 48 (it does so at each start)")
-    changed = widen_files(sys.argv[2], SHEET_SIZE if sys.argv[1] == "widen" else GAME_SHEET_SIZE)
+    from . import folderlock
+    with folderlock.asked(sys.argv[2], "a command changing the sheets"):
+        changed = widen_files(sys.argv[2], SHEET_SIZE if sys.argv[1] == "widen" else GAME_SHEET_SIZE)
     print("\n".join(changed) if changed else "nothing to change")

@@ -59,6 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
+
+- **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
+  looks about, and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
+  **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
+  on one program can be played on in the other.
+- **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
+  most likely as a save loaded: the picture came without its end (`gff.CopyIndex.write` gives the longer length first).
+- **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
+  frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
+  ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
+
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
 - **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
@@ -75,6 +92,10 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
   Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
   again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+- **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
+  the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
+- **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand
+  up to 25 pixels too low for a quarter of a second as the map came up. Their places are now put right behind the loading picture.
 - **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
   works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670, #1672 to #1674 and #1677 fixed on the way.
   A changed druid under Computer Control cast its own spells, found in play: it casts none now (`CT_NEAR_NONE`).
@@ -107,6 +128,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
   after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
   that couldn't be read made the Loader say that the running game wasn't started (#1699).
+- **Fixed**: the Loader's window closed while it gets a start ready no longer lets the game come up without it, and
+  one closed under a message of its start no longer leaves an error in `loader.log`.
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 
 **The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
@@ -148,6 +171,16 @@ Releases, newest first (2.20.0 and older in the archive):
   damaged picture can't ask for gigabytes of memory.
 - **Fixed**: on Windows, Wake of the Ravager in a folder that can't be written left the Loader hanging without a word. It says
   what is wrong now (`files.temporary_beside`, for settings.json and the memory search too).
+- **Fixed**: an area test's ordinary end puts the saves back as carefully as a later start does: only in the folders it
+  marked as the test began, `cloud_saves` by its own mark (#1724, #1725). What the test saved moves to `made-in-test`.
+- **Fixed**: a slot that is a link is written only where it led before the test, with that folder locked too (#1726).
+- **Fixed**: an area test starts only once the saves are copied to the disk. With no room for them it played on without.
+- **Fixed**: saves kept by an area test in 2.21.7 or older, which can't tell whose the folder's saves are now, are laid out
+  by name for the player instead of being put back (#1727).
+- **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
+- **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
+  don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
+- **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
 
 **With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
@@ -213,6 +246,8 @@ Releases, newest first (2.20.0 and older in the archive):
   a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
   (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
   Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+- **Fixed**: the Down key past the last save stops on a save. With the first slot empty the games' own code stopped there, no slot
+  shown as chosen, and LOAD began a broken game (`load_down`).
 
 **No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
 `claude/editor-and-kill-names`, #1689 to #1692)
@@ -236,6 +271,22 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
   can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
   was lost without a word.
+
+**The area editor asks before it drops what you typed** (both games, branch `claude/editor-drafts-guarded`)
+
+- **Fixed**: New on the Items page cleared an item that wasn't kept yet, without a question (#1698).
+- **Fixed**: Apply closed the window over a talk written for a person who had since been made Peaceful, or given another choice, and the talk
+  was gone (#1700). It asks now, unless the map has that talk already.
+- **Fixed**: Remove, on every page of the Scripts window, and the choices on the Placement page took what was typed since the page opened out of
+  Undo's reach. Undo brings it back now as it was typed, and words that can't be read yet are asked about first.
+- **Fixed**: Escape and the title bar's X dropped changes in Character sheet, Spells of its own, Creature stats and Two-way doorway without a
+  question.
+
+**The area editor's pages stay until every box is used** (both games, branch `claude/editor-names-kept`)
+
+- **Fixed**: a name typed on Quest flags and not added yet went without a word at the next tab (#1705). The page stays now and says which
+  button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
+  Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
@@ -356,8 +407,8 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
   (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war only the crowd is new there).
-- **New**: a crowd in the arena's stands and gallery: ten strips of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
-  bouts from the first visit on, a save made before this update from its next way in. After the war the stands are empty until Papan calls the fight.
+- **New**: a crowd in the arena's gallery, on both sides of the announcer: two groups of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
+  bouts from the first visit on, a save made before this update from its next way in. After the war the gallery is empty until Papan calls the fight.
 - **New**: the crowd throws money down after the braxat are killed, as it does at the slaves' bouts: 500 ceramic pieces in ten handfuls (`scatter`).
 - **New**: letting the braxat go or running from them brings boos and stones, 1 to 3 hit points from each of the party but never the last ones
   (`graze`), and no experience points. After running, Papan calls the crowd in again for the next try.

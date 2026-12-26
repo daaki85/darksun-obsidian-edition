@@ -1087,6 +1087,7 @@ class Editor:
             self.hint()
         self.menu.button(panel, "Remove", lambda: apply(True)).grid(row=5, column=0, pady=8)
         self.menu.button(panel, "Apply", apply).grid(row=5, column=1)
+        self.menu.asks(window, lambda: [box.get() for box in inputs.values()])
         self.menu.show(window)
         inputs["from"].focus_set()
 
@@ -1958,6 +1959,7 @@ class Editor:
 
         self.menu.button(panel, "Cancel", window.destroy).grid(row=row+1, column=0, pady=8)
         self.menu.button(panel, "Apply", apply).grid(row=row+1, column=1)
+        self.menu.asks(window, lambda: [box.get() for box in (*inputs.values(), position)])
         self.menu.show(window)
         inputs["name"].focus_set()
 

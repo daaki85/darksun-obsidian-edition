@@ -78,11 +78,10 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
 # black (254) and its dark red (80, which only area 42's palette has). Nothing can be set down in the box itself (25h
 # takes the nearest open square), so she is anchored in the middle of the way in under it, square (30, 10).
 BOX = {"papan-box": (10, 95)}
-# The people of Draj in the arena's seats: strips of three tiers above the box, the gallery beside it, the west and east
-# seats and the backs of those in the south. Each goes round four steps (crowd_script). A script brings them in and sends
-# them home (`show` and `hide`), and the game sets a thing down in the middle of a square, so every anchor is one's.
-CROWD = {**{f"crowd-{i}": (64, 40) for i in range(1, 5)}, "crowd-rail-1": (56, 29), "crowd-rail-2": (50, 29),
-         "crowd-west": (26, 104), "crowd-east": (36, 104), "crowd-south-1": (64, 56), "crowd-south-2": (64, 56)}
+# The people of Draj in the arena's gallery, on both sides of the box. Each strip goes round four steps (crowd_script). A
+# script brings them in and sends them home (`show` and `hide`), and the game sets a thing down in the middle of a square,
+# so every anchor is one's.
+CROWD = {"crowd-rail-1": (56, 29), "crowd-rail-2": (50, 29)}
 CROWD_WAIT = 9  # how long each of the crowd's steps stands
 ANCHORS = {**PARKED, **BOX, **CROWD}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).

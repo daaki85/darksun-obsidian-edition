@@ -45,6 +45,8 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the spell's line before going on. If none appears, look at the screen: usually a menu left open,
   the wrong spell page, or no Move or slots left. Try Tab + Return at the targeting step before
   clicking a figure. In a fight U opens the USE screen for the one whose turn it is.
+- **SPELLS LEFT is text the Loader writes** (`_watch_slots`, then `_write_slots`), painted once, about 10 ms after the cast on Dark Sun Recompiled:
+  a count that lags there is a late Loader, so check that its dice log runs (`dice.txt`) first. A late write shows only now and then: count 20 casts or more.
 - **The USE screen remembers the spell level page** each caster was last on: the LEVEL button is
   at **(196,171)** (not y 187) and steps 1, 2, ... 5, 1; shoot the page before clicking an icon.
   The arc at (266,171) is RETURN TO GAME. Icons are about 18 apart, five a row: x 176, 194, 212,

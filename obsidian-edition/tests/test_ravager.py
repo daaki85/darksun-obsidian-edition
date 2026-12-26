@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, idle, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -28,6 +28,13 @@ def helper_vectors(exe):
     image, hdr, _, install = helper_parts(exe)
     table = install + struct.unpack_from("<H", image, hdr + 144)[0]
     return {image[at] for at in range(table, len(image), 3)}
+
+
+def recompiled():
+    """A start of Dark Sun Recompiled, which has all there is: in DOSBox the figures that move while they stand are
+    left out (idle.held)."""
+    from unittest.mock import patch
+    return patch.object(launch, "RECOMPILED_NOW", "dsun")
 
 
 class TableTests(unittest.TestCase):
@@ -56,7 +63,7 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+        self.assertEqual(own - {p.name for p in idle.patches(True)}, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
                                "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
@@ -68,7 +75,7 @@ class TableTests(unittest.TestCase):
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
                                "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_places", "menu_frame", "menu_click", "menu_key_esc", "menu_key_tab", "menu_map_button", "menu_map_test", "question_left", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
                                *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
-                               "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_exit_answer", "save_exit_left", "save_exit_clear", "save_page_open", "load_pick", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
+                               "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_exit_answer", "save_exit_left", "save_exit_clear", "save_page_open", "load_down", "load_down_room", "load_pick", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
                                "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "unseen_target", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
                                "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
@@ -335,11 +342,10 @@ class TableTests(unittest.TestCase):
         spells kept on the Effects screen and the rest) leave nothing out of the sequel's copy, whatever
         an older settings file says, as in Shattered Lands. The sequel alone still read two of them.
         Its own manual patches are in its table by name."""
-        self.assertEqual(ravager.skipped({}), frozenset())
-        self.assertEqual(ravager.skipped({"spells_manual": False}), frozenset())
-        self.assertEqual(ravager.skipped({"effects_kept": False}), frozenset())
         gone = {key: False for key in game.ALWAYS_ON | frozenset(game.ALWAYS_ON_OLD_NAMES)}
-        self.assertEqual(ravager.skipped(gone), frozenset())
+        with recompiled():
+            for settings in ({}, {"spells_manual": False}, {"effects_kept": False}, gone):
+                self.assertEqual(ravager.skipped(settings), frozenset(), settings)
         self.assertLessEqual(set(ravager.RAV_SPELLS_MANUAL), {p.name for p in ravager.PATCHES})
 
     def test_conf_lines(self):
@@ -760,7 +766,7 @@ class PrepareTests(unittest.TestCase):
                 patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
                 patch.object(ravager, "write_patched", writer("program")), \
                 patch.object(ravager, "write_scripts", writer("scripts")), \
-                patch.object(ravager, "write_objects", writer("objects", people)):
+                patch.object(ravager, "write_objects", writer("objects", people)), recompiled():
             self.assertIsNone(ravager.prepare(game_dir, dos, {}))
         return skips
 
@@ -892,7 +898,8 @@ class GameFileTests(unittest.TestCase):
             with patch.object(ravager, "find_file", side_effect=lambda folder, name:
                               other if name == ravager.RESOURCE_FILE else find(folder, name)), \
                     patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
-                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write):
+                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write), \
+                    recompiled():
                 self.assertIsNone(ravager.prepare(WOTR, dos, {}))
             with open(os.path.join(dos, ravager.RESOURCE_COPY), "rb") as f:
                 self.assertFalse(("ICON", icons.RAV_PICK_POINTER) in gff.read_gff(f.read()))
@@ -963,7 +970,8 @@ class GameFileTests(unittest.TestCase):
             exe = open(os.path.join(d, ravager.PATCHED_EXE), "rb").read()
             orig = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
             for p in ravager.PATCHES:
-                self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+                if p.name not in idle.PATCH_NAMES:  # (Dark Sun Recompiled's alone)
+                    self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
             changed = sum(len(p.original) for p in ravager.PATCHES)
             self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)
             res = gff.read_gff(open(os.path.join(d, ravager.RESOURCE_COPY), "rb").read())

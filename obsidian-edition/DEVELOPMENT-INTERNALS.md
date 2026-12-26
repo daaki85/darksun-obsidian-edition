@@ -32,6 +32,9 @@ glossary](DEVELOPMENT.md#glossary).*
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
   - [Dark Sun Recompiled's settings](#dark-sun-recompileds-settings)
   - [Both games needed](#both-games-needed)
+- [Whose a save is, and who may change it](#whose-a-save-is-and-who-may-change-it)
+  - [An area test, step by step](#an-area-test-step-by-step)
+  - [Every place that writes a save](#every-place-that-writes-a-save)
 - [Reading and writing memory](#reading-and-writing-memory)
   - [The item gate](#the-item-gate)
   - [Mapping memory](#mapping-memory)
@@ -814,8 +817,8 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    game's saves are in (`folderlock.py`), keeps two Loader folders, an old version's and a new
    one's, off one game: a start, the dice log and an area test's recovery all ask it. It names
    processes by pid and starting time, so one left behind never locks the player out. A lock file that
-   is only read-only counts all the same (#1695), and one that can't be read refuses the start where
-   the saves can be changed, naming the file (#1704). A whole folder that can't be written has no lock.
+   is only read-only counts all the same (#1695). Where the saves can be changed and there is no lock to be
+   had, the start is refused and says why (#1704, #1728): [whose a save is](#whose-a-save-is-and-who-may-change-it).
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
@@ -1014,8 +1017,8 @@ asked before every start, beside `oldrecompiled.go_on`: the window's Play button
 beside the game being started, GOG's and Steam's usual folders (`launch.candidate_dirs`, `wotrart.folders_beside`), then
 the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. Any copy counts, as only its files are read, but a whole one
 (`bothgames.whole`): DSUN.EXE and RESOURCE.GFF with SEGOBJEX.GFF (Shattered Lands) or OBJEX.GFF (Wake of the Ravager),
-files with their names in any case and the archives not cut short, so not what a move left behind (darksun-recompiled
-#387, #1697). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
+files with their names in any case and each archive with its table of contents, so not what a move or a copy that
+stopped left behind (darksun-recompiled #387, #1697, #1706). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
 same file in both repositories. Playing Wake of the Ravager still needs GOG's DSUN.EXE (`ravager.is_wotr_dir`).
 
 Not found, the player is asked for the folder (`bothgames.ask`), and it is remembered. With none chosen nothing is
@@ -1023,6 +1026,83 @@ started or written. `launch` then ends with code 0: Dark Sun Recompiled takes an
 can't run, and would start the mod without it. What Wake of the Ravager falls back on without Shattered
 Lands' files stays, for a folder that is known but can't be read (`tests/test_wake_alone.py`). Tests:
 `tests/test_bothgames.py`.
+
+## Whose a save is, and who may change it
+
+A save here is any `.SAV` file or the roster, `CHARSAVE.GFF` (`ownsaves.is_save`). These rules hold
+wherever the Loader writes, replaces, moves or deletes one. A change to any of that code is checked
+against them, and `tests/test_save_guards.py` has a test for each.
+
+1. **A save belongs to the folder it is really in.** For a link (a slot, or a whole `cloud_saves`, kept in
+   a synced folder or led into another game) that is the folder the link leads to, not the one the
+   link is in. The same path, the same name and even the same bytes prove nothing: another disk can
+   have the drive's letter, and two copies of a game can share a save.
+2. **A folder is known by a mark in that very folder.** An area test writes one, named after the test,
+   in each folder its saves are really in: the game's, `cloud_saves`, a folder of the saves' own, and
+   the ones linked slots lead to. The mark of the folder above says nothing of the one inside it.
+3. **Nothing changes a save without the lock of the folder it is really in** (`folderlock.places`): no
+   other Loader and no other Loader's game has it. Where the saves can be changed and no lock can be
+   made, the start or the change is refused and says what to do. Where nothing can be changed, there is
+   nothing to guard and no lock.
+4. **Nothing is lost by a replacement.** What is in the way is copied whole to another file, and flushed to
+   the disk, before it is replaced or deleted. It is read again just before, and a file that changed
+   meanwhile stops the work.
+5. **In doubt, nothing is touched.** One folder or slot in doubt and none of the saves are put back.
+   The kept ones stay where they are, laid out by name for the player, who is told on every start.
+6. **A change is whole or not there** (`gff.write_atomic`: a temporary file, flushed, then put in
+   place). `gff.write_save` follows a link, so only code that has checked where it leads uses it.
+
+What they don't cover: the game's own writes, a Loader from before 2.22.0 and the game's own shortcut
+(neither knows the lock), and one synced folder used on two computers at once (a lock is one computer's).
+Where the system can't lock files at all, the lock's file says who runs, and two Loaders started in
+the same instant could both go on.
+
+### An area test, step by step
+
+`areatest.py`. The end of a test and a later start put the saves back by the same code
+(`_bring_back`); only the message differs.
+
+| Step | If it stops here, or a write fails here | What the next start does |
+|---|---|---|
+| the game's files made, locks held | the test hasn't started; the saves are the player's | nothing |
+| each save copied to `area-test-saves/N.sav` | the test doesn't start and says why; the saves are untouched | nothing: with no list, the copies count for nothing. The next test moves them to `from-an-earlier-test-N` |
+| each folder marked | the same; a mark can be left behind, and does nothing | nothing |
+| `saves.json`, the list, written last | the same | from here on the list is there: puts back (nothing differs yet) |
+| the game started and played | the test's saves are in the slots, the player's in `area-test-saves` | puts back |
+| put back: every folder and link looked at, the locks taken, all looked at again | nothing changed | puts back, or says why not |
+| each save in the way copied to `made-in-test`, then replaced or deleted | some saves are back, the others wait; what was in the way is in `made-in-test` | puts back the rest |
+| all compared with the list, then the list deleted | all are back; the list may still be there | finds nothing to change, and deletes the list |
+| the copies and the marks deleted | all are back; a copy or a mark can be left behind, and does nothing | nothing |
+
+What is found as the saves are to be put back:
+
+| Found | Done |
+|---|---|
+| the tested folder, with its mark | put back |
+| the same saves as before the test and no others, in any folder | nothing to write: done |
+| the folder gone, and the game the Loader finds now has the mark | put back there: the game was moved |
+| the folder gone, no mark found | waits, and says so |
+| another game's folder, or another `cloud_saves`, at the old place (no mark) | left alone; laid out in `from-before` |
+| the folder couldn't take a mark | the same, unless nothing differs |
+| a slot that is a link: to the file it led to as the test began, in a folder with the mark | put back through it |
+| a slot that is a link to anywhere else, or a new link | left alone; laid out in `from-before` |
+| a slot that was a link and is a file now | the file is put back; what the link led to isn't touched |
+| a folder, or one a slot leads to, in use by another Loader or its game | waits, and says who has it |
+| a list from 2.21.7 or older, which has no marks (#1727) | left alone unless nothing differs; laid out in `from-before` |
+| a list or a copy that is damaged | nothing changed, and said |
+
+### Every place that writes a save
+
+| Where | What it writes | By which rules |
+|---|---|---|
+| `areatest.py` | the tested game's saves, put back | all of them, above |
+| `namedsaves.restore` | a save put in a slot by the player | lock; the slot's save kept first as `Replaced - ...` |
+| `namedsaves.sync` | only the copies in `Named saves`, never the game's | a copy is replaced only by a later save of the same folder's slot (`copied-from.json`); another folder's, or one not known, is kept as `Replaced - ...`. An area test's saves are left out |
+| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; never over a save that is there |
+| `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; the file as it was kept first as `NAME.42H`, the last one only |
+| `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; `CHARSAVE.GFF.BAK` kept before the first transfer, and the player asked before a character is replaced |
+| `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks |
+| `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them |
 
 ## Reading and writing memory
 
@@ -1457,8 +1537,8 @@ numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which l
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
 (the day's festival, `festivals.NUMBER`), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
 journal's place). 151-159 and 166-195 are the area editor's, and 196 the caught thief's, as in Shattered Lands. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
-sequel's 32) have free ones for it too: 7-17 (18 is a thief's fast talk with the Trustee, `pensasks.TALK`; 19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
-sequel's 16 and 17 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
+sequel's 32) have free ones for it too: 7-16 (17 is a druid's changes of shape in both games, `shapeshift.LONG`; 18 is a thief's fast talk with the Trustee, `pensasks.TALK`; 19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
+sequel's 16 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

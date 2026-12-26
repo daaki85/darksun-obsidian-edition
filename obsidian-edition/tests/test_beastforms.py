@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, beastforms, gff, icons, ravager, ravdress, ravitems
+from dsloader import art, beastforms, gff, icons, ravager, ravdress, ravfigures, ravitems, shapeanim
 from dsloader.files import find_file
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -55,7 +55,7 @@ class Scripts(unittest.TestCase):
         made = beastforms.wake_chunks({})
         self.assertEqual(set(beastforms.forms(made, True)), {"jaguar", "fire drake"})
         self.assertEqual(set(beastforms.forms(beastforms.sl_chunks({}), False)), {"jaguar"})
-        self.assertEqual(beastforms.shown("no such folder", True), {"fire drake"})
+        self.assertEqual(set(beastforms.shown("no such folder", True)), {"fire drake"})
 
 
 @unittest.skipUnless(SL and WOTR, "DSUN_SL and DSUN_WOTR not set")
@@ -113,9 +113,22 @@ class Games(unittest.TestCase):
             self.assertIn(beastforms.SKIP, done)
             copy = gff.read_gff(Path(folder, "OBJEX2.GFF").read_bytes())
             self.assertEqual(beastforms.forms(copy, True), beastforms.WAKE_FORMS)
+            drake = ravfigures.resource_chunks(self.resources)
+            for name, form in beastforms.WAKE_FORMS.items():
+                self.stood(drake if name == "fire drake" else copy, form, True)
             icons.write_objects(find_file(SL, icons.OBJECTS_FILE), os.path.join(folder, "OBJECTS.GFF"))
             copy = gff.read_gff(Path(folder, "OBJECTS.GFF").read_bytes())
             self.assertEqual(beastforms.forms(copy, False), beastforms.SL_FORMS)
+            for form in beastforms.SL_FORMS.values():
+                self.stood(copy, form, False)
+
+    def stood(self, chunks, form, wake):
+        """FORM.stood is what its script's step sideways has: a frame stands on its bottom's middle, but for the sequel's
+        steps with the flag 40h, which stand on the point they name."""
+        frame, _, flags, _, _, x, y, _ = steps(chunks["SCMD", form.script])[form.stances[1]]
+        picture = shapeanim.rows(chunks["BMP ", form.picture])[frame]
+        wide, high = len(picture[0]), len(picture)
+        self.assertEqual(form.stood, (frame, *((x, y) if wake and flags & 0x40 else (wide // 2, high)), wide, high))
 
 
 if __name__ == "__main__":

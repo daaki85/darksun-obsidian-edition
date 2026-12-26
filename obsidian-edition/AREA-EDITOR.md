@@ -624,7 +624,7 @@ lowercase key, its stock item number and a name. Start with an item of the
 same kind in the game you are editing. For a Grey's Scale chest piece try
 1033 in Shattered Lands or 813 in Wake. Pick **grey-scale** for both
 picture and worn look. **Keep item** adds the definition to this layout.
-Use **Apply** and save the map.
+Use **Apply** and save the map. The editor asks before it clears boxes you haven't kept.
 
 * Leave a rule blank to keep the original value. The boxes show the
   limits. Bonus is the item's plus. Dice, sides and damage are the number
@@ -1070,7 +1070,7 @@ The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
 amber when less than a tenth is left. With no other maps installed there is
-room for 1,120 flags in Shattered Lands and 560 in Wake of the Ravager.
+room for 1,056 flags in Shattered Lands and 528 in Wake of the Ravager.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
@@ -1090,11 +1090,11 @@ You don't have to save the map first.
 4. To start over, load the save again and take a step. After you change the
    map or a flag, close the game and press **Test from here** again.
 
-Saves you make in a test go away when the game closes, and your own come
-back as they were. Quick saves and autosaves are off meanwhile. If the
+When the game closes, your own saves come back as they were. Saves you made
+in the test move to `area-test-saves/made-in-test`, beside the Loader; delete
+them there when you like. Quick saves and autosaves are off meanwhile. If the
 computer or the Loader stops in the middle of a test, open the Loader again:
-it puts your own saves back and tells you so. Saves made since then are kept
-in `area-test-saves/made-in-test`, beside the Loader.
+it puts your own saves back and tells you so.
 
 ![Test from here on the Far Sands: the start square, the hour and the story flags](docs/area-editor/test-from-here.png)
 

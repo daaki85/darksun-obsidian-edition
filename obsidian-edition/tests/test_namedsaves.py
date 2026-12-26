@@ -31,6 +31,10 @@ class NamedSavesTests(unittest.TestCase):
         self.named = os.path.join(self.tmp.name, "Named saves")
         os.makedirs(self.game)
 
+    def copies(self):
+        """The saves in the copies' folder (beside the note of where they are from)."""
+        return [name for name in os.listdir(self.named) if name != namedsaves.COPIED_FROM]
+
     def tearDown(self):
         self.tmp.cleanup()
 
@@ -74,7 +78,7 @@ class NamedSavesTests(unittest.TestCase):
         self.put(self.game, "SAVQ03.SAV", save("Quick - 3 Dominary, 14:20"), 1000)
         self.put(self.game, "SAVE02.SAV", save("Before Dinos"), 1000)
         self.assertEqual(namedsaves.sync(self.game, self.named), ["Page 1 slot 02 - Before Dinos.SAV"])
-        self.assertEqual(os.listdir(self.named), ["Page 1 slot 02 - Before Dinos.SAV"])
+        self.assertEqual(self.copies(), ["Page 1 slot 02 - Before Dinos.SAV"])
         with self.assertRaises(ValueError):
             namedsaves.restore(os.path.join(self.game, "SAVE02.SAV"), self.game, 5, 1, self.named)
 
@@ -118,7 +122,7 @@ class NamedSavesTests(unittest.TestCase):
         namedsaves.sync(self.game, self.named)
         self.put(self.game, "SAVE01.SAV", save("Arena"), 2000)
         self.assertEqual(namedsaves.sync(self.game, self.named), ["Page 1 slot 01 - Arena.SAV"])
-        self.assertEqual(os.listdir(self.named), ["Page 1 slot 01 - Arena.SAV"])
+        self.assertEqual(self.copies(), ["Page 1 slot 01 - Arena.SAV"])
 
     def test_older_backup_put_back(self):
         """An older save put back in a slot with its old time kept (a restored backup): its copy
@@ -127,7 +131,7 @@ class NamedSavesTests(unittest.TestCase):
         namedsaves.sync(self.game, self.named)
         self.put(self.game, "SAVE01.SAV", save("Restored older"), 1000)
         self.assertEqual(namedsaves.sync(self.game, self.named), ["Page 1 slot 01 - Restored older.SAV"])
-        self.assertEqual(os.listdir(self.named), ["Page 1 slot 01 - Restored older.SAV"])
+        self.assertEqual(self.copies(), ["Page 1 slot 01 - Restored older.SAV"])
 
     def test_same_name_other_bytes(self):
         """The same name saved again with another time: copied anew; the same bytes again: not."""
@@ -143,7 +147,7 @@ class NamedSavesTests(unittest.TestCase):
         namedsaves.sync(self.game, self.named)
         self.put(self.game, "SAVE01.SAV", save("Camp"), 1000)
         self.assertEqual(namedsaves.sync(self.game, self.named), ["Page 1 slot 01 - Camp.SAV"])
-        self.assertEqual(os.listdir(self.named), ["Page 1 slot 01 - Camp.SAV"])
+        self.assertEqual(self.copies(), ["Page 1 slot 01 - Camp.SAV"])
 
     def test_copy_removed_during_sync(self):
         from unittest.mock import patch
@@ -189,7 +193,7 @@ class NamedSavesTests(unittest.TestCase):
         self.assertEqual(namedsaves.slot_name(self.game, 2, 2, wotr=True), "Restored")
         self.assertEqual(os.listdir(cloud), ["SAVB02.SAV"])
         self.assertEqual(namedsaves.slot_name(cloud, 2, 2, wotr=True), "Cloud")
-        self.assertEqual(os.listdir(self.named), ["Replaced - Page 2 slot 02 - Root.SAV"])
+        self.assertEqual(self.copies(), ["Replaced - Page 2 slot 02 - Root.SAV"])
         self.assertEqual(sorted(os.listdir(self.game)), ["cloud_saves", "savb02.sav"])
         namedsaves.restore(copy, self.game, 4, 9, self.named, wotr=True)
         self.assertTrue(os.path.isfile(os.path.join(self.game, "SAVD09.SAV")))
@@ -205,7 +209,7 @@ class NamedSavesTests(unittest.TestCase):
         self.put(self.tmp.name, "copy.sav", save("New"), 2000)
         namedsaves.restore(os.path.join(self.tmp.name, "copy.sav"), self.game, 2, 2, self.named)
         self.assertEqual(os.listdir(cloud), ["SAVB02.SAV"])
-        self.assertEqual(os.listdir(self.named), ["Replaced - Page 2 slot 02 - Root.SAV"])
+        self.assertEqual(self.copies(), ["Replaced - Page 2 slot 02 - Root.SAV"])
         self.assertEqual(namedsaves.slot_name(self.game, 2, 2), "New")
 
     def test_shattered_lands_on_recompiled_uses_root(self):
@@ -219,7 +223,7 @@ class NamedSavesTests(unittest.TestCase):
         namedsaves.restore(os.path.join(self.tmp.name, "copy.sav"), self.game, 1, 1, self.named, overlay=False)
         self.assertEqual(namedsaves.slot_name(self.game, 1, 1, overlay=False), "New")
         self.assertEqual(namedsaves.slot_name(self.game, 1, 1), "Cloud")  # (DOSBox's view: the overlay's)
-        self.assertEqual(os.listdir(self.named), ["Replaced - Page 1 slot 01 - Root.SAV"])
+        self.assertEqual(self.copies(), ["Replaced - Page 1 slot 01 - Root.SAV"])
         self.put(cloud, "SAVQ01.SAV", save("Overlay only"), 4000)
         self.put(self.game, "SAVQ02.SAV", save("Root quick"), 1000)
         self.assertEqual(quicksave.newest_slot(self.game, overlay=False), 2)
@@ -285,7 +289,7 @@ class NamedSavesTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 namedsaves.restore(copy, self.game, 1, 1, self.named)
         self.assertEqual(namedsaves.slot_name(self.game, 1, 1), "First")
-        self.assertEqual(os.listdir(self.named) if os.path.isdir(self.named) else [], [])
+        self.assertEqual(self.copies() if os.path.isdir(self.named) else [], [])
         self.assertEqual(namedsaves.restore(copy, self.game, 1, 1, self.named), "Second")
         kept = os.path.join(self.named, "Replaced - Page 1 slot 01 - First.SAV")
         self.assertEqual(open(kept, "rb").read(), first)

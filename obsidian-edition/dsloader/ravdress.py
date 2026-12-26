@@ -38,7 +38,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 (inventoryart.picture_id's, from SMALL_BASE), which DSCLOG2's SMALL_FIG names for the creature's classes."""
 
 import struct
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Collection, Dict, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff, spriteskin
 from .files import find_file
@@ -56,7 +56,7 @@ ROOM = 1.25  # (room after a picture: the largest outfit's size, as sprites' cap
 CREATURE_FIGURE = 0x10  # (the sequel's creature: 300 + this is its object; SL's +18h)
 CACHE_SEG, CACHE_OFF, CACHE_COUNT, CACHE_MOST, CACHE_ENTRY = 0x42A2, 0x0CA8, 0x265D, 300, 16
 STALE = 0xFFFE
-THINGS, THING_SIZE, THING_ANCHOR, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x08, 0x10, 0x19
+THINGS, THING_SIZE, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x10, 0x19
 PARTY_SIZE = 4
 # The small figures (6F7EAh, "mov ax,[es:bx+10h] / add ax,23h", the figure's preloaded picture, SL's 6797Ah: the
 # inventory's party column and the creation screen's): DSCLOG2's SMALL_FIG (site 254) asks for BMP SMALL_BASE +
@@ -417,7 +417,8 @@ class RavDresser:
     the Loader's OBJEX2.GFF (COPY_FILE), and the game made to load them from there."""
 
     def __init__(self, gd, sources: Sources, copy_file: str):
-        from . import areaitems
+        from . import areaitems, idle
+        self.waker = idle.Waker(gd, True)
         self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
         self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"))  # (the party pictures' places and room)
@@ -447,6 +448,8 @@ class RavDresser:
             except (ValueError, IndexError, KeyError, struct.error):
                 self.types = {}
             self.shown, self._built, self._reloads = {}, {}, set()
+            self.sources.pics.breathe(self.copy_objects)
+            self.waker.learn(self.copy_objects)
         return ok
 
     def wanted(self) -> Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]]:
@@ -514,20 +517,21 @@ class RavDresser:
                 moved.append(member)
             built = self._built.get(self.shown.get(want))
             if picture in party and built is not None and not gd.in_combat():
-                sprites.stood_right(g, at + THING_ANCHOR, built)
+                sprites.stood_right(g, at, THING_SLOT, built)
         return moved
 
     def writable(self) -> List[Tuple[int, int]]:
         """What update writes in the game's memory (ravlog's _writable)."""
         gd = self.gd
-        return [((gd.load_seg + CACHE_SEG) * 16 + CACHE_OFF, CACHE_MOST * CACHE_ENTRY),
-                (gd.ds * 16 + THINGS, PARTY_SIZE * THING_SIZE)]
+        return [((gd.load_seg + CACHE_SEG) * 16 + CACHE_OFF, CACHE_MOST * CACHE_ENTRY), *self.waker.writable()]
 
-    def update(self) -> List[int]:
+    def update(self, beasts: Collection[int] = ()) -> List[int]:
         """Each party member's figure in their outfit, where it has changed, and their things drawn from the picture
-        that shows it. The pictures written."""
+        that shows it. The pictures written. BEASTS: members in a beast's shape, whose gear is put by: left as they were."""
+        from . import shapeanim
         if not self._check_copy():
             return []
+        self.waker.update()
         changed = []
         for picture in sorted(self._reloads):  # (a reload a short read stopped: the copy already has the picture)
             self._reload(picture)
@@ -536,7 +540,7 @@ class RavDresser:
         wanted = self.wanted()
         self.drawn = {member: picture for picture, (member, _) in wanted.items()}
         for picture, (member, look) in wanted.items():
-            if self.shown.get(picture) == look:
+            if self.shown.get(picture) == look or member in beasts:
                 continue
             built = self._built.get(look)
             if built is None:
@@ -556,9 +560,13 @@ class RavDresser:
                 continue
             self.shown[picture] = look  # (before the reload: were it left out, the next pass's reconnect
             # shortcut above would find the copy holding it and take it for loaded)
-            self._reloads.add(picture)
-            self._reload(picture)
-            self._reloads.discard(picture)
+            again = [picture]
+            if look[1] == shapeanim.ROLE and look[0] in shapeanim.FIGURES:  # (its change into a beast begins so)
+                again += shapeanim.dress(self.copy, look[0], built[0], wake=True)
+            for number in again:
+                self._reloads.add(number)
+                self._reload(number)
+                self._reloads.discard(number)
             changed.append(picture)
         self._point()
         return changed

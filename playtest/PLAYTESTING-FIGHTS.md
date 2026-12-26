@@ -361,6 +361,13 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
 - **Try it standing still, facing each way**, not only just after a walk: the first build drew nothing in that case.
 - **Held foes keep the turns the party's** (effect 34, Paralyzed, on each): but the game then gives them no saving throw, so free the foe a sting
   or a spell is tested on. Several games side by side and a member's numbers before and after: [the script](logs/files/2026-12-26-shapeshift-drv.py).
+- **The change is an animation** of about 1.1 seconds. Read the thing's picture and step (+18h, +17h) every few milliseconds from the click: 8610 to 8689 while
+  it runs, then the beast's own. A wait of 3 to 4 seconds is the helper's limit: the animation did not run.
+  [How the change was looked over](logs/2026-12-26-shapeshift-animation.md): sheets of every druid and beast from
+  `shapechange/make.py --sheets`, then films at 30 frames a second laid out frame by frame.
+- **Walk a step or two first in one of the tries**: a druid that walked and then changed in the same turn stood 4 pixels aside when it was itself again. Compare
+  its feet (+9, two words) before the change and after the change back.
+- **A Shapeshifter's change is free but once a round**: pass the turn (G) before the way back.
 - **The change back once more**: the three changes a day are counted in saved long 17; write 0 there for more.
 - **Dice log restarted for new Loader code**: `sh -c '. ./env.sh; python3 session.py stop $WORK/dice.pid; cd ../obsidian-edition; start_dice' /full/path/playtest/x.sh`
   (env.sh finds the kit by the script's own path, so sourced from a bare shell it takes `/` for the repository).
@@ -376,6 +383,8 @@ How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a 
   leaves out the lines with its HP.
 - **Look at every fight's log before counting it**: the foes in the round's order must be the ones asked for, and a win needs a foe killed.
 - **What the member wears**: play the same test on an unchanged member too. An acid test on Cermak proved nothing at first, since he wears no armor.
+- **In Wake of the Ravager** put the foe down the same way (`startat.py --rav`) and start the game afresh after some 20 fights: with the street full of bodies
+  no more foes come. A member with spell slots left casts under Computer Control and steps back to do it, so empty the slots for a test of arms.
 
 ### An archer's shots
 

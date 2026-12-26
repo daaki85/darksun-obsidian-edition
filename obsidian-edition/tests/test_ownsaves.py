@@ -183,13 +183,14 @@ class OwnSaves(unittest.TestCase):
         self.assertEqual(namedsaves.saves_dir(str(self.game), False, False), str(self.own()))
 
     def test_an_area_test_puts_the_saves_back(self):
+        (self.game / "DSUN.EXE").touch()
         (self.game / "SAVE01.SAV").write_bytes(b"mine")
         test = areatest.Test.__new__(areatest.Test)
-        test.game = "sl"
+        test.game, test.kept = "sl", False
         test.keep_saves(self.game)
         (self.own() / "SAVE01.SAV").write_bytes(b"the test's")
         (self.own() / "SAVE02.SAV").write_bytes(b"the test's")
-        test.restore_saves()
+        self.assertIsNone(test.restore_saves())
         self.assertEqual({p.name: p.read_bytes() for p in self.own().iterdir()}, {"SAVE01.SAV": b"mine"})
 
 

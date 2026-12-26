@@ -117,6 +117,8 @@ def page(dialog, index=0):
     choice.bind("<<ComboboxSelected>>", select)
 
     def remove():
+        if not dialog.lets_go():
+            return
         del dialog.data[kind][i]
         if not dialog.data[kind]:
             del dialog.data[kind]

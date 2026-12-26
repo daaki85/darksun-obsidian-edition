@@ -1633,6 +1633,10 @@ PATCHES = (
     # The routine that shows a row as chosen ("mov si,[bp+6]"; a click, Up and Down call it): LOAD in use or not
     # for that row, as when the window is drawn (an empty first row left LOAD out of use on every other)
     Patch("load_pick", 0x74ED1, bytes.fromhex("8b7606"), _site(LOAD_SITE, 3)),
+    # The game's own bug there: Down goes on from the last row to the first, and stopped on it even with no save there,
+    # no row shown as chosen and LOAD left in use (it started a broken game). It goes on now as Up does from the last row,
+    # which looks upwards for a save, once ("mov es,dx" was needless; "jz 74A21h" is "jnz 749EAh / jmp 74ACDh")
+    Patch("load_down", 0x749E0, bytes.fromhex("8ec22680bf0200007437"), bytes.fromhex("26807f02007503e9e300")),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),
@@ -2118,6 +2122,10 @@ LANTERN_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith("light_
 # (the bigger game menu's, for a copy of RESOURCE.GFF without its window: the game's own menu then, both games)
 MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
+
+
+from . import idle  # noqa: E402  (its patches are made with Patch)
+PATCHES += idle.patches(False)
 
 
 class PatchError(Exception):

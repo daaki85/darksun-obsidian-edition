@@ -1510,9 +1510,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(sequel_chunks(os.path.dirname(os.path.abspath(source)), chunks, added))
     room: Dict[Tuple[str, int], int] = {}
     _palette(source)
+    breath = bool(on and on.get("idle"))  # (idle.SKIP: the party breathes too)
     try:  # (the party's own sprites, for what they wear: room after each to be dressed in place)
-        pictures = sprites.new_chunks(chunks)  # (elves' ears, half-elves' figures)
-        room = sprites.new_room(chunks, pictures)
+        pictures = sprites.new_chunks(chunks, breath)  # (elves' ears, half-elves' figures)
+        room = sprites.new_room(chunks, pictures, breath)
         added.update(pictures)
     except (KeyError, ValueError, IndexError, struct.error):
         pass
@@ -1567,10 +1568,18 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(npcgear.object_chunks({**chunks, **added}))
     from . import beastforms  # (the jaguar a druid turns into)
     added.update(beastforms.sl_chunks({**chunks, **added}))
+    from . import shapeanim
+    turning = shapeanim.chunks({**chunks, **added})
+    added.update(turning)
+    room.update(shapeanim.room(turning))
     from . import messengers  # (the messengers past the first, and their scrolls: the first's figure, sword and all)
     riders = messengers.object_chunks({**chunks, **added})
     items.update(riders)
     added.update(riders)
+    from . import idle  # (figures that move while they stand: with the program that moves them alone)
+    added.update(idle.chunks({**chunks, **added}, False, not breath))
+    if breath:
+        added.update(shapeanim.onward({**chunks, **added}, False))
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \

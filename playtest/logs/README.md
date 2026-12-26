@@ -817,13 +817,16 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
 | [2026-12-26](2026-12-26-shapeshift-plays.md) | The druid's Shapeshift in both games: thirteen faults found and fixed, the sting, the kits, gear kept safe |
 | [2026-12-26](2026-12-26-shapeshift-sl-plays.md) | The druid's Shapeshift in Shattered Lands, build by build: six faults found and replayed, the sting's save, Computer Control made to cast, two wide films |
-| [2026-12-26](2026-12-26-shapeshift-balance.md) | The druid's Shapeshift, its balance: 442 fights as itself and as the beast at levels 2, 7 and 12, and what the stings did |
-| [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner |
+| [2026-12-26](2026-12-26-shapeshift-balance.md) | The druid's Shapeshift, its balance: 442 fights as itself and as the beast at levels 2, 7 and 12, and what the stings did; 133 more in Wake of the Ravager at 7, 12 and 17 |
+| [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner, the animation, LOAD with an empty first slot, Dark Sun Recompiled at 1920x1080, a save made without the mod's figures |
+| [2026-12-26](2026-12-26-shapeshift-animation.md) | The druid's change drawn as an animation, both games: eleven faults found on sheets and in films, each fixed and filmed again; the last three with the figures that move while they stand |
 | [2026-12-26](2026-12-26-wyverns-at-24.md) | Wyverns at 24 against wyverns at 6: 66 fights at levels 5 and 7 in the Curse Ruins, the Lower Castle and Cedrilte, and an old save |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
+| [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
+| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 
 ## files/
 
@@ -1019,3 +1022,10 @@ schedules and diffs a log made or used.
 | [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
 | [2026-12-26-shapeshift-drv.py](files/2026-12-26-shapeshift-drv.py) | [Shapeshift in Shattered Lands](2026-12-26-shapeshift-sl-plays.md): up to four games driven from Python: a fight, turns, the button, snapshots of a member before and after |
 | [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |
+| [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
+| [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |
+| [2026-12-26-idle-figures-insave.py](files/2026-12-26-idle-figures-insave.py) | [The same](2026-12-26-idle-figures.md): the figures in a saved game, their script, step and frame |
+| [2026-12-26-whole-map-drive.py](files/2026-12-26-whole-map-drive.py) | [The whole map](2026-12-26-whole-map.md): clicks the area editor's real windows with `xdotool` and writes down every message box; the other three use it |
+| [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
+| [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
+| [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |

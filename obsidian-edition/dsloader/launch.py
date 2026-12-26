@@ -16,6 +16,7 @@ and follows the game through DOSBox-X's memory file.
 """
 
 import contextlib
+import errno
 import glob
 import json
 import os
@@ -69,6 +70,10 @@ def steam_subdirs(game: str) -> Tuple[str, ...]:
 
 class LaunchError(Exception):
     pass
+
+
+class Cancelled(Exception):
+    """The start given up before the game's program ran (launch's GO_ON): nothing started, nothing to tell."""
 
 
 def is_game_dir(folder: str, recompiled_running: bool = False) -> bool:
@@ -964,10 +969,14 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     ravlog.restore_layout()
     del alagorn.LEFT_OUT[:]  # (an earlier start's: its scripts written only with some switches on)
     chosen = load_settings(strict=True) if settings is None else settings
-    on = content(chosen)
+    from . import idle
+    # (the figures move while they stand in the recompiled program alone: idle.held)
+    on = {**content(chosen), idle.SKIP: not idle.held(chosen)}
     # (every patch group in, but Steady pace's when it is unticked: the others' switches went after
     # 2.18, game.ALWAYS_ON)
     skip = frozenset() if on["steady_pace"] else frozenset(gamepatch.STEADY_PACE)
+    if not on[idle.SKIP]:
+        skip |= idle.PATCH_NAMES
     # the sound effects' starting volume (sfxvolume): in DOSBox-X a notch up, as loud as GOG's DOSBox
     # plays the game's; a loaded game's from the roster, set to match once the copies are made (the
     # last step below). DOSBox-X's alone: the recompiled program, which this start runs when there is
@@ -1304,7 +1313,6 @@ def game_alive(pid: int, name: str) -> bool:
 def _lock_file(fd: int) -> Optional[bool]:
     """The system's lock on FD: True taken, False held by another process, None if the system
     can't lock it."""
-    import errno
     try:
         if os.name == "nt":
             import msvcrt
@@ -1320,31 +1328,38 @@ def _lock_file(fd: int) -> Optional[bool]:
         return None
 
 
+def _open_lock(path: str, flags: int) -> int:
+    """PATH opened if it is a file, or none yet: never through a link (Windows' open knows no way not to follow one)."""
+    if os.path.lexists(path) and not _plain_file(path):
+        raise OSError(errno.EINVAL, "no plain file", path)
+    return os.open(path, flags | getattr(os, "O_NOFOLLOW", 0), 0o644)
+
+
 def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[], bool]) -> Optional[int]:
     """The lock file PATH held by this process: its descriptor, or None in a folder that can't be written (no lock
     to be had, and none kept from the player). Raises BUSY() if another process holds it; where the system can't
     lock the file, HOLDER_RUNS says whether the one it names still does. A file that is only read-only (another
-    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said. One
-    that can't be opened at all where the saves can be changed may be in use: GameBusy too, with what to do (#1704)."""
-    renewed, no_link, tries = False, getattr(os, "O_NOFOLLOW", 0), 0
+    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said.
+    Where the saves can be changed there is a lock or no start: GameBusy too, with what to do, for one that can't be
+    opened at all (it may be in use, #1704), a link in its place (never followed) and a folder that takes no new
+    file (#1728)."""
+    renewed, tries = False, 0
     while True:
         only_read = False
         try:
-            fd = os.open(path, os.O_RDWR | os.O_CREAT | no_link, 0o644)
+            fd = _open_lock(path, os.O_RDWR | os.O_CREAT)
             if os.name != "nt" and os.fstat(fd).st_mode & 0o444 != 0o444:
                 with contextlib.suppress(OSError):
                     os.fchmod(fd, 0o644)  # (another account's Loader must see it held, whatever this one's umask)
         except OSError:
             try:
-                fd, only_read = os.open(path, os.O_RDONLY | no_link), True
+                fd, only_read = _open_lock(path, os.O_RDONLY), True
             except OSError:
                 there = _plain_file(path)
                 if not _can_change(os.path.dirname(path) or "."):
                     return None
                 if tries == 10:  # (Windows: one being deleted as another Loader ends opens for nobody a moment)
-                    if there:
-                        raise GameBusy(unreadable_lock_line(path)) from None
-                    return None
+                    raise GameBusy(unreadable_lock_line(path) if there else no_lock_line(path)) from None
                 if there and not tries:
                     with contextlib.suppress(OSError):
                         os.chmod(path, 0o644)
@@ -1378,6 +1393,14 @@ def unreadable_lock_line(path: str) -> str:
             "other's saves. If no other Loader and no game is open, delete that file, then start the game again.")
 
 
+def no_lock_line(path: str) -> str:
+    """Why nothing starts where the saves can be changed and no lock can be made."""
+    why = (f"{path} isn't the Loader's own file. Move it away" if os.path.lexists(path) else
+           "this account can change the saves there but can't make a new file. Let it write in that folder")
+    return (f"The Loader can't keep a second one from {os.path.dirname(path)}, and two at once would write over each "
+            f"other's saves: {why}, then start the game again.")
+
+
 def _plain_file(path: str) -> bool:
     try:
         return stat.S_ISREG(os.lstat(path).st_mode)
@@ -1395,7 +1418,7 @@ def _can_change(folder: str) -> bool:
     except OSError:
         pass
     try:
-        names = [n for n in os.listdir(folder) if n.lower().endswith(".sav") or n.lower() == "charsave.gff"]
+        names = [n for n in os.listdir(folder) if ownsaves.is_save(n)]
     except OSError:
         return False
     for name in names:
@@ -2003,6 +2026,17 @@ def write_crash_report(text: str, now: float, folder: str = CRASH_DIR, kind: str
     return path
 
 
+_go_on: Callable[[], bool] = lambda: True  # (the last launch's GO_ON)
+
+
+def _about_to_start() -> None:
+    """The files are made and the game's program is next, either game, either engine: Cancelled if the start isn't
+    wanted any more; else the last game's end files go."""
+    if not _go_on():
+        raise Cancelled()
+    _clear_end_files()
+
+
 def _clear_end_files() -> None:
     """The last game's end files taken away (GAME_END, GAME_MESSAGE, GAME_OK) before a start, either game,
     either engine."""
@@ -2013,13 +2047,17 @@ def _clear_end_files() -> None:
             pass
 
 
-def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
+def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
+           go_on: Callable[[], bool] = lambda: True) -> Tuple[subprocess.Popen, Optional[str]]:
     """Start the game. Returns DOSBox's process (or the recompiled program's) and, if the dice log
     can't run, why. BUILD_ONLY: the recompiled program only builds the game (a Build both's second
     build), with no question, and doesn't start it. Takes the game's lock first (hold_game, WHAT naming this Loader): GameBusy if
     another has the game; the caller lets it go (release_game) once the game has closed. Raises
     LaunchError if the saved settings can't be read or an unusable game data override can't be
-    removed."""
+    removed. GO_ON is asked once the files are made, up to a minute after the start was wanted: False, and
+    Cancelled is raised with no game started and the locks let go."""
+    global _go_on
+    _go_on = go_on
     game_dir = os.path.abspath(game_dir)  # (DOSBox runs in its own folder: a relative path would miss)
     try:
         settings = load_settings(strict=True, tries=40)  # (two seconds: held a moment, then read)
@@ -2039,7 +2077,7 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
         RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
         if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
             raise LaunchError(f"{' '.join(RECOVERED)} No area test starts until they are back. To go on without them, "
-                              f"delete {areatest.KEPT}.")
+                              f"move {areatest.KEPT} to another place.")
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
         folderlock.release()
@@ -2122,7 +2160,7 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
     if not exe or not settings_conf:
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
     _prepare_wotr(game_dir, settings)
-    _clear_end_files()
+    _about_to_start()
     conf = write_conf_wotr(game_dir, settings=settings)
     return _start_gog_dosbox(exe, settings_conf, conf, dosbox_dir), None
 
@@ -2142,7 +2180,7 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     dos folder as D: (recompiled_command; the program puts the CD on F:, as the DOSBox autoexec does,
     from game.gog), the Options tab's switches and Build both's offer in its environment."""
     global STARTED
-    _clear_end_files()
+    _about_to_start()
     from . import bothgames, pagescreen
     env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
     env.update(bothgames.environment(game_dir))
@@ -2203,7 +2241,7 @@ def _start_dosbox_x(settings: dict, write: Callable[[str], str]) -> Tuple[subpro
     DBX_DIR, what it prints kept in DBX_LOG; returns the process and its memory file."""
     global STARTED, STARTED_ENGINE, STARTED_DOSBOX_X, MEMORY_FILE
     program = os.path.abspath(dosboxx.program(settings))  # (problem() said None: it is there)
-    _clear_end_files()
+    _about_to_start()
     memory = dosboxx.memory_path(HERE, settings)
     if not dosboxx.remove_memory_file(memory):  # (Windows: still open somewhere; DOSBox-X couldn't cut it)
         raise LaunchError(f"The memory file of an earlier game is still in use ({memory}): close the "
@@ -2252,7 +2290,7 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
     if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the GOG install folder")
     problem = prepare_patched_game(game_dir, settings)
-    _clear_end_files()
+    _about_to_start()
     exe = find_file(dosbox_dir, "DOSBox.exe")
     if exe is None:
         raise LaunchError(f"No DOSBox.exe in {dosbox_dir}")

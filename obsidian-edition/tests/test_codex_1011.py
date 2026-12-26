@@ -61,6 +61,23 @@ class ReplacedCopyTests(unittest.TestCase):
         self.assertEqual(self.index.refresh(), (True, None))  # (its own write: not read again)
         self.assertTrue(self.index.write({("BMP ", 3): b"\xdd" * 50}))
 
+    def test_a_longer_chunks_length_goes_in_before_it(self):
+        """The game reads a chunk's length, then the chunk: with the old length and the new, longer chunk it had a
+        picture without its end, and stopped in what lay behind it. So the copy says the new length, with the old
+        chunk still there, for SETTLE before the chunk is written."""
+        seen = []
+
+        def settle(seconds):
+            with open(self.path, "rb") as f:
+                seen.append((seconds, gff.read_gff(f.read())["BMP ", 2]))
+        with mock.patch.object(gff.time, "sleep", settle):
+            self.assertTrue(self.index.write({("BMP ", 2): b"\xdd" * 40}))  # (a shorter one: the old length does it no harm)
+            self.assertEqual(seen, [])
+            self.assertTrue(self.index.write({("BMP ", 2): b"\xee" * 60}))
+            self.assertEqual(seen, [(gff.SETTLE, b"\xdd" * 40 + bytes(20))])
+        with open(self.path, "rb") as f:
+            self.assertEqual(gff.read_gff(f.read())["BMP ", 2], b"\xee" * 60)
+
 
 if __name__ == "__main__":
     unittest.main()
