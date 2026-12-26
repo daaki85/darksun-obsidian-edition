@@ -2085,6 +2085,39 @@ PATCHES = (
     *(Patch(f"records_table_{at:x}", at, bytes.fromhex(f"8d{reg:02x}08fe"), bytes.fromhex(f"8d{reg:02x}18fd"))
       for at, reg in RECORDS_TABLE),
     Patch("records_most", 0x68294, bytes.fromhex("837eee50"), bytes.fromhex(f"837eee{RECORDS_MOST:02x}")),
+    # A chest left on the ground lost what the player had put in it. An area makes its things as the party comes near
+    # and has room for 272 (numbers 48 to 319); when it runs out, this loop (242ACh) drops every one out of sight that
+    # matters no more than the one wanted, and each is made again from its object's own records: a chest with what it
+    # held at first, a slain foe's body with none of his things. The same loop, written shorter, passes over an item
+    # that holds something (its record's +8 a list's number, not 9999: logs/2026-12-26-chests-left-behind.md)
+    Patch("chest_kept", 0x242C7, bytes.fromhex(
+              "33f6e9b600c45efc268a4f0580e10726837f06047d03e9a100268b073b064a577c2e3b0646577f28268a4704"
+              "98268b57022bd03b1648577c17268a470498268b57022bd03b1644577f06837e0800746ac45efc26837f0630"
+              "7c603a4e06775b268b5f06c1e3058b87ae668946fa80f9067305b80100eb0233c085460a741b666a006a0156"
+              "0ee8eaf883c408b8e2042b06721f3d64007623eb40666a00c45efc26ff77060ee8a9fd83c4060bc0740cc45e"
+              "fc8b46faf7d826894706468bc6c1e0038b1692668b1e906603d88956fe895efc3b36721f7303e92cff"),
+          bytes.fromhex(
+              "31f6e9ca00c41e906689f0"  # xor si,si; jmp next; again: les bx,[6690h]; mov ax,si
+              "c1e00301c3895efc8c46fe"  # shl ax,3; add bx,ax; mov [bp-4],bx; mov [bp-2],es
+              "26837f06300f8caf00268a4f05"  # cmp word [es:bx+6],byte 30h; jl more; mov cl,[es:bx+5]
+              "80e1073a4e060f87a100837e0800"  # and cl,7; cmp cl,[bp+6]; ja more; cmp word [bp+8],byte 0
+              "7526268b073b064a577c1d"  # jne away; mov ax,[es:bx]; cmp ax,[574Ah]; jl away
+              "3b0646577f17268a470498"  # cmp ax,[5746h]; jg away; mov al,[es:bx+4]; cbw
+              "268b570229c23b1648577c06"  # mov dx,[es:bx+2]; sub dx,ax; cmp dx,[5748h]; jl away
+              "3b1644577e75268b570689d3"  # cmp dx,[5744h]; jle more; away: mov dx,[es:bx+6]; mov bx,dx
+              "c1e3058b87ae668946fa6bda03"  # shl bx,5; mov ax,[bx+66AEh]; mov [bp-6],ax; imul bx,dx,byte 3
+              "8cd82de4098ec0"  # mov ax,ds; sub ax,4356h-3972h; mov es,ax
+              "2680bf360c017514"  # cmp byte [es:bx+0C36h],1; jne free
+              "266b9f370c15c4065d1601c3"  # imul bx,[es:bx+0C37h],byte 15h; les ax,[165Dh]; add bx,ax
+              "26817f080f27723f80f906731e"  # cmp word [es:bx+8],270Fh; jb more; free: cmp cl,6; jae drop
+              "f6460a0174186a006a00"  # test byte [bp+0Ah],1; jz drop; push byte 0; push byte 0
+              "6a01560ee8cdf883c408"  # push byte 1; push si; push cs; call 0x3c39; add sp,byte 8
+              "813e721f7e047227eb1c"  # cmp word [1F72h],4E2h-64h; jb done; jmp short more
+              "6a006a00520ee895fd"  # drop: push byte 0; push byte 0; push dx; push cs; call 0x4117
+              "83c40609c0740cc45efc8b46fa"  # add sp,byte 6; or ax,ax; jz more; les bx,[bp-4]; mov ax,[bp-6]
+              "f7d826894706463b36721f"  # neg ax; mov [es:bx+6],ax; more: inc si; next: cmp si,[1F72h]
+              "0f822eff"  # jb again
+              "9090")),  # 2 nops
     # (not changed: DSCLOG reads the segment this "mov dx,<segment>" loads, the pointer's items')
     Patch("use_item_seg", 0x73A14, bytes.fromhex("ba8003"), bytes.fromhex("ba8003")),
     # The data path is argv[0] cut after its last \ or :, kept at DS:4B81h. The

@@ -1569,6 +1569,42 @@ PATCHES: Tuple[Patch, ...] = (
     # divided by dx, the three operands' bytes (logs/2026-12-25-ravager-shots-and-slips.md)
     Patch("shot_facing", 0x8FD92, bytes.fromhex("668b46fc6669c000200000668946fc669966f77ef8"),
           bytes.fromhex("668b46f86669c000200000668946f8669966f77efc")),
+    # A chest left on the ground lost what the player had put in it. An area makes its things as the party comes near
+    # and has room for 272 (numbers 48 to 319); when it runs out, this loop (27D09h; Shattered Lands' 242ACh) drops every one out of sight that
+    # matters no more than the one wanted, and each is made again from its object's own records: a chest with what it
+    # held at first, a slain foe's body with none of his things. The same loop, written shorter, passes over an item
+    # that holds something (its record's +8 a list's number, not 9999: logs/2026-12-26-chests-left-behind.md)
+    Patch("chest_kept", 0x27D24, bytes.fromhex(
+              "33f6e9d100c45efc268a4f0580e10726837f06047d03e9bc00268b073b06d7147c4d3b06db147f47268b4702"
+              "3b06d9147c3d3b06dd147f37268b073b0669657c2e3b0665657f28268a470498268b57022bd03b1667657c17"
+              "268a470498268b57022bd03b1663657f06807e08007466c45efc26837f06307c5c3a4e067757268b5f066bdb"
+              "258b87d6678946fa807e0a00742180f906731c6a006a006a01560ee8f5f783c408b8dc052b064e263d640076"
+              "24eb416a006a00c45efc26ff77060ee864fd83c4060ac0740cc45efc8b46faf7d826894706468bc6c1e0038b"
+              "16b9678b1eb76703d88956fe895efc3b364e267303e911ff"),
+          bytes.fromhex(
+              "31f6e9e200c41eb76789f0"  # xor si,si; jmp next; again: les bx,[67B7h]; mov ax,si
+              "c1e00301c3895efc8c46fe"  # shl ax,3; add bx,ax; mov [bp-4],bx; mov [bp-2],es
+              "26837f06300f8cc700268a4f05"  # cmp word [es:bx+6],byte 30h; jl more; mov cl,[es:bx+5]
+              "80e1073a4e060f87b900807e0800"  # and cl,7; cmp cl,[bp+6]; ja more; cmp byte [bp+8],byte 0
+              "753e268b073b06d7147c35"  # jne away; mov ax,[es:bx]; cmp ax,[14D7h]; jl away
+              "3b06db147f2f3b0669657c29"  # cmp ax,[14DBh]; jg away; cmp ax,[6569h]; jl away
+              "3b0665657f23268a470498"  # cmp ax,[6565h]; jg away; mov al,[es:bx+4]; cbw
+              "268b57023b16d9147c143b16dd14"  # mov dx,[es:bx+2]; cmp dx,[14D9h]; jl away; cmp dx,[14DDh]
+              "7f0e29c23b1667657c063b166365"  # jg away; sub dx,ax; cmp dx,[6567h]; jl away; cmp dx,[6563h]
+              "7e75268b570689d3"  # jle more; away: mov dx,[es:bx+6]; mov bx,dx
+              "6bdb258b87d6678946fa"  # imul bx,bx,byte 25h; mov ax,[bx+67D6h]; mov [bp-6],ax
+              "6bda038cd82d97088ec0"  # imul bx,dx,byte 3; mov ax,ds; sub ax,47E0h-3F49h; mov es,ax
+              "2680bf330c017514"  # cmp byte [es:bx+0C33h],1; jne free
+              "266b9f340c17c406c11901c3"  # imul bx,[es:bx+0C34h],byte 17h; les ax,[19C1h]; add bx,ax
+              "26817f080f27723f80f906731e"  # cmp word [es:bx+8],270Fh; jb more; free: cmp cl,6; jae drop
+              "807e0a0074186a006a00"  # cmp byte [bp+0Ah],0; jz drop; push byte 0; push byte 0
+              "6a01560ee8daf783c408"  # push byte 1; push si; push cs; call 0x75bb; add sp,byte 8
+              "813e4e2678057227eb1c"  # cmp word [264Eh],5DCh-64h; jb done; jmp short more
+              "6a006a00520ee853fd"  # drop: push byte 0; push byte 0; push dx; push cs; call 0x7b4a
+              "83c40608c0740cc45efc8b46fa"  # add sp,byte 6; or al,al; jz more; les bx,[bp-4]; mov ax,[bp-6]
+              "f7d826894706463b364e26"  # neg ax; mov [es:bx+6],ax; more: inc si; next: cmp si,[264Eh]
+              "0f8216ff"  # jb again
+              "9090909090")),  # 5 nops
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
