@@ -1916,7 +1916,7 @@ over in turn, each with the day and time in its name, so a copy of each would on
 GOG's DOSBox mounts it over the folder), and copies a save whose bytes differ to
 `Named saves/` as `Page P slot NN - NAME.SAV`, the name from the save's
 `STXT 1` (up to its first NUL; characters Windows won't take become `_`). A
-slot's copy under another name is removed, unless it is of another game folder's slot (`copied-from.json`),
+slot's copy under another name is removed, unless it is of another game folder's slot (`copied-from.json`) or later than the slot's save,
 which is kept as `Replaced - ...`. **Put a save in a slot...** copies
 a file with valid party tables back as `SAVE`/`SAVB`/`SAVC`/`SAVD` + the slot, through a temporary file,
 the slot's save first kept as `Replaced - Page P slot NN - NAME.SAV` (which
