@@ -919,6 +919,19 @@ def resources_file() -> Optional[str]:
     return os.path.join(folder, ravager.RESOURCE_FILE) if folder else None
 
 
+def _sl_objects() -> Dict[Tuple[str, int], bytes]:
+    """Shattered Lands' objects with the Loader's own, as its last start made them (the Loader's copy), or as the
+    game's files have them. Empty if neither can be read."""
+    from . import gff, icons, launch
+    for folder in (launch.DOS_DIR, launch.find_game_dir()):
+        try:
+            with open(os.path.join(folder or "", icons.OBJECTS_FILE), "rb") as f:
+                return gff.read_gff(f.read())
+        except (OSError, gff.GffError):
+            continue
+    return {}
+
+
 def new_spells_in_copy() -> Optional[bool]:
     """Whether the RESOURCE.GFF the game reads (resources_file) holds the new spells' records
     (ravspells.in_copy): asked of the file itself each time, so it is true whatever the copy was made with
@@ -2802,7 +2815,8 @@ class RavDiceLog(dicelog.DiceLog):
         """A saved game's items as they are now (ravgear.mended), in every item record, under the item gate: the
         greater Chitinward +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred lesser
         one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects, as the
-        letters from Shattered Lands (ravitems.OLD_PAPERS)."""
+        letters from Shattered Lands (ravitems.OLD_PAPERS); a neck item with its charges as they were when it was new,
+        where its power had been written over them (ravgear.lost_charges: how many were left isn't known)."""
         from . import icons, ravgear, ravitems
         gd = self.game
         if gd is None or self.tsr_hdr is None:
@@ -2814,7 +2828,7 @@ class RavDiceLog(dicelog.DiceLog):
         if not base:
             return
         table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
-        if not any(ravgear.mended(table[i:i + game.ITEM_SIZE])
+        if not any(ravgear.mended(table[i:i + game.ITEM_SIZE]) or ravgear.lost_charges(table[i:i + game.ITEM_SIZE])
                    for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
             self._items_mended_at = area
             return
@@ -2830,10 +2844,16 @@ class RavDiceLog(dicelog.DiceLog):
             # a seller's (ravgear.chunks keeps the old numbers drawable meanwhile, so nothing shows a hole).
             for index in range(itemgate.ITEM_RECORDS):
                 record = items.item(index)
+                at = items.items + index * game.ITEM_SIZE
+                charges = ravgear.first_charges(record, objects, _sl_objects) if ravgear.lost_charges(record) else None
+                if charges is not None:
+                    with self._writable([(at + ravgear.ITEM_CHARGES, 2), (at + ravgear.ITEM_SPELL, 2)]):
+                        self.guest.write(at + ravgear.ITEM_CHARGES, struct.pack("<H", charges))
+                        # (its own power there, as the game writes it when one is put on)
+                        self.guest.write(at + ravgear.ITEM_SPELL, record[ravgear.ITEM_POWER:ravgear.ITEM_POWER + 2])
                 mended = ravgear.mended(record)
                 if mended is None:
                     continue
-                at = items.items + index * game.ITEM_SIZE
                 picture, plus, value = mended
                 if picture != -struct.unpack_from("<h", record)[0]:
                     if ("BMP ", picture) not in objects:

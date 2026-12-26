@@ -42,6 +42,7 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, 
 from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
+ITEM_CHARGES = 0x0E  # (a word in the sequel's item record, a byte in Shattered Lands')
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
 OWN_ICONS = 19900  # (the pictures drawn here: objects 19900 on, free: ravitems' OWN_HIGH range ends at 16003 for
 # Shattered Lands' highest, 32003; 13000 on drew another picture in the game, a grey ring)
@@ -506,6 +507,33 @@ def mended_shell(item: bytes) -> Optional[Tuple[int, int, int]]:
     picture = greater or -at[0]
     value = GREATER_SHELLS.get((picture, at[1]))
     return (picture, 1, value) if plus >= 2 and value is not None else None
+
+
+def lost_charges(item: bytes) -> bool:
+    """Whether a saved game's ITEM is a neck item whose charges the game wrote its power over as it was put on, before
+    neck items stopped stacking (ravager.single, #1802)."""
+    from . import ravager
+    kind, = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)
+    charges, power = struct.unpack_from("<HH", item, ITEM_CHARGES)
+    return kind == ravager.NECK_TYPE and charges == power != 0
+
+
+def first_charges(item: bytes, objects: gff.Chunks, sl_objects: Callable[[], gff.Chunks]) -> Optional[int]:
+    """The charges that neck item ITEM had when new: its object's in the sequel (OBJECTS) if that has its power, else
+    Shattered Lands' (SL_OBJECTS, read when it is needed), whose item a party brought over. None for an item in neither, and
+    for one that had more when new: it may have been used down to its power's number."""
+    left, = struct.unpack_from("<H", item, ITEM_CHARGES)
+    number = -struct.unpack_from("<h", item)[0]
+    own = ravitems._first_record(objects, number) if ("RDFF", number) in objects else None
+    if own and own[ITEM_POWER:ITEM_POWER + 2] == item[ITEM_POWER:ITEM_POWER + 2]:
+        first, = struct.unpack_from("<H", own, ITEM_CHARGES)
+        return first if first < left else None
+    if number < ravitems.OWN_HIGH:
+        return None
+    chunks = sl_objects()
+    old = next((n for kind, n in chunks if kind == "RDFF" and ravitems.own_object(n) == number), None)
+    record = ravitems._first_record(chunks, old) if old is not None else None
+    return record[ITEM_CHARGES] if record and record[ITEM_CHARGES] < left else None
 
 
 def name_number(name, sequel_text: bytes) -> int:
