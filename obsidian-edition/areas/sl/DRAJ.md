@@ -115,7 +115,7 @@ sells the same silk for half. She ties a red thread into every hem, and a crate 
 | --- | --- | --- |
 | Proof | The hem to Citlali, who shows it to the whole market. That night seven killers come | Her robe. The bodies go to House Tsalaxa's door in the alley, or not |
 | House Tsalaxa | The hem to Ydris for 4,000 ceramic and silence, then the crates at her back door (73, 78-79) moved at night for 4,000 more | His men empty her store, and she is gone |
-| Both pay | Ydris's money taken, and Citlali warned | She lives and keeps her robe |
+| Both pay | Ydris's money taken, and Citlali warned | She lives and gives 900 ceramic, her driver's pay, but keeps her robe |
 | The templars | The hem to Izel | She takes all the silk of both sides |
 
 Each gives 5,000 experience points, once. Citlali killed ends it without them. The fruit seller, the weaver and the bartender each say what became of the store.
@@ -531,12 +531,12 @@ leaves ash where nothing grows. `tests/test_draj_race_class.py` walks every one 
 | 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
 | 221 | market | 0 to 2 the dearer smith, fruit seller and cloak seller are out this visit, 3 and 4 the dyer and the potter have mocked the party, 5 Dear told (one of the three has said why it is dearer), 6 Caravan told |
 | 228 | market | 0 Met Citlali, 1 Knots known, 2 Knots found, 3 Silk shown, 4 Killers come, 5 Silk night won, 6 Robe given, 7 Bodies taken, 8 Bodies left, 9 Silence sold, 10 Back door agreed, 11 Back door opened, 12 Silk warned, 13 Silk seized, 14 Citlali dead, 15 her visit |
-| 229 | market | 0 Citlali's night visit, 1 Hem, 2 Silk settled, 3 Bodies refused, 4 Robe offered, 5 Knots seen, 6 Killers roll (set at each arrival, clear once the killers are out), 7 to 13 the seven killers dead |
+| 229 | market | 0 Citlali's night visit, 1 Hem, 2 Silk settled, 3 Bodies refused, 4 Robe offered, 5 Knots seen, 6 Killers roll (set at each arrival, clear once the killers are out), 7 to 13 the seven killers dead, 14 Tunnel paid (Ydris has the tally: the tunnel's experience is given once) |
 | 222 | fields | 2 Road met, 3 Road beaten, 4 and 5 the two's visits, 6 Bearer dead, 7 Mate dead |
 | 230 | hemp fields | 0 Met Ular, 1 Jaguar told, 2 Hunt agreed, 3 Hunt on, 4 Bait known, 5 Bait out, 6 Trail found, 7 Jaguar seen, 8 Jaguar caged, 9 Jaguar free, 10 Hunt lost, 11 Ular beaten, 12 Ular refused (she fought the party), 13 Collar given, 14 Tochtli clawed, 15 Hunt over |
 | 231 | hemp fields | 0, 2, 3, 12 and 13 who is out this visit (Ular, she in the hemp, the caged jaguar, Tochtli, Cipac), 1 Boy told, 4 Tracks split, 5 Kill found, 6 Ular swayed, 7 Cat came (she has slipped into the hemp), 8 Net torn, 9 Ular gone, 10 Cat sprung, 11 Cage empty, 14 Cipac gone, 15 Ular asked |
 
-218 and 219 are one long number (the area's ninth), and 228 and 229 another. Free: 219 bit 15, 229 bits 14 and 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+218 and 219 are one long number (the area's ninth), and 228 and 229 another. Free: 219 bit 15, 229 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)

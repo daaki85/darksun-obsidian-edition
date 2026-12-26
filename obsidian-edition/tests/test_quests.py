@@ -220,19 +220,62 @@ class TableTests(unittest.TestCase):
             "draj-braxat": (["Heard of braxat"], [], ["Braxat beaten", "Braxat gone"]),
             "draj-well": (["Caravan told", "Road met"], [], ["Road beaten"]),
             "draj-jaguar": (["Jaguar told"], [], ["Hunt over"]),
-            "draj-silk": (["Knots known", "Knots found", "Silk shown"], ["Knots found", "Silk shown"],
-                          ["Bodies taken", "Bodies refused", "Back door opened", "Silk warned", "Silk seized"]),
+            "draj-silk": (["Knots known", "Knots found", "Silk shown"], [],
+                          ["Bodies left", "Bodies refused", "Back door opened", "Silk warned", "Silk seized"]),
             "draj-green-test": (["Test asked"], [], ["Test over"]),
             "draj-chimali": (["Test over"], [], ["Secret kept"]),
         })
         # The other endings: whoever the quest hangs on was killed (issue 1489).
         named = self.named_bits("draj-*.json")
-        ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.DRAJ and q.ends}
+        ends = {q.key: ["+".join(named[c[1:]] for c in (part[1:] if part[0] == "all" else (part,))) for part, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.DRAJ and q.ends}
         self.assertEqual(ends, {"draj-ylakez": ["Ylakez dead"], "draj-golem": ["Smith dead"], "draj-home": ["Serf dead"],
                                 "draj-pen": ["Pen hurt"], "draj-old-pens": ["Cell hurt"],
-                                "draj-green-test": ["Alliance gone"], "draj-chimali": ["Alliance gone"],
+                                "draj-green-test": ["Field burnt+Alliance gone", "Alliance gone"],
+                                "draj-chimali": ["Test over+Alliance gone"],
                                  "draj-silk": ["Citlali dead"],
                                 "draj-jaguar": ["Ular gone"]})
+
+    def shown(self, **words):
+        """({quest: what it says} of the open quests, the same of the finished ones) with these bits set (w226=(0, 1): number
+        226's bits 0 and 1)."""
+        numbers = {int(word[1:]): struct.unpack("<h", struct.pack("<H", sum(1 << b for b in bits)))[0] for word, bits in words.items()}
+        open_, finished = quests.listing(state(numbers=numbers))
+        return {q.key: q.told for q in open_}, {q.key: q.ended for q in finished}
+
+    def test_the_alliance_gone_at_each_stage_of_the_green_test(self):
+        """Gone before the test, nobody held it; after Ohtli's spell nobody judged him. The spell quest comes only after the verdict."""
+        for bits, green, spell in (((), "Nobody's left to hold", None), ((0,), "Nobody's left to hold", None),
+                                   ((0, 1), "nobody ever judged him", None), ((0, 1, 2), "nobody ever judged him", None),
+                                   ((0, 1, 2, 5), "Cocoton killed him", "Chimali is gone with it")):
+            with self.subTest(bits=bits):
+                _, found = self.shown(w226=bits, w218=(5,))
+                self.assertIn(green, found["draj-green-test"])
+                if spell:
+                    self.assertIn(spell, found["draj-chimali"])
+                else:
+                    self.assertNotIn("draj-chimali", found)
+
+    def test_who_left_the_jaguars_cage(self):
+        """Ular's flight says nothing of the cage: only the jaguar's own does."""
+        for bits, let_out, ran in (((9,), False, True), ((11,), True, False), ((9, 11), True, True)):
+            with self.subTest(bits=bits):
+                said = self.shown(w230=(1, 8, 15), w231=bits)[1]["draj-jaguar"]
+                self.assertEqual(("You let the white jaguar out" in said, "ran from you" in said), (let_out, ran))
+                self.assertNotIn("empty", said)
+
+    def test_the_silk_quest_says_what_is_left_to_do(self):
+        """The hem, sold or shown, the killers, the bodies: it is open until they lie at the door (issues 1787, 1788)."""
+        for silk, more, words in (((0, 1), (), "She thinks House Tsalaxa robbed her"), ((0, 1, 2), (1,), "You cut a hem"),
+                                  ((0, 1, 2, 9), (), "paid you to keep quiet"), ((0, 1, 2, 9, 10), (), "crates moved"),
+                                  ((0, 1, 2, 3), (), "alone in her store"), ((0, 1, 2, 3, 4), (), "come to her store at night"),
+                                  ((0, 1, 2, 3, 4, 5), (), "Talk to Citlali"), ((0, 1, 2, 3, 4, 5, 6, 7), (2,), "bodies left at its door")):
+            with self.subTest(silk=silk):
+                open_, finished = self.shown(w228=silk, w229=more)
+                self.assertIn(words, open_["draj-silk"])
+                self.assertNotIn("draj-silk", finished)
+        self.assertIn("you laid their bodies", self.shown(w228=(1, 2, 3, 4, 5, 6, 7, 8), w229=(2,))[1]["draj-silk"])
+        self.assertIn("draj-silk", self.shown(w228=(1, 2, 3, 4, 5, 6), w229=(2, 3))[1])
+        self.assertEqual(quests.BY_KEY["draj-silk"].steps, ())
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY

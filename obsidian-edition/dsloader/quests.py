@@ -40,7 +40,7 @@ LONG_COUNT = 20
 READ_COUNT = NUMBER_COUNT + 2 * LONG_COUNT
 SAVE_FLAGS, SAVE_NUMBERS, SAVE_LONGS = ("SAVE", 29), ("SAVE", 30), ("SAVE", 31)
 
-Cond = Tuple  # ("flag", n), ("number", n, at least) or ("bit", n, bit): a bit of a global number
+Cond = Tuple  # ("flag", n), ("number", n, at least), ("bit", n, bit): a bit of a global number, or ("all", conditions...)
 
 
 def F(n: int) -> Cond:
@@ -56,6 +56,11 @@ def B(n: int, bit: int) -> Cond:
 def N(n: int, least: int) -> Cond:
     """Global number N is LEAST or more."""
     return ("number", n, least)
+
+
+def All(*conds: Cond) -> Cond:
+    """Every one of CONDS holds (for a quest's ends and turns)."""
+    return ("all", *conds)
 
 
 class Reward(NamedTuple):
@@ -84,6 +89,8 @@ class Quest(NamedTuple):
     # The ways a done quest can turn out, each (condition, what is shown then): the first that holds is shown
     # for `ended` (one of its done conditions, or a fact that changes it after).
     turns: Tuple[Tuple[Cond, str], ...] = ()
+    # What an open quest says as it goes on, each (condition, what is shown then): the first that holds, for `told`.
+    stages: Tuple[Tuple[Cond, str], ...] = ()
 
 
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
@@ -343,7 +350,8 @@ QUESTS: Tuple[Quest, ...] = (
           "Ular Lael's hunt for the white jaguar is over.",
           "Ular Lael sleeps in the pens under Draj's arena. She wants the white jaguar that was seen in the hemp fields.",
           given=(B(230, 1),), done=(B(230, 15),), ours=True,
-          turns=((B(231, 9), "Ular Lael turned into a cat and ran from you. Her cage in the pens is empty."),
+          turns=((All(B(231, 9), B(231, 11)), "You let the white jaguar out of its cage, and Ular Lael turned into a cat and ran from you."),
+                 (B(231, 9), "Ular Lael turned into a cat and ran from you."),
                  (B(231, 11), "You let the white jaguar out of its cage in the pens."),
                  (B(230, 11), "You beat Ular Lael, woman and cat, and let her go home."),
                  (B(230, 12), "You fought Ular Lael in the hemp, and she hasn't forgotten it."),
@@ -351,31 +359,42 @@ QUESTS: Tuple[Quest, ...] = (
                  (B(230, 14), "The white jaguar clawed Tochtli's back, but it's in a cage now."),
                  (B(230, 8), "You held the net, and the white jaguar is in a cage. Ular Lael sleeps beside it."),
                  (B(230, 10), "The white jaguar got away from you and Ular Lael.")),
-          ends=((B(231, 9), "Ular Lael turned into a cat and ran from you. Her cage in the pens is empty."),)),
+          ends=((B(231, 9), "Ular Lael turned into a cat and ran from you."),)),
     Quest("draj-green-test", "The Green Test", DRAJ,
           "Ohtli's spell killed the hemp, and Cocoton killed him for it.",
           "Chimali of the Veiled Alliance is testing a young man in the hemp fields outside Draj. She wants you there after dark.",
           given=(B(226, 0),), done=(B(226, 5),), ours=True,
+          stages=((B(226, 2), "Ohtli's spell killed the hemp, and the templars were waiting. Chimali is still in the field with him."),
+                  (B(226, 1), "Ohtli's spell killed the hemp, and the templars were waiting. Some of them are still in the field.")),
           turns=((B(226, 4), "Ohtli's spell killed the hemp, and the templars were waiting. Chimali let him live."),),
-          ends=((B(218, 5), "The Veiled Alliance in Draj is gone. Nobody's left to hold the test."),)),
+          ends=((All(B(226, 1), B(218, 5)), "Ohtli's spell killed the hemp, and the templars were waiting. "
+                                            "The Veiled Alliance is gone, and nobody ever judged him."),
+                (B(218, 5), "The Veiled Alliance in Draj is gone. Nobody's left to hold the test."))),
     Quest("draj-chimali", "Chimali's spell", DRAJ,
           "Chimali can't burn anybody. You promised not to tell.",
           "Chimali raised her hands against the Moon Priests, but no fire came. Talk to her and Cocoton about it.",
           given=(B(226, 5),), done=(B(226, 7),), ours=True,
           turns=((B(226, 8), "Chimali learned a real spell, and everybody around her saw it."),),
-          ends=((B(218, 5), "The Veiled Alliance in Draj is gone, and Chimali is gone with it."),)),
+          # (only for a party that came to the verdict: the first quest says it for the rest)
+          ends=((All(B(226, 5), B(218, 5)), "The Veiled Alliance in Draj is gone, and Chimali is gone with it."),)),
     Quest("draj-silk", "Stolen silk", DRAJ,
           "Citlali's store is still open, and House Tsalaxa is still in Draj.",
           "Citlali sells silk in Draj's market. She thinks House Tsalaxa robbed her caravan. Every bolt of hers has a red knot in the hem.",
-          given=(B(228, 1), B(228, 2), B(228, 3)), done=(B(228, 7), B(229, 3), B(228, 11), B(228, 12), B(228, 13)), steps=(B(228, 2), B(228, 3)), ours=True,
+          given=(B(228, 1), B(228, 2), B(228, 3)), done=(B(228, 8), B(229, 3), B(228, 11), B(228, 12), B(228, 13)), ours=True,
           turns=((B(228, 14), "Citlali was killed in her store in Draj's market."),
                  (B(228, 8), "House Tsalaxa's killers are dead, and you laid their bodies at its door. People buy silk from Citlali again."),
-                 (B(228, 7), "House Tsalaxa's killers are dead. Citlali wants their bodies left at its door, past the slaves' quarters."),
                  (B(229, 3), "House Tsalaxa's killers are dead, and people buy silk from Citlali again."),
                  (B(228, 11), "Citlali's store was emptied in one night. House Tsalaxa sells the only silk in Draj."),
                  (B(228, 12), "You warned Citlali about House Tsalaxa. She also knows who paid you."),
                  (B(228, 13), "The templars took all the silk in Draj.")),
-          ends=((B(228, 14), "Citlali was killed in her store in Draj's market."),)),
+          ends=((B(228, 14), "Citlali was killed in her store in Draj's market."),),
+          stages=((B(228, 7), "House Tsalaxa's killers are dead. Citlali wants their bodies left at its door, past the slaves' quarters."),
+                  (B(228, 5), "House Tsalaxa's killers are dead. Talk to Citlali about it."),
+                  (B(228, 4), "House Tsalaxa's killers are after Citlali. They come to her store at night."),
+                  (B(228, 3), "The whole market has seen the hem. Citlali doesn't want to be alone in her store after dark."),
+                  (B(228, 10), "House Tsalaxa wants the crates moved from Citlali's back door after dark. It will pay 4,000 ceramic."),
+                  (B(228, 9), "House Tsalaxa paid you to keep quiet about the silk. Citlali doesn't know it."),
+                  (B(229, 1), "You cut a hem out of House Tsalaxa's silk, and there's a red knot in it."))),
     # ---- the Grey Isles (areas/sl: tests/test_quests.py names the bits) ----
     Quest("isles-raiders", "Raiders at the docks", ISLES,
           "The raiders were driven off House Tsalaxa's docks.",
@@ -501,6 +520,8 @@ class State:
         return struct.unpack_from("<h", self.numbers, n * 2)[0]
 
     def holds(self, cond: Cond) -> bool:
+        if cond[0] == "all":
+            return all(map(self.holds, cond[1:]))
         if cond[0] == "flag":
             return self.flag(cond[1])
         value = self.number(cond[1])
@@ -602,8 +623,10 @@ def progress(quest: Quest, state: Optional[State]) -> str:
 
 
 def _as_ended(quest: Quest, state: Optional[State]) -> Quest:
-    """QUEST with the end it came to in STATE."""
+    """QUEST with the end it came to in STATE, and what it says there while it is open."""
     other = _ending(quest, state)
+    if state is not None:
+        quest = quest._replace(told=next((text for cond, text in quest.stages if state.holds(cond)), quest.told))
     if other is None and state is not None:
         other = next((text for cond, text in quest.turns if state.holds(cond)), None)
     return quest._replace(ended=other) if other else quest
