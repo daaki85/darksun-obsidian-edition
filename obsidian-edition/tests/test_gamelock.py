@@ -482,9 +482,12 @@ class SettingsTests(unittest.TestCase):
         """Build both chosen in windowless Play: the game exits with BUILD_OTHER_EXIT before its memory can be
         read, and the other game is still built (#707), then the Loader's window opened."""
         import tempfile
+        import threading
         dosbox = mock.Mock(pid=7, returncode=launch.BUILD_OTHER_EXIT)
         dosbox.poll.return_value = launch.BUILD_OTHER_EXIT
         second = mock.Mock(returncode=0)
+        looked = []  # (while it builds, the saves' locks looked after, though the first game has ended)
+        second.wait.side_effect = lambda: looked.append(any(one.name == "locks" for one in threading.enumerate()))
         with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
                 mock.patch.object(cli, "_ravager_dir", return_value=None), \
                 mock.patch.object(cli, "_game_dir", return_value="/sl"), \
@@ -499,7 +502,7 @@ class SettingsTests(unittest.TestCase):
             cli.cmd_play(argparse.Namespace(ravager=False))
             window = sys.modules["dsloader.viewer"].run
         self.assertEqual(started.call_args_list[1], mock.call("/wotr", "Play Shattered Lands (no Loader window)", build_only=True))
-        second.wait.assert_called_once()
+        self.assertEqual(looked, [True])
         window.assert_called_once()
 
     def test_play_closed_before_attaching_ends_quietly(self):

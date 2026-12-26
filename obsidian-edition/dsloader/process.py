@@ -8,6 +8,7 @@ file (dosboxx.py), read and written as a file, with no access to the process at 
 """
 
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -105,6 +106,7 @@ if sys.platform == "win32":
     _k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
     _k32.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(_ProcessEntry32)]
     _k32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(_ProcessEntry32)]
+    _k32.LocalFree.argtypes, _k32.LocalFree.restype = [wintypes.LPVOID], wintypes.LPVOID
     _k32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
 
     def list_processes() -> List[Tuple[int, str]]:
@@ -116,6 +118,32 @@ if sys.platform == "win32":
         began, before = process_began(pid), process_began(parent)
         # (the number stays when that one has ended, and another may have it by now)
         return 0 if began and before and int(before) > int(began) else parent
+
+    class _Text(ctypes.Structure):  # (UNICODE_STRING)
+        _fields_ = [("Length", wintypes.USHORT), ("MaximumLength", wintypes.USHORT), ("Buffer", ctypes.c_void_p)]
+
+    def _arguments(pid: int) -> List[str]:
+        query, split = ctypes.WinDLL("ntdll").NtQueryInformationProcess, ctypes.WinDLL("shell32").CommandLineToArgvW
+        query.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.ULONG, ctypes.POINTER(wintypes.ULONG)]
+        split.argtypes, split.restype = [wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_int)], ctypes.POINTER(wintypes.LPWSTR)
+        handle = _k32.OpenProcess(0x1000, False, pid)  # (PROCESS_QUERY_LIMITED_INFORMATION)
+        if not handle:
+            raise ProcessError(f"OpenProcess failed ({ctypes.get_last_error()})")
+        try:
+            said, size, count = ctypes.create_string_buffer(1 << 17), wintypes.ULONG(), ctypes.c_int()
+            if query(handle, 60, said, len(said), ctypes.byref(size)):  # (ProcessCommandLineInformation, since Windows 8.1)
+                raise ProcessError("its command line can't be read")
+            text = _Text.from_buffer(said)
+            line = ctypes.wstring_at(text.Buffer, text.Length // 2) if text.Length else ""
+        finally:
+            _k32.CloseHandle(handle)
+        parts = split(line, ctypes.byref(count)) if line else None
+        if not parts:
+            return []
+        try:
+            return parts[:count.value]
+        finally:
+            _k32.LocalFree(parts)
 
     def _snapshot() -> List[Tuple[int, str, int]]:
         snap = _k32.CreateToolhelp32Snapshot(_TH32CS_SNAPPROCESS, 0)
@@ -330,7 +358,23 @@ def parents(pid: int) -> List[int]:
     return out[1:]
 
 
+def arguments(pid: int) -> List[str]:
+    """The command line of process PID, its program first, as far as it can be told: none where it can't."""
+    try:
+        return _arguments(pid)
+    except (ProcessError, OSError, ValueError, subprocess.SubprocessError):
+        return []
+
+
 if sys.platform != "win32":
+    def _arguments(pid: int) -> List[str]:
+        if sys.platform.startswith("linux"):
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                return [os.fsdecode(one) for one in f.read().split(b"\0")[:-1]]
+        # (macOS: one line, its parts not marked. Cut where an option begins. UNTESTED there)
+        said = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, timeout=5).stdout
+        return [one.strip() for one in re.split(r" --?[\w-]+(?= |$)", os.fsdecode(said).strip())]
+
     def _parent(pid: int) -> int:
         if sys.platform.startswith("linux"):
             with open(f"/proc/{pid}/stat", "rb") as f:
@@ -366,14 +410,17 @@ def process_running(pid: int) -> bool:
             return not _k32.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value == 259
         finally:
             _k32.CloseHandle(handle)
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except OSError:
-        return True  # (someone else's: there)
-    state = proc_state(f"/proc/{pid}/stat")
-    return state != b"Z"  # (None, no /proc: the signal's answer stands)
+    for _ in range(2):  # (a zombie may be collected between the two questions)
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except OSError:
+            return True  # (someone else's: there)
+        state = proc_state(f"/proc/{pid}/stat")
+        if state is not None:
+            return state != b"Z"
+    return True  # (no /proc: the signal's answer stands)
 
 
 # DOSBox-X's memory file. DOSBox-X (2025.01.01 and later) can keep the emulated PC's RAM in a file
