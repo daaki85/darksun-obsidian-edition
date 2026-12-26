@@ -370,6 +370,17 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   there and nothing was typed (#1736). Such a page no longer holds the player on it either.
 - **Dev**: `tests/test_areaeditwalk.py` types in every box of every page, alone and in pairs, and leaves by the tabs and by each button.
 
+**A look taken again once the game holds still** (both games, branch `claude/effects-looked-at-again`, #1776)
+
+- **Fixed:** before the Loader changes the game's lists it waits for the game to hold still, and the game goes on meanwhile. What
+  was looked at before that wait was not always looked at again after it. A spell landing in the wait could leave two of the same
+  effect on somebody (Blur twice), and the second had no end. A fight ending just as a druid's change did could turn the druid back
+  twice, with a wrong STR and DEX, and a scroll be rolled for on a defiler who had one by then. In Shattered Lands a champion or
+  one of the area's people could be dressed from an old look at the pack, Pehtucl's chest locked again just after its lock gave,
+  and the arena's ring given a second time.
+- **Dev:** `tests/test_held_again.py` lets the game do each of these in the wait. The other callers of `itemgate.hold` were read:
+  they hold first or look again already.
+
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The

@@ -520,20 +520,14 @@ class Shape:
 
     def _settle(self, gd, hdr: int, rows: int, member: int) -> None:
         """An animation that has run out: the beast's own figure, or the druid itself again."""
-        thing, lay = self._thing(gd, member), self.layout
-        picture, = struct.unpack("<H", gd.guest.read(thing + lay.picture, 2))
-        if picture not in shapeanim.OWN:
-            return
-        seen = gd.guest.read(thing + lay.slot, lay.script + 3 - lay.slot)
-        script, step = struct.unpack_from("<hB", seen, lay.script - lay.slot)
-        leaving = member in self._leaving or step >= shapeanim.BACK_STEP  # (the last for a Loader started meanwhile)
-        until = (self._leaving if leaving else self._moving).get(member, 0)
-        # Its last step is the one to run next while the one before it still shows: over then, the smaller figure drawn on
-        # it left that one's top on the screen (the game clears what the figure covers as its record says)
-        last = step in (shapeanim.OUT_LAST, shapeanim.BACK_LAST) and seen[2] == shapeanim.last_frame(self.live[member], leaving)
-        if not (script > 0 and (step == 0 or last) or time.monotonic() > until):
+        if self._over(gd, member) is None:
             return
         itemgate.hold(gd)
+        # (looked at again: the helper may have turned the druid back itself in the wait, as the fight ended. Turned back
+        # twice, it had scores worked out from its own as if they were the beast's)
+        leaving = self._over(gd, member) if self._live(gd, hdr) >> member & 1 else None
+        if leaving is None:
+            return
         if leaving:
             self._leaving.pop(member, None)
             self.live.pop(member, None)
@@ -545,6 +539,23 @@ class Shape:
             form = self._drawn(self.live[member])
             self._show(gd, rows, member, form.picture, form.script, form.stances[shapeanim.FACES])
             self._stand(gd, member, form.stood)
+
+    def _over(self, gd, member: int) -> Optional[bool]:
+        """Whether an animation that has run out was the change back; None while one runs, or with none."""
+        thing, lay = self._thing(gd, member), self.layout
+        picture, = struct.unpack("<H", gd.guest.read(thing + lay.picture, 2))
+        if picture not in shapeanim.OWN:
+            return None
+        seen = gd.guest.read(thing + lay.slot, lay.script + 3 - lay.slot)
+        script, step = struct.unpack_from("<hB", seen, lay.script - lay.slot)
+        leaving = member in self._leaving or step >= shapeanim.BACK_STEP  # (the last for a Loader started meanwhile)
+        until = (self._leaving if leaving else self._moving).get(member, 0)
+        # Its last step is the one to run next while the one before it still shows: over then, the smaller figure drawn on
+        # it left that one's top on the screen (the game clears what the figure covers as its record says)
+        last = step in (shapeanim.OUT_LAST, shapeanim.BACK_LAST) and seen[2] == shapeanim.last_frame(self.live[member], leaving)
+        if not (script > 0 and (step == 0 or last) or time.monotonic() > until):
+            return None
+        return leaving
 
     def _stand(self, gd, member: int, stood: Tuple[int, ...]) -> None:
         """MEMBER's figure drawn as STOOD (its frame, foot point and size) until the game runs its script, which may be a
