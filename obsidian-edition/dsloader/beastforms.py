@@ -21,14 +21,18 @@ from . import art, gff, isles, ravdress, sprites
 class Form(NamedTuple):
     picture: int
     script: int
+    stood: Tuple[int, int, int, int, int]  # how a map thing has it standing sideways: its frame, foot point and size
     stances: Tuple[int, int, int, int] = (0, 17, 34, 52)  # the script's steps standing still: its slots 0, 8, 16 and 24
 
 
 JAGUAR, WYVERN_FORM, MASTYRIAL_FORM = 8600, 8602, 8604  # (free in both games' files and in the mod's copies)
 JAGUAR_STANCES = (0, 17, 34, 51)
-SL_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, JAGUAR_STANCES), "wyvern": Form(1204, 2), "mastyrial": Form(2159, 2)}
-WAKE_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, JAGUAR_STANCES), "wyvern": Form(WYVERN_FORM, WYVERN_FORM),
-              "mastyrial": Form(MASTYRIAL_FORM, MASTYRIAL_FORM), "fire drake": Form(11006, 11006, (0, 18, 33, 50))}
+SL_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, (2, 29, 21, 58, 21), JAGUAR_STANCES),
+            "wyvern": Form(1204, 2, (2, 28, 44, 57, 44)), "mastyrial": Form(2159, 2, (2, 29, 54, 58, 54))}
+WAKE_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, (2, 33, 18, 58, 21), JAGUAR_STANCES),
+              "wyvern": Form(WYVERN_FORM, WYVERN_FORM, (2, 28, 44, 57, 44)),
+              "mastyrial": Form(MASTYRIAL_FORM, MASTYRIAL_FORM, (2, 29, 54, 58, 54)),
+              "fire drake": Form(11006, 11006, (20, 46, 47, 116, 48), (0, 18, 33, 50))}
 SKIP = "beast_forms"  # (left out whole)
 
 # Shattered Lands' colour: Wake's, by hand, so that every step of a ramp stays a step (the nearest colours by number

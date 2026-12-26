@@ -118,6 +118,7 @@ WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, 
               ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148, 2162, (0x1440, 0x4596),
               ravdress.CREATURE_FIGURE, ravdress.CACHE_COUNT, ravdress.CACHE_SEG * 16 + ravdress.CACHE_OFF, 0x123360)
 WALKING, AIMING = 1, 5  # (the pointer's modes)
+PLACE, FOOT = 3, 7  # (a map thing's: where its frame is drawn, and the point of that it stands on; its frame and size: slot + 2)
 WAKE_RESIST = 0x0F  # (the creature's resistance class: ravlog.CREATURE_RESIST)
 WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2166  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
 
@@ -159,6 +160,7 @@ class Shape:
         self.mended: Dict[int, int] = {}  # (the same of a mastyrial's healing each round)
         self._leaving: Dict[int, float] = {}  # changing back: each one's figure's animation, when it must be over (_settle)
         self._moving: Dict[int, float] = {}  # ... and changing into a beast
+        self._stood: Dict[int, Tuple[int, ...]] = {}  # ... and how it stood as it began (_stand)
         self._rounds: Dict[int, Optional[int]] = {}  # (the game's time, one a round, each of them last healed at: _mend)
         self._heads: Dict[int, bytes] = {}  # what the rows' buttons and words were last written as
         self._rows: Optional[Tuple[int, int]] = None  # (the helper's header, its rows)
@@ -413,6 +415,8 @@ class Shape:
         """The druid's own numbers into its row, the row marked live, and the beast's written."""
         written = self._written(gd, member, name)
         itemgate.hold(gd)  # (its item lists are taken off it)
+        thing = gd.guest.read(self._thing(gd, member), self.layout.thing_size)
+        self._stood[member] = (*thing[self.layout.slot + 2:][:1], *thing[FOOT:FOOT + 2], *thing[self.layout.slot + 3:][:2])
         row = rows + member * ROW
         lay = self.layout
         slot = gd.ds * 16 + lay.things + member * lay.thing_size + lay.slot
@@ -499,10 +503,22 @@ class Shape:
             self._leaving.pop(member, None)
             self.live.pop(member, None)
             self._undo(gd, hdr, rows, member)
+            if member in self._stood:
+                self._stand(gd, member, self._stood[member])
         else:
             self._moving.pop(member, None)
             form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[self.live[member]]
             self._show(gd, rows, member, form.picture, form.script, form.stances[shapeanim.FACES])
+            self._stand(gd, member, form.stood)
+
+    def _stand(self, gd, member: int, stood: Tuple[int, ...]) -> None:
+        """MEMBER's figure drawn as STOOD (its frame, foot point and size) until the game runs its script, which may be a
+        second later as the turn passes on: it was drawn with the animation's frame number."""
+        thing, (frame, x, y, wide, high) = self._thing(gd, member), stood
+        slot = thing + self.layout.slot
+        feet = struct.unpack("<hh", gd.guest.read(slot - 6, 4))
+        self._write(gd, thing + PLACE, struct.pack("<hhBB", feet[0] - x, feet[1] - y, x, y))
+        self._write(gd, slot + 2, bytes((frame, wide, high)))
 
     def _let_go(self, gd, thing: int) -> None:
         """The script THING has loaded let go of, as the game does."""
