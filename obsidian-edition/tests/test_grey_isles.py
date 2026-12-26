@@ -689,7 +689,7 @@ class CampaignTests(unittest.TestCase):
         for n in created:
             sheet = areasheet.read(dataitems.records(made["RDFF", n])[0], False)
             self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "thac0", "sides 1", "award")],
-                             ["Soldier Kank", 3, 13, 17, 8, 175])
+                             ["Soldier Kank", 6, 51, 15, 8, 650])
         self.assertEqual(len(set(created)), 5)
         ambush = {abs(r[-1]) for r in imports.ambush_rows}
         self.assertLessEqual(set(created), ambush)
