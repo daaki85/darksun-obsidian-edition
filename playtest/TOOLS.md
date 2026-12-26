@@ -55,6 +55,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `f10watch.py MEMBER SECONDS` | follows a party member's turn for F10 tests, printing each change with its time: whose turn (DS:4979h), the member's turn flags (37BD:01D5h, bit 0 "can walk"), movement points (+22Bh), swings (+181h) and attack... |
 | `festivalday.py sl\|rav KIND` | the running game's clock moved on, in memory, to 04:00 or so of the next first day of festival KIND (festivals.KINDS: 1 Highest Sun, 2 Dessalia, 3 Lowest Sun, 4 Assalia, 5 Zenalia), and the number the Loader should... |
 | `figcheck.py [LABEL]` | whether the party's figures are drawn on the map. |
+| `walkfilm.py` | film every walk and blow of a fight's foes in a fixed order, and set the films of several builds side by side. |
 | `figfilm.py` | film the foes of a test fight and prove, pixel by pixel, which of their pictures the game drew. |
 | `fightout.sh [MAX]` | finish a fight the game's own way, so its scripts see each kill: every foe to 1 HP (hp.py 1), then on each party turn Tab (the mod picks the nearest enemy) + Return (attacks). |
 | `figwatch.py SECONDS [EVERY] [TAG]` | passive watch for the party's figures (no writes). |
