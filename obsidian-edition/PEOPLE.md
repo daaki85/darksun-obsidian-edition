@@ -705,7 +705,8 @@ The letter goes to one person only:
 - *Izel* finishes it herself (**5,000 XP**). The slave pens are hers then, with Pehtucl and Kalkin in one cell. She
   gives the key to the captives' chains for nothing. Tell her that Kurzak didn't let anybody out, once he has told
   you so, and he has his keys back.
-- *Pehtucl* shouts at the count for it. He gives the key for nothing, or 1,000 ceramic back if the party has it.
+- *Pehtucl* shouts at the count for it. He gives the key for nothing, or **1,000 ceramic** if the party has it already
+  or a thief has let the captives out.
 
 Or leave him his secret. He pays **2,000 ceramic** if the party asks whether Pehtucl knows about the letter. Two of the
 four scrolls that messengers carry before the war are his own to Pehtucl. For either one he gives a gem or two and
@@ -720,4 +721,5 @@ lends the room next door, which has the only bed in Draj that the party can slee
 - *The queen*: the guards stay with Maxtlixoco, and only a party with a psionicist or a preserver can turn the bowl on him,
   unless she has already said how.
 - *The Obsidian Smith*: nobody can work the Golem's Heart.
-- *One of the captives*: the others in the same pen want nothing more from the party. In the pyramid they still run.
+- *One of the captives*: the others in the same pen want nothing more from the party, and nobody will hand them over. In
+  the pyramid they still run.
