@@ -515,6 +515,86 @@ class PolicyTests(unittest.TestCase):
         self.write(4)  # (late)
         self.assertEqual([self.f5()[0] for _ in range(3)], [5, 1, 2])
 
+    def under_way(self, kind=0):
+        """F5 pressed (or, KIND 1, an autosave due), and the game writing it."""
+        self.full()
+        self.tick()
+        if kind:
+            self.gd.area = 0x2A
+            for _ in range(8):
+                self.tick()
+        else:
+            self.press(0)
+            self.tick()
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+        self.answer(0)
+        self.tick(0.1, running=False)
+
+    def test_a_key_pressed_while_the_game_saves(self):
+        """It isn't lost (round nine): F9 comes after the save, and F5 after an autosave. F5 after F5 is the save being made."""
+        for kind, key, wanted in ((0, 1, q.REQ_LOAD), (1, 1, q.REQ_LOAD), (1, 0, q.REQ_SAVE), (0, 0, 0)):
+            with self.subTest(kind=kind, key=key):
+                self.tearDown()
+                self.setUp()
+                self.qs.layout = self.qs.layout._replace(hide_log=False)
+                self.under_way(kind)
+                self.press(key)
+                self.assertEqual(self.tick(0.1, running=False), [])
+                self.answer(q.DONE)
+                [line] = self.tick(0.1)
+                self.assertIn("Autosave" if kind else "Quick save", line)
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), wanted)
+                self.assertEqual(self.tick(0.1), [])
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), wanted)  # (once)
+
+    def test_a_key_pressed_as_a_game_is_loaded(self):
+        """For the seconds after a load, or once a companion joins: done when they are over. Not once a window has come between."""
+        self.full()
+        self.tick()
+        self.press(0)
+        for _ in range(3):
+            self.assertEqual((self.tick(loading=True), self.gd.hdr(q.TSR_SAVE_REQ)), ([], 0))
+        self.tick()
+        self.assertEqual(self.asked()[:2], (q.REQ_SAVE, "SAVQ01.SAV"))
+        self.answer(q.DONE)
+        self.tick()
+        for key, said in ((0, [q.BUSY]), (1, [])):
+            self.press(key)
+            self.tick(loading=True)
+            struct.pack_into("<H", self.gd.guest.m, DS * 16 + q.SCREEN_IS, q.WINDOW_UP)
+            self.assertEqual(self.tick(loading=True), said)
+            struct.pack_into("<H", self.gd.guest.m, DS * 16 + q.SCREEN_IS, q.ON_MAP)
+            self.assertEqual((self.tick(), self.gd.hdr(q.TSR_SAVE_REQ)), ([], 0))
+
+    def test_a_key_pressed_as_the_load_window_comes(self):
+        """F9 twice opens it once. F5 then makes no save, and says so."""
+        self.full()
+        self.tick()
+        self.press(1)
+        self.tick()
+        for key, said in ((1, []), (0, [q.BUSY])):
+            self.press(key)
+            self.assertEqual(self.tick(0.1), said)
+            self.assertEqual(self.qs._held, (False, False))
+
+    def test_a_save_that_is_away_as_the_order_is_noted(self):
+        """#1808's like: what keeps a folder in step with another may delete a file and write it anew. It keeps its place."""
+        self.full()
+        self.tick()
+        for _ in q.QUICK_SLOTS:
+            self.f5()
+        path, away = os.path.join(self.dir, "SAVQ03.SAV"), os.path.join(self.dir, "away")
+        real = q.QuickSave._note
+
+        def note(qs, slot):
+            os.rename(path, away)
+            real(qs, slot)
+            os.rename(away, path)
+        with mock.patch.object(q.QuickSave, "_note", note):
+            self.assertEqual(self.f5()[0], 1)
+        self.assertEqual([slot for slot, _ in q.read_order(self.dir)], [6, 7, 8, 9, 10, 2, 3, 4, 5, 1])
+        self.assertEqual([self.f5()[0] for _ in range(4)], [2, 3, 4, 5])
+
     def test_a_save_that_cannot_be_read_back(self):
         """Not told as saved on DSCLOG's word alone, nor taken for a failed one."""
         self.tick()

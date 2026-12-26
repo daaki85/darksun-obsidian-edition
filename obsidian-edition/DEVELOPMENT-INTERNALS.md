@@ -1097,7 +1097,7 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    in the note, made by hand on the QUICK page or on another computer, came after it and counts as newer; only among such saves does the
    date decide. An area test notes nothing, as its saves don't stay.
    The order changes only on proof. A note that can't be read, or is damaged, is no empty one: the Loader goes on with the order it last read or wrote,
-   and if it never read one, F5 fills a free slot or makes no save. A save that can't be read as the note is written keeps its place. The note goes
+   and if it never read one, F5 fills a free slot or makes no save. A save that can't be read as the note is written, or is away at that moment, keeps its place. The note goes
    along when saves are brought to a folder of their own (`brought`) and when the Loader makes one wider (`rewritten`), written before the saves.
    A quick save that failed isn't a whole save: F9 passes it by, the next F5 takes its slot first, and the player is told. It is known by
    its bytes and date, so a save made in that slot since is a good one. A slot that can't be written, or that the game

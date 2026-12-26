@@ -301,6 +301,10 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: Put a save in a slot waits until the file you pick is finished, or says that it is still being written (#1807). One in a synced
   folder could go in as part of one save and part of another.
 - **Fixed**: putting a save in a slot that is a link to a file in Earlier saves keeps a copy of what was there first (#1805).
+- **Fixed**: F5 or F9 pressed while the game was writing a save, or in the first three seconds after a load, did nothing and said nothing. In
+  Wake of the Ravager such an F5 switched the sound effects off. Both keys wait now and are done after it. With the Loader closed while you
+  play on, they are the game's own again in Shattered Lands too.
+- **Fixed**: a quick save whose file is away for a moment, as a synced folder writes it anew, no longer counts as the newest one.
 - **Fixed**: one quick save that fails after another no longer takes a good one each time, nor do saves that the game writes to another folder.
 - **Fixed**: an autosave that a window came before is made once the map is back. One due as you loaded a game is no longer made of that game.
 - **Fixed**: saves made in an area test, also one of another copy of the mod, are no longer copied to RecompLauncher's saves folder as
