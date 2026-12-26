@@ -179,8 +179,18 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: saves kept by an area test in 2.21.7 or older, which can't tell whose the folder's saves are now, are laid out
   by name for the player instead of being put back (#1727).
 - **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
-- **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
-  don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
+- **Changed**: no named copy is written over or deleted any more. When a slot is saved over, its old copy moves to
+  `Earlier saves` in the Named saves folder, with its date in its name, and what **Put a save in a slot** replaces goes
+  there too. The Loader used to replace the slot's copy, and lost a save where it was wrong about whose or how old one was:
+  a backup unpacked with today's date (#1749), another copy of the game (#1746, #1747), another mod folder's area
+  test (#1748), a second window (#1757), a save stopped half way (#1750).
+- **Fixed**: a save made in the moment the Loader waits to try a refused replacement again is no longer written over (#1745).
+- **Fixed**: a save that isn't whole yet is not copied to the saves' own folder (#1750), nor one beside a newer
+  one spelt in small letters (#1759). The party transfer's question copies nothing (#1753), and the transfer stops if the roster changed since.
+- **Fixed**: an area test whose list of saves is held open by another program ends all the same (#1754). A list with one figure
+  wrong is not used (#1755), and a disk that says it couldn't write a folder stops the test (#1761).
+- **Fixed**: an area test's saves don't replace the player's named copies. Putting a save in a slot, or a party in the
+  roster, waits for the lock too.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.

@@ -23,13 +23,15 @@ Layout, as seen in both games' saves, rosters and resource files:
   out the free list and the 28-byte header on our saves, 2026-12-17.)
 """
 
+import contextlib
+import errno
 import os
 import stat
 import struct
 import time
 from typing import Callable, Dict, List, Optional, Tuple
 
-from .files import temporary_beside
+from .files import find_file, temporary_beside
 
 Chunks = Dict[Tuple[str, int], bytes]
 
@@ -422,13 +424,15 @@ REPLACE_TRIES, REPLACE_WAIT = 5, 0.05
 COPY_MODE = 0o644  # (a copy of the game's files: as open() makes one with the usual umask)
 
 
-def replace_retried(tmp: str, dest: str) -> None:
+def replace_retried(tmp: str, dest: str, look: Callable[[], None] = lambda: None, put: Optional[Callable[[str, str], None]] = None) -> None:
     """TMP put in DEST's place, again after a moment (5 tries, 50 ms apart, as
     launch.save_settings) when Windows refuses it: a virus scan holding the last DSUNLOG.EXE for a
-    moment had the game start without the dice log."""
+    moment had the game start without the dice log. LOOK is called before every try, and stops it if it raises: a
+    game can save in the slot during the wait (#1745). PUT: what puts it there, os.replace unless given."""
     for attempt in range(REPLACE_TRIES):
+        look()
         try:
-            os.replace(tmp, dest)
+            (put or os.replace)(tmp, dest)
             return
         except PermissionError:
             if attempt == REPLACE_TRIES - 1:
@@ -436,33 +440,90 @@ def replace_retried(tmp: str, dest: str) -> None:
             time.sleep(REPLACE_WAIT)
 
 
-def _flush_folder(folder: str) -> None:
+# what a system answers that can't flush a folder (some shared ones), or doesn't let this account open it
+CANT_FLUSH = {errno.EINVAL, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS, errno.EBADF, errno.EISDIR, errno.EACCES, errno.EPERM}
+
+
+def flush_folder(folder: str) -> None:
     """FOLDER's own entries flushed to the disk, where the system can (not Windows): without it a power cut
-    may bring back the file a write has just replaced."""
+    may bring back the file a write has just replaced. OSError where the disk says it couldn't write them: what
+    was put there may be gone tomorrow, so nothing may be deleted on the strength of it (#1761)."""
     if os.name == "nt":
         return
     try:
         fd = os.open(folder, os.O_RDONLY)
-    except OSError:
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError as e:
+        if e.errno not in CANT_FLUSH:
+            raise
+
+
+def make_folder(folder: str) -> None:
+    """os.makedirs, each new folder on the disk before anything in it counts."""
+    if not os.path.isdir(folder):
+        above = os.path.dirname(os.path.abspath(folder))
+        make_folder(above)
+        os.makedirs(folder, exist_ok=True)
+        flush_folder(above)
+
+
+class Changed(OSError):
+    """A save isn't what the caller saw there: another program has it now, and it isn't touched."""
+
+
+def _put_new(tmp: str, dest: str) -> None:
+    """TMP renamed DEST in one step that never writes over anything there: FileExistsError then."""
+    if os.name == "nt":
+        os.rename(tmp, dest)
         return
     try:
-        os.fsync(fd)
-    except OSError:
-        pass  # (some shared folders can't; the file itself is in place)
-    finally:
-        os.close(fd)
+        os.link(tmp, dest)
+    except FileExistsError:
+        raise
+    except OSError:  # (a drive without hard links: the name is claimed with an empty file, and that one replaced)
+        with claimed(dest):
+            os.replace(tmp, dest)
+    else:
+        os.unlink(tmp)
+
+
+@contextlib.contextmanager
+def claimed(path: str):
+    """PATH made as an empty file, for its name to be this caller's alone (FileExistsError: it is another's), and
+    something put in its place. Taken away again if that failed."""
+    os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, COPY_MODE))
+    try:
+        yield
+    except BaseException:
+        with contextlib.suppress(OSError):
+            if not os.path.getsize(path):
+                os.remove(path)
+        raise
+
+
+def write_new(dest: str, data: bytes, look: Callable[[], None] = lambda: None, when: Optional[int] = None) -> None:
+    """write_atomic for a file that must not be there yet: FileExistsError, and nothing written, if it is, even one
+    that came a moment ago. Nothing can be lost by it, whoever else writes in the folder."""
+    _write(dest, data, look, when, _put_new)
 
 
 def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[[], None] = lambda: None,
                when: Optional[int] = None) -> None:
     """write_atomic for a save or roster of the player's: where DEST is a link (a slot kept in a synced folder),
-    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing), and has
-    seen to; anything else there by now is somebody's, and OSError. LOOK: the caller's own last look."""
+    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing, however
+    it is spelt), and has seen to; anything else there by now is somebody's, and Changed. LOOK: the caller's own last
+    look."""
+    to = os.path.realpath(dest) if os.path.islink(dest) else dest
+
     def last():
         look()
-        if _there(dest) != instead:
-            raise OSError(f"{dest} is being changed by another program")
-    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data, last, when)
+        if instead is None and not os.path.islink(dest) and find_file(os.path.dirname(dest) or ".", os.path.basename(dest)) \
+                or _there(dest) != instead:
+            raise Changed(f"{dest} is being changed by another program")
+    _write(to, data, last, when, _put_new if instead is None else os.replace)
 
 
 def _there(path: str) -> Optional[bytes]:
@@ -483,6 +544,10 @@ def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None
     permissions, but for the owner's, who can always read and write it. A link at DEST is replaced,
     never followed (a copy's could lead to the game's own file): a save's writers use write_save. LOOK is called
     last, the new file ready beside DEST, and stops the write if it raises. WHEN: the file's time, in nanoseconds."""
+    _write(dest, data, look, when, os.replace)
+
+
+def _write(dest: str, data: bytes, look: Callable[[], None], when: Optional[int], put: Callable[[str, str], None]) -> None:
     try:
         mode = os.stat(dest, follow_symlinks=False)
         mode = COPY_MODE if stat.S_ISLNK(mode.st_mode) else mode.st_mode & 0o777 | 0o600
@@ -497,9 +562,8 @@ def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None
         os.chmod(tmp, mode)
         if when is not None:
             os.utime(tmp, ns=(when, when))
-        look()
-        replace_retried(tmp, dest)
-        _flush_folder(os.path.dirname(dest) or ".")
+        replace_retried(tmp, dest, look, put)
+        flush_folder(os.path.dirname(dest) or ".")
     finally:
         if os.path.exists(tmp):
             try:

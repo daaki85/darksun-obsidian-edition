@@ -12,6 +12,7 @@ of the Ravager's character sheets bigger (ravager.widen_files), the unmodded gam
 import json
 import os
 import re
+import struct
 import time
 from typing import Dict, List, Optional, Tuple
 
@@ -54,22 +55,27 @@ def finished(path: str) -> Optional[Tuple[bytes, int]]:
 
 
 def _waited(path: str) -> Optional[Tuple[bytes, int]]:
-    """finished, given the moment it takes: a start's one look at a save just made. None if it is still changing."""
+    """finished, given the moment it takes: a start's one look at a save just made. None if it is still changing, or
+    isn't whole: its writer was stopped or waits (#1750), for the game's files have their index last. A copy of it
+    would hide the whole one for good, so it is left for a later start."""
+    from .gff import GffError, read_gff
     end = time.monotonic() + SETTLED + 1
     while (read := finished(path)) is None and time.monotonic() < end:
         time.sleep(0.05)
-    return read
+    try:
+        return read and read_gff(read[0]) and read
+    except (GffError, struct.error):
+        return None
 
 
 def _bring(to: str, data: bytes, when: int) -> bool:
-    """DATA written as the save TO, unless there is one by now (a game was started meanwhile): then that one stays."""
-    from .gff import write_save
+    """DATA written as the save TO, unless there is one by now (a game was started meanwhile), however it is spelt
+    (#1759): then that one stays."""
+    from .gff import Changed, write_save
     try:
         write_save(to, data, None, when=when)
-    except OSError:
-        if os.path.lexists(to):
-            return False
-        raise
+    except (Changed, FileExistsError):
+        return False
     return True
 
 
@@ -101,6 +107,13 @@ def gone(path: str, own: str) -> bool:
     return (size, when) == (found.st_size, int(found.st_mtime))
 
 
+def roster(game_dir: str) -> str:
+    """The roster the next start of the game in GAME_DIR would have, for a reader: nothing is copied for it (bring),
+    as another Loader may be playing with those saves (#1753)."""
+    own = folder(game_dir)
+    return own and find_file(own, CHARACTERS) or find_file(game_dir, CHARACTERS) or os.path.join(game_dir, CHARACTERS)
+
+
 def bring(game_dir: str) -> str:
     """Where the saves of the game in GAME_DIR are, with the game folder's saves and rosters copied there
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
@@ -116,7 +129,7 @@ def bring(game_dir: str) -> str:
         if name.lower() not in there and not gone(path, own):
             read = _waited(path)  # (another Loader's game may be saving there)
             if read is None:
-                continue  # (the next start's)
+                continue  # (a later start's)
             _bring(os.path.join(own, name.upper()), *read)  # (its date too: the oldest quick save is written over)
     return own
 

@@ -2079,6 +2079,8 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
         if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
             raise LaunchError(f"{' '.join(RECOVERED)} No area test starts until they are back. To go on without them, "
                               f"move {areatest.KEPT} to another place.")
+        if areatest.all_back():
+            raise LaunchError(" ".join(RECOVERED))
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
         folderlock.release()
