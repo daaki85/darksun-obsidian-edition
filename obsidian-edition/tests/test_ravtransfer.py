@@ -7,6 +7,7 @@ playtest/logs/2026-11-22-ravager-transfer-format.md)."""
 
 import json
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -14,7 +15,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from gamefolder import link  # noqa: E402
 from dsloader import dataitems, folderlock, gff, ravtransfer as rt  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
@@ -796,7 +799,7 @@ class SequelTests(unittest.TestCase):
                     tempfile.TemporaryDirectory() as dos:
                 for name in os.listdir(WOTR):
                     if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
-                        os.symlink(os.path.join(WOTR, name), os.path.join(folder, name))
+                        link(os.path.join(WOTR, name), os.path.join(folder, name))
                 with open(os.path.join(folder, rt.ROSTER), "wb") as f:
                     f.write(_gff({("CHAR", 40): b"other"}))
                 path = os.path.join(folder, "PARTY.SAV")
@@ -932,16 +935,10 @@ class LowerCaseFilesTests(unittest.TestCase):
         os.mkdir(dest)
         for name in os.listdir(source):
             path = os.path.join(source, name)
-            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's: no Loader goes through a link)
+            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's)
                 continue
-            if name.upper() not in copied:
-                try:
-                    os.symlink(path, os.path.join(dest, name.lower()))
-                    continue
-                except OSError:  # (Windows without the right to make links: copied)
-                    pass
-            with open(path, "rb") as f, open(os.path.join(dest, name.lower()), "wb") as out:
-                out.write(f.read())
+            to = os.path.join(dest, name.lower())
+            shutil.copyfile(path, to) if name.upper() in copied else link(path, to)
 
     def test_transfer(self):
         import random

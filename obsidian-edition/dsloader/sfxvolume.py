@@ -160,7 +160,9 @@ def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_to
     bytes together. With it (Shattered Lands': sl_level gives it) the music volume is a bar of the
     player's: it and its bar's top are held to MUSIC_TOP (music_mended) and otherwise left, and the
     level is the sound effect volume alone, WANTED's written where the roster has that of one of
-    REPLACES, whatever its music volume. A roster that can't be read or written is left as it is."""
+    REPLACES, whatever its music volume. A roster that can't be read or written, or that another program is writing, is
+    left as it is. (No copy of it is kept: nothing in it goes but those bytes.)"""
+    from . import ownsaves
     replaces = tuple(replaces)
     changed = []
     for path in rosters(game_dir):
@@ -172,7 +174,7 @@ def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_to
             else:
                 new = music_mended(data, music_top) or data
                 new = with_effects(new, wanted[1], (pair[1] for pair in replaces)) or new
-            if new != data:
+            if new != data and (ownsaves.waited(path) or (None,))[0] == data:
                 gff.write_save(path, new, data)
                 changed.append(path)
         except (OSError, gff.GffError):

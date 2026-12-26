@@ -442,7 +442,7 @@ class SlotsWritten(Copies):
         game, copy = self.game(), self.root / "Restore.SAV"
         self.put(game, save("Original"))
         copy.write_bytes(save("Restore"))
-        real, tries = os.replace, []
+        real, tries = gff._swap, []
 
         def held(tmp, dest):
             if dest == str(game / "SAVE01.SAV"):
@@ -450,7 +450,7 @@ class SlotsWritten(Copies):
                 if len(tries) == 1:
                     raise PermissionError(13, "held")
             return real(tmp, dest)
-        with mock.patch.object(os, "replace", held), \
+        with mock.patch.object(gff, "_swap", held), \
                 mock.patch("time.sleep", side_effect=lambda _: tries and self.put(game, save("Just saved"), 2000)), \
                 self.assertRaisesRegex(OSError, "being changed by another program"):
             namedsaves.restore(str(copy), str(game), 1, 1, self.named)
@@ -465,7 +465,7 @@ class SlotsWritten(Copies):
         game, copy = self.game(), self.root / "Restore.SAV"
         self.put(game, save("Original"))
         copy.write_bytes(save("Restore"))
-        held, real, refused = open(game / "SAVE01.SAV", "rb"), os.replace, []
+        held, real, refused = open(game / "SAVE01.SAV", "rb"), gff._swap, []
         self.addCleanup(held.close)
 
         def replace(tmp, dest):
@@ -479,7 +479,7 @@ class SlotsWritten(Copies):
             if refused:
                 held.close()
                 self.put(game, save("Just saved"), 2000)
-        with mock.patch.object(os, "replace", replace), mock.patch("time.sleep", wait), \
+        with mock.patch.object(gff, "_swap", replace), mock.patch("time.sleep", wait), \
                 self.assertRaisesRegex(OSError, "being changed by another program"):
             namedsaves.restore(str(copy), str(game), 1, 1, self.named)
         self.assertEqual(refused, [str(game / "SAVE01.SAV")])
@@ -737,7 +737,9 @@ class Brought(Copies):
             self.assertGreater(at, 8)
 
     def test_a_save_that_a_game_has_just_begun_to_write(self):
-        """It is empty for a moment, and stays the game's: begun before the bringing, or before its last look."""
+        """It is empty for a moment, and stays the game's: begun before the bringing, or before its last look. Whatever its
+        date says: the drive's clock may be behind."""
+        self.patch(ownsaves, "LEFT_EMPTY", 0.4)
         for late in (False, True):
             game = self.game(f"late {late}")
             shutil.rmtree(self.root / "data", ignore_errors=True)
@@ -752,11 +754,14 @@ class Brought(Copies):
                     writing.append(open(slot, "wb", buffering=0))
             if not late:
                 begin()
+                os.utime(slot, (1000, 1000))
+                threading.Timer(0.1, lambda: writing[0].write(save("The game's own"))).start()
             with mock.patch.object(gff, "replace_retried", lambda *args, real=gff.replace_retried: (begin(), real(*args))) \
                     if late else contextlib.nullcontext():
                 ownsaves.bring(str(game))
             self.assertTrue(writing)
-            writing[0].write(save("The game's own"))
+            if late:
+                writing[0].write(save("The game's own"))
             writing[0].close()
             self.assertEqual(slot.read_bytes(), save("The game's own"), late)
 
@@ -867,13 +872,14 @@ class Brought(Copies):
         (game / "cloud_saves").mkdir()
         self.put(game, save("old"))
         self.put(game / "cloud_saves", save("old"), name="SAVE02.SAV")
-        real = ownsaves._waited
+        real = ownsaves.settled
 
-        def meanwhile(path):
-            read = real(path)
-            self.put(self.own(game), save("new"), 2000, os.path.basename(path).lower())
+        def meanwhile(paths):
+            read = real(paths)
+            for path in read:
+                self.put(self.own(game), save("new"), 2000, os.path.basename(path).lower())
             return read
-        with mock.patch.object(ownsaves, "_waited", meanwhile):
+        with mock.patch.object(ownsaves, "settled", meanwhile):
             ownsaves.bring(str(game))
             self.assertEqual(ownsaves.bring_cloud(str(game), str(self.own(game))), [])
         self.assertEqual(sorted(os.listdir(self.own(game))), ["save01.sav", "save02.sav"])
@@ -1272,17 +1278,18 @@ class AreaTests(Copies):
 
     def test_the_saves_made_in_two_tests_are_both_there(self):
         """One of the same name that came at the last moment, too."""
-        aside, real = areatest.KEPT / areatest.FROM_TEST, areatest._bytes
+        aside, real = areatest.KEPT / areatest.FROM_TEST, ownsaves.copy_of
 
-        def late(path):
+        def late(path, data):
+            path = Path(path)
             if path.parent == aside and not path.exists() and not late.done:
                 late.done = True
                 path.write_bytes(b"another test's")
-                return None
-            return real(path)
+                return False
+            return real(str(path), data)
         late.done = False
         test = self.begun()
-        with mock.patch.object(areatest, "_bytes", late):
+        with mock.patch.object(ownsaves, "copy_of", late):
             self.assertIsNone(test.restore_saves())
         self.assertTrue(late.done)
         self.assertIn(b"another test's", [p.read_bytes() for p in aside.iterdir()])

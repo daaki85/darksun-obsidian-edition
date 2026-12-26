@@ -28,6 +28,7 @@ COPIES table), so the game folder is never written to."""
 
 import itertools
 import os
+import stat
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
@@ -3218,11 +3219,12 @@ def resized_chunks(chunks: gff.Chunks, size: int) -> gff.Chunks:
 def sheet_files(game_dir: str) -> List[str]:
     """The files of GAME_DIR that may hold sheets (SHEET_FILES, the saves SAVEnn.SAV, SAVB, SAVC and SAVDnn.SAV,
     and the quick saves SAVQnn.SAV, nn 01 to 10, any case), only files: a copy the player named
-    otherwise (SAVE01-backup.SAV) or a folder is left alone. OSError for a folder that is there and can't be listed."""
+    otherwise (SAVE01-backup.SAV) or a folder is left alone. OSError for a folder that is there and can't be listed, or
+    a file there that can't be looked at."""
     names = sorted(look.names(game_dir) or ())
     wanted = {n.upper() for n in SHEET_FILES} | {f"{p}{i:02d}.SAV" for p in SAVE_PREFIXES for i in range(1, 11)}
-    return [os.path.join(game_dir, n) for n in names
-            if n.upper() in wanted and os.path.isfile(os.path.join(game_dir, n))]
+    paths = [os.path.join(game_dir, n) for n in names if n.upper() in wanted]
+    return [path for path in paths if (there := look.found(path)) is not None and stat.S_ISREG(there.st_mode)]
 
 
 def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
@@ -3230,19 +3232,28 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     game's), each copied first as it was (its name + BACKUP's suffix, an older copy replaced). The
     copy is written whole or not at all (gff.write_atomic) before the file is touched: a full disk
     leaves both the file and an older copy as they were. A file changed keeps its date: the quick saves are
-    loaded and written over by age. The names of the files changed."""
-    from . import icons
-    done = []
+    loaded and written over by age. One that another program is still writing is an OSError, and none is changed (the
+    Loader's copy of the game can't use it as it is). The names of the files changed."""
+    from . import icons, ownsaves
+
+    def resized(data: bytes) -> gff.Chunks:
+        try:
+            return resized_chunks(gff.read_gff(data), size)
+        except (gff.GffError, struct.error, ValueError):
+            return {}  # (not a GFF file the game wrote: left alone)
+    done, needed = [], []
     for path in sheet_files(game_dir):
         with open(path, "rb") as f:
-            data = f.read()
-        try:
-            new = resized_chunks(gff.read_gff(data), size)
-        except (gff.GffError, struct.error, ValueError):
-            continue  # (not a GFF file the game wrote: left alone)
+            if resized(f.read()):
+                needed.append(path)
+    settled = ownsaves.settled(needed)
+    for path in needed:
+        if path not in settled:
+            raise gff.Changed(f"{path} is being changed by another program. Close that program, and start again")
+    for path, (data, stamp) in settled.items():
+        new = resized(data)
         if not new:
             continue
-        stamp = os.stat(path).st_mtime_ns
         gff.write_atomic(path + BACKUP[size], data)
         gff.write_save(path, icons.with_chunks(data, new), data, when=stamp)
         done.append(os.path.basename(path))

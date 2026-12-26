@@ -1611,6 +1611,13 @@ PATCHES = (
     # targeting (DSCLOG's TARGETING): the start, "push bp / mov bp,sp / sub sp,10h", of the routine
     # that finds the thing under the pointer
     Patch("hit", 0x25B52, bytes.fromhex("558bec83ec10"), _interrupt(VEC_HIT, 6)),
+    # the game's bug: a figure taken off the map in mid-stride has its walk played to its end first, by its
+    # animation's slot (its record's +15h). As the party leaves an area that word already holds the animation's
+    # number for the save, below 0, and the loop reads its steps from some other place in memory: the game's own
+    # numbers all find an end there, but one of idle.SCRIPTS' may find none, and the game stood still at PLEASE
+    # WAIT. "cmp word es:[bx+15h],0FFh / je" (no animation) is now "jae": a number below 0 passes the walk by
+    # too. (Wake of the Ravager has a test of its own for it, "cmp ...,0 / jle" at 279FAh.)
+    Patch("leave_in_stride", 0x23FCF, bytes.fromhex("26817f15ff007471"), bytes.fromhex("26817f15ff007371")),
     # the end of the routine filling an item's box: a cloak's or boots' bonus to hiding, moving silently
     Patch("item_box", 0x8C1A1, bytes.fromhex("6a00"), _interrupt(VEC_ITEM_BOX, 2)),
     # the routine drawing the item box's INFO (USEABLE BY: and the members allowed), its heading's

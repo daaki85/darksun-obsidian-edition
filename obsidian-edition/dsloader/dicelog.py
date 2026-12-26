@@ -813,6 +813,7 @@ class DiceLog:
         self._effect_deadlines: Dict[Tuple[game.Effect, int, int], int] = {}
         self._party: Optional[bytes] = None
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
+        self._journal_told = ""  # (what was said of a Journal that can't be written)
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
@@ -2218,12 +2219,17 @@ class DiceLog:
             self._float(leader if leader is not None and leader < game.PARTY_SIZE else 0, word, labels.SPELL_INK, now)
         return out
 
-    def _journal_sync(self) -> None:
+    def _journal_sync(self) -> List[str]:
         """The journal's look at the id the game's numbers hold (journal.Journal.sync): a game
-        loaded shows its own journal. Not while a game is loading (_after_rolls)."""
-        if self.journal is not None:
-            self.journal.sync(lambda: journal.read_head(self.game), lambda head: journal.write_head(self.game, head),
-                              self.game.game_time())
+        loaded shows its own journal. Not while a game is loading (_after_rolls). A line once the file refuses
+        what is new (a full disk): an evening's Journal went without a word."""
+        if self.journal is None:
+            return []
+        self.journal.sync(lambda: journal.read_head(self.game), lambda head: journal.write_head(self.game, head),
+                          self.game.game_time())
+        trouble, told = self.journal.trouble(), self._journal_told
+        self._journal_told = trouble
+        return [trouble] if trouble and not told else []
 
     def _quest_look(self) -> None:
         """The game's flags and numbers read for the Journal tab's quests (quests.py), with the
@@ -6126,7 +6132,7 @@ DiceLog.PASS = (
     PassStep("ride", lambda log, now, loading: log._ride_pass(), AFTER_CHECK, says=False),  # (camp.py)
     PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("forge", lambda log, now, loading: log._forge_pass(), LOADED, says=False),  # (Elliam's work: leftovers.py)
-    PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
+    PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED),
     PassStep("trip", lambda log, now, loading: log._trip_pass(loading, now), AFTER_CHECK),  # (travel.py)
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")

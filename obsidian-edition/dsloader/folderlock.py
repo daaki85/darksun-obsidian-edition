@@ -19,11 +19,13 @@ is asked as the start begins (hold) and once more just before the program runs (
 
 import contextlib
 import errno
+import functools
 import json
 import os
 import stat
 import subprocess
 import sys
+import threading
 import time
 from typing import Callable, Dict, Iterable, List, Optional
 
@@ -34,7 +36,18 @@ NAME = "obsidian-edition.lock"
 # {the lock file's path: {"fd", "what", "game": what note() was told, or None, "unsure": may_run's mark is on it}}
 _HELD: Dict[str, dict] = {}
 PLAYED: Dict[str, List[str]] = {}  # {the game's folder of the start that holds them: the folders of its saves}
+# one change of the held locks at a time: launch.locks_kept looks at them from a thread of its own
+BUSY = threading.RLock()
 ROUNDS = 5  # (times the places are asked anew while locks are taken, where they keep changing)
+
+
+def alone(do: Callable) -> Callable:
+    """DO with the held locks to itself (BUSY)."""
+    @functools.wraps(do)
+    def call(*args, **kw):
+        with BUSY:
+            return do(*args, **kw)
+    return call
 
 
 def path_for(game_dir: str) -> str:
@@ -246,8 +259,8 @@ def _write(held: dict, holder: bool = True) -> None:
         "folder": launch.HERE, "game": held["game"]}), bool(held["game"]))
 
 
-def _busy(path: str) -> Exception:
-    """The refusal when another Loader holds PATH."""
+def _busy(path: str, locked: bool = True) -> Exception:
+    """The refusal when another Loader holds PATH (LOCKED: the system says so, not only its words)."""
     from . import launch
     said = _read(path)
     loader = said.get("loader") if isinstance(said.get("loader"), dict) else {}
@@ -255,7 +268,8 @@ def _busy(path: str) -> Exception:
     where = f" of the Obsidian Edition folder {said['folder']}" if said.get("folder") else ""
     return launch.GameBusy(
         f"The game in {os.path.dirname(path)} is already started or followed by {who}{where}. Two at once would "
-        "write over each other's saves: close that Loader and its game first.")
+        "write over each other's saves: close that Loader and its game first."
+        + ("" if locked else launch.doubt_line(path, str(loader.get("began") or ""))))
 
 
 def _running(path: str, game: dict) -> Exception:
@@ -263,7 +277,7 @@ def _running(path: str, game: dict) -> Exception:
     return launch.GameBusy(
         f"The game in {os.path.dirname(path)}, started by another Obsidian Edition folder's Loader that has closed "
         f"since, is still running (process {game['pid']}). Close that game first: two at once would write over each "
-        "other's saves." + (launch.elsewhere_line(path) if elsewhere(str(game.get("began") or "")) else ""))
+        "other's saves." + launch.doubt_line(path, str(game.get("began") or "")))
 
 
 def _others(text: str, locked: bool) -> bool:
@@ -274,19 +288,36 @@ def _others(text: str, locked: bool) -> bool:
     return _runs(loader) and not (locked and (not loader.get("began") or elsewhere(loader["began"])))
 
 
-def _take(path: str, what: str) -> Optional[dict]:
+def _others_there(held: dict, path: str, words: str) -> Optional[Exception]:
+    """The refusal where WORDS, what the file of HELD at PATH says, name another Loader that runs, or another game than
+    this one's."""
+    game = _said(words).get("game")
+    if _others(words, False):
+        return _busy(path, False)
+    return _running(path, game) if _runs(game) and game["pid"] != (held["game"] or {}).get("pid") else None
+
+
+def _take(path: str, what: str, game: Optional[dict] = None) -> Optional[dict]:
     """PATH held by this process as WHAT, with the game its file says still runs, or None where there can be no
-    lock. Raises GameBusy if another process holds it, or the file can't be the lock or be written."""
+    lock. Raises GameBusy if another process holds it, or the file can't be the lock or be written. GAME: this
+    Loader's own that writes there already. Then GameBusy where the file names another that runs, and one that can't
+    be written is held all the same: keep writes it as soon as it can."""
     from . import launch
-    fd = launch.take_lock(path, lambda: _busy(path), _others, _ours)
+    fd = launch.take_lock(path, lambda locked: _busy(path, locked), _others, _ours)
     if fd is None:
         return None
-    game = _said(launch.lock_text(fd, path)).get("game")
-    _HELD[path] = {"fd": fd, "what": what, "game": game if _runs(game) else None, "unsure": False}
+    theirs = _said(launch.lock_text(fd, path)).get("game")
+    theirs = theirs if _runs(theirs) else None
+    if game and theirs and theirs["pid"] != game["pid"]:
+        launch.close_lock(fd)
+        raise _running(path, theirs)
+    _HELD[path] = {"fd": fd, "what": what, "game": game or theirs, "unsure": False, "said": None}
     try:
         _write(_HELD[path])
         first = launch.still_first(fd, _HELD[path]["said"])
     except OSError as e:
+        if game:
+            return _HELD[path]
         _drop(path)
         raise launch.GameBusy(launch.unwritten_lock_line(path, e)) from None
     if not first:
@@ -304,6 +335,9 @@ def _let_go(held: dict) -> None:
     """HELD's file let go. Its words stay while the game runs, or may; they name no holder then (and the game, where it
     couldn't be written down before: the disk may have room now)."""
     from . import launch
+    if launch.anothers(held, _ours):
+        launch.close_lock(held["fd"])
+        return
     runs = _runs(held["game"])
     if runs:
         with contextlib.suppress(OSError):
@@ -317,42 +351,28 @@ def _have(path: str) -> bool:
     return path in _HELD and launch.still_there(_HELD[path]["fd"], path)
 
 
-def _get(path: str, what: str) -> Optional[dict]:
+def _get(path: str, what: str, game: Optional[dict] = None) -> Optional[dict]:
     """PATH held, if it isn't yet (_take). Where its folder or the file was replaced since, the lock on what was there is
     let go and the new one's taken, with the game of this Loader's that still runs: it writes there now. While it runs the
-    old one is let go last, and stays held where the new one can't be had: keep then tries again."""
+    old one is let go last, and stays held where the new one can't be had: keep then tries again. GAME: as _take's."""
     from . import launch
     if _have(path):
         return _HELD[path]
     old = _HELD.pop(path, None)
-    if old and not _runs(old["game"]):
+    if old and _runs(old["game"]):
+        game = old["game"]
+    elif old:
         _let_go(old)
         old = None
     held = None
     try:
-        held = _take(path, what)
-        if held and old:
-            _give(path, old["game"])
-    except BaseException:
-        held = None
-        raise
+        held = _take(path, what, game)
     finally:
         if old and held:
             _let_go(old)
         elif old:
             _HELD[path] = old
     return held
-
-
-def _give(path: str, game: dict) -> None:
-    """PATH, just taken, says that this Loader's GAME runs there. GameBusy, and let go, where another's does already."""
-    from . import launch
-    held = _HELD[path]
-    if held["game"] and held["game"]["pid"] != game["pid"]:
-        _drop(path)
-        raise _running(path, held["game"])
-    held["game"] = game
-    launch.record(path, lambda: _write(held))
 
 
 def _virtual(folder: str) -> Optional[str]:
@@ -390,6 +410,7 @@ def _get_all(folders: List[str], what: str) -> None:
     raise launch.GameBusy(launch.moved_line(wanted[0]))
 
 
+@alone
 def hold(game_dir: str, what: str, game_folder_too: bool = False) -> None:
     """The locks of the game in GAME_DIR's saves taken for WHAT, before a start: the folder of their own, or the
     game's, or both (GAME_FOLDER_TOO). GameBusy if another Loader has one, or the game one started still runs. Then each
@@ -412,6 +433,7 @@ def hold(game_dir: str, what: str, game_folder_too: bool = False) -> None:
     _part_saves(folders)
 
 
+@alone
 def ready(game_dir: str, game_folder_too: bool) -> None:
     """Just before the program runs on GAME_DIR's saves (GAME_FOLDER_TOO, by the engine it runs in): the game's files took
     seconds or more to make, and a folder may have been moved, a slot made a link, a lock let go. LaunchError unless
@@ -444,11 +466,12 @@ def _part_saves(folders: Iterable[str]) -> None:
     is left: nor can the game."""
     folders = list(folders)
     for _ in range(ROUNDS):  # (one may have got its second name while another was waited for)
-        if not any([_part_once(folder) for folder in folders]):
+        parted = [folder for folder in folders if _part_once(folder)]
+        if not parted:
             return
     from . import launch
     raise launch.LaunchError(
-        f"Another program keeps joining the saves in {folders[-1]} with other files (hard links), so the game would write "
+        f"Another program keeps joining the saves in {parted[0]} with other files (hard links), so the game would write "
         "over both. Close that program, then start the game again.")
 
 
@@ -500,17 +523,19 @@ def _part(path: str) -> None:
             os.setxattr(path, name, value)
 
 
+@alone
 def may_run() -> None:
     """The held files marked: the game's program runs next (launch._may_run). LaunchError where one can't be."""
     from . import launch
     for path, held in _HELD.items():
-        held["unsure"] = True
+        held["unsure"], held["said"] = True, None
         try:
             launch.unsure_lock(held["fd"])
         except OSError as e:
             raise launch.LaunchError(launch.unwritten_lock_line(path, e)) from None
 
 
+@alone
 def not_run() -> None:
     """may_run's marks taken off again: nothing was started."""
     for held in _HELD.values():
@@ -520,6 +545,7 @@ def not_run() -> None:
                 _write(held)
 
 
+@alone
 def note(pid: int, program: str) -> None:
     """The game just started, kept in the held lock's file: another folder's Loader leaves it alone even once this
     one has closed. Where it can't be written may_run's mark stays, which does the same, and the player is told. Never
@@ -533,6 +559,7 @@ def note(pid: int, program: str) -> None:
         launch.record(path, lambda: _write(held))
 
 
+@alone
 def keep() -> List[str]:
     """While this Loader's game runs: the lock of a folder that was replaced, or a file taken away (a program that syncs
     or tidies up), taken anew, and that of a folder a slot was led to since. What to tell the player of each that couldn't
@@ -548,12 +575,13 @@ def keep() -> List[str]:
         old = _HELD.get(path)
         try:
             # (a folder away for now, a drive or a network, is looked at again; so is a file that can't be: it may be ours yet)
-            if old and launch.still_there(old["fd"], path, doubt=True) or not look.is_folder(os.path.dirname(path)):
+            there = old and launch.still_there(old["fd"], path, doubt=True)
+            if not there and not look.is_folder(os.path.dirname(path)):
                 continue
-            held = _get(path, what)
-            if held and game and not old:
-                _give(path, game)
-            elif not held and (old or _led_writable(played, os.path.dirname(path))):
+            held = old if there else _get(path, what, game)
+            if held:
+                lost += launch.still_said(path, held, _write, _ours, _others_there, _runs(held["game"]))
+            elif old or _led_writable(played, os.path.dirname(path)):
                 lost.append(launch.lost_line(path))
         except launch.LaunchError as e:
             if not (old and launch.still_there(old["fd"], path)):  # (else only the look had failed)
@@ -563,9 +591,11 @@ def keep() -> List[str]:
     return lost
 
 
+@alone
 def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
     """Before a Loader follows the running game PID, which one from another folder may have started in one of
-    GAME_DIRS: that game's locks taken over if its Loader has closed, GameBusy if it still follows the game."""
+    GAME_DIRS: that game's locks taken over if its Loader has closed, GameBusy if it still follows the game. Its folders are
+    looked after from then on, as those of a game this Loader started (keep)."""
     folders = [folder for folder in game_dirs if folder]
     own = [path for path in map(path_for, folders) if path in _HELD]
     if own:  # (this Loader's own game)
@@ -573,8 +603,8 @@ def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
             _get(path, what)
         return
     for folder in folders:
-        theirs = False
-        for path in places(_played(folder, True)):
+        theirs, played = False, _played(folder, True)
+        for path in places(played):
             try:
                 if look.itself(path) is None:
                     continue
@@ -592,6 +622,7 @@ def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
                 else:
                     _drop(path)
         if theirs:
+            PLAYED[folder] = played
             return
 
 
@@ -602,7 +633,9 @@ def held(folders: Iterable[str], what: str, own_game: bool = False):
     change), PermissionError where none can be had. Those this process holds already stay held. (Never path_for's:
     where this start's saves go says nothing of who is playing from FOLDERS now, #1694.)"""
     from . import launch
-    folders, before, mine = list(folders), set(_HELD), []
+    folders, mine = list(folders), []
+    BUSY.acquire()
+    before = set(_HELD)
     try:
         for _ in range(ROUNDS):
             wanted = [path for path in places(folders, unlisted=own_game) if path not in mine]
@@ -621,6 +654,7 @@ def held(folders: Iterable[str], what: str, own_game: bool = False):
         for path in mine:
             if path in _HELD and path not in before:  # (else let go already, or this start's)
                 _drop(path)
+        BUSY.release()
 
 
 @contextlib.contextmanager
@@ -635,6 +669,7 @@ def asked(folder: str, what: str):
         raise OSError(str(e)) from None
 
 
+@alone
 def release(but: Iterable[str] = (), idle: bool = False) -> None:
     """The locks let go, BUT those paths' (IDLE: and those whose game runs)."""
     if not idle:

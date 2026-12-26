@@ -1156,6 +1156,7 @@ class Window(unittest.TestCase):
             self.assertEqual(list(Path(tmp).glob("*.json")), [keeper.file])
             self.assertEqual(areaeditrecovery.left("sl"), [])  # (not offered to another editor)
             keeper.forget()
+            keeper.done()  # (and the lock file that says this editor runs)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_an_editor_cut_off_leaves_its_map(self):

@@ -228,13 +228,14 @@ def cmd_checks(args) -> None:
 
 
 def cmd_dicelog(args) -> None:
-    from .launch import GameBusy, hold_game, release_game
+    from .launch import GameBusy, hold_game, locks_kept, release_game
     try:  # (one Loader at a time follows the game: two would both make its changes)
         hold_game("the dicelog command")
     except GameBusy as e:
         raise CliError(str(e)) from None
     try:
-        _follow(args)
+        with locks_kept(lambda line: print(line, flush=True)):
+            _follow(args)
     finally:
         release_game()
 
@@ -303,9 +304,6 @@ def _follow_once(args) -> None:
         try:
             attach()
             while True:
-                lost = launch.keep_locks()
-                if lost:
-                    print(lost, flush=True)
                 if not log.still_patched():
                     print("The game restarted; attaching again.", flush=True)
                     log.detach()
@@ -426,6 +424,20 @@ def cmd_launch(args) -> None:
     run(Layout.load(args.layout), lambda: connect(args), game_dir=game_dir, connect_pid=lambda pid: connect(args, pid))
 
 
+def _box(title: str, text: str) -> None:
+    """A message box in a process of its own, over the game: nothing here waits for its click."""
+    import subprocess
+    show = ("import sys, tkinter\nfrom tkinter import messagebox\nroot = tkinter.Tk()\nroot.withdraw()\n"
+            "root.attributes('-topmost', True)\nmessagebox.showwarning(*sys.argv[1:], parent=root)")
+    how = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    print(text, flush=True)
+    try:
+        subprocess.Popen([sys.executable, "-c", show, title, text], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, **how)
+    except OSError:
+        pass
+
+
 def cmd_play(args) -> Optional[int]:
     """Start the game with DSCLOG and the in-game additions, with no window of our own:
     the dice log runs in the background (for each turn's rolls and the spell slots) until
@@ -460,6 +472,7 @@ def cmd_play(args) -> Optional[int]:
             print(text)
 
     title = "Shattered Lands (no Loader window)"
+    keeping = ExitStack()  # (locks_kept, from the start to the game's end)
     try:
         ravager_dir = _ravager_dir(args)
         if ravager_dir:
@@ -475,6 +488,7 @@ def cmd_play(args) -> Optional[int]:
         test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title, **({"go_on": lambda: _saves_kept(test, game_dir)} if test else {}))
+        keeping.enter_context(launch.locks_kept(lambda line: (note(line), _box(title, line))))
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
@@ -514,9 +528,6 @@ def cmd_play(args) -> Optional[int]:
         from . import freeze
         watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report written by itself)
         while dosbox.poll() is None:
-            lost = launch.keep_locks()
-            if lost:
-                note(lost)
             try:  # (its own try: a problem here never holds up the dice log)
                 why = watch.look(guest.read, time.monotonic())
                 if why:
@@ -573,6 +584,7 @@ def cmd_play(args) -> Optional[int]:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
+        keeping.close()
         left = test and test.restore_saves()  # (before any message box, which waits for a click)
         if left:
             tell(left)
@@ -616,6 +628,7 @@ def cmd_play(args) -> Optional[int]:
         note(traceback.format_exc())
         return 1
     finally:
+        keeping.close()
         left = areatest.CURRENT and areatest.CURRENT.restore_saves()
         if left:
             note(left)  # (the Loader's window and the next start say it too)

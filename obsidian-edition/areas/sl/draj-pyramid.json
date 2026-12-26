@@ -3619,7 +3619,10 @@
         {
           "text": "The sick are waking up! I can hear them shouting under the floor. That was you, wasn't it?",
           "if": "Basin done",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who are the people you told us about?", "next": "woke", "unless": "Passage shown"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "The trapdoor is under the straw, in the broken cage. Go quickly, and shut it after you.",
@@ -3674,6 +3677,15 @@
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "woke",
+          "text": "The Veiled Alliance. They hide down there. I've been bringing them food, but they were too sick to eat.",
+          "answers": [
+            {"text": "  Take us to them.", "next": "show", "unless": "Passage shown"},
+            {"text": "  Why do you help the Alliance?", "next": "why"},
             {"text": "Goodbye."}
           ]
         },

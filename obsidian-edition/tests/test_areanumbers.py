@@ -148,14 +148,14 @@ class BesideTheSaves(unittest.TestCase):
                     self.give(self.new if kept.parent == self.game else self.old, (98, "ruby"))
                 self.assertEqual(kept.read_bytes(), data)
             kept.write_bytes(whole)
-            real, left = Path.read_text, [1]
+            real, left = open, [1]
 
             def once(path, *args, **kw):
-                if path == kept and left:
+                if str(path) == str(kept) and left:
                     left.clear()
                     raise OSError(5, "Input/output error")
                 return real(path, *args, **kw)
-            with patch.object(Path, "read_text", once):
+            with patch("builtins.open", once):
                 try:
                     self.assertEqual(self.give(self.old, (98, "ruby")), ruby)
                 except launch.LaunchError:
@@ -184,6 +184,7 @@ class ItemsBook(unittest.TestCase):
             book, mine = Path(dos, "sl-area-items.json"), Path(dos, "aaa.json")
             areaitems.mend(dos, "sl", [mine])  # (no book: nothing to do)
             mine.write_text('{"items": {}}')
+            kept = []
             for cut in ("{", "[]", '{"active": 3}'):
                 book.write_text(cut)
                 self.assertEqual(areaitems.read(dos, "sl"), {})
@@ -192,12 +193,15 @@ class ItemsBook(unittest.TestCase):
                 self.assertEqual(book.read_text(), cut)
                 mine.write_text("{}")
                 areaitems.mend(dos, "sl", [mine])  # (no items of the player's)
+                kept.append(cut)
                 self.assertFalse(book.exists())
                 book.write_text(cut)
                 mine.write_text('{"items": {}}')
                 areanumbers.own_file(dos, "sl").write_text("{}")
                 areaitems.mend(dos, "sl", [mine])
-                self.assertEqual((book.exists(), Path(dos, "sl-area-items.json.bad").read_text()), (False, cut))
+                self.assertFalse(book.exists())
+                kept.append(cut)
+                self.assertEqual(sorted(p.read_text() for p in Path(dos).glob("*.bad*")), sorted(kept))  # (no earlier one gone)
                 areanumbers.own_file(dos, "sl").unlink()
 
 

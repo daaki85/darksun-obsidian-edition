@@ -12,7 +12,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areaeditmaps, areaeditpages, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, areaeditmaps, areaeditpages, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ownfiles, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -30,6 +30,7 @@ CROSS = "#78e7ff"
 SHORT = {"sl": "SL", "wotr": "WotR", "isles": "Isles"}
 MODES = ("Ground", "Blocking", "Objects")
 ERRORS = areas.ERRORS
+ASKED = 5  # times a save asks about a file that keeps changing
 
 
 def change(rows, key, *values):
@@ -40,6 +41,8 @@ def change(rows, key, *values):
 
 
 class Editor:
+    tried = {}  # {path: the last bytes this editor began to write there}
+
     def __init__(self, root):
         self.root = root
         root.title("Dark Sun  -  Area editor")
@@ -52,7 +55,7 @@ class Editor:
         self.layout = self.stock = self.path = None
         self.saved = None
         self.steps = Steps()
-        self.recovery = areaeditrecovery.Recovery(root)
+        self.recovery = areaeditrecovery.Recovery(root, lambda text: self.status.set(text))
         self.mode = tk.StringVar(value=MODES[0])
         self.donor = tk.StringVar()
         self.show_shadows = True
@@ -738,30 +741,54 @@ class Editor:
                 if not name:
                     return
                 path = Path(name)
+            there = None if path == self.path else ownfiles.read(path)  # (the window that asked for the name asked about it)
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
             self.compiled(path, *made)
-            if path == self.path and self.changed_on_disk() and not messagebox.askyesno(
-                    "Changed file", f"{path.name} was changed outside the editor since you opened it. "
-                    "Save over those changes?"):
-                self.status.set("Not saved. Save as keeps both.")
+            if not self.write(path, there):
+                self.status.set("Not saved. Save as, in a folder of your own, keeps both.")
                 return
-            gff.write_atomic(str(path), layoutfile.text(self.layout).encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.recovery.forget()
             self.status.set(f"Saved {path}")
         except ERRORS as e:
             messagebox.showerror("Cannot save layout", str(e))
 
-    def changed_on_disk(self):
-        """The layout's file no longer holds what was opened or saved here last (another editor, a hand edit)."""
-        if self.saved is None or not self.path.exists():
-            return False
-        try:
-            return json.loads(self.path.read_text(encoding="utf-8")) != json.loads(json.dumps(self.saved))
-        except ValueError:
+    def write(self, path, there):
+        """The map written to PATH. THERE: what the player has said may go (its bytes, None: no file). Anything else is
+        asked about first, but for this map as it was opened or saved: also what another program puts there while this one
+        asks or writes. False: not to be written."""
+        text = layoutfile.text(self.layout).encode()
+        for _ in range(ASKED):
+            now = ownfiles.read(path)
+            if now != there and now != self.tried.get(path) and not (path == self.path and self.is_saved(now)):
+                if not messagebox.askyesno(
+                        "Changed file", f"{path.name} was changed outside the editor since you opened it. "
+                        "Save over those changes?"):
+                    return False
+                there = now
+            if now is not None and not path.stat().st_mode & 0o222:
+                raise ValueError(f"{path.name} is read-only. Use Save as, or allow writing to it.")
+            self.tried = {path: text}  # (in its place, and the disk can still say that it failed: this map's all the same)
+            try:
+                if now is None and not path.is_symlink():
+                    gff.write_new(str(path), text)
+                else:
+                    gff.write_save(str(path), text, now)
+                return True
+            except (gff.Changed, FileExistsError):
+                pass
+        raise ValueError(f"Another program keeps changing {path.name}")
+
+    def is_saved(self, there):
+        """THERE, a file's bytes, is the layout as opened or saved here last, or nothing."""
+        if self.saved is None or there is None:
             return True
+        try:
+            return json.loads(there) == json.loads(json.dumps(self.saved))
+        except ValueError:
+            return False
 
     def draw(self):
         if not self.layout:
@@ -985,18 +1012,19 @@ class Editor:
 
     def recover(self):
         """Offer what an editor that was cut off had not saved. True if it is on the screen."""
-        for file, held in areaeditrecovery.left(self.stock.game):
+        for file, held in areaeditrecovery.left(self.stock.game, lambda text: messagebox.showwarning("Unsaved map", text)):
             layout, path = held["layout"], held["path"] and Path(held["path"])
             if not messagebox.askyesno(
                     "Unsaved map", f"The area editor closed with unsaved changes to {path.name if path else 'a new map'}, "
                     f"area {layout['area']}. Bring them back?\n\nNo deletes them."):
-                file.unlink()
+                areaeditrecovery.discard(file)
                 continue
             if areaart.needs_other(layout) and not self.other_game():
                 return False
             self.start(self.stock, layout, path, compiled=False)
             self.saved = held["saved"]
             self.recovery.adopt(file)
+            self.keep()
             self.status.set("Your unsaved map is back. Save it to keep it.")
             return True
         return False
