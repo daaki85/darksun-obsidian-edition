@@ -76,6 +76,34 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
   to the party and opens the talk, not the shop ("Show me your goods." opens it from there). He makes Stoneheart from the
   heart, for nothing, and the heart is gone from the pack.
 
+## The wizard who can't
+
+One of the three side stories of 2026-12-26 (Daaki's answer: she always stays the leader). Everybody in the Veiled Alliance believes that Chimali
+could burn an army. She is a 4th level apprentice who bluffs, and only Cocoton knows. She asks the party to the Green Test: a newcomer casts a spell in
+the hemp fields at night, and a defiler's magic kills the plants.
+
+- **Where and when.** She asks in the pyramid. The three stand in the hemp fields' west clearing (area 50; 27-44, 50-60) from 18:00 to 6:00. A party that
+  is there already when night falls meets them at its next step in the clearing.
+- **The test.** Ohtli's spell turns the hemp round him to ash, and the templars are waiting. Chimali calls on them to kneel, no fire comes, and Cocoton
+  carries her off. The party fights two Moon Priests and four Jaguar Warriors. Ohtli gives up when he is beaten, and lives.
+- **The verdict.** Spared, Ohtli counts the Alliance's food from then on, in the pyramid and in Teaquetzl. By the rule, Cocoton kills him.
+
+| Ending | How | What it brings |
+| --- | --- | --- |
+| The secret kept | Promise Chimali not to tell | Her Ring of Protection +2 |
+| A real spell | A preserver teaches her one, or the party gives her two easy scrolls | The ring too, if it wasn't given. She can cast it, and everybody sees |
+| The Alliance attacked | In the field or at home | It is gone, and both quests close |
+
+The story gives 5,000 experience points, once.
+
+- **They leave together.** Chimali, Cocoton, Nauhyotl and Ohtli have one fact for their deaths, `Alliance gone`, and every roll that places them tests it.
+  Ohtli stands in a group of his own (`Test ohtli`), so he is sent off as soon as one of the others is attacked, or he would speak of a dead Chimali as alive.
+- **Chimali calls, and the player opens the talk.** A talk that opens by itself leaves the view where it is, and the box hid the people in the clearing.
+- **How hard.** 3 to 4 rounds for a party of levels 8 and 9, which took 11 to 54 damage.
+- **From the books:** *Veiled Alliance* pp. 42 (the Green Test) and 43-44 (Chimali, who can't do what her people think). Ohtli and the old templar who
+  sent him are ours.
+- `tests/test_draj_chimali.py` walks every state of it.
+
 ## Stolen silk
 
 One of the three side stories of 2026-12-26 (Daaki's answers: "Either side, or both pay", and House Tsalaxa is never beaten for good). Citlali
