@@ -202,6 +202,10 @@ def play(old, new, game, temp):
     first = started(old, game, temp, "a normal start")
     if not first:
         return
+    if GAME == "rav":  # (the first start makes the sheets in the saves bigger, and keeps each as it was)
+        check("each save kept as it was before", all(hashlib.sha256((game / (n + ".42H")).read_bytes()).hexdigest() == h
+                                                     for n, h in before.items()))
+        before = saves(game)
     pid = games()[0]
     said = json.loads(lock.read_text(encoding="utf-8")) if lock.exists() else {}
     check("the lock names the Loader and the game", (said.get("loader") or {}).get("pid") == first.proc.pid
@@ -248,13 +252,44 @@ def play(old, new, game, temp):
         closed_normally(fifth, game, before, "a last normal close")
 
 
-def play_read_only(old, new, game, temp):
-    """No lock can be made here. Nobody may be kept from the game for that."""
-    before = saves(game)
+def deny(game):
     if WINDOWS:
         subprocess.run(["icacls", str(game), "/deny", f"{os.environ['USERNAME']}:(OI)(CI)(WD,AD,WEA,WA,DC,DE)"], check=True, capture_output=True)
     else:
         game.chmod(0o555)
+
+
+def allow(game):
+    if WINDOWS:
+        subprocess.run(["icacls", str(game), "/remove:d", os.environ["USERNAME"]], check=True, capture_output=True)
+    else:
+        game.chmod(0o755)
+
+
+def play_read_only(old, new, game, temp):
+    """No lock can be made here. Nobody may be kept from the game for that."""
+    before = saves(game)
+    if GAME == "rav":
+        deny(game)
+        try:
+            loader = Loader(old, game, temp)
+            code = loader.ended(200)
+            check("saves that can't be made the Loader's: it ends", code == 1, f"code {code}")
+            print("        it said: " + loader.words().strip().replace(str(temp), "..."), flush=True)
+            check("and says so", "couldn't be made the Loader's" in loader.words())
+            check("no game started, saves as they were", not games() and saves(game) == before)
+            if code is None:
+                kill(loader.proc.pid)
+                return
+        finally:
+            allow(game)
+        first = started(old, game, temp, "written once")
+        if not first:
+            return
+        before = saves(game)
+        closed_normally(first, game, before, "a normal close")
+        print("  the folder read-only again", flush=True)
+    deny(game)
     try:
         try:
             (game / "try.txt").write_text("x")
@@ -269,10 +304,7 @@ def play_read_only(old, new, game, temp):
             if second:
                 closed_normally(second, game, before, "a normal close")
     finally:
-        if WINDOWS:
-            subprocess.run(["icacls", str(game), "/remove:d", os.environ["USERNAME"]], check=True, capture_output=True)
-        else:
-            game.chmod(0o755)
+        allow(game)
     print("  a lock file left behind that is itself read-only", flush=True)
     (game / NAME).write_text("{}")
     (game / NAME).chmod(0o444)

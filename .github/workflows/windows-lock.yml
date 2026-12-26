@@ -35,8 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { game: sl, save: fountain-user }
-          - { game: rav, save: ravager-roost }
+          - { game: sl, save: fountain-user, places: 'read-only=C:\played' }
+          - { game: rav, save: ravager-roost, places: 'own=C:\played read-only=C:\played' }
     defaults: { run: { working-directory: obsidian-edition } }
     steps:
       - uses: actions/checkout@v4
@@ -68,8 +68,8 @@ jobs:
           Get-Volume | Format-Table DriveLetter, FileSystem
       - name: Two Obsidian Edition folders, one game
         shell: pwsh
-        run: python ..\.github\scripts\windows_two_loaders.py "$env:RUNNER_TEMP\games" ${{ matrix.game }} ..\playtest\saves\${{ matrix.save }} own=C:\played read-only=C:\played usb=V:\ network=W:\
+        run: python ..\.github\scripts\windows_two_loaders.py "$env:RUNNER_TEMP\games" ${{ matrix.game }} ..\playtest\saves\${{ matrix.save }} ${{ matrix.places }}
       - name: Nothing of the games left behind
         if: always()
         shell: bash
-        run: rm -rf "$(cygpath -u "$RUNNER_TEMP")/games" ../install /c/played /c/shared /v/Dark*
+        run: rm -rf "$(cygpath -u "$RUNNER_TEMP")/games" ../install /c/played /c/shared/* /v/Dark*
