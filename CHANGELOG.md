@@ -82,6 +82,11 @@ Six lines say it more plainly.
   A doppelganger who wears his shape keeps hold of it from behind, too, as he changes.
 - **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
 
+**Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
+sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,
+from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are called "Stand" in the Look box, not "Lever". [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#stolen-silk).
+**Dev**: `test_draj_silk.py` walks every state of the story.
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and

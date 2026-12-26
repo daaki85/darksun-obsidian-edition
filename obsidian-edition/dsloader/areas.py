@@ -663,7 +663,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             acted = "actors" in areaart.at_home(stock, layout)
             if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
                                     layout.get("items") or areamade.used(layout) or acted or areaart.has_art(layout) or
-                                    areaart.needs_other(layout, "object")):
+                                    areaart.needs_other(layout, "object") or
+                                    object_path.exists() and areaart.uneven(stock, layout)):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
                 # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
@@ -686,6 +687,10 @@ def _install(folder, dos, game, other_folder, paths=None):
             if acted or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
                     layout.keys() & {"hooks", "questions", "shifts", "obelisk"}:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
+            if objects is not None:
+                own = set(OBJECT.iter_unpack(stock.region(src)["ETAB", src])) if src == dst else ()
+                region["ETAB", dst] = b"".join(OBJECT.pack(*row) for row in borrowed.level(
+                    OBJECT.iter_unpack(region["ETAB", dst]), own))
             key = "BMP ", areamap.picture_number(dst)
             if overhead and key not in edits and key not in objects:
                 # M opens picture 20120 + the area; a free slot has none (an empty map, an hourglass).
