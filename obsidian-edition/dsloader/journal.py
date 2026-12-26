@@ -59,7 +59,15 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
     else:
         table = REGIONS
     from . import areaquests  # (here: it imports quests)
-    return table.get(region) or areaquests.place(region, game or quests.GAME) or f"Area {region:02X}h"
+    return (table.get(region) or areaquests.place(region, game or quests.GAME) or _map_place(region, game)
+            or f"Area {region:02X}h")
+
+
+def _map_place(region: int, game: Optional[str]) -> Optional[str]:
+    """The world map's name of the place REGION is part of in GAME (White Sands for area 0Ah), or None."""
+    from . import worldmap  # (here: it imports what imports this module)
+    places = worldmap.RAVAGER if (game or quests.GAME) == quests.WOTR else worldmap.SL
+    return next((name for name, areas in places.items() if region in areas), None)
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:
