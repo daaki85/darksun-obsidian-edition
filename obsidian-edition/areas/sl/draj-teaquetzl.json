@@ -69,7 +69,7 @@
     "Enlarge given": "draj-hemp.json",
     "Gaze given": "draj-hemp.json",
     "Blur given": "draj-hemp.json",
-    "Old given": "draj-hemp.json"
+    "Blink given": "draj-hemp.json"
   },
   "actors": [
     {
@@ -1146,16 +1146,10 @@
               "unless": ["Two scrolls", "Blur given"]
             },
             {
-              "text": "  Take this old scroll.",
-              "next": "gt-scroll-1400",
-              "if": {"has": 1400},
-              "unless": ["Two scrolls", "Old given"]
-            },
-            {
-              "text": "  Take another old scroll.",
-              "next": "gt-scroll-old",
-              "if": [{"has": 1400}, "Old given"],
-              "unless": "Two scrolls"
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
             },
             {"text": "We'll come back later. Goodbye."}
           ]
@@ -1192,16 +1186,10 @@
               "unless": ["Two scrolls", "Blur given"]
             },
             {
-              "text": "  Take this old scroll.",
-              "next": "gt-scroll-1400",
-              "if": {"has": 1400},
-              "unless": ["Two scrolls", "Old given"]
-            },
-            {
-              "text": "  Take another old scroll.",
-              "next": "gt-scroll-old",
-              "if": [{"has": 1400}, "Old given"],
-              "unless": "Two scrolls"
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
             },
             {
               "text": "  Our wizard can teach you one.",
@@ -1258,16 +1246,10 @@
               "unless": ["Two scrolls", "Blur given"]
             },
             {
-              "text": "  Take this old scroll.",
-              "next": "gt-scroll-1400",
-              "if": {"has": 1400},
-              "unless": ["Two scrolls", "Old given"]
-            },
-            {
-              "text": "  Take another old scroll.",
-              "next": "gt-scroll-old",
-              "if": [{"has": 1400}, "Old given"],
-              "unless": "Two scrolls"
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
             },
             {
               "text": "  Our wizard can teach you one.",
@@ -1324,16 +1306,10 @@
               "unless": ["Two scrolls", "Blur given"]
             },
             {
-              "text": "  Take this old scroll.",
-              "next": "gt-scroll-1400",
-              "if": {"has": 1400},
-              "unless": ["Two scrolls", "Old given"]
-            },
-            {
-              "text": "  Take another old scroll.",
-              "next": "gt-scroll-old",
-              "if": [{"has": 1400}, "Old given"],
-              "unless": "Two scrolls"
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
             },
             {
               "text": "  Our wizard can teach you one.",
@@ -1390,16 +1366,10 @@
               "unless": ["Two scrolls", "Blur given"]
             },
             {
-              "text": "  Take this old scroll.",
-              "next": "gt-scroll-1400",
-              "if": {"has": 1400},
-              "unless": ["Two scrolls", "Old given"]
-            },
-            {
-              "text": "  Take another old scroll.",
-              "next": "gt-scroll-old",
-              "if": [{"has": 1400}, "Old given"],
-              "unless": "Two scrolls"
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
             },
             {
               "text": "  Our wizard can teach you one.",
@@ -1427,11 +1397,11 @@
           ]
         },
         {
-          "id": "gt-scroll-1400",
-          "text": "The ink's brown. Is that blood? Never mind. I can read most of it.",
+          "id": "gt-scroll-1418",
+          "text": "I've been doing that since I was born. All right, show me how wizards do it.",
           "actions": [
-            {"take": 1400},
-            {"set": "Old given"},
+            {"take": 1418},
+            {"set": "Blink given"},
             {
               "when": {"if": "First scroll", "actions": [{"set": "Two scrolls"}], "else": [{"set": "First scroll"}]}
             }
@@ -1456,82 +1426,10 @@
               "unless": ["Two scrolls", "Blur given"]
             },
             {
-              "text": "  Take this old scroll.",
-              "next": "gt-scroll-1400",
-              "if": {"has": 1400},
-              "unless": ["Two scrolls", "Old given"]
-            },
-            {
-              "text": "  Take another old scroll.",
-              "next": "gt-scroll-old",
-              "if": [{"has": 1400}, "Old given"],
-              "unless": "Two scrolls"
-            },
-            {
-              "text": "  Our wizard can teach you one.",
-              "next": "gt-teach",
-              "if": "Wizard here",
-              "unless": "Secret kept"
-            },
-            {
-              "text": "  Our wizard can teach you one.",
-              "next": "gt-teach-late",
-              "if": ["Wizard here", "Secret kept"]
-            },
-            {
-              "text": "  You have your two scrolls. Try a spell!",
-              "next": "gt-scrolls",
-              "if": "Two scrolls",
-              "unless": "Secret kept"
-            },
-            {
-              "text": "  You have your two scrolls. Try a spell!",
-              "next": "gt-scrolls-late",
-              "if": ["Two scrolls", "Secret kept"]
-            },
-            {"text": "We'll come back later. Goodbye."}
-          ]
-        },
-        {
-          "id": "gt-scroll-old",
-          "text": "Another one like that? Where do you find these?",
-          "actions": [
-            {"take": 1400},
-            {"set": "Old given"},
-            {
-              "when": {"if": "First scroll", "actions": [{"set": "Two scrolls"}], "else": [{"set": "First scroll"}]}
-            }
-          ],
-          "answers": [
-            {
-              "text": "  Take our Enlarge scroll.",
-              "next": "gt-scroll-1404",
-              "if": {"has": 1404},
-              "unless": ["Two scrolls", "Enlarge given"]
-            },
-            {
-              "text": "  Take our Gaze Reflection scroll.",
-              "next": "gt-scroll-1413",
-              "if": {"has": 1413},
-              "unless": ["Two scrolls", "Gaze given"]
-            },
-            {
-              "text": "  Take our Blur scroll.",
-              "next": "gt-scroll-1417",
-              "if": {"has": 1417},
-              "unless": ["Two scrolls", "Blur given"]
-            },
-            {
-              "text": "  Take this old scroll.",
-              "next": "gt-scroll-1400",
-              "if": {"has": 1400},
-              "unless": ["Two scrolls", "Old given"]
-            },
-            {
-              "text": "  Take another old scroll.",
-              "next": "gt-scroll-old",
-              "if": [{"has": 1400}, "Old given"],
-              "unless": "Two scrolls"
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
             },
             {
               "text": "  Our wizard can teach you one.",
@@ -1873,7 +1771,7 @@
         "base CHA": 10,
         "ac": 10
       },
-      "face": "draj-serf",
+      "face": "ohtli",
       "gear": {},
       "talk": [
         {
@@ -1980,8 +1878,7 @@
     "draj-sewers.json",
     "draj-pens.json",
     "draj-fields.json",
-    "draj-arena.json",
-    "draj-hemp.json"
+    "draj-arena.json"
   ],
   "speakers": {"39": "Warrior", "82": "Bowyer", "draj-serf": "Serf"},
   "items": {
