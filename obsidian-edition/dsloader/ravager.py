@@ -30,7 +30,7 @@ import os
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
-from . import game, gamepatch, gff, ravarrows, ravdress, ravfigures, ravicons, ravportraits, ravspells, ravui
+from . import game, gamepatch, gff, picturelimit, ravarrows, ravdress, ravfigures, ravicons, ravportraits, ravspells, ravui
 from .gamepatch import Patch
 from .files import find_file
 
@@ -3150,6 +3150,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if idle.SKIP not in skip:  # (figures that move while they stand)
         new.update(idle.chunks({**chunks, **new}, True))
         new.update(shapeanim.onward({**chunks, **new}, True))
+    new = picturelimit.within(chunks, new, True)  # (none too large to be drawn)
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)

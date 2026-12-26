@@ -68,6 +68,9 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
   most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
   names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
+- **Fixed: Wake of the Ravager** (every program): the Beasthead Giants and Ptar's Friend who share picture 1412 were not there to see: Wake
+  draws no picture over 37,600 bytes, and theirs, redrawn, had 42,154. The frames nobody ever sees are left out of such a picture now
+  (`picturelimit.py`), and nothing the Loader writes is over either game's limit (Shattered Lands': 60,000).
 - **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
   eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
   begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
