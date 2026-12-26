@@ -55,6 +55,10 @@ TEXTS: Dict[int, str] = {
                    "hit, no save. 24 a stack; they last until shot. Not in a fight.",
     PICK_SPIN + 4: "VAMPIRIC ARROWS:  Weaves Vampiric Touch into an arrow for a 3rd-level slot; it casts it on a "
                    "hit, no save. 24 a stack; they last until shot. Not in a fight.",
+    PICK_SPIN + 5: "SHAPESHIFT:  The druid takes a beast's shape, which heals some of its wounds. This takes its "
+                   "turn, and the shape lasts for the fight.",
+    PICK_SPIN + 6: "OWN SHAPE:  The druid takes its own shape again, which heals some of its wounds. This takes "
+                   "its turn.",
 }
 
 

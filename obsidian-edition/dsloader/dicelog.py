@@ -719,6 +719,7 @@ class DiceLog:
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
+        self._shape = shapeshift.Shape()
         self.hit_chance = True  # what the d20 must show to hit the chosen enemy (hitchance.py)
         self.ac_gap: Dict[int, int] = {}  # creature index -> the game's AC for it less attack_ac's, when last attacked
         self.pierced: Dict[int, int] = {}  # combatant -> its wounds from the gythka's piercing hits this fight (MANUAL_PIERCE)
@@ -930,6 +931,7 @@ class DiceLog:
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
+        self._shape = shapeshift.Shape()
         self._targeting.forget()
         # (a game restarted in the same DOSBox has a new DSCLOG at the same header: its lock table
         # written anew, and its T and S counts taken afresh as the start, audit 2026-11-11)
@@ -1108,7 +1110,10 @@ class DiceLog:
                     return []
                 it = ring.Items(self.game)  # (the lists read again, held: ring.held)
                 kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
-            if spellarrows.ARROWS_BY <= item < PICKED_BY:
+            if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY:
+                result, changed = self._shape.ask(self.game, self.tsr_hdr, item & 0xFF, bool(thing))
+                taken = shapeshift.TURN_OVER if changed else True
+            elif spellarrows.ARROWS_BY <= item < PICKED_BY:
                 taken = True
                 if self._fighting():
                     result = pickpocket.Attempt(spellarrows.NOT_IN_A_FIGHT, [])
@@ -6023,6 +6028,7 @@ DiceLog.PASS = (
     PassStep("kit_tick", lambda log, now, loading: log._kit_tick(now), says=False),
     PassStep("answer_stats", lambda log, now, loading: log._answer_stats(), says=False),
     PassStep("answer_use", lambda log, now, loading: log._answer_use()),
+    PassStep("shapeshift", lambda log, now, loading: log._shape.update(log.game, log.tsr_hdr) if log.game else []),
     PassStep("gear_due", lambda log, now, loading: log._gear_due()),
     PassStep("creation_figure", lambda log, now, loading: log._creation_figure(now), says=False),
     PassStep("loot", lambda log, now, loading: log._loot_pass()),

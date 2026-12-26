@@ -796,6 +796,9 @@ fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N
                                 ;      festival day of the Merchants' Calendar (festivals.py: CHA_PRICE)
 casts_off  dw own_casts         ; +1904 offset of OWN_CASTS in the tail: the Loader's: the spells of the area
                                 ;      editor's casters, behind CASTS_MARK (OWN SPELLS; areacasts.py)
+shape_live dw 0                 ; +1906 bit N while party member N is a beast (SHAPESHIFT): the Loader sets it once
+                                ;      the member's row is written, the helper clears it as it puts them back
+shape_off  dw shape_rows        ; +1908 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -21570,10 +21573,10 @@ pp_show:
         push es
         mov byte [cs:pp_shown], 0
         mov dword [cs:pp_extra], 0
+        call pp_fighting
+        jne .fight
         test byte [cs:pick_on], PICK_BUTTON
         jz .icon
-        call pp_fighting
-        jne .icon
         mov di, -1              ; (DI: where the next goes: -1 Turn Undead's place while no
         cmp word [TU_ELEMENT], 0 ;   priest's element has it, then the slots beside it)
         je .kinds
@@ -21604,6 +21607,17 @@ pp_show:
 .anext: inc cx
         cmp cx, 4
         jb .arrow
+        jmp .icon
+.fight: call shape_row          ; a druid's Shapeshift, on its own turn
+        jc .icon
+        mov al, [es:bx]
+        or al, al
+        jz .icon
+        mov di, -1
+        cmp word [TU_ELEMENT], 0
+        je .shape
+        xor di, di
+.shape: call pp_put
 .icon:  mov ax, [TU_ICON]       ; the icon to be shown: the element's, or as it is
         mov bx, [TU_ELEMENT]
         cmp bx, PP_ELEMENT
@@ -22269,6 +22283,18 @@ pp_text:
         mov word [bp + 8], pp_name
         sub al, PP_ARROWS
         jb .cs
+        cmp al, SHAPE_BUTTON - PP_ARROWS
+        jb .arrow
+        push es
+        push bx
+        call shape_row          ; (Shapeshift's: the Loader's words, with the changes left)
+        inc bx
+        mov [bp + 8], bx
+        mov [bp + 10], es
+        pop bx
+        pop es
+        jmp .out
+.arrow:
         push bx
         movzx bx, al
         shl bx, 1
@@ -22453,9 +22479,14 @@ arrows_ask:
         cmp di, 4
         jae .done
         movzx ax, byte [cs:arrows_which]
-        mov [cs:use_who], ax
-        mov word [cs:use_taken], 0
         or di, ARROWS_BY
+        sub ax, SHAPE_BUTTON - PP_ARROWS
+        jae .beast              ; (USE_WHO 0 to change, 1 to change back)
+        add ax, SHAPE_BUTTON - PP_ARROWS
+        jmp .which
+.beast: xor di, ARROWS_BY ^ SHAPE_BY
+.which: mov [cs:use_who], ax
+        mov word [cs:use_taken], 0
         mov [cs:use_item], di
         mov byte [cs:pick_text], 0
         inc word [cs:use_seq]
@@ -22482,10 +22513,57 @@ arrows_ask:
         jne .say
         mov ax, 0xFFFF          ; (made: nothing to say, and the spell's cast sound, PICK_SOUND,
         xchg ax, [cs:pick_sound] ;  now: the map's main loop, SOUND_REQ's, waits for the screen)
-        jmp play_sound
+        call play_sound
+        jmp .turn
 .say:   mov word [cs:show_text], pick_text
         call show_window
+.turn:  cmp word [cs:use_taken], SHAPE_TURN
+        jne .done
+        push word 0             ; (the turn over, as the END MOVE menu's END TURN has it: 1DC3Bh)
+        push word [0x4979]
+        game_far END_TURN_SEG - DGROUP_SEG, END_TURN_OFF
+        add sp, 4
 .done:  ret
+END_TURN_SEG equ 0x41BE
+END_TURN_OFF equ 0x009D
+
+; SHAPE_ROW: ES:BX the row (SHAPE_ROWS) of the party member on show, if it is its turn; CF set if not. AX lost.
+shape_row:
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        movzx bx, byte [es:0x25B]
+        cmp bx, 4
+        jae .no
+        cmp bx, [0x4979]
+        jne .no
+        imul bx, bx, SHAPE_ROW
+        add bx, shape_rows
+        mov es, [cs:tail_seg]
+        clc
+        ret
+.no:    stc
+        ret
+
+; SHAPE_TICK: from the map's main loop, SHAPE_FALL: from DEAD_LISTED, SI the creature. All registers kept.
+shape_tick:
+        cmp word [cs:shape_live], 0
+        je .ret
+        call pp_fighting
+        jne .ret
+        push ax
+        mov ax, shape_tick_far
+        call tail_call
+        pop ax
+.ret:   ret
+shape_fall:
+        cmp si, 4
+        jae .ret
+        push ax
+        mov ax, shape_fall_far
+        call tail_call
+        pop ax
+.ret:   ret
 
 ; ARROW_KNOWS: CF set if party member AX (0-3) is a Spellarcher who knows the touch spell of
 ; ARROW_SPELLS' CLth (the game's known table); never the first, Burning Hands (a cone, not a touch:
@@ -24948,6 +25026,7 @@ probe_scroll:
         call whirl_tick
         popf
         call sound_tick
+        call shape_tick                 ; (before SAVE_TICK: no save holds a beast)
         call save_tick
         call stink_sides                ; (the rule switched since: the staff sling's dice)
         call target_click
@@ -28514,6 +28593,7 @@ sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer 
 sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
 sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
+        SHARED_shape_far gs
 casts_mark db 'CASTS'                   ; (the Loader writes OWN_CASTS only behind this mark, as NIGHT_ON's)
 own_casts  times CT_ROWS * CT_ROW db 0  ; (the Loader's, +1904: OWN SPELLS)
            db 'LIGHT'                   ; (right before NIGHT_MARK, or the Loader lights no lamp: NightTint._night_on)

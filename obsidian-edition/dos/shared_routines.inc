@@ -227,6 +227,7 @@ dead_listed:                            ; "cmp byte es:[bx+status],2" (5 bytes; 
         push es
         cmp byte [es:bx + %4], 2
         jbe .flags
+        call shape_fall                 ; (a changed druid falls in its own shape)
         mov ax, ds
         add ax, %2
         mov es, ax
@@ -3610,4 +3611,75 @@ lc_aim:
         pop ax
         pop bp
         ret 4
+%endmacro
+
+; ---- SHAPESHIFT: the druid's button and its way back (dsloader/shapeshift.py) ----
+; The Loader makes a druid the beast by writing the beast's numbers over the druid's, in the game's own records, and
+; keeps what stood there in the druid's row of SHAPE_ROWS, as pieces to be put back. The helper puts them back, so
+; the druid is itself again whatever becomes of the Loader: as the fight ends (SHAPE_TICK, before anything is saved)
+; and as the druid falls (SHAPE_FALL, before its body is drawn).
+; A row: +0 the button (0 none, SHAPE_BUTTON, SHAPE_BUTTON + 1 to change back), +1 its name, NUL-ended, +28 the form,
+; +29 how many pieces, +30 the druid's picture's address (far) and the beast's picture there (another there: a game was
+; loaded, and nothing is put back), +36 the pieces: an address (far), a length, the bytes.
+SHAPE_BUTTON equ 6                      ; (PP_PUT's kinds: ICON 3053 and 3054)
+SHAPE_BY     equ 0xFD00                 ; (USE_ITEM for the button's click, the member its low byte: SL's)
+SHAPE_TURN   equ 2                      ; (the Loader's answer: changed, and the turn is over)
+SHAPE_COUNT  equ 29
+SHAPE_CHECK  equ 30
+SHAPE_PIECES equ 36
+SHAPE_ROW    equ 192
+
+; Arguments: the segment register that holds SHAPE_LIVE (the tail's code, CS the rows'; DS the game's).
+%macro SHARED_shape_far 1
+shape_tick_far:                         ; no fight on: every changed druid itself again
+        call .run
+        retf
+.run:   xor ax, ax
+.each:  call shape_undo
+        inc ax
+        cmp ax, 4
+        jb .each
+        ret
+shape_fall_far:                         ; party member SI
+        push ax
+        mov ax, si
+        call shape_undo
+        pop ax
+        retf
+shape_undo:                             ; member AX (0-3) itself again, if it is changed; all registers kept
+        pushad
+        push es
+        push ds
+        mov cx, ax
+        mov dx, 1
+        shl dx, cl
+        test [%1:shape_live], dx
+        jz .out
+        not dx
+        and [%1:shape_live], dx
+        imul si, ax, SHAPE_ROW
+        add si, shape_rows
+        push cs
+        pop ds
+        mov byte [si], 0                ; (its button the Loader's to set again)
+        les di, [si + SHAPE_CHECK]
+        mov ax, [si + SHAPE_CHECK + 4]
+        cmp [es:di], ax
+        jne .out
+        movzx dx, byte [si + SHAPE_COUNT]
+        add si, SHAPE_PIECES
+        cld
+.piece: dec dx
+        js .out
+        les di, [si]
+        mov cx, [si + 4]
+        add si, 6
+        rep movsb
+        jmp .piece
+.out:   pop ds
+        pop es
+        popad
+        ret
+shape_mark db 'SHAPE'                   ; (the Loader changes nobody without this mark)
+shape_rows times 4 * SHAPE_ROW db 0
 %endmacro
