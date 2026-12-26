@@ -895,7 +895,7 @@ class GameFileTests(unittest.TestCase):
             other = os.path.join(tmp, ravager.RESOURCE_FILE)  # (outside the repository, gone with the test)
             with open(other, "wb") as f:
                 f.write(small)
-            with patch.object(ravager, "find_file", side_effect=lambda folder, name, *_:
+            with patch.object(ravager, "find_file", side_effect=lambda folder, name, *_, **__:
                               other if name == ravager.RESOURCE_FILE else find(folder, name)), \
                     patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
                     patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write), \
