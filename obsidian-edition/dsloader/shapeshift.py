@@ -19,9 +19,9 @@ then the day (`Used`).
 
 import random
 import struct
-from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, shapekits
+from . import beastforms, game, idle, itemgate, journal, kits, pickpocket, ravager, shapekits
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
 # The answer to the button (USE_TAKEN, the sequel's SHAPE_TURN): refused; the change made; the druid's turn over with it;
@@ -142,7 +142,7 @@ class Shape:
     def __init__(self, wake: bool = False, roll: Callable[[int, int], int] = random.randint):
         self.layout, self.wake, self.roll = WAKE if wake else SL, wake, roll
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
-        self.shown: Optional[Collection[str]] = None  # (the beasts this copy of the game has pictures of: beast)
+        self.shown: Optional[Dict[str, beastforms.Form]] = None  # (the beasts this copy of the game has pictures of: beast)
         self.healing: Dict[int, int] = {}  # (by member, for the dice log: what a change healed, till it is seen)
         self.mended: Dict[int, int] = {}  # (the same of a mastyrial's healing each round)
         self._rounds: Dict[int, Optional[int]] = {}  # (the game's time, one a round, each of them last healed at: _mend)
@@ -347,6 +347,17 @@ class Shape:
         lay = self.layout
         return game.far_pointer(gd.guest, gd.ds, lay.creatures) + member * lay.creature_size
 
+    def _facing(self, gd, thing: int) -> int:
+        """Which way the figure at THING looks, as its script's step says: the beast faces the same way."""
+        script, step = struct.unpack("<hB", gd.guest.read(thing + self.layout.script, 3))
+        if script > 0:  # (loaded: where its steps are, and how many)
+            off, seg, count = struct.unpack("<HHH", gd.guest.read(gd.ds * 16 + self.layout.scripts + 9 * script + 3, 6))
+            made = gd.guest.read(seg * 16 + off, min(count, 256) * idle.STEP)
+            looks = idle.facing([made[at:at + idle.STEP] for at in range(0, len(made), idle.STEP)], step)
+            if looks is not None:
+                return looks
+        return sum(step >= stance for stance in STANCES[1:])
+
     def _written(self, gd, member: int, name: str) -> List[Tuple[int, bytes]]:
         """(address, bytes) of all the beast puts over the druid's numbers, its picture first."""
         lay, beast = self.layout, BEASTS[name]
@@ -354,8 +365,7 @@ class Shape:
         number, = struct.unpack("<H", gd.guest.read(creature + game.CREATURE_SHEET_INDEX, 2))
         sheet = game.far_pointer(gd.guest, gd.ds, lay.sheets) + number * lay.sheet_size
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
-        form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
-        step = sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])  # (faces the same way)
+        form = (self.shown or {}).get(name) or (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
         scores = bytes(score(SCORE + now - own) for now, own in  # (what the druid's spells give it, the beast has too)
                        zip(gd.guest.read(creature + lay.creature_scores, 2), gd.guest.read(sheet + lay.scores, 2)))
         blows, thac0 = self.blows(gd, member), creature + lay.thac0
@@ -364,7 +374,7 @@ class Shape:
         attacks = (*attacks, *((0, 0, 0, 0),) * 3)[:3]
         out = [(thing + lay.picture, struct.pack("<H", form.picture)),
                (thing + lay.slot, b"\xff\xff"),  # (its picture loaded again)
-               (thing + lay.script, struct.pack("<hB", -form.script, form.stances[step])),
+               (thing + lay.script, struct.pack("<hB", -form.script, form.stances[self._facing(gd, thing)])),
                (creature + game.CREATURE_ITEM_LISTS[0], NO_ITEMS * 2),  # (what it wears and shoots, not its pack)
                (sheet + lay.scores, bytes(2 * [SCORE])),
                (creature + lay.creature_scores, scores),

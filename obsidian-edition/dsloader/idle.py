@@ -111,7 +111,7 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> b
         for n in sequence(slots, made, facing + 1) if slots[facing + 1] < len(made) else ():
             seen.setdefault((made[n][0], made[n][2] & MIRROR), facing)
     out, added = list(made), {}
-    for slot, loop in loops.items():
+    for slot, loop in sorted(loops.items()):  # (in this order: facing)
         added[slot] = len(out)
         flags = stance[slot][2] & (MIRROR | FOOT) | END | IDLE
         out += [bytes((frame, wait, flags, 0, 0, *places[frame], 0)) for frame, wait in loop]
@@ -147,6 +147,20 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> b
     if len(out) > 256:
         raise ValueError(f"{len(out)} steps: a figure's step is one byte")
     return struct.pack(f"<{SLOTS}H", *slots) + b"".join(out)
+
+
+def facing(made: Sequence[bytes], step: int) -> Optional[int]:
+    """Which way a figure at rest on STEP of the steps MADE looks: 0 away, 1 east, 2 toward, 3 west (None: its script has
+    no stances that go on)."""
+    def rest(at: int) -> int:  # (the first step of the loop it goes on in)
+        seen: List[int] = []
+        while at < len(made) and at not in seen:
+            seen.append(at)
+            at = made[at][0] if made[at][2] & JUMP else at + 1
+        return min(seen[seen.index(at):]) if at in seen else at
+    loops = sorted({rest(n) for n, s in enumerate(made) if s[2] & IDLE})
+    at = rest(step)
+    return loops.index(at) if len(loops) == 4 and at in loops else None
 
 
 def jump(to: int, instead: bytes = bytes(STEP)) -> bytes:
