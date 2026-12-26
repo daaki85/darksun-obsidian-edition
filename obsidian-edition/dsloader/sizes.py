@@ -82,12 +82,17 @@ ISLES.update({"Soldier Kank": islesrules.KANK.size, "Giant Herder": islesrules.G
               "House Giant": RACES[5]})  # (House Tsalaxa's half-giants in Draj, whose sheets say race 12)
 
 
+def borrowed(name: str, race: int) -> bool:
+    """A creature of the Isles with a people's race for one power alone (a kank: the thri-kreen's bite, islesrules.KANK)."""
+    return race == game.THRI_KREEN and name in ISLES
+
+
 def size(name: str, race: int) -> str:
     """A creature's size letter: for peoples (races 1-8) their race's; otherwise its name's in the
     game's table in force (TABLE), else "M" (#1095: a human Guard is M, a race-12 Guard L)."""
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
-    if race == 8 and name in ISLES:  # (a kank: a thri-kreen for its bite alone, islesrules.KANK)
+    if borrowed(name, race):
         return ISLES[name]
     return RACES.get(race, TABLE.get(name, ISLES.get(name, "M")))
 
@@ -222,6 +227,8 @@ def not_person(gd, spell: int, target: int) -> Optional[str]:
     race = _race(sheet)
     if race in PEOPLE or spell in PERSON_ONLY and race == MAMMAL_RACE:
         return None
+    if borrowed(gd.creature_name(creature), race):
+        return "a creature"
     return {8: "a thri-kreen", game.UNDEAD: "undead"}.get(race, "a creature")
 
 

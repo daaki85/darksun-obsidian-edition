@@ -117,11 +117,12 @@ WOOD_GOLEM = Profile(8, 47, 6, 13, 9, "L", 3000, ((2, 2, 8, 3),), race=14)
 OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, sl_kind=23)
 
 # Draj's jaguar: Monstrous Manual p. 36, two claws, the hind claws' rake and a bite. The book rakes when both front claws
-# hit; the games can't tie one blow to another, so each hind claw rolls to hit. 8 hit dice for the page's 4+1 and a CON of 16
-# (+2 a die), as Daaki picked (2026-12-25), to be a match for a party that has come as far as Draj; THAC0, saves and
-# experience points are those of 8 dice (DMG p. 47, the page's own two dice more for its attacks).
-JAGUAR = Profile(8, average(8) + 8 * 2, 6, 13, 15, "L", 1400, ((2, 1, 3, 0), (2, 1, 4, 1), (1, 1, 8, 0)),
-                 abilities=(12, 12, 16, 3, 12, 12))
+# hit; the games can't tie one blow to another, so each hind claw rolls to hit. 8 hit dice for the page's 4+1, as Daaki picked
+# (2026-12-25), to be a match for a party that has come as far as Draj; THAC0, saves and experience points are those of 8 dice
+# (DMG p. 47, the page's own two dice more for its attacks). DEX 18, for with 12 it never moved before anybody of the party and
+# was dead before its first blow in every fight played; CON 20 (+5 a die): one round of such a party deals 50 to 60.
+JAGUAR = Profile(8, average(8) + 8 * 5, 6, 13, 15, "L", 1400, ((2, 1, 3, 0), (2, 1, 4, 1), (1, 1, 8, 0)),
+                 abilities=(12, 18, 20, 3, 12, 12))
 
 # The braxat: Dark Sun Campaign Setting p. 88, as an arena's champions: 14 hit dice for the page's 10, and a CON of 22, whose
 # +6 a die makes 147 hit points of the dice's average 63 (the user's rule, 2026-12-25: hit points past the book's come from

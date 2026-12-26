@@ -226,6 +226,8 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
 
 ## The pyramid
 
+- **The jaguar** loose by the cages (114, 63) leaves a party with a Ranger or a Druid alone and fights any other: 8th level, 76
+  hit points (CON 20), DEX 18, THAC0 13, two claws of 1d3, a bite of 1d8 and two hind claws of 1d4+1, 1,400 XP.
 - **In** by the gate at night, or with Xicotencatl to the jaguar cages. A trapdoor there (112-115, 54-57) and a shelf in the
   kitchen (39, 85) lead to the Veiled Alliance's rooms. Chimali (Veiled Alliance, PDF pages 40-48) says what is above them.
 - **The garden's basin** drinks the life of the city for Tectuktitlay (page 48). It must be dealt with for anybody to wake.

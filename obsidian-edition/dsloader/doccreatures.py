@@ -52,7 +52,7 @@ def creatures(chunks) -> List[Creature]:
 
 
 def _sorted(rows: Iterable[Creature]) -> List[Creature]:
-    return sorted(rows, key=lambda c: (not 1 <= c.race <= 8, c.name.lower(), c.race))
+    return sorted(rows, key=lambda c: (not is_person(c), c.name.lower(), c.race))
 
 
 def _first(chunks, number: int) -> Optional[List[List[Optional[int]]]]:
@@ -82,9 +82,13 @@ def rows_of(chunks, obj: int, name: str = "") -> Optional[List[List[Optional[int
     return walking
 
 
+def is_person(c: Creature) -> bool:
+    return 1 <= c.race <= 8 and not sizes.borrowed(c.name, c.race)
+
+
 def slug(c: Creature) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", c.name.lower().replace("'", "")).strip("-")
-    return f"{base}-{RACES.get(c.race, 'monster').replace(' ', '-')}"
+    return f"{base}-{(RACES.get(c.race, 'monster') if not sizes.borrowed(c.name, c.race) else 'monster').replace(' ', '-')}"
 
 
 def race_name(race: int) -> str:
@@ -94,7 +98,7 @@ def race_name(race: int) -> str:
 def size_text(c: Creature) -> str:
     """The size's letter (the intro gives their words), and " ?" for the mod's guess."""
     letter = sizes.size(c.name, c.race)
-    unsure = c.race in sizes.UNSURE_RACES if 1 <= c.race <= 8 else c.name in sizes.UNSURE
+    unsure = c.race in sizes.UNSURE_RACES if is_person(c) else c.name in sizes.UNSURE
     return f"{letter}{' ?' if unsure else ''}"
 
 
@@ -163,7 +167,7 @@ def tables(rows: List[Creature], carried: doccarried.Carried, where: str, folder
         out += ["", f"### {title} {where}", "", f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Carries |",
                 "|---" * (6 if people else 5) + "|"]
         for c in rows:
-            if (1 <= c.race <= 8) == people:
+            if is_person(c) == people:
                 cells = [f"![](docs/creatures/{folder}{slug(c)}.png)", name_text(c, notes)] + ([race_name(c.race)] if people else [])
                 out.append("| " + " | ".join(cells + [size_text(c), tangle(c), carried.text((c.name, c.race))]) + " |")
     return out
