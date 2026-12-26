@@ -805,6 +805,13 @@ scores](CHARACTERS.md#ability-scores). How it works: [DEVELOPMENT-CHARACTERS.md]
 A magical item sold goes into the merchant's pack, to be bought back. **Always on.** Rules:
 [shops](PLAYING-WITH-THE-MOD.md#shops). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#buying-back-magical-items). **Both games.**
 
+### Shapeshift
+
+A druid of 7th level fights as a wyvern, a mastyrial from 12th, and in Wake of the Ravager a fire drake from 17th: a green
+paw on the USE screen, three changes a day, each healing some wounds. **Always on.** Rules:
+[Shapeshift](PLAYER-GUIDE.md#shapeshift), [druid kits](KITS.md#druid-kits). How it works:
+[DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits). **Both games.**
+
 ### Improved thieving
 
 Skills by the Player's Handbook's table, hiding and moving silently to backstab (rangers to attack

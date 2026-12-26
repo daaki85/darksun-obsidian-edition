@@ -826,6 +826,14 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   opens the editor in its own process, presses its buttons by their names and crops the windows. It takes ten seconds and gives the
   same pictures to the pixel each time. The bar's counts move whenever a map of ours takes or frees a saved number.
 
+### Shapeshift's picture (2026-12-26)
+
+- `shapeshift.png`, two halves, 1692x574, 256 colours: Dark Sun Recompiled at 1920x1080, `pens-after-arena`, autosave off. The party stood
+  round square (105,21) of the slave pens, two ssurrans (object 84, 90 HP each) at (108,24) and (100,23), and the fight begun; Cermak
+  made [a druid of the 7th level](PLAYTESTING-FIGHTS.md#a-druid-in-a-beasts-shape) by `kitset.py 2 6 7 0`, with some wounds. **The left**: his
+  USE screen, the pointer on the button. **The right**: just after the click. Each frame cut to 1680x1080 (from x 120 and from x 240),
+  box-scaled to 840x540, 12 apart, under a line 34 high with the captions.
+
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are

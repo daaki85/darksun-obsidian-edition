@@ -744,7 +744,7 @@ SHEET_ATTACKS = 0x2A  # the game's attacks a round, in halves (2: 1, 3: 3/2)
 # 1d4 (set 0), and a bite, 1d4+1 (set 2), whatever its class (DSUN.EXE 66BF1h, the dice; 87635h,
 # the attacks a round)
 SHEET_NATURAL_HALVES, SHEET_NATURAL_COUNT, SHEET_NATURAL_SIDES, SHEET_NATURAL_BONUS = 0x2B, 0x2E, 0x31, 0x34
-THRI_KREEN_ATTACKS = {0: "claw", 2: "bite"}
+THRI_KREEN_ATTACKS = {0: "a claw", 2: "its bite"}
 SHEET_XP, SHEET_XP_VALUE, SHEET_MAX_HP = 0x00, 0x04, 0x08  # a monster's sheet holds its XP value at +4
 SHEET_RACE, SHEET_ABILITIES = 0x18, 0x1B
 SHEET_CLASSES, SHEET_LEVELS, SHEET_BASE_AC = 0x21, 0x24, 0x27
@@ -1446,6 +1446,7 @@ class GameData:
 
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
     keeps_year_count = True  # (aging's year count in the game's flags 798-806: the sequel's view has none)
+    STINGS: Tuple[int, ...] = (119, 177)  # the powers of a druid's beasts' stings: Poison and 30 damage (DSCLOG's SHAPE_POISON, SHAPE_VENOM)
     sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
     ray: Optional[int] = None  # (the ray Prismatic Spray, the sequel's, is striking with: prismatic.RAYS)
 
@@ -1467,6 +1468,8 @@ class GameData:
         self.rules = RULES_IN_FORCE if rules is None else rules
         self.belt = BELT_IN_FORCE
         self.dance: Dict[int, int] = {}  # each party member's Battle Dancer's dance now (+1, -1: dance.py)
+        self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py) ...
+        self.sting_saves: Sequence[int] = (0,) * PARTY_SIZE  # ... and what a foe adds to its save against each one's sting
         self.wild: Dict[int, bool] = {}  # each Wild Fury (or Gerakis) fighting wild this fight: whether its check passed (wild.py)
 
     def _word(self, offset: int) -> int:
@@ -1997,11 +2000,6 @@ class GameData:
             if eff in mine and kinds & bits:
                 guarded |= bits
                 names.append(EFFECT_NAMES[eff])
-        from . import kits
-        ti = self.combatant_creature(target)  # (the patched game's WANDER_DMG: as Resist Fire and Cold)
-        if ti is not None and kinds & kits.WANDERER_GUARDS and kits.WANDERER in self.kit_ids(ti):
-            guarded |= kits.WANDERER_GUARDS
-            names.append("Wanderer")
         if not guarded or kinds & ~(guarded | 0x200):
             return None
         return " and ".join(names)
@@ -2055,6 +2053,11 @@ class GameData:
                 return struct.unpack_from("b", data, i * 10 + 9)[0]
         return None
 
+    def sting_save(self, caster: int, spell: int) -> List[Tuple[int, str]]:
+        """What a foe adds to its save against the sting of druid CASTER's beast, as [(amount, why)] (the helpers' SHAPE_SAVE)."""
+        amount = self.sting_saves[caster] if caster in self.beasts and spell in self.STINGS else 0
+        return [(amount, "a druid's sting")] if amount else []
+
     def save_modifiers(self, target: int, caster: int, spell: int, save: int) -> List[Tuple[int, str]]:
         """What the game adds to a saving throw's d20 (besides the spell's own modifier), as
         [(amount, why), ...]: the target's rings (with the patched game), effects, class, race
@@ -2073,11 +2076,11 @@ class GameData:
         theirs = {x.id for x in effects if x.owner == caster} if caster != target else set()
         caster_sheet = self.sheet(ci) if ci is not None else b""
         out: List[Tuple[int, str]] = []
-        out += self.protection(ti) + self.displaced(ti) + self.arachnida(ti, save)
+        out += self.protection(ti) + self.displaced(ti) + self.arachnida(ti, save) + self.sting_save(caster, spell)
         from . import kits
         for kid in self.kit_ids(ti):
-            if kits.save(kid, spell, kinds):
-                out.append((kits.save(kid, spell, kinds), kits.name(kid)))
+            if kits.save(kid, spell):
+                out.append((kits.save(kid, spell), kits.name(kid)))
         from . import robes
         robe = robes.worn_plus(self._worn(ti))
         if robes.save(robe, spell):
@@ -2832,7 +2835,7 @@ class GameData:
                 kit = kits.ghetto_to_hit(kid, None)
                 if kit:
                     parts.append((kits.name(kid), kit))
-            if creature in self.wild:
+            if creature in self.wild and creature not in self.beasts:  # (a druid's beast has it in its THAC0: shapeshift.py)
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(-1, -1, "unarmed", base - sum(n for _, n in parts), parts))
@@ -3311,17 +3314,19 @@ class GameData:
         values = list(self.guest.read(at, 6))
         return values if len(values) == 6 and all(3 <= v <= 25 for v in values) else None
 
-    def natural_attack(self, creature: int, natural_set: Optional[int],
-                       effects: Sequence[int] = ()) -> Optional[Tuple[str, str]]:
+    def natural_attack(self, creature: int, natural_set: Optional[int], effects: Sequence[int] = (),
+                       beast: Optional[Dict[int, str]] = None) -> Optional[Tuple[str, str]]:
         """A party thri-kreen's natural attack in set NATURAL_SET (the melee routine's [BP-22h]): its
         name (THRI_KREEN_ATTACKS) and dice ("1d4+1"), or None. The sheet's dice, and for the first
         set (the claws) as the routine giving them has them (7B66Ch) with the creature's EFFECTS:
         Erdlu Claw's 1d6+1 where that's better on average (DSCLOG's NS_CLAW), then Body Weaponry's
-        2d4, or else Animal Affinity's at least 1d10, the bonus kept."""
-        if not 0 <= creature < PARTY_SIZE or natural_set not in THRI_KREEN_ATTACKS:
+        2d4, or else Animal Affinity's at least 1d10, the bonus kept. BEAST: the attacks' names of a druid changed into one
+        (shapeshift), whose first those two only better."""
+        names = THRI_KREEN_ATTACKS if beast is None else beast
+        if not 0 <= creature < PARTY_SIZE or natural_set not in names:
             return None
         sheet = self.sheet(creature)
-        if len(sheet) < SHEET_SIZE or sheet[SHEET_RACE] != THRI_KREEN:
+        if len(sheet) < SHEET_SIZE or beast is None and sheet[SHEET_RACE] != THRI_KREEN:
             return None
         count, sides = sheet[SHEET_NATURAL_COUNT + natural_set], sheet[SHEET_NATURAL_SIDES + natural_set]
         bonus = struct.unpack_from("b", sheet, SHEET_NATURAL_BONUS + natural_set)[0]
@@ -3330,11 +3335,13 @@ class GameData:
         if natural_set == 0:
             if self.rules & RULE_NEW_SPELLS and CLAW_EFFECT in effects and count * (sides + 1) + 2 * bonus < 9:
                 count, sides, bonus = 1, 6, 1
-            if BODY_WEAPONRY_EFFECT in effects:
+            if beast is not None and count * (sides + 1) + 2 * bonus >= 10:
+                pass
+            elif BODY_WEAPONRY_EFFECT in effects:
                 count, sides = 2, 4
             elif AFFINITY_EFFECT in effects:
                 count, sides = max(count, 1), max(sides, 10)
-        return THRI_KREEN_ATTACKS[natural_set], f"{count}d{sides}" + (f"{bonus:+d}" if bonus else "")
+        return names[natural_set], f"{count}d{sides}" + (f"{bonus:+d}" if bonus else "")
 
     def race_adjustment(self, race: int, ability: int) -> int:
         if not 0 < race < 16 or not 0 <= ability < 6:

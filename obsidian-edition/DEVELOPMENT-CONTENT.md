@@ -381,14 +381,18 @@ of ammo" with none) and, once that many are made, writes 63h to the attacker's +
 which ends the turn (5844Eh). A kill with attacks left lets anyone go on (the caller's loop), so an
 archer that killed with its last arrow lost a turn any other kill keeps. `AMMO_CAP` (5899Ah) keeps
 the round's attacks before the cut, and `AMMO_TURN` (58C38h) compares a party member's attacks made
-with them, so the turn goes on after such a kill; monsters as the game has them. A party member whose
+with them, so the turn goes on after such a kill; monsters as the game has them. The loop counts on from the
+shots already made this round ([BP-0Ah]; the sequel's [BP-0Ch]), but the game's cut was to the arrows left alone:
+with one of two shots made on a foe that fell and an arrow left, the second was never shot. `AMMO_CAP` cuts
+to the shots made and the arrows left together, for everyone (#1686). A party member whose
 volley its quiver cut short also keeps its turn against a target still standing: the `AMMO_OKAY`
 sites (5843Fh, 584A4h, 5850Eh) make the attack command's "target still Okay" tests answer "fallen"
-for it, `NEW_AS_OKAY`'s jbe/ja kept in the same patches. **Not under Computer Control with no arrow
-left** (the creature's flags, bit 20h of +21h; the sequel's +18h): when nobody is in reach the computer
+for it, `NEW_AS_OKAY`'s jbe/ja kept in the same patches. **Not under Computer Control**
+(the creature's flags, bit 20h of +21h; the sequel's +18h): when nobody is in reach the computer
 (57E67h) shoots the first missile weapon it finds (5AE08h, its arrows not looked at), and with the turn
-kept it did so for ever ([log](../playtest/logs/2026-12-23-fight-freezes.md)). There the game's own way
-stands, and the turn ends. The computer already draws a melee weapon and walks up when it can reach a foe. The count over the archer: [the quiver's
+kept it did so for ever: with the quiver empty ([log](../playtest/logs/2026-12-23-fight-freezes.md)), and with
+an arrow left and as many shots made already (by the game's cut;
+[log](../playtest/logs/2026-12-26-charmed-last-foe.md)). There the game's own way stands, and the turn ends. The computer already draws a melee weapon and walks up when it can reach a foe. The count over the archer: [the quiver's
 count](DEVELOPMENT-SCREENS.md#names-over-figures). Verified: [log](../playtest/logs/2026-11-14-quiver-turn.md). Tests: `test_quiver.py`, `test_gamepatch`'s
 `test_new_counts_as_okay`.
 

@@ -6752,17 +6752,17 @@ class KitTests(unittest.TestCase):
 
     def test_two_kits_ac(self):
         """KIT_AC for a human with a kit for each of two classes, both awake: a Ravager fighter 3 who
-        became a Wanderer druid, now 4: both kits' (kits.ac), added."""
+        became a Grove Warden druid, now 4: both kits' (kits.ac), added."""
         from dsloader import kits, kitpages
         self.rules(game.RULE_KITS)
         for druid, both in ((4, True), (2, False)):
             with self.subTest(druid=druid):
                 self.creature(5, 0)
                 sheet = bytearray(self.mu.mem_read(self.SHEET * 16 + 5 * 0x47, game.SHEET_SIZE))
-                sheet[0x18], sheet[0x21:0x23], sheet[0x24:0x26], sheet[kitpages.KIT_BYTE] = 1, bytes((5, 9)), bytes((druid, 3)), 0b1111
+                sheet[0x18], sheet[0x21:0x23], sheet[0x24:0x26], sheet[kitpages.KIT_BYTE] = 1, bytes((5, 9)), bytes((druid, 3)), 0b0111
                 self.mu.mem_write(self.SHEET * 16 + 5 * 0x47, bytes(sheet))
-                self.assertEqual(kitpages.kit_ids(bytes(sheet)), [kits.RAVAGER, kits.WANDERER] if both else [kits.WANDERER])
-                want = 10 + kits.ac(kits.WANDERER, False) + (kits.ac(kits.RAVAGER, False, 3, 10) if both else 0)
+                self.assertEqual(kitpages.kit_ids(bytes(sheet)), [kits.RAVAGER, kits.GROVE_WARDEN] if both else [kits.GROVE_WARDEN])
+                want = 10 + kits.ac(kits.GROVE_WARDEN, False, druid) + (kits.ac(kits.RAVAGER, False, 3, 10) if both else 0)
                 self.assertEqual(self.kit_ac(), want)
 
     def test_grove_warden_ac(self):
@@ -6790,7 +6790,7 @@ class KitTests(unittest.TestCase):
 
     def test_shield_ac(self):
         """KIT_AC with a shield in a hand and without: a Sentinel's 2, an Arena Champion's 1;
-        a Wanderer's 1 worse, shield or not."""
+        a Shapeshifter's none."""
         from dsloader import kits, kitpages
         self.rules(game.RULE_KITS)
         for cls, kit in ((9, 2), (10, 1), (5, 3), (10, 2), (9, 0)):
@@ -6924,7 +6924,7 @@ class KitTests(unittest.TestCase):
         from dsloader import kits, kitpages
         self.rules(game.RULE_KITS)
         spells = (self.DS - (0x4356 - 0x3CB4)) * 16 + 0x40  # (the spell records, 20h each)
-        kinds = {13: kits.FIRE, 40: kits.COLD, 61: kits.FIRE | 1, 137: 0x08, 177: kits.COLD}
+        kinds = {13: 2, 40: 4, 61: 3, 137: 8, 177: 4}  # (2 fire, 4 cold: no kit's since the Wanderer's went)
         for spell, k in kinds.items():
             self.mu.mem_write(spells + spell * 0x20 + 0x1A, bytes((k,)))
         for cls, kit in ((9, 1), (9, 2), (9, 3), (13, 1), (5, 3), (9, 0)):
@@ -6935,9 +6935,8 @@ class KitTests(unittest.TestCase):
             for spell in (0, 2, 13, 40, 61, 82, 137, 138, 158, 159, 177, 300):
                 with self.subTest(cls=cls, kit=kit, spell=spell):
                     self.call(rb"\x50\x53\x51\x06\x89\xc1\xe8..\x89\xfb", eax=spell, esi=3, edi=7)
-                    want = 3 + kits.save(kid, spell, kinds.get(spell, 0))
+                    want = 3 + kits.save(kid, spell)
                     self.assertEqual(self.mu.reg_read(r.UC_X86_REG_SI), want & 0xFFFF)
-        self.assertEqual(kits.save(kits.WANDERER, 13, kits.FIRE), 3)
         self.assertEqual((kits.save(kits.SENTINEL, 13), kits.save(kits.SENTINEL, 158), kits.save(kits.MYRMIDON, 2),
                           kits.save(kits.MYRMIDON, 13)), (-1, 0, -4, 0))
 
@@ -6963,31 +6962,6 @@ class KitTests(unittest.TestCase):
                 self.mu.emu_start(CALLER * 16 + 0x600, CALLER * 16 + 0x603)
                 self.assertEqual(self.mu.reg_read(r.UC_X86_REG_DX), 25 + kits.initiative(first_kit(bytes(sheet))))
                 self.assertEqual((self.mu.reg_read(r.UC_X86_REG_AX), self.mu.reg_read(r.UC_X86_REG_SP)), (0x1111, 0x7FC))
-
-    def test_wanderer_damage(self):
-        """WANDER_DMG (7B56Fh, "test [bp+0Ch],di" in the routine giving a spell's damage share,
-        [BP-4] the creature): fire and cold (6) added to the kinds DI guards from for a Wanderer,
-        the test's flags returned and DI left so (a spell all those kinds then does half)."""
-        from dsloader import gamepatch
-        image = load_image()
-        at = install_at(image, gamepatch.VEC_CR_SPELLS)
-        self.assertGreater(at, 0)
-        self.mu.mem_write(gamepatch.VEC_CR_SPELLS * 4, struct.pack("<HH", struct.unpack_from("<H", image, at + 4)[0], TSR))
-        self.mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
-        self.rules(game.RULE_KITS)
-        def test(kit, kinds, di):
-            self.creature(5, kit)  # (a druid class; kit 3 the Wanderer)
-            self.mu.mem_write(SS * 16 + 0x800 - 4, struct.pack("<H", 5))
-            self.mu.mem_write(SS * 16 + 0x800 + 0x0C, struct.pack("<H", kinds))
-            self.mu.mem_write(CALLER * 16 + 0x600, bytes((0xCD, gamepatch.VEC_CR_SPELLS, gamepatch.WANDER_DMG)))
-            for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7F0, ebp=0x800, eflags=IF | 2, edi=di).items():
-                self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-            self.mu.emu_start(CALLER * 16 + 0x600, CALLER * 16 + 0x603)
-            return self.mu.reg_read(r.UC_X86_REG_DI), not self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 0x40
-        self.assertEqual(test(0, 0x02, 0), (0, False))  # fire, nothing guarding it
-        self.assertEqual(test(0, 0x02, 0x02), (0x02, True))  # Resist Fire's
-        self.assertEqual(test(3, 0x04, 0), (0x06, True))  # a Wanderer: cold guarded
-        self.assertEqual(test(3, 0x80, 0), (0x06, False))  # ... not lightning
 
     def test_avenger_spells(self):
         """A Wilderness Avenger (a half-elf druid/fighter) never knows the healing spells

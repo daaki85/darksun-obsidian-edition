@@ -391,6 +391,12 @@ class AttackTests(unittest.TestCase):
         set_effects(log, [(0, 0, game.BODY_WEAPONRY_EFFECT)])  # (Body Weaponry: 2d4)
         claw = log.describe(self.attack(18, 8, 4, -1, -1, after_f1=8, hit_bonus=0, m22=0))
         self.assertIn("with a claw (2d4)", claw[0])
+        # (on a large target its claw is a broadsword's 1d6+1; a later attack that is a d6 of its own isn't: a wyvern's sting)
+        for place, says in ((0, True), (2, False)):
+            log.describe(self.attack(18, 8, 4, -1, -1, after_f1=8, hit_bonus=0, m22=place))
+            die = entry(raw_for(3, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 1), parent, (0x29, 0, 0, 0),
+                        parent_code=dicelog.WEAPON_DAMAGE_RETURN)
+            self.assertEqual("Body Weaponry on a large target" in log.describe(die)[0], says)
         set_effects(log, [])
         m[sheet + game.SHEET_RACE] = 5  # (a half-giant's fists: no name)
         fist = log.describe(self.attack(18, 8, 4, -1, -1, after_f1=8, hit_bonus=0, m22=0))
@@ -3187,6 +3193,44 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 28)
         self.assertEqual(log.hp_changes(after + 1.0), ["  Mountain Stalker now 28 HP (-7)"])
 
+    def test_a_change_of_shape_heals_with_no_spell(self):
+        """What a druid's change heals isn't put down to a spell or a poison rolled just before it."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._spell_cast(FIREBALL, 1.0)
+        log._shape.healing[STALKER] = 5
+        struct.pack_into("<h", m, stalker, 35)
+        self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker now 35 HP (+5)"])
+        struct.pack_into("<h", m, stalker, 38)
+        self.assertEqual(log.hp_changes(1.2), ["  Mountain Stalker regains 3 HP from Fireball, now 38 HP"])
+
+    def test_a_mastyrials_healing_hides_no_hit(self):
+        """The 3 HP a round are told by themselves: a hit for 3 beside them isn't "none of the 3 damage" (2026-12-26)."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        for damage in (3, 5):
+            log._hit(STALKER, damage, 1.0)
+            log._shape.live[STALKER], log._shape.mended[STALKER] = "mastyrial", 3
+            struct.pack_into("<h", m, stalker, 33 - damage)
+            self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker regains 3 HP, as a mastyrial does each round, now 33 HP",
+                                                   f"  Mountain Stalker now {33 - damage} HP (-{damage})"])
+            self.assertEqual(log.unhurt(1.1 + dicelog.HIT_WAIT, force=True), [])
+            struct.pack_into("<h", m, stalker, 30)
+            log.hp_changes(1.2)
+        log._weapon_reason = lambda index: "crushing weapons can't hurt a mastyrial"
+        log._hit(STALKER, 9, 2.0)
+        log._shape.mended[STALKER] = 3
+        struct.pack_into("<h", m, stalker, 33)
+        self.assertEqual(log.hp_changes(2.1), ["  Mountain Stalker regains 3 HP, as a mastyrial does each round, now 33 HP"])
+        self.assertEqual(log.unhurt(2.1 + dicelog.HIT_WAIT, force=True),
+                         ["  Mountain Stalker takes none of the 9 damage: crushing weapons can't hurt a mastyrial"])
+
     def talks(self):
         """A log, who the game says is talked to ([name]), and a conversation with these portraits."""
         log = make_game()
@@ -3403,6 +3447,26 @@ class RoundAndTurnTests(unittest.TestCase):
         self.assertEqual(self.log.round_number, 4)
         self.assertTrue(combatlog.header(self.log.round_status()).startswith("Round 4"))
         self.assertEqual(self.log.last_ac[STALKER], 3)
+
+    def test_a_round_whose_rolls_come_slowly_has_one_heading(self):
+        """The game finds each foe's way to the party before its roll: on a busy computer every foe's came
+        after INITIATIVE_WAIT, and each got a "Round 6" of its own and was the whole order (2026-12-26)."""
+        m = self.log.guest.mem
+        set_clock(self.log, 600)
+        for creature, (score, tie) in enumerate(((25, 50), (25, 40))):
+            struct.pack_into("<hh", m, self.table + creature * 4, score, tie)
+        self.initiative(0, 50, 1, 6)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 6: Dag 25")
+        self.initiative(1, 40, 1, 6)
+        self.assertEqual(self.log.initiative_lines(), ["    Daaki 25 = 20 + 5 (0-9 roll), tie broken by 40 (0-199 roll)"])
+        self.assertEqual(self.log.round_order, [(0, "Dag", 25), (1, "Daaki", 25)])
+        self.assertEqual(self.log.round_number, 6)
+        self.initiative(0, 50, 1, 7)  # the next round's, and another fight's, are their own
+        self.assertEqual(self.log.initiative_lines()[0], "Round 7: Dag 25")
+        self.assertEqual(self.log.round_order, [(0, "Dag", 25)])
+        self.initiative(1, 40, 2, 1)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 1: Daaki 25")
+        self.assertEqual(self.log.round_order, [(1, "Daaki", 25)])
 
     def test_round_context_counts_rounds_lost_from_the_ring(self):
         """A long burst of skipped rounds overruns the ring (2026-11-20: rounds 4-383 played in two

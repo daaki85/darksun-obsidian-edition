@@ -57,6 +57,7 @@ The mod needs **both games** installed, whichever one you play ([requirements](R
   - [Monsters](#monsters)
 - [Thieves' skills and picking pockets](#thieves-skills-and-picking-pockets)
   - [Fast-talking](#fast-talking)
+- [Shapeshift](#shapeshift): a druid's beast shapes
 - [Psionics](#psionics)
 - [Equipment](#equipment)
   - [Size](#size), [Cahulaks](#cahulaks), [Gythka](#gythka), [Lotulis, double spear and trikal](#lotulis-double-spear-and-trikal),
@@ -670,6 +671,51 @@ number needed: a Swashbuckler's +2, a Shadowblade's +1, a Ghetto Fighter's −3 
 guards, templars and soldiers, a Wayfinder's −2 with other dwarves, and a
 Poisoner's −2 with anyone but a halfling. The dice log shows the roll:
 `Daaki fast-talks Celgor: d20 = 7, needs 14 or less (CHA 14) -> talks the way out`.
+
+## Shapeshift
+
+From 7th level a druid can fight in the shape of a beast. Its USE screen has a green paw, the
+**Shapeshift** button, where a cleric has Turn Undead. It works in a fight, on the druid's own turn, and
+its name shows how many changes are left that day: `SHAPESHIFT (3 LEFT)`. In a beast's shape the
+button shows a standing person, and gives the druid its own shape back.
+
+![Left, a wounded druid's USE screen in a fight: the pointer on the green paw button, and SHAPESHIFT (3 LEFT) in the bar below. Right, the druid as a wyvern beside the party, with ssurrans around them](docs/shapeshift.png)
+
+The druid's level picks the beast:
+
+| Druid level | Beast | AC | Movement | Attacks a round | Its poison |
+|---|---|---|---|---|---|
+| 2nd, a [Shapeshifter](KITS.md#shapeshifter) only | jaguar | 6 | 15 | two claws 1d3, a bite 1d8 | |
+| 7th | wyvern | 3 | 24, on the ground | a bite 2d8, a sting 1d6 | the sting: a save against poison or death |
+| 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting: a save against poison or 30 damage |
+| 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
+
+- **A change takes the whole turn**, and so does changing back. A druid has three changes a day; changing
+  back is free of that count.
+- **Changing heals.** The druid gets back 10 to 60% (1d6 x 10%) of the hit points it has lost, and
+  again when it changes back.
+- **The shape lasts until the fight ends**, or until the druid changes back. At 0 hit points it falls
+  in its own shape. Dispel Magic doesn't end it.
+- **The druid keeps** its own hit points, THAC0 and saving throws.
+- **A beast can't** cast spells, use powers or use items (`BEASTS CAN'T`), and its weapons, armour and
+  rings do nothing until it is itself again.
+- **A mastyrial heals 3 hit points every round**, and crushing weapons, such as clubs and maces, do nothing to it.
+- **Its gear is safe.** All of it goes into the shape with the druid, so neither acid nor Detonate can destroy
+  a piece while it is a beast, and a beast's own attacks never break a weapon.
+- **Spells already on the druid carry on**, such as Bless, Haste, Strength and Stoneskin. Armor and Barkskin count if
+  they are better than the beast's AC. Graft Weapon counts too. Erdlu Claw, Animal Affinity and Body Weaponry improve a
+  jaguar's claws; the other beasts' own attacks are better already.
+- **A spell that puts a weapon in the hand ends** as the druid changes: Shillelagh, Flame Blade and
+  Spiritual Hammer, and in Wake of the Ravager Bramblestaff, Heartseeker, Magma Blade and Rainbow Bow too.
+- With **computer control** on, the druid doesn't change shape by itself.
+
+Every druid kit changes something here, the Shapeshifter most of all: see [Druid
+kits](KITS.md#druid-kits). The dice log shows each change: `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of
+the 30 lost (2 left today)`.
+
+*From the books:* the *Player's Handbook* lets a druid of 7th level take an animal's shape three times a day and heals
+1d6 x 10% of its wounds with it; *Earth, Air, Fire, and Water* and the *Dark Sun Rules Book* open it to
+Athas's own beasts. The mastyrial heals and shrugs off crushing weapons in *Terrors Beyond Tyr*. *Without the mod:* druids don't change shape.
 
 ## Psionics
 

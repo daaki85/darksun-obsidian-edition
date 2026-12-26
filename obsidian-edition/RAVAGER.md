@@ -386,6 +386,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [More characters](FEATURES.md#more-characters) | not needed | the sequel's own roster holds 40 |
 | [The leader's CHA at shops](FEATURES.md#the-leaders-cha-at-shops) | yes | a shopkeeper's own discount (Tasarla's for the Veiled Alliance) comes on top |
 | [Buying back magical items](FEATURES.md#buying-back-magical-items) | yes | — |
+| [Shapeshift](FEATURES.md#shapeshift) | yes | a fire drake too, from 17th level |
 | [Improved thieving](FEATURES.md#improved-thieving) | yes | each part below |
 | [Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table) | yes | the table goes on to 17th ([the guide](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)) |
 | [Hiding in shadows to backstab](FEATURES.md#hiding-in-shadows-to-backstab) | yes, the gear too | its own places under the open sky, and its own Boots and Gloves +3 do more ([above](#the-mod-in-the-sequel)); Merzol's haystack is Shattered Lands' alone |

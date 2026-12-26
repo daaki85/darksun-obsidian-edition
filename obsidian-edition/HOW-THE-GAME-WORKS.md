@@ -430,8 +430,8 @@ From the game's damage and fighting code; none of this is in the manual:
 - Every hit has damage kinds: fire, cold, electricity, acid, poison, draining,
   psionic, death, and for weapons crushing, edged or pointed, from the item's
   type; a natural (unarmed) attack's is crushing, fists and monsters' claws
-  alike (with the Loader, a party thri-kreen's claws and bite, and Erdlu
-  Claw's talons, are edged: [Erdlu Claw](FEATURES.md#new-wizard-spells)).
+  alike (with the Loader some are edged: a party thri-kreen's claws and bite, [Erdlu
+  Claw](FEATURES.md#new-wizard-spells)'s talons, and every claw and bite by or against a druid in a beast's shape).
   A weapon's hit also carries its magic: one bit for +1 or better, one
   for +2 or better and one for +3 or better (the weapon's plus, or its
   ammunition's if that's higher). A monster's own attacks count as magical by
