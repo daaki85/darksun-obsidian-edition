@@ -162,6 +162,24 @@ class WindowTests(unittest.TestCase):
         self.assertFalse(launch.holds_game())
         self.assertFalse(v.start_button.instate(["disabled"]))
 
+    def test_a_fault_after_the_start_is_not_a_failed_start(self):
+        """The title's lettering can't be read, or anything else goes wrong, with the game up: it is said to run, its
+        lines are in the log, and its lock stays (issue #1699)."""
+        for error in (OSError("could not read font"), KeyError("font")):
+            with self.subTest(error=error):
+                launch.hold_game("the Loader's window")
+                v = self.window(opening=True)
+                viewer.messagebox.showerror.reset_mock()
+                with mock.patch.object(launch, "launch", return_value=(Game(), None)), \
+                        mock.patch.object(v.banner, "use_game_font", side_effect=error):
+                    self.root.after(0, v._start_first, "sl")
+                    self.root.update()
+                self.assertEqual(v.status.get(), launch.started_line("sl"))
+                self.assertIn(launch.started_line("sl"), v._raw_dice)
+                self.assertTrue(launch.holds_game())
+                self.assertTrue(v.start_button.instate(["disabled"]))
+                self.assertEqual(viewer.messagebox.showerror.called, isinstance(error, KeyError))  # (_failed's box)
+
     def test_launch_hands_the_start_to_the_window(self):
         with mock.patch.object(cli, "_game_dir", return_value="sl"), mock.patch.object(unblock, "unblock"), \
                 mock.patch.object(viewer, "run") as run, mock.patch.object(launch, "launch") as engine:

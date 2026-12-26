@@ -1481,7 +1481,6 @@ class Viewer:
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
-            self.banner.use_game_font(art.GameArt.of(game_dir).font or self.art.font)
         except (launch.LaunchError, OSError) as e:  # (GameBusy among them: another Loader has the game)
             self._not_started()
             messagebox.showerror(title, str(e), parent=self.root)
@@ -1501,6 +1500,11 @@ class Viewer:
             messagebox.showwarning(title, left_out, parent=self.root)  # (DOSBox or Dark Sun Recompiled: which runs)
         self.next_try = time.monotonic() + RETRY_SECONDS
         self._start_state()
+        # (last, and no fault of the start's: a font that can't be read said that the running game wasn't started, #1699)
+        try:
+            self.banner.use_game_font(art.GameArt.of(game_dir).font or self.art.font)
+        except (OSError, ValueError) as e:
+            self._append_dice([f"The title keeps its lettering: the game's couldn't be read ({e})."])
 
     def _not_started(self) -> None:
         self.status.set("Not connected: the game wasn't started.")
