@@ -1103,7 +1103,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 | How do I quick save? | **F5** saves, **F9** loads ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). |
 | How do I turn a change off? | On the Loader's [Options tab](LOADER.md#the-options-tab-at-a-glance), if it has a switch. Most rule changes have none. |
 | Can I have the bug fixes alone? | No. For the original rules, start the game without the Loader. |
-| Does a controller work? | The mod adds no support for one: the game is played with the mouse and keyboard. |
+| Does a controller work? | Yes, on [Dark Sun Recompiled](RECOMPILED.md#the-program-and-the-mod) 0.3.0 or newer. In DOSBox both games need the mouse and keyboard. |
 
 ## Glossary
 

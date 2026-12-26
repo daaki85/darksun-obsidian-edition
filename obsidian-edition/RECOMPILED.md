@@ -92,6 +92,10 @@ text: the creation screen's panel on each race, class and kit, from these pages,
 parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
 trait does, and a short word on armour and other things.
 
+**With a game controller.** From 0.3.0 both games can be played with one, with the mod or without: [what each button
+does](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#with-a-controller). In DOSBox they need
+the mouse and keyboard.
+
 **Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when
 its folder is inside this one (from 0.3.0 wherever it is, with the mod that came with it). In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
 start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
