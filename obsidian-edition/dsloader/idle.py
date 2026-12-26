@@ -26,6 +26,7 @@ import time
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from . import art, gff
+from .idlebreath import breath, stands
 
 SKIP = "idle"  # (the switch: in a set of what is left out, or Shattered Lands' dictionary of what is on)
 SLOTS, STEP = 36, 8
@@ -361,22 +362,7 @@ def frames(*numbers: int, wait: int) -> Loop:
 
 
 # ---- new frames, made from the player's own pictures -----------------------------------------------------------------
-def risen(rows: Rows, row: int, neck: int = 0) -> Rows:
-    """ROWS with everything above ROW a dot higher (ROW is drawn twice), or, with a NECK, only what is below that."""
-    if neck:
-        return rows[:neck] + rows[neck + 1:row + 1] + rows[row:]
-    return rows[:row + 1] + rows[row:]
-
-
-NECK, KNEES = .30, .62  # how far down a standing person's neck and the top of the legs are
 SIDES = (AWAY, EAST, TOWARD)  # (the stances with pictures of their own, in the order of the new frames)
-
-
-def breath(rows: Rows, top: int, sole: int) -> List[Rows]:
-    """The two new frames of a person standing in ROWS from row TOP (a raised weapon stands over it) to before row SOLE:
-    the chest risen, and the head after it."""
-    knees = top + round((sole - top) * KNEES)
-    return [risen(rows, knees, top + round((sole - top) * NECK)), risen(rows, knees)]
 
 
 def breaths(frame: int, half: int, full: int, pace: int) -> Loop:
@@ -392,12 +378,9 @@ def breathing(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], D
     for slot in SIDES:
         frame = made[slots[slot]][0]
         rows = art.decode_frame(picture, frame)[2]
-        drawn = [y for y, row in enumerate(rows) if any(dot is not None for dot in row)]  # (many have empty rows over them)
-        if not drawn:
-            raise ValueError("a figure that can't be seen")
         x, y = places[frame]
         half, full = first + len(new), first + len(new) + 1
-        new += breath(rows, drawn[0], drawn[-1] + 1)
+        new += breath(rows, *stands(rows))
         places[half], places[full] = (x, y), (x, y + 1)
         loops[slot] = breaths(frame, half, full, pace)
     loops[WEST] = loops[EAST]
