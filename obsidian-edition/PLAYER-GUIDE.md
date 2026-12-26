@@ -987,8 +987,8 @@ outright, plus or no plus, and the Babau's touch can destroy armour and weapons 
 
 The mod adds items the game never had, or never placed: here is what each
 is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
-who want it). [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
-in its shops and on its people, and its own bracers are Bracers of Defense ([the mod's
+who want it). [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons, its lights and some
+of its armour and magic clothes are in the shops and on the people, and the game's own bracers are Bracers of Defense ([the mod's
 gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
 
 **Mundane:**
