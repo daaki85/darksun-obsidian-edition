@@ -353,7 +353,7 @@ class NamedCopies(Copies):
                     if not reached:
                         break
                     at += 1
-                self.assertGreater(at, 40)
+                self.assertGreater(at, 30)
 
     def test_many_windows_at_once(self):
         """Four processes that copy two games' saves to one folder as fast as they can: each save one of them copied

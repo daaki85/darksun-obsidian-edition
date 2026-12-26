@@ -560,6 +560,8 @@ class Kept:
         marks stay, and the next start goes on from there."""
         folders = {*self.found.values(), *places.values()}
         for folder in folders:  # (one that isn't there any more is an error too: its drive went with what was written)
+            if not _is(stat.S_ISDIR, folder):
+                raise OSError(f"{folder} isn't there any more")
             gff.flush_folder(str(folder))
         others = {*self.folders, *(real.parent for _, _, real in self.saves.values() if real)} - folders
         for folder in others:

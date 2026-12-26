@@ -876,6 +876,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     sequel = sequel._replace(counterparts=pairs)
     from . import areaitems  # (the Grey Isles layouts' own types and names, which the game's tables lack)
     made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
+    ravager.share_added(dos_dir, folder)
     kept = ravager.read_added(dos_dir, strict=True)  # (an unreadable one stops the transfer: rewritten, it would lose
     #   the items of every earlier transfer)
     sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
@@ -918,6 +919,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
         if book:
             out[ravitems.CHANGED_CHUNK] = b"".join(n + b"\n" for n in book)
         write_atomic(os.path.join(dos_dir, ravitems.ADDED_FILE), _gff_file(out))
+        ravager.share_added(dos_dir, folder, must=True)  # (before the roster, whose items need them)
     objects = dict(sequel.objects)
     objects.update(added)
     failed += [(obj, NO_NUMBER) for obj in dict.fromkeys(lost)]
