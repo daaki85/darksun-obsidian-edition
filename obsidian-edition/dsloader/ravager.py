@@ -30,7 +30,7 @@ import os
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
-from . import game, gamepatch, gff, ravarrows, ravdress, ravfigures, ravicons, ravportraits, ravspells, ravui
+from . import game, gamepatch, gff, look, ravarrows, ravdress, ravfigures, ravicons, ravportraits, ravspells, ravui
 from .gamepatch import Patch
 from .files import find_file
 
@@ -3216,10 +3216,7 @@ def sheet_files(game_dir: str) -> List[str]:
     """The files of GAME_DIR that may hold sheets (SHEET_FILES, the saves SAVEnn.SAV, SAVB, SAVC and SAVDnn.SAV,
     and the quick saves SAVQnn.SAV, nn 01 to 10, any case), only files: a copy the player named
     otherwise (SAVE01-backup.SAV) or a folder is left alone. OSError for a folder that is there and can't be listed."""
-    try:
-        names = sorted(os.listdir(game_dir))
-    except FileNotFoundError:
-        return []
+    names = sorted(look.names(game_dir) or ())
     wanted = {n.upper() for n in SHEET_FILES} | {f"{p}{i:02d}.SAV" for p in SAVE_PREFIXES for i in range(1, 11)}
     return [os.path.join(game_dir, n) for n in names
             if n.upper() in wanted and os.path.isfile(os.path.join(game_dir, n))]
@@ -3257,7 +3254,7 @@ def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
     from . import ravitems
     path = os.path.join(dos_dir, ravitems.ADDED_FILE)
     try:
-        data = _added_bytes(path)
+        data = added_bytes(path)
         return {} if data is None else ravitems.papers_moved(gff.read_gff(data))
     except (OSError, gff.GffError, struct.error) as e:
         if strict:
@@ -3265,7 +3262,7 @@ def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
         return {}
 
 
-def _added_bytes(path: str) -> Optional[bytes]:
+def added_bytes(path: str) -> Optional[bytes]:
     """The file PATH, or None if it isn't there: by its folder's listing too."""
     try:
         with open(path, "rb") as f:
@@ -3294,7 +3291,7 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
 
     def read(path):
         try:
-            data = _added_bytes(path)
+            data = added_bytes(path)
             return data, {} if data is None else gff.read_gff(data)
         except (OSError, gff.GffError, struct.error) as e:
             raise _added_unread(path, e) from e

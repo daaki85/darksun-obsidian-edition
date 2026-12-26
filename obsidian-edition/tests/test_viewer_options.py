@@ -769,7 +769,7 @@ class OptionsTests(unittest.TestCase):
         from unittest import mock
         from dsloader import ravager, ravtransfer, wotrart
         mod = viewer
-        calls, told, asked, same = [], [], [], []
+        calls, told, asked, same, lost = [], [], [], [], []
         patches = [mock.patch.object(launch, "find_game_dir", lambda *_: "/sl"),
                    mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
                    mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: folder == "/wotr"),
@@ -777,6 +777,7 @@ class OptionsTests(unittest.TestCase):
                    mock.patch.object(mod.messagebox, "showinfo", lambda *a, **kw: told.append(a)),
                    mock.patch.object(mod.messagebox, "showerror", lambda *a, **kw: told.append(a)),
                    mock.patch.object(ravtransfer, "same_named_in", lambda save, folder: list(same)),
+                   mock.patch.object(ravtransfer, "without_items", lambda wotr, sl, dos: list(lost)),
                    mock.patch.object(ravtransfer, "transfer",
                                      lambda *a, **kw: calls.append((a, kw)) or "Lex: place 4 of the roster\n")]
         for p in patches:
@@ -788,7 +789,7 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(calls, [])  # (said no)
         with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: True):
             self.viewer.take_party_to_wotr()
-        self.assertEqual(calls, [(args, {"replace": False, "agreed": []})])
+        self.assertEqual(calls, [(args, {"replace": False, "agreed": [], "without": False})])
         texts = [w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel)]
         self.assertTrue(any("Lex: place 4" in c.get("1.0", "end") for t in texts for c in t.winfo_children()
                             if isinstance(c, tk.Text)))
@@ -798,9 +799,18 @@ class OptionsTests(unittest.TestCase):
             with mock.patch.object(mod.messagebox, "askyesnocancel",
                                    lambda *a, **kw: asked.append(a[1]) or answer):
                 self.viewer.take_party_to_wotr()
-            self.assertEqual(calls, [] if want is None else [(args, {**want, "agreed": same})])
+            self.assertEqual(calls, [] if want is None else [(args, {**want, "agreed": same, "without": False})])
             self.assertIn("Jenna, place 7 of the roster", asked[-1])
         same.clear()
+        lost.append("Jenna")  # (the file of an earlier transfer's items is gone: asked first)
+        for answers, want in (([False], []), ([True, False], []),
+                              ([True, True], [(args, {"replace": False, "agreed": [], "without": True})])):
+            calls.clear()
+            with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: asked.append(a[1]) or answers.pop(0)):
+                self.viewer.take_party_to_wotr()
+            self.assertEqual((calls, answers), (want, []))
+        self.assertTrue(any("RAVITEMS.GFF. These have such items: Jenna." in text for text in asked))
+        lost.clear()
         with mock.patch.object(ravtransfer, "same_named_in", side_effect=OSError(2, "No such file")):
             calls.clear()
             self.viewer.take_party_to_wotr()
@@ -827,6 +837,7 @@ class OptionsTests(unittest.TestCase):
                    mock.patch.object(mod.messagebox, "showinfo", lambda *a, **kw: told.append(a)),
                    mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: True),
                    mock.patch.object(ravtransfer, "same_named_in", lambda save, folder: []),
+                   mock.patch.object(ravtransfer, "without_items", lambda wotr, sl, dos: []),
                    mock.patch.object(ravtransfer, "transfer",
                                      lambda *a, **kw: calls.append(a) or "Lex: place 4 of the roster\n")]
         for p in patches:
