@@ -132,7 +132,7 @@ class WindowTests(unittest.TestCase):
         """The close button pressed as the window stands still: seen before the game's program runs, which it doesn't."""
         ran = []
 
-        def making(game_dir, what, go_on):
+        def making(game_dir, what, _build_only, go_on):
             self.root.after(0, v.close)  # (the press, waiting for its turn)
             if not go_on():
                 raise launch.Cancelled()

@@ -85,6 +85,69 @@ def read_gff(data: bytes) -> Chunks:
     return chunks
 
 
+def pictures_in(path: str) -> Optional[bool]:
+    """Whether the archive PATH has pictures in it. None when read_gff can't read it or its table of contents isn't all
+    there, as when its copying stopped. Its table and one picture's start are read, no more: a picture lost here and
+    there isn't seen."""
+    try:
+        with open(path, "rb") as f:
+            return _pictures_listed(f, os.fstat(f.fileno()).st_size)
+    except (OSError, struct.error):
+        return None
+
+
+def _pictures_listed(f, size: int) -> Optional[bool]:
+    """pictures_in for the open file F of SIZE bytes. Dark Sun Recompiled's has_pictures (runtime/game_files.c) goes
+    the same way. A struct.error where the file or its table ends too soon."""
+    def at(offset: int, length: int) -> bytes:
+        f.seek(offset)
+        return f.read(length)
+
+    if at(0, 4) != b"GFFI":
+        return None
+    table_at, = struct.unpack("<I", at(12, 4))
+    table = at(table_at, size)
+    lists, pos = [], 10  # (each kind's name and places, or for a ranged one the number of the chunk that holds them)
+    for _ in range(struct.unpack_from("<H", table, 8)[0]):
+        kind, count = struct.unpack_from("<4sI", table, pos)
+        pos += 8
+        if not kind[0]:
+            return None  # (a table filled so far and no further)
+        if count >> 31:
+            _, index, runs = struct.unpack_from("<III", table, pos)
+            pos += 12
+            if sum(n for _, n in struct.iter_unpack("<II", _part(table, pos, 8 * runs))) != count & 0x7FFFFFFF:
+                return None
+            lists.append((kind, count & 0x7FFFFFFF, index))
+            pos += 8 * runs
+        else:
+            lists.append((kind, list(struct.iter_unpack("<III", _part(table, pos, 12 * count))), None))
+            pos += 12 * count
+    if not lists:
+        return None
+    chunks = {number: (offset, length) for kind, entries, index in lists if kind == b"GFFI" and index is None
+              for number, offset, length in entries}
+    shown = False
+    for kind, entries, index in lists:
+        if index is None:
+            places = [(offset, length) for _, offset, length in entries]
+        elif index in chunks and chunks[index][1] >= 4 + 8 * entries:
+            places = list(struct.iter_unpack("<II", _part(at(chunks[index][0] + 4, 8 * entries), 0, 8 * entries)))
+        else:
+            return None
+        if any(offset < 28 or offset + length > size for offset, length in places):
+            return None  # (28: the header's length)
+        shown = shown or kind == b"BMP " and any(any(at(offset, min(length, 16))) for offset, length in places)
+    return shown
+
+
+def _part(data: bytes, start: int, length: int) -> bytes:
+    """LENGTH bytes of DATA from START; a struct.error when it hasn't got them all."""
+    if start + length > len(data):
+        raise struct.error("ends too soon")
+    return data[start:start + length]
+
+
 def write_gff(template: bytes, chunks: Chunks, *, preserve_room=()) -> bytes:
     """Repack a region or script file, including any new ids and resized chunks.
 
@@ -426,13 +489,27 @@ def _flush_folder(folder: str) -> None:
         os.close(fd)
 
 
-def write_save(dest: str, data: bytes) -> None:
+def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[[], None] = lambda: None,
+               when: Optional[int] = None) -> None:
     """write_atomic for a save or roster of the player's: where DEST is a link (a slot kept in a synced folder),
-    the file it leads to is written and the link stays."""
-    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data)
+    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing), and has
+    seen to; anything else there by now is somebody's, and OSError. LOOK: the caller's own last look."""
+    def last():
+        look()
+        if _there(dest) != instead:
+            raise OSError(f"{dest} is being changed by another program")
+    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data, last, when)
 
 
-def write_atomic(dest: str, data: bytes) -> None:
+def _there(path: str) -> Optional[bytes]:
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+
+def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None, when: Optional[int] = None) -> None:
     """DATA written to DEST whole or not at all: into a temporary file of this write's own beside
     it (two writers of one copy, the window and `play`, never share one), then put in its place
     (replace_retried). A write that fails (a full disk; on Windows DEST held open by the game or an
@@ -440,7 +517,8 @@ def write_atomic(dest: str, data: bytes) -> None:
     to the disk before it is put in place, and its folder after. A new file is readable by all as an
     ordinary file is (temporary_beside's is the owner's alone); one written over keeps its
     permissions, but for the owner's, who can always read and write it. A link at DEST is replaced,
-    never followed (a copy's could lead to the game's own file): a save's writers use write_save."""
+    never followed (a copy's could lead to the game's own file): a save's writers use write_save. LOOK is called
+    last, the new file ready beside DEST, and stops the write if it raises. WHEN: the file's time, in nanoseconds."""
     try:
         mode = os.stat(dest, follow_symlinks=False)
         mode = COPY_MODE if stat.S_ISLNK(mode.st_mode) else mode.st_mode & 0o777 | 0o600
@@ -453,6 +531,9 @@ def write_atomic(dest: str, data: bytes) -> None:
             f.flush()
             os.fsync(f.fileno())
         os.chmod(tmp, mode)
+        if when is not None:
+            os.utime(tmp, ns=(when, when))
+        look()
         replace_retried(tmp, dest)
         _flush_folder(os.path.dirname(dest) or ".")
     finally:

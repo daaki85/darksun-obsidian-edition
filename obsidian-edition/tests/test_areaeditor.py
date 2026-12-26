@@ -788,6 +788,96 @@ class Window(unittest.TestCase):
                     leaves(None)
             page.window.destroy()
 
+    def test_what_one_box_or_button_makes_useless_is_not_dropped(self):
+        """#1731 to #1734: a box can lose its use through another box, or through a button. The page stays and says so."""
+        import tkinter as tk
+        from tkinter import ttk
+        from dsloader import areaeditstory, areastory
+        saved = [(Path(f"{name}.json"), {"flags": flags, "area": n}) for n, (name, flags) in enumerate(
+            (("east", {"Bridge": 1, "Other": 2}), ("west", {"Well": 3})), 200)]
+        for game in GAMES:
+            window = self.open(game)
+            word = areastory.free_counter(window.stock, areastory.reservations(game), {})
+
+            def scripts(label, **holds):
+                page = self.scripts(window)
+                page.data.update(copy.deepcopy(holds))
+                self.press(page.window, label)
+                return page
+
+            def boxes(page, kind):
+                return [w for w in self.widgets(page.body) if type(w) is kind]
+
+            def stays(page, told, button=None):
+                """BUTTON, or another tab, is turned down with TOLD, and so is closing."""
+                here, opened = page.typed(), page.shown
+                with patch.object(areaeditstory.messagebox, "showerror") as box:
+                    self.press(page.window, button or "Triggers")
+                box.assert_called_once()
+                self.assertIn(told, box.call_args.args[1])
+                with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as box:
+                    page.close()
+                box.assert_called_once()
+                self.assertEqual((page.typed(), page.shown), (here, opened))
+                page.window.destroy()
+            with self.subTest(game, page="Rest"):
+                page = scripts("Rest", rest={"allowed": False})
+                boxes(page, tk.Entry)[0].insert("end", "7")
+                stays(page, "isn't used")
+            with self.subTest(game, page="Nightfall"):
+                page = scripts("Nightfall", flags={"Here": word}, dusk={
+                    "flag": "Here", "night": {"hour": [18, 6]}, "lanes": [[10, 10, 2, 1]]})
+                boxes(page, tk.Text)[0].delete("1.0", "end")
+                night = boxes(page, tk.Entry)[0]
+                night.delete(0, "end")
+                night.insert(0, "hour 20 5")
+                stays(page, "hour 20 5")
+            with patch.object(areas, "saved_layouts", return_value=saved):
+                for name, button in (("Remove", "Remove"), ("another map", None)):
+                    with self.subTest(game, page="This map", by=name):
+                        page = scripts("This map", shared={"Bridge": "east.json"}, requires=["east.json"])
+                        owner, flag = boxes(page, ttk.Combobox)[-2:]
+                        owner.set("east.json")
+                        owner.event_generate("<<ComboboxSelected>>")
+                        flag.set("Other")
+                        if button:
+                            next(w for w in self.widgets(page.body) if isinstance(w, tk.Listbox)).selection_set(0)
+                        else:
+                            owner.set("west.json")
+                            owner.event_generate("<<ComboboxSelected>>")
+                        stays(page, "Press Use its flag", button)
+
+    def test_closing_asks_only_about_a_change(self):
+        """#1735 and #1736: changed and changed back, or a page the file itself has a fault on, is nothing to discard."""
+        import tkinter as tk
+        from dsloader import areaeditstory
+        for game in GAMES:
+            window = self.open(game)
+            with self.subTest(game, case="changed back"):
+                page = self.scripts(window)
+                self.press(page.window, "Rest")
+                for _ in range(2):
+                    next(w for w in self.widgets(page.body) if isinstance(w, tk.Checkbutton)).invoke()
+                    self.press(page.window, "Triggers")
+                    self.press(page.window, "Rest")
+                self.assertTrue(page.steps.past)  # (Undo still has both)
+                page.close()
+                self.assertFalse(page.window.winfo_exists())
+            with self.subTest(game, case="a map that isn't there"):
+                window.layout["requires"] = ["gone.json"]
+                page = self.scripts(window)
+                self.press(page.window, "This map")
+                self.press(page.window, "Rest")  # (nor is the player held on the page)
+                self.press(page.window, "This map")
+                page.close()
+                self.assertFalse(page.window.winfo_exists())
+                page = self.scripts(window)
+                self.press(page.window, "This map")
+                next(w for w in self.widgets(page.body) if type(w) is tk.Entry).insert(0, "14 94")
+                with patch.object(areaeditstory.messagebox, "askyesno", return_value=True) as box:
+                    page.close()
+                box.assert_called_once()
+
     def test_an_item_not_kept_is_not_dropped_in_silence(self):
         import tkinter as tk
         from dsloader import areaeditstory
