@@ -80,6 +80,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
 - **Fixed**: a folder's name with a quote mark or a line break is refused rather than written into DOSBox's settings, and a
   damaged picture can't ask for gigabytes of memory.
+- **Fixed**: on Windows, Wake of the Ravager in a folder that can't be written left the Loader hanging without a word. It says
+  what is wrong now (`files.temporary_beside`, for settings.json and the memory search too).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
 
 **With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)

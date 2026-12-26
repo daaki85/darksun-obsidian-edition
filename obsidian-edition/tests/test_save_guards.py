@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import areatest, art, dosboxx, folderlock, gff, launch, namedsaves, ownsaves, ravager, wotrart  # noqa: E402
+from dsloader import areatest, art, dosboxx, folderlock, gff, launch, namedsaves, ownsaves, ravager, search, wotrart  # noqa: E402
 from test_namedsaves import save  # noqa: E402
 
 LINKS = os.name == "posix"  # (Windows lets only some users make a link)
@@ -367,6 +367,34 @@ class Writing(Folders):
                 path.chmod(mode)
                 gff.write_atomic(str(path), b"again")
                 self.assertEqual(path.stat().st_mode & 0o777, after)
+
+    def test_a_folder_that_cannot_be_written_is_said_at_once(self):
+        """tempfile.mkstemp goes on trying names there on Windows: Wake of the Ravager in a read-only folder hung the
+        Loader without a word. The real folder on Windows, and its refusal played on any system."""
+        writers = {"a save": lambda: gff.write_atomic(str(self.root / "SAVE01.SAV"), b"new"),
+                   "the settings": lambda: launch.save_settings({}),
+                   "a search": lambda: search.SearchSession("u8", {}).save(str(self.root / "search.json"))}
+        self.patch(launch, "SETTINGS", str(self.root / "settings.json"))
+        for what, write in writers.items():
+            tries = []
+
+            def refused(path, *args, **kw):
+                if tries:
+                    raise AssertionError("tried again")
+                tries.append(path)
+                raise PermissionError(13, "read-only", path)
+            with self.subTest(what=what), mock.patch.object(os, "name", "nt"), mock.patch.object(os, "open", refused), \
+                    self.assertRaises(PermissionError):
+                write()
+        if not LINKS:
+            who = os.environ["USERNAME"]
+            subprocess.run(["icacls", str(self.root), "/deny", f"{who}:(OI)(CI)(WD,AD)"], check=True, capture_output=True)
+            try:
+                for what, write in writers.items():
+                    with self.subTest(what=what, real=True), self.assertRaises(PermissionError):
+                        write()
+            finally:
+                subprocess.run(["icacls", str(self.root), "/remove:d", who], check=True, capture_output=True)
 
     @unittest.skipUnless(LINKS, "links")
     def test_the_folder_is_flushed_too(self):

@@ -26,9 +26,10 @@ Layout, as seen in both games' saves, rosters and resource files:
 import os
 import stat
 import struct
-import tempfile
 import time
 from typing import Dict, List, Optional, Tuple
+
+from .files import temporary_beside
 
 Chunks = Dict[Tuple[str, int], bytes]
 
@@ -380,7 +381,7 @@ def write_atomic(dest: str, data: bytes) -> None:
     (replace_retried). A write that fails (a full disk; on Windows DEST held open by the game or an
     antivirus) leaves no temporary file behind (a copy's is megabytes) and DEST as it was. Flushed
     to the disk before it is put in place, and its folder after. A new file is readable by all as an
-    ordinary file is (mkstemp's own file is the owner's alone); one written over keeps its
+    ordinary file is (temporary_beside's is the owner's alone); one written over keeps its
     permissions, but for the owner's, who can always read and write it. A link at DEST is replaced,
     never followed (a copy's could lead to the game's own file): a save's writers use write_save."""
     try:
@@ -388,8 +389,7 @@ def write_atomic(dest: str, data: bytes) -> None:
         mode = COPY_MODE if stat.S_ISLNK(mode.st_mode) else mode.st_mode & 0o777 | 0o600
     except OSError:
         mode = COPY_MODE
-    fd, tmp = tempfile.mkstemp(prefix=os.path.basename(dest) + ".", suffix=".tmp",
-                               dir=os.path.dirname(dest) or ".")
+    fd, tmp = temporary_beside(dest)
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
