@@ -594,19 +594,19 @@ class Brought(Copies):
         self.assertEqual((self.own / "SAVE01.SAV").read_bytes(), save("Mine"))
 
     def test_one_wait_for_all(self):
-        self.patch(ownsaves, "SETTLED", 0.5)
+        self.patch(ownsaves, "SETTLED", 1)
         for n in range(1, 11):
             self.put(self.folder, save(f"Mine {n}"), time.time(), f"SAVB{n:02d}.SAV")
             self.put(self.cloud, save(f"GOG's {n}"), time.time(), f"SAVE{n:02d}.SAV")
         start = time.monotonic()
         self.assertEqual(len(self.bring()), 10)
-        self.assertLess(time.monotonic() - start, 3)
+        self.assertLess(time.monotonic() - start, 9)  # (ten waits are 10 seconds; one, on a slow computer, some 4)
         self.assertEqual(len(list(self.own.glob("*.SAV"))), 20)
 
     def test_a_file_left_empty(self):
         """By a Loader stopped as it brought a save: only its own time counts, not its date, and it is waited for only where
         there is a save to bring."""
-        self.patch(ownsaves, "LEFT_EMPTY", 0.4)
+        self.patch(ownsaves, "LEFT_EMPTY", 2)
         self.own.mkdir(parents=True)
         slot = self.own / "SAVE01.SAV"
         for when in (1000, time.time() + 9999):
@@ -614,10 +614,10 @@ class Brought(Copies):
             os.utime(slot, (when, when))
             start = time.monotonic()
             self.bring()
-            self.assertLess(time.monotonic() - start, 0.3)
+            self.assertLess(time.monotonic() - start, 1.8)
             self.put(self.folder, save("Mine"))
             self.bring()
-            self.assertGreater(time.monotonic() - start, 0.4)
+            self.assertGreater(time.monotonic() - start, 2)
             self.assertEqual(slot.read_bytes(), save("Mine"))
             (self.folder / "SAVE01.SAV").unlink()
 

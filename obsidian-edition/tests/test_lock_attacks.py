@@ -1798,25 +1798,24 @@ class TheFifthAttack(Attack):
         for again in ("a start", "another's game"):
             with self.subTest(again):
                 self.start()
+                said = self.lock.read_bytes()
                 self.lock.write_bytes(b"notes")
                 self.assertIn("Another program wrote in", launch.keep_locks())
                 self.assertIsNone(launch.keep_locks())
-                self.lock.unlink()
+                self.lock.write_bytes(said)
+                pid = self.games[0].pid
                 if again == "a start":
                     self.end_games()
-                    launch.release_game()
+                launch.release_game()
+                if again == "a start":
                     self.start()
                 else:
-                    pid = self.games[0].pid
-                    launch.keep_locks()
-                    launch._told = [launch.scribbled_line(str(self.lock))]
-                    launch.release_game()
                     folderlock.follow(pid, (str(self.game),), "x")
                 self.lock.write_bytes(b"notes")
                 self.assertIn("Another program wrote in", launch.keep_locks())
-                self.lock.unlink()
                 self.end_games()
                 launch.release_game()
+                self.lock.unlink()
 
     def test_what_is_known_of_the_game_while_a_lock_is_taken_again(self):
         """By the thread that looks after it: another one asks which folder the game is in, and got none."""
@@ -1825,15 +1824,14 @@ class TheFifthAttack(Attack):
         for ask in (lambda: launch.running_dir(False), launch.running_game, launch.memory_game):
             known, answers = ask(), []
             asking = threading.Thread(target=lambda: answers.append(ask()))
-            with folderlock.BUSY:
-                held = dict(launch._HELD)
-                launch._HELD.clear()
-                self.mod.rename(self.root / "away")
-                asking.start()
-                asking.join(0.05)
-                launch._HELD.update(held)
-            asking.join(20)
-            (self.root / "away").rename(self.mod)
+            with mock.patch.object(launch, "_lock_words", lambda path: ""):  # (the file is gone)
+                with folderlock.BUSY:
+                    held = dict(launch._HELD)
+                    launch._HELD.clear()
+                    asking.start()
+                    asking.join(0.05)
+                    launch._HELD.update(held)
+                asking.join(20)
             self.assertEqual(answers, [known])
             self.assertTrue(known)
 
