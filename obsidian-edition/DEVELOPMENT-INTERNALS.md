@@ -1141,15 +1141,23 @@ player's folders that once got around them.
    folders have saves, where linked ones lead, and that each lock is held and still there. If anything changed since
    the start began, nothing runs. While the game runs and its Loader is open, the locks are looked at every two
    seconds (`launch.keep_locks`): a file that was deleted, or whose folder was replaced, is made anew, and a slot
-   led into another folder since gets that one's lock. Where one can't be had (another Loader has it for a
+   led into another folder since gets that one's lock. The file made anew names the game in its first write, and one that
+   couldn't be written is written at a later look (`launch.still_said`). A file in its place that can't be opened is told
+   from this Loader's own by the system's number for it. Where a lock can't be had (another Loader has it for a
    moment, the disk is full), the player is told, and it is tried again for as long as the game runs, at most 16 seconds
-   apart.
+   apart. The window looks from its own loop. The commands without a window, which may wait for the game's memory or
+   for a click, look from a thread of its own (`launch.locks_kept`), and `play` tells the player in a box that nothing waits
+   for. The held locks are changed by one thread at a time (`folderlock.BUSY`). A Loader that follows a game that is
+   running looks after its folders in the same way.
 6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the
    system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
    (`launch._can_change`). A folder that can't be listed is refused. "Not there" counts only where the system says so
    twice (`look.py`); any other failure stops the start. That a drive can't lock files at all is believed after ten
    tries (`launch._locked`), and the files' words then say who runs. Whoever writes them reads them back half a
-   second later (`launch.still_first`) and once more just before the program runs (`launch.still_ours`).
+   second later (`launch.still_first`) and once more just before the program runs (`launch.still_ours`). While the game
+   runs they are compared at every look, on every drive (`launch.written_over`): words another program emptied or put
+   back are written again, and the player is told of another Loader's, or of a file that is no longer a Loader's. Those
+   are left as they are, also as the lock is let go (`launch.anothers`).
 7. **A game writes in no save that has a second name** (#1765). A lock guards a folder, and a hard link is the same
    file in another one. The game writes in a save where it is, so another game's save or a kept copy changed with
    it. Once the locks are held, and again just before the program runs, each such save is made a file of its own,
@@ -1169,7 +1177,13 @@ What the rules above don't cover, the locks don't either. What else no lock file
 - **A program given as DOSBox-X that starts the game and ends at once.** The Loader knows the program it
   started, not what that one started. One that waits for the game, as Flatpak's does, is fine.
 - **A game started in another container** (its own process numbers), once its Loader has closed: nobody outside can
-  see whether it runs. It counts as running, and the player is told what to do if it has ended.
+  see whether it runs. It counts as running, and the player is told what to do if it has ended. So is a Loader that
+  was killed there, on a drive that can't lock files.
+- **Two computers on one game folder** (a network drive, a synced folder). While the first one's Loader is open, a drive that
+  passes locks on keeps the second out. Once it has closed, or where the drive passes none on, only the words are left, and
+  a process number says nothing on another computer: the second starts. The words could name the computer, but
+  then a game that ended with no Loader open would lock every other computer out until the player moves the file, in a
+  setup where taking turns is the usual thing. So play on one computer at a time.
 - **Two Loaders at once on a drive that can't lock files,** where one of them stands still between its look and its
   writing until the other's game runs: for half a second and all the time that one's game files take to make.
 
