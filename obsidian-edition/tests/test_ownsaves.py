@@ -12,7 +12,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import areatest, gff, launch, namedsaves, ownsaves, quicksave, ravager, ravtransfer, sfxvolume  # noqa: E402
+from dsloader import areatest, folderlock, gff, launch, namedsaves, ownsaves, quicksave, ravager, ravtransfer, sfxvolume  # noqa: E402
 from test_namedsaves import build_gff, save  # noqa: E402
 from test_ravsheet import gff_file, record_list  # noqa: E402
 from test_sfxvolume import roster, sl_pref  # noqa: E402
@@ -202,6 +202,39 @@ class OwnSaves(unittest.TestCase):
         ownsaves.bring_cloud(str(self.game), str(self.own()))
         self.assertEqual([(p.name, p.read_bytes(), p.stat().st_mtime) for p in sorted(self.own().glob("*.SAV"))],
                          [("SAVE02.SAV", b"half and the rest", 1000), ("SAVE03.SAV", b"half and the rest", 1000)])
+
+    def test_a_save_made_meanwhile_is_not_written_over(self):
+        """The game of another Loader saving a slot in the saves' own folder, just as the game folder's is brought."""
+        cloud = self.game / "cloud_saves" / "SAVE03.SAV"
+        cloud.parent.mkdir()
+        (self.game / "SAVE05.SAV").write_bytes(b"the game folder's")
+        cloud.write_bytes(b"the game folder's")
+        real = ownsaves.finished
+
+        def meanwhile(path):
+            (self.own() / os.path.basename(path)).write_bytes(b"new")
+            return real(path)
+        with mock.patch.object(ownsaves, "finished", meanwhile):
+            ownsaves.bring(str(self.game))
+            self.assertEqual(ownsaves.bring_cloud(str(self.game), str(self.own())), [])
+        self.assertEqual([p.read_bytes() for p in sorted(self.own().glob("*.SAV"))], [b"new", b"new"])
+
+    def test_a_transfer_brings_nothing_while_another_loader_has_the_saves(self):
+        self.sequel = True
+        (self.game / "CHARSAVE.GFF").write_bytes(b"roster")
+        with mock.patch.object(ownsaves, "bring", side_effect=AssertionError), \
+                mock.patch.object(folderlock, "_take", side_effect=launch.GameBusy("in use")), self.assertRaisesRegex(OSError, "in use"):
+            ravtransfer.take_party("SAVE01.SAV", str(self.game))
+
+    def test_the_named_copies_write_nothing_in_the_games_folder(self):
+        (self.game / "SAVE01.SAV").write_bytes(save("Mine"))
+        self.own().mkdir(parents=True)  # (not brought: deleted in the game, say)
+        before = self.files()
+        for name in ("Mine", "Later"):
+            (self.game / "SAVE01.SAV").write_bytes(save(name))
+            namedsaves.sync(str(self.game), str(self.root / "named"), overlay=False)
+        self.assertEqual(set(self.files()), set(before))
+        self.assertIn("Replaced - Page 1 slot 01 - Mine.SAV", os.listdir(self.root / "named"))  # (whose, it can't be told)
 
     def test_an_area_test_puts_the_saves_back(self):
         (self.game / "DSUN.EXE").touch()

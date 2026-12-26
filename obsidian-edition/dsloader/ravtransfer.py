@@ -986,10 +986,11 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     that can't be read, the items of earlier transfers unreadable, too few places). What moved, and
     the items that couldn't be made (each SL object and why), are returned for the report. OSError while another
     Loader or its game has the sequel's saves (folderlock)."""
-    from . import folderlock
-    path = roster_file(folder)
-    with folderlock.asked(os.path.dirname(path), "a party's transfer"):
-        return _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace)
+    from . import folderlock, ownsaves
+    saves = ownsaves.folder(folder) or folder
+    os.makedirs(saves, exist_ok=True)
+    with folderlock.asked(saves, "a party's transfer"):  # (before roster_file: it may bring the roster there)
+        return _take_party(save_path, folder, roster_file(folder), sl_dir, dos_dir, months, rng, replace)
 
 
 def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace):

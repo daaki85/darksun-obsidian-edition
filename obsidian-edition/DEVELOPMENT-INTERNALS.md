@@ -1015,10 +1015,14 @@ The mod starts only with both games on the computer, whichever is started (Daaki
 asked before every start, beside `oldrecompiled.go_on`: the window's Play buttons (`viewer._start`), `launch` and
 `play`. It looks for the other game (`bothgames.missing`): the folder in the settings (`game_dir`, `wotr_dir`), one
 beside the game being started, GOG's and Steam's usual folders (`launch.candidate_dirs`, `wotrart.folders_beside`), then
-the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. Any copy counts, as only its files are read, but a whole one
+the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. In each, and in one a player chooses, `bothgames.folder_in`
+looks in the folder itself, further down where Steam has the game, and in the folders in it. Any copy counts, as only its files are read, but a whole one
 (`bothgames.whole`): DSUN.EXE and RESOURCE.GFF with SEGOBJEX.GFF (Shattered Lands) or OBJEX.GFF (Wake of the Ravager),
-files with their names in any case and each archive with its table of contents, so not what a move or a copy that
-stopped left behind (darksun-recompiled #387, #1697, #1706). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
+files with their names in any case, and each archive one that `gff.py` can read with pictures listed in it
+(`gff.pictures_in`), so not what a move or a copy that stopped left behind (darksun-recompiled #387, #1697, #1706, #1729).
+When in doubt a copy counts: one wrongly refused keeps out a player who has both games. Of two files whose names differ
+by their case, `files.find_file` gives the one worth most, here and to all the rest of the Loader (#1730). Dark Sun
+Recompiled has the same rule (`runtime/game_files.c`), and both are tested on the cases in `tests/whole_copies.py`, the
 same file in both repositories. Playing Wake of the Ravager still needs GOG's DSUN.EXE (`ravager.is_wotr_dir`).
 
 Not found, the player is asked for the folder (`bothgames.ask`), and it is remembered. With none chosen nothing is
@@ -1040,6 +1044,8 @@ against them, and `tests/test_save_guards.py` has a test for each.
 2. **A folder is known by a mark in that very folder.** An area test writes one, named after the test,
    in each folder its saves are really in: the game's, `cloud_saves`, a folder of the saves' own, and
    the ones linked slots lead to. The mark of the folder above says nothing of the one inside it.
+   The named copies know a folder by its path and a number in it, `obsidian-edition.folder`. The
+   system's own number for a folder won't do: ext4 gives a deleted folder's to the next one made.
 3. **Nothing changes a save without the lock of the folder it is really in** (`folderlock.places`; a
    `cloud_saves` has its own, beside the game folder's): no other Loader and no other Loader's game has
    it. Where the saves can be changed and no lock can be made, the start or the change is refused and
@@ -1101,8 +1107,8 @@ What is found as the saves are to be put back:
 |---|---|---|
 | `areatest.py` | the tested game's saves, put back | all of them, above |
 | `namedsaves.restore` | a save put in a slot by the player | lock; the slot's save kept first as `Replaced - ...` |
-| `namedsaves.sync` | only the copies in `Named saves`, never the game's | a copy is replaced only by a later save of the same folder's slot (`copied-from.json`: the path and the system's numbers for the folder); another folder's, or one not known, is kept as `Replaced - ...`. An area test's saves are left out |
-| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished ones only, never over a save that is there |
+| `namedsaves.sync` | only the copies in `Named saves`, never the game's | a copy is replaced only by a later save of the same folder's slot (`copied-from.json`: its path and number); another folder's, or one not known, is kept as `Replaced - ...`. An area test's saves are left out |
+| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished ones only, never over a save that is there, nor one that came meanwhile |
 | `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; the file as it was kept first as `NAME.42H`, the last one only |
 | `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; `CHARSAVE.GFF.BAK` kept before the first transfer, and the player asked before a character is replaced |
 | `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks |

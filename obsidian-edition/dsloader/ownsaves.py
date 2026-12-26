@@ -40,8 +40,8 @@ def folder(game_dir: Optional[str]) -> Optional[str]:
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir)])
 
 
-def finished(path: str) -> Optional[Tuple[bytes, float]]:
-    """The save at PATH and its time, or None while a game may still be writing it: written a moment ago, or
+def finished(path: str) -> Optional[Tuple[bytes, int]]:
+    """The save at PATH and its time in nanoseconds, or None while a game may still be writing it: written a moment ago, or
     changed as it was read (a part-written one can read as whole, and would be kept for good)."""
     with open(path, "rb") as f:
         before = os.fstat(f.fileno())
@@ -50,15 +50,27 @@ def finished(path: str) -> Optional[Tuple[bytes, float]]:
     if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns) or len(data) != after.st_size \
             or 0 <= time.time() - after.st_mtime < SETTLED:
         return None
-    return data, after.st_mtime
+    return data, after.st_mtime_ns
 
 
-def _waited(path: str) -> Optional[Tuple[bytes, float]]:
+def _waited(path: str) -> Optional[Tuple[bytes, int]]:
     """finished, given the moment it takes: a start's one look at a save just made. None if it is still changing."""
     end = time.monotonic() + SETTLED + 1
     while (read := finished(path)) is None and time.monotonic() < end:
         time.sleep(0.05)
     return read
+
+
+def _bring(to: str, data: bytes, when: int) -> bool:
+    """DATA written as the save TO, unless there is one by now (a game was started meanwhile): then that one stays."""
+    from .gff import write_save
+    try:
+        write_save(to, data, None, when=when)
+    except OSError:
+        if os.path.lexists(to):
+            return False
+        raise
+    return True
 
 
 def played(game_dir: str, game_folder_too: bool) -> List[str]:
@@ -94,7 +106,6 @@ def bring(game_dir: str) -> str:
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
     starts, and must not change the game folder's. GAME_DIR itself without such a folder."""
     from . import ravager
-    from .gff import write_atomic
     own = folder(game_dir)
     if own is None:
         return game_dir
@@ -106,8 +117,7 @@ def bring(game_dir: str) -> str:
             read = _waited(path)  # (another Loader's game may be saving there)
             if read is None:
                 continue  # (the next start's)
-            to = os.path.join(own, name.upper())
-            write_atomic(to, read[0], when=int(read[1] * 1e9))  # (the date it was saved: the oldest quick save is written over)
+            _bring(os.path.join(own, name.upper()), *read)  # (its date too: the oldest quick save is written over)
     return own
 
 
@@ -147,7 +157,8 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
         if read is None:
             continue
         found = os.stat(path)
-        write_atomic(os.path.join(saves, name), read[0], when=found.st_mtime_ns)
+        if not _bring(os.path.join(saves, name), *read):
+            continue
         copied.append(name)
         note[name] = [found.st_size, int(found.st_mtime)]
         write_atomic(os.path.join(saves, CLOUD_NOTE), json.dumps(note).encode())  # (after the save, never before it)

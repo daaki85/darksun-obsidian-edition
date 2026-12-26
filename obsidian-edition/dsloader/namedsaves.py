@@ -20,6 +20,7 @@ every save of the sequel's folder as it starts the game (ravager.widen_files).
 import json
 import os
 import re
+import secrets
 import stat
 from typing import Dict, List, Optional, Tuple
 
@@ -35,6 +36,7 @@ WOTR_PAGES = 4  # (the sequel's save window: four pages of ten, as SL's: DSCLOG2
 PAGES = ("SAVE", "SAVB", "SAVC", "SAVD")  # page 1 (the game's own) to 4 (not the QUICK page, SAVQ)
 SLOTS = 10
 COPIED_FROM = "copied-from.json"  # (in the copies' folder: {"page-slot": the game folder its save is of, _origin})
+FOLDER_ID = "obsidian-edition.folder"  # (beside the saves copied: a number of the folder's own)
 NAME_CHUNK = ("STXT", 1)
 NAME_MOST = 60  # letters of a save's name in its copy's (the games' own have at most 44; a file's name has a limit)
 UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')  # (not in a Windows file name)
@@ -165,6 +167,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
     WOTR: Wake of the Ravager's."""
     from . import areatest  # (it needs the maps' modules, and theirs need this one)
     copies, origins = _copies(folder), _origins(folder)
+    own = ownsaves.folder(game_dir)  # (with one, nothing is written in the game's folder)
     made: List[str] = []
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
         for slot in range(1, SLOTS + 1):
@@ -186,20 +189,17 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
             name = save_name(data, wotr)
             if name is None:
                 continue  # (being written, or not a save)
-            target, key, origin = copy_name(page, slot, name), f"{page}-{slot}", _origin(os.path.dirname(path))
+            target, key, there = copy_name(page, slot, name), f"{page}-{slot}", os.path.dirname(path)
             try:
+                origin = _origin(there, new=not own or there == own)
                 os.makedirs(folder, exist_ok=True)
-                if existing and origins.get(key) != origin:
+                if existing and not (origin and origins.get(key) == origin):
                     for old in existing:
                         _keep_replaced(folder, old)
                     existing = []
                 target_path = os.path.join(folder, target)
-                write_atomic(target_path, data)
-                try:
-                    os.utime(target_path, (stamp, stamp))
-                except OSError:
-                    pass
-                if origins.get(key) != origin:
+                write_atomic(target_path, data, when=stamp)
+                if origin and origins.get(key) != origin:
                     origins[key] = origin
                     write_atomic(os.path.join(folder, COPIED_FROM), json.dumps(origins, indent=1).encode())
                 for old in existing:
@@ -211,11 +211,27 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
     return made
 
 
-def _origin(folder: str) -> List:
+def _origin(folder: str, new: bool) -> Optional[List[str]]:
     """FOLDER, as COPIED_FROM tells it from another that has stood at its path (a game installed again, a drive's
-    letter another disk's): the system's numbers for it too."""
-    found = os.stat(folder)
-    return [os.path.realpath(folder), found.st_dev, found.st_ino]
+    letter another disk's) and from a copy of it: its path and the number in its FOLDER_ID, given now if it has none
+    (NEW: it may be). None if it can't be told. (The system's own number for a folder goes to the next one made.)"""
+    path = os.path.join(folder, FOLDER_ID)
+    try:
+        with open(path, encoding="ascii") as f:
+            number = f.read(64)
+    except FileNotFoundError:
+        number = ""
+    except (OSError, ValueError):
+        return None
+    if not re.fullmatch("[0-9a-f]{32}", number):
+        if not new:
+            return None
+        number = secrets.token_hex(16)
+        try:
+            write_atomic(path, number.encode())
+        except OSError:
+            return None
+    return [os.path.realpath(folder), number]
 
 
 def _origins(folder: str) -> Dict[str, List]:
