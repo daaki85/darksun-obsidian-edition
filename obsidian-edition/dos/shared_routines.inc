@@ -3632,6 +3632,36 @@ SHAPE_OWN    equ 77                     ; (in the pieces: the druid's own STR an
 SHAPE_SCORES equ 79                     ;  is the next: Shape._written's order)
 SHAPE_SCORE  equ 12                     ; (a beast's STR and DEX)
 SHAPE_ROW    equ 192
+SHAPE_ANIMATIONS equ 8610               ; (the first of the pictures that show a change, and how many: dsloader/shapeanim.py's OWN)
+SHAPE_ANIMATED   equ 80
+SHAPE_PLAY_MOST  equ 4                  ; (the clock's seconds may change this often: 3 to 4 seconds)
+
+; SHAPE_PLAY: member DI's change shown before anything else goes on, as the game shows a blow: its frames drawn while the
+; member's figure has a picture of the change, until the Loader has given it its next one and the game has loaded that. The
+; turn over at once, the view was on the next in turn, and in a wide one the druid was not drawn at all. SHAPE_FRAME is the
+; game's own "so many frames" (Shattered Lands' 8256Bh). Arguments: thing 0's record, their size, its slot and its picture.
+; DS the game's; registers changed.
+%macro SHARED_shape_play 4
+shape_play:
+        imul di, di, %2
+        call rtc_begin
+.next:  call rtc_waited
+        cmp byte [cs:w_flips], SHAPE_PLAY_MOST
+        jae .over
+        mov ax, [di + %1 + %4]
+        sub ax, SHAPE_ANIMATIONS
+        cmp ax, SHAPE_ANIMATED
+        jb .frame
+        cmp word [di + %1 + %3], byte -1
+        jne .over
+.frame: push di
+        push word 1
+        shape_frame
+        pop ax
+        pop di
+        jmp .next
+.over:  ret
+%endmacro
 
 ; The two helpers' own ways between their two parts: SHAPE_TAIL X, from the segment, runs X (SHAPE_ENTRY's) in the tail;
 ; there GS is the segment (SHAPE_LIVE and SHAPE_WHO), CS the tail (the rows), DS the game's.
