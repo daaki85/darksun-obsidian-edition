@@ -422,6 +422,23 @@ class InDoubtItCanBeChanged(Locks):
                 self.game.chmod(0o755)
                 self.lock.unlink(missing_ok=True)
 
+    def test_a_save_put_in_a_folder_that_cannot_be_listed(self):
+        """As the player asked, having been told (#957): under the folder's own lock. A start there is refused."""
+        real = os.listdir
+
+        def listdir(path="."):
+            if str(path) == str(self.game):
+                raise PermissionError(13, "Permission denied", path)
+            return real(path)
+        with mock.patch.object(os, "listdir", listdir):
+            with folderlock.asked(str(self.game), "a Loader putting a save in a slot"):
+                self.assertEqual(list(folderlock._HELD), [str(self.lock)])
+            proc, _ = self.other()
+            with self.assertRaisesRegex(OSError, f"process {proc.pid}"), folderlock.asked(str(self.game), "a Loader putting a save in a slot"):
+                self.fail("two at once")
+            with self.assertRaisesRegex(launch.GameBusy, "can't see which saves"):
+                folderlock.hold(str(self.game), "the Loader's window")
+
     def test_looking_changes_nothing(self):
         self.permits(0o555, 0o200)
         when = os.stat(self.game / "SAVE01.SAV").st_mtime_ns

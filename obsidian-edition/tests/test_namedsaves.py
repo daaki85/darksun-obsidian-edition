@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, namedsaves, quicksave, ravager
+from dsloader import folderlock, game, namedsaves, quicksave, ravager
 from dsloader.savefile import CREATURE_CHUNK, SHEET_CHUNK
 from test_core import build_gff
 
@@ -195,7 +195,7 @@ class NamedSavesTests(unittest.TestCase):
         self.assertEqual(os.listdir(cloud), ["SAVB02.SAV"])
         self.assertEqual(namedsaves.slot_name(cloud, 2, 2, wotr=True), "Cloud")
         self.assertEqual(self.copies(), ["Replaced - Page 2 slot 02 - Root.SAV"])
-        self.assertEqual(sorted(os.listdir(self.game)), ["cloud_saves", "savb02.sav"])
+        self.assertEqual(sorted(os.listdir(self.game)), ["cloud_saves", folderlock.NAME, "savb02.sav"])
         namedsaves.restore(copy, self.game, 4, 9, self.named, wotr=True)
         self.assertTrue(os.path.isfile(os.path.join(self.game, "SAVD09.SAV")))
         self.put(self.game, "savq01.sav", sequel("Quick"), 1000)
@@ -209,7 +209,7 @@ class NamedSavesTests(unittest.TestCase):
         self.put(self.game, "sAvB02.SaV", save("Root"), 1000)
         self.put(self.tmp.name, "copy.sav", save("New"), 2000)
         namedsaves.restore(os.path.join(self.tmp.name, "copy.sav"), self.game, 2, 2, self.named)
-        self.assertEqual(os.listdir(cloud), ["SAVB02.SAV"])
+        self.assertEqual(sorted(os.listdir(cloud)), ["SAVB02.SAV", folderlock.NAME])
         self.assertEqual(self.copies(), ["Replaced - Page 2 slot 02 - Root.SAV"])
         self.assertEqual(namedsaves.slot_name(self.game, 2, 2), "New")
 
