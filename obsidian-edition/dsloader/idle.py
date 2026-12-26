@@ -207,11 +207,13 @@ class Waker:
         self.scripts: Dict[int, Dict[int, int]] = {}  # a script that moves: stood's
         self.own: Dict[Tuple[int, int], int] = {}  # Shattered Lands' (picture, the game's script): ours
         self.still: gff.Chunks = {}  # a copy whose figures stand still
+        self.moves: Dict[int, Callable] = {}  # how its beasts move, by their pictures
 
     def learn(self, objects: gff.Chunks) -> None:
         """The figures of the copy the game reads (OBJECTS)."""
         self.scripts = {n: goes for (kind, n), data in objects.items() if kind == "SCMD" and (goes := stood(steps(data)))}
         self.own, self.still = {}, {} if self.scripts else objects
+        self.moves = {figure.wake if self.wake else figure.sl: figure.move for figure in beasts(self.still, self.wake)}
         if self.wake or not self.scripts:
             return
         game = {n: steps(data) for (kind, n), data in objects.items() if kind == "SCMD" and n < SCRIPTS}
@@ -231,9 +233,8 @@ class Waker:
         drawn, game = self.still.get(("BMP ", picture)), self.still.get(("SCMD", script))
         if drawn is None or game is None or frame < frame_count(drawn):
             return None
-        move = next((figure.move for figure in FIGURES if picture == (figure.wake if self.wake else figure.sl)), breathing)
         try:
-            _, places, loops = move(drawn, game)
+            _, places, loops = self.moves.get(picture, breathing)(drawn, game)
             looks = facing(steps(idling(game, places, loops)), step)
         except (ValueError, IndexError, struct.error):  # (not a figure that moves)
             return None
@@ -454,6 +455,14 @@ FIGURES = (
     Figure(2159, 8604, scorpion),  # the mastyrial
     Figure(8600, 8600, jaguar),
 )
+
+
+def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
+    """The figures that move in a way of their own: FIGURES, and idlebeasts.py's."""
+    from . import idlebeasts
+    return [*FIGURES, *idlebeasts.figures(objects, wake)]
+
+
 SCRIPTS = 20000  # (Shattered Lands' scripts are shared by many figures: a moving one gets its own, this and its picture's
 # number, which a saved game keeps: the same whatever else moves)
 
@@ -511,10 +520,11 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
     Recompiled keeps, each the game's own script."""
     made: gff.Chunks = {}
     moves = {n for (kind, n), data in objects.items() if kind == "SCMD" and any(step[2] & IDLE for step in steps(data))}
-    named = {figure.wake if wake else figure.sl for figure in FIGURES}
+    beings = beasts(objects, wake)
+    named = {figure.wake if wake else figure.sl for figure in beings}
     others = [f for f in people(objects, wake) if (f.wake if wake else f.sl) not in named]
     party = [Figure(number, number, dressed) for number in party_pictures(objects, wake)]
-    for figure in (*FIGURES, *others, *party):
+    for figure in (*beings, *others, *party):
         number = figure.wake if wake else figure.sl
         if not number or ("BMP ", number) not in objects:
             continue

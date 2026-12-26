@@ -156,6 +156,14 @@ class Theirs(unittest.TestCase, Poses):
                 if number:
                     self.check(self.creature(number, wake), number)
 
+    def test_the_copies_have_them(self):
+        made = {True: idle.chunks(self.objects[True], True),  # (Shattered Lands' still copy has the numbers of our scripts)
+                False: idle.chunks({at: data for at, data in self.objects[False].items() if at[1] < idle.SCRIPTS}, False)}
+        for figure in idlebeasts.NUMBERED:
+            for number, wake in ((figure.sl, False), (figure.wake, True)):
+                if number:
+                    self.assertEqual(made[wake]["BMP ", number], self.creature(number, wake).new, number)
+
     def test_coils_lie_still(self):
         for number in (1755, 2843, 2844, 2895):
             snake = self.creature(number, True)
