@@ -29,13 +29,13 @@ def trip(log, place):
 
 
 def lines(self, *args, **kwargs):
+    if self.game.sequel:  # (the window's own setting names it for a player; with none the combat log had no font)
+        self.game_dir = os.environ.get("RAV", os.path.join(os.path.dirname(ASKED), "rav"))
     out = _lines(self, *args, **kwargs)
     if os.path.exists(ASKED):
         with open(ASKED) as f:
             name = f.read().strip()
         os.remove(ASKED)
-        if self.game.sequel:  # (the window's own setting names it for a player)
-            self.game_dir = os.environ.get("RAV", os.path.join(os.path.dirname(ASKED), "rav"))
         if name.startswith("trip "):  # ("trip Red Sands": the trip a click on that place would start, no window)
             print(name, trip(self, name[5:]), flush=True)
         else:
