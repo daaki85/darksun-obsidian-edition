@@ -42,10 +42,15 @@ def is_save(name: str) -> bool:
 
 def folder(game_dir: Optional[str], sure: bool = False) -> Optional[str]:
     """The folder of the saves of the game in GAME_DIR, or None when they are in the game's folder. SURE: an OSError
-    where it can't be told which game that is, rather than the other game's folder."""
-    from . import ravager
-    base = os.environ.get(SAVES_ENV)
-    if not base or not game_dir:
+    where it can't be told which game that is, rather than the other game's folder. While a game runs there, by what
+    that one was started with (folderlock.saves_base)."""
+    from . import folderlock, ravager
+    if not game_dir:
+        return None
+    base = folderlock.saves_base(game_dir)
+    if base is None:
+        base = os.environ.get(SAVES_ENV)
+    if not base:
         return None
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir, sure)])
 

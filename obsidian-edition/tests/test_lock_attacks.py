@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from test_lock_promise import HERE, POSIX, ROOT, SLEEP, Locks, another_account, disk, follow_in  # noqa: E402
 
-from dsloader import folderlock, gff, launch, look, ownsaves, process, ravager  # noqa: E402
+from dsloader import folderlock, gff, launch, look, namedsaves, ownsaves, process, ravager  # noqa: E402
 
 LINUX = sys.platform.startswith("linux")
 
@@ -1969,7 +1969,7 @@ class JoiningAGame(Attack):
     def test_which_folder_and_program(self):
         """folderlock.played_from: what the quick saves ask, by a lock or the command line, and never by a guess."""
         pid, _ = self.emulator("-conf", str(self.root / "theirs" / "x.conf"))
-        name = os.path.basename(sys.executable)
+        name = launch.DOSBOX
         self.assertEqual(folderlock.played_from(pid), (str(self.game), name))  # (its own game)
         launch.release_game()
         self.in_mod("mine")
@@ -1999,12 +1999,12 @@ class JoiningAGame(Attack):
         by_hand = subprocess.Popen([*SLEEP, "--game", str(other), "--cd", str(self.root / "theirs" / "dos")])
         (self.root / "theirs").mkdir()
         (self.root / "theirs" / "game.lock").write_bytes(words)
-        self.assertEqual(folderlock.played_from(by_hand.pid)[0], str(other))
+        self.assertEqual(self.plays_in(by_hand.pid), str(other))
         by_hand = subprocess.Popen([*SLEEP, "-conf", str(self.root / "x.conf")])  # (a script that is no parent of it: one that asks
-        self.assertEqual(folderlock.played_from(by_hand.pid)[0], str(self.game))  # again and again whether it runs)
+        self.assertEqual(self.plays_in(by_hand.pid), str(self.game))  # again and again whether it runs)
         self.in_mod("elsewhere").joinpath("game.lock").write_bytes(words)
         self.assertIsNone(folderlock.played_from(os.getppid()))
-        self.assertEqual(folderlock.played_from(subprocess.Popen([*SLEEP, "--game", str(self.game), "--cd", str(self.root / "dos")]).pid)[0],
+        self.assertEqual(self.plays_in(subprocess.Popen([*SLEEP, "--game", str(self.game), "--cd", str(self.root / "dos")]).pid),
                          str(self.game))
 
     def test_a_script_apart_from_its_emulator(self):
@@ -2024,7 +2024,8 @@ class JoiningAGame(Attack):
                     self.in_mod("mine")
                 theirs = self.root / "theirs" / "game.lock"
                 theirs.write_text(f"0 x\ngame {pid} {launch.lock_game(str(theirs))[1]}\nholder \n")
-                self.assertEqual(folderlock.played_from(pid)[0], str(self.game))
+                self.assertEqual(self.plays_in(pid), str(self.game))
+                self.assertIsNone(folderlock.played_from(pid))  # (where its saves are isn't said)
                 self.end_games()
                 self.lock.write_bytes(b"")
 
@@ -2074,16 +2075,133 @@ class JoiningAGame(Attack):
         os.chdir(str(self.root))
         self.assertIsNone(folderlock.played_from(pid))
 
-    def test_the_followed_games_own_emulator(self):
-        """Where its saves are goes by the emulator that runs, not by the next start's choice or the script that ran it."""
+    def test_the_running_games_engine(self):
+        """Where its saves are goes by the engine written down at the start, not by the next start's choice, nor by the name of the
+        program: a script or a link may start DOSBox-X (round eight, L2)."""
+        for recompiled, engine in ((False, launch.DOSBOX), (True, launch.RECOMPILED)):
+            with self.subTest(engine), mock.patch.object(launch, "overlay_mounted", return_value=recompiled):
+                self.in_mod("theirs")
+                self.patch(launch, "_launch", lambda *a: (launch._run([*SLEEP, "-conf", str(self.root / "theirs" / "x.conf")], recompiled), None))
+                pid = self.start().pid
+                self.assertEqual(launch.saves_overlay({}), not recompiled)  # (its own)
+                launch.release_game()
+                self.assertEqual(launch.saves_overlay({}), not recompiled)  # (opened again, the game not followed yet)
+                launch.hold_game("the Loader's window")
+                launch.release_game()
+                self.in_mod("mine")
+                self.assertEqual(launch.saves_overlay({}), recompiled)
+                self.assertEqual(self.follow(pid), "")
+                self.assertEqual((launch.saves_overlay({}), folderlock.played_from(pid)), (not recompiled, (str(self.game), engine)))
+                self.end_games()
+                self.assertEqual(launch.saves_overlay({}), recompiled)
+                launch.release_game()
+
+    def saves_in(self, base):
+        """This Loader opened from RecompLauncher, with its folder BASE for the saves; None: by hand."""
+        env = {name: value for name, value in os.environ.items() if name != ownsaves.SAVES_ENV}
+        patched = mock.patch.dict(os.environ, {**env, **({ownsaves.SAVES_ENV: str(base)} if base else {})}, clear=True)
+        patched.start()
+        self.addCleanup(patched.stop)
+
+    def test_a_game_with_a_saves_folder_of_its_own(self):
+        """RecompLauncher's, joined by a Loader opened by hand; and the other way round (round eight, L1). Before, two Loaders
+        followed one game, and F5 looked for its slot in another folder than the game's."""
+        base, other = self.root / "data", self.root / "other data"
+        own = base / ownsaves.NAMES[0]
+        for theirs, mine in ((base, None), (None, base), (base, other)):
+            with self.subTest(theirs=theirs, mine=mine):
+                saves = own if theirs else self.game
+                self.in_mod("theirs")
+                self.saves_in(theirs)
+                self.patch(launch, "_launch", lambda *a: (launch._run([*SLEEP, "--game", str(self.game), "--cd", str(self.root / "theirs" / "dos")], True), None))
+                self.patch(launch, "_starts_recompiled", lambda *a: True)
+                pid = self.start().pid
+                self.assertEqual(self.held(), [str(saves)])
+                launch.release_game()
+                self.in_mod("mine")
+                self.saves_in(mine)
+                self.assertEqual(self.follow(pid), "")
+                self.assertEqual(self.held(), [str(saves)])
+                self.assertEqual(namedsaves.saves_dir(str(self.game), overlay=launch.saves_overlay({})), str(saves))
+                self.assertIsNone(launch.keep_locks())
+                self.assertEqual(self.held(), [str(saves)])
+                self.end_games()  # (its own next start again)
+                self.assertEqual(ownsaves.folder(str(self.game)), str(mine / ownsaves.NAMES[0]) if mine else None)
+                launch.release_game()
+
+    def test_the_other_copys_saves_folder(self):
+        """What the followed game was started with says nothing of another copy's saves."""
+        copy = self.folder("copy")
+        self.saves_in(self.root / "data")
+        self.start()
+        self.assertIsNone(ownsaves.folder(str(self.game)))  # (in DOSBox: it plays from the game's folder)
+        self.assertEqual(ownsaves.folder(str(copy)), str(self.root / "data" / ownsaves.NAMES[0]))
+
+    def test_the_engine_stays_written(self):
+        """In a lock file made anew too; and it is that game's alone."""
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(str(self.root))
+        self.saves_in("data")  # (a relative folder: another Loader has its own)
+        self.patch(launch, "_launch", lambda *a: (launch._run(SLEEP, True), None))
+        self.start()
+        line = f"\nengine recompiled {os.path.realpath('data')}\n"
+        self.assertIn(line, self.mod.read_text().replace(str(self.root), os.path.realpath(self.root)))
+        if POSIX:
+            self.mod.unlink()
+            self.assertIsNone(launch.keep_locks())
+            self.assertIn("\nengine recompiled ", self.mod.read_text())
+            (self.root / "link").symlink_to(self.game)
+            self.assertEqual(ownsaves.folder(str(self.root / "link")), ownsaves.folder(str(self.game)))
+            os.environ.pop(ownsaves.SAVES_ENV)
+            self.assertIsNotNone(ownsaves.folder(str(self.root / "link")))
+        launch.note_game(subprocess.Popen(SLEEP).pid, "x")
+        self.assertNotIn("engine", self.mod.read_text())
+
+    def test_a_loader_with_that_saves_folder_is_open(self):
+        self.in_mod("theirs")
+        self.saves_in(self.root / "data")
+        self.patch(launch, "_launch", lambda *a: (launch._run([*SLEEP, "--cd", str(self.root / "theirs" / "dos")], True), None))
+        self.patch(launch, "_starts_recompiled", lambda *a: True)
+        pid = self.start().pid
+        words, theirs = self.mod.read_bytes(), str(self.mod)
+        code = ("import os, sys; sys.path.insert(0, sys.argv[1]); from dsloader import folderlock, launch\nlaunch.GAME_LOCK = sys.argv[2]\n"
+                "try: folderlock.follow(int(sys.argv[3]), 'the other Loader'); print('follows')\nexcept launch.GameBusy as e: print(e)")
+        env = {name: value for name, value in os.environ.items() if name != ownsaves.SAVES_ENV}
+        (self.root / "mine").mkdir()
+        said = subprocess.run([sys.executable, "-c", code, HERE, str(self.root / "mine" / "game.lock"), str(pid)], env=env, capture_output=True, text=True)
+        self.assertIn("already started or followed by", said.stdout, said.stderr)
+        self.assertEqual(Path(theirs).read_bytes(), words)
+
+    def test_a_refused_join_changes_nothing(self):
+        """The game followed before, or none, is what the saves' folder goes by."""
+        pid, _ = self.emulator("-conf", str(self.root / "theirs" / "x.conf"))
+        launch.release_game()
+        self.in_mod("mine")
+        with mock.patch.object(folderlock, "_get", side_effect=launch.GameBusy("no")), self.assertRaises(launch.GameBusy):
+            self.follow(pid)
+        self.assertIsNone(folderlock._joined)
+
+    def test_dicelog_lets_an_ended_game_go(self):
+        """Left open, it waits for the next game and holds nothing: another folder's Loader may start it (round eight, L4)."""
+        from dsloader import __main__ as commands
         self.start()
         launch.release_game()
-        for emulator, overlay in (("dosbox-x", True), ("dsun", False)):
-            with mock.patch.object(process, "arguments", return_value=[f"/opt/{emulator}", "-x"]), \
-                    mock.patch.object(launch, "overlay_mounted", return_value=not overlay):
-                self.assertEqual(self.follow(), "")
-                self.assertEqual(launch.saves_overlay({}), overlay)
-                launch.release_game()
+        self.assertEqual(self.follow(), "")
+        self.end_games()
+        held = []
+
+        def once(args):
+            if once.first:
+                once.first = False
+                raise process.ProcessError("ended")
+            held.append(self.held())
+        once.first = True
+        with mock.patch.object(commands, "_follow_once", once), mock.patch.object(time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+            commands._follow(None)
+        self.assertEqual(held, [[]])
+
+    def plays_in(self, pid):
+        return folderlock._playing([pid, *process.parents(pid)], process.arguments(pid))[1]
 
     def test_an_ended_game_collected_meanwhile(self):
         """Gone between the two questions of process_running: ended, not running."""
@@ -2109,7 +2227,7 @@ class JoiningAGame(Attack):
         pid = self.games[0].pid
         self.mod.write_text(f"0 x\ngame {pid} {launch.lock_game(str(self.mod))[1]}\nholder \n")
         self.lock.unlink()
-        self.assertEqual(launch.game_there(str(self.mod))[1], "")
+        self.assertEqual(launch.game_there(str(self.mod))[1:], ("", ""))
         self.assertEqual(launch.game_there(str(self.mod))[0]["began"], folderlock.began(pid))
         self.assertEqual(self.follow(), launch.unguarded_line())
 

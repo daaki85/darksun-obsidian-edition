@@ -1158,8 +1158,11 @@ player's folders that once got around them.
    plays in, as a start does, and looks after them in the same way. Which folder that is, `folderlock.played_from` says,
    and the quick saves ask it too: this mod folder's `game.lock`, else that of the mod folder the emulator's command line
    leads to (each game a Loader starts has its own there), else a game folder on the command line. The file may name the
-   script that started the emulator (`process.parents`). The folders on the Options tab aren't asked: a player may have two
-   copies of a game. Where nothing says it, the player is told that this game's saves aren't guarded.
+   script that started the emulator (`process.parents`). It says the engine too (`launch.ENGINE_LINE`), and the folder
+   RecompLauncher keeps the saves in, if the game was started with one: while a game runs, `ownsaves.folder` and
+   `launch.saves_overlay` go by that, never by this Loader's own environment or a program's name. The folders on the
+   Options tab aren't asked: a player may have two copies of a game. Where nothing says it, the player is told that this
+   game's saves aren't guarded.
 6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the
    system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
    (`launch._can_change`). A folder that can't be listed is refused. "Not there" counts only where the system says so

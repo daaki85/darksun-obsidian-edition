@@ -244,6 +244,7 @@ def _follow(args) -> None:
     """cmd_dicelog's work: the dice log printed as the game runs; DOSBox gone or unreadable
     (ProcessError), said and waited for again, as the window does, not a bare error."""
     import time
+    from . import folderlock
     from .process import ProcessError
     while True:
         try:
@@ -251,6 +252,7 @@ def _follow(args) -> None:
             return
         except ProcessError as e:
             print(f"DOSBox can't be read any more ({e}). Waiting for it...", flush=True)
+            folderlock.release(idle=True)  # (the game has ended: another Loader may start it now)
             time.sleep(2)
 
 

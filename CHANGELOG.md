@@ -306,8 +306,10 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   `dicelog` left open doesn't follow a second game that another Loader has. A game folder whose name isn't UTF-8 no longer
   ends `play` as the game starts.
 - **Fixed**: a Loader that joins a running game guards the folder that game was started from, not the one on the Options tab,
-  also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. A lock file that can't be
-  emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
+  also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. It looks for the saves
+  where that game has them, also one started from RecompLauncher, or in a DOSBox-X that a script or a link starts: before, a
+  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out. A lock
+  file that can't be emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
   second build of Build both is guarded as the first.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).

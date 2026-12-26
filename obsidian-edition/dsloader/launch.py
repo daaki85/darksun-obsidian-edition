@@ -204,10 +204,11 @@ def saves_overlay(settings: Optional[dict] = None) -> bool:
     """Where Shattered Lands' saves are now (namedsaves.saves_dir's OVERLAY): while a game a Loader started
     from this folder, or that this Loader follows, runs, by the engine it runs in (DOSBox or DOSBox-X mount cloud_saves,
     Dark Sun Recompiled doesn't), whatever the Options tab has chosen for the next start since (#530); else by
-    that choice (overlay_mounted)."""
-    followed = folderlock.joined()[1]
-    if followed:
-        return "dosbox" in followed.lower()
+    that choice (overlay_mounted). By the program's name only where an older Loader's lock file doesn't say the engine:
+    DOSBox-X may be started by a script or a link (/snap/bin)."""
+    plays = folderlock.joined()[1] or game_there(GAME_LOCK)[2]
+    if plays:
+        return plays == DOSBOX
     pid, name = lock_game()
     if pid and name and running_game():
         return "dosbox" in name.lower()
@@ -1837,6 +1838,8 @@ def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
 GAME_LINE = "game"  # (the lock file's second line: "game PID PROGRAM", the game the holder started)
 MEMORY_LINE = "memory"  # (its next, for a game in DOSBox-X: "memory PATH", that game's memory file)
 FOLDER_LINE = "folder"  # (its next: "folder PATH", the folder that game was started from)
+ENGINE_LINE = "engine"  # (its next: "engine ENGINE", DOSBOX, or RECOMPILED and the base of the saves' own folders if it has one)
+DOSBOX, RECOMPILED = "dosbox", "recompiled"
 BEGAN_LINE = "began"  # (its next: "began WHEN", when that game's process did: folderlock.began)
 HOLDER_LINE = "holder"  # (and the last, always there since 2.22.0: "holder WHEN", when the Loader on the first line did)
 WHEN = r"(\?|\d+( pid:\[\d+\])?|\w{3}_\w{3}_\d+_[\d:]+_\d+)"  # (Windows' and Linux's, macOS')
@@ -1845,7 +1848,7 @@ OLD_HOLDERS = r"the Loader|the Loader's window|the dicelog command|Play .*"  # (
 
 def _ours(said: str) -> bool:
     """Whether SAID is what a Loader, of any version, writes in GAME_LOCK: who holds it, then its game's lines."""
-    game = rf"(\n{GAME_LINE} \d+ [^\n]*(\n{MEMORY_LINE} [^\n]+)?(\n{FOLDER_LINE} [^\n]+)?(\n{BEGAN_LINE} {WHEN})?)?"
+    game = rf"(\n{GAME_LINE} \d+ [^\n]*(\n{MEMORY_LINE} [^\n]+)?(\n{FOLDER_LINE} [^\n]+)?(\n{ENGINE_LINE} [^\n]+)?(\n{BEGAN_LINE} {WHEN})?)?"
     return bool(re.fullmatch(rf"\d+ ([^\n]+{game}\n{HOLDER_LINE} ({WHEN})?|({OLD_HOLDERS}){game})", said.rstrip("\n"), re.ASCII))
 
 
@@ -1872,33 +1875,36 @@ def lock_memory(path: Optional[str] = None) -> str:
     return _word_in(_lock_words(path), MEMORY_LINE)
 
 
-def game_there(path: str, said: Optional[str] = None) -> Tuple[Optional[dict], str]:
-    """The game that runs, as the lock file PATH of a mod folder names it (in folderlock's words), and the folder it was
-    started from: "" where an older Loader started it. (None, "") if none runs. SAID: the file's words, read already."""
+def game_there(path: str, said: Optional[str] = None) -> Tuple[Optional[dict], str, str]:
+    """The game that runs, as the lock file PATH of a mod folder names it (in folderlock's words), the folder it was
+    started from and what its ENGINE_LINE says: "" where an older Loader started it. (None, "", "") if none runs. SAID: the
+    file's words, read already."""
     if said is None and "fd" in _HELD and _HELD.get("path") == path:  # (known then: nothing to read that can fail)
-        (pid, name), began, folder = _HELD.get("game", (0, "")), str(_HELD.get("began") or ""), str(_HELD.get("folder") or "")
+        pid, name = _HELD.get("game", (0, ""))
+        began, folder, plays = (str(_HELD.get(word) or "") for word in ("began", "folder", "engine"))
     else:
         said = _lock_words(path) if said is None else said
-        (pid, name), began, folder = _game_in(said), _word_in(said, BEGAN_LINE), _word_in(said, FOLDER_LINE)
+        pid, name = _game_in(said)
+        began, folder, plays = (_word_in(said, line) for line in (BEGAN_LINE, FOLDER_LINE, ENGINE_LINE))
     if not pid or not game_alive(pid, name, began):
-        return None, ""
-    return {"pid": pid, "began": began or folderlock.game_began(pid), "program": name}, folder
+        return None, "", ""
+    return {"pid": pid, "began": began or folderlock.game_began(pid), "program": name}, folder, plays
 
 
-def game_started(pids: List[int], said: List[str], given: str) -> Tuple[Optional[dict], str]:
+def game_started(pids: List[int], said: List[str], given: str) -> Tuple[Optional[dict], str, str]:
     """The running game whose processes are PIDS and whose command line SAID, as game_there: by this mod folder's lock
     file, or by that of the one that SAID leads to. Its configuration is there, and one mod folder runs one game, so that
     one's word is taken also where it names a script that is no parent of the emulator; not against GIVEN, a game folder
     in SAID. GameBusy where that file can't be read, or its game is just being started."""
-    game, folder = game_there(GAME_LOCK)
+    game, folder, plays = game_there(GAME_LOCK)
     if game and folder and game["pid"] in pids:
-        return game, folder
+        return game, folder, plays
     for one in dict.fromkeys(up for arg in said if os.path.isabs(arg) for up in (os.path.dirname(arg), os.path.dirname(os.path.dirname(arg)))):
         path = os.path.join(one, os.path.basename(GAME_LOCK))
-        game, folder = game_there(path, _words_there(path))
+        game, folder, plays = game_there(path, _words_there(path))
         if game and folder and (game["pid"] in pids or not given or look.real(folder) == look.real(given)):
-            return game, folder
-    return None, ""
+            return game, folder, plays
+    return None, "", ""
 
 
 def _words_there(path: str) -> str:
@@ -2030,12 +2036,12 @@ def _take_game(what: str, path: str, old: Dict[str, object]) -> None:
     if memory and not alive:  # (a DOSBox-X game that ended with no Loader watching: its file left behind)
         dosboxx.remove_memory_file(memory)
     _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "",
-                 folder=_word_in(said, FOLDER_LINE) if alive else "", began=began if alive else "", unsure=False, said=None)
+                 folder=_word_in(said, FOLDER_LINE) if alive else "", engine=_word_in(said, ENGINE_LINE) if alive else "", began=began if alive else "", unsure=False, said=None)
     if old and alive and game[0] != old["game"][0]:
         _HELD.clear()
         close_lock(fd)
         raise GameBusy(game_running_line(game[0]) + doubt_line(path, began))
-    _HELD.update({word: old.get(word, "") for word in ("game", "memory", "folder", "began") if old})
+    _HELD.update({word: old.get(word, "") for word in ("game", "memory", "folder", "engine", "began") if old})
     try:
         _write_lock()
         first = still_first(fd, _HELD["said"])
@@ -2159,7 +2165,7 @@ def _write_lock(held: Optional[dict] = None, holder: bool = True) -> None:
     held = _HELD if held is None else held
     pid, name = held.get("game", (0, ""))
     text = f"{os.getpid() if holder else 0} {held['what']}\n" + (f"{GAME_LINE} {pid} {name}\n" if pid else "")
-    for word, line in (("memory", MEMORY_LINE), ("folder", FOLDER_LINE), ("began", BEGAN_LINE)):
+    for word, line in (("memory", MEMORY_LINE), ("folder", FOLDER_LINE), ("engine", ENGINE_LINE), ("began", BEGAN_LINE)):
         said = str(held.get(word) or "")
         if pid and said and "\n" not in said:  # (a folder's name may hold one on Linux: not known then)
             text += f"{line} {said}\n"
@@ -2180,14 +2186,16 @@ def record(path: str, write: Callable[[], None]) -> None:
 
 
 @folderlock.alone
-def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> None:
+def note_game(pid: int, program: str, memory: str = "", folder: str = "", engine: str = "") -> None:
     """The game this process started (its pid and program; MEMORY its memory file, for one in
-    DOSBox-X; FOLDER the one it was started from: running_dir) written in the held lock file: while it runs, no Loader starts the game again from
+    DOSBox-X; FOLDER the one it was started from: running_dir; ENGINE what ENGINE_LINE says of it, "" for what is known) written in the held lock file: while it runs, no Loader starts the game again from
     this folder (running_game), even once this one has let the lock go (the window closed with the
     game still running), and a Loader opened later finds its memory (memory_game). _may_run marks the file before the
     program runs: without that mark, a disk that takes nothing more leaves the game unrecorded."""
     if "fd" in _HELD:
-        before = str(_HELD.get("began") or "") if _HELD.get("game", (0, ""))[0] == pid else ""
+        same = _HELD.get("game", (0, ""))[0] == pid
+        before = str(_HELD.get("began") or "") if same else ""
+        _HELD["engine"] = engine or (_HELD.get("engine") if same else "")
         _HELD["game"] = (pid, os.path.basename(os.path.realpath(program)).lower() if program else "")
         _HELD["began"] = folderlock.game_began(pid, before)
         _HELD["memory"] = memory
@@ -2615,16 +2623,18 @@ def _run(command: List[str], recompiled: bool = False, **how) -> subprocess.Pope
     except BaseException:
         pid = getattr(proc, "pid", None)
         if pid and proc.returncode is None:  # (begun all the same: the fault was in this process)
-            _noted(pid, command[0])
+            _noted(pid, command[0], recompiled)
         else:
             _not_run()
         raise
-    _noted(proc.pid, command[0])  # (at once, before anything else can fail; launch() adds what is known later)
+    _noted(proc.pid, command[0], recompiled)  # (at once, before anything else can fail; launch() adds what is known later)
     return proc
 
 
-def _noted(pid: int, program: str) -> None:
-    note_game(pid, program, folder=_starting)
+def _noted(pid: int, program: str, recompiled: bool) -> None:
+    base = os.environ.get(ownsaves.SAVES_ENV)
+    engine = f"{RECOMPILED} {os.path.abspath(base)}" if base and recompiled else RECOMPILED if recompiled else DOSBOX
+    note_game(pid, program, folder=_starting, engine=engine)
     folderlock.note(pid, program)
 
 
