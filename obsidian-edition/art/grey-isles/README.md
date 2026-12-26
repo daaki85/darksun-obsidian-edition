@@ -184,8 +184,8 @@ Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at 
 `white-jaguar` is the same beast in a white coat with gray rosettes and blue eyes, with one hit die more (`islesrules.WHITE_JAGUAR`).
 
 `ular-lael`, `citlali`, `ohtli`, `tochtli` and `cipac` are the people of Draj's three side stories. Each is a body of the game's own
-in new colors, every garment in one run of shades: Ular in spotted hides with an iron short sword, Citlali in yellow and red silk with
-a dagger, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
+in new colors, every garment in one run of shades: Ular in spotted hides with a short sword of dark glass, Citlali in yellow and red silk with
+empty hands, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
 Ular's short sword is the dark glass of the court guard's (27 with 17 beside it), 8 or 9 pixels long, drawn from the fist. Cipac's staff goes
 through one closed hand of four by four pixels, behind the whole arm, which is that of picture 150, the same body with nothing in its hands.
 **Both stay in the same hand**, so their pictures from behind, their blows to the north and their first blow to the east are the game's turned

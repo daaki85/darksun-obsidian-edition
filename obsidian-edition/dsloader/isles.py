@@ -59,7 +59,8 @@ DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (
 KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", "salt-hauler", "giant", "giant-herder",
               "warrior", "female", "young")
 LATE_FACES = ("meorty",
-              "papan", "braxat")  # (Draj's arena: its new announcer, and what she feeds)
+              "papan", "braxat",  # (Draj's arena: its new announcer, and what she feeds)
+              "ular-lael", "citlali", "ohtli", "tochtli", "cipac")  # (Draj's side stories)
 FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
          *KIND_FACES, *LATE_FACES)
 FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end

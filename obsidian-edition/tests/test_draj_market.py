@@ -77,7 +77,8 @@ class Market(unittest.TestCase):
             self.assertIn({"clear": "Guard passed"}, done)
             for line in guard.get("talk", []):
                 if areastory.fought_groups(line) and "Alarm" not in listed(line):
-                    self.assertIn({"set": "Alarm"}, line["actions"])
+                    done = line["actions"][-1]["when"]["else"] if line.get("id") == "bluff" else line["actions"]  # (a mul believed fights nobody)
+                    self.assertIn({"set": "Alarm"}, done)
 
     def test_the_alarm_dies_down_by_the_next_night_or_morning(self):
         text = json.dumps(MAPS["draj-sewers.json"])
