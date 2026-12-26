@@ -179,6 +179,16 @@ Releases, newest first (2.20.0 and older in the archive):
   can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
   was lost without a word.
 
+**The area editor asks before it drops what you typed** (both games, branch `claude/editor-drafts-guarded`)
+
+- **Fixed**: New on the Items page cleared an item that wasn't kept yet, without a question (#1698).
+- **Fixed**: Apply closed the window over a talk written for a person who had since been made Peaceful, or given another choice, and the talk
+  was gone (#1700). It asks now, unless the map has that talk already.
+- **Fixed**: Remove, on every page of the Scripts window, and the choices on the Placement page took what was typed since the page opened out of
+  Undo's reach. Undo brings it back now as it was typed, and words that can't be read yet are asked about first.
+- **Fixed**: Escape and the title bar's X dropped changes in Character sheet, Spells of its own, Creature stats and Two-way doorway without a
+  question.
+
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The
