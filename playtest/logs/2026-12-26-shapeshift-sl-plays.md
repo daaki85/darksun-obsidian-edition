@@ -71,6 +71,9 @@ thread's.
 | Load window, slot 2 alone: Down, LOAD | be374c122 | loads slot 2 |
 | Saves in 2 and 5: Down three times, Up three times | be374c122 | 2, 5, stays on 5; then 2, 5, 2 |
 | An empty page: Down, Up, a click on LOAD | be374c122 | LOAD stays gray, nothing happens |
+| A save made with the plain figures (`game_dir` taken out of settings.json by `PT_AFTER_PREPARE`), loaded with the mod's, filmed at 50 frames a second | c4681854f | the party **up to 14 pixels off, right and down**, for 0.6 s as the map comes up |
+| The same | 25c2319aa | right from the first frame (place + foot point = the feet, for all four) |
+| A save made and loaded with the mod's figures | both | the same records; the first full frame is the same to the pixel |
 
 Not played: powers and items under Computer Control; the waylaid banner's ambush (another thread's).
 
