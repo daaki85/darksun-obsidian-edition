@@ -306,6 +306,31 @@ class Window(unittest.TestCase):
         ask.assert_called_once()
         self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
 
+    def test_a_healer_asks_before_a_talk_put_by_is_lost(self):
+        from dsloader import areaeditstory
+        for game in "sl", "wotr":
+            for between in "Peaceful", "Restore stock":
+                with self.subTest(game, between=between):
+                    window = self.open(game)
+                    self.person(window)
+                    page = self.scripts(window)
+                    self.press(page.window, "Talk")
+                    page.text.delete("1.0", "end")
+                    page.text.insert("1.0", "Line Hours of work.")
+                    self.press(page.window, between)
+                    with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
+                        self.press(page.window, "Healer")
+                    ask.assert_called_once()
+                    self.press(page.window, "Talk")
+                    self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+                    self.press(page.window, between)
+                    with patch.object(areaeditstory.messagebox, "askyesno", return_value=True) as ask:
+                        self.press(page.window, "Healer")
+                        self.press(page.window, between)
+                        self.press(page.window, "Healer")
+                    ask.assert_called_once()  # (a healer's own talk is nothing to ask about)
+                    self.assertEqual(page.data["actors"][0]["talk"], areaeditstory.HEALER)
+
     def test_an_unfinished_talk_stays_on_the_screen(self):
         from dsloader import areaeditstory
         window = self.open("sl")
@@ -594,6 +619,40 @@ class Window(unittest.TestCase):
         self.press(page.window, "New")
         pick(1)
         self.assertEqual((key.get(), name.get()), ("two", "Second"))
+
+    def test_a_new_item_does_not_take_anothers_place(self):
+        import tkinter as tk
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        items = {"one": {"name": "First", "base": 1013}, "two": {"name": "Second", "base": 1033}}
+        window.layout["items"] = {key: dict(spec) for key, spec in items.items()}
+        page = self.scripts(window)
+        self.press(page.window, "Items")
+
+        def boxes():
+            return [w for w in self.widgets(page.body) if type(w) is tk.Entry][:3]
+
+        def refused():
+            with patch.object(areaeditstory.messagebox, "showerror") as error:
+                self.press(page.window, "Keep item")
+            self.assertIn("@two already", error.call_args.args[1])
+            self.assertEqual(page.data["items"], items)
+        for box, text in zip(boxes(), ("two", "1013", "Third")):
+            box.insert(0, text)
+        refused()
+        self.assertEqual([box.get() for box in boxes()], ["two", "1013", "Third"])
+        self.press(page.window, "New")
+        listed, = (w for w in self.widgets(page.body) if type(w) is tk.Listbox)
+        listed.selection_set(0)
+        listed.event_generate("<<ListboxSelect>>")
+        boxes()[0].delete(0, "end")
+        boxes()[0].insert(0, "two")
+        refused()  # (nor the first one under the second one's key)
+        boxes()[0].delete(0, "end")
+        boxes()[0].insert(0, "one")
+        boxes()[2].insert("end", " blade")
+        self.press(page.window, "Keep item")
+        self.assertEqual(page.data["items"], {**items, "one": {"name": "First blade", "base": 1013}})
 
     def test_keep_item_keeps_what_its_boxes_do_not_show(self):
         import tkinter as tk

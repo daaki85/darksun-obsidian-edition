@@ -2699,6 +2699,29 @@ class NewLinesTests(unittest.TestCase):
                 self.assertEqual([(k.name, k.xp) for k in tracker.kills],
                                  [("Defiler", 800)] if came_back else [("Stalker", 500), ("Defiler", 800)])
 
+    def test_a_kill_in_a_record_used_again_has_its_own_name(self):
+        """Another creature in the same slot and the same record, in the same area: its kill by its own name (issue #1690)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m, name = log.tracker, log.guest.mem, ["Stalker"]
+
+        def set_hp(value):
+            struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, value)
+        with mock.patch.object(log.game, "creature_name", side_effect=lambda i: name[0]):
+            set_hp(20)
+            self.assertEqual(tracker._check_monsters(1.0), [])
+            name[0] = "Defiler"
+            set_hp(10)
+            self.assertEqual(tracker._check_monsters(1.01), [])
+            set_hp(-1)
+            self.assertEqual(tracker._check_monsters(1.02), ["Defiler is killed"])
+            # (renamed only as it lies dead: the name it fell with, once)
+            set_hp(10)
+            self.assertEqual(tracker._check_monsters(2.0), [])
+            name[0] = "Remains"
+            set_hp(-1)
+            self.assertEqual(tracker._check_monsters(2.1) + tracker._check_monsters(9.0), ["Defiler is killed"])
+
     def test_gear_due(self):
         """DSCLOG's GEAR_DUE (a new member's DONE): the gear pass at once, the members whose items it
         changed in GEAR_GIVEN, then GEAR_DUE cleared, for VIEW CHARACTER to be drawn again with them;

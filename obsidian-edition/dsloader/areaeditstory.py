@@ -372,6 +372,7 @@ REACTIONS = {"sight": "First sight", "attacked": "When attacked", "caught": "Cat
 
 
 SAMPLE = parse("Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
+HEALER = parse("Line Shall I heal your party for 25 ceramics?\nAnswer end Yes.\nheal 25\nAnswer end No.", True)
 
 
 def role(actor):
@@ -764,6 +765,8 @@ class StoryDialog:
         def save():
             values = {k: c.get().strip() for k, c in controls.items()}
             key = values["key"]
+            if key in definitions and (at is None or key != list(definitions)[at]):
+                raise ValueError(f"There is an item @{key} already. Pick it in the list to change it, or write another script key.")
             spec = dict(name=values["name"], base=int(values["base"]))
             if "shared" in definitions.get(key, {}):  # (kept: no box shows it)
                 spec["shared"] = definitions[key]["shared"]
@@ -981,7 +984,9 @@ class StoryDialog:
                     self.flush()  # (a group name just typed goes along)
             except self.errors as error:  # (going on would drop the words that can't be read yet)
                 return messagebox.showerror("Check the script", str(error), parent=self.window)
-            if (value == "healer" and actor and actor.get("talk", SAMPLE) != SAMPLE and not messagebox.askyesno(
+            # (what was written before another choice, such as Peaceful, waits in put_by, and the healer's goes over it)
+            written = [node["talk"] for node in (actor, self.put_by.get((str(at), "talk"))) if node and "talk" in node]
+            if (value == "healer" and any(talk not in (SAMPLE, HEALER) for talk in written) and not messagebox.askyesno(
                     "Healer", "Replace this conversation with a healer's?", parent=self.window)):
                 return
             if actor:
@@ -997,8 +1002,7 @@ class StoryDialog:
                 elif value != "loot":
                     new["mood"] = "talk" if value == "healer" else value
                     if value == "healer":
-                        new["talk"] = parse("Line Shall I heal your party for 25 ceramics?\n"
-                                            "Answer end Yes.\nheal 25\nAnswer end No.", True)
+                        new["talk"] = copy.deepcopy(HEALER)
                     for key in ("group", "sheet", "gear", "light", "unmasked", "bound", *areastory.EVENTS) if actor else ():
                         if key != "sight" or "hostile" not in (value, actor.get("mood")):
                             new.pop(key, None)
