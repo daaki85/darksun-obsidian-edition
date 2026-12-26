@@ -675,12 +675,13 @@ class HelperTests(unittest.TestCase):
         return bytes(self.scene.mu.mem_read(at, q.WAY_SIZE)).split(b"\0")[0]
 
     def test_a_notice(self):
-        """The game's banner with the Loader's words, two seconds of the BIOS clock (over its midnight too), once."""
+        """The game's banner with the Loader's words, two seconds of the BIOS clock (over its midnight too: 0 after
+        1800AFh), once."""
         mu, looks = self.scene.mu, []
 
         def ticking(uc, *_):
             looks.append(1)
-            uc.mem_write(0x46C, struct.pack("<H", (0xFFF0 + len(looks)) & 0xFFFF))
+            uc.mem_write(0x46C, struct.pack("<I", (0x1800AF + len(looks)) % 0x1800B0))
         self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
         self.words(b"YOU HAVE BEEN WAYLAID!")
         for _ in range(2):
@@ -711,7 +712,8 @@ class HelperTests(unittest.TestCase):
             uc.mem_write(frame + 2, struct.pack("<HH", 0x10, 0x3F90))
         seg, off = self.NOTICE
         self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_CODE, moved, begin=seg * 16 + off, end=seg * 16 + off))
-        for text, first, back in ((b"", 1, 0x3F80), (b"HO!", 0, 0x3F80), (b"HO!", 1, 0x3F90), (None, 1, 0x3F80)):
+        for text, first, back in ((b"", 1, 0x3F80), (b"HO!", 0, 0x3F80), (b"HO!".ljust(q.WAY_AREA, b"\0") + b"\7", 1, 0x3F80),
+                                  (b"HO!", 1, 0x3F90), (None, 1, 0x3F80)):
             with self.subTest(text=text, first=first):
                 self.calls.clear()
                 mu.mem_write(panel, b"\1")

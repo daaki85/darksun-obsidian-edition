@@ -139,15 +139,15 @@ class Log:
         guest = SimpleNamespace(read=lambda at, n: struct.pack("<H", self.request), write=self._write)
         self.game = SimpleNamespace(region=lambda: self.area_now, fight_on=lambda: self.fight, _word=lambda at: self.screen,
                                     guest=guest, flag=lambda n: n in self.flags)
-        self.words, self.notices = "", []
+        self.words, self.way, self.notices = "", 0, []
         self.quicksave, self.tsr_hdr = SimpleNamespace(layout=SimpleNamespace(screen_is=0, req=2), _running=True, _asked=None,
                                                        notice=self._notice, banner=self._banner), 0x100
 
     def _write(self, at, data):
         self.request, = struct.unpack("<H", data)
 
-    def _banner(self, _, text):
-        self.words = text
+    def _banner(self, _, text, area=0):
+        self.words, self.way = text, area
 
     def _notice(self, _):
         self.notices.append(self.words)
@@ -204,14 +204,18 @@ class Steps(unittest.TestCase):
                 self.assertEqual(log.notices, [travel.WAYLAID] if change == "foes" else [])
         near.return_value = False
 
-    def test_no_banner_over_a_save_under_way(self, near):
-        for request, said in ((quicksave.REQ_SAVE, []), (quicksave.DONE, [travel.WAYLAID])):
-            log = self.start(8, 7, 10)
-            self.leave()
-            log.area_now, near.return_value, log.request = 7, True, request
-            self.assertFalse(self.tick(1))
-            self.assertEqual(log.notices, said)
-            near.return_value = False
+    def test_the_banner_after_a_save_under_way(self, near):
+        log = self.start(8, 7, 10)
+        self.leave()
+        log.area_now, near.return_value, log.request = 7, True, quicksave.REQ_SAVE
+        self.assertTrue(self.tick(1))
+        log.request, log.quicksave._asked = quicksave.DONE, ()
+        self.assertTrue(self.tick(1))  # (its answer not read yet)
+        self.assertEqual((log.notices, log.request), ([], quicksave.DONE))
+        log.quicksave._asked = None
+        self.assertFalse(self.tick(1))
+        self.assertEqual((log.notices, log.request), ([travel.WAYLAID], quicksave.REQ_NOTICE))
+        near.return_value = False
 
     def test_foes_who_talk_first(self, near):
         """Tyr's robbers: the banner waits for the fight after the talk, and is gone if none comes."""
@@ -233,25 +237,28 @@ class Steps(unittest.TestCase):
                 near.return_value = False
 
     def test_the_banner_waits_for_a_fight_on_the_way(self, _):
-        """Written as the party comes to an area on the way, for the helper to put up as a fight starts; gone if anything else
-        ends the trip, or another game is loaded, and never there where the trip starts or ends."""
-        for change, left in (("fight", travel.WAYLAID), ("talk", ""), ("load", ""), ("over", "")):
+        """Written with the road to an area on the way, for a fight there alone, seen first by the Loader or not; gone if
+        anything else ends the trip, another game is loaded, or the road to its end is taken."""
+        for change, left in (("fight at once", travel.WAYLAID), ("fight", travel.WAYLAID), ("fight before it", ""),
+                             ("talk", ""), ("load", "")):
             with self.subTest(change):
                 log = self.start(8, 7, 10)
-                self.assertEqual(self.leave() and log.words, "")
-                log.area_now, log.up = 7, False
-                self.assertTrue(self.tick(1))
-                self.assertEqual(log.words, travel.WAYLAID)
-                log.up = True
-                if change == "over":
-                    self.leave()
-                    log.area_now = 10
-                else:
+                self.leave()
+                self.assertEqual((log.words, log.way), (travel.WAYLAID, 7))
+                if change != "fight before it":
+                    log.area_now, log.up = 7, False
+                if change not in ("fight at once", "fight before it"):
+                    self.assertTrue(self.tick(1))
+                    log.up = True
                     self.assertTrue(self.tick())
-                    log.fight, log.screen = change in ("fight", "load"), quicksave.WINDOW_UP if change == "talk" else 1
+                log.fight, log.screen = "fight" in change or change == "load", quicksave.WINDOW_UP if change == "talk" else 1
                 self.assertFalse(self.tick(1))
                 self.trip.take_back(log, change == "load")
                 self.assertEqual((log.words, log.notices), (left, []))
+        log = self.start(8, 7, 10)
+        self.leave()
+        log.area_now = 7
+        self.assertEqual((self.leave(), log.words), (travel.number((7, 10)), ""))
 
     def test_foes_where_it_starts_dont(self, near):
         near.return_value = True
