@@ -2659,6 +2659,46 @@ class NewLinesTests(unittest.TestCase):
             self.assertEqual(tracker.check(4.0), [])
         self.assertEqual([(k.name, k.xp) for k in tracker.kills], [("Mountain Stalker", 500)])
 
+    def test_two_kills_in_one_slot(self):
+        """A kill waits for its HP line while another creature takes its combatant slot and is killed there: both are
+        said, and both count for the XP line (issue #1676)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        slot = next(c for c, i in log.game.combatants().items() if i == STALKER)
+        holder = [STALKER]
+
+        def set_hp(index, value):
+            struct.pack_into("<h", m, CREATURES + index * game.CREATURE_SIZE, value)
+        tracker.said_hp = lambda index: log._hp.get(index)
+        log._hp[STALKER] = 20
+        # (the newcomer's record after the first one's, or before it: then nobody in a slot reaches the first one's)
+        for came_back, other in ((False, STALKER + 1), (True, STALKER + 1), (False, STALKER - 1), (True, STALKER - 1)):
+            struct.pack_into("<I", m, SHEETS + other * game.SHEET_SIZE + game.SHEET_XP_VALUE, 800)
+            tracker.monsters, tracker.kills, tracker.held = {}, [], {}
+            holder[0] = STALKER
+            with self.subTest(came_back=came_back, other=other), \
+                    mock.patch.object(log.game, "combatants", side_effect=lambda: {slot: holder[0]}), \
+                    mock.patch.object(log.game, "sheet", side_effect=lambda i: bytes(
+                        m[SHEETS + i * game.SHEET_SIZE:][:game.SHEET_SIZE])), \
+                    mock.patch.object(log.game, "creature_name", side_effect={STALKER: "Stalker", other: "Defiler"}.get):
+                log._hp[STALKER] = 20
+                set_hp(STALKER, 20)
+                self.assertEqual(tracker._check_monsters(1.0), [])
+                set_hp(STALKER, -1)
+                set_hp(other, 10)
+                holder[0] = other
+                self.assertEqual(tracker._check_monsters(1.01), [])  # (the Stalker's waits)
+                if came_back:  # (healed before it was said: no kill)
+                    set_hp(STALKER, 5)
+                else:
+                    log._hp[STALKER] = None
+                set_hp(other, -1)
+                said = [line for now in (1.02, 1.03, 2.5) for line in tracker._check_monsters(now)]
+                self.assertEqual(said, ["Defiler is killed"] if came_back else ["Stalker is killed", "Defiler is killed"])
+                self.assertEqual([(k.name, k.xp) for k in tracker.kills],
+                                 [("Defiler", 800)] if came_back else [("Stalker", 500), ("Defiler", 800)])
+
     def test_gear_due(self):
         """DSCLOG's GEAR_DUE (a new member's DONE): the gear pass at once, the members whose items it
         changed in GEAR_GIVEN, then GEAR_DUE cleared, for VIEW CHARACTER to be drawn again with them;

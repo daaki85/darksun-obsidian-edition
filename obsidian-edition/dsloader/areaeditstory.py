@@ -71,10 +71,15 @@ def parse_group(key, value):
     """The figures of "spawn Name at X Y, X Y as foe" and "send Name to AREA X Y"."""
     if key == "send":
         name, _, to = value.rpartition(" to ")
+        if not name.strip() or len(to.split()) != 3:
+            raise ValueError("Write send Name to AREA X Y")
         return {"group": name.strip(), "to": list(map(int, to.split()))}
     name, _, places = value.rpartition(" at ")
     places, _, side = places.partition(" as ")
-    spec = {"group": name.strip(), "at": [list(map(int, place.split())) for place in places.split(",")]}
+    pairs = [place.split() for place in places.split(",")]
+    if not name.strip() or any(len(pair) != 2 for pair in pairs):
+        raise ValueError("Write spawn Name at X Y, X Y with two numbers for each square")
+    spec = {"group": name.strip(), "at": [list(map(int, pair)) for pair in pairs]}
     return {**spec, "side": side.strip().lower()} if side else spec
 
 
@@ -109,6 +114,14 @@ def test_text(test):
     return f"{key} {value}"
 
 
+def parse_condition(key, value):
+    """The test of an if or unless line. One left empty couldn't be shown again."""
+    test = parse_test(value)
+    if not test:
+        raise ValueError(f"Write a test after {key}, such as {key} Told.")
+    return test
+
+
 def parse(text, talk):
     lines, node = [], None if talk else {}
     # Open when blocks: [branch, its actions list]. Rows go to the innermost one.
@@ -140,7 +153,7 @@ def parse(text, talk):
                 negate, _, rest = value.partition(" ")
                 if negate.lower() not in ("if", "unless") or not rest:
                     raise ValueError("Write when if TEST, when unless TEST or when ask QUESTION.")
-                branch[negate.lower()] = parse_test(rest)
+                branch[negate.lower()] = parse_condition(negate.lower(), rest)
         elif key == "offer":
             branch = {"give": [parse_item(thing.strip()) for thing in value.split(",") if thing.strip()], "actions": []}
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({"offer": branch})
@@ -153,6 +166,8 @@ def parse(text, talk):
             if not blocks:
                 raise ValueError("End closes a when or offer block.")
             branch = blocks.pop()[0]
+            if "give" not in branch and ("ask" in branch) == ("if" in branch or "unless" in branch):
+                raise ValueError("Give each when block an if or unless test, or a question to ask, and not both.")
             if not branch["actions"]:
                 del branch["actions"]
         elif blocks and key in ("if", "unless"):
@@ -161,7 +176,7 @@ def parse(text, talk):
                 raise ValueError("An offer has no tests. Put a test on the line or the answer.")
             if "else" in branch:
                 raise ValueError("Put a when block's tests before its else.")
-            test = parse_test(value)
+            test = parse_condition(key, value)
             if key in branch:
                 previous = branch[key]
                 branch[key] = (previous if isinstance(previous, list) else [previous]) + [test]
@@ -176,7 +191,7 @@ def parse(text, talk):
         elif key == "missable" and not value and not talk and not blocks:
             node["missable"] = True
         elif key in ("if", "unless"):
-            test = parse_test(value)
+            test = parse_condition(key, value)
             if key in node:
                 previous = node[key]
                 node[key] = (previous if isinstance(previous, list) else [previous]) + [test]
@@ -722,6 +737,29 @@ class StoryDialog:
             if any(c.get() != loaded[k] for k, c in controls.items()):
                 raise ValueError("Press Keep item first, or New to drop what is in the boxes.")
         self.flush = leave
+        at = None  # the row whose item is in the boxes
+
+        def pick(event):
+            nonlocal at
+            chosen, = box.curselection() or (None,)
+            if chosen in (None, at):
+                return
+            try:
+                leave()
+            except ValueError as error:
+                box.selection_clear(0, "end")
+                if at is not None:
+                    box.selection_set(at)
+                    box.activate(at)
+                return messagebox.showerror("Check the script", str(error), parent=self.window)
+            at = chosen
+            load(list(definitions)[at])
+
+        def new():
+            nonlocal at
+            at = None
+            box.selection_clear(0, "end")
+            load()
 
         def save():
             values = {k: c.get().strip() for k, c in controls.items()}
@@ -755,8 +793,7 @@ class StoryDialog:
                 self.switch(self.definitions)
 
         load()
-        box.bind("<<ListboxSelect>>", lambda e: load(list(definitions)[box.curselection()[0]])
-                 if box.curselection() else None)
+        box.bind("<<ListboxSelect>>", pick)
         self.menu.label(self.body, "Blank rules keep the base. Picture also accepts a local number or sl/123 or wotr/123.").pack()
         if kinds:
             self.menu.label(self.body, "A mod's kind, such as a javelin, brings its own rules: leave worn look and rules alone.").pack()
@@ -787,7 +824,7 @@ class StoryDialog:
             self.menu.show(window)
             self.window.wait_window(window)
 
-        self.button(bar, "New", load)
+        self.button(bar, "New", new)
         self.button(bar, "Find base", lambda: choose("base"))
         self.button(bar, "Find picture", lambda: choose("icon"))
         self.button(bar, "Keep item", lambda: self.attempt(save))
@@ -942,8 +979,8 @@ class StoryDialog:
             try:
                 if self.flush:
                     self.flush()  # (a group name just typed goes along)
-            except self.errors:
-                pass
+            except self.errors as error:  # (going on would drop the words that can't be read yet)
+                return messagebox.showerror("Check the script", str(error), parent=self.window)
             if (value == "healer" and actor and actor.get("talk", SAMPLE) != SAMPLE and not messagebox.askyesno(
                     "Healer", "Replace this conversation with a healer's?", parent=self.window)):
                 return

@@ -106,6 +106,21 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
 
+**The dice log says both kills when one creature takes another's place** (both games, branch `claude/second-kill-in-one-slot`, #1676)
+
+- **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the
+  XP line didn't name it. The party's XP was right.
+
+**The area editor keeps what is half written** (both games, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+
+- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
+- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
+- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
+- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
+- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
+  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
+  was lost without a word.
+
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The
