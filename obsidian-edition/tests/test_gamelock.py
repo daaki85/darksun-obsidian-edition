@@ -153,12 +153,13 @@ class GameLockTests(unittest.TestCase):
             self.assertEqual(launch.LAST_SETTINGS, {})
 
     def copies(self):
-        """Two copies of each game: {name: folder}, the sequel's two and Shattered Lands' two."""
+        """Two copies of each game: {name: folder}, the sequel's two and Shattered Lands' two, the second of each in a
+        folder whose name ends in a no-break space (the lock file's line lost it, Codex's #1659)."""
         root = tempfile.mkdtemp()
         self.addCleanup(lambda: __import__("shutil").rmtree(root, ignore_errors=True))
         out = {}
         for name, size in (("wake", ravager.WOTR_SIZE), ("wake 2", ravager.WOTR_SIZE), ("sl", 611408), ("sl 2", 611408)):
-            out[name] = os.path.join(root, name)
+            out[name] = os.path.join(root, name + "\u00a0" * name.endswith("2"))
             os.mkdir(out[name])
             with open(os.path.join(out[name], "DSUN.EXE"), "wb") as f:
                 f.truncate(size)

@@ -380,10 +380,16 @@ def _remember(values: dict) -> None:
 
 
 def _game_font(game_dir: Optional[str]):
-    """The game's font (art.Font) from its folder, or None."""
+    """The game's font (art.Font) from Shattered Lands' folder, else from Wake of the Ravager's (the same font: a
+    player with the sequel alone had an empty combat log and no names over the map), or None."""
     from . import art, launch
     folder = launch.find_game_dir(game_dir)
-    return art.GameArt.of(folder).font if folder else None
+    font = art.GameArt.of(folder).font if folder else None
+    if font is None:
+        from .ravlog import wotr_folder
+        folder = wotr_folder(game_dir)
+        font = art.GameArt.of(folder).font if folder else None
+    return font
 
 
 THIEF = 17  # class number

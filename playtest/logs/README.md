@@ -812,6 +812,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-fast-talk.md) | A caught thief talks the way out of the fight, both games; the Trustee talked round in his own talk |
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
+| [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
 
 ## files/
 

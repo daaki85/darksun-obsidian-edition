@@ -177,7 +177,7 @@ class Viewer:
         row.bind("<Configure>", lambda _e: self._wrap_top(), add="+")
         self.status = self.banner.status
         self.connection_light = self.banner.light
-        self.banner.use_game_font(self.art.font)
+        self.banner.use_game_font(dicelog._game_font(None))
         # the manual (manual/index.html, beside the Loader) in the browser
         ttk.Button(top, text="Help", command=self.open_guide).pack(side="right", padx=(4, 0))
         ttk.Button(top, text="Reconnect", command=self.reconnect).pack(side="right")

@@ -17,7 +17,7 @@
 Once, with a screen film being made, "a map pass ran away (634 ms, 507 of them its own)": the small picture for at least 1.8 seconds, wide
 again at the next look. Not seen again.
 
-Two small faults left open: with no Shattered Lands folder known the combat log draws nothing (its font comes from there); the
+Two small faults (fixed since: [Wake with no Shattered Lands](2026-12-26-wake-alone.md)): with no Shattered Lands folder known the combat log draws nothing (its font comes from there); the
 Journal calls the woman of the opening talk Draxan.
 
 ## Learned

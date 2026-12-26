@@ -1314,8 +1314,8 @@ def _lock_word(wanted: str, path: Optional[str]) -> str:
     """What follows WANTED in the lock file's lines about its game, or ""."""
     try:
         with open(path or GAME_LOCK, encoding="utf-8", errors="replace") as f:
-            for line in f.read().splitlines()[1:]:
-                word, _, rest = line.strip().partition(" ")
+            for line in f.read().split("\n")[1:]:  # (the rest whole: a folder's name may end in a space, Codex's #1659)
+                word, _, rest = line.partition(" ")
                 if word == wanted and rest:
                     return rest
     except OSError:

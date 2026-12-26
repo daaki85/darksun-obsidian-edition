@@ -459,7 +459,7 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
   (logs/2026-12-14-music-volume-notch.md, with the sequel's window, which has no music volume bar). A loaded
   game takes the three from the roster's PREF 100 (+2, +3, +4). The Loader starts the sequel's effects at full
   and sets the roster (`sfxvolume`); `volbytes.py --sequel` reads them. The
-  narration and Kael's first line play with no CD track under them.
+  narration and Bakula's first line play with no CD track under them.
 - **The sequel's music** is its CD's audio (README.TXT: "no MIDI music (just off the CD)"; SOUND.INI
   `[MidiNotEnabled]`; GOG's SOUND.CFG the SB Pro II's FM and digital drivers; 40 .ogg tracks): the Loader's
   music device is Shattered Lands' alone.
