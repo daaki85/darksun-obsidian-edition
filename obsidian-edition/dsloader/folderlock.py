@@ -357,8 +357,6 @@ def ready(game_dir: str, game_folder_too: bool) -> None:
     everything hold saw to is still so."""
     from . import launch
     folders = _played(game_dir, game_folder_too)
-    if not set(folders) <= set(PLAYED.get(game_dir, ())):
-        raise launch.LaunchError(launch.moved_line(os.path.join(folders[-1], NAME)))
     _part_saves(folders)  # (first: it may wait for a save to be finished)
     for path in places(folders):
         if not _have(path) and (path in _HELD or launch._can_change(os.path.dirname(path))):
