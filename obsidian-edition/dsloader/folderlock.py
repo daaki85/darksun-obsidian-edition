@@ -4,7 +4,7 @@ launch.GAME_LOCK is the mod folder's own: an old version's folder and a new one'
 leaves them, each had its own and could run one game together, changing the same saves and roster under each
 other. This second lock, NAME, is in the folder the game's saves are in (the game's own, or the one Dark Sun
 Recompiled was given for them: ownsaves), so every Loader that uses those saves meets it. Where a save is a link,
-or the folder is, the one it really is in has the lock too (places): it may be another game's.
+or the folder is, the one it really is in has the lock too (places): it may be another game's. cloud_saves has one of its own.
 
 It is the operating system's lock on the file, as GAME_LOCK is, so it goes with the Loader that held it, however
 that ended. The file says who holds it and which game runs, with the time each began: a number the system has
@@ -22,7 +22,6 @@ import time
 from typing import Dict, Iterable, List, Optional
 
 from . import ownsaves
-from .files import find_file
 from .process import process_running
 
 NAME = "obsidian-edition.lock"
@@ -38,21 +37,13 @@ def _lock_in(folder: str) -> str:
     return os.path.join(os.path.realpath(folder), NAME)
 
 
-def _place(folder: str) -> str:
-    """The folder whose lock guards the saves really in FOLDER: a game's, for its cloud_saves."""
-    real = os.path.realpath(folder)
-    game = os.path.dirname(real)
-    inside = os.path.basename(real).lower() == ownsaves.CLOUD_SAVES and find_file(game, "DSUN.EXE")
-    return game if inside else real
-
-
 def places(folders: Iterable[str]) -> List[str]:
     """The lock files that guard the saves in FOLDERS: each folder's, and that of the folder a linked save is
     really in (a slot kept in a synced folder, or led into another game's: #1726)."""
     from . import ravager
     out: List[str] = []
     for folder in folders:
-        out.append(_place(folder))
+        out.append(os.path.realpath(folder))
         try:
             names = os.listdir(folder)
         except OSError:
@@ -62,7 +53,7 @@ def places(folders: Iterable[str]) -> List[str]:
             if (ownsaves.is_save(name) or name.upper() in ravager.SHEET_FILES) and os.path.islink(path):
                 real = os.path.dirname(os.path.realpath(path))
                 if os.path.isdir(real):
-                    out.append(_place(real))
+                    out.append(real)
     return [os.path.join(folder, NAME) for folder in dict.fromkeys(out)]
 
 
@@ -185,20 +176,24 @@ def note(pid: int, program: str) -> None:
 
 def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
     """Before a Loader follows the running game PID, which one from another folder may have started in one of
-    GAME_DIRS: that folder's lock taken over if its Loader has closed, GameBusy if it still follows the game."""
-    paths = [path_for(folder) for folder in game_dirs if folder]
-    if any(path in _HELD for path in paths):  # (this Loader's own game)
+    GAME_DIRS: that game's locks taken over if its Loader has closed, GameBusy if it still follows the game."""
+    folders = [folder for folder in game_dirs if folder]
+    if any(path_for(folder) in _HELD for folder in folders):  # (this Loader's own game)
         return
-    for path in paths:
-        if not os.path.lexists(path):
-            continue
-        said = _read(path)
-        if _runs(said.get("game")):
-            if said["game"]["pid"] == pid:
-                _take(path, what)
-                return
-        elif (not said or _runs(said.get("loader"))) and _take(path, what):
-            _drop(path)  # (it can't be read, or names no game yet: held by nobody, or GameBusy)
+    for folder in folders:
+        theirs = False
+        for path in places(ownsaves.played(folder, True)):
+            if not os.path.lexists(path):
+                continue
+            said = _read(path)
+            if _runs(said.get("game")):
+                if said["game"]["pid"] == pid:
+                    _take(path, what)
+                    theirs = True
+            elif (not said or _runs(said.get("loader"))) and _take(path, what):
+                _drop(path)  # (it can't be read, or names no game yet: held by nobody, or GameBusy)
+        if theirs:
+            return
 
 
 @contextlib.contextmanager

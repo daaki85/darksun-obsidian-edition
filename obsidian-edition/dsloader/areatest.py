@@ -18,6 +18,7 @@ import re
 import secrets
 import shutil
 import struct
+import time
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -289,10 +290,13 @@ def _keep(folders, game_name):
             gff.write_atomic(str(KEPT / f"{n}.sav"), data)
             rows.append([str(path.absolute()), path.stat().st_mtime_ns, hashlib.sha256(data).hexdigest(),
                          str(links[path]) if path in links else None])
-        if not all(_marked(folder, mark) for folder in marked) or any(_leads(Path(row[0])) != links.get(Path(row[0])) for row in rows):
-            raise OSError("the game's folder is being changed by another program")
+        now = {str(path.absolute()): (hashlib.sha256(path.read_bytes()).hexdigest(), _leads(path)) for path in _saves(folders)}
+        if not all(_marked(folder, mark) for folder in marked) or now != {
+                name: (whole, Path(real) if real else None) for name, _, whole, real in rows}:
+            raise OSError("the saves are being changed by another program")
         gff.write_atomic(str(KEPT / LIST), json.dumps({
-            "game": game_name, "mark": mark, "folders": [str(f.absolute()) for f in folders], "saves": rows}).encode())
+            "game": game_name, "mark": mark, "folders": [str(f.absolute()) for f in folders],
+            "unmarked": [str(f.absolute()) for f in folders if f not in marked], "saves": rows}).encode())
     except BaseException:
         if not pending():
             _unmark(marked, mark)
@@ -359,6 +363,7 @@ class Kept:
         if not (self.mark is None or isinstance(self.mark, str) and re.fullmatch("[0-9a-f]{32}", self.mark)):
             raise ValueError("its mark")
         self.folders = [Path(name) for name in listed["folders"]]
+        self.unmarked = [Path(name) for name in listed.get("unmarked", ())]
         self.saves = {}  # {file: (its bytes, its time, the file it led to)}
         for n, (name, when, *more) in enumerate(listed["saves"]):
             data = (KEPT / f"{n}.sav").read_bytes()
@@ -380,8 +385,8 @@ class Kept:
                 raise ValueError(f"{path} is no save in the game's folder")
         out, lost = {}, []
         for folder in self.folders:
-            if _holds_saves(folder) and (_marked(folder, self.mark) or self.same(folder, folder)):
-                out[folder] = folder
+            if _holds_saves(folder) and (_marked(folder, self.mark) or folder in self.unmarked and self.same(folder, folder)):
+                out[folder] = folder  # (one that couldn't take the mark couldn't be changed by the test either)
             elif (to := self._moved(folder)) is not None:
                 out[folder] = to
             elif self.of(folder) or folder.name.lower() != ownsaves.CLOUD_SAVES:
@@ -398,7 +403,8 @@ class Kept:
         return out
 
     def same(self, folder, to):
-        """Whether TO has the saves FOLDER had, and no others: nothing to do, whosever it is."""
+        """Whether TO has the saves FOLDER had, and no others. (In a folder without the mark that proves nothing: a
+        copy of the game made before the test has them too, and the tested one still waits for its own.)"""
         try:
             return {path.name: _bytes(path) for path in _saves([to])} == {
                 name: data for name, (data, _, _) in self.of(folder).items()}
@@ -453,11 +459,9 @@ class Kept:
                 if there != data:
                     if there is not None:
                         _set_aside(path, there)
-                    elif path.exists():
-                        raise OSError(f"{path} can't be read")
+                    gff.write_save(str(path), data, there, lambda path=path, there=there: self._still(to, path, there), when)
+                elif when is not None and path.stat().st_mtime_ns != when:
                     self._still(to, path, there)
-                    gff.write_save(str(path), data)
-                if when is not None and path.stat().st_mtime_ns != when:
                     os.utime(path, ns=(when, when))
             if not self.same(folder, to):
                 raise OSError(f"the saves in {to} are being changed by another program")
@@ -472,7 +476,7 @@ class Kept:
     def forget(self, places):
         """All back: the list taken away first (a part of it is never put back), then the copies and the marks."""
         try:
-            (KEPT / LIST).unlink(missing_ok=True)
+            _gone(KEPT / LIST)
             for n in range(self.count):
                 (KEPT / f"{n}.sav").unlink(missing_ok=True)
             shutil.rmtree(KEPT / BEFORE, ignore_errors=True)
@@ -496,12 +500,22 @@ class Kept:
                 to = KEPT / BEFORE / names[path.parent] / path.name
                 if _bytes(to) != data:
                     to.parent.mkdir(parents=True, exist_ok=True)
-                    gff.write_atomic(str(to), data)
-                    if when is not None:
-                        os.utime(to, ns=(when, when))
+                    gff.write_atomic(str(to), data, when=when)
         except OSError:
             return False
         return bool(names)
+
+
+def _gone(path):
+    """PATH deleted, tried for a second (Windows: an antivirus may hold it a moment)."""
+    for left in range(20, -1, -1):
+        try:
+            path.unlink(missing_ok=True)
+            return
+        except OSError:
+            if not left:
+                raise
+            time.sleep(0.05)
 
 
 def _set_aside(path, data):
@@ -513,9 +527,7 @@ def _set_aside(path, data):
         if _bytes(to) == data:
             return
         n += 1
-    when = path.stat().st_mtime_ns
-    gff.write_atomic(str(to), data)
-    os.utime(to, ns=(when, when))
+    gff.write_atomic(str(to), data, when=path.stat().st_mtime_ns)
 
 
 def _holds_saves(folder):
@@ -555,6 +567,8 @@ def _bring_back(what):
                 kept.put_back(places)
     except (OSError, ValueError, TypeError, launch.GameBusy) as e:
         line = f"{what}, and your saves from before it couldn't be put back ({e}). "
+        if isinstance(e, Doubt) and not kept.saves:
+            return False, line + f"There were none. To hear no more of it, delete {KEPT / LIST}."
         if isinstance(e, Doubt) and kept.lay_out():
             return False, line + (f"They are kept in {KEPT / BEFORE}, and the next start tries again. If the folder is "
                                   f"the one you tested in, copy them into it yourself, then delete {KEPT / LIST}.")

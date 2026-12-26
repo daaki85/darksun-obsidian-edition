@@ -28,6 +28,7 @@ class OwnSaves(unittest.TestCase):
         self.sequel = False
         for patch in (mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "saves")}),
                       mock.patch.object(ravager, "is_wotr_dir", lambda folder: self.sequel),
+                      mock.patch.object(ownsaves, "SETTLED", 0),
                       mock.patch.object(areatest, "KEPT", self.root / "area-test-saves")):
             patch.start()
             self.addCleanup(patch.stop)
@@ -181,6 +182,26 @@ class OwnSaves(unittest.TestCase):
 
     def test_a_save_put_back_goes_to_the_saves_own_folder(self):
         self.assertEqual(namedsaves.saves_dir(str(self.game), False, False), str(self.own()))
+
+    def test_a_save_being_written_is_not_brought_in_part(self):
+        """Another Loader's game saving in the game's folder: brought whole a moment later, or by the next start,
+        never a part of it kept for good."""
+        path, cloud = self.game / "SAVE02.SAV", self.game / "cloud_saves" / "SAVE03.SAV"
+        cloud.parent.mkdir()
+        for file in (path, cloud):
+            file.write_bytes(b"half")
+        with mock.patch.object(ownsaves, "SETTLED", 60), mock.patch.object(ownsaves.time, "sleep"), \
+                mock.patch.object(ownsaves.time, "monotonic", iter(range(0, 9000, 30)).__next__):
+            ownsaves.bring(str(self.game))
+            ownsaves.bring_cloud(str(self.game), str(self.own()))
+            self.assertEqual(list(self.own().glob("*.SAV")), [])
+        for file in (path, cloud):
+            file.write_bytes(b"half and the rest")
+            os.utime(file, (1000, 1000))
+        ownsaves.bring(str(self.game))
+        ownsaves.bring_cloud(str(self.game), str(self.own()))
+        self.assertEqual([(p.name, p.read_bytes(), p.stat().st_mtime) for p in sorted(self.own().glob("*.SAV"))],
+                         [("SAVE02.SAV", b"half and the rest", 1000), ("SAVE03.SAV", b"half and the rest", 1000)])
 
     def test_an_area_test_puts_the_saves_back(self):
         (self.game / "DSUN.EXE").touch()

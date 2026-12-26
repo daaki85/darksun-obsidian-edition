@@ -21,7 +21,6 @@ import json
 import os
 import re
 import stat
-import time
 from typing import Dict, List, Optional, Tuple
 
 from . import folderlock, ownsaves
@@ -35,10 +34,9 @@ NAMED_WOTR = os.path.join(HERE, "Named saves (Wake of the Ravager)")
 WOTR_PAGES = 4  # (the sequel's save window: four pages of ten, as SL's: DSCLOG2's MORE SAVES)
 PAGES = ("SAVE", "SAVB", "SAVC", "SAVD")  # page 1 (the game's own) to 4 (not the QUICK page, SAVQ)
 SLOTS = 10
-COPIED_FROM = "copied-from.json"  # (in the copies' folder: {"page-slot": the folder of the game it is a copy of})
+COPIED_FROM = "copied-from.json"  # (in the copies' folder: {"page-slot": the game folder its save is of, _origin})
 NAME_CHUNK = ("STXT", 1)
 NAME_MOST = 60  # letters of a save's name in its copy's (the games' own have at most 44; a file's name has a limit)
-SETTLED = 2.0  # seconds a save is left alone after a write, so the game has finished it
 UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')  # (not in a Windows file name)
 COPY = re.compile(r"^Page ([1-4]) slot (\d\d) - .*\.SAV$", re.IGNORECASE)
 
@@ -159,24 +157,11 @@ def _same_bytes(copy: str, data: bytes) -> bool:
         return False
 
 
-def _finished(path: str) -> Optional[Tuple[bytes, float]]:
-    """The save at PATH and its time, or None while the game may still be writing it: written a moment ago, or
-    changed as it was read (a part-written one can read as whole, and would replace the last good copy)."""
-    with open(path, "rb") as f:
-        before = os.fstat(f.fileno())
-        data = f.read()
-        after = os.fstat(f.fileno())
-    if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns) or len(data) != after.st_size \
-            or 0 <= time.time() - after.st_mtime < SETTLED:
-        return None
-    return data, after.st_mtime
-
-
 def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match); a slot's copy under another name (the
     slot saved over) is replaced, one of another game folder's slot kept (COPIED_FROM). A save still being
-    written waits for a later call (_finished), an area test's are left out (areatest.waiting). The copies made.
+    written waits for a later call (ownsaves.finished), an area test's are left out (areatest.waiting). The copies made.
     WOTR: Wake of the Ravager's."""
     from . import areatest  # (it needs the maps' modules, and theirs need this one)
     copies, origins = _copies(folder), _origins(folder)
@@ -188,7 +173,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
                 continue
             existing = copies.get((page, slot), [])
             try:
-                read = _finished(path)
+                read = ownsaves.finished(path)
             except OSError:
                 continue
             if read is None:
@@ -201,7 +186,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
             name = save_name(data, wotr)
             if name is None:
                 continue  # (being written, or not a save)
-            target, key, origin = copy_name(page, slot, name), f"{page}-{slot}", os.path.realpath(os.path.dirname(path))
+            target, key, origin = copy_name(page, slot, name), f"{page}-{slot}", _origin(os.path.dirname(path))
             try:
                 os.makedirs(folder, exist_ok=True)
                 if existing and origins.get(key) != origin:
@@ -226,7 +211,14 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
     return made
 
 
-def _origins(folder: str) -> Dict[str, str]:
+def _origin(folder: str) -> List:
+    """FOLDER, as COPIED_FROM tells it from another that has stood at its path (a game installed again, a drive's
+    letter another disk's): the system's numbers for it too."""
+    found = os.stat(folder)
+    return [os.path.realpath(folder), found.st_dev, found.st_ino]
+
+
+def _origins(folder: str) -> Dict[str, List]:
     try:
         with open(os.path.join(folder, COPIED_FROM), encoding="utf-8") as f:
             said = json.load(f)
@@ -303,10 +295,14 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
     to = saves_dir(game_dir, wotr, overlay)
     os.makedirs(to, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
     with folderlock.asked(to, "a Loader putting a save in a slot"):
+        filename = slot_file(page, slot)
+        path = existing_slot(to, filename) or os.path.join(to, filename)
+        there = None
         old = slot_path(game_dir, page, slot, wotr, overlay)
         if old is not None:
             with open(old, "rb") as f:
                 before = f.read()
+            there = before if old == path else None
             if before != data:
                 os.makedirs(folder, exist_ok=True)
                 kept = _free(folder, replaced_name(page, slot, save_name(before, wotr) or "no name"))
@@ -316,6 +312,5 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
                     os.utime(kept, (stamp, stamp))  # (the date the slot was saved, as a copy keeps)
                 except OSError:
                     pass
-        filename = slot_file(page, slot)
-        write_save(existing_slot(to, filename) or os.path.join(to, filename), data)
+        write_save(path, data, there)
     return name

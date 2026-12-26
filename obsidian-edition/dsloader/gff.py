@@ -27,7 +27,7 @@ import os
 import stat
 import struct
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from .files import temporary_beside
 
@@ -390,13 +390,27 @@ def _flush_folder(folder: str) -> None:
         os.close(fd)
 
 
-def write_save(dest: str, data: bytes) -> None:
+def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[[], None] = lambda: None,
+               when: Optional[int] = None) -> None:
     """write_atomic for a save or roster of the player's: where DEST is a link (a slot kept in a synced folder),
-    the file it leads to is written and the link stays."""
-    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data)
+    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing), and has
+    seen to; anything else there by now is somebody's, and OSError. LOOK: the caller's own last look."""
+    def last():
+        look()
+        if _there(dest) != instead:
+            raise OSError(f"{dest} is being changed by another program")
+    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data, last, when)
 
 
-def write_atomic(dest: str, data: bytes) -> None:
+def _there(path: str) -> Optional[bytes]:
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+
+def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None, when: Optional[int] = None) -> None:
     """DATA written to DEST whole or not at all: into a temporary file of this write's own beside
     it (two writers of one copy, the window and `play`, never share one), then put in its place
     (replace_retried). A write that fails (a full disk; on Windows DEST held open by the game or an
@@ -404,7 +418,8 @@ def write_atomic(dest: str, data: bytes) -> None:
     to the disk before it is put in place, and its folder after. A new file is readable by all as an
     ordinary file is (temporary_beside's is the owner's alone); one written over keeps its
     permissions, but for the owner's, who can always read and write it. A link at DEST is replaced,
-    never followed (a copy's could lead to the game's own file): a save's writers use write_save."""
+    never followed (a copy's could lead to the game's own file): a save's writers use write_save. LOOK is called
+    last, the new file ready beside DEST, and stops the write if it raises. WHEN: the file's time, in nanoseconds."""
     try:
         mode = os.stat(dest, follow_symlinks=False)
         mode = COPY_MODE if stat.S_ISLNK(mode.st_mode) else mode.st_mode & 0o777 | 0o600
@@ -417,6 +432,9 @@ def write_atomic(dest: str, data: bytes) -> None:
             f.flush()
             os.fsync(f.fileno())
         os.chmod(tmp, mode)
+        if when is not None:
+            os.utime(tmp, ns=(when, when))
+        look()
         replace_retried(tmp, dest)
         _flush_folder(os.path.dirname(dest) or ".")
     finally:

@@ -180,6 +180,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
 - **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
   don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
+- **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
 
