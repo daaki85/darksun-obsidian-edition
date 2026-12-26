@@ -857,8 +857,12 @@ class TheThirdAttack(Attack):
                 proc, game = self.other(mod=other, folder=self.game if lock == self.lock else self.folder("another"))
                 proc.kill()
                 proc.wait()
+                said = lock.read_text().replace("\nfolder ", "\nmemory of-its-own\nfolder ")
+                lock.write_text(said)
                 self.assertIn(f"process {game}", launch.keep_locks())
                 self.assertIn(str(game), lock.read_text())
+                if lock == self.mod:
+                    self.assertEqual(lock.read_text().split("\n")[1:5], said.split("\n")[1:5])
                 os.kill(game, 9)
                 for _ in range(100):
                     if not folderlock.process_running(game):
