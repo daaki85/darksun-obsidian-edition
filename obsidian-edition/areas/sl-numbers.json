@@ -2298,5 +2298,18 @@
    "scenery skimmer-stern": 12396,
    "scenery skimmer-wheel": 12406
   }
+ },
+ "50": {
+  "entry": {
+   "6a 0 66 2 7": 20811
+  },
+  "file": "draj-hemp.json",
+  "object": {
+   "scenery hemp-1": 12462,
+   "scenery hemp-2": 12464,
+   "scenery hemp-3": 12460,
+   "scenery hemp-4": 12468,
+   "scenery hemp-5": 12466
+  }
  }
 }

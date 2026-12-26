@@ -41,10 +41,13 @@ LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant
 # The thorns the Druid's maze is grown from. They stand close, each over its neighbour.
 THICKETS = tuple(f"{kind}-{n}" for kind, count in (("thicket", 6), ("wide-thicket", 4), ("low-thicket", 3))
                  for n in range(1, count + 1))
+# The hemp of Draj, 8 to 10 feet tall, in the greens and earth of area 38's palette. Each stands over the row behind it.
+# The ash ones are the same clumps after a defiler's spell, of the same size, so one can take the other's place.
+HEMP = tuple(f"hemp{ash}-{n}" for ash in ("", "-ash") for n in range(1, 6))
 # Columns lying where they fell, in the greys of the game's own standing ones, and the fear maze's marks on its walls
 # and floor. New names go on the end of LATER.
 LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum", "carved-eye", "claw-marks", "wall-crack",
-                    "floor-mask", "fallen-column-earth", "fallen-shaft-earth", "fallen-drum-earth")
+                    "floor-mask", "fallen-column-earth", "fallen-shaft-earth", "fallen-drum-earth") + HEMP
 # The same columns for red earth. Their pictures hold the shade they throw, in the paving's colours, so on
 # earth it takes the earth's: {the file's colour: this one's}, on a map from area 6.
 EARTH = {f"fallen-{piece}-earth": f"fallen-{piece}" for piece in ("column", "shaft", "drum")}
