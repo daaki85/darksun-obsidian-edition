@@ -479,12 +479,13 @@ class LaunchTests(unittest.TestCase):
             raise gamepatch.PatchError("not in a test")
         gamepatch.write_patched = write_patched
         try:
-            from dsloader import dosboxx
+            from dsloader import dosboxx, idle
             x = {dosboxx.SETTING: dosboxx.DOSBOX_X}  # (the engine: SFX_VOLUME_DBX's patch in DOSBox-X alone)
 
             def skip(settings):
                 self.assertEqual(launch.prepare_patched_game(self.dsun_only(), dict(x, **settings)), "not in a test")
-                return skips[-1] - gamepatch.LANTERN_PATCHES - gamepatch.MENU_PATCHES  # no resource file in this fixture
+                # (no resource file in this fixture; the figures that move while they stand: the recompiled program's)
+                return skips[-1] - gamepatch.LANTERN_PATCHES - gamepatch.MENU_PATCHES - idle.PATCH_NAMES
             self.assertEqual(skip({}), frozenset())
             off = {key: skip({key: False}) for key in launch.CONTENT}
             # (GOG's DOSBox: the effects' starting volume left as the game's, every switch's patches in)
@@ -606,7 +607,7 @@ class LaunchTests(unittest.TestCase):
         the patched game leaves nothing of theirs out, and DSCLOG's rule bits (RULES, RULES_HI) all
         set; a switch the tab keeps is still the player's."""
         import json
-        from dsloader import dicelog, game, gamepatch
+        from dsloader import dicelog, game, gamepatch, idle
         old = {key: False for key in game.ALWAYS_ON | frozenset(game.ALWAYS_ON_OLD_NAMES)}
         old.update({"helm_ac": False, "steady_pace": False})
         with tempfile.TemporaryDirectory() as d:
@@ -658,9 +659,9 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(launch.prepare_patched_game(self.dsun_only(), old), "not in a test")
         finally:
             gamepatch.write_patched = saved
-        # (only the kept switch's, and the engine's: GOG's DOSBox here, the effects' volume the game's)
+        # (only the kept switch's, and the engine's: GOG's DOSBox here, the effects' volume and the figures the game's)
         self.assertEqual(skips[-1] - gamepatch.LANTERN_PATCHES - gamepatch.MENU_PATCHES,
-                         frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX))
+                         frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX) | idle.PATCH_NAMES)
         self.assertIn("sensitivity=33", launch.display_lines(old))  # (the pointer's speed: mouse_start)
 
     def test_settings_saved_whole_and_never_over_an_unreadable_file(self):

@@ -7,6 +7,7 @@ the other engines start and differ: [DOSBox-X or GOG's DOSBox](ENGINES.md).
 ## Contents
 
 - [The program and the mod](#the-program-and-the-mod)
+- [Figures that move while they stand](#figures-that-move-while-they-stand)
 - [The wide view](#the-wide-view)
   - [The map](#the-map-in-the-wide-view)
   - [Zoom](#zoom)
@@ -112,6 +113,18 @@ mod's files.
 widening the roster's sheets as for DOSBox, and the first time unpacks the CD's files from
 `game.gog` into a `cd` folder in the sequel's folder. An older program without it is passed over and
 the sequel starts in DOSBox.
+
+## Figures that move while they stand
+
+In the games a figure that isn't walking or fighting is a still picture. On Dark Sun Recompiled a
+wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
+looks about, and most people breathe, your own party with them, whatever they wear and hold.
+Skeletons, zombies, golems and earth elementals don't breathe, and stand still. A druid changed into a
+beast ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
+
+**A** (or **F6**), the game's key for its animations, stops and starts it. DOSBox and DOSBox-X show
+the figures as the games do; a game saved on one can be played on in the other. How it works:
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand). **Both games, with the mod.**
 
 ## The wide view
 

@@ -156,7 +156,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 
 | Key | What the game does |
 |---|---|
-| **A**, **F6** | animations on and off (a message says which) |
+| **A**, **F6** | animations on and off (a message says which); on Dark Sun Recompiled the beasts' and people's [moving while they stand](RECOMPILED.md#figures-that-move-while-they-stand) too |
 | **C**, **U** | the Cast Spells / Use Psionics screen |
 | **E** | the Effects screen |
 | **I** | the inventory |

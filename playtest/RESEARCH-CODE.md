@@ -347,6 +347,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   - With `DS_WIDE` unset, `loadsave.sh` stops at Shattered Lands' title (it comes up later): the script's three `click.py`
     lines by hand load the save. The small window is then the wide picture made small; the kit's clicks and keys work in it,
     and `xdotool windowsize $W 1930 1113` gives 1920x1080 for a picture.
+  - `click.py` misses in the 1920x1080 window. Click there by screen place: `xdotool mousemove X+5 Y+28` (X, Y on the picture),
+    then mousedown and mouseup 0.12 s apart. The display must be bigger than the window (1940x1130): on the kit's own
+    1024x768 the grab shows a corner of the picture only.
+  - `dispatch nested 2001 deep` in the log is helper code whose way back runs one call deeper each time round a loop (a
+    druid's change animation, 2026-12-26). The line above it names the functions that repeat: the last one is where to look.
   - Any program's fault in a turn: try the same steps in DOSBox before looking for it in the program.
 - **An arena fight on it** (logs/2026-12-22-arena-new-creatures.md): export `DS_WIDE=0`, then [the route's steps](ROUTE.md#into-the-arena-from-the-pens).
   With the wide view on, `walkto.py` misses the bone wall's gap in the kit's small window. `loadsave.sh` keeps its first clicks

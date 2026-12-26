@@ -71,7 +71,8 @@ Your download has these pages too: press the Loader's **Help** button.
 **Obsidian Edition 2.22.0** is out, and **the mod now needs both games installed**, whichever one you play. Shattered
 Lands gets two new journeys: the Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In
 both games druids can fight in a beast's shape, and Esc opens a bigger game menu, with the Journal and a world map to
-travel by. Dark Sun Recompiled 0.3.0 brings game controllers ([release notes](release-notes/v2.22.0.md)).
+travel by. On Dark Sun Recompiled 0.3.0 a game controller works too, and creatures and people move while they stand
+([release notes](release-notes/v2.22.0.md)).
 
 [Every earlier release](release-notes) has its notes too, also on the [Releases
 page](https://github.com/daaki85/darksun-obsidian-edition/releases).
