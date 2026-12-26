@@ -3,8 +3,11 @@ The figures of the games themselves need their files (DSUN_SL, DSUN_WOTR)."""
 
 import os
 import struct
+import sys
 import unittest
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import art, gff, idle, idlebreath
 
 SKIN, CLOTH, EYE, BELT, BLADE = 10, 40, 80, 120, 200

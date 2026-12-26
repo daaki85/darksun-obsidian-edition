@@ -97,3 +97,17 @@ Not explained: the sequel's dice log said twice in the museum (area 3Ch) "Butler
 - Nobody breathes while a window or a talk is up: the map doesn't run. Read them with it closed.
 - `qsave.py` finds no Loader header in the sequel: save there with the game's own menu, in a copy.
 - The original can't be told where to go by `startat.py` (it reads its own scripts, not the copies): choose a save that is already there.
+
+## Third round: the art mended after Codex's review
+
+8936155ac, on Recompiled at 1920x1080, autosave and quick save off.
+
+| Where | Who | Seen |
+|---|---|---|
+| Shattered Lands, the desert (area 7, 42, 52) | wyvern from the side, jaguar 5274, House Guard 5028, Red Slaad 158, Blue Slaad 278, Tohr-kreen 292, the party | the wyvern level, the tail up bit by bit, eyes, teeth and feelers whole; 18 seconds filmed |
+| Wake of the Ravager, the forest (area 1, 106, 84) | the party with two swords, a shield and bow, short swords; the snake 1758 (object 5) | blades, shield and bow whole and in the hand; the snake sways and tastes the air |
+
+- Put a creature there with [own-idle-put.py](files/2026-12-26-own-idle-put.py). In the sequel give it the area the party
+  is in: with another number the party goes there. `ravager-roost` is area 32h.
+- **Beside the road in area 1 a bandit talks to the party as it arrives.** Nobody moves until that talk is done with (2, then 4).
+- Water: none in either place.

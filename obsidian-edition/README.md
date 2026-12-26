@@ -382,7 +382,9 @@ What the mod writes, and where (in the games' own folders only the two last rows
 Page 1's saves (`SAVE*`) and `CHARSAVE.GFF` of Shattered Lands load in the original game as long as they
 hold none of the new items ([back up your saves](#one-time-setup)); the extra pages (`SAVB*`, `SAVC*`,
 `SAVD*`, `SAVQ*`) are read only by the mod's patched game. Wake of the Ravager's converted files load
-only from the Loader ([where your saves are](#where-your-saves-are)).
+only from the Loader ([where your saves are](#where-your-saves-are)). In a save made on Dark Sun Recompiled,
+where [people breathe as they stand](RECOMPILED.md#figures-that-move-while-they-stand), the original Shattered Lands may
+leave somebody out of sight until they first move; the mod shows everyone, on any program.
 
 ## Updating
 
