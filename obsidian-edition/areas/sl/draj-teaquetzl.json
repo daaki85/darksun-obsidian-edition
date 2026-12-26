@@ -93,12 +93,19 @@
         {
           "text": "Please, go back to Draj! Somebody has to wake my brother!",
           "if": "Death told",
-          "answers": [{"text": "We will. Goodbye.", "next": "thanks"}]
+          "answers": [
+            {"text": "  What killed the crops?", "next": "crops"},
+            {"text": "We will. Goodbye.", "next": "thanks"}
+          ]
         },
         {
           "text": "Did you find Ylakez? Is she all right?",
           "if": ["Met Ylakez", "News"],
-          "answers": [{"text": "  She's fine. She's hiding with the weavers.", "next": "fine"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  She's fine. She's hiding with the weavers.", "next": "fine"},
+            {"text": "  What killed the crops?", "next": "crops"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "You again! Have you seen Ylakez yet?",
@@ -106,6 +113,7 @@
           "answers": [
             {"text": "  How do we get into Draj?", "next": "way"},
             {"text": "  Where is she?", "next": "where"},
+            {"text": "  What killed the crops?", "next": "crops"},
             {"text": "Not yet. Goodbye."}
           ]
         },
@@ -145,7 +153,7 @@
             {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "  Something drained the life out of them.", "next": "drew", "if": {"class": "Druid"}},
-            {"text": "  Did you see any ash, or a wizard?", "next": "ash", "if": {"class": "Preserver"}},
+            {"text": "  Was there any ash?", "next": "ash", "if": {"class": "Preserver"}},
             {"text": "We'll go. Goodbye.", "next": "thanks"}
           ]
         },
@@ -487,7 +495,7 @@
         {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."},
         {
           "id": "drew",
-          "text": "Out of all of them, in one night? What's big enough to eat a whole field?",
+          "text": "Out of all of them, in one night? What could drink a whole field dry?",
           "answers": [
             {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
@@ -496,7 +504,7 @@
         },
         {
           "id": "ash",
-          "text": "No ash! I know what a wizard leaves behind. It's a black patch, as wide as my hut. This was every row at once!",
+          "text": "None! I know what a wizard leaves behind. It's a black patch, as wide as my hut. This was every row at once!",
           "answers": [
             {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},

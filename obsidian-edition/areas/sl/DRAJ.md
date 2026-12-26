@@ -66,8 +66,9 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
 - **A caught thief** hears from everybody in Draj, on all its maps, in words of their own (`caught`). Then they fight as they
   do when struck: guards, patrols and the count's men together, anybody else alone. Those who are only ever met in a fight and
   the jaguars have no such line.
-- **The pen** (gate at 90, 84) holds four captives. By day its guards must be fought. By night the two there wait for a
-  priest: whoever says they have come for the captives is let in, as Xicotencatl hints.
+- **The pen** (gate at 90, 84) holds four captives. By day a mul can bluff its guards into leaving. If the bluff
+  fails, they fight, as they do with anybody else. By night the two there wait for a priest: whoever says they have come for the
+  captives is let in, as Xicotencatl hints. Once a captive has been killed nobody can talk the rest out any more.
 - **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party, and say who
   sent them.
 - **Four magic wares** (Daaki's choice, 2026-12-22): the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak
@@ -75,6 +76,34 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
 - **The smith's own talk.** He is a merchant with a talk of his own. With the Golem's Heart in somebody's pack he calls out
   to the party and opens the talk, not the shop ("Show me your goods." opens it from there). He makes Stoneheart from the
   heart, for nothing, and the heart is gone from the pack.
+
+## The wizard who can't
+
+One of the three side stories of 2026-12-26 (Daaki's answer: she always stays the leader). Everybody in the Veiled Alliance believes that Chimali
+could burn an army. She is a 4th level apprentice who bluffs, and only Cocoton knows. She asks the party to the Green Test: a newcomer casts a spell in
+the hemp fields at night, and a defiler's magic kills the plants.
+
+- **Where and when.** She asks in the pyramid. The three stand in the hemp fields' west clearing (area 50; 27-44, 50-60) from 18:00 to 6:00. A party that
+  is there already when night falls meets them at its next step in the clearing.
+- **The test.** Ohtli's spell turns the hemp round him to ash, and the templars are waiting. Chimali calls on them to kneel, no fire comes, and Cocoton
+  carries her off. The party fights two Moon Priests and four Jaguar Warriors. Ohtli gives up when he is beaten, and lives.
+- **The verdict.** Spared, Ohtli counts the Alliance's food from then on, in the pyramid and in Teaquetzl. By the rule, Cocoton kills him.
+
+| Ending | How | What it brings |
+| --- | --- | --- |
+| The secret kept | Promise Chimali not to tell | Her Ring of Protection +2 |
+| A real spell | A preserver teaches her one, or the party gives her two easy scrolls | The ring too, if it wasn't given. She can cast it, and everybody sees |
+| The Alliance attacked | In the field or at home | It is gone, and both quests close |
+
+The story gives 5,000 experience points, once.
+
+- **They leave together.** Chimali, Cocoton, Nauhyotl and Ohtli have one fact for their deaths, `Alliance gone`, and every roll that places them tests it.
+  Ohtli stands in a group of his own (`Test ohtli`), so he is sent off as soon as one of the others is attacked, or he would speak of a dead Chimali as alive.
+- **Chimali calls, and the player opens the talk.** A talk that opens by itself leaves the view where it is, and the box hid the people in the clearing.
+- **How hard.** 3 to 4 rounds for a party of levels 8 and 9, which took 11 to 54 damage.
+- **From the books:** *Veiled Alliance* pp. 42 (the Green Test) and 43-44 (Chimali, who can't do what her people think). Ohtli and the old templar who
+  sent him are ours.
+- `tests/test_draj_chimali.py` walks every state of it.
 
 ## Stolen silk
 
@@ -114,7 +143,7 @@ outside it and two more by the guard room. The captives leave by the grate. Any 
 room on the first visit.
 
 A thief can try the lock of the one by the wall instead (the game's own open locks roll). Open, all four go as with the key, and
-nobody has the key for sale any more (`Pens key` is set with `Old pens freed`). A slip calls the four guards,
+nobody has the key for sale any more (they go by `Old pens freed`; `Pens key` stays unset, since nobody paid for it and Pehtucl has nothing to give back). A slip calls the four guards,
 those still standing (from inside a shut cell the fight waits until they can reach the party).
 
 **Pehtucl is always there** (8th level, 40 hit points), whatever the party did to him, and he has the key.
@@ -468,7 +497,7 @@ shows when the player picks its reply. No new saved numbers: the greetings go by
 | Avenue guard, night watch | An elf's story isn't believed, and the bribe is 50 ceramic, not 20. Leaving still works. A half-giant is taken for a straggler of the half-giant regiment, and a mul by day for the new overseer: both can pass on that. |
 | South pen, by day | A mul can claim to be the new overseer. One d20 throw under CHA sends all four guards home, over it they fight. |
 | Pyramid gate, by day | A psionicist says that the House of the Mind sent them, and is let in without robes. |
-| Xicotencatl at the gate, by night | A preserver shows the Veiled Alliance's sign and is led in, with no pen to empty first. |
+| Xicotencatl at the gate, by night | A preserver shows the Veiled Alliance's sign and is led in, with no pen to empty first. Anybody else asks about his cart. After the basin has stopped he still shows the way to the Alliance, if he hasn't yet. |
 | Old pens | A thief can open the captives' lock without the key (above). |
 
 New words only: the bartender (every race but a human), the fruit and cloak sellers, Izel, the villa's door guard, Kurzak

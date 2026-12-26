@@ -252,7 +252,9 @@ class SmallThings(unittest.TestCase):
         master = one("Pehtucl", "Old master")
         for true, ceramic in (((), []), (("Pens key",), [1000]), (("Pens key", SLAIN), [2000]),
                               (("Pens key", "Pehtucl has letter"), []), (("Pens key", "Pehtucl has letter", SLAIN), []),
-                              (("Pens key", "Old master scared", SLAIN), [])):
+                              (("Pens key", "Old master scared", SLAIN), []),
+                              (("Old pens freed",), []), (("Old pens freed", SLAIN), []),  # (a thief opened the locks: #1769)
+                              (("Pens key", "Old pens freed"), [1000]), (("Pens key", "Old pens freed", SLAIN), [2000])):
             killed = list(done([{"when": master["killed"]}], true))
             self.assertEqual([action["money"] for action in killed if "money" in action], ceramic, true)
             self.assertEqual(any("in his purse" in action.get("message", "") for action in killed), bool(ceramic), true)
