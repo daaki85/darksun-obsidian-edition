@@ -1122,8 +1122,11 @@ class CopiesOfTwoGames(Folders):
             (game / "SAVE01.SAV").write_bytes(save(name))
             os.utime(game / "SAVE01.SAV", (1000, 1000))
             namedsaves.sync(str(game), named)
-            game.rename(self.root / f"away, {name}")
+            numbers = os.stat(game)
+            shutil.rmtree(game)
             game = self.game()
+            real = os.stat  # (ext4 gives a new folder the deleted one's number)
+            self.patch(os, "stat", lambda path, *a, **kw: numbers if str(path) == str(game) else real(path, *a, **kw))
         self.assertEqual({n for n in os.listdir(named) if n.endswith(".SAV")},
                          {"Replaced - Page 1 slot 01 - Before the arena.SAV", "Page 1 slot 01 - Another campaign.SAV"})
 
