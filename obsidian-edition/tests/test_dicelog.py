@@ -3385,6 +3385,26 @@ class RoundAndTurnTests(unittest.TestCase):
         self.assertTrue(combatlog.header(self.log.round_status()).startswith("Round 4"))
         self.assertEqual(self.log.last_ac[STALKER], 3)
 
+    def test_a_round_whose_rolls_come_slowly_has_one_heading(self):
+        """The game finds each foe's way to the party before its roll: on a busy computer every foe's came
+        after INITIATIVE_WAIT, and each got a "Round 6" of its own and was the whole order (2026-12-26)."""
+        m = self.log.guest.mem
+        set_clock(self.log, 600)
+        for creature, (score, tie) in enumerate(((25, 50), (25, 40))):
+            struct.pack_into("<hh", m, self.table + creature * 4, score, tie)
+        self.initiative(0, 50, 1, 6)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 6: Dag 25")
+        self.initiative(1, 40, 1, 6)
+        self.assertEqual(self.log.initiative_lines(), ["    Daaki 25 = 20 + 5 (0-9 roll), tie broken by 40 (0-199 roll)"])
+        self.assertEqual(self.log.round_order, [(0, "Dag", 25), (1, "Daaki", 25)])
+        self.assertEqual(self.log.round_number, 6)
+        self.initiative(0, 50, 1, 7)  # the next round's, and another fight's, are their own
+        self.assertEqual(self.log.initiative_lines()[0], "Round 7: Dag 25")
+        self.assertEqual(self.log.round_order, [(0, "Dag", 25)])
+        self.initiative(1, 40, 2, 1)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 1: Daaki 25")
+        self.assertEqual(self.log.round_order, [(1, "Daaki", 25)])
+
     def test_round_context_counts_rounds_lost_from_the_ring(self):
         """A long burst of skipped rounds overruns the ring (2026-11-20: rounds 4-383 played in two
         seconds, "rolls came too fast to record"): the tie-breaks left are only the last rounds'. In

@@ -679,6 +679,7 @@ class DiceLog:
         self._recent_damage: Deque[Tuple[int, int]] = deque(maxlen=RECENT_DAMAGE)
         self._turn: Optional[int] = None  # whose turn it was when last looked at
         self.round_order: List[Tuple[Optional[int], str, int]] = []  # this round: (combatant, name, score)
+        self._round_rows: List[tuple] = []  # ... and what it is made of, for the round's later rolls (initiative_lines)
         self.round_number = 0
         self._acted: set = set()  # combatants whose turn has come this round
         self._reply: Optional[Tuple[int, str]] = None  # the reply being flashed when last looked at
@@ -3873,7 +3874,11 @@ class DiceLog:
                 score = stored
             steps = f"{roll} (0-9 roll)" + "".join(f" {signed(v)} {name}" for v, name in parts)
             rows.append((score, tie, f"{g.creature_name(index)} {score}", steps, combatant, g.creature_name(index)))
-        rows.sort(key=lambda r: (-r[0], -r[1]))
+        # the rest of the round shown last (the game finds each foe's way to the party before its roll: on a busy
+        # computer the rolls come one by one, INITIATIVE_WAIT apart): added to its order, with no heading again
+        late = bool(latest.number) and (latest.fight, latest.number) == (self._initiative_fight, self._round)
+        shown = {id(r) for r in rows}
+        self._round_rows = rows = sorted((self._round_rows if late else []) + rows, key=lambda r: (-r[0], -r[1]))
         scores = Counter(r[0] for r in rows)
         if latest.number:
             if self._initiative_fight != latest.fight:
@@ -3911,11 +3916,14 @@ class DiceLog:
             self._acted = set()
             self._stale_turn, self._turn = self._turn, None
         order = ", ".join(r[2] for r in rows)
-        out = [f"Round {number}" + (f": {order}" if order else "") if number else f"Initiative: {order}"]
+        out = [] if late else [f"Round {number}" + (f": {order}" if order else "") if number else f"Initiative: {order}"]
         if passed:
             gone = f"Round {first} goes" if passed == 1 else f"Rounds {first}-{number - 1} go"
             out.insert(0, f"{gone} by at once: no one in the fight can act")
-        for score, tie, who, steps, _, _ in rows:
+        for row in rows:
+            if id(row) not in shown:
+                continue
+            score, tie, who, steps, _, _ = row
             tied = f", tie broken by {tie} (0-199 roll)" if scores[score] > 1 else ""
             out.append(f"    {who} = {INITIATIVE_BASE} + {steps}{tied}")
         return unhurt + out + danced

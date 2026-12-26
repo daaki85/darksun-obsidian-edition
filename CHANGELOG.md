@@ -66,6 +66,8 @@ Releases, newest first (2.20.0 and older in the archive):
   was mended before (2026-12-23). A member you play yourself still keeps the turn, to ready more arrows, walk or end it.
 - **Fixed: DSCLOG** (#1686, from Codex's review): an archer whose first target fell shoots at the next with every arrow and shot left. The
   game's own cut counted the shots already made against the arrows left, so with two shots, two arrows and two foes the second was never shot.
+- **Fixed: the Loader** (both games): a round whose initiative rolls come slowly, as in a crowded fight on a busy computer, has one heading in the
+  combat log and its whole order. Each foe's roll had a "ROUND 6" of its own (seen in Shapeshift's film, on Recompiled).
 - **Fixed: the Loader**: the dice log tells a mastyrial's 3 HP a round apart from a hit in the same moment: an arrow for 3 was "none of the 3 damage".
 
 **The druid's Shapeshift** (both games, branch `claude/druid-shapeshift`, Daaki's ask)
