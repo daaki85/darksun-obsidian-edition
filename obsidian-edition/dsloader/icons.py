@@ -1511,8 +1511,9 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     room: Dict[Tuple[str, int], int] = {}
     _palette(source)
     try:  # (the party's own sprites, for what they wear: room after each to be dressed in place)
-        pictures = sprites.new_chunks(chunks)  # (elves' ears, half-elves' figures)
-        room = sprites.new_room(chunks, pictures)
+        breath = bool(on and on.get("idle"))  # (idle.SKIP: the party breathes too)
+        pictures = sprites.new_chunks(chunks, breath)  # (elves' ears, half-elves' figures)
+        room = sprites.new_room(chunks, pictures, breath)
         added.update(pictures)
     except (KeyError, ValueError, IndexError, struct.error):
         pass
@@ -1571,8 +1572,9 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     riders = messengers.object_chunks({**chunks, **added})
     items.update(riders)
     added.update(riders)
-    from . import idle  # (figures that move while they stand)
-    added.update(idle.chunks({**chunks, **added}, False))
+    from . import idle  # (figures that move while they stand: with the program that moves them alone)
+    if on and on.get(idle.SKIP):
+        added.update(idle.chunks({**chunks, **added}, False))
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \

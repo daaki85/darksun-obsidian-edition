@@ -936,10 +936,14 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     ravlog.restore_layout()
     del alagorn.LEFT_OUT[:]  # (an earlier start's: its scripts written only with some switches on)
     chosen = load_settings(strict=True) if settings is None else settings
-    on = content(chosen)
+    from . import idle
+    # (the figures move while they stand in the recompiled program alone: idle.held)
+    on = {**content(chosen), idle.SKIP: not idle.held(chosen)}
     # (every patch group in, but Steady pace's when it is unticked: the others' switches went after
     # 2.18, game.ALWAYS_ON)
     skip = frozenset() if on["steady_pace"] else frozenset(gamepatch.STEADY_PACE)
+    if not on[idle.SKIP]:
+        skip |= idle.PATCH_NAMES
     # the sound effects' starting volume (sfxvolume): in DOSBox-X a notch up, as loud as GOG's DOSBox
     # plays the game's; a loaded game's from the roster, set to match once the copies are made (the
     # last step below). DOSBox-X's alone: the recompiled program, which this start runs when there is

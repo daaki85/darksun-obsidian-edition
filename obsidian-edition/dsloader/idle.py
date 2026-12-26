@@ -1,4 +1,4 @@
-"""Figures that move while they stand (an experiment: nothing here is in a release).
+"""Figures that move while they stand, in Dark Sun Recompiled (held: DOSBox keeps the games' still ones).
 
 A figure's animation is a script (SCMD): 36 slots, each naming the 8-byte step its sequence starts at. A standing figure
 is held on one step with flag 2, which also clears the "animating" bit of its map thing. The games' own sleepers loop
@@ -20,6 +20,7 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import art, gff
 
+SKIP = "idle"  # (the switch: in a set of what is left out, or Shattered Lands' dictionary of what is on)
 SLOTS, STEP = 36, 8
 JUMP, END, MIRROR, FIGHTING, FOOT, IDLE = 0x01, 0x02, 0x04, 0x20, 0x40, 0x08
 AWAY, EAST, TOWARD, WEST = 0, 8, 16, 24  # the four stances' slots
@@ -48,6 +49,9 @@ WAKE_STEPPER = (
     (0x29A34, "c45ef8268a4702b400a9020075278a4518fec08845188ac88ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef8c45ef826f6470201740b268a07884518eb03",
      "c45ef826f64702027505e80700eb3be80800eb36fe4518e80e0026f64702017406268a07884518c30fb64518c1e0036b5d1609c49f7a6501c3895ef88c46fac3c6451500eb7a90"),
 )
+
+
+PATCH_NAMES = frozenset(f"idle_{at:x}" for at, _, _ in SL_STEPPER + WAKE_STEPPER)
 
 
 def steps(script: bytes) -> List[bytes]:
@@ -150,6 +154,13 @@ def jump(to: int, instead: bytes = bytes(STEP)) -> bytes:
     return bytes((to, instead[1], instead[2] & ~(END | IDLE) | JUMP)) + instead[3:]
 
 
+def held(settings: dict) -> bool:
+    """Whether the start SETTINGS ask for leaves the figures as the game has them: DOSBox's and DOSBox-X's do, and only
+    Dark Sun Recompiled's moves them (Daaki, 2026-12-26). Then neither the program nor the objects have any of this."""
+    from . import launch
+    return launch.recompiled_now(settings) is None
+
+
 def patches(wake: bool) -> tuple:
     from .gamepatch import Patch
     return tuple(Patch(f"idle_{at:x}", at, bytes.fromhex(old), bytes.fromhex(new))
@@ -173,6 +184,19 @@ def risen(rows: Rows, row: int, neck: int = 0) -> Rows:
 
 
 NECK, KNEES = .30, .62  # how far down a standing person's neck and the top of the legs are
+SIDES = (AWAY, EAST, TOWARD)  # (the stances with pictures of their own, in the order of the new frames)
+
+
+def breath(rows: Rows, body: int) -> List[Rows]:
+    """The two new frames of a person standing in ROWS, their BODY rows tall (a raised weapon stands over it): the
+    chest risen, and the head after it."""
+    top = len(rows) - body
+    knees = top + round(body * KNEES)
+    return [risen(rows, knees, top + round(body * NECK)), risen(rows, knees)]
+
+
+def breaths(frame: int, half: int, full: int, pace: int) -> Loop:
+    return [(frame, 70 + pace % 30), (half, 16), (full, 50 + pace % 17), (half, 16)]
 
 
 def breathing(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
@@ -180,17 +204,39 @@ def breathing(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], D
     places, loops, new = feet(script, picture), {}, []
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     first = frame_count(picture)
-    spread = len(picture) // 2  # (a pace of its own for each picture: a crowd that breathes as one looks wrong)
-    for slot in (AWAY, EAST, TOWARD):
+    pace = len(picture) // 2  # (one of its own for each picture: a crowd that breathes as one looks wrong)
+    for slot in SIDES:
         frame = made[slots[slot]][0]
         _, height, rows = art.decode_frame(picture, frame)
         x, y = places[frame]
         half, full = first + len(new), first + len(new) + 1
-        new += [risen(rows, round(height * KNEES), round(height * NECK)), risen(rows, round(height * KNEES))]
+        new += breath(rows, height)
         places[half], places[full] = (x, y), (x, y + 1)
-        loops[slot] = [(frame, 70 + spread % 30), (half, 16), (full, 50 + spread % 17), (half, 16)]
+        loops[slot] = breaths(frame, half, full, pace)
     loops[WEST] = loops[EAST]
     return with_frames(picture, new), places, loops
+
+
+def dressed(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
+    """One of the party, whose picture has the new frames already, at its end (sprites.Pictures, as they dress)."""
+    places, loops = feet(script, picture), {}
+    slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
+    first = frame_count(picture) - 2 * len(SIDES)
+    if max(made[slots[slot]][0] for slot in SIDES) >= first:
+        raise ValueError("a party picture without the frames that breathe")
+    for n, slot in enumerate(SIDES):
+        frame, half = made[slots[slot]][0], first + 2 * n
+        x, y = places[frame]
+        places[half], places[half + 1] = (x, y), (x, y + 1)
+        loops[slot] = breaths(frame, half, half + 1, sum(picture[:400]))
+    loops[WEST] = loops[EAST]
+    return picture, places, loops
+
+
+def breathes(objects: gff.Chunks) -> bool:
+    """Whether a copy's OBJECTS have figures that move: its party pictures then need the new frames as they dress."""
+    return any(kind == "SCMD" and any(step[2] & IDLE for step in steps(script))
+               for (kind, _), script in objects.items())
 
 
 def flying(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
@@ -282,31 +328,36 @@ FIGURES = (
     Figure(1204, 8602, flying),  # the wyvern
     Figure(2159, 8604, scorpion),  # the mastyrial
     Figure(8600, 8600, jaguar),
-    Figure(280, 0, breathing),
-    Figure(1484, 0, breathing),
-    Figure(246, 0, breathing),
-    Figure(0, 2429, breathing),
 )
 SCRIPTS = 8620  # (Shattered Lands' scripts are shared by many figures: a moving one gets its own, from here on)
 
 
-# Everyone's breath: off, and not decided. The size of a person, whose three standing pictures and walk the rule needs;
-# not the party, whose pictures the Loader makes again as they dress (sprites.py), and no outline of the unseen.
-EVERYONE = False
+# Everyone else's breath: the size of a person, whose three standing pictures and walk the rule needs. STILL: those that
+# don't breathe, by their pictures (Shattered Lands', Wake's): the outlines of the unseen, the dead, the golems and the
+# earth elementals.
+STILL = (frozenset((2195, 2197, 2199, 2206, 1131)),
+         frozenset((693, 1753, 1754, 1881, 2022, 2536, 2539)))
 PERSON = ((36, 36), (52, 62))  # (Shattered Lands, Wake: the widest and the tallest)
-PARTY = (range(2399, 2477), (25, 448, *range(592, 600), 779, 780, 3917))
+
+
+def party_pictures(objects: gff.Chunks, wake: bool) -> List[int]:
+    from . import ravdress, sprites
+    if wake:
+        return [*ravdress.party_pictures(objects).values(), *ravdress.SPARES]
+    return [sprites.picture_ids(obj)[0] for obj in sprites.PARTY_OBJECTS]
 
 
 def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
+    """The figures the breathing rule fits."""
     widest, tallest = PERSON[wake]
     pictures: Dict[int, int] = {}
     for (kind, _), data in objects.items():
         if kind == "OJFF" and len(data) >= 16:
             picture, script = struct.unpack_from("<HH", data, 12)
             pictures.setdefault(picture, picture if wake else script)
-    found = []
+    found, party = [], set(party_pictures(objects, wake))
     for number, script in sorted(pictures.items()):
-        if number in PARTY[wake] or ("BMP ", number) not in objects or ("SCMD", script) not in objects:
+        if number in party or number in STILL[wake] or ("BMP ", number) not in objects or ("SCMD", script) not in objects:
             continue
         slots, made = struct.unpack_from(f"<{SLOTS}H", objects["SCMD", script]), steps(objects["SCMD", script])
         picture = objects["BMP ", number]
@@ -327,18 +378,18 @@ def chunks(objects: gff.Chunks, wake: bool) -> gff.Chunks:
     made: gff.Chunks = {}
     own_script = SCRIPTS
     named = {figure.wake if wake else figure.sl for figure in FIGURES}
-    others = [f for f in people(objects, wake) if (f.wake if wake else f.sl) not in named] if EVERYONE else []
-    for figure in (*FIGURES, *others):
+    others = [f for f in people(objects, wake) if (f.wake if wake else f.sl) not in named]
+    party = [Figure(number, number, dressed) for number in party_pictures(objects, wake)]
+    for figure in (*FIGURES, *others, *party):
         number = figure.wake if wake else figure.sl
         if not number or ("BMP ", number) not in objects:
             continue
         users: Dict[int, List[int]] = {}  # (the objects drawn with it, by their script)
-        if wake or ("SCMD", number) in objects:  # (a script of its own: ours have one in both games)
-            users[number] = []
-        else:
-            for (kind, obj), data in sorted(objects.items()):
-                if kind == "OJFF" and len(data) >= 16 and struct.unpack_from("<H", data, 12)[0] == number:
-                    users.setdefault(struct.unpack_from("<H", data, 14)[0], []).append(obj)
+        for (kind, obj), data in sorted(objects.items()):
+            if not wake and kind == "OJFF" and len(data) >= 16 and struct.unpack_from("<H", data, 12)[0] == number:
+                users.setdefault(struct.unpack_from("<H", data, 14)[0], []).append(obj)
+        if set(users) <= {number}:  # (a script of its own number: all of the sequel's, and ours in both games)
+            users = {number: []}
         for script, theirs in sorted(users.items()):
             if ("SCMD", script) not in objects:
                 continue
@@ -353,4 +404,6 @@ def chunks(objects: gff.Chunks, wake: bool) -> gff.Chunks:
                 made["OJFF", obj] = data[:14] + struct.pack("<H", own_script) + data[16:]
             made["SCMD", own_script if theirs else script] = moving
             own_script += bool(theirs)
+            if figure in party and theirs and ("SCMD", script) not in made:
+                made["SCMD", script] = moving  # (the ready-made party's: objects of their own, drawn as the party is)
     return made

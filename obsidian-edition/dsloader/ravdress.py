@@ -447,6 +447,7 @@ class RavDresser:
             except (ValueError, IndexError, KeyError, struct.error):
                 self.types = {}
             self.shown, self._built, self._reloads = {}, {}, set()
+            self.sources.pics.breathe(self.copy_objects)
         return ok
 
     def wanted(self) -> Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]]:
