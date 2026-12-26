@@ -899,6 +899,11 @@ stay at 12s when the book's attack already holds their strength (the giants'
 2d8+8); people who fight get scores (the house's soldiers, 17/18/18/12/16/12).
 A profile marked `armed` (the spearmen and leaders) strikes once with its
 weapon, the second set (the bite) beside it.
+A profile may have three sets of blows (the jaguar's front claws, hind claws
+and bite). A kank has the thri-kreen's race: from the 5th level its bite can
+paralyze, as that race's does in both games (`sizes.borrowed` keeps it a large
+monster everywhere else). Give a kank no goods: a dead creature of that race
+that carries something leaves a thri-kreen's body.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for 19 figures with a book profile. `isles.ART_BASES` holds the other figures (listed in the

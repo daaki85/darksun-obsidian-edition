@@ -36,9 +36,13 @@ The kanks' chance was set to 100% in the test copies.
 | | C | 2 | 12 | one |
 | Two, 8th level, 76 hit points each | A | 1 | 9 | one |
 | | C | 2 | 1 | two |
+| The two as the branch has them | A | 2 | 15 | two |
+| | C | 2 | 4 | two |
 
 - **Why the first one fell**: initiative is 20 + d10 + the DEX adjustment. With DEX 12 it has none and each member of these parties has
   3 or 4, so it was last each time, and one round of such a party deals 49 to 61 hit points.
+- **With a Druid and a Ranger** (nothing changed in memory): "The jaguars look at you for a long time. Then they turn, and walk back into
+  the dark.", and both are gone.
 - **The rake**: five attacks a turn in the log: 1d3, 1d3, 1d4+1, 1d4+1, 1d8.
 
 ## An older save
