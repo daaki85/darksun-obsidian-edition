@@ -2,26 +2,34 @@
 so that what is written down holds none of the games' own drawing.
 
 A pixel is -1 (nothing), a colour of Shattered Lands' palette (0-255), a step of the druid's cloth or hair (CLOTH + step,
-HAIR + step), or a pixel of the beast's own picture (piece, with IN_CLOTH in the druid's cloth by its light).
+HAIR + step), a colour of Wake of the Ravager's (WAKE + it, for its own beast), or a pixel of the beast's own picture
+(piece, with IN_CLOTH in the druid's cloth by its light).
 """
 import json
 import math
 import random
 
 import numpy as np
+from dsloader.shapeanim import CLOTH, GREEN as CAPE, HAIR, WAKE, marked, ragged
 
-W, H = 104, 93
-FX, FY = 52, 90  # the anchor: the middle, and the first row under the feet
-CLOTH, HAIR, PIECE, IN_CLOTH = 1000, 1100, 1 << 24, 1 << 20
-CLOTH_STEPS = 9
+W, H = 104, 93  # (Wake's drake is longer: canvas)
+FY = 90  # the first row under the feet; W // 2 is the column they stand on
+FX = W // 2
+PIECE, IN_CLOTH = 1 << 24, 1 << 20
 
 # Ramps, dark to light: hide, shell, and the dust in front and behind
 HIDE = [129, 203, 179, 180, 181, 182, 183, 168, 170]
 SHELL = [254, 208, 209, 209, 210, 210, 211, 213, 213, 214, 215]
 DUST = [59, 60, 61, 199, 62, 63]
 DUST_BEHIND = [58, 59, 60, 60, 61, 199]
-GREEN = [CLOTH + step for step in range(CLOTH_STEPS)]
+GREEN = [CLOTH + step for step in range(len(CAPE))]
 GREEN_RIBS = (CLOTH, CLOTH + 1)
+
+
+def canvas(wide):
+    """The width of the pictures drawn from here on."""
+    global W
+    W = wide
 
 
 def blank():
@@ -73,11 +81,6 @@ def shade(ramp, v):
 
 def noise(x, y, s=0):
     return ((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) % 997 / 997
-
-
-def ragged(x, y):
-    """How far off its line the edge between two hides runs here (-2 to 2)."""
-    return (x * 7 + y * 3) % 5 - 2
 
 
 def spline(pts, n=140):
@@ -237,6 +240,13 @@ def ring(behind, front, cx, base, r, seed, n=14, size=2.2, depth=.30, lift=0):
         blob(front if near else behind, x, y, size * (.6 + .6 * rnd.random()), DUST if near else DUST_BEHIND)
 
 
+def mark(c, kind, colour, among):
+    """Spots or stripes of COLOUR on what is drawn in one of AMONG's."""
+    for y, x in zip(*np.nonzero(np.isin(c, among))):
+        if marked(kind, int(x), int(y)):
+            c[y, x] = colour
+
+
 def over(*layers):
     c = blank()
     for layer in layers:
@@ -254,7 +264,7 @@ class Frame:
 
     def stand(self, bank, frame, middle, bottom=FY, **rules):
         """The druid's own FRAME of BANK (0 walking, 1 fighting), its bottom edge's MIDDLE there. DROP: boxes (x0, y0,
-        x1, y1) left out. TURNED (ramp, y, light): below Y in RAMP by its own light, LIGHT the ramp's last step."""
+        x1, y1) left out. TURNED (ramp, y, light): below Y (a human man's: shapeanim.TALL) in RAMP by its own light, LIGHT the ramp's last step."""
         self.under, self.middle = self.middle, blank()
         self.druid = dict(bank=bank, frame=frame, middle=middle, bottom=bottom, **rules)
 
@@ -293,5 +303,6 @@ def runs(c):
     return out
 
 
-def written(frames):
-    return json.dumps({"size": [W, H], "foot": [FX, FY], "frames": [frame.written() for frame in frames]}, separators=(",", ":"))
+def written(frames, cloth_light=170, **more):
+    return json.dumps({"size": [W, H], "foot": [W // 2, FY], "cloth_light": cloth_light, "frames": [frame.written() for frame in frames], **more},
+                      separators=(",", ":"))

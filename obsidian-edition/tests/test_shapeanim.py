@@ -61,7 +61,7 @@ class Pictures(unittest.TestCase):
                 return gff.read_gff(f.read())
         cls.objects = read("SEGOBJEX.GFF")
         spritegear.set_palette(list(art.palette_colours(read("GPLDATA.GFF")["PAL ", art.PORTRAIT_PALETTE])))
-        cls.made = shapeanim.chunks(cls.objects)
+        cls.made = shapeanim.chunks({**cls.objects, **beastforms.sl_chunks(cls.objects)})
 
     def test_every_druid_into_every_beast(self):
         for figure in shapeanim.FIGURES:
@@ -75,9 +75,9 @@ class Pictures(unittest.TestCase):
 
     def test_it_ends_as_the_beast_stands(self):
         for beast in shapeanim.drawings():
-            walk, _ = shapeanim.beast_pictures({**self.objects, **beastforms.sl_chunks(self.objects)}, beast, False)
+            walk, _ = shapeanim.beast_look({**self.objects, **beastforms.sl_chunks(self.objects)}, beast).shown
             last = shapeanim.rows(self.made["BMP ", shapeanim.picture(300, beast)])[-1]
-            own = [[None] * (len(row) % 2) + row for row in shapeanim.rows(walk)[2]]
+            own = [[None] * (len(row) % 2) + row for row in walk[2]]
             self.assertEqual(last, own)
 
 

@@ -17,10 +17,11 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "obsidian-edition")]
 
 import beasts  # noqa: E402
 import rig  # noqa: E402
-from dsloader import art, gff, shapeanim, spritegear  # noqa: E402
+from dsloader import art, beastforms, gff, shapeanim, spritegear  # noqa: E402
 from dsloader.files import find_file  # noqa: E402
 
-BEASTS = {"wyvern": beasts.wyvern, "mastyrial": beasts.mastyrial}
+BEASTS = {"wyvern": (beasts.wyvern, {}), "mastyrial": (beasts.mastyrial, {}),
+          "jaguar": (beasts.jaguar, {"cloth_light": 300, "wake_foot": beasts.JAGUAR_STANDS})}
 WHEN = (2026, 12, 26, 0, 0, 0)  # (the same file from the same drawing)
 
 
@@ -35,12 +36,13 @@ def main():
     parse.add_argument("--sheet")
     args = parse.parse_args()
     objects = read(args.folder, "SEGOBJEX.GFF")
+    objects.update(beastforms.sl_chunks(objects))
     palette = art.palette_colours(read(args.folder, "GPLDATA.GFF")["PAL ", art.PORTRAIT_PALETTE])
     spritegear.set_palette(list(palette))
     with zipfile.ZipFile(shapeanim.ART, "w", zipfile.ZIP_DEFLATED) as z:
-        for name, draw in BEASTS.items():
-            frames = draw(beasts.Beast(*(shapeanim.rows(p) for p in shapeanim.beast_pictures(objects, name, False))))
-            z.writestr(zipfile.ZipInfo(name + ".json", WHEN), rig.written(frames), zipfile.ZIP_DEFLATED)
+        for name, (draw, more) in BEASTS.items():
+            frames = draw(beasts.Beast(*shapeanim.beast_look(objects, name).shown))
+            z.writestr(zipfile.ZipInfo(name + ".json", WHEN), rig.written(frames, **more), zipfile.ZIP_DEFLATED)
     if args.sheet:
         sheet(objects, palette, args.sheet)
 
