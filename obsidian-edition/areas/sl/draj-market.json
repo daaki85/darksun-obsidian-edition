@@ -3103,7 +3103,8 @@
     "Killer 4 dead": {"number": 229, "bit": 10},
     "Killer 5 dead": {"number": 229, "bit": 11},
     "Killer 6 dead": {"number": 229, "bit": 12},
-    "Killer 7 dead": {"number": 229, "bit": 13}
+    "Killer 7 dead": {"number": 229, "bit": 13},
+    "Tunnel paid": {"number": 229, "bit": 14}
   },
   "triggers": [
     {
@@ -12976,7 +12977,7 @@
         },
         {
           "id": "look",
-          "text": "In House Tsalaxa's villa, down the alley by the slaves' quarters. Try the rooms without guards, because a guard makes people ask what's inside.",
+          "text": "Down the alley by the slaves' quarters, in House Tsalaxa's villa. Try the rooms they don't guard.",
           "answers": [
             {"text": "  What do we get for finding them?", "next": "pay"},
             {"text": "  We'll find your knots.", "next": "cut"},
@@ -13055,7 +13056,7 @@
         },
         {
           "id": "robe-again",
-          "text": "Here it is! I've been sitting on it, so that it wouldn't get stolen.",
+          "text": "Here's your robe! I've been sitting on it to keep it safe.",
           "actions": [
             {"set": "Robe offered"},
             {
@@ -13138,8 +13139,10 @@
         },
         {
           "id": "warned",
-          "text": "Thank you for telling me! Now I can hide my silk before they come for it. I had a present for you, but I'm keeping it, after what they paid you.",
+          "text": "Thank you for telling me! Now I can hide my silk before they come for it.",
           "actions": [
+            {"say": "Here's 900 ceramic. It's my driver's pay, and he'll shout at me for a week!"},
+            {"money": 900},
             {"clear": "Back door agreed"},
             {"set": "Silk warned"},
             {"set": "Silk settled"},
@@ -13449,7 +13452,7 @@
         },
         {
           "id": "look",
-          "text": "In House Tsalaxa's villa, down the alley by the slaves' quarters. Try the rooms without guards, because a guard makes people ask what's inside.",
+          "text": "Down the alley by the slaves' quarters, in House Tsalaxa's villa. Try the rooms they don't guard.",
           "answers": [
             {"text": "  What do we get for finding them?", "next": "pay"},
             {"text": "  We'll find your knots.", "next": "cut"},
@@ -13528,7 +13531,7 @@
         },
         {
           "id": "robe-again",
-          "text": "Here it is! I've been sitting on it, so that it wouldn't get stolen.",
+          "text": "Here's your robe! I've been sitting on it to keep it safe.",
           "actions": [
             {"set": "Robe offered"},
             {
@@ -13611,8 +13614,10 @@
         },
         {
           "id": "warned",
-          "text": "Thank you for telling me! Now I can hide my silk before they come for it. I had a present for you, but I'm keeping it, after what they paid you.",
+          "text": "Thank you for telling me! Now I can hide my silk before they come for it.",
           "actions": [
+            {"say": "Here's 900 ceramic. It's my driver's pay, and he'll shout at me for a week!"},
+            {"money": 900},
             {"clear": "Back door agreed"},
             {"set": "Silk warned"},
             {"set": "Silk settled"},

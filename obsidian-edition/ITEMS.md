@@ -709,7 +709,7 @@ other items), before "Nothing". Under "Weapons or Armor" he has two menus of the
 **Arena weapons** (cahulaks, lotulis, double spears and trikals) and **Missile weapons** (Windlash,
 Dunesong, Skycutter, javelin, darts and the spell arrows). As with the
 game's own, one story for each kind: the five pairs of bracers share one, and
-so do both rings of protection. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
+so do the rings of protection, and the cloaks. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
 before 2.22.0 may hold each tell a part of Haldren's, the last of the Wardens.
 
 Two of the game's own stories now say what the item does (always, a fix of the

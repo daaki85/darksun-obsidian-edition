@@ -107,6 +107,18 @@ pens, and hunts a white jaguar in the hemp fields after dark. Help her catch it,
 Nobody has to die. 5,000 XP and Ular's Collar (Cat's Grace while worn). [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#the-white-jaguar).
 **Dev**: `test_draj_jaguar.py` walks every state of the story.
 
+**Draj's three side stories, mended before the release** (Shattered Lands, branch `claude/alagorn-draj-items`, issues #1779 to #1792)
+
+- **New**: Alagorn knows the stories' three items. The Wyrm Silk Robe and Ular's Collar each have a story of their own, and Chimali's ring is a
+  Ring of Protection like any other.
+- **Fixed**: Citlali gives 900 ceramic when she is warned after House Tsalaxa paid for the hem. The tunnel brings 5,000 experience once, also
+  when Ydris bricks it up over the bodies and opens it again for the news of his brother.
+- **Fixed**: the Journal says how far Stolen silk and The Green Test have come (`Quest.stages`), and closes Stolen silk only when the bodies lie at
+  House Tsalaxa's door or the party has said no to that. A test cut short by the end of the Veiled Alliance is told as the party saw it.
+- **Fixed**: Ular can be asked for the collar she promised, and about the next hunt, after the party let the jaguar out of its cage. Chimali can
+  be told about the traitor whatever became of her secret, and who told the templars is settled when the test begins.
+- Two of the issues can't happen in play and stay as they are (#1789, #1790). What was seen: [the log](playtest/logs/2026-12-26-draj-stories-mended.md).
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail,

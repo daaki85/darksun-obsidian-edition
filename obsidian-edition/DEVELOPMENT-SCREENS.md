@@ -215,10 +215,11 @@ in a script with variable 8Dh, set with destination 13) and 200 global numbers
 
 **The table.** `QUESTS`, each a `Quest`: a name, the area or person it
 belongs to, `told` (shown while it is open: only what the party was told
-when it was given), `ended` (shown once finished), `turns` (how a finished quest turned out: a condition and its
-words each, the first that holds, in place of `ended`), `ends` (other endings, a condition and its words each, that
-finish it with no `done`: its giver killed, say), its `given` and `done`
-conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more; `B(n, b)`: bit b of number n), `steps`
+when it was given), `stages` (what it says as it goes on: a condition and its words each, the first that holds, in place of
+`told`), `ended` (shown once finished), `turns` (how a finished quest turned out, written the same way, in
+place of `ended`), `ends` (other endings, written the same way, that finish it with no `done`: its giver
+killed, say), its `given` and `done` conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more;
+`B(n, b)`: bit b of number n; `All(...)`: every one of those in it), `steps`
 (an open quest's progress, "2 of 3"), a `reward` (the regions, the amount,
 each party member or one) for a quest finished when the journal holds that
 message, the rewards it was read from (`sites`: script and offset), and how
@@ -234,12 +235,12 @@ sure it is:
 `quests.status`: finished when any `done` or `ends` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does). Open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. Of the 75
+and not listed. A quest with no `given` shows only once finished. Of the 79
 quests, 41 come from the rewards of the game's routine (51 of the 57 calls)
 and 2 from scripts' own awards (two more such awards end quests of the 41: the
 chief's daughter and the alliance). The mod has 4 of its own (Semyon's shipment,
 the champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags), and the maps built for the mod 28 (the Grey Isles road 2, the Grey Isles 14, the City of Draj 12: the
+flags), and the maps built for the mod 32 (the Grey Isles road 2, the Grey Isles 14, the City of Draj 16: the
 area layouts' own flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
 for a cause not known. The
 words are the project's own: with the game's scripts at hand,

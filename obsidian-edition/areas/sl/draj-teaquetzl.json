@@ -889,7 +889,11 @@
           "id": "gt-done-taught",
           "text": "Watch my hands! No, wait. Let me start again.",
           "if": "Chimali taught",
-          "answers": [{"text": "We'll come back when you're done. Goodbye."}]
+          "answers": [
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
+            {"text": "We'll come back when you're done. Goodbye."}
+          ]
         },
         {
           "id": "gt-done-kept",
@@ -918,6 +922,7 @@
               "next": "gt-scrolls-late",
               "if": ["Two scrolls", "Secret kept"]
             },
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
             {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
             {"text": "Goodbye."}
           ]
@@ -1160,7 +1165,7 @@
         },
         {
           "id": "gt-scroll-ask",
-          "text": "Maybe, if it's an easy one, like Blur or Blink. And I'm slow, so I'd need two of them.",
+          "text": "I could try. Have you got two different spells? Easy ones, like Blur and Blink.",
           "answers": [
             {
               "text": "  Take our Enlarge scroll.",
@@ -1720,6 +1725,7 @@
           "text": "Chimali wants to practice all night. I'm moving my blanket.",
           "if": "Chimali taught",
           "answers": [
+            {"text": "  Is her spell getting better?", "next": "gt-co-better"},
             {"text": "  Some of us are hurt. Can you help?", "next": "gt-co-heal", "unless": "Favor used"},
             {"text": "Goodbye."}
           ]
@@ -1729,6 +1735,7 @@
           "text": "Chimali told me what you promised. I'll remember it.",
           "if": "Secret kept",
           "answers": [
+            {"text": "  Why does she pretend?", "next": "gt-co-why"},
             {"text": "  Some of us are hurt. Can you help?", "next": "gt-co-heal", "unless": "Favor used"},
             {"text": "Goodbye."}
           ]
@@ -1765,6 +1772,7 @@
           "id": "gt-co-why",
           "text": "Diatlaxi led us before her. When he died, people started to leave. Chimali told them she could burn an army, and they stayed."
         },
+        {"id": "gt-co-better", "text": "Yes. It works every third time now."},
         {
           "id": "gt-co-heal",
           "text": "Sit down. It'll feel strange for a moment.",

@@ -661,8 +661,8 @@ fights. Most of it can be done in any order, and only the basin has to be.
    his life). Or come to the largest store after dark, pay its two guards 100 ceramic or fight them, and let the
    people in by the back door (**5,000 XP**, and House Tsalaxa turns on the party).
 7. **The tunnel** has another price. If the party has unmasked the false patriarch on the Grey Isles, tell Ydris
-   what became of his brother (**5,000 XP**, and 3,000 ceramic if you ask for it). The tunnel starts under the
-   straw of the last cell in the villa and comes out in a ditch in the fields.
+   what became of his brother. That gives **5,000 XP** if the tally didn't, and 3,000 ceramic if you ask for it.
+   The tunnel starts under the straw of the last cell in the villa and comes out in a ditch in the fields.
 8. **The counting room** in the north of the villa has a trapped chest with the Great Sword +3. Taking it rings
    a bell, and the house turns on the party.
 9. **Into the pyramid.** Its gate opens to anybody at night. By day it takes the robes Cuetzal lends once the
@@ -720,7 +720,7 @@ a crate in House Tsalaxa's villa, in the room with the oil jars past the big sca
   and Ydris bricks up his tunnel, unless you have news of his brother for him. You can also say no.
 - *Ydris* pays 4,000 ceramic for the hem and your silence. Ask him what else he needs: move the crates from Citlali's back door at night,
   and he pays 4,000 more. She loses everything.
-- *Both.* Take Ydris's money, then warn Citlali. She keeps her store, and the robe too.
+- *Both.* Take Ydris's money, then warn Citlali. She gives you **900 ceramic**, and keeps her store and the robe.
 - *Izel* takes all the silk in Draj for the templars.
 
 **The white jaguar** (**5,000 XP**, however the hunt ends). Ask Ular Lael for work, agree to help, and come back after dark:

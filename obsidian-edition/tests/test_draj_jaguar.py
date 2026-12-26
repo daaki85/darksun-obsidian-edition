@@ -107,6 +107,17 @@ class InTheHemp(unittest.TestCase):
         self.assertIn("We came for your collar.", line)
         self.assertNotIn("We came for your collar.", replies(talk(InThePens.ular, "else2"), "Hunt over", "Jaguar free", "Collar given"))
 
+    def test_an_empty_cage_and_a_collar_still_owed(self):
+        """She was attacked, and the jaguar got out: the collar she kept for the party can still be asked for."""
+        pens = InThePens.ular
+        first = next(line for line in pens["talk"] if line["text"].startswith("You let my jaguar out!"))
+        owed = replies(first, "Hunt over", "Jaguar caged", "Cage empty")
+        self.assertEqual(owed["We came for your collar."], "collar-empty")
+        self.assertIn(("set", "Collar given"), does(talk(pens, "collar-empty")))
+        self.assertNotIn("We came for your collar.", replies(first, "Jaguar caged", "Cage empty", "Collar given"))
+        for line in pens["talk"]:  # (nor does anybody ask after a jaguar that is gone)
+            self.assertNotIn("How's the jaguar?", replies(line, "Jaguar caged", "Cage empty"))
+
 
 if __name__ == "__main__":
     unittest.main()

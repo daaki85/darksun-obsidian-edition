@@ -1411,7 +1411,7 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   game's script lists (seen in play: Kreenfang told, Gutterknot and Deepbiter gone).
 - The arena's weapons and the missiles are whole parts of a script of the Loader's (224, `alagorn.OWN_SCRIPT`,
   `own_parts`), each with its own test, loop, menu and stories; `with_own` puts their two replies into his menu of
-  weapons and armour (211). With every switch on: 222 is 10,974 bytes, 220 10,755, 221 9,829, 224 3,398, all under the
+  weapons and armour (211). With every switch on: 222 is 10,974 bytes, 220 11,052, 221 10,042, 224 3,398, all under the
   limit (`pensasks.LONGEST`, 11,376). A kind whose copy is too long (or not as expected) is left out with its reason in
   `alagorn.LEFT_OUT` and the log, not silently.
 - The added "none carried" check replays the game's own tests with their own

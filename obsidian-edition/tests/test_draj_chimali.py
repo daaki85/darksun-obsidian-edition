@@ -61,10 +61,11 @@ HOME = [(flags, bag) for bag in BAGS for flags in (
     CURED, (*CURED, "Test asked"), OVER, (*OVER, "Traitor named"), (*OVER, "Secret known"),
     (*CURED, "Test asked", "Field burnt"), OVER[:-1], (*OVER, "Ohtli heard"), (*OVER, "Secret known", "First scroll", "Blink given"), (*OVER, "Secret known", "Secret kept"),
     (*OVER, "Secret known", "Secret kept", "Ring given"),
-    (*OVER, "Secret known", "Secret kept", "Ring given", "Chimali taught"))]
+    (*OVER, "Secret known", "Secret kept", "Ring given", "Chimali taught"),
+    (*OVER, "Secret known", "Secret kept", "Ring given", "Chimali taught", "Ohtli heard", "Traitor named"))]
 FIELD = [((*CURED, "Test asked", *more), ()) for more in (
     (), ("Field burnt", "Fight won"), ("Field burnt", "Fight won", "Ohtli heard"),
-    ("Field burnt", "Fight won", "Nauhyotl shamed"))]
+    ("Field burnt", "Fight won", "Field betrayed"))]
 STATES = {
     **{(file, name, None): HOME for file in HOMES for name in ("Chimali", "Cocoton")},
     **{(file, "Ohtli", "Test ohtli"): [(OVER, ()), ((*OVER, "Chimali taught"), ())] for file in HOMES},
@@ -134,6 +135,25 @@ class Talks(unittest.TestCase):
             told = [p for p, _, _ in walk(self.talks[file, "Cocoton", None], [(OVER, ())]) if "Secret known" in p.flags]
             self.assertTrue(told)
 
+    def replies(self, file, name, *flags):
+        party, talk = Wizards(frozenset((*OVER, *flags)), frozenset()), self.talks[file, name, None]
+        return [r.strip() for r in party.replies(talk, party.greeting(talk))]
+
+    def test_the_informer_can_be_asked_about_whatever_became_of_her_secret(self):
+        for file in HOMES:
+            for more in ((), ("Secret known",), ("Secret known", "Secret kept", "Ring given"),
+                         ("Secret known", "Secret kept", "Ring given", "Chimali taught")):
+                replies = self.replies(file, "Chimali", "Ohtli heard", "Traitor named", *more)
+                with self.subTest(file=file, more=more):
+                    self.assertIn("One of your people told the templars.", replies)
+                    self.assertIn("What about the templar who sent Ohtli?", replies)
+
+    def test_cocoton_has_more_to_say_than_goodbye(self):
+        for file in HOMES:
+            for more in (("Secret kept",), ("Secret kept", "Chimali taught")):
+                with self.subTest(file=file, more=more):
+                    self.assertGreater(len(self.replies(file, "Cocoton", "Secret known", "Favor used", *more)), 1)
+
     def test_scrolls_go_one_by_one(self):
         for file in HOMES:
             for party, _, _ in walk(self.talks[file, "Chimali", None], [((*OVER, "Secret known"), SCROLLS)]):
@@ -157,6 +177,14 @@ class Field(unittest.TestCase):
             if actor.get("group") == "Test cell":
                 for blow in ("attacked", "killed"):
                     self.assertIn({"leave": "Test cell"}, actor[blow]["actions"])
+
+    def test_who_told_the_priests_is_settled_when_the_test_begins(self):
+        """Nauhyotl shamed after the ambush can't have told them of it (issue 1783)."""
+        scene = next(n["actions"] for n in nodes(self.hemp["actors"]) if n.get("id") == "gt-start")
+        self.assertIn({"when": {"if": "Nauhyotl shamed", "actions": [{"set": "Field betrayed"}]}}, scene)
+        ohtli = talk_of(HEMP, "Ohtli", "Test cell")
+        self.assertNotIn("Nauhyotl shamed", json.dumps(ohtli))
+        self.assertIn("Field betrayed", json.dumps(ohtli))
 
     def test_the_rule_and_the_mercy_both_end_the_test(self):
         key = (HEMP, "Chimali", "Test cell")
