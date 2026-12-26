@@ -298,12 +298,12 @@ class PolicyTests(unittest.TestCase):
             with open(path, "wb") as f:
                 f.write(b"x")
             os.utime(path, (stamp, stamp))
-        self.gd.guest.write(DS * 16 + 0x1DCF, b"SAVE??.SAV\0SAVE%.2d.SAV\0")
+        self.gd.guest.write(DS * 16 + 0x1DCF, names := b"SAVE??.SAV\0SAVE%.2d.SAV\0")
         self.press(1)
         self.assertEqual(self.tick(), [])
         self.window_asked()
-        self.assertEqual(self.gd.guest.read(DS * 16 + 0x1DCF, 24), b"SAVQ??.SAV\0SAVQ%.2d.SAV\0")  # (the page)
-        row = struct.unpack("<H", self.gd.guest.read((DS - q.WINDOW_FROM_DS) * 16 + q.CHOSEN, 2))[0]
+        self.assertEqual(self.gd.guest.read(DS * 16 + 0x1DCF, 24), names)  # (the page: DSCLOG's, as it opens the window)
+        row = struct.unpack("<H", self.gd.guest.read(TAIL_SEG * 16 + SAVE_OFF, 2))[0]
         self.assertEqual(row, 6)  # (slot 7: the newest)
         self.answer(q.DONE)
         self.assertEqual(self.tick(), [])
@@ -360,45 +360,6 @@ class PolicyTests(unittest.TestCase):
         self.f9()
         self.assertFalse(self.qs.load_up)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
-
-    def page(self, letter=None):
-        if letter is not None:
-            for at in (q.NAME_FIND, q.NAME_SAVE):
-                self.gd.guest.write(DS * 16 + at, letter)
-        return self.gd.guest.read(DS * 16 + q.NAME_FIND, 1) + self.gd.guest.read(DS * 16 + q.NAME_SAVE, 1)
-
-    def test_the_window_never_opens_on_the_quick_page(self):
-        """A save made by hand on the QUICK page would be written over in turn: with the window shut
-        the page goes back to the one of pages 1 to 4 shown last; while the window is up (the map's
-        loop not running, DS:0BC9h 2) the QUICK page stays, for looking and loading."""
-        self.page(b"C")
-        self.tick()
-        self.tick()
-        self.assertEqual(self.page(), b"CC")
-        self.page(b"Q")  # (F9's window, or the QUICK button clicked)
-        struct.pack_into("<H", self.gd.guest.m, DS * 16 + q.SCREEN_IS, 2)
-        for _ in range(3):
-            self.tick(running=False)
-        self.assertEqual(self.page(), b"QQ")  # (the window up: left alone)
-        struct.pack_into("<H", self.gd.guest.m, DS * 16 + q.SCREEN_IS, q.ON_MAP)
-        self.tick()
-        self.assertEqual(self.page(), b"CC")  # (shut: the next SAVE window opens on page 3)
-        # a game started on the QUICK page with nothing seen before: page 1
-        self.qs = q.QuickSave()
-        self.page(b"Q")
-        self.tick()
-        self.tick()
-        self.assertEqual(self.page(), b"EE")
-        # ... and not while a request is with DSCLOG (F9's: the page just made QUICK for it)
-        path = os.path.join(self.dir, q.slot_file(1))
-        with open(path, "wb") as f:
-            f.write(b"x")
-        self.press(1)
-        self.tick()
-        self.window_asked()
-        self.assertEqual((self.gd.hdr(q.TSR_SAVE_REQ), self.page()), (q.REQ_LOAD, b"QQ"))
-        self.tick()
-        self.assertEqual(self.page(), b"QQ")
 
     def test_autosave_in_a_new_area(self):
         self.assertEqual(self.tick(), [])  # (the first look: where the party is, no save)
@@ -784,6 +745,39 @@ class HelperTests(unittest.TestCase):
         self.req(q.REQ_LOAD)
         self.tick()
         self.assertEqual((self.calls, self.during, self.req()), ([("load",)], 0, q.DONE))
+
+    def window(self, letter=None, row=0, screen=None):
+        """The save window's page (in both of the game's names) and its row, as they are, or made so."""
+        mu, chosen = self.scene.mu, (GAME_DS - 0x4356 + 0x3BA7) * 16 + 0x4E4
+        names = [GAME_DS * 16 + at + 3 for at in (0x1DCF, 0x1DDA)]
+        if letter is not None:
+            for at in names:
+                mu.mem_write(at, letter)
+            mu.mem_write(chosen, struct.pack("<H", row))
+        if screen is not None:
+            mu.mem_write(GAME_DS * 16 + q.SCREEN_IS, struct.pack("<H", screen))
+        return b"".join(bytes(mu.mem_read(at, 1)) for at in names), struct.unpack("<H", mu.mem_read(chosen, 2))[0]
+
+    def test_the_page_and_row_after_a_quick_load(self):
+        """F9's window opens on QUICK and its row, and the next one, once that has shut, where the last was: an ordinary
+        save went to the quick save's row of page 1. Whatever was asked, or the QUICK button pressed."""
+        for page, row in ((b"E", 0), (b"C", 4)):
+            self.window(page, row, screen=1)
+            self.tick()
+            self.write_text(struct.pack("<H", 6), b"")
+            self.req(q.REQ_LOAD)
+            self.tick()
+            self.assertEqual(self.window(), (b"QQ", 6))
+            self.req(0)
+            self.window(screen=2)  # (a window up)
+            self.tick()
+            self.assertEqual(self.window(), (b"QQ", 6))
+            self.window(screen=1)
+            self.tick()
+            self.assertEqual(self.window(), (page * 2, row))
+            self.window(b"Q", 9)
+            self.tick()
+            self.assertEqual(self.window(), (page * 2, row))
 
     def key(self, key, age=0):
         """QS_KEY for KEY, the map's main loop last run AGE BIOS ticks ago: (CF, AX, the two counts)."""

@@ -286,8 +286,8 @@ class PrepareTests(unittest.TestCase):
             other = os.path.join(tmp, ravager.SCRIPT_FILE)  # (outside the repository, gone with the test)
             with open(other, "wb") as f:
                 f.write(scripts)
-            with patch.object(ravager, "find_file", side_effect=lambda folder, name, *_:
-                              other if name == ravager.SCRIPT_FILE else find(folder, name)), \
+            with patch.object(ravager, "find_file", side_effect=lambda folder, name, *sure, **how:
+                              other if name == ravager.SCRIPT_FILE else find(folder, name, *sure, **how)), \
                     patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
                     patch.object(ravager, "write_objects", write):
                 self.assertIsNone(ravager.prepare(WOTR, dos, {}))

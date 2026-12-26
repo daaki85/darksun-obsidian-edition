@@ -567,10 +567,42 @@ class SafetyTests(unittest.TestCase):
                 put(new, mine)
                 ravager.share_added(new, game)
                 self.assertEqual((has(new), has(game)), (mine, two))
-            put(game, b"GFFI part of one")
+            part = b"GFFI part of one"
+            for damaged, whole, there in ((game, new, other), (new, game, other)):  # (the whole one of the two is taken)
+                for _ in range(2):  # (the damaged one kept once)
+                    put(damaged, part)
+                    ravager.share_added(new, game)
+                    self.assertEqual((has(new), has(game)), (there, there))
+                self.assertEqual(sorted(os.listdir(damaged)), [ravitems.ADDED_FILE, ravitems.ADDED_FILE + ".damaged-1"])
+                self.assertEqual(Path(damaged, ravitems.ADDED_FILE + ".damaged-1").read_bytes(), part)
+            put(game, part)
+            with self.assertRaises(gff.GffError):  # (a transfer goes on from two whole ones)
+                ravager.share_added(new, game, must=True)
+            for mine in (part, None):  # (no whole one)
+                put(new, part) if mine else os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaisesRegex(gff.GffError, "take the file away"):
+                    ravager.share_added(new, game)
+                self.assertEqual((has(new), has(game)), (mine, part))
+            os.remove(os.path.join(game, ravitems.ADDED_FILE))
+            put(new, part)
             with self.assertRaises(gff.GffError):
                 ravager.share_added(new, game)
-            self.assertEqual((has(new), has(game)), (other, b"GFFI part of one"))
+            put(new, two)
+            read = ravager.added_bytes
+            put(game, one)
+
+            def held(path):
+                if path.startswith(game):
+                    raise PermissionError(13, "held open", path)
+                return read(path)
+            with mock.patch.object(ravager, "added_bytes", held):
+                ravager.share_added(new, game)  # (stops no start whose own is whole)
+                self.assertEqual((has(new), has(game)), (two, one))
+                with self.assertRaises(gff.GffError):
+                    ravager.share_added(new, game, must=True)
+                os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaises(gff.GffError):  # (it has none, and the other's may be lacking)
+                    ravager.share_added(new, game)
             put(game, one)
             put(new, two)
             with mock.patch.object(gff, "write_save", side_effect=OSError(13, "read only")):

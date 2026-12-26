@@ -11,6 +11,7 @@ import struct
 from typing import Iterable, Optional, Set
 
 from . import gff
+from .idlerounds import CHANCE
 
 LIMIT = {False: 60000, True: 37600}  # (Shattered Lands, Wake: the longest that is drawn)
 KINDS = ("BMP ", "CBMP")  # (the sequel's figures have their fighting frames in a CBMP of the same number)
@@ -34,8 +35,8 @@ def shown(script: bytes, fighting: Optional[bool] = None) -> Set[int]:
             continue
         seen.add(at)
         frame, flags = made[at][0], made[at][2]
-        if flags & JUMP:
-            todo.append(frame)
+        if flags & JUMP:  # (to one of several, by chance: idlerounds.py)
+            todo += {frame + (n & made[at][CHANCE]) for n in range(made[at][CHANCE] + 1)}
         elif not flags & END or flags & IDLE:
             todo.append(at + 1)
     return {made[at][0] for at in seen if not made[at][2] & JUMP and fighting in (None, bool(made[at][2] & FIGHTING))}

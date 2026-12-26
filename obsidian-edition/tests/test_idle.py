@@ -9,8 +9,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import (art, beastforms, classoutfits, gff, icons, idle, launch, picturelimit, ravager, ravdress, shapeanim,
-                      sprites)
+from dsloader import (art, beastforms, classoutfits, gff, icons, idle, idlerounds, launch, picturelimit, ravager, ravdress,
+                      shapeanim, sprites)
 from dsloader.files import find_file
 
 try:
@@ -65,15 +65,19 @@ class Scripts(unittest.TestCase):
         for facing in (idle.AWAY, idle.EAST, idle.TOWARD, idle.WEST):
             loop = idle.sequence(self.slots, self.made, facing)
             self.assertEqual(len(loop), 1)  # (every step of it is an end step, for a blow that waits for the figure)
-            at, frames = loop[0], []
-            while not self.made[at][2] & idle.JUMP:
-                self.assertEqual(self.made[at][2] & (idle.END | idle.IDLE), idle.END | idle.IDLE)
-                self.assertEqual(bool(self.made[at][2] & idle.MIRROR), facing == idle.WEST)
-                self.assertLess(self.made[at][0], idle.frame_count(self.picture))
-                frames.append(self.made[at][0])
-                at += 1
-            self.assertEqual((self.made[at][0], len(frames)), (loop[0], 4))
-            self.assertEqual(frames[1], frames[3])
+            rounds, at = [], loop[0]
+            self.assertTrue(self.made[at + 1][2] & idle.JUMP)  # (a moment's stand, and then one of four rounds)
+            for at in range(loop[0] + 2, loop[0] + 34, 8):
+                frames = []
+                while not self.made[at][2] & idle.JUMP:
+                    self.assertEqual(self.made[at][2] & (idle.END | idle.IDLE), idle.END | idle.IDLE)
+                    self.assertEqual(bool(self.made[at][2] & idle.MIRROR), facing == idle.WEST)
+                    self.assertLess(self.made[at][0], idle.frame_count(self.picture))
+                    frames.append((self.made[at][0], self.made[at][1]))
+                    at += 1
+                self.assertEqual(self.made[at][0], loop[0] + 2)
+                rounds.append(tuple(frames))
+            self.assertEqual(len(set(rounds)), 4)
 
     def test_a_walk_and_a_blow_end_in_the_stance(self):
         for slot in (17, 19):
@@ -222,13 +226,15 @@ class Saved(unittest.TestCase):
         ours, count = idle.steps(self.script), idle.frame_count(picture())
         for wake, number in ((True, 7000), (False, idle.SCRIPTS + 7000), (False, 174)):
             waker = self.waker(wake, {("SCMD", number): person(), ("BMP ", 7000): picture()})
-            new = [(n, s[0]) for n, s in enumerate(ours) if s[2] & idle.IDLE and s[0] >= count]
-            self.assertEqual(len(new), 12)  # (three a side)
+            new = {(idle.facing(ours, n), s[0]): n for n, s in enumerate(ours)
+                   if s[2] & idle.IDLE and not s[2] & idle.JUMP and s[0] >= count}
+            new = [(step, frame) for (_, frame), step in new.items()]
+            self.assertEqual(len(new), 8)  # (half a breath and a full one, on each side)
             for n, (step, frame) in enumerate(new):
                 where, _ = self.figure(waker, n, -number, step)
                 self.memory[where + waker.FRAME + wake] = frame
             standing, _ = self.figure(waker, 20, -number, 2)
-            self.assertEqual(waker.update(), 12)
+            self.assertEqual(waker.update(), len(new))
             things, size, at, _, _ = waker.PLACES[wake]
             for n, (step, _) in enumerate(new):
                 where = self.DS * 16 + things + n * size
@@ -404,7 +410,7 @@ class Copies(unittest.TestCase):
                 if ("BMP ", number) not in copy or ("SCMD", script) not in copy:
                     continue
                 picture = copy["BMP ", number]
-                rounds = [step for slot in (idle.TOWARD, idle.AWAY, idle.EAST) for step in idle.beats(copy["SCMD", script], slot)]
+                rounds = [step for step in idle.steps(copy["SCMD", script]) if step[2] & idle.IDLE and not step[2] & idle.JUMP]
                 if max((step[0] for step in rounds), default=0) >= idle.frame_count(picture):
                     continue  # (the ready-made party's, drawn with the party's own pictures)
                 for step in rounds:
@@ -413,17 +419,29 @@ class Copies(unittest.TestCase):
                         self.assertEqual((step[5], step[6]), (width // 2, height), (wake, number, step[0]))
 
     def test_the_party_in_all_its_gear_is_drawn(self):
-        """The largest of the sequel's party, breathing: in each of their outfits, armed in both hands and all else on."""
+        """The largest of the sequel's party, moving: in each of their outfits, armed in both hands and all else on."""
         sources = ravdress.Sources.from_files(SL, WOTR)
         sources.pics.breath = sprites.BREATH
         blade = (2, 1, "magic", 1)
         gear = {"right": blade, "left": (19, 1), "missile": (1, 1), "ammo": (62, 1), "cloak": (108, 1)}
+        heaviest = {hand: (44, 4, "magic", 1) for hand in ("right", "left")} | {  # (a half-giant's: a gythka in each hand)
+            "helm": (5, 4), "cloak": (65, 4), "missile": (1, 4), "ammo": (62, 4), "lantern": (1, 0)}
         roles = {308: classoutfits.HALF_GIANT_ROLES, 309: classoutfits.HALF_GIANT_ROLES, 313: {}}
         for obj, wear in roles.items():
             for role in (None, *sorted(set(wear.values()))):
-                for held in (gear, {**gear, "left": (44, 1)}):
+                for held in (gear, {**gear, "left": (44, 1)}, heaviest):
                     for picture in sources.pictures(obj, role, held):
                         self.assertLess(len(picture), picturelimit.LIMIT[True], (obj, role))
+
+    def test_a_half_giant_of_the_party_looks_about_too(self):
+        """One pose a side in the sequel (idlepeople.party_poses), three in Shattered Lands, and the script shows them all."""
+        for wake, obj, poses in ((True, 308, 1), (True, 309, 1), (True, 300, 3), (False, 308, 3)):
+            copy = self.copies[wake, True]
+            number = ravdress.party_pictures(copy)[obj] if wake else sprites.picture_ids(obj)[0]
+            script = copy["SCMD", number if wake else struct.unpack_from("<H", copy["OJFF", obj], 14)[0]]
+            new = sorted(frame for frame in picturelimit.shown(script, False) if frame > sprites.partyweapons.STANDING)
+            self.assertEqual(len(new), (2 + poses) * 3, (wake, obj))
+            self.assertEqual(new[-1], idle.frame_count(copy["BMP ", number]) - 1)
 
     def test_a_dosbox_start_has_none_of_it(self):
         for wake in (False, True):
@@ -467,11 +485,50 @@ class Copies(unittest.TestCase):
                     self.assertLessEqual(len(made), 256)
                     frames = idle.frame_count(objects["BMP ", picture])
                     for s in made:
-                        if s[2] & idle.IDLE:
+                        if s[2] & idle.IDLE and not s[2] & idle.JUMP:
                             self.assertLess(s[0], frames, (wake, picture, script))
                     self.assertGreaterEqual(frames, idle.frame_count(still["BMP ", picture]), (wake, picture))
             self.assertGreater(moving, 150)
             self.assertFalse(any(objects["BMP ", n] != still["BMP ", n] for n in idle.STILL[wake] if ("BMP ", n) in still))
+
+    def test_nobody_is_left_standing(self):
+        """Each figure whose stances can move at all does: one whose script grew past what a step can count stood still, and
+        nothing said so."""
+        for wake in (False, True):
+            objects, still, able = self.copies[wake, True], self.copies[wake, False], set()
+            stone = idle.still_ones(still, wake)
+            drawn = {struct.unpack_from("<H", d, 12)[0]: struct.unpack_from("<H", d, 14)[0] for (kind, who), d in sorted(still.items())
+                     if kind == "OJFF" and len(d) >= 16 and who not in stone}
+            for figure in (*idle.beasts(still, wake), *idle.people(still, wake)):
+                number = figure.wake if wake else figure.sl
+                script = still.get(("SCMD", number if wake else drawn.get(number)))
+                if number in drawn and script and ("BMP ", number) in still:
+                    try:
+                        _, places, loops, *_ = figure.move(still["BMP ", number], script)
+                        idle.with_rounds(script, places, loops, 0)
+                    except (ValueError, IndexError, struct.error):
+                        continue  # (a spell's light, which moves already)
+                    able.add(number)
+            moving = {n for (kind, n), data in objects.items() if kind == "SCMD" and any(s[2] & idle.IDLE for s in idle.steps(data))}
+            shown = {struct.unpack_from("<H", d, 12)[0] for (kind, _), d in objects.items()
+                     if kind == "OJFF" and len(d) >= 16 and struct.unpack_from("<H", d, 12 if wake else 14)[0] in moving}
+            self.assertGreater(len(able), 100)
+            self.assertEqual(able - moving - shown, set(), wake)
+
+    def test_chance_goes_to_steps_that_are_there(self):
+        """And no wait of a figure at rest is one the game counts ten times (above 99)."""
+        for wake in (False, True):
+            chances = 0
+            for (kind, number), data in self.copies[wake, True].items():
+                made = idle.steps(data) if kind == "SCMD" else []
+                for at, s in enumerate(made):
+                    if s[2] & idle.IDLE:
+                        self.assertLessEqual(s[1], idlerounds.LONGEST, (wake, number, at))
+                    bits = s[idlerounds.CHANCE] if s[2] & idle.JUMP else 0
+                    chances += bool(bits)
+                    for more in {n & bits for n in range(bits + 1)} if bits else ():
+                        self.assertFalse(made[s[0] + more][2] & idle.JUMP, (wake, number, at))
+            self.assertGreater(chances, 1000)
 
     def test_the_dead_and_the_stone_stand_still(self):
         """By the figures the finished copies give them: some have the pictures of living people (#1712, #1713)."""
@@ -494,8 +551,8 @@ class Copies(unittest.TestCase):
 
     def test_the_wyvern_hovers_in_one_place(self):
         """Its body rises and sinks 3 dots at most in a round, and never goes sideways. (On its way, from the side, it
-        jumps up 12 and falls 16.) The head and the body between the wings are found by their dots: each frame's laid over
-        the one before."""
+        jumps up 12 and falls 16.) It rises one at a time. The head and the body between the wings are found by their dots:
+        each frame's laid over the one before (a quarter alike at least: from the side a wing covers much of the head)."""
         parts = {idle.AWAY: lambda x, y: abs(x) < 5 and y > 27, idle.TOWARD: lambda x, y: abs(x) < 5 and y < 17,
                  idle.EAST: lambda x, y: x > 18 and y < 28}  # (its head)
         for wake, number in ((False, 1204), (True, 8602)):
@@ -513,11 +570,38 @@ class Copies(unittest.TestCase):
                     head = [at for at in before if part(*at)]
                     same, right, up = max((sum(now.get((x + right, y + up)) == before[x, y] for x, y in head), right, up)
                                           for right in range(-5, 6) for up in range(-18, 19))
-                    self.assertGreater(same, len(head) // 3)
+                    self.assertGreater(same, len(head) // 4)
+                    self.assertLessEqual(abs(up), 1, (wake, slot))
                     self.assertEqual(right, 0, (wake, slot))
                     height.append(height[-1] + up)
                 self.assertEqual(height[-1], 0)
                 self.assertLessEqual(max(height) - min(height), 3, (wake, slot, height))
+
+    def test_the_beasts_fit_in_each_game(self):
+        """A picture past the game's limit is never drawn, a frame's number is a byte, and a longer wait counts ten times."""
+        for wake in (False, True):
+            objects = self.copies[wake, True]
+            for number in (8602 if wake else 1204, 8600):
+                picture = objects["BMP ", number]
+                self.assertTrue(picturelimit.fits(picture, wake), (wake, number))
+                self.assertLess(idle.frame_count(picture), 255)
+                script = objects["SCMD", idle.SCRIPTS + number if number == 1204 else number]
+                self.assertTrue(all(beat[1] <= 99 for slot in idle.SIDES for beat in idle.beats(script, slot)))
+
+    def test_the_wings_new_drawings_only_name_the_games_own_dots(self):
+        """The zip holds places in the wyvern's frames, never a colour; Wake leaves some drawings out, in the same time."""
+        beats = idle.wing_beats()
+        self.assertEqual(set(beats), {"frames", "away", "toward", "side"})
+        for side in ("away", "toward", "side"):
+            for beat in beats[side]:
+                for y, x, n, sy, sx, dots in beat.get("runs", ()):
+                    width, height = beats["frames"][n]
+                    self.assertTrue(0 <= sy < height and 0 <= sx and sx + dots <= width)
+                    self.assertTrue(0 <= y < beat["size"][1] and x + dots <= beat["size"][0])
+        rounds = [[sum(beat[1] for beat in idle.beats(self.copies[wake, True]["SCMD", number], slot)) for slot in parts]
+                  for parts in ((idle.AWAY, idle.EAST, idle.TOWARD),)
+                  for wake, number in ((False, idle.SCRIPTS + 1204), (True, 8602))]
+        self.assertEqual(*rounds)
 
     def test_the_jaguars_tail_comes_up_bit_by_bit(self):
         """From the front it is behind the body, then its tip shows, half of it, and all: never more than half at once."""
@@ -611,7 +695,7 @@ class Copies(unittest.TestCase):
                             ("BMP ", 9990): stock["BMP ", who.wake if wake else who.sl], ("SCMD", 9990): stock["SCMD", script]})
             objects.update(idle.again(objects, wake))
             number = 9990 if wake else struct.unpack_from("<H", objects["OJFF", 9990], 14)[0]
-            made = [s for s in idle.steps(objects["SCMD", number]) if s[2] & idle.IDLE]
+            made = [s for s in idle.steps(objects["SCMD", number]) if s[2] & idle.IDLE and not s[2] & idle.JUMP]
             self.assertTrue(made)
             self.assertLess(max(s[0] for s in made), idle.frame_count(objects["BMP ", 9990]))
 
@@ -663,7 +747,8 @@ class Copies(unittest.TestCase):
                 beats = idle.beats(objects["SCMD", form.script])
                 first = beats[-1 if name == "wyvern" else 0]
                 self.assertEqual((first[0], *foot(objects, form.picture, first)), form.stood[:3], (wake, name))
-                self.assertEqual(idle.steps(objects["SCMD", form.script])[form.stances[shapeanim.FACES]], first)
+                stands = idle.steps(objects["SCMD", form.script])[form.stances[shapeanim.FACES]]
+                self.assertEqual((stands[0], stands[2:]), (first[0], first[2:]))  # (its wait can be another: idlerounds.SETTLED)
                 for figure in shapeanim.FIGURES:
                     n = shapeanim.picture(figure, name)
                     last = idle.steps(objects["SCMD", n])[shapeanim.OUT_LAST]
@@ -678,7 +763,7 @@ class Standing(unittest.TestCase):
         shown, places, loops = idle.breathing(picture(), person())
         self.script = idle.idling(person(), places, loops)
         self.slots = struct.unpack_from(f"<{idle.SLOTS}H", self.script)
-        self.waits = {s[0]: s[1] for s in idle.steps(self.script)[self.slots[idle.AWAY]:][:4]}
+        self.made = idle.steps(self.script)
 
     def program(self, wake, stance=True):
         """One who begins to stand, looking away."""
@@ -688,20 +773,36 @@ class Standing(unittest.TestCase):
         game.running(True)
         return game
 
+    def stance(self, slot):
+        """The steps of the stance in SLOT, its last jump after them."""
+        first = self.slots[slot]
+        return range(first, next(n for n in range(first, len(self.made)) if not self.made[n][2] & idle.IDLE))
+
     def test_the_breath_goes_round(self):
+        """Every step of its stance for its time, whichever round comes next; and of more rounds than one."""
+        stance = self.stance(idle.AWAY)
         for wake in (False, True):
             for routine in ("all", "one"):
                 with self.subTest(wake=wake, routine=routine):
-                    game = self.program(wake)
-                    seen = game.turn(getattr(game.at, routine), 600)
-                    self.assertEqual([frame for frame, _ in seen[:9]], [1, 12, 13, 12, 1, 12, 13, 12, 1])
-                    self.assertTrue(all(abs(ticks - self.waits[frame]) < 2 for frame, ticks in seen[1:8]), (seen, self.waits))
+                    game, seen = self.program(wake), []
+                    for _ in range(3000):
+                        game.turn(getattr(game.at, routine), 1)
+                        if not seen or seen[-1][0] != game.step():
+                            seen.append([game.step(), 0])
+                        seen[-1][1] += 1
+                    self.assertLess({at for at, _ in seen}, set(stance))
+                    self.assertTrue(all(abs(ticks - self.made[at][1]) < 2 for at, ticks in seen[1:-1]), seen)
+                    self.assertGreater(len({(at - stance[2]) // idlerounds.ROOM for at, _ in seen[1:]}), 1)
+                    self.assertEqual({self.made[at][0] for at, _ in seen}, {1, 12, 13})
 
-    def test_the_games_own_stops_it_at_the_second_frame(self):
+    def test_the_games_own_stops_it_at_the_second_step(self):
         for wake in (False, True):
             for routine in ("all", "one"):
-                game = self.program(wake, stance=False)
-                self.assertEqual({frame for frame, _ in game.turn(getattr(game.at, routine), 600)}, {1, 12})
+                game, lasted = self.program(wake, stance=False), 0
+                for _ in range(600):
+                    game.turn(getattr(game.at, routine), 1)
+                    lasted = 0 if game.step() == self.slots[idle.AWAY] else lasted + 1
+                    self.assertLess(lasted, 3)
 
     def test_only_those_in_view_go_on(self):
         """In view: what Dark Sun Recompiled says it shows, about the game's own view (its corner is at 0, 0 here; #1718)."""
@@ -770,14 +871,14 @@ class Standing(unittest.TestCase):
             game, theirs = self.program(wake), self.program(wake, stance=False)
             for routine in ("all", "one"):
                 for side, slot in enumerate((0, 8, 8, 8, 16, 24, 24, 24, 0)):
-                    first = self.slots[slot]
+                    first, stance = self.slots[slot], self.stance(slot)
                     for step in range(len(made)):
                         for each in (game, theirs):
                             each.look(side)
                             each.running(False)
                             each.step(step)
                             each.stand(getattr(each.at, routine))
-                        goes_on = first <= step < first + 4
+                        goes_on = step in stance
                         self.assertEqual((game.step(), game.cpu.mem_read(game.thing, 1)[0] & 1),
                                          (step, 0) if goes_on else (first, 1), (wake, routine, side, step))
                         self.assertEqual(theirs.step(), first)

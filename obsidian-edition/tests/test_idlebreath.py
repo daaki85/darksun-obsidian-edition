@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, gff, idle, idlebreath
+from dsloader import art, gff, idle, idlebreath, idlepeople
 
 SKIN, CLOTH, EYE, BELT, BLADE = 10, 40, 80, 120, 200
 WIDE, TALL = 13, 30
@@ -106,6 +106,25 @@ class Breath(unittest.TestCase):
         bow, pouch = [(1, y) for y in range(10, 16)], [(9, y) for y in range(23, 26)]
         half, _ = self.carrying([], 0, bow + pouch)
         self.assertEqual(dots(half, BELT), sorted(moved(bow, 1) + pouch))
+
+
+class Poses(unittest.TestCase):
+    def test_what_is_carried_stays_whole_as_the_head_turns_and_the_weight_shifts(self):
+        """A staff beside the head and a blade across the body, on each side: they stay for a look, and go with a shift."""
+        bare = person()
+        staff, blade = [(9, y) for y in range(TALL)], [(3 + n, 12 + n) for n in range(6)]
+        rows = [list(row) for row in bare]
+        for things, colour in ((staff, BLADE), (blade, BELT)):
+            for x, y in things:
+                rows[y][x] = colour
+        for side in range(3):
+            frames = idlepeople.stirring([rows], side, [bare])[0]
+            self.assertEqual(len(frames), idlepeople.POSES)
+            for frame, right in zip(frames, (0, 0, -1 if side == 0 else 1)):
+                with self.subTest(side=side, right=right):
+                    self.assertNotEqual([row[idlepeople.MARGIN:][:WIDE] for row in frame], rows)
+                    for things, colour in ((staff, BLADE), (blade, BELT)):
+                        self.assertEqual(dots(frame, colour), sorted((x + idlepeople.MARGIN + right, y) for x, y in things if rows[y][x] == colour))
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs the game's files (DSUN_SL)")
