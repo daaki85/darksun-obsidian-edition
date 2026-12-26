@@ -66,6 +66,33 @@ class TargetingTests(unittest.TestCase):
         t.update(gd, HDR, True, foes)
         self.assertEqual(gd.target(), targeting.NONE)
 
+    def test_presses_between_two_reads(self):
+        """Tabs or Shift+Tabs pressed before the Loader reads them choose what as many single
+        presses would, also before the first choice (#1219)."""
+        foes = list(FOES)
+        for tabs, backs in [(n, 0) for n in range(1, 9)] + [(0, n) for n in range(1, 9)]:
+            with self.subTest(tabs=tabs, backs=backs):
+                one, t1 = Game(), targeting.Targeting()
+                t1.update(one, HDR, True, foes)
+                for _ in range(tabs + backs):
+                    one.press(tabs=int(tabs > 0), backs=int(backs > 0))
+                    t1.update(one, HDR, True, foes)
+                batch, t2 = Game(), targeting.Targeting()
+                t2.update(batch, HDR, True, foes)
+                batch.press(tabs=tabs, backs=backs)
+                t2.update(batch, HDR, True, foes)
+                self.assertEqual(batch.target(), one.target())
+        gd, t = Game(), targeting.Targeting()
+        t.update(gd, HDR, True, foes)
+        gd.press(tabs=2)
+        t.update(gd, HDR, True, foes)
+        self.assertEqual(gd.target(), 44)
+        gd, t = Game(), targeting.Targeting()
+        t.update(gd, HDR, True, foes)
+        gd.press(backs=2)
+        t.update(gd, HDR, True, foes)
+        self.assertEqual(gd.target(), 44)
+
     def test_far_one_scrolled_to(self):
         """Choosing one out of view has the view scrolled to it."""
         gd, t = Game(), targeting.Targeting()

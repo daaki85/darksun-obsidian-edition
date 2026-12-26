@@ -31,6 +31,10 @@ OJFF_ICON = icons.OJFF_ICON
 # 16-31 are still dark greys): each of its runs and the sequel's run of that colour (the water's blue the
 # sequel's water, as SHINE has it). A Shattered Lands picture keeps its shine in the sequel through these.
 SL_RUNS = ((icons.GREEN, GREEN), (icons.MIND, VIOLET), (icons.WATER, WATER), (icons.FIRE, FIRE))
+# Two more runs Shattered Lands cycles, in colours of each area's own: the ripple in grass and silt, or lava (their
+# first number, length and pace open the area's RDAT record in RESOURCE.GFF).
+SL_RIPPLES = (tuple(range(224, 232)), tuple(range(232, 240)))
+SL_CYCLED = frozenset(p for run in (*(sl for sl, _ in SL_RUNS), *SL_RIPPLES) for p in run)
 # the colour each run shows: the sequel's two blues are one, as Shattered Lands' one blue (the game's
 # palettes, 2026-11-29: SL's 11-15 lavender to light blue, the sequel's 1-5 pale to deep, 24-31 grey-blue)
 COLOUR = {BLUE: "blue", WATER: "blue", VIOLET: "violet", GREEN: "green", FIRE: "fire"}

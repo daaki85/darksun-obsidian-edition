@@ -49,9 +49,13 @@ class FakeGame:
         self.table = b"".join(recs)
         self.classes = {4: 18, 5: 0, 6: 18, 7: 18, 8: 18, 9: 18}
         self.guest = FakeGuest()
+        self.away = set()  # (creatures not on the map)
 
     def in_combat(self):
         return self.fighting
+
+    def combatants(self):
+        return {index: index for index in range(len(self.table) // game.CREATURE_SIZE) if index not in self.away}
 
     def region(self):
         return self.area
@@ -145,6 +149,22 @@ class DefilerScrollTests(unittest.TestCase):
         self.assertEqual(len([g for g in w.given if g[0] == "Defiler"]), 1)
         self.assertEqual(len(rolls), 2)  # (Defiler once, then the Dark Spider: no second roll for it)
         self.assertEqual(w.pending, {})
+
+    def test_one_who_left_the_map_gets_nothing(self):
+        """#1550: gone before the roll, while the game is held for it, or before a refused scroll is given again."""
+        w = Watch()
+        self.gd.away = {4}
+        w.watch(self.gd, False, roll=lambda: 1, choose=lambda pool: 9)
+        self.assertEqual([index for index, _ in self.given], [8])
+        self.given.clear()
+        self.gd.away = set()
+        with mock.patch.object(ds.itemgate, "hold", lambda gd: gd.away.update((4, 8))):
+            Watch().watch(self.gd, False, roll=self.fail, choose=self.fail)
+        w = Watch()
+        w.pending = {(self.gd.area, 4, b"Defiler"): 9, (self.gd.area, 8, b"Dark Spider"): 9}
+        w.rolled = set(w.pending)
+        w.watch(self.gd, False, roll=self.fail, choose=self.fail)
+        self.assertEqual((self.given, w.pending), ([], {}))
 
     def test_defilers_by_object(self):
         """Only the game's defiler objects: every roll a scroll, the henchman still none."""

@@ -42,6 +42,7 @@ Pehtucl is the templar by the trapped chest in the Draj slave pens (placement 36
 | Cedrilte (1F) | ![Villager](ds1-73.png) | Villager (73 / 424) | 198 at (111, 53) | lantern | Drawn only while friendly or neutral |
 | Cedrilte (1F) | ![Castle Guard](ds1-55.png) | Castle Guard (55 / 246) | 267 at (102, 73) | torch | Torch on hostile defeat |
 | Arant’s camp (04) | ![Arant's Guard](ds1-82.png) | Arant's Guard (82 / 246) | 140 at (90, 29) | torch | Drawn only while friendly or neutral |
+| Arant’s camp (04) | ![Arant's Guard](ds1-82.png) | Arant's Guard (82 / 246) | 223 at (73, 39) | torch | Drawn only while friendly or neutral; on watch at night (added 2026-12-22) |
 | Arant’s camp (04) | ![Lazy guard](ds1-267.png) | Lazy guard (267 / 246) | 362 at (86, 69) | lantern | Drawn only while friendly or neutral |
 | Wagon train (08) | ![Wagon Guard](ds1-94.png) | Wagon Guard (94 / 48) | 470 at (16, 84) | torch | Torch on hostile defeat |
 | Wagon train (08) | ![Wagon Guard](ds1-94.png) | Wagon Guard (94 / 48) | 509 at (18, 92) | lantern | Lantern on hostile defeat |
@@ -90,7 +91,7 @@ These are upper bounds for the named areas. Each row includes all four party lig
 | SL, Teaquetzl (0B) | 11 | 0 | 0 + 3 | 7 | 18 | 108 |
 | SL, Draj slave pens (29) | 19 | 0 | 2 + 2 | 10 | 27 | 162 |
 | SL, Cedrilte (1F) | 5 | 0 | 0 + 2 | 6 | 11 | 66 |
-| SL, Arant’s camp (04) | 5 | 0 | 0 + 2 | 9 | 11 | 66 |
+| SL, Arant’s camp (04) | 5 | 0 | 0 + 3 | 10 | 12 | 72 |
 | SL, Wagon train (08) | 0 | 0 | 0 + 2 | 6 | 6 | 36 |
 | SL, Elven caravan camp (1A) | 3 | 0 | 2 + 1 | 7 | 10 | 60 |
 | SL, Elven slaver camp (14) | 1 | 0 | 0 + 3 | 6 | 8 | 48 |

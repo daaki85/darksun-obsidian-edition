@@ -90,6 +90,8 @@ class ThreatTests(unittest.TestCase):
         self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
         gd.effect_list = [game.Effect(FOE, 0, game.PARALYZED_EFFECT)]
         self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
+        gd.effect_list = [game.Effect(FOE, 0, game.PETRIFIED_EFFECT)]
+        self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
         gd.effect_list, gd.status[FOE] = [], game.OUT_COLD
         self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
 
@@ -187,6 +189,25 @@ class CountTests(unittest.TestCase):
         self.pointer(gd, 50, 58)  # (out of reach: no count)
         c.update(gd, HDR, True, 1.5, names, [FOE], False)
         self.assertIsNone(names.shown)
+
+    def test_not_over_a_change_of_shape(self):
+        from dsloader import hover
+        gd, count, names = Game(points=30), aoo.Count(), Names()
+
+        def shown(now, changing=False):
+            count.update(gd, HDR, True, now, names, [FOE], False, changing)
+            return names.shown is not None
+
+        self.pointer(gd, 50, 52)
+        self.assertTrue(shown(1.0))
+        struct.pack_into("<H", gd.guest.mem, DS * 16 + hover.ON_MAP, 2)  # (the USE screen)
+        self.assertFalse(shown(2.0))
+        self.pointer(gd, 50, 52)
+        self.assertFalse(shown(2.1))  # (closed: the change has yet to start)
+        self.assertFalse(shown(2.5, changing=True))
+        self.assertFalse(shown(3.5, changing=True))
+        self.assertFalse(shown(3.6))  # (its last picture, and the turn has yet to pass)
+        self.assertTrue(shown(3.5 + aoo.Count.HELD))
 
 
 if __name__ == "__main__":

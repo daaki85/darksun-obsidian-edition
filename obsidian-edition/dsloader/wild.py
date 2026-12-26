@@ -43,8 +43,7 @@ class WildFights:
         out: List[str] = []
         for member in range(game.PARTY_SIZE):
             rec = gd.creature(member)
-            if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME] \
-                    or rec[game.CREATURE_STATUS] not in game.STATUS_ABLE \
+            if not gd.in_party(member) or rec[game.CREATURE_STATUS] not in game.STATUS_ABLE \
                     or not kits.wild_fighter(gd.kit_ids(member), gd.own_race(member)):
                 continue
             who = gd.creature_name(member)

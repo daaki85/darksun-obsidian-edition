@@ -32,7 +32,7 @@ import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from .gff import GffError, read_gff
-from .files import find_file
+from .files import find_file, opened, without
 
 Pixels = List[List[Optional[Tuple[int, int, int]]]]  # rows of RGB, None where clear
 
@@ -52,13 +52,23 @@ def figure_id(race: int, sex: int) -> Optional[int]:
     return None
 
 
+PIXELS_MOST = 1 << 20  # (the games' largest picture is a screen, 320x200; a made-up size asked for gigabytes)
+
+
+def checked_size(width: int, height: int) -> Tuple[int, int]:
+    """A picture's size as its chunk gives it; ValueError for one no picture of the games has."""
+    if width * height > PIXELS_MOST:
+        raise ValueError(f"no picture is {width}x{height}")
+    return width, height
+
+
 def decode_frame(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Optional[int]]]]:
     """(width, height, rows of palette indexes or None) for one frame of a picture chunk."""
     count, = struct.unpack_from("<H", chunk, 4)
     if not 0 <= index < count:
         raise ValueError(f"no frame {index}")
     offset, = struct.unpack_from("<I", chunk, 6 + 4 * index)
-    width, height = struct.unpack_from("<HH", chunk, offset)
+    width, height = checked_size(*struct.unpack_from("<HH", chunk, offset))
     rows: List[List[Optional[int]]] = [[None] * width for _ in range(height)]
     pos = offset + 4
     if chunk[pos:pos + len(PLANAR)] == PLANAR:  # (Wake of the Ravager's labels: planar_frame)
@@ -77,7 +87,9 @@ def decode_frame(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Opti
         pos += 1
         while True:
             x, flags, _, length = struct.unpack_from("<BBBB", chunk, pos)
+            x |= (flags & 1) << 8  # (a run past column 255, in a full-screen picture)
             pos += 4
+            x |= (flags & 1) << 8  # (a run right of x 255)
             end, row = pos + length, []
             while pos < end:
                 c = chunk[pos]
@@ -198,6 +210,8 @@ def decode_packed(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Opt
     if chunk[pos:pos + len(PLANAR)] != PLANAR:
         raise ValueError("not the packed form")
     bits = chunk[pos + len(PLANAR)]
+    if bits == 0:
+        return width, height, [[None] * width for _ in range(height)]
     pos += len(PLANAR) + 1
     palette = chunk[pos:pos + (1 << bits)]
     pos += 1 << bits
@@ -300,10 +314,10 @@ class GameArt:
             if not path:
                 continue
             try:
-                with open(path, "rb") as f:
+                with opened(path) as f:
                     load(read_gff(f.read()))
-            except (OSError, GffError, struct.error, IndexError):
-                pass  # an odd install: do without
+            except (OSError, GffError, struct.error, IndexError) as e:
+                without(e)  # an odd install: do without
 
     @classmethod
     def of(cls, game_dir: Optional[str]) -> "GameArt":
@@ -322,6 +336,9 @@ class GameArt:
             self.portraits.setdefault(kalzith.PORTRAIT, face)
         from . import celgor  # (and Celgor's)
         self.portraits.setdefault(celgor.FACE, celgor.face_chunk())
+        from . import isles  # (and those of the people on our own maps)
+        for name in isles.FACES:
+            self.portraits.setdefault(isles.face_number(name), isles.chunk(f"sl/{name}/talk.chunk", False))
         palette = chunks.get(("PAL ", PORTRAIT_PALETTE))
         if palette and len(palette) >= 768:
             self.colours = palette_colours(palette)
@@ -365,7 +382,8 @@ class GameArt:
                 from . import inventoryart  # (the mod's own pictures, layered over the game's figure)
                 try:
                     rows = inventoryart.figure_rows(self.figures[number], number - FIGURE_FIRST, tuple(classes))
-                except (OSError, ValueError, struct.error, IndexError, zipfile.BadZipFile):
+                except (OSError, ValueError, struct.error, IndexError, zipfile.BadZipFile) as e:
+                    without(e)
                     rows = None  # (a garments archive damaged or empty, too: the game's own figure)
                 self._cache[key] = None if rows is None else [
                     [None if i is None else self.colours[i] for i in row] for row in rows]
@@ -389,15 +407,15 @@ def sequel_portrait(resources: Optional[str], number: int) -> Optional[Pixels]:
         faces: Dict[int, bytes] = {}
         colours = None
         try:
-            with open(resources, "rb") as f:
+            with opened(resources) as f:
                 palette = read_gff(f.read()).get(SEQUEL_PORTRAIT_PALETTE)
             colours = palette_colours(palette) if palette and len(palette) >= 768 else None
             scripts = find_file(os.path.dirname(resources), "GPLDATA.GFF")
             if scripts:
-                with open(scripts, "rb") as f:
+                with opened(scripts) as f:
                     faces = {cid: data for (kind, cid), data in read_gff(f.read()).items() if kind == "PORT"}
-        except (OSError, GffError, struct.error, IndexError):
-            pass  # an odd install: do without
+        except (OSError, GffError, struct.error, IndexError) as e:
+            without(e)  # an odd install: do without
         _SEQUEL[key] = (faces, colours, {})
     faces, colours, made = _SEQUEL[key]
     if number not in made:

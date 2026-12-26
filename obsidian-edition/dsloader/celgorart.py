@@ -4,7 +4,7 @@ the mod by Codex at Daaki's ask (2026-12-14, pull request #854; the sources are 
 
 The figure's frames are indexes of the game's palette, 0 clear; the portrait's of the portraits' palette
 (GPLDATA's PAL 1), only 16-79 and 128-223. Each blob is zlib, base64: for each frame its width and height
-(a byte each), then its rows (tests/test_celgor.py checks them against the PNGs).
+(a byte each), then its rows (tests/test_celgor_figure.py checks them against the PNGs).
 """
 
 import base64

@@ -63,7 +63,7 @@ tk.Tk.mainloop = start
 
 def smoke(temp, games):
     mod = temp / "Area Editor test"
-    for directory in ("dsloader", "art"):
+    for directory in ("dsloader", "art", "dos"):
         shutil.copytree(directory, mod / directory)
     batch = mod / "Area Editor.bat"
     shutil.copy(batch.name, batch)

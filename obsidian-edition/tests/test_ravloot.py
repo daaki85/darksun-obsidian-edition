@@ -134,6 +134,43 @@ class SellBoxTests(unittest.TestCase):
         self.assertRegex(src, r"\+%d\b[^\n]*SAVE_TEXT|save_off[^\n]*\+%d" % (ravlog.DSCLOG2_SAVE_OFF, ravlog.DSCLOG2_SAVE_OFF))
 
 
+def window_list(mu, at):
+    """A writer of the game's open windows at AT (the top one's far address, their count in the word before): the
+    ids given, top first, each 156 by 112 at (82, 43)."""
+    def write(*ids):
+        mu.mem_write(at - 2, struct.pack("<HHH", len(ids), 0x10, 0x7000 if ids else 0))
+        for n, i in enumerate(ids):
+            window = 0x70010 + n * 0x1000
+            mu.mem_write(window + 0x08, struct.pack("<H", i))
+            mu.mem_write(window + 0x96, struct.pack("<HH", 82, 43))
+            mu.mem_write(window + 0xBE, struct.pack("<HH", 156, 112))
+            last = n + 1 == len(ids)
+            mu.mem_write(window + 0xEE, struct.pack("<HH", 0 if last else 0x10, 0 if last else 0x7100 + n * 0x100))
+    return write
+
+
+def purged_queue(mu, tail, purge, ds, queue):
+    """PICK_PURGE run at TAIL:PURGE over a queue at DS:QUEUE holding, across the end of its bytes, a press the
+    game has seen let go, a move, a second click of the left button and a key: the events after it."""
+    size, start, at = 80, 60, 0x70000
+    mouse = lambda flags: struct.pack("<7H", 2, 14, 0, 294, 183, ds, flags)
+    events = [mouse(4), mouse(1), mouse(2), mouse(4), struct.pack("<5H", 1, 10, 0, 0x011B, 0)]
+    waiting = b"".join(events)
+    ring = bytearray(b"\xEE" * size)
+    for n, byte in enumerate(waiting):
+        ring[(start + n) % size] = byte
+    mu.mem_write(at, bytes(ring))
+    mu.mem_write(ds * 16 + queue, struct.pack("<7H", size, size - len(waiting), start, (start + len(waiting)) % size,
+                                              0, at >> 4, 1))
+    mu.mem_write(0x4000 * 16 + 0x7F0, struct.pack("<H", 0xFFF0))
+    for name, value in dict(cs=tail, ds=ds, ss=0x4000, esp=0x7F0, eflags=0x2).items():
+        mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+    mu.emu_start(tail * 16 + purge, tail * 16 + 0xFFF0, count=100000)
+    ring = mu.mem_read(at, size)
+    left = bytes(ring[(start + n) % size] for n in range(len(waiting)))
+    return [struct.unpack_from("<H", left, n * 14 + 12)[0] for n in range(4)] + [struct.unpack_from("<H", left, 62)[0]]
+
+
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class HelperTests(unittest.TestCase):
     """DSCLOG2's LOOT_KEY, SELL_KEY, SHOP_LOOP and MAP_KEY."""
@@ -152,6 +189,7 @@ class HelperTests(unittest.TestCase):
         mu.mem_write(self.TSR * 16 + 0xFFF0, bytes((0xF4,)))
         mu.mem_write(0x46C, struct.pack("<H", 500))
         self.word("pointer_ds", self.GAME_DS)
+        self.word("tail_seg", self.TSR + self.sym["TAIL_PARAS"])  # (as installed: OUR_KEY asks PICK_KEY there)
         self.word("map_tick", 500)
         self.word("stats_stamp", 500)  # (the Loader passing)
         self.game(0x05D6, 9999)
@@ -207,6 +245,34 @@ class HelperTests(unittest.TestCase):
         self.word("loot_thing", 0xFFFF)
         self.word("stats_stamp", 100)  # (no Loader: the game's T, the window kept)
         self.assertEqual((self.key(0x1474), self.word("loot_seq")), (0x1474, 2))
+
+    def test_all_keys_taken_while_spells_are_picked(self):
+        """The mod's CHOOSE A SPELL at DONE (CR_CAP set): Escape lost the new character, E spoilt the window."""
+        for cap in (1, 4, 0):
+            self.mu.mem_write(self.TSR * 16 + self.sym["cr_cap"], bytes((cap,)))
+            for key in (0x011B, 0x1265, 0x1E61, 0x1474):  # Escape, e, a, t
+                self.key(key)
+                self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1 if cap else 0, (cap, hex(key)))
+
+    def test_a_pick_window_keeps_keys_and_clicks(self):
+        """PICK_KEY, PICK_MOUSE: with a pick window in the game's list (a question over it too) no key and no press
+        beside it is the game's."""
+        listed = window_list(self.mu, self.GAME_DS * 16 + 0xA105)
+        def pressed(x, y, events=2):
+            return self.go("pick_mouse", eax=events, ecx=x, edx=y)
+        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((17503,), 0)):
+            listed(*ids)
+            self.key(0x011B)
+            self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, up, ids)
+            self.assertEqual([pressed(294, 183), pressed(294, 161, 8), pressed(82, 42), pressed(238, 100)],
+                             [0, 0, 0, 0] if up else [2, 8, 2, 2], ids)
+            self.assertEqual([pressed(294, 183, 5), pressed(294, 183, 5)], [1 if up else 5, 5], ids)  # (its release)
+            self.assertEqual([pressed(82, 43), pressed(237, 154, 8), pressed(294, 183, 0x14)], [2, 8, 0x14], ids)
+
+    def test_a_click_waiting_before_the_picks_is_dropped(self):
+        """PICK_PURGE: a quick second click on DONE, waiting in the game's queue, and a key made nothing."""
+        self.assertEqual(purged_queue(self.mu, self.TSR + self.sym["TAIL_PARAS"], self.sym["pick_purge"] - self.sym["TAIL_PARAS"] * 16,
+                                      self.GAME_DS, 0x33C0), [4, 1, 0, 0, 0])
 
     def test_shop_loop_and_sell_key(self):
         self.game(0x143D, 1, 1)

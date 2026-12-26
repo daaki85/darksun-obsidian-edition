@@ -182,7 +182,7 @@ class GameFileTests(unittest.TestCase):
             self.assertIn(", " + key + ",", rows)
 
     def test_area_segment_relocations(self):
-        """WW_SETUP's WW_REFS are every MZ relocation of selector 3D0h's segment (41F1h), and its selector."""
+        """WW_SETUP's WW_REFS (up to FX_SETUP's) are every MZ relocation of selector 3D0h's segment (41F1h), and its selector."""
         import re
         exe = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
         count, paragraphs = struct.unpack_from("<HH", exe, 6)
@@ -195,7 +195,7 @@ class GameFileTests(unittest.TestCase):
                 fixups.add((seg, off))
         helper = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
                                    "dsclog2.asm")).read()
-        table = helper.split("ww_refs dw ", 1)[1].split("ww_refs_end:", 1)[0]
+        table = helper.split("ww_refs dw ", 1)[1].split("fx_refs dw ", 1)[0]
         values = [int(word, 16) for word in re.findall(r"0x[0-9A-F]+", table)]
         self.assertEqual(set(zip(values[::2], values[1::2])), fixups)
         self.assertEqual(tuple(values[-2:]), (0x45E8, 0x3D0))

@@ -20,7 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, ravager, ravitems  # noqa: E402
+from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 SL = os.environ.get("DSUN_SL")
@@ -121,6 +121,34 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertNotEqual(gaze, turning)
             self.assertTrue(set(sum(gaze, [])) <= set(range(30, 80)) | set(range(128, 223)))
 
+    def test_a_start_with_nothing_changed_builds_nothing(self):
+        """Every start built all the new areas again, half a minute with the Loader's window frozen (2026-12-24)."""
+        with tempfile.TemporaryDirectory() as dos, mock.patch.object(launch, "DOS_DIR", dos), \
+                mock.patch.object(areas, "install", side_effect=areas.install) as install:
+            settings = dict(launch.SWITCH_DEFAULTS)
+
+            def start(**changed):
+                install.reset_mock()
+                self.assertIsNone(launch.prepare_patched_game(SL, {**settings, **changed}))
+                self.assertIsNone(launch.left_out_line())
+                return install.call_count, {p.name: p.read_bytes() for p in Path(dos).iterdir()
+                                            if p.is_file() and p.name != prepcache.CACHE_FILE}
+            built, first = start()
+            self.assertEqual(built, 1)
+            self.assertIn("sl-areas.json", first)
+            built, second = start()
+            self.assertEqual(built, 0)
+            self.assertEqual(first.keys(), second.keys())
+            for name in first:
+                self.assertTrue(first[name] == second[name], name)
+            Path(dos, "RGN2E.GFF").unlink()  # (a copy gone, or a switch turned: all of them again)
+            built, again = start()
+            self.assertEqual(built, 1)
+            self.assertTrue(first["RGN2E.GFF"] == again["RGN2E.GFF"])
+            built, off = start(night_tint=False)
+            self.assertEqual(built, 1)
+            self.assertFalse(first["GPLDATA.GFF"] == off["GPLDATA.GFF"])
+
     def test_staged_area_and_doorway_require_active_copy(self):
         """A private area-20 doorway must disappear again on the next clean start."""
         self.assertEqual(areas.LAYOUTS, Path(__file__).resolve().parents[1] / "areas")
@@ -142,7 +170,8 @@ class ShatteredLandsStartTests(unittest.TestCase):
                 self.assertEqual((dos / "sl-areas.json").exists(), enabled)
                 return gff.read_gff((dos / "GPLDATA.GFF").read_bytes())
 
-            with mock.patch.object(launch, "DOS_DIR", str(dos)), mock.patch.object(areas, "LAYOUTS", active.parent.parent):
+            with mock.patch.object(launch, "DOS_DIR", str(dos)), mock.patch.object(areas, "LAYOUTS", active.parent.parent), \
+                    mock.patch.object(areanumbers, "leave"):  # (it writes to the game's own folder)
                 normal = build(False)
                 shutil.copyfile(staged, active)
                 self.assertNotEqual(build(True)["MAS ", 20], normal["MAS ", 20])

@@ -112,8 +112,7 @@ def _loot_writes(gd: GameData) -> Iterator[Callable[[int, bytes], None]]:
 def _takers(gd: GameData) -> List[int]:
     out = []
     for member in range(game.PARTY_SIZE):
-        rec = gd.creature(member)
-        if len(rec) >= game.CREATURE_SIZE and rec[game.CREATURE_NAME] and rec[game.CREATURE_STATUS] not in STATUS_GONE:
+        if gd.in_party(member) and gd.creature(member)[game.CREATURE_STATUS] not in STATUS_GONE:
             out.append(member)
     return out
 

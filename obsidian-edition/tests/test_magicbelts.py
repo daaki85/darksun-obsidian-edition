@@ -38,7 +38,7 @@ class MagicBeltsTests(unittest.TestCase):
             return art.decode_frame(chunk, f)[2]
 
         plain, equipped = rendered({}), rendered(gear)
-        sx, sy = sprites.room(combat)
+        sx, sy = self.pictures.margins(obj, combat, f)
         changes = {(x-sx, y-sy): v for y, row in enumerate(equipped) for x, v in enumerate(row)
                    if v != plain[y][x]}
         self.assertTrue(all(plain[y+sy][x+sx] is not None and v is not None

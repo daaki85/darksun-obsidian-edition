@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
-from . import dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, torchfuel
+from . import arealights, dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, torchfuel
 
 
 class Thing(NamedTuple):
@@ -33,7 +33,7 @@ RAV_THING = Thing(things=0x67BB, size=0x25, slot=0x10, feet=0x0A, rise=0x0E, wid
 # (Original ETAB entry, object) -> (light profile, starting column, starting row).
 SL = {
     0x03: {(196, 116): (2, 29, 32), (394, 116): (1, 94, 64)},
-    0x04: {(140, 82): (1, 90, 29), (362, 267): (2, 86, 69)},
+    0x04: {(140, 82): (1, 90, 29), (223, 82): (1, 73, 39), (362, 267): (2, 86, 69)},  # (the two on watch by night, arantnight.py)
     0x08: {(470, 94): (1, 16, 84), (509, 94): (2, 18, 92)},
     0x0B: {(105, 113): (2, 59, 23), (384, 197): (1, 51, 90), (390, 115): (1, 56, 92)},
     0x0E: {(52, 251): (2, 63, 5), (165, 251): (2, 124, 25)},
@@ -189,7 +189,8 @@ def live_rules(gd, ravager, area, table):
         leader = gd.creature(0)
         if len(leader) < game.CREATURE_SIZE or leader[game.CREATURE_SIDE] != rings.SIDE_NEUTRAL:
             show = {}
-    if not gd._light_homes and not bands and not show:
+    own = arealights.carried(gd)  # (the area editor's people)
+    if not gd._light_homes and not bands and not show and not own:
         return {}
     owners = gd.combatants()
     layout = RAV_THING if ravager else SL_THING
@@ -203,6 +204,8 @@ def live_rules(gd, ravager, area, table):
         obj, = struct.unpack_from('<h', table, at + layout.obj)
         if obj in show:
             show_things[thing] = show[obj]
+        elif obj in own:
+            show_things[thing] = own[obj]
         if obj in bands:
             band_things.setdefault(obj, {})[owner] = thing
         if obj in gd._light_homes:

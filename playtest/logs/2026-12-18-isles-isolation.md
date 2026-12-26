@@ -12,7 +12,7 @@ move any existing `areas/sl/` out of the way. Copy
 inside the active directory. Launch SL on a disposable pre-visit save.
 Close the game and Loader, remove only the test copy of `areas/sl/`,
 restore the original directory and relaunch. Return to a pre-test save.
-See [the developer guide](../../obsidian-edition/DEVELOPMENT-AREAS.md#testing-the-grey-isles).
+See [the developer guide](../../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles).
 
 ## Results
 

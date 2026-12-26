@@ -2,6 +2,7 @@ import os
 import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -37,9 +38,10 @@ class Game:
     def creature_name(self, who):
         return {20: "Trustee"}.get(who, "?")
 
-    def entry(self, thing, order, script):
+    def entry(self, thing, order, script, address=3767):
         at = BASE + thing * stuckwalk.ENTRY
         self.guest.write(at, struct.pack("<H", order))
+        self.guest.write(at + stuckwalk.ADDRESS, struct.pack("<I", address))
         self.guest.write(at + stuckwalk.FILE, struct.pack("<H", script))
 
     def order(self, thing):
@@ -59,7 +61,6 @@ class Items:
 
 class StuckWalkerTests(unittest.TestCase):
     def setUp(self):
-        from unittest import mock
         patch = mock.patch.object(ring, "Items", Items)
         patch.start()
         self.addCleanup(patch.stop)
@@ -96,6 +97,25 @@ class StuckWalkerTests(unittest.TestCase):
         self.gd.clock += 100
         self.assertEqual(self.w.check(self.gd), ["Trustee"])
         self.assertEqual(self.gd.order(10), stuckwalk.WALK)
+
+    def test_a_new_walk_at_the_same_place_has_its_own_time(self):
+        """The object taken by another creature, or given another script, where the last one stood: its walk
+        is counted from then (GitHub issue 1341)."""
+        for who, script, address in ((21, 8, 3767), (20, 9, 3767), (20, 8, 4000)):
+            with self.subTest(who=who, script=script, address=address):
+                self.gd.entry(TRUSTEE, stuckwalk.WALK, 8)
+                self.w.forget()
+                self.assertEqual(self.w.check(self.gd), [])
+                self.gd.clock += stuckwalk.STILL_FOR - 1
+                self.gd.entry(TRUSTEE, stuckwalk.WALK, script, address)
+                with mock.patch.object(Items, "thing", lambda it, t: (2, who) if t == TRUSTEE else (0, 0)):
+                    self.gd.clock += 1
+                    self.assertEqual(self.w.check(self.gd), [])
+                    self.gd.clock += stuckwalk.STILL_FOR - 1
+                    self.assertEqual(self.w.check(self.gd), [])
+                    self.gd.clock += 1
+                    self.assertEqual(len(self.w.check(self.gd)), 1)  # (it really stopped)
+                self.assertEqual(self.gd.order(TRUSTEE), 0)
 
     def test_clock_back(self):
         """A save loaded (the clock gone back): counted again from then."""

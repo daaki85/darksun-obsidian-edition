@@ -66,6 +66,20 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(rows[0], [(0x29, t) for t in things[-locks.LOCK_MAX:]])
         self.assertIn((0x29, 50), rows[0])
 
+    def test_a_damaged_old_key_is_left_out(self):
+        """Codex #1158: an older key's number past the game's things (65736, which packs to 200) or not
+        plain ASCII digits ("²") bars nothing and takes none of the LOCK_MAX places; a real one still bars."""
+        gd = FakeGame(["Cilla", "Gerakis", "K'ratchek", "Cermak"], [4, 1, 1, 1])
+        for bad in ("65736", "520", "²", "0x10", "-1", ""):
+            with self.subTest(bad=bad):
+                self.assertEqual(locks.barred(gd, {f"Cilla|lock|41|{bad}|Cilla|L4"}), [[], [], [], []])
+                self.assertIsNone(locks.legacy_thing(bad))
+        good = [100, 101, 102, 103]
+        when = {locks.key("Cilla", 0x29, t, "Cilla", 4): 1000 + i for i, t in enumerate(good)}
+        when[locks.key("Cilla", 0x29, 65736, "Cilla", 4)] = 2000  # (the newest, but no thing)
+        self.assertEqual(locks.barred(gd, set(when), when)[0], [(0x29, t) for t in good])
+        self.assertEqual(locks.legacy_thing("519"), 519)
+
     def test_a_lock_by_what_it_is(self):
         """A lock remembered by its object and place is barred under whatever thing number it has
         now (the game hands the numbers out again), and nowhere else."""

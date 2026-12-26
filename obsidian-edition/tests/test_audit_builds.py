@@ -84,12 +84,19 @@ class TableTests(unittest.TestCase):
         end = min(v for v in self.sym.values() if v > at)
         return self.image[at:end]
 
+    def tail_table(self, name: str, length: int) -> bytes:
+        """LENGTH bytes from the tail's label NAME (the tail starts at the header's TAIL_PARAS x 16)."""
+        import test_header_offsets
+        tail = struct.unpack_from("<H", self.image, self.sym["tail_paras"])[0] * 16
+        at = tail + test_header_offsets.symbols()[name]
+        return self.image[at:at + length]
+
     def test_large_dice(self):
         """sizes.LARGE_DICE (count, sides, the bonus's change by kind, None as 0, 0, 0) is DSCLOG's
-        large_dice, all 22 kinds."""
+        large_dice (the tail's), all 22 kinds."""
         self.assertEqual(len(sizes.LARGE_DICE), len(specialize.KINDS))
         want = b"".join(struct.pack("<BBb", *(dice or (0, 0, 0))) for dice in sizes.LARGE_DICE)
-        self.assertEqual(self.table("large_dice"), want)
+        self.assertEqual(self.tail_table("large_dice", len(want)), want)
 
     def test_kind_of_type(self):
         """specialize.KIND_OF_TYPE (a kind + 1 by item type, 0 for none) is DSCLOG's kind_of_type,

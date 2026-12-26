@@ -21,6 +21,19 @@
   start). The tests workflow's `game-files` job runs them too, with the whole suite and both games' files (its
   `INSTALL_FILES_TOKEN` secret is set since 2026-11-29; a pull request from a fork gets no secret, and the job then
   skips, passing): run them here first all the same.
+- **Game text**: every new or changed line a player reads in either game (talk, replies, narration,
+  item notes, messages), Grey Isles or not, follows
+  [the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist (the
+  user's rule, 2026-12-20). Before a line goes in, read the guide in full, not from memory, and run
+  each line through every checklist item, including what the speaker knows and would say (13) and
+  reading it aloud (14), a game rule stated as speech (15), phrases that repeat (16), a last sentence that says
+  nothing (17), a line said after its moment has passed (18), an answer that doesn't fit every reply to it (19),
+  what the player will think it means (20) and a line anyone could say (21). Then say in the reply and the
+  pull request which checks ran (the user's
+  ask, 2026-12-21, after lines went in unchecked).
+- **Grey Isles plan**: before any Grey Isles work, read the plan in the private repository
+  `daaki85/darksun-installation-files` (`grey-isles/PLAN.md` and each act's design), and update it there by a pull
+  request when the plan changes (the user's ask, 2026-12-20). Never copy it into this public repository.
 - `playtest/` is outside `obsidian-edition/`, so it never ships in a release zip (the zip is that
   folder alone). Keep it that way.
 
@@ -62,12 +75,13 @@ And always:
   Give each game its own work folder and display. Startup records its emulator and logger there.
 - **A second DOSBox must run under another name** (a copy of the program, as `picpattern.sh`'s
   `dbpat`): some older tools still pick the newest process named dosbox.
-- **Press Escape only with a screen or menu up** (with nothing open it brings EXIT: SAVE GAME?), and
+- **Escape with nothing open opens the game menu** (F3 and its Exit bring EXIT: SAVE GAME?), and
   **never save after a memory edit** made for a test: the game autosaves after a fight and an area
   change, so set `"autosave": false` and `"quick_save": false` first, or fight with `PT_NO_EDIT=1`.
 - **The look pointer pauses the game**: while the eye is up nothing happens (no call, no alarm,
   nobody moving), so a wait with it up waits for nothing. Put the walk arrow back (`pointer.py
-  walk`) as soon as a look is done.
+  walk 60 150`) as soon as a look is done. Give pointer.py a floor point: its default is inside the
+  docked combat log panel, where right-clicks change nothing.
 - **Story fights go through `fightout.sh`**; never `killfoes.py` in a fight a script waits on (the
   scripts miss the kills).
 - Everything else (reading the game, controls, walking and doors, talk, fights, spells, inventory
@@ -98,8 +112,9 @@ The **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`, daily a
 `obsidian-edition`/`main`) deletes a branch once its pull request is merged, two days after one is
 closed unmerged, or three days after its tip is already in a base; it never touches a branch with an
 open pull request or one in its `KEEP_BRANCHES`. A branch with no pull request and commits of its
-own stays: open a pull request for work worth keeping, and keep review pictures and logs on the
-branch of the pull request they belong to, not on a branch of their own. Don't push to a branch
+own stays. Open a pull request for task work and keep review logs on its branch. For review
+pictures, use the shared `pr-assets` branch under [Pull request images](AGENTS.md#pull-request-images).
+This branch is exempt from the task branch naming and pull request rules. Don't push to a branch
 after its pull request is merged: start a new one.
 
 **Shell.** Never `pkill -f` or `pgrep -f | kill` a pattern your own command line contains: it

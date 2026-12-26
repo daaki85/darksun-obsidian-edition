@@ -14,6 +14,9 @@ s = launch.load_settings(); s['game_dir'] = os.environ['GAME']; s['window_scale'
 problem = launch.prepare_patched_game(os.environ['GAME'])
 if problem: raise SystemExit(problem)
 print(launch.write_conf(os.environ['GAME']))"
+# startat.py's own scripts (GPL 4000, 4001) in the copy, for a jump to any area (the game reads the copy's
+# index at its start: they can't be added later)
+python3 "$PT/startat.py" --prepare
 # PT_AFTER_PREPARE: a command run in playtest/ once the Loader's copies are written and before
 # DOSBox opens them (outfitgame.py: test pictures put into the copy of SEGOBJEX.GFF)
 [ -n "$PT_AFTER_PREPARE" ] && (cd "$PT" && sh -c "$PT_AFTER_PREPARE")
@@ -25,6 +28,7 @@ SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="${PT_AUDIO:-/dev/null}" python3 "$PT/ses
 # party's figures: for pictures put into the copy by PT_AFTER_PREPARE)
 sleep 4
 kill -0 "$(cat "$WORK/dsun.pid")"
+python3 "$PT/notegame.py" "$WORK/dsun.pid" "$GAME"
 [ -n "$PT_NO_LOADER" ] && { echo "started (no Loader attached)"; exit 0; }
 cd "$REPO/obsidian-edition"
 start_dice

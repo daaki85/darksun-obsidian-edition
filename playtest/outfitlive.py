@@ -34,7 +34,7 @@ def written(before, wait=8.0):
 
 def check(tag, before):
     fresh = written(before)
-    role = classoutfits.for_sheet(gd.sheet(m), pics.model(obj))
+    role = classoutfits.for_sheet(gd.sheet(m), obj if obj in classoutfits.HALF_ELF_SOURCES else pics.model(obj))
     chunks = gff.read_gff(open(copy, 'rb').read())
     gear = sprites.worn(gd, m, src)
     same = [chunks[('BMP ', pid)] == pics.build(obj, combat, gear[0], gear[1], pics.model(obj), obj, 0, role)

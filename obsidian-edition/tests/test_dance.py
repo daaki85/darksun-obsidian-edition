@@ -17,6 +17,7 @@ class FakeGd:
     def __init__(self):
         self.dance = {}
         self.written = {}
+        self.figures = {0: 0, 1: 1}  # (each one's figure on the map: combatant, creature)
         gd = self
 
         class Guest:
@@ -41,6 +42,11 @@ class FakeGd:
 
     def kit_ids(self, member):
         return [kits.BATTLE_DANCER] if member == 1 else []
+
+    def combatant_creature(self, combatant):
+        return self.figures.get(combatant)
+
+    in_party = game.GameData.in_party
 
 
 class DanceTests(unittest.TestCase):
@@ -90,6 +96,16 @@ class DanceTests(unittest.TestCase):
         tick(10.0)
         self.assertEqual((gd.dance, d.left), ({}, {}))
         self.assertTrue(log._kits_due)
+
+    def test_dropped_from_the_party(self):
+        """A Battle Dancer dropped from the party, her record still in its slot (2026-12-23: a party of three's
+        log had her dance): no dance. With nobody's figure on the map, the name counts."""
+        gd, d = FakeGd(), dance.Dances()
+        del gd.figures[1]
+        self.assertEqual((d.round(gd, 0x100, 1, lambda a, b: 8), gd.dance), ([], {}))
+        self.assertEqual([gd.in_party(m) for m in range(game.PARTY_SIZE)], [True, False, False, False])
+        gd.figures.clear()
+        self.assertEqual([gd.in_party(m) for m in range(game.PARTY_SIZE)], [True, True, False, False])
 
     @staticmethod
     def log(gd, d, w=None):

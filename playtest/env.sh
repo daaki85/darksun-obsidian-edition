@@ -4,10 +4,15 @@
 PT=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$PT/.." && pwd)
 WORK=${PLAYTEST_WORK:-/tmp/playtest}; GAME=${DS_GAME:-$WORK/inst}
 # PT_TARGET=dosbox (default) or recomp (Dark Sun Recompiled, $DSUN): which program runs the game.
-# WINQ finds its window for xdotool; grab320 WINDOW OUT.png takes a 320x240 grab of it (DOSBox's
-# window is that size; the program's is resized to it by start_recomp.sh).
+# WINQ finds its window for xdotool; grab320 WINDOW OUT.png takes a 320x240 grab of the game's picture.
+# DOSBox's window is that picture. The program draws its own title bar (28 rows) and a 5-pixel grip
+# round the picture (runtime/titlebar.h, since 2026-12-19), so start_recomp.sh makes its window
+# RECOMP_W x RECOMP_H and the grab cuts the frame off.
 TARGET=${PT_TARGET:-dosbox}; DSUN=${DSUN:-/home/user/darksun-recompiled/build/cmake/dsun}
 if [ "$TARGET" = recomp ]; then WINQ="--name Recompiled"; else WINQ="--class dosbox"; fi
+RECOMP_W=330; RECOMP_H=273
+unframe() { if [ "$TARGET" = recomp ]; then convert png:- -gravity northwest -chop 5x28 -gravity southeast -chop 5x5 +repage png:-; else cat; fi; }
+grab320() { timeout 10 import -window "$1" png:- | unframe > "$2"; }
 # INSTALL: the owner's private repository of the installers and the walkthrough, checked out beside
 # this one (never public: the files are the owner's own copies; setup_game.sh joins them from it)
 INSTALL=${PT_INSTALL_FILES:-$REPO/../darksun-installation-files}

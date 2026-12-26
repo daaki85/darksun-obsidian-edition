@@ -30,7 +30,7 @@ RANGE_STARTS = {("alagorn", "FLAGS"), ("aging", "COUNT_FIRST")}
 # the locals the game's scripts leave free in each of Alagorn's menus (by its first reply): a
 # menu's new items past these keep their flag in alagorn.FLAGS on
 FREE_LOCALS = {alagorn.SWORDS[0]: 9, alagorn.WEAPONS[0]: 9, alagorn.RINGS[0]: 9, alagorn.ARMOUR[0]: 11,
-               alagorn.SHIELDS[0]: 13, alagorn.CLOTHES[0]: 9, alagorn.OTHER[0]: 12}
+               alagorn.SHIELDS[0]: 13, alagorn.NECKLACES[0]: 12, alagorn.CLOTHES[0]: 9, alagorn.OTHER[0]: 12}
 TRIAL = 16  # (items in a trial menu that finds a menu's free locals: more than any has)
 
 

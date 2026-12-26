@@ -58,7 +58,8 @@ def _hair(rows: Rows) -> Set[Tuple[int, int]]:
         return set()
     top, bottom = filled[0], filled[-1]
     w = len(rows[0])
-    hair = _fill(rows, [(x, y) for y in range(top, top + 2) for x in range(w) if rows[y][x] in HAIR_COLOURS])
+    seeds = range(top, min(top + 2, len(rows)))  # (her top row can be the frame's last, #1225)
+    hair = _fill(rows, [(x, y) for y in seeds for x in range(w) if rows[y][x] in HAIR_COLOURS])
     if len(hair) < HAIR_LEAST:  # (an arm or a weapon above her head)
         hair = _fill(rows, [(x, y) for y in range(top, top + (bottom - top) // 2) for x in range(w)
                             if rows[y][x] in (128, 129)])

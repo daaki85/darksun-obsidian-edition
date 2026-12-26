@@ -35,7 +35,7 @@ class FittedRaceEquipmentTests(unittest.TestCase):
 
     def test_both_halflings_keep_the_worn_cloak_over_their_rear_belt_and_kilt(self):
         for model in (2068, 2070):
-            for role in ("Druid/Fighter", "Psionicist/Ranger", "Fighter/Psionicist/Thief"):
+            for role in ("Cleric/Fighter", "Psionicist/Ranger", "Fighter/Psionicist/Thief"):
                 walk = co.frames(role, False, model)
                 reference = co.frames("Ranger", False, model)
                 for pose in (1, 7, 8, 9, 10):

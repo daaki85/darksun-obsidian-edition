@@ -37,7 +37,7 @@ import random
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import game, gpl, itemgate, npcitems, ring, rings
+from . import dataitems, game, gpl, itemgate, npcitems, ring, rings, wornpower
 
 AREA = 0x2A  # the arena
 OBJECT, RAMPAGER = 296, 171  # the show's Defiler and Rampager (their creatures' objects, negated)
@@ -46,6 +46,7 @@ RESULT = 138  # (the game's number: UNDECIDED, WON, LOST)
 UNDECIDED, WON, LOST = 0, 1, 2
 LOST_GONE = 6  # (LOST, and the pens' defiler taken off their map)
 OLD_GONE = 7  # (a game from before the show was the Loader's: the pens' defiler taken off their map)
+GONE_FROM = {UNDECIDED: OLD_GONE, LOST: LOST_GONE}  # (RESULT as the pens' master script leaves it: pens_part)
 DIED_IN_SHOW = (LOST, LOST_GONE)
 
 DEFILER_CLASS, FIGHTER_CLASS = 18, 9  # (game.CLASS_NAMES' numbers: the sheet's +21h)
@@ -75,8 +76,6 @@ SHOW_SPELLS = ((game.EFFECT_SPIRIT_ARMOR, SPIRIT_ARMOR, None), (game.EFFECT_STON
                (game.MIRROR_EFFECT, MIRROR_IMAGE, 3), (game.BLUR_EFFECT, BLUR, None))
 
 SHEET_STR = 0x1B  # (the sheet's first score)
-EFFECT_LIMIT = 400  # (a count past it: the table read mid-change)
-FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
 SEEN = 64  # creature records looked at
 BEATEN = (3, 4, 5)  # (game.STATUS_NAMES: Out Cold, Dying, Dead)
 CHEST_SLOT = 9  # (champions' CHEST: game.EQUIP_SLOTS)
@@ -158,6 +157,7 @@ class Show:
         # away for a pass; written once it is back, unless the game decided it already: Codex's #892)
         self.figure_ready = False  # (the game's SEGOBJEX copy has his pictures: own_figure)
         self.request_redraw: Optional[Callable[[], None]] = None  # (the view drawn again: shadows.redraw)
+        self.off_asked = False  # (the pens' defiler of a game saved in the pens named to DSCLOG: gone_on_load)
 
     def reset(self) -> None:
         """A game loaded: forget the fight (its sheet back first, if one is changed)."""
@@ -168,6 +168,7 @@ class Show:
         self.sheets.clear()
         self.fighters = None
         self.outcome = None
+        self.off_asked = False
 
     def _give_back(self, gd) -> None:
         if not self.sheets:
@@ -193,8 +194,9 @@ class Show:
                 rec_r = index
         return celgor, rec_c, rec_r
 
-    def watch(self, gd) -> List[str]:
+    def watch(self, gd, tsr_hdr: Optional[int] = None) -> List[str]:
         rename(gd)
+        self.gone_on_load(gd, tsr_hdr)
         if self.figure_ready and own_figure(gd) and self.request_redraw is not None:
             self.request_redraw()
         if not gd.in_combat():
@@ -241,6 +243,37 @@ class Show:
             gd.guest.write(at, struct.pack("<h", value))
         return True
 
+    def gone_on_load(self, gd, tsr_hdr: Optional[int]) -> bool:
+        """A game saved in the slave pens while the pens' defiler was still to go (RESULT UNDECIDED: a game
+        from before the show was the Loader's; LOST: Celgor died in it): the pens' master script takes him
+        off their map only as the party comes in (pens_part), and a load runs no master script, so he stood
+        in his pen as Kalzith (Daaki's, 2026-12-20: gone at the load). In the pens with RESULT so, his thing
+        is named to DSCLOG (THING_GONE), which takes it off the map from the main loop by the game's own
+        routine, as the script's 5Eh would; once he is gone, RESULT is what the script leaves (OLD_GONE,
+        LOST_GONE), and only then: a map not read in yet (no thing of his) is no sign he went. True when
+        anything was written."""
+        if tsr_hdr is None or gd.region() != PENS:
+            return False
+        now = result(gd)
+        if now not in GONE_FROM:
+            self.off_asked = False
+            return False
+        thing = next((t for t, c in gd.combatants().items() if _object(gd.creature(c)) == KALZITH_OBJECT), None)
+        if thing is not None:
+            if struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_THING_GONE, 2))[0] == 0:
+                gd.guest.write(tsr_hdr + TSR_THING_GONE, struct.pack("<H", thing))
+                self.off_asked = True
+                return True
+            return False
+        if not self.off_asked:
+            return False
+        numbers = game.numbers_pointer(gd)
+        if not numbers:
+            return False
+        gd.guest.write(numbers + RESULT * 2, struct.pack("<h", GONE_FROM[now]))
+        self.off_asked = False
+        return True
+
     def _strengthen(self, gd, celgor: int, rec: bytes) -> None:
         number = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
         # (both tables found before any write: a null pointer, the game rebuilding a table, is
@@ -278,21 +311,12 @@ class Show:
             if self.charges is None:
                 self.charges = [0 if more is None else random.randint(1, 4) + more for _, _, more in SHOW_SPELLS]
             wanted += [(effect, spell, n) for (effect, spell, _), n in zip(SHOW_SPELLS, self.charges)]
-        base = (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
         for effect, spell, charges in wanted:
-            count = gd._word(game.EFFECT_COUNT)
-            if not 0 <= count < EFFECT_LIMIT:
+            added = wornpower.put_on(gd, combatant, effect, spell, charges)
+            if added is None:
                 return
-            entries = [gd.guest.read(base + i * 10, 10) for i in range(count)]
-            if any(struct.unpack_from("<h", e)[0] == combatant and e[6] == effect for e in entries):
-                continue
-            handles = {e[7] for e in entries if struct.unpack_from("<h", e)[0] == combatant}
-            handle = next(h for h in range(FIRST_HANDLE, 256) if h not in handles)
-            at = next((i for i, e in enumerate(entries) if struct.unpack_from("<h", e)[0] > combatant), len(entries))
-            entries.insert(at, struct.pack("<hhhBBBb", combatant, combatant, spell, effect, handle, charges, 0))
-            gd.guest.write(base, b"".join(entries))
-            gd.guest.write(gd.ds * 16 + game.EFFECT_COUNT, struct.pack("<H", len(entries)))
-            self.lines.append(f"effect {effect}" + (f" ({charges})" if charges else ""))
+            if added:
+                self.lines.append(f"effect {effect}" + (f" ({charges})" if charges else ""))
         self.cast.add(celgor)
 
     def _dress(self, gd, celgor: int) -> None:
@@ -358,7 +382,7 @@ def face_chunk() -> bytes:
 #
 # The show's Defiler is object 296, which the arena's waves and the war's Defilers share, and the
 # pens' defiler is Kalzith's object 1000 (kalzith.py): both drawn with the arena Defiler's picture,
-# STOCK (STOCK + 1 in a fight). So the object keeps it and Celgor's map thing is given FIGURE in
+# STOCK (STOCK + 1 in a fight), or npcgear.py's of it with a dagger. So the object keeps it and Celgor's map thing is given FIGURE in
 # its place as he is seen, only where he is Celgor: in the show (in_show) and on his walk to the party after it
 # (RESULT at WON or WALKING),
 # and in the pens once he has come back to them (RESULT at GONE). A map thing names its picture at
@@ -379,7 +403,23 @@ def figure_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     if any(k in chunks for k in keys):
         return {}
     walk, fight = _pictures()
-    return {keys[0]: walk, keys[1]: fight}
+    return {keys[0]: walk, keys[1]: fight, **_placeable(chunks)}
+
+
+def _placeable(chunks) -> Dict[Tuple[str, int], bytes]:
+    """Celgor as an object a new area can place (the area editor): the show's Defiler under his name, with his
+    own picture. Nothing in the game's own areas uses it. {} where the Defiler or the number isn't free."""
+    placed, record = chunks.get(("OJFF", OBJECT)), chunks.get(("RDFF", OBJECT))
+    if not placed or not record or any((kind, FIGURE) in chunks for kind in ("OJFF", "RDFF")):
+        return {}
+    records, end = dataitems.records(record)
+    data = bytearray(records[0].data)
+    data[game.CREATURE_NAME:game.CREATURE_NAME + 16] = b"Celgor".ljust(16, b"\0")
+    records[0] = records[0]._replace(data=bytes(data))
+    placed = bytearray(placed)
+    struct.pack_into("<H", placed, 12, FIGURE)
+    return {("OJFF", FIGURE): bytes(placed),
+            ("RDFF", FIGURE): dataitems.renumbered(dataitems.chunk(records, end), FIGURE)}
 
 
 @functools.lru_cache(maxsize=1)
@@ -420,13 +460,15 @@ def own_figure(gd) -> bool:
     obj = _figure_object(gd)
     if obj is None:
         return False
+    from . import npcgear
     base = gd.ds * 16 + THINGS
     table = gd.guest.read(base, game.MAP_THING_COUNT * THING_SIZE)
+    drawn = npcgear.pictures_of(STOCK)  # (with his dagger in hand, where the Loader drew one)
     changed = False
     for thing in range(game.PARTY_SIZE, game.MAP_THING_COUNT):
         at = thing * THING_SIZE
         picture, number = struct.unpack_from("<Hh", table, at + THING_PICTURE)
-        if picture == STOCK and number == obj:
+        if picture in drawn and number == obj:
             gd.guest.write(base + at + THING_SLOT, struct.pack("<H", NO_SLOT))
             gd.guest.write(base + at + THING_PICTURE, struct.pack("<H", FIGURE))
             changed = True
@@ -547,6 +589,7 @@ def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], byte
 
 PENS = 0x29
 KALZITH_OBJECT = 1000  # (kalzith.OBJECT)
+TSR_THING_GONE = 196  # DSCLOG's THING_GONE: a thing to be taken off the map (Show.gone_on_load)
 
 
 def rename(gd) -> bool:

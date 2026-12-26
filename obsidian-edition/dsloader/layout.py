@@ -152,6 +152,7 @@ class Layout:
         name = raw.get("name", {})
         self.name = Field("Name", _opt_int(name.get("offset", 0)), name.get("record", default),
                           "str", name.get("length", 16))
+        values.type_size(self.name.type, self.name.length)  # validates the length, as from_json does (#1284)
         self.hex_before = raw.get("hex_before", 64)
         self.hex_after = raw.get("hex_after", 256)
         self.fields = [Field.from_json(f, default) for f in raw.get("fields", [])]

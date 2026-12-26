@@ -28,7 +28,9 @@ AT_X, AT_Y = ("var", 137, 33), ("var", 137, 34)  # where 09h puts him
 NARRATE = 98  # (the window the game's click after the gift is in)
 WORDS = ("And take this cloak, woven by my own tribe for our best runners. Wear it with the hood "
          "up, and the desert itself will not see you.")
-CANT = "You can't carry this either, so it waits here with the other."
+# One line for both of the Gythka's outcomes: the click joins them, so the cloak's words can't
+# tell whether the Gythka was taken or left (Codex's #1213).
+CANT = "You can't carry this cloak, so I'll leave it here for you."
 GIFT = ("str", "received from a thri-kreen I once knew. Here. ")
 
 

@@ -18,7 +18,8 @@ if [ -n "$PT_ROSTER" ]; then cp "$PT_ROSTER" "$GAME/CHARSAVE.GFF"; fi
 if [ "$TARGET" = recomp ]; then sh "$PT/start_recomp.sh"; sleep 6; else sh "$PT/start.sh"; sleep 12; fi
 W=$(timeout 10 xdotool search --all --pid "$(cat "$WORK/dsun.pid")" $WINQ | head -1)
 [ -n "$W" ] || { echo "Cannot find the game window" >&2; exit 1; }
-timeout 5 xdotool windowmove "$W" 0 0; timeout 5 xdotool mousemove 160 120; sleep 0.3
+# (the pointer off the title's menu: the program with DS_WIDE=0 has it up by the second click, 2026-12-22: START GAME)
+timeout 5 xdotool windowmove "$W" 0 0; timeout 5 xdotool mousemove $([ "$TARGET" = recomp ] && echo 15 255 || echo 160 120); sleep 0.3
 timeout 5 xdotool click 1; sleep 1; timeout 5 xdotool click 1; sleep 12
 timeout 15 python3 "$PT/click.py" 170 109 >/dev/null; sleep 4
 timeout 15 python3 "$PT/click.py" 100 46 >/dev/null; sleep 1

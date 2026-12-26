@@ -1,0 +1,96 @@
+Ar'Anda is an Elven Shadow-walker who casts in light armour.
+Terrannus specializes in the long sword.
+Terrannus is a Crusader.
+Thy'rokh specializes in the gythka.
+Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.
+Gerakis specializes in the long sword and the gythka and the trikal.
+Gerakis fights wild: Wild Fighting, as a fight starts.
+Ar'Anda is 23 (an elf: 15 + 3d4 = [2 + 3 + 3]); middle-aged at 50.
+Terrannus is 18 (a human: 15 + 1d8 = [3]); middle-aged at 40.
+Thy'rokh is 6 (a thri-kreen); venerable at 25.
+Gerakis is 32 (a half-giant: 20 + 5d4 = [3 + 2 + 3 + 2 + 2]); middle-aged at 60.
+  Thy'rokh now 250/72 HP (+197)
+Body Weaponry on Thy'rokh: unarmed attacks cut for 2d4, 1d6+1 on a large target (the arm a broadsword)
+Thy'rokh walks out of Draxan's reach: an attack of opportunity (3 more this round)
+Draxan attacks Thy'rokh with Stone Lotulis (2d4): d20 = 19, needs 14+ (35%), hits AC -7, target AC -2 -> HIT
+    THAC0 13, +3 STR, -2 stone = 12
+  Draxan hits Thy'rokh for 13: 2d4 = [2 + 4] -1 stone +8 STR 20
+  Thy'rokh now 237/72 HP (-13)
+Draxan attacks Thy'rokh with Stone Lotulis (2d4): d20 = 8, needs 14+ (35%), hits AC 4, target AC -2 -> miss
+    THAC0 13, +3 STR, -2 stone = 12
+Thy'rokh's turn
+Chosen with Tab: Draxan (70 HP), needs 11+ (50%) - Enter attacks it
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 18, needs 11+ (50%), hits AC -6, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 12: 2d4 = [4 + 1] +7 STR 19
+  Draxan now 58/70 HP (-12)
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 2, needs 11+ (50%), hits AC 10, target AC 1 -> miss
+    THAC0 15, +3 STR = 12
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 14, needs 11+ (50%), hits AC -2, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 10: 2d4 = [1 + 2] +7 STR 19
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 7, needs 11+ (50%), hits AC 5, target AC 1 -> miss
+    THAC0 15, +3 STR = 12
+  Draxan now 48/70 HP (-10)
+Thy'rokh attacks Draxan with its bite (1d4+1): d20 = 18, needs 11+ (50%), hits AC -6, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 10: 1d4 = [2] +1 bite +7 STR 19
+special attack 305: lasts 10 rounds unless saved against (2d8 = [4 + 6] = 10)
+Draxan's saving throw vs special attack 305 from Thy'rokh (paralysis/poison/death): d20 = 7 +1 CON 20 = 8, needs 10 (60% to save) -> failed
+  Draxan now 38/70 HP (-10)
+Thy'rokh gives Paralyzed to Draxan: loses its turns, can't move, fails every saving throw
+Draxan's turn
+Draxan attacks Gerakis with Stone Lotulis (2d4): d20 = 7, needs 4+ (85%), hits AC 5, target AC 8 -> HIT
+    THAC0 13, +3 STR, -2 stone = 12
+  Draxan hits Gerakis for 16: 2d6 = [5 + 4] -1 stone (2d6 for 2d4: a large target) +8 STR 20
+Chosen with Tab: Draxan (70 HP), needs 11+ (50%) - Enter attacks it
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 4, needs 11+ (50%), hits AC 8, target AC 1 -> miss
+    THAC0 15, +3 STR = 12
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 10, needs 11+ (50%), hits AC 2, target AC 1 -> miss
+    THAC0 15, +3 STR = 12
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 13, needs 11+ (50%), hits AC -1, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 9: 1d6 = [1] +1 Body Weaponry (1d6+1 for 2d4: Body Weaponry on a large target) +7 STR 19
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 10, needs 11+ (50%), hits AC 2, target AC 1 -> miss
+    THAC0 15, +3 STR = 12
+  Draxan now 61/70 HP (-9)
+Thy'rokh attacks Draxan with its bite (1d4+1): d20 = 14, needs 11+ (50%), hits AC -2, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 12: 1d4 = [4] +1 bite +7 STR 19
+special attack 305: lasts 13 rounds unless saved against (2d8 = [5 + 8] = 13)
+Draxan's saving throw vs special attack 305 from Thy'rokh (paralysis/poison/death): d20 = 15 +1 CON 20 = 16, needs 10 (60% to save) -> saved
+  Draxan now 49/70 HP (-12)
+Draxan's turn
+Draxan attacks Terrannus with Stone Lotulis (2d4): d20 = 5, needs 10+ (55%), hits AC 7, target AC 2 -> miss
+    THAC0 13, +3 STR, -2 stone = 12
+Draxan attacks Terrannus with Stone Lotulis (2d4): d20 = 9, needs 10+ (55%), hits AC 3, target AC 2 -> miss
+    THAC0 13, +3 STR, -2 stone = 12
+Draxan's turn
+Draxan attacks Thy'rokh with Stone Lotulis (2d4): d20 = 5, needs 14+ (35%), hits AC 7, target AC -2 -> miss
+    THAC0 13, +3 STR, -2 stone = 12
+Draxan attacks Thy'rokh with Stone Lotulis (2d4): d20 = 17, needs 14+ (35%), hits AC -5, target AC -2 -> HIT
+    THAC0 13, +3 STR, -2 stone = 12
+  Draxan hits Thy'rokh for 12: 2d4 = [2 + 3] -1 stone +8 STR 20
+  Thy'rokh now 163/72 HP (-12)
+Round 8: Thy'rokh 28, Draxan 25, Draxan 24, Terrannus 24
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX
+    Draxan 25 = 20 + 2 (0-9 roll) +3 DEX
+    Draxan 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 54 (0-199 roll)
+    Terrannus 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 5 (0-199 roll)
+Thy'rokh's turn
+Chosen with Tab: Draxan (49 HP), needs 11+ (50%) - Enter attacks it
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 9, needs 11+ (50%), hits AC 3, target AC 1 -> miss
+    THAC0 15, +3 STR = 12
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 2, needs 11+ (50%), hits AC 10, target AC 1 -> miss
+    THAC0 15, +3 STR = 12
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 19, needs 11+ (50%), hits AC -7, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 10: 1d6 = [2] +1 Body Weaponry (1d6+1 for 2d4: Body Weaponry on a large target) +7 STR 19
+Thy'rokh attacks Draxan with a claw (2d4): d20 = 17, needs 11+ (50%), hits AC -5, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 11: 1d6 = [3] +1 Body Weaponry (1d6+1 for 2d4: Body Weaponry on a large target) +7 STR 19
+  Draxan now 39/70 HP (-10)
+  Draxan now 28/70 HP (-11)
+Thy'rokh attacks Draxan with its bite (1d4+1): d20 = 13, needs 11+ (50%), hits AC -1, target AC 1 -> HIT
+    THAC0 15, +3 STR = 12
+  Thy'rokh hits Draxan for 11: 1d4 = [3] +1 bite +7 STR 19

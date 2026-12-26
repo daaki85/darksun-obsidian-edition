@@ -20,7 +20,7 @@ w = lambda off: struct.unpack('<H', g.read(ds*16 + off, 2))[0]
 def turn(): return w(0x426D)
 def objects():
     cx, cy = struct.unpack('<HH', g.read(ds*16 + 0x1408, 4)); out = []
-    for i in range(32):
+    for i in range(64):
         r = g.read(ds*16 + 0x67BB + 0x25*i, 0x25)
         if r[:4] == b'\xff\xff\xff\xff' and r[4:8] == b'\xff\xff\xff\xff': continue
         x, y = struct.unpack_from('<HH', r, 3)

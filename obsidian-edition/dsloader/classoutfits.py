@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import NamedTuple, Optional
 from zipfile import ZipFile
 
-from . import art, dwarfarmordye, elfarmordye, elfclericplate, game, halfelf, halfelfgarments, humanarmordye, humanpriestplate, kitpages
+from . import (art, dwarfarmordye, elfarmordye, elfclericplate, game, halfelf, halfelfgarments, humanarmordye,
+               humanpriestplate, kitpages, outfitrepairs)
 
 # A figure is eligible only when both pose sheets match the hand-registered artwork.
 MODELS = {300: 2095, 301: 2099, 302: 2055, 303: 2053, 304: 2061, 305: 2059}
@@ -251,6 +252,7 @@ class Frame(NamedTuple):
     equipped_cape: tuple = ()  # native (x, y, original cloth color) on a separately donned cape
     belt: Optional[tuple] = None  # authored native waist, empty when the garment hides it
     plate_regions: Optional[dict] = None  # fitted steel visible over long clerical robes
+    corner: tuple = (0, 0)  # the column and row of the image that hold the game's own first pixel
 
     def canvas(self, source, pad):
         """Apply authored pixels to the matching pose read from the player's install."""
@@ -265,6 +267,18 @@ class Frame(NamedTuple):
                 if paint is not None:
                     result[y][x] = None if paint == 255 else paint
         return result
+
+
+def _origin(model, combat, f):
+    """The game's own first column and row on frame F's layers: every archive leaves its own margin round them."""
+    if model in FITTED_ARCHIVES:
+        return FITTED_ARCHIVES[model][1], 0
+    if model in HALF_ELF_SOURCES:
+        return 10, 10
+    if model in DWARVES + ELVES:
+        return 4, 4
+    # Frame 13 has extra transparent columns for the swept priest hem.
+    return (8 if model == 2095 and not combat and f == 13 else 6), 6
 
 
 @lru_cache(maxsize=32)
@@ -319,7 +333,7 @@ def frames(role, combat, model=2095):
     # A wrap, jerkin or short tippet has no full back panel to dye. For a
     # separate outer cloak, take the unhooded drape cut for the same body.
     mantle = ()
-    if (model in (2095, 2099) and role == "Psionicist") or (model == 2095 and role == "Druid"):
+    if model in (2095, 2099) and role == "Psionicist":
         mantle = frames("Mage", combat, model)
     elif model in HALF_ELF_SOURCES and role == "Fighter":
         mantle = frames("Preserver", combat, model)
@@ -334,15 +348,7 @@ def frames(role, combat, model=2095):
                      for body_row, outfit_row in zip(body, image)]
         mask = art.decode_frame(masks, f)[2]
         regions = {bit: [] for bit in (CHEST, ARMS, LEGS, LEFT_FOOT, RIGHT_FOOT, FOREARM, BOW)}
-        # Frame 13 has extra transparent columns for the swept priest hem.
-        left = 8 if model == 2095 and not combat and f == 13 else 6
-        top = 6
-        if by_model:
-            left = top = 4
-        if fitted:
-            left, top = fitted[1], 0
-        elif model in HALF_ELF_SOURCES:
-            left = top = 10
+        left, top = _origin(model, combat, f)
         for y, row in enumerate(mask):
             for x, bits in enumerate(row):
                 if bits:
@@ -350,8 +356,9 @@ def frames(role, combat, model=2095):
                         if bits & bit:
                             regions[bit].append((x - left, y - top))
         dye_rows = art.decode_frame(cloaks, f)[2]
-        dye_left = left + (len(dye_rows[0]) - len(mask[0])) // 2
-        folds = tuple((x - dye_left, y - top, shade - 1)
+        # (an image and its dye can be wider and taller than the masks, for a cape that reaches further)
+        dye_left, dye_top = left + (len(dye_rows[0]) - len(mask[0])) // 2, top + len(dye_rows) - len(mask)
+        folds = tuple((x - dye_left, y - dye_top, shade - 1)
                       for y, row in enumerate(dye_rows)
                       for x, shade in enumerate(row) if shade is not None)
         head = ()
@@ -359,7 +366,8 @@ def frames(role, combat, model=2095):
             head = tuple((x - left, y - top)
                          for y, row in enumerate(art.decode_frame(heads, f)[2])
                          for x, pixel in enumerate(row) if pixel is not None)
-        frame = Frame(image, regions, folds, head, native_cloak=native_cloak)
+        corner = left + (len(image[0]) - len(mask[0])) // 2, top + len(image) - len(mask)
+        frame = Frame(image, regions, folds, head, native_cloak=native_cloak, corner=corner)
         pose = f + 15 * combat
         cape = ()
         if capes is not None:
@@ -436,4 +444,4 @@ def frames(role, combat, model=2095):
                 for x, ink in enumerate(row):
                     if ink is not None:
                         pose.image[y][x] = ink
-    return tuple(poses)
+    return tuple(outfitrepairs.mended(pose, model, role, combat, f) for f, pose in enumerate(poses))

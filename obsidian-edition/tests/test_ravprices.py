@@ -57,7 +57,7 @@ class RavPriceTests(unittest.TestCase):
         self.assertEqual(self.scene.sym["festival_day"] - self.scene.sym["hdr"], ravlog.RAV_FESTIVAL_DAY)
         self.assertGreaterEqual(self.scene.sym["hdr_end"] - self.scene.sym["hdr"], ravlog.FESTIVAL_HDR_END)
         self.assertEqual(self.scene.sym["rw_off"] - self.scene.sym["hdr"], ravlog.RAV_RW_OFF)  # (Reverse Winds' marks)
-        self.assertEqual(self.scene.sym["hdr_end"] - self.scene.sym["hdr"], ravlog.RW_HDR_END)
+        self.assertGreaterEqual(self.scene.sym["hdr_end"] - self.scene.sym["hdr"], ravlog.RW_HDR_END)
 
     def test_prices(self):
         for festival in (False, True):

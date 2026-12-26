@@ -8,7 +8,7 @@ from . import game
 from .game import (CATEGORY_DODGE, KIND_TO_SAVE, EFFECT_NAMES, PARTY_SIZE,
                    PRIEST6_LEVEL, PRIEST6_SPELLS, HEAL_SPELL, HARM_SPELL, THORNS_SPELL, SUNSTROKE_SPELL,
                    HEARTSEEKER_SPELL, WATER_LIFE_SPELL, WHIRLWIND_SPELL,
-                   PERMANENT, PSIONIC_COUNT, PSIONIC_FIRST, RULE_NEW_SPELLS, SAVE_NAMES,
+                   PERMANENT, PSIONIC_COUNT, RULE_NEW_SPELLS, SAVE_NAMES,
                    SPELL_COUNT, SPELL_FIRST, SPELL_INFO_OFF, SPELL_INFO_SIZE, SPELL_LEVEL_CAP, SPELL_SIZE, GameData, kind_to_save,
                    ordinal)
 
@@ -197,7 +197,7 @@ def spell_info(gd: GameData, spell: int, party: List[int]) -> Optional[SpellInfo
         magic = "Wizard"
     elif spell in PRIEST6_SPELLS:
         magic = "Priest"
-    elif spell >= PSIONIC_FIRST:
+    elif spell >= game.PSIONIC_FIRST:
         magic = "Psionic"
     else:
         magic = "Wizard" if spell <= WIZARD_LAST else "Priest"
@@ -225,7 +225,7 @@ def all_spells(gd: GameData, party: Optional[List[int]] = None) -> List[SpellInf
     party = list(range(PARTY_SIZE)) if party is None else party
     out = []
     new = list(game.NEW_SPELLS) + list(PRIEST6_SPELLS) if gd.rules & RULE_NEW_SPELLS else []
-    for spell in list(range(SPELL_FIRST, SPELL_COUNT + 1)) + new + list(range(PSIONIC_FIRST, PSIONIC_FIRST + PSIONIC_COUNT)):
+    for spell in list(range(SPELL_FIRST, SPELL_COUNT + 1)) + new + list(range(game.PSIONIC_FIRST, game.PSIONIC_FIRST + PSIONIC_COUNT)):
         info = spell_info(gd, spell, party)
         if info:
             out.append(info)

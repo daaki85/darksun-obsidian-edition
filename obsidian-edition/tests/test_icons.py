@@ -518,10 +518,11 @@ class BoxTallInDataTests(unittest.TestCase):
         plain = {
             "Short Sword", "Bone Helm", "Bone Short Sword", "Bone Axe", "Obsidian Short Sword",
             "Obsidian Axe", "Great Axe", "Obsidian Mace", "Metal Dagger", "Metal Mace",
-            "Metal Great Axe", "Metal Pick", "Metal Polearm", "Metal Cahulaks", "Obsidian Cahulaks",
+            "Metal Great Axe", "Stone Pick", "Metal Pick", "Metal Polearm", "Metal Cahulaks", "Obsidian Cahulaks",
             "Bone Great Axe", "Obsidian Great Axe", "Bone Dagger", "Great Sword", "Lotulis",
             "Double Spear", "Trikal", "Javelin", "Darts", "Metal Great Sword", "Metal Lotulis",
             "Metal Javelin", "Obsidian Lotulis", "Bone Great Sword", "Torch", "Lantern",
+            "Fine Bow",  # (of fine make, not magic)
         }
         with open(OBJECTS, "rb") as f:
             pictures = icons.new_chunks(gff.read_gff(f.read()))
@@ -536,6 +537,29 @@ class BoxTallInDataTests(unittest.TestCase):
                         runs = (icons.GREEN, icons.MIND, icons.WATER, icons.FIRE)  # (the glow's run: the stock's own may add a pixel of another)
                         most = max(sum(p in run for row in rows for p in row) for run in runs)
                         self.assertLessEqual(most, icons.glint_budget(rows))  # (icons.glint)
+
+    def test_the_stone_pick(self):
+        """The Loader's plain pick has its own object and the Hot Springs' pick's picture, a saved game's
+        (the Broken Weapon's object) too; the game's own picks and a broken weapon stay as they are."""
+        def rec(obj, kind, plus=0):
+            data = bytearray(game.ITEM_SIZE)
+            struct.pack_into("<h", data, 0, -obj)
+            struct.pack_into("<H", data, game.ITEM_TYPE, kind)
+            data[game.ITEM_PLUS] = plus
+            return bytes(data)
+        for obj in (icons.BROKEN_WEAPON, icons.STONE_PICK):
+            self.assertEqual(icons.which(rec(obj, icons.PICK_TYPE)), "Stone Pick")
+        for other in (rec(1381, icons.PICK_TYPE), rec(1382, icons.PICK_TYPE),
+                      rec(icons.BROKEN_WEAPON, game.BROKEN_ITEM_TYPE)):
+            self.assertIsNone(icons.which(other))
+        self.assertEqual(icons.picture("Stone Pick", True), 0x10000 - icons.STONE_PICK)
+        with open(OBJECTS, "rb") as f:
+            chunks = gff.read_gff(f.read())
+        new = icons.new_chunks(chunks)
+        picture = lambda c, n: struct.unpack_from("<H", c["OJFF", n], icons.OJFF_ICON)[0]
+        self.assertEqual(picture(new, icons.STONE_PICK), picture(chunks, 1381))
+        icon = "BMP ", picture(chunks, 1381)
+        self.assertEqual(icons.decode(new[icon]), icons.decode(chunks[icon]))
 
     def test_every_tall_weapon_icon_in_box_tall(self):
         """In the copy as built: every carried item's icon (an item of a type not scenery in any

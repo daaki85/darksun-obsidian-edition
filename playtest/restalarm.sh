@@ -10,7 +10,8 @@ cam() { timeout 20 python3 state.py | tail -1 | sed 's/.*camera (\([0-9-]*\), \(
 for i in 1 2 3 4 5; do
   sh boxclick.sh >/dev/null 2>&1; sleep 1
   set -- $(cam)
-  timeout 20 python3 click.py $((1931 - $1)) $((856 - $2)) none >/dev/null; sleep 0.3; xdotool mousedown 1; sleep 0.15; xdotool mouseup 1; sleep 6
+  timeout 20 python3 click.py $((1931 - $1)) $((856 - $2)) none >/dev/null; sleep 0.3; xdotool mousedown 1; sleep 0.15; xdotool mouseup 1; sleep 2
+  xdotool key --window "$(timeout 5 xdotool search $WINQ | head -1)" 1; sleep 6   # (the ring's menu: rest for eight hours)
 done
 echo "rests: $(new | grep -c 'THE PARTY RESTS')"
 sh boxclick.sh >/dev/null 2>&1

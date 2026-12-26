@@ -6,10 +6,11 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import launch
+from dsloader import freeze, launch
 
 
 class BuildLineTests(unittest.TestCase):
@@ -34,6 +35,21 @@ class BuildLineTests(unittest.TestCase):
         self.assertEqual(line, "Building Shattered Lands (Obsidian Edition) for Dark Sun Recompiled (first start "
                                "only): 62%, step 7 of 8 (compiling), 56 of 65 files done, 9 compiling, 4:12 so far, "
                                "about 3 min left.")
+
+    def test_a_data_folder(self):
+        """Started by RecompLauncher (or with --data) the program builds and logs in that folder, not beside itself."""
+        self.progress("ds1o")
+        with open(os.path.join(self.root, launch.RECOMPILED_LOG), "w") as f:
+            f.write("its last line\n")
+        program = os.path.join(tempfile.mkdtemp(prefix="buildline-"), "dsun.exe")
+        self.assertIsNone(launch.recompiled_build_line(program, 990.0, now=1005.0))
+        with mock.patch.dict(os.environ, {"RECOMPLAUNCHER_DATA": self.root + os.sep}):
+            self.assertIn("62%, step 7 of 8", launch.recompiled_build_line(program, 990.0, now=1005.0))
+            self.assertEqual(launch.recompiled_log_tail(program, 0.0), "its last line")
+            with mock.patch("dsloader.freeze._program", return_value=program), \
+                    mock.patch("dsloader.freeze.bundle_files") as files:
+                freeze.loader_bundle({"game_dir": self.root}, False, True)
+        self.assertIn(os.path.join(self.root, launch.RECOMPILED_LOG), files.call_args[0][3])
 
     def test_no_estimate_yet(self):
         self.progress("ds1o", left=None, percent=3, step=1, step_name="reading the game's program", detail="",

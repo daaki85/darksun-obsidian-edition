@@ -27,7 +27,7 @@ from . import dataitems, game
 
 BODY = 1204  # the arena's dead body with the gythka (its object)
 SWORD_NAME, GYTHKA_NAME = 0x147, 0x148  # name entries DSCLOG adds
-NAMES = {SWORD_NAME: b"Shadowseeker", GYTHKA_NAME: b"Kreenfang"}  # as DSCLOG's EXTRA_NAMES has them
+NAMES = {SWORD_NAME: b"Shadowseeker", GYTHKA_NAME: b"Kreenfang"}  # (in names.NAMES)
 # near the Bloodwrath's 20800 (the plain ones: 6 and 500); metal is the dearer, on Athas
 GYTHKA_VALUE, SWORD_VALUE = 20800, 22000  # (the game's Gythka +1 and Bloodwrath +1: 20,800)
 ITEM_VALUE = 0x06  # an item's price (npcitems.ITEM_VALUE)

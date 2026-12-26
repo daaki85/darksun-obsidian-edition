@@ -14,6 +14,10 @@ The key (`key`) is made from:
   roster and saves left out, which the game writes as it is played and no copy is made from);
 - whatever else the caller gives (the switches, the copy's name, the other game's folder).
 
+Shattered Lands' new areas are built into its finished copies (areas.install), so none of them is as its own
+record says at the next start: that start's copies are kept together (`all_kept`, `note_all`), by one record of
+every one of them.
+
 A copy whose record is wrong or missing, or a record file that can't be read, is simply built again."""
 
 import hashlib
@@ -21,13 +25,14 @@ import json
 import os
 from typing import Any, Callable, Dict, Iterable, Optional, Tuple
 
-from . import gff
+from . import files, gff
 
 CACHE_FILE = "PREPCACHE.JSON"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # files of the game folders no copy is made from: the roster and saves (changed by every play), the
 # sequel's own sheet files (ravager.SHEET_FILES) and Shattered Lands' save files
-PLAYED_FILES = frozenset({"CHARSAVE.GFF", "DARKRUN.GFF", "DARKSAVE.GFF", "BACKSAVE.GFF"})
+PLAYED_FILES = frozenset({"CHARSAVE.GFF", "DARKRUN.GFF", "DARKSAVE.GFF", "BACKSAVE.GFF",
+                          "RAVITEMS.GFF"})  # (the last the Loader's own, beside the saves: ravager.share_added)
 READ_SUFFIXES = (".GFF", ".EXE", ".BIN")
 
 _CODE: Optional[str] = None
@@ -69,7 +74,7 @@ def game_files(folder: Optional[str]) -> list:
     try:
         names = sorted(os.listdir(folder))
     except OSError:
-        return [("?", folder)]
+        return [("?", folder, os.urandom(16).hex())]  # (as code_digest's: nothing is kept)
     for name in names:
         upper = name.upper()
         if upper in PLAYED_FILES or not upper.endswith(READ_SUFFIXES):
@@ -166,11 +171,33 @@ def forget(dest: str) -> None:
 def built(dest: str, made_from: str, build: Callable[[], Any]) -> Any:
     """DEST as built from key MADE_FROM: the copy kept if it is (`kept`), else BUILD() run (it writes
     DEST and returns what its caller wants back, JSON-able) and recorded. Returns BUILD's result, the
-    recorded one for a kept copy. A BUILD that raises leaves no record."""
+    recorded one for a kept copy. A BUILD that raises leaves no record, nor does one that went on without a game
+    file it couldn't read: what that gave would be missing from the copy for as long as it is kept."""
     ok, result = kept(dest, made_from)
     if ok:
         return result
     forget(dest)  # (a build that fails half way: no record of an older one left standing)
-    result = build()
-    note(dest, made_from, result)
+    with files.unread() as missed:
+        result = build()
+    if not missed:
+        note(dest, made_from, result)
     return result
+
+
+def all_kept(folder: str, name: str, made_from: str, copies: Iterable[str]) -> Tuple[bool, Any]:
+    """Whether FOLDER's COPIES are all as the start recorded under NAME left them, built from key MADE_FROM
+    (one it had not made still not there), and the result recorded with them."""
+    record = _read(folder).get(name)
+    if not isinstance(record, dict) or record.get("key") != made_from or "result" not in record:
+        return False, None
+    if record.get("stamps") != {c: file_stamp(os.path.join(folder, c)) for c in copies}:
+        return False, None
+    return True, record["result"]
+
+
+def note_all(folder: str, name: str, made_from: str, copies: Iterable[str], result: Any) -> None:
+    """FOLDER's COPIES as they are now recorded under NAME as built from key MADE_FROM, with RESULT."""
+    records = _read(folder)
+    records[name] = {"key": made_from, "result": _plain(result),
+                     "stamps": {c: file_stamp(os.path.join(folder, c)) for c in copies}}
+    _write(folder, records)

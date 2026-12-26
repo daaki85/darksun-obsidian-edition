@@ -2,6 +2,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -28,6 +29,15 @@ def native(path: str) -> None:
 
 
 class LaunchTests(unittest.TestCase):
+
+    def setUp(self):
+        # Fake games here: the Grey Isles' Act 1 layouts (areas/sl, built in every Shattered Lands
+        # start) would fail on them and leave "the new areas" in LEFT_OUT for later tests.
+        from pathlib import Path
+        from dsloader import areas
+        p = mock.patch.object(areas, "LAYOUTS", Path(__file__).resolve().parent / "no-layouts")
+        p.start()
+        self.addCleanup(p.stop)
     def test_settings_recovery_preserves_existing_numbered_backups(self):
         from pathlib import Path
         from unittest import mock
@@ -72,9 +82,10 @@ class LaunchTests(unittest.TestCase):
         import sys
         import types
         from unittest import mock
-        from dsloader import __main__ as cli, ravager
+        from dsloader import __main__ as cli, bothgames, ravager
         stand_in = types.ModuleType("dsloader.viewer")
-        stand_in.run = mock.Mock()
+        # (the window starts the game itself, once it is up)
+        stand_in.run = lambda *_a, game_dir=None, **_k: launch.launch(game_dir, "the Loader's window")
 
         for command in ("launch", "play"):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as folder:
@@ -88,6 +99,7 @@ class LaunchTests(unittest.TestCase):
                 with mock.patch.object(launch, "SETTINGS", settings), \
                         mock.patch.object(launch, "HERE", folder), \
                         mock.patch.object(ravager, "find_dir", return_value=folder), \
+                        mock.patch.object(bothgames, "missing", return_value=None), \
                         mock.patch.object(launch, "launch", side_effect=start), \
                         mock.patch.object(launch, "game_end_note", return_value=None), \
                         mock.patch.dict(sys.modules, {"dsloader.viewer": stand_in}):
@@ -96,6 +108,21 @@ class LaunchTests(unittest.TestCase):
                     self.assertEqual(result, 0)
                     self.assertEqual([(s["fullscreen"], s["window_scale"]) for s in started_with],
                                      [(False, 4)])
+
+    def test_recompiled_found_beside_the_mod_under_brackets(self):
+        """A folder's own brackets are its name, not a pattern (#1647)."""
+        for name in ("Dark Sun [GOG]", "Dark Sun"):
+            for place in (("darksun-recompiled-0.3.0",), ("darksun-recompiled-0.3.0", "windows"),
+                          ("obsidian-edition", "darksun-recompiled-0.3.0")):
+                with self.subTest(name=name, place=place), tempfile.TemporaryDirectory() as d:
+                    mod = os.path.join(d, name, "obsidian-edition")
+                    folder = os.path.join(d, name, *place)
+                    os.makedirs(mod)
+                    os.makedirs(folder)
+                    program = os.path.join(folder, launch.RECOMPILED_EXE)
+                    with open(program, "wb") as f:
+                        f.write(b"\x7fELF" + bytes(80))
+                    self.assertEqual(launch.found_recompiled_program(mod), program)
 
     def test_the_games_dos_program_is_not_it(self):
         """The game's own DSUN.EXE (DOS: an MZ header, no PE) beside the mod's folder, as when the
@@ -197,7 +224,7 @@ class LaunchTests(unittest.TestCase):
             program, sl, wotr = os.path.join(d, "dsun.exe"), os.path.join(d, "sl"), os.path.join(d, "wotr")
             saved = (launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir)
             try:
-                ravager.is_wotr_dir = lambda path: path == wotr
+                ravager.is_wotr_dir = lambda path, *_: path == wotr
                 launch.recompiled_has_sequel = lambda prog: True
                 launch.other_game_dir = lambda game: wotr if game == sl else sl
                 self.assertEqual(launch.build_both_env({}, program, sl), {launch.BUILD_BOTH_ENV: "1"})
@@ -219,6 +246,19 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir = saved
             self.assertEqual(launch.BUILD_OTHER_EXIT, 75)   # (darksun-recompiled's runtime/build.h)
+
+    def test_gogs_dosbox_that_cannot_run_here_is_told_plainly(self):
+        """GOG's DOSBox is a Windows program: on Linux its start raised "[Errno 13] Permission denied" as it was."""
+        with tempfile.TemporaryDirectory() as d:
+            exe = os.path.join(d, "DOSBox.exe")
+            with open(exe, "wb") as f:
+                f.write(b"MZ")
+            with self.assertRaises(launch.LaunchError) as told:
+                launch._start_gog_dosbox(exe, "a.conf", "b.conf", d)
+            self.assertIn("DOSBox", str(told.exception))
+            if os.name != "nt":
+                self.assertIn("DOSBox-X", str(told.exception))
+                self.assertIn("Windows program", str(told.exception))
 
     def test_a_program_named_for_this_start_beats_the_engine_chosen(self):
         """Dark Sun Recompiled's picker hands the mod to the Loader with --recompiled (so the Loader
@@ -360,6 +400,22 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.SETTINGS = saved
 
+    def test_the_sequels_folder_is_not_shattered_lands(self):
+        """Wake of the Ravager's folder, picked or remembered as Shattered Lands' (#1474)."""
+        from dsloader import ravager
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "SETTINGS", os.path.join(d, "s.json")), \
+                mock.patch.object(launch, "candidate_dirs", lambda: iter(())), \
+                mock.patch.dict(launch._SEARCHED, clear=True):
+            wake = make_game(d, cloud_saves=False)
+            self.assertTrue(launch.is_sl_dir(wake))
+            with open(os.path.join(wake, "DSUN.EXE"), "wb") as f:
+                f.truncate(ravager.WOTR_SIZE)
+            self.assertFalse(launch.is_sl_dir(wake))
+            self.assertIn("holds Wake of the Ravager", launch.why_not_sl(wake))
+            launch.save_settings({"game_dir": wake})
+            self.assertIsNone(launch.find_game_dir())
+            self.assertEqual(launch.find_game_dir(wake), wake)  # (the running game's own, as given)
+
     def test_drives_searched_once_and_only_when_needed(self):
         """The saved folder is tried before any drive; the drives' search (each drive only as far
         as needed: candidate_dirs is a generator) is made once a run, its answer kept."""
@@ -423,12 +479,13 @@ class LaunchTests(unittest.TestCase):
             raise gamepatch.PatchError("not in a test")
         gamepatch.write_patched = write_patched
         try:
-            from dsloader import dosboxx
+            from dsloader import dosboxx, idle
             x = {dosboxx.SETTING: dosboxx.DOSBOX_X}  # (the engine: SFX_VOLUME_DBX's patch in DOSBox-X alone)
 
             def skip(settings):
                 self.assertEqual(launch.prepare_patched_game(self.dsun_only(), dict(x, **settings)), "not in a test")
-                return skips[-1] - gamepatch.LANTERN_PATCHES  # no resource file in this fixture
+                # (no resource file in this fixture; the figures that move while they stand: the recompiled program's)
+                return skips[-1] - gamepatch.LANTERN_PATCHES - gamepatch.MENU_PATCHES - idle.PATCH_NAMES
             self.assertEqual(skip({}), frozenset())
             off = {key: skip({key: False}) for key in launch.CONTENT}
             # (GOG's DOSBox: the effects' starting volume left as the game's, every switch's patches in)
@@ -550,7 +607,7 @@ class LaunchTests(unittest.TestCase):
         the patched game leaves nothing of theirs out, and DSCLOG's rule bits (RULES, RULES_HI) all
         set; a switch the tab keeps is still the player's."""
         import json
-        from dsloader import dicelog, game, gamepatch
+        from dsloader import dicelog, game, gamepatch, idle
         old = {key: False for key in game.ALWAYS_ON | frozenset(game.ALWAYS_ON_OLD_NAMES)}
         old.update({"helm_ac": False, "steady_pace": False})
         with tempfile.TemporaryDirectory() as d:
@@ -602,8 +659,9 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(launch.prepare_patched_game(self.dsun_only(), old), "not in a test")
         finally:
             gamepatch.write_patched = saved
-        # (only the kept switch's, and the engine's: GOG's DOSBox here, the effects' volume the game's)
-        self.assertEqual(skips[-1] - gamepatch.LANTERN_PATCHES, frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX))
+        # (only the kept switch's, and the engine's: GOG's DOSBox here, the effects' volume and the figures the game's)
+        self.assertEqual(skips[-1] - gamepatch.LANTERN_PATCHES - gamepatch.MENU_PATCHES,
+                         frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX) | idle.PATCH_NAMES)
         self.assertIn("sensitivity=33", launch.display_lines(old))  # (the pointer's speed: mouse_start)
 
     def test_settings_saved_whole_and_never_over_an_unreadable_file(self):

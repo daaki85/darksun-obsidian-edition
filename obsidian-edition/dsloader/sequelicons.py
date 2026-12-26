@@ -27,7 +27,7 @@ import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons, ravshine, wotrart
-from .files import find_file
+from .files import find_file, opened, without
 
 Rows = List[List[Optional[int]]]
 PALETTE = ("PAL ", 1000)
@@ -52,14 +52,12 @@ MATERIALS = {
 }
 
 # ICONS' names (and the game's Great Axe +3) drawn from the sequel's: (its picture, the material,
-# the glow: None, or (colours, every other pixel))
+# the glow: None, or (colours, every other pixel)). Not the Great Swords +2 and +3 and the Trikals: drawn (itemart)
 HALF, ALL = True, False
 SEQUEL: Dict[str, Tuple[str, str, Optional[Tuple[Tuple[int, ...], bool]]]] = {
     "Great Sword": ("great sword", "obsidian", None),
     "Metal Great Sword": ("great sword", "metal", None),
     "Bone Great Sword": ("great sword", "bone", None),
-    "Great Sword +2": ("great sword", "metal", (icons.RAVAGER_SHINE["Great Sword +2"], HALF)),
-    "Great Sword +3": ("great sword", "metal", (icons.RAVAGER_SHINE["Great Sword +3"], ALL)),
     "Bone Great Sword +1": ("great sword", "bone", (icons.WATER, HALF)),
     "Lotulis": ("lotulis", "stone", None),
     "Metal Lotulis": ("lotulis", "metal", None),
@@ -71,8 +69,6 @@ SEQUEL: Dict[str, Tuple[str, str, Optional[Tuple[Tuple[int, ...], bool]]]] = {
     "Double Spear +1": ("double spear", "flint", (icons.RAVAGER_SHINE["Double Spear +1"], HALF)),
     "Double Spear +2": ("double spear", "flint", (icons.RAVAGER_SHINE["Double Spear +2"], ALL)),
     "Trikal": ("trikal", "flint", None),
-    "Trikal +1": ("trikal", "flint", (icons.RAVAGER_SHINE["Trikal +1"], HALF)),
-    "Trikal +2": ("trikal", "flint", (icons.RAVAGER_SHINE["Trikal +2"], ALL)),
     "Darts": ("darts", "flint", None),
     "Darts +1": ("darts", "flint", (icons.RAVAGER_SHINE["Darts +1"], ALL)),
     "Great Axe": ("great axe", "metal", None),
@@ -186,12 +182,13 @@ def read(wotr_resources: Optional[str]) -> Tuple[Dict[str, Rows], Sequence[Tuple
         return {}, []
     objex = find_file(os.path.dirname(wotr_resources), wotrart.OBJECTS_FILE)
     try:
-        with open(objex or "", "rb") as f:
+        with opened(objex or "") as f:
             theirs = gff.read_gff(f.read())
-        with open(wotr_resources, "rb") as f:
+        with opened(wotr_resources) as f:
             palette = art.palette_colours(gff.read_gff(f.read())[PALETTE])
         return {kind: decode(theirs[("BMP ", number)]) for kind, number in PICTURES.items()}, palette
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return {}, []
 
 
@@ -204,9 +201,10 @@ def chunks(wotr_resources: Optional[str], sl_chunks: gff.Chunks, added: gff.Chun
     if not theirs:
         return {}
     try:
-        with open(sl_gpldata, "rb") as f:
+        with opened(sl_gpldata) as f:
             stable = wotrart.stable_colours(f.read())
-    except (OSError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return {}
     if not stable:
         return {}

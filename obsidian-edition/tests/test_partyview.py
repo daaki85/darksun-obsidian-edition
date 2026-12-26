@@ -34,6 +34,17 @@ class CardTextTests(unittest.TestCase):
         self.assertEqual(partyview.kit_label("Arcanist"), "Kit")
         self.assertEqual(partyview.kit_label("Wild Fury; Wild Fighting"), "Kit")
 
+    def test_attacks_keep_a_plain_weapon_beside_a_bow(self):
+        """No specialization: a sword at the sheet's 3/2 kept beside a bow's 1 a round (#1167); equal
+        rates still the short line."""
+        sword = game.WeaponHit(3, 0, "Sword", 9, [])
+        bow = game.WeaponHit(4, 2, "Bow", 18, [], halves=2)
+        self.assertEqual(partyview.attacks_text("3/2", [sword, bow]),
+                         "Attacks: 3/2 a round with Sword, 1 with Bow")
+        self.assertEqual(partyview.attacks_text("1", [sword, bow]), "Attacks: 1 a round")
+        unarmed = game.WeaponHit(-1, -1, "unarmed", 20, [])
+        self.assertEqual(partyview.attacks_text("3/2", [unarmed]), "Attacks: 3/2 a round")
+
     def test_status_names(self):
         self.assertEqual(game.STATUS_NAMES[0], "New")
         self.assertEqual(game.STATUS_NAMES[1], "Okay")

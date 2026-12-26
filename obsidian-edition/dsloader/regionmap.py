@@ -142,7 +142,7 @@ def object_frame(files, n):
     return dx, dy, first_frame(files.get("BMP ", bmp))
 
 
-def render(files, walls=False, grid=False, tint_alpha=90):
+def render(files, walls=False, grid=False, tint_alpha=90, *, wake_shadows=False):
     """The region's picture (an RGB PIL image)."""
     rgn = files.region()
     num = next(k[1] for k in rgn if k[0] == 'GMAP')
@@ -166,10 +166,28 @@ def render(files, walls=False, grid=False, tint_alpha=90):
     for r in range(ROWS):
         for c in range(COLS):
             t = ground[r * COLS + c]
+            if t == 0:
+                continue
             if t not in tiles:
                 tiles[t] = first_frame(rgn[('TILE', t)]) if ('TILE', t) in rgn else None
             if tiles[t]:
                 put(tiles[t], c * SQ, r * SQ)
+
+    if wake_shadows and mkey[0] == "MAP ":
+        # Match DSCLOG2's floor pass before objects cover it. The game's own areas have a table. A map
+        # made in the editor, or with its walls changed there, gets a square of shade beside each blocked square.
+        from . import areashadows, wallshade
+        dark = areashadows.darker("wotr", bytes(pal))
+        if wallshade.own_walls(num, gmap):
+            wallshade.draw(canvas, num, dark)
+        else:
+            shade = Image.new("1", (W, H))
+            stamps = {}
+            for i, mask in areashadows.walls(gmap, wake=True).items():
+                if mask not in stamps:
+                    stamps[mask] = Image.frombytes("1", (SQ, SQ), mask.to_bytes(32, "little"), "raw", "1;R")
+                shade.paste(stamps[mask], (i % COLS * SQ, i // COLS * SQ))
+            canvas.paste(canvas.point(dark), mask=shade)
 
     # The objects (ETAB, 8 bytes each: x, y, a height, bit 80h of byte 5 mirrored, the OJFF number)
     # and the walls (GMAP's low five bits, WALL region x 100 + n - 1), row by row as DSUN.EXE draws them.

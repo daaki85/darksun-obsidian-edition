@@ -96,7 +96,8 @@ class GameTests(unittest.TestCase):
         gpl = gff.read_gff(open(os.path.join(SL, "GPLDATA.GFF"), "rb").read())
         table = ravager.mod_types_table(ravager.materialled_table(copy[ravager.TYPES_CHUNK]))
         pairs, _ = ravtransfer.loader_pairs(ravtransfer.Sequel(counterparts, copy), sl,
-                                            itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK]), table)
+                                            itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK]), table,
+                                            ravtransfer.PICTURE_DROPS)  # (as ravglow has them)
         checked = 0
         for w, want in ravglow.sl_runs(sl, pairs).items():
             if ("OJFF", w) not in copy:

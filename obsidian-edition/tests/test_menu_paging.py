@@ -1,6 +1,8 @@
-"""The talk menu's paging fixes (gamepatch's menu_page, ravager's menu_page_up and menu_page_down),
-run in an emulated CPU (needs unicorn, else skipped): a new menu pages from its first line, not from
-where the last menu's paging left off (a kept bug of the original that Shattered Lands Enhanced lists)."""
+"""The talk menu's fixes, run in an emulated CPU (needs unicorn, else skipped): the paging (gamepatch's
+menu_page, ravager's menu_page_up and menu_page_down), a new menu paged from its first line, not from
+where the last menu's paging left off (a kept bug of the original that Shattered Lands Enhanced lists);
+and the lines' places (menu_places, both games), a line past the 12th not written over the running
+scripts' return places."""
 
 import os
 import struct
@@ -69,6 +71,33 @@ class MenuPagingTests(unittest.TestCase):
                 for name in ("menu_page_down", "menu_page_up"):
                     self.assertEqual(self._sequel(name, top, count, 77), self._sequel_original(name, top, count),
                                      (name, top, count))
+
+    @staticmethod
+    def _store_place(code, line, place):
+        """The scripts' data segment from 27Dh to 2F9h after line LINE's PLACE is stored by CODE, and the stack left."""
+        segment = 0x20000 >> 4
+        code = code[:8] + struct.pack("<H", segment) + code[10:]  # (as DOS relocates it)
+        uc = Uc(UC_ARCH_X86, UC_MODE_16)
+        uc.mem_map(0, 0x40000)
+        uc.mem_write(CODE, code)
+        uc.reg_write(r.UC_X86_REG_SS, 0x3000)
+        uc.reg_write(r.UC_X86_REG_SP, 0x100)
+        uc.reg_write(r.UC_X86_REG_BP, 0x200)
+        uc.mem_write(0x30000 + 0x1FF, bytes((line,)))
+        uc.reg_write(r.UC_X86_REG_AX, place)
+        uc.emu_start(CODE, CODE + len(code), timeout=1000000, count=200)
+        assert uc.reg_read(r.UC_X86_REG_IP) == CODE + len(code)
+        return bytes(uc.mem_read(DATA + 0x27D, 0x2F9 - 0x27D)), uc.reg_read(r.UC_X86_REG_SP)
+
+    def test_a_line_past_the_12th_leaves_the_scripts_places(self):
+        for patches in (gamepatch.PATCHES, ravager.PATCHES):
+            p = {x.name: x for x in patches}["menu_places"]
+            for line in range(25):  # (the menu command stops at 25 lines)
+                game, stack = self._store_place(p.original, line, 0x1234)
+                ours, our_stack = self._store_place(p.replacement, line, 0x1234)
+                self.assertEqual((stack, our_stack), (0x100, 0x100))
+                self.assertEqual(ours, game if line < 12 else bytes(len(ours)), line)
+                self.assertEqual(any(game[24:]), line >= 12, line)  # (the game's own fault: the places from 295h)
 
 
 if __name__ == "__main__":

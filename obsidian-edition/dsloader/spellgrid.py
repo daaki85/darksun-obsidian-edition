@@ -6,10 +6,10 @@ fills them in that order, and the order isn't the columns': the first 15 are the
 columns, row by row (x 47 to 123), the next three the right-hand column (142), the last three the
 left-hand one (28). Up to 15 spells the grid is centred; past that the right-hand column fills while
 the left-hand one stays empty, and the grid sits right of centre. The game's own 4th level has 16
-wizard spells; with the new spells (game.NEW_SPELLS) the 1st has 18 (the user's report, 2026-11-16).
+wizard spells; with the new spells (game.NEW_SPELLS) the 1st has 17 (its own 12 and five more).
 
 Here the first 18 places are six columns 19 apart, filled row by row, centred where the game's
-seven columns were (x 38 to 133, the middle at 94 as before); no level offers more than 18, and
+seven columns were (x 38 to 133, the middle at 94 as before): room for 18, one more than any level offers, and
 the last three places stay where the game has them.
 """
 

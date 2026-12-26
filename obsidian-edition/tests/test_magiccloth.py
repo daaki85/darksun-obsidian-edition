@@ -24,11 +24,11 @@ class MagicClothTests(unittest.TestCase):
         for obj, role in ((300, "Mage"), (301, "Thief"), (304, "Cleric/Fighter"), (307, "Fighter")):
             model = obj if obj in classoutfits.HALF_ELF_SOURCES else self.pictures.model(obj)
             for combat in (False, True):
-                sx, sy = sprites.room(combat)
                 ordinary = self.picture(obj, combat, "boots", game.SPEED_BOOTS_TYPE, role=role)
                 enchanted = self.picture(obj, combat, "boots", game.SPEED_BOOTS_TYPE, sg.FIRE_GLOW, role)
                 for i, cloth in enumerate(classoutfits.frames(role, combat, model)):
                     plain, worn = (art.decode_frame(p, i)[2] for p in (ordinary, enchanted))
+                    sx, sy = self.pictures.margins(obj, combat, i)
                     sparks = {(x-sx, y-sy) for y, row in enumerate(worn)
                               for x, shade in enumerate(row) if shade != plain[y][x]}
                     visible = set()
@@ -43,12 +43,12 @@ class MagicClothTests(unittest.TestCase):
     def test_male_psionicist_dons_a_full_cape_without_dyeing_the_teal_wrap(self):
         teal = {40, 69, 70, 71, 72, 73}
         for combat in (False, True):
-            sx, sy = sprites.room(combat)
             empty = self.picture(300, combat, None, 0, role="Psionicist")
             magic = self.picture(300, combat, "cloak", game.ELVEN_CLOAK_TYPE, sg.GREEN_GLOW, "Psionicist")
             for f, frame in enumerate(classoutfits.frames("Psionicist", combat)):
                 pose = f + 15 * combat
                 body, worn = (art.decode_frame(p, f)[2] for p in (empty, magic))
+                sx, sy = self.pictures.margins(300, combat, f)
                 cape = {(x+sx, y+sy) for x, y, color in frame.equipped_cape}
                 touched = {(x, y) for y, row in enumerate(worn) for x, shade in enumerate(row)
                            if shade != body[y][x]}
@@ -71,13 +71,14 @@ class MagicClothTests(unittest.TestCase):
         for obj, role in ((300, "Druid"), (301, "Psionicist"), (306, "Fighter"), (307, "Fighter")):
             model = obj if obj in classoutfits.HALF_ELF_SOURCES else self.pictures.model(obj)
             for combat in (False, True):
-                sx, sy = sprites.room(combat)
                 empty = self.picture(obj, combat, None, 0, role=role)
                 cloak = self.picture(obj, combat, "cloak", game.ELVEN_CLOAK_TYPE, sg.GREEN_GLOW, role)
                 for f, frame in enumerate(classoutfits.frames(role, combat, model)):
                     pose = f + 15 * combat
                     base, worn = (art.decode_frame(p, f)[2] for p in (empty, cloak))
-                    cells = {(x, y) for x, y, _ in frame.equipped_cape}
+                    sx, sy = self.pictures.margins(obj, combat, f)
+                    # (the Druid's own long cape takes the dye)
+                    cells = {(x, y) for x, y, _ in (frame.cloak if role == "Druid" else frame.equipped_cape)}
                     self.assertTrue(cells, (obj, pose))
                     protected = {point for slot in (classoutfits.FOREARM, classoutfits.BOW,
                                  classoutfits.LEFT_FOOT, classoutfits.RIGHT_FOOT)
@@ -109,7 +110,7 @@ class MagicClothTests(unittest.TestCase):
     def test_rear_thief_cloak_keeps_colored_folds_and_sparse_surface_shine(self):
         obj, role, i = 301, "Thief", 8
         cloth = classoutfits.frames(role, False, self.pictures.model(obj))[i]
-        sx, sy = sprites.room(False)
+        sx, sy = self.pictures.margins(obj, False, i)
         bare, ordinary, magic = (art.decode_frame(p, i)[2] for p in (
             self.picture(obj, False, None, 0, role=role),
             self.picture(obj, False, "cloak", game.ELVEN_CLOAK_TYPE, role=role),
@@ -127,19 +128,19 @@ class MagicClothTests(unittest.TestCase):
         self.assertLess(len(sparks), len(mantle) // 5)
 
     def test_stock_cloak_catches_the_shoulders_and_stays_behind_the_bow(self):
-        sx, sy = sprites.room(False)
         for obj in (308, 309, 310, 311, 312):
             base = self.picture(obj, False, None, 0)
             magic = self.picture(obj, False, "cloak", game.ELVEN_CLOAK_TYPE, sg.GREEN_GLOW)
             for i in (3, 4, 5, 6):
                 original, worn = (art.decode_frame(p, i)[2] for p in (base, magic))
+                sx, sy = self.pictures.margins(obj, False, i)
                 sparks = {(x-sx, y-sy) for y, row in enumerate(worn) for x, shade in enumerate(row)
                           if shade in sg.GLOWS[sg.GREEN_GLOW] and shade != original[y][x]}
                 self.assertTrue(sparks, (obj, i))
         for obj, bow_pixels in ((305, ((5, 7), (7, 5), (6, 6))),
                                 (310, ((2, 8), (3, 9))),
                                 (311, ((4, 9), (5, 5)))):
-            sx, sy = sprites.room(True)
+            sx, sy = self.pictures.margins(obj, True, 10)
             plain, magic = (art.decode_frame(p, 10)[2] for p in (
                 self.picture(obj, True, None, 0),
                 self.picture(obj, True, "cloak", game.ELVEN_CLOAK_TYPE, sg.GREEN_GLOW)))

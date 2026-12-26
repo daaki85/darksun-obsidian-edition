@@ -1,0 +1,91 @@
+# Shattered Lands
+
+## sl-hammer
+Ester's turn
+    Ester casts in the sun: a fire priest's spell 1 level higher
+    Spiritual Hammer lasts 17 rounds (caster level 14: 1 for each caster level = 14 + 3 from the dice; dice 3d1)
+Spirit. Hammer on Ester
+--
+    Templar 23 = 20 + 3 (0-9 roll)
+Chosen with Tab: Templar (41 HP), Metal Spiritual Hammer +1 needs 10+ (55%); Wooden Bow needs 9+ (60%) - Enter attacks it
+Ester attacks Templar with Spiritual Hammer +1 (1d4+2): d20 = 3, needs 8+ (65%), hits AC 9, target AC 4 -> miss
+    THAC0 19 base, +7 in bonuses = 12
+Chosen with Tab: Templar (30 HP), needs 10+ (55%) - Enter attacks it
+Ester attacks Templar with Spiritual Hammer +1 (1d4+2): d20 = 7, needs 8+ (65%), hits AC 5, target AC 4 -> miss
+Chosen with Tab: Templar (5 HP), needs 10+ (55%) - Enter attacks it
+Ester attacks Templar with Spiritual Hammer +1 (1d4+2): d20 = 11, needs 8+ (65%), hits AC 1, target AC 4 -> HIT
+  Ester hits Templar for 14: 1d4 = [1] +2 weapon +1 Battle Dancer +2 Spiritual Hammer (level 13) +8 STR 20
+  Templar now 0/41 HP (-5)
+
+## sl-flame
+    Flame Blade lasts 11 rounds (caster level 14: 1 for each 2 caster levels = 7 + 4 from the dice; dice 4d1)
+Flame Blade on Ester
+Guard's turn
+Seneca hides in shadows: d100 = 96, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+Chosen with Tab: Guard (23 HP), Metal Flame Blade needs 4+ (85%), from behind 2+ (95%); Wooden Bow needs 3+ (90%) - Enter attacks it
+Ester attacks Guard with Flame Blade (1d4+4): d20 = 7, needs 4+ (85%), hits AC 7, target AC 10 -> HIT
+    THAC0 19, +3 STR, +1 specialized, +1 Battle Dancer = 14
+  Ester hits Guard for 19: 1d4 = [4] +4 weapon +2 specialized +1 Battle Dancer +8 STR 20
+Ester attacks Guard with Flame Blade (1d4+4): d20 = 17, needs 4+ (85%), hits AC -3, target AC 10 -> HIT
+    THAC0 18, +2 DEX = 16
+Chosen with Tab: Templar (41 HP), Metal Flame Blade needs 10+ (55%); Wooden Bow needs 9+ (60%) - Enter attacks it
+Ester attacks Templar with Flame Blade (1d4+4): d20 = 9, needs 10+ (55%), hits AC 5, target AC 4 -> miss
+Ester attacks Templar with Flame Blade (1d4+4): d20 = 18, needs 10+ (55%), hits AC -4, target AC 4 -> HIT
+  Ester hits Templar for 19: 1d4 = [2] +4 weapon +2 specialized +1 Battle Dancer +2 Flame Blade on undead +8 STR 20
+Ester attacks Templar with Bone Long Sword (1d8): d20 = 11, needs 10+ (55%), hits AC 3, target AC 4 -> HIT
+
+## sl-entangle
+    Entangle lasts 10 rounds (caster level 14: 10 from the dice; dice 10d1)
+Ester's saving throw vs Entangle (spell): d20 = 20 (natural 20) -> saved
+
+## sl-insects (the swarm on the caster's side)
+Round 13: Arena Guard 30, Seneca 28, Arena Guard 28, Arena Guard 25, Ester 25, Insect Swarm 24, Arena Guard 22
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Seneca 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 148 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 59 (0-199 roll)
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 126 (0-199 roll)
+    Ester 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 5 (0-199 roll)
+    Insect Swarm 24 = 20 + 4 (0-9 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Jenna's turn
+Jenna hides in shadows: d100 = 41, needs 88 or less (88, a Stalker: not halved indoors) -> hidden
+  Jenna moves silently: d100 = 35, needs 95 or less -> unheard: their next attack this turn is from behind
+Arena Guard's turn
+Arena Guard attacks Insect Swarm with Obsidian Long Sword (1d8): d20 = 9, needs 9+ (60%), hits AC 10, target AC 10 -> HIT
+    THAC0 18, +1 STR, -2 obsidian = 19
+  Arena Guard hits Insect Swarm for 5: 1d12 = [5] -1 obsidian (1d12 for 1d8: a large target) +1 STR 17
+  Insect Swarm now 45/50 HP (-5)
+
+## sl-psy (resisted: the save case not seen)
+Jenna can't cast Psychic Crush there: no creature there
+Jenna uses Psychic Crush: power check d20 = 3, needs 16 or less -> it works
+    power score 16 = 20 WIS - 4 Psychic Crush
+    Jenna spends 7 PSP (200 -> 193)
+Psychic Crush damage: 1d8 = [4] = 4
+  Arena Guard's psionic defence: d9 = 4 and 6, both need over 3 (the attacker's power check d20) -> resisted
+Arena Guard's turn
+
+# Wake of the Ravager (Thy'rokh a fire cleric of 20th level; the Draxans Paralyzed, then made undead)
+Paralyzed on Draxan: loses its turns, can't move, fails every saving throw
+    Thy'rokh casts in the sun: a fire priest's spell 1 level higher
+    Spiritual Hammer lasts 24 rounds (caster level 21: 1 for each caster level = 21 + 3 from the dice; dice 3d1)
+Message: Failed, missile weapon in hand
+Terrannus's turn
+--
+Thy'rokh's turn
+    Thy'rokh casts in the sun: a fire priest's spell 1 level higher
+    Spiritual Hammer lasts 24 rounds (caster level 21: 1 for each caster level = 21 + 3 from the dice; dice 3d1)
+Spirit Hammer on Thy'rokh
+Gerakis's turn
+--
+Thy'rokh attacks Draxan with Wooden Spirit hammer (1d4+1): d20 = 11, needs 8+ (65%), hits AC -1, target AC 2 -> HIT
+    THAC0 15 base, +5 in bonuses = 10
+    Paralyzed: hit automatically, for normal damage (AD&D's held target)
+  Thy'rokh hits Draxan for 11: 1d4 = [1] +1 weapon +2 Spiritual Hammer (level 20) +7 STR 19
+Thy'rokh attacks Draxan with Bone Gythka +1 (2d4+1): d20 = 8, needs 13+ (40%), hits AC 7, target AC 2 -> HIT
+--
+Thy'rokh attacks Draxan with Spirit hammer (1d4+4): d20 = 3, needs 9+ (60%), hits AC 9, target AC 3 -> HIT
+    THAC0 15, +3 STR = 12
+    Paralyzed: hit automatically, for normal damage (AD&D's held target)
+  Thy'rokh hits Draxan for 15: 1d4 = [2] +4 weapon +2 Flame Blade on undead +7 STR 19
+  Draxan now 19/70 HP (-15)

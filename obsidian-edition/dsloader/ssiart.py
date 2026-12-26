@@ -16,8 +16,9 @@ CAMPFIRE = 8103
 
 
 def key(ref):
-    if isinstance(ref, dict) and ref.get("art") in PICTURES:
-        return ref["art"]
+    name = ref.get("art") if isinstance(ref, dict) else None
+    if isinstance(name, str) and name in PICTURES:
+        return name
 
 
 def label(name):
@@ -69,7 +70,7 @@ def build(imports, ref):
     stock = imports.stock
     local = game == stock.game
     source = stock if local else stock.other
-    obj = imports.allocate(creature=frame is None)
+    obj = imports.allocate(f"art {name}", creature=frame is None)
     img = source.objects["BMP ", bmp]
     if frame is None:
         # Private picture so completing the movement never changes SSI's scripts.

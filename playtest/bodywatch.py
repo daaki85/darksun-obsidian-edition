@@ -1,4 +1,4 @@
-# bodywatch.py: polls the map's things for bodies (objects 1101 and the thri-kreen's 2666) every 0.3 s and appends
+# bodywatch.py: polls the map's things for bodies (objects 1101, the thri-kreen's 2666, a golem's rubble 4231, a braxat's 5796) every 0.3 s and appends
 # each change to $WORK/bodywatch.log with the dice log's line count and whether a fight is on, and the changed
 # records' 32 bytes (run it in the background; it reads the DOSBox it started on, so restart it after a restart).
 import os, struct, time; HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,7 +14,7 @@ while True:
     for t in range(520):
         rec = raw[t*32:t*32+32]
         obj = struct.unpack_from('<h', rec, 0x1A)[0]
-        if abs(obj) in (1101, 2666):
+        if abs(obj) in (1101, 2666, 4231, 5796):
             cur[t] = (obj, rec.hex())
     if cur != prev:
         n = sum(1 for _ in open(os.path.join(WORK, 'dice.txt'), errors='replace'))

@@ -77,3 +77,27 @@ class OpportunityTests(unittest.TestCase):
             if not refused:
                 self.assertEqual(cpu.reg_read(reg.UC_X86_REG_CX), blows_left)
             self.assertEqual(cpu.reg_read(reg.UC_X86_REG_AX), 0x0503)
+
+    def test_ravager_held_strikes_no_one(self):
+        # AOO_BARRED, the sequel's one test behind both (AOO_TEST, AOO_MAY): ZF for a striker Paralyzed (69),
+        # Petrified (70) or Afraid (35); not for one merely Blessed (9), nor for another's stone.
+        exe, symbols = build(str(Path(DOS) / "dsclog2.asm"))
+        image, ds, striker = 0x10000, 0x47E0, 5
+        count, effects = ds * 16 + 0x2100, 0x3E71 * 16 + 0x24D  # (EFFECTS_COUNT; EFFECTS_BASE, 10 bytes each)
+        segment = image // 16 + symbols["TAIL_PARAS"]
+        for owner, effect, barred in ((striker, 69, True), (striker, 70, True), (striker, 35, True),
+                                      (striker, 9, False), (striker + 1, 70, False)):
+            cpu = Uc(UC_ARCH_X86, UC_MODE_16)
+            cpu.mem_map(0, 0x100000)
+            cpu.mem_write(image, exe[16 * struct.unpack_from("<H", exe, 8)[0]:])
+            cpu.mem_write(count, struct.pack("<H", 1))
+            cpu.mem_write(effects, struct.pack("<HHHB3x", owner, 0, 0, effect))
+            cpu.mem_write(0x90700, struct.pack("<H", 0xFFF0))
+            for register, value in ((reg.UC_X86_REG_CS, segment), (reg.UC_X86_REG_DS, ds),
+                                    (reg.UC_X86_REG_SS, 0x9000), (reg.UC_X86_REG_SP, 0x700),
+                                    (reg.UC_X86_REG_AX, 0x1234), (reg.UC_X86_REG_CX, 0x5678),
+                                    (reg.UC_X86_REG_DI, striker)):
+                cpu.reg_write(register, value)
+            cpu.emu_start(image + symbols["aoo_barred"], segment * 16 + 0xFFF0, count=1000)
+            self.assertEqual(bool(cpu.reg_read(reg.UC_X86_REG_EFLAGS) & 0x40), barred, (owner, effect))
+            self.assertEqual((cpu.reg_read(reg.UC_X86_REG_AX), cpu.reg_read(reg.UC_X86_REG_CX)), (0x1234, 0x5678))

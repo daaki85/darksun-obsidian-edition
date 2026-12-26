@@ -10,6 +10,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 ## Contents
 
 - [Weapon specialization](#weapon-specialization)
+  - [Weapon specialization in Wake of the Ravager](#weapon-specialization-in-wake-of-the-ravager)
 - [Kits](#kits)
 - [Preservers' first spells](#preservers-first-spells)
 - [Psionic powers at creation](#psionic-powers-at-creation)
@@ -24,6 +25,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 - [Thief skills from AD&D's table](#thief-skills-from-adds-table)
   - [A lock or a pocket failed: another try a level later](#a-lock-or-a-pocket-failed-another-try-a-level-later)
 - [Hiding in shadows to backstab](#hiding-in-shadows-to-backstab)
+  - [Day and night rules](#day-and-night-rules)
   - [A backstab multiplies the weapon's dice only](#a-backstab-multiplies-the-weapons-dice-only)
 - [Picking pockets](#picking-pockets)
 - [Item weights in Wake of the Ravager](#item-weights-in-wake-of-the-ravager)
@@ -48,7 +50,7 @@ set of the others (`REST_OFFSETS` for its size plus the combinatorial number sys
 Mage's), the others read back in order (`SPEC_UNPACK`), at most 124,572 in 17 bits; bits 17-21 the
 starting roll (Table 7's dice less their count, 0 to 20; 31, `ROLL_UNKNOWN`,
 none kept: `game.sheet_roll`), and +17h is the character's age (`SHEET_AGE`,
-years past its race's base starting age, plus 1: see Ages above). A sheet keeps
+years past its race's base starting age, plus 1: [ages](DEVELOPMENT-RULES.md#ages-and-magical-aging)). A sheet keeps
 its layout until something writes to it, and everything reads all three: DSCLOG
 through `SPEC_GET` (v2 through `SPEC_UNPACK` into `spec_digits`), `SPEC_FIND`,
 `SPEC_ANY` (and writes through `SPEC_SET`, which makes an older sheet v2 first,
@@ -124,7 +126,9 @@ weaponpages'), and when it changes draws **SPECIALIZE IN** (or **EXPERT IN**:
 `PK_WORD` puts the type in the sheet's first empty slot for a moment and asks
 `SPEC_OF_SHEET`, as `weaponchoice.pick_word`) and the type's name with the
 routine the powers' handler names a power with (85CC9h, which rubs out the
-lines it drew before), or the title again off the slots. A missile weapon's
+lines it drew before by drawing them again from the addresses it was given: so it
+gets a kind's name where it stands in the tail, `EF_KIND_AT`, never a buffer the
+next name goes into), or the title again off the slots. A missile weapon's
 attacks a round are its item type's (+0Bh, in halves: a bow and darts 4, the rest 2),
 not the character's (sheet +2Ah) as in melee; `INT D1h` raises them to a
 specialist's (`MISSILE_RATE`, by the fighter, gladiator or ranger level, by kind:
@@ -152,7 +156,7 @@ them with DSCLOG's `SPEC_GET` and `SPEC_ANY` (all three layouts). The four more
 the sequel's higher levels bring ([past 13th level](WEAPON-SPECS.md#past-13th-level))
 go in the sheet's last three bytes, +45h..+47h, five bits each (the kind + 1:
 `SPEC_MORE`, DSCLOG2's `SPEC_GET_MORE`, `game.spec_more`). The sequel's
-weapon attack routine (5CE80h) is SL's 58780h with its locals two bytes lower
+weapon attack routine (5CE80h) is SL's 5883Ah with its locals two bytes lower
 (the attacks a round `[BP-0Ah]`, the dice `[BP-10h]`, the sides `[BP-12h]`, the
 bonus `[BP-14h]`; `[BP+0Ah]` the THAC0, `[BP+10h]` the sheet, `[BP+14h]` the
 type, `[BP+16h]` above 1 a missile, as SL's). `SPEC_ATTACKS`, called from
@@ -181,7 +185,8 @@ kinds (148-152) go across as the sequel's own (`ravager.sequel_weapon_type`;
 their places 135-139 kept unused), SL's darts (153, wood: the sequel's are
 stone or of no material) as the mod's own (140), their metal, obsidian and bone ones (154-158)
 as the mod's own (141-145), their material kept; after them SL's bone long sword
-(146, `ravager.SL_EXTRA_TYPES`), and `KIND_TYPES` is 147. With them: `MISSILE_RATE` has
+(146, `ravager.SL_EXTRA_TYPES`), SL's Chameleon Gloves (147), the Chitinward's three (148-150), the
+torch (151), the lantern (152), Grey's Scale's arm piece (153) and Moonlight (154), so `KIND_TYPES` is 155. With them: `MISSILE_RATE` has
 DSCLOG's `MISSILE_RAV` (the javelin's and darts' rates of fire), `LARGE_DICE`
 SL's 22 rows (the sequel's own weapons go by `RAV_LARGE` first, the Darts 38's
 1d2 kept there), the Effects screen's `EF_KINDS` the six names, `PSI_KINDS`
@@ -233,7 +238,8 @@ that changes a human's class, for a preserver (86DB5h), takes away its wizard sp
 Grease (8) and Magic Missile (7) known: `PROBE_DUAL_SPELLS` (`INT 9Ch`, new: those two `push /
 push si / call 500:43h / add sp,4`, 22 bytes from 86DE4h) calls CHOOSE A SPELL (620:5Ch, 85560h:
 the level up's) twice in their place, through its stub (`PICK_STUB`: DS less 4Ch, as `WP_STUB`),
-with the spell levels on offer up to 1st (`PICK_CAP`, which `PROBE_PICK_LEVEL` heeds). The dual
+with the spell levels on offer up to 1st (`PICK_CAP`, which `PROBE_PICK_LEVEL` heeds). The patch jumps past the
+game's two calls and leaves their bytes: the overlay manager fixes up a word in each. The dual
 routine is in CHOOSE A SPELL's own overlay (85560h to 87250h), so the call can't unload the code
 it returns to. The same call from another overlay needs its way back where the overlay manager can
 patch it: see the next one (at creation).
@@ -407,8 +413,9 @@ never run out. A thief's d6 to 10th is `PROBE_HD_ROLL` and `PROBE_HD_CON` (113, 
 RULE_HI_TABLES, SL's own `SAVE_BASE` the same, `dos/save_bands.inc`, a psionicist by Dark Sun's
 table): the save routine (954D2h) is SL's (877EBh), save = the 1st level's less
 min((level - 1) x rate / 100, the table's third byte), that byte AD&D's last save, not the most a save
-improves; at its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's improvement,
-so the game's `sub` leaves the Handbook's less a dwarf's or halfling's CON bonus.
+improves. At its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's whole `[BP-2]`,
+so the game's `sub` leaves the Handbook's save (a dwarf's or halfling's bonus counts at the roll, `RACE_SAVE`:
+[CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)).
 
 XP stops at the share too (the user's, 2026-11-25: XP banked past the top
 level would carry over to Wake of the Ravager). That is the Loader's, so it
@@ -510,6 +517,12 @@ gear alone. The handshake, DSCLOG's header fields with the Loader's names:
   copy with or without the Loader.
 
 Verified: [log](../playtest/logs/2026-11-15-kit-rebalance-checks.md) (part 7), [log](../playtest/logs/2026-11-16-roster-gear.md).
+
+**A member dropped** (VIEW CHARACTER's DROP, both games) keeps its creature record in its slot, name and all, and only
+loses its figure on the map. After the next area change the record's item lists are numbers of other people's items.
+So the item lists, the item watch, loot, picked pockets, dances, wild fights and spell arrows ask `GameData.in_party`:
+a slot with a name but no figure is empty, unless nobody of the party has one (between areas).
+One dead or knocked out keeps the figure. `savefile.in_party` is the same for a save (**Show Save**, the transfer to Wake of the Ravager). Tests: `tests/test_dropped_member.py`.
 
 ## Fuller starting gear
 
@@ -634,7 +647,7 @@ at the third read the price and pass it through `CHA_PRICE`: the leader is
 the party member at `DS:4979h` (whose turn it is; outside a fight, the
 leader), its CHA its creature record's `+27h`; the price times (100 − 5 for
 each point of CHA past 17, at most 40 at CHA 25) / 100, never below 1, and
-9999 kept. On a festival day of the Merchants' Calendar 10 more off (`prices.FESTIVAL_STEPS` steps), 40 the most:
+9999 kept. A price is unsigned (Draj's Smoking Mirror is 63,600). On a festival day of the Merchants' Calendar 10 more off (`prices.FESTIVAL_STEPS` steps), 40 the most:
 the Loader sets bit 7 of the header's `FIRE_SUNS` (`FESTIVAL_DAY`, the dice log's `_festival_shops`), DSCLOG2's
 header word `FESTIVAL_DAY` (+2140) in the sequel ([festivals](FEATURES.md#festivals)).
 
@@ -756,12 +769,10 @@ the thing, the member and its thief level; undone by loading an earlier save, as
 each pass writes the table: the locks each member failed at the thief level it has now
 (`locks.barred`). A level gained, the pair is gone. The dice log names a barred try ("failed this lock
 at this thief level"). Verified: [log](../playtest/logs/2026-11-11-lock-retry.md); tests:
-tests/test_locks.py. **Pockets:** a thief caught (the pick and the move silently both
-failed) is remembered as `pickpocket.caught_key` (the person's key, the thief and its thief level),
+tests/test_locks.py. **Pockets:** a thief caught (a failed pick) is remembered as `pickpocket.caught_key` (the person's key, the thief and its thief level),
 and that thief is refused until its thief level is higher (the game's message in the story: "Kurzak
 remembers Daaki, and keeps a close hand on their purse.", which doesn't name the level; the reason
-in the dice log alone). One who fumbled but slipped away unnoticed may try again at once. Tests: tests/test_pickpocket.py's `test_caught_with_thieves_as_in_add`,
-`test_slips_away_with_thieves_as_in_add`.
+in the dice log alone). Tests: tests/test_pickpocket.py's `test_caught`.
 
 ## Hiding in shadows to backstab
 
@@ -870,6 +881,11 @@ member under the sky or on such a map. The low four bits stay each member's open
   gives `STARLIGHT`. The click then does nothing, as at a foe behind a wall, and the computer chooses as
   it does then (a party member under Computer Control walked up and struck). The pointer's chance over
   the foe (the mod's) still shows (Daaki's "starlight only, any distance", 2026-12-09).
+- Magical darkness (the Lantern of Continual Darkness; Daaki's, 2026-12-22, from *Combat & Tactics*' total darkness, its
+  to-hit, shots and backstabs): `SHARED_in_the_dark` reads the thing's `IN_DARK` bit (40h), day and night;
+  `SHARED_dark_hit` makes the attacker's THAC0 4 worse in it and 4 better at a target in it, `SHARED_dark_rear` drops the
+  backstab and its 2 to hit when either is in it, and `UNSEEN` stops a shot with either in it. The Loader's
+  chance to hit counts the same (`hitchance.predict`'s `dark`, and `night` for the night's part above).
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log reports the extra hit die.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
@@ -886,6 +902,93 @@ The dice log names the night's part in the THAC0 breakdown (`daynight.night_to_h
 line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers' in `test_dsclog.py`
 (`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_ravpoison.py` (`test_night_hit`,
 `test_night_hd`), `test_ravkitcast.py` (`test_fire_sun`).
+
+**Hunters after dark** (SL, `nighthunters.py`; Daaki's pick, 2026-12-22). Every wilderness map's master script
+puts a chance in number 77 and calls GPL 98 as the party arrives. The Loader's copy of GPL 98 jumps from two of
+its tests to code added at its end, which reads the clock itself (variable 89h 41: seconds, 0 at 08:00 of day 1), so
+no saved number is used:
+
+- At 1h, the roll of 0-99 under number 77: from 18:00 to 06:00 the number is doubled first. The script clears it
+  after the roll. (The original boxed set's flip-book adventure doubles its wandering monsters for travel by night: 1-2 to
+  1-4 on a d10.)
+- At 359h, the draw for the rarest creature (under 50 of 0-999, number 62), only where that is the Rampager
+  (object 171: the lists of regions 2, 4, 5, 7 and 8): by day such a draw becomes 50 + 0-616, another
+  creature's; at night another draw becomes the Rampager's 105 times in 1,000, 15% in all (about 17% on
+  the first draw after the last battle, which the game rolls 0-666). *Terrors of the Desert*: "A so-ut only attacks at night."
+
+With Day and night off when the game starts, GPL 98 is the game's. Wake of the Ravager has no shared script of
+this kind. Tests: `tests/test_nighthunters.py`, which runs both tests for every hour.
+
+**Arant's camp by night** (SL, `arantnight.py`; Daaki's pick, 2026-12-22). The game keeps Arant's twelve guards
+(object 82) at their posts at every hour. The Loader's copy of area 4's master script begins with a part of ours, run
+as the party arrives:
+
+- From 18:00 to 06:00 it takes them off the map (5Eh to area 255, which takes everyone of the number) and makes two
+  again (25h) at (90, 29) and (73, 39), by the gladiators. Both posts have a torch in `npclights.py`. By day it makes
+  all twelve again at the game's squares. They stay object 82, so the talk, Arant's "Guards!" (22h 18 and 08h) and the
+  gladiators' rising need no change.
+- The guard at (74, 68) has the Double Spear +2 by an object of his own (`worldgear.ARANT_SPEARMAN`), so he is taken
+  off and made by that number too. `worldgear.mend_kin` gives him 82 back.
+- That they are away is bit 4096 of the camp's quest number, 51. The game's scripts test that number by its bits only
+  and never touch this one, nor does Karas's payment (`scriptfixes.SOLD`, 2048); a test checks both. So no saved
+  number is used.
+- Nothing moves once flag 351 (the guards attacked) or 393 (the gladiators attacked the camp) is set, while the camp's
+  number says someone is leaving, or without Arant on the map. So nobody the party killed comes back.
+- With Day and night off, the part only brings back the ones a night has sent away.
+
+A shift in a map layout (`areahooks.shift`) moves everyone of a number, which is why the watch is made again here.
+Tests: `tests/test_arantnight.py`.
+
+**Feyrs in Tyr's streets** (Wake of the Ravager, `tyrfeyrs.py`; Daaki's pick, 2026-12-22). The game has only great
+feyrs, in Kalak's Pyramid and the Crypt. The *Monstrous Manual* has common ones stalk a city's streets at night, 1-4
+together. The Loader's copy adds them:
+
+- **The creature** is object 7000, made in the copy's OBJEX.GFF from the Great Feyr's (401) with the book's numbers and
+  the hit dice's average, 18. Its race is the Great Feyr's, so its bite's fear is the game's own (special attack 294:
+  Afraid for 2d6 rounds unless saved against as a spell). Its figure is the Great Feyr's picture at five ninths (`small_bank`), as the copy
+  has it by then, so ours and not the original.
+- **The streets** are three box triggers (6Ah) put before the last command of Tyr's master script (MAS 50). Each runs a
+  part of a script of ours, GPL 340, with the square the pack comes from: (99, 35) before the Pyramid, (75, 37) in the
+  middle street, (112, 79) on the south road. It makes them (25h), sets them after the party (08h, 22h 18) and hooks
+  the leader within 12 squares of one (1Bh) and a blow at one (65h) to the game's own start of a fight (GPL 23 at 40).
+- **Once a night**: saved number 197 keeps the night of the last pack, counted from 1 at 18:00. No pack comes while it is
+  tonight's, by day, with one still about, or with flag 188 set (the Mistress of the Garden dead), which thins the
+  Pyramid's own feyrs too.
+- **Sunlight**: "Common feyrs are slain by direct sunlight." Any still about are taken off as the party arrives by day,
+  or as it comes near one.
+- With Day and night off, GPL 340 stays, each part ending at once, as a game saved in Tyr still holds the hooks to it.
+  The master script then only takes off any still about.
+
+The hooks are set as the party arrives, so a game saved in Tyr before this needs to leave the city and come back.
+Tests: `tests/test_tyrfeyrs.py`.
+
+**Elven evenings** (both games, `elvenevenings.py`; Daaki's pick, 2026-12-22). By night an elven market has liquor,
+gambling, music, dancing and the deals nobody makes by day (*Dune Trader*, pages 91-92), elves dance under the twin
+moons (*Elves of Athas*, page 5), and Shadow Square is busiest from sunset on (*City-State of Tyr*, page 40).
+
+- **Objects** 7010-7015 in the copy of the objects' file: the fire (also its picture's number, which shines:
+  `worldlights.py`), three dancers, the gambler and, in the sequel, the Night Trader with `GOODS` in the pack. Shattered Lands' fire is the
+  caravan's own ring's lit frame, placed exactly on the ring, and a click on it is the ring's. It is encoded as the
+  game's other pictures are (`icons.encode`): Shattered Lands can't draw the sequel's kind (PLNR).
+- **Scripts** GPL 226-232 (Shattered Lands, area 26) and 341-348 (the sequel, area 50), called by the area's master script. Its
+  `ARRIVE` puts everyone out with 25h, or takes them off by day (5Eh to area 255). A strip across the map runs `CROSS`,
+  so nightfall and dawn during a visit count too. `ARRIVE` goes back to the master script with 19h: 31h would end that
+  one too, before it lights the screen (the sequel's last command, 22h 37 with 1). Each dancer's idle hook (6Fh) walks to the next of six squares round
+  the fire, and ends the evening when it finds day.
+- **No saved number**: the fire on the map says the evening is on. An attack takes the elves off and leaves the fire,
+  so they stay away until the party comes by day.
+- **Entry points** (chunk GPLI 1): each script has one, as a save keeps a hook by its entry's number. A hook without one
+  is lost at the load.
+- **Larissa's reading** is a reply put into her menu (GPL 26, `areahooks.put_reply`). It is the first of `READINGS` whose
+  flag is clear, each true by what the game's own people say.
+- **The sequel's limits**: its table of creatures (DS:19C9h) has 42 rows and Tyr's own people leave 8 free, so
+  the square has four dancers and the caravan six. A 25h with no row left makes nobody. Character sheets run out
+  sooner (Tyr has 4 to spare): creatures whose sheets have the same own word (offset 14, Shattered Lands' 16) share
+  one, as all these elves do. Without that, some never appeared.
+- With Day and night off the scripts stay, and only end an evening that a saved game holds. Ended at night, by that or by
+  an attack on the caravan, it has the line of the flight; the morning's is for the morning.
+
+Tests: `tests/test_elvenevenings.py`.
 
 ### A backstab multiplies the weapon's dice only
 
@@ -1001,6 +1104,33 @@ manager can fix up. The handler tells the two by its button ([BP+8]); another
 character on show takes the slot's handler off, and the game's redraw clears
 it. Verified in play (no log kept).
 
+**Caught, and attacked** (the user's rule, 2026-12-23, both games). Every failed pick is a thief caught: the Loader
+answers with `PICK_CAUGHT` (3) in `USE_TAKEN` (the sequel's `PICK_TAKEN`), and once the words are read the helper does
+what the game does for a hostile spell outside a fight. Shattered Lands' `CAUGHT_FAR` (the tail's, as 75570h-755A7h):
+the person's side (+1Dh) made the foes' (2; the things table is at 3972h, the 360h in that code the overlay manager's number for it), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
+fight, and 39Dh:02CDh(attacker, attacked) called. The sequel's `CAUGHT_T` (as 7E7E6h-7E838h): 18C9h:2E0Eh(thing, the
+thief's side), which picks the side to turn to by faction, 3C10h:19h, and 0695h:02ADh. The last routine of each runs the
+script the person's 65h command registered for being attacked: friends called in, flags set, an area layout's `caught`
+action, or else its `attacked`. A layout tells the two apart by the game's saved number 196 (`pickpocket.CAUGHT_NUMBER`,
+both games): the Loader writes 1 there as it answers a failed pick, and 0 at any other pick and once the fight's first
+initiative is rolled; the `caught` script clears it too. A person with neither fights alone. In the same frame as the message window, as a script may load overlays.
+
+**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A caught thief first rolls *The Complete Thief's
+Handbook*'s fast-talking (p. 17): a d20 at or under CHA, a natural 20 failing, less Table 3's modifiers for the listener's INT and
+WIS (`INTELLIGENCE`, `WISDOM`; the book adds them to the die), more or less the kit's (`fasttalk.kit`: the dwarves' two are *The Complete Book of
+Dwarves*' reaction modifiers, the rest ours). INT 3 or less, INT 20 or WIS 19 on: no roll. Both games give beasts plain 12s, so those
+the books have at INT 4 or less are named in `NO_TALK`. Talked round, `Attempt.caught` is False: the helpers show the words (`USE_TAKEN`
+1) and start nothing, and number 196 stays 0, so a layout's `caught` doesn't run. The thief is remembered as caught either way
+(`caught_key`). The Trustee has [his own](DEVELOPMENT-CONTENT.md#the-games-script-bugs). Tests: test_fasttalk.py,
+test_pickpocket.py. Played: [log](../playtest/logs/2026-12-25-fast-talk.md).
+
+**Hiding first** (the user's rule, 2026-12-23): at night (`stealth.night`), a thief with no light on them rolls hide in
+shadows (`stealth.hide_chance`, as in a fight) before the pick: hidden, `pickpocket.HIDDEN` (20: the +4 at someone's
+back, on d100) more, at most `THIEF_MOST`. The light is `NightTint.lit`, the things standing in a light that the night's
+to hit goes by, or one the thief carries (`carried_light`); nobody hides in a continual darkness lantern's dark
+(`NightTint.dark`: none can in total darkness, the Player's Handbook, p. 56). Infravision changes nothing (the same page).
+Played: [log](../playtest/logs/2026-12-23-caught-thief.md).
+
 Who has caught a thief, or given up their coins, the Loader keeps in `settings.json`, for this
 party, with the time on the game's clock of the try: a game loaded from before it has the clock
 behind that time, so the try is forgotten.
@@ -1012,10 +1142,10 @@ pp_hand; the show routine's element test 97AF4h, the handler 9756Eh's pressed by
 DSCLOG2's own flag (`pp_armed`), put away by a right click (`pp_disarm` in probe_pointer). The answer comes from
 `RavDiceLog._answer_pick` through its own request words (+2002 seq, +2004 reply, +2006 who, +2008 thief, +2010
 taken, +2012 the text's offset, +2018 late), not USE_ITEM, and shows in the game's message window from the overlay
-frame. The Loader's `pickpocket.attempt` runs as in SL, with `pocket_sized` bound to `ravlog.rav_pocket_sized`: a type
+frame. The Loader's `pickpocket.attempt` runs as in SL, with `pocket_sized` bound to `ravlog.rav_pocket_sized`. A type
 goes by its weight (the Loader's weights, below), and one still weighing 0 by its kind (no armour or shield, a
-weapon of 4 damage or less). Not ported: the cleric/thief's second button, the right click's description box, the sounds, XP for lifted
-weapons. Tests: test_ravpickpocket.py. Played: playtest/logs/2026-11-26-ravager-pick-pockets.md.
+weapon of 4 damage or less). Not ported: the cleric/thief's second button, the right click's description box, XP for lifted
+weapons (the purse's sound is: [below](#sounds-for-hiding-and-picking-pockets)). Tests: test_ravpickpocket.py. Played: playtest/logs/2026-11-26-ravager-pick-pockets.md.
 
 ## Item weights in Wake of the Ravager
 
@@ -1029,7 +1159,7 @@ and its program keeps every routine of SL's that reads it, at its own addresses:
 20186h(member, 1), the STR table's maximum press at DS:07B0h; "Too heavy a load to carry") never refuses:
 field 59h is the weight of an item *type* (GPL class 4, offset 2), which an item (class 1, its offset -1)
 hasn't, so the total is 0. SL's (field 6) never refused either. Both seen 2026-11-26 with STR 1 in memory.
-SSI left 71 of its 102 types at 0. `ravager.RAV_WEIGHTS` gives 69 types the Loader's weight
+SSI left 71 of its 102 types at 0. `ravager.RAV_WEIGHTS` gives 70 types the Loader's weight
 (SSI's byte checked first: a table that isn't the GOG release's stops the copy), from SL's type of the
 same kind and material (ITEMS.BIN's pairs), the Loader's backported sequel weapons (`npcitems.TYPES`
 148-153) for the ones SSI made oddly light (the Twohand Sword and Crystal sword 150, the Lotulis 100),

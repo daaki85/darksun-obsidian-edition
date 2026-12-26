@@ -26,7 +26,10 @@ room there for it, the game about 33 KB the poorer (not on Dark Sun Recompiled, 
 no buffer: NO_BUFFER); and likewise if the see-through tables
 aren't (+1826, GHOST_SEG, 0: a DOSBox whose upper memory UMBPLUS.COM couldn't move). And once if DSCLOG found A20 off (its header's
 A20_LOST: its buffers above 1 MB out of reach till it turned it on again), again if it then
-couldn't."""
+couldn't.
+
+Wake of the Ravager's log keeps the same watch (Watch(wotr=True)): the low memory line and the crash report's
+samples, without the lines about one large piece, the overlay buffer, the tables and A20."""
 
 import struct
 from typing import List, NamedTuple, Optional
@@ -45,6 +48,10 @@ A20_STUCK = 0x8000
 UMB_PLAIN = 0xF000 - 0xD00A  # paragraphs DOSBox's upper memory has from DSCLOG's MCB on, unmoved
 LOW_SPARE, RECOVERED_SPARE = 24 * 1024, 32 * 1024  # bytes spare with the map open
 MAP_MARGIN = 4 * 1024  # (SPLIT_LINE's again once the largest free piece has been MAP_BLOCK + this)
+# Wake of the Ravager's: its runtime's heap words, and the byte that is 1 while its map's view is open (0 with
+# the inventory up, watched in play, 2026-12-22). Its view takes its memory in smaller pieces, so no line
+# about one piece the map's size; its helper has no words for the overlay buffer, the tables or A20.
+RAV_HEAP_VARS, RAV_MAP_OPEN = 0x135B, 0x265C
 
 
 class Memory(NamedTuple):
@@ -56,11 +63,11 @@ class Memory(NamedTuple):
     dos_largest: int
 
 
-def sample(read, load_seg: int) -> Optional[Memory]:
+def sample(read, load_seg: int, heap_vars: int = HEAP_VARS) -> Optional[Memory]:
     """The heap and DOS memory now (READ(address, size) -> bytes), or None if they don't read as
     a heap and an MCB chain (the game not running yet, or gone)."""
     try:
-        first, last, rover = struct.unpack("<HHH", read(load_seg * 16 + HEAP_VARS, 6))
+        first, last, rover = struct.unpack("<HHH", read(load_seg * 16 + heap_vars, 6))
         if not first or not last or last < first:
             return None
         sizes = []
@@ -102,7 +109,8 @@ class Watch:
     """The last sample and the session's lowest (by memory spare), for the crash report; and the
     dice log's lines about memory (notes)."""
 
-    def __init__(self):
+    def __init__(self, wotr: bool = False):
+        self.wotr = wotr  # (Wake of the Ravager's heap and map)
         self.last: Optional[Memory] = None
         self.lowest: Optional[Memory] = None
         self.overlay: Optional[int] = None  # the overlay buffer's segment in upper memory, 0 if not there
@@ -113,7 +121,7 @@ class Watch:
 
     def take(self, read, load_seg: int, ds: Optional[int] = None, hdr: Optional[int] = None) -> List[str]:
         """A sample (READ(address, size) -> bytes); the lines for the dice log it calls for."""
-        m = sample(read, load_seg)
+        m = sample(read, load_seg, RAV_HEAP_VARS if self.wotr else HEAP_VARS)
         if m is None:
             return []
         out = []
@@ -147,7 +155,10 @@ class Watch:
                 self._a20_said = lost
                 out.append(a20_line(lost))
         try:
-            open_now = ds is not None and struct.unpack("<H", read(ds * 16 + MAP_OPEN, 2))[0] == 1
+            if self.wotr:
+                open_now = ds is not None and read(ds * 16 + RAV_MAP_OPEN, 1) == b"\1"
+            else:
+                open_now = ds is not None and struct.unpack("<H", read(ds * 16 + MAP_OPEN, 2))[0] == 1
         except (OSError, struct.error):
             open_now = False
         spare = m.dos_free + m.free
@@ -156,6 +167,8 @@ class Watch:
             out.append(low_line(spare))
         elif spare >= RECOVERED_SPARE and open_now:
             self._warned = False
+        if self.wotr:
+            return out
         largest = max(m.largest, m.dos_largest)
         if open_now and spare >= LOW_SPARE and largest < MAP_BLOCK and not self._split_warned:
             self._split_warned = True
@@ -167,6 +180,9 @@ class Watch:
     def lines(self) -> list:
         if self.last is None:
             return []
+        if self.wotr:
+            return ["The game's memory:", "  last read: " + describe(self.last),
+                    "  lowest this session: " + describe(self.lowest)]
         where = {None: "not known", 0: "in the 640 KB (no room in upper memory)",
                  NO_BUFFER: "none (Dark Sun Recompiled: every overlay already in place)"}.get(
             self.overlay, f"in upper memory ({self.overlay:04X}h)" if self.overlay else "")

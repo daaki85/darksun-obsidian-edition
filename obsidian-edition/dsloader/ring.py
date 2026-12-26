@@ -36,8 +36,8 @@ ITEM_CONTENTS = 0x08
 # only with more than this many free, so the game's own (a body's things as one dies, a spell's
 # items, a drop) never find them empty because of the Loader's (people.py dresses everyone)
 RESERVE = 20
-# The Loader's own takings from that list (and givings back), the last ones, for a report on an
-# item gone missing (bonescale.Watch): (time, item, what for)
+# The Loader's own takings from that list (and givings back), the last ones: (time, item, what for).
+# Kept to look at while debugging; no report reads it (itemwatch.py's, on an item gone missing, has its own)
 TAKEN: Deque[Tuple[float, int, str]] = deque(maxlen=30)
 
 
@@ -230,8 +230,7 @@ def give_ring(gd: GameData) -> Optional[str]:
     leader = gd.whose_turn()
     order = ([leader] if leader is not None and 0 <= leader < game.PARTY_SIZE else []) + list(range(game.PARTY_SIZE))
     for member in order:
-        rec = gd.creature(member)
-        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME]:
+        if not gd.in_party(member):
             continue
         cell = pickpocket.free_cell(gd, it, member)
         item = it.word(FREE_ITEMS)

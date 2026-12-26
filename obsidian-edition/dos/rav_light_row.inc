@@ -64,6 +64,7 @@ light_outer_radius:
         outer_of LIGHT_COIN
         outer_of LIGHT_WICK
         outer_of LIGHT_COAL
+        outer_of LIGHT_COIN             ; (KIND_DARK's)
 stamp_patterns dw torch_edges,lantern_edges
 stamp_levels:
         stamp_level_row LEVEL_TORCH

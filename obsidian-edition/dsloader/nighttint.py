@@ -6,10 +6,11 @@ as they are by day. The palette isn't touched (the interface, the portraits and 
 colours): DSCLOG puts each pixel of the map the game has just drawn (its floor, walls and things, before
 its boxes and the pointer go on) through a table of 256 colours, each colour's nearest among the
 palette's to itself in the hour's light. The Loader makes the table from the palette as DSCLOG last read
-it (the shadows' DAC), for the hour in steps of a quarter of an hour, writes it into DSCLOG's tail
-(NIGHT_TAB, the header's +1901 giving NIGHT_ON's offset there, the table after it) and has the view drawn
-again. The colours the game cycles (0-15: its water and glints; 240-248: its fire) are left as they are,
-so fires and magic still glow.
+it off the screen (the shadows' DAC), or, as the party goes to another area, from that area's own in the game's
+files (areapalette.py), so that its table is ready before it is drawn; for the hour in steps of a quarter of an
+hour. It writes it into DSCLOG's tail (NIGHT_TAB, the header's +1901 giving NIGHT_ON's offset there, the table
+after it) and has the view drawn again. The colours the game cycles (0-15: its water and glints; 240-248: its
+fire) are left as they are, so fires and magic still glow.
 
 Indoors, the normal palette lasts through the day and a fixed warm table runs at night.
 Mixed maps use the leader's floor tile or a configured building rectangle. Equipped
@@ -20,7 +21,8 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import game, lightart, lightslot, rings, shadows, stealth, torchfuel, worldlights, npclights
+from . import (arealights, areapalette, combatlog, gearlight, game, lightart, lightslot, moonlight, npclights,
+               ravshine, rings, shadows, stealth, torchfuel, worldlights)
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -28,6 +30,11 @@ MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one o
 # some other field's bytes) is never written to
 CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
 # as they are, and never given to another colour
+RIPPLES = {CYCLED: ravshine.SL_RIPPLES}  # by the colours kept: two more runs the game cycles, each area's own silt,
+# grass, water or lava. A still colour is never given one of theirs, which would have its ground pulse; each run
+# stays as it is, whole, until the light is too far from it (AS_DRAWN): cut in two, it flickers
+AS_LIT = 0.8  # (a light dimmer than this always changes a run: dusk, a darkness lantern, a lantern's edge at night)
+AS_DRAWN = 4  # (how many times worse than the nearest still colours, in squared distance: 07:00 to 16:15 for silt)
 DAY = game.DAY
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
 # The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
@@ -49,13 +56,65 @@ REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
 # A roof keeps the sky colour out. Its night light is the same from dusk to dawn.
 INDOOR_NIGHT = (0.72, 0.61, 0.52)
 STATUS_GONE = 8  # Both games use 8 for Gone. Ravager sets rings.STATUS_DEAD to 7 at run time.
+NEUTRAL = 4  # (a creature's side, game.CREATURE_SIDE: neither the party's nor a foe)
 LIGHT_TABLES = 5
 LIGHT_BYTES = 1 + 256 * (1 + LIGHT_TABLES) + 4
+# Magical darkness (dos/light_sizes.inc: kind 6): DARK marks a helper that draws it, DARK_TABLES' three past it,
+# DARK_PAGE tables on from NIGHT_TAB; how much of the hour's light each band keeps, edge to core.
+DARK_AT = LIGHT_BYTES + 5 + 2 * worldlights.COUNT + 30
+COOL_AT = DARK_AT + 7  # (COOL marks a helper with the small blue-white lights, past the dark's three radii)
+BY_DAY = (worldlights.DARKNESS, worldlights.CONTINUAL)  # (... the continual light that cancels it)
+WARM = {worldlights.COOL_TORCH: 1, worldlights.COOL_LANTERN: 2}  # (what one without them draws instead)
+DARK_PAGE = 9
+DARK_BANDS = (0.6, 0.46, 0.36)
+TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
+
+
+def continual(gd, creature: int, offset: int, packed: bool = False) -> int:
+    """The kind of the continual light or darkness CREATURE wears or wields (Moonlight, moonlight.py), 0 for none or
+    both (they cancel). PACKED: a lantern anywhere among what it carries counts as worn."""
+    found = set()
+    for _, item, _ in gd._worn(creature):
+        obj = -struct.unpack_from("<h", item)[0] - offset
+        if obj in (*lightart.CONTINUAL, lightart.DARK_LANTERN) and (packed or item[game.ITEM_SLOT] in lightslot.SLOTS[obj]):
+            found.add(worldlights.DARKNESS if obj == lightart.DARK_LANTERN else worldlights.CONTINUAL)
+        elif moonlight.wielded(item, sequel=bool(offset)):
+            found.add(worldlights.CONTINUAL)
+    return found.pop() if len(found) == 1 else 0
+
+
+def bearers(gd, ravager: bool, offset: int) -> Dict[int, Tuple[int, int]]:
+    """{map thing: (kind, its flame's depth below the picture's top)} for each of the party's living foes on the
+    map that wears a continual lantern (the false patriarch's true form, from its first pass) or wields a weapon that
+    gives light (gearlight.py: the Hot Springs' Templar's Searing Blade). In the sequel, whose
+    people the Loader doesn't dress (people.py), a foe that carries a lantern wears it: Solurnis. Not a neutral, such as a
+    merchant with a lantern the party sold."""
+    layout = npclights.RAV_THING if ravager else npclights.SL_THING
+    out = {}
+    fighters = gd.combatants()
+    if not fighters:
+        return out
+    drawn = worldlights.listed(gd, ravager)
+    ours = gd.creature(0)[game.CREATURE_SIDE] & 7
+    for thing, creature in fighters.items():
+        if creature < game.PARTY_SIZE or thing >= worldlights.COUNT or thing not in drawn:
+            continue
+        rec = gd.creature(creature)
+        if (len(rec) <= game.CREATURE_STATUS or struct.unpack_from("<h", rec)[0] <= 0
+                or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE)
+                or rec[game.CREATURE_SIDE] & 7 in (ours, NEUTRAL)):
+            continue
+        fire = gearlight.shed(gd, creature, ravager)
+        kind = continual(gd, creature, offset, packed=ravager) or (fire[0] if fire else 0)
+        if kind:
+            at = gd.ds * 16 + layout.things + thing * layout.size
+            out[thing] = kind, gd.guest.read(at + layout.height, 1)[0] * 2 // 3
+    return out
 
 
 def carriers(gd, offset):
-    """The strongest worn source for each map thing, in native radius order."""
-    result = bytearray(4)
+    """The widest worn source for each map thing, of two as wide the blue-white one."""
+    result, reach = bytearray(4), worldlights.reach()
     for thing in range(4):
         member = gd.combatant_creature(thing)
         if member is None or not 0 <= member < game.PARTY_SIZE:
@@ -63,17 +122,23 @@ def carriers(gd, offset):
         rec = gd.creature(member)
         if len(rec) <= game.CREATURE_STATUS or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE):
             continue
+        fire = gearlight.shed(gd, member, sequel=bool(offset))
+        kinds = [fire[0]] if fire else []
         for _, item, _ in gd._worn(member):
             obj = -struct.unpack_from("<h", item)[0] - offset
             slot = item[game.ITEM_SLOT]
             if obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES]:
-                result[thing] = max(result[thing], 1)
+                kinds.append(1)
             if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
-                result[thing] = 2
-            if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN]:
-                result[thing] = 3
-                break
+                kinds.append(2)
+        result[thing] = continual(gd, member, offset) or max(kinds, key=lambda k: (reach[k], k), default=0)
     return bytes(result)
+
+
+@functools.lru_cache(maxsize=16)
+def dark_tables(palette, rgb, keep):
+    """Magical darkness' three bands, edge to core: the hour's light, dimmer."""
+    return b"".join(night_table(palette, tuple(f * v for v in rgb), keep) for f in DARK_BANDS)
 
 
 @functools.lru_cache(maxsize=16)
@@ -103,28 +168,35 @@ def plain(rgb) -> bool:
     return all(abs(v - 1.0) <= PLAIN for v in rgb)
 
 
-@functools.lru_cache(maxsize=16)
+@functools.lru_cache(maxsize=32)
 def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
     """Each colour's nearest among those not in KEEP to itself in the light RGB (DAC: 0-63 values, as
-    DSCLOG read the palette; nearest by WEIGHTS and HUE); KEEP's as they are."""
+    DSCLOG read the palette; nearest by WEIGHTS and HUE), a still colour's among the still ones and a
+    ripple whole (RIPPLES); KEEP's as they are."""
     pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
-    out = bytearray(range(256))
-    seen = {}
+    runs = RIPPLES.get(keep, ())
+    moving = frozenset(i for run in runs for i in run)
     free = [i for i in range(256) if i not in keep]
+    still = [i for i in free if i not in moving]
     tilt = [p[1] - (p[0] + p[2]) / 2 for p in pal]
-    for i in free:
-        want = tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb))
-        if want in seen:
-            out[i] = seen[want]
-            continue
-        best, score = i, None
-        want_tilt = want[1] - (want[0] + want[2]) / 2
-        for j in free:
-            p = pal[j]
-            d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want)) + HUE * (tilt[j] - want_tilt) ** 2
-            if score is None or d < score:
-                best, score = j, d
-        out[i] = seen[want] = best
+    want = {i: tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb)) for i in free}
+
+    def apart(j, wanted):
+        return (sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, pal[j], wanted)) +
+                HUE * (tilt[j] - (wanted[1] - (wanted[0] + wanted[2]) / 2)) ** 2)
+
+    @functools.lru_cache(maxsize=None)
+    def nearest(wanted):
+        return min(still, key=lambda j: apart(j, wanted))
+
+    out = bytearray(range(256))
+    for i in still:
+        out[i] = nearest(want[i])
+    for run in runs:
+        if (sum(rgb) / 3 < AS_LIT or sum(apart(i, want[i]) for i in run) >
+                AS_DRAWN * sum(apart(nearest(want[i]), want[i]) for i in run)):
+            for i in run:
+                out[i] = nearest(want[i])
     return bytes(out)
 
 
@@ -145,10 +217,12 @@ class NightTint:
                  open_sky: FrozenSet[int] = OPEN_SKY, view_redraw: int = shadows.TSR_VIEW_REDRAW,
                  floor_map: Optional[Callable[[int], Optional[bytes]]] = None,
                  outdoors: Optional[FrozenSet[int]] = None, indoor_tiles: Optional[Dict[int, FrozenSet[int]]] = None,
-                 buildings=None, picture_offset: int = 0):
+                 buildings=None, picture_offset: int = 0,
+                 area_palette: Optional[areapalette.AreaPalette] = None):
         """KEEP: the colours the game cycles; NIGHT_OFF: the header's word with NIGHT_ON's offset in the tail
         (DSCLOG's +1901, DSCLOG2's +2138); OPEN_SKY: the maps under the sky the outdoor test leaves out;
-        VIEW_REDRAW: the header's word that has the view drawn again (DSCLOG's +242, DSCLOG2's +1922)."""
+        VIEW_REDRAW: the header's word that has the view drawn again (DSCLOG's +242, DSCLOG2's +1922);
+        AREA_PALETTE: the regions' own palettes, DSCLOG's copy alone without one."""
         self.keep, self.night_off, self.open_sky = keep, night_off, open_sky
         self.view_redraw = view_redraw
         # FLOOR_MAP: a region's map (region_map) for the maps with roofed floors and open ground; OUTDOORS and
@@ -156,10 +230,17 @@ class NightTint:
         self.floor_map, self.outdoors, self.indoor_tiles = floor_map, outdoors, indoor_tiles
         self.buildings = buildings or {}
         self.picture_offset = picture_offset
+        self.area_palette = area_palette
         self.world_capable = False
         self._world = None
         self._marked = None  # (the profiles as written: the lit things' top bits in)
         self.lit = set()  # the map things standing in a light at night (worldlights.lit_things)
+        self.dark = set()  # ... and in magical darkness, at any hour (worldlights.dark_things)
+        self.dark_capable = False
+        self.cool_capable = False
+        self._worn_kinds = bytes(4)  # (carriers', as last read)
+        self._bearers: Dict[int, Tuple[int, int]] = {}  # (bearers')
+        self._dark_table: Optional[bytes] = None
         self._sizes = None  # (the helper's light radii, light_sizes.inc's, once read)
         self._world_region = None
         self._extended = False
@@ -193,6 +274,8 @@ class NightTint:
         if region != self._map_region:  # (come into a region: a map it couldn't read before is read again)
             self._map_region = region
             self._map_retry.pop(region, None)
+        if region in getattr(gd, "area_sky", {}):
+            return gd.area_sky[region]
         if region in self.buildings:
             x, y = gd.leader_square() if square is None else square
             if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in self.buildings[region]):
@@ -229,9 +312,12 @@ class NightTint:
 
     def update(self, gd, tsr_hdr: int, on: bool, palettes: int, now: float, dac=None) -> None:
         """ON: the Options tab's switch. PALETTES: the shadows' count of palettes read (a new one, a new
-        table). DAC: a reader of the palette DSCLOG last read (768 bytes), the far block's by default."""
+        table). DAC: a reader of the palette DSCLOG last read (768 bytes), the far block's by default. Both only once
+        the screen has the area's own palette, or for one whose own can't be read (AREA_PALETTE)."""
         guest = gd.guest
-        seconds = gd.game_time() if on and palettes else None
+        dac = dac or (lambda: combatlog.tsr_dac(guest, tsr_hdr))
+        own = self.area_palette.ahead(gd.region(), palettes, dac) if on and self.area_palette else None
+        seconds = gd.game_time() if on and (own or palettes) else None
         rgb = self._light_at(gd, seconds)
         at = self._night_on(guest, tsr_hdr)
         if at < 0:
@@ -243,43 +329,79 @@ class NightTint:
             night = stealth.night_hour(game.hour_of(seconds))
             rv = bool(self.picture_offset)
             npc_areas = npclights.RAV if rv else npclights.SL
-            indoor_npcs = not night and self.world_capable and gd.region() in npc_areas
-            if (night and rgb) or indoor_npcs:
+            indoor_npcs = (not night and self.world_capable
+                           and (gd.region() in npc_areas or arealights.of(gd).get(gd.region())))
+            due = self._carriers is None or now >= self._poll_equipment_at
+            if due:
+                self._worn_kinds = carriers(gd, self.picture_offset)
+                self._bearers = bearers(gd, rv, self.picture_offset) if self.dark_capable else {}
+                if not self.cool_capable:
+                    self._worn_kinds = bytes(WARM.get(k, k) for k in self._worn_kinds)
+                    self._bearers = {t: (WARM.get(k, k), depth) for t, (k, depth) in self._bearers.items()}
+            shroud = worldlights.DARKNESS in (*self._worn_kinds, *(kind for kind, _ in self._bearers.values()))
+            if shroud and not self.dark_capable:  # (a helper from before the darkness lantern)
+                self._worn_kinds, shroud = self._worn_kinds.replace(bytes([worldlights.DARKNESS]), b"\0"), False
+            if shroud and rgb is None:
+                rgb = (1., 1., 1.)
+            if (night and rgb) or indoor_npcs or shroud:
                 scene = (gd.region(), night) if self.world_capable else None
-                if self._carriers is None or now >= self._poll_equipment_at or scene != self._world_region:
-                    if night:
-                        equipped = carriers(gd, self.picture_offset)
+                if due or scene != self._world_region:
+                    # (by day only the dark, and the continual light that cancels it)
+                    equipped = self._worn_kinds if night or not shroud else bytes(
+                        k if k in BY_DAY else 0 for k in self._worn_kinds)
+                    if not night and not shroud:
+                        equipped = bytes(4)
                     if self.world_capable:
                         sky = (lambda square: self.under_sky(gd, square)) if indoor_npcs else None
-                        world = worldlights.profiles(gd, rv, daytime_sky=sky)
+                        world = worldlights.profiles(gd, rv, daytime_sky=sky) if night or indoor_npcs else worldlights.EMPTY
+                        if self._bearers and (night or shroud):
+                            borne = bytearray(world)
+                            for thing, light in self._bearers.items():
+                                if night or light[0] in BY_DAY:
+                                    borne[2 * thing:2 * thing + 2] = bytes(light)
+                            world = bytes(borne)
                         self._world_region = scene
                         # (who stands in a light, for NIGHT_HIT's shot in the dark: at night only)
                         if night:
                             self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at))
+                        self.dark = worldlights.dark_things(gd, rv, world, equipped) if shroud else set()
                     self._poll_equipment_at = now + 0.25
                 else:
                     equipped = self._carriers
                     world = self._world or worldlights.EMPTY
                 if indoor_npcs and world != worldlights.EMPTY and rgb is None:
                     rgb = (1., 1., 1.)
+            else:
+                if due:
+                    self._poll_equipment_at = now + 0.25
+                self.dark = set()
+        else:
+            self.dark = set()
+        shroud = worldlights.DARKNESS in equipped or worldlights.DARKNESS in world[::2]
         lit = any(equipped) or world != worldlights.EMPTY
-        want = (rgb, palettes if rgb is not None else None, lit)
+        want = (rgb, (own or palettes) if rgb is not None else None, lit, shroud, night)
         changed = False
         if want != self._written:
             table = None
             if rgb is not None:
-                if dac is None:
-                    far = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_FAR_SEG, 2))[0] * 16
-                    dac_off = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_DAC, 2))[0]
-                    palette = bytearray(guest.read(far + dac_off, 768))
-                else:
-                    palette = bytearray(dac())
+                palette = bytearray(own or dac())
                 for i in self.keep:
                     palette[3*i:3*i+3] = bytes(3)
                 palette = bytes(palette)
                 table = bytes(range(256)) if rgb == (1., 1., 1.) else night_table(palette, rgb, self.keep)
                 if lit:
-                    table += light_tables(palette, rgb, self.keep)
+                    lights = light_tables(palette, rgb, self.keep)
+                    if not night and shroud:  # (a carried continual light only cancels by day: it adds nothing)
+                        plain_table = table
+                        lights = plain_table + lights[256:768] + 2 * plain_table
+                    table += lights
+                if shroud:
+                    dark = dark_tables(palette, rgb, self.keep)
+                    if dark != self._dark_table:
+                        guest.write(at, bytes(1))
+                        guest.write(at + 1 + 256 * DARK_PAGE, dark)
+                        self._dark_table = dark
+                        changed = True
             if table != self._table or self._written is None:
                 guest.write(at, bytes(1))
                 if table:
@@ -293,7 +415,7 @@ class NightTint:
             changed = True
         if not night:  # (by day, with no clock or no extended pass, nobody is marked lit: last night's set forgotten)
             self.lit = set()
-        marked = worldlights.with_lit(world, self.lit) if self.world_capable else world
+        marked = worldlights.with_lit(world, self.lit, self.dark) if self.world_capable else world
         if self.world_capable and (world != self._world or marked != self._marked):
             # (the lights themselves changed: WORLD_ON off while the profiles are written, and the view drawn
             # again; only who stands in them: the bits written, nothing drawn)
@@ -333,6 +455,8 @@ class NightTint:
             try:
                 self._extended = guest.read(at - 10, 10) == b"LIGHTNIGHT"
                 self.world_capable = self._extended and guest.read(at + LIGHT_BYTES, 4) == b"WLD1"
+                self.dark_capable = self.world_capable and guest.read(at + DARK_AT, 4) == b"DARK"
+                self.cool_capable = self.dark_capable and guest.read(at + COOL_AT, 4) == b"COOL"
                 self._at = at if guest.read(at - len(MARK), len(MARK)) == MARK else -1
             except Exception:  # (an address past the guest's memory: not this helper's)
                 self._at = -1

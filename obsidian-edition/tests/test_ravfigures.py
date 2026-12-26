@@ -164,6 +164,26 @@ class GameFileTests(unittest.TestCase):
         self.assertNotIn(("SCMD", 648), changes)
         self.assertNotIn(key, ravfigures.object_chunks({**stock, key: b"custom"}))
 
+    def test_figures_met_in_any_area_keep_their_colours(self):
+        """The Greater Earth Elemental's moss (a cleric summons it anywhere) and Magnolia's trousers are green under
+        every area's palette, not magenta under six and white under another."""
+        from dsloader import npcgear, ravitems
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        chunks = {**stock, **ravfigures.object_chunks(stock)}
+        chunks.update(npcgear.object_chunks(chunks, wake=True))
+        palettes = [art.palette_colours(p) for p in ravitems.region_palettes(WOTR)]
+        changed = {c for c in range(256) if any(sum((x - y) ** 2 for x, y in zip(a[c], b[c])) > 5000
+                                                for a in palettes for b in palettes)}
+        self.assertIn(75, changed)
+        for obj, redraw in ((428, 3954), (4, 2460)):
+            picture, = struct.unpack_from("<H", chunks[("OJFF", obj)], ravfigures.PICTURE)
+            for kind in ("BMP ", "CBMP"):
+                old, new = ravfigures.load()["files"]["OBJEX.GFF"][(kind, redraw)], chunks[(kind, picture)]
+                self.assertEqual(frame_count(old), frame_count(new))
+                self.assertFalse({c for i in range(frame_count(new)) for row in art.decode_frame(new, i)[2]
+                                  for c in row} & changed, (kind, obj))
+
     def test_volcano_floor_art(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())

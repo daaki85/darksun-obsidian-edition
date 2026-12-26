@@ -43,6 +43,11 @@ REGIONS = {"RGN001.GFF": "RGN0012.GFF", "RGN033.GFF": "RGN0332.GFF", "RGN03A.GFF
 PICTURE = 12  # (OJFF: the object's picture's number, a word)
 KINDS = ("BMP ", "CBMP", "SCMD", "ETAB")  # (the chunks DATA may hold)
 CLEAR_EDGE = (("CBMP", 2409),)  # (pack: a drawing's background made clear, see above)
+# The catalogue drew two green things in Tyr's olive (72-78), which other areas make magenta, white or grey:
+# Magnolia's trousers (2460, given her daggers and these colours by npcgear) and the moss of the Greater
+# Earth Elemental, which a cleric summons in any area. The nearest greens no area changes.
+OLIVE = {72: 239, 73: 113, 74: 113, 75: 114, 76: 114, 77: 115, 78: 230}
+MOSSY = (("BMP ", 3954), ("CBMP", 3954))
 KEEPER_OBJECT, KEEPER_PICTURE, KEEPER_ANCHOR = 150, 2778, (9, 32)  # (Tyr's tavernkeeper and his drawing offset)
 KEEPER_DROP = 12  # (rows the redrawn tavernkeeper is drawn lower: his legs behind his table)
 
@@ -343,6 +348,13 @@ def _volcano_floor(chunks: gff.Chunks, out: gff.Chunks) -> None:
             out["BMP ", disc[left + 1]] = art.plnr_frames([[row[59:] for row in band]])
 
 
+def _recoloured(chunk: bytes, colours: Dict[int, int]) -> bytes:
+    """CHUNK's pictures with each palette number in COLOURS changed for its new one."""
+    from . import art, sprites
+    return sprites.encode_frames([[[colours.get(c, c) for c in row] for row in art.decode_frame(chunk, i)[2]]
+                                  for i in range(struct.unpack_from("<H", chunk, 4)[0])])
+
+
 def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks:
     """The chunks DATA gives OBJEX.GFF's copy: its pictures, and each moved object's record (from CHUNKS,
     the copy's so far) pointing at its new picture, if the game gives it the old one (else left); none
@@ -351,6 +363,7 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
     out = _for("OBJEX.GFF", chunks, data)
     if not out:
         return {}
+    out.update({key: _recoloured(out[key], OLIVE) for key in MOSSY if key in out})
     _volcano_floor(chunks, out)
     fire = ("BMP ", 648)
     if fire not in out and hashlib.sha256(chunks.get(fire, b"")).hexdigest() == CAMPFIRE_SHA256:

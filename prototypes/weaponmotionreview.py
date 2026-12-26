@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 from elfreview import CYCLE
 from magicgearreview import GalleryPalette, RACES
-from wornreview import Atlas, TERRAIN, dwarf, game, sprites
+from wornreview import Atlas, TERRAIN, dwarf, game
 
 
 CASES = ("Empty slots", "Sword and shield", "Staff", "Bow and quiver")
@@ -21,6 +21,11 @@ SHAPE_ROWS = (("Blades", 22, ("Metal dagger", "Short sword", "Long sword")),
               ("Picks and polearm", 22, ("Stone pick", "Metal pick", "Polearm")),
               ("Carried missile weapons", 0, ("Sling", "Staff sling", "Bow and quiver")),
               ("Quiver contents", 1, QUIVER_CASES))
+
+
+def widest(race):
+    """The floor under each figure, in pixels: more for the two races whose weapons reach farthest."""
+    return (84, 64) if race in ("half-giant", "thri-kreen") else (TILE_W, TILE_H)
 
 
 def subjects(race):
@@ -45,26 +50,26 @@ def put_tile(board, tile, x, top, inset=None):
 def make_pose(atlas, palette, race, pose):
     people = subjects(race)
     cases = KREEN_CASES if race == "thri-kreen" else CASES
-    size = (14 + (len(cases)+1)*COLUMN_WIDTH, 66 + len(people)*255)
+    column, height = palette.floor.width*SCALE + 5, palette.floor.height*(SCALE+1) + 31
+    size = (14 + (len(cases)+1)*column, 66 + len(people)*height)
     board = palette.board(size)
     draw = ImageDraw.Draw(board)
     palette.text(board, (8, 6), f"{RACES[race][0]}  /  Weapons", 19)
     palette.text(board, (board.width-8, 8), f"{pose:02}   {dwarf.NAMES[pose]}", 15, "ra")
     labels = [*cases, "Retail thri-kreen" if race == "thri-kreen" else "Retail Warrior"]
     for col, caption in enumerate(labels):
-        palette.text(board, (7+col*COLUMN_WIDTH+COLUMN_WIDTH//2, 38), caption, 13, "ma")
+        palette.text(board, (7+col*column+column//2, 38), caption, 13, "ma")
     combat, frame = divmod(pose, 15)
-    side, _ = sprites.room(combat)
     for r, (obj, who, role) in enumerate(people):
-        top = 61 + r*255
+        top = 61 + r*height
         draw.line((8, top, board.width-8, top), fill=palette.text_ramp[1])
         palette.text(board, (8, top+3), f"{who}  ·  {role}" if role else "Original party figure", 14)
         palette.text(board, (board.width-8, top+4), "3× above  ·  Game size below", 12, "ra", muted=True)
         for col, case in enumerate((*cases, None)):
-            x = 7+col*COLUMN_WIDTH+COLUMN_WIDTH//2
+            x = 7+col*column+column//2
             if case:
                 rows = atlas.sequence(obj, bool(combat), role, case)[frame]
-                tile = palette.tile(rows, side)
+                tile = palette.tile(rows, atlas.margins(obj, bool(combat), frame)[0])
             elif pose <= 26:
                 ref = 291 if race == "thri-kreen" else 1252
                 tile = palette.tile(atlas.game.fr(ref+combat, frame), 0)
@@ -87,7 +92,7 @@ def shape_sheet(atlas, palette, rows=SHAPE_ROWS, title="Weapon shapes and materi
         scale_label = "3× above  ·  Game size and 8× detail below" if inset else "3× above  ·  Game size below"
         palette.text(board, (board.width-8, y+6), scale_label, 12, "ra", muted=True)
         combat, frame = divmod(pose, 15)
-        side, _ = sprites.room(combat)
+        side, _ = atlas.margins(300, bool(combat), frame)
         for col, label in enumerate(("Retail human", "Empty slots", *weapons)):
             x = 7+col*COLUMN_WIDTH+COLUMN_WIDTH//2
             if col == 0:
@@ -114,10 +119,12 @@ def render(game_dir, directory, races):
     atlas = Atlas(game_dir)
     add_cases(atlas)
     with Image.open(TERRAIN) as source:
-        floor = source.convert("RGB").crop((47, 138, 47+TILE_W, 138+TILE_H))
-    palette = GalleryPalette(atlas, floor)
+        ground = source.convert("RGB")
+    palettes = {size: GalleryPalette(atlas, ground.crop((47, 138, 47+size[0], 138+size[1])))
+                for size in {widest(race) for race in races}}
     directory.mkdir(parents=True, exist_ok=True)
     for race in races:
+        palette = palettes[widest(race)]
         if race == "shapes":
             shape_sheet(atlas, palette).convert("RGB").save(directory/"weapon-motion-shapes.png", optimize=True)
             continue

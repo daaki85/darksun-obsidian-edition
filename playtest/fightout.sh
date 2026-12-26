@@ -2,7 +2,7 @@
 # fightout.sh [MAX]: finish a fight the game's own way, so its scripts see each kill: every foe to
 # 1 HP (hp.py 1), then on each party turn Tab (the mod picks the nearest enemy) + Return (attacks).
 # A member with no Move left gets END TURN (E). A waiting message is clicked away first (msgbox.sh: Tab/Return do nothing under one). Never
-# Escape: with no menu up it opens EXIT GAME?. Enemies act alone. DONE when fight_on is 0, else
+# a bare Escape: with nothing up it opens the game menu, under which the fight stands still (closescreen.py looks first). Enemies act alone. DONE when fight_on is 0, else
 # STUCK with a screenshot. The arena sends several waves: run it again while a new fight starts.
 # KEEP_HP=1 leaves the foes' hit points as they are (no hp.py 1: a foe set apart with foeset.py
 # keeps its 200), and HEAL=1 puts the party's hit points back (healparty.py) each pass: together
@@ -25,10 +25,10 @@ for i in $(seq 1 ${1:-40}); do
     timeout 5 xdotool key --window $W Tab; sleep 1; timeout 5 xdotool key --window $W Return; sleep 4
     # still this member's turn: no Move left, so Return opened END <NAME>'S MOVE (GUARD / WAIT /
     # END TURN), where clicks don't register but E is END TURN; if E opened the Effects screen
-    # instead (no menu was up), Escape closes it (safe: a screen is open)
+    # instead (no menu was up), closescreen.py closes it
     if timeout 20 python3 "$PT/state.py" | grep -q " turn $t "; then
       timeout 5 xdotool key --window $W e; sleep 3
-      if timeout 20 python3 "$PT/state.py" | grep -q " turn $t "; then timeout 5 xdotool key --window $W Escape; sleep 2; fi
+      if timeout 20 python3 "$PT/state.py" | grep -q " turn $t "; then timeout 30 python3 "$PT/closescreen.py" >/dev/null; sleep 1; fi
     fi
   else sleep 3; fi
 done

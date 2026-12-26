@@ -1,5 +1,5 @@
 #!/bin/sh
-# openshop.sh: from the "selling junk" save (saves/selling-junk-user), the pens' defiler's shop (Celgor's with n138=5, gameflags.py): the eye on him
+# openshop.sh: after `loadsave.sh selling-junk-celgor` (selling-junk-user with n138 at 5 in the save: since 2026-12-20 the Loader takes the pens' defiler off the map as a game with 138 at 0 loads), the pens' defiler's shop (Celgor's): the eye on him
 # (his figure's square found from memory: his feet less 16), Talk, 1, the box clicked through, 1, the box.
 cd "$(dirname "$0")"
 . ./env.sh

@@ -6,8 +6,12 @@
 # Never save after: ravstart.sh writes the copy afresh at the next start.
 import os, sys
 import ravjump as rj
+import probecheck
 from dsloader import gpl
 code = bytes.fromhex(sys.argv[1]) + rj.END
+bad = probecheck.problem(code)  # (a number a byte short eats the return: #1234)
+if bad:
+    sys.exit(bad)
 scripts, _ = gpl.load_scripts(open(os.path.join(rj.WORK, 'rav', 'GPLDATA.GFF'), 'rb').read())
 talk = scripts[('GPL ', rj.TALK)]
 copy = open(rj.COPY, 'rb').read()

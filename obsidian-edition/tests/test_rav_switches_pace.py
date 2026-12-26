@@ -94,7 +94,7 @@ class SteadyPaceTests(unittest.TestCase):
         settings as the Options tab saved them: the copy in the Loader's dos folder has the game's calls with
         the box unticked. (The roster's and the saves' part of the start is stood in for.)"""
         def start(game_dir, dos, settings):
-            with mock.patch.object(launch, "DOS_DIR", dos), mock.patch.object(launch, "find_game_dir", lambda: None), \
+            with mock.patch.object(launch, "DOS_DIR", dos), mock.patch.object(launch, "find_game_dir", lambda *given: None), \
                     mock.patch.object(ravager, "widen_files"), mock.patch.object(sfxvolume, "set_roster"):
                 launch._prepare_wotr(game_dir, settings)
         with tempfile.TemporaryDirectory() as game_dir:

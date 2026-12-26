@@ -229,7 +229,7 @@ def fine_bow(gd, member: int) -> List[str]:
     starting spell arrows (ravarrows.starting_arrows), put in first: the bow is named only once they are in, or
     none are due (ravarrows.arrows_due), so a pass that found no room for them (a full pack) is tried again
     in a later one, the name being the mark of it done. Lines for the log."""
-    from . import ravager, ravarrows
+    from . import icons, ravager, ravarrows, ravgear
     fine = ravager.FINE_BOW_NAME
 
     def bows():
@@ -243,7 +243,11 @@ def fine_bow(gd, member: int) -> List[str]:
     if not held:
         return arrows
     items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
-    gd.guest.write(items + held[0][0] * game.ITEM_SIZE + game.ITEM_NAME, struct.pack("<H", fine))
+    at = items + held[0][0] * game.ITEM_SIZE
+    gd.guest.write(at + game.ITEM_NAME, struct.pack("<H", fine))
+    if ravarrows.objects_ready():  # (its picture's object is in the copy with the arrows': ravarrows.chunks)
+        gd.guest.write(at, struct.pack("<h", -ravgear.FINE_BOW))
+        gd.guest.write(at + icons.PICTURE_CACHE, bytes(2))
     return [f"{gd.creature_name(member)} starts with a Fine Bow (+1 to hit): a Spellarcher's"] + arrows
 
 

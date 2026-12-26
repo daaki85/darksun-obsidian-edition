@@ -57,6 +57,16 @@ class DoorMendTests(unittest.TestCase):
     def setUp(self):
         self.gd, self.m = Game(), kd.DoorMend()
 
+    def test_no_map_in_memory(self):
+        """The map's pointer null for a moment: nothing written through it, and the wait starts again."""
+        self.gd.guest.write(kd.SQUARE[1] * kd.MAP_WIDTH + kd.SQUARE[0], bytes([192]))
+        self.gd.guest.write(DS * 16 + kd.WALK_MAP, bytes(4))
+        before = bytes(self.gd.guest.mem)
+        self.assertFalse(self.m.check(self.gd))
+        self.gd.clock += kd.SHUT_FOR
+        self.assertFalse(self.m.check(self.gd))
+        self.assertEqual(bytes(self.gd.guest.mem), before)
+
     def test_open_door_barred_on_the_map_opened(self):
         """Both leaves open, the square shut for SHUT_FOR game seconds: floor."""
         self.assertFalse(self.m.check(self.gd))
@@ -106,6 +116,24 @@ class DoorMendTests(unittest.TestCase):
         self.gd.clock += kd.SHUT_FOR * 2
         self.assertFalse(self.m.check(self.gd))
         self.assertEqual(self.gd.square(), 192)
+
+    def test_one_leaf_twice_is_not_both(self):
+        """Two open records of one leaf and none of the other (#1365): left shut, and the wait starts again."""
+        both = self.gd.things_of
+        for there in kd.LEAVES:
+            with self.subTest(leaf=there):
+                self.gd.square(192)
+                self.gd.things_of = both
+                self.assertFalse(self.m.check(self.gd))
+                self.gd.things_of = lambda obj: list(LEAF_THINGS.values()) if obj == there else []
+                self.gd.clock += kd.SHUT_FOR
+                self.assertFalse(self.m.check(self.gd))
+                self.assertEqual(self.gd.square(), 192)
+                self.gd.things_of = both
+                self.assertFalse(self.m.check(self.gd))
+                self.gd.clock += kd.SHUT_FOR
+                self.assertTrue(self.m.check(self.gd))
+                self.assertEqual(self.gd.square(), kd.FLOOR)
 
 
 if __name__ == "__main__":

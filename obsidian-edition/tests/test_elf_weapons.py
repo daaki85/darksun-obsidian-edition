@@ -28,13 +28,13 @@ def of_kinds(kinds, *names):
 
 class ElfWeaponTests(unittest.TestCase):
     def test_shattered_lands(self):
-        """The bows (Bow, Seeker; Phrain's Bow), every long sword (the named ones too) and every short sword
+        """The bows (Bow, Seeker; Phrain's Bow), every long sword (the named ones and Moonlight too) and every short sword
         (the Loader's), nothing else: no spell's blade (the Flame Blade), no dagger, no two-handed sword."""
         got = given(specialize.KIND_OF_TYPE)
         self.assertEqual(got, of_kinds(specialize.KIND_OF_TYPE, "bow", "long sword", "short sword"))
         self.assertTrue({1, 69, 45, 63, 81, game.SHORT_SWORD_TYPE, game.METAL_SHORT_SWORD_TYPE} <= got)
         self.assertFalse({29, 17, 64, 0, game.TWOHAND_SWORD_TYPE, 48} & got)
-        self.assertEqual(len(got), 15)
+        self.assertEqual(len(got), 16)
 
     def test_wake_of_the_ravager(self):
         """The sequel's: its Bow and the Longswords, the mod's short swords and long swords, and Bloodletter

@@ -30,7 +30,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, game, gff, spelltexts, wotrart
 from .gamepatch import Patch
-from .files import find_file
+from .files import find_file, opened, without
 
 FIRST = 320  # (past the sequel's 320 records: DATA 0-319)
 GRACE, CLAW, FOG, REFLECT, SPOOK, FRIENDS = range(FIRST, FIRST + 6)
@@ -100,7 +100,7 @@ def texts() -> Dict[Tuple[str, int], bytes]:
 def _sl_icons(sl_resources: str) -> Dict[int, List[List[Optional[int]]]]:
     """Shattered Lands' icons for them, rows of its palette numbers (icons.py's, from SL_RESOURCES)."""
     from . import icons
-    with open(sl_resources, "rb") as f:
+    with opened(sl_resources) as f:
         sl = gff.read_gff(f.read())
     make = {GRACE: (icons.cat_icon, icons.STRENGTH_ICON), CLAW: (icons.claw_icon, icons.GAZE_ICON),
             FOG: (icons.fog_icon, icons.ARMOR_ICON), REFLECT: (icons.reflect_icon, icons.MIRROR_ICON),
@@ -111,7 +111,7 @@ def _sl_icons(sl_resources: str) -> Dict[int, List[List[Optional[int]]]]:
 def _sl_palette(sl_dir: str) -> List[Tuple[int, int, int]]:
     """Shattered Lands' palette (GPLDATA.GFF's first, as wotrart's area pictures read it)."""
     path = find_file(sl_dir, "GPLDATA.GFF")
-    with open(path, "rb") as f:
+    with opened(path) as f:
         chunks = gff.read_gff(f.read())
     return next(art.palette_colours(v) for k, v in sorted(chunks.items()) if k[0] == "PAL " and len(v) >= 768)
 
@@ -189,8 +189,8 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
             return out
         for spell, rows in drawn.items():
             out[("ICON", ICON_BASE + spell)] = art.plnr_frames([in_sequel(rows, sl_palette, palette, colours)])
-    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError):
-        pass  # (Shattered Lands' files unreadable: the templates' icons)
+    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError) as e:
+        without(e)  # (Shattered Lands' files unreadable: the templates' icons)
     return out
 
 
@@ -280,8 +280,10 @@ NS_SCROLL, NS_LEARN = 148, 149  # (a scroll's teaching, CHOOSE A SPELL's)
 NS_INFO = 86  # (an item box's INFO text: a site the table had free; the new spells' SPIN numbers, 321-326, are
 # the game's own item effects' too (140h-147h), which have no text: on an item that isn't a scroll or book the
 # box says UNKNOWN, as the game's, not a new spell's description)
-# The spells' effects: the sequel's effect records past its 113 (0-112; zeros after them, and the creature's
-# effect bits 15 bytes, 0-119), named and given their spells' icons by "ns_effects". Cat's Grace's and
+# The spells' effects: the sequel's effect records past its 113 (0-112; the creature's effect bits are 15 bytes,
+# 0-119), named and given their spells' icons by "ns_effects". They stay there only until DSCLOG2's FX_SETUP takes the
+# whole table to its tail, before the game runs: the zeros after the table in the program's file are the monsters'
+# special powers left to use, which the game writes over the names (2026-12-23). Cat's Grace's and
 # Friends' are put by Strength's case (DSCLOG2's NS_EFFECT) and raise DEX and CHA (NS_ABILITY), Erdlu
 # Claw's and Fogbolt's by their records (+19h) and weighed by NS_CLAW and NS_SWING.
 EFFECT_RECORDS_FILE, EFFECT_RECORD, EFFECT_NAME = 0x3C870 + 0x5200, 31, 29  # (ravager.EFFECT_RECORDS_FILE)
@@ -371,7 +373,8 @@ def cmp_patches() -> List[Patch]:
 
 def effect_patch() -> Patch:
     """"ns_effects": the effect records 113-119 (EFFECTS: the new wizard spells' 113-116, then Iron Body's 117,
-    Immunity to Undeath's 118 and Symbol of Pain's In Pain 119), each its name and its spell's icon."""
+    Immunity to Undeath's 118 and Symbol of Pain's In Pain 119), each its name and its spell's icon, for DSCLOG2's
+    FX_SETUP to copy: the game's own data is there as it runs."""
     data = b"".join(name.ljust(EFFECT_NAME, b"\0") + struct.pack("<H", ICON_BASE + spell)
                     for _, (name, spell) in sorted(EFFECTS.items()))
     return Patch("ns_effects", EFFECT_RECORDS_FILE + GRACE_EFFECT * EFFECT_RECORD, bytes(len(data)), data)

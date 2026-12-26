@@ -104,6 +104,21 @@ class ValueTests(unittest.TestCase):
             self.assertLessEqual(len(words), 200, kind)
 
 
+class HelmNumberTests(unittest.TestCase):
+    def test_helm_record_only_on_its_own_object(self):
+        """The helm's number taken by another object (an OJFF, with or without a picture): no item record
+        put on it (#1169); free, the helm's object, picture and record made."""
+        helm = festivals.HELM_OBJECT
+        game_helm = {("OJFF", festivals.LEATHER_HELM): b"helm-object", ("BMP ", festivals.LEATHER_HELM): b"helm-picture"}
+        free = festivals.object_chunks(dict(game_helm))
+        self.assertEqual(free[("OJFF", helm)], b"helm-object")
+        self.assertIn(("RDFF", helm), free)
+        for other in ({("OJFF", helm): b"another"}, {("OJFF", helm): b"another", ("BMP ", helm): b"its picture"}):
+            with self.subTest(other=sorted(other)):
+                made = festivals.object_chunks({**game_helm, **other})
+                self.assertFalse({k for k in made if k[1] == helm})
+
+
 @unittest.skipUnless(OBJECTS and os.path.isfile(OBJECTS), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
 class PrizeObjectTests(unittest.TestCase):
     def test_every_prize_an_item_object(self):

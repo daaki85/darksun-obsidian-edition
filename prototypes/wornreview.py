@@ -10,7 +10,7 @@ import struct
 from PIL import Image
 
 from elfreview import TERRAIN, dwarf, elf, label, loop
-from dsloader import art, game, icons, robes, spritegear as sg, sprites, worldgear
+from dsloader import art, game, icons, partyweapons, robes, spritegear as sg, sprites, worldgear
 
 FIGURES = ("Human man", "Human woman", "Dwarf man", "Dwarf woman", "Elf man", "Elf woman")
 # Outfit, retail reference, pose for the comparison plate.
@@ -62,7 +62,9 @@ class Atlas:
     def __init__(self, game_dir):
         self.game = elf.outfits.Game(game_dir)
         self.pictures = sprites.Pictures(self.game.chunks)
-        self.floor = Image.open(TERRAIN).convert("RGB").crop((50, 150, 102, 194))
+        terrain = Image.open(TERRAIN).convert("RGB")
+        self.floor = terrain.crop((50, 150, 102, 194))
+        self.wide_floor = terrain.crop((42, 138, 106, 194))  # (a polearm's swing on every side)
         catalog = dict(self.game.chunks)
         catalog.update(icons.new_chunks(self.game.chunks))
         named = {
@@ -90,19 +92,25 @@ class Atlas:
     def sequence(self, obj, combat, role, name):
         gear, arm = self.gear[name]
         chunk = self.pictures.build(obj, combat, gear, arm, role=role)
-        return [art.decode_frame(chunk, f)[2] for f in range(14 if combat else 15)]
+        frames = [art.decode_frame(chunk, f)[2] for f in range(chunk[4])]
+        # (the figure standing toward the viewer comes last: the first is the inventory's small one)
+        return frames if combat else [frames[partyweapons.STANDING], *frames[1:partyweapons.STANDING]]
 
-    def tile(self, obj, pose, role, name, scale):
+    def margins(self, obj, combat, f):
+        """How much wider on each side, and taller, than the game's own FRAME a picture is."""
+        return self.pictures.margins(obj, combat, f if f or combat else partyweapons.STANDING)
+
+    def tile(self, obj, pose, role, name, scale, floor=None):
         combat, f = divmod(pose, 15)
         if obj in range(300, 306):
             if obj < 302 and role == "Fighter":
                 role = "Warrior"
             rows = self.sequence(obj, combat, role, name)[f]
-            side, top = sprites.room(combat)
+            side, top = self.margins(obj, combat, f)
         else:
             rows = self.game.fr(obj + combat, f)
             side = top = 0
-        return elf.placed_tile(self.game, rows, self.floor, scale, side, top, 0)
+        return elf.placed_tile(self.game, rows, floor or self.floor, scale, side, top, 0)
 
     def comparison(self, output):
         canvas = Image.new("RGB", (915, 66 + len(CASES) * 135), dwarf.PAPER)
@@ -156,17 +164,19 @@ class Atlas:
     def motion(self, output, obj, weapons=False):
         names = list(WEAPONS if weapons else CASES)
         cols = 5
+        floor = self.wide_floor if weapons else self.floor
+        cell = floor.height * 3 + 19
         images = []
         for pose, caption in enumerate(dwarf.NAMES):
-            canvas = Image.new("RGB", (cols * 130, 34 + 151 * ((len(names) + cols - 1) // cols)), dwarf.PAPER)
+            canvas = Image.new("RGB", (cols * 130, 34 + cell * ((len(names) + cols - 1) // cols)), dwarf.PAPER)
             label(canvas, (8, 5), FIGURES[obj - 300] + (" · weapon families" if weapons else " · equipment"), 17)
             label(canvas, (640, 8), caption, 13, "ra")
             for i, name in enumerate(names):
-                x, y = (i % cols) * 130 + 65, (i // cols) * 151 + 32
+                x, y = (i % cols) * 130 + 65, (i // cols) * cell + 32
                 role = "Fighter" if weapons else CASES[name][0]
                 label(canvas, (x, y), name, 12, "ma")
-                for scale, offset in ((2, 16), (1, 105)):
-                    tile = self.tile(obj, pose, role, name, scale)
+                for scale, offset in ((2, 16), (1, 17 + 2 * floor.height)):
+                    tile = self.tile(obj, pose, role, name, scale, floor)
                     canvas.paste(tile, (x - tile.width // 2, y + offset))
             images.append(canvas)
         stem = "worn-weapons" if weapons else "worn-" + FIGURES[obj - 300].lower().replace(" ", "-")

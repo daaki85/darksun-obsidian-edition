@@ -57,6 +57,9 @@ def body(markdown: str, link=None) -> Tuple[str, List[Tuple[str, str]], dict]:
     head = {"title": "", "subtitle": "", "lede": "", "download": f"{REPO}/releases/latest", "status": [],
             "more": []}
     skipping = False
+    # (the anchors given: a bold line's made unique, #1166; every heading's own reserved first, so a bold
+    # line before a heading of the same words never takes that heading's anchor)
+    used = {slug(m.group(1).strip()) for m in re.finditer(r"^#{2,6} (.*)$", markdown, re.M)}
     i = 0
     while i < len(lines):
         line = lines[i]
@@ -110,7 +113,13 @@ def body(markdown: str, link=None) -> Tuple[str, List[Tuple[str, str]], dict]:
             continue
         bold = re.match(r"^\*\*([^*]+)\*\*$", line)
         if bold:
-            out.append(f"<h4>{inline(bold.group(1))}</h4>")
+            # (its own anchor, under its section's: a search lands on it, not on the section's top, #1166)
+            anchor = f"{sections[-1][0]}-{slug(bold.group(1))}" if sections else slug(bold.group(1))
+            n, base = 2, anchor
+            while anchor in used:
+                anchor, n = f"{base}-{n}", n + 1
+            used.add(anchor)
+            out.append(f'<h4 id="{anchor}">{inline(bold.group(1))}</h4>')
             i += 1
             continue
         para = [lines[i].strip()]  # (at least this line: a "> " line no other branch took is text)
@@ -182,7 +191,7 @@ def build() -> str:
   </main>
 </div>
 <footer>
-  <p>Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, and of Wake of the Ravager if you have it, in DOSBox-X (which comes with it) or GOG's DOSBox, and needs 64-bit Python 3.8 or later (its .bat files offer to install it). It never changes the game's own files. <a href="{REPO}/releases/latest">Download the latest release</a> · <a href="{ONLINE}">Full documentation</a> · <a href="{REPO}/blob/obsidian-edition/CHANGELOG.md">Changelog</a></p>
+  <p>Obsidian Edition runs on Windows and needs the GOG releases of both games, Dark Sun: Shattered Lands and Wake of the Ravager. It plays on Dark Sun Recompiled, whose download has the mod in it, or in DOSBox-X, which comes with the mod's own download (that way needs 64-bit Python 3.8 or later, and its .bat files offer to install it). It never changes the games' own files. <a href="{REPO}#start-here">Start here</a> · <a href="{ONLINE}">Full documentation</a> · <a href="{REPO}/blob/obsidian-edition/CHANGELOG.md">Changelog</a></p>
 </footer>
 <textarea id="md" aria-hidden="true" tabindex="-1"></textarea>
 <script type="text/markdown" id="source">{source}</script>

@@ -1,8 +1,8 @@
 """The routine that clears the Dead Bodies off the map as the party leaves an area (DSUN.EXE 69DA2h,
 gamepatch's bodies_cleared, bodies_search and bodies_round), run in an emulator: the game's own
 deletes the bodies of object 1101 alone, so a dead thri-kreen's (2666, champions.BODY) stayed for
-good (the arena's from one bout at the next, the user's find, 2026-12-04); the patched one deletes
-both. The far calls are the game's: the finder (A0:0922h: the next thing at or after the index
+good (the arena's from one bout at the next, the user's find, 2026-12-04); the patched one goes round
+four times, for the kreen's, a golem's rubble (4231) and a braxat's body (5796) too. The far calls are the game's: the finder (A0:0922h: the next thing at or after the index
 [the near pointer] of the object asked for, the index set past it; none, 270Fh and the index
 140h) and the delete (B8:0909h, the thing's +1 word), played here by hooks."""
 
@@ -13,7 +13,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import gamepatch
+from dsloader import champions, gamepatch
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
@@ -110,6 +110,20 @@ class BodiesClearedTests(unittest.TestCase):
     def test_patched_with_no_bodies(self):
         self.assertEqual(run(routine(True), {50: (0, -292)}), [])
         self.assertEqual(run(routine(True), {9: (0, -2666)}), [9])
+
+    def test_patched_clears_a_golems_rubble(self):
+        """The third round's object is champions.RUBBLE; a kept one (its +0 & 7 is 6) stays."""
+        self.assertEqual(run(routine(True), {**self.THINGS, 60: (2, -champions.RUBBLE), 61: (6, -champions.RUBBLE)}),
+                         [5, 30, 319, 9, 20, 60])
+
+    def test_patched_clears_a_braxats_body(self):
+        """The fourth round's object is champions.BRAXAT_BODY, the last: a kept one stays, and so does what
+        a fifth round (1565 further on) would ask for."""
+        body = champions.BRAXAT_BODY
+        self.assertEqual(body, champions.RUBBLE + 1565)
+        things = {**self.THINGS, 60: (2, -champions.RUBBLE), 70: (0, -body), 71: (6, -body), 72: (3, -body),
+                  80: (0, -body - 1565)}
+        self.assertEqual(run(routine(True), things), [5, 30, 319, 9, 20, 60, 70, 72])
 
 
 if __name__ == "__main__":

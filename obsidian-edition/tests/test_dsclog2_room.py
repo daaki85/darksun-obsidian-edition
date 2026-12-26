@@ -143,6 +143,25 @@ class RoomTests(unittest.TestCase):
         self.assertEqual(len(image), install + self.sections["install"]["install_end"])
         self.assertEqual(struct.unpack_from("<H", exe, 0x0E)[0] * 16, len(image))  # (SS: just past it)
 
+    def test_no_retf_leaves_interrupts_off(self):
+        """INT turns interrupts off and RETF 2 (a handler keeping its own flags for the game's jump) doesn't
+        turn them on again: with them off the game hears no key, click or tick until something else does. A
+        handler that ends so has STI, or IF_FRAME (DSCLOG2's KP_IF_FRAME), or hands the work to the tail (TAIL_GO), whose
+        routine does (AMMO_OKAY had none: a shot at a shopkeeper in Tyr stopped the game, 2026-12-21)."""
+        for name in ("dsclog.asm", "dsclog2.asm"):
+            with open(os.path.join(DOS, name), encoding="utf-8") as f:
+                lines = [line.split(";")[0] for line in f]
+            handler, ends, found = 0, 0, []
+            for i, line in enumerate(lines):
+                if re.match(r"[A-Za-z_]\w*:", line):
+                    handler = i
+                if re.search(r"\bretf 2\b", line):
+                    ends += 1
+                    if not re.search(r"(\bsti|if_frame|\btail_go)\b", "\n".join(lines[handler:i])):
+                        found.append(f"{name} line {i + 1}: {lines[handler].strip()}")
+            self.assertGreater(ends, 10)
+            self.assertEqual(found, [])
+
     def test_no_label_read_through_the_wrong_segment(self):
         """The segment's code never names a tail or install label after "cs:" (the tail's are read
         through TAIL_FS, the install's are gone once it stays), and the install's code never names one

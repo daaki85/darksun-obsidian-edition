@@ -40,7 +40,7 @@ class SharedRoutines(unittest.TestCase):
 
     def test_each_expanded_in_both(self):
         # (every shared macro, those taking arguments too: SHARED_dust_build's segment registers)
-        shared = re.findall(r"^%macro (SHARED_\w+) \d+", open(os.path.join(DOS, "shared_routines.inc")).read(), re.M)
+        shared = re.findall(r"^%macro (SHARED_\w+) [\d-]+", open(os.path.join(DOS, "shared_routines.inc")).read(), re.M)
         self.assertTrue(shared)
         for helper in ("dsclog.asm", "dsclog2.asm"):
             src = open(os.path.join(DOS, helper), encoding="latin-1").read()

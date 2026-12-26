@@ -227,8 +227,9 @@ def watch(gd, scripted=None) -> List[str]:
     global _seen
     if gd.region() != REGION or not gd.flags_ready():
         return []
-    locked = not gd.flag(UNLOCKED) and (has_use() if scripted is None else scripted)
-    want, other = (SHUT_TYPE, CHEST_TYPE) if locked else (CHEST_TYPE, SHUT_TYPE)
+    scripted = has_use() if scripted is None else scripted
+    kinds = lambda: (SHUT_TYPE, CHEST_TYPE) if not gd.flag(UNLOCKED) and scripted else (CHEST_TYPE, SHUT_TYPE)
+    want, other = kinds()
     if _seen is not None and gd.guest.read(_seen, 2) == struct.pack("<h", -OBJECT) \
             and struct.unpack("<H", gd.guest.read(_seen + game.ITEM_TYPE, 2))[0] == want:
         return []  # (as it should be, where it was last seen: the table not scanned each pass)
@@ -237,6 +238,10 @@ def watch(gd, scripted=None) -> List[str]:
     if at is None or struct.unpack("<H", gd.guest.read(at + game.ITEM_TYPE, 2))[0] != other:
         return []
     itemgate.hold(gd)  # (an item record: as the game leaves its lists)
+    _seen, (want, other) = _chest(gd), kinds()  # (looked at again: the lock may have given, or the record moved, in the wait)
+    at = _seen
+    if at is None or struct.unpack("<H", gd.guest.read(at + game.ITEM_TYPE, 2))[0] != other:
+        return []
     gd.guest.write(at + game.ITEM_TYPE, struct.pack("<H", want))
     return []
 

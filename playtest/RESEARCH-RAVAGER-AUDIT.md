@@ -52,15 +52,19 @@ show the game's own behaviour beside the mod's. The names are read once, all tog
 |---|---|---|---|---|
 | An executable patch | any `name` in `dsloader.ravager.PATCHES` | the patch's bytes put back to the game's (each checked to be the patch's first) | `DSUNLOG2.EXE` | the game's own behaviour at that site |
 | A script fix | any key of `ravscripts.SCRIPT_FIXES` | the fix | `GPLDAT2.GFF` | the game's script |
-| An object part | `mod_types`, `new_items`, `new_spells` (the spellbooks only, `ravgear.BOOKS`: the spells stay), `item_shine`, `item_icons` (the item pictures matched to SL's: `ravicons`), `weights`, `spell_arrows`, `melee_range`, `materials` (the club's, bow's and sling's SL materials), `object_types` (Dragonsbane SL's metal: `ravager.RAV_OBJECT_TYPES`) | that part of the objects, all the named parts in one write of the copy | `OBJEX2.GFF` | e.g. `weights`: the sequel's items weigh 0 again |
+| An object part | `mod_types`, `new_items`, `new_spells` (the spellbooks only, `ravgear.BOOKS`: the spells stay), `item_shine`, `weights`, `spell_arrows`, `melee_range`, `materials` (the club's, bow's and sling's SL materials), `object_types` (Dragonsbane SL's metal: `ravager.RAV_OBJECT_TYPES`) | that part of the objects, all the named parts in one write of the copy | `OBJEX2.GFF` | e.g. `weights`: the sequel's items weigh 0 again |
 | `spell_arrows`, also | the same name | the arrows' icons and names too | `RESOURC2.GFF` as well | no arrow buttons, no arrow objects |
 | The redrawn figures | `figures` | Codex's redraws (`ravfigures`): the pictures, the moved objects, the Tarrasque and drakes, the dining room | `OBJEX2.GFF`, `RESOURC2.GFF`, and no Forest, Alliance or Mines 3 region copies | the sequel's own figures. DSCLOG2's COPIED word (header +146) uses bits 16, 32 and 8 for the Forest, Alliance and Mines 3 region copies respectively |
+| An object part, also | `dart_rate`, `single_necks` (neck items a stack again), `bracers_of_defense`, `sword_attacks`, `item_icons`, `shine_match`, `transfer_items`, any name in `ravobjects.OBJECT_MENDS` | the same | `OBJEX2.GFF` | the game's own objects and pictures |
+| A resource part | any key of `ravager.SPELL_FIXES` and `RAV_SPELL_FIXES`, `dodge`, `slay_text`, `spell_texts`, `spell_grid`, `spell_immunity_icon`, `sunstroke`, `weapon_window`, `kit_pages`, `roll_buttons`, `pick_icon`, `pick_pointer`, `mod_sounds`, `inventory_art`, `save_pages` | that spell fix, window, icon or sound; `sunstroke` and `pick_pointer` take their patches of the program out too | `RESOURC2.GFF` (and `DSUNLOG2.EXE`) | the game's own |
+| The lantern slot | `light_slot` | its icons, the lantern's own slot and its patches | `DSUNLOG2.EXE`, `OBJEX2.GFF`, `RESOURC2.GFF` | lanterns worn at the waist |
 | A region's mend | `sorrows_bags` (`ravobjects.REGION_MENDS`) | Under Tyr's three "Bag" things (object 3229) made coin bags (910) | no `RGN0452.GFF` (when the figures leave it as it is too) | the game's "Bag", worth nothing. `ravcopied.py` names every COPIED bit (RGN045's is 512) |
 | Shattered Lands' interface | `sl_interface` | its 45 screen pictures and 221 icons (`ravui`) | `RESOURC2.GFF` | the sequel's own screens and icons: `BMP 10000` in the copy is the game's |
 | The class outfits | `class_outfits` | the party's pictures made from the Loader's Shattered Lands figures with room for an outfit (`ravdress.copy_chunks`); the running dresser then finds no room and writes nothing | `OBJEX2.GFF` | the shipped figures' plain Shattered Lands party (`ravfigures`), no outfits |
 | The talk portraits' size | `small_portraits` | the five `small_portraits_*` patches, the smaller faces, the talk window and the empty frame (`ravportraits`) | `DSUNLOG2.EXE`, `GPLDAT2.GFF`, `RESOURC2.GFF` | the sequel's 72 by 72 faces, the talk box 72 high, its text from x 75 |
 
-Any other name stops the script with `RAV_SKIP: no such patch NAME`; `$WORK/rav.conf` starts with
+Any other name stops the script with `RAV_SKIP: no such patch NAME`. Up to 2026-12-24 it also stopped at the
+second object row's names, the resource parts, `light_slot` and `sorrows_bags`. `$WORK/rav.conf` starts with
 `# left out: ...` when the run went ahead. Prerequisite: `RAV_LOADER=1` (without it nothing is copied,
 so nothing is left out); the new items' pictures come from `$GAME`'s Shattered Lands (`RAV_SL=` for
 none, which also leaves out the new items and the spell arrows' objects). To check a run, look at the
@@ -311,6 +315,12 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   save screen then shows another part of the map behind it); H brings it back to the party. A Computer
   Control click on USE can fail to take (a member's turn then waits for ever): look for the orange lit
   icon by each portrait and click again.
+- **A new object number has a picture number too** (logs/2026-12-24-wake-crossing-study.md): 30100 is free in
+  OBJEX.GFF but is a figure's BMP in RESOURCE.GFF, so an item given it shows a person. Check both files.
+- **The dragon picture that never leaves** (logs/2026-12-24-wake-crossing.md): a `startat.py --rav` jump hangs there if a helper of yours
+  is writing creatures' HP in memory, or if the opening talk in Tyr isn't over. Stop the helper and finish the scene first.
+- **Swap a weapon in the inventory, not in memory**: the game works out the attack as the item is put in the hand.
+- **`import -window` with an empty window number waits for a click and holds the pointer**: every later click hangs. Run it under `timeout`.
 - **`ravload.sh` doesn't stop an older DOSBox**: two `ravload.sh` runs leave two (the tools take the
   newest). Kill the old one by pid before a second load.
 - **A level up for a test in the sequel** (logs/2026-11-21-ravager-int-levelup.md): in `ravhold.sh`'s
@@ -459,9 +469,8 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   numbers (Draxan#21-27) are combatant numbers, not creature indices: `ravkits.py hp 21` writes creature 21 (not a
   Draxan) and the sheet's +8, which three Draxans share as their most. Write the HP at +0 of the creature records
   whose +15h is 7 (indices 25, 26, 29, 31 in the ambush). **Quick saves off for a test-edit run**: `ravdice.py`
-  doesn't read settings.json's `quick_save` and `autosave`; hold `QuickSave.keys` and `.auto` False (a
-  `sitecustomize.py` on PYTHONPATH patching `dsloader.quicksave.QuickSave`) and check `ravquick.py` shows keys
-  FFFF FFFF.
+  doesn't read settings.json's `quick_save` and `autosave`; give it `RAV_NO_SAVES=1` and check `ravquick.py` shows
+  keys FFFF FFFF.
 - **The saving throw's frame** (66D26h): the target's creature record's far pointer at `[bp-0Ah]`:`[bp-8]` (SL's
   `[bp-1Eh]`), set before the d20 (66E33h, `push dword 140001h` to the dice routine 0B0h:391Dh); the number needed
   `[bp-1]`, the save `[bp-6]`, the spell `[bp+0Ah]` as SL's. A natural 1 leaves before the save probe: with SL's
@@ -476,21 +485,22 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   DSCLOG2's RL_TRY (site 81) at "add ax,[42DAh]" (6C585h). About 147 4d4 a press of the die as it tumbles.
 
 **The sequel's save modifiers and THAC0 line in the dice log** (2026-11-25, logs/2026-11-25-ravager-save-mods.md):
-- **The save modifiers' routine** (628h:A7h, 83606h): [bp+6] the target, [bp+8] the caster, [bp+0Ah] and [bp+0Eh]
-  their effect bit sets (608h:25h, 7FE93h: effect N at bit N%8 of byte N/8, only for combatants below 30h),
-  [bp+12h] the save, [bp+14h] the spell, [bp+16h] the level. In order: Life Drained (59) -2 x its +8 byte;
+- **The save modifiers' routine** (628h:A7h, 83606h): [bp+6] the target, [bp+8] the caster, [bp+0Ah] and
+  [bp+0Eh] their effect bit sets (608h:25h, 7FE93h: effect N at bit N%8 of byte N/8, only for combatants below
+  30h), [bp+12h] the save, [bp+14h] the spell, [bp+16h] the level. In order: Life Drained (59) -2 x its +8 byte;
   for spells 32/58/69/93 Protected vs Weather (80) +6, Vulnerable (107) -20; Entranced (33) -3 against spells 2,
   39, 94, 131, 255; Bound By Thorns (16) -4 against spell 188; Heat Exhaustion (44) -2, effect 88 -1; Spirit
   Armored (94) +3 unless the save is 1; Barkskin (6) +1, Blessed (9) +1; Protected vs Evil (75) +2 when the
   caster's sheet +14h is 3, 6 or 9; the spell's kinds: 80h with 78 +4, 4 with 73 +3, 2 with 77 +4; Prayer (72)
   +1 from one's own side, else -1; +4 when a caster below 30h can't see the target (Blind 10; Invisible 53
-  without Detect Invisible 25; 54 against an undead caster, race 9) and the spell's range at level 1 (680h:20h)
-  is 8 or less; Brave (18) +4 against fear (category 100h); druids (classes 5-8) +2 against kinds 82h; a
-  psionicist (98h:C1h class 12) +2 against category 6; category 40h minus the DEX AC table (DS:866h), 1Eh the
-  WIS table (DS:89Ah); save 1 a dwarf's or halfling's CON x2/7 and the CON table (DS:880h). Chaos, Cloudkill,
-  Dismissal and Scare (-100, +100, levels) are the save line's own cases. `RavGameData.save_modifiers` models it,
-  with DSCLOG2's PROT_SAVE (rings 45, cloak 103 without metal armour or a shield, robe 127), KIT_SAVE, BLUR_SAVE
-  and FSHIELD_SAVE.
+  without Detect Invisible 25; 54 against an undead caster, race 9) and the spell is at one creature: the size
+  of its area at level 1 (680h:20h, in quarter feet: Bless 200, Fireball 80; 8 for a spell at one) is 8 or less,
+  as in SL; Brave (18) +4 against fear (category 100h); druids (classes 5-8) +2 against kinds 82h; a psionicist
+  (98h:C1h class 12) +2 against category 6; category 40h minus the DEX AC table (DS:866h), 1Eh the WIS table
+  (DS:89Ah); save 1 a dwarf's or halfling's CON x2/7 and the CON table (DS:880h). Chaos, Cloudkill, Dismissal
+  and Scare (-100, +100, levels) are the save line's own cases. `RavGameData.save_modifiers` models it, with
+  DSCLOG2's PROT_SAVE (rings 45, cloak 103 without metal armour or a shield, robe 127), KIT_SAVE, BLUR_SAVE and
+  FSHIELD_SAVE.
 - **The spells past 255**: the sequel's spell table has 320 records (Psionic Blast 266); SL's `spell_record` stops at
   255, so the save's +1Fh part and the category were lost for the powers until `RavGameData` read them all.
 - **The attack set-up's locals** (5C5E1h; si the attacker, di the target): [BP-1Eh] the THAC0 (SL's [BP-20h]),

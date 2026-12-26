@@ -25,7 +25,7 @@ from .game import GameData
 
 SHORT_SWORD, CLOAK, RING = 0x144, 0x145, 0x146  # name entries DSCLOG adds
 INIXHIDE = 0x158  # (Legcrusher's leather)
-# as DSCLOG's EXTRA_NAMES has them. Pehtucl's ring is named as the arena's, in an entry of its own
+# in names.NAMES (the Loader's names past the game's). Pehtucl's ring is named as the arena's, in an entry of its own
 # so that each keeps its own icon (icons.py)
 NAMES = {SHORT_SWORD: b"Short Sword", CLOAK: b"Cloak/Protectn", RING: ring.NAME, INIXHIDE: b"Inixhide"}
 GAME_TYPES, SHORT_SWORD_TYPE, CLOAK_TYPE = game.GAME_TYPES, game.SHORT_SWORD_TYPE, game.CLOAK_TYPE
@@ -113,14 +113,16 @@ TYPES = (  # as DSCLOG's EXTRA_TYPES has them
     bytes.fromhex("010010006e00fa00010501010a0100" "406e160002"),
     # the Chitinward (worldgear.py; game.KREEN_TYPES): the game's leather chest, arm and leg armour's (6, 7, 8),
     # their weights too, of no material, for every class a thri-kreen may be (+10h 137Fh: the clerics, druid,
-    # fighter, gladiator, psionicist, ranger), AC 1, 0 and 0 (the plus on top); a kreen's alone (DSCLOG's KREEN_RACE)
+    # fighter, gladiator, psionicist, ranger), AC 1 each as leather's (a plus on top); a kreen's alone (DSCLOG's KREEN_RACE)
     bytes.fromhex("000000006000fa004001000000000080" "7f130101"),
-    bytes.fromhex("000000002400fa004003000000000080" "7f130000"),
-    bytes.fromhex("000000001200fa00400a000000000080" "7f130000"),
+    bytes.fromhex("000000002400fa004003000000000080" "7f130100"),
+    bytes.fromhex("000000001200fa00400a000000000080" "7f130100"),
     # Torch: one pound, hand slot, all classes, no weapon flags, damage dice or AC.
     bytes.fromhex("000000000a00fa004005000000000000ff1f0000"),
     # Hooded lantern: two pounds, light slot, no armour or material prefix.
     bytes.fromhex("000000001400fa00400d000000000000ff1f0000"),
+    # Moonlight (moonlight.py): the game's obsidian long sword's (45)
+    bytes.fromhex("010030001e00fa0003050101080100007e160001"),
 )
 TSR_TYPES_COUNT, TSR_TYPES_FIRST, TSR_TYPES_PTR = 210, 212, 214
 

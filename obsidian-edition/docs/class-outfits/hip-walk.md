@@ -1,5 +1,9 @@
 # Weapons at the hip
 
+The party now walks with its weapons [in the hand](weapon-motion.md), so nothing on this page's figures hangs in a
+sheath any more. A sling, a chatkcha and a pouch still hang from the belt loops found here. The page stays as the
+record of that fitting, and of the cloak's.
+
 ## Human Warrior in profile
 
 The equipped cloak on the human man had a short, rounded hem that blended into the Warrior’s leather kilt. Its two long folds now hang below the hip in side idle, sweep back as the leg advances and settle toward the calf on the last step. The Priest and Gladiator wear the same cut over their own clothes.

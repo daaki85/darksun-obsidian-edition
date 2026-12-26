@@ -183,6 +183,8 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     for obj, item in _prize_items(chunks).items():
         if ("OJFF", obj) not in {**chunks, **out} or ("RDFF", obj) in chunks:
             continue
+        if obj == HELM_OBJECT and ("OJFF", obj) not in out:  # (its number some other object's: not made
+            continue                                           # the helm, its look kept, #1169)
         kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
         out[("RDFF", obj)] = dataitems.item_object(item, numbers.get(kind, 0))
     return out
@@ -194,7 +196,7 @@ CALL, START, EXIT = 0x14, 0x19, 0x31  # (a call into another script's part: plac
 
 def words_script() -> Tuple[bytes, Dict[str, int]]:
     """Script WORDS_SCRIPT, and where each of its parts starts: a 19h, then each part and a 19h ending it
-    (a call's return, as alagorn.told's), an exit after the last. Its parts: "opening" (the festival told,
+    (a call's return, as alagorn.own_parts's), an exit after the last. Its parts: "opening" (the festival told,
     its prizes given in the first year, the king's gifts when due), "crowd" (the crowd's money, a festival's or the game's line),
     "thousand" (the 1,000th visit's speech, the gifts promised), "awed" (a festival's line after the game's
     own "The crowd is awed..." words, before their purses), "village" (Chahl's words in Teaquetzl on a festival
@@ -385,7 +387,7 @@ def village_script(script: bytes, field_types: bytes = b"", places: Optional[Dic
 
 # --- The greetings: three merchants in each game, before their welcome (the scripts' own words kept) --------
 
-SHOP_WORDS = "A happy festival to you! For the festival every price of mine is a tenth lower today. "
+SHOP_WORDS = "A happy festival to you! All my prices are a tenth lower today! "
 CITY_WORDS = "A happy festival to you! The whole city keeps it, and the shops sell a tenth cheaper today. "
 TAVERN_WORDS = "A happy festival to you! Drink to it with us. "
 # {sequel: ((script, the welcome's place, its words: the command checked before the jump), the greeting)}; a

@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import dicelog, game, pickpocket, tools, vulture
+from dsloader.guestmem import WriteRefused
 from test_dicelog import CREATURES, DS, HDR, ITEMS, LOAD_SEG, SHEETS, set_clock
 from test_slots import set_character, with_tables
 
@@ -76,6 +77,35 @@ class VultureTests(unittest.TestCase):
                          [self.gd.max_spell_slots(2, 2, level) for level in range(1, 6)])
         self.assertGreater(self.m[priest + 1], 0)
         self.assertEqual(vulture.meal(self.gd), [])  # (once)
+
+    def test_a_refused_write_leaves_the_meal_due(self):
+        """A write refused part way (the second member's HP): the flag and the first member's rest put
+        back, and the next look feeds both, once (#1307)."""
+        del self.gd.flag, self.gd.set_flag  # (the game's own flags, in the guest's memory)
+        table = 0x9000
+        self.addCleanup(setattr, game, "flags_pointer", game.flags_pointer)
+        game.flags_pointer = lambda gd: table
+        self.m[table:table + game.FLAG_COUNT // 8 + 1] = bytes(game.FLAG_COUNT // 8 + 1)
+        at = [CREATURES + member * game.CREATURE_SIZE for member in range(2)]
+        for member in range(2):
+            struct.pack_into("<h", self.m, SHEETS + member * game.SHEET_SIZE + game.SHEET_MAX_HP, 40)
+            struct.pack_into("<h", self.m, at[member], 3)
+        self.gd.set_flag(vulture.MEAL)
+        was, write = bytes(self.m), self.gd.guest.write
+
+        def refuse(addr, data):
+            if addr == at[1]:
+                raise WriteRefused("refused")
+            write(addr, data)
+
+        self.gd.guest.write = refuse
+        with self.assertRaises(WriteRefused):
+            vulture.meal(self.gd)
+        self.assertEqual(bytes(self.m), was)
+        self.gd.guest.write = write
+        self.assertIn("restored as after a full rest", vulture.meal(self.gd)[0])
+        self.assertEqual([struct.unpack_from("<h", self.m, a)[0] for a in at], [40, 40])
+        self.assertEqual(vulture.meal(self.gd), [])
 
     def test_only_while_talking_with_him(self):
         """MEAL read while a game loads (anything, for a moment), or anywhere but his talk in the
@@ -174,7 +204,7 @@ class VultureTests(unittest.TestCase):
             lines, text = self.ask(dicelog.PICKED_BY + 2, None)
         finally:
             pickpocket.attempt = real
-        self.assertEqual((text, tried), ("tried", [{"who": DINOS, "thief": 2}]))
+        self.assertEqual((text, tried), ("tried", [{"who": DINOS, "thief": 2, "bright": set()}]))
 
     def test_tools_do_nothing(self):
         """Thieves' Tools an earlier version gave, used on someone: the game's own doing (no pick)."""

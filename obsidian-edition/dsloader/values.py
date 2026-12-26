@@ -8,6 +8,8 @@ TYPES = tuple(FORMATS) + ("str",)
 
 def type_size(vtype: str, length: int = 16) -> int:
     if vtype == "str":
+        if type(length) is not int or length < 0:  # (a negative one cut the text from the end, #1284)
+            raise ValueError(f"length must be a whole number of characters, 0 or more, not {length!r}")
         return length
     if vtype not in FORMATS:
         raise ValueError(f"Unknown type {vtype!r}; expected one of {', '.join(TYPES)}")

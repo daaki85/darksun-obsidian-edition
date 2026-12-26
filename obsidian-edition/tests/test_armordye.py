@@ -20,8 +20,8 @@ class ArmorDyeTests(unittest.TestCase):
         armor = (88 | spritegear.MAGIC_ARMOUR,)
         empty = self.pictures.build(301, False, {}, (), role="Druid")
         worn = self.pictures.build(301, False, {}, armor, role="Druid")
-        side, top = sprites.room(False)
         for pose in (0, 1, 11, 12, 13, 14):
+            side, top = self.pictures.margins(301, False, pose)
             bare = art.decode_frame(empty, pose)[2]
             dressed = art.decode_frame(worn, pose)[2]
             changes = {(x-side, y-top) for y, row in enumerate(dressed)
@@ -40,8 +40,8 @@ class ArmorDyeTests(unittest.TestCase):
                  (302, "Fighter/Psionicist", 1, teal), (303, "Fighter/Psionicist", 1, teal),
                  (304, "Fighter/Psionicist", 1, teal), (305, "Fighter/Psionicist", 1, teal),
                  (306, "Fighter", 0, hide), (307, "Fighter", 0, hide))
-        sx, sy = sprites.room(False)
         for obj, role, pose, pigments in cases:
+            sx, sy = self.pictures.margins(obj, False, pose)
             layer = obj if obj in classoutfits.HALF_ELF_SOURCES else self.pictures.model(obj)
             frame = classoutfits.frames(role, False, layer)[pose]
             cloth = {point for region in (classoutfits.CHEST, classoutfits.ARMS, classoutfits.LEGS)
@@ -103,8 +103,8 @@ class ArmorDyeTests(unittest.TestCase):
         gear = {"cloak": (65, 5)}
         empty = self.pictures.build(312, False, gear, (), role="Fighter")
         worn = self.pictures.build(312, False, gear, (game.ROBE_TYPE | spritegear.MAGIC_ARMOUR,), role="Fighter")
-        side, top = sprites.room(False)
         for pose in (0, 1, 2):
+            side, top = self.pictures.margins(312, False, pose)
             cloak, robed = (art.decode_frame(chunk, pose)[2] for chunk in (empty, worn))
             cape = classoutfits.frames("Fighter", False, 2093)[pose].equipped_cape
             with self.subTest(pose=pose):
@@ -132,8 +132,8 @@ class ArmorDyeTests(unittest.TestCase):
         from dsloader import game
 
         cases = ((301, "Priest", 3), (305, "Cleric/Psionicist", 0))
-        side, top = sprites.room(False)
         for obj, role, pose in cases:
+            side, top = self.pictures.margins(obj, False, pose)
             model = self.pictures.model(obj)
             fit = classoutfits.frames(role, False, model)[pose]
             def picture(slots):
@@ -150,7 +150,7 @@ class ArmorDyeTests(unittest.TestCase):
                                         for x, y in fit.regions[classoutfits.LEGS]))
 
     def test_half_giant_psionicist_wrap_covers_the_thigh_beneath_chest_armor(self):
-        side, top = sprites.room(False)
+        side, top = self.pictures.margins(309, False, 0)
         for role in ("Psionicist", "Psionicist/Ranger"):
             base, chest = (art.decode_frame(self.pictures.build(309, False, {}, kit, role=role), 0)[2]
                            for kit in ((), (88,)))
@@ -163,17 +163,17 @@ class ArmorDyeTests(unittest.TestCase):
     def test_robe_dyes_the_lit_leather_ridge_and_plate_leaves_the_ranger_feather(self):
         from dsloader import game
 
-        sx, sy = sprites.room(False)
         model = self.pictures.model(301)
         _, native, _ = self.pictures.base(model, 301, False)
-        fitted = classoutfits.frames("Gladiator", False, model)[0].canvas(native[0], sx)
-        shadow, ridge = fitted[sx + 17][sx + 5:sx + 7]
+        fitted = classoutfits.frames("Gladiator", False, model)[0].canvas(native[0], 6)
+        shadow, ridge = fitted[6 + 17][6 + 5:6 + 7]
         self.assertGreater(spritegear._LIGHT[ridge], spritegear._LIGHT[shadow])
         cases = ((301, "Gladiator", (5, 17), game.ROBE_TYPE, shadow, False),
                  (301, "Gladiator", (6, 17), game.ROBE_TYPE, ridge, True),
                  (300, "Ranger", (14, 1), 88, 169, False))
         for obj, role, (x, y), kind, original, should_change in cases:
             with self.subTest(role=role, point=(x, y)):
+                sx, sy = self.pictures.margins(obj, False, 0)
                 plain = self.pictures.build(obj, False, {}, (), role=role)
                 worn = self.pictures.build(obj, False, {}, (kind,), role=role)
                 self.assertEqual(art.decode_frame(plain, 0)[2][sy+y][sx+x], original)
@@ -198,7 +198,7 @@ class ArmorDyeTests(unittest.TestCase):
     def test_leather_preserves_the_half_elf_jerkin_fold_edges(self):
         role, obj = "Fighter", 307
         frame = classoutfits.frames(role, False, obj)[0]
-        sx, sy = sprites.room(False)
+        sx, sy = self.pictures.margins(obj, False, 0)
         cloth = {(x+sx, y+sy) for region in (classoutfits.ARMS, classoutfits.CHEST, classoutfits.LEGS)
                  for x, y in frame.regions[region]}
         base = art.decode_frame(self.pictures.build(obj, False, {}, (), role=role), 0)[2]

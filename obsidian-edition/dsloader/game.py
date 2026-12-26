@@ -14,6 +14,7 @@ import string
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
+from . import acidbreath
 from .guestmem import GuestMemory
 
 CONVENTIONAL_AND_UPPER = 0x110000  # real-mode programs live below this
@@ -147,6 +148,7 @@ OBSIDIAN_LOTULIS_TYPE, BONE_GREAT_SWORD_TYPE = GAME_TYPES + 42, GAME_TYPES + 43
 # rules (a druid kreen wears it); AC 1, 0 and 0 with the plus on top
 KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE = GAME_TYPES + 44, GAME_TYPES + 45, GAME_TYPES + 46
 TORCH_TYPE, LANTERN_TYPE = GAME_TYPES + 47, GAME_TYPES + 48
+MOONLIGHT_TYPE = GAME_TYPES + 49  # (moonlight.py's obsidian long sword; the helpers' MOON_SWORD)
 KREEN_TYPES = (KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE)
 # ... and the sequel's type each is for a party carried across: five plain ones the sequel's own (its OBJEX's),
 # the darts (wood; the sequel's are of stone or of none) and the metal, obsidian and bone ones the mod's own
@@ -209,7 +211,9 @@ RULE_CHA_PRICES = 1048576
 # the six add up to no more than the die gave, the hit points not changed by a click
 RULE_ROLLED = 2097152
 # magical items sold to a merchant kept in its pack, to buy back (buyback.py; DSCLOG's SELL_KEEP, under RULE_HI_CHA_PRICES)
-RULE_BUYBACK = RULE_CHA_PRICES  # (one switch, Shops as in AD&D: the setting "cha_prices"; 4194304 free)
+RULE_BUYBACK = RULE_CHA_PRICES  # (one switch, Shops as in AD&D: the setting "cha_prices")
+# The way between two areas takes hours of the game's clock (DSCLOG's RULE_HI_TRAVEL, TRIP_FAR and its ROADS)
+RULE_TRAVEL = 4194304
 # a backstab multiplies the weapon's dice only, STR and the rest added after (the PHB; DSCLOG's
 # STAB_TIMES and STAB_FIRST, under RULE_THIEF_TABLE); else the game's, the whole damage multiplied
 RULE_BACKSTAB = RULE_THIEF_TABLE  # (one switch, Thieves as in AD&D: the setting "thief_table"; 8388608 free)
@@ -426,7 +430,7 @@ POWER_EFFECT_NAMES = {34: "Paralysing attack", 13: "Disease attack", 51: "Entang
 POWER_KIND_NAMES = {"pointed": "piercing", "edged": "slashing"}  # (else the damage kind's own name)
 # the Options' setting for each, all on unless unticked
 RULE_SETTINGS = (("helm_ac", RULE_HELMS), ("new_spells", RULE_NEW_SPELLS), ("half_giant_hands", RULE_HALF_GIANT),
-                 ("best_hit_die", RULE_HP_BEST), ("kits", RULE_KITS))
+                 ("best_hit_die", RULE_HP_BEST), ("kits", RULE_KITS), ("travel_time", RULE_TRAVEL))
 # ... and the rule changes with no switch, always on (RULES_ALWAYS): an older settings file's False
 # for one is passed over (setting_on). Neither DSCLOG nor the Loader has their off paths.
 RULE_SETTINGS_GONE = (("spell_save", RULE_SPELL_SAVE), ("stealth", RULE_STEALTH), ("level_10", RULE_LEVEL_10),
@@ -506,6 +510,7 @@ ENLARGE_EFFECT = 16
 # Paralyzed (Hold Person, Hold Monster...): with Out Cold, what the game calls helpless (GameData.helpless):
 # no saving throw, and a weapon's blow does double damage (the attack routine's damage x2, 58B0Dh)
 PARALYZED_EFFECT, HELPLESS_TIMES = 34, 2
+PETRIFIED_EFFECT = -1  # (the sequel's alone: ravlog.EFFECTS)
 IMAGE_CHANCE, REFLECT_CHANCE = 75, 50  # (an image taking a blow or a foe's spell: DSCLOG's)
 FRIENDS_MOST, SPOOK_MOST = 25, 6
 FLAMING_SPHERE = 14  # (once Cat's Grace's place)
@@ -582,7 +587,10 @@ def setting_on(settings: dict, key: str) -> bool:
     return bool(settings.get(key, settings.get(OLD_SETTING_NAMES.get(key, key), True)))
 
 
-TURN_UNDEAD = 0xBE  # the clerics' Turn Undead, a spell record of its own (190)
+# Magical Stone: the game's damage routine doubles its damage on an undead (SL 79C5Ah "cmp word [bp+14h],4Bh"
+# then the sheet's race 9; the sequel's 83461h the same with spell 121): 2 to 8, as the Player's Handbook's 2d4
+MAGICAL_STONE_SPELL = 75
+TURN_UNDEAD = 0xBE  # the clerics' Turn Undead, a spell record of its own (190; the sequel's 306: ravlog.EFFECTS)
 STINKING_CLOUD = 22
 STINKING_CLOUD_MANUAL_DICE = 0x41  # (its record's +4 with the spells as the manual has them: 1d4)
 
@@ -689,6 +697,7 @@ MONEY_SEG, MONEY = 0x3781, 0x357
 # (2026-12-12: both games' Journal head and quest list read nothing there till then): flags_pointer and
 # numbers_pointer read the live ones
 LIVE_NUMBERS, LIVE_FLAGS = 0x347, 0x34B
+LIVE_LONGS = 0x343  # (its scripts' 0Ah/8Ah variables, 20 of 32 bits: SAVE chunk 31, the sequel's 32)
 FLAGS_PTR = 0x1352
 FLAG_COUNT = 808  # (the flags a save keeps: DEVELOPMENT-INTERNALS.md's The Loader's game flags, 756-807 the Loader's)
 # The game's global numbers (its scripts' 07h/87h variables): words, at the far pointer here
@@ -735,7 +744,7 @@ SHEET_ATTACKS = 0x2A  # the game's attacks a round, in halves (2: 1, 3: 3/2)
 # 1d4 (set 0), and a bite, 1d4+1 (set 2), whatever its class (DSUN.EXE 66BF1h, the dice; 87635h,
 # the attacks a round)
 SHEET_NATURAL_HALVES, SHEET_NATURAL_COUNT, SHEET_NATURAL_SIDES, SHEET_NATURAL_BONUS = 0x2B, 0x2E, 0x31, 0x34
-THRI_KREEN_ATTACKS = {0: "claw", 2: "bite"}
+THRI_KREEN_ATTACKS = {0: "a claw", 2: "its bite"}
 SHEET_XP, SHEET_XP_VALUE, SHEET_MAX_HP = 0x00, 0x04, 0x08  # a monster's sheet holds its XP value at +4
 SHEET_RACE, SHEET_ABILITIES = 0x18, 0x1B
 SHEET_CLASSES, SHEET_LEVELS, SHEET_BASE_AC = 0x21, 0x24, 0x27
@@ -872,7 +881,7 @@ EFFECT_RULES = {
     31: "magic resistance halved",
     32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...)",
     61: "unarmed attacks do at least 1d10",
-    62: "unarmed attacks do 2d4 (the arm is the weapon)",
+    62: "unarmed attacks cut for 2d4, 1d6+1 on a large target (the arm a broadsword)",
 }
 # Effects that change a rule already listed above, from the same code
 EFFECT_RULES[8] += "; can't cast spells that need sight"
@@ -987,6 +996,12 @@ def numbers_pointer(gd) -> int:
     return seg * 16 + off
 
 
+def longs_pointer(gd) -> int:
+    """Where the game's 20 long numbers are now (LIVE_LONGS: 0 while they have no place)."""
+    off, seg = struct.unpack("<HH", gd.guest.read((gd.load_seg + MONEY_SEG) * 16 + LIVE_LONGS, 4))
+    return seg * 16 + off
+
+
 class TableGone(ValueError):
     """A table's far pointer reads null (the game rebuilding it, as an area loads): a write through
     it would land in DOS's own memory, past the low-memory guard for an index far enough in. The
@@ -1081,6 +1096,8 @@ EFFECT_STONESKIN = 48  # (a charge a blow it stops: the dice log's "the blow sto
 EFFECT_FLESH_ARMOR, EFFECT_VESTMENTS = 59, 60
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
 EFFECT_IMPROVED_AC, EFFECT_BIOFEEDBACK, EFFECT_SHIELDED, EFFECT_DISPEL_EVIL, EFFECT_DISPLACEMENT = 2, 4, 46, 52, 58
+ARACHNIDA_SAVE = 4  # (a Cloak of Arachnida's on the paralysis/poison/death save: DSCLOG's SPIDER_SAVE)
+DISPLACED_SAVE = 2  # (a Cloak of Displacement's on each save, the DMG's: DSCLOG's)
 DISPEL_EVIL_RACE = 14  # (the sheet's race Dispelling evil's 7 counts against: 7AF65h)
 BODY_ARMOUR_SLOTS = tuple(EQUIP_SLOTS.index(s) for s in ("arm", "legs", "chest"))  # (the armour the spells stand in for)
 EFFECT_BRAVE = 9  # (Cloak of Bravery: +4 against a spell flagged FEAR_CATEGORY, a charge used)
@@ -1429,7 +1446,9 @@ class GameData:
 
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
     keeps_year_count = True  # (aging's year count in the game's flags 798-806: the sequel's view has none)
+    STINGS: Tuple[int, ...] = (119, 177)  # the powers of a druid's beasts' stings: Poison and 30 damage (DSCLOG's SHAPE_POISON, SHAPE_VENOM)
     sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
+    ray: Optional[int] = None  # (the ray Prismatic Spray, the sequel's, is striking with: prismatic.RAYS)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
         self.game_dir = None
@@ -1449,6 +1468,8 @@ class GameData:
         self.rules = RULES_IN_FORCE if rules is None else rules
         self.belt = BELT_IN_FORCE
         self.dance: Dict[int, int] = {}  # each party member's Battle Dancer's dance now (+1, -1: dance.py)
+        self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py) ...
+        self.sting_saves: Sequence[int] = (0,) * PARTY_SIZE  # ... and what a foe adds to its save against each one's sting
         self.wild: Dict[int, bool] = {}  # each Wild Fury (or Gerakis) fighting wild this fight: whether its check passed (wild.py)
 
     def _word(self, offset: int) -> int:
@@ -1497,6 +1518,17 @@ class GameData:
         kind, index = struct.unpack("<Bh", self.guest.read(
             (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 3))
         return index if kind == 2 and 0 <= index < 512 else None  # (as combatants(): a bad index is none)
+
+    def in_party(self, member: int) -> bool:
+        """Whether party slot MEMBER holds someone of the party now. One dropped (VIEW CHARACTER's DROP) leaves the
+        creature record whole, name and all, and only loses the figure on the map (one dead or out cold keeps it).
+        After the next area change its item lists are numbers of somebody else's items (2026-12-23: a guard's gear
+        was put right as hers). With no figure of the party's there (between areas), a name is enough."""
+        rec = self.creature(member)
+        if len(rec) < CREATURE_SIZE or not rec[CREATURE_NAME]:
+            return False
+        figures = [self.combatant_creature(slot) == slot for slot in range(PARTY_SIZE)]
+        return figures[member] or not any(figures)
 
     def combatants(self) -> Dict[int, int]:
         """{combatant: creature index} for every creature in the fight (or the area): all THINGS
@@ -1862,6 +1894,8 @@ class GameData:
             return "Turn Undead"
         if spell == DETONATE_BLAST:
             return f"Detonate's blast{self._power_dice(spell)}"
+        if spell == acidbreath.POWER:  # (the braxat's)
+            return f"Acid Breath{self._power_dice(spell)}"
         if spell > SPELL_COUNT:  # monsters' powers, such as a paralysing touch: the game names none
             return self._power_name(spell)
         if SPELL_FIRST <= spell <= SPELL_COUNT:
@@ -1966,14 +2000,18 @@ class GameData:
             if eff in mine and kinds & bits:
                 guarded |= bits
                 names.append(EFFECT_NAMES[eff])
-        from . import kits
-        ti = self.combatant_creature(target)  # (the patched game's WANDER_DMG: as Resist Fire and Cold)
-        if ti is not None and kinds & kits.WANDERER_GUARDS and kits.WANDERER in self.kit_ids(ti):
-            guarded |= kits.WANDERER_GUARDS
-            names.append("Wanderer")
         if not guarded or kinds & ~(guarded | 0x200):
             return None
         return " and ".join(names)
+
+    def damage_doubled_by(self, target: int, spell: int) -> Optional[str]:
+        """Why the game doubles SPELL's damage on combatant TARGET (Magical Stone on an undead:
+        MAGICAL_STONE_SPELL), or None."""
+        if spell != MAGICAL_STONE_SPELL:
+            return None
+        ci = self.combatant_creature(target)
+        sheet = self.sheet(ci) if ci is not None else b""
+        return "Magical Stone against an undead" if len(sheet) >= SHEET_SIZE and sheet[SHEET_RACE] == UNDEAD else None
 
     def save_negates_damage(self, spell: int) -> bool:
         """A successful save stops all the damage (else it halves it): flag 8000h of the word at +11h."""
@@ -2015,6 +2053,11 @@ class GameData:
                 return struct.unpack_from("b", data, i * 10 + 9)[0]
         return None
 
+    def sting_save(self, caster: int, spell: int) -> List[Tuple[int, str]]:
+        """What a foe adds to its save against the sting of druid CASTER's beast, as [(amount, why)] (the helpers' SHAPE_SAVE)."""
+        amount = self.sting_saves[caster] if caster in self.beasts and spell in self.STINGS else 0
+        return [(amount, "a druid's sting")] if amount else []
+
     def save_modifiers(self, target: int, caster: int, spell: int, save: int) -> List[Tuple[int, str]]:
         """What the game adds to a saving throw's d20 (besides the spell's own modifier), as
         [(amount, why), ...]: the target's rings (with the patched game), effects, class, race
@@ -2033,15 +2076,15 @@ class GameData:
         theirs = {x.id for x in effects if x.owner == caster} if caster != target else set()
         caster_sheet = self.sheet(ci) if ci is not None else b""
         out: List[Tuple[int, str]] = []
-        out += self.protection(ti)
+        out += self.protection(ti) + self.displaced(ti) + self.arachnida(ti, save) + self.sting_save(caster, spell)
         from . import kits
         for kid in self.kit_ids(ti):
-            if kits.save(kid, spell, kinds):
-                out.append((kits.save(kid, spell, kinds), kits.name(kid)))
+            if kits.save(kid, spell):
+                out.append((kits.save(kid, spell), kits.name(kid)))
         from . import robes
-        robe = robes.worn_plus(self._worn(ti))
-        if robes.save(robe, spell):
-            out.append((robes.save(robe, spell), "Veiled Robe" if robe >= robes.VEILED_PLUS else "Ashen Robe"))
+        robe = robes.save(self.robe_worn(ti)[0], spell)
+        if robe:
+            out.append((robe, self.robe_name(ti)))
         if EFFECT_SAVE_PENALTY in mine:
             out.append((-1, EFFECT_NAMES[EFFECT_SAVE_PENALTY]))
         if spell == SPOOK_SPELL and self.rules & RULE_NEW_SPELLS and len(caster_sheet) >= SHEET_SIZE:
@@ -2252,7 +2295,19 @@ class GameData:
         """TOTAL slots at SPELL_LEVEL with the member's worn robe's (the Veiled Robe's one more:
         robes.slots, DSCLOG's PROBE_SLOTS)."""
         from . import robes
-        return robes.slots(robes.worn_plus(self._worn(member)), bit, spell_level, total)
+        plus, power = self.robe_worn(member)
+        return robes.slots(plus, bit, spell_level, total, power)
+
+    def robe_worn(self, member: int) -> Tuple[int, int]:
+        """The plus and the magical power of the robe the member has on (robes.py), 0 and 0 with none."""
+        from . import robes
+        rec = robes.worn_robe(self._worn(member))
+        return (struct.unpack_from("b", rec, ITEM_PLUS)[0], item_power(rec)) if rec else (0, 0)
+
+    def robe_name(self, member: int) -> str:
+        """The name of the robe the member has on."""
+        from . import robes
+        return self.item_name(struct.unpack_from("<H", robes.worn_robe(self._worn(member)), ITEM_NAME)[0])
 
     def class_level(self, creature: int, cls: int) -> int:
         """The creature's level in one class (0 if it hasn't that class)."""
@@ -2539,9 +2594,9 @@ class GameData:
 
     def _worn(self, creature: int, lists: Tuple[int, ...] = CREATURE_ITEM_LISTS):
         """(item number, item record, type record) for each of a creature's items (in LISTS, the
-        record's item lists: all three by default)."""
+        record's item lists: all three by default); none of one dropped from the party (in_party)."""
         rec = self.creature(creature)
-        if len(rec) < CREATURE_SIZE:
+        if len(rec) < CREATURE_SIZE or (creature < PARTY_SIZE and not self.in_party(creature)):
             return
         things = (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF
         items = far_pointer(self.guest, self.ds, ITEMS_PTR)
@@ -2594,14 +2649,14 @@ class GameData:
 
     def _cast_level(self, creature: int, spell: int) -> int:
         """The level the game's 81B16h gives an effect of SPELL cast by CREATURE: a spell's as
-        effect_caster_level; a psionic power's (to 171) its psionicist level; spell 190's its best
+        effect_caster_level; a psionic power's (to 171) its psionicist level; Turn Undead's its best
         of classes 1-4; anything else's the best of its sheet's three levels."""
         level = self.effect_caster_level(creature, spell)
         if level is not None:
             return level
         if PSIONIC_FIRST <= spell < 0xAC:
             return self.class_level(creature, PSIONICIST)
-        if spell == 0xBE:
+        if spell == TURN_UNDEAD:
             return max(self.class_level(creature, cls) for cls in range(1, 5))
         sheet = self.sheet(creature)
         return max(struct.unpack_from("<3b", sheet, SHEET_LEVELS)) if len(sheet) >= SHEET_SIZE else 0
@@ -2626,11 +2681,11 @@ class GameData:
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
         """What worn gear adds to every save whatever the spell (saves_now): rings and a cloak of
-        protection (protection), and the Veiled Robe's +1 (not the Ashen Robe's: against spells only)."""
-        protection = self.protection(creature)
+        protection (protection), and a robe +2's +1 (not the Ashen Robe's: against spells only)."""
+        protection = self.protection(creature) + self.displaced(creature)
         from . import robes
-        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:
-            protection = protection + [(1, "Veiled Robe")]
+        if self.robe_worn(creature)[0] >= robes.VEILED_PLUS:
+            protection = protection + [(1, self.robe_name(creature))]
         return protection
 
     def saves_now(self, creature: int) -> List[SaveNow]:
@@ -2649,7 +2704,7 @@ class GameData:
         out = []
         for save in range(1, 6):
             parts: List[Tuple[int, str]] = []
-            parts += protection
+            parts += protection + self.arachnida(creature, save)
             if EFFECT_SAVE_PENALTY in ids:
                 parts.append((-1, EFFECT_NAMES[EFFECT_SAVE_PENALTY]))
             if EFFECT_SPIRIT_ARMOR in ids and save != PPD_SAVE:
@@ -2742,6 +2797,9 @@ class GameData:
                 parts.append(("fine", FINE_TO_HIT))
             if elf_weapon(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):  # (ELF_HIT)
                 parts.append(("elf", 1))
+            from . import sizes
+            blade, blade_name = sizes.blade_bonus(struct.unpack_from("<H", item, ITEM_TYPE)[0], self.sheet(creature), b"")
+            parts.append((blade_name, blade))  # (the Spiritual Hammer's level: DSCLOG's SPELL_BLADES)
             from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
             item_type = struct.unpack_from("<H", item, ITEM_TYPE)[0]  # (KIND stays the weapon kind)
             skill = specialize.skill(self.sheet(creature), item_type)
@@ -2789,7 +2847,7 @@ class GameData:
                 kit = kits.ghetto_to_hit(kid, None)
                 if kit:
                     parts.append((kits.name(kid), kit))
-            if creature in self.wild:
+            if creature in self.wild and creature not in self.beasts:  # (a druid's beast has it in its THAC0: shapeshift.py)
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(-1, -1, "unarmed", base - sum(n for _, n in parts), parts))
@@ -2930,6 +2988,30 @@ class GameData:
         adnd -= plus + (1 if power else 0)
         own = (10 - power if power else None) if armour else 8 - plus
         return ItemSave(self.item_label(rec, typ), name, own, adnd, plus, bool(power))
+
+    # a Cloak of Displacement's power (an item's word, a spell one past its number) and where it is kept: the
+    # sequel's its own (ravlog)
+    DISPLACEMENT_POWER, DISPLACEMENT_WORD = 153, 0x02
+
+    def displaced(self, creature: int) -> List[Tuple[int, str]]:
+        """A Cloak of Displacement's +2 on every save, as protection's list: worn on the back, its Displacement
+        on its wearer (DSCLOG's CLOAK_SAVE)."""
+        if EFFECT_DISPLACEMENT not in {e.id for e in self._mine(creature, self.effects())}:
+            return []
+        if any(item[ITEM_SLOT] == CLOAK_SLOT and struct.unpack_from("<H", item, self.DISPLACEMENT_WORD)[0]
+               == self.DISPLACEMENT_POWER for _, item, _ in self._worn(creature)):
+            return [(DISPLACED_SAVE, "Cloak of Displacement")]
+        return []
+
+    ARACHNIDA_POWER = 118  # (Free Action's; the sequel's its own, in the same word: ravlog)
+
+    def arachnida(self, creature: int, save: int) -> List[Tuple[int, str]]:
+        """A Cloak of Arachnida's +4, as protection's list, on the paralysis/poison/death save alone: worn on the
+        back, its power Free Action (DSCLOG's CLOAK_SAVE)."""
+        if save == PPD_SAVE and any(item[ITEM_SLOT] == CLOAK_SLOT and struct.unpack_from(
+                "<H", item, self.DISPLACEMENT_WORD)[0] == self.ARACHNIDA_POWER for _, item, _ in self._worn(creature)):
+            return [(ARACHNIDA_SAVE, "Cloak of Arachnida")]
+        return []
 
     def protection(self, creature: int) -> List[Tuple[int, str]]:
         """What the creature's rings and cloak of protection add to its saving throws, as
@@ -3244,17 +3326,19 @@ class GameData:
         values = list(self.guest.read(at, 6))
         return values if len(values) == 6 and all(3 <= v <= 25 for v in values) else None
 
-    def natural_attack(self, creature: int, natural_set: Optional[int],
-                       effects: Sequence[int] = ()) -> Optional[Tuple[str, str]]:
+    def natural_attack(self, creature: int, natural_set: Optional[int], effects: Sequence[int] = (),
+                       beast: Optional[Dict[int, str]] = None) -> Optional[Tuple[str, str]]:
         """A party thri-kreen's natural attack in set NATURAL_SET (the melee routine's [BP-22h]): its
         name (THRI_KREEN_ATTACKS) and dice ("1d4+1"), or None. The sheet's dice, and for the first
         set (the claws) as the routine giving them has them (7B66Ch) with the creature's EFFECTS:
         Erdlu Claw's 1d6+1 where that's better on average (DSCLOG's NS_CLAW), then Body Weaponry's
-        2d4, or else Animal Affinity's at least 1d10, the bonus kept."""
-        if not 0 <= creature < PARTY_SIZE or natural_set not in THRI_KREEN_ATTACKS:
+        2d4, or else Animal Affinity's at least 1d10, the bonus kept. BEAST: the attacks' names of a druid changed into one
+        (shapeshift), whose first those two only better."""
+        names = THRI_KREEN_ATTACKS if beast is None else beast
+        if not 0 <= creature < PARTY_SIZE or natural_set not in names:
             return None
         sheet = self.sheet(creature)
-        if len(sheet) < SHEET_SIZE or sheet[SHEET_RACE] != THRI_KREEN:
+        if len(sheet) < SHEET_SIZE or beast is None and sheet[SHEET_RACE] != THRI_KREEN:
             return None
         count, sides = sheet[SHEET_NATURAL_COUNT + natural_set], sheet[SHEET_NATURAL_SIDES + natural_set]
         bonus = struct.unpack_from("b", sheet, SHEET_NATURAL_BONUS + natural_set)[0]
@@ -3263,11 +3347,13 @@ class GameData:
         if natural_set == 0:
             if self.rules & RULE_NEW_SPELLS and CLAW_EFFECT in effects and count * (sides + 1) + 2 * bonus < 9:
                 count, sides, bonus = 1, 6, 1
-            if BODY_WEAPONRY_EFFECT in effects:
+            if beast is not None and count * (sides + 1) + 2 * bonus >= 10:
+                pass
+            elif BODY_WEAPONRY_EFFECT in effects:
                 count, sides = 2, 4
             elif AFFINITY_EFFECT in effects:
                 count, sides = max(count, 1), max(sides, 10)
-        return THRI_KREEN_ATTACKS[natural_set], f"{count}d{sides}" + (f"{bonus:+d}" if bonus else "")
+        return names[natural_set], f"{count}d{sides}" + (f"{bonus:+d}" if bonus else "")
 
     def race_adjustment(self, race: int, ability: int) -> int:
         if not 0 < race < 16 or not 0 <= ability < 6:

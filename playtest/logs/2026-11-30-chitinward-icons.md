@@ -25,4 +25,4 @@ ravager-after-ambush; `ravsetitem.py 10 19907:2 3 19908:2 1 19909:2` (the greate
 hand: amber-bronze shell plates at game size, a little redder than in Shattered Lands' palette, with the green
 shine; clearly not the lesser set's green. Full suite and start-up tests passed; merged (#496). DOSBox stopped by pid.
 
-Sheets of both sets made for the review: [the armour](../../reports/chitinward-armour.png), [the two sets side by side](../../reports/chitinward-sets.png).
+Sheets of both sets made for the review: [the armour](files/2026-11-30-chitinward-armour.png), [the two sets side by side](files/2026-11-30-chitinward-sets.png).

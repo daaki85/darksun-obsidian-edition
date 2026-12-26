@@ -19,6 +19,7 @@ class FakeGd:
         self.wild = {}
         self.written = {}
         self.own = {}
+        self.figures = {0: 0, 2: 2}  # (each one's figure on the map: combatant, creature)
         gd = self
 
         class Guest:
@@ -43,6 +44,11 @@ class FakeGd:
 
     def own_race(self, member):
         return self.own.get(member, 0)
+
+    def combatant_creature(self, combatant):
+        return self.figures.get(combatant)
+
+    in_party = game.GameData.in_party
 
     def bits(self):
         return self.written[HDR + wild.TSR_WILD][0]
@@ -70,6 +76,12 @@ class WildTests(unittest.TestCase):
         self.assertEqual(out, ["Mul fights wild: d20 = 15, needs 14 or less (CON 18 -4) -> fails: -3 to hit and AC "
                                "3 worse for the fight"])
         self.assertEqual((gd.wild, gd.bits()), ({2: False}, 0x04))
+
+    def test_dropped_from_the_party(self):
+        """A Wild Fury dropped from the party, his record still in its slot: no check."""
+        gd, w = FakeGd(), wild.WildFights()
+        del gd.figures[2]
+        self.assertEqual((w.round(gd, HDR, 1, lambda a, b: 12), gd.wild), ([], {}))
 
     def test_every_fight(self):
         """No rest between wild fights: the next fight, right after, checks again (a new roll)."""
@@ -107,7 +119,7 @@ class WildTests(unittest.TestCase):
         from types import SimpleNamespace
         from dsloader import dicelog
         g = SimpleNamespace(wild={0: True, 1: False}, dance={}, kit_ids=lambda m: [])
-        log = SimpleNamespace(game=g)
+        log = SimpleNamespace(game=g, _shape=SimpleNamespace(live={}))
         attack = lambda who, mode=1: dicelog.DiceLog._kit_attack(log, who, 81, mode)
         self.assertEqual(attack(0), ("Wild Fighting", kits.WILD_TO_HIT_MOD, kits.WILD_DAMAGE))
         self.assertEqual(attack(1), ("Wild Fighting", kits.WILD_TO_HIT_MOD, 0))

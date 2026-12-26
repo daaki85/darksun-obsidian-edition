@@ -28,7 +28,7 @@ class ArmourShineTests(unittest.TestCase):
             chunk = self.pictures.build(obj, combat, equipment, pieces, role=role)
             return art.decode_frame(chunk, frame)[2]
         old, new = render(before), render(after)
-        sx, sy = sprites.room(combat)
+        sx, sy = self.pictures.margins(obj, combat, frame)
         diff = {(x-sx, y-sy): value for y, row in enumerate(new) for x, value in enumerate(row)
                 if value != old[y][x]}
         self.assertTrue(all(value is not None and old[y+sy][x+sx] is not None

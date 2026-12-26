@@ -8,6 +8,12 @@ An item stores only its name number, so renaming a row also updates items in exi
 Earlier versions borrowed two of the game's entries instead: one nothing used (the ring's) and
 the label of the rest button's icon (the tools'). Their items get today's entries (migrate),
 and the entries go back to what the game has there (restore).
+
+A new name, in both games: give it the next entry in NAMES (0x142 + EXTRA, the entries stay one
+run), raise EXTRA here and DSCLOG's NAMES_EXTRA (dos/dsclog.asm) together and rebuild DSCLOG.EXE
+(DEVELOPMENT.md). In Wake of the Ravager each entry is at ravager.mod_name, and the next one there
+falls in the party transfer's keepsakes' places (ravager.KEEPSAKE_NAMES_FIRST on): give it a place of
+its own in mod_name, as the lantern's and the light coin's (test_ravitems checks no keepsake takes one).
 """
 
 import struct
@@ -16,12 +22,12 @@ from . import arms, game, npcitems, ring, robes, spellarrows, tome, tools, world
 from .game import GameData
 
 OWN = 0x142  # the game's own names: 0-321
-EXTRA = 61  # how many DSCLOG adds (its NAMES_EXTRA)
+EXTRA = 64  # how many DSCLOG adds (its NAMES_EXTRA)
 RING, TOOLS = ring.NAME_ENTRY, tools.NAME_ENTRY  # 0x142, 0x143
 NAMES = {RING: ring.NAME, TOOLS: tools.NAME, **npcitems.NAMES, **arms.NAMES,
          worldgear.BRACERS_NAME: b"Bracers/Defns", **worldgear.NAMES, **tome.NAMES, **robes.NAMES,
-         **spellarrows.NAMES, game.FINE_BOW_NAME: spellarrows.FINE_BOW}  # as DSCLOG's EXTRA_NAMES has them
-TSR_NAMES_OFF, TSR_NAMES_COUNT, TSR_NAMES_PTR = 196, 198, 200  # in DSCLOG's header
+         **spellarrows.NAMES, game.FINE_BOW_NAME: spellarrows.FINE_BOW}  # (a new one: the docstring's steps)
+TSR_NAMES_COUNT, TSR_NAMES_PTR = 198, 200  # in DSCLOG's header (+196, once NAMES_OFF, is THING_GONE now)
 # the entries earlier versions borrowed: what the game has there, and what they wrote over it
 BORROWED = ((0x95, b"", (b"Ring/Protection", b"Ring +1", b"Ring of Protection")),
             (0x60, b"Rest icon", (b"Thieves' Tools",)))

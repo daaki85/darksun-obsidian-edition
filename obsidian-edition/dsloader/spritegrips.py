@@ -1,6 +1,6 @@
 """Hand registration for the map figures, in the retail drawing's own coordinates."""
 
-from . import classoutfits as co, spritegiantgrips, spriteparts as sp
+from . import classoutfits as co, partyweapons, spritegiantgrips, spriteparts as sp
 
 
 # Swinging fist, supporting fist: three strikes per direction, then recoil.
@@ -80,29 +80,69 @@ def _on_hand(rows, point, model):
     return min(cells, key=priority) if cells else point
 
 
-def positioned(rows, model, f, combat, own, found):
-    source = own.source if own else rows
+def _native(model, f, combat, own, found):
+    """Both hands in the retail drawing's coordinates: right the figure's own (in a fight, the swinging one).
+    None in a fight's frames that show no strike."""
     if combat:
         pair = combat_hands(model, f)
-        if pair is None:
-            return found
-        native = dict(zip(("right", "left"), pair))
+        return pair and dict(zip(("right", "left"), pair))
+    native = dict(own.source_parts.hands if own else found)
+    right = _WALK_RIGHT.get(model, {}).get(f)
+    if right:
+        native["right"] = right
+    if model == 2099 and f in co.HALF_ELF_WOMAN_REAR_HAND:
+        native["left"] = co.WOMAN_WALK_SHIELDS[f]
+    return native
+
+
+def positioned(rows, model, f, combat, own, found):
+    """{"right": the hand the weapon is in, "left": the other, for a shield, a torch or a second weapon} in the
+    picture's coordinates, those that show. FOUND: the wristband finder's."""
+    source = own.source if own else rows
+    native = _native(model, f, combat, own, found)
+    if native is None:
+        return found
+    if not combat and model in spritegiantgrips.WALK:
+        adjusted = dict(zip(("right", "left"), spritegiantgrips.WALK[model][f]))
     else:
-        native = dict(own.source_parts.hands if own else found)
-        right = _WALK_RIGHT.get(model, {}).get(f)
-        if right:
-            native["right"] = right
-        if model == 2099 and f in co.HALF_ELF_WOMAN_REAR_HAND:
-            native["left"] = co.WOMAN_WALK_SHIELDS[f]
-        if model in spritegiantgrips.WALK:
-            return dict(zip(("right", "left"), spritegiantgrips.WALK[model][f]))
-        if model == sp.KREEN:
+        if not combat and model == sp.KREEN:
             native = dict(zip(("right", "left"), _KREEN_WALK[f]))
-    adjusted = {}
-    for hand, point in native.items():
-        x, y = _on_hand(source, point, model)
-        adjusted[hand] = (own.at(x, y) if own else x, y)
+        adjusted = {}
+        for hand, point in native.items():
+            x, y = _on_hand(source, point, model)
+            adjusted[hand] = (own.at(x, y) if own else x, y)
+    if partyweapons.left_handed(model, f, combat):
+        adjusted = {{"right": "left", "left": "right"}[hand]: point for hand, point in adjusted.items()}
     return adjusted
+
+
+# The shields of these figures sit on the cuff, placed by hand for each frame, two rows above the point drawn at.
+SHIELD_CUFFS = (*co.DWARVES, *co.ELVES, 2095, 2099)
+
+
+def shield_cuff(rows, model, f, combat, own, hands):
+    """Where one of SHIELD_CUFFS wears a shield: on the arm HANDS (positioned's) leaves free of the weapon."""
+    if partyweapons.left_handed(model, f, combat) and (combat or f != 12):
+        # The tables below have the arm the weapon is on, but for the far arm in profile (12).
+        source = own.source if own else rows
+        native = _native(model, f, combat, own, sp.parts(source, model, f, combat).hands)
+        if "right" not in native:
+            return None
+        x, y = supporting_wrist(source, _on_hand(source, native["right"], model), model)
+        return (own.at(x, y) if own else x), y
+    if model in co.ELVES:  # (the finder reports the fist, two rows below the band)
+        x, y = hands.get("left") or (None, None)
+        return x if x is None else (x, y if combat else y - 2)
+    if model in co.DWARVES:
+        shields = co.DWARF_FIGHT_SHIELDS if combat else co.DWARF_WALK_SHIELDS
+        if model == 2053 and combat and f == 0:
+            shields = co.DWARF_WALK_SHIELDS
+    elif model == 2099:
+        shields = co.WOMAN_FIGHT_SHIELDS if combat else co.WOMAN_WALK_SHIELDS
+    else:
+        shields = co.FIGHT_SHIELDS if combat else co.WALK_SHIELDS
+    spot = shields[f]
+    return spot and ((own.at(*spot) if own else spot[0]), spot[1])
 
 
 def supporting_wrist(source, palm, model):

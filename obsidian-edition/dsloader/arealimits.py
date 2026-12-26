@@ -4,7 +4,7 @@ import struct
 from collections import ChainMap, Counter
 from dataclasses import dataclass
 
-from . import areaart, areas, areastory, dataitems, gpl
+from . import areaart, areas, areastory, areatiles, dataitems, gpl
 
 PARTY = 4
 # Non-layout cache entries on a fresh visit with the playtest parties.
@@ -83,6 +83,8 @@ def measure(borrowed, region, chunks, edits):
     stock, layout = borrowed.stock, borrowed.layout
     game, area = stock.game, layout["area"]
     rows = list(areas.OBJECT.iter_unpack(region["ETAB", area]))
+    # A scripted ambush creates these rows only on the first encounter.
+    rows.extend(borrowed.ambush_rows)
     ops = gpl.decode(chunks["MAS ", area], b"")
     # Conditional stock creates are potential additions, not guaranteed.
     creates = [abs(op.args[0][1]) for op in ops if op.code == 0x25 and op.args[0][0] == "n"]
@@ -126,11 +128,17 @@ def measure(borrowed, region, chunks, edits):
         Usage("Draw list (ETAB + party)", len(rows) + PARTY, DRAW[game]),
         Usage("Map things (busiest view + party)", peak(rows, game) + PARTY,
               (272 if game == "sl" else 271) + PARTY),
-        Usage("Tile numbers", len(tiles), 255),
+        # (areatiles.fold has put the likest together already: the map's own count is told)
+        Usage(f"Tile numbers (past {areatiles.ROOM} the likest share one)", len(tiles) + len(borrowed.folded), 255),
         Usage("Pictures (estimated)", slots + len(pictures), 300, len(required) + PARTY > 300),
         Usage("Store bytes (estimated)", size + sum(pictures.values()), STORE[game],
               sum(required.values()) > STORE[game]),
     ]
+    # The store keeps both kinds by number alone, walls first, so the second of two alike is never drawn
+    # (the cursed ruins' wyverns, picture 1204, against area 12's fifth wall: played, 2026-12-25).
+    clash = {n for kind, n in pictures if kind == "WALL"} & {n for kind, n in pictures if kind == "BMP "}
+    if clash:
+        usage.append(Usage("Creatures and things with a wall's picture number", len(clash), 0, False))
     if creates:
         usage.append(Usage("Draw list with possible script additions",
                            len(rows) + PARTY + len(creates), DRAW[game], False))

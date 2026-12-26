@@ -27,7 +27,7 @@ from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from . import game, gff, pickpocket, spellarrows, weaponchoice
 from .game import GameData
-from .files import find_file
+from .files import find_file, opened, without
 
 
 class SequelArrow(NamedTuple):
@@ -266,7 +266,23 @@ def chunks(sequel_objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stabl
         out[("OJFF", obj)] = bytes(record)
         out[("BMP ", obj)] = ravitems.picture(bmp, sl_palette, stable)
         out[("RDFF", obj)] = ravitems.item_records(obj, 0, record_type, kind, name_number(arrow.row), arrow.spell + 1)
+    out.update(bow_chunks(sl_objects, type_table))
     return out
+
+
+BOW_TYPE = 18  # (the sequel's Bow)
+
+
+def bow_chunks(sl_objects: gff.Chunks, type_table: bytes) -> gff.Chunks:
+    """The Fine Bow's object (itemart: ravgear.FINE_BOW), here in a game with no party transferred too, as the
+    arrows' are: Shattered Lands' with its picture drawn for the sequel."""
+    from . import itemart, ravager, ravgear, ravitems
+    kind, obj = BOW_TYPE, ravgear.FINE_BOW
+    record = bytearray(sl_objects[("OJFF", itemart.FINE_BOW)])
+    struct.pack_into("<H", record, ravitems.OJFF_ICON, obj)
+    return {("OJFF", obj): bytes(record), ("BMP ", obj): itemart.chunk("fine-bow", "wr"),
+            ("RDFF", obj): ravitems.item_records(obj, 0, type_table[kind * ravager.TYPE_SIZE:(kind + 1) * ravager.TYPE_SIZE],
+                                                 kind, ravager.FINE_BOW_NAME, 0)}
 
 
 def from_files(sequel_objects: gff.Chunks, sl_dir: str, sequel_dir: str) -> gff.Chunks:
@@ -275,7 +291,7 @@ def from_files(sequel_objects: gff.Chunks, sl_dir: str, sequel_dir: str) -> gff.
     from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
     def read(path):
-        with open(path, "rb") as f:
+        with opened(path) as f:
             return gff.read_gff(f.read())
     sl_objects = read(_gf(sl_dir, icons.OBJECTS_FILE))
     sl_objects.update(icons.new_chunks(sl_objects))
@@ -304,7 +320,7 @@ def _button_icons(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str
     if not sl_resources:
         return out
     try:
-        with open(sl_resources, "rb") as f:
+        with opened(sl_resources) as f:
             sl = gff.read_gff(f.read())
         sl_palette = ravspells._sl_palette(sl_dir)
         palette = art.palette_colours(resource[("PAL ", 1000)])
@@ -315,8 +331,8 @@ def _button_icons(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str
             touch, *how = icons.ARROW_BUTTONS[ICON_FIRST + a.row]
             rows = icons.arrow_spell_icon(icons.decode(sl[("ICON", 21000 + touch)]), *how)
             out[("ICON", ICON_FIRST + a.row)] = art.plnr_frames([ravspells.in_sequel(rows, sl_palette, palette, colours)])
-    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError):
-        pass  # (Shattered Lands' files unreadable: the sequel's touch spells' icons)
+    except (OSError, TypeError, KeyError, ValueError, IndexError, StopIteration, struct.error, gff.GffError) as e:
+        without(e)  # (Shattered Lands' files unreadable: the sequel's touch spells' icons)
     return out
 
 

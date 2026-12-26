@@ -5,15 +5,20 @@ Ravager folder, the playtest kit's saves go through the real ITEMS.BIN and OBJEX
 saves the module's chunks were found equal to CHARTRAN's byte for byte (2026-11-22,
 playtest/logs/2026-11-22-ravager-transfer-format.md)."""
 
+import json
 import os
+import shutil
 import struct
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dataitems, gff, ravtransfer as rt  # noqa: E402
+from gamefolder import link  # noqa: E402
+from dsloader import dataitems, folderlock, gff, ravtransfer as rt  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 SAVES = os.path.join(os.path.dirname(__file__), "..", "..", "playtest", "saves")
@@ -72,7 +77,29 @@ def made_sequel():
 class TablesTests(unittest.TestCase):
     def test_spells(self):
         self.assertEqual([rt.spell_place(s) for s in (0, 33, 34, 35, 41, 42, 43, 48, 49, 50, 51, 52, 63, 64, 65, 68, 69)],
-                         [0, 33, None, 34, 40, None, 41, 46, None, 49, 50, 52, 63, None, 64, 67, None])
+                         [0, 33, 34, None, 40, None, 41, 46, None, 49, 50, 52, 63, 64, None, 67, None])
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL") and os.environ.get("DSUN_WOTR"), "needs both games")
+    def test_spells_by_name(self):
+        """Every wizard spell lands on the sequel's of its name, and only those the sequel has (#1472: Minor
+        Malison and Lower Resistance were lost, and given for Monster Summoning I and III); an item's the same."""
+        from dsloader import gff, ravlog
+        with open(os.path.join(os.environ["DSUN_SL"], "RESOURCE.GFF"), "rb") as f:
+            ours = gff.read_gff(f.read())
+        with open(os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF"), "rb") as f:
+            theirs = ravlog.spell_table(f.read())[1]
+        plain = lambda name: name.upper().replace(" ", "")
+        more = {"DOMINATION": "DOMINATE", "LOWER RESISTANCE": "LOWER RESISTANCE TO MAGIC",
+                "MINOR GLOBE OF INVULNERABILITY": "M GLOBE OF INVULNERABILITY"}
+        items = rt.spell_map(ours, theirs)
+        for spell in range(rt.WIZARD_SPELLS):
+            name = ours["SPIN", spell + 1].split(b":")[0].decode("latin1").strip().upper()
+            place = rt.spell_place(spell)
+            if place is None:
+                self.assertNotIn(plain(name), map(plain, theirs))
+            else:
+                self.assertEqual(plain(theirs[place]), plain(more.get(name) or rt.SPELL_ALIASES.get(name, name)))
+            self.assertEqual(items.get(spell), place, name)
 
     def test_powers(self):
         row = bytes([0, 8, 0x0C, 4] + [0] * 16 + [0x10] + [0] * 13)
@@ -239,7 +266,8 @@ class ScrollTests(unittest.TestCase):
     def test_spells(self):
         self.assertEqual(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 1)), (rt.WIZARD_SCROLL, 1))
         self.assertEqual(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 46)), (rt.WIZARD_SCROLL, 44))
-        self.assertIsNone(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 35)))  # (34, dropped)
+        self.assertEqual(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 35)), (rt.WIZARD_SCROLL, 35))
+        self.assertIsNone(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 36)))  # (35, dropped)
         self.assertIsNone(rt.scroll_spell(sl_scroll(1440, rt.SL_WIZARD_SCROLL, 197)))  # (Cat's Grace)
         self.assertEqual(rt.scroll_spell(sl_scroll(1419, rt.SL_PRIEST_SCROLL, 145)), (rt.PRIEST_SCROLL, 242))
         self.assertIsNone(rt.scroll_spell(sl_item(1010)))
@@ -259,7 +287,7 @@ class ScrollTests(unittest.TestCase):
         rec, new = rt.item(sl_scroll(1400, rt.SL_PRIEST_SCROLL, 145), sequel)
         self.assertEqual((new, struct.unpack_from("<H", rec, 0x10)[0]), (31407, 242))
         self.assertEqual(rt.item(sl_scroll(1440, rt.SL_WIZARD_SCROLL, 197), sequel)[1], 21440)  # (a keepsake)
-        self.assertEqual(rt.item(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 35), sequel)[1], rt.MONEY_BAG)  # (none made)
+        self.assertEqual(rt.item(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 36), sequel)[1], rt.MONEY_BAG)  # (none made)
         # CHARTRAN's way (no scrolls): the pair, the spell word copied, the power the object's
         rec, new = rt.item(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 10), sequel._replace(scrolls=None))
         self.assertEqual((new, struct.unpack_from("<H", rec, 2)[0], rec[0x10]), (31300, 10, 1))
@@ -425,39 +453,50 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), roster)
             self.assertIn(("CHAR", 35), gff.read_gff(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read()))
 
-    def test_a_good_backup_is_kept_and_a_broken_one_stops_it(self):
-        with tempfile.TemporaryDirectory() as d:
-            first = _gff({("CHAR", 39): b"from before", ("CACT", 39): b"a"})
-            save, _ = self.folder(d, first)
-            rt.take_party(save, d)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first)
-        with tempfile.TemporaryDirectory() as d:
-            save, roster = self.folder(d, first[:16])  # (part of one: an older Loader's, a full disk)
-            with self.assertRaisesRegex(gff.GffError, "copy of the roster from before the first transfer"):
-                rt.take_party(save, d)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first[:16])
-
-    def test_a_broken_backup_leaves_the_items_file_alone(self):
-        """The backup is checked before the items of earlier transfers are written (with_added): a
-        transfer it stops leaves RAVITEMS.GFF as it was, or not there (Codex's review of #531)."""
-        from unittest import mock
-        from dsloader import ravitems
-        for kept in (None, _gff({("OJFF", 21010): b"x"})):
+    def test_each_transfer_keeps_the_roster_it_changes(self):
+        """Under a new name where an earlier one's is there, whatever that holds: none is written over."""
+        for there in (_gff({("CHAR", 39): b"from before", ("CACT", 39): b"a"}), b"broken"):
             with tempfile.TemporaryDirectory() as d:
-                save, roster = self.folder(d, b"broken")
-                dos = os.path.join(d, "dos")
-                os.makedirs(dos)
-                items = os.path.join(dos, ravitems.ADDED_FILE)
-                if kept is not None:
-                    with open(items, "wb") as f:
-                        f.write(kept)
-                with mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), \
-                        mock.patch.object(rt, "load_sequel", return_value=made_sequel()):
-                    with self.assertRaisesRegex(gff.GffError, "copy of the roster"):
-                        rt.take_party(save, d, d, dos)
-                self.assertEqual(open(items, "rb").read() if os.path.exists(items) else None, kept)
-                self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
+                save, roster = self.folder(d, there)
+                rosters, path = [], os.path.join(d, "CHARSAVE.GFF")
+                for _ in range(2):
+                    rosters.append(open(path, "rb").read())
+                    rt.take_party(save, d)
+                    with open(path, "ab") as f:  # (played on)
+                        f.write(b"\0")
+                self.assertEqual(rosters[0], roster)
+                self.assertEqual([open(f"{path}.BAK{n}", "rb").read() for n in ("", "-2", "-3")], [there, *rosters])
+
+    def test_a_transfer_that_is_refused_keeps_nothing(self):
+        """A full roster (the review's round four): what was kept then stood for the roster before the transfer that
+        came later, and that one was nowhere."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            save, roster = self.folder(d)
+            dos, path = os.path.join(d, "dos"), os.path.join(d, "CHARSAVE.GFF")
+            os.makedirs(dos)
+            with mock.patch.object(rt, "places", side_effect=ValueError("needs 1 more places")), \
+                    mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), self.assertRaises(ValueError):
+                rt.take_party(save, d, d, dos)
+            self.assertFalse(os.path.exists(path + ".BAK"))
+            now = _gff({("CHAR", 40): b"played on", ("CACT", 40): b"a"})
+            with open(path, "wb") as f:
+                f.write(now)
+            rt.take_party(save, d)
+            self.assertEqual(open(path + ".BAK", "rb").read(), now)
+
+    def test_a_copy_kept_by_a_try_that_failed(self):
+        """Its folder couldn't be flushed: it counts once that is done, and isn't made twice."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path, flushed = os.path.join(d, "CHARSAVE.GFF"), []
+            with mock.patch.object(gff, "flush_folder", side_effect=OSError(5, "Input/output error")):
+                for _ in range(2):
+                    with self.assertRaises(OSError):
+                        rt.kept_backup(path, b"now")
+            with mock.patch.object(gff, "flush_folder", flushed.append):
+                rt.kept_backup(path, b"now")
+            self.assertEqual((flushed, os.listdir(d)), ([d], ["CHARSAVE.GFF.BAK"]))
 
     def test_earlier_transfers_items_unreadable(self):
         """No file: nothing kept yet. One that can't be read or isn't whole: {} for a start, but a
@@ -486,6 +525,169 @@ class SafetyTests(unittest.TestCase):
                     ravager.read_added(d, strict=True)
             self.assertEqual(open(path, "rb").read(), good)
             self.assertIn(("OJFF", 21010), ravager.read_added(d, strict=True))
+
+    def test_a_start_with_items_that_cannot_be_read(self):
+        """The copy of the game's objects would lack them, and be kept for every later start: none is made."""
+        from dsloader import ravager, ravitems
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, ravitems.ADDED_FILE)
+            with open(path, "wb") as f:
+                f.write(_gff({("OJFF", 21010): b"x"}))
+            for error in (FileNotFoundError(2, "gone for a moment"), PermissionError(13, "held by a scan")):
+                with mock.patch("builtins.open", side_effect=error), mock.patch.object(ravager, "_write_copy") as copy:
+                    with self.assertRaisesRegex(gff.GffError, "take the file away"):
+                        ravager.write_objects(d, os.path.join(d, "OBJEX2.GFF"))
+                copy.assert_not_called()
+
+    def test_the_items_go_with_the_sequels_saves(self):
+        """A new version of the Loader is a new folder: its first start, or transfer, has the earlier transfers' items."""
+        from dsloader import ravager, ravitems
+        from unittest import mock
+        both = _gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y", ("OJFF", 21012): b"z"})
+        one, two = _gff({("OJFF", 21010): b"x"}), _gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y"})
+        other = _gff({("OJFF", 21012): b"z"})
+        with tempfile.TemporaryDirectory() as d:
+            old, new, game = (os.path.join(d, name) for name in ("old", "new", "game"))
+            for folder in (old, new, game):
+                os.mkdir(folder)
+
+            def put(folder, data):
+                with open(os.path.join(folder, ravitems.ADDED_FILE), "wb") as f:
+                    f.write(data)
+
+            def has(folder):
+                path = os.path.join(folder, ravitems.ADDED_FILE)
+                return Path(path).read_bytes() if os.path.exists(path) else None
+            ravager.share_added(old, game)
+            self.assertEqual((has(old), has(game)), (None, None))
+            for data in (one, two):  # (a transfer more)
+                put(old, data)
+                ravager.share_added(old, game)
+                self.assertEqual(has(game), data)
+            ravager.share_added(new, game)
+            self.assertEqual(has(new), two)
+            for mine, then in (one, two), (other, both):  # (another mod folder's: each gets what the other has, 9S1)
+                put(new, mine)
+                ravager.share_added(new, game)
+                self.assertEqual([gff.read_gff(has(folder)) for folder in (new, game)], [gff.read_gff(then)] * 2)
+                put(game, two)
+            put(new, other)
+            part = b"GFFI part of one"
+            for damaged, whole, there in ((game, new, other), (new, game, other)):  # (the whole one of the two is taken)
+                for _ in range(2):  # (the damaged one kept once)
+                    put(damaged, part)
+                    ravager.share_added(new, game)
+                    self.assertEqual((has(new), has(game)), (there, there))
+                self.assertEqual(sorted(os.listdir(damaged)), [ravitems.ADDED_FILE, ravitems.ADDED_FILE + ".damaged-1"])
+                self.assertEqual(Path(damaged, ravitems.ADDED_FILE + ".damaged-1").read_bytes(), part)
+            put(game, part)
+            with self.assertRaises(gff.GffError):  # (a transfer goes on from two whole ones)
+                ravager.share_added(new, game, must=True)
+            for mine in (part, None):  # (no whole one)
+                put(new, part) if mine else os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaisesRegex(gff.GffError, "take the file away"):
+                    ravager.share_added(new, game)
+                self.assertEqual((has(new), has(game)), (mine, part))
+            os.remove(os.path.join(game, ravitems.ADDED_FILE))
+            put(new, part)
+            with self.assertRaises(gff.GffError):
+                ravager.share_added(new, game)
+            put(new, two)
+            read = ravager.added_bytes
+            put(game, one)
+
+            def held(path):
+                if path.startswith(game):
+                    raise PermissionError(13, "held open", path)
+                return read(path)
+            with mock.patch.object(ravager, "added_bytes", held):
+                ravager.share_added(new, game)  # (stops no start whose own is whole)
+                self.assertEqual((has(new), has(game)), (two, one))
+                with self.assertRaises(gff.GffError):
+                    ravager.share_added(new, game, must=True)
+                os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaises(gff.GffError):  # (it has none, and the other's may be lacking)
+                    ravager.share_added(new, game)
+            put(game, one)
+            put(new, two)
+            with mock.patch.object(gff, "write_save", side_effect=OSError(13, "read only")):
+                ravager.share_added(new, game)  # (stops no start)
+                with self.assertRaises(OSError):
+                    ravager.share_added(new, game, must=True)
+
+    def test_added_items_of_saves_with_a_folder_of_their_own(self):
+        """RecompLauncher's: the saves were brought there, and a new Loader's folder has no items file. The one beside the
+        game's saves is taken, and one that is with the saves already is never written over."""
+        from unittest import mock
+        from dsloader import ownsaves, ravager, ravitems
+        one, two = (_gff({("ITEM", n): b"x"}) for n in (1, 2))
+        with tempfile.TemporaryDirectory() as d:
+            dos, game, saves = (Path(d, name) for name in ("dos", "game", "saves"))
+            for folder in (dos, game, saves):
+                folder.mkdir()
+
+            def share(at_game, at_saves, mine=None):
+                """What the Loader's folder and the saves' have after a start."""
+                for folder, data in ((dos, mine), (game, at_game), (saves, at_saves)):
+                    path = folder / ravitems.ADDED_FILE
+                    path.unlink(missing_ok=True)
+                    if data is not None:
+                        path.write_bytes(data)
+                with mock.patch.object(ownsaves, "folder", lambda *a, **k: str(saves)):
+                    ravager.share_added(str(dos), str(game))
+                self.assertEqual((game / ravitems.ADDED_FILE).read_bytes(), at_game)
+                return tuple((folder / ravitems.ADDED_FILE).read_bytes() for folder in (dos, saves))
+            self.assertEqual(share(one, None), (one, one))
+            for at_saves, mine in (two, None), (None, two):  # (all that any of the three has)
+                for data in share(one, at_saves, mine):
+                    self.assertEqual(gff.read_gff(data), {("ITEM", n): b"x" for n in (1, 2)})
+            for part in (b"GFFI", b""):
+                with self.assertRaises(gff.GffError):
+                    share(part, None)
+
+    def test_the_first_transfer_with_a_folder_of_their_own(self):
+        """The file went to the game's folder, which that start may not write (round 9, 9S2)."""
+        from unittest import mock
+        from dsloader import ownsaves, ravager, ravitems
+        with tempfile.TemporaryDirectory() as d:
+            dos, game, saves = (Path(d, name) for name in ("dos", "game", "saves"))
+            dos.mkdir(), game.mkdir()
+            (dos / ravitems.ADDED_FILE).write_bytes(_gff({("OJFF", 21010): b"x"}))
+            with mock.patch.object(ownsaves, "folder", lambda *a, **k: str(saves)):
+                ravager.share_added(str(dos), str(game), must=True)
+            self.assertEqual((list(game.iterdir()), len(list(saves.iterdir()))), ([], 1))
+
+    def test_two_folders_items_joined(self):
+        """What saves know by its row stays there: a keepsake's name and a changed item. One with its row taken moves."""
+        from dsloader import dataitems, ravager, ravitems
+        first = ravager.KEEPSAKE_NAMES_FIRST
+
+        def file(names, book, items):
+            out = {ravitems.NAMES_CHUNK: b"".join(n + b"\n" for n in names), ravitems.CHANGED_CHUNK: b"".join(b + b"\n" for b in book)}
+            for i, (obj, row) in enumerate(items.items()):
+                out["OJFF", obj] = out["BMP ", obj] = b"%d" % obj
+                out["RDFF", obj] = ravitems.item_records(obj, ravitems.ITEM_NUMBER_FIRST + i, bytes(15), 9, first + row, 0)
+            return out
+
+        def name(added, obj):
+            names = added[ravitems.NAMES_CHUNK].split(b"\n")
+            return names[struct.unpack_from("<H", dataitems.records(added["RDFF", obj])[0][0].data, ravitems.ITEM_NAME)[0] - first]
+        changed = ravitems.OWN_CHANGED
+        long = b"A name of seventeen"
+        near = file([b"Key", b"Map"], [b"X"], {21001: 0, 21002: 1, changed: 0})
+        more = file([b"Ring", b"Map", long, ravitems.SECOND_ROW], [b"Y", b"Z"], {21001: 0, 21003: 0, 21004: 2, changed: 0, changed + 1: 1})
+        out = ravitems.joined(near, more)
+        self.assertEqual({obj: name(out, obj) for obj in (21001, 21002, 21003, 21004, changed + 1)},
+                         {21001: b"Key", 21002: b"Map", 21003: b"Ring", 21004: long, changed + 1: b"Map"})
+        self.assertEqual(out[ravitems.NAMES_CHUNK], b"\n".join([b"Key", b"Map", long, ravitems.SECOND_ROW, b"Ring", b""]))
+        self.assertEqual(out[ravitems.CHANGED_CHUNK], b"X\nZ\nY\n")
+        numbers = [dataitems.records(data)[0][0].number for key, data in out.items() if key[0] == "RDFF"]
+        self.assertEqual(len(set(numbers)), len(numbers))
+        self.assertIs(ravitems.joined(out, more), out)  # (settled: neither folder's next start changes it)
+        self.assertIs(ravitems.joined(near, out), out)
+        later = {**out, ravitems.NAMES_CHUNK: b"\n".join([b"Key", b"Map", long, b"Coin", b"Ring", b""])}
+        self.assertIs(ravitems.joined(out, later), later)  # (with no row left a new name took a long one's second)
 
     def test_the_report_is_read_before_the_roster_is_written(self):
         """GPLDATA.GFF (the report's names) unreadable: the transfer fails before anything is taken
@@ -652,6 +854,41 @@ class SequelTests(unittest.TestCase):
                 recs, _ = dataitems.records(out[("CHAR", 35 - m.member)])
                 self.assertEqual(len(recs) - 2, len(m.items), name)
 
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs both games")
+    def test_a_stone_pick_and_a_broken_weapon(self):
+        """Carried together, whichever comes first, each stays what it is: the pick (a saved game's, with the Broken
+        Weapon's object, or one as it is now) the sequel's stone pick, the broken weapon no weapon."""
+        from dsloader import game, icons, ravitems
+        for first, pick in ((0, icons.BROKEN_WEAPON), (1, icons.BROKEN_WEAPON), (0, icons.STONE_PICK)):
+            save = made_save()
+            items = bytearray(save["SAVE", rt.ITEMS])
+            # (Lex's two, one after the other: the first at 1 worn, the second at 2 with nothing in it)
+            for number, (obj, kind, value) in zip((1 + first, 2 - first), (
+                    (pick, icons.PICK_TYPE, 8), (icons.BROKEN_WEAPON, game.BROKEN_ITEM_TYPE, 0))):
+                rec = bytearray(sl_item(obj, nxt=2 if number == 1 else rt.NONE))
+                struct.pack_into("<H", rec, 6, value)
+                struct.pack_into("<H", rec, rt.SL_TYPE, kind)
+                struct.pack_into("<H", rec, rt.SL_ITEM_NAME, 0xAD if value else 0xCB)
+                items[number * rt.SL_ITEM:(number + 1) * rt.SL_ITEM] = rec
+            save["SAVE", rt.ITEMS] = bytes(items)
+            with self.subTest(first=first, pick=pick), tempfile.TemporaryDirectory() as folder, \
+                    tempfile.TemporaryDirectory() as dos:
+                for name in os.listdir(WOTR):
+                    if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
+                        link(os.path.join(WOTR, name), os.path.join(folder, name))
+                with open(os.path.join(folder, rt.ROSTER), "wb") as f:
+                    f.write(_gff({("CHAR", 40): b"other"}))
+                path = os.path.join(folder, "PARTY.SAV")
+                with open(path, "wb") as f:
+                    f.write(_gff(save))
+                moved, failed = rt.take_party(path, folder, os.environ["DSUN_SL"], dos)
+                self.assertEqual(failed, [])
+                with open(os.path.join(folder, rt.ROSTER), "rb") as f:
+                    recs, _ = dataitems.records(gff.read_gff(f.read())["CHAR", moved[0].place])
+                kinds = {r.number: struct.unpack_from("<hxxxxxxxxH", r.data) for r in recs if r.kind == dataitems.ITEM}
+                self.assertEqual(kinds[1 + first], (-628, 79))  # (the sequel's stone pick)
+                self.assertEqual(kinds[2 - first], (-ravitems.own_object(icons.BROKEN_WEAPON), ravitems.KEEPSAKE_TYPE))
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -678,6 +915,16 @@ class ItemSpellTests(unittest.TestCase):
         rec, new = rt.item(bytes(blade), sequel)
         self.assertEqual((new, struct.unpack_from("<H", rec, rt.ITEM_POWER)[0],
                           struct.unpack_from("<H", rec, rt.ITEM_SPELL_SHOWN)[0]), (21500, 175, 175))
+        objects = dict(objects)
+        objects[("RDFF", 21500)] = wotr_record(21500, rt.NECKLACE, 0, 30)  # (Kalkin's Necklace: its type doesn't stack)
+        rec, _ = rt.item(bytes(blade), sequel._replace(objects=objects))
+        self.assertEqual((struct.unpack_from("<H", rec, rt.ITEM_POWER)[0],
+                          struct.unpack_from("<H", rec, rt.ITEM_SPELL_SHOWN)[0]), (175, 175))
+        objects[("RDFF", 704)] = wotr_record(704, rt.NECKLACE, 0, 30)  # (and the sequel's own silver one: no power, so none shown)
+        silver = bytearray(sl_item(1010))
+        struct.pack_into("<H", silver, 0x02, 150)
+        rec, _ = rt.item(bytes(silver), sequel._replace(objects=objects))
+        self.assertEqual(struct.unpack_from("<H", rec, rt.ITEM_SPELL_SHOWN)[0], 0)
         arrows = bytearray(sl_item(1500))
         struct.pack_into("<H", arrows, 0x12, 0x16D)  # (Chill Arrows, by name)
         struct.pack_into("<H", arrows, 0x02, 17)  # (17 of them)
@@ -746,6 +993,13 @@ class ItemSpellTests(unittest.TestCase):
         # Cloak of Bravery, Protection from Normal Missiles, Protection from Evil; the arrows' touches
         self.assertEqual([spells.get(s) for s in (116, 72, 13, 87, 109, 36, 76, 3, 10, 39)],
                          [174, 118, 13, 138, 167, 35, 122, 3, 10, 38])
+        # Kalkin's Necklace in Draj: Mind Bar, which the sequel spells another way
+        layout = Path(__file__).resolve().parents[1] / "areas/sl/draj-villa.json"
+        necklace, = json.loads(layout.read_text(encoding="utf-8"))["items"].values()
+        rec = bytearray(21)
+        rec[rt.SL_ITEM_SPELL] = necklace["power"]
+        self.assertEqual((sl["SPIN", necklace["power"]].split(b":")[0], names[rt.item_spell(bytes(rec), spells) - 1]),
+                         (b"MIND BAR", "Psionic Mind Bar"))
 
 
 @unittest.skipUnless(WOTR and os.environ.get("DSUN_SL"), "needs DSUN_WOTR and DSUN_SL (the games' folders)")
@@ -757,16 +1011,10 @@ class LowerCaseFilesTests(unittest.TestCase):
         os.mkdir(dest)
         for name in os.listdir(source):
             path = os.path.join(source, name)
-            if not os.path.isfile(path):
+            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's)
                 continue
-            if name.upper() not in copied:
-                try:
-                    os.symlink(path, os.path.join(dest, name.lower()))
-                    continue
-                except OSError:  # (Windows without the right to make links: copied)
-                    pass
-            with open(path, "rb") as f, open(os.path.join(dest, name.lower()), "wb") as out:
-                out.write(f.read())
+            to = os.path.join(dest, name.lower())
+            shutil.copyfile(path, to) if name.upper() in copied else link(path, to)
 
     def test_transfer(self):
         import random

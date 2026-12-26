@@ -15,8 +15,18 @@ from dsloader import dataitems, game, hover, npclights, ravlog, targeting, world
 THINGS = {False: (0x6694, 32), True: (0x67BB, 37)}
 
 
-def memory(things, data, addr, n):
-    """N bytes of a game's memory at ADDR: its map things DATA at THINGS, nothing anywhere else."""
+def memory(things, data, addr, n, drawn=None, rv=False):
+    """N bytes of a game's memory at ADDR: its map things DATA at THINGS, the draw list holding DRAWN (at 1000h,
+    its far pointer and count where the game keeps them) when given, nothing anywhere else."""
+    if drawn is not None:
+        pointer, count = worldlights.DRAW_LIST[rv]
+        low = bytearray(things)
+        struct.pack_into("<HH", low, pointer, 0x1000, 0)
+        struct.pack_into("<H", low, count, len(drawn))
+        for i, thing in enumerate(drawn):
+            struct.pack_into("<hhBBH", low, 0x1000 + 8 * i, 0, 0, 0, 0, thing)
+        if addr < things:
+            return bytes(low[addr:addr + n]).ljust(n, b"\0")
     return (bytes(data[addr - things:addr - things + n]) if addr >= things else b"").ljust(n, b"\0")
 
 
@@ -36,6 +46,50 @@ class RegionTests(unittest.TestCase):
                 with patch('dsloader.launch.DOS_DIR', str(dos)):
                     self.assertEqual(npclights.region_homes(rv, area, str(install)),
                                      {0: (293, 2, 3), 1: (293, 4, 5)})
+
+
+class DrawListTests(unittest.TestCase):
+    @patch.object(npclights, "live_rules", return_value={})
+    def test_signal_pyre_has_light_only_when_lit(self, _rules):
+        from dsloader.islesart import LIGHTS
+        gd = Mock(ds=0)
+        things, size = THINGS[False]
+        data = bytearray(size * game.MAP_THING_COUNT)
+        gd.guest.read.side_effect = lambda addr, n: memory(things, data, addr, n, [1], False)
+        for name, frame, expected in (("signal-pyre", 0, 0), ("signal-pyre", 1, 1),
+                                      ("lit-signal-pyre", 0, 1), ("signal-pyre", 0, 0)):
+            struct.pack_into("<H", data, size + npclights.SL_THING.picture, LIGHTS[name])
+            data[size + 0x11] = frame
+            self.assertEqual(worldlights.profiles(gd, False)[2], expected)
+
+    def test_a_lamp_off_the_draw_list_gives_no_light(self):
+        """Issue #1162: a wick whose map record stays loaded but is off the draw list is not drawn, so it neither
+        shines nor lights a combatant beside it (the bit that waives the dark's penalty), in both games."""
+        for rv, picture in ((False, 206), (True, 3121)):
+            with self.subTest(rv=rv), patch.object(npclights, "live_rules", return_value={}):
+                layout = npclights.RAV_THING if rv else npclights.SL_THING
+                things, size = THINGS[rv]
+                data = bytearray(size * game.MAP_THING_COUNT)
+                at = 48 * size
+                struct.pack_into("<H", data, at + layout.picture, picture)
+                struct.pack_into("<H", data, at + layout.slot, 3)
+                struct.pack_into("<hh", data, at + 3, 1030, 520)
+                data[at + layout.width] = 20
+                struct.pack_into("<H", data, 7 * size + layout.slot, 0xFFFF)
+                struct.pack_into("<hh", data, 7 * size + layout.feet, 1040, 538)
+                drawn = [7, 48]
+                gd = Mock()
+                gd.ds = 0
+                gd.region.return_value = 0
+                gd.guest.read.side_effect = lambda addr, n: memory(things, data, addr, n, drawn, rv)
+                gd.combatants.return_value = {7: 30}
+                world = worldlights.profiles(gd, rv)
+                self.assertEqual(world[96], 4)
+                self.assertEqual(worldlights.lit_things(gd, rv, world, bytes(4)), {7})
+                drawn.remove(48)
+                world = worldlights.profiles(gd, rv)
+                self.assertEqual(world, worldlights.EMPTY)
+                self.assertEqual(worldlights.lit_things(gd, rv, world, bytes(4)), set())
 
 
 class PlacementTests(unittest.TestCase):
@@ -308,7 +362,8 @@ class PlacementTests(unittest.TestCase):
         data[at+(20 if rv else 19)] = 30
         data[at+size:at+2*size] = data[at:at+size]
         struct.pack_into("<H", data, at+size+1, 999)
-        gd.guest.read.side_effect = lambda addr, n: memory(things, data, addr, n)
+        drawn = [17, 18]
+        gd.guest.read.side_effect = lambda addr, n: memory(things, data, addr, n, drawn, rv)
         gd.combatant_creature.return_value = 12
         actor = bytearray(game.CREATURE_SIZE)
         actor[0] = 10
@@ -325,6 +380,10 @@ class PlacementTests(unittest.TestCase):
         actor[0] = 0
         self.assertEqual(worldlights.profiles(gd, rv), worldlights.EMPTY)
         actor[0] = 10
+        drawn.remove(17)  # (taken off the draw list, its record still loaded: no light, issue #1162)
+        self.assertEqual(worldlights.profiles(gd, rv), worldlights.EMPTY)
+        drawn.insert(0, 17)
+        self.assertEqual(worldlights.profiles(gd, rv), before)
         with TemporaryDirectory() as folder, patch('dsloader.launch.DOS_DIR', folder), \
                 patch.object(npclights.rings, 'enemies', return_value=[]) as enemies, \
                 patch.object(npclights, '_template', return_value=bytes(game.ITEM_SIZE)), \

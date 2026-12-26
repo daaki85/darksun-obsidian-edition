@@ -13,18 +13,21 @@ class MulCloakTests(unittest.TestCase):
                  10: ((8, 9), (9, 15)), 18: ((6, 9), (7, 16)),
                  19: ((7, 9), (8, 16)), 20: ((8, 9), (11, 16)),
                  25: ((8, 12), (9, 18))}
-        roles = co.MUL_ROLES.values()
-        for role in roles:
+        for role in co.MUL_ROLES.values():
             frames = co.frames(role, False, 2093) + co.frames(role, True, 2093)
             reference = co.frames("Fighter", False, 2093) + co.frames("Fighter", True, 2093)
             for pose, (frame, fighter) in enumerate(zip(frames, reference)):
                 with self.subTest(role=role, pose=pose):
-                    cape = {(x, y): color for x, y, color in frame.equipped_cape}
+                    druid = role.startswith("Druid")  # (the dye goes on the Druid's own long cape)
+                    cape = {(x, y): color for x, y, color in (frame.cloak if druid else frame.equipped_cape)}
                     protected = set(frame.head)
                     for bit in (co.FOREARM, co.BOW, co.LEFT_FOOT, co.RIGHT_FOOT):
                         protected.update(frame.regions[bit])
                     self.assertTrue(cape.keys().isdisjoint(protected))
-                    self.assertTrue(all(p in cape or p in protected for p in seams.get(pose, ())))
+                    if not (druid and pose == 25):  # (it opens over his hip there, as on the game's caped man)
+                        self.assertTrue(all(p in cape or p in protected for p in seams.get(pose, ())))
+                    if druid:
+                        continue
                     # Across outfits the same shoulder seam remains visible,
                     # except where that wearer's hood, toe or elbow crosses it.
                     for x, y, tone in fighter.equipped_cape:

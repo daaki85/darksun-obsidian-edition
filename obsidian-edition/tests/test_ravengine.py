@@ -80,7 +80,7 @@ class SiteTests(unittest.TestCase):
     def site(self, routine, **regs):
         """ROUTINE entered as SITE leaves it (the INT's frame on the stack, the game's BP); its flags as it returns."""
         sp = BP - 0x40
-        self.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", HALT, TSR, 0x2))
+        self.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", HALT, TSR, 0x202))
         for name, value in dict(cs=TSR, ds=SS, es=SS, ss=SS, esp=sp, eflags=0x2, ebp=BP, **regs).items():
             self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
         self.mu.emu_start(TSR * 16 + self.sym[routine], TSR * 16 + HALT, count=2000)
@@ -111,18 +111,20 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(self.save(1, -120, 0, 10), -110)
         self.assertEqual(self.word("sv_nat") & 0xFF, 0)
 
-    def shot(self, attacker, attacks, arrows):
-        """AMMO_CAP: a shot of ATTACKS a round by ATTACKER ([BP+0Eh]), ARROWS left ([BP-8])."""
+    def shot(self, attacker, attacks, arrows, made=0):
+        """AMMO_CAP: a shot of ATTACKS a round by ATTACKER ([BP+0Eh]), MADE of them made ([BP-0Ch]), ARROWS left ([BP-8])."""
         self.frame(0x0E, attacker)
         self.frame(-0x0A, attacks)
         self.frame(-8, arrows)
+        self.frame(-0x0C, made)
         self.site("ammo_cap")
-        self.assertEqual(self.local(-0x0A), arrows)  # (cut as the game cuts it)
-        self.assertEqual(self.word("ammo_real"), attacks)
+        self.assertEqual(self.local(-0x0A), min(attacks, made + arrows))
+        self.assertEqual(self.word("ammo_real"), attacks if made + arrows < attacks else -1)
 
     def turn(self, made):
         """AMMO_TURN with MADE attacks made: whether the game's "jl" (round not spent) is taken."""
         flags = self.site("ammo_turn", eax=made)
+        self.assertTrue(flags & 0x200)  # (interrupts back on: off, the game stops answering)
         return bool(flags & SF) != bool(flags & OF)
 
     def okay(self, attacker, status):
@@ -131,6 +133,7 @@ class SiteTests(unittest.TestCase):
         self.mu.mem_write(SS * 16 + 0x100 + 0x14, bytes((status,)))
         self.frame(-0x0E, attacker)
         flags = self.site("ammo_okay", ebx=0x100)
+        self.assertTrue(flags & 0x200)  # (interrupts back on)
         return bool(flags & (ZF | CF))
 
     def test_a_party_archer_keeps_the_turn(self):
@@ -140,6 +143,20 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(self.okay(0, 1))  # (its target, Okay, answers as fallen: the turn goes on)
         self.assertTrue(self.okay(1, 1))  # (another's: the game's)
         self.assertEqual(self.word("ammo_real"), -1)
+
+    def test_the_shots_made_count(self):
+        """One of two made and an arrow left: it is shot, for a member, the computer's too, and a monster (#1686)."""
+        for attacker, on in ((0, False), (3, True), (5, False)):
+            if attacker < 4:
+                self.computer(attacker, on)
+            for attacks, arrows, made in ((2, 1, 1), (3, 1, 2), (4, 2, 2)):
+                self.shot(attacker, attacks, arrows, made)
+                self.assertTrue(self.turn(made))  # (none shot yet: the round goes on)
+                self.shot(attacker, attacks, arrows, made)
+                self.assertFalse(self.turn(attacks))
+                self.assertEqual(self.word("ammo_out"), -1)
+            self.shot(attacker, 4, 1, 2)
+            self.assertEqual(self.turn(3), attacker == 0)  # (a shot due and no arrow: only a person's turn stays)
 
     def test_a_monster_and_a_shot_not_cut(self):
         self.shot(5, 2, 1)
@@ -158,6 +175,28 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(self.word("ammo_out"), -1)
         self.assertFalse(self.okay(1, 2))  # (a fallen target: the game's answer, fallen)
         self.assertTrue(self.okay(1, 0))  # (New counts as Okay)
+
+    def computer(self, member, on):
+        """MEMBER under Computer Control or not (its creature's record, at 9000:0)."""
+        self.mu.mem_write(SS * 16 + 0x19C9, struct.pack("<HH", 0, 0x9000))
+        self.mu.mem_write(0x90000 + member * 0x31 + 0x18, bytes((0x20 if on else 0xDF,)))
+
+    def test_a_computers_empty_bow_ends_its_turn(self):
+        """The computer shot an empty bow for ever, its turn kept (Draj's balance plays, 2026-12-22)."""
+        for member in (0, 3):
+            self.computer(member, True)
+            self.shot(member, 2, 0)
+            self.assertFalse(self.turn(0))  # (spent)
+            self.assertEqual(self.word("ammo_out"), -1)
+            self.assertTrue(self.okay(member, 1))  # (the target stands: the command ends the turn)
+            for attacks, arrows, made in ((2, 1, 1), (3, 1, 2)):  # (or some shot, and arrows left: 2026-12-26)
+                self.shot(member, attacks, arrows)
+                self.assertFalse(self.turn(made))
+                self.assertEqual(self.word("ammo_out"), -1)
+            self.computer(member, False)
+            self.shot(member, 2, 0)
+            self.assertTrue(self.turn(0))  # (a person's: the turn stays, to ready arrows or draw a sword)
+            self.assertEqual(self.word("ammo_out"), member)
 
     def speed(self, halves, *effects, who=2):
         """SPEED_HALVES for thing WHO with EFFECTS on it (and Bless on another): its halves."""

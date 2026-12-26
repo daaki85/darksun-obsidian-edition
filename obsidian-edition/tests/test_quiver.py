@@ -25,6 +25,8 @@ CHATKCHA = stack(weaponchoice.MISSILE_SLOT, 0, kind=2, name=2)  # (thrown: no am
 class FakeGd:
     """A member's items by number, and the counts written."""
 
+    sequel = False
+
     def __init__(self, items):
         self.items = dict(items)
 
@@ -58,6 +60,19 @@ class LabelTests(unittest.TestCase):
         self.assertIsNone(quiver.left_label(FakeGd({18: stack(weaponchoice.AMMO_SLOT, 3)}), 2))  # (no bow)
         self.assertIsNone(quiver.left_label(gd, 7))  # (a monster)
         self.assertIsNone(quiver.left_label(FakeGd({10: CHATKCHA}), 2))  # (thrown: not "Out of arrows")
+
+    def test_loaded(self):
+        """A bow shoots with ammunition in the quiver, not from a stack of none (issue #1368), with one in
+        the pack alone or with no stack; a thrown weapon always can."""
+        for left, can in ((17, True), (1, True), (0, False)):
+            self.assertEqual(quiver.loaded(FakeGd({10: BOW, 18: stack(weaponchoice.AMMO_SLOT, left)}), 2), can, left)
+        sequel = FakeGd({10: BOW, 18: stack(weaponchoice.AMMO_SLOT, 0)})
+        sequel.sequel = True  # (Wake of the Ravager shoots from a stack of none)
+        self.assertTrue(quiver.loaded(sequel, 2))
+        self.assertFalse(quiver.loaded(FakeGd({10: BOW, 30: stack(20, 68)}), 2))
+        self.assertFalse(quiver.loaded(FakeGd({10: BOW}), 2))
+        self.assertTrue(quiver.loaded(FakeGd({10: CHATKCHA}), 2))
+        self.assertTrue(quiver.loaded(FakeGd({10: CHATKCHA, 18: stack(weaponchoice.AMMO_SLOT, 0)}), 2))
 
     def test_a_name_in_the_singular(self):
         """Wake of the Ravager's arrows are named "Arrow": the label says "Arrows" all the same."""

@@ -102,7 +102,7 @@ class ItemCheckTests(unittest.TestCase):
     def test_a_word_power_past_a_byte(self):
         """The sequel's power is a word: Free Action's 176 needs 10 - 176 = -166, which the helper's ring entry
         holds as its low byte, 90; the log tells the safe roll the game made (#526)."""
-        SAVES[7] = game.ItemSave("Chitinward +2", "none", -166, 10, 2, True)
+        SAVES[7] = game.ItemSave("Chitinward +1", "none", -166, 10, 1, True)
         for rules in (0, game.RULE_ITEM_SAVES):
             out = lines(rules, entry(10, -166, 7, True))
             self.assertTrue(out[0].endswith("-> safe"), out)

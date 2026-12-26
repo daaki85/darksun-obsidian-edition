@@ -209,11 +209,13 @@ class ProtectionTests(unittest.TestCase):
 
     def test_veiled_robe_slots(self):
         """VEILED_SLOT (ADND_SLOTS's end): a preserver's (class 11) slot more at spell levels 1-3 where it has
-        any, with the Veiled Robe (+2) on the chest; not the Ashen Robe (+1), another class, level 4, none."""
-        cases = [(2, 11, 1, 2, 3), (2, 11, 3, 1, 2), (2, 11, 4, 1, 1), (2, 11, 2, 0, 0), (1, 11, 1, 2, 2),
+        any, with the Veiled Robe (+2) on the chest; not the Wyrm Silk Robe (+2, a power of its own), the Ashen Robe (+1), another class, level 4, none."""
+        cases = [((2, 88), 11, 1, 2, 2), (2, 11, 1, 2, 3), (2, 11, 3, 1, 2), (2, 11, 4, 1, 1), (2, 11, 2, 0, 0), (1, 11, 1, 2, 2),
                  (2, 2, 1, 2, 2), (None, 11, 1, 2, 2)]
         for robe, cls, level, slots, want in cases:
-            mu = self.machine([(ROBE, CHEST, robe)] if robe else [])
+            plus, power = robe if isinstance(robe, tuple) else (robe, 0)
+            mu = self.machine([(ROBE, CHEST, plus)] if robe else [])
+            mu.mem_write(ITEMS * 16 + 0x10, struct.pack("<H", power))
             mu.mem_write(SS * 16 + 0x600 - 6, struct.pack("<H", COMBATANT))
             mu.mem_write(SS * 16 + 0x608, struct.pack("<HHH", cls, 0, level))
             mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
@@ -458,9 +460,31 @@ class ProtectionTests(unittest.TestCase):
             if (power, obj) != (318, 21446):
                 self.assertEqual((ip, got_power, new_wis), (0, power - 1, (wis, wis)))
             elif wis < 25:
-                self.assertEqual((ip, text, new_wis), (0x99B44 - 0x999D0, b"Meggyn reads the tome: WIS 19.", (19, 19)))
+                self.assertEqual((ip, text, new_wis), (0x99B44 - 0x999D0, b"Meggyn's WIS is now 19.", (19, 19)))
             else:
                 self.assertEqual((ip, text, new_wis), (0x99B67 - 0x999D0, b"Meggyn can grow no wiser.", (25, 25)))
+
+    def test_manual_read(self):
+        """TOME with the manual (object 21447, power 317): DEX (+16h, +1Ah) by one, WIS left alone; a power or
+        an object of the other book's, the DEC."""
+        sheets = 0xB000
+        for dex, power, obj, ip, text, after in (
+                (17, 317, 21447, 0x99B44 - 0x999D0, b"Meggyn's DEX is now 18.", 18),
+                (25, 317, 21447, 0x99B67 - 0x999D0, b"Meggyn can grow no quicker.", 25),
+                (17, 318, 21447, 0, b"", 17), (17, 317, 21446, 0, b"", 17)):
+            mu = self.machine([])
+            mu.mem_write(GAME_DS * 16 + self.consts["SHEETS_PTR"], struct.pack("<HH", 0, sheets))
+            mu.mem_write((GAME_DS + 0x3E71 - 0x47E0) * 16 + 0x0B44, struct.pack("<H", 1))
+            sheet = bytearray(ravager.SHEET_SIZE); sheet[0x16], sheet[0x19] = dex, 12
+            mu.mem_write(sheets * 16 + ravager.SHEET_SIZE, bytes(sheet))
+            cre = bytearray(CREATURE_SIZE); cre[0x1A], cre[0x1D], cre[0x21:0x27] = dex, 12, b"Meggyn"
+            mu.mem_write(CREATURES * 16 + CREATURE_SIZE, bytes(cre))
+            mu.mem_write(SS * 16 + 0x600 - 4, struct.pack("<H", power))
+            self.assertEqual(self.call_to(mu, "tome_read", (0, 0x99B44 - 0x999D0, 0x99B67 - 0x999D0), edi=obj, esi=7), ip)
+            self.assertEqual(bytes(mu.mem_read(SS * 16 + 0x600 - 0x56, 40)).split(b"\0")[0], text)
+            sheet[0x16], cre[0x1A] = after, after
+            self.assertEqual(bytes(mu.mem_read(sheets * 16 + ravager.SHEET_SIZE, ravager.SHEET_SIZE)), bytes(sheet))
+            self.assertEqual(bytes(mu.mem_read(CREATURES * 16 + CREATURE_SIZE, CREATURE_SIZE)), bytes(cre))
 
     def test_patches(self):
         """The sites are where the game has what they replace."""

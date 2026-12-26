@@ -89,6 +89,41 @@ class StockTests(unittest.TestCase):
             lines = shopstock.top_up(FakeGD(58), 5, {58: [item(ss1)]}, lambda c: None, add=lambda *a: False)
         self.assertEqual(lines, ["Notaku stocks 0 of the mod's new items (1 with no room)"])
 
+    def test_short_free_list_waits_unmarked(self):
+        """Too few item records for the batch: nothing given, the seller not marked, so a later look with
+        the records back gives all of it (#1160); a full pack still marks."""
+        ss1, pick = ravgear.picture_object("short sword +1"), ravgear.picture_object("metal pick")
+        stock = {58: [item(ss1), item(pick)]}
+        added, marked, asked = [], [], []
+        with mock.patch.object(shopstock, "held_pictures", return_value=set()):
+            lines = shopstock.top_up(FakeGD(58), 5, stock, marked.append,
+                                     add=lambda gd, c, rec: added.append(rec) or True,
+                                     spare=lambda n: asked.append(n) or False)
+            self.assertEqual((lines, added, marked, asked), ([], [], [], [2]))
+            lines = shopstock.top_up(FakeGD(58), 5, stock, marked.append,
+                                     add=lambda gd, c, rec: added.append(rec) or True, spare=lambda n: True)
+        self.assertEqual((added, marked), ([item(ss1), item(pick)], [5]))
+        self.assertEqual(lines, ["Notaku stocks 2 of the mod's new items"])
+
+    def test_spare_items_counts_the_batch(self):
+        """The real check: n records leave more than the reserve (ring.spare_items' MORE is n - 1)."""
+        from dsloader import ring
+        calls = []
+
+        class Items:
+            def __init__(self, gd):
+                pass
+
+            def spare_items(self, more=0):
+                calls.append(more)
+                return False
+        with mock.patch.object(shopstock, "held_pictures", return_value=set()), \
+                mock.patch.object(ring, "Items", Items):
+            marked = []
+            ss1 = ravgear.picture_object("short sword +1")
+            lines = shopstock.top_up(FakeGD(58), 5, {58: [item(ss1), item(ss1 + 1)]}, marked.append)
+        self.assertEqual((lines, marked, calls), ([], [], [1]))
+
     def test_sellers_are_ravgears_shops(self):
         for obj in shopstock.SELLERS:
             self.assertTrue(obj in ravgear.WHERE or obj in ravgear.REPLACED, obj)

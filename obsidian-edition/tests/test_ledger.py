@@ -130,6 +130,12 @@ class LedgerTests(unittest.TestCase):
         # a "takes" line with no attack before it: as it is
         self.assertEqual(run(["  Guard takes 7 from Magic Missile, now 3/10 HP"])[0].kind, ledger.PLAIN)
 
+    def test_a_thiefs_fast_talk(self):
+        said = "Lex fast-talks Kurzak: d20 = {}, needs 16 or less (CHA 16) -> {}"
+        ops = run([said.format(4, "talks the way out"), said.format(18, "not believed")])
+        self.assertEqual(roles(ops[0])["talks the way out"], ledger.GOOD)
+        self.assertEqual(roles(ops[2])["not believed"], ledger.BAD)
+
     def test_round_turn_and_checks(self):
         ops = run(["Round 2: Jenna 32, Seneca 30", "Seneca's turn",
                    "Seneca hides in shadows: d100 = 56, needs 67 or less (57 +10 cloak) -> hidden",

@@ -19,15 +19,17 @@ From DSUN.EXE's damage code:
 With "Spells and psionics as the manual describes them" (gamepatch.SPELLS_MANUAL) the monsters are
 the manual's too: the shadows drain STR (DSCLOG's SHADOW_DRAIN) and shrug off cold, the Babau and the
 Blue Slaad carry a deadly poison, and the Styr, the Djinn and the Tari get kinds of their own
-(MANUAL_MONSTERS), in the Loader's copy of SEGOBJEX (object_chunks) and in a running game (mend).
+(MANUAL_MONSTERS), in the Loader's copy of SEGOBJEX (object_chunks) and in a running game (mend). The
+wyvern's movement goes the same way, whatever that switch says.
 """
 
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import game
+from . import acidbreath, game
 
 CREATURE_KIND = 0x16  # word: the monster's kind (0 for people)
+MOVE, BASE_MOVE = 0x1B, 0x28  # a creature record's movement, and its sheet's
 MONSTER_KINDS_SEG = 0x3E45  # from the load segment, where the game has it ...
 # ... but DSCLOG moves it at the game's start (its SEG_MOVE: the spell records' room): the game's
 # table of its data segments (8 bytes a selector, the segment first, from the load segment +
@@ -60,10 +62,12 @@ PROPERTY_TEXT = {
 }
 # its turns: one in four, its power at a foe (5A90Fh's table, for the bits shown)
 PROPERTY_TEXT[31] = "breathes fire for 3d6 one turn in four (a save halves)"
+PROPERTY_TEXT[acidbreath.SPECIAL_BIT] = "breathes acid for 2d10 one turn in four (a save halves)"  # (the braxat's)
 # its hits cast one of the monsters' powers on the target as well
+DISEASE_BIT = 25
 SPECIAL_ATTACKS = {
     2: "2d6 cold", 3: "paralysis", 4: "2d6 acid", 13: "poison (10 damage)", 14: "poison (30 damage)",
-    15: "deadly poison", 16: "20 acid, which can eat a worn piece of armour", 25: "disease (1 hit in 10)",
+    15: "deadly poison", 16: "20 acid, which can eat a worn piece of armour", DISEASE_BIT: "disease (1 hit in 10)",
     24: "a corroding touch, which can eat a worn piece of armour and the weapon held",
 }
 # ... and as the monsters as the manual describes them have it, for a kind's bit (DSCLOG's SHADOW_DRAIN,
@@ -71,7 +75,7 @@ SPECIAL_ATTACKS = {
 SHADOW_KIND, GREATER_SHADOW_KIND, STYR_KIND, DJINN_KIND, TARI_KIND = 15, 13, 38, 39, 40
 DRAIN_TEXT = "1 STR drained (Weakened, 2d4 turns; no save)"
 MANUAL_SPECIAL = {(SHADOW_KIND, 2): DRAIN_TEXT, (GREATER_SHADOW_KIND, 3): DRAIN_TEXT,
-                  (TARI_KIND, 25): "disease (1 bite in 20)"}
+                  (TARI_KIND, DISEASE_BIT): "disease (1 bite in 20)"}
 DJINN_NOTE = "turns invisible and makes 4 to 7 mirror images of itself at its first turn of a fight"
 DRAIN_TURNS = (2, 4)  # (2d4 turns: DSCLOG's)
 TURN_SECONDS = 600
@@ -319,6 +323,7 @@ class Manual(NamedTuple):
     race: int
     objects: Tuple[int, ...]  # (its SEGOBJEX records)
     fields: Tuple[Tuple[str, int, int, int], ...]
+    always: bool = False  # (whether the switch is on or off)
 
 
 MANUAL_MONSTERS = (
@@ -326,6 +331,9 @@ MANUAL_MONSTERS = (
     Manual(b"Djinn", 14, (122,), (("c", CREATURE_KIND, 0, DJINN_KIND),)),
     Manual(b"Tari", 1, (60, 65, 243), (("c", CREATURE_KIND, 0, TARI_KIND), ("c", 0x1F, 18, 17), ("s", 0x24, 2, 3),
                                          ("s", 0x27, 10, 6), ("s", 0x31, 2, 3))),
+    # The wyvern moves as it flies, 24 (Monstrous Manual, PDF p. 369), up from its 6 on the ground (Daaki's, 2026-12-26):
+    # the one of the map and the one the scripts bring in, 160 and 260, and the Curse Ruins' copies of the first.
+    Manual(b"Wyvern", 13, (160, 260), (("c", MOVE, 6, 24), ("s", BASE_MOVE, 6, 24)), always=True),
 )
 RDFF_CREATURE, RDFF_SHEET = 0x0A, 0x4E  # (an object's RDFF record: its creature record, then its sheet's)
 RDFF_SIZES = ((0x08, game.CREATURE_SIZE), (0x4C, game.SHEET_SIZE))  # (each part's size word before it)
@@ -388,9 +396,9 @@ def _order(have: List[int], want: List[int], other: List[int]) -> Optional[List[
 
 def mend(gd, manual: bool) -> List[str]:
     """MANUAL_MONSTERS in the running game (a saved game's, or one begun before the switch) made as the
-    Loader's copy of SEGOBJEX has them with MANUAL, or as the game's without it: each creature on the
-    map by name and race with every field one way, or part way between as a refused write left it,
-    its other way written."""
+    Loader's copy of SEGOBJEX has them with MANUAL, or as the game's without it (an `always` one is the
+    Loader's either way): each creature on the map by name and race with every field one way, or part way
+    between as a refused write left it, its other way written."""
     out: List[str] = []
     combatants = gd.combatants()
     creatures = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
@@ -412,7 +420,8 @@ def mend(gd, manual: bool) -> List[str]:
         parts = {"c": (rec, creatures + index * game.CREATURE_SIZE), "s": (sheet, sheets + sheet_index * game.SHEET_SIZE)}
         have = [_get(parts[part][0], at, _size(at)) for part, at, _, _ in m.fields]
         old, new = [f[2] for f in m.fields], [f[3] for f in m.fields]
-        want, other = (new, old) if manual else (old, new)
+        ours = manual or m.always
+        want, other = (new, old) if ours else (old, new)
         order = _order(have, want, other)
         if not order:
             continue
@@ -420,6 +429,6 @@ def mend(gd, manual: bool) -> List[str]:
             part, at, _, _ = m.fields[i]
             size = _size(at)
             gd.guest.write(parts[part][1] + at, struct.pack("<H", want[i]) if size == 2 else bytes((want[i],)))
-        out.append(f"({gd.creature_name(index)}: as the manual describes it)" if manual else
+        out.append(f"({gd.creature_name(index)}: as the manual describes it)" if ours else
                    f"({gd.creature_name(index)}: as the game has it)")
     return out

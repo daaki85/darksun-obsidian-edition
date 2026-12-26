@@ -87,14 +87,15 @@ class DocLinkTests(unittest.TestCase):
     def test_shipped_pages_stay_in_the_zip(self):
         """The release zip holds the obsidian-edition folder alone, less what its .gitattributes marks
         export-ignore (the developer pages, tests/, docs/viewer.png, .gitattributes, .gitignore, the quest
-        table's drafting tool, the outfits page's picture tool, class outfit galleries and area layouts): the shipped pages' relative
+        table's drafting tool, the outfits page's picture tool, class outfit galleries, the staging folder of the Grey Isles, and the notes and trial script of the maps): the shipped pages' relative
         links never leave it (what is outside goes by its GitHub address), and the GitHub links to
         files of the repository name files that are there. A developer page (DEVELOPMENT*.md) is
         left out of the zip, so a shipped page links to it by its GitHub address too, never
         relatively (the manual sends that address to the release's tag)."""
         self.assertEqual(export_ignored(), ["/DEVELOPMENT*.md", "/tests", "docs/viewer.png", "/.gitattributes",
                                             "/.gitignore", "/dsloader/questdraft.py", "/dsloader/docoutfits.py",
-                                            "/docs/class-outfits", "/grey-isles", "/areas"])
+                                            "/docs/class-outfits", "/grey-isles", "/areas/sl/README.md",
+                                            "/areas/sl/DRAJ.md", "/areas/sl/trial.py"])
         bad = []
         base = re.compile(r"https://github\.com/daaki85/darksun-obsidian-edition/blob/(?:main|obsidian-edition|v[0-9.]+)/")
         pages = glob.glob(os.path.join(HERE, "*.md")) + glob.glob(os.path.join(HERE, "docs", "**", "*.md"), recursive=True)
@@ -225,7 +226,7 @@ class DocLinkTests(unittest.TestCase):
                         explained[h] = f"{page}#{slug(h)}"
         explained["Kits"] = "DEVELOPMENT-KITS.md"  # (the characters page's "Kits" is a stub: the kits have their own page)
         self.assertGreater(len(explained), 60)
-        missing = [heading for page in ("README.md", "LOADER.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
+        missing = [heading for page in ("README.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
                                         "PEOPLE.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
                    if heading in explained and explained[heading] not in body]

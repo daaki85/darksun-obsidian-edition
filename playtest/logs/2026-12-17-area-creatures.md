@@ -59,7 +59,7 @@ template with more art of its own can use more space.
 ## Files for a repeat
 
 Use the [layouts](../areas/isles/) and the
-[playtest steps](../PLAYTESTING.md#walking-the-view-and-doors). The recordings
+[playtest steps](../PLAYTESTING.md#testing-a-map-of-ours). The recordings
 use DOSBox window captures. Some sequences are slowed down so the
 individual frames of the change can be seen.
 

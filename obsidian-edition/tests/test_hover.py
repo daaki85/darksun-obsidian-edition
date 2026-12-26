@@ -136,7 +136,12 @@ class WhichSwing(unittest.TestCase):
         struct.pack_into("<h", m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_NEXT, 7)
         struct.pack_into("<h", m, ITEMS + 7 * game.ITEM_SIZE + game.ITEM_NEXT, game.NO_ITEM)
         m[ITEMS + 7 * game.ITEM_SIZE + game.ITEM_SLOT] = weaponchoice.AMMO_SLOT
-        log._hover.update(log.game, HDR, True, 10.7, log._labels, lambda: [FOE], log._predict)
+        count = ITEMS + 7 * game.ITEM_SIZE + weaponchoice.ITEM_COUNT
+        struct.pack_into("<H", m, count, 0)  # (a stack of none is an empty quiver: issue #1368)
+        log._hover.update(log.game, HDR, True, 10.65, log._labels, lambda: [FOE], log._predict)
+        self.assertEqual(texts(log), [(FOE, "7+ (70%)")])
+        struct.pack_into("<H", m, count, 1)
+        log._hover.update(log.game, HDR, True, 11.2, log._labels, lambda: [FOE], log._predict)
         self.assertEqual(texts(log), [(FOE, "16+ (25%)")])
 
     def test_thrown_needs_no_quiver(self):

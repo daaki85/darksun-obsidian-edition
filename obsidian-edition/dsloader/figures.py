@@ -23,7 +23,7 @@ her neck, her cloak), and the elves' ears beside the top of her head. Her fights
 import collections
 from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
-from . import halfelf, spritegear as sg, spriteparts as sp
+from . import halfelf, spritegear as sg, spriteparts as sp, spriteskin
 
 Rows = sg.Rows
 ELF_MAN, ELF_WOMAN, HUMAN_WOMAN = 2061, 2059, 2099  # (models: their walking pictures)
@@ -116,8 +116,9 @@ def own(maker, f: int, combat: bool, rows: Rows, model: int) -> sg.Own:
         if cut is not None and cut[2] > 0 and y >= cut[0] and x == cut[1]:
             worn.add((x + 1, y))
     bands = frozenset(maker.bands.get((combat, f), ())) if hasattr(maker, "bands") else frozenset()
+    ears = frozenset(getattr(maker, "ears", {}).get((combat, f), ()))
     return sg.Own(moved(src_parts, cut, rows), src, src_parts, at, getattr(maker, "clothes", None),
-                  getattr(maker, "cloak", frozenset()), bands, frozenset(worn), mover_back(cut))
+                  getattr(maker, "cloak", frozenset()), bands, frozenset(worn), mover_back(cut), ears)
 
 
 def put(rows: Rows, x: int, y: int, c: Optional[int]) -> None:
@@ -181,7 +182,7 @@ def ears_over(dressed: Rows, rows: Rows, model: int, frame: int, combat: bool, p
             y, x = b - pad, a - pad
             own = rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else None
             if dressed[b][a] is None or dressed[b][a] == own:
-                dressed[b][a] = c
+                dressed[b][a] = spriteskin.Skin(c, c)
     return dressed
 
 
@@ -555,6 +556,7 @@ class HalfElfWoman:
         self.cuts: Dict[Tuple[bool, int], Optional[Cut]] = {}
         self.cloak = frozenset(halfelf.CLOAK.values())  # (her own, which a worn cloak recolours)
         self.bands: Dict[Tuple[bool, int], Set[Tuple[int, int]]] = {}  # (her wristbands: in its colours, not it)
+        self.ears: Dict[Tuple[bool, int], Set[Tuple[int, int]]] = {}  # (drawn on: the human's picture has none)
 
     def frames(self, combat: bool) -> List[Rows]:
         return [self.frame(f, combat) for f in range(len(self.own[combat]))]
@@ -606,7 +608,7 @@ class HalfElfWoman:
                 if rows[y][x] is None and rows[y - 1][x] is not None and rows[y + 1][x] is not None \
                         and (rows[y][x - 1] is not None or rows[y][x + 1] is not None):
                     rows[y][x] = rows[y + 1][x]
-        self._ears(rows, p.facing, top)
+        self._ears(rows, p.facing, top, f)
         return rows
 
     @staticmethod
@@ -653,8 +655,14 @@ class HalfElfWoman:
             f_ = face(y) or fx
             _cut(rows, y, lambda x, f_=f_: x >= f_, sy, f_)
 
-    @staticmethod
-    def _ears(rows: Rows, facing: int, top: int) -> None:
+    def _ear(self, rows: Rows, f: int, combat: bool, x: int, y: int, d: int, v: int = -1) -> None:
+        """Draw an ear (ear_shape) on frame F, and remember where it is."""
+        shape = ear_shape(x, y, d, v)
+        for a, b, c in shape:
+            put(rows, a, b, c)
+        self.ears.setdefault((combat, f), set()).update((a, b) for a, b, _ in shape)
+
+    def _ears(self, rows: Rows, facing: int, top: int, f: int) -> None:
         """The elves' ears beside the top of her head: from the front two rows down from it, with
         nothing of her cloak under them past her face (her shoulders a row lower beside her neck);
         from behind a row lower; from the side the near ear on the hair behind her face."""
@@ -670,8 +678,7 @@ class HalfElfWoman:
             face = [x for x, c in enumerate(rows[ey + 1]) if c is not None and 130 <= c <= 153]
             fl, fr = (min(face), max(face)) if face else (l, r)
             for x0, d in ((l - 1, -1), (r + 1, 1)):
-                for a, b, c in ear_shape(x0, ey, d):
-                    put(rows, a, b, c)
+                self._ear(rows, f, False, x0, ey, d)
                 for a in (x0, x0 + d):
                     if 0 <= a < len(rows[ey + 1]) and rows[ey + 1][a] is not None and not (fl - 1 <= a <= fr + 2) \
                             and rows[ey + 1][a] not in HAIR:
@@ -680,16 +687,14 @@ class HalfElfWoman:
             ey = top + 3
             l, r = _edge(rows, ey - 1, -1), _edge(rows, ey - 1, 1)
             for x0, d in ((l - 1, -1), (r + 1, 1)):
-                for a, b, c in ear_shape(x0, ey, d):
-                    put(rows, a, b, c)
+                self._ear(rows, f, False, x0, ey, d)
                 for a in (x0, x0 + d):
                     if 0 <= a < len(rows[ey + 1]) and rows[ey + 1][a] in CLOAK:
                         rows[ey + 1][a] = None
         elif facing == sp.SIDE:
             xs = [x for x, c in enumerate(rows[top + 4]) if c is not None and c not in HAIR and c != 254]
             if xs:
-                for a, b, c in ear_shape(min(xs) - 2, top + 3, -1):
-                    put(rows, a, b, c)
+                self._ear(rows, f, False, min(xs) - 2, top + 3, -1)
 
     def _fight(self, f: int) -> Rows:
         rows = self._plain(f, True)
@@ -722,8 +727,7 @@ class HalfElfWoman:
         for i, c in enumerate(BUN):
             put(rows, bx + i, by, c)
         for x, y, d in ears:
-            for a, b, c in ear_shape(x, y, d):
-                put(rows, a, b, c)
+            self._ear(rows, f, True, x, y, d)
         return rows
 
     def _dead(self) -> Rows:
@@ -745,6 +749,5 @@ class HalfElfWoman:
                 put(rows, 4 + i, 18, c)
         _plug(rows, before)
         for x, y, d in ((2, 15, -1), (10, 15, 1)):
-            for a, b, c in ear_shape(x, y, d, 1):
-                put(rows, a, b, c)
+            self._ear(rows, DEAD, True, x, y, d, 1)
         return rows

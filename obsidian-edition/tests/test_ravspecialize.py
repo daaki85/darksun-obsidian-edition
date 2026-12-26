@@ -176,10 +176,12 @@ class SpecializeTests(unittest.TestCase):
             self.assertEqual(sequel < ravager.GAME_TYPES, sl_type in ravager.SEQUEL_OWN_WEAPONS, sl_type)
 
     def test_effects_names(self):
-        """EF_LINES_OF's names (ef_kinds) are specialize.KINDS', all 22."""
-        at = self.sym["ef_kinds"]
+        """EF_LINES_OF's names (ef_kinds, in the tail since 2026-12-20: its words offsets in the tail) are
+        specialize.KINDS', all 22."""
+        at, tail = self.sym["ef_kinds"], self.sym["TAIL_PARAS"] * 16
+        self.assertGreaterEqual(at, tail)
         for i, kind in enumerate(specialize.KINDS):
-            ptr = struct.unpack_from("<H", self.image, at + 2 * i)[0]
+            ptr = tail + struct.unpack_from("<H", self.image, at + 2 * i)[0]
             name = bytes(self.image[ptr:self.image.index(0, ptr)]).decode()
             self.assertEqual(name, "  " + kind.upper())
 
