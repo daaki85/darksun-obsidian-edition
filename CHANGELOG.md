@@ -179,6 +179,10 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: saves kept by an area test in 2.21.7 or older, which can't tell whose the folder's saves are now, are laid out
   by name for the player instead of being put back (#1727).
 - **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
+- **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
+  a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
+  save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
+  (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
 - **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
   don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
