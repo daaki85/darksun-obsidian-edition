@@ -166,6 +166,16 @@ class AlagornTests(unittest.TestCase):
         for kind in alagorn.kinds(area_items=numbers) + alagorn.kinds(script=alagorn.OTHER_SCRIPT, area_items=numbers):
             self.assertLessEqual(len(kind.items) + 6 + 1, 25, kind.first_reply)
 
+    def test_the_draj_side_stories_items(self):
+        """The Wyrm Silk Robe and Ular's Collar have stories; Chimali's ring is told of as a Ring of Protection."""
+        numbers = {"46/silk-robe": 4641, "50/ulars-collar": 4642, "48/founders-ring": 4640}
+        kinds = {k.first_reply: k for k in alagorn.kinds(script=alagorn.OTHER_SCRIPT, area_items=numbers)}
+        for kind, name, number in ((alagorn.CLOTHES, "Wyrm Silk Robe", 4641), (alagorn.NECKLACES, "Ular's Collar", 4642),
+                                   (alagorn.RINGS, "Ring of Protection", 4640)):
+            told = kinds[kind[0]]
+            self.assertIn(name, [i for i, _ in told.items])
+            self.assertIn(str(-number), str(alagorn._carried(name, told.pictures)))
+
     def test_switches(self):
         """Only the switches' items; none, no change."""
         self.assertEqual([[i for i, _ in k.items] for k in alagorn.kinds(arms=False, magic=True)],
