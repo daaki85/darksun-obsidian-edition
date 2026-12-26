@@ -32,7 +32,7 @@ import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from .gff import GffError, read_gff
-from .files import find_file
+from .files import find_file, opened
 
 Pixels = List[List[Optional[Tuple[int, int, int]]]]  # rows of RGB, None where clear
 
@@ -314,7 +314,7 @@ class GameArt:
             if not path:
                 continue
             try:
-                with open(path, "rb") as f:
+                with opened(path) as f:
                     load(read_gff(f.read()))
             except (OSError, GffError, struct.error, IndexError):
                 pass  # an odd install: do without
@@ -406,12 +406,12 @@ def sequel_portrait(resources: Optional[str], number: int) -> Optional[Pixels]:
         faces: Dict[int, bytes] = {}
         colours = None
         try:
-            with open(resources, "rb") as f:
+            with opened(resources) as f:
                 palette = read_gff(f.read()).get(SEQUEL_PORTRAIT_PALETTE)
             colours = palette_colours(palette) if palette and len(palette) >= 768 else None
             scripts = find_file(os.path.dirname(resources), "GPLDATA.GFF")
             if scripts:
-                with open(scripts, "rb") as f:
+                with opened(scripts) as f:
                     faces = {cid: data for (kind, cid), data in read_gff(f.read()).items() if kind == "PORT"}
         except (OSError, GffError, struct.error, IndexError):
             pass  # an odd install: do without

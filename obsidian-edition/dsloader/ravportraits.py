@@ -38,7 +38,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff
 from .gamepatch import Patch
-from .files import find_file
+from .files import find_file, opened
 
 SKIP = "small_portraits"
 
@@ -164,7 +164,7 @@ def painted_faces() -> Dict[int, Rows]:
     layers, so the Loader reads them with the game's own picture code (`import` puts PNGs in)."""
     from . import icons
     faces = {}
-    with ZipFile(ARCHIVE) as archive:
+    with opened(ARCHIVE) as f, ZipFile(f) as archive:
         for name in archive.namelist():
             rows = icons.decode(archive.read(name))
             if len(rows) != FACE or any(len(row) != FACE or None in row for row in rows):
@@ -255,7 +255,7 @@ def emblem(sl_dir: Optional[str], game_dir: Optional[str], sequel: gff.Chunks) -
     if not path or not game_dir or PALETTE not in sequel:
         return None
     try:
-        with open(path, "rb") as f:
+        with opened(path) as f:
             sl = gff.read_gff(f.read())
         w, h, rows = art.decode_frame(sl[EMPTY_FRAME], 1)
         if (w, h) != (FACE, FACE):

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import (areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, idle, islesart, kalzith,
                ownfiles, picturelimit)
+from .files import opened
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles",)  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
@@ -80,7 +81,7 @@ class Slot(NamedTuple):
 @lru_cache(maxsize=2)
 def move_targets(path, modified, size):
     """Cache only the destinations, invalidated when GPLDATA changes."""
-    scripts, fields = gpl.load_scripts(path.read_bytes())
+    scripts, fields = gpl.load_scripts(opened(path).read())
     targets = {}
     for (kind, n), script in scripts.items():
         for op in gpl.walk(gpl.decode(script, fields)):
@@ -184,14 +185,14 @@ class Stock:
 
     def region(self, n):
         if n not in self.regions:
-            self.regions[n] = gff.read_gff(self.files[self.filename(n)].read_bytes())
+            self.regions[n] = gff.read_gff(opened(self.files[self.filename(n)]).read())
         return self.regions[n]
 
     @cached_property
     def objects(self):
         """The game's objects and pictures as the mod shows them: redrawn figures, carried weapons, its own people."""
         name = "OBJEX.GFF" if self.game == "wotr" else "SEGOBJEX.GFF"
-        chunks = gff.read_gff(self.files[name].read_bytes())
+        chunks = gff.read_gff(opened(self.files[name]).read())
         return {**chunks, **areaart.modded(self.game, chunks)}
 
     @cached_property
@@ -206,7 +207,7 @@ class Stock:
 
     @cached_property
     def scripts(self):
-        return gff.read_gff(self.files["GPLDATA.GFF"].read_bytes())
+        return gff.read_gff(opened(self.files["GPLDATA.GFF"]).read())
 
     @cached_property
     def other(self):
@@ -222,7 +223,7 @@ class Stock:
 
     @cached_property
     def resources(self):
-        return gff.read_gff(self.files["RESOURCE.GFF"].read_bytes())
+        return gff.read_gff(opened(self.files["RESOURCE.GFF"]).read())
 
     @cached_property
     def names(self):
@@ -235,7 +236,7 @@ class Stock:
         for n in range(1, 255):  # (255 is the engine's own store)
             if self.filename(n) not in self.files:
                 continue
-            region = gff.read_gff(self.files[self.filename(n)].read_bytes())
+            region = gff.read_gff(opened(self.files[self.filename(n)]).read())
             if ("PAL ", n) not in (self.scripts if self.game == "sl" else region):
                 continue
             for *_, obj in OBJECT.iter_unpack(region.get(("ETAB", n), b"")):
@@ -671,7 +672,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             name = stock.filename(number(src, 1, 255))
             override = dos / stock.filename(src, True)
             original = override if src == dst and name in normal and override.exists() else stock.files[name]
-            data = original.read_bytes()
+            data = opened(original).read()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
             # (the map goes in the Loader's copy of the objects file, which the game searches for pictures

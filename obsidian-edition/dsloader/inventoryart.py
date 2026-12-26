@@ -26,7 +26,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from . import art, game, icons
-from .files import find_file
+from .files import find_file, opened
 
 FIRST = 0x6000
 CLEAR = 255  # A painted cutout exposes the parchment. An absent pixel keeps retail art.
@@ -134,7 +134,7 @@ def rav_chunks(sequel, sl_dir, game_dir):
     palettes = ravitems.region_palettes(game_dir)
     if not gameart.colours or not palettes or ("PAL ", 1000) not in sequel:
         return {}
-    with open(path, "rb") as f:
+    with opened(path) as f:
         sl = gff.read_gff(f.read())
     stable = ravitems.stable_colours(sequel, palettes)
     made = chunks(sl)

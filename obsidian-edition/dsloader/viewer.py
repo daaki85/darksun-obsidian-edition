@@ -2198,15 +2198,15 @@ class Viewer:
         if every:  # (Restore defaults: no engine chosen, so DOSBox-X when one is found, as for a new player)
             changes = {key: value for key, value in changes.items() if key != dosboxx.SETTING}
             changes["cycles"] = self._speed_value()
+
+        def change(settings):
+            for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
+                settings.pop(old, None)
+            settings.update(changes)
+            if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
+                settings.pop(dosboxx.SETTING, None)
         try:
-            with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (one step, against another Loader too: #837)
-                settings = launch.load_settings(strict=True)
-                for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
-                    settings.pop(old, None)
-                settings.update(changes)
-                if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
-                    settings.pop(dosboxx.SETTING, None)
-                launch.save_settings(settings)
+            settings = launch.change_settings(change)  # (one step, against another Loader too: #837)
         except OSError as e:  # (settings.json held elsewhere: kept as it was, not saved over)
             self.status.set(f"The options could not be saved just now ({e}); {retry} to retry.")
             return False

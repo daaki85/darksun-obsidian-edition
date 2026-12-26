@@ -759,6 +759,7 @@ class DiceLog:
         # whether the saved list was read (strictly): until it has been, none is saved (one saved
         # from an empty start would put this session's tries in place of every earlier one)
         self._picked_known = True
+        self._picked_saved: List[str] = []  # (the list as this log last read or saved it: another Loader may add to it)
         self._picked_retry = 0.0  # (when save_learned may next try reading the saved list)
         self._clock: Optional[int] = None  # (the game's clock at _forget_undone_picks' last look)
         self._mended_in: Optional[int] = None  # the area Kalzith's scrolls were last mended in
@@ -1004,7 +1005,7 @@ class DiceLog:
         an earlier version: forgotten the first time a game is loaded). KNOWN false: the saved list
         couldn't be read (settings.json held elsewhere): nothing is saved until save_learned has
         read it and merged this session's tries in."""
-        self._picked_known = known
+        self._picked_known, self._picked_saved = known, list(entries)
         self.picked, self.picked_at = set(), {}
         for entry in entries:
             key, at, when = entry.rpartition("@")
@@ -3348,7 +3349,7 @@ class DiceLog:
 
     def save_learned(self, add_speakers, set_picked, get_picked=None) -> Tuple[Dict[int, str], bool]:
         """The portrait names learned and the pockets tried since the last call, saved with
-        ADD_SPEAKERS and SET_PICKED (launch's: settings.json). A save that fails (OSError: the file
+        ADD_SPEAKERS and SET_PICKED (launch's: settings.json; the latter also given the list as it was here). A save that fails (OSError: the file
         held by an antivirus or a backup) is kept for the next call, not lost (a pocket forgotten
         could be picked again). While the saved list of pockets isn't known (load_picked), it is
         read with GET_PICKED (strict: OSError if it can't be read; every couple of seconds) and
@@ -3369,7 +3370,8 @@ class DiceLog:
         picked = self.take_picked()
         if picked is not None:
             try:
-                set_picked(picked)
+                set_picked(picked, self._picked_saved)
+                self._picked_saved = picked
             except OSError:
                 self._picked_changed, failed = True, True
         return learned, failed

@@ -761,7 +761,7 @@ class TabTests(unittest.TestCase):
         j.add(journal.TALK, "It hurts to think.", 100, 0x29, 7, "Gilal")
         v.journal_kind.set(viewer.JOURNAL_QUESTS)
         self.assertIn("Open (1)", self.shown())
-        self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path)), (1, state(527), quests.SL))
+        self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path)), (j.head, state(527), quests.SL))
         v.dice.quest_state = state(527, 26)  # (not written again at once)
         self.shown()
         self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path))[1], state(527))

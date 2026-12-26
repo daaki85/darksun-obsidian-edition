@@ -291,13 +291,15 @@ def fetch(game_dir, dos, game):
 
 def leave(game_dir, dos, game):
     """After a start has built the maps: its numbers for the player's own copied beside the saves. A folder that
-    can't be written to stops no start: the Loader's folder has them."""
+    can't be written to stops no start, as the Loader's folder has them: what to tell the player then, else None."""
     try:
         maps, path = read(own_file(dos, game)), beside(game_dir, game)
         if maps and read(path) != maps:
             gff.write_atomic(str(path), text(maps).encode())
-    except OSError:
-        pass
+    except OSError as e:
+        return (f"The numbers of the items and people on your own maps couldn't be copied beside your saves ({e.strerror or e}). "
+                "This game has them, and the next start tries again. Until then a new Loader folder would give others.")
+    return None
 
 
 def record(game, folder, other=None):

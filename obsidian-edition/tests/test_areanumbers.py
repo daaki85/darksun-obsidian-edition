@@ -122,6 +122,13 @@ class BesideTheSaves(unittest.TestCase):
         self.assertEqual(both["ruby"], ruby["ruby"])
         self.assertEqual(self.give(self.new, (97, "amber"), (98, "ruby")), both)
 
+    def test_it_is_said_where_they_cannot_be_put_there(self):
+        self.give(self.old, (98, "ruby"))
+        areanumbers.beside(str(self.game), "sl").unlink()
+        with patch.object(areanumbers.gff, "write_atomic", side_effect=OSError(28, "No space left on device")):
+            self.assertIn("No space left", areanumbers.leave(str(self.game), self.old, "sl"))
+        self.assertIsNone(areanumbers.leave(str(self.game), self.old, "sl"))
+
     def test_two_folders_on_one_game(self):
         """The saves' numbers stay. The other folder's map had the same: it gets others, and keeps them."""
         with patch.object(areanumbers, "leave"), patch.object(areanumbers, "fetch"):

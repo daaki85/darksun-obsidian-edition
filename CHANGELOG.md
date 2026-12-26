@@ -417,6 +417,18 @@ Six lines say it more plainly.
   places in one step now, and one that came in between goes back or stays beside it under a name the message gives.
 - **Fixed**: a file of the new maps' numbers that couldn't be read for a moment was taken for an empty one, and the maps' people and items got
   new numbers that no saved game knew. The start says so instead.
+- **Fixed**: talk from one save could show, and be kept, in the Journal of an earlier one, and a new Loader folder could show Wake of the
+  Ravager's lines in a Shattered Lands save. Each Loader numbers its entries from a place of its own now, so no two ever share a number.
+- **Fixed**: a Journal deleted or replaced after its last entry was not written again. The Loader looks every few seconds, and as it closes.
+- **Fixed**: with two Loaders open on a slow drive, or on one without file locks, a change to the settings could be lost. The pockets tried
+  in two games at once are both remembered.
+- **Fixed**: when one of the game's files couldn't be read as the game started (an antivirus had it, say), the outfits, inventory pictures or
+  arrow buttons made from it were left out without a word, at later starts too. The Loader tries again for a moment, says what is missing,
+  and makes it at the next start.
+- **Fixed**: an unsaved map that can't be drawn no longer hides older ones from the area editor's offer to bring them back.
+- **Changed**: the items on the new maps have other numbers, so that items on your own maps from 2.21.7 stay what they were.
+- **Dev**: a file of the game's is read with `files.opened`; `files.unread` hears what couldn't be, and `prepcache.built` records no copy made
+  without it. `launch.change_settings` is how a setting is changed.
 - **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.
 - **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py` and `tests/test_swap.py`.
 

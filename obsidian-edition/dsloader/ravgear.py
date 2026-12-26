@@ -40,6 +40,7 @@ import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
+from .files import opened
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -626,7 +627,7 @@ def given_chunks(objects: gff.Chunks, sequel_text: bytes) -> gff.Chunks:
 def given_from_files(objects: gff.Chunks, sequel_dir: str) -> gff.Chunks:
     """given_chunks() with the names of the sequel in SEQUEL_DIR (its RESOURCE.GFF)."""
     from . import ravager, ravtransfer
-    with open(ravtransfer.game_file(sequel_dir, ravager.RESOURCE_FILE), "rb") as f:
+    with opened(ravtransfer.game_file(sequel_dir, ravager.RESOURCE_FILE)) as f:
         return given_chunks(objects, gff.read_gff(f.read())[("TEXT", 1000)])
 
 
@@ -675,7 +676,7 @@ def from_files(objects: gff.Chunks, sl_dir: str, sequel_dir: str, books: bool = 
     from . import art, ravager, ravtransfer  # (each file's name in either case, Codex's #886)
 
     def read(path):
-        with open(path, "rb") as f:
+        with opened(path) as f:
             return gff.read_gff(f.read())
     sl_objects = read(ravtransfer.game_file(sl_dir, icons.OBJECTS_FILE))
     sl_objects.update(icons.new_chunks(sl_objects))

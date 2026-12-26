@@ -35,7 +35,7 @@ from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 from . import game, gamepatch, gff, look, picturelimit, ravarrows, ravdress, ravfigures, ravicons, ravportraits, \
     ravspells, ravui
 from .gamepatch import Patch
-from .files import find_file
+from .files import find_file, opened
 
 WOTR_SIZE = 634416  # DSUN.EXE of the GOG release (1.1)
 PATCHED_EXE = "DSUNLOG2.EXE"
@@ -2359,7 +2359,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         source = game_dir and find_file(game_dir, SCRIPT_FILE)
         scripts = None
         if source:
-            with open(source, "rb") as f:
+            with opened(source) as f:
                 scripts = gff.read_gff(f.read())
         inside = None if ravui.SKIP in skip else ravportraits.emblem(sl_dir, game_dir, gff.read_gff(data))
         return ravportraits.resource_chunks(chunks, scripts, inside)
@@ -2432,7 +2432,7 @@ def write_resources(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional
     source = find_file(game_dir, OBJECTS_FILE)
     objects = None
     if source:
-        with open(source, "rb") as f:
+        with opened(source) as f:
             objects = f.read()
     return _write_copy(game_dir, RESOURCE_FILE, dest, lambda d, s: resources_fixed(d, s, objects, sl_dir, game_dir), skip)
 
@@ -2441,7 +2441,7 @@ def _write_copy(game_dir: str, name: str, dest: str, fixed, skip) -> List[str]:
     source = find_file(game_dir, name)
     if not source:
         raise RavagerError(f"no {name} in {game_dir}")
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data, done = fixed(f.read(), skip)
     try:
         with open(dest, "rb") as f:
@@ -3365,7 +3365,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
 
     def funnel(objects):  # (Whirlwind's funnel in the colours every region keeps: whirlart)
         from . import ravitems, whirlart
-        with open(resource_path, "rb") as f:
+        with opened(resource_path) as f:
             resources = gff.read_gff(f.read())
         stable = ravitems.stable_colours(resources, ravitems.region_palettes(game_dir))
         return whirlart.chunks(objects, stable, picture=whirlart.OBJECT)
@@ -3413,7 +3413,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     if source:
         from . import art
         try:
-            with open(source, "rb") as f:
+            with opened(source) as f:
                 palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
         except (OSError, KeyError, gff.GffError, struct.error, IndexError):
             palette = None
@@ -3422,7 +3422,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         data, done = ravscripts.script_fixed(data, skip, palette)
         path = find_file(sl_dir, SCRIPT_FILE) if sl_dir else None
         try:
-            with open(path or "", "rb") as f:
+            with opened(path or "") as f:
                 letters = carried.script_chunks(gff.read_gff(data), gff.read_gff(f.read()))
         except (OSError, gff.GffError, struct.error):
             letters = {}  # (Shattered Lands' scripts missing or unreadable: the letters stay shut)

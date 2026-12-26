@@ -1014,14 +1014,19 @@ class Editor:
         """Offer what an editor that was cut off had not saved. True if it is on the screen."""
         for file, held in areaeditrecovery.left(self.stock.game, lambda text: messagebox.showwarning("Unsaved map", text)):
             layout, path = held["layout"], held["path"] and Path(held["path"])
-            if not messagebox.askyesno(
-                    "Unsaved map", f"The area editor closed with unsaved changes to {path.name if path else 'a new map'}, "
-                    f"area {layout['area']}. Bring them back?\n\nNo deletes them."):
-                areaeditrecovery.discard(file)
+            name = f"{path.name if path else 'a new map'}, area {layout['area']}"
+            try:
+                if not messagebox.askyesno("Unsaved map", f"The area editor closed with unsaved changes to {name}. "
+                                           "Bring them back?\n\nNo deletes them."):
+                    areaeditrecovery.discard(file)
+                    continue
+                if areaart.needs_other(layout) and not self.other_game():
+                    continue
+                self.start(self.stock, layout, path, compiled=False)
+            except ERRORS as e:  # (one that can't be drawn mustn't stand in the way of the others)
+                messagebox.showwarning("Unsaved map", f"The unsaved changes to {name} can't be brought back now ({e}). "
+                                       f"They are still in {file.name}.")
                 continue
-            if areaart.needs_other(layout) and not self.other_game():
-                return False
-            self.start(self.stock, layout, path, compiled=False)
             self.saved = held["saved"]
             self.recovery.adopt(file)
             self.keep()

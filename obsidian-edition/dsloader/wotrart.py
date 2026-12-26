@@ -23,7 +23,7 @@ import struct
 from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons
-from .files import PICTURES, find_file, worth
+from .files import PICTURES, find_file, listed, opened, unread, worth
 
 ICONS: Dict[str, int] = {
     "Blade Barrier": 21208, "Fire Seeds": 21209, "Heal": 21210, "Harm": 21211, "Heartseeker": 21212,
@@ -112,7 +112,7 @@ def decode_plnr(chunk: bytes, index: int = 0) -> List[List[int]]:
 
 def is_wotr_resources(path: str) -> bool:
     try:
-        with open(path, "rb") as f:
+        with opened(path) as f:
             spin = gff.read_gff(f.read()).get(("SPIN", HEAL_SPIN[0]), b"")
     except (OSError, gff.GffError, ValueError, struct.error):
         return False
@@ -180,7 +180,8 @@ def find_resources(sl_dir: Optional[str], given: Optional[str] = None) -> Option
     key = (sl_dir, first)
     if key in _FOUND and (_FOUND[key] is None or os.path.isfile(_FOUND[key])):
         return _FOUND[key]
-    _FOUND[key] = _search(sl_dir, first)
+    with unread(told=False):  # (the many places it may be in: one that can't be looked in is no loss)
+        _FOUND[key] = _search(sl_dir, first)
     return _FOUND[key]
 
 
@@ -213,12 +214,7 @@ def resources_in(folder: Optional[str]) -> Optional[str]:
     empty folder would pass on another installation's file, #808). None if it has none."""
     if not folder or not os.path.isdir(folder):
         return None
-    inner = []
-    try:
-        inner = [os.path.join(folder, d) for d in sorted(os.listdir(folder))
-                 if os.path.isdir(os.path.join(folder, d))]
-    except OSError:
-        pass
+    inner = [os.path.join(folder, d) for d in listed(folder) if os.path.isdir(os.path.join(folder, d))]
     for place in [folder] + inner:
         path = find_file(place, "RESOURCE.GFF")
         if path and (is_wotr_resources(path) or (find_file(place, OBJECTS_FILE) and worth(path) == PICTURES)):
@@ -255,9 +251,9 @@ def spell_icons(wotr_resources: str, sl_gpldata: str) -> Dict[str, List[List[int
     it alone, the others kept: issue #988)."""
     errors = (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError)
     try:
-        with open(wotr_resources, "rb") as f:
+        with opened(wotr_resources) as f:
             chunks = gff.read_gff(f.read())
-        with open(sl_gpldata, "rb") as f:
+        with opened(sl_gpldata) as f:
             stable = stable_colours(f.read())
         palette = art.palette_colours(chunks[PALETTE])
     except errors:
@@ -295,7 +291,7 @@ def area_chunks(wotr_resources: Optional[str], sl_chunks: gff.Chunks, sl_gpldata
     """AREA_OBJECTS' objects and pictures for the Loader's SEGOBJEX.GFF (SL_CHUNKS the game's):
     Wake of the Ravager's (beside WOTR_RESOURCES), else AREA_FALLBACKS' ({} if neither can be made)."""
     try:
-        with open(sl_gpldata, "rb") as f:
+        with opened(sl_gpldata) as f:
             gpl = f.read()
         stable = stable_colours(gpl)
         sl_palette = next(art.palette_colours(v) for k, v in sorted(gff.read_gff(gpl).items())
@@ -309,9 +305,9 @@ def area_chunks(wotr_resources: Optional[str], sl_chunks: gff.Chunks, sl_gpldata
     objex = find_file(folder, OBJECTS_FILE) if folder else None
     try:
         if objex:
-            with open(objex, "rb") as f:
+            with opened(objex) as f:
                 theirs = gff.read_gff(f.read())
-            with open(wotr_resources, "rb") as f:
+            with opened(wotr_resources) as f:
                 wotr_map = _nearest_map(art.palette_colours(gff.read_gff(f.read())[PALETTE]), stable)
     except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
         theirs = {}
@@ -353,7 +349,7 @@ def chunks(wotr_resources: Optional[str], sl_gpldata: str, numbers: Dict[str, in
     if sl_chunks is None:
         return out
     try:
-        with open(sl_gpldata, "rb") as f:
+        with opened(sl_gpldata) as f:
             gpl = f.read()
         stable = stable_colours(gpl)
         palette = next(art.palette_colours(v) for k, v in sorted(gff.read_gff(gpl).items())

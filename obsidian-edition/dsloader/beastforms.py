@@ -104,9 +104,9 @@ def wake_chunks(objects: gff.Chunks, sl_objects: Optional[gff.Chunks] = None) ->
 def from_files(objects: gff.Chunks, sl_dir: Optional[str]) -> gff.Chunks:
     """wake_chunks from the Shattered Lands in SL_DIR (None: the jaguar alone)."""
     from . import icons
-    from .files import find_file
+    from .files import find_file, opened
     try:
-        with open(find_file(sl_dir, icons.OBJECTS_FILE) or "", "rb") as f:
+        with opened(find_file(sl_dir, icons.OBJECTS_FILE) or "") as f:
             theirs = gff.read_gff(f.read())
     except (OSError, TypeError, gff.GffError, struct.error):
         theirs = None
