@@ -66,7 +66,8 @@ Releases, newest first (2.20.0 and older in the archive):
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
-  most likely as a save loaded: the picture came without its end (`gff.CopyIndex.write` gives the longer length first).
+  most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
+  names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
 - **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
@@ -89,6 +90,11 @@ Releases, newest first (2.20.0 and older in the archive):
   lower coils lie still as it breathes.
 - **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
 
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
 - **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
@@ -105,6 +111,10 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
   Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
   again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+- **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
+  the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
+- **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand
+  up to 25 pixels too low for a quarter of a second as the map came up. Their places are now put right behind the loading picture.
 - **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
   works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670, #1672 to #1674 and #1677 fixed on the way.
   A changed druid under Computer Control cast its own spells, found in play: it casts none now (`CT_NEAR_NONE`).
@@ -137,6 +147,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
   after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
   that couldn't be read made the Loader say that the running game wasn't started (#1699).
+- **Fixed**: the Loader's window closed while it gets a start ready no longer lets the game come up without it, and
+  one closed under a message of its start no longer leaves an error in `loader.log`.
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 
 **The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
@@ -168,7 +180,9 @@ Releases, newest first (2.20.0 and older in the archive):
   games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
 - **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
   one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
-- **Fixed**: the lock counts when its file alone is read-only (#1695).
+  Another copy at the tested game's old place is left alone too (#1703): the message says where your saves are.
+- **Fixed**: the lock counts when its file alone is read-only (#1695). One that can't be read at all stops the start and
+  names the file to delete if no other Loader is open (#1704).
 - **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
   flushed to the disk too (`gff.write_atomic`, `write_save`).
 - **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
@@ -241,6 +255,8 @@ Releases, newest first (2.20.0 and older in the archive):
   a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
   (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
   Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+- **Fixed**: the Down key past the last save stops on a save. With the first slot empty the games' own code stopped there, no slot
+  shown as chosen, and LOAD began a broken game (`load_down`).
 
 **No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
 `claude/editor-and-kill-names`, #1689 to #1692)
@@ -264,6 +280,22 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
   can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
   was lost without a word.
+
+**The area editor asks before it drops what you typed** (both games, branch `claude/editor-drafts-guarded`)
+
+- **Fixed**: New on the Items page cleared an item that wasn't kept yet, without a question (#1698).
+- **Fixed**: Apply closed the window over a talk written for a person who had since been made Peaceful, or given another choice, and the talk
+  was gone (#1700). It asks now, unless the map has that talk already.
+- **Fixed**: Remove, on every page of the Scripts window, and the choices on the Placement page took what was typed since the page opened out of
+  Undo's reach. Undo brings it back now as it was typed, and words that can't be read yet are asked about first.
+- **Fixed**: Escape and the title bar's X dropped changes in Character sheet, Spells of its own, Creature stats and Two-way doorway without a
+  question.
+
+**The area editor's pages stay until every box is used** (both games, branch `claude/editor-names-kept`)
+
+- **Fixed**: a name typed on Quest flags and not added yet went without a word at the next tab (#1705). The page stays now and says which
+  button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
+  Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
@@ -384,8 +416,8 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
   (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war only the crowd is new there).
-- **New**: a crowd in the arena's stands and gallery: ten strips of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
-  bouts from the first visit on, a save made before this update from its next way in. After the war the stands are empty until Papan calls the fight.
+- **New**: a crowd in the arena's gallery, on both sides of the announcer: two groups of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
+  bouts from the first visit on, a save made before this update from its next way in. After the war the gallery is empty until Papan calls the fight.
 - **New**: the crowd throws money down after the braxat are killed, as it does at the slaves' bouts: 500 ceramic pieces in ten handfuls (`scatter`).
 - **New**: letting the braxat go or running from them brings boos and stones, 1 to 3 hit points from each of the party but never the last ones
   (`graze`), and no experience points. After running, Papan calls the crowd in again for the next try.
@@ -1906,6 +1938,12 @@ and the well apart.
 **A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
 `test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
 and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
+
+**The checks share the tests out** (both games, branch `claude/faster-checks`)
+
+- **Dev**: a pull request's tests ran one after another, 34 minutes with both games' files. Three machines now share the test
+  files, each a file a core (`.github/scripts/run_tests.py`), and `game-files` adds them up: it fails when a file ran in none of
+  them, or when more than two tests were skipped. The Windows tests run a file a core too.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

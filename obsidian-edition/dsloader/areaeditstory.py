@@ -375,6 +375,10 @@ SAMPLE = parse("Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank 
 HEALER = parse("Line Shall I heal your party for 25 ceramics?\nAnswer end Yes.\nheal 25\nAnswer end No.", True)
 
 
+CHOICES = {"use": "Search once", "exposed": "Exposed camp", "rest": "Safe camp", "loot": "Choose loot",
+           "hostile": "Attack on sight", **{key: key.capitalize() for key in ("switch", "water", "door", "peaceful", "talk", "merchant")}}
+
+
 def role(actor):
     """What the Placement page's buttons made of ACTOR."""
     if "mood" in actor:
@@ -385,6 +389,7 @@ def role(actor):
         (key for key in ("rest", "use", "switch", "door", "water") if key in actor), "loot")
 
 
+PLAIN = SAMPLE, HEALER, {"actions": [{"message": "You search."}]}  # what a choice on the Placement page starts with
 STONE = "#6d6590"  # the other maps' part of the story memory's bar
 
 
@@ -512,6 +517,7 @@ class StoryDialog:
             widget.destroy()
         page()
         self.settle()
+        self.opened = self.typed()
         self.shown = page, self.editor.selected, tab
         self.measure()
         self.fit()
@@ -561,6 +567,29 @@ class StoryDialog:
             pass  # (what it can't read back it says when the page is left)
         self.settled = copy.deepcopy(self.data)
 
+    def typed(self):
+        """What the page's boxes say now."""
+        found = [self.body]
+        for widget in found:
+            found += widget.winfo_children()
+        return [w.get("1.0", "end") if isinstance(w, tk.Text) else w.get() if isinstance(w, tk.Entry) else
+                w.getvar(str(w["variable"])) for w in found if isinstance(w, (tk.Text, tk.Entry, tk.Checkbutton))]
+
+    def lets_go(self):
+        """A button is about to clear this page, or take away what it is about. What was typed becomes a step first, for
+        Undo to bring back. What can't be read back yet, or waits for Keep item, is asked about: False if it stays.
+        Every button that clears or replaces something here goes through this, or reads the page back itself."""
+        try:
+            if self.flush:
+                self.flush()
+        except self.errors:
+            if self.typed() != self.opened and not messagebox.askyesno(
+                    "Not kept yet", "What you wrote here isn't kept yet, and Undo can't bring it back. Drop it?",
+                    parent=self.window):
+                return False
+        self.changed()
+        return True
+
     def changed(self):
         """Something here differs from what it opened with. What is new since the last look becomes a step for Undo."""
         if self.data != self.settled:
@@ -591,6 +620,14 @@ class StoryDialog:
             self.gauge.create_rectangle(x, 22, x+wide, 36, fill=colour, outline="")
             x += wide
 
+    def left_out(self):
+        """The choices on the Placement page that hold something written, are not in use and are nowhere else: this window
+        alone keeps them (`put_by`), so they go as it closes."""
+        now, before = ({str(a["at"]): a for a in data.get("actors", [])} for data in (self.data, self.editor.layout))
+        return sorted({value for (at, value), actor in self.put_by.items() if any(
+            spec and key not in ("at", "mood", "rest") and spec not in PLAIN and
+            all(side.get(at, {}).get(key) != spec for side in (now, before)) for key, spec in actor.items())})
+
     def apply(self):
         borrowed = areaart.Imports(self.stock)
         region, _ = self.stock.build(self.data, borrowed=borrowed)
@@ -600,6 +637,11 @@ class StoryDialog:
         areastory.compile_story(borrowed, region, chunks, self.taken)
         if "counters" in borrowed.layout:
             self.data["counters"] = borrowed.layout["counters"]
+        names = ", ".join(CHOICES.get(value, value) for value in self.left_out())
+        if names and not messagebox.askyesno(
+                "Not in use", f"What you wrote under {names} isn't in use now, and it goes when this window closes. Apply?",
+                parent=self.window):
+            return
         if self.changed() or self.drawn:
             self.editor.before()
             self.editor.layout = self.data
@@ -671,6 +713,11 @@ class StoryDialog:
         field = self.menu.entry(bar, 25)
         field.pack(side="left")
 
+        def waiting():
+            if field.get().strip():
+                raise ValueError("Press Add flag, Add counter or Add visit flag first, or empty the name box.")
+        self.flush = waiting
+
         def add(counter=False, visit=False):
             name = field.get().strip()
             if (not name or name in flags or name in counters or
@@ -687,6 +734,7 @@ class StoryDialog:
                 flags[name] = {"number": word, "bit": bit}
             else:
                 return messagebox.showerror("Quest", "No free quest flags remain.", parent=self.window)
+            self.flush = None  # (the name is in)
             self.switch(self.flags)
         self.button(bar, "Add flag", add)
         self.button(bar, "Add counter", lambda: add(True))
@@ -758,6 +806,8 @@ class StoryDialog:
 
         def new():
             nonlocal at
+            if not self.lets_go():
+                return
             at = None
             box.selection_clear(0, "end")
             load()
@@ -790,7 +840,7 @@ class StoryDialog:
             self.switch(self.definitions)
 
         def remove():
-            if box.curselection():
+            if box.curselection() and self.lets_go():
                 del definitions[list(definitions)[box.curselection()[0]]]
                 self.flush = None
                 self.switch(self.definitions)
@@ -947,7 +997,7 @@ class StoryDialog:
         chance.pack(side="left", padx=6)
         self.menu.label(row, "Group").pack(side="left")
         groups = sorted({a["group"] for a in self.data.get("actors", []) if a.get("group")})
-        group = ttk.Combobox(row, values=groups, state="readonly")
+        group = ttk.Combobox(row, values=["", *groups], state="readonly")
         group.set(policy.get("group", ""))
         group.pack(side="left", padx=6)
 
@@ -955,6 +1005,8 @@ class StoryDialog:
             value = areas.number(int(chance.get()), 0, 100)
             if allowed.get() and value and not group.get():
                 raise ValueError("Choose a group for the encounter")
+            if allowed.get() and group.get() and not value and "group" not in policy:
+                raise ValueError("Set a chance above 0 for that group, or leave the group empty")
             if not allowed.get():
                 self.data["rest"] = {"allowed": False}
             elif value:
@@ -982,6 +1034,7 @@ class StoryDialog:
             try:
                 if self.flush:
                     self.flush()  # (a group name just typed goes along)
+                self.changed()  # (and Undo has the words as they are now)
             except self.errors as error:  # (going on would drop the words that can't be read yet)
                 return messagebox.showerror("Check the script", str(error), parent=self.window)
             # (what was written before another choice, such as Peaceful, waits in put_by, and the healer's goes over it)
@@ -992,6 +1045,8 @@ class StoryDialog:
             if actor:
                 actors.remove(actor)
                 self.put_by[str(at), role(actor)] = actor
+            if value == "healer":
+                self.put_by.pop((str(at), "talk"), None)  # (asked about above; Undo has it)
             if value:
                 # What was written for it before comes back: a talk is long to write and one click away from Peaceful.
                 new = self.put_by.get((str(at), value), {"at": at})
@@ -1135,7 +1190,8 @@ class StoryDialog:
         if event == "sight":
             self.menu.label(bar, "Squares away").pack(side="left")
             reach = self.menu.entry(bar, 4)
-            reach.insert(0, str(node.get("range", 5)))
+            opened = str(node.get("range", 5))
+            reach.insert(0, opened)
             reach.pack(side="left", padx=6)
         self.button(bar, "Back", lambda: self.switch(self.placement))
         self.menu.label(self.body, "say speaks the creature's own words. Leave the box empty for nothing.").pack()
@@ -1144,6 +1200,8 @@ class StoryDialog:
         def store():
             edited = parse(text.get("1.0", "end"), False)
             if not edited:
+                if event == "sight" and reach.get() != opened:
+                    raise ValueError("Write what happens at that distance, or put Squares away back to " + opened + ".")
                 actor.pop(event, None)
                 return
             if event == "sight":
@@ -1241,6 +1299,8 @@ class StoryDialog:
             self.switch(lambda: self.triggers(last))
 
         def remove():
+            if not self.lets_go():
+                return
             rows.pop(index)
             self.flush = None
             self.switch(self.triggers)

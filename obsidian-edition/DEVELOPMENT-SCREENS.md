@@ -1900,7 +1900,9 @@ in the window under EXIT, with pictures made from EXIT's, its letters taken
 away and the page's put in with the game's text font
 (`dsloader/savepages.py`; the buttons' own carved letters have no P, G or
 digits). LOAD is out of use while the load window's chosen row has no save: set as the window is drawn, and as a
-row is shown as chosen (LOAD_PICK, at 74ED1h, 7E0F8h in the sequel), which a click, Up and Down all come to.
+row is shown as chosen (LOAD_PICK, at 74ED1h, 7E0F8h in the sequel), which a click, Up and Down all come to. The game's
+own Down stopped on an empty first row after the last one, with no row shown as chosen and LOAD still lit, and LOAD then began
+a broken game; it goes on as Up does now, to the last save (`load_down`, 749E0h, 7DB8Ah in the sequel).
 
 The other pages are `SAVB`, `SAVC`, `SAVD` and `SAVQ` (the QUICK page, DSCLOG's fifth letter:
 `PAGES`, `sp_letters`), not `SAVE11` on, so the game's own

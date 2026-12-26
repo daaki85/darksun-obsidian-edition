@@ -905,6 +905,29 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **A fight anywhere**: put creatures by the leader with `startat.py --rav AREA COL ROW --run HEX`. One script holds 32 bytes, about two
   creatures with their sides, so a bigger fight takes several. The triggers it leaves round the leader can start a fight again later:
   a second fight right after the first is startat.py's, not the game's.
+- **The change's animation** is timed by the map thing: picture 8610 to 8689 at +19h, the step at +18h (1 to 12 there, 13 to 24 back), whose turn at
+  DS:426Dh. Film it at the Loader's own speed (`RAV_CYCLES=35000`; the kit starts at 15000): with a label drawn on the map each step takes longer.
+- **Try a change after a walk too**, in the same turn: a walk's order (the word at load + 3F49h:08A7h, 13h a thing, 0Fh) stays up for the rest of the turn and
+  stops a script the figure is given on that square, and its walk's last step is still in the map thing (+18h). `(load + 3F49h):08A3h` is where it walks to.
+- **Foes are not held as in Shattered Lands**: Paralyzed is effect 69 here (34 there; 34 here is Extra Hit Points), but a record of it written into the list by
+  hand did not hold four thugs, nor did a movement of 0 in their creatures: they still struck, and one walked up. To film a figure in the open, walk it
+  five or six squares off first; it stood alone for about two rounds. Film the smallest beast in a fight of its own.
+- **A new picture is not a new frame**: after a figure's picture and script are written, the game runs the script 0.4 to 2.4 seconds later in a fight, and
+  draws the old frame number and place till then. Read +3 to +8 (place, foot point) and +12h to +14h (frame, size) of the map thing for 3 seconds.
+- **A script step's own foot point counts only with the step's flag 40h** (`idle.FOOT`), as in Shattered Lands: without it the figure stands on the middle of
+  its picture's last row, whatever the step's two bytes say.
+- **Tyr's market fills the table of pictures**: 272 of its 300 places are taken as the thieves' fight begins (`sprites.PICTURES_MOST`), so whatever loads a new
+  picture is best tried there. The count is the word at `shapeshift.WAKE.loaded`.
+- **LOAD with an empty first slot**: save in slot 2 in the game, take SAVE01.SAV out of the folder, and start with `ravstart.sh` (`RAV_LOADER=1 RAV_MENU=1`), not
+  `ravload.sh`, which puts a slot 1 back. Then a click on row 2, Down and Up from it, and an empty page (PAGE 2), each with a look at LOAD.
+- **Walk first, then change, in one turn**: the arrow keys walk whose turn it is, 16 pixels a press. The thing's feet (+0Ah and +0Ch, words) less its foot
+  point (+7 a byte, +8 a word) are its place (+3, +5): that must hold before a change, as a beast, after it and after the next step.
+  Two traps: a step into a foe's square is an attack, which ends the turn after a few, so look where everyone stands first; and a key pressed while a
+  blow is shown (an attack of opportunity at the walk) is lost, so wait three seconds before `U`.
+- **The party's outfits are drawn only if the Loader finds both games**: put `game_dir` (Shattered Lands) and `wotr_dir` in the checkout's
+  `obsidian-edition/settings.json`. Without them `ravdice.py` runs on and says nothing, and the figures keep the copy's plain pictures.
+- **A save made without the mod's figures**: load with `RAV_SKIP=class_outfits`, walk a step and save (Escape, then `ravclick.py` 210,49, 145,105, a row, 252,47). To
+  see what the Loader does while a save loads, start the dice log at the title menu, and film the map coming up at 50 frames a second.
 - **Wait for the walk to the fight to end** before the next script touches the game: one that sets hit points while the party still walks spoils the
   play, and it must be loaded again.
 - **The look pointer is barred on party members**: a beast's Look text is read with `ravlog.monster_lines(gd, MEMBER, None)`.

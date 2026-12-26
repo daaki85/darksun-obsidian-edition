@@ -13,7 +13,7 @@ AT = 40
 
 def laid(loop, most=4):
     """The steps of LOOP from step AT on: (frame, wait), or for a jump (its goal, its bits of chance, None)."""
-    return idlerounds.laid(loop, AT, lambda frame, wait: (frame, wait), lambda to: idle.jump(to), most)
+    return idlerounds.laid(loop, AT, lambda frame, wait: (frame, wait), idle.onward, most)
 
 
 def goals(record):
@@ -48,6 +48,14 @@ class Layout(unittest.TestCase):
         yield "a long one with a rest", [(0, 85), *[(n, 16) for n in range(1, 9)]]
         yield "a flight", [(n, 12) for n in range(6)]
         yield "flames", [(n, 14) for n in range(16)]
+
+    def test_the_games_find_a_figure_in_its_stance(self):
+        """They look back from the step it is on, over all that go on, to the stance's first; and not into the stance before
+        (stance.asm). One that isn't found has its stance begun again, each time around."""
+        for loop in (self.FOUR, [(0, 90), (1, 16)], [(3, 10), (4, 10), (5, 10)]):
+            steps = laid(loop)
+            goes_on = [not isinstance(s, bytes) or bool(s[2] & idle.IDLE) for s in steps]
+            self.assertEqual(goes_on, [True] * (len(steps) - 1) + [False])
 
     def test_a_jump_goes_to_steps_and_never_to_another_jump(self):
         """The game doesn't follow a jump it lands on: its goal would be drawn as a frame."""

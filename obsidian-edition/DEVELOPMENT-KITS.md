@@ -689,12 +689,33 @@ frames (its own "so many frames", Shattered Lands' 8256Bh, Wake 8F39Eh) while th
 numbers from 8610) or its new one isn't loaded, 4 seconds at most. The game runs only the figures in its own 4:3 part of a wide view, so with the
 turn over at once the druid stood undrawn until the view came back to it.
 
+**The change seen** (`shapeanim.py`, `shape-change.zip`). Twelve frames there and twelve back, about 0.1 seconds each, one picture for each druid's
+figure and beast (from 8610, `shapeanim.picture`), drawn by `playtest/shapechange/`. The Loader puts the pictures into its copies of both games.
+As it writes a change it gives the figure that picture and script (`Shape._show`), and the beast's or the druid's own as the script
+ends (`_settle`), 6 seconds at most after the start (`ANIMATION_MOST`). With no picture for the pair, or no room for it in the
+game's store of pictures (`_animation`), the figure changes at once, as before. If the helper turns the druid back meanwhile, the
+helper's word stands. A picture still loaded from the last change always plays.
+
+- **The weapon in hand**: the first frames show the druid as it stands, so the Loader's outfits (`sprites.Dresser`, `ravdress.RavDresser`)
+  write those frames with the outfit's colors and the weapon held (`shapeanim.dress`). They leave a druid in a beast's shape alone.
+- **The beast stands right at once**: the game runs the figure's new script up to 2.4 seconds later and until then draws the new picture with
+  the old frame number and place, so `_stand` writes the frame, foot point and size the beast's script begins with (`beastforms.Form.stood`).
+  It does so once the change's last picture is drawn (`shapeanim.last_frame`): the game clears what a figure covered as its record says, so a
+  smaller one written earlier left the top of the picture before it on the screen.
+- **The wyvern hovers on**: in a copy whose figures move while they stand, its change ends on the last beat of its hover, not on it standing
+  (`shapeanim.onward`), and its script begins there (`beastforms.standing`). The change's pictures before that are the hover's other beats.
+- **The fire drake** is the mod's redrawn one (`ravfigures`), and the game turns its picture round without its foot point: it stands 24 pixels
+  further right than its picture says, and the change ends there (`beasts.DRAKE_STANDS`).
+
 **The save against a sting.** `SHAPE_SAVES` (DSCLOG +1910, DSCLOG2 +2162, a signed byte a party member) is what a foe adds to its save
 against that druid's sting, filled as the druid changes from `shapekits.STING_SAVES` (by beast and druid level). It is empty: the game's
 own save, as against a wild wyvern's. The helpers add it where the game adds up a save's modifiers (`PROBE_RING_SAVE`; Wake `PROT_SAVE`), only for
 the stings' own powers (119 and 177; Wake 179 and 274) from a member who is a beast, and the dice log names it (`GameData.sting_save`).
 
 **The figure.** The game skips the script of a figure at rest, so its flags' bit 0 is set with each change, or the new picture is not loaded and nothing is drawn (`_run_figure`, `SHAPE_UNDO`).
+Two more things matter once the druid has walked in the same turn. Its script still stands at the walk's last step, which moves the figure 4 pixels when it
+runs again, so the step saved with the druid's own numbers is the one it stands at, facing the same way (`_faces`, `STANCES`). And in Wake the walk's order
+stays up for the turn and stops any script the figure runs on that square, so `_run_figure` takes the order back (`WAKE_ORDERS`).
 
 **What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
 (`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.

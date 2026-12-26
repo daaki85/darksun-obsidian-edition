@@ -1,0 +1,30 @@
+# People and crowds that don't move as one (2026-12-26)
+
+Both games on Dark Sun Recompiled, 1920x1080, branch `claude/more-idle-movements`, on top of [the figures that move while they
+stand](2026-12-26-idle-figures.md) and [the nine creatures](2026-12-26-creature-idle-movements.md). How it works:
+[DEVELOPMENT-GRAPHICS.md](../../obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance).
+
+## Played
+
+| Where | What was seen |
+|---|---|
+| Shattered Lands, Draj's market (area 46 at 83,90) | the guards at the pen, all one picture, and the captives in it look about, bow and shift their weight each in their own time: two guards are on the same step 0 to 3 times in 100 (before: always) |
+| Shattered Lands, a test map with silt spawns, soldier kanks, giant spiders and Sand Howlers, four or two of each | all move; twins on the same step 0 to 22 times in 100 |
+| Wake, a test map with verini and mind flayers | the tail sways, the tentacles stir; the old breath beside it for comparison |
+| Wake, the slaves' cave (area 57 at 14,9) | the captives rest longer than the guards |
+
+Counted from the figures' steps in the game's memory, four times a second for a minute. In the files: 251 of Shattered Lands' pictures
+move (242 before) and 194 of Wake's (194), and none that moved before is left out.
+
+## Lessons
+
+- **Chance must part them at once.** With one jump to four places, 13 pairs of twins in 100 stayed together after arriving. The first jump
+  now goes to one of sixteen places, the later ones to one of eight: less than 1 in 100.
+- **A script that grows past 256 steps was passed over without a word**: five of Wake's giants stood still, and only a count of who moves
+  before and after showed it. `test_nobody_is_left_standing` counts now.
+- **A new map's creature on arrival**: the games stand a picture without a foot point in its step (flag 40h) on the middle of its last row. Ours
+  that are wider on one side (the kank: 28 of 41 dots) hung 13 dots off their shadow until their first step. As they move at rest they stand
+  right from the start.
+- **What a helper found who didn't know which loop was new**: staffs and spears that bent with the body, broken spider legs, a doubled row
+  of the Sand Howler's teeth, the verini's squashed eyes. All of these passed when looked at one frame at a time.
+- **Films**: the wide window opens with the combat log's panel open or closed as the last game left it: look at a still before the film.

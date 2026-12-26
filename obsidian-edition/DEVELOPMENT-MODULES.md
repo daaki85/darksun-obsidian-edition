@@ -45,7 +45,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `game.py` | where the game keeps things in memory: offsets, tables, `GameData` | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `files.py` | a game's files found by name, whatever their case (`find_file`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
-| `gff.py` | reads SSI's GFF files (the game's data and saves) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
+| `gff.py` | reads SSI's GFF files (the game's data and saves), and changes the Loader's copies while the game runs (`CopyIndex`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
+| `loadgate.py` | the party's pictures changed in the copy only while the game isn't loading one of them | [GRAPHICS: a picture changed while the game runs](DEVELOPMENT-GRAPHICS.md#a-picture-changed-while-the-game-runs) |
 | `gpl.py` | reads and decodes the game's scripts (GPLDATA.GFF) | [INTERNALS: ability checks](DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions) |
 | `savefile.py` | the party stored in a save (`Show Save.bat`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `layout.py` | the memory layout files (`layouts/`) | [INTERNALS: mapping memory](DEVELOPMENT-INTERNALS.md#mapping-memory) |
@@ -109,6 +110,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `wild.py` | Wild Fighting, a Wild Fury's and Gerakis's | [KITS: multiclass kits](DEVELOPMENT-KITS.md#multiclass-kits) |
 | `shapekits.py` | the druid's Shapeshift: the forms by level, the day's changes, the healing, and what each druid kit makes of them | [KITS: Shapeshift and the druid kits](DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits) |
 | `shapeshift.py` | the druid's Shapeshift button: the beast's numbers written over the druid's, and the way back | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
+| `shapeanim.py` | the frames of a druid's change into each beast and back (`shape-change.zip`), and their pictures for the games' copies | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `beastforms.py` | the beasts' pictures, and which of them the game's copy has | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `druidicons.py` | the button's two green icons | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `spellarrows.py` | the Spellarcher's spell arrows and starting gear | [KITS: spell arrows](DEVELOPMENT-KITS.md#spell-arrows) |

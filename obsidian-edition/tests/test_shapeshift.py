@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from dsloader import beastforms, druidicons, game, idle, kits, ravager, ravlog, shapeshift as sh  # noqa: E402
+from dsloader import beastforms, druidicons, game, idle, kits, ravager, ravlog, shapeshift as sh, sprites  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -71,7 +71,7 @@ class Game:
         mem[self.sheet_at + lay.scores:self.sheet_at + lay.scores + 2] = bytes((17, 15))
         mem[self.at + lay.creature_scores:self.at + lay.creature_scores + 2] = bytes((17, 15))
         self.thing = DS * 16 + lay.things + DRUID * lay.thing_size
-        struct.pack_into("<hB", mem, self.thing + lay.script, 9, 36)
+        struct.pack_into("<hB", mem, self.thing + lay.script, 9, sh.STANCES[2])
         self.users = DS * 16 + lay.scripts
         mem[self.users + 9 * 9], mem[self.users + 9 * 12] = 3, 2
 
@@ -116,6 +116,9 @@ class Game:
 
 
 class ShapeshiftTests(unittest.TestCase):
+    FACES = 2  # (as the druid stood)
+    COPY = frozenset()  # (no pictures of the change in this copy of the game: AnimationTests)
+
     def setUp(self):
         level = mock.patch.object(sh.shapekits, "druid_level", lambda sheet: self.gd.level)
         level.start()
@@ -123,6 +126,9 @@ class ShapeshiftTests(unittest.TestCase):
         shown = mock.patch.object(sh.beastforms, "shown", lambda folder, wake: every(wake))
         shown.start()
         self.addCleanup(shown.stop)
+        plain = mock.patch.object(sh.beastforms, "scripts", lambda folder, wake: self.COPY)
+        plain.start()
+        self.addCleanup(plain.stop)
 
     def start(self, wake, rolls=(3,), **how):
         self.gd, rolls = Game(wake, **how), list(rolls)
@@ -151,7 +157,7 @@ class ShapeshiftTests(unittest.TestCase):
                     natural = struct.unpack_from("9B3b", mem, gd.sheet_at + lay.natural)
                     self.assertEqual(tuple(zip(*[iter(natural)] * 3))[0], tuple(a[0] for a in (*beast.attacks, (0,) * 4)[:3]))
                     form = (beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS)[name]
-                    self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-form.script, form.stances[2]))
+                    self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-form.script, form.stances[self.FACES]))
                     self.assertEqual(struct.unpack_from("<H", mem, gd.thing + lay.picture)[0], form.picture)
                     if wake:
                         self.assertEqual(struct.unpack_from("<H", mem, HDR + sh.WAKE_POWERS + 2 * DRUID)[0], beast.power)
@@ -172,6 +178,23 @@ class ShapeshiftTests(unittest.TestCase):
                     self.assertEqual((gd.live(), struct.unpack_from("<h", mem, gd.at)[0]), (0, 40))
                     self.assertEqual(shape.update(gd, HDR), [])
 
+    def test_after_a_walk(self):
+        """A druid that walked first has its walk's last step to run, which would take it a step aside when it is itself again;
+        and in the sequel its walk's order still up, which stops the change's script on the square the walk led to."""
+        for wake in (False, True):
+            for last, stance in ((8, 0), (30, 1), (42, 2), (36, 2), (55, 3), (61, 3)):
+                with self.subTest(wake=wake, last=last):
+                    gd, _ = self.start(wake)
+                    mem, script = gd.guest.mem, gd.thing + gd.lay.script + 2
+                    order = LOAD * 16 + sh.WAKE_ORDERS + 0x13 * DRUID
+                    for other in (15, 3):  # (a walk's, and any other is left alone)
+                        mem[script] = last
+                        struct.pack_into("<H", mem, order, other)
+                        self.ask()
+                        self.assertEqual(struct.unpack_from("<H", mem, order)[0], 0 if wake and other == 15 else other)
+                        self.ask(back=True)
+                        self.assertEqual(mem[script], sh.STANCES[stance])
+
     def test_a_beast_that_moves_faces_as_the_druid_did(self):
         """Where figures move while they stand, the druid rests on a step of one of its script's four loops, and the beast
         has the script and the steps the copy gives it."""
@@ -186,12 +209,39 @@ class ShapeshiftTests(unittest.TestCase):
                 with self.subTest(wake=wake, at=at):
                     gd, shape = self.start(wake)
                     lay, mem = gd.lay, gd.guest.mem
-                    shape.shown = {"wyvern": beastforms.Form(1204, 8620, (70, 75, 80, 85))}
+                    shape.shown = {"wyvern": beastforms.Form(1204, 8620, (2, 28, 44, 57, 44), (70, 75, 80, 85))}
                     struct.pack_into("<HHH", mem, gd.users + 9 * 9 + 3, 0, 0x8800, len(loops))
                     mem[0x88000:0x88000 + 8 * len(loops)] = b"".join(loops)
                     mem[gd.thing + lay.script + 2] = at
-                    shape._change(gd, HDR, shape.rows(gd, HDR), DRUID, "wyvern")
-                    self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-8620, 70 + 5 * facing))
+                    self.ask()
+                    looks = self.FACES if self.COPY else facing  # (a change that is seen ends sideways)
+                    self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-8620, 70 + 5 * looks))
+                    self.ask(back=True)
+                    self.assertEqual(mem[gd.thing + lay.script + 2], 1 + 3 * facing)  # (standing, its walk behind it)
+
+    def test_so_does_one_whose_druid_has_its_script_out_of_memory(self):
+        """Then its number is in the figure, less, and its steps in the copy the game reads (#1716)."""
+        def step(frame, flags):
+            return bytes((frame, 0, flags, 0, 0, 0, 0, 0))
+        end, loops = idle.END | idle.IDLE, [step(0, idle.END)]
+        for facing in range(4):
+            loops += [step(facing, end), step(facing + 4, end), step(1 + 3 * facing, idle.JUMP)]
+        script = bytes(2 * idle.SLOTS) + b"".join(loops)
+        for wake in (False, True):
+            for facing in range(4):
+                for there in (script, b""):  # (none in the copy: as in a game whose figures stand still)
+                    with self.subTest(wake=wake, facing=facing, there=bool(there)):
+                        gd, shape = self.start(wake)
+                        lay, mem = gd.lay, gd.guest.mem
+                        shape.shown = {"wyvern": beastforms.Form(1204, 8620, (2, 28, 44, 57, 44), (70, 75, 80, 85))}
+                        struct.pack_into("<hB", mem, gd.thing + lay.script, -174, 2 + 3 * facing if there else sh.STANCES[facing])
+                        with mock.patch.object(beastforms, "script_in", lambda folder, wake, n: there if n == 174 else b""):
+                            self.ask()
+                            looks = self.FACES if self.COPY else facing
+                            self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-8620, 70 + 5 * looks))
+                            self.ask(back=True)
+                        self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script),
+                                         (-174, 1 + 3 * facing if there else sh.STANCES[facing]))
 
     def test_refusals(self):
         for wake in (False, True):
@@ -415,6 +465,149 @@ class ShapeshiftTests(unittest.TestCase):
                          {0x5B0AD, 0x70F6A, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7, 0x652A4, 0x7CF70})
 
 
+class AnimationTests(ShapeshiftTests):
+    """Every rule again, and the changes as they are seen: the animation's figure until it is over, there and back."""
+    FACES, FIGURE, COPY = sh.shapeanim.FACES, 11, frozenset(sh.shapeanim.OWN)
+
+    def setUp(self):
+        super().setUp()
+        self.clock = 100.0
+        patch = mock.patch.object(sh.time, "monotonic", lambda: self.clock)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def start(self, wake, rolls=(3,), **how):
+        gd, shape = super().start(wake, rolls, **how)
+        struct.pack_into("<H", gd.guest.mem, gd.at + gd.lay.figure, self.FIGURE)
+        self.pictures(20)
+        slot = gd.thing + gd.lay.slot
+        x, y = struct.unpack_from("<hh", gd.guest.mem, slot - 6)  # (its feet)
+        struct.pack_into("<hh", gd.guest.mem, gd.thing + sprites.THING_PLACE, x - gd.guest.mem[gd.thing + sh.FOOT], y - gd.guest.mem[gd.thing + sh.FOOT + 1])
+        self.own, = struct.unpack_from("<H", gd.guest.mem, gd.thing + gd.lay.picture)
+        return gd, shape
+
+    def ask(self, back=False):
+        """The button, and time enough for the animation."""
+        said, answer = super().ask(back)
+        self.over(sh.shapeanim.BACK_LAST if back else sh.shapeanim.OUT_LAST)
+        return said, answer
+
+    def pictures(self, count, end=400000):
+        """The game has COUNT pictures loaded, the last of them up to END in its store."""
+        gd = self.gd
+        struct.pack_into("<H", gd.guest.mem, gd.ds * 16 + gd.lay.loaded, count)
+        for n in range(count):
+            struct.pack_into("<HIi", gd.guest.mem, gd.load_seg * 16 + gd.lay.table + 16 * n, 100 + n, 1000, end - 1000 * (count - n))
+        struct.pack_into("<HIi", gd.guest.mem, gd.load_seg * 16 + gd.lay.table, 100, 9999999, -1)  # (one that isn't in it)
+
+    def over(self, step):
+        gd = self.gd
+        if self.figure()[0] in sh.shapeanim.OWN:
+            struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)  # (the game has loaded and run it)
+            gd.guest.mem[gd.thing + gd.lay.slot + 2] = sh.shapeanim.last_frame(self.shape.live.get(DRUID, "wyvern"), step == sh.shapeanim.BACK_LAST)
+            gd.guest.mem[gd.users + 9 * 12] += 1
+            self.assertEqual(self.shape.update(gd, HDR), [])
+
+    def figure(self):
+        gd = self.gd
+        return (*struct.unpack_from("<H", gd.guest.mem, gd.thing + gd.lay.picture),
+                *struct.unpack_from("<hB", gd.guest.mem, gd.thing + gd.lay.script))
+
+    def test_seen(self):
+        """The animation's steps, then the beast's own figure; back the same way, a beast until it is over."""
+        anim, press, shift = sh.shapeanim, super().ask, sh.shapeanim.picture(300 + self.FIGURE, "wyvern")
+        for wake in (False, True):
+            gd, shape = self.start(wake)
+            before, form = gd.records(), (beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS)["wyvern"]
+            press()
+            self.assertEqual(self.figure(), (shift, -shift, anim.OUT_STEP))
+            for step in (anim.OUT_STEP, anim.OUT_LAST - 1, anim.OUT_LAST):  # (the last still to run: the one before it shows)
+                struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)
+                gd.guest.mem[gd.thing + gd.lay.slot + 2] = max(step - 2, 0)
+                shape.update(gd, HDR)
+                self.assertEqual((self.figure(), shape.changing), ((shift, 12, step), True))
+            self.over(anim.OUT_LAST)
+            self.assertFalse(shape.changing)
+            beast = (form.picture, -form.script, form.stances[anim.FACES])
+            self.assertEqual(self.figure(), beast)
+            frame, x, y, wide, high = form.stood  # (drawn so at once: the game may be a second in running its script)
+            slot = gd.thing + gd.lay.slot
+            feet = struct.unpack_from("<hh", gd.guest.mem, slot - 6)
+            self.assertEqual(struct.unpack_from("<hh", gd.guest.mem, gd.thing + sprites.THING_PLACE), (feet[0] - x, feet[1] - y))
+            self.assertEqual(tuple(gd.guest.mem[slot + 2:slot + 5]), (frame, wide, high))
+            self.assertEqual(gd.guest.mem[gd.users + 9 * 12], 2)  # (its script let go of)
+            shape.update(gd, HDR)
+            self.assertEqual(self.figure(), beast)
+            press(back=True)
+            self.assertEqual((self.figure(), gd.live()), ((shift, -shift, anim.BACK_STEP), 1 << DRUID))
+            self.assertEqual((press(back=True), shape.changing), ((None, sh.REFUSED), True))
+            self.over(anim.BACK_LAST)
+            self.assertFalse(shape.changing)
+            self.assertEqual((gd.live(), shape.live, self.figure()[0]), (0, {}, self.own))
+            self.assertEqual([part[:1] for part in gd.records()[:2]], [part[:1] for part in before[:2]])
+            self.assertEqual(gd.records()[:2], before[:2])
+
+    def test_no_room(self):
+        """The game's store of pictures full, its table, or a figure without a picture: changed at once, as before."""
+        press = super().ask
+        for wake in (False, True):
+            for how in ("store", "table", "figure"):
+                gd, _ = self.start(wake)
+                if how == "figure":
+                    struct.pack_into("<H", gd.guest.mem, gd.at + gd.lay.figure, 2)
+                else:
+                    self.pictures(20 if how == "store" else 281, gd.lay.store - (100000 if how == "store" else 700000))
+                press()
+                self.assertNotIn(self.figure()[0], sh.shapeanim.OWN)
+                press(back=True)
+                self.assertEqual((self.figure()[0], gd.live()), (self.own, 0))
+
+    def test_no_room_needed(self):
+        """The last place an animation takes; past it only one in the table since the last change plays (the way back)."""
+        for wake in (False, True):
+            gd, shape = self.start(wake)
+            shift = sh.shapeanim.picture(300 + self.FIGURE, "wyvern")
+            self.pictures(280)
+            self.assertEqual(shape._animation(gd, DRUID, "wyvern"), shift)
+            self.pictures(281)
+            self.assertIsNone(shape._animation(gd, DRUID, "wyvern"))
+            struct.pack_into("<H", gd.guest.mem, gd.load_seg * 16 + gd.lay.table + 16 * 280, shift)
+            self.assertEqual(shape._animation(gd, DRUID, "wyvern"), shift)
+
+    def test_cut_short(self):
+        """An animation the game doesn't get on with, one the druid acts in, and one a Loader started anew finds."""
+        press, anim = super().ask, sh.shapeanim
+        for wake in (False, True):
+            for how in ("time", "act", "anew"):
+                with self.subTest(wake=wake, how=how):
+                    gd, _ = self.start(wake)
+
+                    def cut(step):
+                        if how == "act":
+                            step = 0
+                        struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)
+                        if how == "time":
+                            self.clock += sh.ANIMATION_MOST + 1
+                        elif how == "anew":
+                            self.shape = sh.Shape(wake, roll=lambda low, high: 3)
+                        self.assertEqual(self.shape.update(gd, HDR), [])
+                    press()
+                    cut(anim.OUT_STEP + 2)
+                    self.assertNotIn(self.figure()[0], (*sh.shapeanim.OWN, self.own))
+                    self.assertEqual(gd.live(), 1 << DRUID)
+                    press(back=True)
+                    cut(anim.BACK_STEP + 2)
+                    self.assertEqual((self.figure()[0], gd.live(), self.shape.live), (self.own, 0, {}))
+
+    def test_ended_by_the_helper(self):
+        """The fight over, or the druid down, while it changes back: told once, as the button was pressed."""
+        press = super().ask
+        gd, shape = self.start(False)
+        press(), self.over(sh.shapeanim.OUT_LAST), press(back=True)
+        struct.pack_into("<H", gd.guest.mem, HDR + gd.lay.live, 0)
+        self.assertEqual((shape.update(gd, HDR), shape.live, shape._leaving), ([], {}, {}))
+
+
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class HelperTests(unittest.TestCase):
     """Each helper's own code, run on what the Loader wrote."""
@@ -491,6 +684,50 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(mu.reg_read(x86.UC_X86_REG_SP), 0x806)
         return dict({reg: mu.reg_read(getattr(x86, "UC_X86_REG_" + reg.upper())) for reg in ("ax", "bx", "cx", "dx", "si", "di", "bp", "ds", "es", "eflags")},
                     stack=mu.mem_read(self.STACK * 16, 0x1000))
+
+    def played(self, wake, scene, clock=lambda frames: 0):
+        """How many of the game's frames SHAPE_PLAY draws, the druid's figure SCENE(frames drawn so far): (picture, slot)."""
+        from unicorn import UC_HOOK_CODE, UC_HOOK_INSN
+        from test_dsclog_drawing import build
+        exe, sym = build(os.path.join(DOS, "dsclog2.asm" if wake else "dsclog.asm"))
+        mu, lay, frames = Uc(UC_ARCH_X86, UC_MODE_16), sh.WAKE if wake else sh.SL, []
+        mu.mem_map(0, 0x110000)
+        mu.mem_write(self.HELPER * 16, exe[struct.unpack_from("<H", exe, 8)[0] * 16:][:0x10000])
+        thing = DS * 16 + lay.things + DRUID * lay.thing_size
+        frame = (DS + (0x4799 - 0x47E0 if wake else 0x42F2 - 0x4356)) * 16 + 0x34  # (from the game's own data segment)
+        mu.mem_write(frame, b"\xCB")
+
+        def stands():
+            for at, word in zip((lay.picture, lay.slot), scene(len(frames))):
+                mu.mem_write(thing + at, struct.pack("<H", word))
+
+        def drawn(mu, *_):
+            sp = mu.reg_read(x86.UC_X86_REG_SP)
+            frames.append(struct.unpack("<H", mu.mem_read(self.STACK * 16 + sp + 4, 2))[0])
+            for reg in (x86.UC_X86_REG_AX, x86.UC_X86_REG_CX, x86.UC_X86_REG_DX, x86.UC_X86_REG_BX, x86.UC_X86_REG_ES):
+                mu.reg_write(reg, 0x1234)  # (the game keeps none of them)
+            stands()
+        mu.hook_add(UC_HOOK_CODE, drawn, begin=frame, end=frame)
+        mu.hook_add(UC_HOOK_INSN, lambda mu, port, size, _: clock(len(frames)), None, 1, 0, x86.UC_X86_INS_IN)
+        stands()
+        for reg, value in dict(ds=DS, es=0x3000, ss=self.STACK, sp=0x800, cs=self.HELPER, di=DRUID).items():
+            mu.reg_write(getattr(x86, "UC_X86_REG_" + reg.upper()), value)
+        mu.mem_write(self.STACK * 16 + 0x800, struct.pack("<H", 0xFFF0))
+        mu.emu_start(self.HELPER * 16 + sym["shape_play"], self.HELPER * 16 + 0xFFF0, count=200000)
+        self.assertEqual((mu.reg_read(x86.UC_X86_REG_SP), mu.reg_read(x86.UC_X86_REG_IP)), (0x802, 0xFFF0))
+        self.assertEqual(set(frames), {1} if frames else set())
+        return len(frames)
+
+    def test_the_turn_waits_for_the_change(self):
+        """Every frame of the animation and those until the next figure is loaded; none where nothing is to be seen."""
+        for wake in (False, True):
+            for picture in (min(sh.shapeanim.OWN), max(sh.shapeanim.OWN)):
+                self.assertEqual(self.played(wake, lambda n: (picture, 0xFFFF if n < 1 else 60) if n < 30 else (1204, 0xFFFF if n < 32 else 61)), 32)
+            self.assertEqual(self.played(wake, lambda n: (1204, 0xFFFF if n < 2 else 60)), 2)  # (no animation: till it is loaded)
+            self.assertEqual(self.played(wake, lambda n: (2450, 60)), 0)  # (refused)
+            for picture in (min(sh.shapeanim.OWN) - 1, max(sh.shapeanim.OWN) + 1):
+                self.assertEqual(self.played(wake, lambda n: (picture, 60)), 0)
+            self.assertEqual(self.played(wake, lambda n: (8610, 60), clock=lambda frames: frames // 100 % 60), 400)  # (it never ends: 4 seconds)
 
     def test_detonate_finds_nothing_on_a_beast(self):
         """Its pack is safe too (#1677)."""

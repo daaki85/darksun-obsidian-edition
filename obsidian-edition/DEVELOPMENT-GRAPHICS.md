@@ -166,13 +166,39 @@ step, so each picture is exactly as long as it needs to be. While the game
 runs, when someone's worn items change, the Loader draws their pictures anew
 (`dsloader/spritegear.py`, from where `dsloader/spriteparts.py` finds the
 head, hair, hands and the rest in each frame), writes them into its copy of
-the file with their new lengths in the file's index (the game reads a
-picture's place and length there each time it loads one), and empties the
+the file ([how](#a-picture-changed-while-the-game-runs)), and empties the
 figure's slot on the map: the game draws the new pictures at once, in a few
 thousandths of a second (`dsloader/sprites.py`). When the Loader writes its copy anew (the next start,
 a copy with more room), `Dresser._check_copy` forgets what it had shown and built for the old copy:
 plain pictures chosen to fit the old copy's room would otherwise be kept and the outfit never drawn
 (Codex's #846, `tests/test_sprites.py`).
+
+### A picture changed while the game runs
+
+The game may be loading the very picture the Loader changes. To load one (DSUN.EXE 25FA6h, the sequel's 2A568h) it takes the
+next free slot of its picture table (16 bytes: the number, the length at +2) and
+
+1. makes the slot's length 0;
+2. reads the picture's place and length in the file's index (29FABh, 2E7A5h: 8 bytes in one read), and puts the length in the slot;
+3. makes room for that much (265FDh, 2AC02h);
+4. reads the place and length **again** (29EA4h, 2E69Bh), and the picture there, as long as they say now.
+
+So a longer picture that comes between 2 and 4 is read past the end of its room, and the slot has the old length: later the game keeps
+only that much of it, and the drawing never finds the picture's end (#1710). No order of writing, and no wait between two writes, helps.
+
+- **`gff.CopyIndex.write`** never writes over a picture the index names. The new one goes whole into another place, then the index's 8
+  bytes are changed in one write. A reader stopped anywhere between the index and the picture finds the one it was told of. The places
+  are at the end of the file, past its table of contents, each as big as the picture's room, with 12 bytes before it (`PLACE`) by
+  which a Loader started again knows that room. A place is used again once it was left 5 seconds ago (`REST`) and another since: about three
+  for each picture changed, some 300 KB for a party. The next start makes the copy anew.
+- **`loadgate.LoadGate`** makes that last change with the game held still, and only if its table shows that it isn't between 1 and 4 with
+  this picture: the picture is in the table already, or the free slot's length is another picture's. A free slot of length
+  0 is given a mark that step 1 or 2 takes away; if it is still there after 0.2 seconds of the game running (the BIOS timer, or the game's own
+  clock, 96 a second), no load was under way. Till then the dressers keep the outfit for their next pass, a quarter of a second later.
+
+One case is left: the free slot, from an earlier area, holds just this picture's old length, has done for 0.2 seconds, and the game
+begins to load the picture in the thousandth of a second in which the Loader looks. `tests/test_loadgate.py` runs both games' own loaders with the
+write tried all through a load.
 
 For the party in class outfits, both games use the same fitted equipment before
 Wake converts the palette. `spriterelease.py` replaces the bow in the three
@@ -609,11 +635,19 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   figure's script to end, a save, a walk that begins. Only a figure in view, with a margin for the wide view, is moved, and only
   with animations on. The game puts every script out of memory now and then (a new area, a big picture): a figure
   that moves has its own loaded again.
+- **What stands the party** (#1722): each pass of its main loop the game looks up the stance for the side a figure looks to, for each
+  of the party walking about (Shattered Lands' 1C6E0h, the sequel's 1FC11h) and for the one whose turn it is in a fight (1C324h,
+  1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
+  time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
+  while the steps have the flag 8, and leave alone one that comes to the stance's first.
 - **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
   that ended in a stance goes on into the loop. Many figures of Shattered Lands share script 2, so there a picture that
   moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
   other figures. The sequel's scripts are each one picture's already.
-- **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). People get two
+- **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). The wyvern's
+  steps have the flag 40h and a foot point each (`HOVER`): both games stand a frame on its last row otherwise, and the wing tips, which
+  reach the ground in one frame and not in the next, had the body jump 12 and 16 dots. It rises and sinks 3 now, from every side. A
+  figure that should hang in the air does the same: `idling`'s `points`. People get two
   new frames for each side they stand on, made from the standing one (`risen`): the row over the knees twice, so that chest, arms
   and head stand a pixel higher, then the neck. A tall person's staff rises with them. Three more are for what else a person does (below). `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
@@ -647,7 +681,9 @@ both stood. The game has no chance in a script, so the step routine got one:
 - **A stance** (`laid`) is a stand of half a second, a jump, and four rooms of eight steps: a round of up to seven and a jump to any of the
   four. The first jump also goes partway into a round (its first four steps), so that those who arrive together begin at one of sixteen
   places; the later ones to a round's first or second step (`Rounds.late`). A loop with one rest is played with four lengths of
-  it (`varied`); one with none (a flight, flames) only begins at another place.
+  it (`varied`); one with none (a flight, flames) only begins at another place. The jumps in a stance have the flag 8 too, all but its last
+  (`onward`): the two places that stand the party go back over it to the stance's first. So a record with the flag 8 is a step only
+  without the flag 1; `turn` and `beats` give a round's steps.
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
   (`TooLong`). Without that, Wake's giants stood still.
 - **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a

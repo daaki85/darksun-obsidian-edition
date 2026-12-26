@@ -60,15 +60,16 @@ def parted(loop: Loop) -> Loop:
     return loop
 
 
-def laid(loop: Union[Loop, Rounds], at: int, step: Callable[[int, int], bytes], jump: Callable[[int], bytes],
+def laid(loop: Union[Loop, Rounds], at: int, step: Callable[[int, int], bytes], jump: Callable[[int, int, bool], bytes],
          most: int = 4) -> List[bytes]:
     """The steps of a stance that goes on with LOOP, the first of them at AT. STEP makes the step of a frame and its wait, JUMP
-    the record that goes to a step. MOST: how many of its rounds there is room for."""
-    def choose(bits: int) -> bytes:
-        return jump(at + 2)[:CHANCE] + bytes((bits,))
+    the record that goes to a step (the bits left to chance, whether it is the stance's last). MOST: how many of its rounds there
+    is room for."""
+    def choose(bits: int, last: bool = False) -> bytes:
+        return jump(at + 2, bits, last)
     if not isinstance(loop, Rounds):
         if max(wait for _, wait in loop) < REST or len(loop) > 2 * ROOM - 3:  # (always the same round: only where it begins varies)
-            return [step(loop[0][0], ARRIVED), choose(places(loop)), *(step(*one) for one in loop), jump(at + 2)]
+            return [step(loop[0][0], ARRIVED), choose(places(loop)), *(step(*one) for one in loop), choose(0, last=True)]
         loop = varied(loop)
     rounds = [parted(one) for one in loop.rounds[:most]]
     room = ROOM if max(map(len, rounds)) < ROOM else 2 * ROOM
@@ -77,7 +78,7 @@ def laid(loop: Union[Loop, Rounds], at: int, step: Callable[[int, int], bytes], 
     out = [step(loop.first, SETTLED), choose(starts + places(min(rounds, key=len)))]
     for one in rounds:
         out += ([step(*each) for each in one] + [again] * room)[:room]
-    return out
+    return [*out[:-1], choose(starts + loop.late, last=True)]
 
 
 def plain(loop: Union[Loop, Rounds]) -> Loop:
