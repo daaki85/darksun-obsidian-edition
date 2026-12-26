@@ -553,6 +553,8 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: with a friend's map put beside your own of the same number, giving yours a free number turned its items in your saves into
   others. The numbers go with your map's file now, and of two maps with one number yours is the one that stays in the game.
 - **Fixed**: a friend's map that once had the same number as yours could take over the items of your map in your saves.
+- **Fixed**: a new map made after the update from 2.21.7, before the first start of the game, could take over the items of your older maps
+  in your saves.
 - **Fixed**: maps from 2.21.7 with a long talk each held two of the story's numbers, so that after five such maps there was no room for new flags.
   They share one pair now.
 - **Fixed**: the area editor stopped at "Invalid quest number" for some maps from 2.21.7. It offers them free numbers now.
