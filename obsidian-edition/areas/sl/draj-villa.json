@@ -4066,7 +4066,7 @@
         },
         {
           "id": "silk-free",
-          "text": "Now I owe you, and I hate that. I'll have the bricks taken out of my tunnel. It comes out past the wall.",
+          "text": "Now I owe you, and I hate that. The tunnel under my house comes out past the wall. I'll have the bricks taken out of it for you.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -4076,7 +4076,7 @@
         },
         {
           "id": "silk-sell",
-          "text": "Ha! You should have been merchants. Take it, and I'll have the bricks out of my tunnel, too. It comes out past the wall.",
+          "text": "Ha! You should have been merchants. Take it! There's a tunnel under my house, too. It comes out past the wall, and I'll have the bricks taken out.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -4166,7 +4166,7 @@
               "next": "silk-cheap",
               "unless": ["Silk shown", "Silence sold"]
             },
-            {"text": "  Your bolts have Citlali's knots in them.", "next": "silk-knots", "if": "Hem"},
+            {"text": "  This hem of yours has Citlali's knot in it.", "next": "silk-knots", "if": "Hem"},
             {
               "text": "  What else do you need done?",
               "next": "silk-door",
@@ -4188,7 +4188,16 @@
           "id": "silk-cheap",
           "text": "I bought it cheap. If the lady from House Voyan can't do the same, she's in the wrong trade.",
           "answers": [
-            {"text": "  Your bolts have Citlali's knots in them.", "next": "silk-knots", "if": "Hem"},
+            {"text": "  Who sold it to you?", "next": "silk-who"},
+            {"text": "  This hem of yours has Citlali's knot in it.", "next": "silk-knots", "if": "Hem"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "silk-who",
+          "text": "Some men I met at a well. They were in a hurry, and so was I.",
+          "answers": [
+            {"text": "  This hem of yours has Citlali's knot in it.", "next": "silk-knots", "if": "Hem"},
             {"text": "Goodbye."}
           ]
         },
@@ -4248,7 +4257,7 @@
         },
         {
           "id": "silk-shown",
-          "text": "I heard the shouting from here. I'd have paid you for that hem! Now it's going to cost me a lot more."
+          "text": "I heard the shouting from here. You should have sold me that hem! Now it's going to cost me a lot more."
         },
         {
           "id": "silk-raid",
@@ -5158,7 +5167,7 @@
         },
         {
           "id": "silk-free",
-          "text": "Now I owe you, and I hate that. I'll have the bricks taken out of my tunnel. It comes out past the wall.",
+          "text": "Now I owe you, and I hate that. The tunnel under my house comes out past the wall. I'll have the bricks taken out of it for you.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -5168,7 +5177,7 @@
         },
         {
           "id": "silk-sell",
-          "text": "Ha! You should have been merchants. Take it, and I'll have the bricks out of my tunnel, too. It comes out past the wall.",
+          "text": "Ha! You should have been merchants. Take it! There's a tunnel under my house, too. It comes out past the wall, and I'll have the bricks taken out.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -5258,7 +5267,7 @@
               "next": "silk-cheap",
               "unless": ["Silk shown", "Silence sold"]
             },
-            {"text": "  Your bolts have Citlali's knots in them.", "next": "silk-knots", "if": "Hem"},
+            {"text": "  This hem of yours has Citlali's knot in it.", "next": "silk-knots", "if": "Hem"},
             {
               "text": "  What else do you need done?",
               "next": "silk-door",
@@ -5280,7 +5289,16 @@
           "id": "silk-cheap",
           "text": "I bought it cheap. If the lady from House Voyan can't do the same, she's in the wrong trade.",
           "answers": [
-            {"text": "  Your bolts have Citlali's knots in them.", "next": "silk-knots", "if": "Hem"},
+            {"text": "  Who sold it to you?", "next": "silk-who"},
+            {"text": "  This hem of yours has Citlali's knot in it.", "next": "silk-knots", "if": "Hem"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "silk-who",
+          "text": "Some men I met at a well. They were in a hurry, and so was I.",
+          "answers": [
+            {"text": "  This hem of yours has Citlali's knot in it.", "next": "silk-knots", "if": "Hem"},
             {"text": "Goodbye."}
           ]
         },
@@ -5340,7 +5358,7 @@
         },
         {
           "id": "silk-shown",
-          "text": "I heard the shouting from here. I'd have paid you for that hem! Now it's going to cost me a lot more."
+          "text": "I heard the shouting from here. You should have sold me that hem! Now it's going to cost me a lot more."
         },
         {
           "id": "silk-raid",
@@ -7274,7 +7292,8 @@
                                   {"set": "Knots found"},
                                   {"set": "Hem"},
                                   {"message": "You cut off a hem with a red knot in it, and hide it."}
-                                ]
+                                ],
+                                "else": [{"set": "Knots seen"}]
                               }
                             }
                           ],
