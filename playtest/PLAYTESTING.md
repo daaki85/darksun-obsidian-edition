@@ -1883,6 +1883,9 @@ tools, and where each is described:
   pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`
   for the calendar. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
   as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
+  An empty combat log panel (its frame and nothing in it) means the log was given no game folder, so it has no font:
+  not a fault of the build (2026-12-26). `pagedice.py` names Wake's itself (`$RAV`); in a fresh worktree set `game_dir`
+  in `obsidian-edition/settings.json` for Shattered Lands.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.
