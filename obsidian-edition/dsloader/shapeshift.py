@@ -47,8 +47,9 @@ CRUSHING_CLASS = 8  # the sequel's resistance class that crushing weapons do not
 WAKE_POISONER = 0x0E  # the sequel's monster kind whose hits ask SHAPE_POISON for a power
 ANIMATION_MOST = 6.0  # seconds: an animation not over by then (the game paused) is cut short
 # What an animation leaves free in the game's store of pictures, which nothing is taken out of until the next area
-# (sprites.STORE_SIZE): its own two and the beast's, the game's own new ones
-ANIMATION_ROOM, ANIMATION_SLOTS = 0x10000 + sprites.STORE_SPARE, 6 + sprites.SLOTS_SPARE
+# (sprites.STORE_SIZE): its own and the beast's, the game's own new ones. Of the table's 300 places a change takes
+# two, the beast's either way, so 18 stay for the game (Tyr's market has 272 taken)
+ANIMATION_ROOM, ANIMATION_SLOTS = 0x10000 + sprites.STORE_SPARE, 20
 STANCES = (0, 17, 34, 51)  # the steps a figure's script stands at: its back to us, then a quarter turn each
 
 

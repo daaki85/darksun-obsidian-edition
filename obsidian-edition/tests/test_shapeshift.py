@@ -482,20 +482,22 @@ class AnimationTests(ShapeshiftTests):
                 if how == "figure":
                     struct.pack_into("<H", gd.guest.mem, gd.at + gd.lay.figure, 2)
                 else:
-                    self.pictures(20 if how == "store" else 280, gd.lay.store - (100000 if how == "store" else 700000))
+                    self.pictures(20 if how == "store" else 281, gd.lay.store - (100000 if how == "store" else 700000))
                 press()
                 self.assertNotIn(self.figure()[0], sh.shapeanim.OWN)
                 press(back=True)
                 self.assertEqual((self.figure()[0], gd.live()), (self.own, 0))
 
     def test_no_room_needed(self):
-        """The table full, but the animation is in it since the last change (Tyr's market, for the way back): it plays."""
+        """The last place an animation takes; past it only one in the table since the last change plays (the way back)."""
         for wake in (False, True):
             gd, shape = self.start(wake)
             shift = sh.shapeanim.picture(300 + self.FIGURE, "wyvern")
             self.pictures(280)
+            self.assertEqual(shape._animation(gd, DRUID, "wyvern"), shift)
+            self.pictures(281)
             self.assertIsNone(shape._animation(gd, DRUID, "wyvern"))
-            struct.pack_into("<H", gd.guest.mem, gd.load_seg * 16 + gd.lay.table + 16 * 279, shift)
+            struct.pack_into("<H", gd.guest.mem, gd.load_seg * 16 + gd.lay.table + 16 * 280, shift)
             self.assertEqual(shape._animation(gd, DRUID, "wyvern"), shift)
 
     def test_cut_short(self):
