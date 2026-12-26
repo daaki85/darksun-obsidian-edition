@@ -451,14 +451,21 @@ REPORT_NAME = re.compile(r"freeze-\d{4}-\d\d-\d\d-\d{6}(-\d+)?\.zip")  # (write_
 
 def prune(folder: str, kept: str, keep: int = KEEP_REPORTS) -> None:
     """The freeze reports in FOLDER past the newest KEEP removed (by time written, then name; KEPT,
-    the one just written, never). Only the Loader's own freeze-*.zip: the crash reports' text, a
+    the one just written, never). Those with a later date than KEPT's, made while the computer's clock was ahead or
+    KEPT while it is behind, are left and don't count: which of them are old can't be told. Only the Loader's own freeze-*.zip: the crash reports' text, a
     few KB each, a player's own freeze-before-upgrade.zip and anything else there left alone. One that can't be removed
     (held open) or whose date can't be read: left."""
     found = []
+    try:
+        now = os.path.getmtime(kept)
+    except OSError:
+        now = time.time()
     for name in os.listdir(folder):
         if REPORT_NAME.fullmatch(name) and os.path.join(folder, name) != kept:
             with contextlib.suppress(OSError):
-                found.append((os.path.getmtime(os.path.join(folder, name)), name))
+                written = os.path.getmtime(os.path.join(folder, name))
+                if written <= now:
+                    found.append((written, name))
     for _, name in sorted(found, reverse=True)[max(0, keep - 1):]:
         try:
             os.remove(os.path.join(folder, name))

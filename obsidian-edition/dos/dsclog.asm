@@ -7247,6 +7247,11 @@ probe_slots:
         call robe_plus
         cmp ax, 2
         jb .out
+        imul bx, [cs:ws_item], 0x15     ; (not a robe with a power of its own, the Wyrm Silk Robe)
+        les ax, [ITEMS]
+        add bx, ax
+        cmp byte [es:bx + ITEM_POWER_AT], 0
+        jne .out
         inc cx
 .out:   mov ax, cx
         pop es

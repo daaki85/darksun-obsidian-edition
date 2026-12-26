@@ -48,7 +48,7 @@ import struct
 import time
 from typing import Callable, Dict, Iterable, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
-from . import gff, journal, look, namedsaves, ownsaves
+from . import gff, journal, look, namedsaves, ownfiles, ownsaves
 from .files import find_file
 
 TSR_QS_KEYS, TSR_QS_SEQ, TSR_SAVE_REQ, TSR_SAVE_OFF = 1878, 1882, 1886, 1888  # DSCLOG's header
@@ -75,7 +75,7 @@ SAVING_PASSES = 100  # ... and passes of the map's main loop with no answer that
 ANSWER_WAIT = 6.0  # seconds DSCLOG has to take a request (given up then)
 STILL_WAIT = 0.5  # ... with the map's main loop standing still: a window opened meanwhile
 TAKE_WATCH = 0.1  # seconds a request is watched as it is written, till DSCLOG has it: a window may open that very moment
-MADE_WAIT = 1.0  # seconds a save DSCLOG calls made has to be seen on the disk
+MADE_WAIT = 4.0  # seconds a save DSCLOG calls made has to be seen on the disk (a shared drive shows it late)
 LOG_PASSES = 2  # passes of the map's main loop for DSCLOG to take the combat log off (PANEL_TICK) before F9's window
 DISK_LEAST = 4 * 1024 * 1024  # bytes free in the saves' folder, or nothing is saved
 QUICK, AUTO = "Quick", "Auto"
@@ -119,7 +119,12 @@ def slot_path(game_dir: str, slot: int, wotr: bool = False, overlay: bool = True
 
 
 UNKNOWN_AGE, UNWRITABLE = -1, -2  # (next_slot: a save's date unread; no slot that can be written)
-UNREAD_DATE = "{}: not made (a save's date in its slots couldn't be read, so the oldest isn't known; none written over)"
+UNREAD_DATE = "{}: not made (a save in its slots couldn't be read, so the oldest isn't known; none written over)"
+UNREAD_ORDER = ("{}: not made, for {} can't be read. It has the order of your quick saves. Save again, or delete that file if "
+                "that doesn't help")
+NO_FOLDER = ("{} off: the Loader can't find this game's saves folder. Save with F1 and load with F2. To turn them on, start the "
+             "game with a Play button")
+UNSEEN = "{}: the game's new save isn't in {}. Save with F1 to be sure"
 NO_SLOT = ("{}: not made, for none of its slots in {} can be written. Check that the disk isn't full and nothing there is "
            "read-only. Then save again")
 BUSY = "Quick save: not made, the game was busy"
@@ -164,20 +169,50 @@ Order = Sequence[Sequence]
 
 def read_order(folder: str) -> Order:
     """The order noted in FOLDER, none where there is no note or it is damaged; OSError where it can't be read."""
+    data = ownfiles.read(os.path.join(folder, ORDER))
     try:
-        with open(os.path.join(folder, ORDER), encoding="utf-8") as f:
-            noted = json.load(f)
-        return [[int(slot), str(digest)] for slot, digest in noted]
-    except (FileNotFoundError, ValueError, TypeError):
+        return [[int(slot), str(digest)] for slot, digest in json.loads(data or b"[]")]
+    except (ValueError, TypeError, OverflowError, RecursionError):
         return []
+
+
+def brought(game_dir: str, own: str, saves: Mapping[str, bytes]) -> None:
+    """Before SAVES ({name: bytes}) of the game folder GAME_DIR are copied to OWN, a folder of the saves' own: their places
+    in the order noted in GAME_DIR noted in OWN too, before those of the saves that are there."""
+    digests = {name: hashlib.sha256(data).hexdigest() for name, data in saves.items() if name.startswith(PREFIX)}
+    if not digests:
+        return
+    theirs = [[slot, digest] for slot, digest in read_order(game_dir) if digests.get(slot_file(slot)) == digest]
+    ours = read_order(own)
+    if new := [entry for entry in theirs if entry not in ours]:
+        gff.write_atomic(os.path.join(own, ORDER), json.dumps([*new, *ours]).encode())
+
+
+def rewritten(folder: str, name: str, before: bytes, after: bytes) -> None:
+    """Before the Loader itself writes the save NAME in FOLDER as AFTER where it was BEFORE (the sequel's sheets made wider):
+    its place in the order noted for the new bytes too."""
+    if not name.upper().startswith(PREFIX):
+        return
+    old, new = (hashlib.sha256(data).hexdigest() for data in (before, after))
+    order: List[Sequence] = []
+    for slot, digest in read_order(folder):
+        order += [[slot, digest], [slot, new]] if (slot_file(slot), digest) == (name.upper(), old) else [[slot, digest]]
+    if len({tuple(entry) for entry in order}) > len({tuple(entry) for entry in read_order(folder)}):
+        gff.write_atomic(os.path.join(folder, ORDER), json.dumps(order).encode())
+
+
+def _place(save: Saved, order: Order) -> int:
+    """Where SAVE is in ORDER, its end for one that isn't in it. One that can't be read now is taken for the one noted last
+    in its slot: a virus scanner may have it for a moment."""
+    places = [n for n, (slot, digest) in enumerate(order) if slot == save.slot and save.stamp[1] in (digest, None)]
+    return places[-1] if places else len(order)
 
 
 def _by_age(saves: Iterable[Saved], order: Order) -> List[Saved]:
     """SAVES from the oldest to the newest: those noted in ORDER as they were saved, whatever their dates say (this
     computer's clock may have been wrong, or another system's or a drive's be); after them any that came since, made by
     hand on the QUICK page or on another computer, by date."""
-    place = {(slot, digest): n for n, (slot, digest) in enumerate(order)}
-    return sorted(saves, key=lambda save: (place.get((save.slot, save.stamp[1]), len(order)), save.stamp[0] or 0, save.slot))
+    return sorted(saves, key=lambda save: (_place(save, order), save.stamp[0] or 0, save.slot))
 
 
 def _writable(path: Optional[str], folder: str, name: str) -> bool:
@@ -195,12 +230,13 @@ def _writable(path: Optional[str], folder: str, name: str) -> bool:
         return False
 
 
-def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay: bool = True, order: Order = (),
+def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay: bool = True, order: Optional[Order] = (),
               failed: Mapping[int, Stamp] = {}, refused: Mapping[int, Optional[Stamp]] = {}) -> int:
-    """The slot of SLOTS to write: the first with no save, or whose save is a FAILED one or isn't whole, so that one
-    failure after another takes no good save; else the one saved longest ago (_by_age). One that can't be written, or
-    that REFUSED the last time, is passed over (UNWRITABLE: they all are). UNKNOWN_AGE when no such slot is there and a
-    save's date couldn't be read (the oldest unknown: nothing written, Codex's #962).
+    """The slot of SLOTS to write: the first with no save, or whose save is a FAILED one or isn't whole. While there is such
+    a one that can be written, no good save is written over, so that one failure after another takes none. Else the one
+    saved longest ago (_by_age), but not one that can't be read now. One that can't be written, or that REFUSED the last
+    time, is passed over (UNWRITABLE: they all are). UNKNOWN_AGE when no slot is free and a save's date, or the ORDER
+    (None), couldn't be read (the oldest unknown: nothing written, Codex's #962).
     A save whose date couldn't be read is never taken for an empty slot."""
     try:
         saves = {save.slot: save for save in _all_saved(game_dir, slots, wotr, overlay, sure=True)}
@@ -208,16 +244,17 @@ def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay
     except OSError:
         return UNKNOWN_AGE
     free = [slot for slot in slots if slot not in saves or saves[slot].whole is False or _still(saves[slot], failed)]
-    noted = {tuple(entry) for entry in order}
-    dated = all(save.stamp[0] is not None or (slot, save.stamp[1]) in noted for slot, save in saves.items())
-    turn = free + [save.slot for save in _by_age(saves.values(), order) if save.slot not in free] * dated
-    for again in (False, True):
-        for slot in turn:
-            save = saves.get(slot)
-            as_it_was = slot in refused and refused[slot] == (save and save.stamp)
-            if (again or not as_it_was) and _writable(save and save.path, folder, slot_file(slot)):
-                return slot
-    return UNWRITABLE if dated else UNKNOWN_AGE
+    noted = {tuple(entry) for entry in order or ()}
+    dated = order is not None and all(save.stamp[0] is not None or (slot, save.stamp[1]) in noted for slot, save in saves.items())
+    aged = [save.slot for save in _by_age(saves.values(), order or ()) if save.slot not in free and save.whole] * dated
+    for turn in (free, aged):
+        for again in (False, True):
+            for slot in turn:
+                save = saves.get(slot)
+                as_it_was = slot in refused and refused[slot] == (save and save.stamp)
+                if (again or not as_it_was) and _writable(save and save.path, folder, slot_file(slot)):
+                    return slot
+    return UNWRITABLE if dated and len(free) + len(aged) == len(slots) else UNKNOWN_AGE
 
 
 def _still(save: Saved, slots: Mapping[int, Stamp]) -> bool:
@@ -287,7 +324,11 @@ class QuickSave:
         self._before: Tuple[str, Optional[Stamp]] = ("", None)  # the game's folder, and what its slot had
         self._greq_before = 0  # Layout.greq_saves as it was asked for
         self._other: Optional[int] = None  # TSR_MAIN_TICKS as SAVE_REQ was given something that is no save (run)
-        self._order: Dict[str, Order] = {}  # {the game's folder: the order of its saves, where ORDER couldn't be written}
+        self._order: Dict[str, List[Sequence]] = {}  # {the game's folder: the order of its saves as last read or written}
+        self._to_note: Dict[str, List[Tuple[Sequence, bool]]] = {}  # {...: the saves since that ORDER couldn't take, in
+        #                                                               order, and whether this Loader saw it made last}
+        self._unseen: Dict[Tuple[str, str], Tuple[int, Optional[Stamp]]] = {}  # {(..., kind): the slot of a save that the
+        #                                                game called made and nobody found there, and what the slot has}
         self._failed: Dict[str, Dict[int, Stamp]] = {}  # {...: {slot: what a save that failed, or was never answered, left}}
         self._refused: Dict[str, Dict[int, Optional[Stamp]]] = {}  # {...: {slot: the save there that the game couldn't write over}}
         self._game_dir = ""
@@ -300,6 +341,8 @@ class QuickSave:
         self._fight_over_at: Optional[float] = None
         self._auto_at: Optional[float] = None
         self._said_disk = False
+        self._before_due: Tuple[Optional[int], bool] = (None, False)  # _region and _fought before the autosave due last
+        self._said_off = False  # (NO_FOLDER)
 
     # ---- DSCLOG's side -----------------------------------------------------------------------
 
@@ -395,7 +438,7 @@ class QuickSave:
             self._greq_before = self._word(gd, self.layout.greq_saves)
         self._before = self._game_dir, self._stamp(slot)
         if not self._ask(gd, REQ_SAVE):
-            return BUSY if kind == QUICK else None
+            return self._not_taken(kind)
         self._asked, self._taken, self._said_slow, self._done_at = (REQ_SAVE, now, kind, slot, name), None, False, None
         self._asked_ticks = self._ticks, now
         return None
@@ -404,40 +447,52 @@ class QuickSave:
         saves = _all_saved(self._game_dir, (slot,), self.wotr, self.overlay)
         return saves[0].stamp if saves else None
 
-    def _known_order(self, sure: bool = False) -> Order:
-        """The order of the saves in the game's folder. SURE: an OSError where it can't be read, rather than none."""
-        if self._game_dir in self._order:
-            return self._order[self._game_dir]
-        try:
-            return read_order(namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure))
-        except OSError:
-            if sure:
-                raise
-            return ()
+    def _not_taken(self, kind: str) -> Optional[str]:
+        """A save that a window, or an enemy's turn, came before: an autosave comes due again once the map is back."""
+        if kind == QUICK:
+            return BUSY
+        self._region, self._fought = self._before_due  # (where a game is loading, _auto_due sees it next)
+        return None
+
+    def _known_order(self) -> Optional[Order]:
+        """The order of the saves in the game's folder: the note's, or, where it can't be read, as it was last read or
+        written, and the saves made since that it couldn't take. None where it can't be read and never was."""
+        with contextlib.suppress(OSError):
+            self._order[self._game_dir] = read_order(namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure=True))
+        noted = self._order.get(self._game_dir)
+        if noted is None:
+            return None
+        return [*noted, *(entry for entry, made in self._to_note.get(self._game_dir, ()) if made or entry not in noted)]
 
     def _note(self, slot: int) -> None:
         """The save just made in SLOT noted as the newest. In memory alone where the note can't be read or written, and in
         an area test, whose saves don't stay."""
         from . import areatest
-        noted: Order = ()
-        folder = None
-        with contextlib.suppress(OSError):
-            noted = self._known_order(sure=True)
-            folder = None if areatest.CURRENT else namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure=True)
-        saves = _by_age(_all_saved(self._game_dir, QUICK_SLOTS + AUTO_SLOTS, self.wotr, self.overlay), noted)
+        noted = self._known_order()
+        saves = _by_age(_all_saved(self._game_dir, QUICK_SLOTS + AUTO_SLOTS, self.wotr, self.overlay), noted or ())
         saves.sort(key=lambda save: save.slot == slot)
-        order = self._order[self._game_dir] = [[save.slot, save.stamp[1]] for save in saves if save.stamp[1]]
-        if folder:
-            with contextlib.suppress(OSError):
-                gff.write_atomic(os.path.join(folder, ORDER), json.dumps(order).encode())
-                del self._order[self._game_dir]
+        last = dict(noted or ())  # (one that can't be read now, by a virus scanner perhaps, keeps its place)
+        order = [[save.slot, save.stamp[1] or last.get(save.slot)] for save in saves if save.stamp[1] or save.slot in last]
+        try:
+            if noted is None or areatest.CURRENT:
+                raise OSError
+            folder = namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure=True)
+            read_order(folder)  # (not over a note that can't be read: another Loader may have added to it)
+            gff.write_atomic(os.path.join(folder, ORDER), json.dumps(order).encode())
+            self._order[self._game_dir] = order
+            self._to_note.pop(self._game_dir, None)
+        except OSError:
+            later = self._to_note.setdefault(self._game_dir, [])
+            later += [(entry, entry[0] == slot) for entry in order if entry[0] == slot or entry not in (e for e, _ in later)]
 
     def _not_made(self, slot: int) -> None:
         """What SLOT has after a save that failed, or that nobody answered, noted: the save that was there, which the game
-        couldn't write over, or something else."""
+        couldn't write over, or something else. One that isn't whole is never kept for a good one."""
         game_dir, before = self._before
-        now = next((save.stamp for save in _all_saved(game_dir, (slot,), self.wotr, self.overlay)), None)
-        same, other = (self._refused, self._failed) if now == before else (self._failed, self._refused)
+        save = next(iter(_all_saved(game_dir, (slot,), self.wotr, self.overlay)), None)
+        now = save and save.stamp
+        refused = now == before and (save is None or save.whole is not False)
+        same, other = (self._refused, self._failed) if refused else (self._failed, self._refused)
         same.setdefault(game_dir, {})[slot] = now
         other.setdefault(game_dir, {}).pop(slot, None)
 
@@ -450,14 +505,23 @@ class QuickSave:
 
     def _save(self, gd, kind: str, slots: Tuple[int, ...], name: str, now: float) -> Optional[str]:
         """The next of SLOTS asked for, or why not."""
-        slot = next_slot(self._game_dir, slots, self.wotr, self.overlay, self._known_order(),
+        slot, had = self._unseen.get((self._game_dir, kind), (0, None))
+        if slot and self._stamp(slot) == had:  # (the same again: wherever the game saves, no second good save goes)
+            return self._ask_save(gd, kind, slot, name, now)
+        self._unseen.pop((self._game_dir, kind), None)
+        order = self._known_order()
+        slot = next_slot(self._game_dir, slots, self.wotr, self.overlay, order,
                          self._failed.get(self._game_dir, {}), self._refused.get(self._game_dir, {}))
-        if slot == UNWRITABLE:
-            return NO_SLOT.format(WHAT[kind], namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay))
-        return UNREAD_DATE.format(WHAT[kind]) if slot == UNKNOWN_AGE else self._ask_save(gd, kind, slot, name, now)
+        if slot in (UNWRITABLE, UNKNOWN_AGE):
+            folder = namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay)
+            if slot == UNWRITABLE:
+                return NO_SLOT.format(WHAT[kind], folder)
+            return (UNREAD_ORDER if order is None else UNREAD_DATE).format(WHAT[kind], os.path.join(folder, ORDER))
+        return self._ask_save(gd, kind, slot, name, now)
 
     def _ask_load(self, gd, game_dir: str, now: float) -> Optional[str]:
-        slot = newest_slot(game_dir, self.wotr, self.overlay, self._known_order(), self._failed.get(game_dir, {}))
+        slot = newest_slot(game_dir, self.wotr, self.overlay, self._known_order() or (),
+                           self._failed.get(game_dir, {}))
         if slot is None:
             return "Quick load: no quick save or autosave yet"
         gd.guest.write(self._tail(gd), struct.pack("<H", slot - 1))
@@ -526,7 +590,8 @@ class QuickSave:
             gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
             self.load_up = False
             self._asked = None
-            return [BUSY] if request == REQ_SAVE and kind == QUICK else []
+            line = self._not_taken(kind) if request == REQ_SAVE else None
+            return [line] if line else []
         if got == 0:  # (the LOAD window: open, or waiting for the combat log to be off)
             if now - when >= ANSWER_WAIT:
                 if self._load_due:
@@ -544,7 +609,10 @@ class QuickSave:
             again = "Save again" if kind == QUICK else "Save by hand to be sure"
             if made is False:
                 self._not_made(slot)
-                return [f"{WHAT[kind]}: not made. {again}"]
+                if self._stamp(slot) != self._before[1]:  # (cut off)
+                    return [f"{WHAT[kind]}: not made. {again}"]
+                self._unseen[self._game_dir, kind] = slot, self._before[1]
+                return [UNSEEN.format(WHAT[kind], namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay))]
             if made is None:
                 return [f"{WHAT[kind]}: {slot_file(slot)} can't be read to see that it is there. {again}"]
         self._asked = None
@@ -631,12 +699,17 @@ class QuickSave:
                 return self.layout.after_fight if spaced else None
         return None
 
+    def loaded(self) -> None:
+        """A game is being loaded: where its party is, there is nothing to save."""
+        self._region = None
+
     def tick(self, gd, tsr_hdr: Optional[int], game_dir: Optional[str], loading: bool, now: float) -> List[str]:
-        """One pass: the keys counted since the last, an autosave due, a request's answer."""
-        if tsr_hdr is None or gd is None or not game_dir:
+        """One pass: the keys counted since the last, an autosave due, a request's answer. GAME_DIR None: it can't be told
+        (or not yet), and nothing is saved or loaded; "": the same, and the player is told."""
+        if tsr_hdr is None or gd is None:
             return []
         out: List[str] = []
-        self._game_dir = game_dir
+        self._game_dir = game_dir or self._game_dir
         if tsr_hdr != self._hdr:  # (a new DSCLOG: nothing asked, nothing pressed yet)
             if self._asked is not None and self._asked[0] == REQ_SAVE:
                 self._not_made(self._asked[3])
@@ -647,6 +720,8 @@ class QuickSave:
         ticks = self._word(gd, self.layout.main_ticks)
         self._running, self._ticks = self._ticks is not None and ticks != self._ticks, ticks
         if self._others_turn(gd):
+            if loading:
+                self.loaded()
             return out  # (a key pressed now is taken after it)
         seq = struct.unpack("<HH", gd.guest.read(self._hdr + self.layout.seq, 4))
         pressed = (False, False) if self._seq is None else (seq[0] != self._seq[0], seq[1] != self._seq[1])
@@ -655,7 +730,20 @@ class QuickSave:
         if self._asked is not None:
             out += self._answer(gd, now, loading)
         can_request = self._asked is None and not (self.keys and any(pressed))
+        if not game_dir:
+            self.loaded()
+            if game_dir == "" and self._asked is None:
+                if self.keys and any(pressed):
+                    out.append(NO_FOLDER.format("Quick save is" if pressed[0] else "Quick load is"))
+                elif not self._said_off and (self.keys or self.auto):
+                    out.append(NO_FOLDER.format("Quick saves and autosaves are"))
+                self._said_off = True
+            return out
+        self._said_off = False
+        before = self._region, self._fought
         due = self._auto_due(gd, loading, now, can_request) if self.auto else None
+        if due is not None:
+            self._before_due = before
         if not self.auto:
             self._region = None  # (switched on later: from where the party is then)
         if self._asked is not None or loading:

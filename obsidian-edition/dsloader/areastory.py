@@ -30,6 +30,11 @@ LOADER_LONGS = {"sl": {MESSENGERS_LONG, pensasks.TALK, shapeshift.LONG},
 LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
 
 
+# The numbers the Loader keeps the hour in for the maps ("night flag" and "starlight flag"): one for all of them, a
+# player's own too, as it is the same hour on each. With one a map, those that ship had ten of the numbers a save has.
+CLOCK_WORDS = {"sl": {"night flag": 197, "starlight flag": 195}, "wotr": {}}
+
+
 NUMBER, LONG = 0x07, 0x0A  # the scripts' variables that a save keeps: 200 numbers of 16 bits and 20 long ones of 32
 
 
@@ -49,7 +54,7 @@ def variables(tree):
 def _pools(path, modified, size, game):
     scripts, fields = gpl.load_scripts(path.read_bytes())
     used = {found for script in scripts.values() for found in variables(gpl.decode(script, fields))}
-    return (sorted(n for n in POOLS[game] if (NUMBER, n) not in used),
+    return (sorted(n for n in POOLS[game] - set(CLOCK_WORDS[game].values()) if (NUMBER, n) not in used),
             [quests.NUMBER_COUNT + 2 * n + half for n in sorted(LONGS[game]) if (LONG, n) not in used for half in (0, 1)])
 
 
@@ -171,6 +176,8 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
                         words = spans(value, name)
                     except ValueError:
                         continue  # The Loader reports malformed layouts separately.
+                    if words[0] in CLOCK_WORDS[game].values():
+                        continue
                     result.update(dict.fromkeys(words, owner(name, f"{path.name} ({name})")))
     return result
 
@@ -178,6 +185,14 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
 def owner(name, file):
     """Who has the word of the flag or counter NAME: every map's long talks, or FILE."""
     return LONG_TALKS if name in TALK_WORDS else file
+
+
+def misplaced(layout):
+    """The flags in a word of the hour's (CLOCK_WORDS) that aren't the hour: every map's night would set them."""
+    words = CLOCK_WORDS[layout["game"]]
+    hours = {layout.get(key): word for key, word in words.items()}
+    return [name for name, value in layout.get("flags", {}).items()
+            if location(value)[0] in words.values() and hours.get(name) != location(value)[0]]
 
 
 def validate_flags(stock, flags, taken, counters=None):
@@ -189,8 +204,12 @@ def validate_flags(stock, flags, taken, counters=None):
         raise ValueError("Use different names for flags and counters")
     claims = {}
     whole, bits = (wholes(stock), places(stock)) if flags or counters else ((), ())
+    clocks = set(CLOCK_WORDS[stock.game].values())
     for name, value in {**flags, **counters}.items():
         word, bit = location(value)
+        if word in clocks and bit is None and name in flags and isinstance(name, str) and name.strip():
+            claims[word, 0] = name
+            continue
         if (not isinstance(name, str) or not name.strip() or (name in counters and bit is not None)
                 or word not in (whole if bit is None and not finds(name) else bits)):
             raise ValueError(f"Invalid quest number {word} for {name}")
@@ -289,6 +308,8 @@ def door_numbers(actors, objects, rav, fittings=(), book=None, kind_of=str):
     start to start: BOOK (areanumbers.Numbers) keeps its odd number, KIND_OF names what stands there."""
     book = book or areanumbers.Numbers()
     pairs = list(door_pairs(objects, rav))
+    if book.parted and not book.ships:
+        pairs.reverse()  # (areanumbers.OWN_OBJECTS)
     leaves = {}
     for actor in actors:
         if "door" in actor:
@@ -824,6 +845,12 @@ def retire_entries(numbers, chunks):
     chunks[kalzith.ENTRIES] += b"".join(kalzith.ENTRY.pack(n, kalzith.START, index) for n in gone)
 
 
+NO_FLAGS = ("No free quest flags remain. A saved game has room for some hundreds of them on all your maps together, 16 flags or "
+            "one counter in each number. Take out flags and counters that no script uses, or a map that you no longer play.")
+NO_COUNTER = ("No whole number left for a counter. A saved game has room for few: use flags where a yes or no will do, or take "
+              "out counters that no script uses, or a map that you no longer play.")
+
+
 def free_counters(stock, taken, claims):
     occupied = set(taken) | {word for word, bit in claims}
     return [word for word in wholes(stock) if occupied.isdisjoint(spans(word))]
@@ -832,7 +859,7 @@ def free_counters(stock, taken, claims):
 def free_counter(stock, taken, claims):
     for word in free_counters(stock, taken, claims):
         return word
-    raise ValueError("No whole number left for a counter")
+    raise ValueError(NO_COUNTER)
 
 
 def numbered(lines):
@@ -990,7 +1017,7 @@ class Story:
             word = numbers.take(areanumbers.WORD, name, (places if finds(name) else wholes)(self.stock),
                                      lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
             if word is None:
-                raise ValueError("No whole number left for a counter")
+                raise ValueError(NO_COUNTER)
             if len(spans(word, name)) > 1:  # (so that no other map is given it)
                 numbers.take(areanumbers.WORD, upper, [word + 1])
             if talk:

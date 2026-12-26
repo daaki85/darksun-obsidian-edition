@@ -384,8 +384,8 @@ there ([how](../../DEVELOPMENT-AREAS.md#named-items-and-placement-sheets)).
 | Maca | The Obsidian Smith sells it | Club +2. Worth 41,600. |
 | Cloak of Arachnida | The Cloak Seller sells it | Free Action while it is worn, and 4 better on saves against paralysis, poison and death. Worth 25,000. |
 | Cloak of Protection +2 | The Cloak Seller sells it | AC and saves 2 better, by the rules for such a cloak. Worth 30,000. |
-| Ular's Collar | Ular Lael | A collar with Cat's Grace while it is worn. Worth 15,000. |
-| Wyrm Silk Robe | Citlali | A cloak of silk with Resist Fire while it is worn. Worth 25,000. |
+| Ular's Collar | Ular Lael | A collar that gives DEX +3 while it is worn, as El's Ring does. Worth 15,000. |
+| Wyrm Silk Robe | Citlali | A robe +2 of silk: AC 2 better, +1 on every save, Resist Fire while it is worn, and one more change of shape a day for a druid. Worth 25,000. |
 | Braxat Shield | One of the arena's two braxat | Bone shield +2: AC 3 better in a hand, and Protection from Normal Missiles while it is worn. Worth 60,000. |
 | Great Sword +3 | The villa's counting room | The game's own from Balkazar's chest, moved. |
 

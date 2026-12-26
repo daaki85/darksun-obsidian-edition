@@ -335,12 +335,17 @@ In Shattered Lands one copy is enough: in the party's turn `figfilm.py --every r
 every stance, walk and swing, the hit and the fall, and all 26 come up. Click the last box of a talk away first (`click.py 160 30`):
 a fight that a talk starts waits for that click, and the film shows nothing but the box.
 
+**Does a redrawn figure move as the one it is drawn on?** `walkfilm.py film` plays every walk and blow in one order, in either game, and
+`walkfilm.py beside` sets the films next to each other: one build with the game's own body in the figure's place, one with today's pictures,
+one with the new. Look at where the body is, not only at the weapon: a long one can push it aside
+([why, and how the three builds were made](logs/2026-12-26-weapon-bearers.md)).
+
 ART can be a picture's number in the Loader's copy of the game's objects instead (`check DIR Wyvern=8602`).
 **Another figure on a member or a foe that is on the map** needs its animation script as well as its picture, or it plays the old
 figure's moves: [what to write, both games](logs/2026-12-26-beast-figures.md#a-picture-alone-keeps-the-druids-own-moves).
 
-Place them in the layout, never by writing their places in memory: Wake goes on drawing a foe moved so at its old square
-until it acts, and in the film it seems to vanish. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at
+Place them in the layout. A place written in memory alone leaves a foe drawn at its old square in Wake until it acts, and in the film it
+seems to vanish: write its picture's top left (+3, +5) by as much too, as `walkfilm.py` does. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at
 columns 91 to 93, rows 50 to 73. If the area is missing (`RGN035.GFF`, or the game stops on arrival), read what the start
 script says: "left out: the area in tyr.json" and why. A foe goes for the nearest member. Stop `record` before a third of its time, when
 the foes go to 1 HP, or take a longer one. A black shape for an instant as a foe's turn begins is Shattered Lands' own

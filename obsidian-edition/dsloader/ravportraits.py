@@ -38,7 +38,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff
 from .gamepatch import Patch
-from .files import find_file
+from .files import find_file, opened, without
 
 SKIP = "small_portraits"
 
@@ -164,7 +164,7 @@ def painted_faces() -> Dict[int, Rows]:
     layers, so the Loader reads them with the game's own picture code (`import` puts PNGs in)."""
     from . import icons
     faces = {}
-    with ZipFile(ARCHIVE) as archive:
+    with opened(ARCHIVE) as f, ZipFile(f) as archive:
         for name in archive.namelist():
             rows = icons.decode(archive.read(name))
             if len(rows) != FACE or any(len(row) != FACE or None in row for row in rows):
@@ -226,7 +226,8 @@ def script_chunks(scripts: gff.Chunks, palette=None) -> gff.Chunks:
         return {}
     try:
         paintings = painted_faces()
-    except (OSError, ValueError, IndexError, struct.error, zlib.error, BadZipFile):
+    except (OSError, ValueError, IndexError, struct.error, zlib.error, BadZipFile) as e:
+        without(e)
         paintings = {}  # (the bundle missing or unreadable: every face made smaller, as before #502)
     try:
         out = {}
@@ -255,7 +256,7 @@ def emblem(sl_dir: Optional[str], game_dir: Optional[str], sequel: gff.Chunks) -
     if not path or not game_dir or PALETTE not in sequel:
         return None
     try:
-        with open(path, "rb") as f:
+        with opened(path) as f:
             sl = gff.read_gff(f.read())
         w, h, rows = art.decode_frame(sl[EMPTY_FRAME], 1)
         if (w, h) != (FACE, FACE):
@@ -263,7 +264,8 @@ def emblem(sl_dir: Optional[str], game_dir: Optional[str], sequel: gff.Chunks) -
         stable = ravitems.stable_colours(sequel, ravitems.region_palettes(game_dir))
         table = ravui.colour_table(art.palette_colours(sl[PALETTE]), stable)
         return [[0 if p is None else table[p] for p in row] for row in rows]
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return None
 
 

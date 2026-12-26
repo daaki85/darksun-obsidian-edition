@@ -22,7 +22,7 @@ import struct
 import time
 from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
-from . import (beastforms, game, idle, itemgate, journal, kits, pickpocket, ravager, ravdress, shapeanim, shapekits, sprites,
+from . import (beastforms, game, idle, itemgate, journal, kits, pickpocket, ravager, ravdress, robes, shapeanim, shapekits, sprites,
                stuckwalk)
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
@@ -226,7 +226,7 @@ class Shape:
 
     def left(self, gd, member: int) -> int:
         """The changes member MEMBER has left today."""
-        most = shapekits.changes_a_day(gd.kit_ids(member), gd.outdoors(member))
+        most = shapekits.changes_a_day(gd.kit_ids(member), gd.outdoors(member)) + robes.changes(*gd.robe_worn(member))
         return max(0, most - self.used(gd)[member].changes)
 
     def _use_up(self, gd, member: int, stuck: bool) -> None:
@@ -333,12 +333,13 @@ class Shape:
             blades = WAKE_BLADES if self.wake else BLADES
             if any(e.owner == member and e.id in blades for e in gd.effects()):
                 return None, AGAIN
+            left = self.left(gd, member) - 1  # (counted now: the beast's gear is put aside, and a robe's change with it)
             self._change(gd, hdr, rows, member, name)
             stuck, saved = self._sticks(gd, member, kids)
             if stuck:
                 self._write(gd, row + FORM, bytes((ORDER.index(name) | STUCK,)))
             self._use_up(gd, member, stuck)
-            log = f"{who} becomes a {name}{self._heal(gd, member, kids)} ({self.left(gd, member)} left today){saved}"
+            log = f"{who} becomes a {name}{self._heal(gd, member, kids)} ({left} left today){saved}"
         self._write(gd, row + TIME, now)
         self._drop_aim(gd)
         self._heads.pop(member, None)

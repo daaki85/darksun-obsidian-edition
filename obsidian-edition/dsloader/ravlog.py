@@ -1265,15 +1265,14 @@ class RavGameData(game.GameData):
         from . import tables
         return tables.rav_slots(cls, level, spell_level) if self.rules & game.RULE_ADND_TABLES else None
 
-    def robe_slots(self, member: int, bit: int, spell_level: int, total: int) -> int:
-        """TOTAL slots with the member's worn robe's: the party transfer's robes are the mod's type in the
-        sequel (ravager.mod_type), the Veiled Robe's one more as SL's (robes.slots; DSCLOG2's VEILED_SLOT)."""
+    def robe_worn(self, member: int) -> Tuple[int, int]:
+        """SL's: the party transfer's robes are the mod's type in the sequel (ravager.mod_type)."""
         from . import robes
         robe = ravager.mod_type(game.ROBE_TYPE)
-        plus = next((struct.unpack("b", rec[RAV_ITEM_PLUS:RAV_ITEM_PLUS + 1])[0] for _, rec, _ in self._worn(member)
+        return next(((struct.unpack_from("b", rec, RAV_ITEM_PLUS)[0], struct.unpack_from("<H", rec, RAV_ITEM_POWER)[0])
+                     for _, rec, _ in self._worn(member)
                      if struct.unpack_from("<H", rec, RAV_ITEM_TYPE)[0] == robe and rec[RAV_ITEM_SLOT] == robes.CHEST_SLOT),
-                    0)
-        return robes.slots(plus, bit, spell_level, total)
+                    (0, 0))
 
     def spell_record(self, spell: int) -> bytes:
         """SL's, for all of the sequel's spells (SPELL_COUNT: its psionic powers and monsters' powers go past
@@ -1354,7 +1353,7 @@ class RavGameData(game.GameData):
         protection's plus, a cloak of protection's without magical or metal armour or a shield in a hand,
         the Veiled Robe and the Dusk Robe (+3) +1, the Ashen Robe +1 against a wizard's or priest's spell (PROT_SCAN's reading)."""
         from . import restrict
-        rings, cloak, robe, blocked = [0], 0, 0, False
+        rings, cloak, robe, blocked, robe_name = [0], 0, 0, False, ""
         for _, item, typ in self._worn(creature):
             kind, slot = struct.unpack_from("<H", item, game.ITEM_TYPE)[0], item[game.ITEM_SLOT]
             plus = struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0]
@@ -1366,7 +1365,7 @@ class RavGameData(game.GameData):
                     cloak = plus
             elif kind == PROT_ROBE:
                 if slot == CHEST_SLOT:
-                    robe = plus & 0xFF
+                    robe, robe_name = plus & 0xFF, self.item_name(struct.unpack_from("<H", item, game.ITEM_NAME)[0])
             elif len(typ) == game.ITEM_TYPE_SIZE:
                 if typ[0] & 4:
                     blocked |= slot in HAND_SLOTS
@@ -1376,7 +1375,7 @@ class RavGameData(game.GameData):
         if cloak > 0 and not blocked:
             out.append((cloak, "Cloak of Protection"))
         if robe >= 2 or robe == 1 and spell <= RAV_SPELL_LAST:
-            out.append((1, "Dusk Robe" if robe >= 3 else "Veiled Robe" if robe == 2 else "Ashen Robe"))
+            out.append((1, robe_name))
         return out + self.displaced(creature)
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
@@ -1625,15 +1624,14 @@ QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's
 
 
 def wotr_folder(given: Optional[str]) -> Optional[str]:
-    """The sequel's folder, where its saves are: GIVEN if it is one, else the running game's (launch.running_dir),
-    else the one the Loader finds (wotrart's search: the folder chosen on the Options tab, beside Shattered Lands',
+    """The sequel's folder, where its saves are: the running game's (launch.running_dir), else GIVEN if it is one, else the one the Loader finds (wotrart's search: the folder chosen on the Options tab, beside Shattered Lands',
     GOG's usual places)."""
-    if ravager.is_wotr_dir(given):
-        return given
     from . import launch, wotrart
     running = launch.running_dir(True)
     if running:
         return running
+    if ravager.is_wotr_dir(given):
+        return given
     try:
         found = wotrart.find_resources(launch.find_game_dir())
     except OSError:
@@ -1786,13 +1784,6 @@ class RavDiceLog(dicelog.DiceLog):
             self.text = SequelText(self.text)
         return result
 
-    def _journal_sync(self) -> None:
-        """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers
-        (game.numbers_pointer, journal.NUMBERS): a game loaded shows its own journal, as in SL. The head is
-        written past the read-only view (the game's own numbers, saved with the game)."""
-        if self.journal is not None:
-            self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
-
     def _journal_numbers(self) -> Optional[int]:
         """Where the journal's two numbers are now (the last two of the game's 200), or None while the
         numbers have no place in memory."""
@@ -1804,6 +1795,7 @@ class RavDiceLog(dicelog.DiceLog):
         return None if at is None else struct.unpack("<I", self.guest.read(at, 4))[0]
 
     def _journal_write(self, head: int) -> bool:
+        """HEAD past the read-only view (the game's own numbers, saved with the game)."""
         at = self._journal_numbers()
         if at is None:
             return False
@@ -2341,11 +2333,11 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """Shattered Lands' (quicksave.py: F5, F9, the autosaves; "Quick save" over the leader), on DSCLOG2's
-        QUICK SAVES, the saves in the sequel's folder (wotr_folder)."""
+        QUICK SAVES."""
         if not self._quick_ranges():
+            if loading:
+                self.quicksave.loaded()
             return []
-        if not self._quick_dir:
-            self._quick_dir = wotr_folder(self.game_dir) or ""
         return super()._quick_pass(loading, now)
 
     def _write_slots(self) -> None:
@@ -2915,9 +2907,11 @@ class RavDiceLog(dicelog.DiceLog):
             self._ceramics_up = now
         if now - self._ceramics_up < dicelog.LOAD_SETTLE:
             return []
-        folder = wotr_folder(self.game_dir)
-        if not 0 <= clock < CERAMICS_DAYS * game.DAY or not folder:
+        if not 0 <= clock < CERAMICS_DAYS * game.DAY:
             self._ceramics_at = loaded
+            return []
+        folder = self._quick_dir  # (this game's own: played)
+        if not folder:
             return []
         try:
             with open(ownsaves.roster(folder), "rb") as f:  # (any case: charsave.gff too, #775)

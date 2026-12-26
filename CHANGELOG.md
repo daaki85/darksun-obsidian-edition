@@ -77,10 +77,20 @@ Six lines say it more plainly.
 
 **The House Guard holds his spear** (both games, Daaki's ask)
 
-- **Fixed**: the shaft ran behind an open hand. He stands, walks and strikes with the game's own body, his fist closed on one spear
-  that is the same from every side; from behind it stands clear of him in his outstretched hand (that view after Codex's drawing, #1768).
-  A doppelganger who wears his shape keeps hold of it from behind, too, as he changes.
+- **Fixed**: the shaft ran behind an open hand. From the front and the side it lies in front of his arm now, in the same place, and his fingers
+  close over it, standing, walking, striking and when a doppelganger drops his shape. Only colors changed (`art/grey-isles/README.md`).
+- **Fixed**: he jumped aside in a blow, up to 7 dots, as the spear made his picture wider on one side. He stands where the game's own body does
+  (`isles.BEARERS`, the flag 40h).
 - **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
+- **Dev**: `playtest/walkfilm.py` films every walk and blow of a fight's foes side by side with another build's.
+
+**The Wyrm Silk Robe is a robe, and Ular's Collar no longer rolls** (branch `claude/silk-robe-chest`). **New: City of Draj**: the robe is worn on
+the chest, by preservers, psionicists and druids, as the other two robes: AC 2 better, +1 on every save, Resist Fire, and one more change of shape a
+day for a druid. It was a cloak with Resist Fire alone. The collar gives DEX +3 while worn. It put Cat's Grace on its wearer, which rolled anew each
+time it was put on. In *Wake of the Ravager* a collar taken off and put on again gave DEX 25 to anybody: the game wrote the number of a neck
+item's power over its charges, here the 3 (`worn_keeps_charges`). **Dev**: a layout's item can have the type `robe` (`areaitems.LOADER_TYPES`), and the powers 250 to 255 add to an ability score. Both helpers
+give no wizard slot for a robe +2 with a power of its own (DSCLOG's `PROBE_SLOTS`, DSCLOG2's `VEILED_SLOT`); `robes.changes` adds the change of
+shape. The dice log names the robe a save's +1 comes from by the item's own name.
 
 **Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
 sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,
@@ -281,6 +291,20 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: a linked slot's save was copied to Named saves during another game's area test, and an area test stopped as it began could leave a mark
   that kept saves from being copied. A test's end no longer goes by a second look at the folder, and what a linked slot led to gets its save back too.
 - **Fixed**: an area test and a party transfer wait for a save the game is just writing. A save isn't put in a slot that leads to a drive that is off.
+- **Changed**: F5, F9 and the autosaves are off, and the log says so, in a game whose saves folder the Loader can't tell: one started by an
+  older Loader or by hand. The Loader went by the folder on the Options tab, and with two copies of a game, or an old and a new mod folder, F5
+  could write over all five quick saves. F1 and F2 work as always.
+- **Fixed**: one failed look at a quick save, or at the note of their order, no longer makes an old one count as the newest. The order goes along
+  when the saves get a folder of their own (RecompLauncher's), and when the Loader makes the sequel's saves wider.
+- **Fixed**: one quick save that fails after another no longer takes a good one each time, nor do saves that the game writes to another folder.
+- **Fixed**: an autosave that a window came before is made once the map is back. One due as you loaded a game is no longer made of that game.
+- **Fixed**: saves made in an area test, also one of another copy of the mod, are no longer copied to RecompLauncher's saves folder as
+  yours. The Loader says which it left out. An area test stopped just as it began is known to other copies of the mod too.
+- **Fixed**: if your saves from before an area test can't be put back, the game doesn't start until they are, and the Loader says how to
+  go on without them. Putting a save in a slot, or taking a party across, is refused while an area test has those saves.
+- **Fixed**: a save you put in `from-before` yourself stays there, and one that was cut off is named, with what to do.
+- **Fixed**: the numbers your saves know your own maps by, and the items of a party taken to the sequel, come along when the saves get a folder of
+  their own.
 - **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
   them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
   gone, the next transfer says whose they were and asks first.
@@ -306,8 +330,10 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   `dicelog` left open doesn't follow a second game that another Loader has. A game folder whose name isn't UTF-8 no longer
   ends `play` as the game starts.
 - **Fixed**: a Loader that joins a running game guards the folder that game was started from, not the one on the Options tab,
-  also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. A lock file that can't be
-  emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
+  also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. It looks for the saves
+  where that game has them, also one started from RecompLauncher, or in a DOSBox-X that a script or a link starts: before, a
+  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out. A lock
+  file that can't be emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
   second build of Build both is guarded as the first.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
@@ -448,6 +474,35 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   places in one step now, and one that came in between goes back or stays beside it under a name the message gives.
 - **Fixed**: a file of the new maps' numbers that couldn't be read for a moment was taken for an empty one, and the maps' people and items got
   new numbers that no saved game knew. The start says so instead.
+- **Fixed**: talk from one save could show, and be kept, in the Journal of an earlier one, and a new Loader folder could show Wake of the
+  Ravager's lines in a Shattered Lands save. Each Loader numbers its entries from a place of its own now, so no two ever share a number.
+- **Fixed**: a Journal deleted or replaced after its last entry was not written again. The Loader looks every few seconds, and as it closes.
+- **Fixed**: with two Loaders open on a slow drive, or on one without file locks, a change to the settings could be lost. The pockets tried
+  in two games at once are both remembered.
+- **Fixed**: when one of the game's files couldn't be read as the game started (an antivirus had it, say), the outfits, inventory pictures or
+  arrow buttons made from it were left out without a word, at later starts too. The Loader tries again for a moment, says what is missing,
+  and makes it at the next start.
+- **Fixed**: an unsaved map that can't be drawn no longer hides older ones from the area editor's offer to bring them back.
+- **Fixed**: what was said within three seconds of loading a save, or as a new game began, was missing from that game's Journal for good
+  (2.21.7 has this too). And a talk that you undid by loading at once, or while the Journal couldn't be written, could stay in it.
+- **Fixed**: Wake of the Ravager never said that the Journal can't be written. Both games say it now, and say when it is written again:
+  save your game then, as an earlier save may lack what was new.
+- **Fixed**: with a friend's map put beside your own of the same number, giving yours a free number turned its items in your saves into
+  others. The numbers go with your map's file now, and of two maps with one number yours is the one that stays in the game.
+- **Fixed**: going back to 2.21.7 and here again could give two items one number, and the map was left out from then on.
+- **Fixed**: a map whose area number was taken while you made it couldn't be saved. The area editor offers a free one, and saves a copy in a
+  folder of your own whatever its number.
+- **Fixed**: one of the mod's own pictures that couldn't be read for a moment, or one failed look at a game folder, left pictures out at later
+  starts too.
+- **Changed**: the items on the new maps have other numbers, so that items on your own maps from 2.21.7 stay what they were,
+  also on a map that has to take another area number. People and things on your own maps have a range of numbers of their own, so that
+  neither yours nor the new maps' change with a later release.
+- **Changed**: the new maps' quest flags take 47 of a save's numbers in place of 60, and none of the first 17, which 2.21.7 gave to maps of
+  your own. Those keep their flags in your saves, and new ones have room. A save made on the Grey Isles or in Draj with a test
+  version from before 26 December 2026 has other quest flags set there now.
+- **Changed**: the hour a map asks for (**Set at night**, **Set on moonless nights**) has one number for all maps, yours too.
+- **Dev**: a file of the game's is read with `files.opened`; `files.unread` hears what couldn't be, and `prepcache.built` records no copy made
+  without it. `launch.change_settings` is how a setting is changed.
 - **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.
 - **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py` and `tests/test_swap.py`.
 

@@ -391,6 +391,8 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             raise Changed(f"{path} leads to another place since")
     # (the folder a linked slot is really in has a lock of its own, which TO's stands for only where TO can be listed)
     with folderlock.asked(to, what), folderlock.asked(os.path.dirname(real), what):
+        from . import areatest
+        areatest.leave_alone(path)
         there = None
         old = visible_save(game_dir, filename, wotr, overlay, sure=True)
         if old is not None:

@@ -6,6 +6,7 @@ Run from the obsidian-edition folder with "python -m unittest tests.test_saves_k
 
 import contextlib
 import errno
+import hashlib
 import json
 import os
 import random
@@ -700,6 +701,19 @@ class Brought(Copies):
         self.assertEqual(ownsaves.bring_cloud(str(game), str(self.own(game))), ["SAVE02.SAV"])
         self.assertEqual([(self.own(game) / f"SAVE0{n}.SAV").read_bytes() for n in (1, 2)], [whole, whole])
 
+    def test_the_quick_saves_order_is_brought(self):
+        """Before the saves, so that a start stopped half way knows it too."""
+        game, saves = self.game(), {n: save(f"Quick {n}") for n in (1, 2, 3)}
+        for slot, data in saves.items():
+            self.put(game, data, 1000 * slot, quicksave.slot_file(slot))
+        order = [[slot, hashlib.sha256(saves[slot]).hexdigest()] for slot in (2, 3, 1)]
+        (game / quicksave.ORDER).write_text(json.dumps(order))
+        with mock.patch.object(ownsaves, "_bring", side_effect=Stop), self.assertRaises(Stop):
+            ownsaves.bring(str(game))
+        self.assertEqual(quicksave.read_order(str(self.own(game))), order)
+        own = ownsaves.bring(str(game))
+        self.assertEqual(quicksave.newest_slot(str(game), order=quicksave.read_order(own)), 1)
+
     def test_a_bringing_stopped_half_way(self):
         """At every step, on every kind of drive: the next start brings the save, or has it."""
         steps = ("open", "replace", "rename", "link", "unlink", "remove", "utime", "chmod", "mkdir")
@@ -827,9 +841,10 @@ class Brought(Copies):
         (game / "cloud_saves").mkdir()
         self.put(game / "cloud_saves", save("Early"))
 
-        def brought(to, *read, real=ownsaves._bring):
+        def brought(*read, real=ownsaves._bring):
+            done = real(*read)
             self.put(game / "cloud_saves", save("Late"), 5000)
-            return real(to, *read)
+            return done
         with mock.patch.object(ownsaves, "_bring", brought):
             self.assertEqual(ownsaves.bring_cloud(str(game), ownsaves.bring(str(game))), ["SAVE01.SAV"])
         slot = self.own(game) / "SAVE01.SAV"

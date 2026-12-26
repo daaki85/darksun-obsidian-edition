@@ -681,8 +681,7 @@ letters' bits](#the-four-messengers). **Shadowseeker isn't taken and given back*
 magic item keeps there the spell its box shows, so taking 1 left the sword in Cenna's hand with a 13 there; taking 14 freed it, but she kept
 Detect Invisibility for good. The script takes the blank and sets bit 11, and the dice log's `forge` pass makes the party's
 Shadowseeker +2 (42,800 ceramic) where it is, under the item gate. The transfer copies an item's plus and price
-(`ravtransfer.ITEM_RUNS`). The Dreaming Eye's lines are the Old Watcher's in `areas/sl/collapsed-tunnel.json` (nodes 23 to 28, bit 11
-of word 152). Verified: [log](../playtest/logs/2026-12-23-leftover-items.md). Tests: `test_leftovers`.
+(`ravtransfer.ITEM_RUNS`). The Dreaming Eye's lines are the Old Watcher's in `areas/sl/collapsed-tunnel.json` (nodes 23 to 28, `Saw the sledge`). Verified: [log](../playtest/logs/2026-12-23-leftover-items.md). Tests: `test_leftovers`.
 
 **The Trustee** (`pensasks.py`). The Trustee's key (his own pick, in his talk): a thief with no room for it has
 it dropped at his feet (script 146), and his rounds (script 8, from 3767; its
@@ -1549,7 +1548,8 @@ bracers branch). The Ashen Robe is +1, the Veiled Robe +2, and the plus tells
 them apart: `ROBE_PLUS` finds the one worn on the chest (`WORN_SCAN`).
 `KIT_SAVE` adds 1 to every save for +2, and for +1 to a save against a wizard's
 or priest's spell (0-137); `PROBE_SLOTS` adds a wizard slot at spell levels 1-3
-for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
+for +2 where there are any, unless the robe has a power of its own (+0Fh, the sequel's word at +10h): the Wyrm Silk
+Robe, which gives a druid a change of shape a day more instead (`robes.changes`, `Shape.left`). The Loader: `restrict.is_robe`, `robes.save`,
 `robes.slots`, `GameData.protection` (not armour). The icons are drawn
 (`icons.robe_icon`, objects 2580 and 2582); Kel's object (107) carries the
 Veiled Robe in the data (`worldgear.MAGIC`), and the pens' defiler's Ashen Robe is put

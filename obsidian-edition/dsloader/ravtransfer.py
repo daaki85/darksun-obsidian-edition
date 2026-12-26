@@ -1052,10 +1052,12 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     Loader or its game has the sequel's saves (folderlock), or where the characters that would be replaced aren't the
     ones the player was asked about (AGREED: same_named_in's); GffError where the file with earlier transfers' items
     is gone (without_items), unless the player goes on WITHOUT it."""
-    from . import folderlock, ownsaves
+    from . import areatest, folderlock, ownsaves
     saves = ownsaves.folder(folder, sure=True) or folder
     os.makedirs(saves, exist_ok=True)
     with folderlock.asked(saves, "a party's transfer"):  # (before roster_file: it may bring the roster there)
+        for path in (os.path.join(saves, ownsaves.CHARACTERS), ownsaves.roster(folder)):  # (the one to be brought there too)
+            areatest.leave_alone(path)
         lost = [] if without or not sl_dir or not dos_dir else without_items(folder, sl_dir, dos_dir)
         if lost:
             raise GffError(f"{ravitems_file(dos_dir)} isn't there, and it holds items of {', '.join(lost)}")

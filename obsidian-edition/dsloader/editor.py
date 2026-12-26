@@ -495,23 +495,30 @@ class Editor:
             except ERRORS as e:
                 messagebox.showerror("Cannot open layout", str(e))
 
-    def renumber(self):
-        """Offer free numbers to a map just opened, where another map has its own by now: neither Save nor the Loader
-        takes it so."""
-        owner, names = arearenumber.clashes(self.stock, self.layout, self.path)
+    def renumber(self, path=None):
+        """Offer free numbers to a map just opened, or to be saved at PATH, where another map has its own by now: neither
+        Save nor the Loader takes it so. Whether it has numbers of its own then."""
+        path = path or self.path
+        owner, names = arearenumber.clashes(self.stock, self.layout, path)
         used = [f"area number {self.layout['area']}, which {owner} has"] * bool(owner) + [
-            f"{len(names)} quest flags or counters"] * bool(names)
-        if not used or not messagebox.askyesno(
-                "Numbers in use", f"Other maps have taken numbers that {self.path.name} uses: {', and '.join(used)}. "
+            f"{len(names)} quest flags or counters" if len(names) > 1 else "a quest flag or counter"] * bool(names)
+        if not used:
+            return True
+        if not messagebox.askyesno(
+                "Numbers in use", f"Other maps have taken numbers that {path.name if path else 'this map'} uses: {', and '.join(used)}. "
                 "The Loader leaves the map out until it has numbers of its own.\n\nGive it free ones?" + (
-                    f" Any map of yours that leads to area {self.layout['area']} must then lead to the new number."
-                    if owner else "")):
-            return
-        layout = arearenumber.renumbered(self.stock, self.layout, self.path)
+                    f" Any map of yours that leads to area {self.layout['area']} must then lead to the new number. A game "
+                    f"saved on this map would go on in {owner}: load it as before, leave the map and save, then change the number."
+                    if owner else "") + (" Saved games forget those flags and counters: what was done with them is undone."
+                                         if names else "")):
+            return False
+        layout = arearenumber.renumbered(self.stock, self.layout, path)
         self.before()
         self.layout = layout
-        if self.commit():
-            self.status.set(f"The map is area {layout['area']}, with numbers of its own. Save it to keep them.")
+        if not self.commit():
+            return False
+        self.status.set(f"The map is area {layout['area']}, with numbers of its own. Save it to keep them.")
+        return True
 
     def check_area(self, dialog=None):
         if not self.layout:
@@ -719,7 +726,7 @@ class Editor:
 
     def compiled(self, path, borrowed, region, chunks):
         """The map's story built as the Loader will build it, so a fault shows here."""
-        taken = areastory.reservations(self.stock.game, path)
+        taken = areastory.reservations(self.stock.game, path) if areas.in_play(self.stock.game, path) else {}
         areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
         edits = areastory.compile_story(borrowed, region, chunks, taken)
         arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
@@ -744,8 +751,13 @@ class Editor:
             there = None if path == self.path else ownfiles.read(path)  # (the window that asked for the name asked about it)
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
-            areas.check_slot(self.stock, self.layout, path)
-            self.compiled(path, *made)
+            numbers = json.dumps(self.layout)
+            if areas.in_play(self.stock.game, path):  # (a copy in a folder of one's own takes no number from any map)
+                if not self.renumber(path):
+                    self.status.set("Not saved. The map needs numbers of its own, or a folder of your own (Save as).")
+                    return
+                areas.check_slot(self.stock, self.layout, path)
+            self.compiled(path, *(made if json.dumps(self.layout) == numbers else self.built()))
             if not self.write(path, there):
                 self.status.set("Not saved. Save as, in a folder of your own, keeps both.")
                 return
@@ -1014,18 +1026,27 @@ class Editor:
         """Offer what an editor that was cut off had not saved. True if it is on the screen."""
         for file, held in areaeditrecovery.left(self.stock.game, lambda text: messagebox.showwarning("Unsaved map", text)):
             layout, path = held["layout"], held["path"] and Path(held["path"])
-            if not messagebox.askyesno(
-                    "Unsaved map", f"The area editor closed with unsaved changes to {path.name if path else 'a new map'}, "
-                    f"area {layout['area']}. Bring them back?\n\nNo deletes them."):
-                areaeditrecovery.discard(file)
+            name = f"{path.name if path else 'a new map'}, area {layout['area']}"
+            try:
+                if not messagebox.askyesno("Unsaved map", f"The area editor closed with unsaved changes to {name}. "
+                                           "Bring them back?\n\nNo deletes them."):
+                    areaeditrecovery.discard(file)
+                    continue
+                if areaart.needs_other(layout) and not self.other_game():
+                    continue
+                self.start(self.stock, layout, path, compiled=False)
+            except ERRORS as e:  # (one that can't be drawn mustn't stand in the way of the others)
+                messagebox.showwarning("Unsaved map", f"The unsaved changes to {name} can't be brought back now ({e}). "
+                                       f"They are still in {file.name}.")
                 continue
-            if areaart.needs_other(layout) and not self.other_game():
-                return False
-            self.start(self.stock, layout, path, compiled=False)
             self.saved = held["saved"]
             self.recovery.adopt(file)
             self.keep()
             self.status.set("Your unsaved map is back. Save it to keep it.")
+            try:
+                self.renumber()
+            except ERRORS as e:  # (none free: Save says it again)
+                messagebox.showwarning("Unsaved map", str(e))
             return True
         return False
 

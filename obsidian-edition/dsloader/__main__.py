@@ -244,6 +244,7 @@ def _follow(args) -> None:
     """cmd_dicelog's work: the dice log printed as the game runs; DOSBox gone or unreadable
     (ProcessError), said and waited for again, as the window does, not a bare error."""
     import time
+    from . import folderlock
     from .process import ProcessError
     while True:
         try:
@@ -251,6 +252,7 @@ def _follow(args) -> None:
             return
         except ProcessError as e:
             print(f"DOSBox can't be read any more ({e}). Waiting for it...", flush=True)
+            folderlock.release(idle=True)  # (the game has ended: another Loader may start it now)
             time.sleep(2)
 
 
@@ -361,15 +363,11 @@ def _remember(args, **more) -> None:
     """Save --window-scale and --fullscreen/--windowed (and `more`) to settings.json before the
     start, for either game: launch() reads the window from there."""
     from . import launch
-    with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (another process's change kept)
-        settings = launch.load_settings(strict=True)
-        changed = dict(settings, **more)
-        if getattr(args, "window_scale", None):
-            changed["window_scale"] = args.window_scale
-        if getattr(args, "fullscreen", None) is not None:
-            changed["fullscreen"] = args.fullscreen
-        if changed != settings:
-            launch.save_settings(changed)
+    if getattr(args, "window_scale", None):
+        more["window_scale"] = args.window_scale
+    if getattr(args, "fullscreen", None) is not None:
+        more["fullscreen"] = args.fullscreen
+    launch.update_settings(more)
 
 
 def _engine_args(args) -> None:

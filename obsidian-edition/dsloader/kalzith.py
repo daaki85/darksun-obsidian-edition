@@ -29,6 +29,7 @@ import struct
 from typing import Callable, Dict, List, Optional, Tuple
 
 from . import game, gff, gpl
+from .files import opened
 from .gff import read_gff
 
 OBJECT = 1000  # (no object of the game's has it. Past the game's object table, 520 long: the
@@ -953,7 +954,7 @@ def mend(gd) -> int:
 
 def _write(source: str, dest: str, added) -> None:
     from .icons import with_chunks
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     out = with_chunks(data, added(data))
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)

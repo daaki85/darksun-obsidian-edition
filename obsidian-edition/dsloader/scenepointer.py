@@ -9,6 +9,7 @@ import struct
 from typing import List, Optional
 
 from . import art, gff
+from .files import opened, without
 
 POINTER_FILE = "POINTER.BIN"
 POINTER_ICON = 6001  # (ICON: the game's pointer, as the first screens show it)
@@ -46,14 +47,15 @@ def pointer_data(icon: bytes, palette: bytes) -> bytes:
 def write_pointer(resources: Optional[str], gpldata: Optional[str], dest: str) -> bool:
     """Write POINTER.BIN from the game's files. On failure, try to remove it and return False."""
     try:
-        with open(resources, "rb") as f:
+        with opened(resources) as f:
             icon = gff.read_gff(f.read())[("ICON", POINTER_ICON)]
-        with open(gpldata, "rb") as f:
+        with opened(gpldata) as f:
             palette = gff.read_gff(f.read())[("PAL ", PALETTE)]
         data = pointer_data(icon, palette)
         with open(dest, "wb") as f:
             f.write(data)
-    except (TypeError, OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (TypeError, OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         try:
             os.remove(dest)
         except OSError:

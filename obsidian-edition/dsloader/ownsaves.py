@@ -32,7 +32,10 @@ _SEEN: Dict[str, Tuple[Tuple[int, int], float]] = {}  # {save: (its bytes' hash 
 LEFT_EMPTY = 5.0  # seconds an empty file must stay so to be nobody's (a game empties a save first)
 _EMPTY: Dict[str, Tuple[int, float]] = {}  # {empty file: (its date, when it was first seen so)}
 CHARACTERS = "CHARSAVE.GFF"  # (the roster, saved beside the saves)
-NOT_BROUGHT: List[str] = []  # (the saves the last bring and bring_cloud left for the next start: still being changed)
+NOT_BROUGHT: Dict[Tuple[str, str], List[str]] = {}  # {what to say of them, before and after: the saves bring left out}
+CHANGING = "Another program was changing these saves, so they aren't in the game's list yet", "The next start tries again."
+CUT_OFF = ("These saves were cut off as they were written, so they aren't in the game's list",
+           "Save them again in the game that made them, or delete them.")
 
 
 def is_save(name: str) -> bool:
@@ -42,10 +45,15 @@ def is_save(name: str) -> bool:
 
 def folder(game_dir: Optional[str], sure: bool = False) -> Optional[str]:
     """The folder of the saves of the game in GAME_DIR, or None when they are in the game's folder. SURE: an OSError
-    where it can't be told which game that is, rather than the other game's folder."""
-    from . import ravager
-    base = os.environ.get(SAVES_ENV)
-    if not base or not game_dir:
+    where it can't be told which game that is, rather than the other game's folder. While a game runs there, by what
+    that one was started with (folderlock.saves_base)."""
+    from . import folderlock, ravager
+    if not game_dir:
+        return None
+    base = folderlock.saves_base(game_dir)
+    if base is None:
+        base = os.environ.get(SAVES_ENV)
+    if not base:
         return None
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir, sure)])
 
@@ -160,14 +168,41 @@ def _lacking(paths: Iterable[str], saves: str) -> Dict[str, Optional[str]]:
     return {path: old for path, old in there.items() if old is None or _left_empty(old)}
 
 
-def _bring(to: str, data: bytes, when: int, there: Optional[str]) -> bool:
-    """DATA written as the save TO, or in place of THERE, a file left empty, unless there is one by now (a game was
-    started meanwhile), however it is spelt: then that one stays."""
+def _left_out(why: Tuple[str, str], path: str) -> None:
+    NOT_BROUGHT.setdefault(why, []).append(path)
+
+
+def _the_players(paths: Iterable[str]) -> List[str]:
+    """Those of PATHS that are the player's own. An area test's, of any copy of the mod, are left out and told
+    (NOT_BROUGHT): brought, they would stay as the player's for good."""
+    from . import areatest
+    out = []
+    for path in paths:
+        try:
+            areatest.players(path)
+            out.append(path)
+        except areatest.Waiting as e:
+            why = f"{e}. " if str(e) else "Your saves from before an area test aren't back yet. "
+            _left_out((why + "So the game's list lacks these for now", ""), path)
+    return out
+
+
+def _bring(path: str, to: str, data: bytes, when: int, there: Optional[str]) -> bool:
+    """DATA, the save at PATH, written as the save TO, or in place of THERE, a file left empty, unless there is one by now
+    (a game was started meanwhile), however it is spelt: then that one stays."""
     from .gff import Changed, write_save
 
     def still():
         if there and not _left_empty(there):
             raise Changed(f"{there} is being changed by another program")
+        if not _the_players([path]):  # (a test began since)
+            raise Changed(path)
+        if read(path) != data:  # (or began and ended: a save of it may be what was read)
+            _left_out(CHANGING, path)
+            raise Changed(path)
+    if not _whole(data):
+        _left_out(CUT_OFF, path)
+        return False
     try:
         write_save(there or to, data, b"" if there else None, still, when)
     except (Changed, FileExistsError):
@@ -222,37 +257,38 @@ def roster(game_dir: str) -> str:
     return own and find_file(own, CHARACTERS) or find_file(game_dir, CHARACTERS) or os.path.join(game_dir, CHARACTERS)
 
 
-def _settled_now(paths: Iterable[str]) -> Dict[str, Tuple[bytes, int]]:
-    """settled for PATHS, those left out noted for the player (NOT_BROUGHT)."""
-    out = settled(paths)
-    NOT_BROUGHT.extend(path for path in paths if path not in out)
-    return out
+def _to_bring(paths: Iterable[str], saves: str) -> Tuple[Dict[str, Tuple[bytes, int]], Dict[str, Optional[str]]]:
+    """(settled for those of PATHS that SAVES lacks and that are the player's, _lacking's of them). What is left out is
+    noted for the player (NOT_BROUGHT)."""
+    lacking = _lacking(paths, saves)
+    wanted = _the_players(lacking)
+    out = settled(wanted)
+    for path in wanted:
+        if path not in out:
+            _left_out(CHANGING, path)
+    return out, lacking
 
 
 def not_brought() -> Optional[str]:
-    """A line for the player on the saves a start couldn't copy yet, or None."""
-    if not NOT_BROUGHT:
-        return None
-    return (f"Another program was changing these saves, so they aren't in the game's list yet: {', '.join(NOT_BROUGHT)}. "
-            "The next start copies them.")
+    """What to tell the player of the saves that a start couldn't copy, or None."""
+    return " ".join(f"{before}: {', '.join(paths)}. {after}".rstrip() for (before, after), paths in NOT_BROUGHT.items()) or None
 
 
 def bring(game_dir: str) -> str:
     """Where the saves of the game in GAME_DIR are, with the game folder's saves and rosters copied there
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
     starts, and must not change the game folder's. GAME_DIR itself without such a folder."""
-    from . import ravager
-    del NOT_BROUGHT[:]
+    from . import quicksave, ravager
+    NOT_BROUGHT.clear()
     own = folder(game_dir, sure=True)
     if own is None:
         return game_dir
     os.makedirs(own, exist_ok=True)
     # (both games name their saves and rosters alike)
-    lacking = _lacking([path for path in ravager.sheet_files(game_dir) if not gone(path, own)], own)
-    for path, (data, when) in _settled_now(lacking).items():  # (another Loader's game may be saving there)
-        if _whole(data):  # (else a later start's)
-            # (its date too: the oldest quick save is written over)
-            _bring(os.path.join(own, os.path.basename(path).upper()), data, when, lacking[path])
+    found, lacking = _to_bring([path for path in ravager.sheet_files(game_dir) if not gone(path, own)], own)
+    quicksave.brought(game_dir, own, {os.path.basename(path).upper(): data for path, (data, _) in found.items()})
+    for path, (data, when) in found.items():
+        _bring(path, os.path.join(own, os.path.basename(path).upper()), data, when, lacking[path])
     return own
 
 
@@ -291,10 +327,10 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
         name, found = os.path.basename(path).upper(), os.stat(path)
         if SAVE_NAME.fullmatch(name) and name not in own and note.get(name) != [found.st_size, found.st_mtime_ns // 10 ** 9]:
             wanted.append(path)
-    lacking = _lacking(wanted, saves)
-    for path, (data, when) in _settled_now(lacking).items():
+    found, lacking = _to_bring(wanted, saves)
+    for path, (data, when) in found.items():
         name = os.path.basename(path).upper()
-        if not _whole(data) or not _bring(os.path.join(saves, name), data, when, lacking[path]):
+        if not _bring(path, os.path.join(saves, name), data, when, lacking[path]):
             continue
         copied.append(name)
         note[name] = [len(data), when // 10 ** 9]  # (of what was copied: GOG's game may have saved since)

@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from gamefolder import stand_in  # noqa: E402
-from dsloader import areaitems, areas, dataitems, game, gff, names, ravager, ravitems, ravtransfer as rt  # noqa: E402
+from dsloader import areaitems, areanumbers, areas, dataitems, game, gff, names, ravager, ravitems, ravtransfer as rt  # noqa: E402
 
 WOTR, SL = os.environ.get("DSUN_WOTR"), os.environ.get("DSUN_SL")
 SAVES = os.path.join(os.path.dirname(__file__), "..", "..", "playtest", "saves")
@@ -175,7 +175,6 @@ class GameTests(unittest.TestCase):
         self.sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
         self.sequel = rt.load_sequel(WOTR)
         self.table = ravager.mod_types_table(ravager.materialled_table(self.sequel.objects[ravager.TYPES_CHUNK]))
-        from dsloader import areanumbers
         maps = areanumbers.read(areanumbers.shipped_file("sl"))  # (the shipped maps' item slots)
         self.reserved = {}
         for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
@@ -285,7 +284,8 @@ class GameTests(unittest.TestCase):
         wake = stand_in(WOTR, os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "wake"))
         with tempfile.TemporaryDirectory() as dos:
             made = rt.made_objects(SL, dos)
-            wanted = [4630, 4631, 4632, 4633]
+            ours = areanumbers.read(areanumbers.shipped_file("sl"))["48"][areanumbers.ITEM]
+            wanted = [areaitems.OBJECT_FIRST + ours[key] for key in ("moonlight", "moonscale-chest", "moonscale-arms", "moonscale-legs")]
             save = gff.read_gff(open(os.path.join(SAVES, "trap-user", "SAVE01.SAV"), "rb").read())
             _, moved = rt.roster(save, self.sequel)
             swap = dict(zip([old for m in moved for old, _ in m.items], wanted))

@@ -93,6 +93,7 @@ pgrep -x Xvfb >/dev/null || { setsid nohup Xvfb :55 -screen 0 1024x768x24 >/dev/
 if [ -n "$PT_AUDIO" ]; then export SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PT_AUDIO"; else export SDL_AUDIODRIVER=${RAV_SOUND:+dummy}; fi
 setsid nohup dosbox -conf "$C" > "$WORK/rav-dosbox.log" 2>&1 &
 echo $! > "$WORK/rav.pid"; sleep 6
+python3 "$(dirname "$0")/notegame.py" "$WORK/rav.pid" "$F"
 W=$(timeout 5 xdotool search --pid "$(cat "$WORK/rav.pid")" | tail -1)
 [ -z "$W" ] && { echo "no DOSBox window"; exit 1; }
 for t in 1 2; do xdotool keydown --window "$W" Shift_L; sleep 1; xdotool keyup --window "$W" Shift_L; sleep 3; done
