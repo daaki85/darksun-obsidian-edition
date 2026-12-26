@@ -3919,15 +3919,15 @@
           "if": "Fight won",
           "answers": [
             {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
-            {"text": "  He gave up. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  He's only a clerk. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
             {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
             {"text": "  What happened to your spell?", "next": "gt-not-here"},
-            {"text": "We'll talk to Ohtli first. Goodbye."}
+            {"text": "We need a moment. Goodbye."}
           ]
         },
         {
           "id": "gt-field",
-          "text": "Keep your voices down. This is Ohtli. He's going to cast a spell for us.",
+          "text": "Keep your voices down. Ohtli's going to cast a spell for us.",
           "answers": [
             {"text": "  Who knows that we're out here?", "next": "gt-knows"},
             {"text": "  What do you want us to do?", "next": "gt-do"},
@@ -3949,7 +3949,7 @@
         },
         {
           "id": "gt-do",
-          "text": "Watch the rows while he casts. If a templar comes, don't let him get home.",
+          "text": "Watch the rows while Ohtli casts. If a templar comes, don't let him get home.",
           "answers": [
             {"text": "  Who knows that we're out here?", "next": "gt-knows"},
             {"text": "  What do you want us to do?", "next": "gt-do"},
@@ -3989,7 +3989,7 @@
             },
             {"say": "On your knees, all of you! You know what I can do!"},
             {
-              "message": "The priests stare at Chimali's raised hands. One of them starts to kneel. Nothing happens."
+              "message": "The priests stare at Chimali's raised hands. One of them starts to kneel. But no fire comes."
             },
             {"message": "Cocoton throws Chimali over his shoulder and runs into the hemp!"},
             {"leave": "Test cell"},
@@ -4009,21 +4009,21 @@
           "text": "I'm not talking about that in a field.",
           "answers": [
             {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
-            {"text": "  He gave up. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  He's only a clerk. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
             {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
             {"text": "  What happened to your spell?", "next": "gt-not-here"},
-            {"text": "We'll talk to Ohtli first. Goodbye."}
+            {"text": "We need a moment. Goodbye."}
           ]
         },
         {
           "id": "gt-ask-him",
-          "text": "He gave up because he was losing. Ask him who sent him, and then tell me he's sorry.",
+          "text": "The priest knew him. Ask Ohtli who sent him, and then we'll talk.",
           "answers": [
             {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
-            {"text": "  He gave up. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  He's only a clerk. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
             {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
             {"text": "  What happened to your spell?", "next": "gt-not-here"},
-            {"text": "We'll talk to Ohtli first. Goodbye."}
+            {"text": "We need a moment. Goodbye."}
           ]
         },
         {
@@ -4032,12 +4032,13 @@
           "answers": [
             {"text": "  You would. You're the best wizard in Draj.", "next": "gt-best"},
             {"text": "  Nobody. Let him count your food.", "next": "gt-count"},
-            {"text": "  Then follow your rule. Kill him.", "next": "gt-rule"}
+            {"text": "  Then follow your rule. Kill him.", "next": "gt-rule"},
+            {"text": "We need a moment. Goodbye."}
           ]
         },
         {
           "id": "gt-best",
-          "text": "Yes.... Yes, of course I am. Get up, Ohtli. You're coming with us.",
+          "text": "Yes.... Yes, of course I am. Let go of him, Cocoton. He's coming with us.",
           "actions": [
             {"set": "Ohtli spared"},
             {"say": "Come and see me once you've washed the blood off."},
@@ -4048,7 +4049,7 @@
         },
         {
           "id": "gt-count",
-          "text": "We do run out of everything. Get up, Ohtli. You can start with the beans.",
+          "text": "We do run out of everything. Let go of him, Cocoton. He can start with the beans.",
           "actions": [
             {"set": "Ohtli spared"},
             {"say": "Come and see me once you've washed the blood off."},
@@ -4061,13 +4062,13 @@
           "id": "gt-rule",
           "text": "Cocoton. Please be quick.",
           "actions": [
-            {
-              "message": "Cocoton puts a hand on Ohtli's neck, and it's over. They leave the body by the road, for other defilers to see."
-            },
+            {"message": "Cocoton puts a hand on Ohtli's neck, and it's over."},
             {"say": "Come and see me once you've washed the blood off."},
             {"set": "Test over"},
             {"leave": "Test cell"},
-            {"message": "They walk away between the rows, and the hemp closes behind them."}
+            {
+              "message": "Cocoton carries the body to the road, for other defilers to see. Chimali walks behind him."
+            }
           ]
         }
       ],
@@ -4077,7 +4078,7 @@
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
           {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
           }
         ]
       },
@@ -4086,9 +4087,7 @@
         "actions": [
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
-          {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
-          }
+          {"message": "Cocoton picks Chimali up, and you hear her groan. Then they're gone between the rows."}
         ]
       },
       "caught": {
@@ -4098,7 +4097,7 @@
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
           {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
           }
         ]
       },
@@ -4174,14 +4173,14 @@
         },
         {
           "id": "gt-co-run",
-          "text": "Pick her up and run.",
+          "text": "Pick Chimali up and run.",
           "answers": [
             {"text": "  Are you worried about Ohtli?", "next": "gt-co-boy"},
             {"text": "  What will you do if there's trouble?", "next": "gt-co-run"},
             {"text": "Goodbye."}
           ]
         },
-        {"id": "gt-co-spell", "text": "Ask me when there's a door I can close."}
+        {"id": "gt-co-spell", "text": "Ask Chimali, when we're the only ones around."}
       ],
       "attacked": {
         "unless": "Alliance gone",
@@ -4189,7 +4188,7 @@
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
           {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
           }
         ]
       },
@@ -4198,9 +4197,7 @@
         "actions": [
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
-          {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
-          }
+          {"message": "Chimali runs into the hemp, and she's gone before you can turn around."}
         ]
       },
       "caught": {
@@ -4210,7 +4207,7 @@
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
           {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
           }
         ]
       }
@@ -4309,7 +4306,7 @@
         },
         {
           "id": "gt-oh-clerk",
-          "text": "I counted grain for the templars. I was good at it, too! Sacks don't stare at you while you work.",
+          "text": "I counted grain in a storehouse. I was good at it, too! Sacks don't stare at you while you work.",
           "answers": [
             {"text": "  What spell will you cast?", "next": "gt-oh-light"},
             {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
@@ -4341,7 +4338,7 @@
         },
         {
           "id": "gt-oh-run",
-          "text": "There were two of us he could have picked. The other clerk ran. They made me watch him die.",
+          "text": "There were two of us clerks. The other one ran, and they made me watch him die.",
           "answers": [
             {"text": "  Who sent you?", "next": "gt-oh-sent"},
             {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
@@ -4384,7 +4381,7 @@
         },
         {
           "id": "gt-oh-cough",
-          "text": "They walked behind me. I was supposed to cough if I got lost.",
+          "text": "They followed me here. I coughed now and then, so they wouldn't lose me.",
           "answers": [
             {"text": "  Who sent you?", "next": "gt-oh-sent"},
             {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
@@ -4405,7 +4402,7 @@
         },
         {
           "id": "gt-oh-book",
-          "text": "I thought that happened to everybody! The page about it must have been one of the burned ones.",
+          "text": "I thought that happened to everybody! Half the pages in my book were burned. It must have been on one of those.",
           "answers": [
             {"text": "  Who sent you?", "next": "gt-oh-sent"},
             {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
@@ -4431,7 +4428,7 @@
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
           {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
           }
         ]
       },
@@ -4440,9 +4437,7 @@
         "actions": [
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
-          {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
-          }
+          {"message": "Ohtli falls down dead! Cocoton picks Chimali up, and they're gone between the rows."}
         ]
       },
       "caught": {
@@ -4452,7 +4447,7 @@
           {"leave": "Test cell"},
           {"set": "Alliance gone"},
           {
-            "message": "Cocoton picks Chimali up, and they're gone between the rows before you can turn around."
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
           }
         ]
       }
@@ -4713,7 +4708,11 @@
     "Wizard here": {"number": 226, "bit": 15},
     "First scroll": {"number": 227, "bit": 0},
     "Two scrolls": {"number": 227, "bit": 1},
-    "Ohtli beaten": {"number": 227, "bit": 2}
+    "Ohtli beaten": {"number": 227, "bit": 2},
+    "Enlarge given": {"number": 227, "bit": 3},
+    "Gaze given": {"number": 227, "bit": 4},
+    "Blur given": {"number": 227, "bit": 5},
+    "Old given": {"number": 227, "bit": 6}
   },
   "shared": {"Alliance gone": "draj-market.json", "Nauhyotl shamed": "draj-pyramid.json"},
   "external": ["Test asked", "Ohtli spared", "Traitor named"]

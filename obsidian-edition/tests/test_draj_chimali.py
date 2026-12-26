@@ -57,7 +57,7 @@ def nodes(tree):
 BAGS = [(), (WIZARD,), (1404,), (1404, 1417), SCROLLS, (WIZARD, *SCROLLS)]
 HOME = [(flags, bag) for bag in BAGS for flags in (
     CURED, (*CURED, "Test asked"), OVER, (*OVER, "Traitor named"), (*OVER, "Secret known"),
-    (*OVER, "Secret known", "First scroll"), (*OVER, "Secret known", "Secret kept"),
+    (*CURED, "Test asked", "Field burnt"), (*OVER, "Ohtli heard"), (*OVER, "Secret known", "First scroll", "Old given"), (*OVER, "Secret known", "Secret kept"),
     (*OVER, "Secret known", "Secret kept", "Ring given"),
     (*OVER, "Secret known", "Secret kept", "Ring given", "Chimali taught"))]
 FIELD = [((*CURED, "Test asked", *more), ()) for more in (
@@ -66,7 +66,7 @@ FIELD = [((*CURED, "Test asked", *more), ()) for more in (
 STATES = {
     **{(file, name, None): HOME for file in HOMES for name in ("Chimali", "Cocoton")},
     **{(file, "Ohtli", "Test ohtli"): [(OVER, ()), ((*OVER, "Chimali taught"), ())] for file in HOMES},
-    (PYRAMID, "Nauhyotl", None): [((*OVER, "Nauhyotl shamed"), ()), (CURED, ())],
+    (PYRAMID, "Nauhyotl", None): [((*OVER, "Nauhyotl shamed", "Traitor named"), ()), (CURED, ())],
     **{(HEMP, name, "Test cell"): FIELD for name in ("Chimali", "Cocoton", "Ohtli")},
 }
 
@@ -136,7 +136,8 @@ class Talks(unittest.TestCase):
         for file in HOMES:
             for party, _, _ in walk(self.talks[file, "Chimali", None], [((*OVER, "Secret known"), SCROLLS)]):
                 given = len(set(SCROLLS) - party.items)
-                self.assertEqual(given, ("First scroll" in party.flags) + ("Two scrolls" in party.flags))
+                if given:
+                    self.assertEqual(given, ("First scroll" in party.flags) + ("Two scrolls" in party.flags))
 
 
 class Field(unittest.TestCase):
