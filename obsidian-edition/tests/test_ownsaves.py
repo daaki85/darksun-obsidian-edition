@@ -245,7 +245,7 @@ class OwnSaves(unittest.TestCase):
         (self.own() / "SAVE01.SAV").write_bytes(b"the test's")
         (self.own() / "SAVE02.SAV").write_bytes(b"the test's")
         self.assertIsNone(test.restore_saves())
-        self.assertEqual({p.name: p.read_bytes() for p in self.own().iterdir()}, {"SAVE01.SAV": save("Mine")})
+        self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([self.own()])}, {"SAVE01.SAV": save("Mine")})
 
 
 if __name__ == "__main__":
