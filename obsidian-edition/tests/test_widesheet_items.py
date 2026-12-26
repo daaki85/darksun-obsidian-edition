@@ -201,7 +201,7 @@ if __name__ == "__main__":
 class PackAndWorn(unittest.TestCase):
     def test_keys(self):
         """The things that are neither weapon nor armour, by type (SL's scrolls and wands), slot and name."""
-        for item_type, name, slot, key in ((96, "Wall of Fog", 0, "scroll"), (99, "Ego Whip", 0, "psionic"),
+        for item_type, name, slot, key in ((96, "Wall of Fog", 0, "spell scroll"), (99, "Ego Whip", 0, "psionic"),
                                            (70, "Metal Detection", 0, "wand"), (60, "Llod's Rod", 0, "rod"),
                                            (60, "Metal Rod", 0, "metal rod"), (60, "Messenger's Scroll", 0, "rolled scroll"),
                                            (96, "Messenger's Scroll", 0, "rolled scroll"), (96, "Unsent Letter", 0, "rolled scroll"),

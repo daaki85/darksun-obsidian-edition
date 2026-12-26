@@ -719,7 +719,7 @@ thought against all psionic attacks") "turns a creature's gaze back on itself":
 Gaze Reflection.
 
 In [the wide item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) of Dark Sun Recompiled, an item with a name of its own says in a line or
-two what it is and where it comes from, in both games. Emberlash and Ironwhirl show the cahulaks' rule alone,
+two what it is and where it comes from, in both games, under a list of what it does (saving throws, ability scores, spells). Emberlash and Ironwhirl show the cahulaks' rule alone,
 which fills the box.
 
 ### Pehtucl's chest

@@ -25,6 +25,7 @@ Recompiled at 1920x1080.
 | The collar taken off and put on, three times | 25 each time: a fault. The game (7B99Ah) wrote the collar's power number, 141h, over its charges, the 3 |
 | The same with a patch that kept the charges (since taken out) | 21 without it and 24 with it, but the box showed it worth 4,815,000: the game took it for 321 collars |
 | The same with neck items that don't stack (`ravager.single`), the patch out and the program built again | 21 without it and 24 with it, three times; worth 15,000 before and after, its icon right |
+| A collar worn before that change, as a saved game keeps it: its charges written over with 321 in memory, put on, then the dice log started (#1802) | DEX 25. The log gave it back its 3 at once (`ravgear.lost_charges`). The score on the sheet stayed 25 until the collar came off: 21, then 24 with it on |
 
 **Learned.**
 - After a worn item's mend, open its box too: the price showed what the character's scores didn't.
