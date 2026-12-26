@@ -53,7 +53,7 @@ class Text(unittest.TestCase):
                          [[{"xp": 5}, *offer["actions"]], [{"xp": 5}, *offer["else"]]])
 
     def test_what_could_not_be_shown_again_is_refused(self):
-        for bad, message in (("when\nmessage Hello\nend", "a test or a question"), ("when\nelse\nmessage Hello\nend", "a test or a question"),
+        for bad, message in (("when\nmessage Hello\nend", "test, or a question"), ("when\nelse\nmessage Hello\nend", "test, or a question"),
                              ("when ask Ready?\nif Seen\nend", "not both"), ("if", "after if"), ("unless flag", "after unless"),
                              ("when\nif\nend", "after if"), ("spawn Guards at 4", "X Y, X Y"), ("spawn Guards at 4 5, 6", "X Y, X Y"),
                              ("spawn Guards at 4 5 6", "X Y, X Y"), ("spawn Guards", "X Y, X Y"), ("spawn 4 5", "X Y, X Y"),

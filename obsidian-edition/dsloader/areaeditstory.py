@@ -167,7 +167,7 @@ def parse(text, talk):
                 raise ValueError("End closes a when or offer block.")
             branch = blocks.pop()[0]
             if "give" not in branch and ("ask" in branch) == ("if" in branch or "unless" in branch):
-                raise ValueError("Give each when block a test or a question to ask, and not both.")
+                raise ValueError("Give each when block an if or unless test, or a question to ask, and not both.")
             if not branch["actions"]:
                 del branch["actions"]
         elif blocks and key in ("if", "unless"):
