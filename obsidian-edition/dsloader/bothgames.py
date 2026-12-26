@@ -6,6 +6,7 @@ spells and weapons take theirs from the sequel. Any copy of the other game will 
 disc): only its files are read. A game missing is asked for before the start, and nothing is started without it."""
 from __future__ import annotations
 
+import itertools
 import os
 from typing import Dict, Optional
 
@@ -15,7 +16,9 @@ from .files import find_file
 SL, WOTR = "sl", "wotr"
 NAMES = {SL: "Shattered Lands", WOTR: "Wake of the Ravager"}
 SETTINGS = {SL: "game_dir", WOTR: wotrart.SETTING}  # (the Loader's settings: where each one's folder is remembered)
-FILES = {SL: "DSUN.EXE and SEGOBJEX.GFF", WOTR: "DSUN.EXE and OBJEX.GFF"}  # (what tells the folder, for a wrong one)
+# What a copy whole enough to take pictures from has: its program, its resources and its objects' pictures (whose file
+# has another name in each game). A program left behind when the rest was moved isn't the game (darksun-recompiled #387).
+FILES = {SL: ("DSUN.EXE", "RESOURCE.GFF", "SEGOBJEX.GFF"), WOTR: ("DSUN.EXE", "RESOURCE.GFF", "OBJEX.GFF")}
 OTHER_ENV = "DS_OTHER_GAME"  # (the other game's folder, told by Dark Sun Recompiled to the Loader and back)
 TITLE = "Obsidian Edition needs both games"
 TEXT = ("Obsidian Edition needs both Dark Sun games: Shattered Lands and Wake of the Ravager. "
@@ -30,47 +33,41 @@ def folder_in(game: str, folder: Optional[str]) -> Optional[str]:
     """Where GAME's files are in FOLDER, one a player chose: FOLDER itself or a folder in it. None with none."""
     if not folder:
         return None
-    if game == WOTR:
-        found = wotrart.resources_in(folder)
-        return os.path.dirname(found) if found else None
     try:
         inner = [os.path.join(folder, name) for name in sorted(os.listdir(folder))]
     except OSError:
         return None
-    return next((place for place in [folder] + inner if _is_sl(place)), None)
+    return next((place for place in [folder] + inner if whole(game, place)), None)
 
 
-def _is_sl(folder: str) -> bool:
-    """FOLDER holds Shattered Lands, any copy of it: SEGOBJEX.GFF, its objects' pictures, is OBJEX.GFF in the sequel."""
-    return bool(find_file(folder, "DSUN.EXE") and find_file(folder, "SEGOBJEX.GFF"))
+def whole(game: str, folder: str) -> bool:
+    """FOLDER holds GAME, any copy of it, with every file of FILES."""
+    found = [find_file(folder, name) for name in FILES[game]]
+    return all(found) and (game == SL or wotrart.is_wotr_resources(found[1]))
 
 
 def find(game: str, beside: Optional[str] = None) -> Optional[str]:
     """GAME's folder as the Loader finds it by itself: the one remembered, one next to the other game's (BESIDE),
     or GOG's and Steam's usual places. None when it isn't found."""
     if game == WOTR:
-        found = wotrart.find_resources(beside)
-        return os.path.dirname(found) if found else None
-    known = launch.sl_files_dir()
-    if known and _is_sl(known):
-        return known
-    return next((folder for folder in wotrart.folders_beside(beside) if _is_sl(folder)), None)
+        return next(filter(None, (folder_in(game, place) for place in wotrart.places(beside))), None)
+    remembered = launch.load_settings().get(SETTINGS[SL])
+    places = itertools.chain([remembered] if remembered else [], wotrart.folders_beside(beside), launch.candidate_dirs())
+    return next((os.path.abspath(place) for place in places if whole(game, place)), None)
 
 
 def missing(game_dir: str) -> Optional[str]:
     """The other game than the one in GAME_DIR (SL or WOTR) when it isn't found, else None. One found is
     remembered where the rest of the Loader looks for it."""
     game = SL if ravager.is_wotr_dir(game_dir) else WOTR
-    folder = find(game, game_dir)
-    if folder is None:  # (installed since the last look, perhaps: the answers kept for the run are dropped)
-        launch.forget_searches()
-        wotrart.forget_searches()
-        folder = find(game, game_dir)
-    given = None if folder else folder_in(game, os.environ.get(OTHER_ENV))
-    if folder is None and given is None:
+    folder = find(game, game_dir) or folder_in(game, os.environ.get(OTHER_ENV))
+    if folder is None:
         return game
-    if given or game == SL:  # (the sequel, found by itself, is looked for the same way everywhere)
-        _remember(game, given or folder)
+    if game == WOTR:
+        wotrart.forget_searches()  # (it may have been installed since the rest of the Loader looked)
+        if os.path.dirname(wotrart.find_resources(game_dir) or "") == folder:
+            return None  # (found by itself: nothing to remember)
+    _remember(game, folder)
     return None
 
 
@@ -130,4 +127,5 @@ def wrong_folder(game: str, folder: str) -> str:
     other = WOTR if game == SL else SL
     if folder_in(other, folder):
         return f"{folder} holds {NAMES[other]}. Choose the folder of {NAMES[game]}."
-    return f"{NAMES[game]} isn't in {folder}. Choose the folder that holds its {FILES[game]}."
+    *names, last = FILES[game]
+    return f"{NAMES[game]} isn't in {folder}. Choose the folder that holds its {', '.join(names)} and {last}."
