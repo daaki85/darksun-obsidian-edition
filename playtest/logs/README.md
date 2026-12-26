@@ -845,6 +845,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-leave-in-stride.md) | The game stood still at PLEASE WAIT as the party left an area with somebody in mid-stride: the cause, the mend |
 | [2026-12-26](2026-12-26-quick-saves-in-order.md) | Quick saves in both games: the order kept, a wrong clock, a slot that cannot be written, F2, F1 and loads right behind F5 |
 | [2026-12-26](2026-12-26-quick-saves-two-mod-folders.md) | Quick saves with two mod folders on one game, and off where nobody names the game's folder |
+| [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
 
 ## files/
 
