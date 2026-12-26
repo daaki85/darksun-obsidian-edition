@@ -39,10 +39,10 @@ and without.
 program's window says the other game isn't found yet, click it and choose that game's folder. The games **Without the
 mod** need only themselves.
 
-**With two copies of the mod**, Dark Sun Recompiled plays its own, unless yours is newer, or is the same version and you
-have played it. Yours is the one you unzipped it into, or one beside it under the name its zip gave it. An older one,
-whatever its name, doesn't start by itself: the program asks about it, and **New version** first copies your options,
-**Named saves**, **Journal** and own maps from it ([where it looks](README.md#updating), step 2).
+**With two copies of the mod**, Dark Sun Recompiled starts the one you played last, and asks before another takes its
+place. At the first start it asks about an older one, whatever its name: **New version** first copies your options, **Named
+saves**, **Journal** and own maps from it ([where it looks](README.md#updating), step 2). [Its own
+guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
 **With the mod's own download.** To play on it from this folder, with the options, named saves and Journal you have here,
 unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
@@ -84,9 +84,9 @@ not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOS
 
 From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
 that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
-mod starts, a save that only the game folder has is copied there. The game folder itself is not changed. The mod then
-runs from a copy in `obsidian-edition` in the data folder, with your options, **Named saves** and **Journal**, and an
-update keeps them.
+mod starts, a save that only the game folder has, or its `cloud_saves`, is copied there ([which one, if both have
+it](README.md#where-your-saves-are)). The game folder itself is not changed. The mod then runs from a copy in `obsidian-edition` in
+the data folder, with your options, **Named saves** and **Journal**, and an update keeps them.
 
 **What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
 window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own

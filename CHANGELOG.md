@@ -361,6 +361,15 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
   could write over all five quick saves. F1 and F2 work as always.
 - **Fixed**: one failed look at a quick save, or at the note of their order, no longer makes an old one count as the newest. The order goes along
   when the saves get a folder of their own (RecompLauncher's), and when the Loader makes the sequel's saves wider.
+- **Fixed**: a damaged note of the quick saves' order no longer lets F5 write over the save just made (#1808). The Loader goes on with the
+  order it knows. If it knows none, F5 fills free slots only and says what to do.
+- **Fixed**: Put a save in a slot waits until the file you pick is finished, or says that it is still being written (#1807). One in a synced
+  folder could go in as part of one save and part of another.
+- **Fixed**: putting a save in a slot that is a link to a file in Earlier saves keeps a copy of what was there first (#1805).
+- **Fixed**: F5 or F9 pressed while the game was writing a save, or in the first three seconds after a load, did nothing and said nothing. In
+  Wake of the Ravager such an F5 switched the sound effects off. Both keys wait now and are done after it. With the Loader closed while you
+  play on, they are the game's own again in Shattered Lands too.
+- **Fixed**: a quick save whose file is away for a moment, as a synced folder writes it anew, no longer counts as the newest one.
 - **Fixed**: one quick save that fails after another no longer takes a good one each time, nor do saves that the game writes to another folder.
 - **Fixed**: an autosave that a window came before is made once the map is back. One due as you loaded a game is no longer made of that game.
 - **Fixed**: saves made in an area test, also one of another copy of the mod, are no longer copied to RecompLauncher's saves folder as
@@ -370,6 +379,14 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
 - **Fixed**: a save you put in `from-before` yourself stays there, and one that was cut off is named, with what to do.
 - **Fixed**: the numbers your saves know your own maps by, and the items of a party taken to the sequel, come along when the saves get a folder of
   their own.
+- **Fixed**: with two folders of the mod on one Wake of the Ravager, a party taken across in one had money bags for its items in the other. Each
+  now has the items of both. If a character or save has items whose file is missing, the Loader names it as the game starts.
+- **Fixed**: with RecompLauncher, taking a party across put a file in the sequel's own folder, and failed if that folder is read-only.
+- **Fixed**: RecompLauncher's first start of GOG's Shattered Lands copied an old save from the game folder and left out the newer one in
+  `cloud_saves`. It copies the newer now, and names the other.
+- **Fixed**: a save copied to RecompLauncher's folder could have another person in the place of one on your own maps, if another folder of
+  the mod had numbered them in another way. The Loader names such saves.
+- **Fixed**: putting a save in a slot in RecompLauncher's folder no longer keeps another copy's area test save as yours.
 - **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
   them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
   gone, the next transfer says whose they were and asks first.
@@ -397,9 +414,13 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
 - **Fixed**: a Loader that joins a running game guards the folder that game was started from, not the one on the Options tab,
   also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. It looks for the saves
   where that game has them, also one started from RecompLauncher, or in a DOSBox-X that a script or a link starts: before, a
-  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out. A lock
+  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out, nor its own
+  folder's. A lock
   file that can't be emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
   second build of Build both is guarded as the first.
+- **Fixed**: F5 no longer writes over the newest quick save when a syncing program brings the game's `cloud_saves` folder back
+  during play: the Loader looks for the saves where the running game was started to have them, not where they would be now. Where that
+  folder has gone since, F5 saves nothing and says so.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
@@ -567,10 +588,16 @@ longer called free, the scripts' sizes are today's, and the second helper's room
 - **Fixed**: an unsaved map that can't be drawn no longer hides older ones from the area editor's offer to bring them back.
 - **Fixed**: what was said within three seconds of loading a save, or as a new game began, was missing from that game's Journal for good
   (2.21.7 has this too). And a talk that you undid by loading at once, or while the Journal couldn't be written, could stay in it.
+- **Fixed**: a save made within seconds of loading, of a new game or of someone joining lacked the last lines in its Journal, and with two saves
+  loaded one after the other, the lines of the first could show in the second.
 - **Fixed**: Wake of the Ravager never said that the Journal can't be written. Both games say it now, and say when it is written again:
   save your game then, as an earlier save may lack what was new.
 - **Fixed**: with a friend's map put beside your own of the same number, giving yours a free number turned its items in your saves into
   others. The numbers go with your map's file now, and of two maps with one number yours is the one that stays in the game.
+- **Fixed**: a friend's map that once had the same number as yours could take over the items of your map in your saves.
+- **Fixed**: maps from 2.21.7 with a long talk each held two of the story's numbers, so that after five such maps there was no room for new flags.
+  They share one pair now.
+- **Fixed**: the area editor stopped at "Invalid quest number" for some maps from 2.21.7. It offers them free numbers now.
 - **Fixed**: going back to 2.21.7 and here again could give two items one number, and the map was left out from then on.
 - **Fixed**: a map whose area number was taken while you made it couldn't be saved. The area editor offers a free one, and saves a copy in a
   folder of your own whatever its number.
@@ -583,6 +610,7 @@ longer called free, the scripts' sizes are today's, and the second helper's room
   your own. Those keep their flags in your saves, and new ones have room. A save made on the Grey Isles or in Draj with a test
   version from before 26 December 2026 has other quest flags set there now.
 - **Changed**: the hour a map asks for (**Set at night**, **Set on moonless nights**) has one number for all maps, yours too.
+- **Dev**: `python -m dsloader.areanumbers` records new parts of the shipped maps again.
 - **Dev**: a file of the game's is read with `files.opened`; `files.unread` hears what couldn't be, and `prepcache.built` records no copy made
   without it. `launch.change_settings` is how a setting is changed.
 - **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.

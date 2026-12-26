@@ -235,15 +235,15 @@ def _said(text: str) -> dict:
 
 
 def _process(said: object, *words: str) -> bool:
-    return isinstance(said, dict) and set(said) == {"pid", "began", *words} and type(said["pid"]) is int \
+    return isinstance(said, dict) and set(said) >= {"pid", "began", *words} and type(said["pid"]) is int \
         and all(isinstance(said[word], str) for word in ("began", *words))
 
 
 def _ours(text: str) -> bool:
     """Whether TEXT is what _write writes, word for word of its kind: a file that only looks like it is the player's
-    (#1767)."""
+    (#1767). A later version's may have more words."""
     said = _said(text)
-    return set(said) == {"loader", "what", "folder", "game"} and (said["loader"] is None or _process(said["loader"])) \
+    return set(said) >= {"loader", "what", "folder", "game"} and (said["loader"] is None or _process(said["loader"])) \
         and isinstance(said["what"], str) and isinstance(said["folder"], str) \
         and (said["game"] is None or _process(said["game"], "program"))
 
@@ -628,7 +628,8 @@ def follow(pid: int, what: str) -> str:
         before, joined_before = set(_HELD), _joined
         try:
             game, folder, plays = _playing(pids, said)
-            if not game:
+            if not game or not folder:
+                _joined = (game, "", what, plays) if game else joined_before  # (its engine is known all the same: launch.saves_overlay)
                 return launch.unguarded_line()
             lost = _join(folder, game, what, plays)
         except BaseException:
@@ -651,17 +652,18 @@ def played_from(pid: int) -> Optional[Tuple[str, str]]:
     with BUSY:
         try:
             if _joined and _names(_joined[0], pids):
-                folder, plays = joined()
+                _, folder, _, plays = _joined
             else:
                 _, folder, plays = _playing(pids, said)
         except launch.LaunchError:
             return None
-        return (folder, plays.partition(" ")[0]) if plays else None
+        engine, saves = _told(plays)
+        return (folder, engine) if folder and saves is not None else None
 
 
 def _playing(pids: List[int], said: List[str]) -> Tuple[Optional[dict], str, str]:
     """The game of the process PIDS[0] with the command line SAID, in a lock file's words, the folder it plays in and its
-    launch.ENGINE_LINE, or (None, "", ""). Every game a Loader starts has its mod folder on its command line, and that one's lock file says both
+    launch.ENGINE_LINE, "" for each that nothing says, or (None, "", ""). Every game a Loader starts has its mod folder on its command line, and that one's lock file says both
     (launch.game_started; it may name the script or the container that started the process, one of PIDS after it).
     Else a game folder on the command line itself: which engine it is, and whether its saves have a folder of their own,
     nothing says."""
@@ -718,17 +720,46 @@ def joined() -> Tuple[str, str]:
     return (_joined[1], _joined[3]) if _joined and _runs(_joined[0]) else ("", "")
 
 
+def _told(plays: str) -> Tuple[str, Optional[str]]:
+    """(the engine, the folder) of the launch.ENGINE_LINE PLAYS; the folder None where nothing says it (an older Loader's game
+    in DOSBox, and a later one's words)."""
+    from . import launch
+    engine, _, folder = plays.partition(" ")
+    if not folder:
+        return engine, "" if engine == launch.RECOMPILED else None
+    try:
+        said = json.loads(folder)
+    except ValueError:
+        return engine, None
+    return engine, said if isinstance(said, str) else None
+
+
 def saves_base(game_dir: str) -> Optional[str]:
     """The base of the saves' own folders (ownsaves.folder) that the running game in GAME_DIR was started with, "" where it
-    plays from the game's folder; None where no game runs there that says so. This Loader's own setting is for its next
+    plays from the game's folder; None where no game runs there, or nothing says. This Loader's own setting is for its next
     start: the running game may be from RecompLauncher, and this window opened by hand."""
+    from . import launch
+    engine, folder = _started_with(game_dir)
+    return folder if engine == launch.RECOMPILED else "" if engine else None
+
+
+def cloud_mounted(game_dir: str) -> Optional[str]:
+    """The cloud_saves mounted over the folder of the running game in GAME_DIR, "" where none is, whatever is on the disk by
+    now (launch.cloud_to_mount); None where no game runs there in DOSBox, or nothing says."""
+    from . import launch
+    engine, folder = _started_with(game_dir)
+    return folder if engine == launch.DOSBOX else None
+
+
+def _started_with(game_dir: str) -> Tuple[str, Optional[str]]:
+    """_told of the running game in GAME_DIR; ("", None) where none runs there."""
     from . import launch
     folder, plays = joined()
     if not plays:
         _, folder, plays = launch.game_there(launch.GAME_LOCK)
     if not plays or os.path.normcase(os.path.realpath(folder)) != os.path.normcase(os.path.realpath(game_dir)):
-        return None
-    return plays.partition(" ")[2]
+        return "", None
+    return _told(plays)
 
 
 def _names(game: Optional[dict], pids: List[int]) -> bool:

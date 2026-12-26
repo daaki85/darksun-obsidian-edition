@@ -141,8 +141,8 @@ numbers](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)), read where the
 game's own far pointer says (`game.numbers_pointer`), which the game saves whole (`SAVE` chunk 30, 400 bytes, 200
 words) and loads back. The game's scripts read and set numbers 0-136 only
 (`ScriptNumbersTests`, with `DSUN_GPLDATA`), and 137-199 are zero in every
-save in `playtest/saves`. Every quarter second, not while a game is loading
-(`_journal_sync`, with the party's watches), `Journal.sync` reads the id:
+save in `playtest/saves`. Every pass, right after what was said is taken in (`_journal_sync`, so that a save made at
+once has it), but not while the game reads a map, `Journal.sync` reads the id:
 
 - the one last written: the chain's new entries are flushed to disk before their
   head is written into the game's numbers. A refused write leaves the last head
@@ -161,9 +161,12 @@ save in `playtest/saves`. Every quarter second, not while a game is loading
   earlier than the loaded game's. An entry from the same game second can
   belong to play after the save was made.
 
-A load or a new game is noticed at the party's own watch, a pass before the numbers are read: `Journal.loading` tells the
-Journal then, and what is said from there on waits for the game that `sync` finds, with its clock. A load back to the id
-last written takes away what was said since. If the file can't be read at that moment, `sync` sorts it out once it can.
+Each entry is added with the id that the game's numbers held as it was heard (`Journal.add`, `under`), and joins that
+game's chain. With another id than the one last written, it waits for `sync`; if `sync` finds a third one by then, that game
+was left again, and the entry is dropped. What is heard while a map is read waits too (`wait`), as the map can be a saved
+game's whose id isn't there yet. A clock gone back means a load also with the id unchanged (`Journal.loading`), and takes away what
+was said since. A talk still waiting for its END belongs to the game before the load (`DiceLog._journal_before`). If the file can't
+be read at that moment, `sync` sorts it out once it can.
 
 Before the first id is read (the Loader just started), entries wait
 and join the game's chain when it is known; until then the tab shows the
@@ -270,8 +273,8 @@ for its own passing state (317 and 318 are set beside two rewards). Flags
 65, 267 and 268 (an ally's word given) are cleared by the last battle's
 script 62.
 
-**Reading the game.** With the journal's look, every quarter second and not
-while a game is loading, `DiceLog._quest_look` reads the 101 bytes of flags,
+**Reading the game.** Every quarter second, but not while a game is loading,
+`DiceLog._quest_look` reads the 101 bytes of flags,
 the 400 of numbers and the 80 of long numbers (`quests.read_state`) and keeps the reading
 (`quest_state`); while the flags' pointer is null the last one stays, until the game is gone or started again
 (`DiceLog.detach` forgets it: the next game's is read afresh). The tab asks
@@ -1973,7 +1976,13 @@ the switch off, so they stay the game's). `QS_KEY` (from `OUR_KEY`, the INT 16h 
 and counts it (`QS_SEQ`, +1882, a word each) only if the map's main loop ran within the last two
 BIOS ticks. That loop (`main()`'s, the one caller of the routine `PROBE_SCROLL` is in) doesn't
 run while a window, a talk, a screen or a menu is up (the game's DS:0BC9h is 2 then), nor on an
-enemy's turn.
+enemy's turn. It stands still while the game writes a save too, for up to half a second: there the helper takes the keys all the same
+(`QS_SAVING`, from the call to the loop's next pass), as the sequel's own F5 would switch the sound effects off. With the Loader
+silent for five seconds (`STATS_FRESH`) both are the game's again.
+
+**A key pressed while something is under way** isn't lost (`_held`): during an autosave, while a new save isn't seen in its folder yet, and for the
+three seconds in which a loaded game or a new companion settles, F5 and F9 wait and are done after it. Of a window that opens first the player is
+told (`BUSY`). F5 while a quick save is being written is that save: the game stands still meanwhile. F9 again while its window is on its way does nothing.
 
 **A save.** The Loader writes the file (the game's save path, DS:4B81h, `.\` as the Loader starts
 it, then `SAVQnn.SAV`) and the name into `SAVE_TEXT` (112 bytes in the tail, its offset at +1888)

@@ -3439,6 +3439,7 @@ RavDiceLog.PASS = (
     _own("untangled", lambda log, now, loading: log._untangled_pass(), says=False),  # (the cahulaks: UNTANGLED)
     _take("learn_lines", phase=dicelog.EACH),  # (a wizard's try at a scroll: DSCLOG2's INT_LEARN)
     _take("take_text", run=lambda log, now, loading: log._take_text(now) if log.text is not None else None),
+    _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
     _take("locks"),  # (the locks each member failed at its thief level now: LOCK_SITE)
     _take("loot"),  # (T and Shift+T: LOOT_KEY)
     _take("sell"),  # (S: SELL_KEY)
@@ -3469,7 +3470,6 @@ RavDiceLog.PASS = (
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
-    _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)
     _take("flush"),  # (dice no spell claimed in PENDING_SECONDS, as Shattered Lands')
 )

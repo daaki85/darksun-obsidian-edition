@@ -138,6 +138,7 @@ class Book:
         self.shipped = shipped or {}
         self.files = {area: name for area, name in (files or {}).items() if area not in self.shipped}  # the player's
         self.used = {}  # {area: the items its map has}, of the maps built
+        self.stand = {}  # {file: its area} of the player's maps as they are now (settle)
         self.odd = []  # an older Loader's list's items that have another slot here (load)
         self.maps = {**(own or {}), **{area: {kind: dict(parts) for kind, parts in kinds.items()}
                                        for area, kinds in self.shipped.items()}}
@@ -155,6 +156,7 @@ class Book:
     def settle(self, areas):
         """AREAS, {file: its area} of the player's maps as they are now: each map's numbers go where it has gone. Its file
         says whose they are: another's put on its area, while it got a free one, took them for its own."""
+        self.stand = dict(areas)
         moves = {old: str(areas[name]) for old, name in self.files.items()
                  if name in areas and str(areas[name]) != old and str(areas[name]) not in self.shipped}
         gone = {old: (self.maps.pop(old, None), self.files.pop(old)) for old in moves}
@@ -166,6 +168,17 @@ class Book:
                     left.setdefault(f"{area}/{part}", n)
             if kinds is not None:
                 self.maps[area], self.files[area] = kinds, name
+
+    def turn(self, name, moved):
+        """When the player's map in file NAME is built among those of theirs, as a key to sort by: first the maps whose
+        numbers are known, as another that says it was on one's area (MOVED, inherit) may have only what that one leaves.
+        A map on an area that is another's comes last: the saves know that other."""
+        whose = self.owner(self.stand[name]) if name in self.stand else None
+        return 0 if whose == name else 3 if whose else 1 + moved
+
+    def held(self, area, but):
+        """Whether a map is on AREA, other than the one on BUT, that isn't built (yet, or at all): its numbers are its own."""
+        return area != but and area not in self.used and int(area) in self.stand.values()
 
     def reserved(self):
         """The items of the player's maps as an older Loader keeps them, should one be started here again. It gives a new
@@ -265,10 +278,12 @@ class Numbers:
 
     def inherit(self, name, was=()):
         """The slot that NAME had while its map was on an area that another map has now, if one is left: the editor
-        gave the map another area, and the saves know the item by it. Two such maps can each have a NAME: WAS tells."""
+        gave the map another area, and the saves know the item by it. Two such maps can each have a NAME: WAS tells. A
+        friend's map can say the same of its area, so what a map there now has stays with that one (Book.turn)."""
         for area in map(str, reversed(list(was))):  # (whose map there it was, no file told)
             theirs = self.book.maps.get(area, {}).get(ITEM, {})
-            if area not in self.book.shipped and name in theirs and name not in self.book.used.get(area, ()):
+            if (area not in self.book.shipped and name in theirs and name not in self.book.used.get(area, ())
+                    and not self.book.held(area, self.area)):
                 self.taken.append((area, name))
                 self.parts[ITEM][name] = theirs[name]
                 self.others[ITEM].discard(theirs[name])
@@ -276,7 +291,9 @@ class Numbers:
         left = self.book.maps.get(str(LEFT), {}).get(ITEM, {})
         parts = [part for part in sorted(left) if part.partition("/")[2] == name and part not in self.inherited]
         mine = [part for part in parts if part.partition("/")[0] in map(str, was)]
-        part = next(iter(mine or ([] if was else parts)), None)
+        # (one that doesn't say where it was: not what a map still waiting there for a free number had)
+        free = [] if was else [part for part in parts if not self.book.held(part.partition("/")[0], self.area)]
+        part = next(iter(mine or free), None)
         if part is not None:
             self.inherited.append(part)
             self.parts[ITEM][name] = left[part]
@@ -400,12 +417,13 @@ def _known(path):
 def leave(game_dir, dos, game):
     """After a start has built the maps: its numbers for the player's own copied beside the saves. A folder that
     can't be written to stops no start, as the Loader's folder has them: what to tell the player then, or of an older
-    Loader's list that was put in later and says otherwise (load), else None."""
-    said = None
+    Loader's list that was put in later and says otherwise (load), or of saves made with other numbers (mixed), else None."""
+    said = mixed(game_dir, dos, game)
     try:
         odd = load(dos, game).odd
         if odd:
-            said = (f"dos/{game}-area-items.json has other numbers for {len(odd)} items of your own maps than this version gave "
+            said = (f"{said} " if said else "") + (
+                    f"dos/{game}-area-items.json has other numbers for {len(odd)} items of your own maps than this version gave "
                     f"them. Yours are as this version gave them. If saved items turned into others, close the game and the Loader, "
                     f"delete {own_file(dos, game)} and {beside(game_dir, game)}, and start again: then the list's are used.")
     except (OSError, ValueError):
@@ -418,6 +436,26 @@ def leave(game_dir, dos, game):
         return (f"The numbers of the items and people on your own maps couldn't be copied beside your saves ({e.strerror or e}). "
                 "This game has them, and the next start tries again. Until then a new Loader folder would give others.")
     return said
+
+
+def mixed(game_dir, dos, game):
+    """What to tell the player of saves just copied to a folder of the saves' own (ownsaves.bring) that were made with
+    another mod folder, which gave parts of the player's maps other numbers: one number can be two people's. Else None."""
+    from . import ownsaves
+    saves = [name for name in ownsaves.BROUGHT if name.endswith(".SAV")]
+    if not saves or beside(game_dir, game) == own_file(game_dir, game):
+        return None
+    try:
+        ships = whole(shipped_file(game))
+        theirs, ours = (parted(whole(own_file(folder, game)), ships) for folder in (game_dir, dos))
+    except (OSError, ValueError):
+        return None  # (what couldn't be read is said as the maps are built)
+    if all(ours.get(area, {}).get(kind, {}).get(part) == n
+           for area, kinds in theirs.items() for kind, parts in kinds.items() for part, n in parts.items()):
+        return None
+    return (f"These saves were copied from the game's folder: {', '.join(saves)}. They were made with another folder of the "
+            "mod, which numbered the people and things on your own maps in another way. On those maps somebody can have another's talk "
+            "or goods in them. The saves in the game's folder are as they were: play those with the mod's folder that made them.")
 
 
 def record(game, folder, other=None):
@@ -434,7 +472,8 @@ def record(game, folder, other=None):
         maps.setdefault(str(layout["area"]), {kind: {} for kind in KINDS})
     made = []
     with tempfile.TemporaryDirectory() as dos, mock.patch.object(launch, "DOS_DIR", dos), \
-            mock.patch.object(areanumbers, "load", lambda *_: made.append(Book(maps)) or made[-1]):
+            mock.patch.object(areanumbers, "load", lambda *_: Book(maps)), \
+            mock.patch.object(areanumbers, "save", lambda book, *_: made.append(book)):  # (the one the maps were built with)
         problem = (ravager.prepare(folder, dos, {}, other) if game == "wotr" else
                    launch.prepare_patched_game(folder, {}))
         if problem or areas.LEFT_OUT:

@@ -433,7 +433,8 @@ are the same.
   game stands still for a third of a second, **Quick save** floats over the leader, and the dice log
   says which (`Quick save: "Quick - 3 Dominary, 14:20" (the QUICK page, slot 2)`).
 - **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
-  (or LOAD) loads it.
+  (or LOAD) loads it. While the game is still saving or has just loaded, **F5** and **F9** wait
+  until it is ready.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
   (`Auto - 15 Macro, 16:31 - The arena`) and after a fight ends (`Auto - 15 Macro, 08:56 - after a
   fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
@@ -457,8 +458,8 @@ are the same.
   and take effect at once. With no Loader window (the dice log run on its own, or the game started
   without the window), a change to `autosave` or `quick_save` in `settings.json` is taken within a
   second, with no restart (the dice log on its own prints a line saying so). With quick save off,
-  F5 and F9 are the game's own: F5 draws the view again, and F9 breaks the party's camp at a rest
-  (where the Loader leaves both to the game anyway).
+  or the Loader closed while the game runs on, F5 and F9 are the game's own: F5 draws the view
+  again, and F9 breaks the party's camp at a rest (where the Loader leaves both to the game anyway).
 - **Who you are adding.** On VIEW CHARACTER, right-click a free place and choose ADD. Click a name in
   the list, and the card beside it shows that character: the inventory painting, sex and race,
   classes and levels, scores, HP and PSI. ADD, the arrows, EXIT and DELETE are in a row under the

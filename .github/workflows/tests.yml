@@ -169,7 +169,7 @@ jobs:
         run: rm -rf "$RUNNER_TEMP/games" install
 
   # The three parts together: every test file ran in one of them, and no test skipped for want of a game
-  # (two skip for other reasons).
+  # (twelve skip for other reasons, 2026-12-26: seven are for the root account, three for Windows, two for Playwright).
   game-files:
     needs: game-files-part
     if: always()
@@ -186,4 +186,4 @@ jobs:
         with: { pattern: test-counts-*, path: counts }
       - name: Every test file ran, and nothing skipped for want of a game
         if: env.TOKEN
-        run: python3 .github/scripts/run_tests.py --total counts 2
+        run: python3 .github/scripts/run_tests.py --total counts 12
