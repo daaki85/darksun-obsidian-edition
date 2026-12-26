@@ -16,9 +16,9 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   **new game** to get all of the mod: an old save loads, but [without some of it](#compatibility-with-older-saves).
 - **For the wide view (optional):** download [Dark Sun
   Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest) too, for its
-  16:9 [wide view](RECOMPILED.md#the-wide-view). **It is an alpha:** only the opening areas of each game have been played
-  on it, and past them it may stop with an error. Once it is in place the Loader starts it by default; you
-  can go back to DOSBox at any time ([which engine starts](ENGINES.md#which-engine-starts)).
+  16:9 [wide view](RECOMPILED.md#the-wide-view). **It is an alpha:** the opening areas of each game have been played
+  through on it and only parts of the rest, so it may stop with an error. Once it is in place the Loader starts
+  it by default; you can go back to DOSBox at any time ([which engine starts](ENGINES.md#which-engine-starts)).
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
   spoilers, with a [glossary](PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and
   the rest.
@@ -134,12 +134,13 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
   The `.bat` files and the Python install are Windows only. Without DOSBox-X the window can still show the party of a DOSBox
   you start yourself, given root or `kernel.yama.ptrace_scope=0`, but the dice log can't follow it.
   macOS: [not run yet](ENGINES.md#what-has-been-tried).
-- **The calendar's window** (the [Merchants' Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), opened
-  from the combat log's date). DOSBox and older Recompiled builds use Tk. On Linux or macOS,
+- **The mod's own pages in the game** (the [Journal](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game), the [world
+  map](PLAYING-WITH-THE-MOD.md#the-world-map), the calendar and the keys, opened from the game menu). Over a game
+  in DOSBox they are a window of the Loader's, which needs Tk. On Linux or macOS,
   run `python3 -m tkinter` with the Python you use for the Loader to check that a test
   window opens. On macOS the Python installer from python.org includes Tk. On Linux
   with X11, `xdotool` lets the Loader return the mouse to DOSBox after **Done**.
-  Recompiled builds with the built-in calendar draw it in the game window without Tk.
+  Dark Sun Recompiled draws them in the game's window, without Tk.
 - **Wake of the Ravager** (optional; GOG sells it with Shattered Lands): the
   [6th-level priest spells](FEATURES.md#6th-level-priest-spells) take their icons, and Blade
   Barrier and Wall of Thorns their pictures on the map, from your copy as the game starts; so do the
@@ -314,9 +315,9 @@ scanlines, TV or sharp) and [the music device](ENGINES.md#the-music-device).
 ![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) runs both games without DOSBox, in
-a 16:9 wide view. It is a download of its own, and **still an alpha**: only the opening areas of each
-game have been played on it, and past them it may stop with an error. Keep your DOSBox installation
-and [back up your saves](#files-backups-and-recovery).
+a 16:9 wide view. It is a download of its own, and **still an alpha**: the opening areas of each game have
+been played through on it and only parts of the rest, so it may stop with an error. Keep your DOSBox
+installation and [back up your saves](#files-backups-and-recovery).
 
 To use it, unzip `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
 folder, the one with `Start Obsidian Edition.bat`. From then on **Play** starts it instead of DOSBox,
@@ -406,8 +407,10 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
      line "Started without ..." names what it left out. Open yours in the new area editor: it offers to give the map free numbers.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
-4. If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder, move it
-   into the new folder or into a `darksun-recompiled...` folder beside it.
+4. If your [Dark Sun Recompiled](#dark-sun-recompiled) was inside the old Loader folder, unzip the new one (0.3.0 or
+   newer) into the new folder, or into a `darksun-recompiled...` folder beside it. Copy its `dsun.ini`, which holds
+   your settings, from the old one, and delete the copy's line that starts with `mod=`: it names the old Loader folder,
+   which the new program would go on using. It builds each game again at the first start.
 5. Check before you delete the old Loader folder: open a known save from the new Loader and check
    that its journal history appears; open each game's named-save folder and check that your backups
    are there; with a party in Wake of the Ravager, check that its items are still there.

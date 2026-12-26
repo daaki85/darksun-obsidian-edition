@@ -41,15 +41,15 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   PREF 100 (+2, +3, +4) and a load takes them from it; **`volbytes.py`** prints them from the running game, or
   from the rosters named (`--sequel`: Wake of the Ravager's DS:26B4h to 26B6h). The music driver takes 0 to 100
   and cuts a higher volume down (3B11Ah), and after each hand-over (a load, the music switched on, an arrow)
-  the game makes the bar's top whatever volume the driver cut. **The window**: I, GAME MENU (267,187), the
-  sliders (160,99). The music note (112,72) switches the music as F4 does on the map; its bar's arrows are
-  at 124,72 and 218,72, six a press. The speaker's bar is under it (arrows at y 91, seven a press, top 127),
+  the game makes the bar's top whatever volume the driver cut. **The window**: Escape, then Options (240,67)
+  (until 2026-12-25 the sliders, 160,99, of the game's own menu). The music note (112,72) switches the music as
+  F4 does on the map; its bar's arrows are at 124,72 and 218,72, six a press. The speaker's bar is under it (arrows at y 91, seven a press, top 127),
   then the difficulty; Escape closes it. Opened with the music playing, the window reads the driver's own
   volume back into DS:232Eh. **A start over a roster of the test's own**: `PT_ROSTER=FILE sh loadsave.sh NAME`,
   and the same variable for `start_dosboxx.sh` (the Loader's start sets the roster's volumes for the engine,
   `dsloader/sfxvolume.py`; with no engine chosen in `settings.json` and no DOSBox-X found, `start.sh` is GOG's
   DOSBox's side of it). **The sequel's window**
-  (Escape, then the sliders, 158,100) has no music volume bar: the bar beside its music note is MESSAGE DELAY
+  (opened the same way) has no music volume bar: the bar beside its music note is MESSAGE DELAY
   (the word at DS:26B7h, 20 to 100, eight a press; arrows at 123,73 and 218,73), then SOUND EFFECT VOLUME and
   GAME DIFFICULTY, and the line under them names the bar whose arrow the pointer is on. Its note (112,73)
   switches the music, and switching it on draws the first bar from the two music bytes (full, 255 of 255)
@@ -424,9 +424,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
 - **The world map's film** (`docs/world-map-tour.gif`, 2026-12-25), wide, as the Journal's film above: Dark Sun Recompiled on a
   display of its own (Xvfb 1960x1140, the window 1930x1113), `pagedice.py` with its mailbox, `gameclock.py 6` so the trip ends
   by daylight, a few seconds' wait, then two takes: the map and a trip to the Wagon Train, and the way back, repeated until foes stop it in the Red Sands.
-  The gray moments while a map loads are cut to under half a second.
+  The grey moments while a map loads are cut to under half a second.
   The GIF comes from lossless half-size frames (from the MP4 it lost the arrow's blue and was 10 MB), at 10 pictures a second, 2.5
-  while a map loads and brightens, 160 colors.
+  while a map loads and brightens, 160 colours.
 - **To put places on the map**: `pens-after-scar`, `startat.py` through
   `38 87 67`, `7 60 50`, `8 64 60` and `10 64 12` (`teleport.py` a few squares off when the leader can't step), L to hide the
   log. `startat.py 0x0B 53 92` adds Teaquetzl: its guards stop the party there, so their talk is ended first.
@@ -461,8 +461,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     1320 4100` (`xdotool search --onlyvisible --name .` finds the window: its title, "Dark Sun
     Obsidian Edition Loader ..."): a smaller window stops short of Restore defaults. The Options tab
     was at (1116,132) on 2026-11-27; a section's header toggles it, or settings.json's `options_open`
-    (a list of the sections' keys: `in_game`, `rules`, `custom`, `new_content`, `engine`, `speed`,
-    `picture`, `ravager`, `saves`, `recompiled`: name all ten) opens them as the window starts. The picture is
+    (a list of the sections' keys: `in_game`, `map`, `rules`, `new_content`, `engine`, `recompiled`,
+    `ravager`, `saves`, `developer`: name all nine; since 2026-12-19 `speed` and `picture` are part of
+    `engine`, `custom` of `rules`) opens them as the window starts. The picture is
     x 608-1314 from y 116 to 10 rows under Restore defaults (696x3433 from (620,100) on 2026-12-22, 706x3282 on 2026-12-07, 706x3336 on 2026-12-15: longer
     labels wrap), saved as a 256-colour PNG. **Stop any game first**: the window attaches to a DOSBox running on
     another display too (2026-12-15: "Connected to the game", a second Loader beside start.sh's dice log). Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
@@ -744,7 +745,8 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
 
 No game play is needed for these.
 
-- **The area editor's five pictures** (`docs/area-editor/`): run `python3 -m dsloader.editor` from a scratch copy of
+- **Five of the area editor's pictures** (`docs/area-editor/` has 22; `talk`, `lights` and `nightfall` are a
+  script's since [2026-12-25](#retakes-of-2026-12-25)): run `python3 -m dsloader.editor` from a scratch copy of
   `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
   Xvfb 1440x900 on a display of its own (1440x1100 for `modal-sl-free`, whose list has grown past 900 rows). The game folder must have had a Loader start, so the Isles' layouts show under
   **Free areas** (17, 23, 32 and 50 to 98 are left; Draj's three maps hold 46, 47 and 48). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
@@ -806,6 +808,22 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   (341,838) bring them back.
 - `buildcheck.py` ends "NOT THE BUILD" on `label_put` and the item types' and names' lines though `DSCLOG.EXE` is nasm's own build byte
   for byte: compare the EXE before believing it.
+
+### Retakes of 2026-12-25
+
+[The log](logs/2026-12-25-docs-review-pictures.md).
+
+- `leftover-well.png`, two halves side by side, 1280x480, 256 colours. **The left**: `loadsave.sh temple-saved`,
+  `giveobj.py 0 1603` (Degula's Tear), `startat.py 31 82 80`, `gameclock.py 12` (it is night on arrival), `panel.sh hide`. One Down key
+  brings the question, Y answers it; the pointer parked at (66,128), a window grab at 200%, then the box away and N to climbing down.
+  **The right**: `startat.py 31 108 57` sets off the wyverns' attack, which gets the villagers walking (`fightout.sh`, "Goodbye.", N).
+  `startat.py far-sands`, then back with `startat.py 31 77 83`. When a villager stands at the well (1304,1304), put the eye up,
+  `scroll.py 0 36`, click his chest (225,86), then the lips (133,117).
+- `creation-weapons.png`: the recipe of 2026-12-15 as it stands, from `kitbegin.sh` and NEW in slot 2 (a right-click at
+  (112,52), then (158,57)).
+- **The area editor's `talk.png`, `lights.png` and `nightfall.png`**: [a script](logs/files/2026-12-25-docs-review-editor-pictures.py)
+  opens the editor in its own process, presses its buttons by their names and crops the windows. It takes ten seconds and gives the
+  same pictures to the pixel each time. The bar's counts move whenever a map of ours takes or frees a saved number.
 
 ## Research with pictures, not for the docs
 

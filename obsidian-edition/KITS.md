@@ -459,7 +459,7 @@ shield; with fuller starting gear, a bow and arrows if it has no missile weapon.
 #### Shadowblade
 
 It tries to hide in shadows even with an enemy right beside it. It has +1 to
-[fast-talking](PLAYER-GUIDE.md#fast-talking), for a trade in rumors and threats. **Starts with** its classes' gear, without the shield.
+[fast-talking](PLAYER-GUIDE.md#fast-talking), for a trade in rumours and threats. **Starts with** its classes' gear, without the shield.
 
 #### Military Scout
 

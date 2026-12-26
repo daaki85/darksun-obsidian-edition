@@ -85,7 +85,8 @@ Affinity's `1d10`, Body Weaponry's `2d4`, against a large target `1d6+1 for 2d4:
 monster's own attacks, have no `with`. The
 target's AC includes armour, DEX and spells. A natural 20 always hits and a
 natural 1 always misses (the line says `(natural 20)` or `(natural 1)` after the d20), but a 20 does no extra damage: the game has no critical
-hits (see [No critical hits](HOW-THE-GAME-WORKS.md#no-critical-hits)).
+hits (see [No critical hits](HOW-THE-GAME-WORKS.md#no-critical-hits)). `-> miss (Cloak of Displacement)` is a fight's
+first attack on that cloak's wearer, which misses whatever the d20 shows.
 
 **Kits in the lines.** A kit shows where it changes a number, by name: an attack's THAC0 line has
 `from behind (Rescuer)` for the Rescuer's +1, the initiative's parts `Wayfinder's Path-finder`
@@ -306,7 +307,7 @@ powerstones, the spells' weapons and a Broken Weapon passing in silence as Shatt
 | `Lex brings the story so far from Shattered Lands` | In the same first day, once: the new game now remembers what the party did in Shattered Lands, from the first member who has a story with them ([taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)). |
 | `Salesperson stocks 3 of the mod's new items` | A seller in a game saved before the mod's gear came, stocked once as the party meets them ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); "(N with no room)" when the pack is full. |
 | `Prismatic Spray strikes Draxan: 1d8 = 5, a blue ray: turned to stone, unless it saves` | The ray that strikes a creature in [Prismatic Spray](MAGIC.md#spell-lists)'s cone, then its saving throw. An 8 is `two rays`, the second on a line of its own (`strikes Draxan again`). |
-| `Prismatic Spray blinds Terrannus too, 2d4 rounds: 7 hit dice, under 8 (no save)` | The Spray's blindness, for the weaker creatures. |
+| `Prismatic Spray blinds Terrannus too, 2d4 rounds: 7 hit dice, under 8 (no save)` | The Spray's blindness, for the weaker creatures. One the blindness can't take has `Prismatic Spray can't blind Bhaal: 6 hit dice, under 8`. |
 | `    Death Spell on Int. Devourer, an intellect devourer: d100 = 12, works on 25 or less -> it works` | Death Spell on an intellect devourer, which slays one a time in four ([the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs)). |
 | `Y's saving throw vs Mass Charm from X (...): on X's side -> unaffected` | Mass Charm leaves its caster's own side alone: no roll, and no effect. |
 | `    Int. Devourer can't touch Terrannus: Protection from Evil keeps an intellect devourer at bay` | A devourer's blow on someone under Protection from Evil, stopped. |

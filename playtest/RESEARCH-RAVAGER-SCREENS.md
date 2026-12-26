@@ -143,7 +143,7 @@ then the bodies): 2,753 shadows cast in 586 floor passes, 1,556 of them from kep
 fight (the 64 slots went round once), 2 cast from another frame of the picture and 2 none for want of one (both
 before the fight, as the first frames came): 64 slots are enough for that. On the dark floors (the street's grey,
 the houses' brown) the shadow is a faint darker streak, as SL's on dark ground. `ravfig.py` reads both features'
-counters; find a dirt square with the area map (the game menu's maze icon, game 184,100: the brown ground west of the
+counters; find a dirt square with the area map (M, or the game menu's Area map, 165,105: the brown ground west of the
 grey streets). DSCLOG2 with dust: 55,072 bytes, 54,544 of upper memory, 100,912 left (its largest piece).
 
 **Comparing two dice logs on the sequel** (2026-11-27, the pass as named steps): a second `ravdice.py` on
@@ -201,7 +201,7 @@ taken on a Draxan 1.5 squares off (a touch spell: too far, likely).
 
 **Fights and spells, for a test** (logs/2026-11-19-ravager-scare.md): the manual's hot keys: **Q**
 brings the END menu (**E** in it is END TURN), C the cast screen, G guard, W wait, N/P the next or
-previous foe, 1-4 the leader; Esc with nothing up quits. `ravfight.py until N` ends the others' turns
+previous foe, 1-4 the leader; Esc with nothing up opens the game menu. `ravfight.py until N` ends the others' turns
 until member N's (the order varies run to run). A caster hit this round has every icon crossed out.
 **Spells known**: a 15-byte bitset a member (bit n, spell n; wizard spells only), the roster's `SPST`
 chunk; Ar'anda's at 3F3DCh after START GAME (a set bit is offered on USE at once: a test edit, never
@@ -414,8 +414,8 @@ Tab words and these; `ravtab.py feet` each combatant's feet and screen place. **
 through the handler it sets with INT 33h 0Ch (its mouse routines at 35B9:0000 on: 35B9:0034 is INT 33h 3,
 the pointer's place for edge scrolling only; the button bits it returns aren't the clicks): to give the game
 a click, find that handler (INT 33h 14h, swapped and given back) and call it with event 2 then 4 (DSCLOG2's
-TARGET_MOUSE). **Tab** without the Loader opens the game's own menu (the save/load/options panel), with the
-Loader on a party member's turn in a fight it is the Loader's. **A DSCLOG2 routine must go above
+TARGET_MOUSE). **Tab** opened the game's own menu until 2026-12-25 (Escape opens
+it since); on a party member's turn in a fight, with the dice log attached, it is the Loader's. **A DSCLOG2 routine must go above
 RESIDENT_END**: code after it is freed as the helper goes resident, and the next allocation writes over it
 (the upper memory chain "broken" just past DSCLOG2's block in `dosmem.py`; it ran by luck until then). **DSCLOG2's room** (2026-11-27, claude/dsclog2-segment-room): the helper is three parts, the segment
 (CS: the header and the code, to IMAGE_END, under 64 KB), the tail (TAIL_PARAS on: tables and buffers, read

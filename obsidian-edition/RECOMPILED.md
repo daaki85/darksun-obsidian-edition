@@ -22,8 +22,8 @@ the other engines start and differ: [DOSBox-X or GOG's DOSBox](ENGINES.md).
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
 program of its own. It carries none of the game: it builds each one on your computer, from your own copy.
 
-**It is still an alpha.** Only the opening areas of each game have been played on it ([how
-far](https://github.com/daaki85/darksun-recompiled#status-alpha)); past them it may stop with an error. Keep
+**It is still an alpha.** The opening areas of each game have been played through on it, and only parts of the
+rest ([how far](https://github.com/daaki85/darksun-recompiled#status-alpha)), so it may stop with an error. Keep
 your DOSBox installation and [back up your saves](README.md#files-backups-and-recovery).
 
 **Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
@@ -203,6 +203,10 @@ its own board, at the size of the game's windows on a background of its own.
 Conversations have a wide layout of their own, the speaker's words and your replies in wider
 boxes. Every other window (the game menu, saving and loading, USE, the overhead map, resting)
 shows at the size of the game's windows over the darkened map, a level-up's choices larger, and the title, the main menu and the cut scenes on their own background.
+
+The mod's own pages, opened from the game menu, are wide too: the [Journal](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game),
+the [world map](PLAYING-WITH-THE-MOD.md#the-world-map), the [calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar)
+and the keys.
 
 With the mod's [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) on, a monster looked at in a fight
 has a wider box: its hit points, AC, THAC0, magic resistance and alignment in a column beside the game's own

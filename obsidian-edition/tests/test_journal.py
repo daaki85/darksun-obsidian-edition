@@ -260,7 +260,7 @@ class ShowTests(unittest.TestCase):
             "15 Macro, Priest's Defiance - The slave pens", "", "Kurzak", "Follow me.", "  (Answer Yes or No)", "  1. Yes", "  2. No",
             "  You chose: Yes", "", "16 Macro, Priest's Defiance - The slave pens", "", "The door is locked.", "",
             "16 Macro, Priest's Defiance - The arena", "", "Cilla receives 200 experience points!", "",
-            "16 Macro, Priest's Defiance - Area 1Fh", "", "Narration", "The wind howls."]) + "\n")
+            "16 Macro, Priest's Defiance - Cedrilte", "", "Narration", "The wind howls."]) + "\n")
 
     def test_rows_go_on_from_a_place(self):
         entries = self.entries()
@@ -500,7 +500,8 @@ class JournalAreaTests(unittest.TestCase):
         made.flush()
 
     def test_an_entry_keeps_its_games_area_names(self):  # #742
-        cases = ((True, 0x32, "Tyr"), (True, 0x29, "Area 29h"), (False, 0x29, "The slave pens"))
+        cases = ((True, 0x32, "Tyr"), (True, 0x29, "Area 29h"), (False, 0x29, "The slave pens"),
+                 (False, 0x0A, "White Sands"), (False, 0x63, "Area 63h"))  # (the world map names the rest)
         year = {True: "Wind's Reverence", False: "Priest's Defiance"}  # (the entry's own game's year)
         day = {True: "15 Octavus", False: "15 Macro"}  # (and its own opening day)
         for sequel, region, name in cases:

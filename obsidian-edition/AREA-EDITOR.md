@@ -349,7 +349,7 @@ only. A merchant still needs a script to stop trading.
 ### Place a Grey Isles creature
 
 1. Choose **Objects**, then **Isles art**. Choose a figure from the list
-   for your game. Both games have the same 46
+   for your game. Both games have the same 49
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -760,7 +760,9 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
   a fire ring. Walk up to a ring and Look at it: it asks whether to rest or wait. The other
-  camps and **rest** give the eight hours at once. A way to or from your map takes no **Travel time**.
+  camps and **rest** give the eight hours at once.
+* A way to or from your map takes no **Travel time**. Your map has no place on the game's [world
+  map](PLAYING-WITH-THE-MOD.md#the-world-map): the bar there gives its name, and no trip starts from it.
 
 In a conversation **walk 53 50** sends the speaker to column 53,
 row 50. Leave Look mode to let them walk.
@@ -1068,8 +1070,9 @@ same name.
 The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
-amber when less than a tenth is left. With no other maps installed there is
-room for 1,120 flags in Shattered Lands and 560 in Wake of the Ravager.
+amber when less than a tenth is left. The Grey Isles and Draj use most of
+Shattered Lands' 68 numbers: 14 are left for your maps, room for 224 flags.
+All 35 of Wake of the Ravager's are free, room for 560.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the

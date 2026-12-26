@@ -38,7 +38,7 @@ _REWARD = re.compile(r"\b(receives?|gains?|earns?)\b[^.!?]*?\b\d[\d,]*\s*(experi
 # message boxes that say nothing of the story (the game's own notices)
 _NOTICES = re.compile(r"^(saving game|game saved|loading game|can't save during combat|disk space low)", re.I)
 # the regions with a name (the rest: "Area 1Fh"); playtest/PLAYTESTING.md's route
-SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
+SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena", 0x2D: "The buried temple"}  # (2Dh: as its quests name it)
 REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
 UNNAMED = "Portrait "  # (how DiceLog.speaker's word for a face without a name begins)
@@ -59,7 +59,15 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
     else:
         table = REGIONS
     from . import areaquests  # (here: it imports quests)
-    return table.get(region) or areaquests.place(region, game or quests.GAME) or f"Area {region:02X}h"
+    return (table.get(region) or areaquests.place(region, game or quests.GAME) or _map_place(region, game)
+            or f"Area {region:02X}h")
+
+
+def _map_place(region: int, game: Optional[str]) -> Optional[str]:
+    """The world map's name of the place REGION is part of in GAME (White Sands for area 0Ah), or None."""
+    from . import worldmap  # (here: it imports what imports this module)
+    places = worldmap.RAVAGER if (game or quests.GAME) == quests.WOTR else worldmap.SL
+    return next((name for name, areas in places.items() if region in areas), None)
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:
