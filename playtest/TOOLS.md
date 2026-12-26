@@ -122,7 +122,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `msgbox.sh` | exit 0 if a message waits for a click: the speech box with a portrait at the top (its frame's pixel at 60,3 is 154,154,178) or the grey message window (113,113,138 at 200,50). |
 | `musicwatch.py [SECONDS]` | Shattered Lands' music state, one line each time it changes (polled every 10 ms; |
 | `nightprobe.py [HOUR \| R,G,B \| off]` | the map's colours for an hour, written into DSCLOG's (or DSCLOG2's) night pass by hand. |
-| `notegame.py PIDFILE FOLDER` | tell the Loader's lock file (obsidian-edition/game.lock) which folder the game that the kit started plays from, as the Loader does for the games it starts. |
+| `notegame.py PIDFILE FOLDER [recompiled]` | tell the Loader's lock file (obsidian-edition/game.lock) which folder the game that the kit started plays from, as the Loader does for the games it starts. |
 | `npcgear.py` | every creature on the map now (the game's things that are creatures), with the items in its three lists: +08h worn, +0Ah held (what the Look box lists and the game fights with), +0Ch backpack. |
 | `nullguard.py [PIDFILE]` | the game's null-pointer guard, DS:0000-0005 (four zero bytes, then "Bo" of Borland's copyright, which the C runtime checks as the game quits: "Null pointer assignment"), and the data segment found by the copyright's... |
 | `onfeet.py [--rav] [SECONDS]` | party members (not the leader) resting 0.8 s or more within 16 pixels of a creature's feet on the map, watched for SECONDS (default 5): the check for a member drawn into someone (Reyhan in the Ravager's Roost,... |
