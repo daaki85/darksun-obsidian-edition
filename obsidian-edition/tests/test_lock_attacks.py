@@ -1295,7 +1295,7 @@ class TheFourthAttack(Attack):
         self.assertIn("ValueError: odd", (self.root / "play.log").read_text())
         self.assertNotIn("locks", [thread.name for thread in threading.enumerate()])
 
-    @unittest.skipUnless(sys.platform.startswith("linux"), "containers")
+    @unittest.skipUnless(LINUX, "containers")
     def test_a_loader_elsewhere_that_was_killed(self):
         """On a drive that can't lock files only its words are left: they name a number of its container's."""
         self.no_locks()
