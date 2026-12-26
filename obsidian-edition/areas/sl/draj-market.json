@@ -12921,7 +12921,7 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  What is House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan-price"},
             {"text": "Goodbye."}
           ]
         },
@@ -12931,7 +12931,7 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  What is House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan-price"},
             {"text": "Goodbye."}
           ]
         },
@@ -12947,7 +12947,20 @@
         {
           "id": "voyan",
           "text": "Silk traders. We're a small house, so we share caravans with Terg and Shakktur. House Tsalaxa has tried to ruin all three of us.",
-          "answers": [{"text": "  How has it tried to ruin you?", "next": "robbed"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  How has it tried to ruin you?", "next": "robbed"},
+            {"text": "  Why isn't anybody buying your silk?", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "voyan-price",
+          "text": "Silk traders. We're a small house, so we share caravans with Terg and Shakktur. House Tsalaxa has tried to ruin all three of us.",
+          "answers": [
+            {"text": "  How has it tried to ruin you?", "next": "robbed"},
+            {"text": "  Can't you lower your price?", "next": "lower"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "robbed",
@@ -12968,7 +12981,11 @@
           "text": "I knot a red thread into every hem, to count them in the dark. Find my knots in House Tsalaxa's stores, and I can prove it!",
           "actions": [{"set": "Knots known"}],
           "answers": [
-            {"text": "  Where are its stores?", "next": "look", "unless": ["Knots found", "Knots seen"]},
+            {
+              "text": "  Where are House Tsalaxa's stores?",
+              "next": "look",
+              "unless": ["Knots found", "Knots seen"]
+            },
             {"text": "  What do we get for finding them?", "next": "pay"},
             {"text": "  We'll find your knots.", "next": "cut", "unless": ["Knots found", "Knots seen"]},
             {"text": "  We've seen those knots.", "next": "seen", "if": "Knots seen", "unless": "Knots found"},
@@ -12988,7 +13005,11 @@
           "id": "pay",
           "text": "No ceramic. I haven't got any! But I still have one good thing. It's yours the day I can sell my silk again.",
           "answers": [
-            {"text": "  Where are the stores?", "next": "look", "unless": ["Knots found", "Knots seen"]},
+            {
+              "text": "  Where are House Tsalaxa's stores?",
+              "next": "look",
+              "unless": ["Knots found", "Knots seen"]
+            },
             {"text": "  We'll find your knots.", "next": "cut", "unless": ["Knots found", "Knots seen"]},
             {"text": "  We've seen those knots.", "next": "seen", "if": "Knots seen", "unless": "Knots found"},
             {"text": "  Here's a hem from their stores.", "next": "show", "if": "Hem"},
@@ -13396,7 +13417,7 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  What is House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan-price"},
             {"text": "Goodbye."}
           ]
         },
@@ -13406,7 +13427,7 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  What is House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan-price"},
             {"text": "Goodbye."}
           ]
         },
@@ -13422,7 +13443,20 @@
         {
           "id": "voyan",
           "text": "Silk traders. We're a small house, so we share caravans with Terg and Shakktur. House Tsalaxa has tried to ruin all three of us.",
-          "answers": [{"text": "  How has it tried to ruin you?", "next": "robbed"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  How has it tried to ruin you?", "next": "robbed"},
+            {"text": "  Why isn't anybody buying your silk?", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "voyan-price",
+          "text": "Silk traders. We're a small house, so we share caravans with Terg and Shakktur. House Tsalaxa has tried to ruin all three of us.",
+          "answers": [
+            {"text": "  How has it tried to ruin you?", "next": "robbed"},
+            {"text": "  Can't you lower your price?", "next": "lower"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "robbed",
@@ -13443,7 +13477,11 @@
           "text": "I knot a red thread into every hem, to count them in the dark. Find my knots in House Tsalaxa's stores, and I can prove it!",
           "actions": [{"set": "Knots known"}],
           "answers": [
-            {"text": "  Where are its stores?", "next": "look", "unless": ["Knots found", "Knots seen"]},
+            {
+              "text": "  Where are House Tsalaxa's stores?",
+              "next": "look",
+              "unless": ["Knots found", "Knots seen"]
+            },
             {"text": "  What do we get for finding them?", "next": "pay"},
             {"text": "  We'll find your knots.", "next": "cut", "unless": ["Knots found", "Knots seen"]},
             {"text": "  We've seen those knots.", "next": "seen", "if": "Knots seen", "unless": "Knots found"},
@@ -13463,7 +13501,11 @@
           "id": "pay",
           "text": "No ceramic. I haven't got any! But I still have one good thing. It's yours the day I can sell my silk again.",
           "answers": [
-            {"text": "  Where are the stores?", "next": "look", "unless": ["Knots found", "Knots seen"]},
+            {
+              "text": "  Where are House Tsalaxa's stores?",
+              "next": "look",
+              "unless": ["Knots found", "Knots seen"]
+            },
             {"text": "  We'll find your knots.", "next": "cut", "unless": ["Knots found", "Knots seen"]},
             {"text": "  We've seen those knots.", "next": "seen", "if": "Knots seen", "unless": "Knots found"},
             {"text": "  Here's a hem from their stores.", "next": "show", "if": "Hem"},
