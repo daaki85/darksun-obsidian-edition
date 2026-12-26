@@ -39,7 +39,7 @@ Ward's idea: YOU HAVE BEEN WAYLAID! in the game's own box when foes cut a trip s
 |---|---|
 | Shattered Lands, DOSBox: `legcrusher-fountain-user`, the banner set for area 41 by hand, his speech closed (a fight on purpose, no trip) | the banner alone, two seconds, gone cleanly, round 1 once |
 | The same on Dark Sun Recompiled, wide, with a helper two builds older (6bb47f78) | "Stack overflow!" until its lists had C2B14 and C2B51; right with them |
-| Shattered Lands, Dark Sun Recompiled, wide: a real trip, Wagon Train to the White Sands, STAGED: the slavers the Red Sands rolled were put seven squares from the party as it came in (memory only, random foes' odds at 100) | the trip ends in the Red Sands, the banner alone, round 1, "The party traveled 6 hours." |
+| Shattered Lands, Dark Sun Recompiled, wide: a real trip, Wagon Train to the White Sands, STAGED, by night and by day: the slavers, then the other pack, the Red Sands rolled were put seven squares from the party as it came in (memory only, random foes' odds at 100) | the trip ends in the Red Sands, the banner alone, round 1, "The party traveled 6 hours." |
 | Wake, Dark Sun Recompiled, wide: Humbleton to the Jann, robbers in Tyr | their talk, the banner alone, the fight |
 | Wake, DOSBox: Humbleton to the Jann, robbers in Tyr | the trip ends in Tyr, their talk, the banner alone, round 1 once |
 
