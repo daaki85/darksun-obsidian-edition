@@ -184,9 +184,8 @@ class DamageHalvedTests(unittest.TestCase):
         self.assertIsNone(self.gd(0x0A, fire).damage_halved_by(3, 27))  # fire and crushing
         both = [(3, game.EFFECT_FIRE_SHIELD)]
         self.assertEqual(self.gd(0x06, both).damage_halved_by(3, 27), "Fire Shield")
-        # a Wanderer, as by Resist Fire and Resist Cold (the patched game's WANDER_DMG)
-        self.assertEqual(self.gd(0x04, [], kits.WANDERER).damage_halved_by(3, 27), "Wanderer")
-        self.assertIsNone(self.gd(0x80, [], kits.WANDERER).damage_halved_by(3, 27))
+        # (a Shapeshifter, in the Wanderer's place, isn't guarded by its kit)
+        self.assertIsNone(self.gd(0x04, [], kits.SHAPESHIFTER).damage_halved_by(3, 27))
 
 
 class DamageDoubledTests(unittest.TestCase):

@@ -8,7 +8,7 @@ SPECS = [
     (3, 'crusader', 7, 0, [1], 3, ''),
     (4, 'grove-warden', 4, 1, [2], 1, ''),
     (5, 'lifebinder', 6, 0, [2], 2, ''),
-    (6, 'wanderer', 1, 1, [2], 3, ''),
+    (6, 'shapeshifter', 1, 1, [2], 3, ''),
     (7, 'myrmidon', 5, 0, [3], 1, ''),
     (8, 'sentinel', 2, 0, [3], 2, ''),
     (9, 'ravager', 1, 1, [3], 3, ''),
