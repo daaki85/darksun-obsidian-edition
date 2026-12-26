@@ -37,7 +37,6 @@ class StartPanel(theme.ScrollArea):
 
     def __init__(self, parent):
         super().__init__(parent, padding=16)
-        self.canvas.configure(background=theme.DARK, highlightbackground=theme.DARK)
         self._labels = []
         self.first = self._part("Start here", 2)
         self.ready = self._part("Your games", 3, "Status.TLabel")

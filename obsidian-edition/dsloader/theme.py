@@ -259,8 +259,8 @@ class ScrollArea(ttk.Frame):
 
     def __init__(self, parent, padding=4):
         super().__init__(parent)
-        self.canvas = tk.Canvas(self, background=STONE, takefocus=1, highlightthickness=2,
-                                highlightbackground=STONE, highlightcolor=FOCUS)
+        self.canvas = tk.Canvas(self, background=DARK, takefocus=1, highlightthickness=2,
+                                highlightbackground=DARK, highlightcolor=FOCUS)
         scroll = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
