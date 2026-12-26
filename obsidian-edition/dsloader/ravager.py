@@ -3278,7 +3278,8 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     for path in needed:
         if path not in settled:
             raise gff.Changed(f"{path} is being changed by another program. Close that program, and start again")
-    for path, (data, stamp) in settled.items():
+    for path in needed:  # (in the order of the names, whichever settled first)
+        data, stamp = settled[path]
         new = resized(data)
         if not new:
             continue

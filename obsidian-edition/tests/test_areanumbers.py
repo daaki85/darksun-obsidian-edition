@@ -443,6 +443,7 @@ class RangesOfTheirOwn(unittest.TestCase):
             story.taken = taken
             self.assertEqual([story.automatic(name) for name in areastory.TALK_WORDS], list(pairs[0].values()))
 
+    @unittest.skipUnless(SL, "needs Shattered Lands")
     def test_the_first_numbers_2217_gave_flags_are_free(self):
         """2.21.7's editor gave a player's maps the numbers from 147: a save read as done what was theirs, on our maps."""
         from dsloader import areastory
