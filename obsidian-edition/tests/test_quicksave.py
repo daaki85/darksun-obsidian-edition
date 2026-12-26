@@ -542,7 +542,7 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual([self.f5()[0] for _ in range(5)], [2, 3, 4, 5, 2])
         self.full()
         self.assertEqual([self.f5(q.FAILED)[0] for _ in range(3)], [1, 2, 3])
-        self.assertEqual(q.newest_slot(self.dir, order=self.qs._noted(), failed=self.qs._failed[self.dir]), 10)
+        self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order(), failed=self.qs._failed[self.dir]), 10)
         self.assertEqual(self.f5()[0], 4)
         self.write(1, 5000)  # (written since: it can be)
         self.assertEqual([self.f5()[0] for _ in range(3)], [5, 4, 1])
@@ -616,9 +616,9 @@ class PolicyTests(unittest.TestCase):
         self.write(1, 6000)  # (as far as the game came)
         self.answer(q.FAILED)
         self.tick()
-        self.assertEqual(q.newest_slot(self.dir, order=self.qs._noted(), failed=self.qs._failed[self.dir]), 10)
+        self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order(), failed=self.qs._failed[self.dir]), 10)
         self.write(1, 7000)
-        self.assertEqual(q.newest_slot(self.dir, order=self.qs._noted(), failed=self.qs._failed[self.dir]), 1)
+        self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order(), failed=self.qs._failed[self.dir]), 1)
         self.assertEqual([self.f5()[0] for _ in range(5)], [2, 3, 4, 5, 1])
 
     def test_the_order_is_kept_for_the_next_loader(self):
@@ -695,7 +695,7 @@ class PolicyTests(unittest.TestCase):
         self.answer(0)
         self.tick()
         self.qs.tick(self.gd, HDR + 0x1000, self.dir, False, self.now + 1)
-        self.assertEqual(q.newest_slot(self.dir, order=self.qs._noted(), failed=self.qs._failed[self.dir]), 10)
+        self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order(), failed=self.qs._failed[self.dir]), 10)
 
     def test_rotation(self):
         self.tick()

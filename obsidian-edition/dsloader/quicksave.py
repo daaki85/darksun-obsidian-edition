@@ -404,7 +404,7 @@ class QuickSave:
         saves = _all_saved(self._game_dir, (slot,), self.wotr, self.overlay)
         return saves[0].stamp if saves else None
 
-    def _noted(self, sure: bool = False) -> Order:
+    def _known_order(self, sure: bool = False) -> Order:
         """The order of the saves in the game's folder. SURE: an OSError where it can't be read, rather than none."""
         if self._game_dir in self._order:
             return self._order[self._game_dir]
@@ -422,7 +422,7 @@ class QuickSave:
         noted: Order = ()
         folder = None
         with contextlib.suppress(OSError):
-            noted = self._noted(sure=True)
+            noted = self._known_order(sure=True)
             folder = None if areatest.CURRENT else namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure=True)
         saves = _by_age(_all_saved(self._game_dir, QUICK_SLOTS + AUTO_SLOTS, self.wotr, self.overlay), noted)
         saves.sort(key=lambda save: save.slot == slot)
@@ -450,14 +450,14 @@ class QuickSave:
 
     def _save(self, gd, kind: str, slots: Tuple[int, ...], name: str, now: float) -> Optional[str]:
         """The next of SLOTS asked for, or why not."""
-        slot = next_slot(self._game_dir, slots, self.wotr, self.overlay, self._noted(),
+        slot = next_slot(self._game_dir, slots, self.wotr, self.overlay, self._known_order(),
                          self._failed.get(self._game_dir, {}), self._refused.get(self._game_dir, {}))
         if slot == UNWRITABLE:
             return NO_SLOT.format(WHAT[kind], namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay))
         return UNREAD_DATE.format(WHAT[kind]) if slot == UNKNOWN_AGE else self._ask_save(gd, kind, slot, name, now)
 
     def _ask_load(self, gd, game_dir: str, now: float) -> Optional[str]:
-        slot = newest_slot(game_dir, self.wotr, self.overlay, self._noted(), self._failed.get(game_dir, {}))
+        slot = newest_slot(game_dir, self.wotr, self.overlay, self._known_order(), self._failed.get(game_dir, {}))
         if slot is None:
             return "Quick load: no quick save or autosave yet"
         gd.guest.write(self._tail(gd), struct.pack("<H", slot - 1))

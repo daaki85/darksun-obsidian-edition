@@ -609,12 +609,14 @@ class SlotsWritten(Copies):
             namedsaves.restore(str(copy), str(game), 1, 1, named)
 
     def test_a_quick_save_after_a_look_that_failed(self):
-        """Each look in turn: the oldest slot, or none, never the first as if it were free."""
+        """Each look in turn: the oldest slot, the next oldest where that one can't be told to be writable, or none. Never
+        the first as if it were free."""
         game = self.game()
         (game / "cloud_saves").mkdir()
         for slot in quicksave.QUICK_SLOTS:
             self.put(game / "cloud_saves", save("Quick"), 9000 - slot, f"savq{slot:02d}.sav")
         oldest = max(quicksave.QUICK_SLOTS)
+        right = oldest, oldest - 1, quicksave.UNKNOWN_AGE
         for name in ("stat", "listdir"):
             real = getattr(os, name)
             for at in range(100):
@@ -626,7 +628,7 @@ class SlotsWritten(Copies):
                         raise OSError(errno.EIO, os.strerror(errno.EIO))
                     return real(path, *args, **kw)
                 with mock.patch.object(os, name, look):
-                    self.assertIn(quicksave.next_slot(str(game), quicksave.QUICK_SLOTS), (oldest, quicksave.UNKNOWN_AGE), (name, at))
+                    self.assertIn(quicksave.next_slot(str(game), quicksave.QUICK_SLOTS), right, (name, at))
                 if left[0] >= 0:
                     break
             self.assertGreater(at, 2)
