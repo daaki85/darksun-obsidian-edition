@@ -34,8 +34,8 @@ import collections
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Set, Tuple
 
-from . import (art, classoutfits, figures, game, gff, greyhair, halfelf, loadgate, partyweapons, spritegear as sg,
-               spriteparts as sp, spriteskin)
+from . import (art, classoutfits, figures, game, gff, greyhair, halfelf, idlebreath, idlepeople, loadgate, partyweapons,
+               spritegear as sg, spriteparts as sp, spriteskin)
 from .game import GameData
 from .files import find_file
 
@@ -313,9 +313,8 @@ def capacity(frames: List[sg.Rows], layer: int, combat: bool, breath: Sequence[i
     for f, rows in enumerate(frames if combat else list(frames) + frames[:1]):  # (partyweapons.STANDING)
         pad = max(partyweapons.room(layer, combat, f))
         kept.append(trimmed(sg.padded(rows, pad), pad, layer, combat, f))
-    if not combat and breath:
-        from . import idle
-        kept += idle.standing([kept[f] for f in breath], [idle.breath(kept[f], 0, len(kept[f])) for f in breath])
+    if not combat:
+        kept += [kept[f] + kept[f][-1:] for f in breath for _ in range(2 + idlepeople.POSES)]
     return int(len(encode_frames(kept)) * ROOM)
 
 
@@ -329,6 +328,7 @@ def standing_script(script: bytes) -> bytes:
     return bytes(out)
 
 
+HELD, HUNG = ("right", "left", "torch"), ("missile", "ammo", "lantern")  # (the gear that doesn't bend as the body breathes)
 BREATH = (1, 2, partyweapons.STANDING)  # the party standing: away, from the side and toward (idle.SIDES)
 
 
@@ -432,15 +432,15 @@ class Pictures:
         if extra:
             from . import areaitems
             gear = {k: v for k, v in gear.items() if k not in extra}
-        for f, rows in enumerate(frames):
-            shown = f if f or combat else partyweapons.STANDING
-            if only is not None and only not in (f, shown):
-                continue
+
+        def dress(f: int, worn: Dict[str, Tuple[int, ...]], carried: Dict) -> sg.Rows:
+            """Frame F in the outfit with WORN, and what the areas' own is CARRIED."""
+            rows, shown = frames[f], f if f or combat else partyweapons.STANDING
             template = sg.cloak_template(cloaks[f], sg.CLOAK_MODEL, f, combat) if f < len(cloaks) else None
             side, top = partyweapons.room(layers, combat, shown)
             pad = padding(max(side, top))
             helm: Set[Tuple[int, int]] = set()  # (the helm's pixels: never greyed as hair, #1018)
-            dressed = sg.armed(rows, model, f, combat, gear, pad, armour, template, owns[f],
+            dressed = sg.armed(rows, model, f, combat, worn, pad, armour, template, owns[f],
                                costumes[f] if costumes else None, registered=fitted and (own or layers == model),
                                helm=helm)
             if not own:
@@ -457,19 +457,34 @@ class Pictures:
                         hair |= halfelf._hair(rows)
                 dressed = greyhair.aged(dressed, hair - helm, greyhair.look(model, figure), stage, pad)
             ready = trimmed(sg.steadied(dressed, rows, pad), pad, layers, combat, shown)
-            out.append([list(map(colours, row)) for row in ready])
-            if extra:
-                areaitems.overlay(out[-1], extra, figure, role, combat, f, areas, (side, top))
+            done = [list(map(colours, row)) for row in ready]
+            if carried:
+                areaitems.overlay(done, carried, figure, role, combat, f, areas, (side, top))
+            return done
+
+        for f in range(len(frames)):
+            if only is None or only in (f, f if f or combat else partyweapons.STANDING):
+                out.append(dress(f, gear, extra))
         if not combat and only in (None, partyweapons.SMALL):
             standing, small = (partyweapons.room(layers, combat, f)[1] for f in (partyweapons.STANDING, partyweapons.SMALL))
             if only is None:
-                out.append(out[0])
                 from . import idle
-                breaths = []
-                for f in self.breath:
-                    plain = len(frames[0 if f == partyweapons.STANDING else f])
-                    breaths.append(idle.breath(out[f], len(out[f]) - plain, len(out[f])))
-                out += idle.standing([out[f] for f in self.breath], breaths)
+                out.append(out[0])
+                hung = {slot: item for slot, item in gear.items() if slot not in HELD}
+                bare = {slot: item for slot, item in hung.items() if slot not in HUNG}
+                hands = len(gear) - len(hung) + len(extra)
+                breaths, bodies = [], []
+                for shown in self.breath:
+                    f, load = 0 if shown == partyweapons.STANDING else shown, None
+                    if hands or len(bare) < len(hung):
+                        side, top = partyweapons.room(layers, combat, shown)
+                        fists = [partyweapons.fist(model, f, combat, owns[f], second) for second in (False, True)]
+                        body = dress(f, bare, {})
+                        load = idlebreath.Load(body, dress(f, hung, {}) if len(bare) < len(hung) else body, hands,
+                                               [(x + side, y + top) for x, y in fists])
+                    breaths.append(idlebreath.breath(out[shown], len(out[shown]) - len(frames[f]), len(out[shown]), load))
+                    bodies.append(load and load.bare)
+                out += idle.standing([out[f] for f in self.breath], breaths, bare=bodies)
             out[0] = out[0][standing - small:]
         return encode_frames(out)
 

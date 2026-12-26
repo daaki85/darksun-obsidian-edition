@@ -104,9 +104,9 @@ class Scripts(unittest.TestCase):
         for over, under in ((0, 0), (16, 0), (6, 10)):
             rows = [[None] * 3] * over + body + [[None] * 3] * under
             half, full = idle.breath(rows, over, over + len(body))
-            self.assertEqual((half[over - 1:over] + half[over:over + 6], half[-under - 8:]), (rows[over - 1:over] + rows[over:over + 6] if over
-                             else rows[:6], rows[-under - 8:]))
-            self.assertEqual((full[over:over + 6], full[-under - 8:], len(full)), (body[:6], rows[-under - 8:], len(rows) + 1))
+            self.assertEqual((half[over - 1:over] + half[over:over + 6], half[-under - 7:]), (rows[over - 1:over] + rows[over:over + 6] if over
+                             else rows[:6], rows[-under - 7:]))
+            self.assertEqual((full[over:over + 6], full[-under - 7:], len(full)), (body[:6], rows[-under - 7:], len(rows) + 1))
 
     def test_a_jaguars_frame_is_as_wide_on_both_sides_of_its_foot(self):
         for wide, x, off in ((28, 18, 0), (25, 15, 0), (23, 13, 0), (57, 32, -4), (24, 6, 0)):

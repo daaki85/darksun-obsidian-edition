@@ -56,7 +56,7 @@ bits 16
 %endif
 %define ANIMATIONS_SL 11ACh
 %define ANIMATIONS_WR 1437h
-VIEW equ 0F4h               ; (0040:00F4h, four words Dark Sun Recompiled keeps, runtime/wide_bounds.c: how far left of the
+VIEW equ 0F4h               ; (0040:00F4h, four words Dark Sun Recompiled keeps, runtime/wide_view.h: how far left of the
                             ; game's own view figures are seen, how wide the view is with that, how far above, how high)
 %define V(x) (x-BASE)
         org 0

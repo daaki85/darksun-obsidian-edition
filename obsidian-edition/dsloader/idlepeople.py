@@ -5,7 +5,7 @@ aside, whole, or everything over the hips does, with what is held.
 What a person does isn't one round but four (rounds), and the game picks the next by chance (idlerounds.py). So two people of one
 picture who stand side by side go their own ways, though they came to rest at the same moment."""
 
-from itertools import product
+from itertools import product, zip_longest
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from .idlerounds import LONGEST, Loop, Rounds, held
@@ -204,13 +204,31 @@ def poses(rows: Rows, one: Build, side: bool) -> List[Rows]:
     return [*looks, leaning(rows, one, -1 if side else 1)]
 
 
-def stirring(sides: Sequence[Rows], side: int) -> List[List[Rows]]:
-    """The new frames for each of SIDES, a person's standing frames; the one numbered SIDE is seen from the side. Someone whose head
-    isn't found stands still in them."""
+def carrying(pose: Rows, rows: Rows, bare: Rows, right: int) -> Rows:
+    """POSE, made of the BARE figure, with what the figure carries in ROWS put on whole, gone RIGHT with the body."""
+    out = [list(row) for row in pose]
+    for y, row in enumerate(rows):
+        for x, dot in enumerate(row):
+            if dot is not None and dot != bare[y][x]:
+                out[y][x + MARGIN + right] = dot
+    for y, row in enumerate(rows):
+        for x, dot in enumerate(row):  # (a gap in the body between the two: what was there stays)
+            at = x + MARGIN
+            if dot is not None and dot == bare[y][x] and out[y][at] is None and None not in (out[y][at - 1], out[y][at + 1]):
+                out[y][at] = dot
+    return out
+
+
+def stirring(sides: Sequence[Rows], side: int, bare: Sequence[Optional[Rows]] = ()) -> List[List[Rows]]:
+    """The new frames for each of SIDES, a person's standing frames; the one numbered SIDE is seen from the side. BARE: them without
+    what the figure carries, where it carries anything. Someone whose head isn't found stands still in them."""
+    bodies = [body or rows for rows, body in zip_longest(sides, bare)]
     try:
-        return [poses(rows, one, n == side) for n, (rows, one) in enumerate(zip(sides, builds(sides)))]
+        made = [poses(rows, one, n == side) for n, (rows, one) in enumerate(zip(bodies, builds(bodies)))]
     except ValueError:
         return [[wider(rows)] * POSES for rows in sides]
+    return [frames if rows is body else [carrying(pose, rows, body, right) for pose, right in zip(frames, (0, 0, -1 if n == side else 1))]
+            for n, (frames, rows, body) in enumerate(zip(made, sides, bodies))]
 
 
 class Pace(NamedTuple):

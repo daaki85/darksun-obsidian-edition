@@ -27,6 +27,7 @@ from functools import partial
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from . import art, gff, idlepeople, idlerounds
+from .idlebreath import breath, stands
 from .idlerounds import Loop, Rounds
 
 SKIP = "idle"  # (the switch: in a set of what is left out, or Shattered Lands' dictionary of what is on)
@@ -409,28 +410,15 @@ def frames(*numbers: int, wait: int) -> Loop:
 
 
 # ---- new frames, made from the player's own pictures -----------------------------------------------------------------
-def risen(rows: Rows, row: int, neck: int = 0) -> Rows:
-    """ROWS with everything above ROW a dot higher (ROW is drawn twice), or, with a NECK, only what is below that."""
-    if neck:
-        return rows[:neck] + rows[neck + 1:row + 1] + rows[row:]
-    return rows[:row + 1] + rows[row:]
-
-
-NECK, KNEES = .30, .62  # how far down a standing person's neck and the top of the legs are
 SIDES = (AWAY, EAST, TOWARD)  # (the stances with pictures of their own, in the order of the new frames)
 
 
-def breath(rows: Rows, top: int, sole: int) -> List[Rows]:
-    """The two new frames of a person standing in ROWS from row TOP (a raised weapon stands over it) to before row SOLE:
-    the chest risen, and the head after it."""
-    knees = top + round((sole - top) * KNEES)
-    return [risen(rows, knees, top + round((sole - top) * NECK)), risen(rows, knees)]
-
-
-def standing(sides: Sequence[Rows], breaths: Sequence[Sequence[Rows]], stirs: bool = True) -> List[Rows]:
+def standing(sides: Sequence[Rows], breaths: Sequence[Sequence[Rows]], stirs: bool = True,
+             bare: Sequence[Optional[Rows]] = ()) -> List[Rows]:
     """The new frames of a person who stands as in SIDES (in the order of SIDES), side by side: the breath's (BREATHS), and, where the
-    figure STIRS, those it looks about in and shifts its weight (idlepeople.py)."""
-    more = idlepeople.stirring(sides, SIDES.index(EAST)) if stirs else [()] * len(sides)
+    figure STIRS, those it looks about in and shifts its weight (idlepeople.py). BARE: SIDES without what the figure carries, where
+    that is known."""
+    more = idlepeople.stirring(sides, SIDES.index(EAST), bare) if stirs else [()] * len(sides)
     return [frame for breath_, poses in zip(breaths, more) for frame in (*breath_, *poses)]
 
 
@@ -456,12 +444,8 @@ def breathing(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.
     (one who doesn't STIR only breathes)."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
-    sides, breaths = [art.decode_frame(picture, frame)[2] for frame in stand], []
-    for rows in sides:
-        drawn = [y for y, row in enumerate(rows) if any(dot is not None for dot in row)]  # (many have empty rows over them)
-        if not drawn:
-            raise ValueError("a figure that can't be seen")
-        breaths.append(breath(rows, drawn[0], drawn[-1] + 1))
+    sides = [art.decode_frame(picture, frame)[2] for frame in stand]
+    breaths = [breath(rows, *stands(rows)) for rows in sides]
     places = feet(script, picture)
     loops = stirred(places, stand, frame_count(picture), len(picture) // 2, pace, stirs)
     return with_frames(picture, standing(sides, breaths, stirs)), places, loops
