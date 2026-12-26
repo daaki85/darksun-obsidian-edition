@@ -161,6 +161,7 @@ class GameLockTests(unittest.TestCase):
             started.assert_called_once()
             self.assertEqual(launch.lock_game(self.lock)[0], 4321)
             self.assertEqual(launch.LAST_SETTINGS, {})
+            launch.release_game()  # (its lock in D: Windows deletes no folder with an open file in it)
 
     def copies(self):
         """Two copies of each game: {name: folder}, the sequel's two and Shattered Lands' two, the second of each in a
