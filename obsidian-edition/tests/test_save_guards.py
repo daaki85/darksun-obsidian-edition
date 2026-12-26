@@ -319,6 +319,7 @@ class Recovery(Folders):
         self.assertFalse((game / "SAVE04.SAV").exists())
         self.assertEqual((areatest.KEPT / areatest.FROM_TEST / "SAVE04.SAV").read_bytes(), b"from the other computer")
 
+    @unittest.skipUnless(LINKS, "Windows renames no folder with the lock's file open in it")
     def test_a_folder_swapped_while_the_saves_are_put_back(self):
         """Another game's folder put where the tested one was, at each step: nothing in it is written or deleted."""
         at = 0
@@ -488,7 +489,8 @@ class Recovery(Folders):
                 except Stop:
                     stopped = True
             while locks:  # (as the end of the process does)
-                os.close(locks.pop())
+                with contextlib.suppress(OSError):  # (let go already, stopped just after)
+                    os.close(locks.pop())
             folderlock._HELD.clear()
             said = areatest.recover()
             with self.subTest(at=at):
