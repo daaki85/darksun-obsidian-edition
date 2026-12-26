@@ -952,7 +952,8 @@ In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
 To change the speaker and a group together, name both in one action:
 `{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
 A `message` in a talk shows as narration, with no face, and the speaker's face
-comes back for the next line. A talk's `give` goes to the character who talks; a
+comes back for the next line. Put it on a reply, before the next line, not between a line and its own
+replies: there it runs into the line's box, and a `say` after it is gone when the replies come up. A talk's `give` goes to the character who talks; a
 full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
@@ -983,7 +984,10 @@ with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
 original order and put additions at the end. In Shattered Lands the Loader sets
 flag 08h on every placement it writes: every stock row has it, and the game stops
-reading an area's things at the first row without it. Wake of the
+reading an area's things at the first row without it. A thing's own record (OJFF, byte 10)
+can hold a height too. The game takes it off on the first visit only, so a thing laid at
+another height moved between the first visit and the second. The Loader lays such a thing as
+a copy without a height, at the place the layout gives (`areaart.Imports.level`). Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 

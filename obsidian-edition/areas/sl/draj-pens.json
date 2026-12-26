@@ -638,6 +638,7 @@
             },
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
+            {"text": "  Let me try that lock.", "next": "pick", "if": {"class": "Thief"}},
             {"text": "Goodbye."}
           ]
         },
@@ -647,6 +648,7 @@
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
+            {"text": "  Let me try that lock.", "next": "pick", "if": {"class": "Thief"}},
             {"text": "Goodbye."}
           ]
         },
@@ -656,6 +658,7 @@
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
+            {"text": "  Let me try that lock.", "next": "pick", "if": {"class": "Thief"}},
             {"text": "Goodbye."}
           ]
         },
@@ -665,6 +668,7 @@
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
+            {"text": "  Let me try that lock.", "next": "pick", "if": {"class": "Thief"}},
             {"text": "Goodbye."}
           ]
         },
@@ -684,6 +688,7 @@
               "next": "new-key-dead",
               "if": ["Izel has letter", "Old master dead"]
             },
+            {"text": "  Let me try that lock.", "next": "pick", "if": {"class": "Thief"}},
             {"text": "Goodbye."}
           ]
         },
@@ -703,6 +708,7 @@
               "next": "new-key-dead",
               "if": ["Izel has letter", "Old master dead"]
             },
+            {"text": "  Let me try that lock.", "next": "pick", "if": {"class": "Thief"}},
             {"text": "Goodbye."}
           ]
         },
@@ -717,6 +723,41 @@
             },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
+          ]
+        },
+        {
+          "id": "pick",
+          "text": "Please! If you get it open, I'll never touch a spoon again.",
+          "actions": [
+            {
+              "when": {
+                "if": {"skill": "open locks"},
+                "actions": [
+                  {"set": "Pens key"},
+                  {"set": "Old pens freed"},
+                  {"leave": "Old captives"},
+                  {
+                    "message": "The lock snaps open, and then the other three. You point at the grate. Three of the slaves run for it, and they carry the fourth."
+                  },
+                  {"message": "The party gains 5,000 experience points!"},
+                  {"xp": 5000}
+                ],
+                "else": [
+                  {
+                    "when": {
+                      "if": {"gone": "Pens guards"},
+                      "actions": [{"message": "The pick slips, and the chain rattles. The lock stays shut."}],
+                      "else": [
+                        {
+                          "message": "The pick slips, and the chain rings against the wall. The guards come running!"
+                        },
+                        {"fight": "Pens guards"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
           ]
         }
       ],
@@ -806,7 +847,7 @@
           "text": "Halt! Who let you down here?",
           "answers": [
             {"text": "  We want to see the templar.", "next": "see"},
-            {"text": "  We want those people out of there.", "next": "out"},
+            {"text": "  We want those people out of there.", "next": "out", "unless": "Old pens freed"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
           ]
@@ -1003,6 +1044,17 @@
           ]
         },
         {
+          "text": "First you kill me, and now four of my slaves are gone! What do you want this time?",
+          "if": [{"fact": 218}, "Old pens freed"],
+          "answers": [
+            {"text": "  How can you be alive?", "next": "alive"},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  We'll kill you again.", "next": "not-again"},
+            {"text": "Nothing. Goodbye."}
+          ]
+        },
+        {
           "text": "You! You killed me, and I remember every moment of it. What do you want now?",
           "if": {"fact": 218},
           "answers": [
@@ -1012,12 +1064,13 @@
               "text": "  We want the people in that cell.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": "Basin done"
+              "unless": ["Basin done", "Old pens freed"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear-left",
-              "if": [{"fact": 218}, "Basin done"]
+              "if": [{"fact": 218}, "Basin done"],
+              "unless": "Old pens freed"
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
@@ -1025,11 +1078,42 @@
           ]
         },
         {
+          "text": "My cell's empty! Somebody takes four of my slaves, and now you turn up again! What do you want?",
+          "if": "Old pens freed",
+          "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-cell",
+              "if": "Kurzak spared",
+              "unless": "Met Kurzak"
+            },
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-dead",
+              "if": "Kurzak asked",
+              "unless": "Kurzak spared"
+            },
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  We came to kill you.", "next": "fight"},
+            {"text": "Nothing. Goodbye."}
+          ]
+        },
+        {
           "text": "You got out of here, and you came back?! What do you want?",
           "answers": [
             {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
-            {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
-            {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
+            {
+              "text": "  We want the people in that cell.",
+              "next": "want",
+              "unless": ["Basin done", "Old pens freed"]
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "left",
+              "if": "Basin done",
+              "unless": "Old pens freed"
+            },
             {
               "text": "  Where's Kurzak?",
               "next": "kurzak-cell",
@@ -1075,24 +1159,25 @@
             {
               "text": "  We want the slaves you have chained up.",
               "next": "want",
-              "unless": ["Basin done", {"fact": 218}]
+              "unless": ["Basin done", {"fact": 218}, "Old pens freed"]
             },
             {
               "text": "  We want the slaves you have chained up.",
               "next": "left",
               "if": "Basin done",
-              "unless": {"fact": 218}
+              "unless": [{"fact": 218}, "Old pens freed"]
             },
             {
               "text": "  We want the slaves you have chained up.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": "Basin done"
+              "unless": ["Basin done", "Old pens freed"]
             },
             {
               "text": "  We want the slaves you have chained up.",
               "next": "dear-left",
-              "if": [{"fact": 218}, "Basin done"]
+              "if": [{"fact": 218}, "Basin done"],
+              "unless": "Old pens freed"
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight", "unless": {"fact": 218}},
@@ -1105,8 +1190,17 @@
           "text": "You killed him. Now I can't find anybody who wants the job.",
           "answers": [
             {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
-            {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
-            {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
+            {
+              "text": "  We want the people in that cell.",
+              "next": "want",
+              "unless": ["Basin done", "Old pens freed"]
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "left",
+              "if": "Basin done",
+              "unless": "Old pens freed"
+            },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight"},
             {"text": "Goodbye."}
@@ -1117,8 +1211,17 @@
           "text": "For a guard? Don't make me laugh. It hurts, since you killed me.",
           "answers": [
             {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
-            {"text": "  We want the people in that cell.", "next": "dear", "unless": "Basin done"},
-            {"text": "  We want the people in that cell.", "next": "dear-left", "if": "Basin done"},
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear",
+              "unless": ["Basin done", "Old pens freed"]
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear-left",
+              "if": "Basin done",
+              "unless": "Old pens freed"
+            },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
             {"text": "Goodbye."}
@@ -1145,12 +1248,13 @@
               "text": "  We want the people in that cell.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": "Basin done"
+              "unless": ["Basin done", "Old pens freed"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear-left",
-              "if": [{"fact": 218}, "Basin done"]
+              "if": [{"fact": 218}, "Basin done"],
+              "unless": "Old pens freed"
             },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
@@ -1227,24 +1331,25 @@
             {
               "text": "  We want the people in that cell.",
               "next": "want",
-              "unless": ["Basin done", {"fact": 218}]
+              "unless": ["Basin done", {"fact": 218}, "Old pens freed"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "left",
               "if": "Basin done",
-              "unless": {"fact": 218}
+              "unless": [{"fact": 218}, "Old pens freed"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
               "if": {"fact": 218},
-              "unless": "Basin done"
+              "unless": ["Basin done", "Old pens freed"]
             },
             {
               "text": "  We want the people in that cell.",
               "next": "dear-left",
-              "if": [{"fact": 218}, "Basin done"]
+              "if": [{"fact": 218}, "Basin done"],
+              "unless": "Old pens freed"
             },
             {
               "text": "  Where's Kurzak?",
@@ -1424,6 +1529,96 @@
         {
           "text": "Look who came back to stare! They're good chains, worms. I picked them out myself.",
           "if": "Met Kurzak",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You got out, and I got the chains! I should've known. You can't keep an elf in one place.",
+          "if": {"race": "Elf"},
+          "actions": [{"set": "Met Kurzak"}],
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You got out, and I got the chains! How did you ever fit down that grate?",
+          "if": {"race": "Half-giant"},
+          "actions": [{"set": "Met Kurzak"}],
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You got out, and I got the chains! And I had money on your next fight, mul!",
+          "if": {"race": "Mul"},
+          "actions": [{"set": "Met Kurzak"}],
           "answers": [
             {"text": "  What did you do?", "next": "money"},
             {
@@ -2814,8 +3009,7 @@
     "draj-sewers.json",
     "draj-teaquetzl.json",
     "draj-fields.json",
-    "draj-arena.json",
-    "draj-hemp.json"
+    "draj-arena.json"
   ],
   "items": {
     "ulars-collar": {"base": 1107, "name": "Ular's Collar", "icon": "ulars-collar", "power": 197, "value": 15000, "of": 50},
