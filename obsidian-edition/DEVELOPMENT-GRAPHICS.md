@@ -645,8 +645,11 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   routine follows for a figure that is on that very step too, as in a save made before. Many figures of Shattered Lands share script 2, so there a picture that
   moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
   other figures. The sequel's scripts are each one picture's already.
-- **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). The wyvern's
-  steps have the flag 40h and a foot point each (`HOVER`): both games stand a frame on its last row otherwise, and the wing tips, which
+- **The frames**: the mastyrial's are its standing ones with parts moved; the jaguar has frames of its own (`idle` in its art folder). The
+  wyvern goes round its own four with eight between them, twelve a beat. Those are bent from its own frames, root first and tip last, and
+  `wing-beats.zip` holds only where each dot comes from (frame, column, row), no colour: the Loader puts them together from the player's
+  file. `playtest/idle/wings.py` makes the zip. The wyvern's
+  steps have the flag 40h and a foot point each (in the zip): both games stand a frame on its last row otherwise, and the wing tips, which
   reach the ground in one frame and not in the next, had the body jump 12 and 16 dots. It rises and sinks 3 now, from every side. A
   figure that should hang in the air does the same: `idling`'s `points`. People get two
   new frames for each side they stand on, made from the standing one (`idlebreath.py`, below). Each picture has a pace of its own, or
@@ -661,6 +664,7 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   has the game's own frames before the new ones, a third of the picture or more. One that is still over it gets fewer new frames, or none
   (`idle.tries`, the one with the most first), and stands still. `within` goes over all that is written to either game's copy, the maps' own
   people too. More frames for anybody: see that `tests/test_idle.py`'s `test_none_is_too_large_to_be_drawn` passes, and look at them in the game.
+  The wyvern and the jaguar have fewer drawings in the sequel for this (`SPARE`; the jaguar's `idle` in `wr`), in a round as long.
 - **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.build`), and the room kept
   for each picture grows by them.
