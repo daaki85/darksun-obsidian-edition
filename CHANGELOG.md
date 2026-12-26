@@ -71,9 +71,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Wyverns move 24** (Shattered Lands, branch `claude/wyvern-speed`, Daaki's ask)
 
-- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Darkhold's and the Curse
-  Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
-- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`).
+- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Cedrilte's, the Lower
+  Castle's and the Curse Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
+- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`; [played](playtest/logs/2026-12-26-wyverns-at-24.md)).
 
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
