@@ -1026,21 +1026,31 @@ class Story:
 
     def showing(self, key, group):
         """The routine that sets each of GROUP's pictures down at its own square, or takes them off the map: the arena's
-        crowd. 25h takes the nearest open square, so a shut one is opened for as long as that takes."""
+        crowd. 25h takes the nearest open square, so a shut one is opened for as long as that takes. A picture that is
+        in already stays as it is: the arena's script runs again a few hundred times a second while it waits for the
+        party, and each new setting down began the picture's motion again and left it out of the drawing meanwhile."""
         if (key, group) not in self.shown:
             script = kalzith._Script()
+
+            def leave(obj):
+                command(script, 0x5E, -obj, OFF_MAP, 99, 99, 0)
+
+            def come(obj):
+                leave(obj)
+                x, y = self.squares[obj]
+                shut = self.grid[areas.square(x, y)] & 0x40
+                if shut:
+                    command(script, 0x22, 11, self.layout["area"], x, y)
+                command(script, 0x25, -obj, 1, x, y, 6, 0)
+                if shut:
+                    command(script, 0x22, 10, self.layout["area"], x, y)
             for obj in self.members_of(group):
                 if obj not in self.pictures:
                     raise ValueError(f"Only a group of pictures can be shown and hidden: {group}")
-                command(script, 0x5E, -obj, OFF_MAP, 99, 99, 0)
                 if key == "show":
-                    x, y = self.squares[obj]
-                    shut = self.grid[areas.square(x, y)] & 0x40
-                    if shut:
-                        command(script, 0x22, 11, self.layout["area"], x, y)
-                    command(script, 0x25, -obj, 1, x, y, 6, 0)
-                    if shut:
-                        command(script, 0x22, 10, self.layout["area"], x, y)
+                    script.when(("expr", absent([obj])), lambda obj=obj: come(obj))
+                else:
+                    leave(obj)
             script.op(0x19)
             self.shown[key, group] = self.routine(script, f"{key} {group}", end=False)
         return self.shown[key, group]
