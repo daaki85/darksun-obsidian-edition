@@ -834,6 +834,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
 | [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
 | [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
+| [2026-12-26](2026-12-26-leave-in-stride.md) | The game stood still at PLEASE WAIT as the party left an area with somebody in mid-stride: the cause, the mend |
 
 ## files/
 
