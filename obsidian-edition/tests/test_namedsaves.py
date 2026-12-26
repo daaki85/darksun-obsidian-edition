@@ -270,7 +270,7 @@ class NamedSavesTests(unittest.TestCase):
                 ("dsun.exe", False, False, True), ("dosbox.exe", False, True, False), ("", True, True, False)):
             with self.subTest(program=program, running=running, chosen_recompiled=chosen_recompiled), \
                     patch.object(launch, "lock_game", return_value=(1234 if program else 0, program)), \
-                    patch.object(launch, "game_alive", return_value=running), \
+                    patch.object(launch, "running_game", return_value=1234 if running and program else 0), \
                     patch.object(launch, "recompiled_now", return_value="/x/dsun" if chosen_recompiled else None):
                 self.assertEqual(launch.saves_overlay({}), overlay)
 
