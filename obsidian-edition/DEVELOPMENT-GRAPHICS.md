@@ -640,6 +640,11 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
   time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
   while the steps have the flag 8, and leave alone one that comes to the stance's first.
+- **Who is in front**: both games draw the figures from a list, back to front, in the order of the row of their feet, the column and the height
+  (Shattered Lands' at DS:6690h, the sequel's at DS:67B7h, 8 bytes an entry). Each step took the figure out of the list and put it in again, and
+  the search for its place ends at any of those with the same three. So two on the very same spot, as the party often stands in a narrow place,
+  changed places with every breath. That routine (1AAE4h, the sequel's 1DD04h, the same bytes) is written again, shorter, in its own place
+  (`playtest/idle/order.asm`): a figure whose spot is the same is written over its old entry.
 - **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
   that ended in a stance goes on into the loop: the step it ended on becomes a jump with the flag 80h (`THERE`), which the
   routine follows for a figure that is on that very step too, as in a save made before. Many figures of Shattered Lands share script 2, so there a picture that
@@ -649,9 +654,10 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   steps have the flag 40h and a foot point each (`HOVER`): both games stand a frame on its last row otherwise, and the wing tips, which
   reach the ground in one frame and not in the next, had the body jump 12 and 16 dots. It rises and sinks 3 now, from every side. A
   figure that should hang in the air does the same: `idling`'s `points`. People get two
-  new frames for each side they stand on, made from the standing one (`idlebreath.py`, below). Each picture has a pace of its own, or
-  a crowd breathes as one. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
+  new frames for each side they stand on, made from the standing one (`idlebreath.py`, below), and three more for what else a person does
+  (below). Each picture has a pace of its own. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
+- **What comes next** as a figure stands is picked by chance (`idlerounds.py`): below.
 - **A frame's place**: both games stand a frame without the flag 40h on the middle of its last row, but only when its step names another
   foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
   low for a moment, once a round. The steps name the true point now (`grounded`).
@@ -659,7 +665,9 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   60,000, and neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
   Of a picture of the sequel's over it, the frames its script never comes to are emptied (`lean`): a figure redrawn with its weapon in hand
   has the game's own frames before the new ones, a third of the picture or more. One that is still over it gets fewer new frames, or none
-  (`idle.tries`, the one with the most first), and stands still. `within` goes over all that is written to either game's copy, the maps' own
+  (`idle.tries`, the one with the most first: a person gives up two of the three poses, then the
+  third, then the breath), and stands still. The sequel's half-giants in the party have one pose (`idlepeople.party_poses`): with a great weapon in
+  each hand, as they may have, three were too many. `within` goes over all that is written to either game's copy, the maps' own
   people too. More frames for anybody: see that `tests/test_idle.py`'s `test_none_is_too_large_to_be_drawn` passes, and look at them in the game.
 - **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.build`), and the room kept
@@ -693,6 +701,37 @@ new frame a dot of each column is left out at the neck and one is drawn twice at
   the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
 - **A new figure** needs nothing for this. Look at it with its frames side by side all the same, for a thin line that crosses
   the whole body has no way round.
+
+### What comes next is left to chance
+
+Everyone comes to rest at the same moment as a place is entered, so two with one picture went round their loop in step for good, as long as
+both stood. The game has no chance in a script, so the step routine got one:
+
+- **The choice** (`stepper.asm`'s `chosen`): a jump's last byte is 0 in every script of both games. In ours it says which bits of the goal are
+  left open: the routine takes the high byte of (the game's clock times the figure's place in the map's list), keeps those bits and adds them to the
+  goal. The goal must be a step that is drawn: a jump it lands on isn't followed. As even as true chance in a simulation, with the figures' own places.
+- **The room** for it came from the routine's end, which finds whether the figure is in view: written shorter, with one check called
+  twice. `tests/test_idlestepper.py` runs the games' and ours on the same random figures.
+- **A stance** (`laid`) is a stand of half a second, a jump, and four rooms of eight steps: a round of up to seven and a jump to any of the
+  four. The first jump also goes partway into a round (its first four steps), so that those who arrive together begin at one of sixteen
+  places; the later ones to a round's first or second step (`Rounds.late`). A loop with one rest is played with four lengths of
+  it (`varied`); one with none (a flight, flames) only begins at another place. The jumps in a stance have the flag 8 too, all but its last
+  (`onward`): the two places that stand the party go back over it to the stance's first. So a record with the flag 8 is a step only
+  without the flag 1; `turn` and `beats` give a round's steps.
+- **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
+  (`TooLong`). Without that, Wake's giants stood still.
+- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
+  long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+  dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
+  its blade, also where it crosses a leg: `shafts` finds it by its line and its colours). The party needs no such guess: its frames are made
+  from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
+  `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
+- **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes
+  by how far along the limb it is. Limbs a dot thick (a spider's legs) break into notches however they are bent: leave them.
+- **Look at them as silhouettes first, and have somebody look who doesn't know which version is which**: that found the bent spears,
+  a seam through the Sand Howler's teeth and the giants that stood still. Played: [log](../playtest/logs/2026-12-26-varied-idle-movements.md).
+  Tests: `tests/test_idlerounds.py`, `tests/test_idlecrowds.py`, `tests/test_idlestepper.py`,
+  `tests/test_idleorder.py`.
 
 ### Creatures with a movement of their own
 

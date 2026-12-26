@@ -84,10 +84,19 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
-**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+**People and crowds that don't move as one** (both games on Dark Sun Recompiled, branch `claude/more-idle-movements`)
 
-- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
-  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+- **New**: besides breathing, a person who stands looks about, bows the head and shifts their weight, what they hold with them, and what
+  comes next is left to chance: guards who all have one picture no longer breathe in step. Townspeople, traders and captives rest longer
+  between two breaths, and giants breathe slower. The silt spawn's arms writhe, the soldier kank's feelers and jaws work, the giant spider's
+  palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
+- **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
+  moves where they stand keeps their place among the figures drawn.
+- **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
+- **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
+  Giants, Melantha and the party's half-giants breathe and look one way.
+- **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
+  the step routine takes a jump whose goal is left to chance.
 
 **Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
 
@@ -96,6 +105,11 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   and tastes the air, Rybochka pulses, foam runs along the greater water elemental's lip, and the fire elementals burn. The yuan-ti's
   lower coils lie still as it breathes.
 - **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
+
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
 
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
