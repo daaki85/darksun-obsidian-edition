@@ -176,10 +176,12 @@ class SpriteTests(unittest.TestCase):
         guest = FakeGuest()
 
         def stand(frame, size):
-            guest.write(0x100, bytes((1, 1)))
-            guest.write(0x100 + sprites.ANCHOR_FRAME, bytes((frame, *size)))
-            moved = sprites.stood_right(guest, 0x100, ours)
-            return moved, tuple(guest.read(0x100, 2)), tuple(guest.read(0x100 + sprites.ANCHOR_FRAME, 3))
+            guest.write(0x100 + sprites.THING_PLACE, struct.pack("<hhBBhh", 90, 170, 1, 1, 100, 200))  # (its feet at 100, 200)
+            guest.write(0x100 + sprites.MAP_SLOT + 2, bytes((frame, *size)))
+            moved = sprites.stood_right(guest, 0x100, sprites.MAP_SLOT, ours)
+            *place, x, y = struct.unpack("<hhBB", guest.read(0x100 + sprites.THING_PLACE, 6))
+            self.assertEqual(place, [100 - x, 200 - y] if moved else [90, 170])
+            return moved, (x, y), tuple(guest.read(0x100 + sprites.MAP_SLOT + 2, 3))
         old = len(rows()[0]), len(rows())
         w, h = sizes[4]
         self.assertEqual(stand(4, old), (True, (w // 2, h), (4, w, h)))

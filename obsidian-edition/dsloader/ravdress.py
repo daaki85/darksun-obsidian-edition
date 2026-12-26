@@ -56,7 +56,7 @@ ROOM = 1.25  # (room after a picture: the largest outfit's size, as sprites' cap
 CREATURE_FIGURE = 0x10  # (the sequel's creature: 300 + this is its object; SL's +18h)
 CACHE_SEG, CACHE_OFF, CACHE_COUNT, CACHE_MOST, CACHE_ENTRY = 0x42A2, 0x0CA8, 0x265D, 300, 16
 STALE = 0xFFFE
-THINGS, THING_SIZE, THING_ANCHOR, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x08, 0x10, 0x19
+THINGS, THING_SIZE, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x10, 0x19
 PARTY_SIZE = 4
 # The small figures (6F7EAh, "mov ax,[es:bx+10h] / add ax,23h", the figure's preloaded picture, SL's 6797Ah: the
 # inventory's party column and the creation screen's): DSCLOG2's SMALL_FIG (site 254) asks for BMP SMALL_BASE +
@@ -517,7 +517,7 @@ class RavDresser:
                 moved.append(member)
             built = self._built.get(self.shown.get(want))
             if picture in party and built is not None and not gd.in_combat():
-                sprites.stood_right(g, at + THING_ANCHOR, built)
+                sprites.stood_right(g, at, THING_SLOT, built)
         return moved
 
     def writable(self) -> List[Tuple[int, int]]:

@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from dsloader import beastforms, druidicons, game, idle, kits, ravager, ravlog, shapeshift as sh  # noqa: E402
+from dsloader import beastforms, druidicons, game, idle, kits, ravager, ravlog, shapeshift as sh, sprites  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -458,7 +458,7 @@ class AnimationTests(ShapeshiftTests):
         self.pictures(20)
         slot = gd.thing + gd.lay.slot
         x, y = struct.unpack_from("<hh", gd.guest.mem, slot - 6)  # (its feet)
-        struct.pack_into("<hh", gd.guest.mem, gd.thing + sh.PLACE, x - gd.guest.mem[gd.thing + sh.FOOT], y - gd.guest.mem[gd.thing + sh.FOOT + 1])
+        struct.pack_into("<hh", gd.guest.mem, gd.thing + sprites.THING_PLACE, x - gd.guest.mem[gd.thing + sh.FOOT], y - gd.guest.mem[gd.thing + sh.FOOT + 1])
         self.own, = struct.unpack_from("<H", gd.guest.mem, gd.thing + gd.lay.picture)
         return gd, shape
 
@@ -507,7 +507,7 @@ class AnimationTests(ShapeshiftTests):
             frame, x, y, wide, high = form.stood  # (drawn so at once: the game may be a second in running its script)
             slot = gd.thing + gd.lay.slot
             feet = struct.unpack_from("<hh", gd.guest.mem, slot - 6)
-            self.assertEqual(struct.unpack_from("<hh", gd.guest.mem, gd.thing + sh.PLACE), (feet[0] - x, feet[1] - y))
+            self.assertEqual(struct.unpack_from("<hh", gd.guest.mem, gd.thing + sprites.THING_PLACE), (feet[0] - x, feet[1] - y))
             self.assertEqual(tuple(gd.guest.mem[slot + 2:slot + 5]), (frame, wide, high))
             self.assertEqual(gd.guest.mem[gd.users + 9 * 12], 2)  # (its script let go of)
             shape.update(gd, HDR)

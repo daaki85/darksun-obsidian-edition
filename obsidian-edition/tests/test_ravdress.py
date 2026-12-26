@@ -260,13 +260,16 @@ class DresserTests(unittest.TestCase):
             gd.in_combat = lambda: fighting
             sources = _Sources()
             sources.pictures = lambda *a, **k: pictures
-            at = gd.ds * 16 + ravdress.THINGS + ravdress.THING_ANCHOR
-            gd.guest.write(at, bytes((9, 26)))
-            gd.guest.write(at + sprites.ANCHOR_FRAME, bytes((4, 18, 26)))
+            at = gd.ds * 16 + ravdress.THINGS
+            gd.guest.write(at + sprites.THING_PLACE, struct.pack("<hhBh", 1191, 1374, 9, 26))  # (standing at 1200, 1400)
+            gd.guest.write(at + ravdress.THING_SLOT - 6, struct.pack("<hh", 1200, 1400))
+            gd.guest.write(at + ravdress.THING_SLOT + 2, bytes((4, 18, 26)))
             dresser = ravdress.RavDresser(gd, sources, self.path)
             dresser.copy.write = lambda chunks: True  # (the test's copy has no room for real pictures)
             dresser.update()
-            self.assertEqual(tuple(gd.guest.read(at, 2)), (9, 26) if fighting else (12, 34))
+            self.assertEqual(struct.unpack("<hhBh", gd.guest.read(at + sprites.THING_PLACE, 7)),
+                             (1191, 1374, 9, 26) if fighting else (1188, 1366, 12, 34))
+            self.assertEqual(tuple(gd.guest.read(at + ravdress.THING_SLOT + 2, 3)), (4, 18, 26) if fighting else (4, 24, 34))
 
     def test_no_copy(self):
         dresser = ravdress.RavDresser(self._game([0]), _Sources(), self.path + ".none")

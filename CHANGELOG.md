@@ -89,6 +89,8 @@ Releases, newest first (2.20.0 and older in the archive):
   again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
 - **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
   the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
+- **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand
+  up to 25 pixels too low for a quarter of a second as the map came up. Their places are now put right behind the loading picture.
 - **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
   works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670, #1672 to #1674 and #1677 fixed on the way.
   A changed druid under Computer Control cast its own spells, found in play: it casts none now (`CT_NEAR_NONE`).
