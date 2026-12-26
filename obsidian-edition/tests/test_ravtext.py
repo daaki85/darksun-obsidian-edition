@@ -173,6 +173,9 @@ class LoaderSideTests(unittest.TestCase):
             def game_time(self):
                 return 3600
 
+            def _word(self, offset):  # (SCREEN_IS: on the map)
+                return 1
+
         with tempfile.TemporaryDirectory() as tmp:
             raw = Raw()
             log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)

@@ -31,6 +31,7 @@ import struct
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import dataitems, gff
+from .files import listed, opened
 
 OWN_FIRST, OWN_HIGH, SL_HIGH = 20000, 14000, 30000
 KEEPSAKE_TYPE = 9  # (the sequel's type of its money bag, its fruit and its plain things)
@@ -403,6 +404,67 @@ def papers_moved(added: gff.Chunks) -> gff.Chunks:
     return out
 
 
+def _lines(added: gff.Chunks, chunk: Tuple[str, int]) -> List[bytes]:
+    return [line for line in added.get(chunk, b"").split(b"\n") if line]
+
+
+def covers(added: gff.Chunks, more: gff.Chunks) -> bool:
+    """Whether ADDED has all the objects that MORE, another ADDED_FILE's, has, and MORE's names and changed items in the
+    same rows: the items in saved games go by the row. (A long name's second row may be another's by now: kept_name.)"""
+    if not more.keys() - {NAMES_CHUNK, CHANGED_CHUNK} <= added.keys():
+        return False
+    for chunk in (NAMES_CHUNK, CHANGED_CHUNK):
+        ours, theirs = _lines(added, chunk), _lines(more, chunk)
+        if len(ours) < len(theirs) or any(theirs[row] not in (ours[row], SECOND_ROW) for row in range(len(theirs))):
+            return False
+    return True
+
+
+def joined(kept: gff.Chunks, more: gff.Chunks) -> gff.Chunks:
+    """What two mod folders' ADDED_FILEs have together: MORE where it has all of KEPT, else KEPT with MORE's other objects.
+    Each keeps its number, as saves know it by that. A name or a changed item keeps its row too where KEPT has none there."""
+    from . import ravager
+    if covers(more, kept):
+        return more
+    names, theirs = _lines(kept, NAMES_CHUNK), _lines(more, NAMES_CHUNK)
+    given, later = {}, []  # ({MORE's row: its name's number here})
+    for row, name in enumerate(theirs):
+        if name == SECOND_ROW:
+            continue
+        if row == len(names):
+            names += theirs[row:row + 1 + is_long(theirs, row)]
+        if names[row:row + 1] == [name]:
+            given[row] = ravager.KEEPSAKE_NAMES_FIRST + row
+        else:
+            later.append(row)
+    given.update((row, kept_name(names, theirs[row])) for row in later)
+    book, changed = _lines(kept, CHANGED_CHUNK), _lines(more, CHANGED_CHUNK)
+    for row, identity in enumerate(changed):
+        if row == len(book) and identity not in book:
+            book.append(identity)
+    lost = {own_object(CHANGED[row]) for row, identity in enumerate(changed) if book[row:row + 1] != [identity]}
+    book += [identity for identity in changed if identity not in book]
+    out = {**{key: data for key, data in more.items() if key[1] not in lost}, **kept}
+    for chunk in (NAMES_CHUNK, CHANGED_CHUNK):
+        out.pop(chunk, None)
+    numbers = [r.number for key, data in kept.items() if key[0] == "RDFF" for r in dataitems.records(data)[0]]
+    number = max(numbers + [ITEM_NUMBER_FIRST - 1]) + 1
+    for key in sorted(out.keys() - kept.keys()):
+        if key[0] != "RDFF":
+            continue
+        recs, end = dataitems.records(out[key])
+        item = bytearray(recs[0].data)
+        row = struct.unpack_from("<H", item, ITEM_NAME)[0] - ravager.KEEPSAKE_NAMES_FIRST
+        if row in given:
+            struct.pack_into("<H", item, ITEM_NAME, given[row])
+        out[key] = dataitems.chunk([recs[0]._replace(number=number, data=bytes(item)), *recs[1:]], end)
+        number += 1
+    for chunk, rows in (NAMES_CHUNK, names), (CHANGED_CHUNK, book[:len(CHANGED)]):
+        if rows:
+            out[chunk] = b"".join(row + b"\n" for row in rows)
+    return kept if out == kept else out
+
+
 class Names:
     """Names for the added items: the mod's, the sequel's own, or keepsakes' (KEPT, added in turn). AREA holds the
     names the Grey Isles layouts gave their items (areaitems.sl_made: the Skimmer Key, Grey's Scale), which
@@ -454,17 +516,14 @@ def region_palettes(game_dir: str) -> List[bytes]:
     files' names in any case: what stable_colours is given (ravarrows, ravgear, ravtransfer, ravui)."""
     import os
     out = []
-    try:
-        names = sorted(os.listdir(game_dir))  # (the folder's own names: no pattern, so a folder named
-    except OSError:                           # "Dark Sun [GOG]" is read as it is, Codex's #887)
-        return out
-    for name in names:
+    for name in listed(game_dir):  # (the folder's own names: no pattern, so a folder named "Dark Sun [GOG]"
+        #                             is read as it is, Codex's #887)
         if not (name.upper().startswith("RGN") and name.upper().endswith(".GFF")):
             continue
         path = os.path.join(game_dir, name)
         if not os.path.isfile(path):
             continue
-        with open(path, "rb") as f:
+        with opened(path) as f:
             out += [v for k, v in gff.read_gff(f.read()).items() if k[0] == "PAL "]
     return out
 

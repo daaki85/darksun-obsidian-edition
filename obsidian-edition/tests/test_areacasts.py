@@ -12,7 +12,7 @@ from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import areaart, areacasts, areanumbers, areas, areastory, dataitems, game, gamepatch, ravager  # noqa: E402
+from dsloader import areaart, areacasts, areanumbers, areas, areastory, dataitems, game, gamepatch, ravager, shapeshift  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_HOOK_INTR, UC_MODE_16
@@ -64,6 +64,7 @@ class Machine:
         mu.mem_write(vector * 4, struct.pack("<HH", handler, TSR))
         guest = SimpleNamespace(read=lambda a, n: bytes(mu.mem_read(a, n)), write=lambda a, b: mu.mem_write(a, b),
                                 allow=lambda spans: None)
+        self.helper = TSR * 16 + hdr
         areacasts.Table(variant).update(SimpleNamespace(own_casts=casts, rules=game.RULE_NEW_SPELLS, guest=guest),
                                         TSR * 16 + hdr)
         mu.mem_write((DS + at["things"]) * 16 + at["creature"] + 5 * 3, struct.pack("<H", 7))
@@ -216,6 +217,21 @@ class HelperTests(unittest.TestCase):
                     self.assertEqual(on, goes, (chosen, far))
                     self.assertEqual([got[k] for k in ("eax", "ebx", "ecx", "edx", "edi")],
                                      [kept[k] for k in ("eax", "ebx", "ecx", "edx", "edi")])
+
+    def test_a_druid_in_a_beasts_shape_casts_nothing(self):
+        """Under Computer Control a changed druid cast its own spells (Slay Living as a fire drake, 2026-12-26): it goes on
+        past the cast, as one with no spell left, however near a foe is. Anyone else casts as before."""
+        for variant, near, cast, none, back in (("sl", 0x57AD5, 0x57B4F, 0x57B86, 0x57ADB), ("wotr", 0x5BE32, 0x5BEAC, 0x5BEE3, 0x5BE38)):
+            live = shapeshift.Shape(variant == "wotr").layout.live
+            for thing, beasts, far, goes in ((2, 4, 7, none), (2, 4, 1, none), (2, 0b1011, 7, cast), (2, 0b1011, 1, back), (2, 0, 7, cast),
+                                             (5, 0xFFFF, 7, cast), (18, 0xFFFF, 7, cast)):
+                with self.subTest(variant, thing=thing, beasts=beasts, far=far):
+                    m = self.machine(variant, 3)
+                    m.mu.mem_write(m.helper + live, struct.pack("<H", beasts))
+                    on, got, kept = m.run(near, (cast, none), {-0x0A: far}, esi=thing)
+                    self.assertEqual(on, goes)
+                    self.assertEqual([got[k] for k in ("eax", "ebx", "ecx", "edx", "esi", "edi")],
+                                     [kept[k] for k in ("eax", "ebx", "ecx", "edx", "esi", "edi")])
 
     def test_a_touch_turns_to_the_foe_beside_it(self):
         """One with a touch spell of its own goes after a foe standing next to it, not one of its friends nor one out of

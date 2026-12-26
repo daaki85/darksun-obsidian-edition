@@ -166,6 +166,7 @@ if os.environ.get('RAV_NO_KIT_START'):
 if os.environ.get('RAV_CHARGES_OFF'):
     log.count_charges = lambda entries: None
     print('charges pass off', flush=True)
+log.answer_stats_in_background()  # (as the Loader's window: the screens' numbers, spell slots included, within a ms or two)
 end = time.time() + secs
 while time.time() < end:
     for line in log.lines(show_all):

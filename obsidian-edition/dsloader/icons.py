@@ -45,7 +45,7 @@ import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import gff, itemart, lightart, namedicons
-from .files import find_file
+from .files import find_file, opened, without
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
 OJFF_ICON = 0x0C  # an object's word naming its icon (BMP chunk)
@@ -1375,14 +1375,17 @@ def objects_beside(path: str) -> Optional[gff.Chunks]:
     icons (new_chunks, and the sequel's where the player has it: sequel_chunks), for their
     pictures (None if it can't be read)."""
     folder = os.path.dirname(path) or "."
+    found = find_file(folder, OBJECTS_FILE)
+    if found is None:
+        return None
     try:
-        name = next(n for n in os.listdir(folder) if n.upper() == OBJECTS_FILE)
-        with open(os.path.join(folder, name), "rb") as f:
+        with opened(found) as f:
             chunks = gff.read_gff(f.read())
         added = new_chunks(chunks)
         added.update(sequel_chunks(folder, chunks, added))
         return {**chunks, **added}
-    except (OSError, StopIteration, gff.GffError, KeyError, ValueError, IndexError, struct.error):
+    except (OSError, StopIteration, gff.GffError, KeyError, ValueError, IndexError, struct.error) as e:
+        without(e)
         return None
 
 
@@ -1405,7 +1408,7 @@ def write_resources(source: str, dest: str) -> bool:
     (spelltexts.MANUAL_TEXTS), and Hold and Charm Person's saying they don't take on a large target
     (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on. Return whether the written
     inventory contains the lantern square and its empty frame."""
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     chunks = gff.read_gff(data)
     added = {("ICON", GRACE_ICON): encode(cat_icon(decode(chunks[("ICON", STRENGTH_ICON)]))),
@@ -1419,7 +1422,8 @@ def write_resources(source: str, dest: str) -> bool:
              ("ICON", PICK_POINTER): encode(pick_pointer(decode(chunks[("ICON", LOOK_POINTER)]), PURSE_POINTER_COLOURS)),
              **{("ICON", icon): encode(arrow_spell_icon(decode(chunks[("ICON", 21000 + touch)]), *how))
                 for icon, (touch, *how) in ARROW_BUTTONS.items()}}
-    from . import inventoryart
+    from . import druidicons, inventoryart
+    added.update(druidicons.buttons(decode(chunks[("ICON", TURN_EARTH_ICON)]), druidicons.SHATTERED_LANDS))
     added.update(inventoryart.chunks(chunks))
     from . import spelltexts
     added.update(spelltexts.chunks())
@@ -1487,10 +1491,10 @@ def _palette(source: str) -> None:
     if not gpl:
         return
     try:
-        with open(gpl, "rb") as f:
+        with opened(gpl) as f:
             sg.set_palette(art.palette_colours(gff.read_gff(f.read())[("PAL ", art.PORTRAIT_PALETTE)]))
-    except (OSError, gff.GffError, KeyError, ValueError, struct.error):
-        pass
+    except (OSError, gff.GffError, KeyError, ValueError, struct.error) as e:
+        without(e)
 
 
 def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
@@ -1501,7 +1505,7 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     (the regions' copies and scripts naming them mustn't be written without them); and whether
     Kalzith's object is in it (his scripts name it: without it they mustn't be written, though
     the copy is kept for the rest)."""
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     from . import sprites
     chunks = gff.read_gff(data)
@@ -1509,9 +1513,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(sequel_chunks(os.path.dirname(os.path.abspath(source)), chunks, added))
     room: Dict[Tuple[str, int], int] = {}
     _palette(source)
+    breath = bool(on and on.get("idle"))  # (idle.SKIP: the party breathes too)
     try:  # (the party's own sprites, for what they wear: room after each to be dressed in place)
-        pictures = sprites.new_chunks(chunks)  # (elves' ears, half-elves' figures)
-        room = sprites.new_room(chunks, pictures)
+        pictures = sprites.new_chunks(chunks, breath)  # (elves' ears, half-elves' figures)
+        room = sprites.new_room(chunks, pictures, breath)
         added.update(pictures)
     except (KeyError, ValueError, IndexError, struct.error):
         pass
@@ -1536,10 +1541,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
         added.update(wotrart.area_chunks(wotrart.find_resources(folder), chunks, gpldata))
         from . import whirlart  # (Whirlwind's funnel of dust)
         try:
-            with open(gpldata, "rb") as f:
+            with opened(gpldata) as f:
                 added.update(whirlart.chunks(chunks, wotrart.stable_colours(f.read())))
-        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
-            pass
+        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+            without(e)
     from . import worldgear
     items = worldgear.data_chunks(chunks, on or {})
     added.update(items)
@@ -1557,17 +1562,29 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(festivals.object_chunks({**chunks, **added}))
     from . import defaultparty
     added.update(defaultparty.figure_chunks(chunks, {**chunks, **added}))  # (Cilla, an elf, drawn as one)
-    from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them)
+    from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them, the wyvern's movement)
     added.update(monsters.object_chunks({**chunks, **added}))
     if commander is not None:
         from . import kraxis
         added["RDFF", kraxis.OBJECT] = commander
     from . import npcgear
     added.update(npcgear.object_chunks({**chunks, **added}))
+    from . import beastforms  # (the jaguar a druid turns into)
+    added.update(beastforms.sl_chunks({**chunks, **added}))
+    from . import shapeanim
+    turning = shapeanim.chunks({**chunks, **added})
+    added.update(turning)
+    room.update(shapeanim.room(turning))
     from . import messengers  # (the messengers past the first, and their scrolls: the first's figure, sword and all)
     riders = messengers.object_chunks({**chunks, **added})
     items.update(riders)
     added.update(riders)
+    from . import idle  # (figures that move while they stand: with the program that moves them alone)
+    added.update(idle.chunks({**chunks, **added}, False, not breath))
+    if breath:
+        added.update(shapeanim.onward({**chunks, **added}, False))
+    from . import picturelimit
+    added = picturelimit.within(chunks, added, False)  # (none too large to be drawn)
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \

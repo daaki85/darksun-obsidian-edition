@@ -209,11 +209,13 @@ class ProtectionTests(unittest.TestCase):
 
     def test_veiled_robe_slots(self):
         """VEILED_SLOT (ADND_SLOTS's end): a preserver's (class 11) slot more at spell levels 1-3 where it has
-        any, with the Veiled Robe (+2) on the chest; not the Ashen Robe (+1), another class, level 4, none."""
-        cases = [(2, 11, 1, 2, 3), (2, 11, 3, 1, 2), (2, 11, 4, 1, 1), (2, 11, 2, 0, 0), (1, 11, 1, 2, 2),
+        any, with the Veiled Robe (+2) on the chest; not the Wyrm Silk Robe (+2, a power of its own), the Ashen Robe (+1), another class, level 4, none."""
+        cases = [((2, 88), 11, 1, 2, 2), (2, 11, 1, 2, 3), (2, 11, 3, 1, 2), (2, 11, 4, 1, 1), (2, 11, 2, 0, 0), (1, 11, 1, 2, 2),
                  (2, 2, 1, 2, 2), (None, 11, 1, 2, 2)]
         for robe, cls, level, slots, want in cases:
-            mu = self.machine([(ROBE, CHEST, robe)] if robe else [])
+            plus, power = robe if isinstance(robe, tuple) else (robe, 0)
+            mu = self.machine([(ROBE, CHEST, plus)] if robe else [])
+            mu.mem_write(ITEMS * 16 + 0x10, struct.pack("<H", power))
             mu.mem_write(SS * 16 + 0x600 - 6, struct.pack("<H", COMBATANT))
             mu.mem_write(SS * 16 + 0x608, struct.pack("<HHH", cls, 0, level))
             mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))

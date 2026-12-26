@@ -123,6 +123,9 @@ class WatchFake:
     def combatants(self):
         return dict(self.map)
 
+    def creature(self, index):
+        return self.rec
+
     def creatures(self, count):
         return bytes(game.CREATURE_SIZE) * 7 + self.rec
 
@@ -131,7 +134,7 @@ class WatchTests(unittest.TestCase):
     def test_newcomer_in_a_left_slot_is_dressed(self):
         """Creature 7 dressed, gone from the map a pass, then a newcomer in slot 7 with the same name and
         object: its armour put on too, not taken for the first one's (#1168)."""
-        gd, placed, plans = WatchFake(), [], [[(5, 9)], [(6, 9)]]
+        gd, placed, plans = WatchFake(), [], [[(5, 9)], [(5, 9)], [(6, 9)], [(6, 9)]]  # (each looked for, then again once held)
         with mock.patch.object(people.People, "moves", side_effect=lambda g, i: plans.pop(0)), \
                 mock.patch.object(people.pickpocket, "place", side_effect=lambda g, i, it, sl: placed.append(it) or True), \
                 mock.patch.object(people.itemgate, "hold"), mock.patch.object(people.wornpower, "worn", return_value=[12]), \

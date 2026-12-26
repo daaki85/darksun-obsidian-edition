@@ -54,7 +54,7 @@ def _the_dosbox(found, engine: str) -> int:
     that is the ENGINE's kind (DOSBox-X, or not). CliError when there is none, or no telling."""
     from .dosboxx import DOSBOX_X
     if not found:
-        raise CliError("No DOSBox process found: start the game (Play Shattered Lands, top left).")
+        raise CliError("No game is running. Start one with its Play button, top left.")
     mine = [(p, n) for p, n in found if is_dosbox_x(n) == (engine == DOSBOX_X)]
     if len(found) > 1 and len(mine) != 1:
         listing = ", ".join(f"{p} ({n})" for p, n in found)
@@ -228,13 +228,15 @@ def cmd_checks(args) -> None:
 
 
 def cmd_dicelog(args) -> None:
-    from .launch import GameBusy, hold_game, release_game
-    try:  # (one Loader at a time follows the game: two would both make its changes)
+    from .launch import GameBusy, hold_game, locks_kept, release_game, say
+    try:  # (told at once where another Loader has the game; else not held till there is one: _follow_once)
         hold_game("the dicelog command")
     except GameBusy as e:
         raise CliError(str(e)) from None
+    release_game()
     try:
-        _follow(args)
+        with locks_kept(say):
+            _follow(args)
     finally:
         release_game()
 
@@ -243,6 +245,7 @@ def _follow(args) -> None:
     """cmd_dicelog's work: the dice log printed as the game runs; DOSBox gone or unreadable
     (ProcessError), said and waited for again, as the window does, not a bare error."""
     import time
+    from .launch import release_game
     from .process import ProcessError
     while True:
         try:
@@ -250,11 +253,13 @@ def _follow(args) -> None:
             return
         except ProcessError as e:
             print(f"DOSBox can't be read any more ({e}). Waiting for it...", flush=True)
+            release_game()  # (the game has ended, or is about to: any Loader may start one while this waits)
             time.sleep(2)
 
 
 def _follow_once(args) -> None:
     import time
+    from . import folderlock, launch, ravlog
     from .dicelog import DiceLog, DiceLogError
     from .guestmem import GuestMemoryError
     from .launch import (SettingsUnreadable, add_learned_speakers, learned_speakers, load_settings,
@@ -268,7 +273,13 @@ def _follow_once(args) -> None:
             time.sleep(2)
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
-        from . import ravlog
+        try:  # (one Loader at a time follows the game, from this folder or another: two would both make its changes)
+            launch.hold_game("the dicelog command")
+            lost = folderlock.follow(guest.proc.pid, "the dicelog command")
+        except launch.GameBusy as e:
+            raise CliError(str(e)) from None
+        if lost:
+            launch.say(lost)
         log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
         connection.callback(log.close, stats_timeout=None)
         connection.callback(log.detach)
@@ -354,15 +365,11 @@ def _remember(args, **more) -> None:
     """Save --window-scale and --fullscreen/--windowed (and `more`) to settings.json before the
     start, for either game: launch() reads the window from there."""
     from . import launch
-    with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (another process's change kept)
-        settings = launch.load_settings(strict=True)
-        changed = dict(settings, **more)
-        if getattr(args, "window_scale", None):
-            changed["window_scale"] = args.window_scale
-        if getattr(args, "fullscreen", None) is not None:
-            changed["fullscreen"] = args.fullscreen
-        if changed != settings:
-            launch.save_settings(changed)
+    if getattr(args, "window_scale", None):
+        more["window_scale"] = args.window_scale
+    if getattr(args, "fullscreen", None) is not None:
+        more["fullscreen"] = args.fullscreen
+    launch.update_settings(more)
 
 
 def _engine_args(args) -> None:
@@ -388,10 +395,14 @@ def _ravager_dir(args) -> Optional[str]:
     if args.ravager is not True and not args.ravager.strip():  # (an empty "$folder": not Shattered Lands, #832)
         raise CliError("--ravager was given an empty folder: give Wake of the Ravager's folder, or --ravager "
                        "alone to find it.")
-    from . import launch, ravager
+    from . import bothgames, launch, ravager
     _engine_args(args)
     given = None if args.ravager is True else args.ravager
     folder = ravager.find_dir(launch.load_settings().get("game_dir"), given)
+    if folder is None and given is None and bothgames.find(bothgames.WOTR, launch.sl_files_dir()) is None:
+        if not bothgames.ask(bothgames.WOTR):  # (as _game_dir asks for Shattered Lands')
+            raise CliError("No game folder chosen.")
+        folder = ravager.find_dir()
     if folder is None:
         raise CliError(f"Wake of the Ravager (GOG 1.1, DSUN.EXE {ravager.WOTR_SIZE:,} bytes) isn't "
                        f"{'in ' + given if given else 'found'}: give its folder, --ravager FOLDER.")
@@ -403,23 +414,61 @@ def cmd_launch(args) -> None:
     from . import launch
     ravager_dir = _ravager_dir(args)
     game_dir = ravager_dir or _game_dir(args)
-    from . import oldrecompiled
-    if not oldrecompiled.go_on(game_dir):
-        return
-    dosbox, problem = launch.launch(game_dir, "the Loader's window")
-    print(launch.started_line(game_dir))
-    for line in launch.RECOVERED:
-        print(line)
-    if ravager_dir:
-        print(launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + ".")
-    if launch.left_out_line():
-        print(launch.left_out_line())
-    if problem:
-        print(f"The dice log can't run with this copy of the game ({problem}); starting the game without it.")
+    from . import bothgames, oldrecompiled
+    if not (bothgames.go_on(game_dir) and oldrecompiled.go_on(game_dir)):
+        return  # (0, as a choice not made: Dark Sun Recompiled takes another status for a Loader that can't run)
     from .viewer import run
-    # (the DOSBox it started, by its pid: another DOSBox running beside it doesn't stop the attach)
-    run(Layout.load(args.layout), lambda: connect(args), dosbox, game_dir,
-        connect_pid=lambda pid: connect(args, pid))
+    # (the window starts the game: making the game's files can take a minute, and Dark Sun Recompiled's
+    # picker has closed by then, so with the game first the player saw nothing at all, not even why a start
+    # failed. The lock is taken before it, as the picker tells of a game already running, loader_said_busy)
+    launch.hold_game("the Loader's window")
+    # (the DOSBox it starts, by its pid: another DOSBox running beside it doesn't stop the attach)
+    run(Layout.load(args.layout), lambda: connect(args), game_dir=game_dir, connect_pid=lambda pid: connect(args, pid))
+
+
+# (without tkinter, Windows' own box, or a desktop's)
+BOX = """
+import os, shutil, subprocess, sys
+title, text = sys.argv[1:]
+try:
+    import tkinter
+    from tkinter import messagebox
+    root = tkinter.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    messagebox.showwarning(title, text, parent=root)
+except Exception:
+    if os.name == "nt":
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, text, title, 0x40030)
+    else:
+        for how in (["zenity", "--warning", "--no-markup", "--title", title, "--text", text], ["kdialog", "--title", title, "--sorry", text],
+                    ["notify-send", "-u", "critical", title, text], ["xmessage", "-center", text]):
+            if shutil.which(how[0]) and not subprocess.run(how).returncode:
+                break
+"""
+BOXES: dict = {}  # {a text: the process of its box (_box)}
+
+
+def _box(title: str, text: str) -> None:
+    """A message box in a process of its own, over the game: nothing here waits for its click. One that still says TEXT is
+    enough."""
+    import subprocess
+    from .launch import say
+    if text in BOXES and BOXES[text].poll() is None:
+        return
+    how = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    try:
+        # (a folder's name may be no text, which the window can't show)
+        BOXES[text] = subprocess.Popen([sys.executable, "-c", BOX, title, _shown(text)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, **how)
+    except (OSError, ValueError):
+        pass
+    say(text)
+
+
+def _shown(text: str) -> str:
+    return text.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def cmd_play(args) -> Optional[int]:
@@ -438,10 +487,10 @@ def cmd_play(args) -> Optional[int]:
 
     def note(text: str) -> None:
         try:
-            with open(log_path, "a", encoding="utf-8") as f:
+            with open(log_path, "a", encoding="utf-8", errors="backslashreplace") as f:
                 f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
         except OSError:  # (read-only, or held: the game goes on without its line, #1475)
-            print(text)
+            launch.say(text)
 
     def tell(text: str) -> None:
         note(text)
@@ -450,33 +499,40 @@ def cmd_play(args) -> Optional[int]:
             from tkinter import messagebox
             root = tkinter.Tk()
             root.withdraw()
-            messagebox.showwarning(title, text)
+            messagebox.showwarning(title, _shown(text))
             root.destroy()
         except Exception:
-            print(text)
+            launch.say(text)
 
     title = "Shattered Lands (no Loader window)"
+    keeping = ExitStack()  # (locks_kept, from the start to the game's end)
     try:
         ravager_dir = _ravager_dir(args)
         if ravager_dir:
             title = "Wake of the Ravager (no Loader window)"
         game_dir = ravager_dir or _game_dir(args)
-        from . import oldrecompiled
+        from . import bothgames, oldrecompiled
+        if not bothgames.go_on(game_dir):
+            note(f"Not started: {bothgames.TITLE}, and one of them isn't found.")
+            return
         if not oldrecompiled.go_on(game_dir):
             note("Not started: Dark Sun Recompiled is too old for this version of the mod.")
             return
         test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
-        dosbox, problem = launch.launch(game_dir, "Play " + title)
-        if test:
-            test.keep_saves(game_dir)
+        dosbox, problem = launch.launch(game_dir, "Play " + title, **({"go_on": lambda: _saves_kept(test, game_dir)} if test else {}))
+        def lost(line):
+            _box(title, line)
+            note(line)
+        keeping.enter_context(launch.locks_kept(lost))
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
             return
         note(launch.started_line(game_dir))
-        for line in launch.RECOVERED:
-            tell(line)
+        for line in list(launch.RECOVERED):  # (keep_locks takes one out once it is mended, while a box waits)
+            if line in launch.RECOVERED:
+                tell(line)
         if launch.left_out_line():
             tell(launch.left_out_line())
         settings = launch.LAST_SETTINGS  # (as launch() read them, strictly: the copies' switches)
@@ -565,8 +621,10 @@ def cmd_play(args) -> Optional[int]:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
-        if test:  # (before any message box, which waits for a click)
-            test.restore_saves()
+        keeping.close()
+        left = test and test.restore_saves()  # (before any message box, which waits for a click)
+        if left:
+            tell(left)
         if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
             # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
             other = launch.other_game_dir(game_dir)
@@ -574,7 +632,8 @@ def cmd_play(args) -> Optional[int]:
                 tell("The game is built. The other game's folder wasn't found, so it isn't built.")
                 return
             second, _ = launch.launch(other, "Play " + title, build_only=True)
-            second.wait()
+            with launch.locks_kept(lost):
+                second.wait()
             if second.returncode != 0:
                 tell(launch.closed_line(second.returncode))
                 return
@@ -607,9 +666,20 @@ def cmd_play(args) -> Optional[int]:
         note(traceback.format_exc())
         return 1
     finally:
-        if areatest.CURRENT:
-            areatest.CURRENT.restore_saves()
+        keeping.close()
+        left = areatest.CURRENT and areatest.CURRENT.restore_saves()
+        if left:
+            note(left)  # (the Loader's window and the next start say it too)
         launch.release_game()  # (the game closed: another Loader may have it now)
+
+
+def _saves_kept(test, game_dir: str) -> bool:
+    """An area test's saves kept as the game is about to start (launch's GO_ON), or no test."""
+    from . import launch
+    try:
+        return test.keep_saves(game_dir)
+    except (OSError, ValueError) as e:
+        raise launch.LaunchError(f"The test isn't started: your saves couldn't be kept safe first ({e}).") from None
 
 
 def cmd_transfer(args) -> int:

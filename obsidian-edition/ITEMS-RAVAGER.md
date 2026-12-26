@@ -1,7 +1,8 @@
 # Items in Wake of the Ravager
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page says where
-every item of the sequel (Wake of the Ravager) is. Shattered Lands' items are on the [Items](ITEMS.md) page.*
+*Part of Obsidian Edition's documentation. **Spoilers:** this page says where every item of the sequel (Wake of the
+Ravager) is. Shattered Lands' items are on the [Items](ITEMS.md) page. The mod [needs both
+games](README.md#requirements).*
 
 ## Contents
 
@@ -231,7 +232,7 @@ Worn in a hand, as in Shattered Lands.
 | ![](docs/items/wotr-boots.png) | Feet | ***Ranger Boots*** (the clue book's name; the game's "Boots": the mod's) | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
 | ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
 | ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
-| ![](docs/items/wotr-dusk-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; a wizard slot more at spell levels 1-3, as the [Veiled Robe](ITEMS.md#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
+| ![](docs/items/wotr-dusk-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; a wizard slot more at each of spell levels 1-3 you can cast, as the [Veiled Robe](ITEMS.md#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
 | ![](docs/items/wotr-scarab.png) | Neck | ***Scarab/Protectn***, the Scarab of Protection (the game's "Amulet": the mod's) | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn; gives a lantern's light at the neck ([carried lights](ITEMS.md#carried-lights)) | the volcano: the story's key to its core *(story)* |
 | ![](docs/items/wotr-ring.png) | Finger | ***Ring/Strength***, the clue book's Ring of Strength (the game's "Ring": the mod's) | STR +1 while worn. Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)), with the Loader their Shattered Lands names: the Steadfast Ring (CON +3), Ring of Insight (WIS +2), El's Ring (DEX +3) and Wind Ring (Protection from Normal Missiles) | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
@@ -354,7 +355,7 @@ Loader these cross as themselves, with their own name, picture, power and place 
 
 Plain things keep the sequel's own word (a Long Sword is a Longsword there, Leather Chest Armor an Armor, a scroll a
 Spellbook or a One-use Scroll, a psionic scroll a Bracelet of the same power). The Drake Shield keeps its
-AC of 2 beside its +1, where the sequel's own leather shields have 1. A party taken across before 2.22.0 keeps the items it has; take it across again to have these.
+AC of 2 beside its +1, where the sequel's own leather shields have 1. A party taken across before 3.0.0 keeps the items it has; take it across again to have these.
 
 Some of the sequel's objects are in no person, body or chest of it, and come only by the transfer: El's Shield,
 a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring and El's Ring, four Rings. The four Rings do what Shattered

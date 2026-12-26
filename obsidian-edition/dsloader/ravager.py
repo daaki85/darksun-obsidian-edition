@@ -26,13 +26,16 @@ reports/wake-of-the-ravager-port-plan.md in the repository). This module holds w
 The data files' copies are read in place of the game's through the helper's file redirection (its
 COPIES table), so the game folder is never written to."""
 
+import itertools
 import os
+import stat
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
-from . import game, gamepatch, gff, ravarrows, ravdress, ravfigures, ravicons, ravportraits, ravspells, ravui
+from . import game, gamepatch, gff, look, picturelimit, ravarrows, ravdress, ravfigures, ravicons, ravportraits, \
+    ravspells, ravui
 from .gamepatch import Patch
-from .files import find_file
+from .files import find_file, opened, without
 
 WOTR_SIZE = 634416  # DSUN.EXE of the GOG release (1.1)
 PATCHED_EXE = "DSUNLOG2.EXE"
@@ -274,7 +277,6 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
 DV_DICE_SITE, DV_HIT_SITE, DV_KILL_SITE = 223, 224, 101  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
 MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
 RS_WEAPON_SITE = 104  # (a weapon's THAC0 on its lines on the inventory, the Loader's: DSCLOG2's RS_WEAPON)
-WANDER_DMG_SITE = 102  # (a Wanderer takes half from a spell all fire or all cold, as SL's: DSCLOG2's WANDER_DMG)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -947,6 +949,26 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and the party's priests spending their spells left on the party first (SL's rest_spells): the
     # rest's first move (8CA82h, "mov word [bp-6],0", SL's 80675h), DSCLOG2's REST_PRE
     Patch("rest_spells", 0x8CA82, bytes.fromhex("c746fa0000"), _site(18, 5)),
+    # the druid's Shapeshift (shapeshift.py): Shattered Lands' five, and the power a natural attack casts on a hit
+    Patch("shape_over", 0x5B0AD, bytes.fromhex("be0f27"), _site(102, 3)),
+    Patch("shape_leave", 0x70F6A, bytes.fromhex("c646fe00c646fd00"), _site(102, 3) + bytes.fromhex("c746fd0000")),
+    Patch("shape_hit_use", 0x97384, bytes.fromhex("2680bfb20000"), _site(134, 6)),
+    Patch("shape_hit_bar", 0x5A150, bytes.fromhex("2680bfb20000"), _site(134, 6)),
+    Patch("shape_item", 0x999B4, bytes.fromhex("26837f1000"), _site(135, 5)),
+    Patch("shape_put", 0x77647, bytes.fromhex("26837f0e00"), _site(136, 5)),
+    Patch("shape_kreen", 0x652A4, bytes.fromhex("26807f1208"), _site(138, 5)),
+    Patch("shape_blast", 0x7CF70, bytes.fromhex("8bc833d2"), _site(139, 4)),
+    # A resistance class for a druid in a mastyrial's shape (shapeshift.CRUSHING_CLASS), as the game's own mastyrials have it in
+    # Shattered Lands: crushing weapons do nothing to it, magic ones neither. Class 8, which no creature has, took nothing from any
+    # plain weapon. Its 4000h is a bit only Prismatic Sphere's class has beside it: the routine (85052h), which has the class's word at
+    # BX, takes the bit for "whatever the weapon's magic" (850B5h, where it only works BX out again), and goes on to its compare of the
+    # two's magic (850CBh) without it. Class 16, all bits, goes without it: as it was. What doesn't crush meets no bit of class 8
+    Patch("mastyrial_class", 0x4F598, bytes.fromhex("3800"), bytes.fromhex("0840")),
+    # (mov ax,[bx+2588h] / mov dx,[bp+0Ch] / not dx / and ax,dx / test ah,40h / jnz 850FEh / jmp 850CBh: a hit of every kind at once, FFFFh, gets through)
+    Patch("resist_class_magic", 0x850B5, bytes.fromhex("8b46fe6bc0318b1ec91903d8268a470fb400"),
+          bytes.fromhex("8b8788258b560cf7d223c2f6c4407539eb04")),
+    Patch("resist_class_16", 0x4F5A8, bytes.fromhex("ffff"), bytes.fromhex("ffbf")),
+    Patch("shape_poison", 0x873A7, bytes.fromhex("8bf081fe1f01"), _site(137, 6)),
     # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
     # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)
     Patch("trip", 0x71043, bytes.fromhex("8b4606a30c14"), _site(132, 6)),
@@ -1214,6 +1236,7 @@ PATCHES: Tuple[Patch, ...] = (
     # map with the pointer for talking (630F0h, SL's 5ECD0h), "mov si,[bp+6]" (the thing clicked on)
     Patch("pp_show", 0x97AF4, bytes.fromhex("833e1c9c00"), _site(180, 5)),
     Patch("pp_click", 0x97623, bytes.fromhex("803e769d00"), _site(181, 5)),
+    Patch("pp_turn", 0x97661, bytes.fromhex("26833e190000"), _site(181, 6)),  # (in a fight the button ends the turn: PP_TURN)
     Patch("pp_lit", 0x9767B, bytes.fromhex("a1779d"), _site(182, 3)),
     Patch("pp_arm", 0x97699, bytes.fromhex("6668ffff3201"), _site(183, 6)),
     Patch("pp_text_hover", 0x975CB, bytes.fromhex("1e68082d"), _site(184, 4)),
@@ -1497,6 +1520,12 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.save_exit_mark(0x7DAA0, 0x7DF1B, 0x7DFF9, bytes.fromhex("9a20001006"), 0x7DDCE,
                               bytes.fromhex("a27c62")),
     Patch("save_page_open", 0x7D691, bytes.fromhex("83c404"), _site(216, 3)),
+    Patch("load_pick", 0x7E0F8, bytes.fromhex("8b7606"), _site(216, 3)),  # (a row shown as chosen: LOAD in use or not)
+    # Down from the last row with the first one empty (SL's load_down): on at 7DC7Fh, where Up looks for a save. "cmp byte
+    # [es:4],0" for "mov al / mov ah,0 / or", BX 0 for the row's address and a needless "mov es,dx" gone make the room.
+    Patch("load_down_room", 0x7DB74, bytes.fromhex("26a00400b4000bc0"), bytes.fromhex("31db26803e040000")),
+    Patch("load_down", 0x7DB8A, bytes.fromhex("8ec226030600006bc07dc41e786203d826803f007437"),
+          bytes.fromhex("2603076bc07dc41e786203d826803f007504e9e00090")),
     Patch("greq_save", 0x7D8A1, bytes.fromhex("8bc640"), _site(239, 3)),
     Patch("greq_save_2", 0x7D8BA, bytes.fromhex("8bc640"), _site(239, 3)),
     # S on a shop's screen sells the member's plain gear (DSCLOG's SELL_KEY, SHOP_LOOP; sell.py): the test of
@@ -1611,7 +1640,6 @@ PATCHES: Tuple[Patch, ...] = (
     # too, gamepatch's "ms_spend") and marks it spent
     Patch("ms_setup", 0x92EA7, bytes.fromhex("8b7606"), _site(MS_SETUP_SITE, 3)),
     Patch("ms_spend", 0x7A846, bytes.fromhex("803e7562ff"), _site(MS_SPEND_SITE, 5)),
-    Patch("wander_dmg", 0x85178, bytes.fromhex("857e0c"), _site(WANDER_DMG_SITE, 3)),
     # Waters of Life as Shattered Lands' Water of Life and the manual have it: the creature's wounds pass to the
     # caster, who keeps 5 hit points (the sequel's simply heals: it takes poison off and runs Heal's code). The
     # spell switch (656D0h: 81 numbers at the module's CS:28C1h, their handlers 0A2h on) sends 215 to its own
@@ -1745,6 +1773,24 @@ PATCHES: Tuple[Patch, ...] = (
     # DSCLOG2's BERSERK_ADD (site 245: the side kept) and BERSERK_END (site 246: Controlled's case, the side back)
     Patch("berserk_add", 0x822A1, bytes.fromhex("e9ea03"), _site(245, 3)),
     Patch("berserk_end", 0x827D6, bytes.fromhex("e98002"), _site(246, 3)),
+    # A fight whose only foe left is one of the party, charmed (SL's fight_over_charmed): the sequel's test for whether
+    # a fight goes on (5DC24h) goes through everybody whose side has a foe standing (5B278h) and lists the living
+    # creatures of the sides hostile to it, near and in sight (5A920h). A member under Controlled has its caster's
+    # side, one of 7-11, so the fight went on against it. Now a member on another side than the party's (0) looks
+    # for nobody, nor does a dead foe or ally, and one of those listed must be no member (4 or more) or a member on
+    # the party's side. The middle of the loop written again, shorter: the same table of hostile sides, the search
+    # after it; the NOPs are never reached
+    Patch("fight_over_charmed", 0x5DCD5, bytes.fromhex(
+              "ff46fc8a46fbb4000bc07403e9d1006a018d86f8fe506a188bc76bc0318b1ec91903d8b80100d3e0a9800f7405b87100eb02"
+              "33c0508bc76bc031c41ec91903d8268a4f15b80100d3e0a9580c7405b88401eb0233c05a0bd0528bc76bc031c41ec91903d8"
+              "268a4f15b80100d3e0a964097405b80806eb0233c05a0bd0528bc76bc031c41ec91903d826807f15007505b8800feb0233c0"
+              "5a0bd0528bc76bc031c41ec91903d826807f150b750433c0eb03b800085a0bd0528bde6bdb258b87c767c1e804508bde6bdb"
+              "258b87c567c1e804500ee876cb83c40c0bc07e04c646fb01"),
+          bytes.fromhex(
+              "ff46fc83fe047d0408c9eb0926807f140318c0fec00f85c700807efb000f85bf006a018d86f8fe506a18bb0100d3e331d2f7c3"
+              "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
+              "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
+              "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
     # The Effects screen's line under the pointer named with the effect's charges (SL's EF_CHARGES, its fix with
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
@@ -1855,6 +1901,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
           bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
+from . import idle  # noqa: E402  (its patches are made with Patch)
+PATCHES += idle.patches(True)
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
 # Found by Shattered Lands' spell names (Ironskin is "Iron Skin" in the sequel, Turn Pebble into
@@ -2170,12 +2218,15 @@ class RavagerError(Exception):
     pass
 
 
-def is_wotr_dir(folder: Optional[str]) -> bool:
-    """FOLDER holds Wake of the Ravager (its DSUN.EXE the GOG release's size)."""
-    exe = folder and find_file(folder, "DSUN.EXE")
+def is_wotr_dir(folder: Optional[str], sure: bool = False) -> bool:
+    """FOLDER holds Wake of the Ravager (its DSUN.EXE the GOG release's size). SURE: an OSError where that can't be
+    told, rather than False."""
+    exe = folder and find_file(folder, "DSUN.EXE", sure)
     try:
         return bool(exe) and os.path.getsize(exe) == WOTR_SIZE
-    except OSError:
+    except OSError as e:
+        if sure and not isinstance(e, FileNotFoundError):
+            raise
         return False
 
 
@@ -2261,6 +2312,7 @@ KIT_PAGES = "kit_pages"  # (resources_fixed's name for the kit pages, a SKIP's t
 ROLL_BUTTONS = "roll_buttons"  # (... for STORE and RECALL on the creation screen: rollstore.rav_chunks)
 WEAPON_WINDOW = "weapon_window"  # (... for the weapon window: weaponpages.rav_chunks)
 PICK_BUTTON_ICON = "pick_icon"  # (... for the Pick Pockets button's purse: icons.rav_pick_icon)
+SHAPE_BUTTON_ICONS = "shape_icons"  # (... for the Shapeshift button: druidicons.drawn)
 PICK_POINTER = "pick_pointer"  # (... for the pointer while a pick is armed: icons.pick_pointer)
 MOD_SOUNDS = "mod_sounds"  # (... for the hiding's and the purse's sounds: sounds.rav_chunks)
 INVENTORY_ART = "inventory_art"  # (... for the class pictures on the inventory: inventoryart.rav_chunks)
@@ -2277,7 +2329,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import addlist, art, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2295,6 +2347,10 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
 
+    def shape_icons(chunks):  # (a druid's paw and its own shape, from the same)
+        earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
+        return {key: art.plnr_frames([rows]) for key, rows in druidicons.drawn(earth, druidicons.WAKE_OF_THE_RAVAGER).items()}
+
     def pick_pointer(chunks):  # (the boxed face with a purse in its window, from the face the copy shows)
         look = icons.decode(chunks[("ICON", icons.RAV_LOOK_POINTER)])
         return {("ICON", icons.RAV_PICK_POINTER): icons.encode(icons.pick_pointer(look, icons.RAV_PURSE_POINTER_COLOURS))}
@@ -2303,7 +2359,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         source = game_dir and find_file(game_dir, SCRIPT_FILE)
         scripts = None
         if source:
-            with open(source, "rb") as f:
+            with opened(source) as f:
                 scripts = gff.read_gff(f.read())
         inside = None if ravui.SKIP in skip else ravportraits.emblem(sl_dir, game_dir, gff.read_gff(data))
         return ravportraits.resource_chunks(chunks, scripts, inside)
@@ -2333,6 +2389,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (ravfigures.SKIP, ravfigures.resource_chunks, (ravfigures.FigureError, gff.GffError, struct.error)),
         # (a thief's purse on the USE screen: DSCLOG2's PICK POCKETS, sites 180-186; no earth Turn Undead: no icon)
         (PICK_BUTTON_ICON, pick_icon, (KeyError, ValueError, IndexError, struct.error)),
+        (SHAPE_BUTTON_ICONS, shape_icons, plain),
         # (the hiding's and the purse's sounds: DSCLOG2's PLAY_SOUND plays them, BVOC 239 and 240)
         (MOD_SOUNDS, sounds.rav_chunks, plain),
         # (DSCLOG2's INV_FIGURE and INV_LOAD read them: sites 251, 252; no SL folder: the sequel's own figures)
@@ -2375,7 +2432,7 @@ def write_resources(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional
     source = find_file(game_dir, OBJECTS_FILE)
     objects = None
     if source:
-        with open(source, "rb") as f:
+        with opened(source) as f:
             objects = f.read()
     return _write_copy(game_dir, RESOURCE_FILE, dest, lambda d, s: resources_fixed(d, s, objects, sl_dir, game_dir), skip)
 
@@ -2384,7 +2441,7 @@ def _write_copy(game_dir: str, name: str, dest: str, fixed, skip) -> List[str]:
     source = find_file(game_dir, name)
     if not source:
         raise RavagerError(f"no {name} in {game_dir}")
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data, done = fixed(f.read(), skip)
     try:
         with open(dest, "rb") as f:
@@ -2725,6 +2782,31 @@ def rated_table(types: bytes) -> bytes:
     return b"".join(rated(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
 
 
+# The sequel's neck items (type 70) are of a stacking type (a type's +0Bh, bit 2), as darts are; Shattered Lands' aren't,
+# nor is anything else worn. The game keeps a stack's count at an item's +2 and its power at +0Eh, over the charges
+# (7B99Ah, as an item is put on), so Ular's Collar, DEX +3 by its charges, gave DEX 25 once it was taken off and put on
+# again. Without the bit its power goes to +2, as any other worn item's, the charges stay, and it is one item at its
+# own price (playtest/logs/2026-12-26-silk-robe-and-collar.md). RAV_SKIP=single_necks is the control.
+TYPE_FLAGS = 0x0B
+STACKS = 0x02
+NECK_TYPE = 70
+NECKS_SKIP = "single_necks"
+
+
+def single(record: bytes, kind: int) -> bytes:
+    """The sequel's type record RECORD of type KIND, the neck's (NECK_TYPE) without its stacking bit; any other as it is."""
+    if kind != NECK_TYPE or len(record) != TYPE_SIZE or not record[TYPE_FLAGS] & STACKS:
+        return record
+    out = bytearray(record)
+    out[TYPE_FLAGS] &= ~STACKS
+    return bytes(out)
+
+
+def single_table(types: bytes) -> bytes:
+    """The sequel's type table TYPES (ALL 4) with neck items that don't stack."""
+    return b"".join(single(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
+
+
 def _weighted_copy(record: bytes, kind: int) -> bytes:
     try:
         return weighted(record, kind)
@@ -2733,11 +2815,10 @@ def _weighted_copy(record: bytes, kind: int) -> bytes:
 
 
 def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True, ranges: bool = False,
-                     materials: bool = False, rates: bool = False) -> gff.Chunks:
+                     materials: bool = False, rates: bool = False, necks: bool = False) -> gff.Chunks:
     """CHUNKS' RDFF chunks whose copies of a type (TYPE_KIND_RECORD, the type's number its own) RAV_WEIGHTS
-    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) changes, with the Loader's
-    weight, range and material: they are kept in
-    step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
+    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) changes, or the neck's (with
+    NECKS), with the Loader's weight, range, material, rate and no stacking: they are kept in step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
     copies of the plain weapons Shattered Lands' class lists too (SL_CLASSES), as ALL 4."""
     from . import dataitems
     out: gff.Chunks = {}
@@ -2753,6 +2834,7 @@ def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True,
             data = ranged(data, r.number) if ranges else data
             data = materialled(data, r.number) if materials else data
             data = rated(data, r.number) if rates else data
+            data = single(data, r.number) if necks else data
             return r._replace(data=_sl_classes(data, r.number) if air else data)
         new = [fixed(r) if r.kind == TYPE_KIND_RECORD and r.number < GAME_TYPES else r for r in recs]
         if new != recs:
@@ -2922,6 +3004,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
                   funnel: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   pictures: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   glows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
+                  beasts: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   given: Optional[Callable[[gff.Chunks], gff.Chunks]] = None) -> Tuple[bytes, List[str]]:
     """OBJEX.GFF's bytes with the sequel's item types weighed (RAV_WEIGHTS, unless "weights" is in SKIP), the
     double spear's range 1 (RAV_RANGES, unless "melee_range" is), the club's, bow's and sling's material
@@ -2939,9 +3022,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     outfits (PARTY(the sequel's chunks): ravdress.copy_chunks) unless ravdress.SKIP is; and the item pictures
     made to match Shattered Lands' (PICTURES(the sequel's chunks): ravicons', its redraws alone without it)
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
-    ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
+    ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
+    beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, elvenevenings, icons, itemart, ravitems, ravscripts, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -2960,10 +3044,13 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     rates = RATES_SKIP not in skip and rated_table(types) != types
     if rates:
         types = rated_table(types)
+    necks = NECKS_SKIP not in skip and single_table(types) != types
+    if necks:
+        types = single_table(types)
     if "mod_types" not in skip:
         new[TYPES_CHUNK] = mod_types_table(types)
         done.append("mod_types")
-    elif weights or ranges or materials or rates:
+    elif weights or ranges or materials or rates or necks:
         new[TYPES_CHUNK] = types
     retyped = {} if "object_types" in skip else retyped_objects({**chunks, TYPES_CHUNK: types})
     if retyped:  # (Dragonsbane of SL's metal: RAV_OBJECT_TYPES; its copy of the type weighed below)
@@ -3012,15 +3099,16 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if arrows and ravarrows.SKIP not in skip:  # (the spell arrows a Spellarcher makes: DSCLOG2's SPELL ARROWS)
         try:
             made = arrows(chunks)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             made = {}  # (Shattered Lands' pictures unreadable: none, the Loader makes no arrows)
         if made:
             new.update(made)
             done.append(ravarrows.SKIP)
-    if weights or ranges or materials or rates:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
+    if weights or ranges or materials or rates or necks:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
         new.update(weighted_objects({**chunks, **new}, air="mod_types" not in skip, weights=weights, ranges=ranges,
-                                    materials=materials, rates=rates))
-        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates
+                                    materials=materials, rates=rates, necks=necks))
+        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates + [NECKS_SKIP] * necks
     if "item_shine" not in skip:  # (the sequel's still magic items' icons made to shine: ravshine)
         from . import ravshine
         shine = ravshine.chunks(chunks)
@@ -3088,6 +3176,16 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(elvenevenings.SKIP)
+    if beasts and beastforms.SKIP not in skip:
+        made = beasts({**chunks, **new})
+        if made:
+            new.update(made)
+            room = {**room, **shapeanim.room(made)}
+            done.append(beastforms.SKIP)
+    if idle.SKIP not in skip:  # (figures that move while they stand)
+        new.update(idle.chunks({**chunks, **new}, True))
+        new.update(shapeanim.onward({**chunks, **new}, True))
+    new = picturelimit.within(chunks, new, True)  # (none too large to be drawn)
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
@@ -3150,14 +3248,12 @@ def resized_chunks(chunks: gff.Chunks, size: int) -> gff.Chunks:
 def sheet_files(game_dir: str) -> List[str]:
     """The files of GAME_DIR that may hold sheets (SHEET_FILES, the saves SAVEnn.SAV, SAVB, SAVC and SAVDnn.SAV,
     and the quick saves SAVQnn.SAV, nn 01 to 10, any case), only files: a copy the player named
-    otherwise (SAVE01-backup.SAV) or a folder is left alone."""
-    try:
-        names = sorted(os.listdir(game_dir))
-    except OSError:
-        return []
+    otherwise (SAVE01-backup.SAV) or a folder is left alone. OSError for a folder that is there and can't be listed, or
+    a file there that can't be looked at."""
+    names = sorted(look.names(game_dir) or ())
     wanted = {n.upper() for n in SHEET_FILES} | {f"{p}{i:02d}.SAV" for p in SAVE_PREFIXES for i in range(1, 11)}
-    return [os.path.join(game_dir, n) for n in names
-            if n.upper() in wanted and os.path.isfile(os.path.join(game_dir, n))]
+    paths = [os.path.join(game_dir, n) for n in names if n.upper() in wanted]
+    return [path for path in paths if (there := look.found(path)) is not None and stat.S_ISREG(there.st_mode)]
 
 
 def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
@@ -3165,44 +3261,135 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     game's), each copied first as it was (its name + BACKUP's suffix, an older copy replaced). The
     copy is written whole or not at all (gff.write_atomic) before the file is touched: a full disk
     leaves both the file and an older copy as they were. A file changed keeps its date: the quick saves are
-    loaded and written over by age. The names of the files changed."""
-    from . import icons
-    done = []
-    for path in sheet_files(game_dir):
-        with open(path, "rb") as f:
-            data = f.read()
+    loaded and written over by age. One that another program is still writing is an OSError, and none is changed (the
+    Loader's copy of the game can't use it as it is). The names of the files changed."""
+    from . import icons, ownsaves, quicksave
+
+    def resized(data: bytes) -> gff.Chunks:
         try:
-            new = resized_chunks(gff.read_gff(data), size)
+            return resized_chunks(gff.read_gff(data), size)
         except (gff.GffError, struct.error, ValueError):
-            continue  # (not a GFF file the game wrote: left alone)
+            return {}  # (not a GFF file the game wrote: left alone)
+    done, needed = [], []
+    for path in sheet_files(game_dir):
+        if resized(ownsaves.read(path)):
+            needed.append(path)
+    settled = ownsaves.settled(needed)
+    for path in needed:
+        if path not in settled:
+            raise gff.Changed(f"{path} is being changed by another program. Close that program, and start again")
+    for path in needed:  # (in the order of the names, whichever settled first)
+        data, stamp = settled[path]
+        new = resized(data)
         if not new:
             continue
-        stamp = os.stat(path).st_mtime
         gff.write_atomic(path + BACKUP[size], data)
-        gff.write_atomic(path, icons.with_chunks(data, new))
-        os.utime(path, (stamp, stamp))
+        wider = icons.with_chunks(data, new)
+        quicksave.rewritten(os.path.dirname(path), os.path.basename(path), data, wider)
+        ownsaves.rewritten(path, data, wider)
+        gff.write_save(path, wider, data, when=stamp)
         done.append(os.path.basename(path))
     return done
 
 
+DAMAGED = "damaged-"  # (RAVITEMS.GFF.damaged-1: one that couldn't be read, its other copy put in its place)
+
+
 def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
     """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if there is no such
-    file. One that can't be read or isn't whole is {} too for a start (the items arrive as money bags,
-    and the next transfer is stopped) but STRICT (a transfer, which writes the file again: what it
-    holds from earlier transfers must not be lost) raises GffError, with the file's path."""
+    file. One that can't be read or isn't whole is {} too for a reader, but STRICT (a transfer, which writes the file
+    again: what it holds from earlier transfers must not be lost; a start, whose copy of the game's objects would lack
+    them, and be kept for the next starts) raises GffError, with the file's path."""
     from . import ravitems
     path = os.path.join(dos_dir, ravitems.ADDED_FILE)
     try:
-        with open(path, "rb") as f:
-            return ravitems.papers_moved(gff.read_gff(f.read()))
-    except FileNotFoundError:
-        return {}
+        data = added_bytes(path)
+        return {} if data is None else ravitems.papers_moved(gff.read_gff(data))
     except (OSError, gff.GffError, struct.error) as e:
         if strict:
-            raise gff.GffError(f"{path} holds the items of earlier party transfers and couldn't be read ({e}): "
-                               "nothing was changed. Close anything that has it open, or put back a good copy "
-                               "of it (from the old Loader folder after an update), and try again") from e
+            raise _added_unread(path, e) from e
         return {}
+
+
+def added_bytes(path: str) -> Optional[bytes]:
+    """The file PATH, or None if it isn't there: by its folder's listing too."""
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        if find_file(os.path.dirname(path), os.path.basename(path), sure=True):
+            raise
+        return None
+
+
+def _added_unread(path: str, e: Exception) -> gff.GffError:
+    return gff.GffError(f"{path} holds the items of earlier party transfers and couldn't be read ({e}): "
+                        "nothing was changed. Close anything that has it open, or put back a good copy "
+                        "of it (from the old Loader folder after an update), and try again. If there is none, take the "
+                        "file away: those items are money bags then")
+
+
+def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
+    """The party transfer's objects (read_added's file) kept beside the sequel's saves too, whose items need them: a new
+    version of the Loader is a new folder, and has none. Both places get all that either has (ravitems.joined): two mod
+    folders on one game each take parties across, and either may be started next. Where one of the two is damaged the other
+    takes its place, and the damaged one stays beside it (DAMAGED). With the saves' lock held. GffError where neither will
+    do. Where the copy can't be written, no error unless MUST. Saves that have a folder of their own (ownsaves) are
+    brought there from the game folder at any start: what is beside those is taken in too, and never written."""
+    from . import ownsaves, ravitems, ravtransfer
+    own = ownsaves.folder(game_dir, sure=True)
+    places = [os.path.join(folder, ravitems.ADDED_FILE) for folder in filter(None, (dos_dir, own, game_dir))]
+    here, there = places[:2]
+
+    def read(path):
+        """(its bytes, its objects, what is wrong with it)"""
+        data = None
+        try:
+            data = added_bytes(path)
+            return data, {} if data is None else gff.read_gff(data), None
+        except (OSError, gff.GffError, struct.error) as e:
+            return data, None, e
+    found = [read(path) for path in places]
+    (mine, objects, wrong), (kept, kept_objects, kept_wrong) = found[:2]
+    others = any(theirs for _, theirs, _ in found[1:])
+    if wrong and (mine is None or not others):
+        raise _added_unread(here, wrong) from wrong
+    for path, (_, _, e) in zip(places[1:], found[1:]):
+        if e and (mine is None and not others or must and path == there):
+            raise _added_unread(path, e) from e
+    if kept_objects:
+        objects = ravitems.joined(kept_objects, objects or {})
+    for _, theirs, _ in found[2:]:
+        if theirs and not ravitems.covers(objects or {}, theirs):
+            objects = ravitems.joined(objects or {}, theirs)
+    if not objects:
+        return
+    data = next((data for data, theirs, _ in found if theirs is objects), None) or ravtransfer._gff_file(objects)
+    if data != mine:
+        if wrong:
+            _set_damaged_aside(here, mine)
+        gff.write_save(here, data, mine)
+    if data == kept or kept_wrong and kept is None:
+        return  # (... held open, perhaps: a later start's)
+    try:
+        os.makedirs(os.path.dirname(there), exist_ok=True)
+        if kept_wrong:
+            _set_damaged_aside(there, kept)
+        gff.write_save(there, data, kept)
+    except OSError:
+        if must:
+            raise
+
+
+def _set_damaged_aside(path: str, data: bytes) -> None:
+    """DATA, the damaged file PATH's, kept beside it under a name of its own."""
+    for n in itertools.count(1):
+        try:
+            gff.write_new(f"{path}.{DAMAGED}{n}", data)
+            return
+        except FileExistsError:
+            if added_bytes(f"{path}.{DAMAGED}{n}") == data:
+                return
 
 
 def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[str] = None) -> List[str]:
@@ -3210,8 +3397,8 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     SL_DIR (Shattered Lands' folder: their pictures are its), the mod's new items (ravgear; the new spells'
     spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
     (ravgear.HANDED), written to DEST unless already so."""
-    from . import ravgear
-    added = read_added(os.path.dirname(dest))
+    from . import beastforms, ravgear, shapeanim, sprites
+    added = read_added(os.path.dirname(dest), strict=True)
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
     given = None if sl_dir else (lambda chunks: ravgear.given_from_files(chunks, game_dir))
@@ -3220,7 +3407,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
 
     def funnel(objects):  # (Whirlwind's funnel in the colours every region keeps: whirlart)
         from . import ravitems, whirlart
-        with open(resource_path, "rb") as f:
+        with opened(resource_path) as f:
             resources = gff.read_gff(f.read())
         stable = ravitems.stable_colours(resources, ravitems.region_palettes(game_dir))
         return whirlart.chunks(objects, stable, picture=whirlart.OBJECT)
@@ -3229,11 +3416,14 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
 
     def party(chunks):
         sources = ravdress.Sources.from_files(sl_dir, game_dir)
+        if sources is not None and idle.SKIP not in skip:  # (the party breathes too)
+            sources.pics.breath = sprites.BREATH
         return ravdress.copy_chunks(chunks, sources) if sources is not None else ({}, {})
     def pictures(chunks):
         try:
             return ravicons.from_files(chunks, sl_dir, game_dir)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             # (Shattered Lands' pictures unreadable: the redraws and the sequel's own, ravicons.OWN, alone)
             return ravicons.chunks(chunks, palette=ravicons.own_palette(game_dir))
 
@@ -3241,14 +3431,20 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         from . import ravglow
         try:
             return ravglow.from_files(chunks, sl_dir, game_dir)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             try:  # (Shattered Lands' files unreadable: the sequel's weak glints alone)
                 return ravglow.from_files(chunks, None, game_dir)
-            except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError):
+            except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError) as e:
+                without(e)
                 return {}
+
+    def beasts(chunks):  # (and how a druid becomes each of them)
+        made = beastforms.from_files(chunks, sl_dir)
+        return {**made, **shapeanim.from_files({**chunks, **made}, sl_dir, game_dir)}
     return _write_copy(game_dir, OBJECTS_FILE, dest,
                        lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
-                                                  glows, given),
+                                                  glows, beasts, given),
                        skip)
 
 
@@ -3262,18 +3458,20 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     if source:
         from . import art
         try:
-            with open(source, "rb") as f:
+            with opened(source) as f:
                 palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
-        except (OSError, KeyError, gff.GffError, struct.error, IndexError):
+        except (OSError, KeyError, gff.GffError, struct.error, IndexError) as e:
+            without(e)
             palette = None
 
     def fixed(data: bytes, skip) -> Tuple[bytes, List[str]]:
         data, done = ravscripts.script_fixed(data, skip, palette)
         path = find_file(sl_dir, SCRIPT_FILE) if sl_dir else None
         try:
-            with open(path or "", "rb") as f:
+            with opened(path or "") as f:
                 letters = carried.script_chunks(gff.read_gff(data), gff.read_gff(f.read()))
-        except (OSError, gff.GffError, struct.error):
+        except (OSError, gff.GffError, struct.error) as e:
+            without(e)
             letters = {}  # (Shattered Lands' scripts missing or unreadable: the letters stay shut)
         # (a fire ring's menu, which the program runs: camp.py, always)
         ours = {**letters, **camp.script_chunks("wotr")}
@@ -3348,7 +3546,8 @@ def skipped(settings: dict) -> frozenset:
     feyrs in Tyr's streets and the elves of Shadow Square ("night_tint": tyrfeyrs', elvenevenings'). The
     switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
     manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
-    screen, gamepatch.EFFECTS_KEPT, among them)."""
+    screen, gamepatch.EFFECTS_KEPT, among them). And the figures that move while they stand, but for a start
+    of Dark Sun Recompiled (idle.held)."""
     items = settings.get("new_items", True) is not False
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
@@ -3357,6 +3556,7 @@ def skipped(settings: dict) -> frozenset:
     night = settings.get("night_tint", True) is not False  # (Day and night, Shattered Lands' switch)
     return (frozenset() if night else {tyrfeyrs.STILL, elvenevenings.STILL}) \
         | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
+        | ({idle.SKIP, *idle.PATCH_NAMES} if idle.held(settings) else frozenset()) \
         | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
@@ -3392,6 +3592,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
             skip |= set(ravspells.SUNSTROKE_PATCHES)
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
+        share_added(dos_dir, game_dir)
         objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
                          prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
@@ -3491,5 +3692,7 @@ if __name__ == "__main__":
         sys.exit("usage: python -m dsloader.ravager widen|narrow RAVAGER_FOLDER\n"
                  "  narrow: the roster and the saves the game's 42-byte sheets again, for the sequel started\n"
                  "  by itself (the weapon specs dropped); widen: the Loader's 48 (it does so at each start)")
-    changed = widen_files(sys.argv[2], SHEET_SIZE if sys.argv[1] == "widen" else GAME_SHEET_SIZE)
+    from . import folderlock
+    with folderlock.asked(sys.argv[2], "a command changing the sheets"):
+        changed = widen_files(sys.argv[2], SHEET_SIZE if sys.argv[1] == "widen" else GAME_SHEET_SIZE)
     print("\n".join(changed) if changed else "nothing to change")

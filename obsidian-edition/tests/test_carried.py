@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gamefolder import link  # noqa: E402
 from test_ravtransfer import made_save  # noqa: E402
 from dsloader import (areaitems, areanumbers, areas, areastory, carried, dataitems, gff, gpl, icons,  # noqa: E402
                       itemtables, kalzith, launch, messengers, quests, ravager, ravgear, ravitems, ravtransfer as rt)
@@ -258,7 +259,7 @@ class MapItemTests(unittest.TestCase):
         self.enterContext(mock.patch.object(launch, "DOS_DIR", str(self.dos)))
         for name in os.listdir(WOTR):
             if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
-                os.symlink(os.path.join(WOTR, name), self.wake / name)
+                link(os.path.join(WOTR, name), self.wake / name)
         (self.wake / rt.ROSTER).write_bytes(rt._gff_file({("CHAR", 40): b"other"}))
 
     def start(self, items):
@@ -312,7 +313,8 @@ class MapItemTests(unittest.TestCase):
         path.write_bytes(rt._gff_file(party([bytes(sword)])))
         for used, number in ((99, 19199), (100, 19200), (len(carried.CHANGED), 614)):
             book = b"".join(b"1013 %d Other sword\n" % i for i in range(used))
-            (self.dos / ravitems.ADDED_FILE).write_bytes(rt._gff_file({ravitems.CHANGED_CHUNK: book}))
+            for folder in (self.dos, self.wake):  # (both, or the last round's would be taken in again)
+                (folder / ravitems.ADDED_FILE).write_bytes(rt._gff_file({ravitems.CHANGED_CHUNK: book}))
             (self.wake / rt.ROSTER).write_bytes(rt._gff_file({("CHAR", 40): b"other"}))
             with self.subTest(used=used):
                 moved, failed = rt.take_party(str(path), str(self.wake), SL, str(self.dos))

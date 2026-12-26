@@ -7,7 +7,7 @@ from tests.test_draj_people import MAPS, listed, people
 MARKET = MAPS["draj-market.json"]
 # What the story can have made so when the party comes to one of the three, in any order.
 GEM = "the obelisk's gem in hand"
-STORY = ("News", "Met Ylakez", "Basin done", "Obelisk lit", "Grain opened", GEM)
+STORY = ("News", "Met Ylakez", "Basin done", "Obelisk lit", "Grain opened", GEM, "Met Citlali")
 WORLDS = [frozenset((*some, *out)) for n in range(len(STORY) + 1) for some in combinations(STORY, n)
           for out in ((), ("Walked out",), ("Walked out", "Braxat gone"))]  # (out of the arena: the Dyer and the Potter say so once)
 QUESTIONS = {  # (each one's own, and the lines that answer it: only there is it missing)
@@ -58,7 +58,7 @@ class Craftsmen(unittest.TestCase):
     def test_every_answer_leads_back_to_the_questions(self):
         for name, questions in QUESTIONS.items():
             for facts, line, replies in self.lines(name):
-                self.assertTrue(3 <= len(replies) <= (6 if name == "Potter" or name == "Dyer" else 5), (line["text"], replies))
+                self.assertTrue(3 <= len(replies) <= 6, (line["text"], replies))
                 self.assertEqual(len(replies), len(set(replies)))
                 self.assertEqual(replies[-1], "Goodbye.")
                 for question, answered in questions.items():
@@ -112,7 +112,7 @@ class Craftsmen(unittest.TestCase):
 
     def test_the_questions_change_nothing_else(self):
         for name, talk in self.talks.items():
-            done = [action for line in talk for node in (line, *line.get("answers", [])) for action in node.get("actions", [])]
+            done = [action for line in talk for node in (line, *line.get("answers", [])) for action in node.get("actions", []) if "when" not in action]  # (what she has heard of the silk trader)
             self.assertEqual(done, [{"set": "Weaver told" if name == "Weaver" else f"{name} mocked"}] * 2)
 
 

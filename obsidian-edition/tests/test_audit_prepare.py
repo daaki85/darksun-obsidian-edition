@@ -16,8 +16,8 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import (areas, champions, dosboxx, gamepatch, icons, kalzith, launch, scenepointer, sfxvolume,  # noqa: E402
-                      tome, worldgear)
+from dsloader import (areas, champions, dosboxx, folderlock, gamepatch, icons, kalzith, launch, scenepointer,  # noqa: E402
+                      sfxvolume, tome, worldgear)
 from test_core import build_gff  # noqa: E402
 
 REGIONS = worldgear.regions(worldgear.GIFTS + worldgear.MAGIC)
@@ -102,8 +102,9 @@ class PrepareTests(unittest.TestCase):
             self.addCleanup(p.stop)
 
     def game_unchanged(self):
-        """Every file of the game's folder as it was, none added (a test may take one away first)."""
+        """Every file of the game's folder as it was, none added but the lock's (a test may take one away first)."""
         now = self.snapshot(self.game)
+        now.pop(folderlock.NAME, None)
         changed = sorted(name for name in now if self.game_files.get(name) != now[name])
         if changed:
             raise AssertionError(f"the game's folder changed: {changed}")

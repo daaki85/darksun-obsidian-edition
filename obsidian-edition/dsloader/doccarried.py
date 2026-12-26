@@ -152,6 +152,8 @@ class Carried:
                 continue
             there, numbers = out[DRAJ if path.name.startswith("draj-") else ISLES], book[str(layout["area"])]
             objects, items = numbers[areanumbers.OBJECT], {**shared, **numbers[areanumbers.ITEM]}
+            items.update({key: book[str(spec["of"])][areanumbers.ITEM][key]  # (another map's item, given here as well)
+                          for key, spec in layout.get("items", {}).items() if "of" in spec})
             found = [(obj, {}) for part, obj in objects.items() if part.partition(" #")[0] in TRUE_FORMS]
             for actor in layout.get("actors", []):
                 x, y, what = actor["at"]

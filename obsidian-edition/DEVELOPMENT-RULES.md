@@ -452,7 +452,7 @@ base starting age, plus 1; 0 none yet, a thri-kreen's 6 being its base), the
 byte the packed weapon specs leave free ([weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)). A member
 with none gets its starting age (`give_ages`, Table 7's dice rolled: the game's own party, one
 from before ages; the dice seeded with its name, race and scores, `starting_rng`, so a save with
-none loaded again gives the same age, as it didn't up to 2.21.5; no line in the log since 2.22.0, but for a made character's, `made_age`; in the dice log's item pass, not
+none loaded again gives the same age, as it didn't up to 2.21.5; no line in the log since 3.0.0, but for a made character's, `made_age`; in the dice log's item pass, not
 while DSCLOG's weapon window is up: its trial puts the four bytes back as they
 were). `age_by` moves an age (Haste, Restore Youth): the categories reached or
 left change the sheet's scores and the creature's (`changes`, Table 8, the
@@ -1805,6 +1805,10 @@ record's +16h (0 people: no hit powers, 7A6BAh, and no special actions, 5A954h/5
   `monsters.object_chunks` for the Loader's copy of SEGOBJEX (`icons.write_objects`, with the switch),
   `monsters.mend` for a running game (the dice log's watches, the switch as `spells_manual` reads it:
   each such creature on the map made one way or the other).
+- **The wyvern** (160 on the maps, 260 brought in by scripts) is in the same table with `always`: its movement (creature +1Bh) and base
+  movement (sheet +28h) 6 to 24, its speed in the air (Monstrous Manual, PDF p. 369), whatever the switch. The Curse Ruins' wyverns are
+  copies of 160, made from the Loader's copy (`areaart.modded`), so they have it too. `mend` leaves the party's four places alone: a druid
+  in a wyvern's shape has its own number.
 - The Look box (`monsters.defences`' `kind` and `manual`): `MANUAL_SPECIAL` for the drain and the
   Tari's disease, `DJINN_NOTE`, and the breath (bit 31, the Animated Statue's too).
 - The dice log: `KIND_MANUAL`'s `MN_DRAIN`, `MN_TARI`, `MN_DJINN`.

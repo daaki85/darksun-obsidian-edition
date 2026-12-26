@@ -12,7 +12,7 @@ STORY = ([(), (SENT,)], [(), (SLAIN,)], [(), ("Sickness known",), ("Basin done",
          [(), ("Brother known",), ("Brother known", "Cuetzal told"), ("Cuetzal dead", "Cuetzal told"), ("Balint gone",)], [(), ("Pen freed",)],
          [(), ("Old master dead",), ("Izel settled",), ("Izel settled", "Old master dead")], [(), ("Count dead",)],
          [(), ("Kurzak spared",), ("Kurzak spared", "Met Kurzak")],
-         [(), ("Met Papan",), ("Met Papan", "Braxat beaten"), ("Met Papan", "Braxat gone"), ("Met Papan", "Braxat gone", "Road beaten")])
+         [(), ("Met Papan",), ("Met Papan", "Braxat beaten"), ("Met Papan", "Braxat gone"), ("Met Papan", "Braxat gone", "Road beaten")], [(), ("Met Citlali",)])
 OWN = ("Jar bought", "Jars threatened")
 # A reply, and the lines of which the party has to have heard one first.
 TOLD = {"Is somebody hiding grain?": {"hungry", "charge"}, "Here's 2 ceramic. Who is it?": {"gate"}, "What does he say about the sacks?": {"name", "name-sold", "here"},
@@ -163,7 +163,7 @@ class Bartender(unittest.TestCase):
         for word in ("Ylakez", "Kalkin", "letter", "tally", "Alliance", "Tionaca", "queen", "tunnel", "Tlotipec", "jaguar", "drain", "Ydris"):
             self.assertNotIn(word.casefold(), text.casefold())
         flags = MAPS["draj-villa.json"]["flags"]
-        self.assertEqual([flags[name] for name in OWN], [{"number": 214, "bit": 12}, {"number": 214, "bit": 13}])
+        self.assertEqual([flags[name] for name in OWN], [{"number": 224, "bit": 12}, {"number": 224, "bit": 13}])
 
 
 if __name__ == "__main__":

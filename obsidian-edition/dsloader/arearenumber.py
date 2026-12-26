@@ -4,17 +4,18 @@ import copy
 
 from . import areas, areaset, areastory
 
-AUTOMATIC = "Deaths: ", "Finds "  # (counters the build makes, and makes again)
+AUTOMATIC = "Deaths: ", "Finds ", *areastory.TALK_WORDS  # (counters the build makes, and makes again)
 
 
 def clashes(stock, layout, path):
-    """(the file that has LAYOUT's area number or None, the names of its flags and counters that another map has).
-    PATH: its own file."""
+    """(the file that has LAYOUT's area number or None, the names of its flags and counters that another map has, or
+    that the Loader keeps for itself by now). PATH: its own file."""
     dst = layout["area"]
     owner = next((other.name for other, data in areas.saved_layouts(stock.game, path) if data["area"] == dst), None)
     taken = areastory.reservations(stock.game, path)
     names = [name for table in ("flags", "counters") for name, value in layout.get(table, {}).items()
-             if not taken.keys().isdisjoint(areastory.spans(value, name))]
+             if name not in areastory.TALK_WORDS and not taken.keys().isdisjoint(areastory.spans(value, name))]
+    names = list(dict.fromkeys([*names, *areastory.misplaced(layout), *areastory.outside(stock, layout)]))
     return owner if dst in areas.FREE[stock.game] else None, names
 
 
@@ -29,6 +30,8 @@ def renumbered(stock, layout, path):
         move(layout, free[-1])
     taken = areastory.reservations(stock.game, path)
     tables = [layout.get(table, {}) for table in ("flags", "counters")]
+    for name in areastory.TALK_WORDS:  # (2.21.7 gave each map two numbers for them: the build finds the pair all share)
+        tables[1].pop(name, None)
     flags, counters = ({name: value for name, value in table.items() if name not in names} for table in tables)
     claims = areastory.validate_flags(stock, flags, taken, counters)
     for table in tables:
@@ -41,15 +44,17 @@ def renumbered(stock, layout, path):
             else:
                 free = areastory.free_flags(stock, {**taken, **claims})
                 if not free:
-                    raise ValueError("No free quest flags remain.")
+                    raise ValueError(areastory.NO_FLAGS)
                 table[name] = dict(zip(("number", "bit"), free[0]))
             claims.update(dict.fromkeys(areastory.slots(table[name], name), name))
     return layout
 
 
 def move(layout, area):
-    """LAYOUT on the free number AREA, with what it says of itself."""
+    """LAYOUT on the free number AREA, with what it says of itself. It keeps the number it had ("was"), by which the
+    saves' items from it are found again (areanumbers.inherit)."""
     old, layout["area"] = layout["area"], area
+    layout["was"] = [*layout.get("was", []), old]
     for node in areaset.walk(layout):
         places = [node["move"]] if "move" in node else []
         if isinstance(node.get("send"), dict):

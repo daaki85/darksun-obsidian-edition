@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.22.0](#pull-request-1206-merged-2026-12-21) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.0](#pull-request-1206-merged-2026-12-21) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -61,7 +61,381 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Pull request #1206 ([merged 2026-12-21](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
-Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
+Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
+and reports from before then call it so. The new number is for the new places to play, and because both games are now needed.
+
+**The Loader's title** (both games, issue #1799)
+
+- **Fixed**: the window said Shattered Lands while Wake of the Ravager was built and started. Its title now names the game being
+  started or followed, and none before one is started or after it has closed.
+
+**The Journal's names** (Shattered Lands)
+
+- **Fixed**: Papan was "Someone" in the Journal, and an area without a name of its own was a number: White Sands was "Area 0Ah".
+  It has the world map's name of the place now.
+
+**The wide item box lists what an item does** (both games on Dark Sun Recompiled 0.3.0, branch `claude/item-powers-listed`, Daaki's ask)
+
+- **New**: under the value, the damage and the rest, the box says what the item adds to saving throws ("+1, or +4 against fire") and ability
+  scores, the AC of a ring or cloak of protection, the spell it casts on a hit, when used or while worn and what that does, a robe's extra
+  Shapeshift or wizard spells, movement and light. **Dev**: `itempowers.py`, sent after the item rows (`PWR1`); an older program
+  leaves it out. `tests/test_itempowers.py`; `tests/test_item_sweep.py` goes through every item of both games, and those a party brings over,
+  and fails on one with a power, saving throw, ability score or class extra that its box leaves out.
+  Compared row by row with an independent list (#1804). A *Shattered Lands* spell scroll's text no longer says that reading it casts the spell: it teaches it.
+- **Fixed**: an area's item called "Chill Arrows" or "Grappling hook" gets its own powers in the box, whatever its name (#1810); two rings of
+  protection say that only the better one counts (#1812); the Veiled Robe and the Dusk Robe, that the extra spell comes only at levels the
+  wearer can cast (#1811); *Wake of the Ravager*'s Fine Bow has its +1 to hit (#1809), and invisibility its +4 on saving throws (#1813).
+
+**Draj's side stories, after a play-through** (Shattered Lands, branch `claude/draj-play-notes`)
+
+- **Changed**: Citlali can be asked about her silk's price again after House Voyan, and about House Tsalaxa's stores in the same words each time.
+  Ular Lael isn't asked twice why the boy smells of blood.
+
+**The checks share the tests out** (both games, branch `claude/faster-checks`)
+
+- **Dev**: a pull request's tests ran one after another, 34 minutes with both games' files. Three machines now share the test
+  files, each a file a core (`.github/scripts/run_tests.py`), and `game-files` adds them up: it fails when a file ran in none of
+  them, or when more than two tests were skipped. The Windows tests run a file a core too.
+
+**F9, then F1** (both games, branch `claude/quick-load-row`)
+
+- **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
+  own page: a name and Return then wrote over a save the player hadn't picked. The window now always opens on the page and the row it
+  was left on. The helpers keep both themselves (`PAGE_KEEP`, in their tails) where the Loader did it a moment later from outside.
+
+**Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
+race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
+bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
+chained slaves' lock. Twelve more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
+**Dev**: `test_draj_race_class.py` walks every road of them.
+**Fixed** (Codex's review of it, issues #1769 to #1775): Pehtucl gives no money back for a lock a thief opened; the serf and Ylakez can still
+be asked about the crops and the sick man on a second visit; everybody can ask Xicotencatl what his cart is for, and he shows the way to the
+Alliance after the basin has stopped, too; with a captive killed nobody offers to fetch the others, at the south gate or from Izel and Pehtucl.
+Six lines say it more plainly.
+
+**The House Guard holds his spear** (both games, Daaki's ask)
+
+- **Fixed**: the shaft ran behind an open hand. From the front and the side it lies in front of his arm now, in the same place, and his fingers
+  close over it, standing, walking, striking and when a doppelganger drops his shape. Only colours changed (`art/grey-isles/README.md`).
+- **Fixed**: he jumped aside in a blow, up to 7 dots, as the spear made his picture wider on one side. He stands where the game's own body does
+  (`isles.BEARERS`, the flag 40h).
+- **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
+- **Dev**: `playtest/walkfilm.py` films every walk and blow of a fight's foes side by side with another build's.
+
+**Six more hold their weapons** (both games, Daaki's ask): Cipac, the Silt Runner with a spear, the Runner Leader, the Shaman, the Druid and the
+Tsalaxa Captain.
+
+- **Fixed**: in the frames where the spear, staff, sword or axe ran behind the arm or beside the hand, it lies in front of the arm, in the same
+  place, and goes through the fist. Only colours changed. Where a closed fist lay on it already, the older frame stays; the two plain shafts got grain.
+- **Fixed**: their bodies jumped aside in a blow, by up to 8 dots, as the guard's did (`isles.BEARERS`).
+
+**The Wyrm Silk Robe is a robe, and Ular's Collar no longer rolls** (branch `claude/silk-robe-chest`). **New: City of Draj**: the robe is worn on
+the chest, by preservers, psionicists and druids, as the other two robes: AC 2 better, +1 on every save, Resist Fire, and one more change of shape a
+day for a druid. It was a cloak with Resist Fire alone. The collar gives DEX +3 while worn. It put Cat's Grace on its wearer, which rolled anew each
+time it was put on. In *Wake of the Ravager* a collar taken off and put on again gave DEX 25 to anybody: the game takes
+neck items for a stack, and wrote the number of the item's power over its charges, here the 3. They no longer stack (`ravager.single`). A necklace already worn there in a saved game gets back the charges it had when new (`ravgear.lost_charges`, #1802): how many were left isn't known. **Dev**: a layout's item can have the type `robe` (`areaitems.LOADER_TYPES`), and the powers 250 to 255 add to an ability score. Both helpers
+give no wizard slot for a robe +2 with a power of its own (DSCLOG's `PROBE_SLOTS`, DSCLOG2's `VEILED_SLOT`); `robes.changes` adds the change of
+shape. The dice log names the robe a save's +1 comes from by the item's own name.
+
+**Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
+sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,
+from her, the Wyrm Silk Robe (what it does now is above). The market's stalls are called "Stand" in the Look box, not "Lever". [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#stolen-silk).
+**Dev**: `test_draj_silk.py` walks every state of the story.
+
+**The wizard who can't** (Shattered Lands, branch `claude/draj-story-chimali`). **New: City of Draj**: once the sickness has stopped, Chimali wants guards
+for a night in the hemp fields, a new map (50) outside the wall. The party judges the man she tests there, and can keep the secret it finds out or
+help her with it. 5,000 XP and, from her, a Ring of Protection +2. [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#the-wizard-who-cant).
+**Dev**: `test_draj_chimali.py` walks every state of the story.
+
+**The white jaguar** (Shattered Lands, branch `claude/draj-story-jaguar`). **New: City of Draj**: Ular Lael sleeps in an open cell of the old slave
+pens, and hunts a white jaguar in the hemp fields after dark. Help her catch it, with her bait or without, talk her out of it, or stand in her way.
+Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#the-white-jaguar).
+**Dev**: `test_draj_jaguar.py` walks every state of the story.
+
+**Draj's three side stories, mended before the release** (Shattered Lands, branch `claude/alagorn-draj-items`, issues #1779 to #1792)
+
+- **New**: Alagorn knows the stories' three items. The Wyrm Silk Robe and Ular's Collar each have a story of their own, and Chimali's ring is a
+  Ring of Protection like any other.
+- **Fixed**: Citlali gives 900 ceramic when she is warned after House Tsalaxa paid for the hem. The tunnel brings 5,000 experience once, also
+  when Ydris bricks it up over the bodies and opens it again for the news of his brother.
+- **Fixed**: the Journal says how far Stolen silk and The Green Test have come (`Quest.stages`), and closes Stolen silk only when the bodies lie at
+  House Tsalaxa's door or the party has said no to that. A test cut short by the end of the Veiled Alliance is told as the party saw it.
+- **Fixed**: Ular can be asked for the collar she promised, and about the next hunt, after the party let the jaguar out of its cage. Chimali can
+  be told about the traitor whatever became of her secret, and who told the templars is settled when the test begins. Cocoton has more to say
+  than goodbye once he has healed the party.
+- Two of the issues can't happen in play and stay as they are (#1789, #1790). What was seen: [the log](playtest/logs/2026-12-26-draj-stories-mended.md).
+
+**Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
+
+- **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail,
+  and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
+  **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
+  on one program can be played on in the other.
+- **Smoother** (Daaki's ask): in Dark Sun Recompiled's wide view each drawing of a standing figure slides into the next, a person's breath takes
+  about two seconds, the wyvern beats its wings in 12 drawings instead of 4 (9 or 10 in Wake) and the jaguar's tail swings in a wave.
+- **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
+  most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
+  names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
+- **Fixed: Wake of the Ravager** (every program): the Beasthead Giants and Ptar's Friend who share picture 1412 were not there to see: Wake
+  draws no picture over 37,600 bytes, and theirs, redrawn, had 42,154. The frames nobody ever sees are left out of such a picture now
+  (`picturelimit.py`), and nothing the Loader writes is over either game's limit (Shattered Lands': 60,000).
+- **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
+  eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
+  begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Mended before the release**, from Codex's look at the finished build: a tohr-kreen's feelers no longer come loose from the head as it looks
+  about. Every standing figure of both games was looked through for more of it, and 46 pictures had some: Kalkin's plume, elves' ears, the
+  mace that hangs from a gladiator's hand, and in the party's hands the head of a cahulaks (`idlewhole.py`; #1739).
+- **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
+  frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
+  ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
+
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+
+**People and crowds that don't move as one** (both games on Dark Sun Recompiled, branch `claude/more-idle-movements`)
+
+- **New**: besides breathing, a person who stands looks about, bows the head and shifts their weight, what they hold with them, and what
+  comes next is left to chance: guards who all have one picture no longer breathe in step. Townspeople, traders and captives rest longer
+  between two breaths, and giants breathe slower. The silt spawn's arms writhe, the soldier kank's feelers and jaws work, the giant spider's
+  palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
+- **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
+  moves where they stand keeps their place among the figures drawn.
+- **Mended before the release**: a staff or a spear stays whole down to its foot as its bearer shifts their weight. The Silt Runner's and the
+  House Guard's had dots left behind or doubled under the hand. The shift is drawn anew in 94 pictures of both games, by a dot or two in most.
+  The tips of the Shaman's feathers and of the Jaguar Warrior's ear no longer stay up as they nod.
+- **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
+- **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
+  Giants, Melantha and the party's half-giants breathe and look one way.
+- **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
+  the step routine takes a jump whose goal is left to chance.
+
+**Leaving an area with somebody in mid-stride** (Shattered Lands, every program, branch `claude/council-hall-freeze`)
+
+- **Fixed: the game**: it could stand still for good at PLEASE WAIT as the party left an area while a follower or anyone else was in mid-stride. The
+  game's own routine loses its place there, and the numbers of our scripts for figures that move while they stand made it matter
+  (seen on Dark Sun Recompiled, before any release had them). The save files are not touched by it. The sequel has a test of its own
+  (`leave_in_stride`, [how](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand), [played](playtest/logs/2026-12-26-leave-in-stride.md)).
+
+**Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
+
+- **New**: where a person's breath doesn't suit the body, a creature has a movement of its own while it stands: the screamer beetle's jaws
+  click, the wall-walker's sting curls, the floater hovers, the erdlu turns and pecks, the braxat's chest lifts its shell whole, the giant snake sways
+  and tastes the air, Rybochka pulses, foam runs along the greater water elemental's lip, and the fire elementals burn. The yuan-ti's
+  lower coils lie still as it breathes.
+- **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
+
+**An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
+
+- **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
+  turn for ever: it took the bow again and again and never shot. Its turn now ends there, as the game has it. Only the empty quiver
+  was mended before (2026-12-23). A member you play yourself still keeps the turn, to ready more arrows, walk or end it.
+- **Fixed: DSCLOG** (#1686, from Codex's review): an archer whose first target fell shoots at the next with every arrow and shot left. The
+  game's own cut counted the shots already made against the arrows left, so with two shots, two arrows and two foes the second was never shot.
+- **Fixed: the Loader** (both games): a round whose initiative rolls come slowly, as in a crowded fight on a busy computer, has one heading in the
+  combat log and its whole order. Each foe's roll had a "ROUND 6" of its own (seen in Shapeshift's film, on Recompiled).
+- **Fixed: the Loader**: the dice log tells a mastyrial's 3 HP a round apart from a hit in the same moment: an arrow for 3 was "none of the 3 damage".
+
+**The druid's Shapeshift** (both games, branch `claude/druid-shapeshift`, Daaki's ask)
+
+- **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
+  Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
+  again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+- **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
+  the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
+- **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand
+  up to 25 pixels too low for a quarter of a second as the map came up. Their places are now put right behind the loading picture.
+- **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
+  works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670, #1672 to #1674 and #1677 fixed on the way.
+  A changed druid under Computer Control cast its own spells, found in play: it casts none now (`CT_NEAR_NONE`).
+  In Wake a crushing weapon of +3 hurt a mastyrial (#1693): none does now, whatever its magic (`resist_class_magic`).
+
+**The druid kits for Shapeshift, and the Shapeshifter in the Wanderer's place** (both games, branch `claude/druid-kits`)
+
+- **New: the Shapeshifter** (druid), from *The Complete Druid's Handbook*: a jaguar from 2nd level, six changes of shape a day, each free once a
+  round, and from the 4th a save against spells or stuck until the fight ends. It takes the Wanderer's place and number, so a Wanderer in an older
+  save is a Shapeshifter: no resistance to fire and cold any more, and no worse AC.
+- **Changed: the other five druid kits** each gain and lose something as a beast ([the Kits page](obsidian-edition/KITS.md#druid-kits)).
+- **Dev**: `shapekits.py`, what Shapeshift's rules make of each druid kit. The Wanderer's rules out of both helpers: 80 bytes of DSCLOG's segment and 64
+  of DSCLOG2's back, and a site free in each (`FREE_SITE`; 102).
+
+**Room in both helpers for the druid's Shapeshift** (both games, branch `claude/shapeshift-helper-room`)
+
+- **Dev**: `KIT_FORBIDS_ONE` (both), `NS_SETUP` (DSCLOG) and `SCROLL_LEARN` (DSCLOG2) run from the tails, unchanged in what
+  they do. DSCLOG's segment has 1,040 bytes past its margin (0 before), DSCLOG2's 912 (112 before), for 2 and 4 paragraphs of
+  upper memory. DSCLOG's tail code calls a routine of the segment through the new macro `SEG_NEAR`. No hook number taken.
+
+**The Loader tells a new player what to do** (both games, branch `claude/loader-start-here`, Daaki's choice)
+
+- **New**: until a game runs, a **Start here** panel takes the place of the four empty character cards: which button to press,
+  whether both games are found, what runs them, what each tab is for and the keys to know.
+- **Changed**: the Options tab opens with **What runs the game** (Dark Sun Recompiled, DOSBox-X or DOSBox 0.74), which was inside
+  the DOSBox section; that section keeps the speed, the picture and the music. The sections' text sits on one even background.
+- **Fixed**: on Windows the Loader's window isn't titled "Not Responding", or left half drawn, while it makes the game's files;
+  and while Dark Sun Recompiled asks whether to build the game, the status line says to press Build it (it read "Could not find
+  DOSBox guest RAM").
+- **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
+  after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
+  that couldn't be read made the Loader say that the running game wasn't started (#1699).
+- **Fixed**: the Loader's window closed while it gets a start ready, or **Build both**'s second build, no longer lets the
+  program come up without it, whatever runs the game and up to its last step (#1737, #1738), and
+  one closed under a message of its start no longer leaves an error in `loader.log`.
+- **Dev**: `startpanel.py`; `docs/options.png` retaken.
+
+**The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 3.0.0)
+
+- **Fixed**: a start from Dark Sun Recompiled's start screen showed nothing at all until the game's files were ready (18 seconds on a
+  first start, with the new maps), and never said why a start had failed. The Loader's window now opens first, says it is getting
+  the files ready, and shows what went wrong.
+- **Fixed**: a Play button's wait no longer reads "Not connected"; a game closed reads "the game has closed", not a memory address;
+  a fault the Loader didn't foresee is told in a box; maps left out because a game file is damaged fill one line, not nineteen.
+- **Fixed**: on a small screen (a 7-inch handheld's 1280x720 or 1280x800) the window fits, where its edges were off the screen; the
+  dice log's "Readable layout" isn't cut off any more; Recompiled's line on the Options tab follows the engine chosen.
+- **Dev**: `viewer.run` starts the game itself (`_start_first`); `tests/test_start_window.py`.
+
+**Both games are needed** (both games, branch `claude/require-both-games`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **Changed**: the mod starts only with Shattered Lands and Wake of the Ravager both on the computer, whichever one is played, as it
+  takes pictures from the files of both. The Loader looks beside the game and in GOG's and Steam's usual folders; a game it can't
+  find is asked for before the start, and its folder remembered. GOG's, Steam's and the original disc's copies all count. With none
+  chosen nothing is started or changed, saves included.
+- **New**: Steam's folders are found without asking.
+- **Fixed**: Wake of the Ravager takes Shattered Lands' pictures from a copy that has no `DOSBOX` folder too.
+- **Dev**: `bothgames.py`, `askwindow.py` ([INTERNALS](obsidian-edition/DEVELOPMENT-INTERNALS.md#both-games-needed)).
+
+**Saves guarded where the outside review of 2026-12-26 found gaps** (both games, branch `claude/loader-save-guards`)
+
+- **Fixed**: two Loader folders, an old version's and a new one's, could run one game at the same time and write over each
+  other's saves. A lock beside the saves now stops the second (`folderlock.py`). Loaders before 3.0.0 don't know it.
+- **Fixed**: after an area test cut short, the Loader wrote to any path its list named. It writes save files alone now, in the
+  games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
+- **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
+  one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
+  Another copy at the tested game's old place is left alone too (#1703): the message says where your saves are.
+- **Fixed**: the lock counts when its file alone is read-only (#1695). One that can't be read at all stops the start and
+  names the file to delete if no other Loader is open (#1704).
+- **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
+  flushed to the disk too (`gff.write_atomic`, `write_save`).
+- **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
+- **Fixed**: a folder's name with a quote mark or a line break is refused rather than written into DOSBox's settings, and a
+  damaged picture can't ask for gigabytes of memory.
+- **Fixed**: on Windows, Wake of the Ravager in a folder that can't be written left the Loader hanging without a word. It says
+  what is wrong now (`files.temporary_beside`, for settings.json and the memory search too).
+- **Fixed**: an area test's ordinary end puts the saves back as carefully as a later start does: only in the folders it
+  marked as the test began, `cloud_saves` by its own mark (#1724, #1725). What the test saved moves to `made-in-test`.
+- **Fixed**: a slot that is a link is written only where it led before the test, with that folder locked too (#1726).
+- **Fixed**: an area test starts only once the saves are copied to the disk. With no room for them it played on without.
+- **Fixed**: saves an area test kept before the folders had marks (in no release) are laid out by name for the player instead
+  of being put back: nothing tells whose the folder's saves are now (#1727).
+- **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
+- **Changed**: no named copy is written over or deleted any more. When a slot is saved over, its old copy moves to
+  `Earlier saves` in the Named saves folder, with its date in its name, and what **Put a save in a slot** replaces goes
+  there too. The Loader used to replace the slot's copy, and lost a save where it was wrong about whose or how old one was:
+  a backup unpacked with today's date (#1749), another copy of the game (#1746, #1747), another mod folder's area
+  test (#1748), a second window (#1757), a save stopped half way (#1750).
+- **Fixed**: a save made in the moment the Loader waits to try a refused replacement again is no longer written over (#1745).
+- **Fixed**: a save that isn't whole yet is not copied to the saves' own folder (#1750), nor one beside a newer
+  one spelt in small letters (#1759). The party transfer's question copies nothing (#1753), and the transfer stops if the roster changed since.
+- **Fixed**: an area test whose list of saves is held open by another program ends all the same (#1754). A list with one figure
+  wrong is not used (#1755), and a disk that says it couldn't write a folder stops the test (#1761).
+- **Fixed**: the sequel's roster is kept before every party transfer that goes through, each time under a new name
+  (`CHARSAVE.GFF.BAK`, `.BAK-2` and on). It was kept once, even by a transfer that was then refused for want of places.
+- **Fixed**: a disk or a shared drive that fails for a moment is never taken for "no save there": the start, the copy, the
+  quick save or the area test waits or stops instead. Saves on a drive whose clock is wrong are copied only once finished.
+- **Fixed**: an area test reads its copies back before it starts. It doesn't start on a slot that is one file with another
+  save, or that leads to a drive that is away. Nor does it start on saves another copy of the mod's test left there: each
+  start says where the player's own are.
+- **Fixed**: a quick save that failed, or was cut off, is no longer opened by F9, nor does the next F5 write over a good one
+  for it. The player is told where the game doesn't finish one. In the sequel its map limits are looked at too.
+- **Fixed**: one damaged copy among those an area test kept no longer hides the others: they are laid out by name.
+- **Added**: the Loader's status line says when a save couldn't be copied to Named saves, and why.
+- **Fixed**: a save deleted in Dark Sun Recompiled 0.3.0 stays deleted when the game's folder was copied or moved (its note
+  has the save's checksum now), and a note that can't be read brings the save back rather than losing it.
+- **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
+  are never given anew when their file can't be read: the start says so.
+- **Fixed**: quick saves dated wrong (made while the clock was wrong, on another system or computer) no longer make F5 go over the newest
+  or F9 open an old one: the order they were made in is kept beside them, in `quick-saves.json`.
+- **Fixed**: one quick save slot that can't be written no longer stops F5: it takes the next one. The log says what to check.
+- **Fixed**: "Quick save" is said only of a save that is there. F5 as YOU HAVE BEEN WAYLAID! came up was told as saved, and nothing was.
+- **Fixed**: F5 and then F2 at once could save the game loaded there under the old one's name, and F9 and then F1 could open the LOAD window
+  over the SAVE window. A window that opens first takes the request back now.
+- **Fixed**: on a slow drive some saves were not copied to the saves' own folder, nor given back after an area test. Each has its own wait now, and the
+  start names any it couldn't copy because another program was changing it.
+- **Fixed**: a linked slot's save was copied to Named saves during another game's area test, and an area test stopped as it began could leave a mark
+  that kept saves from being copied. A test's end no longer goes by a second look at the folder, and what a linked slot led to gets its save back too.
+- **Fixed**: an area test and a party transfer wait for a save the game is just writing. A save isn't put in a slot that leads to a drive that is off.
+- **Changed**: F5, F9 and the autosaves are off, and the log says so, in a game whose saves folder the Loader can't tell: one started by an
+  older Loader or by hand. The Loader went by the folder on the Options tab, and with two copies of a game, or an old and a new mod folder, F5
+  could write over all five quick saves. F1 and F2 work as always.
+- **Fixed**: one failed look at a quick save, or at the note of their order, no longer makes an old one count as the newest. The order goes along
+  when the saves get a folder of their own (RecompLauncher's), and when the Loader makes the sequel's saves wider.
+- **Fixed**: a damaged note of the quick saves' order no longer lets F5 write over the save just made (#1808). The Loader goes on with the
+  order it knows. If it knows none, F5 fills free slots only and says what to do.
+- **Fixed**: Put a save in a slot waits until the file you pick is finished, or says that it is still being written (#1807). One in a synced
+  folder could go in as part of one save and part of another.
+- **Fixed**: a save copied to RecompLauncher's folder, or from GOG's `cloud_saves`, while a sync had stopped in the middle of writing it stayed
+  half old and half new for good (#1814). The next start that finds the file changed copies it again and keeps the first copy beside it as
+  `NAME.BAK`. A copy you have saved over stays, and the Loader names the other once.
+- **Fixed**: putting a save in a slot that is a link to a file in Earlier saves keeps a copy of what was there first (#1805).
+- **Fixed**: F5 or F9 pressed while the game was writing a save, or in the first three seconds after a load, did nothing and said nothing. In
+  Wake of the Ravager such an F5 switched the sound effects off. Both keys wait now and are done after it. With the Loader closed while you
+  play on, they are the game's own again in Shattered Lands too.
+- **Fixed**: a quick save whose file is away for a moment, as a synced folder writes it anew, no longer counts as the newest one.
+- **Fixed**: one quick save that fails after another no longer takes a good one each time, nor do saves that the game writes to another folder.
+- **Fixed**: an autosave that a window came before is made once the map is back. One due as you loaded a game is no longer made of that game.
+- **Fixed**: saves made in an area test, also one of another copy of the mod, are no longer copied to RecompLauncher's saves folder as
+  yours. The Loader says which it left out. An area test stopped just as it began is known to other copies of the mod too.
+- **Fixed**: if your saves from before an area test can't be put back, the game doesn't start until they are, and the Loader says how to
+  go on without them. Putting a save in a slot, or taking a party across, is refused while an area test has those saves.
+- **Fixed**: a save you put in `from-before` yourself stays there, and one that was cut off is named, with what to do.
+- **Fixed**: the numbers your saves know your own maps by, and the items of a party taken to the sequel, come along when the saves get a folder of
+  their own.
+- **Fixed**: with two folders of the mod on one Wake of the Ravager, a party taken across in one had money bags for its items in the other. Each
+  now has the items of both. If a character or save has items whose file is missing, the Loader names it as the game starts.
+- **Fixed**: with RecompLauncher, taking a party across put a file in the sequel's own folder, and failed if that folder is read-only.
+- **Fixed**: RecompLauncher's first start of GOG's Shattered Lands copied an old save from the game folder and left out the newer one in
+  `cloud_saves`. It copies the newer now, and names the other.
+- **Fixed**: a save copied to RecompLauncher's folder could have another person in the place of one on your own maps, if another folder of
+  the mod had numbered them in another way. The Loader names such saves.
+- **Fixed**: putting a save in a slot in RecompLauncher's folder no longer keeps another copy's area test save as yours.
+- **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
+  them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
+  gone, the next transfer says whose they were and asks first.
+- **Fixed**: an area test's saves don't replace the player's named copies. Putting a save in a slot, or a party in the
+  roster, waits for the lock too.
+- **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
+  a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
+  save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
+  (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
+- **Fixed**: a lock file that can't be read for a moment is no longer taken for one with no game (#1764); a save that is one
+  file with another game's or a kept copy (a hard link) gets a file of its own before the game runs (#1765); the lock is
+  taken anew where the mod's folder was replaced (#1766); a file of the player's under the lock's name is never emptied
+  (#1767).
+- **Fixed**: which folders need a lock is asked again just before the game runs; a game started through a script, such as
+  Flatpak's DOSBox-X, counts as running after its Loader closed; one failed lock is no longer taken for a drive without locks;
+  a lock file deleted while the game runs is made anew, and tried again where that fails; a slot led into another folder
+  while the game runs gets that one's lock; two Loaders at once on a drive without locks no longer both start; a stopped
+  start, or a game folder copied with hard links, no longer locks the player out.
+- **Fixed**: the start without the Loader's window (`play`) looks after its locks at all times, and tells the player in a box
+  where one is lost. A Loader opened again looks after the folders of the game it follows. On a drive without locks, a
+  refused Loader leaves the other's words in the lock file. A refusal says which file to move where nobody can tell
+  whether the other Loader still runs. A Loader opened again knows its game also where a script starts the emulator, and
+  `dicelog` left open doesn't follow a second game that another Loader has. A game folder whose name isn't UTF-8 no longer
+  ends `play` as the game starts.
+- **Fixed**: a Loader that joins a running game guards the folder that game was started from, not the one on the Options tab,
+  also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. It looks for the saves
+  where that game has them, also one started from RecompLauncher, or in a DOSBox-X that a script or a link starts: before, a
+  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out, nor its own
+  folder's. A lock
+  file that can't be emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
+  second build of Build both is guarded as the first.
+- **Fixed**: F5 no longer writes over the newest quick save when a syncing program brings the game's `cloud_saves` folder back
+  during play: the Loader looks for the saves where the running game was started to have them, not where they would be now. Where that
+  folder has gone since, F5 saves nothing and says so.
+- **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
+- **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
+- **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
 
 **With two copies of a game, the one being played is used** (both games, #1659, branch `claude/running-game-folder`)
 
@@ -71,16 +445,18 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
   started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
   same could happen only to a Loader opened again, another folder chosen since, with the game still running.
 
-**Wake of the Ravager with no Shattered Lands on the computer** (#1659, branch `claude/running-game-folder`)
+**The Journal names Bakula in the opening talk** (Wake of the Ravager, #1659, branch `claude/running-game-folder`)
 
-- **Fixed**: the combat log was an empty box, and no names showed over the map or with Alt held: the letters were read from
-  Shattered Lands' folder alone. They come from Wake's own files now (the same letters).
-- **Fixed**: Ar'Anda's Shadowseeker, and the short sword, great axe, pick, polearm, cahulaks, staff sling or obsidian mace a new
-  character starts with, had no picture in the inventory. Saved games show them too (`ravgear.HANDED`).
-- **Fixed**: a seller met in such a game is no longer marked as stocked with the mod's new items when there were none to give,
-  so the shops fill once Shattered Lands' folder is set.
-- **Fixed** (every player of Wake): the Journal names the woman of the opening talk Bakula, as the game does later. It said
+- **Fixed**: the Journal names the woman of the opening talk Bakula, as the game does later. It said
   "Kael / Acar's servant" or "Draxan"; talks already written down are put right as well.
+- **Dev**: a Wake of the Ravager whose Shattered Lands files can't be read keeps its combat log's letters, the pictures of the
+  weapons it gives and its shops' stock for later (`ravgear.HANDED`, `tests/test_wake_alone.py`).
+
+**A fight is over when the only foe left is your own charmed companion** (both games, #1685, branch `claude/charm-ends-with-fight`)
+
+- **Fixed**: with every real foe dead, the fight went on against a party member one of them had charmed, until the charm ran out or the
+  party, under Computer Control, had killed its own companion. It ends there now, and the end takes the charm off
+  ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#a-fight-against-a-charmed-companion-alone)).
 
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
@@ -98,11 +474,22 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
   names her face now (`"speakers"`). A place heading the Loader had no name for, such as White Sands, said "Area 0Ah"; it takes the world
   map's name of the place now (`journal.region_name`), and so do Shattered Lands' autosaves. The temple beneath Teaquetzl is "The buried temple", as its quests call it.
 
-**The docs read once more before 2.22.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
+**The docs read once more before 3.0.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
 page and the guide no longer tell how the Isles' and Draj's stories go; travel by the world map, the two braxat's armour class, the room left for
 flags in the area editor, updating Dark Sun Recompiled and other facts put right; travel added to the sequel's features, three of its fixes to the
-patch notes; five old pictures taken again ([the report](reports/docs-review-2026-12-25.md)). **Dev**: the saved numbers the mod's own maps use are no
+patch notes; five old pictures taken again and two of Shapeshift added ([the report](reports/docs-review-2026-12-25.md)). The front page begins with
+[Start here](README.md#start-here): the one download a new player needs, five steps with Windows' warning in its place, the backup, and what to mind
+when changing between DOSBox and Dark Sun Recompiled or updating. From issue #1800: updating with an older mod beside the new one,
+the engine to choose for DOSBox, both games needed on every page that says what you need, the area editor's first lesson in Wake of the
+Ravager and how many counters each game has, the druid's changes a day with each kit, and the Start here panel and the moving figures in
+the release notes. **Dev**: the saved numbers the mod's own maps use are no
 longer called free, the scripts' sizes are today's, and the second helper's room is told in a table.
+
+**Wyverns move 24** (Shattered Lands, #1675, branch `claude/wyvern-speed`, Daaki's ask)
+
+- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Cedrilte's, the Lower
+  Castle's and the Curse Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
+- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`; [played](playtest/logs/2026-12-26-wyverns-at-24.md)).
 
 **Four small Loader fixes** (both games, #1648, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
@@ -111,10 +498,148 @@ longer called free, the scripts' sizes are today's, and the second helper's room
 - **Fixed**: a thief's fast talk is coloured in the dice log as other rolls are, good or bad.
 - **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
 
+**A banner when foes cut a trip short** (both games, branch `claude/waylaid-banner`, ElWardoLoco's idea)
+
+- **New**: when foes stop travel by the world map, the game's own banner, as SAVING GAME, says YOU HAVE BEEN WAYLAID! for two
+  seconds, just before the fight.
+- **Fixed**: a trip now ends when foes near the way in are close enough to see the party. Before, only a fight or a talk ended it.
+- **Dev**: `WAY_ROUND` in both helpers shows the Loader's words in that banner before a fight's first round in the area they are for
+  (`QuickSave.banner`); `SAVE_REQ` 8000h shows them at once (`QuickSave.notice`).
+
 **No travel over the wall of El's Temple** (Wake of the Ravager, #1650, branch `claude/temple-grounds-travel`, from issue #1631)
 
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
+
+**LOAD works for a save in any slot** (both games, branch `claude/load-lit-on-row`)
+
+- **Fixed**: with the first slot empty, the load window opened with LOAD greyed and kept it so when the player chose another slot with
+  a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
+  (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
+  Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+- **Fixed**: the Down key past the last save stops on a save. With the first slot empty the games' own code stopped there, no slot
+  shown as chosen, and LOAD began a broken game (`load_down`).
+
+**No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
+`claude/editor-and-kill-names`, #1689 to #1692)
+
+- **Fixed**: on Items, Keep item refuses a script key that another item has. It took that item's place before (#1691).
+- **Fixed**: Healer asks before it replaces a talk also when another choice, such as Peaceful, came between (#1692).
+- **Fixed**: a creature that takes over another's record in the same place is said by its own name when killed (#1690), and one healed
+  before its kill was said is no longer logged as killed (#1689).
+
+**The dice log says both kills when one creature takes another's place** (both games, #1688, branch `claude/second-kill-in-one-slot`, issue #1676)
+
+- **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the
+  XP line didn't name it. The party's XP was right.
+
+**The area editor keeps what is half written** (both games, #1660, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+
+- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
+- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
+- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
+- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
+- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
+  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
+  was lost without a word.
+
+**The area editor asks before it drops what you typed** (both games, branch `claude/editor-drafts-guarded`)
+
+- **Fixed**: New on the Items page cleared an item that wasn't kept yet, without a question (#1698).
+- **Fixed**: Apply closed the window over a talk written for a person who had since been made Peaceful, or given another choice, and the talk
+  was gone (#1700). It asks now, unless the map has that talk already.
+- **Fixed**: Remove, on every page of the Scripts window, and the choices on the Placement page took what was typed since the page opened out of
+  Undo's reach. Undo brings it back now as it was typed, and words that can't be read yet are asked about first.
+- **Fixed**: Escape and the title bar's X dropped changes in Character sheet, Spells of its own, Creature stats and Two-way doorway without a
+  question.
+
+**The area editor's pages stay until every box is used** (both games, branch `claude/editor-names-kept`)
+
+- **Fixed**: a name typed on Quest flags and not added yet went without a word at the next tab (#1705). The page stays now and says which
+  button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
+  Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
+
+**One guard for every page of the area editor's scripts** (both games, branch `claude/editor-one-guard`)
+
+- **Fixed**: words typed in a box that another box had switched off, or picked before a button cleared the page, still went without a word: a
+  chance typed while resting is off (#1731), another map's flag picked before Remove or before a change of map (#1732, #1733) and a new hour
+  for the night with the last lane taken out (#1734). Every page is now read back through one check, which asks of each box
+  whether it makes any difference to the map. The page stays and says which words aren't used.
+- **Fixed**: closing asked to discard changes when something was changed and changed back (#1735), or when the map's file names a map that isn't
+  there and nothing was typed (#1736). Such a page no longer holds the player on it either.
+- **Dev**: `tests/test_areaeditwalk.py` types in every box of every page, alone and in pairs, and leaves by the tabs and by each button.
+
+**Your maps, settings and Journal while a disk or another program gets in the way** (both games, branch `claude/maps-records-kept`)
+
+- **Fixed**: the area editor's copy of an unsaved map was not tried again after a failed write, was put off for as long as you kept painting, and
+  could be passed over at the next start when its editor's process number was in use again. It is written at least every ten seconds now, a failure
+  is told and tried again, and a lock file beside it says whether its editor still runs.
+- **Fixed**: a map saved by another editor while this one asked or saved could be written over unasked. A linked map stays a link, and a
+  read-only one is left alone.
+- **Fixed**: one failed look at `settings.json` could put new settings in its place, and a damaged one could be put over an earlier
+  `settings.json.bad`.
+- **Fixed**: with the Journal's file away for a while, or replaced by another computer's, new entries got numbers it had already, and an old
+  save then showed another game's lines. They get free numbers now, and the last lines are tried again as the Loader closes.
+- **Fixed**: with the Journal's file changed for another while you play (a synced folder, a second Loader), or deleted, the evening's lines ended
+  at the first number both had, or showed another game's. A Journal that can't be written, on a full disk say, is told in the log now.
+- **Fixed**: with one failed lock a second area editor offered to delete the first one's unsaved copy, and with one failed look a copy wasn't
+  offered at all. A map name of 243 letters or more can be saved.
+- **Fixed**: one failed listing of the maps' folder left your own maps out of the game without a word, at later starts too.
+- **Fixed**: a save or map that another program wrote in the last instant before the Loader put its own there was replaced. The two files change
+  places in one step now, and one that came in between goes back or stays beside it under a name the message gives.
+- **Fixed**: a file of the new maps' numbers that couldn't be read for a moment was taken for an empty one, and the maps' people and items got
+  new numbers that no saved game knew. The start says so instead.
+- **Fixed**: talk from one save could show, and be kept, in the Journal of an earlier one, and a new Loader folder could show Wake of the
+  Ravager's lines in a Shattered Lands save. Each Loader numbers its entries from a place of its own now, so no two ever share a number.
+- **Fixed**: a Journal deleted or replaced after its last entry was not written again. The Loader looks every few seconds, and as it closes.
+- **Fixed**: with two Loaders open on a slow drive, or on one without file locks, a change to the settings could be lost. The pockets tried
+  in two games at once are both remembered.
+- **Fixed**: when one of the game's files couldn't be read as the game started (an antivirus had it, say), the outfits, inventory pictures or
+  arrow buttons made from it were left out without a word, at later starts too. The Loader tries again for a moment, says what is missing,
+  and makes it at the next start.
+- **Fixed**: an unsaved map that can't be drawn no longer hides older ones from the area editor's offer to bring them back.
+- **Fixed**: what was said within three seconds of loading a save, or as a new game began, was missing from that game's Journal for good
+  (2.21.7 has this too). And a talk that you undid by loading at once, or while the Journal couldn't be written, could stay in it.
+- **Fixed**: a save made within seconds of loading, of a new game or of someone joining lacked the last lines in its Journal, and with two saves
+  loaded one after the other, the lines of the first could show in the second.
+- **Fixed**: Wake of the Ravager never said that the Journal can't be written. Both games say it now, and say when it is written again:
+  save your game then, as an earlier save may lack what was new.
+- **Fixed**: with a friend's map put beside your own of the same number, giving yours a free number turned its items in your saves into
+  others. The numbers go with your map's file now, and of two maps with one number yours is the one that stays in the game.
+- **Fixed**: a friend's map that once had the same number as yours could take over the items of your map in your saves.
+- **Fixed**: a new map made after the update from 2.21.7, before the first start of the game, could take over the items of your older maps
+  in your saves.
+- **Fixed**: maps from 2.21.7 with a long talk each held two of the story's numbers, so that after five such maps there was no room for new flags.
+  They share one pair now.
+- **Fixed**: the area editor stopped at "Invalid quest number" for some maps from 2.21.7. It offers them free numbers now.
+- **Fixed**: going back to 2.21.7 and here again could give two items one number, and the map was left out from then on.
+- **Fixed**: a map whose area number was taken while you made it couldn't be saved. The area editor offers a free one, and saves a copy in a
+  folder of your own whatever its number.
+- **Fixed**: one of the mod's own pictures that couldn't be read for a moment, or one failed look at a game folder, left pictures out at later
+  starts too.
+- **Changed**: the items on the new maps have other numbers, so that items on your own maps from 2.21.7 stay what they were,
+  also on a map that has to take another area number. People and things on your own maps have a range of numbers of their own, so that
+  neither yours nor the new maps' change with a later release.
+- **Changed**: the new maps' quest flags take 47 of a save's numbers in place of 60, and none of the first 17, which 2.21.7 gave to maps of
+  your own. Those keep their flags in your saves, and new ones have room. A save made on the Grey Isles or in Draj with a test
+  version from before 26 December 2026 has other quest flags set there now.
+- **Changed**: the hour a map asks for (**Set at night**, **Set on moonless nights**) has one number for all maps, yours too.
+- **Dev**: `python -m dsloader.areanumbers` records new parts of the shipped maps again.
+- **Dev**: a file of the game's is read with `files.opened`; `files.unread` hears what couldn't be, and `prepcache.built` records no copy made
+  without it. `launch.change_settings` is how a setting is changed.
+- **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.
+- **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py` and `tests/test_swap.py`.
+
+**A look taken again once the game holds still** (both games, branch `claude/effects-looked-at-again`, #1776)
+
+- **Fixed:** before the Loader changes the game's lists it waits for the game to hold still, and the game goes on meanwhile. What
+  was looked at before that wait was not always looked at again after it. A spell landing in the wait could leave two of the same
+  effect on somebody (Blur twice), and the second had no end. A fight ending just as a druid's change did could turn the druid back
+  twice, with a wrong STR and DEX, and a scroll be rolled for on a defiler who had one by then. In Shattered Lands a champion or
+  one of the area's people could be dressed from an old look at the pack, Pehtucl's chest locked again just after its lock gave,
+  and the arena's ring given a second time.
+- **Dev:** `tests/test_held_again.py` lets the game do each of these in the wait. The other callers of `itemgate.hold` were read:
+  they hold first or look again already.
 
 **Travel by the world map** (both games, #1642, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
@@ -223,8 +748,8 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
   (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war only the crowd is new there).
-- **New**: a crowd in the arena's stands and gallery: ten strips of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
-  bouts from the first visit on, a save made before this update from its next way in. After the war the stands are empty until Papan calls the fight.
+- **New**: a crowd in the arena's gallery, on both sides of the announcer: two groups of seven townsfolk in new colours (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
+  bouts from the first visit on, a save made before this update from its next way in. After the war the gallery is empty until Papan calls the fight.
 - **New**: the crowd throws money down after the braxat are killed, as it does at the slaves' bouts: 500 ceramic pieces in ten handfuls (`scatter`).
 - **New**: letting the braxat go or running from them brings boos and stones, 1 to 3 hit points from each of the party but never the last ones
   (`graze`), and no experience points. After running, Papan calls the crowd in again for the next try.
@@ -517,6 +1042,7 @@ same, and the druid no longer speaks of a golem that still stands as lost (issue
 hiding another; an eighth round of play and its lessons in the guide.
 
 **A bed at the shaman's fire, and a golem that breaks into stone** (Shattered Lands, #1553, branch `claude/golem-rubble-shaman-fire`, the user's picks).
+
 **New: Grey Isles**: once the ssurran tribe trusts the party (its young brought home, its relic taken or the pact made), it can sleep eight hours at
 the shaman's fire. **Changed: City of Draj**: the obsidian golem falls to a heap of black stone that holds its heart, and no longer leaves the
 game's red body (object 4231, `champions.RUBBLE`; DSCLOG names it, and it goes with the bodies as the party leaves). **Fixed: City of Draj**: the
@@ -524,18 +1050,19 @@ Jaguar Warriors who step in front of the party say so once, not again in the mid
 cloud hid it from the party as it came. **Fixed: the Loader**: the item watch no
 longer reports an item gone while the game frees the area just left.
 
-**Both games played through before 2.22.0** (both games but where one is named, branches `claude/playthrough-fixes` and
+**Both games played through before 3.0.0** (both games but where one is named, branches `claude/playthrough-fixes` and
 `claude/playthrough-round-two`; #1536 and #1544). **Fixed: the Loader**: a person gone from the map kept a record whose
 item lists the game had given to somebody else, and the Loader moved that gear as theirs: an Arena Guard's loot could then go round without end,
 which froze a fight, and Cermak's armour left his body again and again. **Fixed: the dice log**: the party's levels were told again after a way
 out; a weapon's own spell (Shocking Grasp) was taken for the other hand's hit; a later save's experience was told as a gain (with a bonus written on the sheet) or a loss; a hit said to do nothing and then took its hit
 points; a new roster character's age came at each opening of the ADD list; effects ended on people of the last map.
+
 **Fixed: Grey Isles** (Shattered Lands): the patriarch's words over his payment, the gardener on a chief the party killed, the Journal's cove
 once the giants are fought. **Fixed: City of Draj**: the crowd at the grate goes home and has no dead craftsmen in it, the guards of Kalkin,
 Ydris and Balint fight when the first blow kills their master, the count's bed no longer promises morning. **Fixed: area editor**: a hut or
 warehouse laid mirrored keeps its parts in order. **Dev**: five play logs, and their lessons in the guide.
 
-**The docs read in full before 2.22.0** (#1534, branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
+**The docs read in full before 3.0.0** (#1534, branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
 a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
@@ -553,8 +1080,10 @@ no plant on the Tribe's isle is cut by a rim. The Cliff's new shore shuts 552 sq
 **Faults from the docs pass's pictures** (both games but where one is named, #1539, branch `claude/docs-pass-faults`). **Fixed: the
 game**: an hourglass or pointer stayed on the ground after a door by a map's right edge, until the view scrolled: a rectangle of the view reaching the
 screen's right edge was one column too wide, so it was never shown and the pointer never taken off it (the game's own; `page_edge`, `page_free`).
+
 **Fixed: DSCLOG, DSCLOG2**: in creation's weapon window a weapon's name stayed under the next one's (faint in Wake of the Ravager). In
 Wake, choosing the Battle Mage, Mind Warrior or Arcanist kit wiped the THAC0 and the age off the sheet until something else was clicked.
+
 **Fixed: the Loader**: the Journal's quest count was cut off in a narrow window, and a quest of one step no longer says "Done so far: 0 of 1". A
 magic bone sword glints blue in the hand, not in fire's colours. **Dev**: both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
@@ -573,6 +1102,7 @@ lines at most and answers only those. **Dev**: `test_menu_paging.py` runs both g
 market kept its day people all night: the game places people only as the party walks onto a map. Now the party's next step over a lane after
 the half of the day changes brings the night's people and sends the day's away, and back again, never in a fight. The Old Watcher no longer
 asks after a bite once Toma is cured, the lamp replies go once the crawlway is open, and the dock raid crossed in a fight waits till it ends.
+
 **New: the layouts**: a `dusk` key (`flag`, `night`, `lanes`; [DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)), and a walk
 trigger that starts a fight once waits for a fight to end. **Dev**: `test_dusk.py`.
 
@@ -580,8 +1110,10 @@ trigger that starts a fight once waits for a fight to end. **Dev**: `test_dusk.p
 game**: the Cloak of Displacement made two attacks miss when a blow opened the fight, the opening one and the first of round 1; now only the
 opening one (#1510). Shattered Lands' shop list took a price over 32,767 for one the party can afford; nothing on the screen or in what is charged
 was wrong (#1511).
+
 **Fixed: the Loader**: a Wake of the Ravager save copied from GOG's `cloud_saves` and then deleted came back at the next start. Now it
 comes back only if GOG's game saves in that slot again; `cloud_saves` itself is never touched (#1516).
+
 **Fixed: your own maps**: the numbers saves know their people, triggers and things by are kept beside the saves too, so a new version in a new
 folder can't mix them up (#1517). A damaged `sl-area-items.json` is put aside as `.bad` and made again, where it stopped every map (#1518). An area test
 that was cut short and whose list names a save that isn't there now says so (#1519). **Check area** names every object that can set a
@@ -599,7 +1131,7 @@ the page isn't made again.
 instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
 a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
 
-**Faults of the full playthrough before 2.22.0** (#1536; Shattered Lands' new maps; the way they are built is shared). **Fixed: the maps**:
+**Faults of the full playthrough before 3.0.0** (#1536; Shattered Lands' new maps; the way they are built is shared). **Fixed: the maps**:
 - people who come at nightfall or daybreak while the party stands on the map notice it again: the village's silt runners stood by
   without attacking, and Draj's night watch let everybody pass;
 - the giants' chief's hut and two more, and the merchants' warehouse, are laid in parts: after a load the hut stood 256 pixels too
@@ -634,18 +1166,21 @@ and what it put in ended the way out as well (`manualcheck.py`: 19h, a return fr
 had the wrong return too (15h), at a question no party has been seen to reach.
 **Docs**: where to rest in Draj; the manual said the pyramid has no fire, and it has two.
 
-**A bug hunt before 2.22.0** (both games but where one is named, #1499, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
+**A bug hunt before 3.0.0** (both games but where one is named, #1499, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
 second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a
 Spiritual Hammer's bonus from 7th and 13th level, which the THAC0 on the inventory and in the combat log name now, too; no chance is shown for a shot
 that starlight forbids. House Tsalaxa's half-giants in Draj count as large. Dark Sun Recompiled started with a data folder, as RecompLauncher does,
 shows its first build in the Loader, and a crash report has its log.
+
 **Fixed: the party's transfer to Wake of the Ravager**: a Shield stays a Shield, and brigandine leg armour, Tanelyv's armour, Koeatl's Cloak and the
 Silk Armor stay what they were (SSI's own pairs). A member dropped from the party no longer comes along with somebody else's gear and a share of the
 ceramic; **Show Save** leaves them out as well.
+
 **Fixed: the area editor**: a door to a player's map from a map whose arrival can end early (Wake's Under Tyr, the mines, the volcano; Shattered
 Lands' Upper castle, Elven Caravan and Teaquetzl) did nothing, nor did people and scenes added there. A map made with 2.21.7 whose numbers the Isles or Draj
 have since taken is offered free ones as it is opened. A guard no longer named in a fight can be saved. **Sheet** leaves empty hands empty.
+
 **Compare** waits for your own map. More than 28 tests inside one another, which stop the game, and a hook between a test and the step that turns it
 around are refused. The "Goodbye." a line gets by itself is one of its eight answers (#1496). **Check area** warns of a reply the games cut, and knows the
 flags an encounter sets. **What's here** puts a sum inside a sum in brackets.
@@ -673,7 +1208,8 @@ the Ravager's Pot and Scale (area 60), and one door of a crowbar's. Their names 
 ("Door (object 2193)"), an event that several scripts set up names them all, and one that arriving sets up only at times also names
 the scripts that can do it later.
 
-**Nine finds of Codex's in the 2.22.0 release** (both games, #1481, branch `claude/release-review-fixes`, issues #1469 to #1477).
+**Nine finds of Codex's in the 3.0.0 release** (both games, #1481, branch `claude/release-review-fixes`, issues #1469 to #1477).
+
 **Fixed: the Loader**: a **Test from here** cut short (the Loader stopped, a power cut) lost the player's own saves; they are on the
 disk meanwhile and the next start puts them back (#1469), and after any test they keep their dates, so F9 still loads the newest (#1471).
 The party's transfer to Wake of the Ravager makes the new items it needs when Shattered Lands was never started from this Loader, no
@@ -692,6 +1228,7 @@ skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the vi
 **Two finds of Codex's in the area editor** (both games, #1463, branch `claude/paste-shadow-kept`, issues #1448 and #1461). **Fixed**: setting
 down a piece over two decorations at one pixel took away the shadow of the one that stays, too (`areapiece.cleared`). A shadow goes
 with its own decoration now. **Docs**: the guide said that a rim shows only over the low ground. The **Rim**, the **Crag** and the
+
 **Rock face** work on high ground as well, and a rim closes the row of squares just south of the line.
 
 **Quest checks on several bits read right** (both games, branch `claude/quest-bits-and-deleted-saves`). **Fixed**: the area
@@ -716,10 +1253,12 @@ same sums are made in plain Python (`_plain_differences`), and every map folds i
 `WithoutPillow` in `test_areatiles.py`.
 
 **Grey Isles people lose their borrowed bodies' classes** (Shattered Lands, #1445, branch `claude/isles-people-check`).
+
 **Fixed**: Hadra, the maze's salt trader, Toma, the heir (sick and well) and the salt hauler kept the class and spell list
 of the game's body they are drawn on (a preserver's, the hauler a halfling cleric's), so attacked they could cast; the
 skimmer pilots and Garr were elves. All are now fighters, human, and the pilots and Garr the mul their figure shows;
 their levels, hit points and XP are as before.
+
 **Changed**: the merchants' isle's young skimmer pilot was drawn as a house guard; he is drawn as the pilot he is now,
 like the four old pilots. The house guard locked in a cell of the fear maze held a polearm; his figure has empty hands
 now (`cell-guard`).
@@ -730,6 +1269,7 @@ the elbow or the wrist, and on the people met one arm had been taken away to mak
 games' own staff carriers hold theirs: upright in one closed hand, behind the whole arm. The party, 31 people of Shattered Lands, 29 of Wake
 of the Ravager and the Isles' captain ([played](playtest/logs/2026-12-23-two-handed-arms.md)). **Dev**: the "arms" section of
 `party-weapons.txt`; `test_the_arm_on_a_shaft_is_whole`, `test_two_handed_weapons_leave_the_arms`.
+
 **Fixed**, from a look at every frame: walking toward the viewer or away, a long weapon hopped and changed its length from step to step, and
 a sword, axe or other one-handed weapon was whole in one step and a dot or gone in the next (as the games' own swordsman has it);
 both now stay as they are in every step. In one step of the side walk the half-giants' weapons hung loose at the hip, and the dwarf woman's
@@ -798,6 +1338,7 @@ Paralyzed does (`petrified_acts`, `petrified_turn`, `petrified_speed`), and it s
 game gave the effect and nothing asked for it.
 
 **Three faults in the games' own code** (both games, #1419, branch `claude/use-button-and-queues`; found by ElWardoLoco's Preserver Decomp).
+
 **Fixed: the game**: with 100 timed effects running, a new spell's effect never ended (`timed_events_full`: the one with the least time left
 now ends early to make room). Seven answering spells at once, as from a Fireball on seven wearers of Cloak of Fear, froze the fight
 (`spell_queue_full`). The spell sign on an item's box went by another item's plus (`use_sign_own_plus`; no item of the games' own shows it).
@@ -818,13 +1359,12 @@ A box on the Options tab puts the old way back at once, in Dark Sun Recompiled t
 
 **A figure of his own for Count Kalkin** (both games, branch `claude/count-kalkin-figure`). **New**: the count who is to be a guest
 in Draj's villa has 26 poses on the game's man in a cape, and the area editor has him for any map of either game. **Dev**:
-`art/grey-isles/sl/kalkin`; no layout uses him yet.
+`art/grey-isles/sl/kalkin`.
 
 **Figures of their own for Draj's people** (both games, branch `claude/count-kalkin-figure`). **New**: Maxtlixoco, the Jaguar
 Warriors, Tionaca, Tlotipec, Cocoton and Chimali each have 26 poses of their own, and the area editor has them for any map of either
 game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face and how a belt or a hem
-moves with the body, in the art's README. The layouts still show the
-borrowed figures.
+moves with the body, in the art's README.
 
 **A jaguar of its own for Draj** (both games, #1427, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was
 Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
@@ -913,8 +1453,10 @@ shadow, over 200 mirrored cacti and rocks whose shadows fell the wrong way, and 
 and too long in the tunnel. **Fixed: Draj**: wall shade that ended in steps or stopped short in the market, House Tsalaxa and the pyramid, and
 the pyramid's cut-off pillars and half-shadowed crystals made whole. **New: the area editor**: **Check area** names a shadow without its thing, a thing without its shadow and a
 piece the game never mirrors, all three learned from the game's own maps; **Scatter** sets a cactus down with its shadow. **Changed**:
+
 **Auto walls** follows the wall's height and where its picture ends: 72 to 95% of the shade painted on ten of the game's own maps, up
 from 41 to 93% (`areashadows.py`). A layout can say what the shade drawn into a piece becomes (`"drawn shade"`).
+
 **Fixed: grey-blue bars on the ground** of the tribe's village, Merchants' Isle, the Giants' Isle and the Collapsed Tunnel, seen
 late in a visit: the game has room for 240 ground pictures and these maps showed up to 255. The Loader now puts the likest
 pictures of any such map together (`areatiles.py`).
@@ -946,8 +1488,10 @@ mod's (Shattered Lands), and 65 named items have a text of their own in the wide
 weapons menu lost the party's other weapons, as the game clears a script's locals when another script returns.
 
 **Faces, sounds, festivals and the thief's XP in the area editor** (both games, #1389, branch `claude/editor-small-gaps`). **New**:
+
 **Faces** shows every talk face with who has it; **Sounds** lists every sound with where the game plays it, and plays it;
 a search has boxes for its trap, its XP and what it says while locked or empty; `if festival Dessalia` tests the day.
+
 **Fixed** in Wake of the Ravager: a message on a new map no longer shows the last speaker's face.
 
 **The mod's items and people in the area editor** (both games, #1385, branch `claude/editor-mod-items`). **New**: the item lists show
@@ -957,11 +1501,12 @@ and hold them (`areamade.py`, `areaeditpicker.py`). Alhena, the arena's champion
 
 **Undo and Redo in the area editor** (both games, #1376). **New**: Ctrl+Z and Ctrl+Y for the map, the Scripts window and its
 boxes, and a copy of unsaved work, offered at the next start if the editor was cut off.
+
 **The Grey Isles, area editor and pictures checked** (#1388, branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
 documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
 wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
 and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
-after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
+after an update (#1351), so the warning against it is gone.
 
 **The new spells' effects keep their names** (Wake of the Ravager, #1393, branch `claude/effect-names-room`, seen in play). **Fixed: the
 game**: after some minutes of play Cat's Grace lost its icon on the EFFECTS screen and read "C" under the portrait, and Erdlu Claw
@@ -970,6 +1515,7 @@ table of effects, where the game counts the monsters' special powers left to use
 (`FX_SETUP`, 3,808 bytes of its tail), and the game its bytes back. The monsters' powers and the saves were never touched.
 
 **Reverse Winds and the shot that starts a fight** (Wake of the Ravager, #1381, branch `claude/winds-opening-shot`, seen in play).
+
 **Fixed: DSCLOG2**: the shot that opens a fight comes before its first round, so it still had the last fight's -5 (#1370
 ended it at the first round). STINK_SWING and the combat log now count the winds only in a fight. **Fixed: the combat log**
 (both games): Dispel Magic's line gives the chance the game itself worked out. It worked out one of its own, which left out the
@@ -1005,7 +1551,9 @@ merchants' isle sells a Ring of Fire Resistance (Resist Fire while worn, 15,000)
 for good, 50,000). Four more are made and wait for Draj's market, which isn't in players' games yet: the Smoking Mirror (an obsidian
 dagger +3 whose hit can frighten), a maca (a club +2), a Cloak of Arachnida (Free Action, and 4 better on saves against
 paralysis, poison and death magic) and a Cloak of Protection +2. All keep their powers in Wake of the Ravager.
+
 **Fixed** (Shattered Lands): anyone can read the Tome of Understanding, not only a wizard; its message fits its line.
+
 **Icons**: the new cloaks, the ring, the manual, the Smoking Mirror and the two continual lanterns have Codex's drawings.
 A party brought to Wake of the Ravager gets our icons as drawn for that game, not recoloured ones.
 **Dev**: a layout's item may be a `cloak of protection` by `type`; a layout's shop may sell the mod's tome or manual, with new
@@ -1031,6 +1579,7 @@ the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
 Its icon is a cream cloak with blue glints, the wide item box names it whole with a note of its own, and
 Alagorn tells its story.
+
 **Changed**: strike the giants' chief and all seven other giants join him; killed, he
 drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a
 second `fight` in one script brings nobody).
@@ -1072,7 +1621,7 @@ Xicotencatl still said "Tlotipec told me about you."; he wants proof from the pa
 killed, Chimali still said that he trusts the party; she has another greeting for it. **Dev**: `test_quest_deaths.py` reads every line of
 Draj that names somebody the party can kill, by name or as "your father" and the like, and lists the ones that stay true with the reason.
 
-**Three small faults in Draj** (Shattered Lands, #1500, branch `claude/draj-names-the-dead`, from the bug hunt before 2.22.0). **Fixed**:
+**Three small faults in Draj** (Shattered Lands, #1500, branch `claude/draj-names-the-dead`, from the bug hunt before 3.0.0). **Fixed**:
 Pehtucl, killed after he gave the key for Count Kalkin's letter, had "Your 1,000 ceramic" in his purse, though the party never paid
 him. The villa's back door asked twice whether to let the people in, when its watch had been paid and then killed. House Tsalaxa's
 half-giants had a monster's race on their sheets, and so counted as man-sized: weapons rolled their small dice against them, and
@@ -1086,6 +1635,7 @@ not be given the Watcher's message. The raid on the docks counted as won when it
 his tally cord, never gave it, and Hadra's quest stayed open. **Dev**: `test_isles_quest_order.py`, a test for each.
 
 **Draj holds in whatever order it is played** (Shattered Lands, branch `claude/draj-story-order`, issues #1451, #1452, #1455 and #1457).
+
 **Fixed**: Count Kalkin took a letter though the speaker's pack had no room for his gems; now nothing changes hands until they fit. Ylakez
 met for the first time after the basin had stopped was never counted as met, and her messenger's quest stayed open. She remembered
 asking for her father's life though the party had left before she did, and Cuetzal's replies knew of a family and of grain nobody had
@@ -1128,6 +1678,7 @@ patch notes and manual pages cover the chapter.
 
 **Draj's market has its people** (City of Draj, part 2, #1356, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
+
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
 fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
 out. **New: the area editor**: someone who talks first and fights later can carry loot.
@@ -1146,6 +1697,7 @@ tunnel out of the city, a hidden school, the pens' last captives, the Veiled All
 bargain and the basin that feeds the king. The Great Sword +3 moves from Balkazar's chest to the villa once the chapter
 opens. **Fixed: new areas** (both games): a scene that stands in for one of the game's ends as it did and gets a script of
 its own where there is no room, new people come to the game's own maps on every arrival, and a pen's gate is called one.
+
 **New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
 `empty` line for a searched chest, and people taken off a map for good once a test holds.
 
@@ -1158,8 +1710,10 @@ layouts**: `"like"` in a sheet lets people of different figures share one of the
 (Draj's market needed 13, and the last ones never came), `obelisk`, and `speakers`.
 
 **The City of Draj played from end to end by three parties** (#1410, branch `claude/draj-fights`; kept out of players' games).
+
 **Changed**: the end is a real fight. Maxtlixoco has two Elite Guards, two Moon Priests who cast and whoever stands near, his
 golem brings two Elite Guards and can't be poisoned or held, and more of the king's and Ydris's men wait at the grate.
+
 **New**: the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak Seller two magic cloaks. **Fixed**: a dozen lines and
 awards out of order, and guards who stood idle after an alarm.
 
@@ -1195,6 +1749,7 @@ counted no higher than one for the same reason. The game's plain scenery can be 
 **Dev**: a trapped find with `skill_xp` may hold items; an actor with `unmasked` gives its `loot` to the true form; someone who loses a moved item is drawn with the weapons they have left.
 
 **The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, #1366, branch `claude/isles-items-to-wake`).
+
 **Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest
 and helm and the silt runners' Javelin and Short Sword came across as nameless keepsakes that couldn't be worn or
 wielded, and the Isles' quest items (the Skimmer Key, the Halfling Cure and the rest) lost their names. Now each item
@@ -1269,6 +1824,7 @@ outfits tell of the cape, and what it hides from behind. The manual's search ind
 branches that change different pages no longer conflict in it (branch `claude/druid-cape-docs`).
 
 **A detailed code audit** (both games, #1347, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
+
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
 The Options tab shows the engine the next start uses (DOSBox-X looked chosen while Dark Sun Recompiled started), a click on it
 is saved, and Dark Sun Recompiled can be chosen there. Wake's saves made from GOG's own shortcut are copied into empty slots
@@ -1279,8 +1835,10 @@ cleric wields the Great Axe +3. **Fixed** (Wake of the Ravager): the dice log ca
 their own names, names the higher priest spells' and psionic powers' rolls, counts Blur, Impeded, Heat Exhaustion, Berserk,
 Life Drained, Soothe, Fogbolt and Nauseated in the chance to hit, and says an Enlarged target is too big for Hold Person; the
 three bags show shut and open; the Greater Earth Elemental's moss and Magnolia's trousers stay green.
+
 **Fixed: new maps**: a group's deaths are counted when someone falls, not at every swing; no empty box between two messages;
 people and triggers on maps the Loader adds scripts to are built; whoever gives up a weapon to a new map isn't drawn with it.
+
 **Fixed: the area editor**: moving something below a drawn cliff (Wake) changes nothing else; the map waits while a dialog is
 open; Scripts and Save ask before they drop or write over work; Scatter's pieces block the way and keep clear of people and
 narrow ways; Cliffs takes steep sides and the map's edge, leaves no loose chips or unseen blocked squares, and leaves the plain
@@ -1341,6 +1899,7 @@ Fighting end with their fight even when the next one's first rounds were lost fr
 preserver who knows more spells than INT allows the limit as well as the count (#1324). A new map's wells and borrowed
 fire rings work with no `actors` in its layout (#1329). **Fixed** (Shattered Lands): a write refused during Dinos's meal
 no longer leaves part of the party unrested (#1307), and Hayneedle's script edit leaves a cut-short script alone (#1335).
+
 **Fixed** (Wake of the Ravager): the log names Fermin's Dusk Robe for its +1 on saves (#1312). **Docs**: when Windows
 can ask again about a downloaded file (#1331), and what the arena's body holds (`worldgear.py`, #1316).
 
@@ -1386,6 +1945,7 @@ with feyrs about keeps their hooks (`tyrfeyrs.py`: they had no entry point, by w
 for the feyrs and the elves stay out when their objects could not be made (another mod's file with their numbers).
 
 **Shade in the right colours on entering an area, Wake of the Ravager** (#1310, branch `claude/wall-shade-area-change`).
+
 **Fixed: DSCLOG2**: after a move to another area the shade beside walls and under figures was drawn through
 the last area's table of darker colours, as pink or black specks, until the party walked. The table is now
 made for the area the party is in, looked at while the view stands still too, and the view is drawn again
@@ -1408,20 +1968,24 @@ scene keep hours. A layout's `shifts` take some of the game's own people off the
 the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
 
 **Cliffs and coasts drawn by hand** (#1304, branch `claude/cliff-brush`).
+
 **New**: the area editor's **Cliffs** turns an outline or a line into a coast, a crag, a rock face or a rim, laid by the
 game's own rules over your map's ground, in both games ([AREA-EDITOR.md](obsidian-edition/AREA-EDITOR.md#draw-cliffs-and-coasts)).
 
 **Copy a piece, and does it look like the game** (#1303, branch `claude/area-look-tools`).
+
 **New**: the area editor's **Copy a piece** takes a house, a ruin or a cliff from any map of either game and sets it on
 yours, in your map's colours. **Check area** now also warns of wide empty edges, mirrored halves, repeated rooms,
 evenly spread scenery and plants over walls, each measured against the games' own maps
 ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps)).
 
 **The area editor's Test from here** (#1288, branch `claude/area-test-here`).
+
 **New**: a click on the map starts the game with the party going to that square, at the hour and with the story
 flags you tick, in either game. The map needn't be saved first, and saves made in a test aren't kept.
 
 **The area editor adds to the games' own talks and scenes, and checks all maps together** (#1285).
+
 **New**: a layout can add scenes to an original script in either game (`hooks`), bring its own people into one
 (`spawn`, `send`) and ask questions that read and set flags in a Shattered Lands talk. **Check all maps** finds
 what one map's check can't: missing maps, moves into walls, flags nobody sets, saved numbers running out.
@@ -1433,6 +1997,7 @@ the game waited for a key for ever, deaf to every key and click. One byte in eac
 test. Found in Wake of the Ravager during a fight in Tyr.
 
 **The area editor shows how the game's own maps work** (#1288, branch `claude/stock-map-view`).
+
 **New**: **What's here**, over a map opened with **Open area** or seen through **View**, marks its exits,
 triggers, foes, talks, things to use and chests in either game. A click shows what each is, what it carries
 and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
@@ -1458,6 +2023,7 @@ The switch counts from the next start for this. Story rampagers stay. Shattered 
 Ravager has no shared script for wandering foes.
 
 **Area builder: sounds, people who speak first, and neighbours who help** (#1291, branch `claude/isles-content-additions`).
+
 **New (the area builder, both games)**: a `sound` instruction, and any "gains N experience" notice plays the games'
 own fanfare. A creature can act on **First sight**, **When attacked** and **When killed**: call out under its own
 face, open its talk, raise its group. A visit flag can be one bit of a word. A world gift can be on sale in a shop,
@@ -1522,6 +2088,7 @@ staged outer isles (areas 12, 21, 25, 37), Daaki's pick of the versions.
 whole fights by itself.
 
 **Grey Isles: a search marks itself with one bit** (#1277, branch `claude/isles-search-bits`).
+
 **Fixed (the area builder)**: a one-time search took a whole saved number of its own, and with every
 Acts 3 and 4 draft placed the 47 free numbers ran out: the tunnel, the Cliff and the Druid's isle were
 left out of the start. A search now takes a bit of its layout's "Finds" word, sixteen to a word. A layout
@@ -1537,6 +2104,7 @@ the party with the game's own 34h, as GPL 74 does: the draft's field reads of ob
 templates, so a druid second in the party went unseen (played).
 
 **Grey Isles: the greater doppelgangers' mirror images** (#1266, branch `claude/grey-isles-mirror-images`).
+
 **Dev (DSCLOG)**: at its first turn of a fight, a greater doppelganger (kind 24 at THAC0 11 or better: the
 patriarch and Dirssa, plan decision 29) makes 1d4 + 3 mirror images of itself, the way DJINN_TURN does for the
 manual's djinn, without the djinn's invisibility. The dice log says "makes N mirror images of itself". Staged
@@ -1556,6 +2124,7 @@ hunting song: both are greater doppelgangers (9 HD, 65 HP, AC 0, THAC0 11) and c
 matriarch gives the house's signet and the shaman a black relic, each 4,000 XP, once the item is in a pack.
 
 **Wake of the Ravager: the game no longer stops answering after an attack** (#1270, branch `claude/ravager-interrupts-back`).
+
 **Fixed: DSCLOG2**: four of the helper's routines on the way of an attack (the quiver's last arrow, `AMMO_TURN` and
 `AMMO_OKAY`; the gladiator's armour bonus, `GL_ARMOUR`; the thri-kreen's claws, `KREEN_CLAWS`) handed the game its flags
 with `RETF 2` and left the interrupts the INT had turned off as they were. Until something else turned them on again
@@ -1566,6 +2135,7 @@ from the opening ambush (no timer tick noted) shows the same signs. Shattered La
 back on.
 
 **Shadows no longer flash white, gold or blue for a second** (#1270, branch `claude/ravager-interrupts-back`, both games).
+
 **Fixed: DSCLOG, DSCLOG2**: the shadows of walls and figures take their colours from a table made from the screen's
 palette. The helpers read that palette in one run of 768 reads. The games turn their moving colours (water, fire) round
 from the timer, and that reads the same port: when it fell inside the helper's run, the run went on from colour 32, and
@@ -1591,6 +2161,7 @@ the game's own loot and the mod's other items again) but in the sequel, one piec
 Underdark's kitchen crate (the arms), on Keign (the legs) and on the Templar who breaks the volcano core's bridge (the
 chest). The same pieces: AC 10 to −2 as a set, Resist Fire and Cloak of Bravery. New games only; pieces a saved game
 holds stay, Alagorn still tells of them, and they cross with the party.
+
 **Fixed: Wake of the Ravager**: Raenika, Fermin and the Runner carried none of the mod's items: the pass that turns their
 bracers into Bracers of Defense had written their packs first, and the mod's gear left a pack already written alone.
 Raenika has her Ring of Protection +3, Circlet of Clarity, Double Spear +3, Trikal +2 and spellbook, Fermin the Dusk Robe
@@ -1662,9 +2233,6 @@ and 2, so the Far Sands' drop no longer ends in a flat cut (`areas.py`, `islesar
 **Dev: Grey Isles Act 2 staged** (#1227, Codex's art: the Merchants' Isle, the Tsalaxa outpost and the ssurran village;
 #1246, the way over: the Watcher's promise, the five lamps, the crawlway and the isle stair). Staged in `grey-isles/`,
 not loaded by the Loader.
-
-**Docs** (#1242, branch `claude/docs-review-2026-12-21`) The weekly docs review: every page read in full, 39 pictures
-retaken in both games, Recompiled's five wide-view pictures retaken, Grey Isles people in PEOPLE.
 
 **Dev** (#1248, branch `claude/party-start-here`) `startat.py` puts the party in a chosen area and square for a test;
 a shipped layout wins over its staged copy.
@@ -1884,8 +2452,9 @@ editor and Grey Isles group); misplaced area-test blocks in PLAYTESTING put with
 and play-log indexes completed; the Grey Isles art READMEs, which ship, no longer link to reports outside the zip.
 Report: `reports/docs-review-2026-12-20.md`.
 
-**Docs review, 21 December** (branch `claude/docs-review-2026-12-21`, report `reports/docs-review-2026-12-21.md`), over
-#1157-#1241. The Grey Isles, Act 1 has a player's section in Playing with the mod, an entry in Features, a row in the
+**Docs review, 21 December** (#1242, branch `claude/docs-review-2026-12-21`, report `reports/docs-review-2026-12-21.md`), over
+#1157-#1241. Every page read in full, 39 pictures retaken in both games, Recompiled's five wide-view pictures too, and the
+Isles' people added to PEOPLE. The Grey Isles, Act 1 has a player's section in Playing with the mod, an entry in Features, a row in the
 sequel's feature table and a line in both READMEs. An update notes that a player's own layout for area 1, 19, 20 or
 22 now clashes with Act 1's. Items gives Windlash's and Arrowbane's new places (the Far Sands crate, the Cliff
 locker). Game bugs lists the sequel's Insect Plague. The player's guide says a lamp put out gives no light, and
@@ -1914,6 +2483,7 @@ top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow fr
 `claude/launcher-saves-folder`). **New**: RecompLauncher keeps a game's saves in its own data folder. When Dark Sun
 Recompiled starts the Loader from there (`DS_LOADER_SAVES`), the Loader reads and writes the saves and the roster in
 that folder, and leaves the game's folder as it was. Without it nothing changes (`ownsaves.py`).
+
 **Fixed** on the way (Wake of the Ravager): older saves keep their dates when the Loader makes their character sheets
 bigger, so a quick save still replaces the oldest one and quick load still loads the newest (`ravager.widen_files`).
 

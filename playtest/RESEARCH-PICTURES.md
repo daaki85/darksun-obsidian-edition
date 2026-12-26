@@ -20,6 +20,8 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   (r 0.11 over the whole fight); a hide heard alone matched r 0.996. The game plays nothing much on its own while the party stands about: a
   recording of minutes was silence but for a second at the start. The game's own 53 and 96 recorded
   at peaks near 2,800.
+- **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
+  sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s
   between, the raw file's size noted round each, then the peak and the loudest 400 ms RMS of each
   stretch (numpy over the memmap): the game's fight sounds peak about 2,960, RMS -27 to -31 dBFS. A
@@ -159,6 +161,11 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   before and after DSCLOG's VIEW_REDRAW, header +242, and the pixels changed round each member: a
   figure missing then drawn shows hundreds). An inventory move in a test: `click.py` the item, then
   the place.
+- **A thing of ours that comes and goes on the map** (logs/2026-12-26-crowd-comes-in-once.md): read the map's list (DS:6690h, a far
+  pointer to 8 bytes a thing; DS:57C8h the count) a few hundred times a second. If the thing leaves it and comes back, a script sets
+  it down anew: some of the game's scripts, the arena's GPL 2 for one, run again on every pass of its loop. A layout with an error
+  is left out of the kit's start without a word, and so are the maps that need it: print `areas.LEFT_OUT` after
+  `launch.prepare_patched_game`.
 - **The store itself** (logs/2026-11-09-picture-store.md): an XMS block behind the game's paged
   memory manager (handle DS:4C33h, pages through the directory at DS:42D2h); in DOSBox it was guest
   RAM at 110000h, XMS pages 2-2Fh in one run. `picstore.py` finds it and checks every in-memory
@@ -749,7 +756,7 @@ No game play is needed for these.
   script's since [2026-12-25](#retakes-of-2026-12-25)): run `python3 -m dsloader.editor` from a scratch copy of
   `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
   Xvfb 1440x900 on a display of its own (1440x1100 for `modal-sl-free`, whose list has grown past 900 rows). The game folder must have had a Loader start, so the Isles' layouts show under
-  **Free areas** (17, 23, 32 and 50 to 98 are left; Draj's three maps hold 46, 47 and 48). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
+  **Free areas** (17, 23, 32 and 51 to 98 are left; Draj's four maps hold 46, 47, 48 and 50). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
   clear with End and BackSpace, not Ctrl+A; in a text box Ctrl+slash selects all. `sl-ground-1x`: New from 2 into
   17, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
   50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 17, a quest flag The watch,
@@ -774,7 +781,8 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   `pacerec.sh` set :55 themselves and `picstart.sh` kills every DOSBox by name, so do their steps by hand beside another game. A
   folder first in `PATH` whose `dosbox` runs a renamed copy with `SDL_VIDEO_X11_WMCLASS=dosbox` lets the kit's scripts work. The Loader
   window attaches to any DOSBox it finds: give it `--pid`.
-- `options.png`: crop 696x3547 at (620,98) (24 December, evening: **Travel time** in). The Options tab at (840,118); click the
+- `options.png`: crop 696x3564 at (620,116) under openbox (26 December: **What runs the game** first, `runs` first in
+  `options_open`; both games as links in `/opt/GOG Games`, named in `settings.json`). The Options tab at (840,137); click the
   Characters tab last, or a yellow frame shows round the page. `picture-modes.png`: crops 294x290 at (380,204).
 - `magic-glint.gif`: `setitem.py 15 63`, `itemplus.py 15 2` (the metal long sword; a bone one glints in fire's colours).
 - `effects-charges.png`: cast Armor before any `spellsetup.py`, which raises her level (10 charges became 13).
@@ -824,6 +832,19 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
 - **The area editor's `talk.png`, `lights.png` and `nightfall.png`**: [a script](logs/files/2026-12-25-docs-review-editor-pictures.py)
   opens the editor in its own process, presses its buttons by their names and crops the windows. It takes ten seconds and gives the
   same pictures to the pixel each time. The bar's counts move whenever a map of ours takes or frees a saved number.
+
+### Shapeshift's picture (2026-12-26)
+
+- `shapeshift.png`, two halves, 1692x574, 256 colours: Dark Sun Recompiled at 1920x1080, `pens-after-arena`, autosave off. The party stood
+  round square (105,21) of the slave pens, two ssurrans (object 84, 90 HP each) at (108,24) and (100,23), and the fight begun; Cermak
+  made [a druid of the 7th level](PLAYTESTING-FIGHTS.md#a-druid-in-a-beasts-shape) by `kitset.py 2 6 7 0`, with some wounds. **The left**: his
+  USE screen, the pointer on the button. **The right**: just after the click. Each frame cut to 1680x1080 (from x 120 and from x 240),
+  box-scaled to 840x540, 12 apart, under a line 34 high with the captions.
+- `shapeshift-change.gif`, 376x300, 98 pictures, 4.9 seconds: a film of the same place on Dark Sun Recompiled at 1920x1080 and 30 a second,
+  the figures moving while they stand, the druid turned into a wyvern and back. Two cuts of `crop=376:300:572:272,fps=20` run on as one. The
+  first goes from just before the druid crouches to the wyvern's second round of wing beats, wings up. The second starts 0.15 seconds
+  after the USE screen closes and ends as the druid stands, its last picture held for 0.8 seconds (`tpad`). 128 colours
+  (`palettegen=max_colors=128:stats_mode=full`, `paletteuse=dither=none:diff_mode=rectangle`).
 
 ## Research with pictures, not for the docs
 

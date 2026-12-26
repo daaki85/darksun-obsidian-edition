@@ -34,6 +34,8 @@ These four pages hold the rules in full. The [features page](FEATURES.md) is the
 a few lines, its switch, and a link here); the [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md)
 pages have their numbers.
 
+The mod needs **both games** installed, whichever one you play ([requirements](README.md#requirements)).
+
 [Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
 
 ## Contents
@@ -55,6 +57,7 @@ pages have their numbers.
   - [Monsters](#monsters)
 - [Thieves' skills and picking pockets](#thieves-skills-and-picking-pockets)
   - [Fast-talking](#fast-talking)
+- [Shapeshift](#shapeshift): a druid's beast shapes
 - [Psionics](#psionics)
 - [Equipment](#equipment)
   - [Size](#size), [Cahulaks](#cahulaks), [Gythka](#gythka), [Lotulis, double spear and trikal](#lotulis-double-spear-and-trikal),
@@ -439,8 +442,8 @@ Other modifiers:
 | Dwarves and halflings, by CON (Dark Sun's, [CON as in AD&D](FEATURES.md#con-as-in-add)): +1 at 4-6, +2 at 7-10, +3 at 11-14, +4 at 15-18, +5 at 19-21, a dwarf's +6 at 22 and up (a halfling's stays +5); CON's own adjustment is then not added | rods, staves and wands; wizard spells; poison |
 | Druids +2 | fire and electricity |
 | Psionicists +2 | mind-affecting spells and charms |
-| Bless +1, Barkskin +1, Blur +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection +1 | every save |
-| Protection from Evil +2; from Fire, from Cold +3; from Lightning +4 | against the matching caster or spell |
+| Bless +1, Barkskin +1, Blur +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection by its plus | every save |
+| Protection from Evil +2; from Fire, from Cold +3; from Lightning +4 (in Wake of the Ravager from Fire +4 too) | against the matching caster or spell |
 | Fire Shield +2 | fire and cold |
 | Cloak of Bravery +4 | fear |
 | +4 | against a spell at you alone, when its caster can't see you |
@@ -668,6 +671,57 @@ number needed: a Swashbuckler's +2, a Shadowblade's +1, a Ghetto Fighter's −3 
 guards, templars and soldiers, a Wayfinder's −2 with other dwarves, and a
 Poisoner's −2 with anyone but a halfling. The dice log shows the roll:
 `Daaki fast-talks Celgor: d20 = 7, needs 14 or less (CHA 14) -> talks the way out`.
+
+## Shapeshift
+
+From 7th level a druid can fight in the shape of a beast. Its USE screen has a green paw, the
+**Shapeshift** button, where a cleric has Turn Undead. It works in a fight, on the druid's own turn, and
+its name shows how many changes are left that day: `SHAPESHIFT (3 LEFT)`. In a beast's shape the
+button shows a standing person, and gives the druid its own shape back.
+
+![Left, a wounded druid's USE screen in a fight: the pointer on the green paw button, and SHAPESHIFT (3 LEFT) in the bar below. Right, the druid as a wyvern beside the party, with ssurrans around them](docs/shapeshift.png)
+
+You see the change: the druid crouches, dust coils up, and the beast grows out of it. Changing back
+shows it in reverse. On Dark Sun Recompiled the wyvern's wings
+[go on beating](RECOMPILED.md#figures-that-move-while-they-stand), as here.
+
+![A moving picture of the change: a druid in a green cloak crouches, dust coils up, the cloak opens into wings, and a wyvern hovers on beating wings. Then the wyvern becomes the druid again](docs/shapeshift-change.gif)
+
+The druid's level picks the beast:
+
+| Druid level | Beast | AC | Movement | Attacks a round | Its poison |
+|---|---|---|---|---|---|
+| 2nd, a [Shapeshifter](KITS.md#shapeshifter) only | jaguar | 6 | 15 | two claws 1d3, a bite 1d8 | |
+| 7th | wyvern | 3 | 24, on the ground | a bite 2d8, a sting 1d6 | the sting: a save against poison or death |
+| 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting: a save against poison or 30 damage |
+| 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
+
+- **A change takes the whole turn**, and so does changing back. A druid has three changes a day, and one more in the
+  [Wyrm Silk Robe](ITEMS.md#robes); changing back is free of that count.
+- **Changing heals.** The druid gets back 10 to 60% (1d6 x 10%) of the hit points it has lost, and
+  again when it changes back.
+- **The shape lasts until the fight ends**, or until the druid changes back. At 0 hit points it falls
+  in its own shape. Dispel Magic doesn't end it.
+- **The druid keeps** its own hit points, THAC0 and saving throws.
+- **A beast can't** cast spells, use powers or use items (`BEASTS CAN'T`), and its weapons, armour and
+  rings do nothing until it is itself again.
+- **A mastyrial heals 3 hit points every round**, and crushing weapons, such as clubs and maces, do nothing to it.
+- **Its gear is safe.** All of it goes into the shape with the druid, so neither acid nor Detonate can destroy
+  a piece while it is a beast, and a beast's own attacks never break a weapon.
+- **Spells already on the druid carry on**, such as Bless, Haste, Strength and Stoneskin. Armor and Barkskin count if
+  they are better than the beast's AC. Graft Weapon counts too. Erdlu Claw, Animal Affinity and Body Weaponry improve a
+  jaguar's claws; the other beasts' own attacks are better already.
+- **A spell that puts a weapon in the hand ends** as the druid changes: Shillelagh, Flame Blade and
+  Spiritual Hammer, and in Wake of the Ravager Bramblestaff, Heartseeker, Magma Blade and Rainbow Bow too.
+- With **computer control** on, the druid doesn't change shape by itself.
+
+Every druid kit changes something here, the Shapeshifter most of all: see [Druid
+kits](KITS.md#druid-kits). The dice log shows each change: `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of
+the 30 lost (2 left today)`.
+
+*From the books:* the *Player's Handbook* lets a druid of 7th level take an animal's shape three times a day and heals
+1d6 x 10% of its wounds with it; *Earth, Air, Fire, and Water* and the *Dark Sun Rules Book* open it to
+Athas's own beasts. The mastyrial heals and shrugs off crushing weapons in *Terrors Beyond Tyr*. *Without the mod:* druids don't change shape.
 
 ## Psionics
 
@@ -909,30 +963,32 @@ Loader's Characters tab shows the AC of the last attack and what made it.
 ### Protection
 
 Rings and cloaks of protection give +1 AC and +1 on every
-save (one cloak +2), by AD&D's rules: two rings don't add up (the better counts, the left
+save (one cloak and one ring +2), by AD&D's rules: two rings don't add up (the better counts, the left
 hand's if they're equal); a ring gives no AC with magical armour (its saves
 still count), so with a ring on, leather +1 gives the same AC as plain
 leather (its +1 gained, the ring's 1 lost); a cloak does nothing with magical or metal armour or a shield
 (leather, bone and plain helms are fine), and still adds to a ring. A cloak isn't armour: any class may wear one, druids too.
-**Bracers of Defense** give their AC (8, 6, 5, 4 or 2), and the mod's two
+**Bracers of Defense** give their AC (8, 6, 5, 4 or 2), and the mod's three
 **robes** their plus, only with no armour worn, and a preserver casts in
-either. These are rare finds.
+all of them. These are rare finds.
 
 ### Acid
 
-Some monsters' acid or corroding touch (the Rampager's acid, the Babau's touch) can destroy worn
-armour or a held weapon. Each item gets AD&D's saving throw against acid by its material: wood 8,
-bone 11, stone and obsidian 5, metal 13, leather 10, cloth 12, less its plus and 1 more for a magical
-power; any item uses the game's own number where that's easier, so no item is worse off (leather
-armour goes from 0% to 55%). At most one piece of armour is lost to a hit. The dice log shows every
-check. *Without the mod:* an item without a magical power is destroyed outright, plus or no plus.
+In Shattered Lands the Rampager's acid can destroy a piece of worn armour. In Wake of the Ravager the
+spell Crystal Brittle can destroy the weapon in hand, or else a piece of armour. Each item gets AD&D's
+saving throw against acid by its material: wood 8, bone 11, stone and obsidian 5, metal 13, leather 10,
+cloth 12, less its plus and 1 more for a magical power; any item uses the game's own number where that's
+easier, so no item is worse off (leather armour goes from 0% to 55%). At most one piece of armour is lost
+to a hit. The dice log shows every check. *Without the mod:* armour without a magical power is destroyed
+outright, plus or no plus, and the Babau's touch can destroy armour and weapons too (with the mod it
+[poisons instead](MAGIC.md#the-monsters-as-the-manual-describes-them)).
 
 ### New items
 
 The mod adds items the game never had, or never placed: here is what each
 is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
-who want it). [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
-in its shops and on its people, and its own bracers are Bracers of Defense ([the mod's
+who want it). [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons, its lights and some
+of its armour and magic clothes are in the shops and on the people, and the game's own bracers are Bracers of Defense ([the mod's
 gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
 
 **Mundane:**
@@ -953,6 +1009,7 @@ gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken
 | Double spear, trikal | Wake of the Ravager's, for gladiators only: wood, 1d8 and 1d10, two-handed ([above](#lotulis-double-spear-and-trikal)) |
 | Javelin, darts | Wake of the Ravager's, thrown from the missile slot: javelins (obsidian or metal) 1d6, one a round; darts 1d3, two a round; a specialist throws either faster ([rates of fire](WEAPON-SPECS.md)) |
 | Judge's Collar | a broad gold collar, worn on the neck: no magic, but worth 18,000 ceramic pieces |
+| Golem's Heart | the heart of an obsidian golem: no magic of its own, but the right smith makes a weapon of it |
 
 New characters with weapon specialization start with a plain weapon of their
 chosen type, often one of these.
@@ -1006,11 +1063,13 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
-| Cloak of Protection +2 | +2 AC and +2 on every save |
+| Cloak of Protection +2, Ring of Protection +2 | +2 AC and +2 on every save |
 | Cloak of Arachnida | Free Action while worn, and 4 better on saves against paralysis, poison and death magic |
+| Ular's Collar | DEX +3 while worn |
 | Bracers of Defense (five pairs: AC 8, sold by Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
-| Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
+| Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at each of spell levels 1 to 3 you can cast |
+| Wyrm Silk Robe | the same, AC 2 better, +1 on every save, Resist Fire, and for a druid one change of [shape](#shapeshift) more a day |
 | Inixhide | leather chest armour +1 |
 | Moonscale Chest, Arms and Legs | bone scale armour +1: the chest 3 points of AC better, the arms and legs 2 each |
 | Jaguar Helm | a bone helm +2: 3 points of AC better, and Blur on its wearer while worn |
@@ -1023,6 +1082,9 @@ own Polearm +1, which it never placed, can be found now.
 | Girdle of Back Defense | a belt: no enemy gets the bonuses for attacking its wearer from behind, and no backstab |
 | Golden Girdle of Urnst | a belt: AC 3 better against long and short swords |
 | Amulet of Magic Resistance | 15% magic resistance, added to any the wearer has |
+| Kalkin's Necklace | 75% magic resistance against charms, holds, fear and other spells on the mind, while worn |
+| Eternal Light Coin (two), Lantern of Continual Light | [a light](ITEMS.md#carried-lights) that never runs out: the coin is worn on the neck, the lantern below the waist |
+| Lantern of Continual Darkness | [magical darkness](#magical-darkness) around its wearer, day and night |
 | Sunking Crown | a crown: Protection from Evil while worn; not armour |
 | Cloak of Displacement | the first attack on its wearer in a fight misses, whatever its roll; then AC 2 better, and +2 on every save |
 | Cloak of Elvenkind, Boots of Elvenkind | help a thief or ranger [hide and move silently](#hiding-in-shadows); thieves and rangers only |
@@ -1101,7 +1163,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 | How do I quick save? | **F5** saves, **F9** loads ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). |
 | How do I turn a change off? | On the Loader's [Options tab](LOADER.md#the-options-tab-at-a-glance), if it has a switch. Most rule changes have none. |
 | Can I have the bug fixes alone? | No. For the original rules, start the game without the Loader. |
-| Does a controller work? | The mod adds no support for one: the game is played with the mouse and keyboard. |
+| Does a controller work? | Yes, on [Dark Sun Recompiled](RECOMPILED.md#the-program-and-the-mod) 0.3.0 or newer. In DOSBox both games need the mouse and keyboard. |
 
 ## Glossary
 

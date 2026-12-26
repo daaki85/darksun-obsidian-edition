@@ -1,9 +1,9 @@
 # Weapon specs
 
-*Part of Obsidian Edition's documentation, from the [README](README.md) and
-[Features and rules](FEATURES.md#weapon-specialization): weapon specialization in full, who picks
-which weapon spec and when, the attacks a round, and grand mastery's dice. The
-[kits](KITS.md) that pick a weapon spec of their own have their other rules on their page.*
+*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and
+rules](FEATURES.md#weapon-specialization): weapon specialization in full, who picks which weapon spec and when, the
+attacks a round, and grand mastery's dice. The [kits](KITS.md) that pick a weapon spec of their own have their other
+rules on their page. The mod [needs both games](README.md#requirements).*
 
 A **weapon spec** is a weapon type a character trains in, whatever its material: a fighter who picks
 long sword is trained with every long sword, bone, obsidian or steel. With the mod (always on),

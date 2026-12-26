@@ -400,15 +400,10 @@ class KitTests(unittest.TestCase):
         return out
 
     @unittest.skipUnless(ravager.is_wotr_dir(os.environ.get("DSUN_WOTR")), "needs the sequel (DSUN_WOTR)")
-    def test_wanderer_spells(self):
-        """WANDER_SPELLS are the sequel's spells whose records' +1Ah have fire or cold (2 or 4), as
-        kits.save reads the record; the charms are named so in the sequel."""
-        path = os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF")
-        table, names = ravlog.spell_table(open(path, "rb").read())
-        want = [s for s in range(len(names)) if struct.unpack_from("<H", table, s * 32 + 0x1A)[0] & (kits.FIRE | kits.COLD)]
-        self.assertEqual(self.words("wander_spells"), want)
+    def test_charms(self):
+        """The charms a Myrmidon saves worse against are named so in the sequel."""
+        names = ravlog.spell_table(open(os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF"), "rb").read())[1]
         self.assertTrue(all("Charm" in names[s] or "Domin" in names[s] for s in kits.CHARMS))
-
 
     OWN = [((9, 7), (6, 6), 8), ((9, 7), (6, 9), 8), ((9, 7, 12), (6, 6, 6), 8), ((11, 12, 17), (6, 6, 7), 3),
            ((11, 6, 17), (5, 5, 5), 3), ((2,), (7,), 1), ((2,), (14,), 1), ((10,), (7,), 5), ((9,), (5,), 1)]

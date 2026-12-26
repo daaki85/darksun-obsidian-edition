@@ -318,13 +318,22 @@ ISLES = {
                "who wore one, and I missed."),
               ("Cloak of Arachnida",
                "Someone fed a giant spider for years to get enough silk for the Cloak of Arachnida. I hear it "
-               "lived on tax collectors."),),
+               "lived on tax collectors."),
+              # (the silk wyrm: its bite paralyzes for days, and it drinks from what it wraps up. The 1991 Dark Sun
+              # set, Wanderer's Journal p. 95)
+              ("Wyrm Silk Robe",
+               "A silk wyrm wraps its prey in this and drinks the blood for days. One caught a friend of mine. We "
+               "cut him loose, and he sold the silk before he could walk!"),),
     RINGS: (("Ring of Fire Resistance",
              "A smith in Urik had the Ring of Fire Resistance made. He'd burned his beard off twice."),),
     # (the Way at court, and a ring of mind shielding against it: The Will and the Way, PDF p. 9)
     NECKLACES: (("Kalkin's Necklace",
                  "A chain like Kalkin's Necklace keeps mind readers out. Nobles pay a fortune for one, and then the "
-                 "templars wonder what they're hiding."),),
+                 "templars wonder what they're hiding."),
+                # (Ular Lael, a trainer of beasts who fights in the arena: The Complete Gladiator's Handbook p. 27)
+                ("Ular's Collar",
+                 "I saw Ular wear this collar in Draj's arena. She sat down in a jaguar's cage, and the jaguar moved "
+                 "over to make room."),),
     # (Master of the Two Moons is Tectuktitlay's own title: the 1991 Dark Sun set, PDF p. 168)
     SWORDS: (("Moonlight",
               "Moonlight! Tectuktitlay put his magic into it under both moons. Then he gave it to his high "
@@ -365,9 +374,11 @@ AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Last Word": "12
               "Smoking Mirror": "46/smoking-mirror", "Maca": "46/maca",
               "Cloak of Arachnida": "46/arachnida-cloak", "Stoneheart": "46/stoneheart", "Moonlight": "48/moonlight",
               "Kalkin's Necklace": "47/kalkin-necklace", "Jaguar Helm": "48/jaguar-helm", "Moonscale": "48/moonscale-chest",
-              "Braxat Shield": "42/braxat-shield"}
+              "Braxat Shield": "42/braxat-shield",
+              "Wyrm Silk Robe": "46/silk-robe", "Ular's Collar": "50/ulars-collar"}
 # ... and the new areas' of a kind he tells of already, there or above
-AREA_MORE = {"Cloak of Protection": ("46/protection-cloak",), "Moonscale": ("48/moonscale-arms", "48/moonscale-legs")}
+AREA_MORE = {"Cloak of Protection": ("46/protection-cloak",), "Ring of Protection": ("48/founders-ring",),
+             "Moonscale": ("48/moonscale-arms", "48/moonscale-legs")}
 
 
 def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,

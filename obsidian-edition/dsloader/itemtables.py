@@ -18,6 +18,7 @@ the game's own file (no copy written) it has not, and the Loader gives none of i
 from typing import Dict, Tuple
 
 from . import game, gff, names, npcitems
+from .files import opened
 
 TYPES_CHUNK, NAMES_CHUNK = ("IT1R", 1), ("NAME", 1)
 TYPE_SIZE, NAME_SIZE = game.ITEM_TYPE_SIZE, game.ITEM_NAME_SIZE
@@ -92,6 +93,6 @@ def write(source: str, dest: str, lantern_slot: bool = True) -> None:
     the copy with the new scripts couldn't be written, so that the Loader's items still have
     their types and names."""
     from .icons import with_chunks
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     gff.write_atomic(dest, with_chunks(data, chunks(gff.read_gff(data), lantern_slot)))

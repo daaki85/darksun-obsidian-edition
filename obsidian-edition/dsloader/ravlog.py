@@ -27,9 +27,9 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
-    gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
+    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -919,6 +919,19 @@ def resources_file() -> Optional[str]:
     return os.path.join(folder, ravager.RESOURCE_FILE) if folder else None
 
 
+def _sl_objects() -> Dict[Tuple[str, int], bytes]:
+    """Shattered Lands' objects with the Loader's own, as its last start made them (the Loader's copy), or as the
+    game's files have them. Empty if neither can be read."""
+    from . import gff, icons, launch
+    for folder in (launch.DOS_DIR, launch.find_game_dir()):
+        try:
+            with open(os.path.join(folder or "", icons.OBJECTS_FILE), "rb") as f:
+                return gff.read_gff(f.read())
+        except (OSError, gff.GffError):
+            continue
+    return {}
+
+
 def new_spells_in_copy() -> Optional[bool]:
     """Whether the RESOURCE.GFF the game reads (resources_file) holds the new spells' records
     (ravspells.in_copy): asked of the file itself each time, so it is true whatever the copy was made with
@@ -962,14 +975,14 @@ NAMES_START = b"Tombstone\r\x00Olive Branch\r\x00"
 CREATURE_RESIST = 0x0F
 RESIST_IMMUNE, RESIST_IMMUNE_COUNT = 0x2588, 18
 RESIST_HALF, RESIST_HALF_COUNT = 0x25AC, 7
-WEAPON_BITS, MAGIC_BITS = 0x38, 0xB000
+WEAPON_BITS, HIT_MAGIC, ANY_MAGIC = 0x38, 0xB000, 0x4000  # (the last as patched: ravager's "resist_class_magic")
 
 
 def resist_percent(immune: int, half: int, kinds: int) -> int:
     """The percent of a hit with KINDS a creature of a class with these masks takes, as 85052h works it out."""
     taken = -1
     if immune & kinds & WEAPON_BITS:
-        if (immune & MAGIC_BITS) > (kinds & MAGIC_BITS):
+        if immune & ~kinds & ANY_MAGIC or (immune & HIT_MAGIC) > (kinds & HIT_MAGIC):
             taken = 0
     elif immune & kinds:
         taken = 0
@@ -1055,7 +1068,7 @@ PROT_KINDS = ((0x80, 78, 4, "Protected vs Lightning"), (0x04, 73, 3, "Protected 
               (0x02, 77, 4, "Protected vs Fire"))  # (the record's kinds bit, the effect, its bonus)
 FIRE_SHIELD = 38  # (+2 against fire and cold with the spells as the manual has them: DSCLOG2's FSHIELD_SAVE)
 BLIND, DETECT_INVISIBLE, INVISIBLE, INVISIBLE_UNDEAD = 10, 25, 53, 54
-UNSEEN_RANGE = 8  # (the can't-see +4 only for a spell whose range at level 1 is this or less: 680h:20h)
+UNSEEN_RANGE = 8  # (the can't-see +4 only for 8 or less from 680h:20h: what it gives a spell at one creature, at any distance)
 CLOSE_TARGETS = (3, 4, 5, 7, 8)  # (a record's +0Ch target kinds 680h:20h gives range 8)
 AREAS_SEG, AREA_SIZE = 0x41F1, 0x12  # (the areas' table, selector 3D0h: +5 bits 2-3 1 doubles the range)
 UNDEAD_RACE, DRUIDS, PSIONICIST_CLASS = 9, (5, 6, 7, 8), 12
@@ -1087,6 +1100,7 @@ class RavGameData(game.GameData):
 
     formation_leader_segment = 0x3C13
     keeps_year_count = False  # (aging.natural_years: no flags of SL's year count here, the sequel's own)
+    STINGS = (179, 274)  # (shapeshift.BEASTS' powers)
     sequel = True  # (tyrcalendar.START_YEAR: a year after Shattered Lands)
     old_year_clock: Optional[int] = None  # (the clock where the log's watch began: aging.natural_years)
     creation_sphere_mask = 0x42C2  # (SL's 4982h)
@@ -1264,15 +1278,14 @@ class RavGameData(game.GameData):
         from . import tables
         return tables.rav_slots(cls, level, spell_level) if self.rules & game.RULE_ADND_TABLES else None
 
-    def robe_slots(self, member: int, bit: int, spell_level: int, total: int) -> int:
-        """TOTAL slots with the member's worn robe's: the party transfer's robes are the mod's type in the
-        sequel (ravager.mod_type), the Veiled Robe's one more as SL's (robes.slots; DSCLOG2's VEILED_SLOT)."""
+    def robe_worn(self, member: int) -> Tuple[int, int]:
+        """SL's: the party transfer's robes are the mod's type in the sequel (ravager.mod_type)."""
         from . import robes
         robe = ravager.mod_type(game.ROBE_TYPE)
-        plus = next((struct.unpack("b", rec[RAV_ITEM_PLUS:RAV_ITEM_PLUS + 1])[0] for _, rec, _ in self._worn(member)
+        return next(((struct.unpack_from("b", rec, RAV_ITEM_PLUS)[0], struct.unpack_from("<H", rec, RAV_ITEM_POWER)[0])
+                     for _, rec, _ in self._worn(member)
                      if struct.unpack_from("<H", rec, RAV_ITEM_TYPE)[0] == robe and rec[RAV_ITEM_SLOT] == robes.CHEST_SLOT),
-                    0)
-        return robes.slots(plus, bit, spell_level, total)
+                    (0, 0))
 
     def spell_record(self, spell: int) -> bytes:
         """SL's, for all of the sequel's spells (SPELL_COUNT: its psionic powers and monsters' powers go past
@@ -1353,7 +1366,7 @@ class RavGameData(game.GameData):
         protection's plus, a cloak of protection's without magical or metal armour or a shield in a hand,
         the Veiled Robe and the Dusk Robe (+3) +1, the Ashen Robe +1 against a wizard's or priest's spell (PROT_SCAN's reading)."""
         from . import restrict
-        rings, cloak, robe, blocked = [0], 0, 0, False
+        rings, cloak, robe, blocked, robe_name = [0], 0, 0, False, ""
         for _, item, typ in self._worn(creature):
             kind, slot = struct.unpack_from("<H", item, game.ITEM_TYPE)[0], item[game.ITEM_SLOT]
             plus = struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0]
@@ -1365,7 +1378,7 @@ class RavGameData(game.GameData):
                     cloak = plus
             elif kind == PROT_ROBE:
                 if slot == CHEST_SLOT:
-                    robe = plus & 0xFF
+                    robe, robe_name = plus & 0xFF, self.item_name(struct.unpack_from("<H", item, game.ITEM_NAME)[0])
             elif len(typ) == game.ITEM_TYPE_SIZE:
                 if typ[0] & 4:
                     blocked |= slot in HAND_SLOTS
@@ -1375,7 +1388,7 @@ class RavGameData(game.GameData):
         if cloak > 0 and not blocked:
             out.append((cloak, "Cloak of Protection"))
         if robe >= 2 or robe == 1 and spell <= RAV_SPELL_LAST:
-            out.append((1, "Dusk Robe" if robe >= 3 else "Veiled Robe" if robe == 2 else "Ashen Robe"))
+            out.append((1, robe_name))
         return out + self.displaced(creature)
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
@@ -1420,11 +1433,11 @@ class RavGameData(game.GameData):
         category, kinds = struct.unpack_from("<H", rec, 0x11)[0], struct.unpack_from("<H", rec, 0x1A)[0]
         mine, theirs = self._effect_ids(target), self._effect_ids(caster)
         caster_sheet = self.sheet(ci) if ci is not None else b""
-        out = self.save_protection(ti, spell) + self.arachnida(ti, save)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
+        out = self.save_protection(ti, spell) + self.arachnida(ti, save) + self.sting_save(caster, spell)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
         from . import kits
         for kid in self.kit_ids(ti):
-            if kits.save(kid, spell, kinds):
-                out.append((kits.save(kid, spell, kinds), kits.name(kid)))
+            if kits.save(kid, spell):
+                out.append((kits.save(kid, spell), kits.name(kid)))
         if spell == ravspells.SPOOK and self.rules & game.RULE_NEW_SPELLS:  # (DSCLOG2's NS_SPOOK_SAVE)
             levels = [caster_sheet[game.SHEET_LEVELS + p] for p in range(3) if len(caster_sheet) >= game.SHEET_SIZE
                       and caster_sheet[game.SHEET_CLASSES + p] in SPOOK_CLASSES]
@@ -1610,36 +1623,28 @@ def region_short(region: Optional[int]) -> str:
 # Quick save, quick load and autosave (quicksave.py) on DSCLOG2's QUICK SAVES: its header's fields past
 # DSCLOG's (+1904 on: DSCLOG's +1878 to +1889 are others there), its MAIN_TICKS at DSCLOG's +260, and the
 # sequel's addresses: the map's screen word (DS:0DABh, SL's 0BC9h), the save path (44F2h, SL's 4B81h, the
-# Loader's "path" patch), the page letter in "SAVE??.SAV" and "SAVE%.2d.SAV" (DS:2085h + 3, 20B6h + 3), the
-# save window's chosen row (its data 2F8h, the load + 3C4Ch: the word at 0; SL's 388h:4E4h). The sequel has
+# Loader's "path" patch). The sequel has
 # no camp the F9 key breaks (its rests are at fire rings and inns, the party not on the map); its pages are
-# DSCLOG2's MORE SAVES (the page put back by DSCLOG2 itself: page_back False, kept_pages unused).
+# DSCLOG2's MORE SAVES.
 # An autosave's name at most 28 letters ("Auto Day 1, 00:06 fight"; the sequel's LOAD window cut "Auto - Day 1,
 # 00:06 - after a fight" at 29 in its name field, and the row ran past its edge at 32)
-# The page goes back to the game's E by DSCLOG2 itself (SAVE_TICK), not by the Loader (page_back False): the
-# sequel's LOAD window runs passes of the map's main loop while it is open, so the Loader's test (the loop
-# running, the game on the map, no answer waited for after ANSWER_WAIT) took the QUICK page off under F9's
-# open window (seen in play, 2026-11-25), and a load from it would have read the game's own page's file.
 RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
-                                greq=1916, screen_is=0x0DAB, save_path=0x44F2, name_find=0x2085 + 3,
-                                name_save=0x20B6 + 3, window_from_ds=ravager.DGROUP - 0x3C4C, chosen=0,
-                                camp=None, kept_pages=(b"E",), region_name=region_short,
-                                name_most=RAV_NAME_MOST, name_join=" ", after_fight="fight",
-                                page_back=False, hide_log=False)
-QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = 1918, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
+                                greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
+                                save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
+                                name_join=" ", after_fight="fight", hide_log=False)
+QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
 def wotr_folder(given: Optional[str]) -> Optional[str]:
-    """The sequel's folder, where its saves are: GIVEN if it is one, else the running game's (launch.running_dir),
-    else the one the Loader finds (wotrart's search: the folder chosen on the Options tab, beside Shattered Lands',
+    """The sequel's folder, where its saves are: the running game's (launch.running_dir), else GIVEN if it is one, else the one the Loader finds (wotrart's search: the folder chosen on the Options tab, beside Shattered Lands',
     GOG's usual places)."""
-    if ravager.is_wotr_dir(given):
-        return given
     from . import launch, wotrart
     running = launch.running_dir(True)
     if running:
         return running
+    if ravager.is_wotr_dir(given):
+        return given
     try:
         found = wotrart.find_resources(launch.find_game_dir())
     except OSError:
@@ -1670,6 +1675,7 @@ SF_SWINGS, SF_LESSES, SF_BACKS, TRIP_SAVES, TRIPS = 2020, 2022, 2024, 2026, 2028
 # ARROWS_ROW (spellarrows.ARROWS' place); +2108 to +2112 its counts (buttons shown, asks late, buttons beside
 # Turn Undead's drawn). The refusal's words go in PICK POCKETS' PICK_TEXT.
 AR_ON, AR_SEQ, AR_REPLY, AR_WHO, AR_ROW = 2098, 2100, 2102, 2104, 2106
+AR_SHAPE = 4  # (AR_ROW past the arrows': Shapeshift, 5 to change back)
 AR_SHOWN, AR_LATE, AR_DRAWN = 2108, 2110, 2112
 # DSCLOG2's HDR_LEN (+30, glob's fourth word, 0 in every helper before it): its header's length. The header has no
 # version and its signature is still DSCLOGR1, so a word past +2012 is written only where HDR_LEN reaches past it
@@ -1791,13 +1797,6 @@ class RavDiceLog(dicelog.DiceLog):
             self.text = SequelText(self.text)
         return result
 
-    def _journal_sync(self) -> None:
-        """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers
-        (game.numbers_pointer, journal.NUMBERS): a game loaded shows its own journal, as in SL. The head is
-        written past the read-only view (the game's own numbers, saved with the game)."""
-        if self.journal is not None:
-            self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
-
     def _journal_numbers(self) -> Optional[int]:
         """Where the journal's two numbers are now (the last two of the game's 200), or None while the
         numbers have no place in memory."""
@@ -1809,6 +1808,7 @@ class RavDiceLog(dicelog.DiceLog):
         return None if at is None else struct.unpack("<I", self.guest.read(at, 4))[0]
 
     def _journal_write(self, head: int) -> bool:
+        """HEAD past the read-only view (the game's own numbers, saved with the game)."""
         at = self._journal_numbers()
         if at is None:
             return False
@@ -2276,14 +2276,14 @@ class RavDiceLog(dicelog.DiceLog):
             self._dresser_retry = now + 30.0
             from . import launch, ravdress
             copy = os.path.join(launch.DOS_DIR, ravager.OBJECTS_COPY)
-            sources = ravdress.Sources.from_files(launch.find_game_dir(),
+            sources = ravdress.Sources.from_files(launch.sl_files_dir(),
                                                   ravager.find_dir(launch.load_settings().get("game_dir")))
             if sources is None or not os.path.exists(copy):
                 return
             self._rav_dresser = ravdress.RavDresser(self.game, sources, copy)
         try:
             with self._writable(self._rav_dresser.writable()):
-                self._rav_dresser.update()
+                self._rav_dresser.update(self._shape.live)
         except (struct.error, IndexError, ValueError, OSError):
             pass
 
@@ -2346,11 +2346,11 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """Shattered Lands' (quicksave.py: F5, F9, the autosaves; "Quick save" over the leader), on DSCLOG2's
-        QUICK SAVES, the saves in the sequel's folder (wotr_folder)."""
+        QUICK SAVES."""
         if not self._quick_ranges():
+            if loading:
+                self.quicksave.loaded()
             return []
-        if not self._quick_dir:
-            self._quick_dir = wotr_folder(self.game_dir) or ""
         return super()._quick_pass(loading, now)
 
     def _write_slots(self) -> None:
@@ -2726,7 +2726,8 @@ class RavDiceLog(dicelog.DiceLog):
         (_arrows_ready); an arrows button let go of (ARROWS_SEQ, +2100, ahead of ARROWS_REPLY), ravarrows.make for
         that member (ARROWS_WHO) and spell (ARROWS_ROW) under the item gate, the request looked at again first
         (one DSCLOG2 gave up waiting for is dropped); a refusal's words into PICK_TEXT (PICK POCKETS' +2012's),
-        empty when made, and ARROWS_REPLY given ARROWS_SEQ."""
+        empty when made, and ARROWS_REPLY given ARROWS_SEQ. AR_SHAPE and the next are the druid's Shapeshift and its
+        change back (shapeshift.py), whose answer goes in SHAPE_TURN."""
         if self.tsr_hdr is None or self.game is None:
             return []
         hdr = self.tsr_hdr
@@ -2743,32 +2744,48 @@ class RavDiceLog(dicelog.DiceLog):
         if seq == self.guest.read(hdr + AR_REPLY, 2):
             return []
         from . import ravarrows
-        result = None
+        result, turn = None, shapeshift.REFUSED
         try:
             member, row = struct.unpack("<HH", self.guest.read(hdr + AR_WHO, 4))
             with self._items_writable():
                 if 0 <= member < game.PARTY_SIZE:
                     self.guest.allow([ravarrows.slots_range(self.game, member)])
                 itemgate.hold(self.game)  # (held, DOSBox paused, before anything is moved)
-                try:
+                try:  # (and until the answer is written: DSCLOG2 mustn't give up between the two, #1668)
                     if self.guest.read(hdr + AR_REPLY, 2) == seq:
                         return []  # (DSCLOG2 gave up waiting: nothing made)
-                    if self._fighting():
+                    if row in (AR_SHAPE, AR_SHAPE + 1):
+                        result, turn = self._shape.ask(self.game, hdr, member, row > AR_SHAPE)
+                    elif self._fighting():
                         result = pickpocket.Attempt(spellarrows.NOT_IN_A_FIGHT, [])
                     else:
                         result = ravarrows.make(self.game, member, row)
+                    self._answered(seq, base + text_off, result, turn)
                 finally:
                     itemgate.release(self.game)
         except itemgate.ItemsBusy:
             return []  # (the game changing its item lists: answered in a later pass)
         except (struct.error, IndexError, ValueError):
             result = None
-        text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
-        self.guest.write(base + text_off, text + b"\0")
-        self.guest.write(hdr + AR_REPLY, seq)
+            self._answered(seq, base + text_off, None, shapeshift.REFUSED)
         if result and result.text and result.text not in self._own_text:
             self._own_text.append(result.text)
         return ravarrows.lines_for(result)
+
+    def _answered(self, seq: bytes, text_at: int, result, turn: int) -> None:
+        """An arrows or Shapeshift button's answer: RESULT's words, whose TURN it is then (SHAPE_TURN), and AR_REPLY last."""
+        text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
+        self.guest.write(text_at, text + b"\0")
+        if self.header_holds(shapeshift.WAKE_END):
+            self.guest.allow([(self.tsr_hdr + shapeshift.WAKE_TURN, 2)])
+            self.guest.write(self.tsr_hdr + shapeshift.WAKE_TURN, struct.pack("<H", turn))
+        self.guest.write(self.tsr_hdr + AR_REPLY, seq)
+
+    def _shape_pass(self) -> List[str]:
+        """The druids' Shapeshift buttons, and the druids the helper has turned back (shapeshift.Shape.update)."""
+        if self.game is None or not self.header_holds(shapeshift.WAKE_END):
+            return []
+        return self._shape.update(self.game, self.tsr_hdr)
 
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
@@ -2791,7 +2808,8 @@ class RavDiceLog(dicelog.DiceLog):
         """A saved game's items as they are now (ravgear.mended), in every item record, under the item gate: the
         greater Chitinward +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred lesser
         one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects, as the
-        letters from Shattered Lands (ravitems.OLD_PAPERS)."""
+        letters from Shattered Lands (ravitems.OLD_PAPERS); a neck item with its charges as they were when it was new,
+        where its power had been written over them (ravgear.lost_charges: how many were left isn't known)."""
         from . import icons, ravgear, ravitems
         gd = self.game
         if gd is None or self.tsr_hdr is None:
@@ -2803,7 +2821,7 @@ class RavDiceLog(dicelog.DiceLog):
         if not base:
             return
         table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
-        if not any(ravgear.mended(table[i:i + game.ITEM_SIZE])
+        if not any(ravgear.mended(table[i:i + game.ITEM_SIZE]) or ravgear.lost_charges(table[i:i + game.ITEM_SIZE])
                    for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
             self._items_mended_at = area
             return
@@ -2819,10 +2837,16 @@ class RavDiceLog(dicelog.DiceLog):
             # a seller's (ravgear.chunks keeps the old numbers drawable meanwhile, so nothing shows a hole).
             for index in range(itemgate.ITEM_RECORDS):
                 record = items.item(index)
+                at = items.items + index * game.ITEM_SIZE
+                charges = ravgear.first_charges(record, objects, _sl_objects) if ravgear.lost_charges(record) else None
+                if charges is not None:
+                    with self._writable([(at + ravgear.ITEM_CHARGES, 2), (at + ravgear.ITEM_SPELL, 2)]):
+                        self.guest.write(at + ravgear.ITEM_CHARGES, struct.pack("<H", charges))
+                        # (its own power there, as the game writes it when one is put on)
+                        self.guest.write(at + ravgear.ITEM_SPELL, record[ravgear.ITEM_POWER:ravgear.ITEM_POWER + 2])
                 mended = ravgear.mended(record)
                 if mended is None:
                     continue
-                at = items.items + index * game.ITEM_SIZE
                 picture, plus, value = mended
                 if picture != -struct.unpack_from("<h", record)[0]:
                     if ("BMP ", picture) not in objects:
@@ -2903,12 +2927,14 @@ class RavDiceLog(dicelog.DiceLog):
             self._ceramics_up = now
         if now - self._ceramics_up < dicelog.LOAD_SETTLE:
             return []
-        folder = wotr_folder(self.game_dir)
-        if not 0 <= clock < CERAMICS_DAYS * game.DAY or not folder:
+        if not 0 <= clock < CERAMICS_DAYS * game.DAY:
             self._ceramics_at = loaded
             return []
+        folder = self._quick_dir  # (this game's own: played)
+        if not folder:
+            return []
         try:
-            with open(ravtransfer.roster_file(folder), "rb") as f:  # (any case: charsave.gff too, #775)
+            with open(ownsaves.roster(folder), "rb") as f:  # (any case: charsave.gff too, #775)
                 roster = gff.read_gff(f.read())
                 shares = ravtransfer.ceramics_of(roster)
         except (OSError, gff.GffError, struct.error, ValueError):
@@ -3384,6 +3410,7 @@ RavDiceLog.PASS = (
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
     _own("hp_changes", lambda log, now, loading: log.hp_changes(now)),
+    _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
     _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)
     _take("initiative"),  # (the round's order once its rolls are still: INITIATIVE_WAIT)
     _own("psp_abilities", lambda log, now, loading: log._psp_ability_changes(now)),
@@ -3412,6 +3439,7 @@ RavDiceLog.PASS = (
     _own("untangled", lambda log, now, loading: log._untangled_pass(), says=False),  # (the cahulaks: UNTANGLED)
     _take("learn_lines", phase=dicelog.EACH),  # (a wizard's try at a scroll: DSCLOG2's INT_LEARN)
     _take("take_text", run=lambda log, now, loading: log._take_text(now) if log.text is not None else None),
+    _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
     _take("locks"),  # (the locks each member failed at its thief level now: LOCK_SITE)
     _take("loot"),  # (T and Shift+T: LOOT_KEY)
     _take("sell"),  # (S: SELL_KEY)
@@ -3442,7 +3470,6 @@ RavDiceLog.PASS = (
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
-    _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)
     _take("flush"),  # (dice no spell claimed in PENDING_SECONDS, as Shattered Lands')
 )

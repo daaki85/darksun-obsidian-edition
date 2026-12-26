@@ -19,8 +19,8 @@ can't read them ([below](#your-sequel-saves-are-converted)).
 **Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, starts it
 from its folder in the same engine as Shattered Lands ([the
 engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)), with the mod's fixes and rules ported to it
-(below) and the dice log of its fights. When the Loader hasn't found it, the button tells you and points
-to **Choose its folder...** ([starting it](README.md#other-ways-to-start)). **It converts the sequel's
+(below) and the dice log of its fights. When the Loader hasn't found it, the button asks for its folder. The mod
+needs Shattered Lands installed too, and asks for that the same way ([requirements](README.md#requirements)). **It converts the sequel's
 roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (no Loader window).bat` starts it with
 the in-game additions and no Loader window, as `Play Shattered Lands (no Loader window).bat` does Shattered Lands (a
 problem said in a message box and written to `play.log`).
@@ -39,7 +39,7 @@ again in its own form; the next start from the Loader converts them again and **
 copy with the newer one**. So a `.42H` copy holds only the file as it was before its latest
 conversion: keep a backup of your own if you want an older one. ([Taking the party
 across](#taking-the-party-to-wake-of-the-ravager) changes the roster too, and keeps it first as
-`CHARSAVE.GFF.BAK`.)
+`CHARSAVE.GFF.BAK`, then `.BAK-2` and on.)
 
 Once converted, the files are the Loader's, so play them from the Loader. **The sequel started by
 itself can't read them**: it shows the Loader's items as money bags, and can stop in a fight on the
@@ -84,7 +84,7 @@ turns the mod's into money bags.
   metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, Last Word with its curse, the Judge's Collar as a necklace, and the
   Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
   as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Braxat Shield, the Cloak of Arachnida, the
-  Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. A name keeps up to about 18 letters, what the sequel's item box has room for.
+  Cloak of Protection +2, Kalkin's Necklace, Chimali's Ring of Protection +2, the Wyrm Silk Robe and Ular's Collar; the Golem's Heart is a keepsake there. A name keeps up to about 18 letters, what the sequel's item box has room for.
   **Nothing becomes another thing**: SSI's pairs made the Light of Dawn, a ring, a wizard's Rod, Dagolar's Wand a thrown
   Chatchka and a Lime of Dispel Magic a Fruit of Cure Critical Wounds, and left Blackmace or the Serpent Ring no name of
   their own; with the Loader each crosses as itself ([the list](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel)).
@@ -115,8 +115,10 @@ turns the mod's into money bags.
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
-  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`: copy it
-  across when you [update the mod](README.md#updating), or a party taken across loses them.
+  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`, and beside the
+  sequel's saves, where a new version of the Loader finds them. From 2.21.7 or older, copy the file across when you
+  [update the mod](README.md#updating), or a party taken across loses them. Where the file is missing, the Loader names the
+  characters and saves with such items when it starts the game, and the next party transfer asks before it goes on.
 - **The party's ceramic pieces come across.** Each member carries an equal share of the party's money (the
   first member the odd pieces), and the share goes into the party's money once the new game has started with
   that member in the party (on the game's first day: a member added later brings nothing), in place of the 5,000 a new game starts with (1,810 in a Shattered Lands save is
@@ -130,11 +132,12 @@ turns the mod's into money bags.
   The sequel's own people don't speak of it. Maps made for the sequel with the [area editor](AREA-EDITOR.md#what-the-party-brings-into-wake)
   can. The dice log tells it on the first day (`Lex brings the story so far from Shattered Lands`), so start
   the sequel from the Loader. With members from several saves, the first one with a story tells it.
-- **A party taken across before 2.22.0**: its letters can be read once the game is loaded with the Loader. Its changed items and
+- **A party taken across before 3.0.0**: its letters can be read once the game is loaded with the Loader. Its changed items and
   its story were not kept then: take the party across again from its Shattered Lands save, for a new game.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
-- **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
+- **The roster**: the sequel's own is kept first as `CHARSAVE.GFF.BAK`, and before each later
+  transfer as `.BAK-2` and on; none is written over. If the roster
   already has a character of a member's name, the Loader names it and its place and asks: **Yes**
   replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
   free places. With too few free, the Loader tells you and changes nothing: delete characters in the
@@ -167,7 +170,7 @@ Ar'Anda starts the sequel with a Longsword +1 in her hand, though no psionicist 
 put it down she could never take it up again. The Loader gives her **Shadowseeker** in its place (Shattered
 Lands' short sword +1, Kurzak's: whoever wields it sees the invisible), in the same hand and readied, its Detect
 Invisibility on her at once, when a game is begun or loaded (a game under way is mended too). It comes with the
-mod's *New items*, and needs no Shattered Lands on the computer; with them off she keeps the Longsword. If too many spells and
+mod's *New items*; with them off she keeps the Longsword. If too many spells and
 powers are in play for the sword's to be added, she keeps the Longsword until a later load.
 
 ## Saves in the sequel
@@ -283,7 +286,7 @@ which bugs of its own are mended. First, what differs at more length.
   skips them (the sequel by itself skips its intro only with Shift held about a second, and its opening not
   at all). The pointer starts in the middle, keeps its place between screens and moves as far up and down
   as across, as in Shattered Lands. The arrow is Shattered Lands' (the sequel has none of its own for
-  scenes), taken from your Shattered Lands folder each start (a plain arrow without it).
+  scenes), taken from your Shattered Lands folder each start.
 - **The sequel's messages are seen**: its message box (a scroll's [YOU LEARN THE
   SPELL](FEATURES.md#what-a-scroll-says) and the rest, a shop's I COULDN'T SELL THAT) was never on screen, drawn
   and gone at once; now it shows as briefly as Shattered Lands' does (about a twentieth of a second; it held
@@ -347,6 +350,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Rings and cloaks of protection](FEATURES.md#rings-and-cloaks-of-protection) | yes | the sequel's Ring +3 and Cloak +2 too ([the mod's gear](#the-mods-gear-in-the-sequel)) |
 | [Helms give AC 1](FEATURES.md#helms-give-ac-1) | yes, the same switch | — |
 | [Items saving against acid](FEATURES.md#items-saving-against-acid) | yes | — |
+| [Wyverns in flight](FEATURES.md#wyverns-in-flight) | no | the sequel has no wyverns to meet |
 | [Rangers' casting level](FEATURES.md#rangers-casting-level) | yes | — |
 | [Preservers' INT](FEATURES.md#preservers-int) | yes | — |
 | [Spells saved against with the spell save](FEATURES.md#spells-saved-against-with-the-spell-save) | yes | the sequel's own rule already |
@@ -368,7 +372,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [6th-level priest spells](FEATURES.md#6th-level-priest-spells) | yes, with the switch | the sequel's own spells sorted as Shattered Lands' (Blade Barrier for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's. Sunstroke as in Shattered Lands: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good) |
 | [Celgor](FEATURES.md#celgor), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout), [new creatures in the arena](FEATURES.md#new-creatures-in-the-arena), [uses for leftover items](FEATURES.md#uses-for-leftover-items) | no | Shattered Lands' story only (a Shadowseeker made +2 stays +2) |
 | [Defilers' scrolls](FEATURES.md#defilers-scrolls) | yes, with the switch | its defilers are the Lord Warrior, El, Fermin, the Pyramid's Defilers, the Yuan-ti, Solurnis and Raenika; the scroll is the sequel's kind that teaches, a Spellbook (right-clicked, its spell icon teaches it), of any of its wizard spells (and the new ones with the new spells on), 3,000 a spell level |
-| [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across. With no Shattered Lands on the computer, whose pictures they use, only Shadowseeker and the weapons a new warrior starts with |
+| [New items](FEATURES.md#new-items) | partly | the mod's weapons, lights, Bone Helm, Warden's Plate and Chitinward, a ring, a cloak and a robe in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
 | [Game speed](FEATURES.md#game-speed) | yes | the speeds and steady pace |
 | [Day and night](FEATURES.md#day-and-night) | mostly | the tint, the carried and world lights and the night's rules; not the hunters after dark or Arant's sleeping camp, which change scripts only Shattered Lands has; feyrs stalk Tyr's streets at night, in the sequel alone; elves dance, gamble and trade in Shadow Square by night, as in Shattered Lands' Elven Caravan; its own bands carry the lights (Draxans, mercenaries, Tyrian soldiers, warriors, guards and the Pyramid's defilers); the sequel has no roofless map open to the sun, as the slave pens are |
@@ -385,6 +389,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [More characters](FEATURES.md#more-characters) | not needed | the sequel's own roster holds 40 |
 | [The leader's CHA at shops](FEATURES.md#the-leaders-cha-at-shops) | yes | a shopkeeper's own discount (Tasarla's for the Veiled Alliance) comes on top |
 | [Buying back magical items](FEATURES.md#buying-back-magical-items) | yes | — |
+| [Shapeshift](FEATURES.md#shapeshift) | yes | a fire drake too, from 17th level |
 | [Improved thieving](FEATURES.md#improved-thieving) | yes | each part below |
 | [Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table) | yes | the table goes on to 17th ([the guide](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)) |
 | [Hiding in shadows to backstab](FEATURES.md#hiding-in-shadows-to-backstab) | yes, the gear too | its own places under the open sky, and its own Boots and Gloves +3 do more ([above](#the-mod-in-the-sequel)); Merzol's haystack is Shattered Lands' alone |
@@ -424,8 +429,8 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 Started from the Loader, the sequel is drawn as much like Shattered Lands as its colours allow: its figures,
 furniture, screens, icons, portraits and the party's clothes are Shattered Lands' or redrawn in its style. The
 Shattered Lands pictures are taken from your Shattered Lands folder at each start and put into the Loader's
-copies of the sequel's files (nothing in the sequel's own folder changes); without a Shattered Lands folder the
-sequel's own are used. Its colours stay its own ([the sequel's colours](#the-sequels-colours)).
+copies of the sequel's files (nothing in the sequel's own folder changes). Its colours stay its own ([the sequel's
+colours](#the-sequels-colours)).
 
 - **The sequel's figures drawn in Shattered Lands' style**: its people, the party's figures, its creatures,
   the Tarrasque and its three drakes, redrawn at Shattered Lands' size and look, and its furniture
@@ -435,9 +440,9 @@ sequel's own are used. Its colours stay its own ([the sequel's colours](#the-seq
   END menu and the other screens the two games share draw Shattered Lands' own pictures (smoother, a little
   bluer stone), and 221 spell, psionic and button icons are Shattered Lands' drawings of the same thing,
   taken from your Shattered Lands folder each start and put in the sequel's colours. The MORE and scroll
-  buttons stay the sequel's, since they sit on its own talk boxes. Without a Shattered Lands folder the
-  sequel's own are used. The box "Shattered Lands' screens and icons in Wake of the Ravager", in the Options
-  tab's Wake of the Ravager section, turns it off (from the sequel's next start).
+  buttons stay the sequel's, since they sit on its own talk boxes. The box "Shattered Lands' screens and icons in
+  Wake of the Ravager", in the Options tab's Wake of the Ravager section, turns it off (from the sequel's next
+  start).
 - **Item pictures as Shattered Lands'**: where Shattered Lands has the same item, 62 of the
   sequel's item pictures are Shattered Lands' picture of it (weapons, armour pieces, shields, helms, boots,
   belts, rings), and 11 of its own that clashed (ten clothes and a weapon) are redrawn in Shattered Lands'
@@ -453,8 +458,8 @@ sequel's own are used. Its colours stay its own ([the sequel's colours](#the-seq
   dressed as there, taken from your Shattered Lands folder each start and put in the sequel's colours that
   no area changes. The creation screen's full-length picture is the same, for the classes being picked,
   changing with a class, the race or the sex, and with no class picked it is Shattered Lands' own picture of
-  the figure, as there (the thri-kreen keeps its one painting). Without a Shattered Lands folder the sequel's own pictures are
-  used throughout. Every painting and outfit, race by race: [Outfits and portraits](OUTFITS.md#in-wake-of-the-ravager).
+  the figure, as there (the thri-kreen keeps its one painting). Every painting and outfit, race by race: [Outfits and
+  portraits](OUTFITS.md#in-wake-of-the-ravager).
 - **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
   outfits on the map, in a fight, in the party column and on the creation screen's small figure,
   and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear
@@ -469,8 +474,8 @@ sequel's own are used. Its colours stay its own ([the sequel's colours](#the-seq
   ([side by side](docs/ravager-portrait-resample.png)), the eyes, nose and mouth touched up so they read at
   that size.
   ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
-  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
-  player's Shattered Lands with its interface; the sequel's grey wash without it), and the shop's
+  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (or the sequel's grey
+  wash, with the box for Shattered Lands' screens and icons unticked), and the shop's
   right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under it, MORE
   alone at the bottom.
   ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
@@ -615,7 +620,7 @@ The weaponer sells every plain weapon but the pick; the receptionist and two oth
 saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you
 buy isn't put back; its other people and chests keep what they had. The Bone Helm gives AC 1 with
 [Helms give AC 1](FEATURES.md#helms-give-ac-1), as in Shattered Lands (a transferred one too). The Loader
-makes all of these when the Shattered Lands folder is set.
+makes all of these.
 
 **The Warden's Plate.** Plate mail +1 in four pieces ([the Warden's Plate](ITEMS.md#the-wardens-plate)), AC 10 to −2
 in all: the sequel's best metal set but Promere's Armor, and it doesn't slow its wearer. The chest gives Resist Fire
@@ -643,7 +648,7 @@ Defense](ITEMS.md#bracers-of-defense): the plain pairs its people carry are the 
 AC 4 pair and its Bracers +3 the AC 2 pair, worn by any class and giving their AC only with no armour worn,
 and a preserver casts in them (the sequel's were leather arm armour, plain, +1 and +3, on its list for
 preservers alone). The Armorer and a Salesperson sell the AC 8 pair, at 6,000, in place of their plain pair
-(with the new items on and the Shattered Lands folder set; else they sell the AC 9 pair). A game saved before gets the AC 8 pair in those
+(with the new items on; else they sell the AC 9 pair). A game saved before gets the AC 8 pair in those
 two shops beside the plain one, and the bracers it already holds stay the sequel's own, in the new pictures.
 
 **Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so

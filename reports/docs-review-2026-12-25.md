@@ -172,9 +172,46 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 1. **Give "Testing a map of ours" a page of its own** (46 KB of PLAYTESTING), as the fights and the spells have, once 2.22.0 is out and no
    branch is adding to it.
 2. **Tests that would have caught what drifted**: every module has a row in the module map; the script sizes DEVELOPMENT-CONTENT gives are
-   those of the built copies; a page's list of contents names all its sections; release-notes/README lists every file beside it.
+   those of the built copies; a page's list of contents names all its sections; release-notes/README lists every file beside it; a name
+   in code letters on a developer page is still in the code (on 26 December two weren't).
 3. **Watch two scripts**: 12 bytes are left in the arena's second script and 21 in the Trustee's (146), of the 11,376 a script may have.
-4. **The Journal** headed a talk in one of the game's own areas "Area 1Fh". Done on 26 December: it takes the world map's names. One
-   place with people to talk to has none there, the temple beneath Teaquetzl ("Area 2Dh"), which the quests call "The buried temple".
+4. **The Journal** headed a talk in one of the game's own areas "Area 1Fh". Done on 26 December: it takes the world map's names, and the
+   temple beneath Teaquetzl is "The buried temple", as its quests call it.
 5. **An autosave's name** has room for 42 letters, so one made in the Tribe's Village ends "The Tribe's Villa". Without the hour, as in the
    sequel's names, it would fit.
+6. **An old copy of the mod beside Dark Sun Recompiled 0.3.0** is started instead of the 2.22.0 in its download (`mod_place` in its
+   `runtime/main.c`: a folder under a zip's name goes before its own, whatever its version). The guide long had players unzip both
+   into `C:\Games`, so somebody who updates there played the old mod without being told. Tried with stand-in folders on 26 December and
+   reported. Done the same night: the program asks which to play, and copies the player's files to the new one first.
+
+## A new player's eyes (26 December)
+
+An outside reviewer read both repositories and could not tell from the front pages which download to take, or which folder goes into
+which. Both now begin with the same "Start here": one download, five steps with Windows' warning where it comes up, the backup first,
+and a plain sentence on the two copies of a save slot. Dark Sun Recompiled's warning that it is an alpha stands before its features. The
+mod's inner README, RECOMPILED.md and the patch notes' first lines say the same. Dark Sun Recompiled's front page is a quarter shorter
+than it was, and the mod's no longer.
+
+## The pieces that came in last (26 December)
+
+While 2.22.0 waited, its last pieces were finished one by one. The pages of each were read against its code, then joined:
+
+- **the mod**: both games needed, the druid's Shapeshift and the druid kits, a charmed companion at a fight's end, wyverns at 24, the
+  save guards, the Loader's Start here panel, LOAD and Down in the load window, the area editor's questions before it drops what you typed,
+  the beasts and people that move while they stand, a druid's change into a beast as it is seen;
+- **Dark Sun Recompiled**: the wide map in fights, game controllers, the checks against tampered files, the question about an older mod.
+
+Most of it was right. Mended:
+
+| Where | It said | It is |
+| --- | --- | --- |
+| PLAYER-GUIDE, ITEMS and DICE-LOG on acid | the Babau's touch can destroy armour and weapons | with the mod it poisons instead, since 9 November (found in a play). The Rampager's acid can take armour; in the sequel Crystal Brittle can take a weapon or armour |
+| PLAYER-GUIDE's common questions | the mod adds nothing for a game controller | Dark Sun Recompiled 0.3.0 plays both games with one; DOSBox doesn't |
+| PATCH-NOTES and RAVAGER | nothing on the wyverns' new speed | 24, in Shattered Lands only |
+| GAME-BUGS and PATCH-NOTES | nothing on **Down** in the load window with the first slot empty | the games' own fault: it stopped on the empty slot, and LOAD then began a broken game |
+| LOADER's picture of the Options tab | Wake of the Ravager could be left out | the mod needs both games |
+| DEVELOPMENT-MODULES | nothing on `idle.py` | a row for it |
+| DEVELOPMENT-KITS and DEVELOPMENT-GRAPHICS on Shapeshift | `_faces` and `Shape._facing` | `Shape._stance`: both had become one routine |
+| DEVELOPMENT-GRAPHICS on the moving figures | in a save opened in DOSBox some of them stand undrawn until they move | mended in the Loader before the release: they stand still there, and drawn |
+| Shapeshift in PLAYER-GUIDE | Erdlu Claw and its like help every beast; a point on the sequel without Shattered Lands | they are better than a jaguar's claws alone; the mod starts with both games or not at all |
+| Recompiled's PLAYING.md | nothing on a controller in the Journal and the world map | the D-pad, A and B do there what the keys do |

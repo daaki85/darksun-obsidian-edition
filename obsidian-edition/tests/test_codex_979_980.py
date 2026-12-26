@@ -46,6 +46,7 @@ class CollapseAtTheBottomTests(unittest.TestCase):
 
     def test_closing_a_tall_section_at_the_bottom_shows_the_rest(self):
         area = theme.ScrollArea(self.root)
+        self.assertEqual(area.canvas.cget("background"), theme.DARK)  # (the empty end the same as the text above it)
         area.pack(fill="both", expand=True)
         for n in range(3):
             tk.Label(area.inner, text=f"short option {n}").pack(fill="x")

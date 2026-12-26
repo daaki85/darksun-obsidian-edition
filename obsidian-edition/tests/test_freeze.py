@@ -547,7 +547,7 @@ class BundleTests(unittest.TestCase):
                 seen.append((game_dir, is_wotr))
                 return [], []
             with mock.patch.object(launch, "STARTED_DIR", sl), mock.patch.object(launch, "STARTED", None), \
-                    mock.patch.object(ravager, "is_wotr_dir", lambda d: d == wotr), \
+                    mock.patch.object(ravager, "is_wotr_dir", lambda d, *_: d == wotr), \
                     mock.patch.object(ravager, "find_dir", lambda chosen, given=None: wotr), \
                     mock.patch.object(launch, "saves_overlay", lambda settings=None: True), \
                     mock.patch.object(freeze, "bundle_files", bundle):

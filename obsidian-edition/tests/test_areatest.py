@@ -125,6 +125,7 @@ class Plan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             old, cloud = Path(folder, "SAVE01.SAV"), Path(folder, "cloud_saves")
             cloud.mkdir()
+            Path(folder, "DSUN.EXE").touch()
             old.write_bytes(b"mine")
             Path(cloud, "SAVE02.SAV").write_bytes(b"cloud")
             mixed = {Path(folder, "Save03.Sav"): b"three", Path(cloud, "CharSave.gff"): b"party"}
@@ -136,9 +137,11 @@ class Plan(unittest.TestCase):
                 path.write_bytes(b"test")
             Path(cloud, "SAVE02.SAV").unlink()
             Path(cloud, "SAVQ01.SAV").write_bytes(b"test")
-            test.restore_saves()
+            self.assertIsNone(test.restore_saves())
             self.assertEqual(old.stat().st_mtime, 1000)  # (the quick saves go by it: #1471)
-            self.assertFalse(areatest.KEPT.exists())
+            self.assertFalse(areatest.pending())
+            self.assertEqual(sorted(p.name for p in areatest.KEPT.rglob("*") if p.is_file()),
+                             ["CharSave.gff", "SAVE01.SAV", "SAVQ01.SAV", "Save03.Sav"])  # (the test's own, none lost)
             self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([Path(folder), cloud])},
                              {"SAVE01.SAV": b"mine", "SAVE02.SAV": b"cloud", "Save03.Sav": b"three", "CharSave.gff": b"party"})
 
@@ -147,6 +150,7 @@ class Plan(unittest.TestCase):
         self.assertIsNone(areatest.recover())
         with tempfile.TemporaryDirectory() as folder:
             mine, new = Path(folder, "SAVE01.SAV"), Path(folder, "SAVE02.SAV")
+            Path(folder, "DSUN.EXE").touch()  # (a game's folder: nothing is put back in another)
             mine.write_bytes(b"mine")
             os.utime(mine, (1000, 1000))
             areatest.Test(self.plan()).keep_saves(folder)
@@ -169,6 +173,7 @@ class Plan(unittest.TestCase):
         """One of the listed saves missing looked like no test to put back: the test's saves stayed, untold (#1519)."""
         with tempfile.TemporaryDirectory() as folder:
             mine = Path(folder, "SAVE01.SAV")
+            Path(folder, "DSUN.EXE").touch()
             mine.write_bytes(b"mine")
             areatest.Test(self.plan()).keep_saves(folder)
             mine.write_bytes(b"the test's")
@@ -188,6 +193,8 @@ class Plan(unittest.TestCase):
             sl, away, wake = (Path(folder, name) for name in ("sl", "away", "wake"))
             sl.mkdir()
             wake.mkdir()
+            for game_folder in (sl, wake):
+                (game_folder / "DSUN.EXE").touch()
             (sl / "SAVE01.SAV").write_bytes(b"before")
             areatest.Test(self.plan()).keep_saves(sl)
             (sl / "SAVE01.SAV").write_bytes(b"test")
@@ -200,7 +207,8 @@ class Plan(unittest.TestCase):
                     launch.launch(str(wake))
                 made["_launch"].assert_not_called()
             second = areatest.Test(self.plan())
-            second.keep_saves(wake)
+            with self.assertRaises(FileExistsError):  # (nor could it keep its own)
+                second.keep_saves(wake)
             second.restore_saves()
             away.rename(sl)
             self.assertIn("are back", areatest.recover())

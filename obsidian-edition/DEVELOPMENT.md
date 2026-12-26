@@ -110,7 +110,8 @@ them (`launch --ravager`).
   sequel's `RESOURC2.GFF`, `GPLDAT2.GFF` and `OBJEX2.GFF`) are kept from one start to the next while
   nothing they are made from changes: `prepcache.py` keys each by the mod's own files, the game folders'
   data files (size and time; the roster and saves left out), the switches and, for the sequel's objects,
-  the party transfer's `RAVITEMS.GFF`, in `dos/PREPCACHE.JSON`.
+  the party transfer's `RAVITEMS.GFF`, in `dos/PREPCACHE.JSON`. A copy made without a game file that couldn't be
+  read (`files.unread`) isn't kept, and the player is told.
 - **Probe**: a patched place in DSUNLOG.EXE that calls DSCLOG through an interrupt vector of its
   own (`PROBE_X`, `VEC_X`).
 - **Site**: a patched place that shares a vector (`INT 98h`, `VEC_CR_SPELLS`) with a site number
@@ -136,7 +137,9 @@ them (`launch --ravager`).
 - **NASM 2.16.01** to rebuild DSCLOG and the other DOS programs: the committed files are built with
   it and the workflows install it (NASM 3 encodes DSCLOG otherwise, so the rebuild checks fail and
   the emulated tests read the wrong symbols). `DSUN_REQUIRE_NASM=1` makes its absence a failure
-  rather than a skip.
+  rather than a skip. The sources must also assemble, to the same bytes, with NASM 2.15.05, which Dark Sun
+  Recompiled's Linux download carries: no `%strlen()` and the like (2.16's), only the directives. The `older-nasm`
+  job checks it.
 - **unicorn 2.1.4** (`pip install unicorn==2.1.4`) for the tests that run DSCLOG's code in a CPU
   emulator.
 - **Pillow and numpy** (`pip install pillow numpy`) for the area editor (Pillow alone, with its `ImageTk`: on Debian
@@ -155,7 +158,7 @@ them (`launch --ravager`).
 | `dsloader/pagestyle.css` | the web pages' look, the manual's and the patch notes' |
 | `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), DSCLOG2 (`dsclog2.asm`, `DSCLOG2.EXE`), the `.inc` files they include (`shared_routines.inc` the routines both have), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm`, the sequel's `rav_least_scores.asm` and their table (assembled into a patch of each game); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
 | `art/` | pictures that ship with the mod, made for it: `art/celgor/` (`celgorart.py`), `art/item-icons/` (`itemart.py`), `art/world-map/` (`worldmapart.py`) and `art/grey-isles/`, the area editor's Grey Isles figures, tiles, scenery and worn layers (`isles.py`, `islesart.py`; [its README](art/grey-isles/README.md)) |
-| `grey-isles/`, `areas/` | the Grey Isles' writing style guide and a place to stage a map until it is ready (not in the release zip), and the layouts the Loader builds (`areas/sl/`, `areas/wotr/`): the Grey Isles' twelve and the City of Draj's eight in `areas/sl/`, which ship ([The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles), [The City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj)) |
+| `grey-isles/`, `areas/` | the Grey Isles' writing style guide and a place to stage a map until it is ready (not in the release zip), and the layouts the Loader builds (`areas/sl/`, `areas/wotr/`): the Grey Isles' twelve and the City of Draj's nine in `areas/sl/`, which ship ([The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles), [The City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj)) |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
@@ -290,6 +293,10 @@ DSUN_SL=$G DSUN_EXE=$G/DSUN.EXE DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGO
     DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$W python -m unittest discover -s tests
 ```
 
+`python ../.github/scripts/run_tests.py`, with the same variables, runs the same tests faster: each file in a
+process of its own, one a core. Read its last line: without the games' files over a thousand tests are skipped,
+and the run still passes.
+
 Some tests need more, and are skipped without it (each skip says what it needs, which is the list
 to trust when a test file is added):
 
@@ -300,7 +307,7 @@ to trust when a test file is added):
 - **NASM**: the rebuild checks (`test_audit_builds`, `test_header_offsets`, `test_least_scores`,
   `test_dsclog_drawing`, `test_squares_drawing`, `test_scroll_interrupts`, `test_interrupt_hygiene`).
 - **tkinter**: the window's tests (`test_theme`, `test_partyview`, `test_find`,
-  `test_viewer_options` (the Engine section among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
+  `test_viewer_options` (What runs the game among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
   display, so run it under `xvfb-run` on a machine without one). Linux's Python often lacks it.
 - **Pillow** (`test_celgor_figure`, `test_ravportraits`, `test_codex_967`; with its `ImageTk`, `test_areaeditpages`,
   `test_areahours` and `test_areaways`) and **numpy** with it (`test_regionmap`). `test_party_zoom_reset` and the tests
@@ -325,7 +332,7 @@ to trust when a test file is added):
 The **Obsidian Edition tests** workflow (`.github/workflows/tests.yml`) runs them on Windows, with
 unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request,
 whatever it touches (the tests read the playtest kit, the reports and the root's pages too). Where the secret below is set, the same
-job also opens `Area Editor.bat` on Windows and builds an area in each game (`.github/scripts/windows_editor.py`). Its `game-files` job runs them again on Linux with both games'
+job also opens `Area Editor.bat` on Windows and builds an area in each game (`.github/scripts/windows_editor.py`). Its `game-files-part` jobs run them again on Linux, shared between three machines, with both games'
 files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
 GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
 which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
@@ -333,6 +340,8 @@ that repository). The job's green tick means the tests ran, but
 for a pull request from a fork, which gets no secret: the job then skips its steps, passing, and its
 log says "the tests with the games' files are skipped". A push or a run by hand with no secret
 fails, so a secret gone or expired can't leave `obsidian-edition` green with these tests unrun.
+The `game-files` job adds the three up: it fails when a test file ran in none of them, or when more than two
+tests were skipped. `.github/scripts/test-times.txt` keeps the three about as long as each other.
 Nothing made from a game goes into an artifact.
 
 `python -m unittest discover -s tests` is the command that counts the tests (more than 5,000). pytest counts more, because it also runs the tests a class inherits from another
@@ -378,7 +387,7 @@ and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` 
 These stay in the repository and are linked from the manual at the release's tag (and from the
 Markdown pages at `obsidian-edition`). Also left out are git's own `.gitattributes` and `.gitignore`,
 `grey-isles/` (the writing style guide and any staged map), and the notes and trial script beside the layouts
-(`areas/sl/README.md`, `areas/sl/DRAJ.md`, `areas/sl/trial.py`). It holds the Isles' twelve layouts and Draj's eight in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
+(`areas/sl/README.md`, `areas/sl/DRAJ.md`, `areas/sl/trial.py`). It holds the Isles' twelve layouts and Draj's nine in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
 `layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
 

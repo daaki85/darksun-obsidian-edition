@@ -9,9 +9,10 @@ each change in a few lines. The [player's guide](PLAYER-GUIDE.md), [Characters](
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
 Loader's **Options** tab:
 
+- first comes What runs the game, told with [the engine](#the-engine-gogs-dosbox-or-dosbox-x);
 - **In the game** is the tab's In fights section, and **Rule changes** and **More character customization** are
   its Rules and characters;
-- then come New content, the DOSBox section (the engine, game speed, picture and music), Dark Sun Recompiled,
+- then come New content, the DOSBox section (game speed, picture and music), Dark Sun Recompiled,
   Wake of the Ravager and Saves;
 - the tab's On the map section has two switches, told beside game speed: Steady pace in its entry, Day and night after
   it, with travel, the world map and the calendar;
@@ -361,11 +362,21 @@ the helms in [Items](ITEMS.md#head). How it works: [DEVELOPMENT-RULES.md](https:
 
 #### Items saving against acid
 
-Acid that would destroy armour or a weapon outright in the game gives each item a saving throw by its
-material, less its plus, or the game's number where that's easier.
+In the game acid destroys most armour outright. Now each item gets a saving throw by its material, less
+its plus, or the game's number where that's easier. In Wake of the Ravager this covers Crystal Brittle.
 
 **Always on** (no switch). Rules: [acid](PLAYER-GUIDE.md#acid); every item's chance, [items against
 acid](ITEMS.md#items-against-acid). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#items-saving-against-acid). **Both games.**
+
+#### Wyverns in flight
+
+Shattered Lands' wyverns moved 6, their pace on the ground. Now they move **24**, as they fly (*Monstrous Manual*,
+PDF p. 369), so they can reach any member in the first round. Their sting's poison is as before: a failed saving throw
+kills. It goes for Cedrilte's wyverns, the Lower Castle's and
+the Curse Ruins', and in a game already begun.
+
+**Always on** (no switch). Rules: [saving throws](PLAYER-GUIDE.md#saving-throws). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-monsters). **Shattered Lands**: Wake of the Ravager has none.
 
 ### Magic
 
@@ -625,9 +636,11 @@ items, [Items](ITEMS.md) (spoilers). How it works:
 ### The City of Draj
 
 A last chapter, open once the game's last battle is won. The party goes back into the city it escaped from: its
-market, House Tsalaxa's villa and the great pyramid. It brings three new maps, more to do in the game's own
-slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal quests, a hard
-fight in the arena for whoever wants it, and new magic items, four of them on sale in the market. **Always on.**
+market, House Tsalaxa's villa and the great pyramid. It brings four new maps, more to do in the game's own
+slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal quests, three side
+stories with more than one ending each, a hard fight in the arena for whoever wants it, and new magic items, four of
+them on sale in the market. Its people notice
+the race and class of whoever talks to them. **Always on.**
 More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
 [People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:
 [the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md). **Shattered Lands only** (its items cross into
@@ -637,7 +650,7 @@ Wake of the Ravager with the party).
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
 own, 2025.01.01 or later) or in GOG's DOSBox 0.74; DOSBox-X gives the mod more memory, Linux without
-root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *DOSBox 0.74,
+root and music from a soundfont. **Switches** (What runs the game, from the next start): *DOSBox-X* or *DOSBox 0.74,
 which comes with the game*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
 DOSBox](ENGINES.md). How it works:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
@@ -714,11 +727,15 @@ board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pic
 before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
 switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
 
+Only on Dark Sun Recompiled, beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand):
+a wyvern's wings keep going, and most people breathe and look about. **A** stops it. **Both games.**
+
 ## Wake of the Ravager
 
-The Options tab's **Wake of the Ravager (optional)** section says where the sequel was found, and
+The mod needs both games installed, whichever one you play ([requirements](README.md#requirements)). The
+Options tab's **Wake of the Ravager** section says where the sequel was found, and
 **Choose its folder...** points the Loader to it (from the next start). Its icons and pictures serve
-the new priest spells and weapons ([requirements](README.md#requirements)). The sequel itself starts
+the new priest spells and weapons. The sequel itself starts
 from the Loader, with most of the mod, its saves converted, and **Take the party to Wake of the
 Ravager...** carries a party across, its items, ceramic pieces and story too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the
@@ -760,7 +777,8 @@ More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it w
 ### Saves under their names
 
 While its window is open, the Loader copies each manual save into its **Named saves** folder under
-the name you typed. **Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
+the name you typed. When you save over a slot, the older copy is kept too, in **Earlier saves**.
+**Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
 saves](LOADER.md#named-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
 (saves under their names). **Both games.**
@@ -792,6 +810,13 @@ scores](CHARACTERS.md#ability-scores). How it works: [DEVELOPMENT-CHARACTERS.md]
 
 A magical item sold goes into the merchant's pack, to be bought back. **Always on.** Rules:
 [shops](PLAYING-WITH-THE-MOD.md#shops). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#buying-back-magical-items). **Both games.**
+
+### Shapeshift
+
+A druid of 7th level fights as a wyvern, a mastyrial from 12th, and in Wake of the Ravager a fire drake from 17th: a green
+paw on the USE screen, three changes a day, each healing some wounds. **Always on.** Rules:
+[Shapeshift](PLAYER-GUIDE.md#shapeshift), [druid kits](KITS.md#druid-kits). How it works:
+[DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits). **Both games.**
 
 ### Improved thieving
 

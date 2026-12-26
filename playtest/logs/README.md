@@ -4,7 +4,7 @@ Every play's test log, oldest first: what was under test, each step and what was
 procedure's rule 1 in [PLAYTESTING.md](../PLAYTESTING.md#startup-procedure)). The stories they hold,
 by topic, are in [HISTORY.md](../HISTORY.md), whose [date index](../HISTORY.md#when-things-were-learned)
 says what each day found. `img/` holds the pictures the logs name; `files/` the scripts, timing
-schedules and diffs a log made or used.
+schedules and diffs a log made or used. The 2.22.0 of the December logs was released as 3.0.0.
 
 | Date | Log |
 |---|---|
@@ -795,6 +795,9 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-magic-gear-lights.md) | Magic gear that gives light: fire weapons, the Fire Ruby, the Light of Dawn, the Crystal Sword, both games and Recompiled |
 | [2026-12-24](2026-12-24-isles-draj-songs.md) | Thirteen maps' new songs, their fight music, and the music calm again after a fight |
 | [2026-12-24](2026-12-24-eleven-talks.md) | The eleven rebuilt talks of the Isles and Draj, played line by line against the layouts; three faults of order found and mended (issue #1580) |
+| [2026-12-24](2026-12-24-items-changed-in-wake.md) | Items that became something else in Wake of the Ravager: the ring that was a rod, the wand that was a chatchka, the Drake Shield, stock items renamed in the area editor; before and after, also on Dark Sun Recompiled |
+| [2026-12-24](2026-12-24-travel-time.md) | Hours for a trip between areas and the wait at a fire ring, both games: a wait that heals as a rest, the skimmer's and the caravan's hours, a birthday on the way (issues #1561, #1562) |
+| [2026-12-24](2026-12-24-no-starting-ages.md) | No age rolls for the games' own parties in the combat log, both games |
 | [2026-12-25](2026-12-25-merchant-talks-wake.md) | A merchant who talks before the shop and a watchman who comes at night, made in the area editor and played in both games |
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
@@ -813,8 +816,43 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-docs-review-pictures.md) | Five of the docs' pictures taken again: Degula's Tear in Cedrilte's well, the weapon window, three of the area editor's pages; the game menu's places, tried in both games |
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
+| [2026-12-25](2026-12-25-world-map-travel.md) | Travel by the world map, both games: every refusal with its reason, foes near the way in, the hours in the log, the waylaid banner |
+| [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
+| [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
+| [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
+| [2026-12-26](2026-12-26-shapeshift-plays.md) | The druid's Shapeshift in both games: thirteen faults found and fixed, the sting, the kits, gear kept safe |
+| [2026-12-26](2026-12-26-shapeshift-sl-plays.md) | The druid's Shapeshift in Shattered Lands, build by build: six faults found and replayed, the sting's save, Computer Control made to cast, two wide films |
+| [2026-12-26](2026-12-26-shapeshift-balance.md) | The druid's Shapeshift, its balance: 442 fights as itself and as the beast at levels 2, 7 and 12, and what the stings did; 133 more in Wake of the Ravager at 7, 12 and 17 |
+| [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner, the animation, LOAD with an empty first slot, Dark Sun Recompiled at 1920x1080, a save made without the mod's figures |
+| [2026-12-26](2026-12-26-shapeshift-animation.md) | The druid's change drawn as an animation, both games: eleven faults found on sheets and in films, each fixed and filmed again; the last three with the figures that move while they stand |
+| [2026-12-26](2026-12-26-weapon-bearers.md) | The House Guard's spear in his hand by colours alone, and the weapons of six more the same way, in both games: why a long weapon pushed them aside, how three builds are filmed in step, and why new colours are checked through Wake's table |
+| [2026-12-26](2026-12-26-wyverns-at-24.md) | Wyverns at 24 against wyverns at 6: 66 fights at levels 5 and 7 in the Curse Ruins, the Lower Castle and Cedrilte, and an old save |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
+| [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
+| [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
+| [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
+| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
+| [2026-12-26](2026-12-26-crowd-comes-in-once.md) | The arena's crowd took turns vanishing in the first bouts: a `show` in a script the game runs again and again |
+| [2026-12-26](2026-12-26-draj-race-class.md) | Draj notices the leader's race and class: guards, gate, pens, lock and the talks; story text that ran into a person's line, mended |
+| [2026-12-26](2026-12-26-draj-talks-review.md) | Codex's seven issues on those talks (#1769 to #1775), each played after the fix |
+| [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
+| [2026-12-26](2026-12-26-stolen-silk.md) | Stolen silk in Draj, every ending: the night fight with three parties, flight and return, a win not counted because of acid, a defiler who only stabbed |
+| [2026-12-26](2026-12-26-hemp-fields.md) | The hemp fields outside Draj: the way in and back, by day and at night, and the side stories' people |
+| [2026-12-26](2026-12-26-draj-white-jaguar.md) | Ular Lael's hunt for the white jaguar outside Draj: every ending, and a fallen woman whose body stayed |
+| [2026-12-26](2026-12-26-chimali.md) | Chimali's side story in Draj, every ending: a test that played off the screen, a scroll that stayed in the pack, waiting in the field until dark |
+| [2026-12-26](2026-12-26-draj-three-stories.md) | Draj's three side stories in one build, on Recompiled: a beat of each with its sounds heard, their Journal entries, Citlali's knife |
+| [2026-12-26](2026-12-26-draj-stories-mended.md) | Draj's three side stories mended (issues 1779 to 1792): Citlali's 900 ceramic, the tunnel's award once, Ular's collar; Alagorn tells of their three items |
+| [2026-12-26](2026-12-26-silk-robe-and-collar.md) | The Wyrm Silk Robe worn on the chest (AC 2, saves, Resist Fire, a druid's extra Shapeshift) and Ular's Collar at DEX +3, on Recompiled; the party taken across to Wake of the Ravager, where the collar gave 25 when put on again until neck items stopped stacking |
+| [2026-12-26](2026-12-26-f9-then-f1.md) | F9, then F1 in both games: the SAVE window on the page and row the player left, also with F1 pressed through the load |
+| [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
+| [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
+| [2026-12-26](2026-12-26-leave-in-stride.md) | The game stood still at PLEASE WAIT as the party left an area with somebody in mid-stride: the cause, the mend |
+| [2026-12-26](2026-12-26-quick-saves-in-order.md) | Quick saves in both games: the order kept, a wrong clock, a slot that cannot be written, F2, F1 and loads right behind F5 |
+| [2026-12-26](2026-12-26-quick-saves-two-mod-folders.md) | Quick saves with two mod folders on one game, and off where nobody names the game's folder |
+| [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
+| [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
+| [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
 
 ## files/
 
@@ -1008,3 +1046,19 @@ schedules and diffs a log made or used.
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
 | [2026-12-25-docs-review-editor-pictures.py](files/2026-12-25-docs-review-editor-pictures.py) | [The docs' pictures taken again](2026-12-25-docs-review-pictures.md): opens the area editor, fills in its pages and takes `talk.png`, `lights.png` and `nightfall.png` |
+| [2026-12-26-draj-race-class-play.py](files/2026-12-26-draj-race-class-play.py) | [Draj's race and class](2026-12-26-draj-race-class.md): the side talks' player with a race and a class for the leader |
+| [2026-12-26-draj-race-class-scenes.json](files/2026-12-26-draj-race-class-scenes.json) | [Draj's race and class](2026-12-26-draj-race-class.md): its scenes |
+| [2026-12-26-draj-race-class-bye.py](files/2026-12-26-draj-race-class-bye.py) | [Draj's race and class](2026-12-26-draj-race-class.md): a hook that says Goodbye to the first captive and can make the leader a thief |
+| [2026-12-26-draj-talks-review-scenes.json](files/2026-12-26-draj-talks-review-scenes.json) | [The talks' review](2026-12-26-draj-talks-review.md): its scenes, for `2026-12-26-draj-race-class-play.py` |
+| [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
+| [2026-12-26-shapeshift-drv.py](files/2026-12-26-shapeshift-drv.py) | [Shapeshift in Shattered Lands](2026-12-26-shapeshift-sl-plays.md): up to four games driven from Python: a fight, turns, the button, snapshots of a member before and after |
+| [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |
+| [2026-12-26-own-idle-put.py](files/2026-12-26-own-idle-put.py) | [Creatures that move in a way of their own](2026-12-26-creature-idle-movements.md): creatures put on the map where the party stands, by the game's own command |
+| [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
+| [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |
+| [2026-12-26-idle-figures-catch.py](files/2026-12-26-idle-figures-catch.py) | [The same](2026-12-26-idle-figures.md): a picture of the window as a standing figure shows a wanted drawing |
+| [2026-12-26-idle-figures-insave.py](files/2026-12-26-idle-figures-insave.py) | [The same](2026-12-26-idle-figures.md): the figures in a saved game, their script, step and frame |
+| [2026-12-26-whole-map-drive.py](files/2026-12-26-whole-map-drive.py) | [The whole map](2026-12-26-whole-map.md): clicks the area editor's real windows with `xdotool` and writes down every message box; the other three use it |
+| [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
+| [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
+| [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |

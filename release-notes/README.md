@@ -3,7 +3,7 @@
 What each release of Obsidian Edition brought, for players, newest first. Every change from the original game
 on one page: [the patch notes](../PATCH-NOTES.md); pull request by pull request: [the changelog](../CHANGELOG.md).
 
-- [2.22.0](v2.22.0.md)
+- [3.0.0](v3.0.0.md)
 - [2.21.7](v2.21.7.md)
 - [2.21.6](v2.21.6.md)
 - [2.21.5](v2.21.5.md)

@@ -68,6 +68,7 @@
     }
   ],
   "requires": [
+    "draj-hemp.json",
     "draj-market.json",
     "draj-villa.json",
     "draj-pyramid.json",

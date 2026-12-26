@@ -1,12 +1,11 @@
 # Obsidian Edition: characters
 
-Making a party for **Dark Sun: Shattered Lands** with the Obsidian Edition mod: the ability scores, races
-and ages, more than one class, the classes and what each may use, kits, weapon specialization and the
-attacks a round, and experience, levels, hit points and THAC0. It is part of [the player's
-guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default options**; **Wake
-of the Ravager** (the sequel; "Ravager" by itself is a fighter's kit) plays by the same rules, unless an
-*In Wake of the Ravager* line says what differs. **The Loader** is the program that starts the game with
-the mod. The
+Making a party for **Dark Sun: Shattered Lands** with the Obsidian Edition mod, which [needs both
+games](README.md#requirements): the ability scores, races and ages, more than one class, the classes and what each may
+use, kits, weapon specialization and the attacks a round, and experience, levels, hit points and THAC0. It is part of
+[the player's guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default options**;
+**Wake of the Ravager** (the sequel; "Ravager" by itself is a fighter's kit) plays by the same rules, unless an *In
+Wake of the Ravager* line says what differs. **The Loader** is the program that starts the game with the mod. The
 [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md) pages have the numbers.
 
 ## Contents
@@ -423,7 +422,7 @@ the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks)).
 | [Thief](#thief) | d6 | DEX | not half-giant, thri-kreen | light (with another class: heavier, without thief skills) | most | Swashbuckler, Assassin, Shinobi |
 | [Preserver](#preserver) | d4 | INT | elf, half-elf, human | none | a few light ones | Scholar, Battle Mage, Arcanist |
 | [Cleric](#cleric) | d8 | WIS | all | any | its sphere's | Elementalist, Healer, Crusader |
-| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | most | Grove Warden, Lifebinder, Wanderer |
+| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | most | Grove Warden, Lifebinder, Shapeshifter |
 | [Psionicist](#psionicist) | d6 | CON, WIS | all | light | small ones | Mind Bender, Mind Warrior, Kineticist |
 
 The [THAC0](#thac0-by-level) and [experience](#experience-and-levels) tables
@@ -483,7 +482,7 @@ class, the strictest winning:
 | Psionicist, whatever its other classes | light only (leather, hide, silk) | none alone; leather with a fighter, gladiator, ranger or cleric class | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also the maces, metal short sword and slings its lists allow |
 | Thief | light only; with a warrior or cleric class, as that class allows, but no thief skills in heavier armour | leather ones only; with another class, only if that class is fighter, gladiator, ranger or cleric | every one but javelins, double spears and trikals; with another class, as its classes allow |
 | Preserver, one class | none | none | daggers, darts, quarterstaffs, slings, staff slings |
-| Druid | none but the mod's two robes | none | every one but great axes, two-handed swords, double spears and trikals |
+| Druid | none but the mod's magic robes | none | every one but great axes, two-handed swords, double spears and trikals |
 | Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
 
 - A preserver with another class may wear what that class allows, but casts
@@ -772,7 +771,7 @@ around Athas. No armour or shield; daggers, darts, quarterstaffs, slings and sta
 - Six **new spells**: Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image,
   Spook and Friends.
 - With another class it may wear that class's armour but **can't cast in
-  it**. **Bracers of Defense** and the mod's two **robes** give AC without
+  it**. **Bracers of Defense** and the mod's magic **robes** give AC without
   being armour.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
@@ -894,7 +893,7 @@ for 2nd level 2,000, for 10th 125,000*
 
 **How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon save great axes and two-handed swords, the cheapest
 levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
-fire and electricity.
+fire and electricity. From 7th level they can [take a beast's shape](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day.
 
 **What the mod changes.**
 
@@ -905,7 +904,7 @@ fire and electricity.
 [spell slots](MAGIC.md#spell-slots) grow as a cleric's to 15th
 (6 6 6 6 4 2 1, 7th-level spells from 14th) and stay there.
 
-**Weapons and armour.** No armour or shield, but the mod's two robes. Most weapons, by the game's
+**Weapons and armour.** No armour or shield, but the mod's magic robes. Most weapons, by the game's
 lists ([what each class may use](#what-each-class-may-use)).
 
 **Kits.**
@@ -917,9 +916,8 @@ they keep watch. They take up only the weapons their element allows.
 would mend a dying field. They fight only with blunt weapons, and never learn any spells that can
 harm.
 
-*Wanderer.* Druids with no grove of their own, crossing salt flats and stony barrens under the sun
-and the freezing night. Heat and cold barely touch them, but they rarely stop long enough to defend
-themselves properly.
+*Shapeshifter.* Druids more at home in a beast's skin than in their own, changing shape years before
+the others learn to. They change so often that sometimes the beast won't let go.
 
 Each kit's gains, costs and starting gear:
 [Druid kits](KITS.md#druid-kits) on the Kits page.

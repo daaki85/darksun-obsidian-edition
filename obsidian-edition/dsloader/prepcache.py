@@ -25,13 +25,14 @@ import json
 import os
 from typing import Any, Callable, Dict, Iterable, Optional, Tuple
 
-from . import gff
+from . import files, gff
 
 CACHE_FILE = "PREPCACHE.JSON"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # files of the game folders no copy is made from: the roster and saves (changed by every play), the
 # sequel's own sheet files (ravager.SHEET_FILES) and Shattered Lands' save files
-PLAYED_FILES = frozenset({"CHARSAVE.GFF", "DARKRUN.GFF", "DARKSAVE.GFF", "BACKSAVE.GFF"})
+PLAYED_FILES = frozenset({"CHARSAVE.GFF", "DARKRUN.GFF", "DARKSAVE.GFF", "BACKSAVE.GFF",
+                          "RAVITEMS.GFF"})  # (the last the Loader's own, beside the saves: ravager.share_added)
 READ_SUFFIXES = (".GFF", ".EXE", ".BIN")
 
 _CODE: Optional[str] = None
@@ -73,7 +74,7 @@ def game_files(folder: Optional[str]) -> list:
     try:
         names = sorted(os.listdir(folder))
     except OSError:
-        return [("?", folder)]
+        return [("?", folder, os.urandom(16).hex())]  # (as code_digest's: nothing is kept)
     for name in names:
         upper = name.upper()
         if upper in PLAYED_FILES or not upper.endswith(READ_SUFFIXES):
@@ -170,13 +171,16 @@ def forget(dest: str) -> None:
 def built(dest: str, made_from: str, build: Callable[[], Any]) -> Any:
     """DEST as built from key MADE_FROM: the copy kept if it is (`kept`), else BUILD() run (it writes
     DEST and returns what its caller wants back, JSON-able) and recorded. Returns BUILD's result, the
-    recorded one for a kept copy. A BUILD that raises leaves no record."""
+    recorded one for a kept copy. A BUILD that raises leaves no record, nor does one that went on without a game
+    file it couldn't read: what that gave would be missing from the copy for as long as it is kept."""
     ok, result = kept(dest, made_from)
     if ok:
         return result
     forget(dest)  # (a build that fails half way: no record of an older one left standing)
-    result = build()
-    note(dest, made_from, result)
+    with files.unread() as missed:
+        result = build()
+    if not missed:
+        note(dest, made_from, result)
     return result
 
 

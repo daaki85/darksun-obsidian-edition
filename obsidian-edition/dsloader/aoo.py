@@ -130,9 +130,13 @@ class Count:
     that a walk to draws blows from ("2 attacks of opportunity"), the squares shown or not; the hover
     label's slot (labels.Labels.hover), so never while the chance to hit is up over an enemy (hover.py's
     label: the pointer on a foe). Worked out again only when the square, the mover's place and points, or
-    the threats change."""
+    the threats change. Not while a party member changes shape, nor for HELD seconds after that or after a
+    screen over the map: a change starts as the USE screen closes and ends the turn, and the label would
+    come and go over it."""
+    HELD = 0.75
 
     def __init__(self):
+        self._held = 0.0  # (no count until then)
         self._key: Optional[tuple] = None
         self._count = 0
         self._foes: Dict[int, Square] = {}
@@ -141,11 +145,13 @@ class Count:
         self.up: Optional[int] = None  # the member the count is over
 
     def update(self, gd, tsr_hdr: Optional[int], on: bool, now: float, names, enemies: Sequence[int],
-               busy: bool) -> None:
+               busy: bool, changing: bool = False) -> None:
         from . import hover, labels  # (hover imports much: here, not at the module's import)
         who = squares.mover(gd) if on and tsr_hdr is not None and not busy else None
         seen = hover.look(gd) if who else None
-        if not who or not seen.on_map or seen.mode != hover.WALK or seen.under in enemies:
+        if changing or seen and not seen.on_map:
+            self._held = now + self.HELD
+        if not who or now < self._held or seen.mode != hover.WALK or seen.under in enemies:
             self._drop(names, gd.guest, tsr_hdr, now)
             return
         col, row, points = who

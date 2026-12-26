@@ -29,6 +29,8 @@ class RobesTests(unittest.TestCase):
         self.assertEqual(robes.slots(2, kits.WIZARD, 2, 0), 0)  # (none at that level: none more)
         self.assertEqual(robes.slots(2, kits.PRIEST, 1, 3), 3)
         self.assertEqual(robes.slots(1, kits.WIZARD, 1, 3), 3)
+        self.assertEqual(robes.slots(2, kits.WIZARD, 1, 3, 88), 3)  # (the Wyrm Silk Robe, with a power of its own)
+        self.assertEqual([robes.changes(*r) for r in ((0, 0), (1, 0), (2, 0), (2, 88))], [0, 0, 0, 1])
 
     def test_worn(self):
         rec = bytearray(robes.item(robes.VEILED))

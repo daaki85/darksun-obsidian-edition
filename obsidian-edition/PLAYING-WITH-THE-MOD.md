@@ -4,7 +4,8 @@ The controls and screens you meet while playing **Dark Sun: Shattered Lands** wi
 Edition, as they come up in play. Like the rest of [the player's guide](PLAYER-GUIDE.md), this page is
 **spoiler-free** but for a few parts, each marked: the festivals' prizes, what comes out after dark, and what to
 bring to [the Grey Isles](#the-grey-isles) and [Draj](#the-city-of-draj). It is written for the mod's **default
-options**. **Wake of the Ravager** plays the same way, unless an *In Wake of the Ravager* line says what differs.
+options**. **Wake of the Ravager** plays the same way, unless an *In Wake of the Ravager* line says what differs. The mod
+[needs both games](README.md#requirements), whichever one you play.
 Each change's switch is in [Features and rules](FEATURES.md).
 
 The window beside the game (the dice log, the characters' sheets, the
@@ -380,7 +381,8 @@ slots](MAGIC.md#spell-slots)).
 - a cloak's, boots' or belt's box shows what it adds to thief skills;
 - a plain weapon of a weaker material shows its to-hit penalty ("Hit -3" wood, "Hit -1" bone, "Hit
   -2" stone and obsidian; not for clubs, staves or the chatkcha, nor metal or a weapon with a plus:
-  [weaker materials](CHARACTERS.md#what-each-class-may-use)), and the Spellarcher's Fine Bow "Hit +1";
+  [weaker materials](CHARACTERS.md#what-each-class-may-use)), and the Spellarcher's Fine Bow "Hit +1"
+  (in Wake of the Ravager only in Dark Sun Recompiled's wide view);
 - a weapon shows its dice against a large target too ([size](PLAYER-GUIDE.md#size)).
 
 ![The Wand of Missiles' item box in the game: 65000 coins, "Wand of Missiles", "Charges: 50"](docs/wand-charges.png)
@@ -423,8 +425,8 @@ are the same.
 
 - **40 saves.** The save and load window holds 40, on four pages of ten, and a fifth page,
   **QUICK**, that fills itself. The **PAGE 1** to **PAGE 4** and **QUICK** buttons under EXIT, or
-  **PgDn** and **PgUp**, show a page. The window opens on the page last shown (never on QUICK by
-  itself). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
+  **PgDn** and **PgUp**, show a page. The window opens on the page of 1 to 4 last used (never on QUICK by
+  itself: closed on QUICK, it opens next on the page it opened on this time). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
   `SAVE01.SAV` to `SAVE10.SAV` (in the game folder or GOG's `cloud_saves`). Pages 2 to 4 are
   `SAVB..`, `SAVC..` and `SAVD..`, and the QUICK page `SAVQ..`, beside them; the game started
   without the Loader doesn't see those. *Without the mod:* 10 saves.
@@ -432,19 +434,24 @@ are the same.
   game stands still for a third of a second, **Quick save** floats over the leader, and the dice log
   says which (`Quick save: "Quick - 3 Dominary, 14:20" (the QUICK page, slot 2)`).
 - **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
-  (or LOAD) loads it.
+  (or LOAD) loads it. While the game is still saving or has just loaded, **F5** and **F9** wait
+  until it is ready.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
   (`Auto - 15 Macro, 16:31 - The arena`) and after a fight ends (`Auto - 15 Macro, 08:56 - after a
   fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each
-  kind fills its empty rows and then writes over its oldest, so the last five of each are kept. They
+  kind fills its empty rows and then writes over its oldest, so the last five of each are kept. "Oldest" goes by the
+  order they were made in, not by your computer's clock. They
   are saves like any other, and load in a game started by the `(no Loader window)` files too.
 - **When nothing is saved.** Never in a fight (the game itself saves none there: F5 tells you in the
   dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
   keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
   tells you. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
+- **When quick saves are off.** F5, F9 and the autosaves need to know which folder the game keeps its saves in. The Loader knows
+  it for every game you start with a Play button. In a game started by an older Loader or by hand it may not: then they
+  do nothing, and the dice log tells you so. Save with F1 and load with F2.
 - **A save you want to keep** belongs on pages 1 to 4, where nothing is written over: load the
   quick save and save it there. For the same reason the QUICK page's saves are not copied to the
   Loader's [named saves](LOADER.md#named-saves).
@@ -452,8 +459,8 @@ are the same.
   and take effect at once. With no Loader window (the dice log run on its own, or the game started
   without the window), a change to `autosave` or `quick_save` in `settings.json` is taken within a
   second, with no restart (the dice log on its own prints a line saying so). With quick save off,
-  F5 and F9 are the game's own: F5 draws the view again, and F9 breaks the party's camp at a rest
-  (where the Loader leaves both to the game anyway).
+  or the Loader closed while the game runs on, F5 and F9 are the game's own: F5 draws the view
+  again, and F9 breaks the party's camp at a rest (where the Loader leaves both to the game anyway).
 - **Who you are adding.** On VIEW CHARACTER, right-click a free place and choose ADD. Click a name in
   the list, and the card beside it shows that character: the inventory painting, sex and race,
   classes and levels, scores, HP and PSI. ADD, the arrows, EXIT and DELETE are in a row under the
@@ -589,7 +596,7 @@ The trip is the walk you would have made, area by area, through places you have 
 - **Time passes** as on foot, the [hours of each stretch](#travel-and-waiting) added up. The combat log gives them in one line
   at the end. With **Travel time** off the trip takes none, and the bar gives no hours.
 - **Foes can stop you.** Each area on the way has its usual chance of random foes. When they are close enough to see the
-  party, the trip ends there and you deal with them. Someone on the road who has something to say, or a scene of the
+  party, a banner says YOU HAVE BEEN WAYLAID!, the trip ends there and you deal with them. Someone on the road who has something to say, or a scene of the
   story, ends it too. Open the map again to go on.
 
 The bar says why when a place can't be reached. Travel starts on open ground, so leave Draj, a cave, a castle or a
@@ -865,8 +872,7 @@ shared Spell Turning's).
 
 **Spells on the ground.** With the new spells, the 6th-level priest spells that stay on the map have
 pictures of their own: Blade Barrier's ring of circling blades and Wall of Thorns' tangle (from Wake
-of the Ravager, read from your copy; without it, the game's fire wall recoloured, grey or dark
-brown), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and Whirlwind's funnel of
+of the Ravager, read from your copy), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and Whirlwind's funnel of
 dust, which turns as you watch.
 
 ![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)
@@ -937,6 +943,8 @@ in. The party can also go without hearing him out.
 - **The old slave pens** aren't quite empty.
 - **The arena** holds no more games, but there is still a fight to be had in it. Nobody has to take it, and it is
   a hard one.
+- **Three side stories** stand beside the main one. A seller in the market has one, somebody in the old slave pens
+  another, and the third waits until the chapter's end. Each can end in more than one way.
 - **When to go**: the fights are set for a party that has won the last battle, about levels 8 to 12. The guards
   of the city are weaker than that. The end of the chapter is harder, and a party of two or three can't count on
   winning it by the sword alone. Bring weapons of +1 or better, and spells.
@@ -944,6 +952,8 @@ in. The party can also go without hearing him out.
   lets the party by, and more than one door opens to people who help the city. A guard killed or insulted raises
   the alarm, and every guard then attacks on sight. It dies down by the next night or morning, once the party
   has been out by the sewers.
+- **Who does the talking** matters too. People there notice the race of whoever speaks to them, and some replies are
+  only for one race or class. If a talk goes badly, put somebody else in front (**1** to **4**).
 - **Day and night** matter. By day (06:00 to 18:00) the shops are open and the streets are guarded. By night the
   watch is thin, other people are about, and the temple's gate can be passed.
 - **Resting**: the sewers have a fire ring north of the Warren Chief (a wheel or the Tari guard opens a gate that is

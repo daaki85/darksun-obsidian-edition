@@ -209,7 +209,7 @@ class Matriarch(unittest.TestCase):
         self.assertIn("refuse his thousand ceramic", self.say(Party(*STATES["refused his money"])))
         self.assertIn("close the door", self.say(Party(*STATES["refused, then took it"])))  # (the money counts from then on)
         self.assertIn("If my husband hired you", self.say(Party(*STATES["seen the cages"])))
-        self.assertEqual(self.house["flags"]["Refused his money"], {"number": 165, "bit": 13})
+        self.assertEqual(self.house["flags"]["Refused his money"], {"number": 188, "bit": 10})
         self.assertFalse([a for line in self.talk for n in (line, *line.get("answers", [])) for a in n.get("actions", ())
                           if a.get("set") == "Refused his money"])  # (only her husband can hear it)
 

@@ -209,7 +209,7 @@ class Installed(unittest.TestCase):
             self.skipTest("needs sl")
         stock = areas.Stock(GAMES["sl"], "sl")
         layouts = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((areas.LAYOUTS / "sl").glob("*.json"))]
-        self.assertEqual(len(layouts), 20)
+        self.assertEqual(len(layouts), 21)
         for layout in layouts:
             with self.subTest(layout["name"]):
                 made = areamusic.record(stock, layout["area"], areamusic.settings(stock, layout)[0], layout["source"])

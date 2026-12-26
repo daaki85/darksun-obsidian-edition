@@ -18,7 +18,7 @@ except ImportError:  # no tkinter in this Python
 else:
     from dsloader import viewer
 from test_core import build_gff
-from test_namedsaves import save
+from test_namedsaves import earlier, save
 
 
 def ravager_save(name):
@@ -53,12 +53,11 @@ class RestoreConfirmationTests(unittest.TestCase):
                         viewer.Viewer.restore_save(window)
                     confirm.assert_called_once()
                     self.assertIn('Page 2 slot 3 has "Original"', confirm.call_args.args[1])
-                    backups = list(root.rglob("Replaced*.SAV"))
+                    backups = {folder: earlier(folder) for folder in (named, named_ravager)}
                     if accept:
                         dest = named if game == "SL" else named_ravager
-                        self.assertEqual(backups, [dest / "Replaced - Page 2 slot 03 - Original.SAV"])
-                        self.assertEqual(backups[0].read_bytes(), old)
+                        self.assertEqual(backups, {named: {}, named_ravager: {}, dest: {"Page 2 slot 03 - Original.SAV": old}})
                         self.assertEqual(slot.read_bytes(), source.read_bytes())
                     else:
-                        self.assertEqual(backups, [])
+                        self.assertEqual(backups, {named: {}, named_ravager: {}})
                         self.assertEqual(slot.read_bytes(), old)
