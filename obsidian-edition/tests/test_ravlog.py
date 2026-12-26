@@ -1431,7 +1431,7 @@ class CeramicsPassTests(unittest.TestCase):
 
     def run_pass(self):
         self.log._ceramics_at, self.log._ceramics_up = None, 0.0
-        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name), \
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d, *_: d == self.dir.name), \
                 mock.patch.object(ravlog.ownsaves, "bring", side_effect=AssertionError("a look copies no save")):
             return self.log._ceramics_pass()
 
@@ -1559,7 +1559,7 @@ class CeramicsPassTests(unittest.TestCase):
         path = os.path.join(self.dir.name, rt.ROSTER)
         os.rename(path, path + ".away")
         self.log._ceramics_at, self.log._ceramics_up = None, 0.0
-        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d, *_: d == self.dir.name):
             self.assertEqual(self.log._ceramics_pass(), [])
             os.rename(path + ".away", path)
             self.assertEqual(len(self.log._ceramics_pass()), 3)
@@ -1602,7 +1602,7 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertEqual(self.run_pass(), [])
         self.assertIsNone(self.log._ceramics_up)
         struct.pack_into("<I", mem, self.money_at, 5000)
-        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d, *_: d == self.dir.name):
             self.assertEqual(self.log._ceramics_pass(), [])  # (the numbers just there: LOAD_SETTLE first)
             self.log._ceramics_up -= dicelog.LOAD_SETTLE
             self.assertEqual(len(self.log._ceramics_pass()), 3)
@@ -1611,7 +1611,7 @@ class CeramicsPassTests(unittest.TestCase):
     def test_only_once_a_party_change(self):
         self.addCleanup(self.dir.cleanup)
         self.log._ceramics_at = self.log._party_changed_at
-        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d, *_: d == self.dir.name):
             self.assertEqual(self.log._ceramics_pass(), [])
         self.assertEqual(self.money(), 5000)
 

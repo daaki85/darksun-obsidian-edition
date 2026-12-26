@@ -41,6 +41,21 @@ def _lock_in(folder: str) -> str:
     return os.path.join(os.path.realpath(folder), NAME)
 
 
+def _unseen(folder: str, e: OSError) -> Exception:
+    from . import launch
+    return launch.GameBusy(
+        f"The Loader can't see which saves are in {folder} ({e.strerror or e}), so it can't keep a second game "
+        "from writing over them. Let this account open that folder, then start the game again.")
+
+
+def _played(game_dir: str, game_folder_too: bool) -> List[str]:
+    """ownsaves.played, or GameBusy where that can't be told."""
+    try:
+        return ownsaves.played(game_dir, game_folder_too)
+    except OSError as e:
+        raise _unseen(game_dir, e) from None
+
+
 def places(folders: Iterable[str], unlisted: bool = False) -> List[str]:
     """The lock files that guard the saves in FOLDERS: each folder's, and that of the folder a linked save is
     really in (a slot kept in a synced folder, or led into another game's: #1726). GameBusy for a folder that can't be
@@ -57,9 +72,7 @@ def places(folders: Iterable[str], unlisted: bool = False) -> List[str]:
         except OSError as e:
             if unlisted:
                 continue
-            raise launch.GameBusy(
-                f"The Loader can't see which saves are in {folder} ({e.strerror or e}), so it can't keep a second game "
-                "from writing over them. Let this account open that folder, then start the game again.") from None
+            raise _unseen(folder, e) from None
         for name in names:
             path = os.path.join(folder, name)
             if (ownsaves.is_save(name) or name.upper() in ravager.SHEET_FILES) and os.path.islink(path):
@@ -175,7 +188,7 @@ def _have(path: str) -> bool:
 def hold(game_dir: str, what: str, game_folder_too: bool = False) -> None:
     """The locks of the game in GAME_DIR's saves taken for WHAT, before a start: the folder of their own, or the
     game's, or both (GAME_FOLDER_TOO). GameBusy if another Loader has one, or the game one started still runs."""
-    folders = ownsaves.played(game_dir, game_folder_too)
+    folders = _played(game_dir, game_folder_too)
     paths = places(folders)
     release(but=paths)
     PLAYED[game_dir] = folders
@@ -228,7 +241,7 @@ def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
         return
     for folder in folders:
         theirs = False
-        for path in places(ownsaves.played(folder, True)):
+        for path in places(_played(folder, True)):
             if not os.path.lexists(path):
                 continue
             said = _read(path)

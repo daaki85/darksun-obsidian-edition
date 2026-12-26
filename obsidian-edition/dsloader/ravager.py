@@ -2215,12 +2215,15 @@ class RavagerError(Exception):
     pass
 
 
-def is_wotr_dir(folder: Optional[str]) -> bool:
-    """FOLDER holds Wake of the Ravager (its DSUN.EXE the GOG release's size)."""
-    exe = folder and find_file(folder, "DSUN.EXE")
+def is_wotr_dir(folder: Optional[str], sure: bool = False) -> bool:
+    """FOLDER holds Wake of the Ravager (its DSUN.EXE the GOG release's size). SURE: an OSError where that can't be
+    told, rather than False."""
+    exe = folder and find_file(folder, "DSUN.EXE", sure)
     try:
         return bool(exe) and os.path.getsize(exe) == WOTR_SIZE
-    except OSError:
+    except OSError as e:
+        if sure and not isinstance(e, FileNotFoundError):
+            raise
         return False
 
 

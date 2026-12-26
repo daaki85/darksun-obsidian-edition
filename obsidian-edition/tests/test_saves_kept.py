@@ -5,6 +5,7 @@ more once its saves are back. The rules are in DEVELOPMENT-INTERNALS.md, "Whose 
 Run from the obsidian-edition folder with "python -m unittest tests.test_saves_kept"."""
 
 import contextlib
+import errno
 import json
 import os
 import random
@@ -495,12 +496,77 @@ class Brought(Copies):
                                 stack.enter_context(mock.patch.object(os, name, one(getattr(os, name))))
                         with contextlib.suppress(Stop):
                             bring()
+                    for path in self.own(game).glob("SAVE*.SAV") if self.own(game).exists() else ():
+                        if not path.stat().st_size:
+                            os.utime(path, (1000, 1000))  # (the next start is a while later)
                     bring()
                 self.assertEqual([(self.own(game) / f"SAVE0{n}.SAV").read_bytes() for n in (1, 2)],
                                  [save("Mine"), save("Cloud's")], (drive.__name__, at))
                 if left[0] >= 0:
                     break
             self.assertGreater(at, 8)
+
+    def test_a_save_that_a_game_has_just_begun_to_write(self):
+        """It is empty for a moment, and stays the game's: begun before the bringing, or before its last look."""
+        for late in (False, True):
+            game = self.game(f"late {late}")
+            shutil.rmtree(self.root / "data", ignore_errors=True)
+            self.put(game, save("The game folder's"))
+            slot, writing = self.own(game) / "SAVE01.SAV", []
+            slot.parent.mkdir(parents=True)
+            slot.write_bytes(b"")
+            os.utime(slot, (1000, 1000))
+
+            def begin(*_):
+                if not writing:
+                    writing.append(open(slot, "wb", buffering=0))
+            if not late:
+                begin()
+            with mock.patch.object(gff, "replace_retried", lambda *args, real=gff.replace_retried: (begin(), real(*args))) \
+                    if late else contextlib.nullcontext():
+                ownsaves.bring(str(game))
+            self.assertTrue(writing)
+            writing[0].write(save("The game's own"))
+            writing[0].close()
+            self.assertEqual(slot.read_bytes(), save("The game's own"), late)
+
+    def test_a_game_that_cannot_be_told_from_the_other(self):
+        """An error as DSUN.EXE is looked for is no "not Wake": its saves aren't taken for Shattered Lands'."""
+        game, real = self.game(), os.listdir
+        os.truncate(game / "DSUN.EXE", ravager.WOTR_SIZE)
+        self.assertEqual(self.own(game).name, ownsaves.NAMES[1])
+        for act in (lambda: folderlock.hold(str(game), "test"), lambda: ownsaves.bring(str(game))):
+            failed = []
+
+            def once(path="."):
+                if os.fspath(path) == str(game) and not failed:
+                    failed.append(path)
+                    raise OSError(errno.EIO, "Input/output error")
+                return real(path)
+            with mock.patch.object(os, "listdir", once), self.assertRaises((launch.GameBusy, OSError)):
+                act()
+            self.assertEqual(folderlock.PLAYED, {})
+
+    def test_a_game_folder_that_cannot_be_looked_into_for_cloud_saves(self):
+        """An error as it is listed, or as its cloud_saves is looked at, is no "there is none": no start."""
+        for name in ("listdir", "stat"):
+            game, failed = self.game(name), []
+            (game / "cloud_saves").mkdir()
+            self.put(game / "cloud_saves", save("Cloud's"))
+            real, at = getattr(os, name), str(game if name == "listdir" else game / "cloud_saves")
+
+            def once(path=".", *args, **kw):
+                if os.fspath(path) == at and not failed:
+                    failed.append(path)
+                    raise OSError(errno.EIO, "Input/output error")
+                return real(path, *args, **kw)
+            with mock.patch.object(os, name, once):
+                with self.assertRaises(launch.GameBusy):
+                    folderlock.hold(str(game), "test", True)
+            self.assertTrue(failed)
+            folderlock.hold(str(game), "test", True)
+            self.assertIn(str(game / "cloud_saves"), folderlock.PLAYED[str(game)])
+            folderlock.release()
 
     def test_an_archive_with_nothing_in_it_is_no_save(self):
         game = self.game()
