@@ -179,6 +179,11 @@ class Shape:
         finally:
             guest.writable = before
 
+    @property
+    def changing(self) -> bool:
+        """Whether a change is on the screen as an animation: the turn is as good as over."""
+        return bool(self._moving or self._leaving)
+
     # the helper's rows
     def rows(self, gd, hdr: Optional[int]) -> Optional[int]:
         """Where SHAPE_ROWS is, None with a helper that hasn't them."""

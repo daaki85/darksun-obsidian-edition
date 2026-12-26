@@ -2508,8 +2508,9 @@ class DiceLog:
             self._labels.font = _game_font(self.game_dir)
         self._hover.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels,
                            lambda: self._foes, self._predict)
+        # the attacks of opportunity a walk draws; not over a change of shape, which ends the turn
         self._aoo_count.update(self.game, self.tsr_hdr, self.aoo_count, now, self._labels, self._foes,
-                               self._hover.thing is not None)  # (the attacks of opportunity a walk draws)
+                               self._hover.thing is not None or self._shape.changing)
         self._labels_gone()
 
     def _labels_gone(self) -> None:
