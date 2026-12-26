@@ -8,22 +8,34 @@ from typing import Optional, Set, Tuple
 
 def find_file(folder: str, name: str) -> Optional[str]:
     """NAME inside FOLDER, ignoring case; None if it isn't there or FOLDER can't be read. Of several that differ by
-    their case, a file with something in it, then an empty one, then a folder (#1707)."""
+    their case, the one worth most (worth): not a folder, an empty file or a broken archive that is listed before a
+    good one (#1707, #1730)."""
     try:
         found = [os.path.join(folder, entry) for entry in os.listdir(folder) if entry.lower() == name.lower()]
     except OSError:
         return None
     if len(found) < 2:
         return found[0] if found else None
-    return min(found, key=lambda path: (not os.path.isfile(path), not size_of(path)))
+    return max(found, key=worth)
 
 
-def size_of(path: str) -> int:
-    """PATH's size, 0 when it can't be told."""
+NOTHING, EMPTY, BROKEN, FILE, PICTURES = range(5)
+
+
+def worth(path: str) -> int:
+    """What PATH is: NOTHING (a folder too), an EMPTY file, an archive that is BROKEN, a FILE with something in it, an
+    archive with PICTURES the mod can read. A file that isn't an archive isn't opened."""
+    from .gff import pictures_in  # (here: gff takes temporary_beside from this module)
+    if not os.path.isfile(path):
+        return NOTHING
     try:
-        return os.path.getsize(path)
+        if not os.path.getsize(path):
+            return EMPTY
     except OSError:
-        return 0
+        return NOTHING
+    if not path.lower().endswith(".gff"):
+        return FILE
+    return {None: BROKEN, False: FILE, True: PICTURES}[pictures_in(path)]
 
 
 def names_in(folder: str) -> Set[str]:
