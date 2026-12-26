@@ -399,7 +399,7 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
    Do you play on [Dark Sun Recompiled](#dark-sun-recompiled)? Update it too: 2.22.0 needs 0.3.0 or newer, and 0.2.7 and
    older can't play it. From 0.3.0 its download has the mod in it, so that download is the whole update, and its
    `obsidian-edition` folder is the new Loader folder. If your old Loader folder is beside it, under the name its zip gave
-   it, the program asks which to play: **New version** does step 3 for you, all but `area-test-saves`.
+   it, the program asks which to play: **New version** does step 3 for you.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
    - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from
