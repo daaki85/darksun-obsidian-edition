@@ -591,6 +591,50 @@ class HelperTests(unittest.TestCase):
         return dict({reg: mu.reg_read(getattr(x86, "UC_X86_REG_" + reg.upper())) for reg in ("ax", "bx", "cx", "dx", "si", "di", "bp", "ds", "es", "eflags")},
                     stack=mu.mem_read(self.STACK * 16, 0x1000))
 
+    def played(self, wake, scene, clock=lambda frames: 0):
+        """How many of the game's frames SHAPE_PLAY draws, the druid's figure SCENE(frames drawn so far): (picture, slot)."""
+        from unicorn import UC_HOOK_CODE, UC_HOOK_INSN
+        from test_dsclog_drawing import build
+        exe, sym = build(os.path.join(DOS, "dsclog2.asm" if wake else "dsclog.asm"))
+        mu, lay, frames = Uc(UC_ARCH_X86, UC_MODE_16), sh.WAKE if wake else sh.SL, []
+        mu.mem_map(0, 0x110000)
+        mu.mem_write(self.HELPER * 16, exe[struct.unpack_from("<H", exe, 8)[0] * 16:][:0x10000])
+        thing = DS * 16 + lay.things + DRUID * lay.thing_size
+        frame = (DS + (0x4799 - 0x47E0 if wake else 0x42F2 - 0x4356)) * 16 + 0x34  # (from the game's own data segment)
+        mu.mem_write(frame, b"\xCB")
+
+        def stands():
+            for at, word in zip((lay.picture, lay.slot), scene(len(frames))):
+                mu.mem_write(thing + at, struct.pack("<H", word))
+
+        def drawn(mu, *_):
+            sp = mu.reg_read(x86.UC_X86_REG_SP)
+            frames.append(struct.unpack("<H", mu.mem_read(self.STACK * 16 + sp + 4, 2))[0])
+            for reg in (x86.UC_X86_REG_AX, x86.UC_X86_REG_CX, x86.UC_X86_REG_DX, x86.UC_X86_REG_BX, x86.UC_X86_REG_ES):
+                mu.reg_write(reg, 0x1234)  # (the game keeps none of them)
+            stands()
+        mu.hook_add(UC_HOOK_CODE, drawn, begin=frame, end=frame)
+        mu.hook_add(UC_HOOK_INSN, lambda mu, port, size, _: clock(len(frames)), None, 1, 0, x86.UC_X86_INS_IN)
+        stands()
+        for reg, value in dict(ds=DS, es=0x3000, ss=self.STACK, sp=0x800, cs=self.HELPER, di=DRUID).items():
+            mu.reg_write(getattr(x86, "UC_X86_REG_" + reg.upper()), value)
+        mu.mem_write(self.STACK * 16 + 0x800, struct.pack("<H", 0xFFF0))
+        mu.emu_start(self.HELPER * 16 + sym["shape_play"], self.HELPER * 16 + 0xFFF0, count=200000)
+        self.assertEqual((mu.reg_read(x86.UC_X86_REG_SP), mu.reg_read(x86.UC_X86_REG_IP)), (0x802, 0xFFF0))
+        self.assertEqual(set(frames), {1} if frames else set())
+        return len(frames)
+
+    def test_the_turn_waits_for_the_change(self):
+        """Every frame of the animation and those until the next figure is loaded; none where nothing is to be seen."""
+        for wake in (False, True):
+            for picture in (min(sh.shapeanim.OWN), max(sh.shapeanim.OWN)):
+                self.assertEqual(self.played(wake, lambda n: (picture, 0xFFFF if n < 1 else 60) if n < 30 else (1204, 0xFFFF if n < 32 else 61)), 32)
+            self.assertEqual(self.played(wake, lambda n: (1204, 0xFFFF if n < 2 else 60)), 2)  # (no animation: till it is loaded)
+            self.assertEqual(self.played(wake, lambda n: (2450, 60)), 0)  # (refused)
+            for picture in (min(sh.shapeanim.OWN) - 1, max(sh.shapeanim.OWN) + 1):
+                self.assertEqual(self.played(wake, lambda n: (picture, 60)), 0)
+            self.assertEqual(self.played(wake, lambda n: (8610, 60), clock=lambda frames: frames // 100 % 60), 400)  # (it never ends: 4 seconds)
+
     def test_detonate_finds_nothing_on_a_beast(self):
         """Its pack is safe too (#1677)."""
         for wake in (False, True):
