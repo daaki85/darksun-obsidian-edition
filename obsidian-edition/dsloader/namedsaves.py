@@ -30,7 +30,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import folderlock, ownsaves
 from .files import find_file
-from .gff import GffError, claimed, make_folder, read_gff, replace_retried, write_new, write_save
+from .gff import Changed, GffError, claimed, make_folder, read_gff, replace_retried, write_new, write_save
 from .savefile import party_chunks
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -305,9 +305,15 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             data = icons.with_chunks(data, wide)
     to = saves_dir(game_dir, wotr, overlay)
     os.makedirs(to, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
-    with folderlock.asked(to, "a Loader putting a save in a slot"):
-        filename = slot_file(page, slot)
-        path = existing_slot(to, filename) or os.path.join(to, filename)
+    filename, what = slot_file(page, slot), "a Loader putting a save in a slot"
+    path = existing_slot(to, filename) or os.path.join(to, filename)
+    real = os.path.realpath(path)
+
+    def led_there_yet():
+        if os.path.realpath(path) != real:
+            raise Changed(f"{path} leads to another place since")
+    # (the folder a linked slot is really in has a lock of its own, which TO's stands for only where TO can be listed)
+    with folderlock.asked(to, what), folderlock.asked(os.path.dirname(real), what):
         there = None
         old = slot_path(game_dir, page, slot, wotr, overlay)
         if old is not None:
@@ -316,5 +322,5 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             there = before if old == path else None
             if before != data:
                 _keep(folder, copy_name(page, slot, save_name(before, wotr) or "no name"), before, os.stat(old).st_mtime_ns)
-        write_save(path, data, there)
+        write_save(path, data, there, led_there_yet)
     return name

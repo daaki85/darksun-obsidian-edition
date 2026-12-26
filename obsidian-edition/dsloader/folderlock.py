@@ -41,10 +41,11 @@ def _lock_in(folder: str) -> str:
     return os.path.join(os.path.realpath(folder), NAME)
 
 
-def places(folders: Iterable[str]) -> List[str]:
+def places(folders: Iterable[str], unlisted: bool = False) -> List[str]:
     """The lock files that guard the saves in FOLDERS: each folder's, and that of the folder a linked save is
     really in (a slot kept in a synced folder, or led into another game's: #1726). GameBusy for a folder that can't be
-    listed: which saves are links can't be told (#1752)."""
+    listed: which saves are links can't be told (#1752). UNLISTED: its own lock alone then, for one save the player asked
+    to have written though the folder can't be looked into (#957)."""
     from . import launch, ravager
     out: List[str] = []
     for folder in folders:
@@ -54,6 +55,8 @@ def places(folders: Iterable[str]) -> List[str]:
         except FileNotFoundError:
             continue  # (a folder of the saves' own, not made yet)
         except OSError as e:
+            if unlisted:
+                continue
             raise launch.GameBusy(
                 f"The Loader can't see which saves are in {folder} ({e.strerror or e}), so it can't keep a second game "
                 "from writing over them. Let this account open that folder, then start the game again.") from None
@@ -214,10 +217,7 @@ def note(pid: int, program: str) -> None:
     for path, held in _HELD.items():
         held["game"] = {"pid": pid, "began": _began(pid), "program": os.path.basename(os.path.realpath(program)) if program else ""}
         held["unsure"] = False  # (this Loader knows the game now, whatever the file says)
-        try:
-            _write(path)
-        except OSError:
-            launch.unrecorded(path)
+        launch.record(path, lambda: _write(path))
 
 
 def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
@@ -250,7 +250,7 @@ def held(folders: Iterable[str], what: str, own_game: bool = False):
     where this start's saves go says nothing of who is playing from FOLDERS now, #1694.)"""
     mine: List[str] = []
     try:
-        for path in places(folders):
+        for path in places(folders, unlisted=own_game):
             if not _have(path):
                 if not _take(path, what):
                     raise PermissionError(errno.EACCES, "Nothing can be changed there", os.path.dirname(path))

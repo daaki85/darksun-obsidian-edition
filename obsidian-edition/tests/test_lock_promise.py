@@ -191,6 +191,20 @@ class TheGameIsWrittenDown(Locks):
         launch.release_game()
         self.start()
 
+    def test_a_disk_that_fails_for_a_moment(self):
+        """Written at the second try: nothing to tell the player."""
+        real, failed = launch.write_lock, []
+
+        def once(fd, text):
+            if self.games and fd not in failed:
+                failed.append(fd)
+                raise OSError(errno.EIO, "for a moment")
+            real(fd, text)
+        with mock.patch.object(launch, "write_lock", once):
+            self.start()
+        self.assertEqual((len(failed), launch.RECOVERED), (2, []))
+        self.assertEqual(launch.lock_game()[0], self.games[-1].pid)
+
     def test_no_room_is_needed_once_the_game_runs(self):
         launch.hold_game("the Loader's window")
         folderlock.hold(str(self.game), "the Loader's window")
@@ -421,6 +435,23 @@ class InDoubtItCanBeChanged(Locks):
                 folderlock.release()
                 self.game.chmod(0o755)
                 self.lock.unlink(missing_ok=True)
+
+    def test_a_save_put_in_a_folder_that_cannot_be_listed(self):
+        """As the player asked, having been told (#957): under the folder's own lock. A start there is refused."""
+        real = os.listdir
+
+        def listdir(path="."):
+            if str(path) == str(self.game):
+                raise PermissionError(13, "Permission denied", path)
+            return real(path)
+        with mock.patch.object(os, "listdir", listdir):
+            with folderlock.asked(str(self.game), "a Loader putting a save in a slot"):
+                self.assertEqual(list(folderlock._HELD), [str(self.lock)])
+            proc, _ = self.other()
+            with self.assertRaisesRegex(OSError, f"process {proc.pid}"), folderlock.asked(str(self.game), "a Loader putting a save in a slot"):
+                self.fail("two at once")
+            with self.assertRaisesRegex(launch.GameBusy, "can't see which saves"):
+                folderlock.hold(str(self.game), "the Loader's window")
 
     def test_looking_changes_nothing(self):
         self.permits(0o555, 0o200)

@@ -1559,10 +1559,11 @@ class Viewer:
             self._append_dice([launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + "."])
 
     def _tell_recovered(self, lines: List[str]) -> None:
-        """What became of the saves of an area test that ended early (areatest.recover)."""
+        """What became of the saves of an area test that ended early (areatest.recover), and what else
+        launch.RECOVERED has to say."""
         if lines:
             self._append_dice(lines)
-            messagebox.showinfo("Area test", "\n".join(lines), parent=self.root)
+            messagebox.showinfo("Dark Sun Obsidian Edition", "\n".join(lines), parent=self.root)
 
     def _dosbox_closed(self) -> None:
         """DOSBox started from here has closed: say how, in the log (an exit code a crash of
@@ -3064,7 +3065,7 @@ def take_party_alone(sl_dir: Optional[str], wotr_dir: Optional[str]) -> bool:
     try:
         recovered = launch.recover_saves()  # (before a save is chosen)
         if recovered:
-            messagebox.showinfo("Area test", recovered, parent=root)
+            messagebox.showinfo("Dark Sun Obsidian Edition", recovered, parent=root)
         sl_dir = sl_dir or launch.find_game_dir()
         if not sl_dir:
             messagebox.showinfo(TAKE_PARTY, "The Loader hasn't found Shattered Lands yet: start it once from the "

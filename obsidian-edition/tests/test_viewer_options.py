@@ -788,7 +788,7 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(calls, [])  # (said no)
         with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: True):
             self.viewer.take_party_to_wotr()
-        self.assertEqual(calls, [(args, {"replace": False})])
+        self.assertEqual(calls, [(args, {"replace": False, "agreed": []})])
         texts = [w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel)]
         self.assertTrue(any("Lex: place 4" in c.get("1.0", "end") for t in texts for c in t.winfo_children()
                             if isinstance(c, tk.Text)))
@@ -798,7 +798,7 @@ class OptionsTests(unittest.TestCase):
             with mock.patch.object(mod.messagebox, "askyesnocancel",
                                    lambda *a, **kw: asked.append(a[1]) or answer):
                 self.viewer.take_party_to_wotr()
-            self.assertEqual(calls, [] if want is None else [(args, want)])
+            self.assertEqual(calls, [] if want is None else [(args, {**want, "agreed": same})])
             self.assertIn("Jenna, place 7 of the roster", asked[-1])
         same.clear()
         with mock.patch.object(ravtransfer, "same_named_in", side_effect=OSError(2, "No such file")):

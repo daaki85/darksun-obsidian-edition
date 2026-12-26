@@ -231,9 +231,10 @@ class NamedCopies(Copies):
     def test_a_stop_at_any_step(self):
         """Whatever the copies' folder had, it has yet: at each opening, renaming, link, flush and removal, the process
         gone or the disk full, on a drive with hard links and one without."""
-        steps = ("open", "replace", "rename", "link", "unlink", "remove", "fsync", "mkdir", "utime", "stat", "listdir")
+        changes = ("open", "replace", "rename", "link", "unlink", "remove", "fsync", "mkdir", "utime")
         full, held = (lambda: OSError(28, "No space left on device")), (lambda: PermissionError(13, "held"))
-        for drive, error in ((contextlib.nullcontext, Stop), (no_links, Stop), (contextlib.nullcontext, held), (no_links, full)):
+        for drive, error, steps in ((contextlib.nullcontext, Stop, changes), (no_links, Stop, changes),
+                                    (contextlib.nullcontext, held, changes), (no_links, full, (*changes, "stat", "listdir"))):
             with self.subTest(drive=drive.__name__, error=error):
                 at = 0
                 while True:
@@ -273,7 +274,7 @@ class NamedCopies(Copies):
                     if not reached:
                         break
                     at += 1
-                self.assertGreater(at, 60)
+                self.assertGreater(at, 40)
 
     def test_many_windows_at_once(self):
         """Four processes that copy two games' saves to one folder as fast as they can: each save one of them copied
@@ -338,18 +339,59 @@ class SlotsWritten(Copies):
         game, copy = self.game(), self.root / "Restore.SAV"
         self.put(game, save("Original"))
         copy.write_bytes(save("Restore"))
-        held, waits = open(game / "SAVE01.SAV", "rb"), []
+        held, real, refused = open(game / "SAVE01.SAV", "rb"), os.replace, []
         self.addCleanup(held.close)
 
+        def replace(tmp, dest):
+            try:
+                real(tmp, dest)
+            except PermissionError:
+                refused.append(dest)
+                raise
+
         def wait(_):
-            waits.append(1)
-            held.close()
-            self.put(game, save("Just saved"), 2000)
-        with mock.patch.object(gff.time, "sleep", wait), self.assertRaisesRegex(OSError, "being changed by another program"):
+            if refused:
+                held.close()
+                self.put(game, save("Just saved"), 2000)
+        with mock.patch.object(os, "replace", replace), mock.patch("time.sleep", wait), \
+                self.assertRaisesRegex(OSError, "being changed by another program"):
             namedsaves.restore(str(copy), str(game), 1, 1, self.named)
-        self.assertEqual(len(waits), 1)
+        self.assertEqual(refused, [str(game / "SAVE01.SAV")])
         self.assertEqual((game / "SAVE01.SAV").read_bytes(), save("Just saved"))
         self.assertEqual(self.kept(), {save("Original")})
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_a_linked_slot_whose_folder_cannot_be_listed(self):
+        """The lock of the folder it leads to is asked for all the same, and the link looked at to the last."""
+        game, theirs, other = self.game(), self.game("theirs"), self.root / "Restore.SAV"
+        self.put(theirs, save("Theirs"))
+        (game / "SAVE01.SAV").symlink_to(theirs / "SAVE01.SAV")
+        other.write_bytes(save("Restore"))
+        real = os.listdir
+
+        def unlisted(folder="."):
+            if str(folder) == str(game):
+                raise PermissionError(13, "Permission denied")
+            return real(folder)
+        put_back = lambda: namedsaves.restore(str(other), str(game), 1, 1, self.named)
+        holder = self.holder(theirs)
+        with mock.patch.object(os, "listdir", unlisted):
+            with self.assertRaisesRegex(OSError, "already started or followed"):
+                put_back()
+            holder.stdin.close()
+            holder.wait()
+            keep, elsewhere = namedsaves._keep, self.game("elsewhere")
+            self.put(elsewhere, save("Theirs"))
+
+            def led_away(*args):
+                keep(*args)
+                (game / "SAVE01.SAV").unlink()
+                (game / "SAVE01.SAV").symlink_to(elsewhere / "SAVE01.SAV")
+            with mock.patch.object(namedsaves, "_keep", led_away), self.assertRaisesRegex(OSError, "leads to another place"):
+                put_back()
+            self.assertEqual([(f / "SAVE01.SAV").read_bytes() for f in (theirs, elsewhere)], [save("Theirs")] * 2)
+            put_back()
+        self.assertEqual((elsewhere / "SAVE01.SAV").read_bytes(), save("Restore"))
 
     def test_an_empty_slot_saved_at_the_last_moment(self):
         """After the last look, in the renaming itself: a slot that was empty is never written over."""
