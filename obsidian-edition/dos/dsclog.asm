@@ -23124,7 +23124,7 @@ ns_hit:
 ; weapon. Its talons, Body Weaponry's arm (effect 62, the first set: the broadsword its description
 ; names), Animal Affinity's claws (effect 61, the first set), and a thri-kreen of the party's claws
 ; and bite, cut: a natural attack of any of them is
-; slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside). Then that compare.
+; slashing, not crushing (monsters' own as the game has them, but Body Weaponry's and any on a druid's beast). Then that compare.
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
 PARTY_COUNT  equ 4             ; (game.PARTY_SIZE)
@@ -23159,11 +23159,14 @@ ns_fist:
         mov cl, AFFINITY_EFFECT
         call ns_has
         je .claws
-.kreen: cmp si, PARTY_COUNT     ; (the party's combatants are their creatures)
-        jae .test
+.kreen: mov ax, [bp + 8]                ; (a druid's beast, struck or striking: a mastyrial is safe from crushing
+        call shape_is                   ;   weapons alone, and claws, bites and stings cut: SHAPESHIFT)
+        jc .claws
         mov ax, si
-        call shape_is                   ; (a beast's are its own: SHAPESHIFT)
-        jc .test
+        call shape_is
+        jc .claws
+        cmp si, PARTY_COUNT             ; (the party's combatants are their creatures)
+        jae .test
         call creature_sheet
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
         jne .test

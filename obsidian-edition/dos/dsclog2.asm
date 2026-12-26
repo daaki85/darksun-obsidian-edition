@@ -33715,7 +33715,7 @@ section image
 ; attacks, 0-2). A thri-kreen of the party's claws and bite cut, and Body Weaponry's arm (the sequel's
 ; effect 14, the first set: the broadsword its description names, SL's NS_FIST) and Animal Affinity's claws
 ; (effect 3, the first set): a natural attack of one
-; is slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside), so a creature
+; is slashing, not crushing (monsters' own as the game has them, but Body Weaponry's and any on a druid's beast), so a creature
 ; crushing weapons can't hurt is no longer safe from them. Then that compare, its flags kept (RETF 2).
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
@@ -33739,10 +33739,16 @@ kreen_claws:
 .cut2:  pop cx
         pop ax
         je .cut
-.kreen: cmp si, 4                       ; (the party's combatants: 0-3)
+.kreen: push ax                         ; (a druid's beast, struck or striking: a mastyrial is safe from crushing
+        mov ax, [bp + 8]                ;   weapons alone, and claws, bites and stings cut: SHAPESHIFT)
+        call shape_is
+        jc .beast
+        mov ax, si
+        call shape_is
+.beast: pop ax
+        jc .cut
+        cmp si, 4                       ; (the party's combatants: 0-3)
         jae .test
-        bt word [cs:shape_live], si     ; (a beast's are its own: SHAPESHIFT)
-        jc .test
         push es
         push bx
         push ax

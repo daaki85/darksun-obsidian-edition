@@ -64,7 +64,8 @@ class KreenBiteTests(unittest.TestCase):
         self.assertEqual(run(15, 1), (GO, 1))  # (no longer the stale word: no bite by chance)
 
     def test_the_bite_test_reads_a_byte(self):
-        self.assertEqual({p.name: p for p in gamepatch.PATCHES}["kreen_bite_test"].replacement, bytes((0x80,)))
+        """DSCLOG's, which leaves a druid's beast out (SHAPE_KREEN)."""
+        self.assertEqual({p.name: p for p in gamepatch.PATCHES}["kreen_bite_test"].replacement, gamepatch._site(gamepatch.SHAPE_KREEN_SITE, 4))
 
 
 # The halfling's block of the to-hit modifiers, by file offset: its range test ("start"), the Loader's
