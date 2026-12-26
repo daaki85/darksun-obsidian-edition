@@ -224,6 +224,10 @@ def play(old, new, game, temp):
     check("the lock names the Loader and the game", (said.get("loader") or {}).get("pid") == first.proc.pid
           and (said.get("game") or {}).get("pid") == pid and said.get("folder") == str(old), str(said))
     check("with the times they began", bool((said.get("loader") or {}).get("began")) and bool((said.get("game") or {}).get("began")), str(said))
+    for mod in (old, new):  # (what F5 and F9 go by, for the Loader that started it and for another mod folder's)
+        known = subprocess.run([sys.executable, "-c", f"from dsloader import folderlock; print(folderlock.played_from({pid}))"], cwd=mod,
+                               capture_output=True, text=True)
+        check(f"{mod.name} knows the folder the game plays from", known.stdout.strip() == str((str(game), "dosbox")), known.stdout + known.stderr[-300:])
     print("  a second start, from the other folder", flush=True)
     refused(new, old, game, temp, before, ("already started or followed by", f"(process {first.proc.pid})", str(old),
                                            "close that Loader and its game first"))
