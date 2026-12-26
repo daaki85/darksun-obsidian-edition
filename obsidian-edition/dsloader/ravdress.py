@@ -41,7 +41,7 @@ import struct
 from typing import Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff, spriteskin
-from .files import find_file
+from .files import find_file, opened
 
 SKIP = "class_outfits"
 PARTY = range(300, 314)
@@ -204,7 +204,7 @@ class Sources:
             path = find_file(folder, name)
             if not path:
                 raise OSError(name)
-            with open(path, "rb") as f:
+            with opened(path) as f:
                 return gff.read_gff(f.read())
         try:
             sl_objects = read(sl_dir, icons.OBJECTS_FILE)
@@ -221,7 +221,7 @@ class Sources:
             sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
             path = find_file(sequel_dir, "ITEMS.BIN")
             if path:
-                with open(path, "rb") as f:
+                with opened(path) as f:
                     pairs = ravtransfer.counterparts(f.read())
         except (OSError, KeyError, ValueError, IndexError, struct.error):
             pass

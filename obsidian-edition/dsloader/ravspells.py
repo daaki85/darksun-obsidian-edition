@@ -30,7 +30,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, game, gff, spelltexts, wotrart
 from .gamepatch import Patch
-from .files import find_file
+from .files import find_file, opened
 
 FIRST = 320  # (past the sequel's 320 records: DATA 0-319)
 GRACE, CLAW, FOG, REFLECT, SPOOK, FRIENDS = range(FIRST, FIRST + 6)
@@ -100,7 +100,7 @@ def texts() -> Dict[Tuple[str, int], bytes]:
 def _sl_icons(sl_resources: str) -> Dict[int, List[List[Optional[int]]]]:
     """Shattered Lands' icons for them, rows of its palette numbers (icons.py's, from SL_RESOURCES)."""
     from . import icons
-    with open(sl_resources, "rb") as f:
+    with opened(sl_resources) as f:
         sl = gff.read_gff(f.read())
     make = {GRACE: (icons.cat_icon, icons.STRENGTH_ICON), CLAW: (icons.claw_icon, icons.GAZE_ICON),
             FOG: (icons.fog_icon, icons.ARMOR_ICON), REFLECT: (icons.reflect_icon, icons.MIRROR_ICON),
@@ -111,7 +111,7 @@ def _sl_icons(sl_resources: str) -> Dict[int, List[List[Optional[int]]]]:
 def _sl_palette(sl_dir: str) -> List[Tuple[int, int, int]]:
     """Shattered Lands' palette (GPLDATA.GFF's first, as wotrart's area pictures read it)."""
     path = find_file(sl_dir, "GPLDATA.GFF")
-    with open(path, "rb") as f:
+    with opened(path) as f:
         chunks = gff.read_gff(f.read())
     return next(art.palette_colours(v) for k, v in sorted(chunks.items()) if k[0] == "PAL " and len(v) >= 768)
 

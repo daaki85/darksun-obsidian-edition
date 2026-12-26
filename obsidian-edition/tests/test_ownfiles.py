@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, freeze, gff, journal, launch, layoutfile, look, ownfiles  # noqa: E402
+from dsloader import areas, files, freeze, gff, journal, launch, layoutfile, look, ownfiles, prepcache  # noqa: E402
 
 
 def once(module, name, path, error=errno.ENOENT):
@@ -78,6 +78,92 @@ class Files(Folder):
         with once(os.path, "getmtime", newest, errno.EIO):
             freeze.prune(str(self.folder), str(self.folder / "freeze-2026-02-25-000000.zip"))
         self.assertTrue(newest.exists())
+
+    def test_reports_from_a_clock_that_was_ahead_push_none_out(self):
+        for n in range(1, 25):
+            for year, when in (2027, 9000 + n), (2026, 1000 + n):
+                path = self.folder / f"freeze-{year}-02-{n:02d}-000000.zip"
+                path.write_text("z")
+                os.utime(path, (when, when))
+        kept = self.folder / "freeze-2026-03-01-000000.zip"
+        kept.write_text("z")
+        os.utime(kept, (2000, 2000))
+        freeze.prune(str(self.folder), str(kept), keep=5)
+        self.assertEqual(sorted(p.name for p in self.folder.glob("freeze-2026*")),
+                         [f"freeze-2026-02-{n}-000000.zip" for n in (21, 22, 23, 24)] + [kept.name])
+        self.assertEqual(len(list(self.folder.glob("freeze-2027*"))), 24)
+
+
+class GameFiles(Folder):
+    """What the makers of a start's copies went on without is heard of, and no copy made so is kept."""
+    def setUp(self):
+        super().setUp()
+        self.path = self.folder / "RESOURCE.GFF"
+        self.path.write_bytes(b"GFFI")
+
+    def held(self):
+        real = open
+        return mock.patch("builtins.open", lambda at, *args, **kwargs: real(at, *args, **kwargs)
+                          if os.fspath(at) != str(self.path) else self.fail_with(errno.EACCES))
+
+    @staticmethod
+    def fail_with(error):
+        raise OSError(error, os.strerror(error))
+
+    def test_one_held_for_a_moment_is_read(self):
+        with files.unread() as missed, once(self.builtins, "open", self.path, errno.EACCES):
+            self.assertEqual(files.opened(self.path).read(), b"GFFI")
+        self.assertEqual(missed, {})
+
+    def test_one_that_stays_shut_is_heard_of_and_one_not_there_is_not(self):
+        with files.unread() as all_missed:
+            with files.unread() as missed, self.held():
+                with self.assertRaises(PermissionError):
+                    files.opened(self.path)
+                with self.assertRaises(FileNotFoundError):
+                    files.opened(self.folder / "GPLDATA.GFF")
+            with files.unread(told=False), mock.patch.object(os, "listdir", side_effect=OSError(errno.EIO, "disk")):
+                self.assertIsNone(files.find_file(str(self.folder), "RESOURCE.GFF"))
+        self.assertEqual(list(missed), [str(self.path)])
+        self.assertEqual(all_missed, missed)
+
+    def test_a_copy_made_without_one_is_not_kept(self):
+        dest, calls = str(self.folder / "COPY.GFF"), []
+
+        def build():
+            try:
+                data = files.opened(self.path).read()
+            except OSError:
+                data = b"without"
+            calls.append(data)
+            Path(dest).write_bytes(data)
+            return True
+        with self.held():
+            prepcache.built(dest, "key", build)
+        for _ in range(2):
+            prepcache.built(dest, "key", build)
+        self.assertEqual(calls, [b"without", b"GFFI"])
+
+    def test_it_is_said_once(self):
+        self.addCleanup(launch.LEFT_OUT.clear)
+        launch.LEFT_OUT[:] = ["the area in cliff.json (disk A)"]
+        launch._leave_out_unread({"a/RGN02.GFF": OSError("disk A"), "a/RESOURCE.GFF": OSError("disk B")})
+        self.assertEqual(launch.LEFT_OUT[1:], ["what is made from RESOURCE.GFF (disk B)"])
+
+    def test_every_reader_of_a_game_file_goes_this_way(self):
+        """A plain open in a maker of the copies would go on without the file unheard."""
+        import re
+        plain = []
+        for name in ("beastforms", "icons", "inventoryart", "itemtables", "kalzith", "kraxis", "ravager", "ravarrows", "ravdress",
+                     "ravgear", "ravglow", "ravicons", "ravitems", "ravportraits", "ravspells", "ravui", "scenepointer",
+                     "sequelicons", "shapeanim", "worldgear", "wotrart"):
+            source = (Path(files.__file__).parent / f"{name}.py").read_text(encoding="utf-8")
+            plain += [f"{name}: {call}" for call in re.findall(r"(?<!\w)open\(.*\"rb\"\)|\w+\)?\.read_bytes\(\)", source)]
+        self.assertEqual(plain, ["beastforms: open(os.path.join(folder, copy), \"rb\")",  # (the Loader's own copies and pictures)
+                                 "ravager: open(dest, \"rb\")", "ravager: open(path, \"rb\")", "ravager: open(path, \"rb\")",
+                                 "ravager: open(sheet, \"rb\")",
+                                 "ravarrows: open(path, \"rb\")", "ravitems: p.read_bytes()", "ravitems: wr.read_bytes()",
+                                 "ravportraits: p.read_bytes()"])
 
 
 class Settings(Folder):
@@ -161,6 +247,36 @@ class Settings(Folder):
         with mock.patch.object(launch, "_settings_file_lock", lock):
             launch.load_settings()
         self.assertEqual((self.now()["cycles"], self.now()["settings_version"]), ("y", launch.SETTINGS_VERSION))
+
+    def test_a_change_is_made_to_what_another_loader_saved_without_the_lock(self):
+        """A drive that has no locks, or one so slow that the wait for the lock ran out."""
+        self.path.write_text(json.dumps(self.MINE))
+        real, others = gff.write_save, [{"cycles": "y"}, {"cycles": "z", "speakers": {"13": "New"}}]
+
+        def write(*args):
+            if others:
+                self.path.write_text(json.dumps({**self.now(), **others.pop(0)}))
+            return real(*args)
+        with mock.patch.object(gff, "write_save", write), mock.patch.object(launch, "_lock_file", return_value=None):
+            launch.set_speaker_name(14, "Third")
+        self.assertEqual((self.now()["cycles"], self.now()["speakers"]), ("z", {"13": "New", "14": "Third"}))
+
+    def test_a_first_change_does_not_write_over_another_loaders_first(self):
+        real = gff.write_save
+
+        def write(*args):
+            if not self.path.exists():
+                self.path.write_text(json.dumps(self.MINE))
+            return real(*args)
+        with mock.patch.object(gff, "write_save", write):
+            launch.update_settings({"cycles": "y"})
+        self.assertEqual((self.now()["cycles"], self.now()["speakers"]), ("y", self.MINE["speakers"]))
+
+    def test_the_pockets_of_two_games_at_once(self):
+        launch.set_pickpocketed(["Dag@5", "Kurzak@7"])
+        launch.set_pickpocketed(["Dag@5", "Kurzak@7", "Garyn@9"], ["Dag@5", "Kurzak@7"])
+        launch.set_pickpocketed(["Dag@50"], ["Dag@5", "Kurzak@7"])  # (Kurzak's undone by a load in this Loader's game)
+        self.assertEqual(launch.pickpocketed(), ["Dag@50", "Garyn@9"])
 
 
 class Journal(Folder):
@@ -250,6 +366,41 @@ class Journal(Folder):
                                                  (self.OLD[:before] if shared else []) + [f"their{n}" for n in range(count)])
                             lines = self.path.read_text().splitlines()
                             self.assertTrue(all(journal.Entry.parse(line) for line in lines))
+
+    def test_the_file_gone_after_the_last_line(self):
+        """Nothing more was said, so the Loader never looked, and closed as if all was well."""
+        for how in "deleted", "older", "another's":
+            for looks in 0, 3:  # (closed at once, or played on without a word)
+                self.fill(3)
+                book, game = journal.Journal(str(self.path)), self.Game(3)
+                old = self.path.read_text()
+                game.play(book, "a", "b")
+                self.path.unlink()
+                if how != "deleted":
+                    self.path.write_text(old if how == "older" else journal.Entry(1, 0, "message", 9, text="their").line() + "\n")
+                with self.subTest(how=how, looks=looks), mock.patch.object(journal, "LOOK_EVERY", 0):
+                    for _ in range(looks):
+                        game.play(book)
+                    if looks:
+                        self.assertEqual(self.shown(game.head), [*self.OLD, "a", "b"])
+                    self.assertTrue(book.close())
+                    self.assertEqual(self.shown(game.head), [*self.OLD, "a", "b"])
+
+    def test_two_computers_go_on_from_one_file(self):
+        """Every save of the evening shows its own lines at the next start, also when the other's file took the place."""
+        book, game = journal.Journal(str(self.path)), self.Game(3)
+        old, saves = self.path.read_text(), []
+        for n in range(3):
+            game.play(book, f"a{n}")
+            saves.append(game.head)
+        self.path.write_text(old)
+        other, theirs = journal.Journal(str(self.path)), self.Game(3)
+        theirs.play(other, "x", "y", "z")
+        game.play(book, "last")
+        book.close()
+        for n, head in enumerate(saves):
+            self.assertEqual(self.shown(head), [*self.OLD, *(f"a{i}" for i in range(n + 1))])
+        self.assertEqual(self.shown(theirs.head), [*self.OLD, "x", "y", "z"])
 
     def test_a_line_alike_after_one_that_is_not(self):
         """Both computers' third entry says the same, after a second of their own."""

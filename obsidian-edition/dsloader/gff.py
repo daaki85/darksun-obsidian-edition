@@ -501,12 +501,18 @@ def flush_folder(folder: str) -> None:
 
 
 def make_folder(folder: str) -> None:
-    """os.makedirs, each new folder on the disk before anything in it counts."""
-    if not os.path.isdir(folder):
-        above = os.path.dirname(os.path.abspath(folder))
-        make_folder(above)
-        os.makedirs(folder, exist_ok=True)
-        flush_folder(above)
+    """os.makedirs, each new folder on the disk before anything in it counts. OSError where a link leads nowhere now, or
+    the drive isn't there."""
+    if looks.is_folder(folder):
+        return
+    if looks.is_link(folder):
+        raise looks.away(folder)
+    above = os.path.dirname(os.path.abspath(folder))
+    if above == os.path.abspath(folder):
+        raise FileNotFoundError(errno.ENOENT, "this drive isn't there now", folder)
+    make_folder(above)
+    os.makedirs(folder, exist_ok=True)
+    flush_folder(above)
 
 
 class Changed(OSError):

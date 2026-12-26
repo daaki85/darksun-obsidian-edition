@@ -126,7 +126,7 @@ class Chance(unittest.TestCase):
 
 def figure(shaft=False, robe=False):
     """Somebody 30 rows high, from the front: a head of 5 dots, shoulders, arms that hang below the hips, legs; a shaft."""
-    rows = [[None] * 24 for _ in range(34)]
+    rows = [[None] * 26 for _ in range(34)]
 
     def fill(left, right, top, low, colour):
         for y in range(top, low + 1):
@@ -163,6 +163,14 @@ class People(unittest.TestCase):
             shifted = idlepeople.stirring([rows] * 3, 1)[0][2]
             for colour, way in ((1, 1), (2, 1), (4, 1), (6, 1), (5, 0)):
                 self.assertEqual(self.gone(rows, shifted, colour), {(way, 0)}, (robe, colour))
+
+    def test_a_barbed_spear_that_leans_on_the_leg_goes_whole(self):
+        rows = figure()
+        for y in range(33):
+            left = round(23.4 - .26 * y)
+            rows[y][left - (y == 3):left + (2 if y else 1)] = [6] * (1 + (y > 0) + (y == 3))  # (its tip one dot, its barb the third row)
+        for pose, way in ((idlepeople.leaning(rows, idlepeople.build(rows), way), way) for way in (-1, 1)):
+            self.assertEqual(self.gone(rows, pose, 6), {(way, 0)}, way)
 
     def test_a_shaft_that_touches_the_head_stays_straight_as_it_turns(self):
         rows = figure(shaft=True)

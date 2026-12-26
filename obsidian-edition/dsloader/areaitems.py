@@ -11,7 +11,8 @@ ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "d
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
          "displacement-cloak", "tally-cord", "mysk", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
          "protection-cloak-2", "skimmer-key", "golem-heart", "stoneheart", "moonlight", "jaguar-helm",
-         "moonscale-chest", "moonscale-arms", "moonscale-legs", "last-word", "braxat-shield")
+         "moonscale-chest", "moonscale-arms", "moonscale-legs", "last-word", "braxat-shield",
+         "founders-ring", "silk-robe", "ulars-collar")
 WORN = ICONS[:4]
 SHELLS = ("braxat-shield",)  # (the pictures of a shield drawn on an arm in shell, whatever its material: spritegear.SHELL)
 PLAIN_CLOAK = 65
@@ -215,7 +216,8 @@ def prepare(imports, layout):
             raise ValueError("Another map's item is a plain new one there")
         slot = None if home is None else imports.numbers.item_of(areas.number(home, 1, 255), key)
         if slot is None:  # (a map built by itself, without the numbers' book: as its own)
-            slot = imports.numbers.item(key, shared)
+            typed = loader_type is None and (bool(spec.get("quest")) or any(field in spec for field in RULES))
+            slot = imports.numbers.item(key, shared, typed, layout.get("was", ()))
         if slot is None:
             raise ValueError("No item numbers left")
         number = OBJECT_FIRST + slot

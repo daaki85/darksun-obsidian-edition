@@ -9,7 +9,7 @@ Only the mod's saves are kept there. The unmodded games have other folders: once
 of the Ravager's character sheets bigger (ravager.widen_files), the unmodded game can't read them.
 """
 
-import errno
+import contextlib
 import json
 import os
 import re
@@ -17,7 +17,7 @@ import stat
 import struct
 import time
 import zlib
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import look
 from .files import find_file
@@ -32,6 +32,7 @@ _SEEN: Dict[str, Tuple[Tuple[int, int], float]] = {}  # {save: (its bytes' hash 
 LEFT_EMPTY = 5.0  # seconds an empty file must stay so to be nobody's (a game empties a save first)
 _EMPTY: Dict[str, Tuple[int, float]] = {}  # {empty file: (its date, when it was first seen so)}
 CHARACTERS = "CHARSAVE.GFF"  # (the roster, saved beside the saves)
+NOT_BROUGHT: List[str] = []  # (the saves the last bring and bring_cloud left for the next start: still being changed)
 
 
 def is_save(name: str) -> bool:
@@ -49,12 +50,27 @@ def folder(game_dir: Optional[str], sure: bool = False) -> Optional[str]:
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir, sure)])
 
 
+@contextlib.contextmanager
+def _told_why(path: str) -> Iterator[None]:
+    """What to do said where this account may not read PATH."""
+    try:
+        yield
+    except PermissionError as e:
+        raise PermissionError(e.errno, "it can't be read with this account. Give the account the right to read it, "
+                              "or move it to a folder outside the game's, and try again", path) from None
+
+
+def read(path: str) -> bytes:
+    with _told_why(path), open(path, "rb") as f:
+        return f.read()
+
+
 def finished(path: str) -> Optional[Tuple[bytes, int]]:
     """The save at PATH and its time in nanoseconds, or None while a game may still be writing it: changed as it
     was read, or since it was looked at SETTLED seconds ago (a part-written one can read as whole, and would be kept for
     good): so the first look at a save gives None. Its date says nothing of it: a shared drive's clock may be ahead or
     behind, and this computer's may just have been put right."""
-    with open(path, "rb") as f:
+    with _told_why(path), open(path, "rb") as f:
         before = os.fstat(f.fileno())
         data = f.read()
         after = os.fstat(f.fileno())
@@ -67,22 +83,21 @@ def finished(path: str) -> Optional[Tuple[bytes, int]]:
 
 
 def settled(paths: Iterable[str]) -> Dict[str, Tuple[bytes, int]]:
-    """finished for each of PATHS, given the moment it takes, one for them all; those still changing are left out."""
-    end, left = time.monotonic() + SETTLED + 1, list(paths)
+    """finished for each of PATHS, given the moment it takes, one for them all; those still changing are left out. Each
+    has its time from its own first look: on a slow drive that of the last ones is long after the first one's."""
+    looked: Dict[str, Optional[float]] = dict.fromkeys(paths)  # {those left: when their first look was over}
     out: Dict[str, Tuple[bytes, int]] = {}
-    while left:
-        for path in list(left):
-            try:
-                read = finished(path)
-            except PermissionError as e:
-                raise PermissionError(e.errno, "it can't be read with this account. Give the account the right to read it, "
-                                      "or move it to a folder outside the game's, and try again", path) from None
-            if read is not None:
-                out[path] = read
-                left.remove(path)
-        if time.monotonic() >= end:
-            break
-        if left:
+    while looked:
+        for path, first in list(looked.items()):
+            began = time.monotonic()
+            there = finished(path)
+            if there is not None:
+                out[path] = there
+            if there is not None or first is not None and began - first >= SETTLED + 1:
+                del looked[path]
+            elif first is None:
+                looked[path] = time.monotonic()
+        if looked:
             time.sleep(0.05)
     return out
 
@@ -136,9 +151,9 @@ def _left_empty(path: str) -> bool:
 
 def _lacking(paths: Iterable[str], saves: str) -> Dict[str, Optional[str]]:
     """Those of PATHS whose name, however it is spelt (#1759), SAVES has no save for, each with the file left empty
-    there in its place, or None. Where there is such a file, that is waited for."""
+    there in its place, or None. Where there is such a file, that is waited for, if there is a save to put there."""
     there = {path: find_file(saves, os.path.basename(path), sure=True) for path in paths}
-    there = {path: old for path, old in there.items() if old is None or _is_empty(old)}
+    there = {path: old for path, old in there.items() if old is None or _is_empty(old) and _whole(read(path))}
     end = time.monotonic() + LEFT_EMPTY + 1
     while any([old and _is_empty(old) and not _left_empty(old) for old in there.values()]) and time.monotonic() < end:
         time.sleep(0.05)
@@ -172,16 +187,10 @@ def played(game_dir: str, game_folder_too: bool) -> List[str]:
         for name in sorted(name for name in look.names(game_dir) or () if name.lower() == CLOUD_SAVES):
             path = os.path.join(game_dir, name)
             if look.found(path) is None:
-                raise away(path)
+                raise look.away(path)
             if look.is_folder(path):
                 out.append(path)
     return out
-
-
-def away(link: str) -> OSError:
-    """The error for a LINK to a folder of saves that isn't there."""
-    return FileNotFoundError(errno.ENOENT, "it leads to a place that isn't there now, on a drive that is off perhaps. Bring "
-                             "it back and try again. If it is gone for good, delete the link", link)
 
 
 def gone(path: str, own: str) -> bool:
@@ -213,18 +222,34 @@ def roster(game_dir: str) -> str:
     return own and find_file(own, CHARACTERS) or find_file(game_dir, CHARACTERS) or os.path.join(game_dir, CHARACTERS)
 
 
+def _settled_now(paths: Iterable[str]) -> Dict[str, Tuple[bytes, int]]:
+    """settled for PATHS, those left out noted for the player (NOT_BROUGHT)."""
+    out = settled(paths)
+    NOT_BROUGHT.extend(path for path in paths if path not in out)
+    return out
+
+
+def not_brought() -> Optional[str]:
+    """A line for the player on the saves a start couldn't copy yet, or None."""
+    if not NOT_BROUGHT:
+        return None
+    return (f"Another program was changing these saves, so they aren't in the game's list yet: {', '.join(NOT_BROUGHT)}. "
+            "The next start copies them.")
+
+
 def bring(game_dir: str) -> str:
     """Where the saves of the game in GAME_DIR are, with the game folder's saves and rosters copied there
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
     starts, and must not change the game folder's. GAME_DIR itself without such a folder."""
     from . import ravager
+    del NOT_BROUGHT[:]
     own = folder(game_dir, sure=True)
     if own is None:
         return game_dir
     os.makedirs(own, exist_ok=True)
     # (both games name their saves and rosters alike)
     lacking = _lacking([path for path in ravager.sheet_files(game_dir) if not gone(path, own)], own)
-    for path, (data, when) in settled(lacking).items():  # (another Loader's game may be saving there)
+    for path, (data, when) in _settled_now(lacking).items():  # (another Loader's game may be saving there)
         if _whole(data):  # (else a later start's)
             # (its date too: the oldest quick save is written over)
             _bring(os.path.join(own, os.path.basename(path).upper()), data, when, lacking[path])
@@ -267,7 +292,7 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
         if SAVE_NAME.fullmatch(name) and name not in own and note.get(name) != [found.st_size, found.st_mtime_ns // 10 ** 9]:
             wanted.append(path)
     lacking = _lacking(wanted, saves)
-    for path, (data, when) in settled(lacking).items():
+    for path, (data, when) in _settled_now(lacking).items():
         name = os.path.basename(path).upper()
         if not _whole(data) or not _bring(os.path.join(saves, name), data, when, lacking[path]):
             continue

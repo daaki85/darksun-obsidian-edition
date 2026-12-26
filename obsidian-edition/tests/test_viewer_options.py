@@ -425,7 +425,7 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(self.saved()["picture"], "scanlines")
 
         v.picture.set("sharp")
-        with patch.object(launch, "save_settings", side_effect=PermissionError("locked")):
+        with patch.object(launch, "change_settings", side_effect=PermissionError("locked")):
             v._picture_chosen()
         self.assertIn("could not be saved", v.status.get())
         self.assertEqual(self.saved()["picture"], "scanlines")
@@ -484,16 +484,16 @@ class OptionsTests(unittest.TestCase):
         v.midi_device.set("1")
         v._midi_chosen()
         self.assertEqual(self.saved()["midi_device"], 1)
-        real = launch.save_settings
+        real = launch.change_settings
 
         def locked(settings):
             raise PermissionError("locked")
-        launch.save_settings = locked
+        launch.change_settings = locked
         try:
             v.midi_device.set("2")
             v._midi_chosen()
         finally:
-            launch.save_settings = real
+            launch.change_settings = real
         self.assertIn("could not be saved", v.status.get())
         self.assertNotIn("next start", v.status.get())
         self.assertEqual(self.saved()["midi_device"], 1)
@@ -534,8 +534,8 @@ class OptionsTests(unittest.TestCase):
         asked = viewer.messagebox.askyesno
         self.addCleanup(lambda: setattr(viewer.messagebox, "askyesno", asked))
         viewer.messagebox.askyesno = lambda *a, **k: True
-        real = launch.save_settings
-        self.addCleanup(lambda: setattr(launch, "save_settings", real))
+        real = launch.change_settings
+        self.addCleanup(lambda: setattr(launch, "change_settings", real))
         for fail in ((), (0,), (1,), (0, 1)):
             with self.subTest(failed_writes=fail):
                 v.autosave.set(False)
@@ -550,11 +550,11 @@ class OptionsTests(unittest.TestCase):
                     if n in fail:
                         raise PermissionError("locked")
                     real(settings)
-                launch.save_settings = save
+                launch.change_settings = save
                 try:
                     v.restore_defaults()
                 finally:
-                    launch.save_settings = real
+                    launch.change_settings = real
                 settings = self.saved()
                 if 0 in fail:  # (the one write of the defaults: nothing of them saved, and said)
                     self.assertEqual((settings["autosave"], settings["cycles"]), (False, 20000))

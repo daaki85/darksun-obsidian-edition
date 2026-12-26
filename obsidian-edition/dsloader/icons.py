@@ -45,7 +45,7 @@ import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import gff, itemart, lightart, namedicons
-from .files import find_file
+from .files import find_file, opened
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
 OJFF_ICON = 0x0C  # an object's word naming its icon (BMP chunk)
@@ -1377,7 +1377,7 @@ def objects_beside(path: str) -> Optional[gff.Chunks]:
     folder = os.path.dirname(path) or "."
     try:
         name = next(n for n in os.listdir(folder) if n.upper() == OBJECTS_FILE)
-        with open(os.path.join(folder, name), "rb") as f:
+        with opened(os.path.join(folder, name)) as f:
             chunks = gff.read_gff(f.read())
         added = new_chunks(chunks)
         added.update(sequel_chunks(folder, chunks, added))
@@ -1405,7 +1405,7 @@ def write_resources(source: str, dest: str) -> bool:
     (spelltexts.MANUAL_TEXTS), and Hold and Charm Person's saying they don't take on a large target
     (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on. Return whether the written
     inventory contains the lantern square and its empty frame."""
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     chunks = gff.read_gff(data)
     added = {("ICON", GRACE_ICON): encode(cat_icon(decode(chunks[("ICON", STRENGTH_ICON)]))),
@@ -1488,7 +1488,7 @@ def _palette(source: str) -> None:
     if not gpl:
         return
     try:
-        with open(gpl, "rb") as f:
+        with opened(gpl) as f:
             sg.set_palette(art.palette_colours(gff.read_gff(f.read())[("PAL ", art.PORTRAIT_PALETTE)]))
     except (OSError, gff.GffError, KeyError, ValueError, struct.error):
         pass
@@ -1502,7 +1502,7 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     (the regions' copies and scripts naming them mustn't be written without them); and whether
     Kalzith's object is in it (his scripts name it: without it they mustn't be written, though
     the copy is kept for the rest)."""
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     from . import sprites
     chunks = gff.read_gff(data)
@@ -1538,7 +1538,7 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
         added.update(wotrart.area_chunks(wotrart.find_resources(folder), chunks, gpldata))
         from . import whirlart  # (Whirlwind's funnel of dust)
         try:
-            with open(gpldata, "rb") as f:
+            with opened(gpldata) as f:
                 added.update(whirlart.chunks(chunks, wotrart.stable_colours(f.read())))
         except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
             pass

@@ -123,6 +123,8 @@ OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, 
 # was dead before its first blow in every fight played; CON 20 (+5 a die): one round of such a party deals 50 to 60.
 JAGUAR = Profile(8, average(8) + 8 * 5, 6, 13, 15, "L", 1400, ((2, 1, 3, 0), (2, 1, 4, 1), (1, 1, 8, 0)),
                  abilities=(12, 18, 20, 3, 12, 12))
+# The white one that hides in the hemp outside Draj: the same beast, old and wary, with one die more and what goes with it.
+WHITE_JAGUAR = Profile(9, average(9) + 9 * 5, 6, 11, 15, "L", 2000, JAGUAR.strikes, abilities=JAGUAR.abilities)
 
 # The braxat: Dark Sun Campaign Setting p. 88, as an arena's champions: 14 hit dice for the page's 10, and a CON of 22, whose
 # +6 a die makes 147 hit points of the dice's average 63 (the user's rule, 2026-12-25: hit points past the book's come from
@@ -151,7 +153,7 @@ PROFILES = {
     "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
     "silt-spawn": SILT_SPAWN, "silt-runner": SILT_RUNNER, "silt-spearman": SILT_SPEARMAN,
     "silt-leader": SILT_LEADER, "captain": CAPTAIN, "wood-golem": WOOD_GOLEM, "chief-giant": GIANT,
-    "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR, "braxat": BRAXAT, "salt-trader": SALT_TRADER,
+    "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR, "white-jaguar": WHITE_JAGUAR, "braxat": BRAXAT, "salt-trader": SALT_TRADER,
     "survivor": SURVIVOR, "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD,
     "meorty": MEORTY, "court-guard": COURT_GUARD,
 }

@@ -1194,6 +1194,24 @@ class Window(unittest.TestCase):
                 free.assert_called_once()
                 self.assertEqual(list(Path(tmp).glob("area-recovery-*")), [])
 
+    def test_a_copy_that_cannot_be_built_hides_no_other(self):
+        from dsloader import areaeditrecovery, editor
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areaeditrecovery, "FOLDER", Path(tmp)):
+            window = self.open("sl", Path(tmp, "mine.json"))
+            window.recovery.stop()
+            good = copy.deepcopy(window.layout)
+            bad = {**good, "source": 200}
+            files = [Path(tmp, f"area-recovery-999999999-{n}.json") for n in (1, 2)]
+            for when, (file, layout) in enumerate(zip(files, (good, bad))):
+                file.write_text(json.dumps({"path": None, "layout": layout, "saved": None}))
+                os.utime(file, (1000 + when, 1000 + when))
+            with patch.object(editor.messagebox, "askyesno", return_value=True) as ask, \
+                    patch.object(editor.messagebox, "showwarning") as told:
+                self.assertTrue(window.recover())
+            self.assertEqual(ask.call_count, 2)
+            self.assertIn(files[1].name, told.call_args.args[1])
+            self.assertEqual((window.layout, files[1].exists(), files[0].exists()), (good, True, False))
+
     def test_the_scripts_window_keeps_its_buttons_on_a_low_screen(self):
         import tkinter as tk
         window = self.open("sl")

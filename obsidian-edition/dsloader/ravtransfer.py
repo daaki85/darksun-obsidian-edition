@@ -1063,13 +1063,14 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
 
 
 def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace, agreed):
-    from . import icons
-    from .gff import read_gff, write_save
-    with open(save_path, "rb") as f:
-        save = read_gff(f.read())
+    from . import icons, ownsaves
+    from .gff import Changed, read_gff, write_save
+    files = ownsaves.settled([save_path, path])  # (a game may be writing one at this moment)
+    for file in (save_path, path):
+        if file not in files:
+            raise Changed(f"{file} is being changed by another program. Try again in a moment")
+    save, data = read_gff(files[save_path][0]), files[path][0]
     sequel = load_sequel(folder)
-    with open(path, "rb") as f:
-        data = f.read()
     current = read_gff(data)  # (a roster the game can read, before anything is written)
     if agreed is not None and _named_alike(save, current) != agreed:
         raise OSError("its characters changed since you were asked: try again")

@@ -111,7 +111,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1563 / 1564, robed man | `patriarch`, `tlotipec`, `meorty` |
 | 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
-| 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
+| 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco`, `ohtli` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin`, `kalkin-unarmed` |
 | 154 / 155, robed woman | `watcher`, `tionaca` |
 | 2329 / 2330, bare man | `doppelganger`, `cocoton` |
@@ -122,6 +122,10 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
+| 987 / 988, woman in straps | `ular-lael` |
+| 154 / 155, robed woman | `citlali` |
+| 150 / 151, man in hides | `tochtli` |
+| 195 / 196, man in hides, with `npcgear`'s quarterstaff | `cipac` |
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
 warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His dagger shows only in
@@ -177,6 +181,16 @@ brought down to the coat's own eight shades (170 to 208). The rosettes sit at fi
 the shade, and the heads are drawn by hand. From the front the head is low and the back rises behind it, darker and
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at twice the hit dice, eight (`islesrules.JAGUAR`).
+`white-jaguar` is the same beast in a white coat with gray rosettes and blue eyes, with one hit die more (`islesrules.WHITE_JAGUAR`).
+
+`ular-lael`, `citlali`, `ohtli`, `tochtli` and `cipac` are the people of Draj's three side stories. Each is a body of the game's own
+in new colors, every garment in one run of shades: Ular in spotted hides with a short sword of dark glass, Citlali in yellow and red silk with
+empty hands, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
+Ular's short sword is the dark glass of the court guard's (27 with 17 beside it), 8 or 9 pixels long, drawn from the fist. Cipac's staff goes
+through one closed hand of four by four pixels, behind the whole arm, which is that of picture 150, the same body with nothing in its hands.
+**Both stay in the same hand**, so their pictures from behind, their blows to the north and their first blow to the east are the game's turned
+round. Seen from behind, Cipac and Tochtli have hair alone: the band across the back of a head looks like a face. Citlali, Ohtli and Tochtli are hit
+and fallen as their own standing picture, thrown back and turned over, since the game's fallen people wear other clothes.
 
 `braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88) and drawn again (2026-12-25): a hunched
 beast that walks upright in a deep crouch, its arms and legs clear of a domed shell. The shell is six rows of gold-brown plates,
@@ -193,6 +207,12 @@ walk the arms swing against the legs and the heel lifts; in the blow the body si
 pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, it lies face down with one arm slack on the sand,
 both legs trailing behind it and the club under its chin. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
+
+`guard` holds his spear as the game's own staff bearers of his body do (1179 and 559, combat pictures one number higher): the shaft lies
+where their staff lies, in front of his wrist, and his own hand closes over it. Nothing else of the body is changed, so his shoulders,
+elbows and stride are the game's. From behind he isn't turned round: the spear stands clear of him in the hand he holds out, the same
+hand as from the front. It is one spear in all 38 pictures: 30 dots long and two wide, 138 beside 128, its head 253, 215, 213 and 212. Only the
+blow that points at us or away shows it shorter.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
 2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the

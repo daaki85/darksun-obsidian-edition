@@ -27,7 +27,7 @@ import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff
-from .files import find_file
+from .files import find_file, opened
 
 SKIP = "sl_interface"  # (resources_fixed's name for it, a SKIP's to leave it out)
 SETTING = "sl_interface"  # (the Options tab's box in its Wake of the Ravager section: ravager.skipped)
@@ -148,7 +148,7 @@ def chunks(sequel: gff.Chunks, sl_dir: Optional[str], game_dir: Optional[str],
     if not path or not game_dir:
         return {}
     try:
-        with open(path, "rb") as f:
+        with opened(path) as f:
             sl = gff.read_gff(f.read())
         from . import ravitems
         palettes = ravitems.region_palettes(game_dir)

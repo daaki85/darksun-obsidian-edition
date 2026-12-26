@@ -27,7 +27,7 @@ from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from . import game, gff, pickpocket, spellarrows, weaponchoice
 from .game import GameData
-from .files import find_file
+from .files import find_file, opened
 
 
 class SequelArrow(NamedTuple):
@@ -291,7 +291,7 @@ def from_files(sequel_objects: gff.Chunks, sl_dir: str, sequel_dir: str) -> gff.
     from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
     def read(path):
-        with open(path, "rb") as f:
+        with opened(path) as f:
             return gff.read_gff(f.read())
     sl_objects = read(_gf(sl_dir, icons.OBJECTS_FILE))
     sl_objects.update(icons.new_chunks(sl_objects))
@@ -320,7 +320,7 @@ def _button_icons(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str
     if not sl_resources:
         return out
     try:
-        with open(sl_resources, "rb") as f:
+        with opened(sl_resources) as f:
             sl = gff.read_gff(f.read())
         sl_palette = ravspells._sl_palette(sl_dir)
         palette = art.palette_colours(resource[("PAL ", 1000)])

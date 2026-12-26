@@ -110,7 +110,8 @@ them (`launch --ravager`).
   sequel's `RESOURC2.GFF`, `GPLDAT2.GFF` and `OBJEX2.GFF`) are kept from one start to the next while
   nothing they are made from changes: `prepcache.py` keys each by the mod's own files, the game folders'
   data files (size and time; the roster and saves left out), the switches and, for the sequel's objects,
-  the party transfer's `RAVITEMS.GFF`, in `dos/PREPCACHE.JSON`.
+  the party transfer's `RAVITEMS.GFF`, in `dos/PREPCACHE.JSON`. A copy made without a game file that couldn't be
+  read (`files.unread`) isn't kept, and the player is told.
 - **Probe**: a patched place in DSUNLOG.EXE that calls DSCLOG through an interrupt vector of its
   own (`PROBE_X`, `VEC_X`).
 - **Site**: a patched place that shares a vector (`INT 98h`, `VEC_CR_SPELLS`) with a site number

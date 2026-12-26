@@ -7,10 +7,11 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import gpl, journal, ravlog
+from dsloader import gpl, journal, quests, ravlog
 from dsloader.journal import CHOSEN, MESSAGE, REWARD, TALK, Journal
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
@@ -41,6 +42,7 @@ class JournalTests(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         self.path = os.path.join(self.dir.name, "Journal", "journal.jsonl")
+        self.enterContext(mock.patch.object(journal, "first_id", lambda: 1))  # (so that the numbers below can be told)
 
     def texts(self, j):
         return [e.text for e in j.shown()]
@@ -183,12 +185,50 @@ class JournalTests(unittest.TestCase):
         self.assertEqual(self.texts(j), ["one"])
 
     def test_a_save_from_a_lost_journal(self):
-        """The file gone, a save's id names no entry: an empty journal, and new ids past it."""
+        """The file gone, a save's id names no entry: an empty journal, that goes on from there if the file comes back."""
         j, n = Journal(self.path), Numbers(40)
         look(j, n)
         self.assertEqual(self.texts(j), [])
         entry = j.add(TALK, "new", 10)
-        self.assertEqual((entry.id, entry.parent), (41, 40))
+        self.assertEqual(entry.parent, 40)
+
+    def test_a_save_of_another_way_through_the_story(self):
+        """Save 1; a walk without a talk; save 2; save 1 loaded and a talk; then save 2, whose clock is later than the talk's:
+        it showed that talk and kept it, also in a Loader started since."""
+        j, n = Journal(self.path), Numbers()
+        look(j, n)
+        j.add(TALK, "before", 10)
+        look(j, n, 10, 1)
+        saved = n.value
+        for restart in False, True:
+            n.value = saved
+            look(j, n, 11)
+            j.add(TALK, "asked", 20)
+            j.add(TALK, "answered", 20)
+            look(j, n, 20, 1)
+            if restart:
+                j = Journal(self.path)
+                look(j, n, 20)
+            n.value = saved
+            look(j, n, 900)
+            self.assertEqual(self.texts(j), ["before"])
+            self.assertEqual(n.value, saved)
+
+    def test_the_other_games_entry_is_not_this_saves(self):
+        """A Shattered Lands save in a Loader folder whose Journal has another game's entry of that number."""
+        j, n = Journal(self.path), Numbers()
+        with mock.patch.object(quests, "GAME", quests.WOTR):
+            look(j, n)
+            j.add(TALK, "Tyr", 10)
+            look(j, n, 10, 1)
+            j.close()
+        with mock.patch.object(quests, "GAME", quests.SL):
+            j = Journal(self.path)
+            look(j, n, 500)
+            self.assertEqual(self.texts(j), [])
+            j.add(TALK, "the pens", 510)
+            look(j, n, 510, 1)
+            self.assertEqual(self.texts(j), ["the pens"])
 
     def test_a_refused_file_is_tried_again(self):
         j, n = Journal(os.path.join(self.dir.name, "nowhere", "journal.jsonl")), Numbers()

@@ -340,12 +340,12 @@ def wake_chunks(objects: gff.Chunks, sources: ravdress.Sources, resources: gff.C
 def from_files(objects: gff.Chunks, sl_dir: Optional[str], game_dir: str) -> gff.Chunks:
     """wake_chunks from the Shattered Lands in SL_DIR and the sequel in GAME_DIR; nothing without either."""
     from . import ravager, ravfigures
-    from .files import find_file
+    from .files import find_file, opened
     sources = ravdress.Sources.from_files(sl_dir, game_dir)
     if sources is None:
         return {}
     try:
-        with open(find_file(game_dir, ravager.RESOURCE_FILE) or "", "rb") as f:
+        with opened(find_file(game_dir, ravager.RESOURCE_FILE) or "") as f:
             resources = gff.read_gff(f.read())
         palette = "PAL ", WAKE_PALETTE
         try:

@@ -52,6 +52,37 @@ class NumberTests(unittest.TestCase):
                 self.assertLessEqual(areas.SLOTS[game], named)
 
 
+class LevelTests(unittest.TestCase):
+    """The games take a record's own height off on a map's first visit only (Draj's dragon heads hung 64 pixels up)."""
+    def test_a_thing_laid_at_another_height_than_its_records_gets_a_copy_without_one(self):
+        import struct
+        from types import SimpleNamespace
+        from dsloader import areaart
+        for game, sign in (("sl", -1), ("wotr", 1)):
+            with self.subTest(game):
+                record = {n: struct.pack("<HhhhhbBHH", 9, 20, foot, 0, 0, up, 0, 1870, 5)
+                          for n, foot, up in ((7, 30, 64), (8, 40, 0), (9, 50, 64))}
+                objects = {("OJFF", n): data for n, data in record.items()}
+                stock = SimpleNamespace(game=game, objects=objects, resources={}, files={})
+                imports = areaart.Imports(stock, dict(objects))
+                imports.chunks["OJFF", 9] = record[9]  # (the map's own copy of a stock thing)
+                head, other, fair, own, private = [
+                    (x, 500, up, 128, sign * n) for x, up, n in ((1, 0, 7), (2, 0, 8), (3, 64, 7), (4, 0, 7), (5, 0, 9))]
+                rows = [head, other, fair, own, private, (6, *head[1:])]
+                self.assertTrue(areaart.uneven(stock, {"objects": [[0, list(head)]]}))
+                self.assertFalse(areaart.uneven(stock, {"objects": [[0, list(fair)], [1, list(other)], [2, None]]}))
+                laid = imports.level(rows, {own})
+                self.assertEqual(laid[1:5], rows[1:5])
+                self.assertEqual(laid[0][:4], head[:4])
+                self.assertEqual(laid[5][4], laid[0][4])  # one copy for both heads
+                copy = abs(laid[0][4])
+                self.assertNotEqual(copy, 7)
+                self.assertGreater(laid[0][4] * sign, 0)
+                for n, source in ((copy, 7), (9, 9)):
+                    self.assertEqual(imports.chunks["OJFF", n], record[source][:10] + b"\0" + record[source][11:])
+                self.assertEqual(objects["OJFF", 7], record[7])
+
+
 class QuestWordTests(unittest.TestCase):
     def test_quest_words_exclude_loader_state(self):
         from dsloader import areastory
@@ -521,7 +552,7 @@ class AreaChecks:
             return imports, edits
 
         imports, edits = build()
-        self.assertEqual(imports.item_ids, {"grey": 4601, "device": 4602})
+        self.assertEqual(imports.item_ids, {"grey": 4684, "device": 4683})
         self.assertEqual(actors[0]["loot"], [{"item": "grey"}])
         self.assertEqual(original, self.stock.objects["RDFF", foe])
         records, _ = dataitems.records(edits["RDFF", 20001])
@@ -541,10 +572,10 @@ class AreaChecks:
         areasheet.apply(records, rav, {key: high})
         self.assertEqual(records[0].data, before[:offset] + bytes([high]) + before[offset+1:])
         self.assertEqual(areasheet.read(records, rav)[key], high)
-        device = areastory.item(imports.chunks, 4602)
+        device = areastory.item(imports.chunks, 4683)
         self.assertEqual(int.from_bytes(device[6:8], "little"), 9999)
         self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
-                         (-4601).to_bytes(2, "little", signed=True))
+                         (-4684).to_bytes(2, "little", signed=True))
         actors[1]["mood"] = "peaceful"
         with self.assertRaisesRegex(ValueError, "Friendly"):
             build()
@@ -647,7 +678,7 @@ class AreaChecks:
         # Lands' own)
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
-                          "captain", "obsidian-golem", "jaguar", "braxat", "salt-trader", "survivor", "heir",
+                          "captain", "obsidian-golem", "jaguar", "white-jaguar", "braxat", "salt-trader", "survivor", "heir",
                           "heir-well", "survivor-well", "salt-guard", "cell-guard", "meorty", "court-guard"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
