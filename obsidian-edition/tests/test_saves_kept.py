@@ -442,7 +442,7 @@ class SlotsWritten(Copies):
         game, copy = self.game(), self.root / "Restore.SAV"
         self.put(game, save("Original"))
         copy.write_bytes(save("Restore"))
-        real, tries = os.replace, []
+        real, tries = gff._swap, []
 
         def held(tmp, dest):
             if dest == str(game / "SAVE01.SAV"):
@@ -450,7 +450,7 @@ class SlotsWritten(Copies):
                 if len(tries) == 1:
                     raise PermissionError(13, "held")
             return real(tmp, dest)
-        with mock.patch.object(os, "replace", held), \
+        with mock.patch.object(gff, "_swap", held), \
                 mock.patch("time.sleep", side_effect=lambda _: tries and self.put(game, save("Just saved"), 2000)), \
                 self.assertRaisesRegex(OSError, "being changed by another program"):
             namedsaves.restore(str(copy), str(game), 1, 1, self.named)
@@ -465,7 +465,7 @@ class SlotsWritten(Copies):
         game, copy = self.game(), self.root / "Restore.SAV"
         self.put(game, save("Original"))
         copy.write_bytes(save("Restore"))
-        held, real, refused = open(game / "SAVE01.SAV", "rb"), os.replace, []
+        held, real, refused = open(game / "SAVE01.SAV", "rb"), gff._swap, []
         self.addCleanup(held.close)
 
         def replace(tmp, dest):
@@ -479,7 +479,7 @@ class SlotsWritten(Copies):
             if refused:
                 held.close()
                 self.put(game, save("Just saved"), 2000)
-        with mock.patch.object(os, "replace", replace), mock.patch("time.sleep", wait), \
+        with mock.patch.object(gff, "_swap", replace), mock.patch("time.sleep", wait), \
                 self.assertRaisesRegex(OSError, "being changed by another program"):
             namedsaves.restore(str(copy), str(game), 1, 1, self.named)
         self.assertEqual(refused, [str(game / "SAVE01.SAV")])

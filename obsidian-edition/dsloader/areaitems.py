@@ -5,7 +5,7 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, game, isles, prices, ravager
+from . import dataitems, game, isles, ownfiles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
@@ -63,11 +63,11 @@ def checked(key, value, rav):
 
 
 def read_book(path):
-    """The items' book in PATH, {} if there is none. A ValueError if it can't be read."""
-    try:
-        data = json.loads(path.read_text())
-    except FileNotFoundError:
+    """The items' book in PATH, {} if there is none. A ValueError if it is damaged."""
+    data = ownfiles.read(path)
+    if data is None:
         return {}
+    data = json.loads(data)
     if not isinstance(data, dict) or not all(isinstance(data.get(key, {}), dict) for key in ("active", "reserved")):
         raise ValueError(f"{path.name} isn't the Loader's")
     return data
@@ -91,7 +91,7 @@ def mend(root, game, layouts):
         read_book(path)
     except ValueError:
         own = [layout for layout in layouts if layout.name not in areanumbers.shipped_layouts(game)]
-        if not areanumbers.own_file(root, game).exists() and any(b'"items"' in layout.read_bytes() for layout in own):
+        if ownfiles.gone(areanumbers.own_file(root, game)) and any(b'"items"' in layout.read_bytes() for layout in own):
             raise ValueError(f"{path} can't be read, and your saved games may need it for your own maps' items. Put it "
                              "back from a backup, or delete it if no save has such an item") from None
         path.replace(path.with_name(path.name + ".bad"))
