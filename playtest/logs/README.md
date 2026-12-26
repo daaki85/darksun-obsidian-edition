@@ -831,6 +831,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-draj-race-class.md) | Draj notices the leader's race and class: guards, gate, pens, lock and the talks; story text that ran into a person's line, mended |
 | [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
 | [2026-12-26](2026-12-26-hemp-fields.md) | The hemp fields outside Draj: the way in and back, by day and at night, and the side stories' people |
+| [2026-12-26](2026-12-26-chimali.md) | Chimali's side story in Draj, every ending: a test that played off the screen, a scroll that stayed in the pack, waiting in the field until dark |
 
 ## files/
 
