@@ -1,6 +1,7 @@
 """Faults that two attacks on the locks found (2026-12-26), each in the state of the player's folders that shows it. The
 promises they are about: DEVELOPMENT-INTERNALS.md, "What a lock promises"; their own tests are test_lock_promise.py's."""
 
+import ast
 import contextlib
 import errno
 import json
@@ -781,6 +782,13 @@ class EachGuard(Attack):
 
 class Looks(unittest.TestCase):
     """look.py: "not there" is said by the system, twice; anything else is an OSError."""
+
+    def test_nothing_that_hides_a_failure(self):
+        """os.path's questions and glob say "no" to any error: the locks ask look.py alone."""
+        for module in (folderlock, look):
+            tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
+            used = {n.attr if isinstance(n, ast.Attribute) else n.id for n in ast.walk(tree) if isinstance(n, (ast.Attribute, ast.Name))}
+            self.assertFalse(used & {"exists", "lexists", "isfile", "isdir", "islink", "glob", "is_file", "is_dir", "is_symlink"})
 
     def test_each_look(self):
         root = Path(HERE)
