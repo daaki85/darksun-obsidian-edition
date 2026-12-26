@@ -31,6 +31,9 @@ How [Shapeshift](2026-12-26-shapeshift-plays.md)'s change into a beast was drawn
   turn: try every new thing a figure does both ways.
 - **What stops a script in Wake** (the step runner, load + 23960h; the stop at 23E21h): a step without the fighting flag (20h) clears the figure's
   bit 0 when its order (`(load + 3F49h):08A7h`, 13h a thing) isn't 0 and it stands on the order's square (+08A3h, +08A5h). Shattered Lands has no such rule.
+- **Both games filmed at 1920x1080 on Dark Sun Recompiled** (6395e8f, the Loader at 31a9c15a3): the druid walks, then changes there and back into the wyvern, the mastyrial
+  and the jaguar, in Wake into the fire drake too. All 14 changes drawn, the feet the same before and after (Shattered Lands 1592,344, Wake 808,776).
+- **A click on SHAPESHIFT was lost** when the pointer left the button at once: hold it 0.35 seconds and move 0.3 seconds later.
 - At `cycles=fixed 15000` the change took 0.4 seconds a frame with a label on the map, and the helper's four seconds cut the way back short. At the
   players' 35000 it takes 0.12 with and without one. Judge a pace only at 35000.
 - A dice log restarted for new code redraws no pictures: the change's frames go into the copies as the game starts, so new drawings need a new start.
