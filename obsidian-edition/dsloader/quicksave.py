@@ -446,13 +446,11 @@ class QuickSave:
         saves = _all_saved(self._game_dir, (slot,), self.wotr, self.overlay)
         return saves[0].stamp if saves else None
 
-    def _not_taken(self, kind: str, loading: bool = False) -> Optional[str]:
-        """A save that a window, or an enemy's turn, came before: an autosave comes due again once the map is back, unless
-        it is another game's."""
+    def _not_taken(self, kind: str) -> Optional[str]:
+        """A save that a window, or an enemy's turn, came before: an autosave comes due again once the map is back."""
         if kind == QUICK:
             return BUSY
-        if not loading:
-            self._region, self._fought = self._before_due
+        self._region, self._fought = self._before_due  # (where a game is loading, _auto_due sees it next)
         return None
 
     def _known_order(self) -> Optional[Order]:
@@ -481,7 +479,8 @@ class QuickSave:
             self._order[self._game_dir] = order
             self._to_note.pop(self._game_dir, None)
         except OSError:
-            self._to_note.setdefault(self._game_dir, []).extend(entry for entry in order if entry[0] == slot or entry not in (noted or ()))
+            self._to_note.setdefault(self._game_dir, []).extend(  # (the others' by a note alone: dates say too little)
+                entry for entry in order if entry[0] == slot or noted is not None and entry not in noted)
 
     def _not_made(self, slot: int) -> None:
         """What SLOT has after a save that failed, or that nobody answered, noted: the save that was there, which the game
@@ -588,7 +587,7 @@ class QuickSave:
             gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
             self.load_up = False
             self._asked = None
-            line = self._not_taken(kind, loading) if request == REQ_SAVE else None
+            line = self._not_taken(kind) if request == REQ_SAVE else None
             return [line] if line else []
         if got == 0:  # (the LOAD window: open, or waiting for the combat log to be off)
             if now - when >= ANSWER_WAIT:

@@ -742,6 +742,29 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(q.next_slot(self.dir, q.QUICK_SLOTS, refused=self.qs._refused.get(self.dir, {})), 1)
         self.assertEqual(self.qs._refused.get(self.dir, {}), {})
 
+    def test_a_note_that_can_be_read_again_only_as_the_save_is_noted(self):
+        """The order in it is no guess by dates written over it."""
+        self.full()
+        self.tick()
+        for _ in q.QUICK_SLOTS:
+            self.f5()
+        for slot in q.QUICK_SLOTS:
+            os.utime(os.path.join(self.dir, q.slot_file(slot)), (9000 - slot,) * 2)
+        os.remove(os.path.join(self.dir, "SAVQ02.SAV"))
+        real, calls = q.read_order, []
+
+        def read(folder):
+            calls.append(folder)
+            if len(calls) < 3:
+                raise OSError(5, "Input/output error")
+            return real(folder)
+        self.qs = q.QuickSave()
+        self.tick()
+        with mock.patch.object(q, "read_order", read):
+            self.assertEqual(self.f5()[0], 2)
+        self.assertEqual([slot for slot, _ in q.read_order(self.dir)], [6, 7, 8, 9, 10, 1, 2, 3, 4, 5])
+        self.assertEqual([self.f5()[0], self.f5()[0]], [1, 3])
+
     def test_the_same_save_made_again_as_the_note_cannot_be_written(self):
         """Its bytes are noted already, further back: it is the newest all the same."""
         self.full()
