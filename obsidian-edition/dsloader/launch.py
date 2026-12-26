@@ -31,7 +31,7 @@ import threading
 import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons,
+from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons, look,
                itemtables, kalzith, messengers, midiout, ownsaves, scenepointer, sfxvolume, tome, worldgear)
 from .files import find_file, temporary_beside
 
@@ -206,7 +206,7 @@ def saves_overlay(settings: Optional[dict] = None) -> bool:
     Recompiled doesn't), whatever the Options tab has chosen for the next start since (#530); else by
     that choice (overlay_mounted)."""
     pid, name = lock_game()
-    if pid and game_alive(pid, name) and name:
+    if pid and name and running_game():
         return "dosbox" in name.lower()
     return overlay_mounted(load_settings() if settings is None else settings)
 
@@ -1280,7 +1280,8 @@ def process_name(pid: int) -> Optional[str]:
         finally:
             k32.CloseHandle(handle)
     try:
-        return os.path.basename(os.readlink(f"/proc/{pid}/exe")).lower() or None
+        name = os.path.basename(os.readlink(f"/proc/{pid}/exe"))
+        return re.sub(r" \(deleted\)$", "", name).lower() or None  # (Linux's word for a program updated while it runs)
     except OSError:
         return None
 
@@ -1302,14 +1303,20 @@ def process_began(pid: int) -> str:
         k32.CloseHandle(handle)
 
 
-def game_alive(pid: int, name: str) -> bool:
+def game_alive(pid: int, name: str, began: str = "") -> bool:
     """Whether the game a Loader started (GAME_LOCK's game line: its PID and program's NAME) still
-    runs: the pid alive, and running that program where the system says which (a pid reused by
-    another program since is not the game)."""
+    runs: the pid alive, and the process that BEGAN then. Without that (an older Loader's file), running that program where
+    the system says which (a pid reused by another program since is not the game); a program started by a script has
+    another name than the script's."""
+    if began:
+        return folderlock.same_process(pid, began)
     if not pid_alive(pid):
         return False
     now = process_name(pid)
     return now is None or not name or now == name.lower()
+
+
+NO_LOCKS: set = set()  # {the drives, as os.stat numbers them, that can't lock files}
 
 
 def _lock_file(fd: int) -> Optional[bool]:
@@ -1330,8 +1337,23 @@ def _lock_file(fd: int) -> Optional[bool]:
         return None
 
 
+def _locked(fd: int) -> Optional[bool]:
+    """_lock_file, None only for a drive that never locks a file: a failure of a moment's is none (another Loader then took
+    the lock this one went on without)."""
+    drive = os.fstat(fd).st_dev
+    for left in range(0 if drive in NO_LOCKS else LOCK_TRIES, -1, -1):
+        taken = _lock_file(fd)
+        if taken is not None:
+            NO_LOCKS.discard(drive)
+            return taken
+        if left:
+            time.sleep(LOCK_WAIT)
+    NO_LOCKS.add(drive)
+    return None
+
+
 RECORD = 4096  # (bytes a lock file has from the start: its lines change later without needing room on a full disk)
-UNSURE = b"?"  # (its first byte while they change, and from just before the game's program runs until it is named)
+UNSURE = b"?"  # (its first byte from just before the game's program runs until it is named, and while its name changes)
 
 
 def _put(fd: int, at: int, data: bytes) -> None:
@@ -1350,14 +1372,32 @@ def unsure_lock(fd: int) -> None:
     _put(fd, 0, UNSURE)
 
 
-def write_lock(fd: int, text: str) -> None:
-    """TEXT put in the held lock file FD. An OSError on the way leaves it marked UNSURE, never half of each."""
+def write_lock(fd: int, text: str, game: bool = True) -> None:
+    """TEXT put in the held lock file FD. Where a GAME may run, an OSError on the way leaves it marked UNSURE, never half of
+    each; where none does, in one piece with no mark: a Loader stopped there would keep the player out for nothing."""
     data = text.encode("utf-8", "surrogateescape")
     data += b"\n" * (-len(data) % RECORD)
-    unsure_lock(fd)
-    _put(fd, 1, data[1:])
-    os.ftruncate(fd, len(data))
-    _put(fd, 0, data[:1])
+    if game:
+        unsure_lock(fd)
+        _put(fd, 1, data[1:])
+        os.ftruncate(fd, len(data))
+        _put(fd, 0, data[:1])
+    else:
+        _put(fd, 0, data)
+        os.ftruncate(fd, len(data))
+
+
+LOCK_SEEN = 0.5  # (seconds two Loaders on a drive that can't lock files are given to see each other's words)
+
+
+def still_first(fd: int) -> bool:
+    """Whether the lock file FD, just written, still says what this process put there. On a drive that can't lock files
+    another Loader may have found it free in the same moment and written over it: whoever wrote last goes on."""
+    if os.fstat(fd).st_dev not in NO_LOCKS:
+        return True
+    mine = _lock_said(fd)
+    time.sleep(LOCK_SEEN)
+    return _lock_said(fd) == mine
 
 
 def _lock_said(fd: int) -> bytes:
@@ -1383,26 +1423,45 @@ def _open_lock(path: str, flags: int) -> int:
 def still_there(fd: int, path: str) -> bool:
     """Whether PATH leads to the open file FD: not once the file was taken away, or its folder moved and another put
     in its place (a disk, a synced folder)."""
+    now = -1
     try:
         now = _open_lock(path, os.O_RDONLY)
+        return os.path.sameopenfile(now, fd)
     except OSError:
         return False
-    try:
-        return os.path.sameopenfile(now, fd)
     finally:
-        os.close(now)
+        if now >= 0:
+            with contextlib.suppress(OSError):
+                os.close(now)
 
 
-def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[], bool], begins: str) -> Optional[int]:
+def _lock_text_of(said: bytes) -> str:
+    return said.decode("utf-8", "surrogateescape").replace("\r\n", "\n")
+
+
+def lock_text(fd: int, path: str) -> str:
+    """What the held lock file FD says, read through FD: never at its PATH, where one failed read said that no game
+    runs (Codex on #1702). GameBusy where it can't be read, FD let go with nothing in it changed."""
+    try:
+        return _lock_text_of(_lock_said(fd))
+    except OSError:
+        drop_lock(fd, keep=True)
+        raise GameBusy(unreadable_lock_line(path)) from None
+
+
+def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[str, bool], bool],
+              ours: Callable[[str], bool]) -> Optional[int]:
     """The lock file PATH held by this process: its descriptor, or None in a folder where nothing can be changed (no
-    lock to be had, and nothing to guard). Raises BUSY() if another process holds it; where the system can't
-    lock the file, HOLDER_RUNS says whether the one it names still does. A file that is only read-only (another
+    lock to be had, and nothing to guard). Raises BUSY() if another process holds it, or its words name one that still
+    runs, HOLDER_RUNS says: where the system can't lock the file, and (HOLDER_RUNS' LOCKED) where another Loader found
+    that it couldn't. A file that is only read-only (another
     account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said.
     Where the saves can be changed there is a lock or no start: GameBusy too, with what to do, for one that can't be
     opened at all (it may be in use, #1704) or written, a link in its place (never followed) and a folder that takes no
-    new file (#1728). So for one that isn't known for the Loader's own, by its first character (one of BEGINS) or as
-    another name of some other file: it may be a save, and nothing in it is touched (#1756)."""
-    folder, read_only = os.path.dirname(path) or ".", 0
+    new file (#1728). So for one whose words aren't the Loader's own (OURS says; its first character alone let a player's own
+    file be emptied, #1767), or that is another name of some other file: it may be a save, and nothing in it is touched
+    (#1756)."""
+    folder, read_only, parted = os.path.dirname(path) or ".", 0, False
     for left in range(LOCK_TRIES, -1, -1):
         only_read = False
         try:
@@ -1416,52 +1475,62 @@ def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[]
                     return None
                 if not left:  # (Windows: one being deleted as an older Loader ends opens for nobody a moment)
                     raise GameBusy(unreadable_lock_line(path) if there else no_lock_line(path)) from None
-                if there and left == LOCK_TRIES:
-                    with contextlib.suppress(OSError):
-                        if os.lstat(path).st_nlink == 1:
-                            os.chmod(path, 0o644)
                 time.sleep(LOCK_WAIT)
                 continue
         try:
             found = os.fstat(fd)
-            if found.st_nlink > 1 or not stat.S_ISREG(found.st_mode):
+            if not stat.S_ISREG(found.st_mode) or found.st_size > MOST:
                 raise GameBusy(strange_lock_line(path))
-            taken = _lock_file(fd)
-            if taken is False or taken is None and holder_runs():
+            taken = _locked(fd)
+            said = b"" if taken is False else _lock_said(fd)
+            words = _lock_text_of(said)
+            if taken is False:
                 raise busy()
             if not still_there(fd, path):  # (taken from a file another took away and made anew since: try again)
                 os.close(fd)
                 time.sleep(LOCK_WAIT)
                 continue
-            said = _lock_said(fd)
-            if said and chr(said[0]) not in begins:
+            if said and not ours(words):
                 raise GameBusy(strange_lock_line(path))
+            if holder_runs(words, bool(taken)):
+                raise busy()
+            if found.st_nlink > 1 and not parted:  # (a copy of the folder made with hard links: another game's lock too)
+                parted, there, fd = True, fd, -1  # (_new_lock lets it go)
+                if not _new_lock(there, path, said):
+                    raise GameBusy(strange_lock_line(path))
+                continue
             if not only_read:
-                if os.name != "nt" and found.st_mode & 0o444 != 0o444:
+                if os.name != "nt":  # (another account's Loader must see it held, and take it where it may write in the folder)
                     with contextlib.suppress(OSError):
-                        os.fchmod(fd, 0o644)  # (another account's Loader must see it held, whatever this one's umask)
+                        mode = found.st_mode & 0o777 | 0o644 | os.stat(folder).st_mode & 0o022
+                        if mode != found.st_mode & 0o777:
+                            os.fchmod(fd, mode)
                 return fd
             if read_only == 2:  # (it can't be made one that can be written: a game in it would go unrecorded)
                 if _can_change(folder):
                     raise GameBusy(unwritten_lock_line(path))
                 os.close(fd)
                 return None
-        except BaseException:
-            with contextlib.suppress(OSError):
-                os.close(fd)
+        except BaseException as e:
+            if fd >= 0:
+                with contextlib.suppress(OSError):
+                    os.close(fd)
+            if isinstance(e, OSError):  # (it can't be looked into: it may name a game that runs)
+                raise GameBusy(unreadable_lock_line(path)) from None
             raise
         read_only += 1
         _writable_lock(fd, path, said)  # (then as any other: whoever takes it first has it)
     raise GameBusy(unreadable_lock_line(path))
 
 
+MOST = 1 << 16  # (bytes a lock file may have: a longer one is no Loader's)
 LOCK_TRIES = 10
 LOCK_WAIT = 0.05  # (seconds between tries at a lock file that can't be opened)
 
 
 def unreadable_lock_line(path: str) -> str:
     return (f"Another Loader may be running: its lock file, {path}, can't be read. Two at once would write over each "
-            "other's saves. If no other Loader and no game is open, delete that file, then start the game again.")
+            "other's saves. If no other Loader and no game is open, move that file to another place, then start the game again.")
 
 
 def strange_lock_line(path: str) -> str:
@@ -1482,6 +1551,18 @@ def unrecorded_line(path: str) -> str:
     """What the player is told when the game runs and couldn't be written down (its lock file stays UNSURE)."""
     return (f"The game has started, but the Loader couldn't write that down in {path}. Close the game before you close "
             "the Loader. Until then no other Loader starts a game there.")
+
+
+def moved_line(path: str) -> str:
+    """Why nothing starts where a lock's folder was replaced since it was taken (the start can take a minute)."""
+    return (f"{os.path.dirname(path)} was moved or changed while the Loader made the game ready, so the game wasn't "
+            "started. If that folder is on another drive or a network, make sure it is connected. Then start the game again.")
+
+
+def elsewhere_line(path: str) -> str:
+    """What a refusal adds where the game's number is another container's (folderlock.elsewhere)."""
+    return (" It was started from another container (such as Flatpak's), so the Loader can't see whether it has ended. If it "
+            f"has, move {path} to another place.")
 
 
 def no_lock_line(path: str) -> str:
@@ -1513,12 +1594,15 @@ def _can_change(folder: str) -> bool:
             os.remove(name)
         return True
     except OSError as e:
-        if e.errno == errno.ENOENT:
-            return False  # (no such folder)
-        if e.errno not in DENIED:
+        try:
+            if look.found(folder) is None:
+                return False
+        except OSError:
+            return True
+        if e.errno not in DENIED:  # ("not there" too: Windows' guard on folders says that of a file it lets nobody make)
             return True
     try:
-        names = [n for n in os.listdir(folder) if ownsaves.is_save(n) or n.upper() in ravager.SHEET_FILES]
+        names = [n for n in look.names(folder) or () if ownsaves.is_save(n) or n.upper() in ravager.SHEET_FILES]
     except OSError:
         return True
     for name in names:
@@ -1526,7 +1610,7 @@ def _can_change(folder: str) -> bool:
             os.close(os.open(os.path.join(folder, name), os.O_WRONLY | getattr(os, "O_NONBLOCK", 0)))
             return True
         except OSError as e:
-            if e.errno not in DENIED:
+            if e.errno not in DENIED + look.NOWHERE:  # (a link that leads nowhere is no save here)
                 return True
     return False
 
@@ -1543,6 +1627,12 @@ def _writable_lock(fd: int, path: str, said: bytes) -> None:
         return
     except OSError:
         pass
+    _new_lock(fd, path, said)
+
+
+def _new_lock(fd: int, path: str, said: bytes) -> bool:
+    """The held lock file PATH replaced by a new one that says the same, SAID; FD let go. Whoever takes that one first has
+    it (still_there). False if it couldn't be."""
     new = None
     try:
         made, new = temporary_beside(path)
@@ -1553,12 +1643,15 @@ def _writable_lock(fd: int, path: str, said: bytes) -> None:
             os.close(fd)
             fd = -1
         os.replace(new, path)
+        return True
     except OSError:
         if new:
             with contextlib.suppress(OSError):
                 os.remove(new)
-    if fd >= 0:
-        os.close(fd)
+        return False
+    finally:
+        if fd >= 0:
+            close_lock(fd)
 
 
 def drop_lock(fd: int, keep: bool) -> None:
@@ -1567,6 +1660,11 @@ def drop_lock(fd: int, keep: bool) -> None:
     if not keep:
         with contextlib.suppress(OSError):
             os.ftruncate(fd, 0)
+    close_lock(fd)
+
+
+def close_lock(fd: int) -> None:
+    """The lock on FD let go, its words as they are."""
     with contextlib.suppress(OSError):
         if os.name == "nt":
             import msvcrt
@@ -1576,37 +1674,62 @@ def drop_lock(fd: int, keep: bool) -> None:
         os.close(fd)
 
 
-def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
-    """(pid, what) the lock file names (0, "" if none)."""
+def _lock_words(path: Optional[str]) -> str:
+    """What the lock file PATH says, for a message or to find a game by: nothing where it can't be read. Whether a game
+    runs is asked of lock_text."""
     try:
         with open(path or GAME_LOCK, encoding="utf-8", errors="surrogateescape") as f:
-            pid, _, what = f.readline().strip().partition(" ")
-        return int(pid), what
-    except (OSError, ValueError):
-        return 0, ""
+            return f.read()
+    except OSError:
+        return ""
+
+
+def _holder_in(said: str) -> Tuple[int, str]:
+    pid, _, what = said.partition("\n")[0].strip().partition(" ")
+    return (int(pid), what) if pid.isdecimal() else (0, "")
+
+
+def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
+    """(pid, what) the lock file names (0, "" if none)."""
+    return _holder_in(_lock_words(path))
 
 
 GAME_LINE = "game"  # (the lock file's second line: "game PID PROGRAM", the game the holder started)
 MEMORY_LINE = "memory"  # (its next, for a game in DOSBox-X: "memory PATH", that game's memory file)
-FOLDER_LINE = "folder"  # (and its last: "folder PATH", the folder that game was started from)
+FOLDER_LINE = "folder"  # (its next: "folder PATH", the folder that game was started from)
+BEGAN_LINE = "began"  # (its next: "began WHEN", when that game's process did: folderlock.began)
+HOLDER_LINE = "holder"  # (and the last, always there since 2.22.0: "holder WHEN", when the Loader on the first line did)
+WHEN = r"(\d+( pid:\[\d+\])?|\w{3}_\w{3}_\d+_[\d:]+_\d+)"  # (Windows' and Linux's, macOS')
+OLD_HOLDERS = r"the Loader|the Loader's window|the dicelog command|Play .*"  # (who held it, before that line)
 
 
-def _lock_word(wanted: str, path: Optional[str]) -> str:
-    """What follows WANTED in the lock file's lines about its game, or ""."""
-    try:
-        with open(path or GAME_LOCK, encoding="utf-8", errors="surrogateescape") as f:
-            for line in f.read().split("\n")[1:]:  # (the rest whole: a folder's name may end in a space, Codex's #1659)
-                word, _, rest = line.partition(" ")
-                if word == wanted and rest:
-                    return rest
-    except OSError:
-        pass
+def _ours(said: str) -> bool:
+    """Whether SAID is what a Loader, of any version, writes in GAME_LOCK: who holds it, then its game's lines."""
+    game = rf"(\n{GAME_LINE} \d+ [^\n]*(\n{MEMORY_LINE} [^\n]+)?(\n{FOLDER_LINE} [^\n]+)?(\n{BEGAN_LINE} {WHEN})?)?"
+    return bool(re.fullmatch(rf"\d+ ([^\n]+{game}\n{HOLDER_LINE} ({WHEN})?|({OLD_HOLDERS}){game})", said.rstrip("\n"), re.ASCII))
+
+
+def _word_in(said: str, wanted: str) -> str:
+    """What follows WANTED in a lock file's lines about its game, or ""."""
+    for line in said.split("\n")[1:]:  # (the rest whole: a folder's name may end in a space, Codex's #1659)
+        word, _, rest = line.partition(" ")
+        if word == wanted and rest:
+            return rest
     return ""
+
+
+def _game_in(said: str) -> Tuple[int, str]:
+    lines = said.split("\n")
+    if not said[:1].isdigit() or len(lines) < 2:  # (UNSURE: hold_game says so)
+        return 0, ""
+    word, _, rest = lines[1].strip().partition(" ")
+    pid, _, name = rest.partition(" ")
+    return (int(pid), name) if word == GAME_LINE and pid.isdecimal() else (0, "")
 
 
 def lock_memory(path: Optional[str] = None) -> str:
     """The memory file the lock file says its game has (DOSBox-X's: dosboxx.py), or ""."""
-    return _lock_word(MEMORY_LINE, path)
+    return _word_in(_lock_words(path), MEMORY_LINE)
 
 
 def running_dir(sequel: bool, path: Optional[str] = None) -> Optional[str]:
@@ -1616,10 +1739,10 @@ def running_dir(sequel: bool, path: Optional[str] = None) -> Optional[str]:
     from . import ravager
     path = path or GAME_LOCK
     if _HELD.get("path") == path:
-        game, folder = _HELD.get("game", (0, "")), _HELD.get("folder", "")
+        folder = _HELD.get("folder", "")
     else:
-        game, folder = lock_game(path), _lock_word(FOLDER_LINE, path)
-    if not folder or not game[0] or not game_alive(*game) or not find_file(folder, "DSUN.EXE"):
+        folder = _word_in(_lock_words(path), FOLDER_LINE)
+    if not folder or not running_game(path) or not find_file(folder, "DSUN.EXE"):
         return None
     return folder if ravager.is_wotr_dir(folder) == bool(sequel) else None
 
@@ -1650,24 +1773,18 @@ def game_memory_file(pid: int) -> str:
 
 def lock_game(path: Optional[str] = None) -> Tuple[int, str]:
     """(pid, program) of the game the lock file says was started (0, "" if none)."""
-    try:
-        with open(path or GAME_LOCK, encoding="utf-8", errors="surrogateescape") as f:
-            if not f.readline()[:1].isdigit():  # (UNSURE: hold_game says so)
-                return 0, ""
-            word, _, rest = f.readline().strip().partition(" ")
-        if word != GAME_LINE:
-            return 0, ""
-        pid, _, name = rest.partition(" ")
-        return int(pid), name
-    except (OSError, ValueError):
-        return 0, ""
+    return _game_in(_lock_words(path))
 
 
 def running_game(path: Optional[str] = None) -> int:
     """The pid of the game a Loader started from this folder if it still runs (the Loader that
     started it closed since, or this one), else 0."""
-    pid, name = lock_game(path)
-    return pid if pid and game_alive(pid, name) else 0
+    if "fd" in _HELD and _HELD.get("path") == (path or GAME_LOCK):  # (known then: nothing to read that can fail)
+        (pid, name), began = _HELD.get("game", (0, "")), str(_HELD.get("began") or "")
+    else:
+        said = _lock_words(path)
+        (pid, name), began = _game_in(said), _word_in(said, BEGAN_LINE)
+    return pid if pid and game_alive(pid, name, began) else 0
 
 
 def game_running_line(pid: int) -> str:
@@ -1683,44 +1800,85 @@ def busy_line(pid: int, what: str) -> str:
             "start it or follow it at a time: close that one (or the game it started) first.")
 
 
+def _other_holder(said: str, locked: bool) -> bool:
+    """Whether the lock file's words SAID name another Loader that still runs (take_lock's HOLDER_RUNS). LOCKED: only where
+    they say when it began: its number may be another program's since."""
+    pid, began = _holder_in(said)[0], _word_in(said, HOLDER_LINE)
+    if not pid or locked and (not began or folderlock.elsewhere(began)):
+        return False
+    if pid == os.getpid() and not folderlock.elsewhere(began):
+        return False
+    return folderlock.same_process(pid, began) if began else pid_alive(pid)
+
+
 def hold_game(what: str, path: Optional[str] = None) -> None:
     """Take the game's lock for this process (WHAT: who holds it, for another's message); nothing if
     this process holds it already. Raises GameBusy, naming the holder, if another process does, or where the file
-    can't be the lock (take_lock) or be written."""
+    can't be the lock (take_lock) or be written. Where the mod's folder was moved and another is there now, or the file was
+    taken away, the lock held is let go and that one's taken (#1766), with the game of this Loader's that still runs."""
     path = path or GAME_LOCK
-    if _HELD.get("path") == path:
-        return
-
-    def holder_runs() -> bool:
-        pid = lock_holder(path)[0]
-        return bool(pid) and pid != os.getpid() and pid_alive(pid)
-    fd = take_lock(path, lambda: GameBusy(busy_line(*lock_holder(path))), holder_runs, "0123456789")
+    own: Dict[str, object] = {}
+    if "fd" in _HELD and _HELD.get("path") == path:
+        if still_there(_HELD["fd"], path):
+            return
+        if running_game(path):
+            own = {word: _HELD.get(word, "") for word in ("game", "memory", "folder", "began")}
+        _let_go()
+    fd = take_lock(path, lambda: GameBusy(busy_line(*lock_holder(path))), _other_holder, _ours)
     if fd is None:
         return
-    game = lock_game(path)  # (a game a closed Loader started, still running: its line kept)
-    alive = bool(game[0]) and game_alive(*game)
-    memory = lock_memory(path)
+    said = lock_text(fd, path)
+    game, began = _game_in(said), _word_in(said, BEGAN_LINE)  # (a game a closed Loader started, still running: its line kept)
+    alive = bool(game[0]) and game_alive(*game, began)
+    memory = _word_in(said, MEMORY_LINE)
     if memory and not alive:  # (a DOSBox-X game that ended with no Loader watching: its file left behind)
         dosboxx.remove_memory_file(memory)
     _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "",
-                 folder=_lock_word(FOLDER_LINE, path) if alive else "", unsure=False)
+                 folder=_word_in(said, FOLDER_LINE) if alive else "", began=began if alive else "", unsure=False)
+    if own and not alive:
+        _HELD.update(own)
     try:
         _write_lock()
+        first = still_first(fd)
     except OSError as e:
         _let_go()
         raise GameBusy(unwritten_lock_line(path, e)) from None
+    if not first:
+        _HELD.clear()
+        close_lock(fd)
+        raise GameBusy(busy_line(*lock_holder(path)))
 
 
-def _write_lock() -> None:
-    """The held lock file's lines: this process and what it is; the game it (or a Loader before
-    it) started, if any. OSError if they can't be written."""
+KEEP_SECONDS = 2.0  # (between two looks at the held locks while a game runs)
+_kept = 0.0
+
+
+def keep_locks() -> Optional[str]:
+    """Called all the time while a game runs that this Loader started or follows: a lock file that was taken away, or whose
+    folder was replaced, is taken anew, so no other Loader finds none. What to tell the player where another has it by now."""
+    global _kept
+    if not _HELD.get("fd") or time.monotonic() - _kept < KEEP_SECONDS:
+        return None
+    _kept = time.monotonic()
+    try:
+        if look.is_folder(os.path.dirname(str(_HELD["path"]))):
+            hold_game(str(_HELD["what"]), str(_HELD["path"]))
+        folderlock.keep()
+    except (LaunchError, OSError) as e:
+        return str(e)
+    return None
+
+
+def _write_lock(holder: bool = True) -> None:
+    """The held lock file's lines: this process and what it is (HOLDER, else nobody: it lets go); the game it (or a Loader
+    before it) started, if any. OSError if they can't be written."""
     pid, name = _HELD.get("game", (0, ""))
-    text = f"{os.getpid()} {_HELD['what']}\n" + (f"{GAME_LINE} {pid} {name}\n" if pid else "")
-    if pid and _HELD.get("memory"):
-        text += f"{MEMORY_LINE} {_HELD['memory']}\n"
-    if pid and _HELD.get("folder"):
-        text += f"{FOLDER_LINE} {_HELD['folder']}\n"
-    write_lock(_HELD["fd"], text)
+    text = f"{os.getpid() if holder else 0} {_HELD['what']}\n" + (f"{GAME_LINE} {pid} {name}\n" if pid else "")
+    for word, line in (("memory", MEMORY_LINE), ("folder", FOLDER_LINE), ("began", BEGAN_LINE)):
+        said = str(_HELD.get(word) or "")
+        if pid and said and "\n" not in said:  # (a folder's name may hold one on Linux: not known then)
+            text += f"{line} {said}\n"
+    write_lock(_HELD["fd"], text + f"{HOLDER_LINE} {folderlock.began(os.getpid()) if holder else ''}\n", bool(pid))
 
 
 def record(path: str, write: Callable[[], None]) -> None:
@@ -1739,9 +1897,11 @@ def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> Non
     """The game this process started (its pid and program; MEMORY its memory file, for one in
     DOSBox-X; FOLDER the one it was started from: running_dir) written in the held lock file: while it runs, no Loader starts the game again from
     this folder (running_game), even once this one has let the lock go (the window closed with the
-    game still running), and a Loader opened later finds its memory (memory_game)."""
+    game still running), and a Loader opened later finds its memory (memory_game). _may_run marks the file before the
+    program runs: without that mark, a disk that takes nothing more leaves the game unrecorded."""
     if "fd" in _HELD:
         _HELD["game"] = (pid, os.path.basename(os.path.realpath(program)).lower() if program else "")
+        _HELD["began"] = folderlock.began(pid)
         _HELD["memory"] = memory
         _HELD["folder"] = os.path.abspath(folder) if folder else ""
         _HELD["unsure"] = False  # (this Loader knows the game now, whatever its file says)
@@ -1755,19 +1915,20 @@ def release_game() -> None:
 
 
 def _let_go() -> None:
-    """The game's lock alone let go."""
-    fd, unsure = _HELD.pop("fd", None), _HELD.pop("unsure", False)
-    _HELD.pop("path", None)
-    _HELD.pop("what", None)
-    game = _HELD.pop("game", (0, ""))
-    memory = _HELD.pop("memory", "")
-    _HELD.pop("folder", None)
-    if fd is None:
+    """The game's lock alone let go. Its words stay while the game runs, or may; they name no holder then (and the game,
+    where it couldn't be written down before: the disk may have room now)."""
+    if "fd" not in _HELD:
+        _HELD.clear()
         return
-    keep = bool(game[0]) and game_alive(*game)  # (the game still runs: its line stays for the next Loader)
-    if memory and not keep:  # (the game in DOSBox-X has ended: its memory file goes)
-        dosboxx.remove_memory_file(str(memory))
-    drop_lock(fd, keep or bool(unsure))
+    runs = bool(running_game(str(_HELD["path"])))
+    if runs:
+        with contextlib.suppress(OSError):
+            _write_lock(holder=False)
+    held = dict(_HELD)
+    _HELD.clear()
+    if held.get("memory") and not runs:  # (the game in DOSBox-X has ended: its memory file goes)
+        dosboxx.remove_memory_file(str(held["memory"]))
+    drop_lock(held["fd"], runs or bool(held.get("unsure")))
 
 
 def holds_game() -> bool:
@@ -2139,43 +2300,64 @@ _go_on: Callable[[], bool] = lambda: True  # (the last launch's GO_ON)
 _starting = ""  # (... and its game's folder)
 
 
-def _run(command: List[str], **how) -> subprocess.Popen:
+def _run(command: List[str], recompiled: bool = False, **how) -> subprocess.Popen:
     """The game's program run, either game, every engine: the only place that does. Cancelled if the start isn't wanted
     any more, asked last of all, with the files, the configuration and COMMAND made: each step before it can take
-    seconds (a slow disk, an antivirus), and a window closed in one of them got its game all the same (#1737)."""
+    seconds (a slow disk, an antivirus), and a window closed in one of them got its game all the same (#1737).
+    RECOMPILED: Dark Sun Recompiled, which plays from the folder of the saves' own if there is one."""
     if not _go_on():
         raise Cancelled()
-    _may_run()
+    _may_run(not recompiled)
+    kind = subprocess.Popen
+    proc = kind.__new__(kind) if isinstance(kind, type) else None
     try:
-        proc = subprocess.Popen(command, **how)
-    except (OSError, ValueError):
-        _not_run()
+        if proc is None:
+            proc = kind(command, **how)
+        else:
+            proc.__init__(command, **how)
+    except BaseException:
+        pid = getattr(proc, "pid", None)
+        if pid and proc.returncode is None:  # (begun all the same: the fault was in this process)
+            _noted(pid, command[0])
+        else:
+            _not_run()
         raise
-    # (at once, before anything else can fail; launch() adds what is known later)
-    note_game(proc.pid, command[0], folder=_starting)
-    folderlock.note(proc.pid, command[0])
+    _noted(proc.pid, command[0])  # (at once, before anything else can fail; launch() adds what is known later)
     return proc
 
 
-def _may_run() -> None:
-    """The held locks' files marked just before the game's program runs (unsure_lock): from here until they name it, this
-    Loader may be killed or its disk fill up, and they still keep others out. LaunchError where one can't be."""
+def _noted(pid: int, program: str) -> None:
+    note_game(pid, program, folder=_starting)
+    folderlock.note(pid, program)
+
+
+def _may_run(game_folder_too: bool) -> None:
+    """Every lock this start needs looked at once more (folderlock.ready), then the held ones' files marked just before the
+    game's program runs (unsure_lock): from here until they name it, this Loader may be killed or its disk fill up, and
+    they still keep others out. LaunchError where one is missing, no longer the folder's (still_there) or can't be marked."""
     try:
+        if _starting:
+            folderlock.ready(_starting, game_folder_too)
+            if "fd" not in _HELD and _can_change(os.path.dirname(GAME_LOCK)):
+                raise LaunchError(moved_line(GAME_LOCK))
         if "fd" in _HELD:
+            if not still_there(_HELD["fd"], str(_HELD["path"])):
+                raise LaunchError(moved_line(str(_HELD["path"])))
             _HELD["unsure"] = True
             try:
                 unsure_lock(_HELD["fd"])
             except OSError as e:
                 raise LaunchError(unwritten_lock_line(str(_HELD["path"]), e)) from None
         folderlock.may_run()
-    except LaunchError:
+    except BaseException:
         _not_run()
         raise
 
 
 def _not_run() -> None:
     """_may_run's mark taken off again: nothing was started."""
-    if _HELD.pop("unsure", False):
+    if _HELD.get("unsure"):
+        _HELD["unsure"] = False
         with contextlib.suppress(OSError):  # (left marked: let go, it is emptied)
             _write_lock()
     folderlock.not_run()
@@ -2189,6 +2371,13 @@ def _clear_end_files() -> None:
             os.remove(old)
         except OSError:
             pass
+
+
+def _starts_recompiled(game_dir: str, settings: dict) -> bool:
+    """Whether this start is Dark Sun Recompiled's: not the sequel's where the program there is has none (_launch_wotr)."""
+    from . import ravager
+    program = recompiled_now(settings)
+    return program is not None and (not ravager.is_wotr_dir(game_dir) or recompiled_has_sequel(program))
 
 
 def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
@@ -2214,9 +2403,10 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
     try:
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
-            raise GameBusy(game_running_line(running))
+            raise GameBusy(game_running_line(running) + (
+                elsewhere_line(GAME_LOCK) if folderlock.elsewhere(str(_HELD.get("began") or "")) else ""))
         # (DOSBox plays from the game's folder even where the saves have one of their own)
-        folderlock.hold(game_dir, what, recompiled_now(settings) is None)
+        folderlock.hold(game_dir, what, not _starts_recompiled(game_dir, settings))
         from . import areatest
         RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
         if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
@@ -2226,10 +2416,12 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
             raise LaunchError(" ".join(RECOVERED))
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
-        folderlock.release()
+        folderlock.release(idle=True)  # (nothing started; a game this Loader started before keeps its own)
         if not held:
-            release_game()  # (nothing started: nothing held)
+            release_game()
         raise
+    finally:
+        _starting = ""
     args = proc.args if isinstance(proc.args, (list, tuple)) else [proc.args]
     note_game(proc.pid, str(args[0]) if args else "", MEMORY_FILE or "", game_dir)
     folderlock.note(proc.pid, str(args[0]) if args else "")
@@ -2334,7 +2526,7 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     from . import bothgames, pagescreen
     env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
     env.update(bothgames.environment(game_dir))
-    proc = _run(recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
+    proc = _run(recompiled_command(program, game_dir, build_only), recompiled=True, cwd=os.path.dirname(os.path.abspath(program)),
                 env=pagescreen.environment(widesheet.environment(env)))
     pagescreen.started(proc.pid)
     widesheet.started(proc.pid)

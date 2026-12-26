@@ -72,8 +72,15 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
-  most likely as a save loaded: the picture came without its end (`gff.CopyIndex.write` gives the longer length first).
-- **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
+  most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
+  names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
+- **Fixed: Wake of the Ravager** (every program): the Beasthead Giants and Ptar's Friend who share picture 1412 were not there to see: Wake
+  draws no picture over 37,600 bytes, and theirs, redrawn, had 42,154. The frames nobody ever sees are left out of such a picture now
+  (`picturelimit.py`), and nothing the Loader writes is over either game's limit (Shattered Lands': 60,000).
+- **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
+  eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
+  begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
@@ -81,6 +88,7 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
 
 - After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
   ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+
 **Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
 
 - **New**: where a person's breath doesn't suit the body, a creature has a movement of its own while it stands: the screamer beetle's jaws
@@ -210,12 +218,25 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   save, or that leads to a drive that is away.
 - **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
   are never given anew when their file can't be read: the start says so.
+- **Fixed**: quick saves dated ahead of now (made while the clock was wrong, or on another system) no longer make each new
+  one go over the last. F9 opens the one made last.
+- **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
+  them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
+  gone, the next transfer says whose they were and asks first.
 - **Fixed**: an area test's saves don't replace the player's named copies. Putting a save in a slot, or a party in the
   roster, waits for the lock too.
 - **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
   a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
   save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
   (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
+- **Fixed**: a lock file that can't be read for a moment is no longer taken for one with no game (#1764); a save that is one
+  file with another game's or a kept copy (a hard link) gets a file of its own before the game runs (#1765); the lock is
+  taken anew where the mod's folder was replaced (#1766); a file of the player's under the lock's name is never emptied
+  (#1767).
+- **Fixed**: which folders need a lock is asked again just before the game runs; a game started through a script, such as
+  Flatpak's DOSBox-X, counts as running after its Loader closed; one failed lock is no longer taken for a drive without locks;
+  a lock file deleted while the game runs is made anew; a stopped start, or a game folder copied with hard links, no
+  longer locks the player out.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.

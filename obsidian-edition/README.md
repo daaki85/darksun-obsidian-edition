@@ -382,7 +382,9 @@ What the mod writes, and where (in the games' own folders only the two last rows
 Page 1's saves (`SAVE*`) and `CHARSAVE.GFF` of Shattered Lands load in the original game as long as they
 hold none of the new items ([back up your saves](#one-time-setup)); the extra pages (`SAVB*`, `SAVC*`,
 `SAVD*`, `SAVQ*`) are read only by the mod's patched game. Wake of the Ravager's converted files load
-only from the Loader ([where your saves are](#where-your-saves-are)).
+only from the Loader ([where your saves are](#where-your-saves-are)). In a save made on Dark Sun Recompiled,
+where [people breathe as they stand](RECOMPILED.md#figures-that-move-while-they-stand), the original Shattered Lands may
+leave somebody out of sight until they first move; the mod shows everyone, on any program.
 
 ## Updating
 
@@ -401,7 +403,8 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
    - **Journal** keeps your journal history and the last quest reading. Each game save
      contains a reference to its journal history here.
    - `dos/RAVITEMS.GFF`, **if you have taken a party to Wake of the Ravager**, keeps the items the
-     Loader made for it: without it the party loses them. Copy this one file into the new `dos` folder;
+     Loader made for it: without it the party loses them. (From 2.22.0 on the Loader keeps a copy beside the sequel's
+     saves too, and finds it there by itself.) Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.
    - `area-test-saves`, if it is still there, keeps your saves from before a map's test that was cut short and what was
      saved during your tests: the only copies of them.

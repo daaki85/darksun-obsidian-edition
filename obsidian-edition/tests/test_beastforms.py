@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, beastforms, gff, icons, ravager, ravdress, ravfigures, ravitems, shapeanim
+from dsloader import art, beastforms, gff, icons, idle, ravager, ravdress, ravfigures, ravitems, shapeanim
 from dsloader.files import find_file
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -108,15 +108,16 @@ class Games(unittest.TestCase):
         self.assertTrue(all((kind, number) in self.resources for kind in ("BMP ", "CBMP", "SCMD")))
 
     def test_the_copies_have_every_form(self):
+        """As the games have them stand. (Where the figures move at rest: test_idle.py.)"""
         with tempfile.TemporaryDirectory() as folder:
-            done = ravager.write_objects(WOTR, os.path.join(folder, "OBJEX2.GFF"), sl_dir=SL)
+            done = ravager.write_objects(WOTR, os.path.join(folder, "OBJEX2.GFF"), frozenset({idle.SKIP}), SL)
             self.assertIn(beastforms.SKIP, done)
             copy = gff.read_gff(Path(folder, "OBJEX2.GFF").read_bytes())
             self.assertEqual(beastforms.forms(copy, True), beastforms.WAKE_FORMS)
             drake = ravfigures.resource_chunks(self.resources)
             for name, form in beastforms.WAKE_FORMS.items():
                 self.stood(drake if name == "fire drake" else copy, form, True)
-            icons.write_objects(find_file(SL, icons.OBJECTS_FILE), os.path.join(folder, "OBJECTS.GFF"))
+            icons.write_objects(find_file(SL, icons.OBJECTS_FILE), os.path.join(folder, "OBJECTS.GFF"), {idle.SKIP: False})
             copy = gff.read_gff(Path(folder, "OBJECTS.GFF").read_bytes())
             self.assertEqual(beastforms.forms(copy, False), beastforms.SL_FORMS)
             for form in beastforms.SL_FORMS.values():

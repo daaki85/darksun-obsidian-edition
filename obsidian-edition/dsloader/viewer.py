@@ -1902,6 +1902,9 @@ class Viewer:
     def _dice_tick(self) -> None:
         try:
             self._dosbox_closed()
+            lost = launch.keep_locks()
+            if lost:
+                self._append_dice([lost])
             self._watch_freeze()
             try:
                 self._dice_step()
@@ -3017,9 +3020,17 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         return None
     try:
         same = ravtransfer.same_named_in(save, wotr_dir)
+        lost = ravtransfer.without_items(wotr_dir, sl_dir, launch.DOS_DIR)
     except (OSError, ravtransfer.GffError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
+        return None
+    if lost and not messagebox.askyesno(title, f"Items from an earlier party transfer are missing their file, "
+                                        f"{ravtransfer.ravitems_file(launch.DOS_DIR)}. These have such items: {', '.join(lost)}.\n\n"
+                                        "Is there an older Loader folder? Then choose No, copy the file from its dos "
+                                        "folder to this one's, and try again.\n\nTake the party across without it? The new "
+                                        "party has all its items, but those earlier ones stay money bags.",
+                                        default="no", icon="warning", parent=parent):
         return None
     ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({ownsaves.folder(wotr_dir) or wotr_dir})? The save "
            "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (then .BAK-2 and on). It can take half a minute.")
@@ -3036,7 +3047,8 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
     elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=parent):
         return None
     try:
-        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same)
+        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same,
+                                    without=bool(lost))
     except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)

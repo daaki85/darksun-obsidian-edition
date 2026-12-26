@@ -1,5 +1,5 @@
 """The class outfits on the sequel's party (ravdress): Shattered Lands' scripts in the sequel's form, the
-colours mapped, the party's pictures found, and the running game's copy rewritten in place with the
+colours mapped, the party's pictures found, and the running game's copy given new ones with the
 pictures taken out of the cache and the party's map things given no slot; with DSUN_SL and DSUN_WOTR the
 copy's party pictures made from Shattered Lands' objects."""
 

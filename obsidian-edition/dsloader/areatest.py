@@ -24,7 +24,7 @@ import time
 from contextlib import nullcontext
 from pathlib import Path
 
-from . import areas, areaset, areastory, game, gff, gpl, kalzith, ownsaves, ravager
+from . import areas, areaset, areastory, game, gff, gpl, kalzith, look, ownsaves, ravager
 from .files import find_file
 
 PLAN = "test.json"
@@ -158,7 +158,7 @@ class Test:
         # left alone, for another Loader may be playing from them meanwhile)
         folders = {}
         for name in folderlock.PLAYED.get(folder) or ownsaves.played(folder, True):
-            folders.setdefault(os.path.realpath(name), Path(name))
+            folders.setdefault(look.real(name), Path(name))
         _keep(list(folders.values()), self.game)
         self.kept = True
         return True
@@ -258,21 +258,19 @@ def _is_save(path):
 
 
 def _saves(folders):
-    return sorted(path for folder in folders for path in folder.iterdir() if _is_save(path) and _is(stat.S_ISREG, path))
+    return sorted(path for folder in folders for path in folder.iterdir() if _is_save(path) and _is_file(path))
 
 
-def _is(kind, path, look=os.stat):
-    """Whether PATH is there and KIND (stat.S_ISREG...). OSError where that can't be told: pathlib's is_file and the
-    like say no then, and a save would count as none."""
-    try:
-        return kind(look(path).st_mode)
-    except (FileNotFoundError, NotADirectoryError):
-        return False
+def _is_file(path):
+    """Whether PATH is there and a file. OSError where that can't be told: pathlib's is_file says no then, and a save
+    would count as none."""
+    there = look.found(str(path))
+    return there is not None and stat.S_ISREG(there.st_mode)
 
 
 def _leads(path):
     """The file a linked slot really is, or None for a file of its own."""
-    return Path(os.path.realpath(path)) if _is(stat.S_ISLNK, path, os.lstat) else None
+    return Path(look.real(str(path))) if look.is_link(str(path)) else None
 
 
 def _testable(folders):
@@ -283,9 +281,9 @@ def _testable(folders):
         real = _leads(path)
         if real and not _is_save(real):
             raise ValueError(f"{path} leads to {real}, which is no save")
-        if real and not _is(stat.S_ISREG, real):
+        if real and not _is_file(real):
             raise ValueError(f"{path} leads to {real}, which isn't there")
-        if _is(stat.S_ISREG, path) and os.stat(path).st_nlink > 1:
+        if _is_file(path) and os.stat(path).st_nlink > 1:
             raise ValueError(f"{path} is one file with a save somewhere else on the disk, which the test would change too")
 
 
@@ -377,10 +375,11 @@ def pending():
     """Whether KEPT holds the saves of a test that aren't back yet: in either game, there is one copy."""
     try:
         listed = (KEPT / LIST).read_bytes()
-    except (FileNotFoundError, NotADirectoryError):
-        return False
     except OSError:
-        return True
+        try:
+            return look.itself(str(KEPT / LIST)) is not None
+        except OSError:
+            return True
     return _bytes(KEPT / BACK) != hashlib.sha256(listed).hexdigest().encode()
 
 
@@ -560,10 +559,12 @@ class Kept:
         marks stay, and the next start goes on from there."""
         folders = {*self.found.values(), *places.values()}
         for folder in folders:  # (one that isn't there any more is an error too: its drive went with what was written)
+            if not look.is_folder(str(folder)):
+                raise OSError(f"{folder} isn't there any more")
             gff.flush_folder(str(folder))
         others = {*self.folders, *(real.parent for _, _, real in self.saves.values() if real)} - folders
         for folder in others:
-            if _is(stat.S_ISDIR, folder):
+            if look.is_folder(str(folder)):
                 gff.flush_folder(str(folder))
         folders |= others
         try:
@@ -626,7 +627,7 @@ def _set_aside(path, data):
 
 def _holds_saves(folder):
     """Whether FOLDER is one the Loader keeps a game's saves in."""
-    if not _is(stat.S_ISDIR, folder):
+    if not look.is_folder(str(folder)):
         return False
     game_folder = folder.parent if folder.name.lower() == ownsaves.CLOUD_SAVES else folder
     return folder.name in ownsaves.NAMES or find_file(str(game_folder), "DSUN.EXE", sure=True) is not None
