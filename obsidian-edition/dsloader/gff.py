@@ -243,6 +243,9 @@ def rooms(data: bytes, ctype: str) -> Dict[int, int]:
     return out
 
 
+SETTLE = 0.1  # (seconds: longer than the game takes from a chunk's length to the chunk)
+
+
 class CopyIndex:
     """A copy of a game file the Loader writes chunks into in place while the game runs (the class outfits'
     pictures: sprites.Dresser in SEGOBJEX's copy, ravdress.RavDresser in OBJEX2.GFF): for each chunk of KINDS,
@@ -292,7 +295,11 @@ class CopyIndex:
         (nothing written) if one has no place, or no room there (ROOMS: the room the copy itself has, whatever
         the caller reckons). The file opened must be the one the places were read from: another copy made
         since (the Loader preparing one while an outfit is updated, #1011) has its chunks elsewhere, and a write
-        at the old places would land in other pictures; then nothing is written and the next refresh reads it."""
+        at the old places would land in other pictures; then nothing is written and the next refresh reads it.
+
+        A longer chunk's length goes in first, and the chunk SETTLE later: the game reads the length, makes room and
+        then reads the chunk, and with the old length and the new chunk it had a picture without its end, and drew on
+        for ever in what the memory held before."""
         if any(key not in self.places or len(chunk) > self.rooms.get(key, 0) for key, chunk in chunks.items()):
             return False
         try:
@@ -300,6 +307,13 @@ class CopyIndex:
                 if self._stamp is None or self._stamp_of(os.fstat(f.fileno())) != self._stamp:
                     self.forget()
                     return False
+                longer = [key for key, chunk in chunks.items() if len(chunk) > self.places[key][2]]
+                for key in longer:
+                    f.seek(self.places[key][0] + 4)
+                    f.write(struct.pack("<I", len(chunks[key])))
+                if longer:
+                    f.flush()
+                    time.sleep(SETTLE)
                 for key, chunk in chunks.items():
                     entry, offset, _ = self.places[key]
                     f.seek(offset)

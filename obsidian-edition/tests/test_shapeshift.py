@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from dsloader import beastforms, druidicons, game, kits, ravager, ravlog, shapeshift as sh  # noqa: E402
+from dsloader import beastforms, druidicons, game, idle, kits, ravager, ravlog, shapeshift as sh  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -22,6 +22,11 @@ DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 HDR, DS, LOAD, TAIL, ROWS = 0x90000, 0x4000, 0x1000, 0x9800, 0x40
 CREATURES, SHEETS, LONGS = 0x70000, 0x60000, 0x5F000
 DRUID, TIME = 2, 24 * 3600
+
+
+def every(wake):
+    """Each form there is, as the game's own files draw it (beastforms.shown)."""
+    return dict(beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS)
 
 
 class Guest:
@@ -115,7 +120,7 @@ class ShapeshiftTests(unittest.TestCase):
         level = mock.patch.object(sh.shapekits, "druid_level", lambda sheet: self.gd.level)
         level.start()
         self.addCleanup(level.stop)
-        shown = mock.patch.object(sh.beastforms, "shown", lambda folder, wake: sh.shapekits.EVERY_FORM)
+        shown = mock.patch.object(sh.beastforms, "shown", lambda folder, wake: every(wake))
         shown.start()
         self.addCleanup(shown.stop)
 
@@ -166,6 +171,27 @@ class ShapeshiftTests(unittest.TestCase):
                     self.assertEqual(tuple(map(bytes, after)), before)
                     self.assertEqual((gd.live(), struct.unpack_from("<h", mem, gd.at)[0]), (0, 40))
                     self.assertEqual(shape.update(gd, HDR), [])
+
+    def test_a_beast_that_moves_faces_as_the_druid_did(self):
+        """Where figures move while they stand, the druid rests on a step of one of its script's four loops, and the beast
+        has the script and the steps the copy gives it."""
+        def step(frame, flags):
+            return bytes((frame, 0, flags, 0, 0, 0, 0, 0))
+        end, loops = idle.END | idle.IDLE, [step(0, idle.END)]
+        for facing in range(4):
+            loops += [step(facing, end), step(facing + 4, end), step(1 + 3 * facing, idle.JUMP)]
+        loops += [step(2, end), step(7, idle.JUMP)]  # (a walk's end: a moment on it, then toward us)
+        for wake in (False, True):
+            for at, facing in ((1, 0), (5, 1), (7, 2), (13, 2), (10, 3)):
+                with self.subTest(wake=wake, at=at):
+                    gd, shape = self.start(wake)
+                    lay, mem = gd.lay, gd.guest.mem
+                    shape.shown = {"wyvern": beastforms.Form(1204, 8620, (70, 75, 80, 85))}
+                    struct.pack_into("<HHH", mem, gd.users + 9 * 9 + 3, 0, 0x8800, len(loops))
+                    mem[0x88000:0x88000 + 8 * len(loops)] = b"".join(loops)
+                    mem[gd.thing + lay.script + 2] = at
+                    shape._change(gd, HDR, shape.rows(gd, HDR), DRUID, "wyvern")
+                    self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-8620, 70 + 5 * facing))
 
     def test_refusals(self):
         for wake in (False, True):
@@ -403,7 +429,7 @@ class HelperTests(unittest.TestCase):
         with mock.patch.dict(globals(), ROWS=sym["shape_rows"] - tail):
             gd = Game(wake)
             shape = sh.Shape(wake, roll=lambda low, high: 1)
-            shape.shown = sh.shapekits.EVERY_FORM
+            shape.shown = every(wake)
             gd.guest.mem[gd.at + gd.lay.creature_scores] = 17 + 3
             before = gd.records()
             shape._change(gd, HDR, shape.rows(gd, HDR), DRUID, "wyvern")
