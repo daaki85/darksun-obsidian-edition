@@ -127,3 +127,14 @@ Wake of the Ravager draws no picture over 37,600 bytes ("Smooth the wyvern's and
 
 - Object 3330 (picture 3154, 64,828 bytes as the game ships it) isn't drawn either: the limit holds for the game's own.
 - `python3 startat.py --rav 50 107 84 --run HEX`, with script commands 22h (18, the creature, 7, 0), 08h and 35h, starts a fight with who is there.
+
+## Fifth round: the smoother movements with the varied ones, on Recompiled at 1920x1080
+
+Mod 231c1f664 and Recompiled b11db6a (each step of a standing figure slides into the next: `runtime/wide_ease.h`).
+
+- **Shattered Lands**, `pens-after-arena`, area 7 at (42, 52), a wyvern, a guard, a jaguar and a Braxat put beside the party: each looks about, shifts and
+  breathes in its own time, every change slides, and a wanderer who walked in stayed crisp.
+- **Wake of the Ravager**, a test map (Beasthead Giant, Gilad, jaguars, three men with gythkas): all drawn, all moving.
+- **A fight in Wake** (area 32h, two Beasthead Giants, 451 and 198): walks, seven blows, damage numbers, a web, a falling half-giant and the scrolling map
+  had no ghost and no blur. No "no function" line in either log.
+- The fight started by `--run` began only when the party took its first step: click a square after it.

@@ -26,6 +26,7 @@ reports/wake-of-the-ravager-port-plan.md in the repository). This module holds w
 The data files' copies are read in place of the game's through the helper's file redirection (its
 COPIES table), so the game folder is never written to."""
 
+import itertools
 import os
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
@@ -3248,6 +3249,9 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     return done
 
 
+DAMAGED = "damaged-"  # (RAVITEMS.GFF.damaged-1: one that couldn't be read, its other copy put in its place)
+
+
 def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
     """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if there is no such
     file. One that can't be read or isn't whole is {} too for a reader, but STRICT (a transfer, which writes the file
@@ -3285,29 +3289,54 @@ def _added_unread(path: str, e: Exception) -> gff.GffError:
 def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
     """The party transfer's objects (read_added's file) kept beside the sequel's saves too, whose items need them: a new
     version of the Loader is a new folder, and has none. DOS_DIR's comes from there when it has none, and goes there
-    when it has all that is there, and more. (Of two mod folders with other transfers each keeps its own.) With the
-    saves' lock held. GffError for one that can't be read. Where the copy can't be written, no error unless MUST."""
+    when it has all that is there, and more. (Of two mod folders with other transfers each keeps its own.) Where one
+    of the two is damaged the other takes its place, and the damaged one stays beside it (DAMAGED). With the saves' lock
+    held. GffError where neither will do. Where the copy can't be written, no error unless MUST."""
     from . import ownsaves, ravitems
     here = os.path.join(dos_dir, ravitems.ADDED_FILE)
     there = os.path.join(ownsaves.folder(game_dir, sure=True) or game_dir, ravitems.ADDED_FILE)
 
     def read(path):
+        """(its bytes, its objects, what is wrong with it)"""
+        data = None
         try:
             data = added_bytes(path)
-            return data, {} if data is None else gff.read_gff(data)
+            return data, {} if data is None else gff.read_gff(data), None
         except (OSError, gff.GffError, struct.error) as e:
-            raise _added_unread(path, e) from e
-    (mine, my_objects), (kept, kept_objects) = read(here), read(there)
-    if mine == kept:
+            return data, None, e
+    (mine, my_objects, wrong), (kept, kept_objects, kept_wrong) = read(here), read(there)
+    if wrong and (mine is None or not kept_objects):
+        raise _added_unread(here, wrong) from wrong
+    if kept_wrong and (mine is None or must):
+        raise _added_unread(there, kept_wrong) from kept_wrong
+    if wrong:
+        _set_damaged_aside(here, mine)
+        gff.write_save(here, kept, mine)
+    elif mine == kept:
         return
-    if mine is None:
+    elif mine is None:
         gff.write_new(here, kept)
-    elif set(kept_objects) <= set(my_objects):
+    elif kept_wrong and kept is None:
+        return  # (held open, perhaps: a later start's)
+    elif kept_wrong or set(kept_objects) <= set(my_objects):
         try:
+            if kept_wrong:
+                _set_damaged_aside(there, kept)
             gff.write_save(there, mine, kept)
         except OSError:
             if must:
                 raise
+
+
+def _set_damaged_aside(path: str, data: bytes) -> None:
+    """DATA, the damaged file PATH's, kept beside it under a name of its own."""
+    for n in itertools.count(1):
+        try:
+            gff.write_new(f"{path}.{DAMAGED}{n}", data)
+            return
+        except FileExistsError:
+            if added_bytes(f"{path}.{DAMAGED}{n}") == data:
+                return
 
 
 def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[str] = None) -> List[str]:

@@ -56,8 +56,6 @@ class Game:
         struct.pack_into("<H", self.guest.m, HDR + LAY.save_off, SAVE_OFF)
         struct.pack_into("<HH", self.guest.m, HDR + LAY.keys, 0xFFFF, 0xFFFF)
         struct.pack_into("<H", self.guest.m, DS * 16 + LAY.screen_is, q.ON_MAP)
-        self.guest.write(DS * 16 + LAY.name_find, b"E")
-        self.guest.write(DS * 16 + LAY.name_save, b"E")
 
     def creature(self, n):
         return bytes((4,)) * 0x31  # (SL's camp byte would read 4 here: the sequel has none)
@@ -102,8 +100,7 @@ class LoaderTests(unittest.TestCase):
         """DSCLOG2's fields past DSCLOG's (whose +1878 to +1889 are other fields in DSCLOG2), MAIN_TICKS at
         DSCLOG's +260; the game's addresses the sequel's."""
         self.assertEqual((LAY.keys, LAY.seq, LAY.req, LAY.save_off, LAY.greq, LAY.main_ticks), (1904, 1908, 1912, 1914, 1916, 260))
-        self.assertEqual((LAY.screen_is, LAY.save_path, LAY.name_find, LAY.name_save), (0x0DAB, 0x44F2, 0x2088, 0x20B9))
-        self.assertEqual((ravager.DGROUP - LAY.window_from_ds, LAY.chosen, LAY.camp, LAY.kept_pages), (0x3C4C, 0, None, (b"E",)))
+        self.assertEqual((LAY.screen_is, LAY.save_path, LAY.camp), (0x0DAB, 0x44F2, None))
 
     def test_quick_save_with_its_greq(self):
         self.tick()
@@ -117,20 +114,14 @@ class LoaderTests(unittest.TestCase):
         self.gd.hdr(LAY.req, q.DONE)
         self.assertEqual(self.tick(), ['Quick save: "Quick - 15 Octavus, 09:05" (the QUICK page, slot 1)'])
 
-    def test_quick_load_and_the_page_back(self):
+    def test_quick_load(self):
         with open(os.path.join(self.tmp.name, "SAVQ07.SAV"), "wb") as f:
             f.write(b"x")
         self.tick()
         self.gd.hdr(LAY.seq + 2, 1)
         self.tick()
         self.assertEqual(self.gd.hdr(LAY.req), q.REQ_LOAD)
-        self.assertEqual(self.gd.guest.read(DS * 16 + LAY.name_find, 1) + self.gd.guest.read(DS * 16 + LAY.name_save, 1), b"QQ")
-        self.assertEqual(struct.unpack_from("<H", self.gd.guest.m, 0x3C4C * 16 - (ravager.DGROUP - DS) * 16)[0], 6)
-        for _ in range(int(q.ANSWER_WAIT) + 3):  # (F9's window open, the main loop running in it: SAVE_REQ 0)
-            self.gd.hdr(LAY.req, 0)
-            self.tick()
-        self.assertEqual(self.gd.guest.read(DS * 16 + LAY.name_find, 1), b"Q")  # (left: DSCLOG2's PAGE_BACK)
-        self.assertFalse(LAY.page_back)
+        self.assertEqual(struct.unpack("<H", self.gd.guest.read(TAIL_SEG * 16 + SAVE_OFF, 2))[0], 6)  # (its row)
 
     def test_autosave_named_by_the_sequels_areas(self):
         self.tick()
@@ -288,9 +279,9 @@ class HelperRig(unittest.TestCase):
         mu.emu_start(self.TSR * 16 + self.sym[routine], self.TSR * 16 + 0xFFF0, count=200000)
         self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_DS)), (0x7F2, regs["ds"]))
 
-    def ask(self, request, greq=0):
+    def ask(self, request, greq=0, text=b"SAVQ03.SAV"):
         off = self.sym["save_text"]
-        self.mu.mem_write(self.TSR * 16 + off, b"SAVQ03.SAV".ljust(64, b"\0") + b"Quick - Day 1".ljust(48, b"\0"))
+        self.mu.mem_write(self.TSR * 16 + off, text.ljust(64, b"\0") + b"Quick - Day 1".ljust(48, b"\0"))
         self.word("save_greq", greq)
         self.word("save_req", request)
         for name, value in (("s_ip", 0x1111), ("s_cs", 0x2222), ("s_fl", 0x0202)):
@@ -358,9 +349,19 @@ class HelperTests(HelperRig):
         self.ask(q.DONE)
         self.assertEqual((self.letters_now(), self.word("pages_back")), (b"EE", 1))
 
+    def test_the_row_after_a_quick_load(self):
+        """The window's next opening is where the last ordinary one was: a save went to page 1's first row."""
+        ds, rows = self.GAME_DS * 16, (self.LOAD + 0x3C4C) * 16
+        self.mu.mem_write(ds + 0x2088, b"C")
+        self.mu.mem_write(rows, struct.pack("<HH", 4, 0))
+        self.ask(q.REQ_LOAD, text=struct.pack("<H", 6))
+        self.assertEqual((self.letters_now(), struct.unpack("<HH", self.mu.mem_read(rows, 4))), (b"QQ", (6, 0)))
+        self.ask(q.DONE)
+        self.assertEqual((self.letters_now(), struct.unpack("<HH", self.mu.mem_read(rows, 4))), (b"CC", (4, 0)))
+
     def test_page_back(self):
-        """The QUICK page left (the Loader's Q written, no load asked): the game's again at the main loop's
-        next pass, so F1's SAVE window never opens on it; kept while a quick load waits for its window."""
+        """The QUICK page left by its button: the game's again at the main loop's next pass, so F1's SAVE window
+        never opens on it."""
         ds = self.GAME_DS * 16
         self.mu.mem_write(ds + 0x2088, b"Q")
         self.mu.mem_write(ds + 0x20B9, b"Q")
@@ -371,7 +372,7 @@ class HelperTests(HelperRig):
         self.mu.mem_write(ds + 0x2088, b"Q")
         self.word("s_fl", 0x0002)
         self.ask(q.REQ_LOAD)
-        self.assertEqual((self.letters, self.letters_now(), self.word("pages_back")), (b"QQ", b"QQ", 1))
+        self.assertEqual((self.letters, self.letters_now(), self.word("pages_back")), (b"QQ", b"QQ", 2))
 
     def test_page_kept_off_the_map(self):
         """A window up (the screen word not 1; F9's LOAD window's 2, seen in play): the QUICK page kept."""
@@ -491,7 +492,7 @@ class HelperTests(HelperRig):
 
     def test_pages_kept_and_quick_back(self):
         """A page of 1 to 4 PgDn or its button turned to (C, say) kept once the map is the screen (the window
-        opens on it again, as Shattered Lands'); QUICK back to it then, on its first row."""
+        opens on it again, as Shattered Lands'); QUICK back to it then, on its row."""
         ds = self.GAME_DS * 16
         lst = (self.LOAD + 0x3C4C) * 16
         self.mu.mem_write(ds + 0x2088, b"C")
@@ -502,9 +503,10 @@ class HelperTests(HelperRig):
                          (b"CC", 0, struct.pack("<HH", 6, 3)))
         self.mu.mem_write(ds + 0x2088, b"Q")
         self.mu.mem_write(ds + 0x20B9, b"Q")
+        self.mu.mem_write(lst, struct.pack("<HH", 1, 0))
         self.ask(0)
         self.assertEqual((self.letters_now(), self.word("pages_back"), bytes(self.mu.mem_read(lst, 4))),
-                         (b"CC", 1, bytes(4)))
+                         (b"CC", 1, struct.pack("<HH", 6, 3)))
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")

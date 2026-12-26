@@ -830,6 +830,10 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-crowd-comes-in-once.md) | The arena's crowd took turns vanishing in the first bouts: a `show` in a script the game runs again and again |
 | [2026-12-26](2026-12-26-draj-race-class.md) | Draj notices the leader's race and class: guards, gate, pens, lock and the talks; story text that ran into a person's line, mended |
 | [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
+| [2026-12-26](2026-12-26-f9-then-f1.md) | F9, then F1 in both games: the SAVE window on the page and row the player left, also with F1 pressed through the load |
+| [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
+| [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
+| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 
 ## files/
 

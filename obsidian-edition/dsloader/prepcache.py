@@ -31,7 +31,8 @@ CACHE_FILE = "PREPCACHE.JSON"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # files of the game folders no copy is made from: the roster and saves (changed by every play), the
 # sequel's own sheet files (ravager.SHEET_FILES) and Shattered Lands' save files
-PLAYED_FILES = frozenset({"CHARSAVE.GFF", "DARKRUN.GFF", "DARKSAVE.GFF", "BACKSAVE.GFF"})
+PLAYED_FILES = frozenset({"CHARSAVE.GFF", "DARKRUN.GFF", "DARKSAVE.GFF", "BACKSAVE.GFF",
+                          "RAVITEMS.GFF"})  # (the last the Loader's own, beside the saves: ravager.share_added)
 READ_SUFFIXES = (".GFF", ".EXE", ".BIN")
 
 _CODE: Optional[str] = None

@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**F9, then F1** (both games, branch `claude/quick-load-row`)
+
+- **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
+  own page: a name and Return then wrote over a save the player hadn't picked. The window now always opens on the page and the row it
+  was left on. The helpers keep both themselves (`PAGE_KEEP`, in their tails) where the Loader did it a moment later from outside.
+
 **Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
 race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
 bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
@@ -71,6 +77,8 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   looks about, and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
+- **Smoother** (Daaki's ask): each drawing of a standing figure slides into the next (Dark Sun Recompiled's window does it), a person's breath takes
+  about two seconds, the wyvern beats its wings in 12 drawings instead of 4 (9 or 10 in Wake) and the jaguar's tail swings in a wave.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
   most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
   names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
@@ -84,10 +92,19 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
-**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+**People and crowds that don't move as one** (both games on Dark Sun Recompiled, branch `claude/more-idle-movements`)
 
-- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
-  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+- **New**: besides breathing, a person who stands looks about, bows the head and shifts their weight, what they hold with them, and what
+  comes next is left to chance: guards who all have one picture no longer breathe in step. Townspeople, traders and captives rest longer
+  between two breaths, and giants breathe slower. The silt spawn's arms writhe, the soldier kank's feelers and jaws work, the giant spider's
+  palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
+- **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
+  moves where they stand keeps their place among the figures drawn.
+- **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
+- **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
+  Giants, Melantha and the party's half-giants breathe and look one way.
+- **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
+  the step routine takes a jump whose goal is left to chance.
 
 **Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
 
@@ -96,6 +113,11 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   and tastes the air, Rybochka pulses, foam runs along the greater water elemental's lip, and the fire elementals burn. The yuan-ti's
   lower coils lie still as it breathes.
 - **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
+
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
 
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
@@ -235,8 +257,9 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   (#1767).
 - **Fixed**: which folders need a lock is asked again just before the game runs; a game started through a script, such as
   Flatpak's DOSBox-X, counts as running after its Loader closed; one failed lock is no longer taken for a drive without locks;
-  a lock file deleted while the game runs is made anew; a stopped start, or a game folder copied with hard links, no
-  longer locks the player out.
+  a lock file deleted while the game runs is made anew, and tried again where that fails; a slot led into another folder
+  while the game runs gets that one's lock; two Loaders at once on a drive without locks no longer both start; a stopped
+  start, or a game folder copied with hard links, no longer locks the player out.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
