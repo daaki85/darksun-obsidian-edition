@@ -66,7 +66,8 @@ Releases, newest first (2.20.0 and older in the archive):
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
-  most likely as a save loaded: the picture came without its end (`gff.CopyIndex.write` gives the longer length first).
+  most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
+  names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
 - **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).

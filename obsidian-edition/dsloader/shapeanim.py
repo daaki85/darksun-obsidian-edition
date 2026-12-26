@@ -386,16 +386,17 @@ def room(made: gff.Chunks) -> Dict[Tuple[str, int], int]:
     return {("BMP ", n): ROOM for kind, n in made if kind == "SCMD" and n in OWN}
 
 
-def dress(copy: gff.CopyIndex, figure: int, worn: bytes, wake: bool = False) -> List[int]:
+def dress(copy: gff.CopyIndex, figure: int, worn: bytes, wake: bool = False) -> Optional[List[int]]:
     """The changes of FIGURE (a party object) in the Loader's COPY made to begin with the druid as it is drawn now, its
-    weapon in hand: WORN is its walking picture. The pictures that are different now."""
+    weapon in hand: WORN is its walking picture. The pictures that are different now; None if they couldn't be written
+    yet (the game may be loading one: loadgate)."""
     druid, made = rows(worn), {}
     for beast, drawing in drawings().items():
         n = picture(figure, beast)
         if ("BMP ", n) in copy.places:
             made["BMP ", n] = armed(copy.read("BMP ", n), drawing, druid, DUST if wake else {})
-    made = {key: chunk for key, chunk in made.items() if not copy.holds({key: chunk})}
-    return [n for _, n in made] if made and copy.write(made) else []
+    made = {key: chunk for key, chunk in made.items() if len(chunk) <= copy.rooms[key] and not copy.holds({key: chunk})}
+    return [n for _, n in made] if not made or copy.write(made) else None
 
 
 def armed(change_: bytes, drawing: dict, druid: List[Rows], dust: Dict[int, int]) -> bytes:

@@ -166,13 +166,39 @@ step, so each picture is exactly as long as it needs to be. While the game
 runs, when someone's worn items change, the Loader draws their pictures anew
 (`dsloader/spritegear.py`, from where `dsloader/spriteparts.py` finds the
 head, hair, hands and the rest in each frame), writes them into its copy of
-the file with their new lengths in the file's index (the game reads a
-picture's place and length there each time it loads one), and empties the
+the file ([how](#a-picture-changed-while-the-game-runs)), and empties the
 figure's slot on the map: the game draws the new pictures at once, in a few
 thousandths of a second (`dsloader/sprites.py`). When the Loader writes its copy anew (the next start,
 a copy with more room), `Dresser._check_copy` forgets what it had shown and built for the old copy:
 plain pictures chosen to fit the old copy's room would otherwise be kept and the outfit never drawn
 (Codex's #846, `tests/test_sprites.py`).
+
+### A picture changed while the game runs
+
+The game may be loading the very picture the Loader changes. To load one (DSUN.EXE 25FA6h, the sequel's 2A568h) it takes the
+next free slot of its picture table (16 bytes: the number, the length at +2) and
+
+1. makes the slot's length 0;
+2. reads the picture's place and length in the file's index (29FABh, 2E7A5h: 8 bytes in one read), and puts the length in the slot;
+3. makes room for that much (265FDh, 2AC02h);
+4. reads the place and length **again** (29EA4h, 2E69Bh), and the picture there, as long as they say now.
+
+So a longer picture that comes between 2 and 4 is read past the end of its room, and the slot has the old length: later the game keeps
+only that much of it, and the drawing never finds the picture's end (#1710). No order of writing, and no wait between two writes, helps.
+
+- **`gff.CopyIndex.write`** never writes over a picture the index names. The new one goes whole into another place, then the index's 8
+  bytes are changed in one write. A reader stopped anywhere between the index and the picture finds the one it was told of. The places
+  are at the end of the file, past its table of contents, each as big as the picture's room, with 12 bytes before it (`PLACE`) by
+  which a Loader started again knows that room. A place is used again once it was left 5 seconds ago (`REST`) and another since: about three
+  for each picture changed, some 300 KB for a party. The next start makes the copy anew.
+- **`loadgate.LoadGate`** makes that last change with the game held still, and only if its table shows that it isn't between 1 and 4 with
+  this picture: the picture is in the table already, or the free slot's length is another picture's. A free slot of length
+  0 is given a mark that step 1 or 2 takes away; if it is still there after 0.2 seconds of the game running (the BIOS timer, or the game's own
+  clock, 96 a second), no load was under way. Till then the dressers keep the outfit for their next pass, a quarter of a second later.
+
+One case is left: the free slot, from an earlier area, holds just this picture's old length, has done for 0.2 seconds, and the game
+begins to load the picture in the thousandth of a second in which the Loader looks. `tests/test_loadgate.py` runs both games' own loaders with the
+write tried all through a load.
 
 For the party in class outfits, both games use the same fitted equipment before
 Wake converts the palette. `spriterelease.py` replaces the bow in the three
