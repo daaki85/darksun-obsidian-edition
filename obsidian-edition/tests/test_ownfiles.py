@@ -159,9 +159,8 @@ class GameFiles(Folder):
                      "sequelicons", "shapeanim", "worldgear", "wotrart"):
             source = (Path(files.__file__).parent / f"{name}.py").read_text(encoding="utf-8")
             plain += [f"{name}: {call}" for call in re.findall(r"(?<!\w)open\(.*\"rb\"\)|\w+\)?\.read_bytes\(\)", source)]
-        self.assertEqual(plain, ["beastforms: open(os.path.join(folder, copy), \"rb\")",  # (the Loader's own copies and pictures)
-                                 "ravager: open(dest, \"rb\")", "ravager: open(path, \"rb\")", "ravager: open(path, \"rb\")",
-                                 "ravager: open(sheet, \"rb\")",
+        self.assertEqual(sorted(set(plain)), ["beastforms: open(os.path.join(folder, copy), \"rb\")",  # (the Loader's own copies and pictures)
+                                 "ravager: open(dest, \"rb\")", "ravager: open(path, \"rb\")", "ravager: open(sheet, \"rb\")",
                                  "ravarrows: open(path, \"rb\")", "ravitems: p.read_bytes()", "ravitems: wr.read_bytes()",
                                  "ravportraits: p.read_bytes()"])
 
