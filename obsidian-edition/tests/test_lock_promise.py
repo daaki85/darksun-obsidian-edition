@@ -668,7 +668,6 @@ class AnotherFolderInItsPlace(Locks):
         self.assertGreater(sum(turns), 0, turns)
 
 
-@unittest.skipUnless(POSIX, "permissions")
 class ASaveUnderTwoNames(Locks):
     """#1765: a hard link. The game writes in a save where it is, so under both names."""
 
@@ -774,6 +773,7 @@ class ASaveUnderTwoNames(Locks):
         self.assertTrue(os.path.samefile(self.save, self.two))
 
 
+@unittest.skipUnless(POSIX, "permissions")
 class InDoubtItCanBeChanged(Locks):
     """#1752."""
 

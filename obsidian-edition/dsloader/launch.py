@@ -1445,15 +1445,18 @@ def _open_lock(path: str, flags: int) -> int:
     return os.open(path, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0), 0o644)
 
 
-def still_there(fd: int, path: str) -> bool:
+def still_there(fd: int, path: str, doubt: bool = False) -> bool:
     """Whether PATH leads to the open file FD: not once the file was taken away, or its folder moved and another put
-    in its place (a disk, a synced folder)."""
+    in its place (a disk, a synced folder). DOUBT: the answer where it can't be told."""
     now = -1
     try:
         now = _open_lock(path, os.O_RDONLY)
         return os.path.sameopenfile(now, fd)
     except OSError:
-        return False
+        try:
+            return doubt and now < 0 and look.itself(path) is not None
+        except OSError:
+            return doubt
     finally:
         if now >= 0:
             with contextlib.suppress(OSError):
@@ -1479,13 +1482,12 @@ def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[s
     """The lock file PATH held by this process: its descriptor, or None in a folder where nothing can be changed (no
     lock to be had, and nothing to guard). Raises BUSY() if another process holds it, or its words name one that still
     runs, HOLDER_RUNS says: where the system can't lock the file, and (HOLDER_RUNS' LOCKED) where another Loader found
-    that it couldn't. A file that is only read-only (another
-    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said.
+    that it couldn't. A file that is only read-only (another account's, or made so) is locked all the same (#1695), and
+    made one that can be written, with what it said; so is one with a second name, for this folder alone (_new_lock).
     Where the saves can be changed there is a lock or no start: GameBusy too, with what to do, for one that can't be
     opened at all (it may be in use, #1704) or written, a link in its place (never followed) and a folder that takes no
     new file (#1728). So for one whose words aren't the Loader's own (OURS says; its first character alone let a player's own
-    file be emptied, #1767), or that is another name of some other file: it may be a save, and nothing in it is touched
-    (#1756)."""
+    file be emptied, #1767): it may be a save, and nothing in it is touched (#1756)."""
     folder, read_only, parted = os.path.dirname(path) or ".", 0, False
     for left in range(LOCK_TRIES, -1, -1):
         only_read = False
@@ -1512,7 +1514,8 @@ def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[s
             if taken is False:
                 raise busy()
             if not still_there(fd, path):  # (taken from a file another took away and made anew since: try again)
-                os.close(fd)
+                gone, fd = fd, -1
+                close_lock(gone)
                 time.sleep(LOCK_WAIT)
                 continue
             if said and not ours(words):
@@ -1648,11 +1651,10 @@ def _writable_lock(fd: int, path: str, said: bytes) -> None:
             os.chmod(path, 0o644)
         else:
             os.fchmod(fd, 0o644)
-        os.close(fd)
-        return
     except OSError:
-        pass
-    _new_lock(fd, path, said)
+        _new_lock(fd, path, said)
+    else:
+        close_lock(fd)
 
 
 def _new_lock(fd: int, path: str, said: bytes) -> bool:
@@ -1886,8 +1888,9 @@ def keep_locks() -> Optional[str]:
         return None
     _kept = time.monotonic()
     try:
-        if look.is_folder(os.path.dirname(str(_HELD["path"]))):
-            hold_game(str(_HELD["what"]), str(_HELD["path"]))
+        path = str(_HELD["path"])
+        if not still_there(_HELD["fd"], path, doubt=True) and look.is_folder(os.path.dirname(path)):
+            hold_game(str(_HELD["what"]), path)
         folderlock.keep()
     except (LaunchError, OSError) as e:
         return str(e)
