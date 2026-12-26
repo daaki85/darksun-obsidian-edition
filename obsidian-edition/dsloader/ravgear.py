@@ -37,7 +37,7 @@ teaches (DSCLOG2's NS_SCROLL).
 """
 
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 
@@ -430,6 +430,14 @@ ART: Dict[str, Tuple[int, str]] = {
     ROBE: (19956, "dusk-robe"), RING_OF_PROTECTION: (19957, "protection-ring-3")}
 
 
+# What the Loader gives in the game itself (Shadowseeker: defaultparty; a new warrior's weapon and a fire cleric's mace:
+# ravfirstweapon.PLUS_ONE and ravlog.RAV_PLAIN_NEW), each with its picture where there is no Shattered Lands
+# (given_chunks): the mod's drawing for the sequel by its name, or the sequel's object that shows the like of it
+HANDED: Dict[str, Union[str, int]] = {
+    SHADOWSEEKER: "shadowseeker", "polearm +1": ART["polearm +1"][1], "staff sling +1": ART["staff sling +1"][1],
+    "short sword +1": 633, "great axe +1": 608, "pick +1": 628, "cahulaks +1": 611, "obsidian mace": 610}
+
+
 def drawn() -> List[str]:
     """The keys of the items whose pictures are drawn here, in order (their objects OWN_ICONS on)."""
     return [k for k, g in GEAR.items() if g.picture.make is not None]
@@ -565,7 +573,6 @@ def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: b
     """Item KEY's picture object: its OJFF (Shattered Lands' with its picture its own number), its BMP
     and an RDFF of ITEM (its record) and its type's (TYPE_TABLE's), as the party transfer's objects have.
     Without ART, the object an ART item had up to 2.21.7."""
-    from . import ravager
     pic = GEAR[key].picture
     art = art and key in ART
     obj = picture_object(key) if art or key not in ART else ravitems.own_object(pic.sl)
@@ -578,18 +585,49 @@ def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: b
         raise ValueError(f"Shattered Lands' object {pic.sl} has no picture")
     if pic.make is not None:
         bmp = icons.encode(pic.make(icons.decode(bmp)))
+    picture = itemart.chunk(ART[key][1], "wr") if art else ravitems.picture(bmp, sl_palette, stable)
+    return _picture_object(obj, oj, picture, item, type_table, key in LIGHTS)
+
+
+def _picture_object(obj: int, oj: bytes, picture: bytes, item: bytes, type_table: bytes, whole: bool = False) -> gff.Chunks:
+    """Object OBJ showing PICTURE: OJ (an object's OJFF) with that picture its own number, the BMP, and an RDFF of
+    ITEM's type and name (WHOLE: ITEM's record as it is) and its type's record (TYPE_TABLE's)."""
+    from . import ravager
     record = bytearray(oj)
     struct.pack_into("<H", record, ravitems.OJFF_ICON, obj)
     kind, = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)
     rdff = ravitems.item_records(obj, 0, type_table[kind * ravager.TYPE_SIZE:(kind + 1) * ravager.TYPE_SIZE], kind,
                                  struct.unpack_from("<H", item, ravitems.ITEM_NAME)[0], 0)
-    if key in LIGHTS:
+    if whole:
         recs, end = dataitems.records(rdff)
         recs[0] = recs[0]._replace(data=item)
         rdff = dataitems.chunk(recs, end)
-    picture = itemart.chunk(ART[key][1], "wr") if art else ravitems.picture(bmp, sl_palette, stable)
     return {("OJFF", obj): bytes(record), ("BMP ", obj): picture,
             ("RDFF", obj): rdff}
+
+
+def given_chunks(objects: gff.Chunks, sequel_text: bytes) -> gff.Chunks:
+    """The picture objects of the items the Loader itself puts in the party's hands (HANDED), for a player without
+    Shattered Lands, whose files the other new items' pictures need: the mod's own drawing for the sequel where the item
+    has one, else the sequel's picture of a like weapon. Without them Ar'Anda's Shadowseeker and a new warrior's weapon
+    were in the hand and the weapon lines but in no box (played, 2026-12-26)."""
+    from . import ravager
+    table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
+    out: gff.Chunks = {}
+    for key, shown in HANDED.items():
+        like = GEAR[key].like if isinstance(shown, str) else shown
+        oj = objects[("OJFF", like)]
+        icon, = struct.unpack_from("<H", oj, ravitems.OJFF_ICON)
+        picture = itemart.chunk(shown, "wr") if isinstance(shown, str) else objects[("BMP ", icon)]
+        out.update(_picture_object(picture_object(key), oj, picture, item_record(key, objects, sequel_text), table))
+    return out
+
+
+def given_from_files(objects: gff.Chunks, sequel_dir: str) -> gff.Chunks:
+    """given_chunks() with the names of the sequel in SEQUEL_DIR (its RESOURCE.GFF)."""
+    from . import ravager, ravtransfer
+    with open(ravtransfer.game_file(sequel_dir, ravager.RESOURCE_FILE), "rb") as f:
+        return given_chunks(objects, gff.read_gff(f.read())[("TEXT", 1000)])
 
 
 def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequel_text: bytes,

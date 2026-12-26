@@ -116,7 +116,8 @@ def show(log, title, make, older=None):
     guest = getattr(log.guest, "guest", log.guest)
     proc = guest.proc
     native = freeze.is_recompiled(guest.read)
-    folder = ravlog.wotr_folder(log.game_dir) if gd.sequel else launch.find_game_dir(log.game_dir, native)
+    folder = (ravlog.wotr_folder(log.game_dir) if gd.sequel
+              else launch.running_dir(False) or launch.find_game_dir(log.game_dir, native))
     if not folder:
         raise FileNotFoundError(f"Cannot find the game folder for {title}")
     if native and _session and proc.pid == _pid:

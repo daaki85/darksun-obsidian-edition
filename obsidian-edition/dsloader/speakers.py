@@ -69,6 +69,7 @@ RAV_NAMED: Dict[int, str] = {
     20: "Bohumir", 21: "Aleka", 22: "Zhur", 23: "Notaku", 25: "Satinka", 27: "Brotel", 28: "Soothsurg",
     29: "Blick", 30: "Glade", 31: "Kiril", 32: "Masina Windcaller", 33: "The Alliance trader", 35: "Asim Drac",
     36: "Velden", 39: "Donno", 40: "Donno", 42: "Kovar", 45: "Galinix", 46: "Mug", 47: "The Lord Warrior",
+    54: "Bakula",  # (the opening talk's, script 146; Arslan names her in script 131; the face's only use)
     58: "Shandel", 61: "Raenika",
     63: "Aravinda", 70: "Fori", 72: "Snaggle", 79: "Heroga", 80: "Fayina", 83: "El", 84: "El", 88: "Cleave",
     89: "Zorani", 90: "Jakath", 93: "Zeegrat", 97: "Grimmel", 98: "Winchester", 99: "Slobogan", 
@@ -83,7 +84,7 @@ RAV_NAMED: Dict[int, str] = {
 RAV_SHARED: Dict[int, str] = {
     5: "Magnolia", 19: "Davin / miner", 24: "Reyhan", 34: "Sirah / miner", 37: "Gargal", 41: "Draxan soldier",
     43: "Shopkeeper", 44: "Ikibod / Abelard", 48: "Sorrows guard", 49: "Sick miner", 50: "Draxan defiler",
-    51: "Shaima Kranix / Draxan", 52: "Draxan templar", 54: "Kael / Acar's servant", 55: "Frangel / miner", 56: "Miner",
+    51: "Shaima Kranix / Draxan", 52: "Draxan templar", 55: "Frangel / miner", 56: "Miner",
     57: "Draxan templar", 59: "Merchant", 60: "Sorrows guard", 62: "Draxan", 64: "Miner", 65: "Asquir",
     66: "Winter / Prosser", 67: "Rovel", 68: "Alliance member", 69: "Verini rebel", 71: "Ladle",
     73: "Nortemus / Zydeko", 74: "Trader", 75: "Traveller", 76: "Acayib / guard", 77: "The Lady", 81: "Oberhan",

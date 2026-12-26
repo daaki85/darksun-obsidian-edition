@@ -838,7 +838,9 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    and never written to.
 5. `launch.note_game` writes the game's pid, program and memory file in `game.lock` (a third
    line, `memory PATH`), so a Loader opened later finds the game and its file again
-   (`launch.memory_game`).
+   (`launch.memory_game`). On every engine it also writes the folder the game was started from
+   (`folder PATH`): the quick saves, F9's window, the named saves and the pages take their folder
+   from there (`launch.running_dir`), not from the Options tab, which may name another copy.
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
