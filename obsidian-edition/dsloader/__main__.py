@@ -54,7 +54,7 @@ def _the_dosbox(found, engine: str) -> int:
     that is the ENGINE's kind (DOSBox-X, or not). CliError when there is none, or no telling."""
     from .dosboxx import DOSBOX_X
     if not found:
-        raise CliError("No DOSBox process found: start the game (Play Shattered Lands, top left).")
+        raise CliError("No game is running. Start one with its Play button, top left.")
     mine = [(p, n) for p, n in found if is_dosbox_x(n) == (engine == DOSBOX_X)]
     if len(found) > 1 and len(mine) != 1:
         listing = ", ".join(f"{p} ({n})" for p, n in found)
@@ -255,6 +255,7 @@ def _follow(args) -> None:
 
 def _follow_once(args) -> None:
     import time
+    from . import folderlock, launch, ravlog
     from .dicelog import DiceLog, DiceLogError
     from .guestmem import GuestMemoryError
     from .launch import (SettingsUnreadable, add_learned_speakers, learned_speakers, load_settings,
@@ -268,7 +269,10 @@ def _follow_once(args) -> None:
             time.sleep(2)
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
-        from . import ravlog
+        try:  # (nor may one from another Obsidian Edition folder follow it)
+            folderlock.follow(guest.proc.pid, (launch.find_game_dir(), ravlog.wotr_folder(None)), "the dicelog command")
+        except launch.GameBusy as e:
+            raise CliError(str(e)) from None
         log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
         connection.callback(log.close, stats_timeout=None)
         connection.callback(log.detach)
@@ -410,20 +414,13 @@ def cmd_launch(args) -> None:
     from . import bothgames, oldrecompiled
     if not (bothgames.go_on(game_dir) and oldrecompiled.go_on(game_dir)):
         return  # (0, as a choice not made: Dark Sun Recompiled takes another status for a Loader that can't run)
-    dosbox, problem = launch.launch(game_dir, "the Loader's window")
-    print(launch.started_line(game_dir))
-    for line in launch.RECOVERED:
-        print(line)
-    if ravager_dir:
-        print(launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + ".")
-    if launch.left_out_line():
-        print(launch.left_out_line())
-    if problem:
-        print(f"The dice log can't run with this copy of the game ({problem}); starting the game without it.")
     from .viewer import run
-    # (the DOSBox it started, by its pid: another DOSBox running beside it doesn't stop the attach)
-    run(Layout.load(args.layout), lambda: connect(args), dosbox, game_dir,
-        connect_pid=lambda pid: connect(args, pid))
+    # (the window starts the game: making the game's files can take half a minute, and Dark Sun Recompiled's
+    # picker has closed by then, so with the game first the player saw nothing at all, not even why a start
+    # failed. The lock is taken before it, as the picker tells of a game already running, loader_said_busy)
+    launch.hold_game("the Loader's window")
+    # (the DOSBox it starts, by its pid: another DOSBox running beside it doesn't stop the attach)
+    run(Layout.load(args.layout), lambda: connect(args), game_dir=game_dir, connect_pid=lambda pid: connect(args, pid))
 
 
 def cmd_play(args) -> Optional[int]:

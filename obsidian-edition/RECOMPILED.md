@@ -38,8 +38,9 @@ and without.
 program's window says the other game isn't found yet, click it and choose that game's folder. The games **Without the
 mod** need only themselves.
 
-**Another copy of the mod goes first**, even an older one: a copy beside Dark Sun Recompiled's folder, under the name its
-zip gives it, or one that has the program inside it. So unzip a new version into a new, empty folder.
+**With two copies of the mod**, Dark Sun Recompiled plays yours before its own: the one you unzipped it into, or one
+beside it under the name its zip gave it. If the one beside it is older, the program asks which to play, and **New
+version** first copies your options, **Named saves**, **Journal** and own maps from it.
 
 **With the mod's own download.** To play on it from this folder, with the options, named saves and Journal you have here,
 unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this

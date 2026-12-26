@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -72,6 +72,9 @@ QUESTS_AS_READ_OLD = (QUESTS_AS_READ + " An older Loader kept them without sayin
                       "start that game from the Loader once and they are kept right.")
 QUESTS_UNREAD = ("The game's flags have not been read for this journal: only the quests whose rewards "
                  "the journal holds are shown.")
+PREPARING = ("Getting the game's files ready. The first start, and the first one after an update or a changed option, "
+             "can take half a minute.")
+CLOSED = "Disconnected: the game has closed. Press its Play button to start it again."
 HIGHLIGHT_SECONDS = 3.0
 HEX_PREFIX = 17  # width of "+0040  0012a3f0  "
 MAX_HITS = 500
@@ -114,9 +117,22 @@ def tabs_width(tabs: "ttk.Notebook") -> int:
     return sum(font.measure(tabs.tab(tab, "text")) + each for tab in tabs.tabs()) + 24
 
 
+SCREEN_EDGES = 88  # (the desktop's taskbar and the window's own title bar)
+
+
+def first_size(across: int, down: int) -> str:
+    """The window's geometry as it opens on a screen ACROSS by DOWN: 1320x780, placed by the desktop, where that
+    fits; else as much as there is room for, in the corner. A 7-inch handheld's 1920x1080 at Windows' 150% is
+    1280x720 to the Loader, whose lower and right-hand edges were then off the screen."""
+    room = down - SCREEN_EDGES
+    if across >= 1320 + 16 and room >= 780:
+        return "1320x780"
+    return f"{min(1320, across)}x{min(780, room)}+0+0"
+
+
 class Viewer:
     def __init__(self, root: tk.Tk, layout: Layout, connect: Callable[[], GuestMemory],
-                 connect_pid: Optional[Callable[[int], GuestMemory]] = None, dosbox=None):
+                 connect_pid: Optional[Callable[[int], GuestMemory]] = None, dosbox=None, opening: bool = False):
         self.root = root
         self.layout = layout
         self.connect = connect
@@ -124,7 +140,8 @@ class Viewer:
         # DOSBox running beside it doesn't stop the attach)
         self.connect_pid = connect_pid
         self.guest: Optional[GuestMemory] = None
-        self.hits: List[int] = []
+        self._opening = opening  # (a game is to be started as the window opens, _start_first: until then none is
+        self.hits: List[int] = []  #  looked for, or another DOSBox running beside it would be followed)
         self.hex_start = 0  # guest address of the first byte in the hex view
         self.hex_data = b""
         self.hex_shown_base: Optional[int] = None  # the record base hex_data was read for (#825)
@@ -147,8 +164,11 @@ class Viewer:
         self._widest: Tuple[str, str] = ("", "")  # the All fields table's longest label and value
 
         root.title(f"{theme.NAME} {__version__} - {layout.game or 'party viewer'}")
-        root.geometry("1320x780")
-        root.minsize(1080, 640)  # (smaller, the right-hand tabs and rows of buttons lose their ends)
+        # (smaller than 1080x640, the right-hand tabs and rows of buttons lose their ends)
+        root.geometry(first_size(root.winfo_screenwidth(), root.winfo_screenheight()))
+        root.minsize(min(1080, root.winfo_screenwidth()), min(640, root.winfo_screenheight() - SCREEN_EDGES))
+        self._told_faults: set = set()  # (_failed: where from)
+        root.report_callback_exception = self._failed
         theme.apply(root)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self._build()
@@ -158,6 +178,20 @@ class Viewer:
                             "saved alone, the rest of your settings kept; open the Loader again to see them.")
         self._tick()
         self._dice_tick()
+
+    def _failed(self, kind, error, trace) -> None:
+        """A button's or a menu's fault the Loader didn't foresee: said in a box, with where it came from for a
+        report, once for each place (a fault as the window is resized comes again and again). Tk only prints it,
+        behind the window or nowhere, and the button seems to do nothing."""
+        import traceback
+        traceback.print_exception(kind, error, trace)
+        at = traceback.extract_tb(trace)[-1]
+        if (at.filename, at.lineno) in self._told_faults:
+            return
+        self._told_faults.add((at.filename, at.lineno))
+        messagebox.showerror("The Loader", f"That didn't work ({kind.__name__}: {error}; "
+                             f"{os.path.basename(at.filename)}:{at.lineno}). Please send this message with a "
+                             "description of what you did.", parent=self.root)
 
     # ---- layout of the window -------------------------------------------------
 
@@ -262,6 +296,7 @@ class Viewer:
         self.readable = tk.BooleanVar(value=launch.load_settings().get("dice_layout", "readable") == "readable")
         ttk.Checkbutton(row, text="Readable layout", variable=self.readable, command=self._layout_changed
                         ).pack(side="left", padx=(12, 0))
+        self.dice_boxes = row  # (kept whole by the divider: _fit_party)
         # the round's order stays here while the log scrolls on: who acts now, who is still to come
         self.round_line = tk.StringVar(value="")
         self.round_label = ttk.Label(dice, textvariable=self.round_line, style="Status.TLabel", wraplength=900,
@@ -811,6 +846,7 @@ class Viewer:
         else:
             self.status.set("Engine: DOSBox 0.74, from the next start.")
         self._refresh_window_choices()  # (the Game window list: 4:3 for DOSBox, 16:9 for Recompiled's wide view)
+        self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
 
     def _dosbox_x_line(self) -> str:
         """The DOSBox-X that would run the game: the one chosen, else the one that comes with the mod."""
@@ -1086,6 +1122,7 @@ class Viewer:
         if not self._options_changed(every=True, retry="press Restore defaults again"):
             return
         self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
+        self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
         self.status.set("Options set back to their defaults (a switch marked \"from the next start\" applies from the next start).")
 
     def _sections_changed(self) -> None:
@@ -1216,7 +1253,8 @@ class Viewer:
             return
         # (the widest rows of buttons, the memory tools', and every tab's name whole: a notebook
         # narrower than its tabs cuts each name short, "Dice lo", "Journa")
-        right = max(self._tools_width() + 16, tabs_width(self.tabs))
+        # (the dice log's three boxes too: with a long name in the party "Readable layout" was cut)
+        right = max(self._tools_width() + 16, self.dice_boxes.winfo_reqwidth() + 24, tabs_width(self.tabs))
         # Reserve the measured tool width even when it exceeds two thirds.
         if width >= 1600 * theme.scale():
             wanted = max(wanted, int(width * .54))
@@ -1308,6 +1346,9 @@ class Viewer:
             light.set(self.guest is not None, building)
 
     def reconnect(self, quiet: bool = False) -> None:
+        if self._opening:
+            self.status.set(PREPARING)
+            return
         self.ds = None
         self._drop_dice()
         self._drop_guest()
@@ -1376,8 +1417,7 @@ class Viewer:
                 "tab: Wake of the Ravager, Choose its folder...", parent=self.root)
             return
         self._start(folder, "Play Wake of the Ravager")
-        if self.dosbox is not None:
-            self._append_dice([launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + "."])
+        self._tell_ravager()
 
     def _start(self, game_dir: str, title: str) -> None:
         """Start the game in GAME_DIR (Shattered Lands, or the sequel: launch._launch tells them apart);
@@ -1386,13 +1426,25 @@ class Viewer:
         if not (bothgames.go_on(game_dir, self.root) and oldrecompiled.go_on(game_dir, self.root)):
             return
         self.wotr_status.set(self._wotr_status())  # (its folder may have been chosen just now)
+        self._begin(game_dir, title)
+
+    def _begin(self, game_dir: str, title: str) -> None:
+        """_start, its questions answered: the game's files made and the game started."""
+        # (said first, and drawn: the window stands still while the files are made, from a few seconds to half a
+        # minute with the new maps; after that they are kept until something changes, prepcache)
+        self.status.set(PREPARING)
+        self.root.update_idletasks()
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
             self.banner.use_game_font(art.GameArt.of(game_dir).font or self.art.font)
         except (launch.LaunchError, OSError) as e:  # (GameBusy among them: another Loader has the game)
+            self._not_started()
             messagebox.showerror(title, str(e), parent=self.root)
             return
+        except Exception:  # (a fault of the Loader's own: _failed's box)
+            self._not_started()
+            raise
         if problem:
             self.status.set(f"Starting the game without the dice log: it can't run with this copy ({problem}).")
         else:
@@ -1406,6 +1458,26 @@ class Viewer:
         self.next_try = time.monotonic() + RETRY_SECONDS
         self._start_state()
 
+    def _not_started(self) -> None:
+        self.status.set("Not connected: the game wasn't started.")
+        self._release_game()  # (`launch` took the lock before the window: cmd_launch)
+
+    def _start_first(self, game_dir: str) -> None:
+        """The game `launch` opened this window for, started now that the window shows what is going on."""
+        from . import ravager
+        self._opening = False
+        sequel = ravager.is_wotr_dir(game_dir)
+        try:
+            self._begin(game_dir, "Play Wake of the Ravager" if sequel else "Play Shattered Lands")
+        finally:
+            self._start_state()
+        if sequel:
+            self._tell_ravager()
+
+    def _tell_ravager(self) -> None:
+        if self.dosbox is not None:
+            self._append_dice([launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + "."])
+
     def _tell_recovered(self, lines: List[str]) -> None:
         """What became of the saves of an area test that ended early (areatest.recover)."""
         if lines:
@@ -1417,7 +1489,7 @@ class Viewer:
         DOSBox's own gives, such as C0000005h on Windows, is told apart from the game ending)."""
         if self.dosbox is None or self.dosbox.poll() is None:
             return
-        code, self.dosbox = self.dosbox.returncode, None
+        pid, code, self.dosbox = self.dosbox.pid, self.dosbox.returncode, None
         building, self._building_other = self._building_other, False
         self._release_game()
         if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
@@ -1440,6 +1512,10 @@ class Viewer:
             # process's memory can't be read at all: let go of it now, so nothing more is read
             # from what the game left behind, and the file goes at once)
             self._disconnected(ProcessError(f"{launch.engine_name()} has closed"))
+        elif self.guest is not None and self.guest.proc.pid == pid:  # (the read that would fail next would say how,
+            self._disconnected(ProcessError("closed"))               #  "Read at 7FEABC843F94h failed")
+        if self.guest is None:
+            self.status.set(CLOSED)
         self._start_state()
 
     def _build_other(self) -> None:
@@ -1480,7 +1556,7 @@ class Viewer:
 
     def _start_state(self) -> None:
         """"Play Shattered Lands" and "Play Wake of the Ravager" only while there's no game to attach to."""
-        running = self.guest is not None or (self.dosbox is not None and self.dosbox.poll() is None)
+        running = self._opening or self.guest is not None or (self.dosbox is not None and self.dosbox.poll() is None)
         for button in (self.start_button, self.ravager_button):
             button.state(["disabled"] if running else ["!disabled"])
 
@@ -1801,8 +1877,10 @@ class Viewer:
                 self.dice.set_rules(self._rules())
             try:  # (one Loader at a time follows the game: two would both make its changes)
                 launch.hold_game("the Loader's window")
+                folderlock.follow(self.guest.proc.pid, (launch.find_game_dir(), self._wotr_saves_dir()), "the Loader's window")
             except launch.GameBusy as e:
                 self.dice_status.set(str(e))
+                self._release_game()
                 return
             try:
                 self.dice_status.set(self.dice.attach())
@@ -2914,16 +2992,14 @@ def take_party_alone(sl_dir: Optional[str], wotr_dir: Optional[str]) -> bool:
             pass  # (closed with the report)
 
 
-def run(layout: Layout, connect: Callable[[], GuestMemory], dosbox=None, game_dir: Optional[str] = None,
+def run(layout: Layout, connect: Callable[[], GuestMemory], game_dir: Optional[str] = None,
         connect_pid: Optional[Callable[[int], GuestMemory]] = None) -> None:
-    """The Loader's window; DOSBOX, if given, is the game started for it (from GAME_DIR), whose
-    closing is told in the log as if started from the window; CONNECT_PID attaches to a DOSBox by
-    its pid (the one started), CONNECT to whichever runs."""
+    """The Loader's window; the game in GAME_DIR, if given, is started as soon as the window is up;
+    CONNECT_PID attaches to a DOSBox by its pid (the one started), CONNECT to whichever runs."""
     root = tk.Tk()
-    viewer = Viewer(root, layout, connect, connect_pid, dosbox)  # (its DOSBox known before it first connects)
-    if dosbox is not None:
-        viewer._game_dir, viewer._started = game_dir, time.time()
-        viewer._start_state()
-    else:  # (`launch` has done it, and printed it)
+    viewer = Viewer(root, layout, connect, connect_pid, opening=game_dir is not None)
+    if game_dir is not None:  # (its first lines need the window drawn: a moment after it opens)
+        root.after(300, lambda: viewer._start_first(game_dir))
+    else:  # (a start does it itself)
         viewer._tell_recovered([line for line in (launch.recover_saves(),) if line])
     root.mainloop()

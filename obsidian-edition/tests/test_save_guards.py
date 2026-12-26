@@ -1,0 +1,466 @@
+"""The outside review's findings of 2026-12-26 on what the Loader does with the player's saves: an area test's
+recovery writes save files in the games' own folders alone; two Loader folders, an old version and a new one,
+never run one game at once; a folder's name can't add lines to DOSBox's settings; a save written keeps its
+permissions and, when it is a link, the link; a save is copied under its name only once the game has finished it;
+a crafted picture can't ask for gigabytes. Run from the obsidian-edition folder with
+"python -m unittest tests.test_save_guards"."""
+
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from dsloader import areatest, art, dosboxx, folderlock, gff, launch, namedsaves, ownsaves, ravager, wotrart  # noqa: E402
+from test_namedsaves import save  # noqa: E402
+
+LINKS = os.name == "posix"  # (Windows lets only some users make a link)
+
+
+class Folders(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(os.path.realpath(tempfile.mkdtemp()))
+        self.addCleanup(lambda: shutil.rmtree(self.root, ignore_errors=True))
+
+    def patch(self, *args, **kw):
+        patch = mock.patch.object(*args, **kw)
+        self.addCleanup(patch.stop)
+        return patch.start()
+
+    def game(self, name="Dark Sun"):
+        folder = self.root / name
+        folder.mkdir()
+        (folder / "DSUN.EXE").write_bytes(b"MZ")
+        return folder
+
+
+class Recovery(Folders):
+    """areatest.recover: the paths in saves.json are checked before anything is written."""
+
+    def setUp(self):
+        super().setUp()
+        self.patch(areatest, "KEPT", self.root / "mod" / "area-test-saves").parent.mkdir()
+        self.found = {"sl": None, "wotr": None}
+        self.patch(launch, "find_game_dir", lambda *a, **k: self.found["sl"])
+        self.patch(ravager, "find_dir", lambda *a, **k: self.found["wotr"])
+        self.patch(areatest, "CURRENT", None)
+
+    def keep(self, folders, saves, **more):
+        """A saves.json as a stranger may write it: SAVES [(path, bytes, when)]."""
+        areatest.KEPT.mkdir(exist_ok=True)
+        for n, (_, data, _) in enumerate(saves):
+            (areatest.KEPT / f"{n}.sav").write_bytes(data)
+        (areatest.KEPT / areatest.LIST).write_text(json.dumps(
+            {"game": "sl", "folders": [str(f) for f in folders], "saves": [[str(p), w] for p, _, w in saves], **more}))
+
+    def test_nothing_outside_a_games_folder_is_touched(self):
+        game, home = self.game(), self.root / "home"
+        home.mkdir()
+        mine, startup, other = home / "SAVE01.SAV", home / "startup.sh", game / "DSUN.EXE"
+        for path in (mine, startup):
+            path.write_bytes(b"mine")
+        for folders, saves in (
+                ([home], []),  # (its saves would be taken away)
+                ([game], [(startup, b"theirs", 1)]),  # (a file of any name)
+                ([game], [(mine, b"theirs", 1)]),  # (a save, in another folder)
+                ([game], [(other, b"theirs", 1)]),  # (the game's own files)
+                ([game], [(game / ".." / "home" / "SAVE01.SAV", b"theirs", 1)]),
+                ([game / ".." / "home"], [(game / ".." / "home" / "SAVE01.SAV", b"theirs", 1)])):
+            with self.subTest(folders=folders, saves=saves):
+                self.keep(folders, saves)
+                said = areatest.recover()
+                self.assertIn("couldn't be put back", said)
+                self.assertEqual((mine.read_bytes(), startup.read_bytes(), other.read_bytes()), (b"mine", b"mine", b"MZ"))
+                self.assertTrue(areatest.pending())  # (kept: they may be the player's own)
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_a_link_to_another_kind_of_file_is_refused(self):
+        game, startup = self.game(), self.root / "startup.sh"
+        startup.write_bytes(b"mine")
+        (game / "SAVE01.SAV").symlink_to(startup)
+        self.keep([game], [(game / "SAVE01.SAV", b"theirs", 1)])
+        self.assertIn("couldn't be put back", areatest.recover())
+        self.assertEqual(startup.read_bytes(), b"mine")
+
+    def test_a_bad_date_never_stops_a_recovery_half_way(self):
+        game = self.game()
+        for when in ("soon", None, 1.5, True, -1, 10 ** 30, [1]):
+            with self.subTest(when=when):
+                for name in ("SAVE01.SAV", "SAVE02.SAV"):
+                    (game / name).write_bytes(b"the test's")
+                self.keep([game], [(game / "SAVE01.SAV", b"one", when), (game / "SAVE02.SAV", b"two", 5 * 10 ** 9)])
+                self.assertIn("are back", areatest.recover())
+                self.assertEqual([(game / n).read_bytes() for n in ("SAVE01.SAV", "SAVE02.SAV")], [b"one", b"two"])
+                self.assertEqual((game / "SAVE02.SAV").stat().st_mtime, 5)
+                self.assertFalse(areatest.pending())
+
+    def test_a_list_of_another_shape_is_said_and_nothing_changes(self):
+        game = self.game()
+        (game / "SAVE01.SAV").write_bytes(b"mine")
+        for text in ("[]", "{}", '{"folders": [5], "saves": []}', '{"folders": "x", "saves": [[1]]}', "null",
+                     json.dumps({"folders": [str(game)], "saves": [["a\0b", 1]]})):
+            with self.subTest(text=text):
+                self.keep([game], [(game / "SAVE01.SAV", b"theirs", 1)])
+                (areatest.KEPT / areatest.LIST).write_text(text)
+                self.assertRegex(areatest.recover(), "can't be read|couldn't be put back")
+                self.assertEqual((game / "SAVE01.SAV").read_bytes(), b"mine")
+
+    def cut_short(self, game, sequel=False):
+        """An area test in GAME whose Loader ended early: SAVE01 written over, SAVE03 made in it."""
+        for name, data in (("SAVE01.SAV", b"mine"), ("SAVE02.SAV", b"mine too"), ("CHARSAVE.GFF", b"party")):
+            (game / name).write_bytes(data)
+        test = areatest.Test.__new__(areatest.Test)
+        test.game, test.saves, test.kept = "wotr" if sequel else "sl", None, False
+        test.keep_saves(str(game))
+        (game / "SAVE01.SAV").write_bytes(b"the test's")
+        (game / "SAVE03.SAV").write_bytes(b"new in the test")
+
+    def back(self, game):
+        self.assertIn("are back", areatest.recover())
+        self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([game])},
+                         {"SAVE01.SAV": b"mine", "SAVE02.SAV": b"mine too", "CHARSAVE.GFF": b"party"})
+        kept = areatest.KEPT / areatest.FROM_TEST
+        self.assertEqual({p.name for p in kept.iterdir()}, {"SAVE01.SAV", "SAVE03.SAV"})
+
+    def test_after_the_mods_folder_moved(self):
+        game = self.game()
+        self.cut_short(game)
+        (self.root / "mod").rename(self.root / "mod 2")
+        with mock.patch.object(areatest, "KEPT", self.root / "mod 2" / "area-test-saves"):
+            self.back(game)
+
+    def test_after_the_games_folder_moved(self):
+        for sequel in (False, True):
+            with self.subTest(sequel=sequel):
+                game, now = self.game(f"old {sequel}"), self.root / f"new {sequel}"
+                self.cut_short(game, sequel)
+                game.rename(now)
+                self.assertIn("couldn't be put back", areatest.recover())  # (not found yet)
+                self.found["wotr" if sequel else "sl"] = str(now)
+                self.back(now)
+                shutil.rmtree(areatest.KEPT)
+
+    def test_another_copy_of_the_game_is_not_the_moved_one(self):
+        """The game's drive away, and the Loader finding a second copy: that copy's saves are left alone."""
+        game, copy = self.game("away"), self.game("copy")
+        self.cut_short(game)
+        (copy / "SAVE01.SAV").write_bytes(b"the copy's")
+        (copy / "CHARSAVE.GFF").write_bytes(b"party")  # (the games all come with the same one)
+        game.rename(self.root / "unplugged")
+        self.found["sl"] = str(copy)
+        self.assertIn("couldn't be put back", areatest.recover())
+        self.assertEqual((copy / "SAVE01.SAV").read_bytes(), b"the copy's")
+        (self.root / "unplugged").rename(game)
+        self.back(game)
+
+    def test_cloud_saves_and_a_folder_of_their_own(self):
+        game = self.game()
+        (game / "cloud_saves").mkdir()
+        (game / "cloud_saves" / "SAVE02.SAV").write_bytes(b"cloud")
+        with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):
+            self.cut_short(game)
+            own = Path(ownsaves.folder(str(game)))
+            for folder in (own, game / "cloud_saves"):
+                (folder / "SAVE02.SAV").write_bytes(b"the test's")
+        self.assertIn("are back", areatest.recover())  # (opened without the program that names the folder)
+        self.assertEqual([(own / "SAVE02.SAV").read_bytes(), (game / "cloud_saves" / "SAVE02.SAV").read_bytes()],
+                         [b"mine too", b"cloud"])
+
+
+# a Loader in a mod folder of its own (its game.lock), which starts a stand-in for the game and stays till its stdin closes
+OTHER_LOADER = """
+import subprocess, sys
+sys.path.insert(0, sys.argv[1])
+from dsloader import launch, areatest
+launch.GAME_LOCK, launch.load_settings = sys.argv[2], lambda **kw: {}
+game = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+launch._launch = lambda *a: (game, None)
+areatest.recover = lambda: None
+launch.launch(sys.argv[3], "the Loader's window")
+print(game.pid, flush=True)
+sys.stdin.read()
+if sys.argv[4] == "close":
+    launch.release_game()
+"""
+
+
+class TwoLoaderFolders(Folders):
+    """Two mod folders, an old version's and a new one's, and one game."""
+
+    def setUp(self):
+        super().setUp()
+        self.folder = self.game()
+        self.patch(launch, "GAME_LOCK", str(self.root / "new-version.lock"))
+        self.patch(launch, "load_settings", lambda **kw: {})
+        self.patch(areatest, "recover", lambda: None)
+        self.started = self.patch(launch, "_launch", side_effect=lambda *a: (self.process(), None))
+        self.addCleanup(launch.release_game)
+        self.files = set(os.listdir(self.folder))
+
+    def process(self):
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.addCleanup(lambda: (proc.kill(), proc.wait()))
+        return proc
+
+    def other(self, end="close"):
+        proc = subprocess.Popen([sys.executable, "-c", OTHER_LOADER, HERE, str(self.root / f"old-version-{end}.lock"),
+                                 str(self.folder), end], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.addCleanup(lambda: (proc.kill(), proc.wait(), proc.stdout.close(), proc.stdin.close()))
+        game = int(proc.stdout.readline())
+
+        def end_game():
+            try:
+                os.kill(game, 9)
+            except OSError:
+                pass
+        self.addCleanup(end_game)
+        return proc, game, end_game
+
+    def close(self, proc):
+        proc.stdin.close()
+        proc.wait(10)
+        proc.stdin = open(os.devnull)
+
+    def test_a_second_folders_loader_is_refused(self):
+        proc, _, _ = self.other()
+        with self.assertRaises(launch.GameBusy) as caught:
+            launch.launch(str(self.folder))
+        self.started.assert_not_called()
+        self.assertFalse(launch.holds_game())
+        self.assertIn(f"process {proc.pid}", str(caught.exception))
+        self.assertIn(HERE, str(caught.exception))  # (which folder's)
+
+    def test_a_leftover_never_locks_the_player_out(self):
+        """A lock left by a power cut, its numbers since given to other programs; one that can't be read; a folder
+        that can't be written; a system that can't lock files."""
+        busy = {"pid": os.getppid(), "began": "1"}
+        lock = self.folder / folderlock.NAME
+        for text in (json.dumps({"loader": busy, "what": "the Loader's window", "game": busy}), "", "{", "[]",
+                     json.dumps({"loader": 5, "game": {"pid": "x"}}), json.dumps({"loader": {"pid": -1}, "game": {"pid": 1 << 40}})):
+            for system_lock in (launch._lock_file, lambda fd: None):
+                with self.subTest(text=text, system_lock=system_lock), mock.patch.object(launch, "_lock_file", system_lock):
+                    lock.write_text(text)
+                    self.goes_on()
+        real = os.open
+
+        def refused(path, *args, **kw):
+            if str(path).endswith(folderlock.NAME):
+                raise PermissionError(13, "read-only")
+            return real(path, *args, **kw)
+        with mock.patch.object(os, "open", refused):
+            self.goes_on()
+
+    @unittest.skipUnless(LINKS and shutil.which("ps"), "ps")
+    def test_a_start_is_told_without_proc(self):
+        real = os.path.isdir
+        with mock.patch.object(os.path, "isdir", lambda path: path != "/proc/self" and real(path)):
+            self.assertTrue(folderlock._began(os.getpid()))
+            self.assertEqual(folderlock._began(os.getpid()), folderlock._began(os.getpid()))
+        with mock.patch.object(subprocess, "run", side_effect=OSError), \
+                mock.patch.object(os.path, "isdir", lambda path: False):
+            self.assertEqual(folderlock._began(os.getpid()), "")
+
+    def test_where_files_cannot_be_locked_the_running_loader_still_counts(self):
+        path = folderlock.path_for(str(self.folder))
+        parent = {"pid": os.getppid(), "began": folderlock._began(os.getppid())}
+        Path(path).write_text(json.dumps({"loader": parent, "what": "the Loader's window"}))
+        with mock.patch.object(launch, "_lock_file", lambda fd: None), self.assertRaises(launch.GameBusy):
+            launch.launch(str(self.folder))
+
+    def test_following_a_game_another_folder_started(self):
+        proc, game, _ = self.other()
+        dirs = (None, str(self.root / "elsewhere"), str(self.folder))
+        with self.assertRaises(launch.GameBusy):
+            folderlock.follow(game, dirs, "the Loader's window")
+        folderlock.follow(os.getpid(), dirs, "the Loader's window")  # (another game: nothing to do with it)
+        self.close(proc)
+        folderlock.follow(game, dirs, "the Loader's window")  # (its Loader closed: this one takes over)
+        self.assertEqual(json.loads((self.folder / folderlock.NAME).read_text())["loader"]["pid"], os.getpid())
+        launch.release_game()
+        self.assertTrue((self.folder / folderlock.NAME).exists())  # (the game still runs)
+
+    def test_saves_are_not_put_back_under_a_running_game(self):
+        self.other()
+        with self.assertRaises(launch.GameBusy), folderlock.held([str(self.folder)], "a Loader putting saves back"):
+            self.fail("held")
+
+    def test_the_saves_own_folder_has_the_lock(self):
+        """Dark Sun Recompiled started by RecompLauncher: nothing is written in the game's folder."""
+        with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):
+            launch.launch(str(self.folder))
+            self.assertEqual(set(os.listdir(self.folder)), self.files)
+            self.assertEqual(os.listdir(ownsaves.folder(str(self.folder))), [folderlock.NAME])
+            launch.release_game()
+
+    def test_a_game_left_running_by_the_other_folder_is_refused(self):
+        for end in ("close", "die"):
+            with self.subTest(end=end):
+                proc, game, end_game = self.other(end)
+                self.close(proc)
+                with self.assertRaisesRegex(launch.GameBusy, f"still running \\(process {game}\\)"):
+                    launch.launch(str(self.folder))
+                end_game()
+                self.goes_on()
+
+    def goes_on(self):
+        """A start goes ahead (the other game's end seen in a moment)."""
+        for _ in range(100):
+            try:
+                proc, _ = launch.launch(str(self.folder))
+                break
+            except launch.GameBusy:
+                time.sleep(0.05)
+        else:
+            self.fail("locked out by a leftover")
+        proc.kill()
+        proc.wait()
+        launch.release_game()
+        self.assertEqual(set(os.listdir(self.folder)), self.files)  # (nothing left in the game's folder)
+
+
+class Settings(Folders):
+    """A folder's name in DOSBox's settings: never more than the one line it is written in."""
+
+    def test_a_name_that_would_add_lines_is_refused(self):
+        for name in ('x"\n[autoexec]\nmount e "/', "x\r[autoexec]", 'x" -t dir', "x\x0b"):
+            folder = str(self.root / name)
+            font = {dosboxx.SOUNDFONT_SETTING: folder}
+            for which, write in (
+                    ("Shattered Lands, DOSBox-X", lambda to: launch.write_conf(folder, to, settings={"engine": "dosbox-x"}, memory_file="m")),
+                    ("the mod's folder, DOSBox", lambda to: launch.write_conf("game", to, settings={"engine": "gog"})),
+                    ("Wake", lambda to: launch.write_conf_wotr(folder, to, settings={})),
+                    ("the memory file", lambda to: launch.write_conf("game", to, settings={"engine": "dosbox-x"}, memory_file=folder)),
+                    ("the soundfont", lambda to: launch.write_conf("game", to, settings={"engine": "dosbox-x", **font}, memory_file="m"))):
+                if which in ("the memory file", "the soundfont") and not any(c < " " for c in name):
+                    continue  # (a value of its own line, where a quote does nothing)
+                with self.subTest(name=name, which=which), mock.patch.object(launch, "DOS_DIR", folder if "mod's" in which else "dos"), \
+                        mock.patch.object(dosboxx, "soundfont", lambda settings: settings.get(dosboxx.SOUNDFONT_SETTING)):
+                    to = str(self.root / "conf")
+                    with self.assertRaisesRegex(launch.LaunchError, "folder"):
+                        write(to)
+                    self.assertFalse(os.path.exists(to))
+
+    def test_ordinary_names_are_written_as_they_are(self):
+        folder = "/games/Dark Sun (GOG) - Merzol's & co, 100%"
+        to = str(self.root / "conf")
+        launch.write_conf_wotr(folder, to, settings={})
+        self.assertIn(f'mount c "{folder}"'.encode(), Path(to).read_bytes())
+
+
+class Writing(Folders):
+    def test_a_file_keeps_its_permissions(self):
+        path = self.root / "SAVE01.SAV"
+        gff.write_atomic(str(path), b"new")
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o777, gff.COPY_MODE)
+            for mode, after in ((0o600, 0o600), (0o664, 0o664), (0o444, 0o644)):  # (never one the game can't write)
+                path.chmod(mode)
+                gff.write_atomic(str(path), b"again")
+                self.assertEqual(path.stat().st_mode & 0o777, after)
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_the_folder_is_flushed_too(self):
+        flushed = []
+        real = os.fsync
+
+        def fsync(fd):
+            flushed.append(os.path.realpath(f"/proc/self/fd/{fd}") if os.path.isdir("/proc/self/fd") else str(self.root))
+            real(fd)
+        with mock.patch.object(os, "fsync", fsync):
+            gff.write_atomic(str(self.root / "SAVE01.SAV"), b"new")
+        self.assertEqual(flushed[-1], str(self.root))
+        with mock.patch.object(os, "fsync", side_effect=[None, OSError(22, "not on this system")]):
+            gff.write_atomic(str(self.root / "SAVE01.SAV"), b"newer")  # (the file is in place: no failure)
+        self.assertEqual((self.root / "SAVE01.SAV").read_bytes(), b"newer")
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_a_linked_save_stays_a_link(self):
+        """A slot linked to a synced folder: the save goes there. The mod's copies of the game's files never
+        write through a link: it could lead to the game's own."""
+        game, synced = self.game(), self.root / "synced"
+        synced.mkdir()
+        there = synced / "SAVE01.SAV"
+        there.write_bytes(save("Before"))
+        (game / "SAVE01.SAV").symlink_to(there)
+        copy = self.root / "copy.SAV"
+        copy.write_bytes(save("Another"))
+        namedsaves.restore(str(copy), str(game), 1, 1, folder=str(self.root / "named"))
+        self.assertTrue((game / "SAVE01.SAV").is_symlink())
+        self.assertEqual(there.read_bytes(), copy.read_bytes())
+        self.assertEqual(sorted(os.listdir(synced)), ["SAVE01.SAV"])
+        original, made = game / "DSUN.EXE", self.root / "DSUNLOG.EXE"
+        made.symlink_to(original)
+        gff.write_atomic(str(made), b"patched")
+        self.assertEqual((original.read_bytes(), made.read_bytes(), made.is_symlink()), (b"MZ", b"patched", False))
+
+
+class Names(Folders):
+    def setUp(self):
+        super().setUp()
+        self.folder, self.named = self.game(), str(self.root / "named")
+        self.path = self.folder / "SAVE01.SAV"
+
+    def put(self, name, age):
+        self.path.write_bytes(save(name))
+        os.utime(self.path, (time.time() - age,) * 2)
+
+    def test_a_save_still_being_written_waits(self):
+        self.put("Before the arena", 60)
+        self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Before the arena.SAV"])
+        self.put("Half of it", 0)
+        self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
+        self.assertEqual(os.listdir(self.named), ["Page 1 slot 01 - Before the arena.SAV"])
+        self.put("Whole", 10)
+        self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Whole.SAV"])
+
+    def test_a_clock_put_back_never_stops_the_copies(self):
+        self.put("Tomorrow", -86400)
+        self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Tomorrow.SAV"])
+
+    def test_a_save_changed_as_it_is_read_waits(self):
+        self.put("Read", 60)
+        real, looks = os.fstat, []
+
+        def fstat(fd):
+            looks.append(fd)
+            if len(looks) == 2:
+                self.path.write_bytes(save("Written meanwhile, and longer"))
+            return real(fd)
+        with mock.patch.object(os, "fstat", fstat):
+            self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
+
+    def test_a_long_name_is_cut_not_left_out(self):
+        for name in ("A" * 300, "\xe9" * 300):
+            self.put(name, 60)
+            made, = namedsaves.sync(str(self.folder), self.named)
+            self.assertLess(len(namedsaves.replaced_name(1, 1, name).encode()), 240)
+            self.assertEqual(os.listdir(self.named), [made])
+            copy = os.path.join(self.named, made)
+            self.path.write_bytes(save("Other"))
+            namedsaves.restore(copy, str(self.folder), 1, 1, folder=self.named)
+            shutil.rmtree(self.named)
+
+
+class Pictures(unittest.TestCase):
+    def test_a_pictures_size_is_checked_before_it_is_made(self):
+        head = struct.pack("<IHI", 0, 1, 10)
+        for size in ((65535, 65535), (65535, 1000), (1000, 65535)):
+            with self.subTest(size=size):
+                with self.assertRaises(ValueError):
+                    art.decode_frame(head + struct.pack("<HH", *size) + b"\xff")
+                with self.assertRaises(ValueError):
+                    wotrart.decode_plnr(head + struct.pack("<HH", *size) + wotrart.PLNR + b"\x01" + bytes(20))
+
+
+if __name__ == "__main__":
+    unittest.main()

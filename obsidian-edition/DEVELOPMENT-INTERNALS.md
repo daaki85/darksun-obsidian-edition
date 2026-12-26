@@ -835,13 +835,16 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    the Loader's folder (`dosboxx.conf_lines`; nothing of GOG's `dosbox_darksun.conf` is read,
    because DOSBox-X's defaults differ from 0.74's), and DOSBox-X is started in that folder as
    `dosbox-x -conf obsidian.conf -nopromptfolder -nomenu -fastlaunch`, what it prints kept in
-   `dosbox-x/dosbox-x.log` for the crash report. The game's folder is mounted by its full path
-   and never written to.
+   `dosbox-x/dosbox-x.log` for the crash report. The game's folder is mounted by its full path.
 5. `launch.note_game` writes the game's pid, program and memory file in `game.lock` (a third
    line, `memory PATH`), so a Loader opened later finds the game and its file again
    (`launch.memory_game`). On every engine it also writes the folder the game was started from
    (`folder PATH`): the quick saves, F9's window, the named saves and the pages take their folder
    from there (`launch.running_dir`), not from the Options tab, which may name another copy.
+   `game.lock` is the Loader folder's. A second lock, `obsidian-edition.lock` in the folder the
+   game's saves are in (`folderlock.py`), keeps two Loader folders, an old version's and a new
+   one's, off one game: a start, the dice log and an area test's recovery all ask it. It names
+   processes by pid and starting time, so one left behind never locks the player out.
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the

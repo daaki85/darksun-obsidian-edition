@@ -84,7 +84,8 @@ class LaunchTests(unittest.TestCase):
         from unittest import mock
         from dsloader import __main__ as cli, bothgames, ravager
         stand_in = types.ModuleType("dsloader.viewer")
-        stand_in.run = mock.Mock()
+        # (the window starts the game itself, once it is up)
+        stand_in.run = lambda *_a, game_dir=None, **_k: launch.launch(game_dir, "the Loader's window")
 
         for command in ("launch", "play"):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as folder:

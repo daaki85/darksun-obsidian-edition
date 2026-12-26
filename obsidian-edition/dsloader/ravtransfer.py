@@ -986,7 +986,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     that can't be read, the items of earlier transfers unreadable, too few places). What moved, and
     the items that couldn't be made (each SL object and why), are returned for the report."""
     from . import icons
-    from .gff import read_gff, write_atomic
+    from .gff import read_gff, write_save
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
     sequel = load_sequel(folder)
@@ -1006,7 +1006,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
     new, moved = roster(save, sequel, place_of, years)
-    write_atomic(path, icons.with_chunks(data, new))
+    write_save(path, icons.with_chunks(data, new))
     return moved, failed
 
 

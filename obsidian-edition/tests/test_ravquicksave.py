@@ -187,6 +187,7 @@ class NamedSavesTests(unittest.TestCase):
                             ("SAVQ01.SAV", "Quick")):
             with open(os.path.join(self.game, name), "wb") as f:
                 f.write(save_file(title, ravager.GAME_SHEET_SIZE if name == "SAVE03.SAV" else ravager.SHEET_SIZE))
+            os.utime(os.path.join(self.game, name), (1000, 1000))  # (one just written waits: namedsaves.SETTLED)
         made = namedsaves.sync(self.game, self.named, wotr=True)
         self.assertEqual(sorted(made), ["Page 1 slot 01 - AFTER AMBUSH.SAV", "Page 1 slot 03 - AT THE ROOST.SAV",
                                        "Page 2 slot 02 - PAGE TWO.SAV"])

@@ -86,7 +86,7 @@ def _codes(data: bytes, bits: int) -> Iterator[int]:
 def decode_plnr(chunk: bytes, index: int = 0) -> List[List[int]]:
     """A PLNR picture's frame INDEX (an icon's only one) as rows of palette numbers (Wake of the Ravager's palette)."""
     offset, = struct.unpack_from("<I", chunk, 6 + 4 * index)
-    width, height = struct.unpack_from("<HH", chunk, offset)
+    width, height = art.checked_size(*struct.unpack_from("<HH", chunk, offset))
     at = offset + 4
     if chunk[at:at + 5] != PLNR:
         raise ValueError("not a PLNR picture")

@@ -885,7 +885,7 @@ class DiceLog:
         if hdr is None:
             if re.search(rb"DSCLOGv[0-9A-Za-z]", low):
                 raise DiceLogError("An older DSCLOG is loaded. Close the game and start it again from the Loader (Play Shattered Lands).")
-            raise DiceLogError("DSCLOG is not loaded. Start the game from the Loader (Play Shattered Lands).")
+            raise DiceLogError("Waiting for the game to load. If this stays, start it with a Play button.")
         ds = game.find_data_segment(self.guest, low)
         if ds is None:
             raise DiceLogError("Shattered Lands is not running yet.")
