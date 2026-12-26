@@ -214,8 +214,8 @@ class Story(unittest.TestCase):
                 self.assertEqual({*map(str, seen)} - {str({"hide": "Crowd"}), str({"show": "Crowd"})}, set())
 
     def test_nobody_is_at_the_gate_or_on_the_sand(self):
-        """The crowd sits: every strip of it stands on a shut square of the stands or the gallery."""
-        self.assertTrue(CROWD)
+        """The crowd is in the gallery on both sides of the announcer's box and nowhere else (Daaki, 2026-12-26), on shut squares."""
+        self.assertEqual([actor["at"][2]["art"] for actor in CROWD], ["grey-isles/crowd-rail-1", "grey-isles/crowd-rail-2"])
         for actor in CROWD:
             self.assertTrue(areastory.pictured(actor), actor)
             x, y = actor["at"][0] // 16, actor["at"][1] // 16
@@ -264,7 +264,7 @@ class Story(unittest.TestCase):
         """Papan calls the city in again as the party arrives, and what the crowd does then stood under her face (played)."""
         code = ops(arena()[1], 2)
         said, = [i for i, op in enumerate(code) if op.code == 0x4F and op.args[1][0] == "str"
-                 and op.args[1][1].startswith("The stands fill again.")]
+                 and op.args[1][1].startswith("The gallery fills again.")]
         face = next(op for op in reversed(code[:said]) if op.code == 0x54)
         self.assertEqual(face.args[0], ("n", 0))
 
