@@ -26,7 +26,7 @@ from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog, DiceLogError
-from .guestmem import GuestMemory, text_bytes
+from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
 from .process import ProcessError
 
@@ -73,7 +73,10 @@ QUESTS_AS_READ_OLD = (QUESTS_AS_READ + " An older Loader kept them without sayin
 QUESTS_UNREAD = ("The game's flags have not been read for this journal: only the quests whose rewards "
                  "the journal holds are shown.")
 PREPARING = ("Getting the game's files ready. The first start, and the first one after an update or a changed option, "
-             "can take half a minute.")
+             "can take up to a minute.")
+STARTING = "The game is starting."
+MAYBE_BUILD = " If a box asks to build it, press Build it."
+STARTING_SECONDS = 60  # (DOSBox is up long before; Dark Sun Recompiled may wait for the player's answer)
 CLOSED = "Disconnected: the game has closed. Press its Play button to start it again."
 HIGHLIGHT_SECONDS = 3.0
 HEX_PREFIX = 17  # width of "+0040  0012a3f0  "
@@ -1375,8 +1378,8 @@ class Viewer:
         self.ds = None
         self._drop_dice()
         self._drop_guest()
+        started = self.dosbox if self.dosbox is not None and self.dosbox.poll() is None else None
         try:
-            started = self.dosbox if self.dosbox is not None and self.dosbox.poll() is None else None
             if started is not None and self.connect_pid is not None:
                 self.guest = self.connect_pid(started.pid)
             else:
@@ -1387,6 +1390,12 @@ class Viewer:
             if building:  # (Dark Sun Recompiled building the game first: how far, not "Not connected")
                 self._light(building=True)
                 self.status.set(building)
+                self.next_try = time.monotonic() + RETRY_SECONDS
+                return
+            if started is not None and isinstance(e, GuestMemoryError) and (
+                    launch.STARTED or time.time() - self._started < STARTING_SECONDS):
+                # (its program is up, its PC not yet: "no BIOS signature" stood there all through the build question)
+                self.status.set(STARTING + (MAYBE_BUILD if launch.STARTED else ""))
                 self.next_try = time.monotonic() + RETRY_SECONDS
                 return
             if not quiet or not self.status.get().startswith(("Not connected", "Disconnected")):
@@ -1454,10 +1463,20 @@ class Viewer:
 
     def _begin(self, game_dir: str, title: str) -> None:
         """_start, its questions answered: the game's files made and the game started."""
-        # (said first, and drawn: the window stands still while the files are made, from a few seconds to half a
-        # minute with the new maps; after that they are kept until something changes, prepcache)
+        # (said first, and drawn whole: the window stands still while the files are made, from a few seconds to a
+        # minute with the new maps; after that they are kept until something changes, prepcache. update(), not
+        # update_idletasks(): Windows paints by events, and the window stood there half drawn, its Play buttons
+        # missing. The events may be a click too: _opening keeps the buttons off and looks for no game.)
+        self._opening = True
+        self._start_state()
         self.status.set(PREPARING)
-        self.root.update_idletasks()
+        try:
+            self.root.update()
+            self.root.winfo_exists()
+        except tk.TclError:  # (closed just then)
+            return
+        finally:
+            self._opening = False
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
@@ -1485,16 +1504,13 @@ class Viewer:
     def _not_started(self) -> None:
         self.status.set("Not connected: the game wasn't started.")
         self._release_game()  # (`launch` took the lock before the window: cmd_launch)
+        self._start_state()
 
     def _start_first(self, game_dir: str) -> None:
         """The game `launch` opened this window for, started now that the window shows what is going on."""
         from . import ravager
-        self._opening = False
         sequel = ravager.is_wotr_dir(game_dir)
-        try:
-            self._begin(game_dir, "Play Wake of the Ravager" if sequel else "Play Shattered Lands")
-        finally:
-            self._start_state()
+        self._begin(game_dir, "Play Wake of the Ravager" if sequel else "Play Shattered Lands")
         if sequel:
             self._tell_ravager()
 

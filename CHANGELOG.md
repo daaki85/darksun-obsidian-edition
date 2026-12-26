@@ -65,7 +65,9 @@ Releases, newest first (2.20.0 and older in the archive):
   whether both games are found, what runs them, what each tab is for and the keys to know.
 - **Changed**: the Options tab opens with **What runs the game** (Dark Sun Recompiled, DOSBox-X or DOSBox 0.74), which was inside
   the DOSBox section; that section keeps the speed, the picture and the music. The sections' text sits on one even background.
-- **Fixed**: on Windows the Loader's window isn't titled "Not Responding" while it makes the game's files.
+- **Fixed**: on Windows the Loader's window isn't titled "Not Responding", or left half drawn, while it makes the game's files;
+  and while Dark Sun Recompiled asks whether to build the game, the status line says to press Build it (it read "Could not find
+  DOSBox guest RAM").
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 
 **The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)

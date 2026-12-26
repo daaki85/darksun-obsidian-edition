@@ -84,6 +84,30 @@ class WindowTests(unittest.TestCase):
                 self.assertIn("wasn't started", v.status.get())
                 self.assertFalse(v.start_button.instate(["disabled"]))
 
+    def test_closed_as_it_starts(self):
+        """The window closed while it was being drawn, before the files are made: nothing is started."""
+        v, made = self.window(), []
+        with mock.patch.object(self.root, "update", side_effect=tk.TclError("application has been destroyed")), \
+                mock.patch.object(launch, "launch", lambda *_: made.append(1)):
+            v._begin("sl", "Play Shattered Lands")
+        self.assertEqual(made, [])
+
+    def test_a_game_not_up_yet_is_not_a_fault(self):
+        """Its program runs and waits for the build question's answer: what to press, not a missing signature."""
+        v = self.window()
+        v.dosbox, v._started = Game(), 0.0
+        v.connect_pid = mock.Mock(side_effect=viewer.GuestMemoryError("no BIOS signature found"))
+        with mock.patch.object(launch, "STARTED", "/x/dsun"), mock.patch.object(launch, "recompiled_build_line", lambda *_: None):
+            v.reconnect(quiet=True)
+        self.assertIn("press Build it", v.status.get())
+        with mock.patch.object(launch, "STARTED", None):  # (DOSBox, and a minute long gone: the fault itself)
+            v.reconnect()
+        self.assertIn("no BIOS signature", v.status.get())
+        v._started = viewer.time.time()
+        with mock.patch.object(launch, "STARTED", None):
+            v.reconnect()
+        self.assertEqual(v.status.get(), viewer.STARTING)
+
     def test_a_closed_game_is_said_plainly(self):
         v = self.window()
         v.dosbox, v._game_dir = Game(), "sl"

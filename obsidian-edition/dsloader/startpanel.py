@@ -8,7 +8,7 @@ from typing import Optional, Sequence, Tuple
 from . import bothgames, dosboxx, launch, theme
 
 FIRST = "Press Play Shattered Lands or Play Wake of the Ravager, top left. The game opens in a window of its own."
-SLOW_FIRST = "The first start can take half a minute, while the game's files are made ready."
+SLOW_FIRST = "The first start can take up to a minute, while the game's files are made ready."
 BUILDS_FIRST = ("The first start of each game builds it from your own copy: press Build it and wait a few minutes. The line "
                 "at the top right says how far it is.")
 WHILE_YOU_PLAY = (
