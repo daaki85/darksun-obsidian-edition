@@ -119,6 +119,8 @@ the sequel starts in DOSBox.
 In the games a figure that isn't walking or fighting is a still picture. On Dark Sun Recompiled a
 wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
 looks about, and most people breathe, your own party with them, whatever they wear and hold.
+Some creatures have a movement of their own: a screamer beetle clicks its jaws, a floater rises and sinks,
+a giant snake sways and flicks its tongue, and a fire elemental's flames burn.
 Skeletons, zombies, golems and earth elementals don't breathe, and stand still. A druid changed into a
 beast ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
 
