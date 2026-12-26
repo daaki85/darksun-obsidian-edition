@@ -3234,7 +3234,7 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     leaves both the file and an older copy as they were. A file changed keeps its date: the quick saves are
     loaded and written over by age. One that another program is still writing is an OSError, and none is changed (the
     Loader's copy of the game can't use it as it is). The names of the files changed."""
-    from . import icons, ownsaves
+    from . import icons, ownsaves, quicksave
 
     def resized(data: bytes) -> gff.Chunks:
         try:
@@ -3254,7 +3254,9 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
         if not new:
             continue
         gff.write_atomic(path + BACKUP[size], data)
-        gff.write_save(path, icons.with_chunks(data, new), data, when=stamp)
+        wider = icons.with_chunks(data, new)
+        quicksave.rewritten(os.path.dirname(path), os.path.basename(path), data, wider)
+        gff.write_save(path, wider, data, when=stamp)
         done.append(os.path.basename(path))
     return done
 
@@ -3301,10 +3303,11 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
     version of the Loader is a new folder, and has none. DOS_DIR's comes from there when it has none, and goes there
     when it has all that is there, and more. (Of two mod folders with other transfers each keeps its own.) Where one
     of the two is damaged the other takes its place, and the damaged one stays beside it (DAMAGED). With the saves' lock
-    held. GffError where neither will do. Where the copy can't be written, no error unless MUST."""
+    held. GffError where neither will do. Where the copy can't be written, no error unless MUST. Saves that have a folder
+    of their own since (ownsaves) were brought there from the game folder: so is this file, where that one has none."""
     from . import ownsaves, ravitems
     here = os.path.join(dos_dir, ravitems.ADDED_FILE)
-    there = os.path.join(ownsaves.folder(game_dir, sure=True) or game_dir, ravitems.ADDED_FILE)
+    there, first = (os.path.join(folder, ravitems.ADDED_FILE) for folder in (ownsaves.folder(game_dir, sure=True) or game_dir, game_dir))
 
     def read(path):
         """(its bytes, its objects, what is wrong with it)"""
@@ -3315,6 +3318,16 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
         except (OSError, gff.GffError, struct.error) as e:
             return data, None, e
     (mine, my_objects, wrong), (kept, kept_objects, kept_wrong) = read(here), read(there)
+    if kept is None and not kept_wrong and there != first:
+        kept, kept_objects, kept_wrong = read(first)
+        there, own = first, there
+        if kept_objects:
+            try:
+                gff.write_new(own, kept)
+                there = own
+            except OSError:
+                if must:
+                    raise
     if wrong and (mine is None or not kept_objects):
         raise _added_unread(here, wrong) from wrong
     if kept_wrong and (mine is None or must):

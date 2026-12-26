@@ -419,6 +419,8 @@ BEAT_STEP = 0.25  # seconds between the Loader's heartbeats (LOADER_BEAT), from 
 ITEMS_STILL_WAIT = 0.06  # seconds the game's free lists are watched for, before the Loader changes item lists
 NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without replies: _follow_talk)
 SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
+FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
+FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
@@ -750,7 +752,8 @@ class DiceLog:
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
         self._ride = camp.Ride()
         self._trip: Optional[travel.Trip] = None  # (a trip by the world map under way: travel.py)
-        self._quick_dir: Optional[str] = None  # the game's folder, for it (found once)
+        self._quick_dir: Optional[str] = None  # the game's folder, for it (_play_folder, once it is known)
+        self._quick_look: Tuple[Optional[float], float] = (None, 0.0)  # (when it was first asked for in vain, when it is next)
         self._locks_written: Optional[Tuple[int, bytes]] = None  # (DSCLOG's header and LOCK_BARRED as last written)
         # ... and when, by the game's clock: one tried after the game being played was saved is
         # forgotten when that save is loaded (the clock goes back past it)
@@ -913,6 +916,7 @@ class DiceLog:
                 if old is not None:                 # again needs its own, with its own data segment)
                     old.end()
                 self.guest.item_gate = itemgate.ItemGate(self.game)
+        self._quick_dir, self._quick_look = None, (None, 0.0)  # (this game may be another copy's)
         self._scrolling.forget()  # (a DSCLOG of its own: told again)
         # (the figures' Dresser holds the last game's GameData, its picture store and a redraw
         # through the last DSCLOG header: made afresh for this game, at once)
@@ -2191,26 +2195,38 @@ class DiceLog:
             if kind is not None:
                 self.journal.add(kind, text, clock, region)
 
+    def play_folder(self) -> Optional[str]:
+        """The folder the game this log is attached to plays from, whichever mod folder's Loader started it. None where
+        nothing says, or it can't be told now. Never the Options tab's instead: that may be another copy of the game,
+        whose saves F5 would choose its slot by, and write over a good one in this game's (Daaki, 2026-12-26)."""
+        from . import folderlock, ravager
+        said = folderlock.played_from(getattr(self.guest, "guest", self.guest).proc.pid)
+        return said[0] if said and ravager.is_wotr_dir(said[0]) == (self.CASTS == "wotr") else None
+
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
         from . import freeze, launch
         if self._trip is not None and self._trip.asked is not None:
+            if loading:
+                self.quicksave.loaded()
             return []  # (a road in SAVE_REQ, or its script running: a key pressed now is taken in the next area)
-        if self._quick_dir is None:
+        folder = self._quick_dir
+        if folder is None and now >= self._quick_look[1]:
             # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
             # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
-            # lock file's game or that choice, as before. A short read of the mark decides nothing: the
-            # keys wait for a later pass)
+            # lock file's game. A short read of the mark decides nothing: the keys wait for a later pass)
             mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
             if len(mark) < len(freeze.RECOMPILED_MARK):
                 return []
             recompiled = mark == freeze.RECOMPILED_MARK
-            self.quicksave.overlay = False if recompiled else launch.saves_overlay()
-            # (the running game's folder: a Recompiled game's needs no DOSBOX folder, whatever the next
-            # start is set to, else another install's slots chose F5's slot, #955)
-            self._quick_dir = launch.running_dir(False) or launch.find_game_dir(self.game_dir, recompiled) or ""
-        out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
+            folder = self._quick_dir = self.play_folder()
+            if folder:
+                self.quicksave.overlay = False if recompiled else launch.saves_overlay()
+            self._quick_look = (now if self._quick_look[0] is None else self._quick_look[0]), now + FOLDER_AGAIN
+        if folder is None and self._quick_look[0] is not None and now - self._quick_look[0] >= FOLDER_WAIT:
+            folder = ""  # (the lock file wasn't just held by another program: quick saves are off, and the player is told)
+        out = self.quicksave.tick(self.game, self.tsr_hdr, folder, loading, now)
         if self.quicksave.log_going:  # (F9's window waits for the combat log to be off: quicksave.LOG_PASSES)
             self._panel.update(self.game, self.tsr_hdr, False, self._shadows.palettes)
             self.quicksave.log_hidden(self.game)
