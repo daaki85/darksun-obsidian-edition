@@ -1,23 +1,23 @@
 {
  "0": {
   "item": {
-   "air": 10,
-   "bloom": 7,
-   "cure": 2,
-   "earth": 8,
-   "face-binder": 13,
-   "fire": 4,
-   "golem-heart": 27,
-   "plain-helm": 3,
-   "relic": 6,
-   "signet": 5,
-   "skimmer-key": 0,
-   "toma-tally": 1,
-   "water": 9
+   "air": 70,
+   "bloom": 73,
+   "cure": 82,
+   "earth": 72,
+   "face-binder": 67,
+   "fire": 80,
+   "golem-heart": 75,
+   "plain-helm": 81,
+   "relic": 78,
+   "signet": 79,
+   "skimmer-key": 84,
+   "toma-tally": 83,
+   "water": 71
   },
   "word": {
-   "Talk: current line": 186,
-   "Talk: next line": 185
+   "Talk: current line": 169,
+   "Talk: next line": 168
   }
  },
  "1": {
@@ -85,7 +85,7 @@
    "shaded 9086": 16346
   },
   "word": {
-   "Finds 0": 157
+   "Finds 0": 167
   }
  },
  "11": {
@@ -195,8 +195,8 @@
   },
   "file": "curse-ruins.json",
   "item": {
-   "judges-collar": 37,
-   "last-word": 36
+   "judges-collar": 86,
+   "last-word": 85
   },
   "object": {
    "160 @1056,1136": 20538,
@@ -363,8 +363,8 @@
   },
   "file": "tribe-village.json",
   "item": {
-   "javelin": 17,
-   "short-sword": 18
+   "javelin": 104,
+   "short-sword": 105
   },
   "object": {
    "2294 @328,1304": 20521,
@@ -500,8 +500,8 @@
    "Used 544 1120": 0
   },
   "item": {
-   "javelin": 15,
-   "short-sword": 16
+   "javelin": 98,
+   "short-sword": 99
   },
   "object": {
    "1060 @610,130": 20491,
@@ -566,7 +566,7 @@
    "shaded 9238": 16102
   },
   "word": {
-   "Finds 0": 159
+   "Finds 0": 166
   }
  },
  "20": {
@@ -631,7 +631,7 @@
   },
   "file": "fear-maze.json",
   "item": {
-   "displacement-cloak": 20
+   "displacement-cloak": 100
   },
   "object": {
    "10432 @1452,181": 20500,
@@ -819,7 +819,7 @@
    "shaded 9238": 16364
   },
   "word": {
-   "Finds 0": 158
+   "Finds 0": 165
   }
  },
  "24": {
@@ -875,9 +875,6 @@
    "talk 20223": 20262
   },
   "file": "tsalaxa-outpost.json",
-  "item": {
-   "inixhide": 19
-  },
   "object": {
    "9428 @1103,684": 20522,
    "9428 @1295,748": 20527,
@@ -1000,8 +997,8 @@
   },
   "file": "druids-isle.json",
   "item": {
-   "chest": 11,
-   "helm": 12
+   "chest": 69,
+   "helm": 68
   },
   "object": {
    "1060 @1684,274": 20488,
@@ -1134,9 +1131,9 @@
   },
   "file": "merchants-isle.json",
   "item": {
-   "fire-ring": 22,
-   "mysk": 14,
-   "short-sword": 21
+   "fire-ring": 103,
+   "mysk": 101,
+   "short-sword": 102
   },
   "object": {
    "figure agent base": 5170,
@@ -1464,8 +1461,8 @@
   },
   "file": "draj-arena.json",
   "item": {
-   "braxat-shield": 38,
-   "spiked-club": 39
+   "braxat-shield": 77,
+   "spiked-club": 76
   },
   "object": {
    "301 @620,243": 20600,
@@ -1707,13 +1704,13 @@
    "Used 1624 498": 0
   },
   "item": {
-   "arachnida-cloak": 25,
-   "maca": 24,
-   "obelisk-gem": 29,
-   "protection-cloak": 26,
-   "silk-robe": 41,
-   "smoking-mirror": 23,
-   "stoneheart": 28
+   "arachnida-cloak": 89,
+   "maca": 88,
+   "obelisk-gem": 74,
+   "protection-cloak": 90,
+   "silk-robe": 108,
+   "smoking-mirror": 87,
+   "stoneheart": 91
   },
   "list": {
    "13: 8,19,22,32,45,58": 13,
@@ -1863,7 +1860,7 @@
    "shaded 9532": 16056
   },
   "word": {
-   "Finds 0": 216
+   "Finds 0": 164
   }
  },
  "47": {
@@ -1952,7 +1949,7 @@
   },
   "file": "draj-villa.json",
   "item": {
-   "kalkin-necklace": 35
+   "kalkin-necklace": 97
   },
   "object": {
    "100 @160,704": 20362,
@@ -2157,12 +2154,12 @@
   },
   "file": "draj-pyramid.json",
   "item": {
-   "founders-ring": 40,
-   "jaguar-helm": 34,
-   "moonlight": 30,
-   "moonscale-arms": 32,
-   "moonscale-chest": 31,
-   "moonscale-legs": 33
+   "founders-ring": 109,
+   "jaguar-helm": 96,
+   "moonlight": 92,
+   "moonscale-arms": 94,
+   "moonscale-chest": 93,
+   "moonscale-legs": 95
   },
   "list": {
    "11: 86,131,132,127,133,204,128": 11,
@@ -2475,8 +2472,8 @@
   },
   "file": "draj-hemp.json",
   "item": {
-   "ular-sword": 43,
-   "ulars-collar": 42
+   "ular-sword": 107,
+   "ulars-collar": 106
   },
   "list": {
    "12: 1,4,8": 12,

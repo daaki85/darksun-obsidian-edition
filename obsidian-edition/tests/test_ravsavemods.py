@@ -37,9 +37,10 @@ def spell(category=0, kinds=0, target_kind=0, reach=40):
     return bytes(rec)
 
 
-def item(kind, slot, plus):
+def item(kind, slot, plus, name=0):
     rec = bytearray(ravager.ITEM_SIZE)
     struct.pack_into("<H", rec, 0x0A, kind)
+    struct.pack_into("<H", rec, ravager.ITEM_NAME, name)
     rec[0x13], rec[0x16] = slot, plus & 0xFF
     return rec
 
@@ -121,9 +122,10 @@ class SaveModifierTests(unittest.TestCase):
 
     def test_robes(self):
         """The Veiled Robe +1 on every save, the Ashen Robe against a wizard's or priest's spell only."""
-        self.worn = [(1, item(127, 9, 2), bytes(20))]
+        self.data.item_name = lambda n: {7: "Veiled Robe", 8: "Ashen Robe", 9: "Dusk Robe"}[n]
+        self.worn = [(1, item(127, 9, 2, 7), bytes(20))]
         self.assertEqual(self.mods(0x100), [(1, "Veiled Robe")])
-        self.worn = [(1, item(127, 9, 1), bytes(20))]
+        self.worn = [(1, item(127, 9, 1, 8), bytes(20))]
         self.assertEqual(self.mods(5), [(1, "Ashen Robe")])
         self.assertEqual(self.mods(0x100), [])
 
@@ -131,7 +133,8 @@ class SaveModifierTests(unittest.TestCase):
         """Fermin's Robe +3 by its own name, on every save as the Veiled Robe (#1312)."""
         from dsloader import ravgear
         gear = ravgear.MAGIC[ravgear.ROBE]
-        self.worn = [(1, item(127, 9, 3), bytes(20))]
+        self.data.item_name = lambda n: {9: "Dusk Robe"}[n]
+        self.worn = [(1, item(127, 9, 3, 9), bytes(20))]
         for number in (5, 0x100):
             self.assertEqual(self.mods(number), [(1, gear.name.decode())])
 

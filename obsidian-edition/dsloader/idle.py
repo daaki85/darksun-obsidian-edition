@@ -186,8 +186,12 @@ def with_rounds(script: bytes, places: Dict[int, Point], loops: Loops, most: int
         added[slot] = len(out)
         flags = stance[slot][2] & (MIRROR | FOOT) | (FOOT if points else 0) | END | IDLE
 
+        # (a stance to the west with a foot point of its own: the picture is turned round and the point with it)
+        aside = stance[slot][5] - places[stance[slot][0]][0] if stance[slot][2] & MIRROR and stance[slot][2] & FOOT else 0
+
         def step(frame: int, wait: int) -> bytes:
-            return bytes((frame, wait, flags, 0, 0, *places[frame], 0))
+            x, y = places[frame]
+            return bytes((frame, wait, flags, 0, 0, x + aside, y, 0))
 
         if most:
             out += idlerounds.laid(loop, added[slot], step, onward, most)

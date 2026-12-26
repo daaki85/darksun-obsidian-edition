@@ -486,14 +486,33 @@ class PolicyTests(unittest.TestCase):
                 if comes == SAVE:
                     self.assertIn(f"(the QUICK page, slot {slot})", out[0])
                 else:
-                    self.assertEqual((out, self.qs.label), (["Quick save: not made. Save again"], None))
+                    said = "Quick save: not made. Save again" if comes else \
+                        f"Quick save: the game's new save isn't in {self.dir}. Save with F1 to be sure"
+                    self.assertEqual((out, self.qs.label), ([said], None))
                 self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
-        self.full()
+
+    def lost(self):
+        """F5, its save called made and never seen in its slot: the slot, and what is said."""
         self.press(0)
         self.tick()
+        slot = int(self.asked()[1][4:6])
         self.answer(q.DONE, wrote=False)
         self.tick()
-        self.assertEqual((self.tick(q.MADE_WAIT), self.f5()[0]), (["Quick save: not made. Save again"], 2))  # (the first may refuse)
+        return slot, self.tick(q.MADE_WAIT)
+
+    def test_a_save_that_never_comes_into_view(self):
+        """Wherever the game saves, one good save there is written over at most: the same slot is asked for until a save is
+        seen in it, one that came late among them."""
+        self.full()
+        self.tick()
+        for _ in range(4):
+            slot, [line] = self.lost()
+            self.assertEqual(slot, 1)
+            self.assertIn(f"isn't in {self.dir}", line)
+        self.assertEqual([self.f5()[0] for _ in range(3)], [1, 2, 3])
+        self.assertEqual(self.lost()[0], 4)
+        self.write(4)  # (late)
+        self.assertEqual([self.f5()[0] for _ in range(3)], [5, 1, 2])
 
     def test_a_save_that_cannot_be_read_back(self):
         """Not told as saved on DSCLOG's word alone, nor taken for a failed one."""
@@ -509,7 +528,7 @@ class PolicyTests(unittest.TestCase):
             return read(name, *mode, **how)
         with mock.patch("builtins.open", held):
             self.assertEqual(self.tick(), [])
-            self.assertEqual((self.tick(1), self.qs.label),
+            self.assertEqual((self.tick(q.MADE_WAIT), self.qs.label),
                              (["Quick save: SAVQ01.SAV can't be read to see that it is there. Save again"], None))
         self.assertEqual((self.qs._asked, self.qs._failed), (None, {}))
 
@@ -650,7 +669,7 @@ class PolicyTests(unittest.TestCase):
         self.full()
         self.tick()
         path = os.path.join(self.dir, q.ORDER)
-        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]'):
+        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]', b"[[1e999, 1]]", b"[" * 100000):
             with open(path, "wb") as f:
                 f.write(data)
             self.assertIsNotNone(self.f5()[0])
@@ -666,12 +685,190 @@ class PolicyTests(unittest.TestCase):
                       mock.patch("dsloader.areatest.CURRENT", object()), mock.patch("builtins.open", unread)):
             self.qs = q.QuickSave()
             self.tick()
+            self.qs._game_dir = self.dir
+            self.qs._known_order()
             with patch:
                 slots = [self.f5()[0] for _ in range(6)]
-                self.assertEqual((len(set(slots[:5])), slots[5]), (5, slots[0]))
-            if patch.new is not unread:
-                with open(path, "rb") as f:
-                    self.assertEqual(f.read(), before)
+                self.assertEqual((len(set(slots[:5])), slots[5]), (5, slots[0]), patch.attribute)
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), before)
+            self.assertEqual([self.f5()[0], q.read_order(self.dir)[-2][0]], [slots[1], slots[0]])  # (noted late, all of them)
+            self.assertEqual((len(q.read_order(self.dir)), self.qs._to_note), (10, {}))
+            with open(path, "wb") as f:
+                f.write(before)
+        self.qs = q.QuickSave()  # (never read: the oldest isn't known, and a new save never told from an old one)
+        self.tick()
+        for slot in q.QUICK_SLOTS:
+            self.write(slot, 100 * slot)
+        with mock.patch("builtins.open", unread):
+            slot, [line] = self.f5()
+            self.assertIsNone(slot)
+            self.assertIn(f"not made, for {path} can't be read", line)
+            os.remove(os.path.join(self.dir, "SAVQ03.SAV"))
+            self.assertEqual(self.f5()[0], 3)  # (a free slot needs no order)
+        self.assertEqual([self.f5()[0], q.read_order(self.dir)[-2][0]], [1, 3])
+
+    def test_a_save_that_cannot_be_read_as_the_order_is_noted(self):
+        """A virus scanner on one of the others for a moment: it keeps its place, and doesn't count as the newest."""
+        self.full()
+        self.tick()
+        for _ in q.QUICK_SLOTS:
+            self.f5()
+        read = open
+
+        def held(name, *mode, **how):
+            if str(name).endswith("SAVQ03.SAV") and mode[:1] == ("rb",):
+                raise PermissionError(13, "held open", name)
+            return read(name, *mode, **how)
+        with mock.patch("builtins.open", held):
+            self.assertEqual([self.f5()[0], q.newest_slot(self.dir, order=q.read_order(self.dir))], [1, 1])
+        self.assertEqual([slot for slot, _ in q.read_order(self.dir)], [6, 7, 8, 9, 10, 2, 3, 4, 5, 1])
+        with mock.patch("builtins.open", held):
+            self.assertEqual([self.f5()[0], self.f5()[0]], [2, 4])  # (nor is it written over)
+        self.assertEqual([self.f5()[0], q.newest_slot(self.dir, order=q.read_order(self.dir))], [3, 3])
+
+    def test_failures_within_one_tick_of_a_drives_clock(self):
+        """A save that fails as the last one did, its bytes and date (two seconds on some drives) the same: still the slot
+        to write, and no good save goes."""
+        self.full()
+        self.tick()
+        for _ in range(7):
+            self.press(0)
+            self.tick()
+            self.assertEqual(self.asked()[1], "SAVQ01.SAV")
+            self.write(1, 5000, SAVE[:-3])
+            self.answer(q.FAILED)
+            self.tick()
+        self.assertEqual(q.next_slot(self.dir, q.QUICK_SLOTS, refused=self.qs._refused.get(self.dir, {})), 1)
+        self.assertEqual(self.qs._refused.get(self.dir, {}), {})
+
+    def test_a_note_that_can_be_read_again_only_as_the_save_is_noted(self):
+        """The order in it is no guess by dates written over it."""
+        self.full()
+        self.tick()
+        for _ in q.QUICK_SLOTS:
+            self.f5()
+        for slot in q.QUICK_SLOTS:
+            os.utime(os.path.join(self.dir, q.slot_file(slot)), (9000 - slot,) * 2)
+        os.remove(os.path.join(self.dir, "SAVQ02.SAV"))
+        real, calls = q.read_order, []
+
+        def read(folder):
+            calls.append(folder)
+            if len(calls) < 3:
+                raise OSError(5, "Input/output error")
+            return real(folder)
+        self.qs = q.QuickSave()
+        self.tick()
+        with mock.patch.object(q, "read_order", read):
+            self.assertEqual(self.f5()[0], 2)
+        self.assertEqual([slot for slot, _ in q.read_order(self.dir)], [6, 7, 8, 9, 10, 1, 2, 3, 4, 5])
+        self.assertEqual([self.f5()[0], self.f5()[0]], [1, 3])
+
+    def test_the_same_save_made_again_as_the_note_cannot_be_written(self):
+        """Its bytes are noted already, further back: it is the newest all the same."""
+        self.full()
+        self.tick()
+        for _ in q.QUICK_SLOTS:
+            self.f5()
+        path = os.path.join(self.dir, "SAVQ01.SAV")
+        with open(path, "rb") as f:
+            same = f.read()
+        with mock.patch.object(q.gff, "write_atomic", side_effect=OSError(28, "full")):
+            self.press(0)
+            self.tick()
+            self.write(1, 9000, same)
+            self.gd.hdr(q.TSR_SAVE_REQ, q.DONE)
+            self.assertIn("slot 1", self.tick()[0])
+            self.assertEqual(self.f5()[0], 2)
+
+    def test_in_an_area_test_the_order_is_known_and_not_noted(self):
+        """Also of saves that were in no note before."""
+        self.full()
+        self.tick()
+        with mock.patch("dsloader.areatest.CURRENT", object()):
+            self.assertEqual([self.f5()[0] for _ in range(7)], [1, 2, 3, 4, 5, 1, 2])
+            self.assertEqual(q.newest_slot(self.dir, order=self.qs._known_order()), 2)
+        self.assertEqual(q.read_order(self.dir), [])
+
+    def test_a_slot_that_takes_nothing_beside_one_that_cannot_be_read(self):
+        """The one that can't be read is said, not a full disk."""
+        self.full()
+        for n in (2, 3, 4, 5):
+            os.remove(os.path.join(self.dir, q.slot_file(n)))
+        order = [[1, q._saved(1, os.path.join(self.dir, "SAVQ01.SAV")).stamp[1]]]
+        read = open
+
+        def held(name, *mode, **how):
+            if str(name).endswith("SAVQ01.SAV") and mode[:1] == ("rb",):
+                raise PermissionError(13, "held open", name)
+            return read(name, *mode, **how)
+        with mock.patch("builtins.open", held), mock.patch.object(q, "_writable", return_value=False):
+            self.assertEqual(q.next_slot(self.dir, q.QUICK_SLOTS, order=order), q.UNKNOWN_AGE)
+
+    def test_a_free_slot_that_fails_takes_no_good_save(self):
+        """A full disk: the game can't make the new file, and would cut a good save off in its place."""
+        self.full()
+        self.tick()
+        os.remove(os.path.join(self.dir, "SAVQ04.SAV"))
+        self.assertEqual([self.f5(q.FAILED)[0] for _ in range(4)], [4] * 4)
+
+    def test_the_game_folder_not_known(self):
+        """Nothing is saved or loaded, and the player told once, and at every key; from then on as in a game just joined."""
+        self.full()
+        self.dir, folder = None, self.dir
+        self.tick()
+        for key in (0, 1):
+            self.press(key)
+            self.assertEqual(self.tick(), [])  # (not known yet)
+        self.dir = ""
+        self.gd.area = 0x2A
+        rest = q.NO_FOLDER.format("")[1:]
+        self.assertEqual([self.tick() for _ in range(9)], [[f"Quick saves and autosaves are {rest}"]] + [[]] * 8)
+        self.press(0)
+        self.assertEqual(self.tick(), [f"Quick save is {rest}"])
+        self.press(1)
+        self.assertEqual(self.tick(), [f"Quick load is {rest}"])
+        self.assertEqual(self.asked(), (0, "", ""))
+        self.dir = folder
+        for _ in range(8):
+            self.assertEqual(self.tick(), [])
+        self.assertEqual((self.asked()[0], self.f5()[0]), (0, 1))
+        self.dir = ""
+        self.gd.area = 0x2B
+        self.assertEqual([self.tick() for _ in range(3)], [[f"Quick saves and autosaves are {rest}"], [], []])  # (another game: said again)
+        self.dir = folder
+        for _ in range(8):
+            self.tick()
+        self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
+
+    def test_saves_brought_and_made_wider_keep_their_places(self):
+        """Their order goes with them, whatever their dates say, before the saves that are in the new folder already."""
+        own = os.path.join(self.dir, "own")
+        os.mkdir(own)
+        self.full()
+        self.tick()
+        self.assertEqual([self.f5()[0] for _ in range(7)], [1, 2, 3, 4, 5, 1, 2])
+        saves = {}
+        for slot in q.QUICK_SLOTS + q.AUTO_SLOTS:
+            with open(os.path.join(self.dir, q.slot_file(slot)), "rb") as f:
+                saves[q.slot_file(slot)] = f.read()
+        last = saves.pop("SAVQ07.SAV")
+        with open(os.path.join(own, q.ORDER), "w", encoding="utf-8") as f:
+            json.dump([[7, "7"]], f)
+        for _ in range(2):  # (a second start that brings them again changes nothing)
+            q.brought(self.dir, own, saves)
+            self.assertEqual([slot for slot, _ in q.read_order(own)], [6, 8, 9, 10, 3, 4, 5, 1, 2, 7])
+        q.brought(self.dir, own, {"SAVE01.SAV": last, "SAVQ07.SAV": b"another"})
+        self.assertEqual(len(q.read_order(own)), 10)
+        wide = saves["SAVQ04.SAV"] + b"wider"
+        for name, was in (("SAVQ04.SAV", saves["SAVQ04.SAV"]), ("SAVE04.SAV", last), ("SAVQ09.SAV", b"not noted")):
+            q.rewritten(self.dir, name, was, wide)
+        order = q.read_order(self.dir)
+        self.assertEqual([slot for slot, _ in order], [6, 7, 8, 9, 10, 3, 4, 4, 5, 1, 2])
+        for data in (saves["SAVQ04.SAV"], wide):  # (before the save itself is, and after)
+            self.write(4, time.time() + 9000, data)
+            self.assertEqual(q.newest_slot(self.dir, order=order), 2)
 
     def test_a_save_deleted_in_the_game(self):
         """Dark Sun Recompiled leaves the game folder's file, and a note in the saves' own folder: its slot is free, and F9
@@ -897,6 +1094,61 @@ class PolicyTests(unittest.TestCase):
         self.tick()
         self.tick(q.AREA_WAIT)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+
+    def test_an_autosave_that_a_window_comes_before(self):
+        """Asked for again once the map is back, in a new area and after a fight; not for a game loaded meanwhile."""
+        self.tick()
+        for area, fight in ((0x2A, False), (0x2A, True)):
+            for loads in (False, True):
+                for taken in (False, True):  # (the window up as it is asked for, or before DSCLOG has seen it)
+                    with self.subTest(area=area, fight=fight, loads=loads, taken=taken):
+                        self.qs._auto_at = None
+                        self.gd.area = area if fight else self.gd.area + 1
+                        self.gd.fight = fight
+                        self.tick()
+                        self.gd.fight = False
+                        ask = self.qs._ask
+
+                        def shut(gd, request, ask=ask, taken=taken):
+                            if taken:
+                                ask(gd, request)
+                            self.screen(q.WINDOW_UP)
+                            return taken
+                        with mock.patch.object(self.qs, "_ask", shut):
+                            for _ in range(6):
+                                self.assertEqual(self.tick(), [])
+                        self.assertEqual((self.gd.hdr(q.TSR_SAVE_REQ), self.qs._asked), (0, None))
+                        for _ in range(3):
+                            self.tick(loading=loads)
+                        self.screen(q.ON_MAP)
+                        for _ in range(6):
+                            self.tick()
+                        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0 if loads else q.REQ_SAVE)
+                        if not loads:
+                            self.answer(q.DONE)
+                            self.tick()
+
+    def test_no_autosave_again_for_a_game_loaded_since(self):
+        """An autosave asked for and not taken as the player loads a game: it isn't made of that one."""
+        self.tick()
+        self.gd.area = 0x2A
+        while self.asked()[0] != q.REQ_SAVE:
+            self.tick()
+        self.assertEqual(self.tick(loading=True), [])
+        self.assertEqual((self.asked()[0], self.qs._asked), (0, None))
+        for _ in range(8):
+            self.tick()
+        self.assertEqual(self.asked()[0], 0)
+
+    def test_no_autosave_for_a_game_loaded_under_a_banner(self):
+        self.tick()
+        self.qs.run(self.gd, q.REQ_NOTICE)
+        self.gd.area = 0x2A
+        self.tick(running=False, loading=True)
+        self.answer(q.DONE)
+        for _ in range(8):
+            self.assertEqual(self.tick(), [])
+        self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
 
     def test_no_autosave_for_a_game_loaded(self):
         """A save of another area loaded: the dice log says a game is loading; where it is becomes

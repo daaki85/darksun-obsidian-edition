@@ -4,6 +4,7 @@ is seen for what it is. The rules are in DEVELOPMENT-INTERNALS.md, "Whose a save
 Run from the obsidian-edition folder with "python -m unittest tests.test_saves_looks"."""
 
 import ast
+import contextlib
 import errno
 import json
 import os
@@ -111,11 +112,17 @@ class AreaTest(Copies):
         first = str(areatest.KEPT)
         self.patch(areatest, "KEPT", self.root / "mod 2" / "area-test-saves")
         self.addCleanup(ownsaves.NOT_BROUGHT.clear)
-        ownsaves.NOT_BROUGHT[:] = ["SAVE07.SAV"]
+        ownsaves.NOT_BROUGHT[ownsaves.CHANGING] = ["SAVE07.SAV"]
         launch.launch(str(self.folder))[0].wait()
         self.assertEqual(len(launch.RECOVERED), 2)
         self.assertIn(first, launch.RECOVERED[0])
-        self.assertIn("SAVE07.SAV. The next start copies them", launch.RECOVERED[1])
+        self.assertIn("SAVE07.SAV. The next start tries again", launch.RECOVERED[1])
+        said = areatest.told_of_others([str(self.folder)])
+        ownsaves.NOT_BROUGHT.clear()
+        ownsaves.NOT_BROUGHT[f"{said}. So the game's list lacks these for now", ""] = ["SAVE01.SAV"]
+        launch.launch(str(self.folder))[0].wait()
+        self.assertEqual(len(launch.RECOVERED), 1)  # (told once, with the saves it is about)
+        self.assertIn(said, launch.RECOVERED[0])
 
     @unittest.skipUnless(TWO_CASES, "a name in two cases is one name here")
     def test_two_saves_of_one_slot(self):
@@ -289,6 +296,189 @@ class AreaTest(Copies):
         self.assertEqual(self.marks(), [])
         self.assertFalse((areatest.KEPT / areatest.BACK).exists())
 
+    def test_a_stop_before_the_marks_are_finished(self):
+        """The list is there, so the player's saves will be put back: another copy of the mod knows, and one test's list says
+        nothing of another test's mark."""
+        real = gff.write_atomic
+
+        def stopped(path, data, *a, **how):
+            if areatest.MARK in path and not data.endswith(areatest.NOT_BEGUN):
+                raise Stop
+            return real(path, data, *a, **how)
+        with mock.patch.object(gff, "write_atomic", stopped), mock.patch.object(areatest, "_gone"), self.assertRaises(Stop):
+            self.begun()
+        mark, listed = self.marks()[0], (areatest.KEPT / areatest.LIST).read_text()
+        self.assertTrue(mark.read_bytes().endswith(areatest.NOT_BEGUN))
+        with self.other_copy():
+            self.assertTrue(waiting(self.folder))
+            self.assertIn("in another copy", areatest.told_of_others([self.folder]))
+        number = mark.read_bytes().partition(b"\n")[0].decode()
+        (areatest.KEPT / areatest.LIST).write_text(listed.replace(number, "0" * 32))
+        with self.other_copy():
+            self.assertFalse(waiting(self.folder))
+        (areatest.KEPT / areatest.LIST).write_text(listed[:-20])  # (it can't be told whose it is)
+        with self.other_copy():
+            self.assertTrue(waiting(self.folder))
+        (areatest.KEPT / areatest.LIST).write_text(listed)
+        self.assertIn("are back", areatest.recover())
+        self.assertEqual((self.saves(), self.marks()), (self.MINE, []))
+
+    def test_a_copy_of_the_mod_moved_since_its_test(self):
+        """It knows its own test."""
+        self.begun()
+        new = self.root / "mod with a new name" / "area-test-saves"
+        areatest.KEPT.parent.rename(new.parent)
+        with mock.patch.object(areatest, "KEPT", new):
+            self.assertIsNone(areatest.told_of_others([self.folder]))
+            self.assertTrue(waiting(self.folder))
+            self.assertTrue(areatest.unfinished([self.folder]))
+            self.assertIn("are back", areatest.recover())
+        self.assertEqual((self.saves(), self.marks()), (self.MINE, []))
+
+    def starts(self, folder=None):
+        """What a start of the game in FOLDER has to say; None: it is refused."""
+        for name, value in (("GAME_LOCK", str(self.root / "game.lock")), ("load_settings", lambda **kw: {}),
+                            ("_launch", lambda *a: (launch._run([sys.executable, "-c", ""]), None))):
+            self.patch(launch, name, value)
+        try:
+            launch.launch(str(folder or self.folder))[0].wait()
+            return " ".join(launch.RECOVERED)
+        finally:
+            launch.release_game()
+
+    def test_no_game_starts_on_a_tests_saves(self):
+        """They can't be put back for now: what the player saves would go with the test's. Another game is played as ever."""
+        self.begun()
+        self.addCleanup(launch.RECOVERED.clear)
+        with mock.patch.object(gff, "write_new", side_effect=OSError(errno.EIO, "Input/output error")):
+            with self.assertRaisesRegex(launch.LaunchError, "Input/output error.*doesn't start until your saves are back.*move .* to"):
+                self.starts()
+            self.assertIn("couldn't be put back", self.starts(self.game("another")))
+            with mock.patch.object(os, "listdir", failing(os.listdir, self.folder)), self.assertRaises((OSError, launch.LaunchError)):
+                self.starts()
+        listed = (areatest.KEPT / areatest.LIST).read_bytes()
+        (areatest.KEPT / areatest.LIST).write_bytes(listed[:-9])
+        with self.assertRaisesRegex(launch.LaunchError, "can't be read"):
+            self.starts()
+        areatest.KEPT.rename(self.root / "elsewhere")  # (as the line says)
+        self.assertEqual(self.starts(), "")
+
+    def test_only_a_test_of_this_copy_of_the_mod_stops_a_start(self):
+        """Another copy's is told, as ever. In doubt whose the saves are, it is this one's, if one waits at all."""
+        other = self.game("another")
+        with self.other_copy():
+            self.assertFalse(areatest.unfinished([other]))
+            self.begun(other)
+        for waits in (False, True):
+            if waits:
+                self.begun()
+            self.assertEqual([areatest.unfinished([folder]) for folder in (other, self.folder)], [False, waits])
+            with mock.patch.object(os, "listdir", failing(os.listdir, other)):
+                self.assertEqual(areatest.unfinished([other]), waits)
+
+    def test_a_mark_that_cannot_be_read_as_the_test_ends(self):
+        """Left there, it would be a test's for good once that copy of the mod is gone."""
+        test, real = self.begun(), areatest.Kept.forget
+
+        def forget(kept, places):
+            with mock.patch.object(areatest, "_marked", lambda *a: False), \
+                    mock.patch.object(os, "lstat", failing(os.lstat, self.marks()[0])), mock.patch.object(areatest, "_tidy"):
+                real(kept, places)
+        with mock.patch.object(areatest.Kept, "forget", forget):
+            self.assertIsNone(test.restore_saves())
+        self.assertEqual(len(self.marks()), 1)
+        self.assertIsNone(areatest.recover())
+        self.assertEqual(self.marks(), [])
+
+    def test_a_cloud_saves_taken_away_as_the_test_ends(self):
+        """With no save in it, it stops nothing. Its mark goes once it is there again."""
+        cloud = self.folder / "cloud_saves"
+        cloud.mkdir()
+        test = self.begun()
+        cloud.rename(self.root / "off")
+        self.assertIsNone(test.restore_saves())
+        self.assertIsNone(areatest.recover())
+        (self.root / "off").rename(cloud)
+        self.assertEqual(len(list(cloud.iterdir())), 1)
+        self.assertIsNone(areatest.recover())
+        self.assertEqual(list(cloud.iterdir()), [])
+
+    def test_what_the_player_put_in_from_before(self):
+        """A save of theirs is neither written over nor deleted with the copies laid out there."""
+        self.begun()
+        self.folder.rename(self.root / "tested")
+        self.game()
+        self.patch(launch, "find_game_dir", lambda *a, **k: str(self.folder))
+        self.assertIn("another copy of the game's", areatest.recover())
+        laid = areatest.KEPT / areatest.BEFORE / self.folder.name
+        self.assertEqual({p.name: p.read_bytes() for p in laid.iterdir()}, self.MINE)
+        self.put(laid, save("Theirs"), 5000)
+        self.put(laid, save("Theirs too"), 5000, "SAVE07.SAV")
+        self.assertIn("another copy of the game's", areatest.recover())
+        self.assertEqual({p.name: p.read_bytes() for p in laid.iterdir()},
+                         {**self.MINE, "1-SAVE01.SAV": save("Theirs"), "SAVE07.SAV": save("Theirs too")})
+        self.assertEqual((laid / "1-SAVE01.SAV").stat().st_mtime, 5000)
+        (self.folder / "DSUN.EXE").unlink()
+        (self.folder / folderlock.NAME).unlink(missing_ok=True)
+        self.folder.rmdir()
+        (self.root / "tested").rename(self.folder)
+        self.assertIn("are back", areatest.recover())
+        self.assertEqual({p.name: p.read_bytes() for p in laid.iterdir()},
+                         {"1-SAVE01.SAV": save("Theirs"), "SAVE07.SAV": save("Theirs too")})
+        self.assertIsNone(areatest.recover())
+        self.assertEqual(self.begun().restore_saves(), None)
+        self.assertEqual(len(list(areatest.KEPT.rglob("*SAVE0[17].SAV"))), 3)  # (moved aside, with the test's own)
+
+    def test_a_mark_on_a_drive_that_is_off(self):
+        """It goes once the drive is there again, though other tests came between."""
+        test = self.begun()
+        with mock.patch.object(areatest, "_unmark"), mock.patch.object(areatest, "_tidy"):
+            self.assertIsNone(test.restore_saves())
+        self.folder.rename(self.root / "off")
+        self.assertIsNone(areatest.recover())
+        other = self.game("another")
+        self.assertIsNone(self.begun(other).restore_saves())
+        self.assertIsNone(areatest.recover())
+        (self.root / "off").rename(self.folder)
+        self.assertEqual(len(self.marks()), 1)
+        self.assertIsNone(areatest.recover())
+        self.assertEqual((self.marks(), self.saves()), ([], self.MINE))
+        self.assertFalse((areatest.KEPT / areatest.BACK).exists())
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_two_slots_that_lead_to_one_file(self):
+        """One deleted in the test, the other saved over."""
+        real = self.linked()
+        (self.folder / "SAVE04.SAV").symlink_to(real)
+        test = self.begun()
+        (self.folder / "SAVE03.SAV").unlink()
+        self.put(self.folder, save("The test's"), 3000, "SAVE04.SAV")
+        self.assertIsNone(test.restore_saves())
+        self.assertEqual(self.saves(), {**self.MINE, "SAVE03.SAV": save("Three"), "SAVE04.SAV": save("Three")})
+        self.assertEqual(real.read_bytes(), save("Three"))
+
+    def test_nothing_is_put_among_a_tests_saves(self):
+        """It would go when the player's own come back: a save for a slot, or a party for the roster."""
+        self.begun()
+        other = self.root / "Best.SAV"
+        other.write_bytes(save("Best"))
+        for copy, words in ((contextlib.nullcontext, "If it was cut short, start the game once"), (self.other_copy, "in another copy")):
+            with copy():
+                with self.assertRaisesRegex(OSError, words):
+                    namedsaves.restore(str(other), str(self.folder), 1, 1, self.named)
+                with self.assertRaisesRegex(OSError, words):
+                    ravtransfer.take_party(str(other), str(self.folder))
+        self.assertEqual((self.folder / "SAVE01.SAV").read_bytes(), save("The test's"))
+        self.put(self.folder, save("The test's"), name="CHARSAVE.GFF")
+        with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):  # (the roster would be brought there)
+            with self.assertRaisesRegex(OSError, "cut short"):
+                ravtransfer.take_party(str(other), str(self.folder))
+            another = self.game("another")  # (or the test is in the folder it would come to)
+            self.put(another, save("Mine"), name="CHARSAVE.GFF")
+            (Path(ownsaves.folder(str(another))) / f"{areatest.MARK}-01234567").write_bytes(b"0\n")
+            with self.assertRaisesRegex(OSError, "in another copy"):
+                ravtransfer.take_party(str(other), str(another))
+
     def test_the_kept_saves_folder_taken_away(self):
         """By the player, to go on without them, with that copy of the mod still there: nothing waits."""
         self.begun()
@@ -311,7 +501,7 @@ class AreaTest(Copies):
         failed.clear()
         with mock.patch.object(Path, "read_bytes", failing(Path.read_bytes, self.marks()[0])):
             namedsaves.sync(str(self.folder), self.named, failed=failed)
-        self.assertRegex(failed[0], "it can't be told whether .* is an area test's")
+        self.assertRegex(failed[0], "It can't be told whether .* is an area test's")
 
     def test_a_test_begun_as_a_save_is_copied(self):
         """What was read before it is still the player's; what the slot has by then may be the test's."""
@@ -655,11 +845,69 @@ class Brought(Copies):
         self.patch(ownsaves, "finished", changing)
         self.bring()
         self.assertEqual([p.name for p in self.own.glob("SAV*")], ["SAVE01.SAV"])
-        for part in (str(self.folder / "SAVE02.SAV"), str(self.cloud / "SAVE03.SAV"), "The next start copies them"):
+        for part in (str(self.folder / "SAVE02.SAV"), str(self.cloud / "SAVE03.SAV"), "The next start tries again"):
             self.assertIn(part, ownsaves.not_brought())
         self.patch(ownsaves, "finished", real)
         self.bring()
         self.assertIsNone(ownsaves.not_brought())
+
+    def in_own(self):
+        return {p.name: p.read_bytes() for p in self.own.glob("*.SAV")}
+
+    def test_an_area_tests_saves_stay_where_they_are(self):
+        """Another copy of the mod's, running or cut short, or this one's. They would be the player's for good."""
+        self.patch(launch, "find_game_dir", lambda *a, **k: None)
+        self.patch(ravager, "find_dir", lambda *a, **k: str(self.folder))
+        first = areatest.KEPT
+        self.put(self.folder, save("Mine"))
+        self.put(self.cloud, save("GOG's"), name="SAVE02.SAV")
+        with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: ""}):
+            areatest._keep([self.folder, self.cloud], "wotr")
+        self.put(self.folder, save("The test's"))
+        self.put(self.cloud, save("The test's"), name="SAVE02.SAV")
+        for home, words in ((self.root / "mod 2" / "area-test-saves", "in another copy of the mod isn't over.*lacks these for now"),
+                            (first, "from before an area test aren't back yet. So the game's list lacks these for now")):
+            asked, real = [], ownsaves.settled
+            with mock.patch.object(areatest, "KEPT", home), \
+                    mock.patch.object(ownsaves, "settled", lambda paths: asked.extend(paths) or real(paths)):
+                self.bring()
+            self.assertEqual((self.in_own(), asked), ({}, []))  # (nor waited for: its game may be saving)
+            self.assertRegex(ownsaves.not_brought(), words)
+            for path in (self.folder / "SAVE01.SAV", self.cloud / "SAVE02.SAV"):
+                self.assertEqual(ownsaves.not_brought().count(str(path)), 1)
+        with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: ""}):
+            self.assertIn("are back", areatest.recover())
+        self.bring()
+        self.assertEqual(self.in_own(), {"SAVE01.SAV": save("Mine"), "SAVE02.SAV": save("GOG's")})
+        self.assertIsNone(ownsaves.not_brought())
+
+    def test_a_test_begun_as_a_save_is_brought(self):
+        """And one that is over again by then: what was read may be a save of it."""
+        self.put(self.folder, save("Mine"))
+        mark, real = self.folder / f"{areatest.MARK}-01234567", ownsaves.settled
+        for over in (False, True):
+            def read(paths):
+                self.put(self.folder, save("The test's"))
+                out = real(paths)
+                if over:
+                    self.put(self.folder, save("Mine"))
+                else:
+                    mark.write_bytes(b"0\n")
+                return out
+            with mock.patch.object(ownsaves, "settled", read):
+                self.bring()
+            self.assertEqual(self.in_own(), {})
+            self.assertIn("SAVE01.SAV", ownsaves.not_brought())
+            mark.unlink(missing_ok=True)
+        self.bring()
+        self.assertEqual(self.in_own(), {"SAVE01.SAV": save("Mine")})
+
+    def test_a_save_that_was_cut_off_is_told(self):
+        self.put(self.folder, save("Mine")[:-40])
+        self.put(self.folder, save("Two"), name="SAVE02.SAV")
+        self.bring()
+        self.assertEqual(self.in_own(), {"SAVE02.SAV": save("Two")})
+        self.assertRegex(ownsaves.not_brought(), "^These saves were cut off .*SAVE01.SAV. Save them again .* or delete them.$")
 
     def test_nothing_to_wait_for(self):
         """An empty file, or part of a save, in both folders: no wait at every start."""
@@ -744,13 +992,16 @@ class Changed(Copies):
 
 class NoGuesses(unittest.TestCase):
     """Rule 6: os.path's exists, isfile and the like, pathlib's and glob answer "no" to any error."""
-    MODULES = ("areatest", "folderlock", "namedsaves", "ownsaves", "quicksave", "ravtransfer")
+    MODULES = ("areaeditrecovery", "areaitems", "areanumbers", "arearenumber", "areas", "areatest", "files", "folderlock",
+               "journal", "layoutfile", "ownfiles", "prepcache", "quests", "namedsaves", "ownsaves", "quicksave", "ravtransfer")
     ASKING = {"exists", "lexists", "isfile", "isdir", "islink", "is_file", "is_dir", "is_symlink", "glob", "rglob", "names_in"}
     # {module.function: why a wrong "no" loses nothing there}
     ALLOWED = {
         "areatest._bring_back": "whether a line for the player names made-in-test",
         "areatest.install": "no map for the test then, which is said",
+        "areas.other": "no map built with the other game's things then, which is said",
         "areatest.write": "the plan's own maps of the test before, not saves",
+        "files.worth": "which of two files that differ by their case: one that can't be told is the worst",
         "namedsaves.saves_dir": "for readers only; what writes asks SURE",
         "ravtransfer.made_objects": "its own copy, just made in a folder of its own",
     }

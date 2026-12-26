@@ -197,10 +197,9 @@ class Field(unittest.TestCase):
 
     def test_the_words_of_the_story_are_its_own(self):
         flags = self.hemp["flags"]
-        ours_ = {name: at for name, at in flags.items() if at.get("number") in (226, 227)}
-        self.assertEqual(len({(at["number"], at["bit"]) for at in ours_.values()}), len(ours_))
+        self.assertEqual(len({(at["number"], at["bit"]) for at in flags.values()}), len(flags))
         for file in HOMES:
-            for name in set(ours_) & set(layout(file)["shared"]):
+            for name in set(flags) & set(layout(file)["shared"]):
                 self.assertEqual(layout(file)["shared"][name], HEMP)
 
     def test_a_ring_in_either_home(self):

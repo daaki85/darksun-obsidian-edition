@@ -16,6 +16,7 @@ and follows the game through DOSBox-X's memory file.
 """
 
 import contextlib
+import copy
 import errno
 import glob
 import json
@@ -29,11 +30,11 @@ from . import widesheet
 
 import threading
 import time
-from typing import Callable, Dict, Iterator, List, Optional, Tuple
+from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons, look,
                itemtables, kalzith, messengers, midiout, ownfiles, ownsaves, scenepointer, sfxvolume, tome, worldgear)
-from .files import find_file, temporary_beside
+from .files import find_file, temporary_beside, unread
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOS_DIR = os.path.join(HERE, "dos")
@@ -202,9 +203,13 @@ def overlay_mounted(settings: dict) -> bool:
 
 def saves_overlay(settings: Optional[dict] = None) -> bool:
     """Where Shattered Lands' saves are now (namedsaves.saves_dir's OVERLAY): while a game a Loader started
-    from this folder runs, by the engine it runs in (DOSBox or DOSBox-X mount cloud_saves, Dark Sun
-    Recompiled doesn't), whatever the Options tab has chosen for the next start since (#530); else by
-    that choice (overlay_mounted)."""
+    from this folder, or that this Loader follows, runs, by the engine it runs in (DOSBox or DOSBox-X mount cloud_saves,
+    Dark Sun Recompiled doesn't), whatever the Options tab has chosen for the next start since (#530); else by
+    that choice (overlay_mounted). By the program's name only where an older Loader's lock file doesn't say the engine:
+    DOSBox-X may be started by a script or a link (/snap/bin)."""
+    plays = folderlock.joined()[1] or game_there(GAME_LOCK)[2]
+    if plays:
+        return plays == DOSBOX
     pid, name = lock_game()
     if pid and name and running_game():
         return "dosbox" in name.lower()
@@ -422,27 +427,24 @@ def load_settings(strict: bool = False, tries: int = SETTINGS_TRIES) -> dict:
     empty, so the save after it can't put just the change, or the defaults, in place of
     everything. A missing file is {} either way."""
     with SETTINGS_LOCK:
-        settings, upgraded = _read_settings(strict, tries)
+        settings, upgraded, _ = _read_settings(strict, tries)
         if upgraded:
             try:
-                with _settings_file_lock():  # (read again: another Loader may have saved since)
-                    settings, upgraded = _read_settings(True, 1)
-                    if upgraded:
-                        save_settings(settings)
+                settings = _changed_settings(lambda settings: None, tries=1)  # (read again: another Loader may have saved since)
             except OSError:
                 pass  # (upgraded again next time)
         return settings
 
 
-def _settings_text(tries: int) -> Optional[str]:
-    """What settings.json says, once it is JSON or it has been tried for TRIES; None if there is no such file."""
+def _settings_data(tries: int) -> Optional[bytes]:
+    """What settings.json holds, once it is JSON or it has been tried for TRIES; None if there is no such file."""
     for attempt in range(max(1, tries)):
         last = attempt == max(1, tries) - 1
         try:
-            with open(SETTINGS, encoding="utf-8-sig", errors="surrogateescape") as f:  # (a BOM from Notepad too)
-                text = f.read()
-            if last or _parsed(text) is not None:
-                return text
+            with open(SETTINGS, "rb") as f:
+                data = f.read()
+            if last or _parsed(data) is not None:
+                return data
         except OSError as e:
             try:
                 if isinstance(e, FileNotFoundError) and look.itself(SETTINGS) is None:
@@ -455,36 +457,36 @@ def _settings_text(tries: int) -> Optional[str]:
     raise AssertionError
 
 
-def _parsed(text: str) -> Optional[dict]:
-    """The settings TEXT holds, or None where it is no Loader's settings (cut off, or JSON of another shape)."""
+def _parsed(data: bytes) -> Optional[dict]:
+    """The settings DATA holds, or None where it is no Loader's settings (cut off, or JSON of another shape)."""
     try:
-        text.encode("utf-8")  # (bytes that are no text at all)
-        settings = json.loads(text)
-    except ValueError:
+        settings = json.loads(data.decode("utf-8-sig"))  # (a BOM from Notepad too)
+    except (ValueError, RecursionError):
         return None
     return settings if isinstance(settings, dict) else None
 
 
-def _read_settings(strict: bool, tries: int) -> Tuple[dict, bool]:
-    """load_settings' answer, and whether it is an older Loader's, to be saved again."""
+def _read_settings(strict: bool, tries: int) -> Tuple[dict, bool, Optional[bytes]]:
+    """load_settings' answer, whether it is an older Loader's, to be saved again, and the file as it is now."""
     try:
-        text = _settings_text(tries)
+        data = _settings_data(tries)
     except OSError as e:
         if not strict:
-            return {}, False
+            return {}, False, None
         raise SettingsUnreadable(e.errno, f"settings.json can't be read just now ({e.strerror or e})", SETTINGS) from e
-    if text is None:
-        return {}, False
-    settings = _parsed(text)
+    if data is None:
+        return {}, False, None
+    settings = _parsed(data)
     if settings is None:  # (kept aside as settings.json.bad, so the next save can't lose what it held)
-        settings = _keep_aside(strict)
-        if settings is None:
-            return {}, False
+        data = _keep_aside(strict)
+        settings = data and _parsed(data)
+        if not settings:
+            return {}, False, data
     _drop_misshapen(settings)
     plain_switches(settings)
     from . import game
     game.drop_always_on(settings)  # (a switch now always on: an older file's False passed over)
-    return settings, bool(upgrade_settings(settings))
+    return settings, bool(upgrade_settings(settings)), data
 
 
 # the settings kept as lists and dicts (and what each holds), which every reader takes as such: a
@@ -500,35 +502,37 @@ def _drop_misshapen(settings: dict) -> None:
         settings["pickpocketed"] = [e for e in settings["pickpocketed"] if isinstance(e, str)]
 
 
-def _keep_aside(strict: bool) -> Optional[dict]:
+def _keep_aside(strict: bool) -> Optional[bytes]:
     """settings.json, unreadable, renamed settings.json.bad (earlier ones kept: the first free of .bad-2, .bad-3
     ..., never one written over, #521). Looked at once more under the lock first: another Loader may have put it
-    right meanwhile, and what it says then is the answer. If it can't be renamed, a STRICT read raises
+    right meanwhile, and what it holds then is the answer. If it can't be renamed, a STRICT read raises
     SettingsUnreadable, so the save after it can't put the change alone over the file the player may still mend by hand."""
     def aside(bad):
         if not look.is_link(SETTINGS):
-            return gff.put_new(SETTINGS, bad)
+            gff.put_new(SETTINGS, bad)
+            data = ownfiles.read(bad)
+            if data is None or _parsed(data) is None:
+                return None
+            gff.put_new(bad, SETTINGS)  # (another Loader, without the lock, put it right in that instant)
+            return data
         # (a link, to a file that a sync tool may be half way through: it stays, and what it leads to. A copy is kept,
         # one of each)
         data = ownfiles.read(SETTINGS)
         if ownfiles.read(bad) != data:
             gff.write_new(bad, data)
+        return data
 
     with _settings_file_lock():
         bad, n = SETTINGS + ".bad", 1
         try:
-            text = _settings_text(1)
-            if text is None:
-                return None
-            settings = _parsed(text)
-            while settings is None:
+            data = _settings_data(1)
+            while data is not None and _parsed(data) is None:
                 try:
-                    aside(bad)
-                    break
+                    return aside(bad)
                 except FileExistsError:
                     n += 1
                     bad = f"{SETTINGS}.bad-{n}"
-            return settings
+            return data
         except OSError as e:
             if strict:
                 raise SettingsUnreadable(e.errno, f"settings.json can't be read, nor kept aside as {os.path.basename(bad)} "
@@ -536,15 +540,50 @@ def _keep_aside(strict: bool) -> Optional[dict]:
             return None
 
 
-def save_settings(settings: dict) -> None:
-    """Written whole or not at all: into a temporary file of this write's own (two Loaders, or the
-    window and `play`, never share one), then put in settings.json's place. A link there stays, and what it
-    leads to is written."""
+def _settings_bytes(settings: dict) -> bytes:
     from . import game
     game.drop_always_on(settings)  # (a switch now always on isn't kept: game.ALWAYS_ON)
     settings["settings_version"] = SETTINGS_VERSION
+    return json.dumps(settings, indent=2).encode()
+
+
+def save_settings(settings: dict) -> None:
+    """Written whole or not at all: into a temporary file of this write's own (two Loaders, or the
+    window and `play`, never share one), then put in settings.json's place. A link there stays, and what it
+    leads to is written. Whatever is there goes: a change to what is there is change_settings'."""
     with SETTINGS_LOCK:
-        gff.write_atomic(look.real(SETTINGS) if look.is_link(SETTINGS) else SETTINGS, json.dumps(settings, indent=2).encode())
+        gff.write_atomic(look.real(SETTINGS) if look.is_link(SETTINGS) else SETTINGS, _settings_bytes(settings))
+
+
+SETTINGS_CHANGES = 20  # how often a change is made anew because another Loader saved meanwhile
+
+
+def change_settings(change: Callable[[dict], None]) -> dict:
+    """settings.json as CHANGE leaves the settings it is given, read and written as one step; the settings as saved.
+    The lock keeps two Loaders from doing it at once where it can. Where it can't (a drive that has no locks, a write
+    on a slow one that takes longer than SETTINGS_FILE_WAIT) the file is put only in the place of the one that was read:
+    with another there by then, CHANGE is made to that one. An OSError, and nothing changed, where that never ends."""
+    with SETTINGS_LOCK:
+        return _changed_settings(change)
+
+
+def _changed_settings(change: Callable[[dict], None], tries: int = SETTINGS_TRIES) -> dict:
+    for attempt in range(SETTINGS_CHANGES):
+        with _settings_file_lock():
+            try:
+                settings, upgraded, was = _read_settings(True, tries)
+                before = copy.deepcopy(settings)
+                change(settings)
+                if upgraded or settings != before:
+                    gff.write_save(SETTINGS, _settings_bytes(settings), was)
+                return settings
+            except gff.Changed as e:
+                if e.kept or attempt == SETTINGS_CHANGES - 1:
+                    raise
+            except FileExistsError:
+                if attempt == SETTINGS_CHANGES - 1:
+                    raise
+    raise AssertionError
 
 
 SETTINGS_FILE_WAIT = 2.0  # seconds update_settings waits for another process's settings lock, at most
@@ -554,7 +593,7 @@ _settings_file_held = threading.local()
 def _settings_file_lock():
     """A lock on settings.lock beside settings.json, across processes (the window and `play` both
     rewrite settings.json: a read and write of one, between the other's, lost the other's change).
-    Waited for up to SETTINGS_FILE_WAIT, then gone on without (as before); none where the folder
+    Waited for up to SETTINGS_FILE_WAIT, then gone on without (change_settings sees to that); none where the folder
     can't be written or the system can't lock. A context manager; again within it, nothing."""
     import contextlib
 
@@ -608,11 +647,7 @@ def _unlock_file(fd: int) -> None:
 def update_settings(changes: dict) -> dict:
     """settings.json with CHANGES made, read and written as one step (in this process, and against
     another's: _settings_file_lock); the settings as saved."""
-    with SETTINGS_LOCK, _settings_file_lock():
-        settings = load_settings(strict=True)
-        settings.update(changes)
-        save_settings(settings)
-        return settings
+    return change_settings(lambda settings: settings.update(changes))
 
 
 def _names(settings: dict, key: str) -> Dict[int, str]:
@@ -637,18 +672,13 @@ def speaker_names() -> Dict[int, str]:
 
 def set_speaker_name(portrait: int, name: str) -> None:
     """Remember a name for a portrait (an empty name forgets it)."""
-    with SETTINGS_LOCK, _settings_file_lock():  # (against another Loader's save too, as update_settings, #837)
-        _set_speaker_name(portrait, name)
-
-
-def _set_speaker_name(portrait: int, name: str) -> None:
-    settings = load_settings(strict=True)
-    names = _dict_in(settings, "speakers")
-    if name:
-        names[str(portrait)] = name
-    else:
-        names.pop(str(portrait), None)
-    save_settings(settings)
+    def change(settings):
+        names = _dict_in(settings, "speakers")
+        if name:
+            names[str(portrait)] = name
+        else:
+            names.pop(str(portrait), None)
+    change_settings(change)  # (against another Loader's save too, as update_settings, #837)
 
 
 def learned_speakers() -> Dict[int, str]:
@@ -664,15 +694,22 @@ def pickpocketed(tries: int = SETTINGS_TRIES) -> List[str]:
     return [e for e in entries if isinstance(e, str)] if isinstance(entries, list) else []
 
 
-def set_pickpocketed(entries: List[str]) -> None:
-    update_settings({"pickpocketed": list(entries)})
+def set_pickpocketed(entries: List[str], known: Iterable[str] = ()) -> None:
+    """The pockets tried saved as ENTRIES, by a dice log that knew of KNOWN. Others there are of another game's, played
+    with another Loader meanwhile, and stay."""
+    def key(entry):
+        return entry.rpartition("@")[0] or entry
+    mine, known = {key(e) for e in entries}, set(known)
+
+    def change(settings):
+        others = [e for e in settings.get("pickpocketed", []) if e not in known and key(e) not in mine]
+        settings["pickpocketed"] = sorted([*others, *entries])
+    change_settings(change)
 
 
 def add_learned_speakers(learned: Dict[int, str]) -> None:
-    with SETTINGS_LOCK, _settings_file_lock():  # (#837, as set_speaker_name)
-        settings = load_settings(strict=True)
-        _dict_in(settings, "speakers_learned").update({str(k): v for k, v in learned.items()})
-        save_settings(settings)
+    change_settings(lambda settings: _dict_in(settings, "speakers_learned").update(
+        {str(k): v for k, v in learned.items()}))  # (#837, as set_speaker_name)
 
 
 def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False) -> Optional[str]:
@@ -947,7 +984,8 @@ def content(settings: dict) -> dict:
     return {key: items if key in ITEM_PARTS else settings.get(key, True) is not False for key in CONTENT}
 
 
-# what the last start said of an area test's saves (areatest.recover): a line, or none
+# what the last start has to say besides what it left out: of an area test's saves (areatest.recover), of numbers that
+# couldn't be kept (areanumbers.leave)
 RECOVERED: List[str] = []
 
 
@@ -968,6 +1006,13 @@ def recover_saves() -> Optional[str]:
 # what the last prepare_patched_game couldn't make, each "PART (FILE: why)": the game then runs with the
 # game's own file there, and a save that has the mod's objects or scripts in it may not load
 LEFT_OUT: List[str] = []
+
+
+def _leave_out_unread(missed: Dict[str, OSError]) -> None:
+    """What the copies' makers went on without (files.unread) said too, unless it is already."""
+    for path, e in missed.items():
+        if not any(str(e) in part for part in LEFT_OUT):
+            LEFT_OUT.append(f"what is made from {os.path.basename(path)} ({e})")
 
 
 def left_out_line() -> Optional[str]:
@@ -1047,9 +1092,11 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         icons._palette(find_file(game_dir, icons.OBJECTS_FILE))  # (as below, for a kept copy)
     else:
         prepcache.forget(os.path.join(DOS_DIR, SL_START))
-        problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip)
+        with unread() as missed:
+            problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip)
         if problem:
             return problem
+        _leave_out_unread(missed)
         if not LEFT_OUT and not areatest.CURRENT:  # (something left out is tried again)
             prepcache.note_all(DOS_DIR, SL_START, start_key, _sl_copies(), bool(lantern_slot))
     # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
@@ -1065,7 +1112,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         ownsaves.bring(game_dir)
     except OSError as e:
         return f"the saves couldn't be copied to {ownsaves.folder(game_dir)}: {e}"
-    areanumbers.leave(game_dir, DOS_DIR, "sl")
+    RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "sl")]))
     sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     return None
 
@@ -1650,6 +1697,12 @@ def lost_line(path: str) -> str:
             "start no other game there: two at once would write over each other's saves.")
 
 
+def unguarded_line() -> str:
+    """What the player is told where a Loader follows a game and nothing says which folder it plays in (folderlock.follow)."""
+    return ("The Loader can't tell which folder the running game was started from, so it can't keep a second game from "
+            "writing over this one's saves. Start no other game until this one has closed.")
+
+
 def scribbled_line(path: str) -> str:
     """What the player is told when another program wrote in a lock file while the game runs (still_said)."""
     return (f"Another program wrote in {path}, the Loader's lock file, so the Loader leaves it as it is. Move it to another "
@@ -1786,8 +1839,11 @@ def drop_lock(fd: int, keep: bool) -> None:
     """take_lock's FD let go, and its file emptied unless KEEP (a game it names, or may, still runs). Only through FD:
     at its path there may be another's by now (#1758)."""
     if not keep:
-        with contextlib.suppress(OSError):
+        try:
             os.ftruncate(fd, 0)
+        except OSError:  # (blank then: words that name this Loader would keep others out while its window is open)
+            with contextlib.suppress(OSError):
+                _put(fd, 0, b"\n" * RECORD)
     close_lock(fd)
 
 
@@ -1825,6 +1881,8 @@ def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
 GAME_LINE = "game"  # (the lock file's second line: "game PID PROGRAM", the game the holder started)
 MEMORY_LINE = "memory"  # (its next, for a game in DOSBox-X: "memory PATH", that game's memory file)
 FOLDER_LINE = "folder"  # (its next: "folder PATH", the folder that game was started from)
+ENGINE_LINE = "engine"  # (its next: "engine ENGINE", DOSBOX, or RECOMPILED and the base of the saves' own folders if it has one)
+DOSBOX, RECOMPILED = "dosbox", "recompiled"
 BEGAN_LINE = "began"  # (its next: "began WHEN", when that game's process did: folderlock.began)
 HOLDER_LINE = "holder"  # (and the last, always there since 2.22.0: "holder WHEN", when the Loader on the first line did)
 WHEN = r"(\?|\d+( pid:\[\d+\])?|\w{3}_\w{3}_\d+_[\d:]+_\d+)"  # (Windows' and Linux's, macOS')
@@ -1833,7 +1891,7 @@ OLD_HOLDERS = r"the Loader|the Loader's window|the dicelog command|Play .*"  # (
 
 def _ours(said: str) -> bool:
     """Whether SAID is what a Loader, of any version, writes in GAME_LOCK: who holds it, then its game's lines."""
-    game = rf"(\n{GAME_LINE} \d+ [^\n]*(\n{MEMORY_LINE} [^\n]+)?(\n{FOLDER_LINE} [^\n]+)?(\n{BEGAN_LINE} {WHEN})?)?"
+    game = rf"(\n{GAME_LINE} \d+ [^\n]*(\n{MEMORY_LINE} [^\n]+)?(\n{FOLDER_LINE} [^\n]+)?(\n{ENGINE_LINE} [^\n]+)?(\n{BEGAN_LINE} {WHEN})?)?"
     return bool(re.fullmatch(rf"\d+ ([^\n]+{game}\n{HOLDER_LINE} ({WHEN})?|({OLD_HOLDERS}){game})", said.rstrip("\n"), re.ASCII))
 
 
@@ -1860,18 +1918,63 @@ def lock_memory(path: Optional[str] = None) -> str:
     return _word_in(_lock_words(path), MEMORY_LINE)
 
 
+def game_there(path: str, said: Optional[str] = None) -> Tuple[Optional[dict], str, str]:
+    """The game that runs, as the lock file PATH of a mod folder names it (in folderlock's words), the folder it was
+    started from and what its ENGINE_LINE says: "" where an older Loader started it. (None, "", "") if none runs. SAID: the
+    file's words, read already."""
+    if said is None and "fd" in _HELD and _HELD.get("path") == path:  # (known then: nothing to read that can fail)
+        pid, name = _HELD.get("game", (0, ""))
+        began, folder, plays = (str(_HELD.get(word) or "") for word in ("began", "folder", "engine"))
+    else:
+        said = _lock_words(path) if said is None else said
+        pid, name = _game_in(said)
+        began, folder, plays = (_word_in(said, line) for line in (BEGAN_LINE, FOLDER_LINE, ENGINE_LINE))
+    if not pid or not game_alive(pid, name, began):
+        return None, "", ""
+    return {"pid": pid, "began": began or folderlock.game_began(pid), "program": name}, folder, plays
+
+
+def game_started(pids: List[int], said: List[str], given: str) -> Tuple[Optional[dict], str, str]:
+    """The running game whose processes are PIDS and whose command line SAID, as game_there: by this mod folder's lock
+    file, or by that of the one that SAID leads to. Its configuration is there, and one mod folder runs one game, so that
+    one's word is taken also where it names a script that is no parent of the emulator; not against GIVEN, a game folder
+    in SAID. GameBusy where that file can't be read, or its game is just being started."""
+    game, folder, plays = game_there(GAME_LOCK)
+    if game and folder and game["pid"] in pids:
+        return game, folder, plays
+    for one in dict.fromkeys(up for arg in said if os.path.isabs(arg) for up in (os.path.dirname(arg), os.path.dirname(os.path.dirname(arg)))):
+        path = os.path.join(one, os.path.basename(GAME_LOCK))
+        game, folder, plays = game_there(path, _words_there(path))
+        if game and folder and (game["pid"] in pids or not given or look.real(folder) == look.real(given)):
+            return game, folder, plays
+    return None, "", ""
+
+
+def _words_there(path: str) -> str:
+    """_lock_words of another mod folder's lock file: nothing only where there is none. GameBusy where it can't be read, or is
+    marked UNSURE: which folder that game plays in is known in a moment."""
+    try:
+        if look.found(path, denied=True) is None:
+            return ""
+        with open(path, encoding="utf-8", errors="surrogateescape") as f:
+            said = f.read()
+    except OSError:
+        raise GameBusy(unreadable_lock_line(path)) from None
+    if said.startswith(UNSURE.decode()):
+        raise GameBusy(strange_lock_line(path))
+    return said
+
+
 @folderlock.alone
 def running_dir(sequel: bool, path: Optional[str] = None) -> Optional[str]:
     """The folder the game now running was started from, by this Loader or one closed since: its saves are there,
     whatever folder the Options tab names (a player may have two copies of a game). None if no game runs, it is the
     other game (SEQUEL: Wake of the Ravager's folder is wanted), or its lock is an older Loader's, without the folder."""
     from . import ravager
-    path = path or GAME_LOCK
-    if _HELD.get("path") == path:
-        folder = _HELD.get("folder", "")
-    else:
-        folder = _word_in(_lock_words(path), FOLDER_LINE)
-    if not folder or not running_game(path) or not find_file(folder, "DSUN.EXE"):
+    folder = folderlock.joined()[0] if path is None else ""  # (another mod folder's Loader started it)
+    if not folder:
+        folder = game_there(path or GAME_LOCK)[1]
+    if not folder or not find_file(folder, "DSUN.EXE"):
         return None
     return folder if ravager.is_wotr_dir(folder) == bool(sequel) else None
 
@@ -1910,12 +2013,8 @@ def lock_game(path: Optional[str] = None) -> Tuple[int, str]:
 def running_game(path: Optional[str] = None) -> int:
     """The pid of the game a Loader started from this folder if it still runs (the Loader that
     started it closed since, or this one), else 0."""
-    if "fd" in _HELD and _HELD.get("path") == (path or GAME_LOCK):  # (known then: nothing to read that can fail)
-        (pid, name), began = _HELD.get("game", (0, "")), str(_HELD.get("began") or "")
-    else:
-        said = _lock_words(path)
-        (pid, name), began = _game_in(said), _word_in(said, BEGAN_LINE)
-    return pid if pid and game_alive(pid, name, began) else 0
+    game = game_there(path or GAME_LOCK)[0]
+    return game["pid"] if game else 0
 
 
 def game_running_line(pid: int) -> str:
@@ -1980,12 +2079,12 @@ def _take_game(what: str, path: str, old: Dict[str, object]) -> None:
     if memory and not alive:  # (a DOSBox-X game that ended with no Loader watching: its file left behind)
         dosboxx.remove_memory_file(memory)
     _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "",
-                 folder=_word_in(said, FOLDER_LINE) if alive else "", began=began if alive else "", unsure=False, said=None)
+                 folder=_word_in(said, FOLDER_LINE) if alive else "", engine=_word_in(said, ENGINE_LINE) if alive else "", began=began if alive else "", unsure=False, said=None)
     if old and alive and game[0] != old["game"][0]:
         _HELD.clear()
         close_lock(fd)
         raise GameBusy(game_running_line(game[0]) + doubt_line(path, began))
-    _HELD.update({word: old.get(word, "") for word in ("game", "memory", "folder", "began") if old})
+    _HELD.update({word: old.get(word, "") for word in ("game", "memory", "folder", "engine", "began") if old})
     try:
         _write_lock()
         first = still_first(fd, _HELD["said"])
@@ -2109,7 +2208,7 @@ def _write_lock(held: Optional[dict] = None, holder: bool = True) -> None:
     held = _HELD if held is None else held
     pid, name = held.get("game", (0, ""))
     text = f"{os.getpid() if holder else 0} {held['what']}\n" + (f"{GAME_LINE} {pid} {name}\n" if pid else "")
-    for word, line in (("memory", MEMORY_LINE), ("folder", FOLDER_LINE), ("began", BEGAN_LINE)):
+    for word, line in (("memory", MEMORY_LINE), ("folder", FOLDER_LINE), ("engine", ENGINE_LINE), ("began", BEGAN_LINE)):
         said = str(held.get(word) or "")
         if pid and said and "\n" not in said:  # (a folder's name may hold one on Linux: not known then)
             text += f"{line} {said}\n"
@@ -2130,14 +2229,16 @@ def record(path: str, write: Callable[[], None]) -> None:
 
 
 @folderlock.alone
-def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> None:
+def note_game(pid: int, program: str, memory: str = "", folder: str = "", engine: str = "") -> None:
     """The game this process started (its pid and program; MEMORY its memory file, for one in
-    DOSBox-X; FOLDER the one it was started from: running_dir) written in the held lock file: while it runs, no Loader starts the game again from
+    DOSBox-X; FOLDER the one it was started from: running_dir; ENGINE what ENGINE_LINE says of it, "" for what is known) written in the held lock file: while it runs, no Loader starts the game again from
     this folder (running_game), even once this one has let the lock go (the window closed with the
     game still running), and a Loader opened later finds its memory (memory_game). _may_run marks the file before the
     program runs: without that mark, a disk that takes nothing more leaves the game unrecorded."""
     if "fd" in _HELD:
-        before = str(_HELD.get("began") or "") if _HELD.get("game", (0, ""))[0] == pid else ""
+        same = _HELD.get("game", (0, ""))[0] == pid
+        before = str(_HELD.get("began") or "") if same else ""
+        _HELD["engine"] = engine or (_HELD.get("engine") if same else "")
         _HELD["game"] = (pid, os.path.basename(os.path.realpath(program)).lower() if program else "")
         _HELD["began"] = folderlock.game_began(pid, before)
         _HELD["memory"] = memory
@@ -2565,16 +2666,18 @@ def _run(command: List[str], recompiled: bool = False, **how) -> subprocess.Pope
     except BaseException:
         pid = getattr(proc, "pid", None)
         if pid and proc.returncode is None:  # (begun all the same: the fault was in this process)
-            _noted(pid, command[0])
+            _noted(pid, command[0], recompiled)
         else:
             _not_run()
         raise
-    _noted(proc.pid, command[0])  # (at once, before anything else can fail; launch() adds what is known later)
+    _noted(proc.pid, command[0], recompiled)  # (at once, before anything else can fail; launch() adds what is known later)
     return proc
 
 
-def _noted(pid: int, program: str) -> None:
-    note_game(pid, program, folder=_starting)
+def _noted(pid: int, program: str, recompiled: bool) -> None:
+    base = os.environ.get(ownsaves.SAVES_ENV)
+    engine = f"{RECOMPILED} {os.path.abspath(base)}" if base and recompiled else RECOMPILED if recompiled else DOSBOX
+    note_game(pid, program, folder=_starting, engine=engine)
     folderlock.note(pid, program)
 
 
@@ -2665,8 +2768,12 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
                               f"move {areatest.KEPT} to another place.")
         if areatest.all_back():
             raise LaunchError(" ".join(RECOVERED))
+        if areatest.unfinished(folderlock.PLAYED.get(game_dir, ())):  # (what is saved now would go with the test's)
+            raise LaunchError(f"{' '.join(RECOVERED)} The game doesn't start until your saves are back. To go on without "
+                              f"them, move {areatest.KEPT} to another place.")
         proc, problem = _launch(game_dir, settings, build_only)
-        RECOVERED.extend(filter(None, [ownsaves.not_brought()]))
+        if left_out := ownsaves.not_brought():
+            RECOVERED[:] = [*(line for line in RECOVERED if line not in left_out), left_out]
     except BaseException:
         folderlock.release(idle=True)  # (nothing started; a game this Loader started before keeps its own)
         if not held:
@@ -2701,9 +2808,11 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     from . import ravager
     from . import areanumbers, areas
     areanumbers.fetch(game_dir, DOS_DIR, "wotr")
-    problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir())
+    with unread() as missed:
+        problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir())
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
+    _leave_out_unread(missed)
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
     try:
         saves = ownsaves.bring(game_dir)
@@ -2711,7 +2820,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
         ravager.widen_files(saves)
     except OSError as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
-    areanumbers.leave(game_dir, DOS_DIR, "wotr")
+    RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr")]))
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
 
 

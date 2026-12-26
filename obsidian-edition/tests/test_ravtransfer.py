@@ -613,6 +613,35 @@ class SafetyTests(unittest.TestCase):
                 with self.assertRaises(OSError):
                     ravager.share_added(new, game, must=True)
 
+    def test_added_items_of_saves_with_a_folder_of_their_own(self):
+        """RecompLauncher's: the saves were brought there, and a new Loader's folder has no items file. The one beside the
+        game's saves is taken, and one that is with the saves already is never written over."""
+        from unittest import mock
+        from dsloader import ownsaves, ravager, ravitems
+        one, two = (_gff({("ITEM", n): b"x"}) for n in (1, 2))
+        with tempfile.TemporaryDirectory() as d:
+            dos, game, saves = (Path(d, name) for name in ("dos", "game", "saves"))
+            for folder in (dos, game, saves):
+                folder.mkdir()
+
+            def share(at_game, at_saves, mine=None):
+                """What the Loader's folder and the saves' have after a start."""
+                for folder, data in ((dos, mine), (game, at_game), (saves, at_saves)):
+                    path = folder / ravitems.ADDED_FILE
+                    path.unlink(missing_ok=True)
+                    if data is not None:
+                        path.write_bytes(data)
+                with mock.patch.object(ownsaves, "folder", lambda *a, **k: str(saves)):
+                    ravager.share_added(str(dos), str(game))
+                self.assertEqual((game / ravitems.ADDED_FILE).read_bytes(), at_game)
+                return tuple((folder / ravitems.ADDED_FILE).read_bytes() for folder in (dos, saves))
+            self.assertEqual(share(one, None), (one, one))
+            self.assertEqual(share(one, two), (two, two))
+            self.assertEqual(share(one, None, two), (two, one))
+            for part in (b"GFFI", b""):
+                with self.assertRaises(gff.GffError):
+                    share(part, None)
+
     def test_the_report_is_read_before_the_roster_is_written(self):
         """GPLDATA.GFF (the report's names) unreadable: the transfer fails before anything is taken
         across, never after (a retry would roll the months and the ages again)."""

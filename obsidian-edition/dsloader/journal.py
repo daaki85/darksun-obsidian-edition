@@ -13,18 +13,23 @@ scripts use 0-136, tests/test_journal.py), written whenever an entry is added. A
 holds it; when the id in memory is not the one last written, a game was loaded (or begun: 0), and
 the journal shows that id's chain (sync). The numbers have no place in memory at times (their
 pointer is null: game.number), so an entry can be added before its id is written: when a load is
-seen and the loaded id is an entry of the chain shown till then, entries after it with a strictly
-earlier clock can be kept. A save and a later entry can have the same game second.
+seen and the loaded id is an entry of the chain shown till then, entries after it that had to wait so,
+with a strictly earlier clock, can be kept. A save and a later entry can have the same game second.
+What is said while a game loads (loading) waits for the number of the game loaded, and joins that one.
+
+Each Loader's new entries have ids from a place of its own (first_id), so that no two Loaders, computers or
+Loader folders give one id twice, and no id a save holds without its Journal is given to another game's entry.
 """
 
 import collections
 import contextlib
 import json
 import os
+import random
 import re
 import struct
 import time
-from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from . import game, ownfiles, quests, speakers
 
@@ -47,8 +52,10 @@ STEADY = 2  # looks in a row that must read the same id before it is believed (a
 UNNAMED = "Portrait "  # (how DiceLog.speaker's word for a face without a name begins)
 LOCK_WAIT = 0.5  # seconds a write waits for another Loader's, at most
 TOLD_AFTER = 5.0  # seconds the file refuses what is new before the player is told
+LOOK_EVERY = 5.0  # seconds between the looks at whether the file is still as this Loader left it
+READ_AGAIN = 2.0  # seconds till a file that couldn't be read is tried again
 CLOSE_TRIES, CLOSE_WAIT = 5, 0.1  # the last write's tries, and the seconds between them
-UNSYNCED_MOST = 500  # entries kept in memory while the game's numbers can't be read
+END_KEPT = 4096  # bytes of the file's end remembered, to see at a look that nothing took their place
 
 
 def region_name(region: Optional[int], game: Optional[str] = None) -> str:
@@ -140,7 +147,7 @@ class Entry:
                        whole(d.get("portrait")), str(d.get("speaker", "")), str(d.get("text", "")),
                        [str(r) for r in d.get("replies", []) if isinstance(r, str)], str(d.get("title", "")),
                        d.get("game") if d.get("game") in (quests.SL, quests.WOTR) else None)
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, RecursionError):  # (a damaged line of brackets alone)
             return None
 
     def same(self, other: "Entry") -> bool:
@@ -153,18 +160,11 @@ class Entry:
 
 
 MAX_ID = 0xFFFFFFFF  # the last id the game's two words (NUMBERS) hold, and Entry.parse takes
-NEXT_KEY = "next"  # a line {"next": N}: no entry, ids below N taken (a save's head the file lacks: Journal._follow)
 
 
-def next_floor(line: str) -> int:
-    """The N of a {"next": N} line, else 0 (Entry.parse takes it for no entry: older Loaders skip it)."""
-    try:
-        d = json.loads(line)
-    except ValueError:
-        return 0
-    n = d.get(NEXT_KEY) if isinstance(d, dict) else None
-    return n if isinstance(n, int) and not isinstance(n, bool) and 0 < n <= MAX_ID else 0  # (a floor past
-    # the last id an entry can have is no floor: an older file's, read as none, Codex's review of #965)
+def first_id() -> int:
+    """Where a Loader's own ids begin: past all that older Loaders gave (1 and on), and anywhere in the rest."""
+    return random.SystemRandom().randrange(1 << 24, MAX_ID - (1 << 24))
 
 
 def read_head(gd) -> Optional[int]:
@@ -187,7 +187,8 @@ def write_head(gd, head: int) -> bool:
 @contextlib.contextmanager
 def _alone(lock: str):
     """No other Loader (with the other game, say) writes the journal meanwhile, by a system's lock on the file LOCK. Waited for
-    up to LOCK_WAIT, then gone on without; none where the system can't."""
+    up to LOCK_WAIT, then gone on without, as where the system can't lock: the ids of two Loaders never meet (first_id), a
+    write only adds to the file, and what another's took the place of all the same is seen missing at the next look."""
     from . import launch
     try:
         fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o644)
@@ -212,19 +213,31 @@ class Journal:
         self.path = JOURNAL if path is None else path
         self.entries: Dict[int, Entry] = {}
         self.head: Optional[int] = None  # the chain shown: its newest entry's id (0: none yet); None: not known yet
+        self._whose: Optional[str] = None  # the game whose numbers said so (quests.SL or quests.WOTR)
         self.written: Optional[int] = None  # the id last seen or put in the game's numbers
         self.changed = 0
         self.failed = False  # the file couldn't be written the last time it was tried
         self._failing: Optional[float] = None  # since when it hasn't been written
         self._why = ""
+        self._told = False  # the player knows that the file can't be written
         self._added: List[Entry] = []
-        self._unsynced: List[Entry] = []  # entries from before the head was known (ids and parents not given yet)
+        self._unsynced: List[Entry] = []  # entries whose game's head isn't known yet (ids and parents not given)
+        self._loading = False  # a game was loaded (or may have been), and its head isn't followed yet
+        self._behind = False  # ... nor could it be, since the file can't be read now
+        self._back = False  # ... and the clock went back: surely one, and not a member who joined
+        self._loaded_at: Optional[int] = None  # ... its clock then
+        self._before = 0  # how many of _unsynced were said before that
+        self._base: Optional[int] = None  # the id the game had when they were, if the file couldn't be read then
+        self.clock: Optional[int] = None  # the game's clock at the last look
         self._unwritten: List[Entry] = []  # entries the file refused, for the next try
         self._seen: Tuple[Optional[int], int] = (None, 0)  # the id read last, and the looks in a row it was read
-        self._next = 1
+        self._next = first_id()
+        self._away: Set[int] = set()  # entries a save can have been made after with an id from before them (_hold)
         self._moved: Dict[int, int] = {}  # the new ids of entries whose own another file had for others
-        self._file: Tuple[int, int] = (0, 0)  # the file last read or written (its number, its size)
-        self._reserved: Optional[int] = None  # an id past a save's missing head, for the file (NEXT_KEY), not written yet
+        self._file: Tuple[int, int] = (0, 0)  # the file last read or written (its number, its size; none: (0, 0))
+        self._read_at = 0.0  # when it may be tried again, once it couldn't be read
+        self._end = b""  # ... and its last bytes then
+        self._looked = 0.0  # when the file was last looked at
         self._refresh_needed = True
         self._refresh()  # for display before attaching; refresh again under the game lock
         self._refresh_needed = True
@@ -234,10 +247,12 @@ class Journal:
     def _refresh(self) -> bool:
         """Refresh the ID allocation before the session writes, even for a window opened earlier."""
         try:
+            there = self._there()  # (before it is read: what another adds meanwhile is seen at the next look)
             data = ownfiles.read(self.path)
         except OSError as e:
             return self._refused(e)
         self._take(data or b"")
+        self._file, self._end = (there, data[-END_KEPT:]) if data is not None else ((0, 0), b"")
         self._refresh_needed, self.failed = False, False
         return True
 
@@ -246,15 +261,8 @@ class Journal:
         before (its drive was off, a sync tool put another computer's there, another Loader wrote while this one
         couldn't). An entry it lacks waits to be written again. One whose id it has for another entry, or for one
         that follows another, gets a new id, and what follows it says so: no save shows another game's lines."""
-        entries, floor = {}, 0
-        for line in data.decode("utf-8", "replace").split("\n"):
-            entry = Entry.parse(line)
-            if entry is not None:
-                entries[entry.id] = entry
-            else:
-                floor = max(floor, next_floor(line))
-        known, moved, full = self.entries, {}, set()
-        self._next = max(self._next, max(known, default=0) + 1, max(entries, default=0) + 1, floor)
+        entries = self._parsed(data)
+        known, moved = self.entries, {}
         clash = collections.deque(ident for ident, entry in known.items()
                                   if ident in entries and not entry.same(entries[ident]))
         after: Dict[int, List[int]] = {}
@@ -262,18 +270,12 @@ class Journal:
             after.setdefault(entry.parent, []).append(ident)
         while clash:
             ident = clash.popleft()
-            if ident in moved or ident in full:
+            if ident in moved:
                 continue
-            if self._next > MAX_ID:
-                full.add(ident)  # (no id left: the file's stays, and this one goes)
-                continue
-            moved[ident] = self._next
-            self._next += 1
+            moved[ident] = self._new_id(entries)
             clash += [child for child in after.get(ident, ()) if child in entries]
         self._unwritten = []
         for ident, entry in known.items():
-            if ident in full:
-                continue
             if ident in moved or ident not in entries:
                 self._unwritten.append(entry)
             entry.id, entry.parent = moved.get(ident, ident), moved.get(entry.parent, entry.parent)
@@ -282,29 +284,81 @@ class Journal:
         if self.head in moved:
             self.head = moved[self.head]
         self._moved = {**moved, **{old: moved.get(new, new) for old, new in self._moved.items()}}
+        self._away = {moved.get(ident, ident) for ident in self._away}
+
+    @staticmethod
+    def _parsed(data: bytes) -> Dict[int, Entry]:
+        found = (Entry.parse(line) for line in data.decode("utf-8", "replace").split("\n"))
+        return {entry.id: entry for entry in found if entry is not None}
+
+    def _new_id(self, others=()) -> int:
+        """An id that no entry known has, nor any of OTHERS."""
+        while True:
+            if self._next > MAX_ID:
+                self._next = first_id()
+            ident, self._next = self._next, self._next + 1
+            if ident not in self.entries and ident not in others:
+                return ident
+
+    def _there(self) -> Tuple[int, int]:
+        """The file as it is now, (0, 0) if there is none."""
+        try:
+            return self._stamp(os.stat(self.path))
+        except FileNotFoundError:
+            return 0, 0
+
+    def _as_left(self) -> bool:
+        """The file is as this Loader left it: its place, its size and its end (where a drive has no locks, another
+        Loader's line of the same length can have taken the place of this one's)."""
+        there = self._there()
+        if there != self._file or there == (0, 0):
+            return there == self._file
+        with open(self.path, "rb") as f:
+            f.seek(max(0, there[1] - len(self._end)))
+            return f.read(len(self._end)) == self._end
+
+    def _catch_up(self, f) -> None:
+        """What F, the file open to be written, holds that this Loader doesn't know: only what came after the end it left,
+        where that still stands (all of a long Journal read at each of two Loaders' lines took a third of a second)."""
+        ino, size = self._stamp(os.fstat(f.fileno()))
+        start = max(0, self._file[1] - len(self._end))
+        if ino == self._file[0] and self._file[1] <= size:
+            f.seek(start)
+            data = f.read()
+            new = data[len(self._end):]
+            if data.startswith(self._end) and self._end.endswith(b"\n") and (not new or new.endswith(b"\n")):
+                entries = self._parsed(new)
+                if not any(ident in self.entries for ident in entries):
+                    self.entries.update(entries)
+                    return
+        f.seek(0)
+        self._take(f.read())
 
     def flush(self) -> None:
         """What the file doesn't hold yet, written now."""
         self._write()
 
-    def _write(self) -> bool:
-        """The entries not yet in the file, added to it; kept for the next try if it can't be."""
-        if not self._unwritten and self._reserved is None:
+    def _write(self, look: bool = False) -> bool:
+        """The entries not yet in the file, added to it; kept for the next try if it can't be. LOOK: the file looked at
+        first, also with nothing to add (it can have been deleted, or another put in its place, since)."""
+        if look or self._refresh_needed:
+            self._looked = time.monotonic()
+            try:
+                if self.entries and not self._as_left():
+                    self._refresh_needed = True
+            except OSError as e:
+                return self._refused(e)
+            if self._refresh_needed and not self._refresh():
+                return False
+        if not self._unwritten:
             self._failing = None
             return True
-        if self._refresh_needed and not self._refresh():
-            return False
         try:
             os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
             with _alone(os.path.splitext(self.path)[0] + ".lock"), open(self.path, "a+b") as f:
+                self._catch_up(f)
                 f.seek(0, os.SEEK_END)
-                if self._stamp(f) != self._file:  # (not as this Loader left it: read before any id is used)
-                    f.seek(0)
-                    self._take(f.read())
-                    f.seek(0, os.SEEK_END)
                 lines = [entry.line() for entry in self._unwritten]
-                if self._reserved is not None:
-                    lines.append(json.dumps({NEXT_KEY: max(self._reserved, self._next)}, separators=(",", ":")))
                 if f.tell():
                     f.seek(-1, os.SEEK_END)
                     if f.read(1) != b"\n":
@@ -312,11 +366,13 @@ class Journal:
                 f.write("".join(line + "\n" for line in lines).encode("utf-8"))
                 f.flush()
                 os.fsync(f.fileno())
-                self._file = self._stamp(f)
-            self._unwritten, self._reserved, self.failed, self._failing = [], None, False, None
+                self._file = self._stamp(os.fstat(f.fileno()))
+                f.seek(max(0, self._file[1] - END_KEPT))
+                self._end = f.read(END_KEPT)
+            self._unwritten, self.failed, self._failing = [], False, None
             return True
         except OSError as e:
-            self._file = 0, 0  # (a part of it can be there)
+            self._file, self._end = (0, 0), b""  # (a part of it can be there)
             return self._refused(e)
 
     def _refused(self, why: OSError) -> bool:
@@ -326,39 +382,49 @@ class Journal:
         return False
 
     @staticmethod
-    def _stamp(f) -> Tuple[int, int]:
-        info = os.fstat(f.fileno())
+    def _stamp(info: os.stat_result) -> Tuple[int, int]:
         return info.st_ino, info.st_size
 
     # ---- entries ----------------------------------------------------------------
 
     def add(self, kind: str, text: str = "", clock: Optional[int] = None, region: Optional[int] = None,
             portrait: Optional[int] = None, speaker: str = "", replies: Sequence[str] = (), title: str = "") -> Entry:
-        """An entry added after the chain's newest. Before the game's id is known (sync) it waits,
-        and joins the chain then."""
-        entry = Entry(0, 0, kind, clock, region, portrait, speaker, text, replies, title, quests.GAME)
-        if self.written is None or self.head is None:
+        """An entry added after the chain's newest. Before the game's id is known (sync), and while a game loads, it
+        waits, and joins the chain then."""
+        plain = lambda said: said.encode("utf-8", "replace").decode("utf-8")  # (half a character stopped every write)
+        entry = Entry(0, 0, kind, clock, region, portrait, plain(speaker), plain(text), [plain(r) for r in replies],
+                      plain(title), quests.GAME)
+        if clock is not None:
+            if self.clock is not None and clock < self.clock:
+                self.loading(clock, True)
+            self.clock = clock
+        if self._unknown():
             self._unsynced.append(entry)
-            del self._unsynced[:-UNSYNCED_MOST]
         else:
             self._append(entry)
         return entry
 
+    def _unknown(self) -> bool:
+        """The game's chain isn't known now: the game just started, or loads."""
+        return self.written is None or self.head is None or self._loading or self._behind
+
     def _append(self, entry: Entry) -> None:
-        if self._next > MAX_ID:  # (no id left that the game's two words hold: the entry not kept, the file
-            self.failed = True  # and the game's numbers left as they are)
-            return
-        entry.id, entry.parent = self._next, self.head or 0
-        self._next += 1
+        entry.id, entry.parent = self._new_id(), self.head or 0
         self.entries[entry.id] = entry
         self.head = entry.id
         self._added.append(entry)
         self._unwritten.append(entry)
 
     def chain(self, head: Optional[int] = None) -> List[Entry]:
-        """The entries of the chain ending at HEAD (by default the one shown), oldest first."""
+        """The entries of the chain ending at HEAD (by default the one shown), oldest first. An entry of the other game
+        ends it: a number of 2.21.7's, whose own entry is in another Loader's Journal."""
+        whose = self._whose if head is None else None
         out, at, seen = [], self.head if head is None else head, set()
         while at in self.entries and at not in seen:  # (a damaged file's can go round)
+            its = self.entries[at].game
+            whose = whose or its
+            if its not in (None, whose):
+                break
             seen.add(at)
             out.append(self.entries[at])
             at = self.entries[at].parent
@@ -367,7 +433,7 @@ class Journal:
 
     def shown(self) -> List[Entry]:
         """The chain to show: the game's, or until it is known the one last added to."""
-        return self.chain(max(self.entries, default=0) if self.head is None else self.head)
+        return self.chain(next(reversed(self.entries), 0) if self.head is None else None)
 
     def own(self) -> List[Entry]:
         """The running game's entries, oldest first, those that wait for its id (add) last. Until the id is known no
@@ -384,7 +450,17 @@ class Journal:
         """The game was started again (or the Loader attached anew): the id in its numbers is
         looked at afresh, and isn't a load."""
         self.written, self._seen = None, (None, 0)
+        self._before = len(self._unsynced)
         self._refresh_needed = True
+
+    def loading(self, clock: Optional[int], back: bool = False) -> None:
+        """The party changed: a game was loaded or begun, or a member joined or left. What is said from now waits until the
+        numbers are looked at again (sync): it joined the game played before, where no save showed it. BACK: the
+        clock went back too, so it is a game loaded, also when its id is the one last written."""
+        if back or not self._loading:
+            self._loading, self._before, self._loaded_at = True, len(self._unsynced), clock
+        self._back = self._back or back
+        self._seen, self.clock = (None, 0), clock
 
     def sync(self, read: Callable[[], Optional[int]], write: Callable[[int], bool], clock: Optional[int]) -> None:
         """One look at the game's numbers (READ: the id there, None while they can't be read; WRITE
@@ -394,44 +470,81 @@ class Journal:
         seen = read()
         if seen is None:
             self._seen = (None, 0)
-            if self.head is not None:
-                self._write()
+            if self.head is not None and not self._loading:
+                self._write(self._due())
+                self._hold()
             return
+        if clock is not None:
+            if self.clock is not None and clock < self.clock:
+                self.loading(clock, True)
+            self.clock = clock
+        self._whose = quests.GAME
         self._seen = (seen, self._seen[1] + 1 if self._seen[0] == seen else 1)
-        if seen != self.written or self.head is None:
+        if seen != self.written or self._unknown():
             if self._seen[1] < STEADY:
                 return
-            if self._refresh_needed and not self._refresh():
+            self._undone(seen)
+            if self._refresh_needed and not self._readable():
+                self._base, self._loading, self._behind = seen, False, True
                 return
-            self._follow(seen, clock)
-            self.written = seen
-        if self._write() and self.head != seen and write(self.head):
+            if seen != self.written or self.head is None or self._back:
+                self._follow(seen, self._loaded_at if self._loading or self._back else clock)
+            self.written, self._base = seen, None
+            self._loading = self._behind = self._back = False
+            waiting, self._unsynced = self._unsynced, []
+            for entry in waiting:  # (said before the game's id was known: this game's)
+                self._append(entry)
+        if self._write(self._due()) and self.head != seen and write(self.head):
             self.written, self._seen = self.head, (self.head, STEADY)
+        self._hold()
+
+    def _readable(self) -> bool:
+        """The file read, or tried again READ_AGAIN seconds after it refused (a try takes a fifth of a second)."""
+        if time.monotonic() < self._read_at:
+            return False
+        if self._refresh():
+            return True
+        self._read_at = time.monotonic() + READ_AGAIN
+        return False
+
+    def _undone(self, seen: int) -> None:
+        """What waited from before the game loaded is no part of it: of another game (its id isn't SEEN), or said after
+        the save was made. No save has its id."""
+        before = self._before if self._loading else 0 if self._behind and seen == self._base else len(self._unsynced)
+        if self._base is not None and seen != self._base:
+            del self._unsynced[:before]
+        elif self._back and self._loaded_at is not None:
+            self._unsynced[:before] = [e for e in self._unsynced[:before]
+                                       if e.clock is not None and e.clock < self._loaded_at]
+        self._before = 0
+
+    def _hold(self) -> None:
+        """The newest entries noted while their id can't be put in the game: a save made now lacks it (_follow)."""
+        at = self.head if self.written is not None else None
+        while at in self.entries and at != self.written and at not in self._away:
+            self._away.add(at)
+            at = self.entries[at].parent
+
+    def _due(self) -> bool:
+        return time.monotonic() - self._looked >= LOOK_EVERY
 
     def _follow(self, seen: int, clock: Optional[int]) -> None:
         """The chain shown becomes SEEN's (see the module's words for the entries kept past it)."""
         before = self.head
-        seen = head = self._moved.get(seen, seen)
+        head = seen = self._moved.get(seen, seen)
         if seen and before and seen != before and clock is not None:
             later = self.chain(before)
             ids = [entry.id for entry in later]
             if seen in ids:  # (the save is of the game played till now)
                 for entry in later[ids.index(seen) + 1:]:
-                    if entry.clock is None or entry.clock >= clock:
+                    if entry.clock is None or entry.clock >= clock or entry.id not in self._away:
                         break
                     head = entry.id
-        if seen < MAX_ID:  # (the last id has none after it: a save holding it keeps no floor, Codex's review of #965)
-            self._next = max(self._next, seen + 1)  # (an id a save holds is never given to another entry)
-            if seen and seen not in self.entries:  # (a save's head the file lacks: its id kept in the file too, so a
-                self._reserved = max(self._reserved or 0, seen + 1)  # Loader started later never gives it out, #963)
         if head != before:
             if before is not None:
                 self.changed += 1
                 self._added = []
             self.head = head
-        waiting, self._unsynced = self._unsynced, []
-        for entry in waiting:  # (said before the game's id was known: this game's)
-            self._append(entry)
 
     def close(self) -> bool:
         """The Loader is done: what waits is written (entries whose game was never known as their
@@ -446,7 +559,19 @@ class Journal:
         """What to tell the player once the file has refused what is new for TOLD_AFTER seconds, else ""."""
         if self._failing is None or time.monotonic() - self._failing < TOLD_AFTER:
             return ""
-        return f"The Journal can't be written ({self._why}). What is new in it is lost if the Loader closes before that is put right."
+        return (f"The Journal can't be written ({self._why}). What is new in it is lost if the Loader closes before that is "
+                "put right, and a save made before then may not show it: save again afterwards.")
+
+    def tell(self) -> List[str]:
+        """The lines for the player now: that the file can't be written, once, and that it is written again."""
+        said = self.trouble()
+        if said and not self._told:
+            self._told = True
+            return [said]
+        if self._told and self._failing is None:
+            self._told = False
+            return ["The Journal is written again. Save your game now to keep what is new in it."]
+        return []
 
     def _close(self) -> bool:
         if self._unsynced:
@@ -457,7 +582,7 @@ class Journal:
             waiting, self._unsynced = self._unsynced, []
             for entry in waiting:
                 self._append(entry)
-        return self._write()
+        return self._write(look=True)
 
 
 def speaker_of(entry: Entry, dice) -> str:

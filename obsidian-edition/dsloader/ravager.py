@@ -35,7 +35,7 @@ from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 from . import game, gamepatch, gff, look, picturelimit, ravarrows, ravdress, ravfigures, ravicons, ravportraits, \
     ravspells, ravui
 from .gamepatch import Patch
-from .files import find_file
+from .files import find_file, opened, without
 
 WOTR_SIZE = 634416  # DSUN.EXE of the GOG release (1.1)
 PATCHED_EXE = "DSUNLOG2.EXE"
@@ -1563,6 +1563,11 @@ PATCHES: Tuple[Patch, ...] = (
     # effects of that spell) with "cmp dx,-1 / jbe" (77D0Fh), an unsigned compare every spell passes
     # (the C's "spell > -1" on an unsigned): jbe made jle (logs/2026-11-23-ravager-worn.md)
     Patch("worn_spell_off", 0x77D12, bytes.fromhex("7610"), bytes.fromhex("7e10")),
+    # An item put on shows its power from then on: 7B99Ah writes the item's +10h to its +2, but for a type that holds
+    # charges (+0Bh bit 2: of what is worn, the neck's 70) to its +0Eh, over the charges. Ular's Collar, DEX +3 by its
+    # charges, gave DEX 25 to whoever took it off and put it on again: written to +2 for every type
+    # (playtest/logs/2026-12-26-silk-robe-and-collar.md)
+    Patch("worn_keeps_charges", 0x7B9EC, bytes.fromhex("2689470e"), bytes.fromhex("26894702")),
     # A missile in flight drawn across its path: the routine that picks its picture of eight (8FD43h) divides dx by
     # dy and reads the answer as dy by dx, so a shot nearly up the screen showed the arrow lying left to right and
     # one nearly along it an arrow standing up (straight lines and slants near the diagonal were right): dy * 2000h
@@ -2359,7 +2364,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         source = game_dir and find_file(game_dir, SCRIPT_FILE)
         scripts = None
         if source:
-            with open(source, "rb") as f:
+            with opened(source) as f:
                 scripts = gff.read_gff(f.read())
         inside = None if ravui.SKIP in skip else ravportraits.emblem(sl_dir, game_dir, gff.read_gff(data))
         return ravportraits.resource_chunks(chunks, scripts, inside)
@@ -2432,7 +2437,7 @@ def write_resources(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional
     source = find_file(game_dir, OBJECTS_FILE)
     objects = None
     if source:
-        with open(source, "rb") as f:
+        with opened(source) as f:
             objects = f.read()
     return _write_copy(game_dir, RESOURCE_FILE, dest, lambda d, s: resources_fixed(d, s, objects, sl_dir, game_dir), skip)
 
@@ -2441,7 +2446,7 @@ def _write_copy(game_dir: str, name: str, dest: str, fixed, skip) -> List[str]:
     source = find_file(game_dir, name)
     if not source:
         raise RavagerError(f"no {name} in {game_dir}")
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data, done = fixed(f.read(), skip)
     try:
         with open(dest, "rb") as f:
@@ -3071,7 +3076,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if arrows and ravarrows.SKIP not in skip:  # (the spell arrows a Spellarcher makes: DSCLOG2's SPELL ARROWS)
         try:
             made = arrows(chunks)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             made = {}  # (Shattered Lands' pictures unreadable: none, the Loader makes no arrows)
         if made:
             new.update(made)
@@ -3234,7 +3240,7 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     leaves both the file and an older copy as they were. A file changed keeps its date: the quick saves are
     loaded and written over by age. One that another program is still writing is an OSError, and none is changed (the
     Loader's copy of the game can't use it as it is). The names of the files changed."""
-    from . import icons, ownsaves
+    from . import icons, ownsaves, quicksave
 
     def resized(data: bytes) -> gff.Chunks:
         try:
@@ -3254,7 +3260,9 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
         if not new:
             continue
         gff.write_atomic(path + BACKUP[size], data)
-        gff.write_save(path, icons.with_chunks(data, new), data, when=stamp)
+        wider = icons.with_chunks(data, new)
+        quicksave.rewritten(os.path.dirname(path), os.path.basename(path), data, wider)
+        gff.write_save(path, wider, data, when=stamp)
         done.append(os.path.basename(path))
     return done
 
@@ -3301,10 +3309,11 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
     version of the Loader is a new folder, and has none. DOS_DIR's comes from there when it has none, and goes there
     when it has all that is there, and more. (Of two mod folders with other transfers each keeps its own.) Where one
     of the two is damaged the other takes its place, and the damaged one stays beside it (DAMAGED). With the saves' lock
-    held. GffError where neither will do. Where the copy can't be written, no error unless MUST."""
+    held. GffError where neither will do. Where the copy can't be written, no error unless MUST. Saves that have a folder
+    of their own since (ownsaves) were brought there from the game folder: so is this file, where that one has none."""
     from . import ownsaves, ravitems
     here = os.path.join(dos_dir, ravitems.ADDED_FILE)
-    there = os.path.join(ownsaves.folder(game_dir, sure=True) or game_dir, ravitems.ADDED_FILE)
+    there, first = (os.path.join(folder, ravitems.ADDED_FILE) for folder in (ownsaves.folder(game_dir, sure=True) or game_dir, game_dir))
 
     def read(path):
         """(its bytes, its objects, what is wrong with it)"""
@@ -3315,6 +3324,16 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
         except (OSError, gff.GffError, struct.error) as e:
             return data, None, e
     (mine, my_objects, wrong), (kept, kept_objects, kept_wrong) = read(here), read(there)
+    if kept is None and not kept_wrong and there != first:
+        kept, kept_objects, kept_wrong = read(first)
+        there, own = first, there
+        if kept_objects:
+            try:
+                gff.write_new(own, kept)
+                there = own
+            except OSError:
+                if must:
+                    raise
     if wrong and (mine is None or not kept_objects):
         raise _added_unread(here, wrong) from wrong
     if kept_wrong and (mine is None or must):
@@ -3364,7 +3383,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
 
     def funnel(objects):  # (Whirlwind's funnel in the colours every region keeps: whirlart)
         from . import ravitems, whirlart
-        with open(resource_path, "rb") as f:
+        with opened(resource_path) as f:
             resources = gff.read_gff(f.read())
         stable = ravitems.stable_colours(resources, ravitems.region_palettes(game_dir))
         return whirlart.chunks(objects, stable, picture=whirlart.OBJECT)
@@ -3379,7 +3398,8 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     def pictures(chunks):
         try:
             return ravicons.from_files(chunks, sl_dir, game_dir)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             # (Shattered Lands' pictures unreadable: the redraws and the sequel's own, ravicons.OWN, alone)
             return ravicons.chunks(chunks, palette=ravicons.own_palette(game_dir))
 
@@ -3387,10 +3407,12 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         from . import ravglow
         try:
             return ravglow.from_files(chunks, sl_dir, game_dir)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             try:  # (Shattered Lands' files unreadable: the sequel's weak glints alone)
                 return ravglow.from_files(chunks, None, game_dir)
-            except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError):
+            except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError) as e:
+                without(e)
                 return {}
 
     def beasts(chunks):  # (and how a druid becomes each of them)
@@ -3412,18 +3434,20 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     if source:
         from . import art
         try:
-            with open(source, "rb") as f:
+            with opened(source) as f:
                 palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
-        except (OSError, KeyError, gff.GffError, struct.error, IndexError):
+        except (OSError, KeyError, gff.GffError, struct.error, IndexError) as e:
+            without(e)
             palette = None
 
     def fixed(data: bytes, skip) -> Tuple[bytes, List[str]]:
         data, done = ravscripts.script_fixed(data, skip, palette)
         path = find_file(sl_dir, SCRIPT_FILE) if sl_dir else None
         try:
-            with open(path or "", "rb") as f:
+            with opened(path or "") as f:
                 letters = carried.script_chunks(gff.read_gff(data), gff.read_gff(f.read()))
-        except (OSError, gff.GffError, struct.error):
+        except (OSError, gff.GffError, struct.error) as e:
+            without(e)
             letters = {}  # (Shattered Lands' scripts missing or unreadable: the letters stay shut)
         # (a fire ring's menu, which the program runs: camp.py, always)
         ours = {**letters, **camp.script_chunks("wotr")}

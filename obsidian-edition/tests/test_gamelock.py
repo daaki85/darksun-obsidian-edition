@@ -17,7 +17,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import bothgames, dicelog, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
+from dsloader import bothgames, dicelog, folderlock, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
 from dsloader import __main__ as cli  # noqa: E402
 from dsloader import ravlog  # noqa: E402,F401  (imported before a test mocks DiceLog: ravlog.PASS reads DiceLog.PASS at import)
 
@@ -202,24 +202,62 @@ class GameLockTests(unittest.TestCase):
             game.kill()
             game.wait()
             self.assertIsNone(launch.running_dir(False))
+            with mock.patch.object(launch, "running_dir", lambda sequel: folders["wake 2"]):  # (not the window's last start's)
+                self.assertEqual(ravlog.wotr_folder(folders["wake"]), folders["wake 2"])
             self.assertEqual(ravlog.wotr_folder(folders["sl"]), folders["wake"])
 
     @staticmethod
     def quick_dir(sequel, game_dir):
         """The folder a pass of the quick saves is given."""
-        log = object.__new__(ravlog.RavDiceLog if sequel else dicelog.DiceLog)
-        log.__dict__.update(_trip=None, _quick_dir=None, game_dir=game_dir, game=None, tsr_hdr=0, guest=mock.Mock())
-        log.guest.read.return_value = freeze.RECOMPILED_MARK
-        log.quicksave = mock.Mock(log_going=False, label=None)
-        log.quicksave.tick.return_value = []
-        with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=True):
+        log = GameLockTests.log(sequel, game_dir)
+        with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=True), \
+                mock.patch.object(folderlock, "played_from", lambda pid: (launch.running_dir(sequel), "")):
             log._quick_pass(False, 0.0)
         return log.quicksave.tick.call_args[0][2]
+
+    @staticmethod
+    def log(sequel, game_dir):
+        log = object.__new__(ravlog.RavDiceLog if sequel else dicelog.DiceLog)
+        log.__dict__.update(_trip=None, _quick_dir=None, _quick_look=(None, 0.0), game_dir=game_dir, game=None, tsr_hdr=0, guest=mock.Mock())
+        log.quicksave = mock.Mock(log_going=False, label=None)
+        log.quicksave.tick.return_value = []
+        return log
+
+    def test_the_quick_saves_wait_for_the_games_own_folder(self):
+        """Asked for again every two seconds. It is never the Options tab's, another mod folder's perhaps (F5 wrote over all
+        five good ones there): after ten seconds of nothing the player is told, and it is still looked for."""
+        folders = self.copies()
+        for sequel, own, other in ((False, folders["sl 2"], folders["wake"]), (True, folders["wake 2"], folders["sl"])):
+            with self.subTest(sequel=sequel):
+                log = self.log(sequel, folders["wake" if sequel else "sl"])
+                asked = []
+
+                def look(at, said, log=log, asked=asked):
+                    with mock.patch.object(folderlock, "played_from", lambda pid: asked.append((at, pid)) or said), \
+                            mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=True):
+                        log._quick_pass(False, at)
+                    return log.quicksave.tick.call_args[0][2]
+                self.assertEqual([look(100 + n / 2, None) for n in range(20)], [None] * 20)
+                self.assertEqual(asked, [(100.0 + 2 * n, log.guest.guest.proc.pid) for n in range(5)])
+                self.assertEqual([look(110, None), look(111, (own, "dosbox")), look(112, (other, "dosbox"))], [""] * 3)
+                self.assertEqual([look(114, (own, "dosbox")), look(200, None)], [own] * 2)
+
+    def test_a_game_loaded_where_the_quick_saves_have_no_turn(self):
+        """A road is asked for in their place, or the sequel's helper has none yet: they are told of the load all the same,
+        and make no autosave of that game."""
+        for sequel, trip, ranges in ((False, mock.Mock(asked=1), True), (True, None, False)):
+            log = self.log(sequel, "")
+            log._trip = trip
+            with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=ranges):
+                for loading in (False, True):
+                    self.assertEqual(log._quick_pass(loading, 1.0), [])
+                    self.assertEqual(log.quicksave.loaded.call_count, loading)
 
     @staticmethod
     def page_dir(sequel, game_dir):
         """The folder the calendar, the Journal and the world map are made from."""
         log = mock.Mock(game_dir=game_dir)
+        log.played.return_value = None  # (where it can't be told: the pages need the game's pictures alone)
         log.game.sequel = sequel
         make = mock.Mock(return_value=None)
         with mock.patch.object(freeze, "is_recompiled", return_value=False), mock.patch.dict(sys.modules, {"tkinter": mock.Mock()}):
@@ -482,9 +520,12 @@ class SettingsTests(unittest.TestCase):
         """Build both chosen in windowless Play: the game exits with BUILD_OTHER_EXIT before its memory can be
         read, and the other game is still built (#707), then the Loader's window opened."""
         import tempfile
+        import threading
         dosbox = mock.Mock(pid=7, returncode=launch.BUILD_OTHER_EXIT)
         dosbox.poll.return_value = launch.BUILD_OTHER_EXIT
         second = mock.Mock(returncode=0)
+        looked = []  # (while it builds, the saves' locks looked after, though the first game has ended)
+        second.wait.side_effect = lambda: looked.append(any(one.name == "locks" for one in threading.enumerate()))
         with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
                 mock.patch.object(cli, "_ravager_dir", return_value=None), \
                 mock.patch.object(cli, "_game_dir", return_value="/sl"), \
@@ -499,7 +540,7 @@ class SettingsTests(unittest.TestCase):
             cli.cmd_play(argparse.Namespace(ravager=False))
             window = sys.modules["dsloader.viewer"].run
         self.assertEqual(started.call_args_list[1], mock.call("/wotr", "Play Shattered Lands (no Loader window)", build_only=True))
-        second.wait.assert_called_once()
+        self.assertEqual(looked, [True])
         window.assert_called_once()
 
     def test_play_closed_before_attaching_ends_quietly(self):

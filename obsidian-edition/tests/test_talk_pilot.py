@@ -185,8 +185,7 @@ class Pilot(unittest.TestCase):
                         self.assertIn(action.get("set", INSULTED), own)
 
     @unittest.skipUnless(SL and WOTR, "needs both games")
-    def test_each_talk_fits_one_script(self):
-        """A longer one is split, and takes two of the few saved numbers."""
+    def test_a_long_talk_takes_only_the_numbers_every_map_shares(self):
         stock = areas.Stock(SL, "sl", WOTR)
         for name in MAPS:
             data = layout(name)
@@ -200,7 +199,8 @@ class Pilot(unittest.TestCase):
             areas.doorway(scripts, data)
             with self.subTest(name), patch.object(areastory.Story, "automatic", autospec=True, side_effect=areastory.Story.automatic) as numbers:
                 areastory.compile_story(imports, region, scripts, {})
-                self.assertFalse({call.args[1] for call in numbers.call_args_list} & set(areastory.TALK_WORDS))
+                asked = {call.args[1] for call in numbers.call_args_list}
+                self.assertEqual({name for name in asked if not name.startswith(("Deaths: ", "Finds "))} - set(areastory.TALK_WORDS), set())
 
 
 if __name__ == "__main__":

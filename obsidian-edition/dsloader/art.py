@@ -32,7 +32,7 @@ import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from .gff import GffError, read_gff
-from .files import find_file
+from .files import find_file, opened, without
 
 Pixels = List[List[Optional[Tuple[int, int, int]]]]  # rows of RGB, None where clear
 
@@ -314,10 +314,10 @@ class GameArt:
             if not path:
                 continue
             try:
-                with open(path, "rb") as f:
+                with opened(path) as f:
                     load(read_gff(f.read()))
-            except (OSError, GffError, struct.error, IndexError):
-                pass  # an odd install: do without
+            except (OSError, GffError, struct.error, IndexError) as e:
+                without(e)  # an odd install: do without
 
     @classmethod
     def of(cls, game_dir: Optional[str]) -> "GameArt":
@@ -382,7 +382,8 @@ class GameArt:
                 from . import inventoryart  # (the mod's own pictures, layered over the game's figure)
                 try:
                     rows = inventoryart.figure_rows(self.figures[number], number - FIGURE_FIRST, tuple(classes))
-                except (OSError, ValueError, struct.error, IndexError, zipfile.BadZipFile):
+                except (OSError, ValueError, struct.error, IndexError, zipfile.BadZipFile) as e:
+                    without(e)
                     rows = None  # (a garments archive damaged or empty, too: the game's own figure)
                 self._cache[key] = None if rows is None else [
                     [None if i is None else self.colours[i] for i in row] for row in rows]
@@ -406,15 +407,15 @@ def sequel_portrait(resources: Optional[str], number: int) -> Optional[Pixels]:
         faces: Dict[int, bytes] = {}
         colours = None
         try:
-            with open(resources, "rb") as f:
+            with opened(resources) as f:
                 palette = read_gff(f.read()).get(SEQUEL_PORTRAIT_PALETTE)
             colours = palette_colours(palette) if palette and len(palette) >= 768 else None
             scripts = find_file(os.path.dirname(resources), "GPLDATA.GFF")
             if scripts:
-                with open(scripts, "rb") as f:
+                with opened(scripts) as f:
                     faces = {cid: data for (kind, cid), data in read_gff(f.read()).items() if kind == "PORT"}
-        except (OSError, GffError, struct.error, IndexError):
-            pass  # an odd install: do without
+        except (OSError, GffError, struct.error, IndexError) as e:
+            without(e)  # an odd install: do without
         _SEQUEL[key] = (faces, colours, {})
     faces, colours, made = _SEQUEL[key]
     if number not in made:

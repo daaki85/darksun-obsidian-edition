@@ -1426,7 +1426,7 @@ class CeramicsPassTests(unittest.TestCase):
             return bytes(rec)
         log.game = types.SimpleNamespace(creature=creature, guest=log.guest, ds=self.ds, load_seg=0x1000,
                                          game_time=lambda: self.clock, creating=lambda: False)
-        log.game_dir = self.dir.name
+        log._quick_dir = self.dir.name
         log._party_changed_at = 0.0
 
     def run_pass(self):

@@ -259,7 +259,7 @@ class Silk(unittest.TestCase):
         killers = [a for a in MARKET["actors"] if a.get("group") in KILLERS]
         self.assertEqual(sorted(a["sheet"]["name"] for a in killers), ["Hired Defiler", *["Hired Knife"] * 4, *["House Giant"] * 2])
         self.assertTrue(all(areastory.fought(MARKET, a) for a in killers))
-        self.assertTrue({"base": 30022, "name": "Wyrm Silk Robe", "power": 88}.items() <= MARKET["items"]["silk-robe"].items())  # (87, Resist Fire)
+        self.assertTrue({"type": "robe", "bonus": 2, "name": "Wyrm Silk Robe", "power": 88}.items() <= MARKET["items"]["silk-robe"].items())  # (87, Resist Fire)
 
     def test_the_tunnel_pays_once(self):
         """The tally bought the tunnel, the bodies bricked it up, the news of the brother opens it: no second award (issue 1786)."""

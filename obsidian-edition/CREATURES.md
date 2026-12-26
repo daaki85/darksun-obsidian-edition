@@ -320,7 +320,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/captive-human.png) | Captive | human | M | yes | nothing |
 | ![](docs/creatures/draj/chimali-human.png) | Chimali | human | M | yes | nothing; gives: Ring of Protection +2 |
 | ![](docs/creatures/draj/cipac-human.png) | Cipac | human | M | yes | nothing |
-| ![](docs/creatures/draj/citlali-human.png) | Citlali | human | M | yes | nothing; gives: Wyrm Silk Robe |
+| ![](docs/creatures/draj/citlali-human.png) | Citlali | human | M | yes | nothing; gives: Wyrm Silk Robe +2 |
 | ![](docs/creatures/draj/cloak-seller-human.png) | Cloak Seller | human | M | yes | Cloak ×2, Boots ×2, Belt ×2; some also: Cloak of Arachnida, Cloak of Protection +2 |
 | ![](docs/creatures/draj/cocoton-mul.png) | Cocoton | mul | M | yes | nothing |
 | ![](docs/creatures/draj/cook-human.png) | Cook | human | M | yes | nothing |

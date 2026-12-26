@@ -373,10 +373,16 @@ def combat_log_level(settings: dict) -> str:
 def _remember(values: dict) -> None:
     """Settings the game itself changed (the combat log panel's level and size), saved."""
     from . import launch
+    _REFUSED.update(values)
     try:
-        launch.update_settings(values)
-    except OSError:
+        launch.update_settings(dict(_REFUSED))
+        _REFUSED.clear()
+    except OSError:  # (the disk full, or another program has the file: tried again by save_learned)
         pass
+
+
+_REFUSED: Dict[str, object] = {}  # what _remember hasn't saved yet
+REMEMBER_AGAIN = 5.0  # seconds till what settings.json refused is tried again
 
 
 def _game_font(game_dir: Optional[str]):
@@ -419,6 +425,8 @@ BEAT_STEP = 0.25  # seconds between the Loader's heartbeats (LOADER_BEAT), from 
 ITEMS_STILL_WAIT = 0.06  # seconds the game's free lists are watched for, before the Loader changes item lists
 NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without replies: _follow_talk)
 SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
+FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
+FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
@@ -750,7 +758,8 @@ class DiceLog:
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
         self._ride = camp.Ride()
         self._trip: Optional[travel.Trip] = None  # (a trip by the world map under way: travel.py)
-        self._quick_dir: Optional[str] = None  # the game's folder, for it (found once)
+        self._quick_dir: Optional[str] = None  # the game's folder, for it (played, once it is known)
+        self._quick_look: Tuple[Optional[float], float] = (None, 0.0)  # (when it was first asked for in vain, when it is next)
         self._locks_written: Optional[Tuple[int, bytes]] = None  # (DSCLOG's header and LOCK_BARRED as last written)
         # ... and when, by the game's clock: one tried after the game being played was saved is
         # forgotten when that save is loaded (the clock goes back past it)
@@ -759,6 +768,7 @@ class DiceLog:
         # whether the saved list was read (strictly): until it has been, none is saved (one saved
         # from an empty start would put this session's tries in place of every earlier one)
         self._picked_known = True
+        self._picked_saved: List[str] = []  # (the list as this log last read or saved it: another Loader may add to it)
         self._picked_retry = 0.0  # (when save_learned may next try reading the saved list)
         self._clock: Optional[int] = None  # (the game's clock at _forget_undone_picks' last look)
         self._mended_in: Optional[int] = None  # the area Kalzith's scrolls were last mended in
@@ -813,7 +823,6 @@ class DiceLog:
         self._effect_deadlines: Dict[Tuple[game.Effect, int, int], int] = {}
         self._party: Optional[bytes] = None
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
-        self._journal_told = ""  # (what was said of a Journal that can't be written)
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
@@ -912,6 +921,7 @@ class DiceLog:
                 if old is not None:                 # again needs its own, with its own data segment)
                     old.end()
                 self.guest.item_gate = itemgate.ItemGate(self.game)
+        self._quick_dir, self._quick_look = None, (None, 0.0)  # (this game may be another copy's)
         self._scrolling.forget()  # (a DSCLOG of its own: told again)
         # (the figures' Dresser holds the last game's GameData, its picture store and a redraw
         # through the last DSCLOG header: made afresh for this game, at once)
@@ -1004,7 +1014,7 @@ class DiceLog:
         an earlier version: forgotten the first time a game is loaded). KNOWN false: the saved list
         couldn't be read (settings.json held elsewhere): nothing is saved until save_learned has
         read it and merged this session's tries in."""
-        self._picked_known = known
+        self._picked_known, self._picked_saved = known, list(entries)
         self.picked, self.picked_at = set(), {}
         for entry in entries:
             key, at, when = entry.rpartition("@")
@@ -2171,13 +2181,15 @@ class DiceLog:
             self._journal_note(self._dialogue[said:], messages)
         return out
 
-    def _journal_note(self, talk: Sequence[DialogueEntry], messages: Sequence[str]) -> None:
-        """What was just said and shown, into the journal, with the game's clock and region now.
+    def _journal_note(self, talk: Sequence[DialogueEntry], messages: Sequence[str], at: Optional[int] = None) -> None:
+        """What was just said and shown, into the journal, with the game's clock (or AT) and region now.
         (Within a pass the talk goes before the message boxes: the order between them isn't kept.)"""
         try:
-            clock, region = self.game.game_time(), self.game.region()
+            clock, region = self.game.game_time() if at is None else at, self.game.region()
         except (struct.error, IndexError, ValueError, OSError):
-            clock, region = None, None
+            clock, region = at, None
+        if at is None and self._journal_head() not in (None, self.journal.written):
+            self.journal.loading(clock)  # (another game's id: one was loaded since the last look)
         for entry in talk:
             if entry.chosen:
                 self.journal.add(journal.CHOSEN, entry.chosen, clock, region)
@@ -2190,26 +2202,34 @@ class DiceLog:
             if kind is not None:
                 self.journal.add(kind, text, clock, region)
 
+    def played(self) -> Optional[Tuple[str, bool]]:
+        """(The folder that the game this log is attached to plays from, whether its engine is a DOSBox), whichever mod
+        folder's Loader started it. None where nothing says, or it can't be told now. Never the Options tab's instead: that
+        may be another copy of the game, whose saves F5 would choose its slot by, and write over a good one in this game's
+        (Daaki, 2026-12-26)."""
+        from . import folderlock, ravager
+        said = folderlock.played_from(getattr(self.guest, "guest", self.guest).proc.pid)
+        if not said or ravager.is_wotr_dir(said[0]) != (self.CASTS == "wotr"):
+            return None
+        return said[0], "dosbox" in said[1].lower()
+
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
-        from . import freeze, launch
         if self._trip is not None and self._trip.asked is not None:
+            if loading:
+                self.quicksave.loaded()
             return []  # (a road in SAVE_REQ, or its script running: a key pressed now is taken in the next area)
-        if self._quick_dir is None:
-            # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
-            # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
-            # lock file's game or that choice, as before. A short read of the mark decides nothing: the
-            # keys wait for a later pass)
-            mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
-            if len(mark) < len(freeze.RECOMPILED_MARK):
-                return []
-            recompiled = mark == freeze.RECOMPILED_MARK
-            self.quicksave.overlay = False if recompiled else launch.saves_overlay()
-            # (the running game's folder: a Recompiled game's needs no DOSBOX folder, whatever the next
-            # start is set to, else another install's slots chose F5's slot, #955)
-            self._quick_dir = launch.running_dir(False) or launch.find_game_dir(self.game_dir, recompiled) or ""
-        out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
+        folder = self._quick_dir
+        if folder is None and now >= self._quick_look[1]:
+            played = self.played()
+            if played:  # (DOSBox has cloud_saves over the game folder, Dark Sun Recompiled hasn't, #946)
+                folder, self.quicksave.overlay = played
+                self._quick_dir = folder
+            self._quick_look = (now if self._quick_look[0] is None else self._quick_look[0]), now + FOLDER_AGAIN
+        if folder is None and self._quick_look[0] is not None and now - self._quick_look[0] >= FOLDER_WAIT:
+            folder = ""  # (the lock file wasn't just held by another program: quick saves are off, and the player is told)
+        out = self.quicksave.tick(self.game, self.tsr_hdr, folder, loading, now)
         if self.quicksave.log_going:  # (F9's window waits for the combat log to be off: quicksave.LOG_PASSES)
             self._panel.update(self.game, self.tsr_hdr, False, self._shadows.palettes)
             self.quicksave.log_hidden(self.game)
@@ -2225,11 +2245,25 @@ class DiceLog:
         what is new (a full disk): an evening's Journal went without a word."""
         if self.journal is None:
             return []
-        self.journal.sync(lambda: journal.read_head(self.game), lambda head: journal.write_head(self.game, head),
-                          self.game.game_time())
-        trouble, told = self.journal.trouble(), self._journal_told
-        self._journal_told = trouble
-        return [trouble] if trouble and not told else []
+        self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
+        return self.journal.tell()
+
+    def _journal_head(self) -> Optional[int]:
+        return journal.read_head(self.game)
+
+    def _journal_write(self, head: int) -> bool:
+        return journal.write_head(self.game, head)
+
+    def _journal_loading(self, clock: Optional[int], back: bool, until: Optional[int]) -> None:
+        """The party changed (_party_check), the game's CLOCK gone BACK or not: what is said from now is the loaded game's.
+        A talk still waiting for its end (textlog.Dialogue) was the game's played till then, UNTIL its clock."""
+        if self.journal is None:
+            return
+        if back or self._journal_head() not in (None, self.journal.written):
+            undone = self._not_ours(self.dialogue.flush())
+            self._dialogue += undone
+            self._journal_note(undone, [], max(until or 0, self.journal.clock or 0))
+        self.journal.loading(clock, back)
 
     def _quest_look(self) -> None:
         """The game's flags and numbers read for the Journal tab's quests (quests.py), with the
@@ -3347,14 +3381,19 @@ class DiceLog:
         out, self._new_speakers = self._new_speakers, {}
         return out
 
+    _remember_retry = 0.0  # (when what settings.json refused is tried again)
+
     def save_learned(self, add_speakers, set_picked, get_picked=None) -> Tuple[Dict[int, str], bool]:
         """The portrait names learned and the pockets tried since the last call, saved with
-        ADD_SPEAKERS and SET_PICKED (launch's: settings.json). A save that fails (OSError: the file
+        ADD_SPEAKERS and SET_PICKED (launch's: settings.json; the latter also given the list as it was here). A save that fails (OSError: the file
         held by an antivirus or a backup) is kept for the next call, not lost (a pocket forgotten
         could be picked again). While the saved list of pockets isn't known (load_picked), it is
         read with GET_PICKED (strict: OSError if it can't be read; every couple of seconds) and
         merged before anything is saved. The names saved, and whether anything failed."""
         failed = False
+        if _REFUSED and time.monotonic() >= self._remember_retry:
+            _remember({})
+            self._remember_retry = time.monotonic() + REMEMBER_AGAIN
         if not self._picked_known and get_picked is not None and time.monotonic() >= self._picked_retry:
             try:
                 self._merge_picked(get_picked())
@@ -3370,7 +3409,8 @@ class DiceLog:
         picked = self.take_picked()
         if picked is not None:
             try:
-                set_picked(picked)
+                set_picked(picked, self._picked_saved)
+                self._picked_saved = picked
             except OSError:
                 self._picked_changed, failed = True, True
         return learned, failed
@@ -3521,11 +3561,13 @@ class DiceLog:
     def _party_check(self, now: float) -> bool:
         """True for a while after the party changes (a game was loaded): what's there is not news."""
         party, clock = self.game.party_signature(), self.game.game_time()
-        back = clock is not None and self._party_clock is not None and clock < self._party_clock
+        until = self._party_clock
+        back = clock is not None and until is not None and clock < until
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
         if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
             self._party, self._party_changed_at = party, now
+            self._journal_loading(clock, back, until)
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
             self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)

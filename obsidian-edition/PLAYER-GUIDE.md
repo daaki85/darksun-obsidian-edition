@@ -694,8 +694,8 @@ The druid's level picks the beast:
 | 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting: a save against poison or 30 damage |
 | 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
 
-- **A change takes the whole turn**, and so does changing back. A druid has three changes a day; changing
-  back is free of that count.
+- **A change takes the whole turn**, and so does changing back. A druid has three changes a day, and one more in the
+  [Wyrm Silk Robe](ITEMS.md#robes); changing back is free of that count.
 - **Changing heals.** The druid gets back 10 to 60% (1d6 x 10%) of the hit points it has lost, and
   again when it changes back.
 - **The shape lasts until the fight ends**, or until the druid changes back. At 0 hit points it falls

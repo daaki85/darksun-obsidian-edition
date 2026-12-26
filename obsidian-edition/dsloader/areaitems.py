@@ -20,7 +20,7 @@ PLAIN_CLOAK = 65
 RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
          "damage": (14, 127), "classes": (16, 65535), "ac": (18, 20)}
 # "power": the spell a worn item puts on its wearer, kept as the game keeps it (the spell's number plus one,
-# 0 for none: Resist Fire, Shattered Lands' 87, is 88). SL keeps it in the byte at 0Fh and the word at 2
+# 0 for none: Resist Fire, Shattered Lands' 87, is 88; 250 to 255 add "charges" to STR, DEX, CON, INT, WIS, CHA). SL keeps it in the byte at 0Fh and the word at 2
 # (worldgear.head_item); Wake in the words at 2 and 10h (ravgear.ITEM_SPELL, ITEM_POWER).
 INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "power": (15, 255)}
 # A new item's object is OBJECT_FIRST + its slot (4600..4899 are unused in both stock object and resource picture
@@ -33,12 +33,12 @@ OBJECT_FIRST, TYPE_FIRST, SL_NAME_FIRST = 4600, 170, 400
 SL_PICTURE_FIRST = 28100
 
 # "type": one of the Loader's own Shattered Lands types in place of the base's, so the item is that weapon, helm or
-# cloak (a Cloak of Protection: its plus on AC and saves) everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
+# cloak (a Cloak of Protection: its plus on AC and saves) or robe (robes.py: its plus says which robe's rules) everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
 # transfer) and only its name and picture are the layout's.
 LOADER_TYPES = {"javelin": game.JAVELIN_TYPE, "bone short sword": game.BONE_SHORT_SWORD_TYPE,
                 "obsidian short sword": game.OBSIDIAN_SHORT_SWORD_TYPE, "metal short sword": game.METAL_SHORT_SWORD_TYPE,
                 "bone helm": game.BONE_HELM_TYPE,
-                "cloak of protection": game.CLOAK_TYPE, "moonlight": game.MOONLIGHT_TYPE}
+                "cloak of protection": game.CLOAK_TYPE, "robe": game.ROBE_TYPE, "moonlight": game.MOONLIGHT_TYPE}
 
 
 def limits(key, rav):
@@ -179,7 +179,7 @@ def edited_type(typ, spec, rav):
 
 def prepare(imports, layout):
     """Allocate before resolving references. Per-layout copies are discarded on failure."""
-    from . import areas, areastory
+    from . import areas, areastory, ravtransfer
     definitions = layout["items"]
     if not isinstance(definitions, dict):
         raise ValueError("Expected named item definitions")
@@ -216,7 +216,8 @@ def prepare(imports, layout):
             raise ValueError("Another map's item is a plain new one there")
         slot = None if home is None else imports.numbers.item_of(areas.number(home, 1, 255), key)
         if slot is None:  # (a map built by itself, without the numbers' book: as its own)
-            slot = imports.numbers.item(key, shared)
+            typed = loader_type is None and (bool(spec.get("quest")) or any(field in spec for field in RULES))
+            slot = imports.numbers.item(key, shared, typed, layout.get("was", ()))
         if slot is None:
             raise ValueError("No item numbers left")
         number = OBJECT_FIRST + slot
@@ -246,7 +247,8 @@ def prepare(imports, layout):
                 if field == "value":
                     put(record, at, value)
                 elif field == "power":
-                    put(record, 2, value)
+                    # (an ability score's is at 0Fh alone, as the game's El's Ring has it: no spell to put on)
+                    put(record, 2, 0 if not rav and value in ravtransfer.SL_SCORE_POWERS else value)
                     if rav:
                         put(record, 0x10, value)
                     else:
@@ -345,12 +347,13 @@ def sl_made(dos, sl_objects, sl_table):
     (TYPE_FIRST on: each its base's type, None where that isn't known, and its record) and the names (SL_NAME_FIRST
     on), which the game's own tables don't hold. Read from the layouts and the slots the book in DOS (the Loader's
     dos folder) keeps for their items, then the book's items of the last start, then the Loader's copy of
-    GPLDATA.GFF there (the tables the game had), each later one winning. SL_OBJECTS and SL_TABLE are Shattered
+    GPLDATA.GFF there (the tables the game had), each later one winning. An OSError where one of them is there and
+    can't be read: the transfer would take an item of a layout's for one it doesn't know. SL_OBJECTS and SL_TABLE are Shattered
     Lands' objects and item types (the base's)."""
     from . import areanumbers, areas, kalzith
     try:
         book = read(dos, "sl")
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (ValueError, TypeError, AttributeError):
         book = {}
     # (the item slots the area numbers give out: the player's own maps', then the shipped maps', which win)
     maps = {**areanumbers.read(areanumbers.own_file(dos, "sl")), **areanumbers.read(areanumbers.shipped_file("sl"))}
@@ -361,12 +364,12 @@ def sl_made(dos, sl_objects, sl_table):
         return next((maps[a][areanumbers.ITEM][key] for a in areas_of
                      if key in maps.get(a, {}).get(areanumbers.ITEM, {})), None)
     bases, records, names = {}, {}, {}
-    for path in areas.layout_files(areas.LAYOUTS / "sl", sure=False):
+    for path in areas.layout_files(areas.LAYOUTS / "sl"):
         try:
-            layout = json.loads(path.read_text(encoding="utf-8"))
+            layout = areas.read_layout(path)
             items = dict(layout.get("items") or {})
-        except (OSError, ValueError, TypeError, AttributeError):
-            continue  # (a layout that can't be read: it builds nothing either)
+        except (ValueError, TypeError, AttributeError):
+            continue  # (a damaged layout: it builds nothing either)
         for key, spec in items.items():
             try:
                 slot = slot_of(layout, key, spec)
@@ -389,12 +392,12 @@ def sl_made(dos, sl_objects, sl_table):
             bases[TYPE_FIRST + slot] = spec["base"]
         except (KeyError, TypeError, AttributeError, UnicodeError):
             continue
-    copy = Path(dos) / kalzith.SCRIPTS_FILE
-    if copy.exists():
+    copy = ownfiles.read(Path(dos) / kalzith.SCRIPTS_FILE)
+    if copy is not None:
         from . import gff, itemtables
         try:
-            chunks = gff.read_gff(copy.read_bytes())
-        except (gff.GffError, struct.error, OSError):
+            chunks = gff.read_gff(copy)
+        except (gff.GffError, struct.error):
             chunks = {}
         table, text = chunks.get(itemtables.TYPES_CHUNK, b""), chunks.get(itemtables.NAMES_CHUNK, b"")
         for kind in range(TYPE_FIRST, min(255, len(table) // 20)):

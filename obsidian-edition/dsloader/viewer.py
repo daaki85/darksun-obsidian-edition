@@ -1033,9 +1033,9 @@ class Viewer:
     def _saves_game_dir(self) -> Optional[str]:
         """Shattered Lands' folder, for its saves (not Wake of the Ravager's: _wotr_saves_dir)."""
         from . import ravager
-        game_dir = self._game_dir
+        game_dir = launch.running_dir(False) or self._game_dir
         if not game_dir or ravager.is_wotr_dir(game_dir):
-            game_dir = launch.running_dir(False) or launch.find_game_dir()
+            game_dir = launch.find_game_dir()
         if game_dir is None:
             messagebox.showinfo("Saves", "The Loader hasn't found the game yet: start it once from the Loader.",
                                 parent=self.root)
@@ -1866,7 +1866,7 @@ class Viewer:
         from . import ravager
         made: List[str] = []
         failed: List[str] = []
-        game_dir = self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir")
+        game_dir = launch.running_dir(False) or self._game_dir or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
                 made += namedsaves.sync(game_dir, overlay=launch.saves_overlay(), failed=failed)
@@ -1942,6 +1942,8 @@ class Viewer:
         except Exception:
             pass
 
+    _unguarded = 0  # (the game that it was said of that no folder's lock guards its saves)
+
     def _dice_step(self) -> None:
         if not self.guest:
             return
@@ -1983,11 +1985,14 @@ class Viewer:
                 self.dice.set_rules(self._rules())
             try:  # (one Loader at a time follows the game: two would both make its changes)
                 launch.hold_game("the Loader's window")
-                folderlock.follow(self.guest.proc.pid, (launch.find_game_dir(), self._wotr_saves_dir()), "the Loader's window")
+                lost = folderlock.follow(self.guest.proc.pid, "the Loader's window")
             except launch.GameBusy as e:
                 self.dice_status.set(str(e))
                 self._release_game()
                 return
+            if lost and self._unguarded != self.guest.proc.pid:  # (once for each game: asked again until it attaches)
+                self._unguarded = self.guest.proc.pid
+                self._append_dice([lost])
             try:
                 self.dice_status.set(self.dice.attach())
             except DiceLogError as e:
@@ -2198,15 +2203,15 @@ class Viewer:
         if every:  # (Restore defaults: no engine chosen, so DOSBox-X when one is found, as for a new player)
             changes = {key: value for key, value in changes.items() if key != dosboxx.SETTING}
             changes["cycles"] = self._speed_value()
+
+        def change(settings):
+            for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
+                settings.pop(old, None)
+            settings.update(changes)
+            if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
+                settings.pop(dosboxx.SETTING, None)
         try:
-            with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (one step, against another Loader too: #837)
-                settings = launch.load_settings(strict=True)
-                for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
-                    settings.pop(old, None)
-                settings.update(changes)
-                if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
-                    settings.pop(dosboxx.SETTING, None)
-                launch.save_settings(settings)
+            settings = launch.change_settings(change)  # (one step, against another Loader too: #837)
         except OSError as e:  # (settings.json held elsewhere: kept as it was, not saved over)
             self.status.set(f"The options could not be saved just now ({e}); {retry} to retry.")
             return False

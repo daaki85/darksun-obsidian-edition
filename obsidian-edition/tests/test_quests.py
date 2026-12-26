@@ -42,6 +42,19 @@ def state(*flags, numbers=None):
     return State(bytes(bits), struct.pack(f"<{quests.READ_COUNT}h", *words))
 
 
+def with_flags(*names):
+    """A reading with these flags of the maps that ship set, wherever the maps keep them."""
+    numbers = {}
+    for file in glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "areas", "sl", "*.json")):
+        with open(file, encoding="utf-8") as f:
+            for name, at in json.load(f).get("flags", {}).items():
+                if name in names and isinstance(at, dict):
+                    numbers.setdefault(at["number"], set()).add(at["bit"])
+    assert sum(map(len, numbers.values())) == len(set(names)), names
+    return state(numbers={n: struct.unpack("<h", struct.pack("<H", sum(1 << bit for bit in bits)))[0]
+                          for n, bits in numbers.items()})
+
+
 def conds(quest):
     return quest.given + quest.done + quest.steps
 
@@ -105,14 +118,16 @@ class TableTests(unittest.TestCase):
                          ["Asked about Toma", "Found Toma", "Told Hadra", "Knows he's dead", "Won't believe it"])
         self.assertEqual([named[c[1:]] for c, _text in by["isles-toma"].turns], ["Knows he's dead", "Won't believe it", "Toma dead", "Hadra dead"])
         self.assertEqual([named[c[1:]] for c, _text in by["isles-toma"].ends], ["Hadra dead"])
-        seen = state(numbers={151: 0b100, 150: 0b10})
+        seen = with_flags("Asked about Toma", "Found Toma")
         self.assertEqual(quests.status(by["isles-toma"], seen), OPEN)
-        self.assertEqual(quests.status(by["isles-toma"], state(numbers={151: 0b1100})), FINISHED)
-        self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
+        self.assertEqual(quests.status(by["isles-toma"], with_flags("Asked about Toma", "Told Hadra")), FINISHED)
+        self.assertIsNone(quests.status(by["isles-road"], with_flags("At the stones")))
         # Killed, he isn't told of as alive, whatever his sister has heard (issue 1491).
-        for told, dead, words in ((1 << 3 | 1 << 12, 0, "she was killed there"), (1 << 12, 1 << 1, "never learned"), (1 << 3, 0, "Toma is alive"), (1 << 3, 1 << 4, "he was killed there"),
-                                  (1 << 9, 1 << 4, "You brought Hadra"), (1 << 10, 1 << 4, "won't believe it")):
-            open_, finished = quests.listing(state(numbers={151: 0b100 | told, 150: dead}))
+        for told, words in ((("Told Hadra", "Hadra dead"), "she was killed there"), (("Hadra dead", "Found Toma"), "never learned"),
+                            (("Told Hadra",), "Toma is alive"), (("Told Hadra", "Toma dead"), "he was killed there"),
+                            (("Knows he's dead", "Toma dead"), "You brought Hadra"),
+                            (("Won't believe it", "Toma dead"), "won't believe it")):
+            open_, finished = quests.listing(with_flags("Asked about Toma", *told))
             ended, = [q.ended for q in finished if q.key == "isles-toma"]
             self.assertIn(words, ended)
 
@@ -164,19 +179,18 @@ class TableTests(unittest.TestCase):
     def test_the_boy_can_be_cured_after_his_mother_dies(self):
         """He drinks the cure at his bed, from the party's hand: her death ends nothing (issue 1528)."""
         heir = next(q for q in quests.SL_QUESTS if q.key == "isles-heir")
-        plea, mother, cured = {164: 1 << 11}, {165: 1 << 11}, {189: 1 << 5}
-        self.assertEqual(quests.status(heir, state(numbers={**plea, **mother})), OPEN)
+        self.assertEqual(quests.status(heir, with_flags("Plea heard", "Matriarch dead")), OPEN)
         self.assertNotIn("other", heir.told)
-        self.assertEqual(quests.ended(heir, state(numbers={**plea, **mother, **cured})), heir.ended)
+        self.assertEqual(quests.ended(heir, with_flags("Plea heard", "Matriarch dead", "Heir cured")), heir.ended)
 
     def test_other_endings(self):
         """A killed giver finishes the quest with its own words; a done condition still wins (issue 1492)."""
         by = {q.key: q for q in quests.SL_QUESTS}
         flower = by["isles-flower"]
-        taken = state(numbers={187: 1 << 5, 189: 1 << 3})
+        taken = with_flags("Bloom taken", "Flower wanted")
         self.assertEqual(quests.status(flower, taken), FINISHED)
         self.assertEqual(quests.ended(flower, taken), "The old gardener died, so you cut the healers' flower yourselves.")
-        cut = state(numbers={175: 1 << 7, 180: 1 << 3, 189: 1 << 3})  # cut by the gardener, then the Druid killed
+        cut = with_flags("Flower cut", "Druid dead", "Flower wanted")  # cut by the gardener, then the Druid killed
         self.assertEqual(quests.ended(flower, cut), flower.ended)
         rows, _, finished = quests.rows(taken, wanted="gardener died")
         self.assertEqual(finished, 1)
@@ -186,23 +200,23 @@ class TableTests(unittest.TestCase):
         """Open once the party has read the lid. The staff given back finishes it with words of its own, and the judge
         killed after that has the last word."""
         judge = next(q for q in quests.SL_QUESTS if q.key == "isles-judge")
-        seen, spared, dead, fought, woken = (1 << n for n in range(5))
-        words = lambda bits: (quests.status(judge, state(numbers={220: bits})), quests.ended(judge, state(numbers={220: bits})))
-        self.assertIsNone(quests.status(judge, state(numbers={220: 0})))
-        for bits in (seen, seen | woken, seen | woken | fought):  # (woken, and fought but not beaten)
-            self.assertEqual(quests.status(judge, state(numbers={220: bits})), OPEN)
-        self.assertEqual(words(seen | spared), (FINISHED, judge.ends[0][1]))
-        for bits in (seen | woken | fought | dead, seen | spared | woken | fought | dead):
-            self.assertEqual(words(bits), (FINISHED, judge.ended))
+        seen, spared, dead, fought, woken = ("Judge " + word for word in ("seen", "spared", "dead", "fought", "woken"))
+        words = lambda *flags: (quests.status(judge, with_flags(*flags)), quests.ended(judge, with_flags(*flags)))
+        self.assertIsNone(quests.status(judge, with_flags()))
+        for flags in ((seen,), (seen, woken), (seen, woken, fought)):  # (woken, and fought but not beaten)
+            self.assertEqual(quests.status(judge, with_flags(*flags)), OPEN)
+        self.assertEqual(words(seen, spared), (FINISHED, judge.ends[0][1]))
+        for flags in ((seen, woken, fought, dead), (seen, spared, woken, fought, dead)):
+            self.assertEqual(words(*flags), (FINISHED, judge.ended))
 
     def test_the_cove_once_the_giants_are_fought(self):
         """Nobody pays for the cove, or asks for it, once the party fights the giants (the chief killed first,
         2026-12-24: the quest stayed open for ever); a cove cleared before or after still counts."""
         cove = next(q for q in quests.SL_QUESTS if q.key == "isles-cove")
-        fought = state(numbers={175: 1 << 4 | 1 << 3})
-        self.assertEqual(quests.status(cove, state(numbers={175: 1 << 4})), OPEN)
+        fought = with_flags("Cove asked", "Giants fought")
+        self.assertEqual(quests.status(cove, with_flags("Cove asked")), OPEN)
         self.assertEqual((quests.status(cove, fought), quests.ended(cove, fought)), (FINISHED, cove.ends[0][1]))
-        self.assertEqual(quests.ended(cove, state(numbers={175: 1 << 4 | 1 << 3, 187: 1 << 6})), cove.ended)
+        self.assertEqual(quests.ended(cove, with_flags("Cove asked", "Giants fought", "Cove cleared")), cove.ended)
 
     def test_draj_bits(self):
         """Draj's quests read the flags its layouts name (areas/sl/draj-*.json)."""
@@ -235,20 +249,19 @@ class TableTests(unittest.TestCase):
                                  "draj-silk": ["Citlali dead"],
                                 "draj-jaguar": ["Ular gone"]})
 
-    def shown(self, **words):
-        """({quest: what it says} of the open quests, the same of the finished ones) with these bits set (w226=(0, 1): number
-        226's bits 0 and 1)."""
-        numbers = {int(word[1:]): struct.unpack("<h", struct.pack("<H", sum(1 << b for b in bits)))[0] for word, bits in words.items()}
-        open_, finished = quests.listing(state(numbers=numbers))
+    def shown(self, *flags):
+        """({quest: what it says} of the open quests, the same of the finished ones) with these flags of the maps' set."""
+        open_, finished = quests.listing(with_flags(*flags))
         return {q.key: q.told for q in open_}, {q.key: q.ended for q in finished}
 
     def test_the_alliance_gone_at_each_stage_of_the_green_test(self):
         """Gone before the test, nobody held it; after Ohtli's spell nobody judged him. The spell quest comes only after the verdict."""
-        for bits, green, spell in (((), "Nobody's left to hold", None), ((0,), "Nobody's left to hold", None),
-                                   ((0, 1), "nobody ever judged him", None), ((0, 1, 2), "nobody ever judged him", None),
-                                   ((0, 1, 2, 5), "Cocoton killed him", "Chimali is gone with it")):
-            with self.subTest(bits=bits):
-                _, found = self.shown(w226=bits, w218=(5,))
+        stages = "Test asked", "Field burnt", "Fight won", "Test over"
+        for stage, green, spell in ((0, "Nobody's left to hold", None), (1, "Nobody's left to hold", None),
+                                    (2, "nobody ever judged him", None), (3, "nobody ever judged him", None),
+                                    (4, "Cocoton killed him", "Chimali is gone with it")):
+            with self.subTest(stage=stage):
+                _, found = self.shown("Alliance gone", *stages[:stage])
                 self.assertIn(green, found["draj-green-test"])
                 if spell:
                     self.assertIn(spell, found["draj-chimali"])
@@ -257,24 +270,29 @@ class TableTests(unittest.TestCase):
 
     def test_who_left_the_jaguars_cage(self):
         """Ular's flight says nothing of the cage: only the jaguar's own does."""
-        for bits, let_out, ran in (((9,), False, True), ((11,), True, False), ((9, 11), True, True)):
-            with self.subTest(bits=bits):
-                said = self.shown(w230=(1, 8, 15), w231=bits)[1]["draj-jaguar"]
+        for flags, let_out, ran in ((("Ular gone",), False, True), (("Cage empty",), True, False),
+                                    (("Ular gone", "Cage empty"), True, True)):
+            with self.subTest(flags=flags):
+                said = self.shown("Jaguar told", "Jaguar caged", "Hunt over", *flags)[1]["draj-jaguar"]
                 self.assertEqual(("You let the white jaguar out" in said, "ran from you" in said), (let_out, ran))
                 self.assertNotIn("empty", said)
 
     def test_the_silk_quest_says_what_is_left_to_do(self):
         """The hem, sold or shown, the killers, the bodies: it is open until they lie at the door (issues 1787, 1788)."""
-        for silk, more, words in (((0, 1), (), "She thinks House Tsalaxa robbed her"), ((0, 1, 2), (1,), "You cut a hem"),
-                                  ((0, 1, 2, 9), (), "paid you to keep quiet"), ((0, 1, 2, 9, 10), (), "crates moved"),
-                                  ((0, 1, 2, 3), (), "alone in her store"), ((0, 1, 2, 3, 4), (), "come to her store at night"),
-                                  ((0, 1, 2, 3, 4, 5), (), "Talk to Citlali"), ((0, 1, 2, 3, 4, 5, 6, 7), (2,), "bodies left at its door")):
-            with self.subTest(silk=silk):
-                open_, finished = self.shown(w228=silk, w229=more)
+        heard = "Met Citlali", "Knots known"
+        night = *heard, "Knots found", "Silk shown", "Killers come", "Silk night won"
+        carried = *night, "Robe given", "Bodies taken"
+        for flags, words in ((heard, "She thinks House Tsalaxa robbed her"), ((*heard, "Knots found", "Hem"), "You cut a hem"),
+                             ((*heard, "Knots found", "Silence sold"), "paid you to keep quiet"),
+                             ((*heard, "Knots found", "Silence sold", "Back door agreed"), "crates moved"),
+                             (night[:4], "alone in her store"), (night[:5], "come to her store at night"),
+                             (night, "Talk to Citlali"), ((*carried, "Silk settled"), "bodies left at its door")):
+            with self.subTest(flags=flags):
+                open_, finished = self.shown(*flags)
                 self.assertIn(words, open_["draj-silk"])
                 self.assertNotIn("draj-silk", finished)
-        self.assertIn("you laid their bodies", self.shown(w228=(1, 2, 3, 4, 5, 6, 7, 8), w229=(2,))[1]["draj-silk"])
-        self.assertIn("draj-silk", self.shown(w228=(1, 2, 3, 4, 5, 6), w229=(2, 3))[1])
+        self.assertIn("you laid their bodies", self.shown(*carried[1:], "Bodies left", "Silk settled")[1]["draj-silk"])
+        self.assertIn("draj-silk", self.shown(*carried[1:7], "Silk settled", "Bodies refused")[1])
         self.assertEqual(quests.BY_KEY["draj-silk"].steps, ())
 
     def test_our_quests_use_the_modules_flags(self):
@@ -814,7 +832,7 @@ class TabTests(unittest.TestCase):
         j.add(journal.TALK, "It hurts to think.", 100, 0x29, 7, "Gilal")
         v.journal_kind.set(viewer.JOURNAL_QUESTS)
         self.assertIn("Open (1)", self.shown())
-        self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path)), (1, state(527), quests.SL))
+        self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path)), (j.head, state(527), quests.SL))
         v.dice.quest_state = state(527, 26)  # (not written again at once)
         self.shown()
         self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path))[1], state(527))

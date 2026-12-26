@@ -244,6 +244,7 @@ def _follow(args) -> None:
     """cmd_dicelog's work: the dice log printed as the game runs; DOSBox gone or unreadable
     (ProcessError), said and waited for again, as the window does, not a bare error."""
     import time
+    from . import folderlock
     from .process import ProcessError
     while True:
         try:
@@ -251,6 +252,7 @@ def _follow(args) -> None:
             return
         except ProcessError as e:
             print(f"DOSBox can't be read any more ({e}). Waiting for it...", flush=True)
+            folderlock.release(idle=True)  # (the game has ended: another Loader may start it now)
             time.sleep(2)
 
 
@@ -271,9 +273,11 @@ def _follow_once(args) -> None:
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
         try:  # (nor may one from another Obsidian Edition folder follow it)
-            folderlock.follow(guest.proc.pid, (launch.find_game_dir(), ravlog.wotr_folder(None)), "the dicelog command")
+            lost = folderlock.follow(guest.proc.pid, "the dicelog command")
         except launch.GameBusy as e:
             raise CliError(str(e)) from None
+        if lost:
+            launch.say(lost)
         log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
         connection.callback(log.close, stats_timeout=None)
         connection.callback(log.detach)
@@ -359,15 +363,11 @@ def _remember(args, **more) -> None:
     """Save --window-scale and --fullscreen/--windowed (and `more`) to settings.json before the
     start, for either game: launch() reads the window from there."""
     from . import launch
-    with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (another process's change kept)
-        settings = launch.load_settings(strict=True)
-        changed = dict(settings, **more)
-        if getattr(args, "window_scale", None):
-            changed["window_scale"] = args.window_scale
-        if getattr(args, "fullscreen", None) is not None:
-            changed["fullscreen"] = args.fullscreen
-        if changed != settings:
-            launch.save_settings(changed)
+    if getattr(args, "window_scale", None):
+        more["window_scale"] = args.window_scale
+    if getattr(args, "fullscreen", None) is not None:
+        more["fullscreen"] = args.fullscreen
+    launch.update_settings(more)
 
 
 def _engine_args(args) -> None:
@@ -424,6 +424,27 @@ def cmd_launch(args) -> None:
     run(Layout.load(args.layout), lambda: connect(args), game_dir=game_dir, connect_pid=lambda pid: connect(args, pid))
 
 
+# (without tkinter, Windows' own box, or a desktop's)
+BOX = """
+import os, shutil, subprocess, sys
+title, text = sys.argv[1:]
+try:
+    import tkinter
+    from tkinter import messagebox
+    root = tkinter.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    messagebox.showwarning(title, text, parent=root)
+except Exception:
+    if os.name == "nt":
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, text, title, 0x40030)
+    else:
+        for how in (["zenity", "--warning", "--no-markup", "--title", title, "--text", text], ["kdialog", "--title", title, "--sorry", text],
+                    ["notify-send", "-u", "critical", title, text], ["xmessage", "-center", text]):
+            if shutil.which(how[0]) and not subprocess.run(how).returncode:
+                break
+"""
 BOXES: dict = {}  # {a text: the process of its box (_box)}
 
 
@@ -434,15 +455,14 @@ def _box(title: str, text: str) -> None:
     from .launch import say
     if text in BOXES and BOXES[text].poll() is None:
         return
-    show = ("import sys, tkinter\nfrom tkinter import messagebox\nroot = tkinter.Tk()\nroot.withdraw()\n"
-            "root.attributes('-topmost', True)\nmessagebox.showwarning(*sys.argv[1:], parent=root)")
     how = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
     try:
         # (a folder's name may be no text, which the window can't show)
-        BOXES[text] = subprocess.Popen([sys.executable, "-c", show, title, _shown(text)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        BOXES[text] = subprocess.Popen([sys.executable, "-c", BOX, title, _shown(text)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, **how)
     except (OSError, ValueError):
-        say(text)
+        pass
+    say(text)
 
 
 def _shown(text: str) -> str:
@@ -499,7 +519,10 @@ def cmd_play(args) -> Optional[int]:
         test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title, **({"go_on": lambda: _saves_kept(test, game_dir)} if test else {}))
-        keeping.enter_context(launch.locks_kept(lambda line: (_box(title, line), note(line))))
+        def lost(line):
+            _box(title, line)
+            note(line)
+        keeping.enter_context(launch.locks_kept(lost))
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
@@ -607,7 +630,8 @@ def cmd_play(args) -> Optional[int]:
                 tell("The game is built. The other game's folder wasn't found, so it isn't built.")
                 return
             second, _ = launch.launch(other, "Play " + title, build_only=True)
-            second.wait()
+            with launch.locks_kept(lost):
+                second.wait()
             if second.returncode != 0:
                 tell(launch.closed_line(second.returncode))
                 return
