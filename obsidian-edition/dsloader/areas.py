@@ -637,11 +637,11 @@ def areas_of(paths):
     return out
 
 
-def says_was(path):
-    """Whether the layout in PATH says that it had another area (arearenumber.move)."""
+def said_was(path):
+    """The areas that the layout in PATH says it had before (arearenumber.move)."""
     with contextlib.suppress(*ERRORS):
-        return bool(read_layout(path).get("was"))
-    return False
+        return {str(area) for area in read_layout(path).get("was", ())}
+    return set()
 
 
 def _install(folder, dos, game, other_folder, paths=None):
@@ -659,9 +659,9 @@ def _install(folder, dos, game, other_folder, paths=None):
     inventory = {}
     numbers = areanumbers.load(dos, game)
     theirs = [p for p in layout_files(LAYOUTS / game) if p.name not in ours]  # (those left out too)
-    numbers.settle(areas_of(theirs))
-    moved = {p.name for p in theirs if says_was(p)}
-    paths = sorted(paths, key=lambda p: numbers.turn(p.name, p.name in moved) if p.name not in ours else -1)
+    was = {p.name: said_was(p) for p in theirs}
+    numbers.settle(areas_of(theirs), set().union(*was.values()))
+    paths = sorted(paths, key=lambda p: numbers.turn(p.name, bool(was.get(p.name))) if p.name not in ours else -1)
     if Path(folder).resolve() == dos.resolve():
         raise ValueError("The game folder must be separate from the Loader's dos folder")
     if book.get("active"):
