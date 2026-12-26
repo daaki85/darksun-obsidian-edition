@@ -43,10 +43,18 @@ def worth(path: str) -> int:
     return {None: BROKEN, False: FILE, True: PICTURES}[pictures_in(path)]
 
 
+NAME_MOST = 255  # bytes a file's name can have
+
+
 def temporary_beside(path: str, suffix: str = ".tmp") -> Tuple[int, str]:
     """A new file of this write's own beside PATH, the owner's alone, to put in PATH's place once it is whole: its
     descriptor and its name. An OSError at once in a folder that can't be written: tempfile.mkstemp tries two
-    billion names there on Windows, and the Loader hung without a word (2026-12-26)."""
+    billion names there on Windows, and the Loader hung without a word (2026-12-26). A long name is cut, so that the
+    new one is no longer than a name may be."""
+    folder, base = os.path.split(path)
+    while len(os.fsencode(base)) > NAME_MOST - 9 - len(suffix):
+        base = base[:-1]
+    path = os.path.join(folder, base)
     flags = os.O_RDWR | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0)
     while True:
         name = f"{path}.{secrets.token_hex(4)}{suffix}"

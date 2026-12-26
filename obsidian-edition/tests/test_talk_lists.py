@@ -41,7 +41,8 @@ TALKS = {
     ("draj-market.json", "Izel", "Izel"): [
         (more, items, ()) for more in ((), ("Tally",), ("Old master dead",), ("Old pens freed",), ("Met Kurzak",), ("Tally", "Met Kurzak"), ("Basin done",), ("Balint gone",),
                                          ("Izel has letter", "Izel settled"), ("Izel has letter", "Izel settled", "Count dead"), ("Izel has letter", "Izel settled", "Old master dead"),
-                                         ("Izel has letter", "Izel settled", "Count dead", "Old master dead"))
+                                         ("Izel has letter", "Izel settled", "Count dead", "Old master dead"),
+                                         ("Hem",), ("Hem", "Tally", "Met Kurzak"), ("Hem", "Izel has letter", "Izel settled", "Old master dead"))
         for items in ((), (30058,), (30063,), (30058, 30063))],
     ("draj-pens.json", "Kurzak", "Kurzak in chains"): [
         (more, (), ()) for more in ((), ("Izel has letter",), ("Izel dead",), ("Pehtucl has letter",), ("Old master dead",), ("Met Kalkin",), ("Count dead",))],

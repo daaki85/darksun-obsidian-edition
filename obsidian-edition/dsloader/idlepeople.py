@@ -159,8 +159,10 @@ def shafts(rows: Rows, one: Build) -> List[Shaft]:
     out = []
     for line in lines:
         middles = [(first + last) / 2 for _, first, last in line]
-        rise = (middles[-1] - middles[0]) / (line[-1][0] - line[0][0])
-        at = sum(x - rise * y for x, (y, _, _) in zip(middles, line)) / len(line)
+        half_way, middle = (line[0][0] + line[-1][0]) / 2, sum(middles) / len(line)
+        rise = (sum((y - half_way) * (x - middle) for x, (y, _, _) in zip(middles, line))  # (the straight line nearest to every row
+                / sum((y - half_way) ** 2 for y, _, _ in line))  # of it: a barb at the top of a spear would tilt one through its ends)
+        at = middle - rise * half_way
         colours = {rows[y][x] for y, first, last in line for x in range(first, last + 1)}
         top = line[0][0]
         blade = {dot for y in range(max(0, top - BLADE), top) for x, dot in enumerate(rows[y]) if abs(x - at - rise * y) <= BLADE}

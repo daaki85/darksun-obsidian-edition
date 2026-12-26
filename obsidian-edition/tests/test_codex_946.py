@@ -58,7 +58,7 @@ class QuickSaveEngineTests(unittest.TestCase):
                     try:
                         log.game_dir, log.tsr_hdr = tmp, 0x20000
                         log.game = SimpleNamespace(guest=log.guest, ds=0x5000, fight_on=lambda: False,
-                                                   creature=lambda n: bytes(64), game_time=lambda: 1234)
+                                                   creature=lambda n: bytes(64), game_time=lambda: 1234, _word=lambda at: quicksave.ON_MAP)
                         log.quicksave.auto = False
                         lay = log.quicksave.layout
 

@@ -75,6 +75,18 @@ be asked about the crops and the sick man on a second visit; everybody can ask X
 Alliance after the basin has stopped, too; with a captive killed nobody offers to fetch the others, at the south gate or from Izel and Pehtucl.
 Six lines say it more plainly.
 
+**The House Guard holds his spear** (both games, Daaki's ask)
+
+- **Fixed**: the shaft ran behind an open hand. He stands, walks and strikes with the game's own body, his fist closed on one spear
+  that is the same from every side; from behind it stands clear of him in his outstretched hand (that view after Codex's drawing, #1768).
+  A doppelganger who wears his shape keeps hold of it from behind, too, as he changes.
+- **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
+
+**Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
+sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,
+from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are called "Stand" in the Look box, not "Lever". [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#stolen-silk).
+**Dev**: `test_draj_silk.py` walks every state of the story.
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
@@ -258,8 +270,17 @@ Six lines say it more plainly.
   has the save's checksum now), and a note that can't be read brings the save back rather than losing it.
 - **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
   are never given anew when their file can't be read: the start says so.
-- **Fixed**: quick saves dated ahead of now (made while the clock was wrong, or on another system) no longer make each new
-  one go over the last. F9 opens the one made last.
+- **Fixed**: quick saves dated wrong (made while the clock was wrong, on another system or computer) no longer make F5 go over the newest
+  or F9 open an old one: the order they were made in is kept beside them, in `quick-saves.json`.
+- **Fixed**: one quick save slot that can't be written no longer stops F5: it takes the next one. The log says what to check.
+- **Fixed**: "Quick save" is said only of a save that is there. F5 as YOU HAVE BEEN WAYLAID! came up was told as saved, and nothing was.
+- **Fixed**: F5 and then F2 at once could save the game loaded there under the old one's name, and F9 and then F1 could open the LOAD window
+  over the SAVE window. A window that opens first takes the request back now.
+- **Fixed**: on a slow drive some saves were not copied to the saves' own folder, nor given back after an area test. Each has its own wait now, and the
+  start names any it couldn't copy because another program was changing it.
+- **Fixed**: a linked slot's save was copied to Named saves during another game's area test, and an area test stopped as it began could leave a mark
+  that kept saves from being copied. A test's end no longer goes by a second look at the folder, and what a linked slot led to gets its save back too.
+- **Fixed**: an area test and a party transfer wait for a save the game is just writing. A save isn't put in a slot that leads to a drive that is off.
 - **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
   them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
   gone, the next transfer says whose they were and asks first.
@@ -278,6 +299,12 @@ Six lines say it more plainly.
   a lock file deleted while the game runs is made anew, and tried again where that fails; a slot led into another folder
   while the game runs gets that one's lock; two Loaders at once on a drive without locks no longer both start; a stopped
   start, or a game folder copied with hard links, no longer locks the player out.
+- **Fixed**: the start without the Loader's window (`play`) looks after its locks at all times, and tells the player in a box
+  where one is lost. A Loader opened again looks after the folders of the game it follows. On a drive without locks, a
+  refused Loader leaves the other's words in the lock file. A refusal says which file to move where nobody can tell
+  whether the other Loader still runs. A Loader opened again knows its game also where a script starts the emulator, and
+  `dicelog` left open doesn't follow a second game that another Loader has. A game folder whose name isn't UTF-8 no longer
+  ends `play` as the game starts.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
@@ -408,6 +435,10 @@ Six lines say it more plainly.
   `settings.json.bad`.
 - **Fixed**: with the Journal's file away for a while, or replaced by another computer's, new entries got numbers it had already, and an old
   save then showed another game's lines. They get free numbers now, and the last lines are tried again as the Loader closes.
+- **Fixed**: with the Journal's file changed for another while you play (a synced folder, a second Loader), or deleted, the evening's lines ended
+  at the first number both had, or showed another game's. A Journal that can't be written, on a full disk say, is told in the log now.
+- **Fixed**: with one failed lock a second area editor offered to delete the first one's unsaved copy, and with one failed look a copy wasn't
+  offered at all. A map name of 243 letters or more can be saved.
 - **Fixed**: one failed listing of the maps' folder left your own maps out of the game without a word, at later starts too.
 - **Fixed**: a save or map that another program wrote in the last instant before the Loader put its own there was replaced. The two files change
   places in one step now, and one that came in between goes back or stays beside it under a name the message gives.
@@ -415,6 +446,17 @@ Six lines say it more plainly.
   new numbers that no saved game knew. The start says so instead.
 - **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.
 - **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py` and `tests/test_swap.py`.
+
+**A look taken again once the game holds still** (both games, branch `claude/effects-looked-at-again`, #1776)
+
+- **Fixed:** before the Loader changes the game's lists it waits for the game to hold still, and the game goes on meanwhile. What
+  was looked at before that wait was not always looked at again after it. A spell landing in the wait could leave two of the same
+  effect on somebody (Blur twice), and the second had no end. A fight ending just as a druid's change did could turn the druid back
+  twice, with a wrong STR and DEX, and a scroll be rolled for on a defiler who had one by then. In Shattered Lands a champion or
+  one of the area's people could be dressed from an old look at the pack, Pehtucl's chest locked again just after its lock gave,
+  and the arena's ring given a second time.
+- **Dev:** `tests/test_held_again.py` lets the game do each of these in the wait. The other callers of `itemgate.hold` were read:
+  they hold first or look again already.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 

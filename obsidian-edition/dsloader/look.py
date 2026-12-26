@@ -38,7 +38,10 @@ def found(path: str, denied: bool = False) -> Optional[os.stat_result]:
 
 def names(folder: str) -> Optional[List[str]]:
     """The names in FOLDER; None where there is no such folder."""
-    return _twice(os.listdir, folder, NOWHERE)
+    listed = _twice(os.listdir, folder, NOWHERE)
+    if listed is None and is_folder(folder):
+        raise OSError(errno.EIO, "it is there, and can't be listed", folder)
+    return listed
 
 
 def is_link(path: str) -> bool:
@@ -64,3 +67,9 @@ def real(path: str) -> str:
     if os.path.realpath(path) != where:
         raise OSError(errno.EIO, "where it leads can't be told", path)
     return where
+
+
+def away(link: str) -> OSError:
+    """The error for a LINK to a place that isn't there."""
+    return FileNotFoundError(errno.ENOENT, "it leads to a place that isn't there now, on a drive that is off perhaps. Bring "
+                             "it back and try again. If it is gone for good, delete the link", link)

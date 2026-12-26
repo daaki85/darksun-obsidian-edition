@@ -84,7 +84,7 @@ class LoaderTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.gd, self.qs, self.now, self.ticks = Game(), q.QuickSave(LAY, wotr=True), 100.0, 0
         self.gd.guest.allowed = self.qs.ranges(self.gd, HDR)
-        self.free = mock.patch.object(q, "disk_free", return_value=500 * 1024 * 1024)
+        self.free = mock.patch.multiple(q, disk_free=lambda *a: 500 * 1024 * 1024, TAKE_WATCH=0)
         self.free.start()
 
     def tearDown(self):
@@ -115,15 +115,18 @@ class LoaderTests(unittest.TestCase):
         limits = struct.pack("<4H", 0, 0, 2048, 1568)
         at = self.gd.ds * 16 + LAY.limits
         self.gd.guest.m[at:at + 8] = limits
-        made = 'Quick save: "Quick - 15 Octavus, 09:05" (the QUICK page, slot 1)'
         roster = os.path.join(self.tmp.name, "CHARSAVE.GFF")
         for kept, count, told in ((limits + b"\0", 1, False), (limits + b"\0", 0, True), (bytes(9), 1, True), (None, 1, True)):
             with self.subTest(kept=kept, count=count):  # (the count: DSCLOG2 couldn't open the roster)
+                slot = self.qs._asked[3]
                 with open(roster, "wb") as f:
-                    f.write(gff_file({("GREQ", q.GREQ_QUICK + 1): kept} if kept else {("GREQ", 1): limits}))
+                    f.write(gff_file({("GREQ", q.GREQ_QUICK + slot): kept} if kept else {("GREQ", 1): limits}))
                 self.gd.hdr(LAY.greq_saves, self.gd.hdr(LAY.greq_saves) + count)
+                with open(os.path.join(self.tmp.name, q.slot_file(slot)), "wb") as f:
+                    f.write(save_file(f"Quick {kept} {count}"))
                 self.gd.hdr(LAY.req, q.DONE)
                 line, *more = self.tick()
+                made = f'Quick save: "Quick - 15 Octavus, 09:05" (the QUICK page, slot {slot})'
                 self.assertEqual((line, ["edges" in m for m in more]), (made, [True] * told))
             os.remove(roster)
             self.gd.hdr(LAY.seq, self.gd.hdr(LAY.seq) + 1)
