@@ -181,13 +181,14 @@ brought down to the coat's own eight shades (170 to 208). The rosettes sit at fi
 the shade, and the heads are drawn by hand. From the front the head is low and the back rises behind it, darker and
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at twice the hit dice, eight (`islesrules.JAGUAR`).
-`white-jaguar` is the same beast in a white coat with gray rosettes and blue eyes, with one hit die more (`islesrules.WHITE_JAGUAR`).
+`white-jaguar` is the same beast in a white coat with grey rosettes and blue eyes, with one hit die more (`islesrules.WHITE_JAGUAR`).
 
 `ular-lael`, `citlali`, `ohtli`, `tochtli` and `cipac` are the people of Draj's three side stories. Each is a body of the game's own
-in new colors, every garment in one run of shades: Ular in spotted hides with a short sword of dark glass, Citlali in yellow and red silk with
-empty hands, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, gray, in furs with a staff.
+in new colours, every garment in one run of shades: Ular in spotted hides with a short sword of dark glass, Citlali in yellow and red silk with
+empty hands, Ohtli in plain undyed cloth, Tochtli in a hide vest, and Cipac, grey, in furs with a staff.
 Ular's short sword is the dark glass of the court guard's (27 with 17 beside it), 8 or 9 pixels long, drawn from the fist. Cipac's staff goes
-through one closed hand of four by four pixels, behind the whole arm, which is that of picture 150, the same body with nothing in its hands.
+through one closed hand of four by four pixels, in front of the arm from the front and the side; the arm is that of picture 150, the same body with
+nothing in its hands.
 **Both stay in the same hand**, so their pictures from behind, their blows to the north and their first blow to the east are the game's turned
 round. Seen from behind, Cipac and Tochtli have hair alone: the band across the back of a head looks like a face. Citlali, Ohtli and Tochtli are hit
 and fallen as their own standing picture, thrown back and turned over, since the game's fallen people wear other clothes.
@@ -208,14 +209,20 @@ pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, i
 both legs trailing behind it and the club under its chin. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
-`guard` is the game's body with a spear laid over it. He was given his grip by colors alone (Daaki's way): from the front and the side the spear
+`guard` is the game's body with a spear laid over it. He was given his grip by colours alone (Daaki's way): from the front and the side the spear
 is drawn in front of the arm it ran behind, in the very same place, its shaft has light and dark spots that keep their place along it from
-picture to picture, and the dots at the hand that is there are colored as fingers closed over it, with a shadow on both sides. No dot was added,
+picture to picture, and the dots at the hand that is there are coloured as fingers closed over it, with a shadow on both sides. No dot was added,
 taken away or moved in any of the 38 pictures. From behind they are as they were but for the shaft's spots: there his arm is nearer to us and
-hides the shaft. In base frame 8 alone the hand had to be colored too, to close on the spear and not stop beside it.
+hides the shaft. In base frame 8 alone the hand had to be coloured too, to close on the spear and not stop beside it.
+
+`cipac`, `silt-spearman`, `silt-leader`, `shaman`, `druid` and `captain` got the same, but only where the weapon ran behind the arm or beside the
+hand. **Where a closed fist lay on it already, the older picture stays**, dot for dot (Daaki's word): fingers drawn over a solid fist only break it
+into stripes. So one frame of the captain's is changed (base 6), three of the druid's (6, 11 and 13), nine of Cipac's, eight of the Runner
+Leader's, and nearly all blows are the older ones. The Silt Runner's spear and the shaman's staff, each of two plain colours, have grain along the
+shaft in every frame. In base frames 12 and 13 the Runner Leader's hand is beside the blade, as it was: that walk swings it above the handle.
 
 A weapon held out to one side makes a picture wider on that side, and both games stand a picture on its middle: a bearer's body jumped
-aside in a blow, the guard's by up to 7 dots. The scripts of those in `isles.BEARERS` name the foot point (flag 40h) from `anchors.json`, where
+aside in a blow, by up to 7 or 8 dots. The scripts of those in `isles.BEARERS` name the foot point (flag 40h) from `anchors.json`, where
 the game stands the body they are drawn on.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on

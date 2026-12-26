@@ -11,6 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import prepcache  # noqa: E402
+from test_ravtransfer import _gff  # noqa: E402
 
 
 class PrepCacheTests(unittest.TestCase):
@@ -131,7 +132,7 @@ class RavagerPrepareUsesCacheTests(unittest.TestCase):
             self.assertIsNone(ravager.prepare(game, dos, settings))
             self.assertEqual(sorted(calls), ["objects", "resources", "scripts"])
             with open(os.path.join(dos, "RAVITEMS.GFF"), "wb") as f:  # (a party transfer: the objects' again)
-                f.write(b"transferred")
+                f.write(_gff({("TEXT", 1): b"Keepsake"}))
             self.assertIsNone(ravager.prepare(game, dos, settings))
             self.assertEqual(calls.count("objects"), 2)
             self.assertEqual(calls.count("scripts"), 1)

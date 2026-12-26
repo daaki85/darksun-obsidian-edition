@@ -620,7 +620,7 @@ class ItemTypeTests(unittest.TestCase):
         fits the sequel's byte (the mod's types too, through wotr_type)."""
         from test_ravtransfer import _gff
         table = self._ssi_table()
-        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table}), {"mod_types"})[0])[("ALL ", 4)]
+        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table}), {"mod_types", ravager.NECKS_SKIP})[0])[("ALL ", 4)]
         self.assertEqual(len(got), len(table))
         for k in range(ravager.GAME_TYPES):
             old, new = table[k * 15:(k + 1) * 15], got[k * 15:(k + 1) * 15]
@@ -637,7 +637,7 @@ class ItemTypeTests(unittest.TestCase):
         from test_ravtransfer import _gff
         table = self._ssi_table()
         data = _gff({("ALL ", 4): table})
-        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights"}), (data, []))
+        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights", ravager.NECKS_SKIP}), (data, []))
         odd = bytearray(table)
         odd[97 * 15 + 2] = 33
         with self.assertRaises(ravager.RavagerError):
@@ -752,6 +752,7 @@ class PrepareTests(unittest.TestCase):
         """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer) and an
         OBJEX.GFF copy that holds PEOPLE: the SKIP each of the other writers is then given."""
         from unittest.mock import patch
+        from test_ravtransfer import _gff
         skips = {}
 
         def writer(name, answer=()):
@@ -767,7 +768,10 @@ class PrepareTests(unittest.TestCase):
                 patch.object(ravager, "write_patched", writer("program")), \
                 patch.object(ravager, "write_scripts", writer("scripts")), \
                 patch.object(ravager, "write_objects", writer("objects", people)), recompiled():
+            with open(os.path.join(game_dir, "RAVITEMS.GFF"), "wb") as f:  # (kept with the saves by an older Loader folder)
+                f.write(_gff({("OJFF", 21010): b"x"}))
             self.assertIsNone(ravager.prepare(game_dir, dos, {}))
+            self.assertTrue(os.path.exists(os.path.join(dos, "RAVITEMS.GFF")))
         return skips
 
     def test_no_people_no_scripts_for_them(self):
@@ -864,6 +868,61 @@ class GameFileTests(unittest.TestCase):
             self.assertIn(anchor[1] - max(ys) - 1, (0, 1, 2))
             self.assertEqual(sum(row.count(129) for row in rows), 4)  # two blue rays per spark
 
+    def test_a_worn_neck_item_is_one_item(self):
+        """What the game notes as an item is put on (7B99Ah), run with the Loader's item types: Ular's Collar and a ring get
+        their power in +2 and keep their charges (the 3 the collar's DEX goes up by), and neither type stacks, so the
+        word at +2 is no count to the box and the shops. With the game's own types the collar's charges are lost."""
+        try:
+            from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, x86_const as reg
+        except ImportError:
+            self.skipTest("needs unicorn")
+        with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
+            exe = gamepatch.patched(f.read(), patches=ravager.PATCHES, size=ravager.WOTR_SIZE)
+        with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            data = f.read()
+        def table(skip=frozenset()):
+            return gff.read_gff(ravager.objects_fixed(data, skip)[0])[ravager.TYPES_CHUNK]
+        code, ds, items, types, stack = 0x10000, 0x20000, 0x30000, 0x40000, 0x50000
+        def put_on(kind, records):
+            mu = Uc(UC_ARCH_X86, UC_MODE_16)
+            mu.mem_map(0, 0x100000)
+            mu.mem_write(code, bytes(exe[0x7B99A:0x7BA12]))
+            mu.mem_write(ds + ravager.ITEMS_PTR, struct.pack("<HH", 0, items >> 4))
+            mu.mem_write(ds + 0x19CD, struct.pack("<HH", 0, types >> 4))
+            mu.mem_write(types, bytes(records))
+            at = items + 5 * ravager.ITEM_SIZE
+            mu.mem_write(at + 0x0A, struct.pack("<H", kind))
+            mu.mem_write(at + 0x0E, struct.pack("<HH", 3, 0x141))
+            mu.mem_write(stack + 0x100, struct.pack("<HHH", 0x500, code >> 4, 5))  # (the way back, the item)
+            for r, v in ((reg.UC_X86_REG_CS, code >> 4), (reg.UC_X86_REG_DS, ds >> 4), (reg.UC_X86_REG_SS, stack >> 4),
+                         (reg.UC_X86_REG_SP, 0x100)):
+                mu.reg_write(r, v)
+            mu.emu_start(code, code + 0x500, count=200)
+            return struct.unpack("<H", mu.mem_read(at + 2, 2)) + struct.unpack("<HH", mu.mem_read(at + 0x0E, 4))
+        ours = table()
+        for kind in (ravager.NECK_TYPE, 45):
+            with self.subTest(type=kind):
+                self.assertFalse(ours[kind * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
+                self.assertEqual(put_on(kind, ours), (0x141, 3, 0x141))
+        self.assertEqual(put_on(ravager.NECK_TYPE, table({ravager.NECKS_SKIP}))[1], 0x141)
+
+    def test_every_neck_type_is_single(self):
+        """The Loader's OBJEX.GFF: no object's copy of the neck's type stacks either, and darts still do."""
+        with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            out, done = ravager.objects_fixed(f.read())
+        self.assertIn(ravager.NECKS_SKIP, done)
+        found = 0
+        chunks = gff.read_gff(out)
+        for key, chunk in chunks.items():
+            if key[0] != "RDFF":
+                continue
+            for r in dataitems.records(chunk)[0]:
+                if r.kind == ravager.TYPE_KIND_RECORD and r.number == ravager.NECK_TYPE:
+                    found += 1
+                    self.assertFalse(r.data[ravager.TYPE_FLAGS] & ravager.STACKS, key)
+        self.assertTrue(found)
+        self.assertTrue(chunks[ravager.TYPES_CHUNK][38 * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
+
     def test_sunstroke_record_with_new_spells_unticked(self):
         """On the game's files, the New spells box unticked: the copy's Sunstroke lasts 2 rounds a level, as the
         program's patches expect, and has Shattered Lands' description; none of the new spells is in it."""
@@ -895,7 +954,7 @@ class GameFileTests(unittest.TestCase):
             other = os.path.join(tmp, ravager.RESOURCE_FILE)  # (outside the repository, gone with the test)
             with open(other, "wb") as f:
                 f.write(small)
-            with patch.object(ravager, "find_file", side_effect=lambda folder, name:
+            with patch.object(ravager, "find_file", side_effect=lambda folder, name, *_, **__:
                               other if name == ravager.RESOURCE_FILE else find(folder, name)), \
                     patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
                     patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write), \
@@ -1040,8 +1099,8 @@ class GameFileTests(unittest.TestCase):
             objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
             own = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
             types = objs[ravager.TYPES_CHUNK]
-            mended = bytearray(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
-                own[ravager.TYPES_CHUNK])))))  # (weighed, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
+            mended = bytearray(ravager.single_table(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
+                own[ravager.TYPES_CHUNK]))))))  # (weighed, neck items single, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
             # material SL's; the plain weapons' class lists SL's)
             for t, classes in ravager.SL_CLASSES.items():
                 struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)
@@ -1054,7 +1113,7 @@ class GameFileTests(unittest.TestCase):
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
             bracers = ravager.bracers_objects(own, types, ())  # (the bracers the mod's Bracers of Defense; no SL folder: the shops' AC 9)
             self.assertTrue(bracers)
-            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True)}  # (the objects' copies of
+            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True, necks=True)}  # (the objects' copies of
             # their types, weighed as ALL 4)
             weighed = {**ravobjects.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
             sword = ravager.sword_fixed(own)  # (Mordenkainen's Sword's summons one attack a round: SWORD_ATTACKS)

@@ -35,11 +35,14 @@ What it writes, for party member M, in the sequel's CHARSAVE.GFF under number 35
   object's own (the sequel's OBJEX.GFF), with the save's item's links, flags, slot and plus.
 """
 
+import contextlib
+import itertools
 import os
 import struct
-from typing import Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Tuple
+import tempfile
+from typing import Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Set, Tuple
 
-from . import dataitems, game, icons, ownsaves, ravager
+from . import dataitems, game, icons, look, ownsaves, ravager
 from .gff import Chunks, GffError
 from .files import find_file
 from .savefile import in_party
@@ -58,6 +61,7 @@ PARTY = 4
 
 SL_CREATURE, SL_SHEET, SL_ITEM = 0x3A, 0x47, 0x15
 CREATURE, SHEET, ITEM = 0x31, 0x42, 0x17
+WOTR_ITEMS = 7  # (the SAVE chunk of a save of the sequel with its items, 400 of ITEM bytes)
 # The Loader's way the sheet is its copy's 48h (ravager.SHEET_SIZE; the game started by itself can't
 # read it), SL's packed +14h..+16h at +42h (LOADER_SPECS)
 LOADER_SHEET, LOADER_SPECS = ravager.SHEET_SIZE, 0x42
@@ -152,8 +156,9 @@ def scroll_spell(rec: bytes) -> Optional[Tuple[int, int]]:
 # objects keep the sequel's own spell; the Loader's own objects (ravitems: the mod's items) take
 # their SL item's. The Spellarcher's arrows have their spell by their name (spellarrows.ARROWS).
 SL_ITEM_SPELL, ITEM_POWER, ITEM_SPELL_SHOWN = 0x0F, 0x10, 0x02
-# The sequel's necklaces are a stacking type (its item types' +0Bh, bit 02; SL's are not): their word
-# at +2 is how many there are, never the icon's spell. Its own plain ones hold 0.
+# The sequel's necklaces, which its game takes for a stack: the Loader's copy of its item types doesn't
+# (ravager.single), and their word at +2 is their own power, as the game writes it when one is put on, never the
+# word Shattered Lands' item had there.
 NECKLACE = 70
 SPELL_ALIASES = {  # (SL's name: the sequel's, where the two spell one spell apart)
     "DETECT INVISIBILITY": "DETECT INVISIBLE", "MELF'S ACID ARROW": "ACID ARROW",
@@ -393,7 +398,7 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] not in ARROW_NAMES and rec[SL_ITEM_SPELL]:
             struct.pack_into("<H", out, ITEM_SPELL_SHOWN, power)
     if sequel.loader and struct.unpack_from("<H", out, SL_TYPE)[0] == NECKLACE:
-        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, 0)  # (a spell there: that many necklaces, each at its price)
+        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, struct.unpack_from("<H", out, ITEM_POWER)[0])
     return bytes(out), new
 
 
@@ -704,8 +709,9 @@ def game_file(folder: str, name: str) -> str:
 
 
 def roster_file(folder: str) -> str:
-    """The roster of the sequel in FOLDER: the one in the saves' own folder when they have one (ownsaves,
-    the game folder's copied there first), else the game folder's."""
+    """The roster of the sequel in FOLDER, to be changed: the one in the saves' own folder when they have one (ownsaves,
+    the game folder's copied there first, so only with the saves' lock held), else the game folder's. For a reader:
+    ownsaves.roster."""
     return game_file(ownsaves.bring(folder), ROSTER)
 
 
@@ -818,7 +824,7 @@ def made_objects(sl_dir: str, dos_dir: str) -> Chunks:
             icons.write_objects(objects, dest, launch.content({}), commander=pair[0] if pair else None)
             itemtables.write(scripts, os.path.join(made, kalzith.SCRIPTS_FILE))
             for kept in (areanumbers.own_file(dos_dir, "sl"), os.path.join(dos_dir, "sl-area-items.json")):
-                if os.path.exists(kept):  # (the numbers the player's own maps' items were given)
+                if look.found(kept) is not None:  # (the numbers the player's own maps' items were given)
                     shutil.copy(kept, made)
             areas.install(sl_dir, made, "sl")
         except areas.ERRORS:
@@ -862,7 +868,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     sl_objects = read(game_file(sl_dir, "SEGOBJEX.GFF"))
     sl_objects.update(icons.new_chunks(sl_objects))
     loader_copy = os.path.join(dos_dir, icons.OBJECTS_FILE)  # (the Loader's copy for Shattered Lands:
-    if os.path.exists(loader_copy):  # its own objects too, Kalzith's scrolls, the tome, the new items)
+    if look.found(loader_copy) is not None:  # its own objects too, Kalzith's scrolls, the tome, the new items)
         sl_objects.update(read(loader_copy))
     from . import greyscale  # (Grey's Scale +2 with or without that copy: its arms its own type, not the sequel's
     sl_objects.update(greyscale.object_chunks(sl_objects, {}))  # chain arm armour, loader_pairs, #1254)
@@ -873,6 +879,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     sequel = sequel._replace(counterparts=pairs)
     from . import areaitems  # (the Grey Isles layouts' own types and names, which the game's tables lack)
     made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
+    ravager.share_added(dos_dir, folder)
     kept = ravager.read_added(dos_dir, strict=True)  # (an unreadable one stops the transfer: rewritten, it would lose
     #   the items of every earlier transfer)
     sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
@@ -914,7 +921,8 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
         out[ravitems.NAMES_CHUNK] = b"".join(n + b"\n" for n in names.kept)
         if book:
             out[ravitems.CHANGED_CHUNK] = b"".join(n + b"\n" for n in book)
-        write_atomic(os.path.join(dos_dir, ravitems.ADDED_FILE), _gff_file(out))
+        write_atomic(ravitems_file(dos_dir), _gff_file(out))
+        ravager.share_added(dos_dir, folder, must=True)  # (before the roster, whose items need them)
     objects = dict(sequel.objects)
     objects.update(added)
     failed += [(obj, NO_NUMBER) for obj in dict.fromkeys(lost)]
@@ -942,78 +950,145 @@ def _gff_file(chunks: Chunks) -> bytes:
 
 def same_named_in(save_path: str, folder: str) -> List[Tuple[str, int]]:
     """The characters of the sequel's roster in FOLDER that a transfer of SAVE_PATH's party would
-    replace (same_named): each name and its place in the roster (1-8), to ask the player first."""
+    replace (same_named): each name and its place in the roster (1-8), to ask the player first. Only read: nothing
+    is copied to the saves' own folder for it."""
     from .gff import read_gff
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
-    with open(roster_file(folder), "rb") as f:
+    with open(ownsaves.roster(folder), "rb") as f:
         current = read_gff(f.read())
+    return _named_alike(save, current)
+
+
+def ravitems_file(dos_dir: str) -> str:
+    from . import ravitems
+    return os.path.join(dos_dir, ravitems.ADDED_FILE)
+
+
+def without_items(folder: str, sl_dir: str, dos_dir: str) -> List[str]:
+    """The characters of the sequel's roster in FOLDER, and its saves, that hold items an earlier transfer made, where
+    the file with those items (ravitems.ADDED_FILE) is neither in DOS_DIR nor with the saves: [] where it is. A new
+    transfer would make a file without them, so the player is asked first. Only read. OSError or GffError where that
+    can't be told."""
+    from .gff import read_gff
+    saves = ownsaves.folder(folder, sure=True) or folder
+    if any(ravager.added_bytes(ravitems_file(place)) is not None for place in (dos_dir, saves)):
+        return []
+    held: Dict[str, Set[int]] = {}
+    for path in dict.fromkeys([ownsaves.roster(folder), *ravager.sheet_files(saves)]):
+        with open(path, "rb") as f:
+            data = f.read()
+        try:
+            chunks = read_gff(data)
+        except (GffError, struct.error):
+            if os.path.basename(path).upper() == ROSTER:
+                raise
+            continue  # (a save the game can't load either)
+        for (kind, number), chunk in chunks.items():
+            if kind == "CHAR":
+                try:
+                    records = dataitems.records(chunk)[0]
+                except (ValueError, struct.error):
+                    continue  # (nor a character that isn't whole)
+                items = [r.data for r in records if r.kind == dataitems.ITEM and len(r.data) >= 2]
+                who = (roster_name(chunks, number) or b"").decode("latin1") or f"character {number}"
+            elif (kind, number) == ("SAVE", WOTR_ITEMS):
+                items = [chunk[at:at + 2] for at in range(0, len(chunk) - 1, ITEM)]
+                who = os.path.basename(path)
+            else:
+                continue
+            own = {obj for obj in map(sl_object, items) if is_own(obj)}
+            if own:
+                held.setdefault(who, set()).update(own)
+    if not held:
+        return []
+    with tempfile.TemporaryDirectory() as made:  # (the Loader's own items for every game have such numbers too)
+        copy = os.path.join(made, ravager.OBJECTS_FILE)
+        try:
+            ravager.write_objects(folder, copy, sl_dir=sl_dir)
+        except (ravager.RavagerError, KeyError, ValueError) as e:
+            raise GffError(f"the Loader's own items couldn't be made: {e}") from e
+        with open(copy, "rb") as f:
+            there = {number for kind, number in read_gff(f.read()) if kind == "OJFF"}
+    return [who for who, own in held.items() if own - there]
+
+
+def _named_alike(save, current) -> List[Tuple[str, int]]:
     names = party_names(save)
     return [(names[m].decode("latin1"), p - ROSTER_PLACES[0] + 1)
             for m, p in sorted(same_named(save, current).items(), key=lambda mp: mp[1])]
 
 
 def kept_backup(path: str, data: bytes) -> None:
-    """The roster DATA (at PATH) kept as PATH.BAK before the first transfer changes it: written whole or
-    not at all (a full disk leaves no part-written copy to be taken for the backup at the next try).
-    An existing one, from an earlier transfer, is kept as it is when it is a roster the game can read;
-    one that isn't (a part-written copy of an older Loader's) stops the transfer before anything is
-    changed (GffError, with what to do)."""
-    from .gff import read_gff, write_atomic
-    backup = path + ".BAK"
-    if not os.path.exists(backup):
-        write_atomic(backup, data)
-        return
-    try:
-        with open(backup, "rb") as f:
-            read_gff(f.read())
-    except (OSError, GffError, struct.error) as e:
-        raise GffError(f"{backup}, the copy of the roster from before the first transfer, can't be read ({e}), "
-                       "so nothing was changed. If you have a good copy of it, put it back; if you don't need it, "
-                       "rename or move it away, and the roster as it is now is kept in its place at the next try") from e
+    """The roster DATA (at PATH) kept before a transfer changes it, whole or not at all: as PATH.BAK, or PATH.BAK-2 and
+    on where an earlier transfer's is there. None is ever written over, nor made twice of the same bytes."""
+    from .gff import flush_folder, write_new
+    for n in itertools.count(1):
+        backup = path + ".BAK" + (f"-{n}" if n > 1 else "")
+        with contextlib.suppress(OSError), open(backup, "rb") as f:
+            if f.read() == data:
+                break
+        try:
+            write_new(backup, data)
+            return
+        except FileExistsError:
+            continue
+    flush_folder(os.path.dirname(path) or ".")  # (one of a try that failed may not be on the disk yet)
 
 
 def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
                dos_dir: Optional[str] = None, months: Optional[int] = None,
-               rng=None, replace: bool = True) -> Tuple[List[Moved], List[Tuple[int, str]]]:
+               rng=None, replace: bool = True,
+               agreed: Optional[List[Tuple[str, int]]] = None,
+               without: bool = False) -> Tuple[List[Moved], List[Tuple[int, str]]]:
     """The party of the Shattered Lands save SAVE_PATH written into the roster in the sequel's
-    FOLDER (CHARSAVE.GFF, kept first as CHARSAVE.GFF.BAK when there is none yet). With SL_DIR (the
+    FOLDER (CHARSAVE.GFF, kept first: kept_backup). With SL_DIR (the
     Shattered Lands folder) and DOS_DIR (the mod's dos folder), the items the sequel lacks become the
     Loader's own objects (with_added) instead of money bags, and the party takes free places in the
     roster (places; REPLACE: a character of a member's name is replaced) instead of 32-35, its ages
     with it; with MONTHS (roll_gap: the age rule on) each member a year older with a chance of MONTHS
-    in 12 (RNG). The save is only read. Nothing is written before every check has passed (a backup
-    that can't be read, the items of earlier transfers unreadable, too few places). What moved, and
+    in 12 (RNG). The save is only read. Nothing is written before every check has passed (the items of
+    earlier transfers unreadable, too few places). What moved, and
     the items that couldn't be made (each SL object and why), are returned for the report. OSError while another
-    Loader or its game has the sequel's saves (folderlock)."""
-    from . import folderlock, ownsaves
-    saves = ownsaves.folder(folder) or folder
+    Loader or its game has the sequel's saves (folderlock), or where the characters that would be replaced aren't the
+    ones the player was asked about (AGREED: same_named_in's); GffError where the file with earlier transfers' items
+    is gone (without_items), unless the player goes on WITHOUT it."""
+    from . import areatest, folderlock, ownsaves
+    saves = ownsaves.folder(folder, sure=True) or folder
     os.makedirs(saves, exist_ok=True)
     with folderlock.asked(saves, "a party's transfer"):  # (before roster_file: it may bring the roster there)
-        return _take_party(save_path, folder, roster_file(folder), sl_dir, dos_dir, months, rng, replace)
+        for path in (os.path.join(saves, ownsaves.CHARACTERS), ownsaves.roster(folder)):  # (the one to be brought there too)
+            areatest.leave_alone(path)
+        lost = [] if without or not sl_dir or not dos_dir else without_items(folder, sl_dir, dos_dir)
+        if lost:
+            raise GffError(f"{ravitems_file(dos_dir)} isn't there, and it holds items of {', '.join(lost)}")
+        return _take_party(save_path, folder, roster_file(folder), sl_dir, dos_dir, months, rng, replace, agreed)
 
 
-def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace):
-    from . import icons
-    from .gff import read_gff, write_save
-    with open(save_path, "rb") as f:
-        save = read_gff(f.read())
+def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace, agreed):
+    from . import icons, ownsaves
+    from .gff import Changed, read_gff, write_save
+    files = ownsaves.settled([save_path, path])  # (a game may be writing one at this moment)
+    for file in (save_path, path):
+        if file not in files:
+            raise Changed(f"{file} is being changed by another program. Try again in a moment")
+    save, data = read_gff(files[save_path][0]), files[path][0]
     sequel = load_sequel(folder)
-    with open(path, "rb") as f:
-        data = f.read()
     current = read_gff(data)  # (a roster the game can read, before anything is written)
-    kept_backup(path, data)  # (first: a backup that can't be read stops the transfer before the items' file is
-    #   written, with_added)
+    if agreed is not None and _named_alike(save, current) != agreed:
+        raise OSError("its characters changed since you were asked: try again")
     place_of = years = None
     failed: List[Tuple[int, str]] = []
     if sl_dir and dos_dir:
         import random
-        place_of = places(save, current, replace)
+        place_of = places(save, current, replace)  # (it may refuse: then nothing is kept either)
+        kept_backup(path, data)
         save[("SAVE", ITEMS)] = own_picks(_chunk(save, ITEMS))
         sequel, failed = with_added(save, sequel, sl_dir, folder, dos_dir)
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
     new, moved = roster(save, sequel, place_of, years)
+    kept_backup(path, data)
     write_save(path, icons.with_chunks(data, new), data)
     return moved, failed
 
@@ -1073,7 +1148,8 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
     return "\n".join(lines).strip() + "\n"
 
 
-def transfer(save_path: str, folder: str, sl_dir: str, dos_dir: str, rng=None, replace: bool = True) -> str:
+def transfer(save_path: str, folder: str, sl_dir: str, dos_dir: str, rng=None, replace: bool = True,
+             agreed: Optional[List[Tuple[str, int]]] = None, without: bool = False) -> str:
     """The Loader's button: the party of SAVE_PATH into the sequel in FOLDER, the Loader's way (its
     items made, free roster places or, with REPLACE, the places of characters of the members' names,
     the months rolled and the ages with them), and the report. Everything the report needs is read
@@ -1089,7 +1165,7 @@ def transfer(save_path: str, folder: str, sl_dir: str, dos_dir: str, rng=None, r
     names = ravitems.Names(next(v for k, v in sorted(gpl.items()) if k[0] == "NAME"), b"",
                            area=areaitems.sl_made(dos_dir, {}, b"")[1])  # (the report's names of the Isles' items)
     months = roll_gap(rng)
-    moved, failed = take_party(save_path, folder, sl_dir, dos_dir, months, rng, replace)
+    moved, failed = take_party(save_path, folder, sl_dir, dos_dir, months, rng, replace, agreed, without)
     return player_report(moved, months, failed, lambda e: names.sl_name(e).decode("latin1"))
 
 

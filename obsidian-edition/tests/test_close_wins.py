@@ -86,7 +86,7 @@ class CloseWinsTests(unittest.TestCase):
                 mock.patch.object(launch, "recompiled_program", lambda *_: "dsun" if self.engine == RECOMPILED else None),
                 mock.patch.object(launch, "found_recompiled_program", lambda *_: None),
                 mock.patch.object(launch, "recompiled_has_sequel", lambda *_: True),
-                mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder == self.games["wotr"]),
+                mock.patch.object(ravager, "is_wotr_dir", lambda folder, *_: folder == self.games["wotr"]),
                 mock.patch.object(ravager, "find_dir", lambda *_: self.games["wotr"]),
                 mock.patch.object(ravager, "cd_sheet", lambda *_: None),
                 mock.patch.object(dosboxx, "engine", lambda *_: self.engine),

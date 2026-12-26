@@ -1,4 +1,5 @@
 """Figures that move while they stand (dsloader/idle.py): the wyvern's wings, people's breath, on Dark Sun Recompiled only."""
+import itertools
 import os
 import struct
 import sys
@@ -9,8 +10,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import (art, beastforms, classoutfits, gff, icons, idle, idlerounds, launch, picturelimit, ravager, ravdress,
-                      shapeanim, sprites)
+from dsloader import (art, beastforms, classoutfits, gff, icons, idle, idlepeople, idlerounds, idlewhole, launch, picturelimit, ravager,
+                      ravdress, shapeanim, sprites)
 from dsloader.files import find_file
 
 try:
@@ -35,6 +36,12 @@ def person():
             step(2, foot | idle.END | idle.MIRROR), step(4, foot, 1), step(5, foot | idle.END, 1),
             step(3, foot | idle.FIGHTING), step(0, foot | idle.END)]
     return struct.pack(f"<{idle.SLOTS}H", *slots) + b"".join(made)
+
+
+def parts(picture, frame):
+    """How many separate parts what is drawn in a FRAME of PICTURE has."""
+    rows = art.decode_frame(picture, frame)[2]
+    return len(idlewhole.parts({(x, y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot is not None}))
 
 
 def picture():
@@ -490,6 +497,38 @@ class Copies(unittest.TestCase):
                     self.assertGreaterEqual(frames, idle.frame_count(still["BMP ", picture]), (wake, picture))
             self.assertGreater(moving, 150)
             self.assertFalse(any(objects["BMP ", n] != still["BMP ", n] for n in idle.STILL[wake] if ("BMP ", n) in still))
+
+    def test_nothing_comes_loose(self):
+        """Nobody who stands is shown in a frame of more separate parts than their first: a feeler, a plume, an ear or a mace
+        left its figure for a moment (#1739). Fire and water throw sparks and drops."""
+        for wake, sparks in ((False, {1077}), (True, {2540, 3955})):
+            objects, frames, loose = self.copies[wake, True], 0, []
+            drawn = {struct.unpack_from("<H", d, 12)[0]: struct.unpack_from("<H", d, 12 if wake else 14)[0]
+                     for (kind, _), d in objects.items() if kind == "OJFF" and len(d) >= 16}
+            for number, script in sorted(drawn.items()):
+                picture, made = objects.get(("BMP ", number)), idle.steps(objects.get(("SCMD", script), b""))
+                if picture is None or number in sparks:
+                    continue
+                for first in idle.stances(made)[:3]:  # (the fourth is the second, mirrored)
+                    stance = itertools.takewhile(lambda step: step[2] & idle.IDLE, made[first:])
+                    shown = sorted({step[0] for step in stance if not step[2] & idle.JUMP})
+                    if shown[-1] < idle.frame_count(picture):  # (else the ready-made party's script on a picture without them)
+                        most = parts(picture, shown[0])
+                        loose += [(number, frame) for frame in shown[1:] if parts(picture, frame) > most]
+                        frames += len(shown)
+            self.assertEqual(loose, [], wake)
+            self.assertGreater(frames, 1500)
+
+    def test_nothing_the_party_holds_comes_loose(self):
+        """A cahulaks' head hung in the air under the hand, and a bow's end beside the leg (#1739)."""
+        pictures, each = sprites.Pictures(gff.read_gff(Path(find_file(SL, "SEGOBJEX.GFF")).read_bytes()), True), 2 + idlepeople.POSES
+        cahulaks, bow = (21, 4), (1, 4)
+        for obj, held in itertools.product((302, 310, 311), ({"left": cahulaks}, {"right": cahulaks}, {"missile": bow})):
+            picture = pictures.build(obj, False, held, ())
+            first = idle.frame_count(picture) - 3 * each
+            for n, standing in enumerate(sprites.BREATH):
+                new = [parts(picture, frame) for frame in range(first + n * each, first + (n + 1) * each)]
+                self.assertLessEqual(max(new), parts(picture, standing), (obj, held, standing))
 
     def test_nobody_is_left_standing(self):
         """Each figure whose stances can move at all does: one whose script grew past what a step can count stood still, and

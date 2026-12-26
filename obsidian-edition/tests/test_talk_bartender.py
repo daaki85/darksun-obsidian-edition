@@ -163,7 +163,7 @@ class Bartender(unittest.TestCase):
         for word in ("Ylakez", "Kalkin", "letter", "tally", "Alliance", "Tionaca", "queen", "tunnel", "Tlotipec", "jaguar", "drain", "Ydris"):
             self.assertNotIn(word.casefold(), text.casefold())
         flags = MAPS["draj-villa.json"]["flags"]
-        self.assertEqual([flags[name] for name in OWN], [{"number": 214, "bit": 12}, {"number": 214, "bit": 13}])
+        self.assertEqual([flags[name] for name in OWN], [{"number": 224, "bit": 12}, {"number": 224, "bit": 13}])
 
 
 if __name__ == "__main__":

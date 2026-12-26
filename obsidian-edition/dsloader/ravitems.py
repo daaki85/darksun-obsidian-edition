@@ -31,6 +31,7 @@ import struct
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import dataitems, gff
+from .files import listed, opened
 
 OWN_FIRST, OWN_HIGH, SL_HIGH = 20000, 14000, 30000
 KEEPSAKE_TYPE = 9  # (the sequel's type of its money bag, its fruit and its plain things)
@@ -454,17 +455,14 @@ def region_palettes(game_dir: str) -> List[bytes]:
     files' names in any case: what stable_colours is given (ravarrows, ravgear, ravtransfer, ravui)."""
     import os
     out = []
-    try:
-        names = sorted(os.listdir(game_dir))  # (the folder's own names: no pattern, so a folder named
-    except OSError:                           # "Dark Sun [GOG]" is read as it is, Codex's #887)
-        return out
-    for name in names:
+    for name in listed(game_dir):  # (the folder's own names: no pattern, so a folder named "Dark Sun [GOG]"
+        #                             is read as it is, Codex's #887)
         if not (name.upper().startswith("RGN") and name.upper().endswith(".GFF")):
             continue
         path = os.path.join(game_dir, name)
         if not os.path.isfile(path):
             continue
-        with open(path, "rb") as f:
+        with opened(path) as f:
             out += [v for k, v in gff.read_gff(f.read()).items() if k[0] == "PAL "]
     return out
 

@@ -94,7 +94,7 @@ class Pictures(unittest.TestCase):
                 self.assertIn(art.decode_frame(isles.picture(name, "base", False), i)[1] - y, (0, 1), (name, i))
             # In the blow from behind the weapon is all on one side, so the body stands far off the picture's middle.
             width = art.decode_frame(isles.picture(name, "combat", False), 5)[0]
-            self.assertGreater(isles.bank(name)["combat"][5][0] - width // 2, 5, name)
+            self.assertGreaterEqual(abs(isles.bank(name)["combat"][5][0] - width // 2), 5, name)
         self.assertFalse(any(step[2] & 0x40 for step in struct.iter_unpack("<BBB5x", isles.motion("agent", False)[72:])))
 
     def test_a_bearer_who_breathes_stands_on_the_same_place(self):
@@ -159,14 +159,14 @@ class Staging(unittest.TestCase):
                 self.assertEqual(layout["area"], 22)
                 areas.check_slot(self.stock, layout, path)
                 taken = areastory.reservations("sl", path)
-                self.assertNotIn(149, taken)
+                self.assertNotIn(170, taken)
                 areastory.validate_flags(self.stock, layout["flags"], taken, layout.get("counters", {}))
         for other in (LIVE / "third.json", STAGE / "other.json", MOD / path.name):
             with self.subTest(other=other):
                 with self.assertRaisesRegex(ValueError, "collapsed-tunnel.json"):
                     areas.check_slot(self.stock, layout, other)
                 with self.assertRaisesRegex(ValueError, "collapsed-tunnel.json"):
-                    areastory.validate_flags(self.stock, {"Other": 149}, areastory.reservations("sl", other))
+                    areastory.validate_flags(self.stock, {"Other": 170}, areastory.reservations("sl", other))
 
     @classmethod
     def setUpClass(cls):
@@ -759,7 +759,7 @@ class Crossing(unittest.TestCase):
         self.assertEqual(toggles, [("n", -seal)] * 3)
         moves = [op.args for op in ops if op.code == 0x5e and op.args[1] == ("n", 36)]
         self.assertEqual([[a[1] for a in m[1:4]] for m in moves], [[36, 30, 39]])
-        self.assertIn(("n", 160), [("n", w) for op in ops for k, w in areastory.variables([op])])
+        self.assertIn(("n", 170), [("n", w) for op in ops for k, w in areastory.variables([op])])
 
     def test_house_doors_and_offer(self):
         # Slice B, part 1: the gate opens by day only; both of the house's exits lead back out.
@@ -850,7 +850,7 @@ class Crossing(unittest.TestCase):
         # A shared flag set here and read only on its owner's map is no "never tested" (Codex's
         # review of PR 1250); a local flag set and never read still is.
         writer = json.loads(json.dumps(isle))
-        writer["flags"]["Unread"] = {"number": 166, "bit": 15}
+        writer["flags"]["Unread"] = {"number": 231, "bit": 15}
         trigger = writer["triggers"][-2]
         trigger["if"] = "Night"
         trigger["actions"][1:1] = [{"set": "Hired"}, {"set": "Unread"}]
@@ -931,8 +931,8 @@ class Crossing(unittest.TestCase):
                      "unless": ["Plea heard", "Daughter dead", "Heir dead", "Matriarch dead", "Pact"], "chance": 100, "group": "Messenger"}
         self.assertIn(messenger, isle["encounter"])
         # A death counter lives under counters: as a flag it crashed the village on entry.
-        self.assertEqual(village["counters"], {"Deaths: Champion": 173})
-        self.assertEqual(house["counters"], {"Deaths: Pens guard": 174})
+        self.assertEqual(village["counters"], {"Deaths: Champion": 171})
+        self.assertEqual(house["counters"], {"Deaths: Pens guard": 172})
         dirssa = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/dirssa")
         self.assertTrue(any({"fight": "Champion"} in line.get("actions", []) for line in dirssa["talk"]))
         self.assertTrue(any(line.get("if") == {"gone": "Champion"} for line in dirssa["talk"]))

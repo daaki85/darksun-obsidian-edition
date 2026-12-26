@@ -681,8 +681,7 @@ letters' bits](#the-four-messengers). **Shadowseeker isn't taken and given back*
 magic item keeps there the spell its box shows, so taking 1 left the sword in Cenna's hand with a 13 there; taking 14 freed it, but she kept
 Detect Invisibility for good. The script takes the blank and sets bit 11, and the dice log's `forge` pass makes the party's
 Shadowseeker +2 (42,800 ceramic) where it is, under the item gate. The transfer copies an item's plus and price
-(`ravtransfer.ITEM_RUNS`). The Dreaming Eye's lines are the Old Watcher's in `areas/sl/collapsed-tunnel.json` (nodes 23 to 28, bit 11
-of word 152). Verified: [log](../playtest/logs/2026-12-23-leftover-items.md). Tests: `test_leftovers`.
+(`ravtransfer.ITEM_RUNS`). The Dreaming Eye's lines are the Old Watcher's in `areas/sl/collapsed-tunnel.json` (nodes 23 to 28, `Saw the sledge`). Verified: [log](../playtest/logs/2026-12-23-leftover-items.md). Tests: `test_leftovers`.
 
 **The Trustee** (`pensasks.py`). The Trustee's key (his own pick, in his talk): a thief with no room for it has
 it dropped at his feet (script 146), and his rounds (script 8, from 3767; its

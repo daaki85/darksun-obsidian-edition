@@ -119,7 +119,7 @@ def new_maps(sequel: bool) -> Dict[int, NewMap]:
     has no name here: the talk log learns who it is from the one the party talks to."""
     from . import areas, isles
     out = {}
-    for _, layout in areas.saved_layouts("wotr" if sequel else "sl", staged=False):
+    for _, layout in areas.saved_layouts("wotr" if sequel else "sl", staged=False, sure=False):
         names: Dict[int, Dict[str, None]] = {}
         for actor in layout.get("actors", []):
             kind = actor["at"][2] if len(actor.get("at", [])) > 2 else None

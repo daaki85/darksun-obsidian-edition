@@ -5,7 +5,7 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, game, isles, prices, ravager
+from . import dataitems, game, gff, isles, ownfiles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
@@ -64,11 +64,11 @@ def checked(key, value, rav):
 
 
 def read_book(path):
-    """The items' book in PATH, {} if there is none. A ValueError if it can't be read."""
-    try:
-        data = json.loads(path.read_text())
-    except FileNotFoundError:
+    """The items' book in PATH, {} if there is none. A ValueError if it is damaged."""
+    data = ownfiles.read(path)
+    if data is None:
         return {}
+    data = json.loads(data)
     if not isinstance(data, dict) or not all(isinstance(data.get(key, {}), dict) for key in ("active", "reserved")):
         raise ValueError(f"{path.name} isn't the Loader's")
     return data
@@ -92,10 +92,15 @@ def mend(root, game, layouts):
         read_book(path)
     except ValueError:
         own = [layout for layout in layouts if layout.name not in areanumbers.shipped_layouts(game)]
-        if not areanumbers.own_file(root, game).exists() and any(b'"items"' in layout.read_bytes() for layout in own):
+        if ownfiles.gone(areanumbers.own_file(root, game)) and any(b'"items"' in layout.read_bytes() for layout in own):
             raise ValueError(f"{path} can't be read, and your saved games may need it for your own maps' items. Put it "
                              "back from a backup, or delete it if no save has such an item") from None
-        path.replace(path.with_name(path.name + ".bad"))
+        for n in range(1, 1000):
+            try:
+                gff.put_new(str(path), f"{path}.bad{f'-{n}' if n > 1 else ''}")  # (no earlier one written over)
+                break
+            except FileExistsError:
+                continue
 
 
 def drawn(game, name):
@@ -211,7 +216,8 @@ def prepare(imports, layout):
             raise ValueError("Another map's item is a plain new one there")
         slot = None if home is None else imports.numbers.item_of(areas.number(home, 1, 255), key)
         if slot is None:  # (a map built by itself, without the numbers' book: as its own)
-            slot = imports.numbers.item(key, shared)
+            typed = loader_type is None and (bool(spec.get("quest")) or any(field in spec for field in RULES))
+            slot = imports.numbers.item(key, shared, typed, layout.get("was", ()))
         if slot is None:
             raise ValueError("No item numbers left")
         number = OBJECT_FIRST + slot
@@ -341,12 +347,13 @@ def sl_made(dos, sl_objects, sl_table):
     (TYPE_FIRST on: each its base's type, None where that isn't known, and its record) and the names (SL_NAME_FIRST
     on), which the game's own tables don't hold. Read from the layouts and the slots the book in DOS (the Loader's
     dos folder) keeps for their items, then the book's items of the last start, then the Loader's copy of
-    GPLDATA.GFF there (the tables the game had), each later one winning. SL_OBJECTS and SL_TABLE are Shattered
+    GPLDATA.GFF there (the tables the game had), each later one winning. An OSError where one of them is there and
+    can't be read: the transfer would take an item of a layout's for one it doesn't know. SL_OBJECTS and SL_TABLE are Shattered
     Lands' objects and item types (the base's)."""
     from . import areanumbers, areas, kalzith
     try:
         book = read(dos, "sl")
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (ValueError, TypeError, AttributeError):
         book = {}
     # (the item slots the area numbers give out: the player's own maps', then the shipped maps', which win)
     maps = {**areanumbers.read(areanumbers.own_file(dos, "sl")), **areanumbers.read(areanumbers.shipped_file("sl"))}
@@ -357,12 +364,12 @@ def sl_made(dos, sl_objects, sl_table):
         return next((maps[a][areanumbers.ITEM][key] for a in areas_of
                      if key in maps.get(a, {}).get(areanumbers.ITEM, {})), None)
     bases, records, names = {}, {}, {}
-    for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
+    for path in areas.layout_files(areas.LAYOUTS / "sl"):
         try:
-            layout = json.loads(path.read_text(encoding="utf-8"))
+            layout = areas.read_layout(path)
             items = dict(layout.get("items") or {})
-        except (OSError, ValueError, TypeError, AttributeError):
-            continue  # (a layout that can't be read: it builds nothing either)
+        except (ValueError, TypeError, AttributeError):
+            continue  # (a damaged layout: it builds nothing either)
         for key, spec in items.items():
             try:
                 slot = slot_of(layout, key, spec)
@@ -385,12 +392,12 @@ def sl_made(dos, sl_objects, sl_table):
             bases[TYPE_FIRST + slot] = spec["base"]
         except (KeyError, TypeError, AttributeError, UnicodeError):
             continue
-    copy = Path(dos) / kalzith.SCRIPTS_FILE
-    if copy.exists():
+    copy = ownfiles.read(Path(dos) / kalzith.SCRIPTS_FILE)
+    if copy is not None:
         from . import gff, itemtables
         try:
-            chunks = gff.read_gff(copy.read_bytes())
-        except (gff.GffError, struct.error, OSError):
+            chunks = gff.read_gff(copy)
+        except (gff.GffError, struct.error):
             chunks = {}
         table, text = chunks.get(itemtables.TYPES_CHUNK, b""), chunks.get(itemtables.NAMES_CHUNK, b"")
         for kind in range(TYPE_FIRST, min(255, len(table) // 20)):

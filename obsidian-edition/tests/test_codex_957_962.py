@@ -70,7 +70,7 @@ class RestoreUnlistedTests(unittest.TestCase):
                 (game / "SAVB03.SAV").write_bytes(make("Keep"))
                 with unlisted(game):
                     namedsaves.restore(str(src), str(game), 2, 3, str(backups), wotr)
-                kept = list(backups.glob("*.SAV"))
+                kept = list((backups / namedsaves.EARLIER).glob("*.SAV"))
                 self.assertEqual(len(kept), 1)
                 self.assertEqual(kept[0].read_bytes(), make("Keep"))
 
@@ -141,11 +141,11 @@ class UnreadDateTests(unittest.TestCase):
                 with self.subTest(wotr=wotr, slots=slots):
                     for f in os.listdir(self.dir):
                         os.remove(os.path.join(self.dir, f))
-                    Path(self.dir, q.slot_file(have)).write_bytes(b"save")
+                    Path(self.dir, q.slot_file(have)).write_bytes(test_quicksave.SAVE)
                     with self.unread(q.slot_file(have)):
                         self.assertEqual(q.next_slot(self.dir, slots, wotr), have + 1)  # (the free one)
                     for n in slots:
-                        Path(self.dir, q.slot_file(n)).write_bytes(b"save")
+                        Path(self.dir, q.slot_file(n)).write_bytes(test_quicksave.SAVE)
                     with self.unread(q.slot_file(slots[2])):
                         self.assertEqual(q.next_slot(self.dir, slots, wotr), q.UNKNOWN_AGE)  # (full, oldest unknown)
                     self.assertIn(q.next_slot(self.dir, slots, wotr), slots)  # (read again: a slot)
@@ -156,7 +156,7 @@ class UnreadDateTests(unittest.TestCase):
         t = test_quicksave.PolicyTests("test_quick_save")
         t.setUp()
         self.addCleanup(t.tearDown)
-        Path(t.dir, "SAVQ01.SAV").write_bytes(b"save")
+        Path(t.dir, "SAVQ01.SAV").write_bytes(test_quicksave.SAVE)
         t.tick()
         t.press(0)
         with self.unread("SAVQ01.SAV"):
@@ -165,7 +165,8 @@ class UnreadDateTests(unittest.TestCase):
         t.answer(q.DONE)
         t.tick()
         for n in q.QUICK_SLOTS:
-            Path(t.dir, q.slot_file(n)).write_bytes(b"save")
+            Path(t.dir, q.slot_file(n)).write_bytes(test_quicksave.SAVE)
+        Path(t.dir, q.ORDER).unlink()  # (else the oldest is known without its date)
         t.answer(0)
         t.press(0)
         with self.unread("SAVQ03.SAV"):
@@ -176,7 +177,7 @@ class UnreadDateTests(unittest.TestCase):
         u = test_quicksave.PolicyTests("test_autosave_in_a_new_area")
         u.setUp()
         self.addCleanup(u.tearDown)
-        Path(u.dir, "SAVQ06.SAV").write_bytes(b"save")
+        Path(u.dir, "SAVQ06.SAV").write_bytes(test_quicksave.SAVE)
         u.tick()
         u.tick(30)
         u.gd.area = 0x2A

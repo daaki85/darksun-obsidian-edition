@@ -777,7 +777,8 @@ More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it w
 ### Saves under their names
 
 While its window is open, the Loader copies each manual save into its **Named saves** folder under
-the name you typed. **Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
+the name you typed. When you save over a slot, the older copy is kept too, in **Earlier saves**.
+**Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
 saves](LOADER.md#named-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
 (saves under their names). **Both games.**

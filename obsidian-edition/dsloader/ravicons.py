@@ -45,6 +45,7 @@ import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 from . import art, gff, icons, ravshine, sprites
+from .files import opened, without
 
 SKIP = "item_icons"
 DRAWN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ravager-item-icons.txt")
@@ -290,7 +291,7 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
     from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
     def read(path):
-        with open(path, "rb") as f:
+        with opened(path) as f:
             return gff.read_gff(f.read())
     if not sl_dir:
         return chunks(objects, palette=own_palette(sequel_dir))
@@ -309,7 +310,8 @@ def own_palette(sequel_dir: str):
     from . import ravager
     from .files import find_file
     try:
-        with open(find_file(sequel_dir, ravager.RESOURCE_FILE) or "", "rb") as f:
+        with opened(find_file(sequel_dir, ravager.RESOURCE_FILE) or "") as f:
             return art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return None

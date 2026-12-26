@@ -1077,14 +1077,14 @@ same name.
 The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. The line turns amber when less than a tenth is left. One number holds
-16 flags. A counter takes one number too, or two once the single ones are
-gone.
+16 flags, or one counter. Beside the maps that come with the mod, all your own
+maps together have:
 
-- **Shattered Lands:** the Grey Isles and Draj use most of the 66 numbers, so
-  the line is amber from the start. 6 are left for your maps, and no single
-  one for a counter: they hold 96 flags, or two counters and 32 flags.
-- **Wake of the Ravager:** all 33 are free. They hold 528 flags, or 32
-  counters.
+- **Shattered Lands:** 17 numbers, room for 272 flags or 17 counters.
+- **Wake of the Ravager:** 33 numbers, room for 528 flags or 32 counters. The
+  last counter takes two.
+
+The hour of the night (**Set at night** on **This map**) takes none.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
@@ -1135,8 +1135,11 @@ it puts your own saves back and tells you so.
 6. When you update the mod, copy your own `.json` files into the new Loader's
    folder ([how to update](README.md#updating)), then open each with **File → Open my map**. If
    the new release uses its number or its quest flags, the editor offers free
-   ones: press **Yes**, then **Save**. If another map of yours leads to it, make that one lead to
+   ones: press **Yes**, then **Save**. The map's items stay what they are in your saves. If another map of yours leads to it, make that one lead to
    the new number. Do this before you play: until then the Loader leaves your map out.
+   A game saved on a map whose number changes would go on in the new release's map of that number: before
+   you update, load it, leave your map and save. A flag that gets another number is forgotten by your saves.
+   Maps from 2.21.7 that together have 17 numbers or fewer keep all their flags.
 
 If the editor or the computer crashes, open the editor again on the same
 game. It offers to bring back the changes you hadn't saved. Press **Yes**, then

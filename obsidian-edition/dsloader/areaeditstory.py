@@ -773,7 +773,12 @@ class StoryDialog:
         self.menu.label(self.body, f"Quest flags available: {len(free)}", GOLD).pack()
         rows = []
         names = []
-        for word in areastory.places(self.stock):
+        clocks = [word for word in areastory.CLOCK_WORDS[self.stock.game].values() if (word, 0) in claims]
+        for word in [*areastory.places(self.stock), *clocks]:
+            if word in clocks:
+                rows.append(f"{word}    The hour, for every map    {claims[word, 0]}")
+                names.append(claims[word, 0])
+                continue
             if word in self.taken:
                 rows.append(f"{word}    Other layout    {self.taken[word]}")
                 names.append(None)
@@ -837,7 +842,7 @@ class StoryDialog:
                 word, bit = free[0]
                 flags[name] = {"number": word, "bit": bit}
             else:
-                return messagebox.showerror("Quest", "No free quest flags remain.", parent=self.window)
+                return messagebox.showerror("Quest", areastory.NO_FLAGS, parent=self.window)
             self.flush = None  # (the name is in)
             self.switch(self.flags)
         self.button(bar, "Add flag", add)

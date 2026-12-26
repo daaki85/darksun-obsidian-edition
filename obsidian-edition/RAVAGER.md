@@ -39,7 +39,7 @@ again in its own form; the next start from the Loader converts them again and **
 copy with the newer one**. So a `.42H` copy holds only the file as it was before its latest
 conversion: keep a backup of your own if you want an older one. ([Taking the party
 across](#taking-the-party-to-wake-of-the-ravager) changes the roster too, and keeps it first as
-`CHARSAVE.GFF.BAK`.)
+`CHARSAVE.GFF.BAK`, then `.BAK-2` and on.)
 
 Once converted, the files are the Loader's, so play them from the Loader. **The sequel started by
 itself can't read them**: it shows the Loader's items as money bags, and can stop in a fight on the
@@ -115,8 +115,10 @@ turns the mod's into money bags.
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
-  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`: copy it
-  across when you [update the mod](README.md#updating), or a party taken across loses them.
+  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`, and beside the
+  sequel's saves, where a new version of the Loader finds them. From 2.21.7 or older, copy the file across when you
+  [update the mod](README.md#updating), or a party taken across loses them. Where the file is missing, the next party
+  transfer names the characters with such items and asks before it goes on.
 - **The party's ceramic pieces come across.** Each member carries an equal share of the party's money (the
   first member the odd pieces), and the share goes into the party's money once the new game has started with
   that member in the party (on the game's first day: a member added later brings nothing), in place of the 5,000 a new game starts with (1,810 in a Shattered Lands save is
@@ -134,7 +136,8 @@ turns the mod's into money bags.
   its story were not kept then: take the party across again from its Shattered Lands save, for a new game.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
-- **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
+- **The roster**: the sequel's own is kept first as `CHARSAVE.GFF.BAK`, and before each later
+  transfer as `.BAK-2` and on; none is written over. If the roster
   already has a character of a member's name, the Loader names it and its place and asks: **Yes**
   replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
   free places. With too few free, the Loader tells you and changes nothing: delete characters in the

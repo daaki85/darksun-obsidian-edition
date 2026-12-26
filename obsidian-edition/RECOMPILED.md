@@ -196,6 +196,11 @@ places to click:
   hit, and after **INFO**, who can use it. With the Loader running it also gives each item's full
   name (where the game cuts it short), a weapon's kind and what its [trait](PLAYER-GUIDE.md#equipment)
   does, and a short word on armour and the other things carried.
+- **What a magic item does** is listed there too, with the Loader running and from Dark Sun Recompiled 0.3.0: the
+  saving throws and ability scores it raises, the spells it casts, how far its light reaches.
+
+![Six item boxes of the wide view in Shattered Lands. Under each item's value and material stands what it does: the Cahulaks cast Cause Light Wounds on a hit, the Ring of Protection +2 adds 2 to AC and saving throws, the Ring of Insight 2 to WIS](docs/wide-item-box.png)
+
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
 - **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark
