@@ -381,6 +381,17 @@ class TwoMapsOnOneArea(unittest.TestCase):
             book.settle(stand)
             self.assertEqual(book.of(97).item("sword"), slot)
 
+    def test_a_new_map_made_before_the_first_start(self):
+        """The player's map has another area since the update, and a new one with an item of that name is built first: it
+        took the item in the saves (round 11, 11M1)."""
+        for was, slots in (["5"], (1, 0)), ((), (0, 1)):  # (no map says it was there: one moved by hand is found so)
+            book = Book({"5": {}}, areanumbers.parted({"5": {ITEM: {"cure": 0}}}, {"5": {}}))
+            book.settle({"cellar.json": 96, "well.json": 98}, was)
+            cellar = book.of(96)
+            got = [cellar.item("cure")]
+            cellar.keep()
+            self.assertEqual((*got, book.of(98).item("cure", was=was)), slots)
+
 
 class RangesOfTheirOwn(unittest.TestCase):
     def test_a_release_moves_nothing_for_who_has_a_map(self):
@@ -600,6 +611,24 @@ class ShippedMaps(unittest.TestCase):
             left, = areas.LEFT_OUT
             self.assertIn("area-12.json", left)
             self.assertEqual(len(json.loads((dos / "sl-areas.json").read_text())), len(ours))
+
+    def test_a_new_map_leaves_the_items_of_one_that_had_to_move(self):
+        """2.21.7's list, its map given another area in the editor, and a new map made before the first start (11M1)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, dos = Path(tmp), Path(tmp, "dos")
+            dos.mkdir()
+            shutil.copytree(areas.LAYOUTS, root / "areas")
+            ships = {json.loads(p.read_text(encoding="utf-8"))["area"] for p in (root / "areas" / "sl").glob("*.json")}
+            old, (new, well) = min(ships & areas.FREE["sl"]), sorted(areas.FREE["sl"] - ships)[-2:]
+            (dos / "sl-area-items.json").write_text(json.dumps({"reserved": {f"{old}/cure": 0}}))
+            for name, area, more in ("cellar", new, {}), ("well", well, {"was": [old]}):
+                (root / "areas" / "sl" / f"{name}.json").write_text(json.dumps(dict(
+                    version=1, game="sl", source=2, area=area, items={"cure": {"base": 1033, "name": f"{name} cure"}},
+                    triggers=[{"rect": [5, 5, 1, 1], "actions": [{"give": {"item": "cure"}}]}], **more)))
+            with patch.object(areas, "LAYOUTS", root / "areas"):
+                self.start(dos)
+            maps = areanumbers.whole(areanumbers.own_file(dos, "sl"))
+            self.assertEqual((maps[str(well)][ITEM], maps[str(new)][ITEM]), ({"cure": 0}, {"cure": 1}))
 
     def test_a_trigger_taken_away_leaves_a_row_that_does_nothing(self):
         numbers = Book({"5": {ENTRY: {"6a 1 1 1 1": 20000, "6a 2 2 1 1": 20001}}}).of(5)
