@@ -41,7 +41,7 @@ import struct
 from typing import Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff, spriteskin
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 SKIP = "class_outfits"
 PARTY = range(300, 314)
@@ -211,7 +211,8 @@ class Sources:
             gpl = read(sl_dir, "GPLDATA.GFF")
             palette = art.palette_colours(gpl[("PAL ", art.PORTRAIT_PALETTE)])
             stable = ravitems.stable_colours(read(sequel_dir, ravager.RESOURCE_FILE), ravitems.region_palettes(sequel_dir))
-        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+            without(e)
             return None
         if not stable:
             return None
@@ -223,8 +224,8 @@ class Sources:
             if path:
                 with opened(path) as f:
                     pairs = ravtransfer.counterparts(f.read())
-        except (OSError, KeyError, ValueError, IndexError, struct.error):
-            pass
+        except (OSError, KeyError, ValueError, IndexError, struct.error) as e:
+            without(e)
         return cls(sl_objects, palette, stable, sl_table, pairs)
 
     def model(self, obj: int) -> Optional[int]:

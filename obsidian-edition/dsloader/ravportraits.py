@@ -38,7 +38,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff
 from .gamepatch import Patch
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 SKIP = "small_portraits"
 
@@ -226,7 +226,8 @@ def script_chunks(scripts: gff.Chunks, palette=None) -> gff.Chunks:
         return {}
     try:
         paintings = painted_faces()
-    except (OSError, ValueError, IndexError, struct.error, zlib.error, BadZipFile):
+    except (OSError, ValueError, IndexError, struct.error, zlib.error, BadZipFile) as e:
+        without(e)
         paintings = {}  # (the bundle missing or unreadable: every face made smaller, as before #502)
     try:
         out = {}
@@ -263,7 +264,8 @@ def emblem(sl_dir: Optional[str], game_dir: Optional[str], sequel: gff.Chunks) -
         stable = ravitems.stable_colours(sequel, ravitems.region_palettes(game_dir))
         table = ravui.colour_table(art.palette_colours(sl[PALETTE]), stable)
         return [[0 if p is None else table[p] for p in row] for row in rows]
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return None
 
 

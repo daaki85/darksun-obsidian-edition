@@ -14,7 +14,7 @@ def clashes(stock, layout, path):
     owner = next((other.name for other, data in areas.saved_layouts(stock.game, path) if data["area"] == dst), None)
     taken = areastory.reservations(stock.game, path)
     names = [name for table in ("flags", "counters") for name, value in layout.get(table, {}).items()
-             if not taken.keys().isdisjoint(areastory.spans(value, name))]
+             if not taken.keys().isdisjoint(areastory.spans(value, name))] + areastory.misplaced(layout)
     return owner if dst in areas.FREE[stock.game] else None, names
 
 
@@ -41,7 +41,7 @@ def renumbered(stock, layout, path):
             else:
                 free = areastory.free_flags(stock, {**taken, **claims})
                 if not free:
-                    raise ValueError("No free quest flags remain.")
+                    raise ValueError(areastory.NO_FLAGS)
                 table[name] = dict(zip(("number", "bit"), free[0]))
             claims.update(dict.fromkeys(areastory.slots(table[name], name), name))
     return layout

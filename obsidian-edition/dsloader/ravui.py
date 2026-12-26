@@ -27,7 +27,7 @@ import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 SKIP = "sl_interface"  # (resources_fixed's name for it, a SKIP's to leave it out)
 SETTING = "sl_interface"  # (the Options tab's box in its Wake of the Ravager section: ravager.skipped)
@@ -155,5 +155,6 @@ def chunks(sequel: gff.Chunks, sl_dir: Optional[str], game_dir: Optional[str],
         if not palettes or any(len(p) < 768 for p in palettes) or PALETTE not in sl or PALETTE not in sequel:  # (#1119)
             return {}
         return made(sequel, sl, palettes, stock)
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return {}

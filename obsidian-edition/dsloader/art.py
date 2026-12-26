@@ -32,7 +32,7 @@ import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from .gff import GffError, read_gff
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 Pixels = List[List[Optional[Tuple[int, int, int]]]]  # rows of RGB, None where clear
 
@@ -316,8 +316,8 @@ class GameArt:
             try:
                 with opened(path) as f:
                     load(read_gff(f.read()))
-            except (OSError, GffError, struct.error, IndexError):
-                pass  # an odd install: do without
+            except (OSError, GffError, struct.error, IndexError) as e:
+                without(e)  # an odd install: do without
 
     @classmethod
     def of(cls, game_dir: Optional[str]) -> "GameArt":
@@ -382,7 +382,8 @@ class GameArt:
                 from . import inventoryart  # (the mod's own pictures, layered over the game's figure)
                 try:
                     rows = inventoryart.figure_rows(self.figures[number], number - FIGURE_FIRST, tuple(classes))
-                except (OSError, ValueError, struct.error, IndexError, zipfile.BadZipFile):
+                except (OSError, ValueError, struct.error, IndexError, zipfile.BadZipFile) as e:
+                    without(e)
                     rows = None  # (a garments archive damaged or empty, too: the game's own figure)
                 self._cache[key] = None if rows is None else [
                     [None if i is None else self.colours[i] for i in row] for row in rows]
@@ -413,8 +414,8 @@ def sequel_portrait(resources: Optional[str], number: int) -> Optional[Pixels]:
             if scripts:
                 with opened(scripts) as f:
                     faces = {cid: data for (kind, cid), data in read_gff(f.read()).items() if kind == "PORT"}
-        except (OSError, GffError, struct.error, IndexError):
-            pass  # an odd install: do without
+        except (OSError, GffError, struct.error, IndexError) as e:
+            without(e)  # an odd install: do without
         _SEQUEL[key] = (faces, colours, {})
     faces, colours, made = _SEQUEL[key]
     if number not in made:

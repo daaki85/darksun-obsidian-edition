@@ -45,7 +45,7 @@ import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 from . import art, gff, icons, ravshine, sprites
-from .files import opened
+from .files import opened, without
 
 SKIP = "item_icons"
 DRAWN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ravager-item-icons.txt")
@@ -312,5 +312,6 @@ def own_palette(sequel_dir: str):
     try:
         with opened(find_file(sequel_dir, ravager.RESOURCE_FILE) or "") as f:
             return art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return None

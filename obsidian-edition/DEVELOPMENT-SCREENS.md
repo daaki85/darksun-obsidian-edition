@@ -127,7 +127,8 @@ game it was written in, whose region table names its area whatever layout the Lo
 when it is read; entries an older Loader wrote have none and take the layout's). A game's journal is
 the chain from its newest entry back through the parents, so one file holds
 every game and every branch. A line that isn't an entry is passed over; a file
-that can't be written keeps its entries in memory for the next try.
+that can't be written keeps its entries in memory for the next try, and the log says so, and when it is written again.
+Another Loader's new lines are read from where this one left the file's end; the whole file only when that end is another.
 
 **Following the saves.** The newest entry's id is kept in the game's global
 numbers 198 and 199 (low word, high word: `journal.NUMBERS`; [the game's
@@ -155,8 +156,12 @@ save in `playtest/saves`. Every quarter second, not while a game is loading
   earlier than the loaded game's. An entry from the same game second can
   belong to play after the save was made.
 
-Before the first id is read (the Loader just started), entries wait (up to
-500) and join the game's chain when it is known; until then the tab shows the
+A load or a new game is noticed at the party's own watch, a pass before the numbers are read: `Journal.loading` tells the
+Journal then, and what is said from there on waits for the game that `sync` finds, with its clock. A load back to the id
+last written takes away what was said since. If the file can't be read at that moment, `sync` sorts it out once it can.
+
+Before the first id is read (the Loader just started), entries wait
+and join the game's chain when it is known; until then the tab shows the
 chain last added to. On the first stable read after attachment, the journal
 reads from disk again before assigning IDs, under the game's lock. This
 accounts for entries another Loader wrote while the window was waiting.

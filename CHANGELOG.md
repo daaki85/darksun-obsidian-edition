@@ -453,8 +453,24 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   arrow buttons made from it were left out without a word, at later starts too. The Loader tries again for a moment, says what is missing,
   and makes it at the next start.
 - **Fixed**: an unsaved map that can't be drawn no longer hides older ones from the area editor's offer to bring them back.
+- **Fixed**: what was said within three seconds of loading a save, or as a new game began, was missing from that game's Journal for good
+  (2.21.7 has this too). And a talk that you undid by loading at once, or while the Journal couldn't be written, could stay in it.
+- **Fixed**: Wake of the Ravager never said that the Journal can't be written. Both games say it now, and say when it is written again:
+  save your game then, as an earlier save may lack what was new.
+- **Fixed**: with a friend's map put beside your own of the same number, giving yours a free number turned its items in your saves into
+  others. The numbers go with your map's file now, and of two maps with one number yours is the one that stays in the game.
+- **Fixed**: going back to 2.21.7 and here again could give two items one number, and the map was left out from then on.
+- **Fixed**: a map whose area number was taken while you made it couldn't be saved. The area editor offers a free one, and saves a copy in a
+  folder of your own whatever its number.
+- **Fixed**: one of the mod's own pictures that couldn't be read for a moment, or one failed look at a game folder, left pictures out at later
+  starts too.
 - **Changed**: the items on the new maps have other numbers, so that items on your own maps from 2.21.7 stay what they were,
-  also on a map that has to take another area number.
+  also on a map that has to take another area number. People and things on your own maps have a range of numbers of their own, so that
+  neither yours nor the new maps' change with a later release.
+- **Changed**: the new maps' quest flags take 47 of a save's numbers in place of 60, and none of the first 17, which 2.21.7 gave to maps of
+  your own. Those keep their flags in your saves, and new ones have room. A save made on the Grey Isles or in Draj with a test
+  version from before 26 December 2026 has other quest flags set there now.
+- **Changed**: the hour a map asks for (**Set at night**, **Set on moonless nights**) has one number for all maps, yours too.
 - **Dev**: a file of the game's is read with `files.opened`; `files.unread` hears what couldn't be, and `prepcache.built` records no copy made
   without it. `launch.change_settings` is how a setting is changed.
 - **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.

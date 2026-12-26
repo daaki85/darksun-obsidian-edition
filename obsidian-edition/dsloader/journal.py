@@ -213,6 +213,7 @@ class Journal:
         self.path = JOURNAL if path is None else path
         self.entries: Dict[int, Entry] = {}
         self.head: Optional[int] = None  # the chain shown: its newest entry's id (0: none yet); None: not known yet
+        self._whose: Optional[str] = None  # the game whose numbers said so (quests.SL or quests.WOTR)
         self.written: Optional[int] = None  # the id last seen or put in the game's numbers
         self.changed = 0
         self.failed = False  # the file couldn't be written the last time it was tried
@@ -417,7 +418,7 @@ class Journal:
     def chain(self, head: Optional[int] = None) -> List[Entry]:
         """The entries of the chain ending at HEAD (by default the one shown), oldest first. An entry of the other game
         ends it: a number of 2.21.7's, whose own entry is in another Loader's Journal."""
-        whose = quests.GAME if head is None else None
+        whose = self._whose if head is None else None
         out, at, seen = [], self.head if head is None else head, set()
         while at in self.entries and at not in seen:  # (a damaged file's can go round)
             its = self.entries[at].game
@@ -477,6 +478,7 @@ class Journal:
             if self.clock is not None and clock < self.clock:
                 self.loading(clock, True)
             self.clock = clock
+        self._whose = quests.GAME
         self._seen = (seen, self._seen[1] + 1 if self._seen[0] == seen else 1)
         if seen != self.written or self._unknown():
             if self._seen[1] < STEADY:

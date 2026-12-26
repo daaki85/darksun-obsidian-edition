@@ -144,6 +144,51 @@ class GameFiles(Folder):
             prepcache.built(dest, "key", build)
         self.assertEqual(calls, [b"without", b"GFFI"])
 
+    def test_what_a_maker_goes_on_without_is_heard_of(self):
+        """The mod's own pictures too, read plainly, and a folder that can't be listed for one moment."""
+        with files.unread() as missed:
+            files.without(PermissionError(errno.EACCES, "held", "lantern.png"))
+            files.without(FileNotFoundError(errno.ENOENT, "none", "gone.png"))
+            files.without(ValueError("odd"))
+        self.assertEqual(list(missed), ["lantern.png"])
+        from dsloader import icons
+        with files.unread() as missed, mock.patch.object(os, "listdir", side_effect=OSError(errno.EIO, "disk")):
+            self.assertIsNone(icons.objects_beside(str(self.path)))
+        self.assertEqual(list(missed), [str(self.folder)])
+
+    def test_the_sequels_folder_that_cannot_be_looked_into(self):
+        """Left unsaid, a start went without Wake's pictures. The next look finds it."""
+        from dsloader import wotrart
+        game, wake, other = (self.folder / name for name in ("Dark Sun", "Dark Sun 2", "Photos"))
+        for folder in game, wake, other:
+            folder.mkdir()
+        real = os.listdir
+        for shut, heard in (wake, [str(wake)]), (other, []):
+            self.addCleanup(wotrart.forget_searches)
+            wotrart.forget_searches()
+
+            def listdir(path="."):
+                if os.fspath(path) == str(shut):
+                    raise PermissionError(errno.EACCES, "held", str(path))
+                return real(path)
+            with files.unread() as missed, mock.patch.object(os, "listdir", listdir), \
+                    mock.patch.object(wotrart, "_gog_folders", lambda: iter(())), mock.patch.object(wotrart, "_chosen", lambda: None):
+                self.assertIsNone(wotrart.find_resources(str(game)))
+            self.assertEqual(list(missed), heard)
+            self.assertEqual(bool(wotrart._FOUND), not heard)
+
+    def test_a_maker_that_does_without_a_file_says_so(self):
+        """Each except of these modules that goes on after an OSError hands it to `without`."""
+        import ast
+        quiet = []
+        for name in ("icons", "kraxis", "ravdress", "ravicons", "ravportraits", "ravspells", "ravui", "sequelicons", "shapeanim"):
+            tree = ast.parse((Path(files.__file__).parent / f"{name}.py").read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ExceptHandler) and "OSError" in ast.dump(node.type or node) and \
+                        "without" not in ast.dump(node):
+                    quiet.append((name, node.lineno))
+        self.assertEqual(quiet, [])
+
     def test_it_is_said_once(self):
         self.addCleanup(launch.LEFT_OUT.clear)
         launch.LEFT_OUT[:] = ["the area in cliff.json (disk A)"]

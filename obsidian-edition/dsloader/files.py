@@ -43,6 +43,13 @@ def _missed(path, error: OSError) -> None:
         _READING.lists[-1][os.fspath(path)] = error
 
 
+def without(error: BaseException) -> None:
+    """A maker of the start's copies goes on without what ERROR kept from it: `unread` hears of it, where it is a file
+    that is there and couldn't be read, one of the mod's own too."""
+    if isinstance(error, OSError):
+        _missed(error.filename or "a file", error)
+
+
 @contextlib.contextmanager
 def unread(told: bool = True) -> Iterator[Dict[str, OSError]]:
     """The files that are there and that `opened` or find_file couldn't read meanwhile, each with why. The makers of the

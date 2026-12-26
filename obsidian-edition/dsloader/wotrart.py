@@ -23,7 +23,7 @@ import struct
 from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons
-from .files import PICTURES, find_file, listed, opened, unread, worth
+from .files import PICTURES, find_file, listed, opened, unread, without, worth
 
 ICONS: Dict[str, int] = {
     "Blade Barrier": 21208, "Fire Seeds": 21209, "Heal": 21210, "Harm": 21211, "Heartseeker": 21212,
@@ -155,8 +155,13 @@ def folders_beside(game_dir: Optional[str]) -> List[str]:
     others = [place for place in steam if os.path.normcase(place) != os.path.normcase(own)]
     if len(others) < len(steam):
         folders = others + folders
-    likely = [f for f in folders if any(w in os.path.basename(f).lower() for w in ("ravager", "wake", "dark sun"))]
+    likely = [f for f in folders if _named(f)]
     return likely + [f for f in folders if f not in likely]
+
+
+def _named(path: str) -> bool:
+    """PATH's name says that the game may be in it."""
+    return any(w in os.path.basename(path).lower() for w in ("ravager", "wake", "dark sun"))
 
 
 def _chosen() -> Optional[str]:
@@ -180,9 +185,14 @@ def find_resources(sl_dir: Optional[str], given: Optional[str] = None) -> Option
     key = (sl_dir, first)
     if key in _FOUND and (_FOUND[key] is None or os.path.isfile(_FOUND[key])):
         return _FOUND[key]
-    with unread(told=False):  # (the many places it may be in: one that can't be looked in is no loss)
-        _FOUND[key] = _search(sl_dir, first)
-    return _FOUND[key]
+    with unread(told=False) as shut:  # (the many places it may be in: one that can't be looked in is no loss)
+        found = _search(sl_dir, first)
+    for path, error in shut.items() if found is None else ():
+        if _named(path) or _named(os.path.dirname(path)):  # (unless it looks like the game's: found again perhaps)
+            without(OSError(error.errno, error.strerror, path))
+            return None
+    _FOUND[key] = found
+    return found
 
 
 _FOUND: Dict[Tuple[Optional[str], Optional[str]], Optional[str]] = {}
@@ -298,7 +308,8 @@ def area_chunks(wotr_resources: Optional[str], sl_chunks: gff.Chunks, sl_gpldata
                           if k[0] == "PAL " and len(v) >= 768)
         wall = sl_chunks[("OJFF", FIRE_WALL_OBJECT)]
         wall_picture = sl_chunks[("BMP ", struct.unpack_from("<H", wall, icons.OJFF_ICON)[0])]
-    except (OSError, StopIteration, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, StopIteration, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return {}
     theirs: gff.Chunks = {}
     folder = os.path.dirname(wotr_resources) if wotr_resources else None
@@ -309,7 +320,8 @@ def area_chunks(wotr_resources: Optional[str], sl_chunks: gff.Chunks, sl_gpldata
                 theirs = gff.read_gff(f.read())
             with opened(wotr_resources) as f:
                 wotr_map = _nearest_map(art.palette_colours(gff.read_gff(f.read())[PALETTE]), stable)
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         theirs = {}
     out: gff.Chunks = {}
     for name, (number, picture) in AREA_OBJECTS.items():
@@ -354,7 +366,8 @@ def chunks(wotr_resources: Optional[str], sl_gpldata: str, numbers: Dict[str, in
         stable = stable_colours(gpl)
         palette = next(art.palette_colours(v) for k, v in sorted(gff.read_gff(gpl).items())
                        if k[0] == "PAL " and len(v) >= 768)
-    except (OSError, StopIteration, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, StopIteration, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return out
     for name, number in numbers.items():
         if name in DRAWN and ("ICON", number) not in out:
