@@ -24,6 +24,7 @@ Layout, as seen in both games' saves, rosters and resource files:
 """
 
 import os
+import stat
 import struct
 import tempfile
 import time
@@ -350,13 +351,43 @@ def replace_retried(tmp: str, dest: str) -> None:
             time.sleep(REPLACE_WAIT)
 
 
+def _flush_folder(folder: str) -> None:
+    """FOLDER's own entries flushed to the disk, where the system can (not Windows): without it a power cut
+    may bring back the file a write has just replaced."""
+    if os.name == "nt":
+        return
+    try:
+        fd = os.open(folder, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass  # (some shared folders can't; the file itself is in place)
+    finally:
+        os.close(fd)
+
+
+def write_save(dest: str, data: bytes) -> None:
+    """write_atomic for a save or roster of the player's: where DEST is a link (a slot kept in a synced folder),
+    the file it leads to is written and the link stays."""
+    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data)
+
+
 def write_atomic(dest: str, data: bytes) -> None:
     """DATA written to DEST whole or not at all: into a temporary file of this write's own beside
     it (two writers of one copy, the window and `play`, never share one), then put in its place
     (replace_retried). A write that fails (a full disk; on Windows DEST held open by the game or an
     antivirus) leaves no temporary file behind (a copy's is megabytes) and DEST as it was. Flushed
-    to the disk before it is put in place, readable by all as an ordinary file is (mkstemp's own
-    file is the owner's alone)."""
+    to the disk before it is put in place, and its folder after. A new file is readable by all as an
+    ordinary file is (mkstemp's own file is the owner's alone); one written over keeps its
+    permissions, but for the owner's, who can always read and write it. A link at DEST is replaced,
+    never followed (a copy's could lead to the game's own file): a save's writers use write_save."""
+    try:
+        mode = os.stat(dest, follow_symlinks=False)
+        mode = COPY_MODE if stat.S_ISLNK(mode.st_mode) else mode.st_mode & 0o777 | 0o600
+    except OSError:
+        mode = COPY_MODE
     fd, tmp = tempfile.mkstemp(prefix=os.path.basename(dest) + ".", suffix=".tmp",
                                dir=os.path.dirname(dest) or ".")
     try:
@@ -364,8 +395,9 @@ def write_atomic(dest: str, data: bytes) -> None:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
-        os.chmod(tmp, COPY_MODE)
+        os.chmod(tmp, mode)
         replace_retried(tmp, dest)
+        _flush_folder(os.path.dirname(dest) or ".")
     finally:
         if os.path.exists(tmp):
             try:

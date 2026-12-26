@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -275,7 +276,7 @@ class ViewerSettingsTests(unittest.TestCase):
             if held and path == launch.SETTINGS:
                 raise PermissionError(13, "in use", path)
             return real_open(path, *args, **kwargs)
-        v.guest, v.next_try = object(), 0.0
+        v.guest, v.next_try = SimpleNamespace(proc=SimpleNamespace(pid=os.getpid())), 0.0
         from dsloader import ravlog  # (the window makes its log through ravlog.make: either game's)
         with mock.patch.object(ravlog, "make", Log), mock.patch("builtins.open", locked), mock.patch("time.sleep"):
             v._dice_step()

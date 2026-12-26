@@ -94,6 +94,16 @@ class GameLockTests(unittest.TestCase):
     def test_pid_alive(self):
         self.assertTrue(launch.pid_alive(os.getpid()))
         self.assertFalse(launch.pid_alive(0))
+        if os.path.isdir("/proc/self"):
+            ended = subprocess.Popen([sys.executable, "-c", ""], stdout=subprocess.PIPE)
+            ended.stdout.read()  # (ended, and not collected yet: once a "still running" game)
+            for _ in range(200):
+                if not launch.pid_alive(ended.pid):
+                    break
+                time.sleep(0.01)
+            self.assertFalse(launch.pid_alive(ended.pid))
+            ended.wait()
+            ended.stdout.close()
 
     def test_launch_refused_before_anything_is_written(self):
         """A second launch while another holds the game: GameBusy, and the dos folder's copies

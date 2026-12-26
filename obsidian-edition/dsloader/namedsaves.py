@@ -19,11 +19,12 @@ every save of the sequel's folder as it starts the game (ravager.widen_files).
 import os
 import re
 import stat
+import time
 from typing import Dict, List, Optional, Tuple
 
 from . import ownsaves
 from .files import find_file
-from .gff import GffError, read_gff, write_atomic
+from .gff import GffError, read_gff, write_atomic, write_save
 from .savefile import party_chunks
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +34,8 @@ WOTR_PAGES = 4  # (the sequel's save window: four pages of ten, as SL's: DSCLOG2
 PAGES = ("SAVE", "SAVB", "SAVC", "SAVD")  # page 1 (the game's own) to 4 (not the QUICK page, SAVQ)
 SLOTS = 10
 NAME_CHUNK = ("STXT", 1)
+NAME_MOST = 60  # letters of a save's name in its copy's (the games' own have at most 44; a file's name has a limit)
+SETTLED = 2.0  # seconds a save is left alone after a write, so the game has finished it
 UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')  # (not in a Windows file name)
 COPY = re.compile(r"^Page ([1-4]) slot (\d\d) - .*\.SAV$", re.IGNORECASE)
 
@@ -130,8 +133,8 @@ def save_name(data: bytes, wotr: bool = False) -> Optional[str]:
 
 
 def copy_name(page: int, slot: int, name: str) -> str:
-    """The copy's file name: "Page 2 slot 05 - NAME.SAV" (characters Windows won't take as _)."""
-    name = UNSAFE.sub("_", name).rstrip(". ") or "no name"
+    """The copy's file name: "Page 2 slot 05 - NAME.SAV" (characters Windows won't take as _, a long name cut)."""
+    name = UNSAFE.sub("_", name)[:NAME_MOST].rstrip(". ") or "no name"
     return f"Page {page} slot {slot:02d} - {name}.SAV"
 
 
@@ -153,10 +156,24 @@ def _same_bytes(copy: str, data: bytes) -> bool:
         return False
 
 
+def _finished(path: str) -> Optional[Tuple[bytes, float]]:
+    """The save at PATH and its time, or None while the game may still be writing it: written a moment ago, or
+    changed as it was read (a part-written one can read as whole, and would replace the last good copy)."""
+    with open(path, "rb") as f:
+        before = os.fstat(f.fileno())
+        data = f.read()
+        after = os.fstat(f.fileno())
+    if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns) or len(data) != after.st_size \
+            or 0 <= time.time() - after.st_mtime < SETTLED:
+        return None
+    return data, after.st_mtime
+
+
 def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match); a slot's copy under another name (the
-    slot saved over) is replaced. The copies made. WOTR: Wake of the Ravager's."""
+    slot saved over) is replaced. A save still being written waits for a later call (_finished). The copies made.
+    WOTR: Wake of the Ravager's."""
     copies = _copies(folder)
     made = []
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
@@ -166,11 +183,12 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
                 continue
             existing = copies.get((page, slot), [])
             try:
-                with open(path, "rb") as f:
-                    stamp = os.fstat(f.fileno()).st_mtime
-                    data = f.read()
+                read = _finished(path)
             except OSError:
                 continue
+            if read is None:
+                continue
+            data, stamp = read
             if len(existing) == 1 and _same_bytes(os.path.join(folder, existing[0]), data):
                 continue
             name = save_name(data, wotr)
@@ -260,5 +278,5 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
     os.makedirs(folder, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
     filename = slot_file(page, slot)
     path = existing_slot(folder, filename) or os.path.join(folder, filename)
-    write_atomic(path, data)
+    write_save(path, data)
     return name

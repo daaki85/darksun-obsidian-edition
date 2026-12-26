@@ -255,6 +255,7 @@ def _follow(args) -> None:
 
 def _follow_once(args) -> None:
     import time
+    from . import folderlock, launch, ravlog
     from .dicelog import DiceLog, DiceLogError
     from .guestmem import GuestMemoryError
     from .launch import (SettingsUnreadable, add_learned_speakers, learned_speakers, load_settings,
@@ -268,7 +269,10 @@ def _follow_once(args) -> None:
             time.sleep(2)
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
-        from . import ravlog
+        try:  # (nor may one from another Obsidian Edition folder follow it)
+            folderlock.follow(guest.proc.pid, (launch.find_game_dir(), ravlog.wotr_folder(None)), "the dicelog command")
+        except launch.GameBusy as e:
+            raise CliError(str(e)) from None
         log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
         connection.callback(log.close, stats_timeout=None)
         connection.callback(log.detach)
