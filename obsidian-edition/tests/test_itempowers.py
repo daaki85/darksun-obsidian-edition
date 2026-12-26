@@ -62,7 +62,7 @@ class BothGames:
         self.assertEqual(rows(item(robe, plus=1), kind(CHEST)), [itempowers.UNARMORED, ("Saving throws", "+1 against spells")])
         self.assertEqual(rows(item(self.mod(game.BRACERS_TYPE), plus=4)), [itempowers.UNARMORED])
         self.assertEqual(rows(item(robe, plus=2), kind(CHEST)),
-                         [itempowers.UNARMORED, ("Saving throws", "+1"), ("Wizard", "+1 spell a day at each level you can cast, 1 to 3")])
+                         [itempowers.UNARMORED, ("Saving throws", "+1"), ("Wizard", "+1 spell a day of each level 1-3 you can cast")])
         self.assertEqual(rows(item(robe, power=2, plus=2), kind(CHEST)),
                          [itempowers.UNARMORED, ("Saving throws", f"+1, or +{self.fire} against fire"), ("While worn", "Resist Fire: half damage from fire"),
                           ("Druid", "+1 Shapeshift a day")])

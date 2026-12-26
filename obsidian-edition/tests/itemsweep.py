@@ -100,7 +100,7 @@ def wanted(games, rec, typ, name):
     if plus > 0 and kind == ROBE[sequel]:
         out.append(("Saving throws", "+1"))
         if plus > 1:
-            out.append((None, "+1 Shapeshift a day" if power else "at each level you can cast"))
+            out.append((None, "+1 Shapeshift a day" if power else "level 1-3 you can cast"))
     if kind in (RAV_TYPE if sequel else BY_TYPE):
         out.append((None, (RAV_TYPE if sequel else BY_TYPE)[kind]))
     for sl_object, words in BY_OBJECT.items():

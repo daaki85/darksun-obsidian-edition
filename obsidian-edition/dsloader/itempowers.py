@@ -118,7 +118,7 @@ def _own(rec: bytes, item_type: int, plus: int, mod) -> Tuple[int, str, List[Row
         power = game.item_power(rec)
         if robes.changes(plus, power):
             return 1, "", [UNARMORED, ("Druid", "+1 Shapeshift a day")]
-        return (1, "", [UNARMORED, ("Wizard", "+1 spell a day at each level you can cast, 1 to 3")]) if plus >= robes.VEILED_PLUS else (0, "", [])
+        return (1, "", [UNARMORED, ("Wizard", "+1 spell a day of each level 1-3 you can cast")]) if plus >= robes.VEILED_PLUS else (0, "", [])
     if plus > 0 and item_type == mod(game.BRACERS_TYPE):
         return 0, "", [UNARMORED]
     # (the first three are the sequel's own by now in its games: ravlog.layout)
