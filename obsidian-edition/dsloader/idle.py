@@ -19,6 +19,7 @@ first for it, and it is only asked for once the figure is told to move. A frame 
 so the Loader puts such a figure on its feet (Waker.settle). Those frames can't be there as the standing one's place in
 the picture again: a fight in Shattered Lands stopped the game on places that don't rise."""
 
+import itertools
 import struct
 import time
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
@@ -152,6 +153,12 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> b
     if len(out) > 256:
         raise ValueError(f"{len(out)} steps: a figure's step is one byte")
     return struct.pack(f"<{SLOTS}H", *slots) + b"".join(out)
+
+
+def beats(script: bytes, slot: int = EAST) -> List[bytes]:
+    """The round of the stance SLOT in SCRIPT, a step at a time (none: it stands still)."""
+    at = struct.unpack_from("<H", script, 2 * slot)[0]
+    return list(itertools.takewhile(lambda step: step[2] & IDLE, steps(script)[at:]))
 
 
 def rest(made: Sequence[bytes], at: int) -> int:

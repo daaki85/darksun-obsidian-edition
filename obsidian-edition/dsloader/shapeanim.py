@@ -8,7 +8,8 @@ shape-change.zip has the drawing, a list for each beast (playtest/shapechange dr
 is behind the druid, the druid, and what is in front, as runs of pixels. The games' own drawing is only named there, by
 frame and place, and comes from the player's files: the druid in its class outfit, and the beast.
 
-A picture's last frame is the beast standing as its own picture has it, sideways (FACES), on the same foot point.
+A picture's last frame is the beast standing as its own picture has it, sideways (FACES), on the same foot point; where
+the figures move while they stand, the wyvern's is a beat of its wings (onward).
 """
 
 import functools
@@ -81,6 +82,11 @@ def drawings() -> Dict[str, dict]:
     """{beast: its drawing}."""
     with zipfile.ZipFile(ART) as z:
         return {name: json.loads(z.read(name + ".json")) for name in BEASTS if name + ".json" in z.namelist()}
+
+
+def last_frame(beast: str, back: bool) -> int:
+    """The frame a change into BEAST ends on, or the one BACK."""
+    return 0 if back else len(drawings()[beast]["frames"]) - 1
 
 
 def picture(figure: int, beast: str) -> int:
@@ -262,8 +268,8 @@ def change(drawing: dict, figure: int, druid: Look, beast: Look, ink: Callable, 
 
 
 def foot_of(drawing: dict, frame: int, wake: bool) -> Tuple[int, int]:
-    """Where on the canvas the figure stands. Wake's jaguar stands on another point of its picture than Shattered Lands',
-    so there the point goes over to it as the beast grows."""
+    """Where on the canvas the figure stands. A beast whose own script names another point of its picture (Wake's
+    drake) has the point go over to it as the beast grows."""
     x, y = drawing["foot"]
     if not wake or "wake_foot" not in drawing:
         return x, y
@@ -349,6 +355,30 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], game_dir: str) -> gff
         return wake_chunks(objects, sources, {palette: resources[palette], **drake})
     except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
         return {}
+
+
+def onward(objects: gff.Chunks, wake: bool) -> gff.Chunks:
+    """For a copy whose beasts move while they stand (OBJECTS, once idle.chunks has been over it): the changes into one
+    that doesn't begin its round as it stands still, the hovering wyvern, end on the round's last picture instead. They
+    show its other beats just before, so the wings go on without a break (beastforms.standing)."""
+    from . import idle
+    made: gff.Chunks = {}
+    for name, form in (beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS).items():
+        script = objects.get(("SCMD", idle.SCRIPTS + form.picture)) or objects.get(("SCMD", form.script))
+        if script is None or ("BMP ", form.picture) not in objects:
+            continue  # (the fire drake, which stands still, is in another file)
+        beats = idle.beats(script)
+        if not beats or beats[0][0] == form.stood[0]:
+            continue
+        last = art.decode_frame(objects["BMP ", form.picture], beats[-1][0])[2]
+        for n in (picture(figure, name) for figure in FIGURES):
+            if ("BMP ", n) in objects:
+                frames, turning = rows(objects["BMP ", n]), bytearray(objects["SCMD", n])
+                for at in range(2 * idle.SLOTS, len(turning), idle.STEP):
+                    if turning[at] == len(frames) - 1:
+                        turning[at + 5:at + 7] = beats[-1][5:7]  # (its foot point)
+                made["BMP ", n], made["SCMD", n] = sprites.encode_frames([*frames[:-1], last]), bytes(turning)
+    return made
 
 
 def room(made: gff.Chunks) -> Dict[Tuple[str, int], int]:

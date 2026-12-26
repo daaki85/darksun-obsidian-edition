@@ -313,7 +313,6 @@ def mastyrial(beast):
 
 COAT = [208, 129, 128, 205, 201, 201, 168, 169, 170]
 SPOTS = "spots", 208
-JAGUAR_STANDS = FX + 4, FY - 3  # (the foot point of its sideways stance: isles.bank)
 
 
 def jaguar(beast):

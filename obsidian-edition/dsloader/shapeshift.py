@@ -521,10 +521,14 @@ class Shape:
         picture, = struct.unpack("<H", gd.guest.read(thing + lay.picture, 2))
         if picture not in shapeanim.OWN:
             return
-        script, step = struct.unpack("<hB", gd.guest.read(thing + lay.script, 3))
+        seen = gd.guest.read(thing + lay.slot, lay.script + 3 - lay.slot)
+        script, step = struct.unpack_from("<hB", seen, lay.script - lay.slot)
         leaving = member in self._leaving or step >= shapeanim.BACK_STEP  # (the last for a Loader started meanwhile)
         until = (self._leaving if leaving else self._moving).get(member, 0)
-        if not (script > 0 and step in (0, shapeanim.OUT_LAST, shapeanim.BACK_LAST) or time.monotonic() > until):
+        # Its last step is the one to run next while the one before it still shows: over then, the smaller figure drawn on
+        # it left that one's top on the screen (the game clears what the figure covers as its record says)
+        last = step in (shapeanim.OUT_LAST, shapeanim.BACK_LAST) and seen[2] == shapeanim.last_frame(self.live[member], leaving)
+        if not (script > 0 and (step == 0 or last) or time.monotonic() > until):
             return
         itemgate.hold(gd)
         if leaving:

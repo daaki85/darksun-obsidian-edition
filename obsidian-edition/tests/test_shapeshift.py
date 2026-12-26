@@ -480,6 +480,7 @@ class AnimationTests(ShapeshiftTests):
         gd = self.gd
         if self.figure()[0] in sh.shapeanim.OWN:
             struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)  # (the game has loaded and run it)
+            gd.guest.mem[gd.thing + gd.lay.slot + 2] = sh.shapeanim.last_frame(self.shape.live.get(DRUID, "wyvern"), step == sh.shapeanim.BACK_LAST)
             gd.guest.mem[gd.users + 9 * 12] += 1
             self.assertEqual(self.shape.update(gd, HDR), [])
 
@@ -496,8 +497,9 @@ class AnimationTests(ShapeshiftTests):
             before, form = gd.records(), (beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS)["wyvern"]
             press()
             self.assertEqual(self.figure(), (shift, -shift, anim.OUT_STEP))
-            for step in (anim.OUT_STEP, anim.OUT_LAST - 1):
+            for step in (anim.OUT_STEP, anim.OUT_LAST - 1, anim.OUT_LAST):  # (the last still to run: the one before it shows)
                 struct.pack_into("<hB", gd.guest.mem, gd.thing + gd.lay.script, 12, step)
+                gd.guest.mem[gd.thing + gd.lay.slot + 2] = max(step - 2, 0)
                 shape.update(gd, HDR)
                 self.assertEqual((self.figure(), shape.changing), ((shift, 12, step), True))
             self.over(anim.OUT_LAST)

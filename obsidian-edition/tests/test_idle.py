@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import beastforms, gff, icons, idle, launch, ravager, sprites
+from dsloader import beastforms, gff, icons, idle, launch, ravager, shapeanim, sprites
 from dsloader.files import find_file
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -276,6 +276,31 @@ class Copies(unittest.TestCase):
                         self.assertEqual(form, (beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS)[name])
                     made = idle.steps(self.copies[wake, moving]["SCMD", form.script])
                     self.assertEqual([idle.facing(made, at) for at in form.stances], [0, 1, 2, 3] if moving else [None] * 4)
+
+    def test_a_change_goes_on_into_the_beasts_own(self):
+        """The change ends on the frame the beast's own round begins with, or, for the wyvern, on its last beat, which the
+        beast begins with then: the change has shown the ones before it."""
+        def foot(objects, picture, step):  # (Shattered Lands has every figure on the middle of its last row)
+            rows = shapeanim.rows(objects["BMP ", picture])[step[0]]
+            return tuple(step[5:7]) if wake else (len(rows[0]) // 2, len(rows))
+
+        def dots(objects, picture, step):
+            x, y = foot(objects, picture, step)
+            return {(i - x, j - y, p) for j, row in enumerate(shapeanim.rows(objects["BMP ", picture])[step[0]])
+                    for i, p in enumerate(row) if p}
+        for wake in (False, True):
+            objects, shown = self.copies[wake, True], beastforms.shown(self.folders[True], wake)
+            for name in ("jaguar", "wyvern", "mastyrial"):
+                form = shown[name]
+                beats = idle.beats(objects["SCMD", form.script])
+                first = beats[-1 if name == "wyvern" else 0]
+                self.assertEqual((first[0], *foot(objects, form.picture, first)), form.stood[:3], (wake, name))
+                self.assertEqual(idle.steps(objects["SCMD", form.script])[form.stances[shapeanim.FACES]], first)
+                for figure in shapeanim.FIGURES:
+                    n = shapeanim.picture(figure, name)
+                    last = idle.steps(objects["SCMD", n])[shapeanim.OUT_LAST]
+                    with self.subTest(wake=wake, name=name, figure=figure):
+                        self.assertEqual(dots(objects, n, last), dots(objects, form.picture, first))
 
 
 if __name__ == "__main__":

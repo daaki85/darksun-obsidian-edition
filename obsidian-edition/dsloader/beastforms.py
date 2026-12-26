@@ -29,7 +29,7 @@ JAGUAR, WYVERN_FORM, MASTYRIAL_FORM = 8600, 8602, 8604  # (free in both games' f
 JAGUAR_STANCES = (0, 17, 34, 51)
 SL_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, (2, 29, 21, 58, 21), JAGUAR_STANCES),
             "wyvern": Form(1204, 2, (2, 28, 44, 57, 44)), "mastyrial": Form(2159, 2, (2, 29, 54, 58, 54))}
-WAKE_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, (2, 33, 18, 58, 21), JAGUAR_STANCES),
+WAKE_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, (2, 29, 21, 58, 21), JAGUAR_STANCES),
               "wyvern": Form(WYVERN_FORM, WYVERN_FORM, (2, 28, 44, 57, 44)),
               "mastyrial": Form(MASTYRIAL_FORM, MASTYRIAL_FORM, (2, 29, 54, 58, 54)),
               "fire drake": Form(11006, 11006, (20, 46, 47, 116, 48), (0, 18, 33, 50))}
@@ -122,7 +122,9 @@ def forms(objects: gff.Chunks, wake: bool) -> Dict[str, Form]:
 
 def standing(form: Form, data: bytes, places: Dict[str, dict], wake: bool) -> Form:
     """FORM as the copy (DATA, its chunks' PLACES) draws it: the beasts that move while they stand have scripts of their
-    own in Shattered Lands, and other steps to stand at in both games (idle.py)."""
+    own in Shattered Lands, and other steps to stand at in both games (idle.py). One that hovers begins, sideways, with
+    the last beat of its round: the change into it has shown the ones before (shapeanim.onward)."""
+    from . import idle
     number = form.script
     if not wake:
         scripts = {struct.unpack_from("<H", data, at + sprites.OJFF_SCRIPT)[0] for _, at, size in places["OJFF"].values()
@@ -131,8 +133,15 @@ def standing(form: Form, data: bytes, places: Dict[str, dict], wake: bool) -> Fo
         number = number if number in scripts or not scripts else min(scripts)
     if number not in places["SCMD"]:
         return form
-    slots = struct.unpack_from(f"<{sprites.SCRIPT_SLOTS}H", data, places["SCMD"][number][1])
-    return form._replace(script=number, stances=tuple(slots[:32:8]))
+    _, at, size = places["SCMD"][number]
+    script = data[at:at + size]
+    away, side, toward, west = struct.unpack_from(f"<{sprites.SCRIPT_SLOTS}H", script)[:32:8]
+    beats, stood = idle.beats(script), form.stood
+    if beats and beats[0][0] != stood[0] and form.picture in places["BMP "]:
+        side += len(beats) - 1
+        at, frame = places["BMP "][form.picture][1], beats[-1][0]
+        stood = (frame, *beats[-1][5:7], *struct.unpack_from("<HH", data, at + struct.unpack_from("<I", data, at + 6 + 4 * frame)[0]))
+    return form._replace(script=number, stood=stood, stances=(away, side, toward, west))
 
 
 def _copy(folder: str, wake: bool) -> Tuple[bytes, Dict[str, dict]]:

@@ -59,10 +59,11 @@ def read(folder, name):
         return gff.read_gff(f.read())
 
 
-def stance(script, step):
-    """(the frame, its foot point) of a SCMD's STEP."""
-    frame, _, _, _, _, x, y, _ = steps(script)[step]
-    return frame, (x, y)
+def stance(script, step, picture):
+    """(the frame, where the sequel stands it) of a SCMD's STEP: the step's foot point if it has the party's flag, else the
+    middle of the frame's last row, as Shattered Lands always."""
+    frame, _, flags, _, _, x, y, _ = steps(script)[step]
+    return frame, (x, y) if flags & ravdress.WR_PARTY_FLAG else (len(picture[frame][0]) // 2, len(picture[frame]))
 
 
 def begun(test, made, figure, walk, dust):
@@ -157,11 +158,13 @@ class WakePictures(unittest.TestCase):
         for beast, form in beastforms.WAKE_FORMS.items():
             theirs = self.resources if beast == "fire drake" else self.objects
             n = shapeanim.picture(300, beast)
-            frame, (x, y) = stance(theirs["SCMD", form.script], form.stances[shapeanim.FACES])
-            walk = shapeanim.rows(theirs["BMP ", form.picture], beast == "fire drake")[frame]
-            last, (middle, foot) = stance(self.made["SCMD", n], shapeanim.OUT_LAST)
-            rows = shapeanim.rows(self.made["BMP ", n])[last]
+            walks = shapeanim.rows(theirs["BMP ", form.picture], beast == "fire drake")
+            frame, (x, y) = stance(theirs["SCMD", form.script], form.stances[shapeanim.FACES], walks)
+            changes = shapeanim.rows(self.made["BMP ", n])
+            last, (middle, foot) = stance(self.made["SCMD", n], shapeanim.OUT_LAST, changes)
+            walk, rows = walks[frame], changes[last]
             with self.subTest(beast):
+                self.assertEqual(form.stood[:3], (frame, x, y))
                 self.assertEqual({(i - middle, j - foot, p) for j, row in enumerate(rows) for i, p in enumerate(row) if p},
                                  {(i - x, j - y, p) for j, row in enumerate(walk) for i, p in enumerate(row) if p})
 

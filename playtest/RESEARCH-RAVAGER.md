@@ -914,6 +914,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   five or six squares off first; it stood alone for about two rounds. Film the smallest beast in a fight of its own.
 - **A new picture is not a new frame**: after a figure's picture and script are written, the game runs the script 0.4 to 2.4 seconds later in a fight, and
   draws the old frame number and place till then. Read +3 to +8 (place, foot point) and +12h to +14h (frame, size) of the map thing for 3 seconds.
+- **A script step's own foot point counts only with the step's flag 40h** (`idle.FOOT`), as in Shattered Lands: without it the figure stands on the middle of
+  its picture's last row, whatever the step's two bytes say.
 - **Tyr's market fills the table of pictures**: 272 of its 300 places are taken as the thieves' fight begins (`sprites.PICTURES_MOST`), so whatever loads a new
   picture is best tried there. The count is the word at `shapeshift.WAKE.loaded`.
 - **LOAD with an empty first slot**: save in slot 2 in the game, take SAVE01.SAV out of the folder, and start with `ravstart.sh` (`RAV_LOADER=1 RAV_MENU=1`), not

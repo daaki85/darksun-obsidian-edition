@@ -3149,6 +3149,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
             done.append(beastforms.SKIP)
     if idle.SKIP not in skip:  # (figures that move while they stand)
         new.update(idle.chunks({**chunks, **new}, True))
+        new.update(shapeanim.onward({**chunks, **new}, True))
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)

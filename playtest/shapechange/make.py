@@ -22,7 +22,7 @@ from dsloader import art, beastforms, gff, ravdress, ravfigures, shapeanim, spri
 from dsloader.files import find_file  # noqa: E402
 
 BEASTS = {"wyvern": (beasts.wyvern, 104, {}), "mastyrial": (beasts.mastyrial, 104, {}),
-          "jaguar": (beasts.jaguar, 104, {"cloth_light": 300, "wake_foot": beasts.JAGUAR_STANDS}),
+          "jaguar": (beasts.jaguar, 104, {"cloth_light": 300}),
           "fire drake": (beasts.fire_drake, beasts.DRAKE_WIDE, {"wake_foot": beasts.DRAKE_STANDS})}
 WHEN = (2026, 12, 26, 0, 0, 0)  # (the same file from the same drawing)
 

@@ -700,6 +700,10 @@ helper's word stands. A picture still loaded from the last change always plays.
   write those frames with the outfit's colors and the weapon held (`shapeanim.dress`). They leave a druid in a beast's shape alone.
 - **The beast stands right at once**: the game runs the figure's new script up to 2.4 seconds later and until then draws the new picture with
   the old frame number and place, so `_stand` writes the frame, foot point and size the beast's script begins with (`beastforms.Form.stood`).
+  It does so once the change's last picture is drawn (`shapeanim.last_frame`): the game clears what a figure covered as its record says, so a
+  smaller one written earlier left the top of the picture before it on the screen.
+- **The wyvern hovers on**: in a copy whose figures move while they stand, its change ends on the last beat of its hover, not on it standing
+  (`shapeanim.onward`), and its script begins there (`beastforms.standing`). The change's pictures before that are the hover's other beats.
 - **The fire drake** is the mod's redrawn one (`ravfigures`), and the game turns its picture round without its foot point: it stands 24 pixels
   further right than its picture says, and the change ends there (`beasts.DRAKE_STANDS`).
 

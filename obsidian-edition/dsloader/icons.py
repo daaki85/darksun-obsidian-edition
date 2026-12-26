@@ -1578,6 +1578,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(riders)
     from . import idle  # (figures that move while they stand: with the program that moves them alone)
     added.update(idle.chunks({**chunks, **added}, False, not breath))
+    if breath:
+        added.update(shapeanim.onward({**chunks, **added}, False))
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \
