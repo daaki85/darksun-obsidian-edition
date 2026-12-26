@@ -4,6 +4,7 @@ import os
 import struct
 import sys
 import threading
+import types
 import unittest
 from unittest import mock
 
@@ -27,6 +28,7 @@ class FakeGuest:
     def __init__(self):
         self.mem = bytearray(0x110000)
         self.size = len(self.mem)
+        self.proc = types.SimpleNamespace(pid=0)  # (no game that a Loader started)
 
     def read(self, addr, size):
         return bytes(self.mem[addr:addr + size])
