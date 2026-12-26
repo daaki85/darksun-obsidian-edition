@@ -140,6 +140,7 @@ class Book:
         self.used = {}  # {area: the items its map has}, of the maps built
         self.stand = {}  # {file: its area} of the player's maps as they are now (settle)
         self.was = frozenset()  # the areas that those maps say they had before (settle)
+        self.heirs = {}  # {an area under LEFT: the file of the player's map that had it} (recognise)
         self.odd = []  # an older Loader's list's items that have another slot here (load)
         self.maps = {**(own or {}), **{area: {kind: dict(parts) for kind, parts in kinds.items()}
                                        for area, kinds in self.shipped.items()}}
@@ -153,6 +154,25 @@ class Book:
     def owner(self, area):
         """The file of the player's map whose numbers AREA's are, or None."""
         return self.files.get(str(area))
+
+    def recognise(self, maps, names):
+        """Before settle: of several of the player's MAPS, {file: its layout}, that are or were on one area, the one its
+        numbers belong to, by the items in them (NAMES, {slot: the item's name as last built}). The file noted for the area
+        can have another's map by now, the player's own renamed, and an older Loader's list notes no file. Only where one
+        alone has such an item, and no trigger or person of it is in the others: else one is a copy of it."""
+        def parts(layout):
+            return {json.dumps(row, sort_keys=True) for kind in ("triggers", "actors") for row in layout.get(kind, ())}
+        groups = {(area, True): kinds.get(ITEM, {}) for area, kinds in self.own().items() if int(area) > 0}
+        for part, n in self.maps.get(str(LEFT), {}).get(ITEM, {}).items():
+            area, _, name = part.partition("/")
+            groups.setdefault((area, False), {})[name] = n
+        for (area, here), items in groups.items():
+            on = {file: layout for file, layout in maps.items() if area in map(str, (layout["area"], *layout.get("was", ())))}
+            mine = [file for file, layout in on.items() if any(
+                n in names and layout.get("items", {}).get(name, {}).get("name") == names[n] for name, n in items.items())]
+            if (len(on) > 1 and len(mine) == 1 and mine[0] not in self.files.values()
+                    and all(parts(on[mine[0]]).isdisjoint(parts(on[file])) for file in on.keys() - {mine[0]})):
+                (self.files if here else self.heirs)[area] = mine[0]
 
     def settle(self, areas, was=()):
         """AREAS, {file: its area} of the player's maps as they are now: each map's numbers go where it has gone. Its file
@@ -291,7 +311,8 @@ class Numbers:
                 self.others[ITEM].discard(theirs[name])
                 return
         left = self.book.maps.get(str(LEFT), {}).get(ITEM, {})
-        parts = [part for part in sorted(left) if part.partition("/")[2] == name and part not in self.inherited]
+        parts = [part for part in sorted(left) if part.partition("/")[2] == name and part not in self.inherited
+                 and self.book.stand.get(self.book.heirs.get(part.partition("/")[0])) in (None, int(self.area))]
         mine = [part for part in parts if part.partition("/")[0] in map(str, was)]
         # (one that doesn't say where it was: not what a map still waiting there for a free number had, nor one that says
         # it was there: a map made since the update would have its items)

@@ -628,20 +628,15 @@ def install(folder, dos, game, other_folder=None):
     return None
 
 
-def areas_of(paths):
-    """{file: its area} of the layouts in PATHS, but for those that can't be read (said as they are built)."""
+def layouts_of(paths):
+    """{file: its layout} of those in PATHS, but for any that can't be read (said as they are built)."""
     out = {}
     for path in paths:
         with contextlib.suppress(*ERRORS):
-            out[path.name] = number(read_layout(path)["area"], 1, 255)
+            layout = read_layout(path)
+            number(layout["area"], 1, 255)
+            out[path.name] = layout
     return out
-
-
-def said_was(path):
-    """The areas that the layout in PATH says it had before (arearenumber.move)."""
-    with contextlib.suppress(*ERRORS):
-        return {str(area) for area in read_layout(path).get("was", ())}
-    return set()
 
 
 def _install(folder, dos, game, other_folder, paths=None):
@@ -656,11 +651,16 @@ def _install(folder, dos, game, other_folder, paths=None):
     areaitems.mend(dos, game, paths)
     book = areaitems.read(dos, game)
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
+    names = {**book.get("names", {}), **{str(row["slot"]): row["name"] for row in book.get("active", {}).values()}}
+    if names:  # (the items' names as last built, kept while their map is left out: areanumbers.Book.recognise)
+        before_numbers["names"] = names
     inventory = {}
     numbers = areanumbers.load(dos, game)
     theirs = [p for p in layout_files(LAYOUTS / game) if p.name not in ours]  # (those left out too)
-    was = {p.name: said_was(p) for p in theirs}
-    numbers.settle(areas_of(theirs), set().union(*was.values()))
+    layouts = layouts_of(theirs)
+    was = {name: set(map(str, layout.get("was", ()))) for name, layout in layouts.items()}
+    numbers.recognise(layouts, {int(n): name for n, name in names.items()})
+    numbers.settle({name: layout["area"] for name, layout in layouts.items()}, set().union(*was.values()))
     paths = sorted(paths, key=lambda p: numbers.turn(p.name, bool(was.get(p.name))) if p.name not in ours else -1)
     if Path(folder).resolve() == dos.resolve():
         raise ValueError("The game folder must be separate from the Loader's dos folder")
@@ -813,7 +813,9 @@ def _install(folder, dos, game, other_folder, paths=None):
         writes.append((object_path, packed_objects))
     reserved = before_numbers.get("reserved", {}) if numbers.odd else numbers.reserved()
     if inventory or reserved:
-        writes.append((item_path, json.dumps({**({"reserved": reserved} if reserved else {}), "active": inventory}).encode()))
+        names = {n: name for n, name in names.items() if int(n) in reserved.values()}
+        writes.append((item_path, json.dumps({**({"reserved": reserved} if reserved else {}), "active": inventory,
+                                              **({"names": names} if names else {})}).encode()))
     writes.append((marker, json.dumps(weather if any(weather.values()) else list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
     writes += areamusic.files(stock, dos, music)
