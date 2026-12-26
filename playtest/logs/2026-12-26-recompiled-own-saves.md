@@ -25,6 +25,11 @@ writes. SAVE02.SAV differs in 32 bytes. Two runs of 0.2.7 differ in 38.
 On Linux it left an empty file and an open handle each time, so after some 45 areas in one sitting nothing more could be opened.
 0.2.7 does it too; 0.3.0 refuses such names.
 
+**Played again the same afternoon**, after the saves' code was made simpler (what the game writes stays in memory until the save is
+whole on the disk): Shattered Lands' quick saves, F3 and SAVE, save and exit, a load of that save in a new start; Wake's F1 and F2. All right.
+**The same game started twice in one folder** (a second display, another save loaded in it): both write one DARKRUN.GFF, and the first
+one's next quick save is its own all the same (266 to 331 bytes from the one before it, as two quick saves in a row differ).
+
 **Water:** no new area.
 
 **Lost to my own tools:** a write to a junk slot spoiled a save ([the ambush](../RESEARCH-RAVAGER.md)), and clicks go nowhere once the X
