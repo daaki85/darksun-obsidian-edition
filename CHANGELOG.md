@@ -138,7 +138,9 @@ Releases, newest first (2.20.0 and older in the archive):
   games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
 - **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
   one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
-- **Fixed**: the lock counts when its file alone is read-only (#1695).
+  Another copy at the tested game's old place is left alone too (#1703): the message says where your saves are.
+- **Fixed**: the lock counts when its file alone is read-only (#1695). One that can't be read at all stops the start and
+  names the file to delete if no other Loader is open (#1704).
 - **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
   flushed to the disk too (`gff.write_atomic`, `write_save`).
 - **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
