@@ -80,11 +80,13 @@ ISLES = {name.replace("-", " ").title(): rules.size for name, rules in islesrule
 ISLES.update({"Soldier Kank": islesrules.KANK.size, "Giant Herder": islesrules.GIANT.size,
               "Giant Chief": islesrules.GIANT.size, "Runner Leader": islesrules.SILT_LEADER.size,
               "House Giant": RACES[5]})  # (House Tsalaxa's half-giants in Draj, whose sheets say race 12)
+KANKS = frozenset(("Kank", "Soldier Kank"))  # (the thri-kreen's race on their sheets)
 
 
 def borrowed(name: str, race: int) -> bool:
-    """A creature of the Isles with a people's race for one power alone (a kank: the thri-kreen's bite, islesrules.KANK)."""
-    return race == game.THRI_KREEN and name in ISLES
+    """A creature of the Isles with a people's race for one power alone (a kank: the thri-kreen's bite, islesrules.KANK).
+    A party member's name is the player's own: _name leaves a thri-kreen's out."""
+    return race == game.THRI_KREEN and name in KANKS
 
 
 def size(name: str, race: int) -> str:
@@ -100,6 +102,11 @@ def size(name: str, race: int) -> str:
 def _race(sheet: bytes) -> int:
     """The sheet's race (game.SHEET_RACE: the sequel's +12h while its layout is in force), 0 if short."""
     return sheet[game.SHEET_RACE] if len(sheet) > game.SHEET_RACE else 0
+
+
+def _name(gd, creature: int, race: int) -> str:
+    """The name CREATURE's size goes by: none for a thri-kreen of the party, whatever the player named it (Kank)."""
+    return "" if creature < game.PARTY_SIZE and race == game.THRI_KREEN else gd.creature_name(creature)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -168,7 +175,7 @@ def large_table(gd) -> bytes:
             continue
         sheet = gd.sheet(creature)
         race = _race(sheet)
-        if large_by_table(gd.creature_name(creature), race):
+        if large_by_table(_name(gd, creature, race), race):
             out[combatant // 8] |= 1 << (combatant % 8)
     return bytes(out)
 
@@ -201,7 +208,7 @@ def is_large(gd, combatant: int) -> bool:
         return False
     sheet = gd.sheet(creature)
     race = _race(sheet)
-    return race == 5 or large_by_table(gd.creature_name(creature), race)
+    return race == 5 or large_by_table(_name(gd, creature, race), race)
 
 
 # The game's own rule for the person spells (both games: SL's DSUN.EXE 7AFE7h, the sequel's 9290Ch): a
@@ -227,7 +234,7 @@ def not_person(gd, spell: int, target: int) -> Optional[str]:
     race = _race(sheet)
     if race in PEOPLE or spell in PERSON_ONLY and race == MAMMAL_RACE:
         return None
-    if borrowed(gd.creature_name(creature), race):
+    if borrowed(_name(gd, creature, race), race):
         return "a creature"
     return {8: "a thri-kreen", game.UNDEAD: "undead"}.get(race, "a creature")
 
