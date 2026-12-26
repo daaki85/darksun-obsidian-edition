@@ -255,6 +255,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `slotcheck.py [LABEL]` | every map thing with a picture slot (+0Fh) finds its own picture's number in that slot (+18h, the walking picture, or +18h + 1 for its fighting one), and every wall's slot is taken. |
 | `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 741,376), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
 | `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...` | play each sound N and print how loud it came out in the recording PT_AUDIO names (start.sh's, ravstart.sh's, start_recomp.sh's or ravload_recomp.sh's): the loudest sample, the loudest 400 ms RMS in dBFS and the... |
+| `soundheard.py RAW START END N...` | which of Shattered Lands' own sounds N are in a recording of Recompiled (PT_AUDIO, 49,716 Hz) between two byte offsets, under the music: about 0.2 when it is there, 0.03 or less when it isn't |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |
 | `specset.py MEMBER KIND...` | party member MEMBER's weapon specs made KIND... |
 | `spellsetup.py [MEMBER=LEVEL ...] [hp=N] [SPELL ...]` | teaches each MEMBER the spells, fills its slots and sets its casting classes to LEVEL, in memory (never save after). |

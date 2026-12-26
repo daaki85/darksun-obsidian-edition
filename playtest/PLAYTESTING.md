@@ -1920,6 +1920,11 @@ tools, and where each is described:
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.
+- **A quest's Journal entries, open and finished, in a minute** ([log](logs/2026-12-26-draj-three-stories.md)): with the Loader's
+  window on the game, `gameflags.py nN=V` sets a state and the Quests page follows within 5 seconds. Set every flag that play
+  would have set: `nN` is the whole word, and a quest left open may only be missing one.
+- **The mouth icon of a person's box moves** with where the person stands: find it in a grab before clicking, or a talk is
+  never opened and the clicks after it open boxes of their own.
 - **The Journal tab's quests** need the Loader window's own dice log: stop the kit's (`start.sh`'s), or it says the flags
   have not been read ([log](logs/2026-12-23-map-journal-quests.md)).
 - `festivalday.py sl|rav KIND` goes on to the next day of one festival (2 is Dessalia). Scripts see it only while a dice
