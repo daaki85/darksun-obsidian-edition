@@ -9,6 +9,7 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]
+import gamefolder  # noqa: E402
 import itemsweep  # noqa: E402
 from dsloader import gff, launch, ravager  # noqa: E402
 
@@ -33,7 +34,9 @@ class ItemSweepTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dos:
             with mock.patch.object(launch, "DOS_DIR", dos):
                 self.assertIsNone(launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS)))
-            items = itemsweep.check_taken_across(self, dos, SL, WOTR, save)
+            with tempfile.TemporaryDirectory() as games:  # (the items' file is written beside the sequel's saves)
+                rav = gamefolder.stand_in(WOTR, os.path.join(games, "rav"))
+                items = itemsweep.check_taken_across(self, dos, SL, rav, save)
         print(f"Taken into Wake: {items} items with powers")
         self.assertGreaterEqual(items, 82)
 

@@ -235,6 +235,8 @@ class WindowTests(unittest.TestCase):
                 with mock.patch.object(launch, "launch", side_effect=launch.LaunchError("no room")):
                     v._begin("game", "Play")
                 self.assertEqual(self.root.title(), own)
+                for call in self.root.tk.splitlist(self.root.tk.call("after", "info")):
+                    self.root.after_cancel(call)  # (this window's own: they would name the next one's game)
 
     def test_the_title_names_the_game_followed(self):
         """A game this window didn't start: named once its dice log is attached, not before."""
