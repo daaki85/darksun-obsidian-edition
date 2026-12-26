@@ -183,6 +183,14 @@ def boxed(mod, game, temp):
         kill(loader.proc.pid)
 
 
+def unreadable(path):
+    try:
+        path.read_bytes()
+        return False
+    except OSError:
+        return True
+
+
 def closed_normally(loader, game, before, what):
     lock = game / NAME
     pids = games()
@@ -231,7 +239,8 @@ def play(old, new, game, temp):
         subprocess.run(["icacls", str(lock), "/remove:d", os.environ["USERNAME"]], capture_output=True)
         if subprocess.run(["icacls", str(lock), "/deny", f"{os.environ['USERNAME']}:(R,W)"], capture_output=True).returncode == 0:
             print("  one that can't be read at all (#1704)", flush=True)
-            refused(new, old, game, temp, before, ("its lock file", str(lock), "can't be read", "delete that file"))
+            refused(new, old, game, temp, before, ("its lock file", os.path.realpath(lock), "can't be read", "move that file")
+                    if unreadable(lock) else ("already started or followed by",))  # (exFAT keeps no rights)
             subprocess.run(["icacls", str(lock), "/remove:d", os.environ["USERNAME"]], capture_output=True)
     closed_normally(first, game, before, "a normal close")
 
