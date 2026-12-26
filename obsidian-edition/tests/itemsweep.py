@@ -94,17 +94,20 @@ def wanted(games, rec, typ, name):
     out = []
     if plus > 0 and kind in RINGS[sequel]:
         out += [("AC bonus", str(plus)), ("Saving throws", f"+{plus}")]
+        out += [("With another", "Only the better ring")] if kind == RINGS[sequel][0] else []
     if plus > 0 and kind in UNARMORED[sequel]:
         out.append(("AC counts", "Only without armor"))
     if plus > 0 and kind == ROBE[sequel]:
         out.append(("Saving throws", "+1"))
         if plus > 1:
-            out.append((None, "+1 Shapeshift a day" if power else "+1 spell a day"))
+            out.append((None, "+1 Shapeshift a day" if power else "level 1-3 you can cast"))
     if kind in (RAV_TYPE if sequel else BY_TYPE):
         out.append((None, (RAV_TYPE if sequel else BY_TYPE)[kind]))
     for sl_object, words in BY_OBJECT.items():
         if obj == sl_object and not sequel or sequel and ravitems.plain(obj) == ravitems.own_object(sl_object):
             out.append((None, words))
+    if sequel and name == "Fine Bow":
+        out.append(("Hit", "+1"))
     arrows = {"Chill Arrows": "Chill Touch", "Shocking Arrows": "Shocking Grasp", "Vampiric Arrows": "Vampiric Touch"}
     if name in arrows:  # (made by a Spellarcher: their spell is by their name)
         return out + [("On a hit", arrows[name])]
@@ -130,6 +133,8 @@ def wanted(games, rec, typ, name):
     spell = itempowers.spell_name(games, power - 1)
     if typ[9] and "Fire" in spell.split()[-1] and spell.split()[0] in ("Resist", "Protection"):
         out.append(("Saving throws", f"+{(4 if sequel else 3) + (kind == ROBE[sequel])} against fire"))
+    if typ[9] and spell == "Invisibility":
+        out.append(("Saving throws", "who can't see you"))
     return out + [(None, spell)]
 
 

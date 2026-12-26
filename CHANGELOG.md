@@ -77,6 +77,14 @@ Releases, newest first (2.20.0 and older in the archive):
   leaves it out. `tests/test_itempowers.py`; `tests/test_item_sweep.py` goes through every item of both games, and those a party brings over,
   and fails on one with a power, saving throw, ability score or class extra that its box leaves out.
   Compared row by row with an independent list (#1804). A *Shattered Lands* spell scroll's text no longer says that reading it casts the spell: it teaches it.
+- **Fixed**: an area's item called "Chill Arrows" or "Grappling hook" gets its own powers in the box, whatever its name (#1810); two rings of
+  protection say that only the better one counts (#1812); the Veiled Robe and the Dusk Robe, that the extra spell comes only at levels the
+  wearer can cast (#1811); *Wake of the Ravager*'s Fine Bow has its +1 to hit (#1809), and invisibility its +4 on saving throws (#1813).
+
+**Draj's side stories, after a play-through** (Shattered Lands, branch `claude/draj-play-notes`)
+
+- **Changed**: Citlali can be asked about her silk's price again after House Voyan, and about House Tsalaxa's stores in the same words each time.
+  Ular Lael isn't asked twice why the boy smells of blood.
 
 **F9, then F1** (both games, branch `claude/quick-load-row`)
 
@@ -332,6 +340,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   order it knows. If it knows none, F5 fills free slots only and says what to do.
 - **Fixed**: Put a save in a slot waits until the file you pick is finished, or says that it is still being written (#1807). One in a synced
   folder could go in as part of one save and part of another.
+- **Fixed**: a save copied to RecompLauncher's folder, or from GOG's `cloud_saves`, while a sync had stopped in the middle of writing it stayed
+  half old and half new for good (#1814). The next start that finds the file changed copies it again and keeps the first copy beside it as
+  `NAME.BAK`. A copy you have saved over stays, and the Loader names the other once.
 - **Fixed**: putting a save in a slot that is a link to a file in Earlier saves keeps a copy of what was there first (#1805).
 - **Fixed**: F5 or F9 pressed while the game was writing a save, or in the first three seconds after a load, did nothing and said nothing. In
   Wake of the Ravager such an F5 switched the sound effects off. Both keys wait now and are done after it. With the Loader closed while you
