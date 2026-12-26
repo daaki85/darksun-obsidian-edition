@@ -313,7 +313,8 @@ class MapItemTests(unittest.TestCase):
         path.write_bytes(rt._gff_file(party([bytes(sword)])))
         for used, number in ((99, 19199), (100, 19200), (len(carried.CHANGED), 614)):
             book = b"".join(b"1013 %d Other sword\n" % i for i in range(used))
-            (self.dos / ravitems.ADDED_FILE).write_bytes(rt._gff_file({ravitems.CHANGED_CHUNK: book}))
+            for folder in (self.dos, self.wake):  # (both, or the last round's would be taken in again)
+                (folder / ravitems.ADDED_FILE).write_bytes(rt._gff_file({ravitems.CHANGED_CHUNK: book}))
             (self.wake / rt.ROSTER).write_bytes(rt._gff_file({("CHAR", 40): b"other"}))
             with self.subTest(used=used):
                 moved, failed = rt.take_party(str(path), str(self.wake), SL, str(self.dos))

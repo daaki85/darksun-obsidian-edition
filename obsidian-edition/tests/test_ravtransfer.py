@@ -544,6 +544,7 @@ class SafetyTests(unittest.TestCase):
         """A new version of the Loader is a new folder: its first start, or transfer, has the earlier transfers' items."""
         from dsloader import ravager, ravitems
         from unittest import mock
+        both = _gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y", ("OJFF", 21012): b"z"})
         one, two = _gff({("OJFF", 21010): b"x"}), _gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y"})
         other = _gff({("OJFF", 21012): b"z"})
         with tempfile.TemporaryDirectory() as d:
@@ -566,10 +567,12 @@ class SafetyTests(unittest.TestCase):
                 self.assertEqual(has(game), data)
             ravager.share_added(new, game)
             self.assertEqual(has(new), two)
-            for mine in (one, other):  # (another mod folder's: neither is written over)
+            for mine, then in (one, two), (other, both):  # (another mod folder's: each gets what the other has, 9S1)
                 put(new, mine)
                 ravager.share_added(new, game)
-                self.assertEqual((has(new), has(game)), (mine, two))
+                self.assertEqual([gff.read_gff(has(folder)) for folder in (new, game)], [gff.read_gff(then)] * 2)
+                put(game, two)
+            put(new, other)
             part = b"GFFI part of one"
             for damaged, whole, there in ((game, new, other), (new, game, other)):  # (the whole one of the two is taken)
                 for _ in range(2):  # (the damaged one kept once)
@@ -636,11 +639,55 @@ class SafetyTests(unittest.TestCase):
                 self.assertEqual((game / ravitems.ADDED_FILE).read_bytes(), at_game)
                 return tuple((folder / ravitems.ADDED_FILE).read_bytes() for folder in (dos, saves))
             self.assertEqual(share(one, None), (one, one))
-            self.assertEqual(share(one, two), (two, two))
-            self.assertEqual(share(one, None, two), (two, one))
+            for at_saves, mine in (two, None), (None, two):  # (all that any of the three has)
+                for data in share(one, at_saves, mine):
+                    self.assertEqual(gff.read_gff(data), {("ITEM", n): b"x" for n in (1, 2)})
             for part in (b"GFFI", b""):
                 with self.assertRaises(gff.GffError):
                     share(part, None)
+
+    def test_the_first_transfer_with_a_folder_of_their_own(self):
+        """The file went to the game's folder, which that start may not write (round 9, 9S2)."""
+        from unittest import mock
+        from dsloader import ownsaves, ravager, ravitems
+        with tempfile.TemporaryDirectory() as d:
+            dos, game, saves = (Path(d, name) for name in ("dos", "game", "saves"))
+            dos.mkdir(), game.mkdir()
+            (dos / ravitems.ADDED_FILE).write_bytes(_gff({("OJFF", 21010): b"x"}))
+            with mock.patch.object(ownsaves, "folder", lambda *a, **k: str(saves)):
+                ravager.share_added(str(dos), str(game), must=True)
+            self.assertEqual((list(game.iterdir()), len(list(saves.iterdir()))), ([], 1))
+
+    def test_two_folders_items_joined(self):
+        """What saves know by its row stays there: a keepsake's name and a changed item. One with its row taken moves."""
+        from dsloader import dataitems, ravager, ravitems
+        first = ravager.KEEPSAKE_NAMES_FIRST
+
+        def file(names, book, items):
+            out = {ravitems.NAMES_CHUNK: b"".join(n + b"\n" for n in names), ravitems.CHANGED_CHUNK: b"".join(b + b"\n" for b in book)}
+            for i, (obj, row) in enumerate(items.items()):
+                out["OJFF", obj] = out["BMP ", obj] = b"%d" % obj
+                out["RDFF", obj] = ravitems.item_records(obj, ravitems.ITEM_NUMBER_FIRST + i, bytes(15), 9, first + row, 0)
+            return out
+
+        def name(added, obj):
+            names = added[ravitems.NAMES_CHUNK].split(b"\n")
+            return names[struct.unpack_from("<H", dataitems.records(added["RDFF", obj])[0][0].data, ravitems.ITEM_NAME)[0] - first]
+        changed = ravitems.OWN_CHANGED
+        long = b"A name of seventeen"
+        near = file([b"Key", b"Map"], [b"X"], {21001: 0, 21002: 1, changed: 0})
+        more = file([b"Ring", b"Map", long, ravitems.SECOND_ROW], [b"Y", b"Z"], {21001: 0, 21003: 0, 21004: 2, changed: 0, changed + 1: 1})
+        out = ravitems.joined(near, more)
+        self.assertEqual({obj: name(out, obj) for obj in (21001, 21002, 21003, 21004, changed + 1)},
+                         {21001: b"Key", 21002: b"Map", 21003: b"Ring", 21004: long, changed + 1: b"Map"})
+        self.assertEqual(out[ravitems.NAMES_CHUNK], b"\n".join([b"Key", b"Map", long, ravitems.SECOND_ROW, b"Ring", b""]))
+        self.assertEqual(out[ravitems.CHANGED_CHUNK], b"X\nZ\nY\n")
+        numbers = [dataitems.records(data)[0][0].number for key, data in out.items() if key[0] == "RDFF"]
+        self.assertEqual(len(set(numbers)), len(numbers))
+        self.assertIs(ravitems.joined(out, more), out)  # (settled: neither folder's next start changes it)
+        self.assertIs(ravitems.joined(near, out), out)
+        later = {**out, ravitems.NAMES_CHUNK: b"\n".join([b"Key", b"Map", long, b"Coin", b"Ring", b""])}
+        self.assertIs(ravitems.joined(out, later), later)  # (with no row left a new name took a long one's second)
 
     def test_the_report_is_read_before_the_roster_is_written(self):
         """GPLDATA.GFF (the report's names) unreadable: the transfer fails before anything is taken

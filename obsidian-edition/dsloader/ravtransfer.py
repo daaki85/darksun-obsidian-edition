@@ -964,17 +964,12 @@ def ravitems_file(dos_dir: str) -> str:
     return os.path.join(dos_dir, ravitems.ADDED_FILE)
 
 
-def without_items(folder: str, sl_dir: str, dos_dir: str) -> List[str]:
-    """The characters of the sequel's roster in FOLDER, and its saves, that hold items an earlier transfer made, where
-    the file with those items (ravitems.ADDED_FILE) is neither in DOS_DIR nor with the saves: [] where it is. A new
-    transfer would make a file without them, so the player is asked first. Only read. OSError or GffError where that
-    can't be told."""
+def _held(folder: str) -> Dict[str, Set[int]]:
+    """{a character of the sequel's roster in FOLDER, or a save there: the Loader's objects that its items are}. Only
+    read. OSError or GffError where that can't be told."""
     from .gff import read_gff
-    saves = ownsaves.folder(folder, sure=True) or folder
-    if any(ravager.added_bytes(ravitems_file(place)) is not None for place in (dos_dir, saves)):
-        return []
     held: Dict[str, Set[int]] = {}
-    for path in dict.fromkeys([ownsaves.roster(folder), *ravager.sheet_files(saves)]):
+    for path in dict.fromkeys([ownsaves.roster(folder), *ravager.sheet_files(ownsaves.folder(folder, sure=True) or folder)]):
         with open(path, "rb") as f:
             data = f.read()
         try:
@@ -999,6 +994,23 @@ def without_items(folder: str, sl_dir: str, dos_dir: str) -> List[str]:
             own = {obj for obj in map(sl_object, items) if is_own(obj)}
             if own:
                 held.setdefault(who, set()).update(own)
+    return held
+
+
+def without_items(folder: str, sl_dir: str, dos_dir: str) -> List[str]:
+    """The characters of the sequel's roster in FOLDER, and its saves, that hold items an earlier transfer made, where
+    no file with those items (ravitems.ADDED_FILE) that a transfer finds (ravager.share_added) has them. A new transfer
+    would make a file without them, so the player is asked first. Only read. OSError or GffError where that can't be told."""
+    from . import ravitems
+    from .gff import read_gff
+    known: Set[int] = set()
+    for place in filter(None, dict.fromkeys((dos_dir, ownsaves.folder(folder, sure=True), folder))):
+        data = ravager.added_bytes(ravitems_file(place))
+        try:
+            known |= {number for kind, number in ravitems.papers_moved(read_gff(data)) if kind == "OJFF"} if data else set()
+        except (GffError, struct.error):
+            pass  # (damaged: share_added tells of it)
+    held = {who: own - known for who, own in _held(folder).items() if own - known}
     if not held:
         return []
     with tempfile.TemporaryDirectory() as made:  # (the Loader's own items for every game have such numbers too)
@@ -1010,6 +1022,25 @@ def without_items(folder: str, sl_dir: str, dos_dir: str) -> List[str]:
         with open(copy, "rb") as f:
             there = {number for kind, number in read_gff(f.read()) if kind == "OJFF"}
     return [who for who, own in held.items() if own - there]
+
+
+def money_bags(folder: str, dos_dir: str) -> Optional[str]:
+    """What to tell the player at a start of the sequel in FOLDER where its copy of the objects, just made in DOS_DIR,
+    lacks some that the roster or a save has: the game shows a money bag for each. None where it lacks none."""
+    from . import ravitems
+    from .gff import read_gff
+    try:
+        held = _held(folder)
+        if not held:
+            return None
+        with open(os.path.join(dos_dir, ravager.OBJECTS_COPY), "rb") as f:
+            there = {number for kind, number in read_gff(f.read()) if kind == "OJFF"}
+    except (OSError, GffError, struct.error):
+        return None  # (told where the start needs them)
+    who = [name for name, own in held.items() if own - there]
+    return (f"Some items that a party brought from Shattered Lands are missing their file, so the game shows money bags for them: "
+            f"{', '.join(who)}. If you have an older Loader folder, copy {ravitems.ADDED_FILE} from its dos folder to "
+            f"{dos_dir} and start again.") if who else None
 
 
 def _named_alike(save, current) -> List[Tuple[str, int]]:
@@ -1060,7 +1091,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
             areatest.leave_alone(path)
         lost = [] if without or not sl_dir or not dos_dir else without_items(folder, sl_dir, dos_dir)
         if lost:
-            raise GffError(f"{ravitems_file(dos_dir)} isn't there, and it holds items of {', '.join(lost)}")
+            raise GffError(f"{ravitems_file(dos_dir)} doesn't have the items that an earlier transfer made for {', '.join(lost)}")
         return _take_party(save_path, folder, roster_file(folder), sl_dir, dos_dir, months, rng, replace, agreed)
 
 

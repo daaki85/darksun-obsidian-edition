@@ -310,6 +310,14 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: a save you put in `from-before` yourself stays there, and one that was cut off is named, with what to do.
 - **Fixed**: the numbers your saves know your own maps by, and the items of a party taken to the sequel, come along when the saves get a folder of
   their own.
+- **Fixed**: with two folders of the mod on one Wake of the Ravager, a party taken across in one had money bags for its items in the other. Each
+  now has the items of both. If a character or save has items whose file is missing, the Loader names it as the game starts.
+- **Fixed**: with RecompLauncher, taking a party across put a file in the sequel's own folder, and failed if that folder is read-only.
+- **Fixed**: RecompLauncher's first start of GOG's Shattered Lands copied an old save from the game folder and left out the newer one in
+  `cloud_saves`. It copies the newer now, and names the other.
+- **Fixed**: a save copied to RecompLauncher's folder could have another person in the place of one on your own maps, if another folder of
+  the mod had numbered them in another way. The Loader names such saves.
+- **Fixed**: putting a save in a slot in RecompLauncher's folder no longer keeps another copy's area test save as yours.
 - **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
   them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
   gone, the next transfer says whose they were and asks first.

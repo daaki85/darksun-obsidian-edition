@@ -34,6 +34,9 @@ _EMPTY: Dict[str, Tuple[int, float]] = {}  # {empty file: (its date, when it was
 CHARACTERS = "CHARSAVE.GFF"  # (the roster, saved beside the saves)
 NOT_BROUGHT: Dict[Tuple[str, str], List[str]] = {}  # {what to say of them, before and after: the saves bring left out}
 CHANGING = "Another program was changing these saves, so they aren't in the game's list yet", "The next start tries again."
+OLDER = ("There were two different saves for each of these slots. The newer ones are in the game's list, and these older ones "
+         "were left out", "To play one, use Put a save in a slot on the Loader's Options tab.")
+BROUGHT: List[str] = []  # the names of the saves that the last bring copied from the game's folder
 CUT_OFF = ("These saves were cut off as they were written, so they aren't in the game's list",
            "Save them again in the game that made them, or delete them.")
 
@@ -280,18 +283,43 @@ def not_brought() -> Optional[str]:
 def bring(game_dir: str) -> str:
     """Where the saves of the game in GAME_DIR are, with the game folder's saves and rosters copied there
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
-    starts, and must not change the game folder's. GAME_DIR itself without such a folder."""
+    starts, and must not change the game folder's. GAME_DIR itself without such a folder. Shattered Lands in DOSBox has
+    its saves in cloud_saves where GOG made one, and Dark Sun Recompiled had them beside it: of a slot in both the newer is
+    copied, and the player is told of the other."""
     from . import quicksave, ravager
     NOT_BROUGHT.clear()
+    del BROUGHT[:]
     own = folder(game_dir, sure=True)
     if own is None:
         return game_dir
     os.makedirs(own, exist_ok=True)
     # (both games name their saves and rosters alike)
-    found, lacking = _to_bring([path for path in ravager.sheet_files(game_dir) if not gone(path, own)], own)
-    quicksave.brought(game_dir, own, {os.path.basename(path).upper(): data for path, (data, _) in found.items()})
-    for path, (data, when) in found.items():
-        _bring(path, os.path.join(own, os.path.basename(path).upper()), data, when, lacking[path])
+    paths = [path for path in ravager.sheet_files(game_dir) if not gone(path, own)]
+    cloud = None if ravager.is_wotr_dir(game_dir, True) else find_file(game_dir, CLOUD_SAVES, sure=True)
+    note = {}
+    if cloud is not None and look.is_folder(cloud):
+        note = _cloud_note(own)
+        paths += _uncopied(cloud, note)
+    found, lacking = _to_bring(paths, own)
+    slots: Dict[str, List[str]] = {}
+    for path in lacking:
+        slots.setdefault(os.path.basename(path).upper(), []).append(path)
+    # (a slot with a save that can't be taken yet waits for it: it may be the newer)
+    slots = {name: sorted(both, key=lambda path: found[path][1], reverse=True)
+             for name, both in slots.items() if all(path in found for path in both)}
+    for place in dict.fromkeys(os.path.dirname(newer) for newer, *_ in slots.values()):
+        quicksave.brought(place, own, {name: found[newer][0] for name, (newer, *_) in slots.items()
+                                      if os.path.dirname(newer) == place})
+    for name, both in slots.items():
+        taken = next((path for path in both if _bring(path, os.path.join(own, name), *found[path], lacking[path])), None)
+        if taken is None:
+            continue
+        BROUGHT.append(name)
+        for path in both:
+            if both.index(path) > both.index(taken) and found[path][0] != found[taken][0]:
+                _left_out(OLDER, path)
+            if os.path.dirname(path) == cloud:  # (the one left out too: taken out of here, the slot stays empty)
+                _note_cloud(own, note, name, found[path])
     return own
 
 
@@ -306,6 +334,20 @@ def _cloud_note(saves: str) -> Dict[str, List[int]]:
     return note if isinstance(note, dict) else {}
 
 
+def _uncopied(cloud: str, note: Dict[str, List[int]]) -> List[str]:
+    """The saves in CLOUD that aren't as NOTE says they were when they were copied."""
+    from . import ravager
+    return [path for path in ravager.sheet_files(cloud) for there in [os.stat(path)]
+            if note.get(os.path.basename(path).upper()) != [there.st_size, there.st_mtime_ns // 10 ** 9]]
+
+
+def _note_cloud(saves: str, note: Dict[str, List[int]], name: str, copied: Tuple[bytes, int]) -> None:
+    from .gff import write_atomic
+    data, when = copied
+    note[name] = [len(data), when // 10 ** 9]  # (of what was copied: GOG's game may have saved since)
+    write_atomic(os.path.join(saves, CLOUD_NOTE), json.dumps(note).encode())  # (after the save, never before it)
+
+
 def bring_cloud(game_dir: str, saves: str) -> List[str]:
     """Wake of the Ravager's saves made from GOG's own shortcut, copied to SAVES, the folder the Loader's game
     reads. GOG's shortcut keeps them in the game folder's cloud_saves, which no engine the Loader starts mounts
@@ -314,7 +356,6 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
     empty now was taken out by the player: it isn't copied again (#1516) unless GOG's game has saved that slot
     since. The names copied."""
     from . import ravager
-    from .gff import write_atomic
     cloud = find_file(game_dir, CLOUD_SAVES, sure=True)
     copied: List[str] = []
     if cloud is None or not look.is_folder(cloud):
@@ -325,17 +366,14 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
         return copied  # (which ones the player took out can't be told: a later start's)
     # (one of the game folder's own that bring couldn't take yet comes before GOG's)
     own = {os.path.basename(path).upper() for path in ravager.sheet_files(game_dir) if saves != game_dir and not gone(path, saves)}
-    wanted = []
-    for path in ravager.sheet_files(cloud):  # (the roster and the running game's files belong with the saves already there)
-        name, found = os.path.basename(path).upper(), os.stat(path)
-        if SAVE_NAME.fullmatch(name) and name not in own and note.get(name) != [found.st_size, found.st_mtime_ns // 10 ** 9]:
-            wanted.append(path)
+    # (the roster and the running game's files belong with the saves already there)
+    wanted = [path for path in _uncopied(cloud, note) for name in [os.path.basename(path).upper()]
+              if SAVE_NAME.fullmatch(name) and name not in own]
     found, lacking = _to_bring(wanted, saves)
     for path, (data, when) in found.items():
         name = os.path.basename(path).upper()
         if not _bring(path, os.path.join(saves, name), data, when, lacking[path]):
             continue
         copied.append(name)
-        note[name] = [len(data), when // 10 ** 9]  # (of what was copied: GOG's game may have saved since)
-        write_atomic(os.path.join(saves, CLOUD_NOTE), json.dumps(note).encode())  # (after the save, never before it)
+        _note_cloud(saves, note, name, (data, when))
     return copied
