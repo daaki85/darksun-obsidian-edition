@@ -1871,6 +1871,12 @@ the ranges) and `MOUSE_INIT` (39F0Bh, after the reset). The sequel has no ICON
 6001 or PAL 1, so the Loader writes `POINTER.BIN` from the Shattered Lands
 folder (`ravager.write_pointer`).
 
+**The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
+49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the
+loading picture (71E9Eh) plays what is noted there, 63h being none. The original never takes the note away,
+so every later LOAD in that sitting, F9's too, played the opening's 48 seconds again behind the picture (a click
+ended it). Now the note is 63h again once the wait is over. Shattered Lands has no such narration.
+
 **The message box in the sequel** (NO PATH FROM HERE, NO LINE OF SIGHT, a
 scroll's YOU LEARN THE SPELL) waits Shattered Lands' time from `MSG_SHOWN`
 (5 of the game's clock, 52 ms, as SL's box counts 10,000 event passes, about

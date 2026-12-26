@@ -19,10 +19,10 @@ INSTALL=${PT_INSTALL_FILES:-$REPO/../darksun-installation-files}
 # PT_DISPLAY: another display than :55, for a game of its own beside the shared one (start_dosboxx.sh)
 export PT REPO WORK GAME TARGET DSUN WINQ INSTALL DISPLAY=${PT_DISPLAY:-:55}; mkdir -p "$WORK"
 
-# Startup scripts run this before replacing the current run's emulator and logger. (The display is
-# up when its X socket is there: nothing to install, where xdpyinfo is x11-utils, not in the kit's list.)
+# Startup scripts run this before replacing the current run's emulator and logger. (The display is up when it
+# answers: a socket left in /tmp/.X11-unix by an Xvfb that is gone said yes, and DOSBox then found no display.)
 display_up() {
-    n=${DISPLAY#*:}; test -S "/tmp/.X11-unix/X${n%%.*}"
+    timeout 3 xdotool getdisplaygeometry >/dev/null 2>&1
 }
 
 start_display() {

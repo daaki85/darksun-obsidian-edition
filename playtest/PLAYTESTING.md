@@ -530,9 +530,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   the Loader's `Named saves` (ignored by git). Stop the window by its pid when done: it needs a second or two
   to go. A DOSBox killed under a window that attached by itself shows
   "Disconnected (Read at ... failed: [Errno 5] Input/output error). Waiting for the game..." (the
-  Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts no Xvfb when `:55`'s socket is there**. That is wrong when the socket is left in `/tmp/.X11-unix` by an Xvfb
-  that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
-  `pgrep -x Xvfb` first, and start the missing one by hand. A `/tmp/.X55-lock` left behind keeps the new one from starting:
+  Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts an Xvfb when `:55` doesn't answer** (since 2026-12-26; before, a socket left in
+  `/tmp/.X11-unix` counted as a display). A `/tmp/.X55-lock` left behind can keep the new one from starting:
   remove it when no Xvfb has that number ([log](logs/2026-12-22-act-2-map-relief.md)).
   Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
