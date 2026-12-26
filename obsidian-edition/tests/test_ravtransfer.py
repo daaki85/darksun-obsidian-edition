@@ -523,6 +523,61 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual(open(path, "rb").read(), good)
             self.assertIn(("OJFF", 21010), ravager.read_added(d, strict=True))
 
+    def test_a_start_with_items_that_cannot_be_read(self):
+        """The copy of the game's objects would lack them, and be kept for every later start: none is made."""
+        from dsloader import ravager, ravitems
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, ravitems.ADDED_FILE)
+            with open(path, "wb") as f:
+                f.write(_gff({("OJFF", 21010): b"x"}))
+            for error in (FileNotFoundError(2, "gone for a moment"), PermissionError(13, "held by a scan")):
+                with mock.patch("builtins.open", side_effect=error), mock.patch.object(ravager, "_write_copy") as copy:
+                    with self.assertRaisesRegex(gff.GffError, "take the file away"):
+                        ravager.write_objects(d, os.path.join(d, "OBJEX2.GFF"))
+                copy.assert_not_called()
+
+    def test_the_items_go_with_the_sequels_saves(self):
+        """A new version of the Loader is a new folder: its first start, or transfer, has the earlier transfers' items."""
+        from dsloader import ravager, ravitems
+        from unittest import mock
+        one, two = _gff({("OJFF", 21010): b"x"}), _gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y"})
+        other = _gff({("OJFF", 21012): b"z"})
+        with tempfile.TemporaryDirectory() as d:
+            old, new, game = (os.path.join(d, name) for name in ("old", "new", "game"))
+            for folder in (old, new, game):
+                os.mkdir(folder)
+
+            def put(folder, data):
+                with open(os.path.join(folder, ravitems.ADDED_FILE), "wb") as f:
+                    f.write(data)
+
+            def has(folder):
+                path = os.path.join(folder, ravitems.ADDED_FILE)
+                return Path(path).read_bytes() if os.path.exists(path) else None
+            ravager.share_added(old, game)
+            self.assertEqual((has(old), has(game)), (None, None))
+            for data in (one, two):  # (a transfer more)
+                put(old, data)
+                ravager.share_added(old, game)
+                self.assertEqual(has(game), data)
+            ravager.share_added(new, game)
+            self.assertEqual(has(new), two)
+            for mine in (one, other):  # (another mod folder's: neither is written over)
+                put(new, mine)
+                ravager.share_added(new, game)
+                self.assertEqual((has(new), has(game)), (mine, two))
+            put(game, b"GFFI part of one")
+            with self.assertRaises(gff.GffError):
+                ravager.share_added(new, game)
+            self.assertEqual((has(new), has(game)), (other, b"GFFI part of one"))
+            put(game, one)
+            put(new, two)
+            with mock.patch.object(gff, "write_save", side_effect=OSError(13, "read only")):
+                ravager.share_added(new, game)  # (stops no start)
+                with self.assertRaises(OSError):
+                    ravager.share_added(new, game, must=True)
+
     def test_the_report_is_read_before_the_roster_is_written(self):
         """GPLDATA.GFF (the report's names) unreadable: the transfer fails before anything is taken
         across, never after (a retry would roll the months and the ages again)."""

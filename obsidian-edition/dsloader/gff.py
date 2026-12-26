@@ -33,6 +33,7 @@ import sys
 import time
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
+from . import look as looks
 from .files import find_file, temporary_beside
 
 Chunks = Dict[Tuple[str, int], bytes]
@@ -576,11 +577,11 @@ def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[
     the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing, however
     it is spelt), and has seen to; anything else there by now is somebody's, and Changed. LOOK: the caller's own last
     look."""
-    to = os.path.realpath(dest) if os.path.islink(dest) else dest
+    to = looks.real(dest) if looks.is_link(dest) else dest
 
     def last():
         look()
-        if instead is None and not os.path.islink(dest) and find_file(os.path.dirname(dest) or ".", os.path.basename(dest), sure=True) \
+        if instead is None and not looks.is_link(dest) and find_file(os.path.dirname(dest) or ".", os.path.basename(dest), sure=True) \
                 or _there(dest) != instead:
             raise Changed(f"{dest} is being changed by another program")
     _write(to, data, last, when, put_new if instead is None else os.replace)

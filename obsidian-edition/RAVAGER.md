@@ -115,8 +115,10 @@ turns the mod's into money bags.
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
-  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`: copy it
-  across when you [update the mod](README.md#updating), or a party taken across loses them.
+  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`, and beside the
+  sequel's saves, where a new version of the Loader finds them. From 2.21.7 or older, copy the file across when you
+  [update the mod](README.md#updating), or a party taken across loses them. Where the file is missing, the next party
+  transfer names the characters with such items and asks before it goes on.
 - **The party's ceramic pieces come across.** Each member carries an equal share of the party's money (the
   first member the odd pieces), and the share goes into the party's money once the new game has started with
   that member in the party (on the game's first day: a member added later brings nothing), in place of the 5,000 a new game starts with (1,810 in a Shattered Lands save is
