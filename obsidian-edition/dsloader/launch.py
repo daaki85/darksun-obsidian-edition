@@ -1872,34 +1872,48 @@ def lock_memory(path: Optional[str] = None) -> str:
     return _word_in(_lock_words(path), MEMORY_LINE)
 
 
-def game_there(path: str) -> Tuple[Optional[dict], str]:
+def game_there(path: str, said: Optional[str] = None) -> Tuple[Optional[dict], str]:
     """The game that runs, as the lock file PATH of a mod folder names it (in folderlock's words), and the folder it was
-    started from: "" where an older Loader started it. (None, "") if none runs."""
-    pid = running_game(path)
-    if not pid:
-        return None, ""
-    if "fd" in _HELD and _HELD.get("path") == path:
-        name, began, folder = _HELD["game"][1], str(_HELD.get("began") or ""), str(_HELD.get("folder") or "")
+    started from: "" where an older Loader started it. (None, "") if none runs. SAID: the file's words, read already."""
+    if said is None and "fd" in _HELD and _HELD.get("path") == path:  # (known then: nothing to read that can fail)
+        (pid, name), began, folder = _HELD.get("game", (0, "")), str(_HELD.get("began") or ""), str(_HELD.get("folder") or "")
     else:
-        said = _lock_words(path)
-        if _game_in(said)[0] != pid:
-            return None, ""
-        name, began, folder = _game_in(said)[1], _word_in(said, BEGAN_LINE), _word_in(said, FOLDER_LINE)
+        said = _lock_words(path) if said is None else said
+        (pid, name), began, folder = _game_in(said), _word_in(said, BEGAN_LINE), _word_in(said, FOLDER_LINE)
+    if not pid or not game_alive(pid, name, began):
+        return None, ""
     return {"pid": pid, "began": began or folderlock.game_began(pid), "program": name}, folder
 
 
-def game_started(pids: List[int], said: List[str]) -> Tuple[Optional[dict], str]:
+def game_started(pids: List[int], said: List[str], given: str) -> Tuple[Optional[dict], str]:
     """The running game whose processes are PIDS and whose command line SAID, as game_there: by this mod folder's lock
-    file, or by that of the one that SAID leads to. Its configuration is there, and one mod folder runs one game."""
+    file, or by that of the one that SAID leads to. Its configuration is there, and one mod folder runs one game, so that
+    one's word is taken also where it names a script that is no parent of the emulator; not against GIVEN, a game folder
+    in SAID. GameBusy where that file can't be read, or its game is just being started."""
     game, folder = game_there(GAME_LOCK)
     if game and folder and game["pid"] in pids:
         return game, folder
     for one in dict.fromkeys(up for arg in said if os.path.isabs(arg) for up in (os.path.dirname(arg), os.path.dirname(os.path.dirname(arg)))):
-        for _ in range(2):  # (one failed read is no answer)
-            game, folder = game_there(os.path.join(one, os.path.basename(GAME_LOCK)))
-            if game and folder:
-                return game, folder
+        path = os.path.join(one, os.path.basename(GAME_LOCK))
+        game, folder = game_there(path, _words_there(path))
+        if game and folder and (game["pid"] in pids or not given or look.real(folder) == look.real(given)):
+            return game, folder
     return None, ""
+
+
+def _words_there(path: str) -> str:
+    """_lock_words of another mod folder's lock file: nothing only where there is none. GameBusy where it can't be read, or is
+    marked UNSURE: which folder that game plays in is known in a moment."""
+    try:
+        if look.found(path, denied=True) is None:
+            return ""
+        with open(path, encoding="utf-8", errors="surrogateescape") as f:
+            said = f.read()
+    except OSError:
+        raise GameBusy(unreadable_lock_line(path)) from None
+    if said.startswith(UNSURE.decode()):
+        raise GameBusy(strange_lock_line(path))
+    return said
 
 
 @folderlock.alone
@@ -1950,12 +1964,8 @@ def lock_game(path: Optional[str] = None) -> Tuple[int, str]:
 def running_game(path: Optional[str] = None) -> int:
     """The pid of the game a Loader started from this folder if it still runs (the Loader that
     started it closed since, or this one), else 0."""
-    if "fd" in _HELD and _HELD.get("path") == (path or GAME_LOCK):  # (known then: nothing to read that can fail)
-        (pid, name), began = _HELD.get("game", (0, "")), str(_HELD.get("began") or "")
-    else:
-        said = _lock_words(path)
-        (pid, name), began = _game_in(said), _word_in(said, BEGAN_LINE)
-    return pid if pid and game_alive(pid, name, began) else 0
+    game = game_there(path or GAME_LOCK)[0]
+    return game["pid"] if game else 0
 
 
 def game_running_line(pid: int) -> str:

@@ -611,10 +611,10 @@ def keep() -> List[str]:
     return lost
 
 
-def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> str:
-    """Before a Loader follows the running game PID: the locks of the folder it plays in (_playing, GAME_DIRS asked too)
-    held, as a start holds them, and looked after from then on (keep). GameBusy if another Loader has them. What to tell
-    the player, where no lock could be had."""
+def follow(pid: int, what: str) -> str:
+    """Before a Loader follows the running game PID: the locks of the folder it plays in (_playing) held, as a start holds
+    them, and looked after from then on (keep). GameBusy if another Loader has them. What to tell the player, where no lock
+    could be had."""
     from . import launch
     from .process import arguments, parents
     pids, said = [pid, *parents(pid)], arguments(pid)  # (asked first: it may take a while)
@@ -626,8 +626,8 @@ def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> str:
             return ""
         before = set(_HELD)
         try:
-            game, folder = _playing(pids, said, game_dirs, what)
-            if not game or not folder:
+            game, folder = _playing(pids, said)
+            if not game:
                 return launch.unguarded_line()
             lost = _join(folder, game, what, os.path.basename(said[0]) if said else game["program"])
         except BaseException:
@@ -638,10 +638,10 @@ def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> str:
         return lost
 
 
-def played_from(pid: int, game_dirs: Iterable[Optional[str]] = ()) -> Optional[Tuple[str, str]]:
-    """(the folder, the program) that the running game PID plays from and in, whichever mod folder's Loader started it: a
-    folder of GAME_DIRS only where its lock file names the game. None where nothing says, or it can't be told now: never a
-    guess (the folder on the Options tab may be another copy, whose saves aren't this game's)."""
+def played_from(pid: int) -> Optional[Tuple[str, str]]:
+    """(the folder, the program) that the running game PID plays from and in, whichever mod folder's Loader started it.
+    None where nothing says, or it can't be told now: never a guess (the folder on the Options tab may be another copy,
+    whose saves aren't this game's)."""
     from . import launch
     from .process import arguments, parents
     pids, said = [pid, *parents(pid)], arguments(pid)
@@ -649,74 +649,23 @@ def played_from(pid: int, game_dirs: Iterable[Optional[str]] = ()) -> Optional[T
         try:
             if _joined and _names(_joined[0], pids):
                 return joined()
-            game, folder = _playing(pids, said, game_dirs, "the Loader")
+            game, folder = _playing(pids, said)
         except launch.LaunchError:
             return None
-        return (folder, os.path.basename(said[0]) if said else game["program"]) if game and folder else None
+        return (folder, os.path.basename(said[0]) if said else game["program"]) if game else None
 
 
-def _playing(pids: List[int], said: List[str], game_dirs: Iterable[Optional[str]], what: str) -> Tuple[Optional[dict], str]:
-    """The game of the process PIDS[0] with the command line SAID, as a lock file has it, and the folder it plays in. That is
-    what this mod folder's lock file says, or that of the mod folder whose Loader started it (launch.game_started); else
-    the folder whose own lock file names the game, or that the command line names. A file may name the script or the
-    container that started the process, one of PIDS after it."""
+def _playing(pids: List[int], said: List[str]) -> Tuple[Optional[dict], str]:
+    """The game of the process PIDS[0] with the command line SAID, in a lock file's words, and the folder it plays in, or
+    (None, ""). Every game a Loader starts has its mod folder on its command line, and that one's lock file says both
+    (launch.game_started; it may name the script or the container that started the process, one of PIDS after it).
+    Else a game folder on the command line itself."""
     from . import launch
-    game, folder = launch.game_started(pids, said)
-    if game is None:
-        given = [arg for arg in said if os.path.isabs(arg) and find_file(arg, "DSUN.EXE")]
-        game, folder = _named_by(pids, [*given, *filter(None, game_dirs)], what)
-        if given and not folder:
-            game, folder = game or {"pid": pids[0], "began": game_began(pids[0]), "program": os.path.basename(said[0])}, given[0]
-    return game, folder
-
-
-def _named_by(pids: List[int], folders: List[str], what: str) -> Tuple[Optional[dict], str]:
-    """The game that is one of PIDS, as a lock file of the saves in one of FOLDERS names it, and the folder it plays in;
-    (None, "") where none does. A folder's own lock file says so by itself. One where another folder's saves may be too
-    (a synced one, that slots of both games lead to) says which mod folder's Loader has it, and that one's game.lock where
-    it plays: "" if it doesn't. Where a file couldn't be told, GameBusy, if no other names the game: it may be its."""
-    from . import launch
-    doubts: List[Exception] = []
-    shared: Optional[dict] = None
-    for folder in dict.fromkeys(folders):
-        try:
-            paths = places(_played(folder, True))
-        except launch.GameBusy as e:
-            doubts.append(e)
-            paths = places(_played_now(folder), seen=True)
-        own = ""
-        try:
-            own = _held_as(os.path.join(look.real(folder), NAME))
-        except OSError as e:
-            doubts.append(_unseen(folder, e))
-        for path in paths:
-            if path in _HELD:  # (for another game, or one that has ended)
-                continue
-            try:
-                if look.itself(path) is None:
-                    continue
-            except OSError:
-                pass  # (_take says what is wrong)
-            said = _read(path)
-            game = said.get("game")
-            if not _runs(game) and (not said or _runs(said.get("loader"))):
-                try:  # (it couldn't be read, or names no game yet: held by nobody, or GameBusy)
-                    held = _get(path, what)
-                    game = held and held["game"]
-                    if held:
-                        _drop(path)
-                except launch.GameBusy as e:
-                    doubts.append(e)
-            if _names(game, pids):
-                if path == own:
-                    return game, folder
-                shared = game
-                there, plays = launch.game_there(os.path.join(str(said.get("folder")), os.path.basename(launch.GAME_LOCK)))
-                if plays and _names(there, pids):
-                    return game, plays
-    if doubts:
-        raise doubts[0]
-    return shared, ""
+    given = next((arg for arg in said if os.path.isabs(arg) and find_file(arg, "DSUN.EXE")), "")
+    game, folder = launch.game_started(pids, said, given)
+    if game or not given:
+        return game, folder
+    return {"pid": pids[0], "began": game_began(pids[0]), "program": os.path.basename(said[0])}, given
 
 
 def _played_now(folder: str) -> List[str]:

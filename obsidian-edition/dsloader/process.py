@@ -7,6 +7,7 @@ FileMemory, at the end, is the other way to the game's memory: DOSBox-X's memory
 file (dosboxx.py), read and written as a file, with no access to the process at all.
 """
 
+import contextlib
 import os
 import re
 import signal
@@ -359,11 +360,15 @@ def parents(pid: int) -> List[int]:
 
 
 def arguments(pid: int) -> List[str]:
-    """The command line of process PID, its program first, as far as it can be told: none where it can't."""
-    try:
-        return _arguments(pid)
-    except (ProcessError, OSError, ValueError, subprocess.SubprocessError):
-        return []
+    """The command line of process PID, its program first, as far as it can be told: none where it can't. Asked twice: it has
+    none yet in the instant its program begins."""
+    for wait in (0.05, 0):
+        with contextlib.suppress(ProcessError, OSError, ValueError, subprocess.SubprocessError):
+            said = _arguments(pid)
+            if said:
+                return said
+        time.sleep(wait)
+    return []
 
 
 if sys.platform != "win32":

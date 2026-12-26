@@ -1985,7 +1985,7 @@ class Viewer:
                 self.dice.set_rules(self._rules())
             try:  # (one Loader at a time follows the game: two would both make its changes)
                 launch.hold_game("the Loader's window")
-                lost = folderlock.follow(self.guest.proc.pid, (launch.find_game_dir(), self._wotr_saves_dir()), "the Loader's window")
+                lost = folderlock.follow(self.guest.proc.pid, "the Loader's window")
             except launch.GameBusy as e:
                 self.dice_status.set(str(e))
                 self._release_game()

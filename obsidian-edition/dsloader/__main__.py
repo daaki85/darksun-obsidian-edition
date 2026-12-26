@@ -271,7 +271,7 @@ def _follow_once(args) -> None:
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
         try:  # (nor may one from another Obsidian Edition folder follow it)
-            lost = folderlock.follow(guest.proc.pid, (launch.find_game_dir(), ravlog.wotr_folder(None)), "the dicelog command")
+            lost = folderlock.follow(guest.proc.pid, "the dicelog command")
         except launch.GameBusy as e:
             raise CliError(str(e)) from None
         if lost:
