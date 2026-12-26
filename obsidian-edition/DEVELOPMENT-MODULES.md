@@ -38,6 +38,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |
 | `namedsaves.py` | the game's saves kept a second time under their names in the game | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `folderlock.py` | one Loader at a time on a game, whichever Obsidian Edition folder it runs from (`obsidian-edition.lock` beside the saves) | [INTERNALS: whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it) |
+| `look.py` | looks at the player's files that tell "not there" from "couldn't look" (a disk or drive that fails for a moment) | [INTERNALS: whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it) |
+| `ownfiles.py` | reads, lists and deletes the player's own files that aren't saves (maps, settings, the Journal), tried again for a moment | the module's note |
 | `ownsaves.py` | the mod's saves in a folder of their own, for Dark Sun Recompiled started by RecompLauncher (`DS_LOADER_SAVES`) | the module's note |
 
 **Game data: the game's files and records**
@@ -73,7 +75,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
 | `calendarscreen.py` | the calendar opened from a click on the combat log's date: its pages and their buttons | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
 | `buttonlook.py` | how a button of those pages looks under the pointer and pressed | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
-| `pagescreen.py` | pages of ours over the paused game (the calendar, the world map): a window over DOSBox, or a packet for Dark Sun Recompiled | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
+| `pagescreen.py` | pages of ours over the paused game (the calendar, the world map, the Journal, the keys): a window over DOSBox, or a packet for Dark Sun Recompiled | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
 | `worldmap.py` | the world map's places, their areas, and which of them the party has been to (the running file's `RGxx` chunks) | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `worldmapart.py` | the world map's drawing for a party, from our own pictures in `art/world-map/` | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `worldmapscreen.py` | the world map's pages: the stone board, its bars and buttons | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
@@ -96,6 +98,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `haysneak.py` | sneaking past Merzol to his hay | [CHARACTERS: hiding to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab) |
 | `locks.py` | a failed lock out of reach until the thief's next level | [CHARACTERS: another try a level later](DEVELOPMENT-CHARACTERS.md#a-lock-or-a-pocket-failed-another-try-a-level-later) |
 | `pickpocket.py` | picking pockets, and giving and moving the party's items | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
+| `fasttalk.py` | fast-talking: a thief caught picking a pocket rolls against CHA to talk the way out of the fight (both games) | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
 | `tools.py` | the Thieves' Tools older Loaders gave: kept, with today's name and picture | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
 | `sounds.py` | the mod's sounds for hiding and picking pockets | [CHARACTERS: sounds](DEVELOPMENT-CHARACTERS.md#sounds-for-hiding-and-picking-pockets) |
 | `savemend.py` | the party's saving throws worked out again when a game is loaded (both games) | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
@@ -124,6 +127,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and its packs in three of Tyr's streets at night | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `arantnight.py` | Arant's guards by the hour: ten of the twelve off the map at night, two on watch, all back by day | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `elvenevenings.py` | both games: the elves' fire, dance, dice, moon reading and Night Trader, at the Elven Caravan and in Shadow Square from 18:00 to 06:00 | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `camp.py` | the fire ring's question: the night's rest, or only a wait (both games) | [RULES: travel time and waiting](DEVELOPMENT-RULES.md#travel-time-and-waiting) |
 | `messengers.py` | Shattered Lands' four messengers, each with a letter of his own, and which letters the party stopped | [CONTENT: the four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) |
 | `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
@@ -150,7 +154,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `haystash.py` | Merzol's hay stash, Hayneedle | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `bonescale.py` | the rest of the bone scale armour, in the chest with its chest piece | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `greyscale.py` | Grey's Scale, Arant's arm and leg armour, made the +2 pieces the cluebook names | [GAME-BUGS](GAME-BUGS.md#characters-and-items) (its docstring) |
-| `robes.py` | two magic robes for those who go without armour | [CONTENT: robes](DEVELOPMENT-CONTENT.md#robes) |
+| `robes.py` | the magic robes for those who go without armour | [CONTENT: robes](DEVELOPMENT-CONTENT.md#robes) |
 | `pehtuclchest.py` | Pehtucl's chest, locked and trapped | [CONTENT: Pehtucl's chest](DEVELOPMENT-CONTENT.md#pehtucls-chest) |
 | `kalzith.py` | the pens' defiler (Celgor; Kalzith in the code, the defiler before him) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `kalzithface.py` | the pens' defiler's old face (portrait 101, unused since Celgor's own) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
@@ -161,7 +165,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes (his rounds, his busy line, his key before the way to Dinos, his attack on a caught thief) | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `arenafoes.py` | the Isles' creatures in the arena's fights | [CONTENT: our creatures in the arena](DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena) |
-| `bodyart.py` | the dead Tohr-kreen champion's picture | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
+| `bodyart.py` | the pictures of what a dead Tohr-kreen champion, Draj's golem and a braxat leave | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `vulture.py` | the cooked vulture, a meal at last | [CONTENT: the cooked vulture](DEVELOPMENT-CONTENT.md#the-cooked-vulture) |
 | `defilerscrolls.py` | defilers' scrolls, dropped where they die | [CONTENT: defilers' scrolls](DEVELOPMENT-CONTENT.md#defilers-scrolls) |
 | `wornpower.py` | an effect put on a creature as the game keeps its own: Celgor's spells in the opening show, a Grey Isles item's spell on someone the Loader dresses | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
@@ -200,6 +204,13 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `inventoryart.py` | every race's inventory painting dressed for the character's classes (`inventory-garments.zip`) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `figures.py` | the elves' ears and the half-elves' own figures | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
+| `idle.py` | the figures that move while they stand, on Dark Sun Recompiled: their frames (the wyvern's wing beat by `wing-beats.zip`), their scripts and the games' step routine | [GRAPHICS: figures that move while they stand](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
+| `idlebreath.py` | a standing person's breath, made from the picture of them standing | [GRAPHICS: a person's breath](DEVELOPMENT-GRAPHICS.md#a-persons-breath) |
+| `idlepeople.py` | what else a standing person does: looks about, bows the head, shifts their weight; who rests longer and who breathes slower | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
+| `idlerounds.py` | what a standing figure does next, left to chance, so that two of a kind don't move as one | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
+| `idlebeasts.py` | creatures with a movement of their own while they stand: a beetle's jaws, a floater's hover, flames that burn | [GRAPHICS: creatures with a movement of their own](DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own) |
+| `idlecrowds.py` | creatures that come in numbers, each in its own time: a silt spawn's arms, a soldier kank's feelers, a Sand Howler's eyes | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
+| `picturelimit.py` | no picture larger than its game draws: frames nobody sees left out, or the figure as it was | [GRAPHICS: how large a picture may be](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
 | `halfelf.py` | half-elves' own colours on the map | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
 | `shadows.py` | shadows under the figures | [GRAPHICS: shadows](DEVELOPMENT-GRAPHICS.md#shadows) |
 | `dust.py` | dust raised by walking figures | [GRAPHICS: dust](DEVELOPMENT-GRAPHICS.md#dust) |

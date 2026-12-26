@@ -374,6 +374,41 @@ class TwoMapsOnOneArea(unittest.TestCase):
             friend.keep()
             self.assertEqual(book.of(98).item("sword"), 0)
 
+    def map(self, area, what, **more):
+        return {"area": area, "items": {key: {"base": 1033, "name": f"{what} {key}"} for key in ("sword", "well")},
+                "triggers": [{"rect": [5, 5, 1, 1], "actions": [{"message": what}, {"give": {"item": "sword"}}]}], **more}
+
+    def test_a_friends_map_under_the_old_name_of_the_players(self):
+        """The player's is renamed and the friend's has the name noted for the area, or none is noted (2.21.7's list): the
+        items' names tell (round 9, 9M2 d and e)."""
+        names = {0: "my sword", 1: "my well"}
+        for files in (("98", "area-98.json"),), ():
+            for area, more in (98, {}), (97, {"was": [98]}):
+                with self.subTest(files=files, area=area):
+                    maps = {"area-98.json": self.map(98, "Wand"), "mine.json": self.map(area, "my", **more)}
+                    book = self.book(*files)
+                    book.recognise(maps, names)
+                    book.settle({file: layout["area"] for file, layout in maps.items()})
+                    self.assertEqual((book.owner(area), book.maps[str(area)][ITEM]["sword"]), ("mine.json", 0))
+        # a copy put aside, and the player's own items given other names: the file noted stays the one
+        for names_now in "my", "his":
+            book = self.book(("98", "area-98.json"))
+            maps["area-98.json"] = {**self.map(98, names_now), "triggers": maps["mine.json"]["triggers"]}
+            book.recognise(maps, names)
+            self.assertEqual(book.owner(98), "area-98.json")
+
+    def test_two_maps_of_an_area_that_ships_now(self):
+        """The same with 2.21.7's list alone: both had to move, and the friend's is built first."""
+        maps = {"friend.json": self.map(96, "Wand", was=[5]), "mine.json": self.map(97, "my", was=[5])}
+        for names, slots in ({0: "my sword"}, (1, 0)), ({}, (0, 1)):
+            book = Book({"5": {}}, areanumbers.parted({"5": {ITEM: {"sword": 0}}}, {"5": {}}))
+            book.recognise(maps, names)
+            book.settle({file: layout["area"] for file, layout in maps.items()}, ["5"])
+            friend = book.of(96)
+            got = [friend.item("sword", was=[5])]
+            friend.keep()
+            self.assertEqual((*got, book.of(97).item("sword", was=[5])), slots)
+
     def test_what_a_map_waiting_for_a_number_had(self):
         """An area that ships now: the map still on it keeps its items from another with one of that name."""
         for stand, slot in (({"friend.json": 97, "mine.json": 5}, 1), ({"mine.json": 97}, 0)):
@@ -629,6 +664,35 @@ class ShippedMaps(unittest.TestCase):
                 self.start(dos)
             maps = areanumbers.whole(areanumbers.own_file(dos, "sl"))
             self.assertEqual((maps[str(well)][ITEM], maps[str(new)][ITEM]), ({"cure": 0}, {"cure": 1}))
+
+    def test_two_maps_from_the_older_loader_on_one_area(self):
+        """Both are left out at the first start, as their area ships now, and get others after it: the list's own names of
+        the items, kept meanwhile, tell whose they were (9M2 e)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, dos = Path(tmp), Path(tmp, "dos")
+            dos.mkdir()
+            shutil.copytree(areas.LAYOUTS, root / "areas")
+            ships = {json.loads(p.read_text(encoding="utf-8"))["area"] for p in (root / "areas" / "sl").glob("*.json")}
+            old, free = min(ships & areas.FREE["sl"]), sorted(areas.FREE["sl"] - ships)[-2:]
+            (dos / "sl-area-items.json").write_text(json.dumps({"reserved": {f"{old}/cure": 0}, "active": {
+                "4600": {"name": "well cure", "worn": None, "base": 1, "slot": 0}}}))
+
+            def put(name, area, **more):
+                (root / "areas" / "sl" / f"{name}.json").write_text(json.dumps(dict(
+                    version=1, game="sl", source=2, area=area, items={"cure": {"base": 1033, "name": f"{name} cure"}},
+                    triggers=[{"rect": [5, 5, 1, 1], "actions": [{"message": name}, {"give": {"item": "cure"}}]}], **more)))
+            with patch.object(areas, "LAYOUTS", root / "areas"):
+                for name in "cellar", "well":
+                    put(name, old)
+                with patch.object(launch, "DOS_DIR", str(dos)), patch.object(areanumbers, "leave"):
+                    self.assertIsNone(launch.prepare_patched_game(SL, {}))
+                self.assertEqual(len(areas.LEFT_OUT), 2)
+                for name, area in zip(("cellar", "well"), free):
+                    put(name, area, was=[old])
+                for _ in range(2):
+                    self.start(dos)
+                    maps = areanumbers.whole(areanumbers.own_file(dos, "sl"))
+                    self.assertEqual([maps[str(area)][ITEM] for area in free], [{"cure": 1}, {"cure": 0}])
 
     def test_a_trigger_taken_away_leaves_a_row_that_does_nothing(self):
         numbers = Book({"5": {ENTRY: {"6a 1 1 1 1": 20000, "6a 2 2 1 1": 20001}}}).of(5)

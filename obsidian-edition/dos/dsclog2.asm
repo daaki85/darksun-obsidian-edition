@@ -29031,7 +29031,7 @@ page_key:
 ; states (PAGE_BUTTONS), then the routine's own "add sp,4" done under the way back. AX to DI, ES kept.
 ;
 ; LOAD_PICK (the same site at 7E0F8h, "load_pick": "mov si,[bp+6]" where the window's routine shows a row as
-; chosen, by a click, Up or Down): LOAD in use or not for that row too. Until 2.22.0 it was set only as the
+; chosen, by a click, Up or Down): LOAD in use or not for that row too. Until 3.0.0 it was set only as the
 ; window opened or its page changed, so with the first row empty LOAD stayed out of use on a row with a save.
 page_open:
         push bp

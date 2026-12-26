@@ -1896,7 +1896,7 @@ FOLDER_LINE = "folder"  # (its next: "folder PATH", the folder that game was sta
 ENGINE_LINE = "engine"
 DOSBOX, RECOMPILED = "dosbox", "recompiled"
 BEGAN_LINE = "began"  # (its next: "began WHEN", when that game's process did: folderlock.began)
-HOLDER_LINE = "holder"  # (and the last, always there since 2.22.0: "holder WHEN", when the Loader on the first line did)
+HOLDER_LINE = "holder"  # (and the last, always there since 3.0.0: "holder WHEN", when the Loader on the first line did)
 WHEN = r"(\?|\d+( pid:\[\d+\])?|\w{3}_\w{3}_\d+_[\d:]+_\d+)"  # (Windows' and Linux's, macOS')
 OLD_HOLDERS = r"the Loader|the Loader's window|the dicelog command|Play .*"  # (who held it, before that line)
 
@@ -1935,7 +1935,7 @@ def lock_memory(path: Optional[str] = None) -> str:
 
 def game_there(path: str, said: Optional[str] = None) -> Tuple[Optional[dict], str, str]:
     """The game that runs, as the lock file PATH of a mod folder names it (in folderlock's words), the folder it was
-    started from and its ENGINE_LINE. (None, "", "") if none runs. SAID: the file's words, read already. A Loader before 2.22.0
+    started from and its ENGINE_LINE. (None, "", "") if none runs. SAID: the file's words, read already. A Loader before 3.0.0
     wrote no such line: its game has its saves in its own folder, and its engine is told by its program's name, or by the
     memory file that only DOSBox-X has (a script or a link may start that one: /snap/bin)."""
     if said is None and "fd" in _HELD and _HELD.get("path") == path:  # (known then: nothing to read that can fail)
@@ -1955,7 +1955,7 @@ def game_started(pids: List[int], said: List[str], given: str) -> Tuple[Optional
     """The running game whose processes are PIDS and whose command line SAID, as game_there: by this mod folder's lock
     file, or by that of the one that SAID leads to. Its configuration is there, and one mod folder runs one game, so that
     one's word is taken also where it names a script that is no parent of the emulator; not against GIVEN, a game folder
-    in SAID, which is the folder where a Loader before 2.22.0 wrote none ("" if nothing says). GameBusy where that file can't be read, or its game is just being started."""
+    in SAID, which is the folder where a Loader before 3.0.0 wrote none ("" if nothing says). GameBusy where that file can't be read, or its game is just being started."""
     game, folder, plays = game_there(GAME_LOCK)
     if game and game["pid"] in pids:
         return game, folder or given, plays
@@ -2840,7 +2840,8 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
         ravager.widen_files(saves)
     except OSError as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
-    RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr"), ravtransfer.money_bags(game_dir, DOS_DIR)]))
+    bags = ravtransfer.money_bags(game_dir, DOS_DIR, settings.get(NEW_ITEMS, True) is not False)
+    RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr"), bags]))
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
 
 

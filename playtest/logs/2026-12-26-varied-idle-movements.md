@@ -55,7 +55,7 @@ a feyr whose walking picture is empty.
   dice log's guest, which drops every other write. Without it the gate (`loadgate`) never opens, and nothing says so.
 - **A shaft is followed down, not guessed by a line.** The line through the few rows over the hips pointed past the foot of a slanted spear, and dots stayed
   behind or came twice under the hand. `idlepeople.lower` goes down from row to row. Three things misled it on the way:
-  a finger's color taken for the shaft's (it bent by a dot below the Silt Runner's tail, and only the game showed it, not the sheets), a foot
+  a finger's colour taken for the shaft's (it bent by a dot below the Silt Runner's tail, and only the game showed it, not the sheets), a foot
   taken for its end, and a cloak over half of it. `test_the_grey_isles_spears_stay_straight` holds the two that were worst.
   It draws the shift anew in 94 pictures of both games (46 and 48), by a dot or two in most.
 - **A figure's three stances stand in the picture as front, back, side** (frames 0, 1, 2 of `isles.picture`), and `idle.SIDES` asks for back, side, front:

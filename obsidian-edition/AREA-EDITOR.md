@@ -13,8 +13,11 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 You'll copy a map, put a druid on it who answers two questions, and meet them
 in the game. You need the mod, with both games installed, and any saved game
-in Shattered Lands. In Wake of the
-Ravager, pick a person you like in step 3.
+in Shattered Lands.
+
+*In Wake of the Ravager* the steps are the same, but choose that game's folder
+in step 1. In step 2 the first map is **Forest**, and your copy gets number
+91. In step 3 pick a person you like, and in step 6 load a Wake save.
 
 1. Double-click **Area Editor.bat** beside the Loader and choose the original
    game folder. Close the **Map numbers** list.
@@ -69,7 +72,7 @@ has every tool, and you can read it as you need it.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose**. Click a free number and press **Create**.
-   A line such as **50 to 98** gives its last number, and you can type any other
+   A line such as **51 to 98** gives its last number, and you can type any other
    on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
 
@@ -77,11 +80,11 @@ has every tool, and you can read it as you need it.
 
 The Grey Isles come with the Loader and have twelve layouts. In Shattered
 Lands eleven of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49, and
-the last changes the game's own area 20. The City of Draj has eight more. Three
-of them use areas 46, 47 and 48, and five change the game's own areas 11, 38, 40,
-41 and 42. That leaves you **17, 23, 32 and 50 to 98**.
+the last changes the game's own area 20. The City of Draj has nine more. Four
+of them use areas 46, 47, 48 and 50, and five change the game's own areas 11, 38, 40,
+41 and 42. That leaves you **17, 23, 32 and 51 to 98**.
 
-![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and three by the City of Draj's, each with Open, and 17, 23, 32 and 50 to 98 free](docs/area-editor/modal-sl-free.png)
+![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and four by the City of Draj's, each with Open, and 17, 23, 32 and 51 to 98 free](docs/area-editor/modal-sl-free.png)
 
 And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 22 more maps at **64, 70 to 73 and 75 to 91**.
@@ -199,9 +202,9 @@ people should get through.
 
 A map has one high ground, one low ground and one rock for all its cliffs. A
 cliff takes about 80 of the 255 tile pictures a map can hold, and the next one
-few or none. In Wake of the Ravager the rocks come from Shattered Lands, so
-that map needs both games. If a message asks for Shattered Lands, press **SL
-art** in Ground or Objects and choose its folder.
+few or none. In Wake of the Ravager the rocks come from Shattered Lands. If a
+message asks for that game, press **SL art** in Ground or Objects and choose
+its folder.
 
 ![Cliffs: the shapes, the two grounds and the rock's colours](docs/area-editor/cliffs.png)
 
@@ -242,7 +245,7 @@ desert town, the ones the City of Draj is built from.
 Walls block the way, and their shade falls as it does in the games. Leave
 three squares between two rooms, or draw one into the other. A map has
 one set of colours for each of the three. In Wake of the
-Ravager they all come from Shattered Lands, so that map needs both games.
+Ravager they all come from Shattered Lands.
 
 ![Walls: the shapes for a dungeon, for brick and for a town, with their colours](docs/area-editor/walls.png)
 
@@ -318,9 +321,8 @@ other one comes with open doorways.
 ### Use SSI's unused pictures
 
 Open **Objects → Unused SSI art**. Click a picture and then click the
-map. If you have both games, the blue labels show pictures from the
-other one. Use **Add SL** or **Add WotR** to find a missing folder.
-Anyone playing a map with blue imports needs both games.
+map. The blue labels show pictures from the other game. Use **Add SL** or
+**Add WotR** if the editor hasn't found its folder.
 
 - Shattered Lands supplies **Cold Campfire**, **Lit Campfire** and
   **Magic Circle**. Only the lit fire lights up the ground at night.
@@ -350,7 +352,7 @@ only. A merchant still needs a script to stop trading.
 ### Place a Grey Isles creature
 
 1. Choose **Objects**, then **Isles art**. Choose a figure from the list
-   for your game. Both games have the same 46
+   for your game. Both games have the same 49
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -390,7 +392,7 @@ walk-in trap fire only once.
 
 ### Borrow pictures from the other game
 
-If you own both games, choose **SL art** or **WotR art** in Ground or
+Choose **SL art** or **WotR art** in Ground or
 Objects. Choose the other game's folder if asked. The Loader remembers
 it. Blue labels mark pictures from the other game. You can use its tiles,
 creatures, items and scenery. For a Ravager wall in Shattered Lands, place
@@ -633,7 +635,9 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
   example 1 for a chest piece and 5 for a hand weapon. Material is the
   game's material number, 4 for metal. Power is the spell a worn item
   puts on its wearer, as the game keeps it: the spell's number plus one,
-  so 88 for Resist Fire in Shattered Lands. The Druid's Grey's Scale on
+  so 88 for Resist Fire in Shattered Lands. There, powers 250 to 255 stand for
+  STR, DEX, CON, INT, WIS and CHA instead. Charges of 1 to 15 are added to
+  the score, and 16 to 31 make it at least that. The Druid's Grey's Scale on
   the Grey Isles is 1033 with material 4, AC 3, bonus 2 and power 88.
 * **Find base** searches the installed game's items by name or number.
   **Find picture** also searches the other installed game and the mod's items.
@@ -645,10 +649,12 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
   clears the stack flag. Keep quest items out of shop stock.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working
-  folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`).
+  folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`). Versions before 3.0.0
+  kept no copy, so take `dos/sl-area-items.json` or `dos/wotr-area-items.json` along when you
+  [update](README.md#updating).
   Keep the layout installed when returning to a save that uses its items.
-* An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
-  a sword like Moonlight, which grows stronger at night. Pick it under **mod's kind**, in Shattered Lands. The kind brings
+* An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection,
+  a magic robe or a sword like Moonlight, which grows stronger at night. Pick it under **mod's kind**, in Shattered Lands. The kind brings
   its own rules, so leave the worn look, **edit stock**, **quest** and the rules from weight to AC alone. The
   [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-loaders-own-item-types)
   lists the kinds.
@@ -761,7 +767,9 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
   a fire ring. Walk up to a ring and Look at it: it asks whether to rest or wait. The other
-  camps and **rest** give the eight hours at once. A way to or from your map takes no **Travel time**.
+  camps and **rest** give the eight hours at once.
+* A way to or from your map takes no **Travel time**. Your map has no place on the game's [world
+  map](PLAYING-WITH-THE-MOD.md#the-world-map): the bar there gives its name, and no trip starts from it.
 
 In a conversation **walk 53 50** sends the speaker to column 53,
 row 50. Leave Look mode to let them walk.
@@ -961,7 +969,7 @@ number finds only the plain one, and **Check area** warns you. A scroll with a s
 an item [from the other game](#use-an-item-the-mod-or-another-map-has) instead.
 
 **A deed** goes after `past`: `if past won the last battle`. It is false for a party that didn't do it, and for one made in
-Wake or taken across before 2.22.0. So write the line for a party you know nothing about too. The deeds are:
+Wake or taken across before 3.0.0. So write the line for a party you know nothing about too. The deeds are:
 
 - `escaped the slave pens`
 - `won the last battle`
@@ -1068,10 +1076,15 @@ same name.
 
 The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
-free. One number holds 16 flags, or one counter. The bar's line turns
-amber when less than a tenth is left. Beside the maps that come with the mod there is
-room for 17 numbers in Shattered Lands (272 flags, or 17 counters) and 33 in Wake of the Ravager,
-for all your own maps together. The hour of the night (**Set at night** on **This map**) takes none.
+free. The line turns amber when less than a tenth is left. One number holds
+16 flags, or one counter. Beside the maps that come with the mod, all your own
+maps together have:
+
+- **Shattered Lands:** 17 numbers, room for 272 flags or 17 counters.
+- **Wake of the Ravager:** 33 numbers, room for 528 flags or 32 counters. The
+  last counter takes two.
+
+The hour of the night (**Set at night** on **This map**) takes none.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
@@ -1116,14 +1129,13 @@ it puts your own saves back and tells you so.
    To delete an area, get the party out, save in a separate slot, then delete
    the layout's `.json` file. Its number is free again.
 5. To share an area, send the layout's `.json` file. It contains your choices
-   and no game files. Your friend checks **Map numbers** first, then puts
-   the file in the matching folder and starts the Loader with their own game.
-   If **Map numbers** shows **needs both games**, your friend needs both
-   games installed too.
+   and no game files. Your friend needs the mod and both games, as you do.
+   They check **Map numbers** first, then put the file in the matching folder
+   and start the Loader.
 6. When you update the mod, copy your own `.json` files into the new Loader's
    folder ([how to update](README.md#updating)), then open each with **File → Open my map**. If
    the new release uses its number or its quest flags, the editor offers free
-   ones: press **Yes**, then **Save**. If another map of yours leads to it, make that one lead to
+   ones: press **Yes**, then **Save**. The map's items stay what they are in your saves. If another map of yours leads to it, make that one lead to
    the new number. Do this before you play: until then the Loader leaves your map out.
    A game saved on a map whose number changes would go on in the new release's map of that number: before
    you update, load it, leave your map and save. A flag that gets another number is forgotten by your saves.

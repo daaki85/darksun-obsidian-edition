@@ -369,7 +369,7 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
             new = sequel.scrolls.get(spell, sequel.scrolls.get((spell[0], 0), MONEY_BAG))
     else:
         new = sequel.counterparts.get(sl_object(rec), MONEY_BAG)
-    if sequel.loader and greyscale.is_plain(rec):  # (a save from before 2.22.0, not opened in the game since
+    if sequel.loader and greyscale.is_plain(rec):  # (a save from before 3.0.0, not opened in the game since
         rec = greyscale.plus2(rec)  # (worldgear.mend_items): its Grey's Scale +2 as Shattered Lands has it now, #1254)
     elif sequel.loader and worldgear.is_old_chitinward(rec):  # (... and its Chitinward plain)
         rec = worldgear.plain_chitinward(rec)
@@ -962,7 +962,7 @@ def same_named_in(save_path: str, folder: str) -> List[Tuple[str, int]]:
 
 def ravitems_file(dos_dir: str) -> str:
     from . import ravitems
-    return os.path.join(dos_dir, ravitems.ADDED_FILE)
+    return ravitems.file_in(dos_dir)
 
 
 def _held(folder: str) -> Dict[str, Set[int]]:
@@ -1025,10 +1025,11 @@ def without_items(folder: str, sl_dir: str, dos_dir: str) -> List[str]:
     return [who for who, own in held.items() if own - there]
 
 
-def money_bags(folder: str, dos_dir: str) -> Optional[str]:
+def money_bags(folder: str, dos_dir: str, new_items: bool = True) -> Optional[str]:
     """What to tell the player at a start of the sequel in FOLDER where its copy of the objects, just made in DOS_DIR,
-    lacks some that the roster or a save has: the game shows a money bag for each. None where it lacks none."""
-    from . import ravitems
+    lacks some that the roster or a save has: the game shows a money bag for each. None where it lacks none, or, without
+    NEW_ITEMS (the player's switch), only those of the mod's own."""
+    from . import ravgear, ravitems
     from .gff import read_gff
     try:
         held = _held(folder)
@@ -1036,6 +1037,8 @@ def money_bags(folder: str, dos_dir: str) -> Optional[str]:
             return None
         with open(os.path.join(dos_dir, ravager.OBJECTS_COPY), "rb") as f:
             there = {number for kind, number in read_gff(f.read()) if kind == "OJFF"}
+        if not new_items:
+            there |= ravgear.picture_objects()
     except (OSError, GffError, struct.error):
         return None  # (told where the start needs them)
     who = [name for name, own in held.items() if own - there]

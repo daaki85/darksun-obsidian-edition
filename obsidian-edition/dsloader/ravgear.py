@@ -37,7 +37,7 @@ teaches (DSCLOG2's NS_SCROLL).
 """
 
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 from .files import opened
@@ -460,6 +460,12 @@ def picture_object(key: str) -> int:
     if own is None:
         raise ValueError(f"no object number for Shattered Lands' {pic.sl}")
     return own
+
+
+def picture_objects() -> Set[int]:
+    """The objects whose pictures the items of GEAR show, those of an older version's saves (OLD_ART, OLD_CHITINWARD) too."""
+    old = (ravitems.own_object(gear.picture.sl) for gear in GEAR.values() if gear.picture.sl)
+    return {*map(picture_object, GEAR), *filter(None, old)}
 
 
 # Saves before #496 gave the greater pieces, +2 then, the lesser ones' (a transferred party's) object number: the

@@ -217,13 +217,13 @@ from the blade or head, with what passes behind the body marked, and `paint_of` 
 material's colours; a magic weapon's light ones shimmer. Bone is as pale as the desert's sand, so `_edged`
 keeps a bone blade light and unbroken from hand to tip, with bone's own dark shade along its lower right side and
 on the handle. The half-giants' and the thri-kreen's swords are drawn solid, two pixels wide and a great sword three,
-with one light edge and one gray: a one-pixel blade of the people's kind made larger breaks up into dashes.
+with one light edge and one grey: a one-pixel blade of the people's kind made larger breaks up into dashes.
 Cahulaks hang low from the fists while walking. Rules a change here must keep:
 
 - A weapon is held walking as well as fighting, in the hand the games' people use: the one to the right of
   the picture (`LEFT_HANDED` lists the poses where that is the figure's left). The other hand has the shield
   (`spriteshields.py`), the torch or a second weapon.
-- **No weapon floats.** The stock swords' handles are a thin gray that goes unseen on the desert's ground, and most
+- **No weapon floats.** The stock swords' handles are a thin grey that goes unseen on the desert's ground, and most
   races' hands are smaller than the human man's (picture 246's body), so a fist placed at the fingertips leaves the
   bright blade in the air. What shows of a weapon has to touch the body in the finished picture, on every figure:
   `test_no_weapon_floats`. Judge a change on tan ground, not on white or black.
@@ -493,7 +493,7 @@ far) neither dying 4, dead 7 nor gone 8, so a creature's death takes its shadow 
 thing is 25h bytes at DS:67BBh (its picture's slot +10h, the frame +12h, SL's +0Fh and +11h; the placed entry's y
 less a word at +8, SL's byte); the picture cache's slot is SL's (+6 the number, +0Ah the picture, +0Eh bit 2 in
 memory) at load + 42A2h:0CA8h. The sequel's figures are runs as SL's (OBJEX.GFF: every picture of 8 frames or
-more; its planar "PLNR" and "PLAN" pictures cast none). **The sequel lets a picture go from memory as soon as it
+more; its planar "PLNR" pictures cast since 2026-11-28, as **Big figures** above has it, its "PLAN" ones none). **The sequel lets a picture go from memory as soon as it
 wants the room** (the slot's +0Eh bit 2 cleared, its memory given to another; in Tyr's street the leader's
 picture was out at nearly every floor drawing), so SL's shadow cache is here from the start and filled where the
 picture is sure to be in memory: as the thing drawer (2A28Fh) calls the picture routine for it (`call far
@@ -665,7 +665,7 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   new frames for each side they stand on, made from the standing one (`idlebreath.py`, below), and three more for what else a person does
   (below). Each picture has a pace of its own. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
-- **The glide**: Dark Sun Recompiled fades each dot that changed on a standing figure from the old frame to the new over the step's own wait,
+- **The glide**: Dark Sun Recompiled's wide view fades each dot that changed on a standing figure from the old frame to the new over the step's own wait,
   0.06 to 0.3 seconds (its `runtime/wide_ease.h`), which moves a part by less than a dot at a time. Walks, blows and turns change at once. So a
   breath's two steps between rest and full (`idlepeople.Pace`'s `rise`) last as long as the longest glide. More drawings between them were tried for people:
   over one dot there is nothing left between them, and mixed ones lose the eyes. The wyvern's wings go far, and have 12 drawings a beat.
@@ -688,10 +688,9 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.build`), and the room kept
   for each picture grows by them.
 - **A druid's beast** needs the script and the steps the copy has for it: `beastforms.shown` reads them there, and
-  `Shape._facing` finds which way a druid looks whose own stance is a loop.
+  `Shape._stance` finds which way a druid looks whose own stance is a loop.
 - **A game saved before all this** keeps its people on a step of the game's own script, at rest: once a second `Waker`, which the party's
   dressers run, puts each on our step for the same stance and has the script run.
-
 - **A game saved with this and opened in DOSBox**: DOSBox's copy has Shattered Lands' scripts of ours too, each the game's own there. A step
   past the script's end does no harm (the routine takes the script's first), but a figure showing a new frame was drawn as nobody
   until it moved. Within a second of the load `Waker.settle` puts it on the game's own stance for the side it looks to. Don't put
@@ -723,18 +722,18 @@ new frame a dot of each column is left out at the neck and one is drawn twice at
 
 ### What comes next is left to chance
 
-Everyone comes to rest at the same moment as a place is entered, so two with one picture went round their loop in step for good, as long as
+Everyone comes to rest at the same moment as a place is entered, so two with one picture went round their loop in step as long as
 both stood. The game has no chance in a script, so the step routine got one:
 
 - **The choice** (`stepper.asm`'s `chosen`): a jump's last byte is 0 in every script of both games. In ours it says which bits of the goal are
-  left open: the routine takes the high byte of (the game's clock times the figure's place in the map's list), keeps those bits and adds them to the
-  goal. The goal must be a step that is drawn: a jump it lands on isn't followed. As even as true chance in a simulation, with the figures' own places.
+  left open: the routine takes the high byte of (the game's clock times the address of the figure's record), keeps those bits and adds them to the
+  goal. The goal must be a step that is drawn: a jump it lands on isn't followed. As even as true chance in a simulation, with such addresses.
 - **The room** for it came from the routine's end, which finds whether the figure is in view: written shorter, with one check called
   twice. `tests/test_idlestepper.py` runs the games' and ours on the same random figures.
 - **A stance** (`laid`) is a stand of half a second, a jump, and four rooms of eight steps: a round of up to seven and a jump to any of the
   four. The first jump also goes partway into a round (its first four steps), so that those who arrive together begin at one of sixteen
   places; the later ones to a round's first or second step (`Rounds.late`). A loop with one rest is played with four lengths of
-  it (`varied`); one with none (a flight, flames) only begins at another place. The jumps in a stance have the flag 8 too, all but its last
+  it (`varied`); one with none (a flight, flames), or of many steps (the beetle's), only begins at another place. The jumps in a stance have the flag 8 too, all but its last
   (`onward`): the two places that stand the party go back over it to the stance's first. So a record with the flag 8 is a step only
   without the flag 1; `turn` and `beats` give a round's steps.
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop

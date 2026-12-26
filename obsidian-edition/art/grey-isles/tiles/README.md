@@ -18,7 +18,7 @@ of the number it will occupy in the built region.
 | giants | Megaliths | 37 |
 
 Both games offer the same numbers. Wake has its own drawing of the first 20 in each set, and of more
-in `shore` and `tunnel`. The rest are Shattered Lands' in the nearest colors of the Wake map.
+in `shore` and `tunnel`. The rest are Shattered Lands' in the nearest colours of the Wake map.
 
 The template supplies the palette. A free destination alone does not select
 the terrain. Paint collision separately with the editor's grid tools.
@@ -49,7 +49,7 @@ For the Act 2 coast, keep all four corners of each tile in mind.
 Where a raised shelf meets both sand and silt, a two-surface edge
 leaves a square corner. The white sand junctions and worn paving
 are in house 144–191 and 202–214. The last eleven tiles join the
-stair ridge and harbor slopes to sand and silt. House 192–199 supplies the roof
+stair ridge and harbour slopes to sand and silt. House 192–199 supplies the roof
 and vent. Use 200–201 for the sleeping mats in the hold. Use 215–218 for the
 north–south passage roof. The ridge joins the family wing with 219–226
 and the warehouse with 227–234.
@@ -62,7 +62,7 @@ A map holds 255 designs at most, but an Isles set may hold
 up to 999.
 
 Five of the sets (`market`, `tribe`, `druid`, `ruins` and `giants`) leave the plain ground to the
-game. Their `clear` colors mark where it shows, and the map's `grounds`
+game. Their `clear` colours mark where it shows, and the map's `grounds`
 says which area it comes from. The fear maze uses no set: its walls and
 floor are the game's own, borrowed with `recast`. The [layout notes](../../../DEVELOPMENT-AREAS.md#what-the-layout-records)
 give the format.

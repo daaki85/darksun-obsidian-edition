@@ -318,7 +318,7 @@ def bring(game_dir: str) -> str:
     slots = {name: sorted(both, key=lambda path: found[path][1], reverse=True)
              for name, both in slots.items() if all(path in found for path in both)}
     for place in dict.fromkeys(os.path.dirname(newer) for newer, *_ in slots.values()):
-        quicksave.brought(place, own, {name: found[newer][0] for name, (newer, *_) in slots.items()
+        quicksave.brought(place, own, {name: found[newer] for name, (newer, *_) in slots.items()
                                       if os.path.dirname(newer) == place})
     for name, both in slots.items():
         taken = next((path for path in both if _bring(path, os.path.join(own, name), *found[path], lacking[path])), None)

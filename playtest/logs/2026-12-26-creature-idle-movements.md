@@ -13,7 +13,7 @@ move while they stand](2026-12-26-idle-figures.md). How it works:
 | Wake, Tyr's street (area 32h at 100,78), the creatures put there | fire elemental, yuan-ti, giant snake, Rybochka and water elemental side by side with the city's people |
 | Wake, the yuan-ti's cave, a fire elementals' fight, the water elementals | they walk, strike and stand again |
 
-A second look without being told which was old and which new, first as black shapes and then in color, preferred the new one for all
+A second look without being told which was old and which new, first as black shapes and then in colour, preferred the new one for all
 ten and found the small faults that 69191138f mends (a tongue at the nape, a leg two dots shorter, a one-dot hole by a foot).
 
 ## Lessons
@@ -25,4 +25,4 @@ ten and found the small faults that 69191138f mends (a tongue at the nape, a leg
 - **Put a creature where you want it**: `put.py` runs the game's own command (25h) through `startat.py --run`, two in a run.
 - On the desert Algernon and wild braxats may come by: a talk or a fight ends the film. Load again.
 - Wake's area 60 at 92,29 comes up black after `startat.py`, with these movements and without; 39,24 there is fine.
-- **Show both versions of a drawing to someone who doesn't know which is new.** Shapes in plain black show a broken outline that color hides.
+- **Show both versions of a drawing to someone who doesn't know which is new.** Shapes in plain black show a broken outline that colour hides.
