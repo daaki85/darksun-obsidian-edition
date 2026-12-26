@@ -1,4 +1,4 @@
-# 2026-12-25: five of the docs' pictures taken again
+# 2026-12-25: five of the docs' pictures taken again, and the game menu's places
 
 DOSBox 0.74 at 320x240, Shattered Lands, the docs review's branch (`claude/docs-review-2026-12-25`, on the release branch's
 `7d4440c4f`), `buildcheck.py` right but for the Isles' and Draj's lines. Memory edits and jumps, nothing saved.
@@ -23,3 +23,20 @@ Every other picture of the player's pages was opened against its caption in the 
 - `kitbegin.sh` takes about 75 s.
 
 Water: the well in Cedrilte (31, at 82,83), clean once the gem is in it, as [ROUTE.md](../ROUTE.md#water-for-resting-an-idea-for-later) has it.
+
+## The game menu's places, both games (23:50 UTC)
+
+The research pages still clicked on the game's own small menu, so its places were tried on the new one: `ravload.sh
+ravager-after-ambush` and `loadsave.sh pens-after-arena`, the release's helpers (DSCLOG e3e96303, DSCLOG2 184a9cd1), no memory edit.
+
+| Step | Seen |
+|---|---|
+| Escape, Saves (240,48) | LOAD/SAVE GAME, with LOAD, SAVE and RESTART at x 145, y 92, 104 and 117, in both games |
+| SAVE (145,105) (Wake of the Ravager) | the SAVE list; Escape from it goes back to the map |
+| Escape, Options (240,67) | the preferences, in both; in the sequel the first bar is MESSAGE DELAY (arrows at 123,73 and 218,73). One Escape closes them and the menu |
+| Escape, Area map (165,105) (Wake of the Ravager) | the area map |
+| F3 (Wake of the Ravager) | EXIT: SAVE GAME? with SAVE, QUIT and CANCEL at y 92, 104 and 116 |
+| F5 with the menu up (Wake of the Ravager) | "SOUND EFFECTS ON": the game's own key |
+| F5 on the bare map, the dice log attached | "Quick save", on the QUICK page's first slot |
+
+`ravdice.py` wants a number of seconds (`ravdice.py 1500`): with none it ends at once. No water seen: no new area was played.

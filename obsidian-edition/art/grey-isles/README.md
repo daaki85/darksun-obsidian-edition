@@ -3,9 +3,9 @@
 These figures ship with the area editor and Loader. The
 [original art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip)
 records the first designs. Use the banks here at run time. The SL
-redraws have their own anchors in `sl/anchors.json`. The 19 figures that
-Wake has too are the same drawings in its own steady colours, with their
-anchors in `anchors.json`.
+redraws have their own anchors in `sl/anchors.json`. The 19 figures of the
+Isles that Wake has too are the same drawings in its own steady colours, with
+their anchors in `anchors.json`.
 
 * `sl` holds the Shattered Lands pictures. `wr` uses Wake of the Ravager's
   stable region colours. Each figure has a base and combat bank.
@@ -215,7 +215,7 @@ On his right arm he has the game's round wooden shield, as its own swordsman of 
 inner side with the two straps from behind, drawn behind him with his forearm laid to the grip. The bright rim is his own bronze (168), and its
 brightest colours are the nearest ones that noon leaves alone. Hit and fallen (combat pictures 9 and 10) are the game's man in a blue shirt (2062, pictures 12 and 13) for the
 guard, and for the judge his own standing picture, thrown back with the staff out of his hand, and turned round on the floor with the staff beside him.
-The eyes of both glow (193). Colors 30, 31, 52, 216 and 217 are left
+The eyes of both glow (193). Colours 30, 31, 52, 216 and 217 are left
 out, as midnight turns them bright blue. The portrait takes its bones and its light from the game's two skulls (portraits 72 and 73).
 The records are Shattered Lands' 114 and 266 and Wake's 432, and neither has pictures in `wr`: Wake
 takes these.
@@ -296,9 +296,9 @@ straight pieces with the elbow out at the waist's height, 13 or 14 pixels from s
 hem at the elbow. (A hand raised to the mouth came out as a tube, then as a curve with no elbow; one arm stretched along the rail
 looked like a raised knee in a tub, since the box has that shape, and a bare shoulder made it more of a tub.) Her eyes are the game's:
 no dots, but a line of brown shade across the face, lighter over the nose, and lit cheeks right below it. Her mouth is three warm
-pixels. He never moves, so she has one frame too.
+pixels. The old Announcer never moves, so she has one frame too.
 
-The portrait was modeled in three dimensions, lit from the upper left, brought down to 32 by 32 in the game's portrait colours, and
+The portrait was modelled in three dimensions, lit from the upper left, brought down to 32 by 32 in the game's portrait colours, and
 its eyes, nose, mouth and hair finished by hand. Both pupils look the same way with a white of the same shade on each side, and the
 smile has the measure of the game's own (portraits 56, 52 and 49): narrower than the eyes, one row of teeth between two red lips,
 the corners turned up. In both she has the same things: a turquoise headcloth with a yellow edge that falls behind her left cheek,
@@ -306,7 +306,7 @@ gold hoops and a wrap with a yellow edge.
 
 ## The crowd in Draj's arena
 
-Shattered Lands only, on a map made from area 42. Ten strips of people of all sizes, some turned to a neighbor, drawn from nothing in
+Shattered Lands only, on a map made from area 42. Ten strips of people of all sizes, some turned to a neighbour, drawn from nothing in
 that map's colours and lit as the game's townsfolk are, from above and a little left, the back rows duskier: `crowd-1` to `crowd-4` for three tiers of the seats above the box, `crowd-rail-1` and `-2` for the gallery on both sides of it,
 `crowd-west`, `crowd-east` and `crowd-south-1` and `-2` (seen from behind) for the other stands, never two alike side by side. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
 of its own (`islesart.CROWD`): place it on the middle of a square. They block no square. A layout brings them in and sends them home with

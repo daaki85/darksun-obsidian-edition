@@ -1628,7 +1628,7 @@ to check the clear approach to the seat.
   come before `charsave_written=True` (the roster write, after the psionic powers). To see the
   roster's copy: restart (start.sh, title, CREATE CHARACTERS), ADD it, then list its items with
   `gd.party_items()` (live.py). A check with a rule off: only the switches the Options tab keeps
-  (`game.RULE_SETTINGS`: `helm_ac`, `best_hit_die`, `half_giant_hands`, `kits`, `new_spells`) can be
+  (`game.RULE_SETTINGS`: `helm_ac`, `best_hit_die`, `half_giant_hands`, `kits`, `new_spells`, `travel_time`) can be
   set off in `obsidian-edition/settings.json` before `start.sh`, which keeps the other keys; take
   it out again after. **The rest are always on** (`game.ALWAYS_ON`: weapon
   specialization, `held_hit`, `spell_to_hit`, shadows ...): the Loader drops their keys as it reads
@@ -1888,6 +1888,9 @@ tools, and where each is described:
 - **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Escape, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
   three columns and y 48, 67, 86, 105, 124, 143 for the rows, 164 for Return. In a fight Tab chooses an enemy: click 20, 15 (USE
   opens), then the shield at 236, 171. A page's window hides from `import -window $W`: take `-window root`.
+  Saves (240, 48) opens LOAD/SAVE GAME, with LOAD, SAVE and RESTART at x 145, y 92, 104 and 117; Options is 240, 67 and
+  Area map 165, 105. One Escape closes such a window and the menu together. Quick save (F5) from the bare map: with the
+  menu up F5 is the game's own key, in the sequel SOUND EFFECTS ON/OFF.
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
   `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.

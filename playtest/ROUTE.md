@@ -244,6 +244,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ### Kalzith
 
+- **The save for it**: `selling-junk-celgor`, where Celgor stands in his pen. Since 2026-12-20 a save whose number 138
+  is 0 (`pens-after-scar`, `selling-junk-user`) has no defiler: the Loader takes Kalzith off the map as it loads. The
+  walk from `pens-after-scar` below is from before that; the places are the same.
 - **Kalzith**: from `pens-after-scar`, walkto (1816,408), (1704,408), (1592,440), then clicks at
   screen (200,178) (camera 1392,384; on 2026-12-08 the camera stayed at 1520,304 after the walks, and a
   `walkto.py 1592 570`, stopping at 1576,488, brought it to 1392,384) take the party through Kurzak's entryway past him (route.py
@@ -252,7 +255,7 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   pointer (two right-clicks on bare floor) on him opens the Look box (KALZITH, LEVEL 5), and its
   first button (163,150) talks. Replies are lines from y 162, 8 apart; "We mean no harm", then click
   the box twice, then "Show us what you have" opens his shop. `openshop.sh` does it from
-  `selling-junk-user` ([selling](PLAYTESTING.md#inventory-looting-selling-and-shops)).
+  `selling-junk-celgor` ([selling](PLAYTESTING.md#inventory-looting-selling-and-shops)).
 - **Alagorn himself** (logs/2026-12-23-alagorn-stories.md; the game's talk box names him Algernon), without the
   next recipe's trick: from `pens-after-scar`, give the items, then `startat.py 7 55 30`. He wanders area 7, so if he
   doesn't come up, `whereis.py Sage` gives his place in pixels: `startat.py 7 X/16+2 Y/16`, and he talks at once. If he has walked on by then,

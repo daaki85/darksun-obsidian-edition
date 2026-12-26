@@ -4,7 +4,7 @@ One reader read the documentation of both projects, held its facts against the c
 the player's pages. Line numbers are those of the release branches before the fixes: `7d4440c4f` for the mod, `c8944e6` for Dark Sun
 Recompiled. The fixes are on the branch `claude/docs-review-2026-12-25` of each repository.
 
-**In short**: no fault was found in the code. About 100 were found in the docs, most of them small, and all are mended but the few
+**In short**: no fault was found in the code. About 125 were found in the docs, most of them small, and all are mended but the few
 under [Left open](#left-open). Three kinds mattered:
 
 - pages that promise no spoilers told both new stories to their end;
@@ -35,6 +35,7 @@ quarter of [PLAYTESTING](../playtest/PLAYTESTING.md) ([suggestions](#suggestions
 | areas/sl/README.md:280 | the Isles' random foes stand on fixed squares | since #1599 each pack comes at one of six to eight places |
 | areas/sl/DRAJ.md:11, 317, 409 | the braxat's fights, the free bits, what the villa needs | those fights were with 10 hit dice, not today's 14; 194 has bits 14 and 15 left; `fear-maze.json` is needed too |
 | Recompiled README.md:76, PLAYING.md:9, STATUS.md:26, START-HERE.txt:3; the mod's obsidian-edition/README.md:19 and RECOMPILED.md:25 | nothing past the opening areas has been played on it | parts have, on 24 and 25 December: maps, talks and fights of the Isles and Draj, travel, a shop, some thirty spells |
+| HOW-THE-GAME-WORKS.md:193 | Esc with nothing open asks EXIT GAME? in the sequel, as if it asked something else in the first game | both ask EXIT: SAVE GAME?, and EXIT GAME? only in a fight, where they can't save (read in both programs) |
 | Recompiled CHANGELOG.md:374 | the helpers of 2.22.0 are 675060cf and 3bda9151 | e3e96303 and 184a9cd1 |
 
 ## 1. Redundancy
@@ -89,8 +90,20 @@ all of the mod's pages need it. LOADER's count of quests had moved (72, now 75):
 ## 8. The other documentation
 
 Read in full: every page of the player's manual, all ten DEVELOPMENT pages, areas/sl (both pages), the root's README, AGENTS, CLAUDE and
-PATCH-NOTES, and of Recompiled the README, CHANGELOG's 0.3.0 and every page of `docs/` outside `docs/research/`. What was read only in part
-is under [Not read whole](#not-read-whole).
+PATCH-NOTES, every page of `playtest/` but its logs, the writing guide, the 25 pages of the class outfits, the pages of the Isles' art, the
+prototypes' page, and of Recompiled the README, CHANGELOG's 0.3.0 and every page of `docs/` and `tools/`. The few that were not are under
+[Not read whole](#not-read-whole).
+
+The play-testing pages had drifted most. About eight places still clicked on the game's own small menu, which the new game menu took over
+on 25 December: its buttons and windows were tried in both games ([the log](../playtest/logs/2026-12-25-docs-review-pictures.md)), and the
+pages give today's places. Six smaller ones:
+
+- F5 was said to do nothing but the sounds in the sequel. It is the quick save there too, on the bare map with the Loader attached.
+- ROUTE sent the tester to a save whose defiler has been off the map since 20 December.
+- The Options tab's sections went by the names of early December.
+- Two of the scripts' long numbers were called free. They are the Loader's.
+- The sequel's shop was said to be held open by a wait that went on 6 December.
+- Five rows of TOOLS, the page a script writes, had been typed by hand. It is written again.
 
 ## 9. Missing
 
@@ -121,7 +134,7 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 
 ## Checked by script or test
 
-- 13,335 links in the Markdown pages and 4,247 in the manual. Five are broken, all of them examples quoted in old reports.
+- 13,348 links in the Markdown pages and 4,247 in the manual. Five are broken, all of them examples quoted in old reports.
 - Some 600 tests that hold a page against the code or the games' files, all passing.
 - Both helpers, assembled again: byte for byte the ones that ship, with 85 header offsets and every constant the developer pages give a value for.
 - 621 patches, the saved numbers of all 20 added maps, and the script sizes DEVELOPMENT-CONTENT gives.
@@ -137,10 +150,11 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 
 ## Not read whole
 
-- Read only where they changed since 24 December: the play-testing guides (PLAYTESTING two thirds, and its RESEARCH pages), and the READMEs of
-  the Isles' art.
-- Not read again: `docs/class-outfits/`, the play logs older than 23 December, HISTORY, and Recompiled's `docs/research/`, none of them
-  changed since the last review.
+- Not read again: the play logs older than 23 December, the older reports and release notes, and CHANGELOG-archive, which tell of their own
+  day; and TOOLS, which a script writes from the tools' own headers.
+- Not opened: the 319 review pictures of `docs/class-outfits/` (its first page says that they show the outfits of November), and those of the
+  older reviews under `playtest/reviews/` and `reports/`.
+- Of two of Recompiled's research pages (RAVAGER-REDRAW-WRITES and SL-WIDE-REDRAW-WRITES) the prose was read, not the lists of addresses.
 
 ## Left open
 
