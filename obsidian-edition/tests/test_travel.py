@@ -213,6 +213,25 @@ class Steps(unittest.TestCase):
             self.assertEqual(log.notices, said)
             near.return_value = False
 
+    def test_foes_who_talk_first(self, near):
+        """Tyr's robbers: the banner waits for the fight after the talk, and is gone if none comes."""
+        for fight, left in ((1, travel.WAYLAID), (0, "")):
+            with self.subTest(fight=fight):
+                log = self.start(8, 7, 10)
+                self.leave()
+                log.area_now, near.return_value, log.up = 7, True, False
+                self.assertTrue(self.tick(1))
+                log.screen = quicksave.WINDOW_UP
+                for _ in range(3):
+                    self.assertTrue(self.tick(9))
+                log.screen, log.up = 1, True
+                self.assertTrue(self.tick(1))
+                log.fight = fight
+                self.assertFalse(self.tick(travel.TALKED))
+                self.trip.take_back(log)
+                self.assertEqual((log.words, log.notices, log.request), (left, [], 0))
+                near.return_value = False
+
     def test_the_banner_waits_for_a_fight_on_the_way(self, _):
         """Written as the party comes to an area on the way, for the helper to put up as a fight starts; gone if anything else
         ends the trip, or another game is loaded, and never there where the trip starts or ends."""
@@ -303,7 +322,7 @@ class Foes(unittest.TestCase):
             at = (game.PARTY_SIZE + 3) * thing.size
 
             def put(kind, squares):
-                struct.pack_into("<h", table, at + thing.obj, -kind)
+                struct.pack_into("<h", table, at + thing.obj, kind if sequel else -kind)
                 struct.pack_into("<HH", table, at + thing.feet, (60 + squares) * 16, 60 * 16)
                 return travel.foes_near(gd, area, sequel)
             self.assertEqual([put(foe, travel.SEEN), put(foe, travel.SEEN + 1), put(1, 2)], [True, False, False])

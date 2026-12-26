@@ -700,15 +700,21 @@ class HelperTests(unittest.TestCase):
             uc.mem_write(0x46C, struct.pack("<H", clock[0]))
         self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46D))
 
+        panel = TSR * 16 + self.scene.sym["panel_shown"]
+        centre = GAME_DS * 16 - 0x43560 + 0x191F0 + 0x281  # (the game's: the view drawn again)
+        mu.mem_write(centre, b"\xcb")
+
         def moved(uc, *_):
             frame = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_BP)
             self.assertEqual(struct.unpack("<HH", uc.mem_read(frame + 2, 4)), (0x10, 0x3F80))
+            self.assertEqual(bytes(uc.mem_read(panel, 1)), b"\0")  # (the log's panel off the view: not over the banner)
             uc.mem_write(frame + 2, struct.pack("<HH", 0x10, 0x3F90))
         seg, off = self.NOTICE
         self.addCleanup(mu.hook_del, mu.hook_add(UC_HOOK_CODE, moved, begin=seg * 16 + off, end=seg * 16 + off))
         for text, first, back in ((b"", 1, 0x3F80), (b"HO!", 0, 0x3F80), (b"HO!", 1, 0x3F90), (None, 1, 0x3F80)):
             with self.subTest(text=text, first=first):
                 self.calls.clear()
+                mu.mem_write(panel, b"\1")
                 said = [("notice", self.words(text))] if back == 0x3F90 else []
                 mu.mem_write(GAME_DS * 16 + 0x55A, struct.pack("<H", first))
                 mu.mem_write(SS * 16 + 0x700, struct.pack("<HHH", 0x10, 0x3F80, 2))
@@ -716,6 +722,7 @@ class HelperTests(unittest.TestCase):
                     mu.reg_write(getattr(r, "UC_X86_REG_" + name), value)
                 mu.emu_start(TSR * 16 + self.scene.sym["acid_round"], back * 16 + 0x10, count=1_000_000)
                 self.assertEqual((mu.reg_read(r.UC_X86_REG_CS), mu.reg_read(r.UC_X86_REG_SP), self.calls), (back, 0x706, said))
+                self.assertEqual(bytes(mu.mem_read(panel, 1)), b"\0" if said else b"\1")
 
     def test_save(self):
         self.write_text(b"C:\\DS\\SAVQ03.SAV", b"Quick - 26 Fifthover, 14:20")

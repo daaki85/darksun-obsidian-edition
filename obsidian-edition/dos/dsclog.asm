@@ -25958,6 +25958,11 @@ panel_tick:
         mov [cs:panel_ly], ax
         call panel_draw_pointer
         ret
+; WAY_CLEAR: the panel off the view until PANEL_TICK's next pass: it would cover the banner (WAY_SAY, the tail's).
+way_clear:
+        mov byte [cs:va_done], 0
+        call panel_tick.off
+        retf
 PANEL_TICKS equ 1               ; (BIOS ticks, 18.2 a second, between puts with nothing new)
 
 ; The game's moves of the view (the sequel's PROBE_CENTRE and PROBE_FOLLOW): its drawing of a moved
@@ -28845,6 +28850,9 @@ save_far:
 way_say:
         cmp byte [cs:way_text], 0
         je .ret
+        push gs
+        seg_near way_clear              ; (no log's panel over it)
+        pop gs
         push cs
         push word way_text
         mov bx, NOTICE_ENTRY

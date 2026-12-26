@@ -24920,6 +24920,10 @@ loader_fresh_t:                         ; (LOADER_FRESH, the tail's: TAIL_CALL, 
         ret
 section image
 
+; WAY_CLEAR: DSCLOG's: the panel off the view until PANEL_TICK's next pass: it would cover the banner (WAY_SAY).
+way_clear:
+        mov byte [cs:va_done], 0
+        jmp panel_tick.off
 ; PANEL_TICK: from the main loop (DS the game's; AX to DI not kept)
 panel_tick:
         xor ax, ax
@@ -28638,6 +28642,8 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
 way_say:
         cmp byte [cs:way_text], 0
         je .ret
+        push word way_clear             ; (no log's panel over it)
+        call seg_call
         call seg_gs
         push cs
         push word way_text
