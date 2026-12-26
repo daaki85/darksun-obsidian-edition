@@ -278,6 +278,10 @@ Six lines say it more plainly.
   a lock file deleted while the game runs is made anew, and tried again where that fails; a slot led into another folder
   while the game runs gets that one's lock; two Loaders at once on a drive without locks no longer both start; a stopped
   start, or a game folder copied with hard links, no longer locks the player out.
+- **Fixed**: the start without the Loader's window (`play`) looks after its locks at all times, and tells the player in a box
+  where one is lost. A Loader opened again looks after the folders of the game it follows. On a drive without locks, a
+  refused Loader leaves the other's words in the lock file. A refusal says which file to move where nobody can tell
+  whether the other Loader still runs.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.

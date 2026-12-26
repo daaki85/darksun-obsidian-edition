@@ -38,7 +38,10 @@ def found(path: str, denied: bool = False) -> Optional[os.stat_result]:
 
 def names(folder: str) -> Optional[List[str]]:
     """The names in FOLDER; None where there is no such folder."""
-    return _twice(os.listdir, folder, NOWHERE)
+    listed = _twice(os.listdir, folder, NOWHERE)
+    if listed is None and is_folder(folder):
+        raise OSError(errno.EIO, "it is there, and can't be listed", folder)
+    return listed
 
 
 def is_link(path: str) -> bool:
