@@ -63,9 +63,10 @@ class Window(unittest.TestCase):
         except tk.TclError as error:
             self.skipTest(f"No Tk display: {error}")
         self.addCleanup(self.close)
-        errors = patch.object(editor.messagebox, "showerror", side_effect=AssertionError)  # (a real one waits for a click)
-        errors.start()
-        self.addCleanup(errors.stop)
+        for kind in "showerror", "askyesno":
+            box = patch.object(editor.messagebox, kind, side_effect=AssertionError(kind))  # (a real one waits for a click)
+            box.start()
+            self.addCleanup(box.stop)
         source, area = COPY[game]
         window = editor.Editor(root)
         window.start(self.stocks[game], {"game": game, "source": source, "area": area, "version": 1, **more}, path)
@@ -330,6 +331,120 @@ class Window(unittest.TestCase):
                         self.press(page.window, "Healer")
                     ask.assert_called_once()  # (a healer's own talk is nothing to ask about)
                     self.assertEqual(page.data["actors"][0]["talk"], areaeditstory.HEALER)
+
+    def test_apply_asks_before_a_talk_put_by_is_lost(self):
+        """What another choice put by goes as the window closes (#1700): asked about, unless the map has it already."""
+        from dsloader import areaeditstory
+        for game in "sl", "wotr":
+            with self.subTest(game):
+                window = self.open(game)
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.window, "Talk")
+                self.press(page.window, "Peaceful")
+                self.assertEqual(page.left_out(), [])  # (the talk every person starts with)
+                self.press(page.window, "Talk")
+                page.text.delete("1.0", "end")
+                page.text.insert("1.0", "Line Hours of work.")
+                self.press(page.window, "Peaceful")
+                with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
+                    self.press(page.window, "Apply")
+                self.assertIn("Talk", ask.call_args.args[1])
+                self.assertNotIn("actors", window.layout)
+                self.press(page.window, "Undo")  # (the talk as it was typed)
+                self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+                self.press(page.window, "Apply")  # (in use: nothing asked)
+                self.assertEqual(window.layout["actors"][0]["talk"], [{"text": "Hours of work."}])
+                page = self.scripts(window)
+                self.press(page.window, "Peaceful")
+                self.press(page.window, "Apply")  # (the editor's Undo has it)
+                self.assertEqual(window.layout["actors"][0]["mood"], "peaceful")
+                page = self.scripts(window)
+                self.press(page.window, "Talk")
+                page.text.delete("1.0", "end")
+                page.text.insert("1.0", "Line Hours of work.")
+                self.press(page.window, "Peaceful")
+                with patch.object(areaeditstory.messagebox, "askyesno", return_value=True) as ask:
+                    self.press(page.window, "Healer")
+                    self.press(page.window, "Apply")
+                ask.assert_called_once()  # (the healer's question was about it)
+
+    def test_what_a_removed_page_said_comes_back(self):
+        """Remove on each page of records: Undo brings back the words as they stood, and unfinished ones are asked about."""
+        import tkinter as tk
+        from dsloader import areaeditstory
+
+        def write(page, words):
+            box, = (w for w in self.widgets(page.body) if isinstance(w, tk.Text))
+            box.delete("1.0", "end")
+            box.insert("1.0", words)
+        window = self.open("sl")
+        window.layout.update(
+            triggers=[{"rect": [1, 1, 2, 2], "actions": [{"message": "Old."}]}],
+            hooks=[{"script": 1, "before": 1, "actions": [{"message": "Old."}]}])
+        for tab, rows in ("Triggers", "triggers"), ("Original scenes", "hooks"):
+            with self.subTest(tab):
+                page = self.scripts(window)
+                self.press(page.window, tab)
+                write(page, "message New.")
+                self.press(page.window, "Remove")
+                self.assertFalse(page.data.get(rows))
+                self.press(page.window, "Undo")
+                self.assertEqual(page.data[rows][0]["actions"], [{"message": "New."}])
+                write(page, "when if Seen\nmessage No end.")
+                for answer in False, True:
+                    with patch.object(areaeditstory.messagebox, "askyesno", return_value=answer) as ask:
+                        self.press(page.window, "Remove")
+                    ask.assert_called_once()
+                    self.assertEqual(bool(page.data.get(rows)), not answer)
+                page.window.destroy()
+        window.layout["flags"] = {"Met": {"number": 1, "bit": 0}}
+        page = self.scripts(window)
+        self.press(page.window, "Hours")
+        self.press(page.window, "New")
+        self.press(page.window, "Remove")  # (a new one is unfinished, but nobody wrote in it)
+        self.assertFalse(page.data.get("shifts"))
+
+    def test_removing_an_item_asks_about_its_boxes(self):
+        import tkinter as tk
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        window.layout["items"] = {"one": {"name": "First", "base": 1013}}
+        page = self.scripts(window)
+        self.press(page.window, "Items")
+        listed, = (w for w in self.widgets(page.body) if type(w) is tk.Listbox)
+        listed.selection_set(0)
+        listed.event_generate("<<ListboxSelect>>")
+        name = [w for w in self.widgets(page.body) if type(w) is tk.Entry][2]
+        name.insert("end", " blade")
+        with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
+            self.press(page.window, "Remove")
+        ask.assert_called_once()
+        self.assertEqual(name.get(), "First blade")
+        self.assertIn("one", page.data["items"])
+
+    def test_escape_asks_before_a_sheet_is_dropped(self):
+        import tkinter as tk
+        from tkinter import ttk
+        from dsloader import areasheet, editormenu
+        window = self.open("sl")
+        page = MagicMock(window=window.root, menu=window.menu, stock=window.stock)
+
+        def sheet():
+            areasheet.dialog(page, {"at": [1, 1, 258], "mood": "hostile"}, window.stock.objects["RDFF", 258])
+            found, = {w.winfo_toplevel() for w in self.widgets(window.root) if isinstance(w, ttk.Notebook)}
+            return found
+
+        def leave(top):
+            top.tk.call(top.protocol("WM_DELETE_WINDOW"))
+            return not top.winfo_exists()
+        self.assertTrue(leave(sheet()))  # (nothing typed: nothing asked)
+        top = sheet()
+        next(w for w in self.widgets(top) if type(w) is tk.Entry).insert("end", "x")
+        for answer in False, True:
+            with patch.object(editormenu.messagebox, "askyesno", return_value=answer) as ask:
+                self.assertEqual(leave(top), answer)
+            ask.assert_called_once()
 
     def test_an_unfinished_talk_stays_on_the_screen(self):
         from dsloader import areaeditstory
@@ -609,14 +724,18 @@ class Window(unittest.TestCase):
                 pick(row)
             self.assertEqual(error.call_count, told)
             self.assertEqual((listed.curselection(), key.get(), name.get()), ((0,), "one", "First blade"))
-        self.press(page.window, "New")
+        with patch.object(areaeditstory.messagebox, "askyesno", return_value=True) as ask:
+            self.press(page.window, "New")
+        ask.assert_called_once()
         self.assertEqual((listed.curselection(), key.get(), name.get()), ((), "", ""))
         name.insert(0, "Third")
         with patch.object(areaeditstory.messagebox, "showerror") as error:
             pick(1)
         error.assert_called_once()
         self.assertEqual((listed.curselection(), name.get()), ((), "Third"))
-        self.press(page.window, "New")
+        with patch.object(areaeditstory.messagebox, "askyesno", return_value=True) as ask:
+            self.press(page.window, "New")
+        ask.assert_called_once()
         pick(1)
         self.assertEqual((key.get(), name.get()), ("two", "Second"))
 
@@ -640,8 +759,12 @@ class Window(unittest.TestCase):
         for box, text in zip(boxes(), ("two", "1013", "Third")):
             box.insert(0, text)
         refused()
-        self.assertEqual([box.get() for box in boxes()], ["two", "1013", "Third"])
-        self.press(page.window, "New")
+        for answer, left in (False, ["two", "1013", "Third"]), (True, ["", "", ""]):
+            with patch.object(areaeditstory.messagebox, "askyesno", return_value=answer) as ask:
+                self.press(page.window, "New")
+            ask.assert_called_once()
+            self.assertEqual([box.get() for box in boxes()], left)
+        self.press(page.window, "New")  # (nothing in the boxes: nothing asked)
         listed, = (w for w in self.widgets(page.body) if type(w) is tk.Listbox)
         listed.selection_set(0)
         listed.event_generate("<<ListboxSelect>>")
