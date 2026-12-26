@@ -86,8 +86,19 @@ WAKE_STANCE = (
      "8b5ef66b4f16096bc10801c70fb65718c41e7365268b0189cbc49f7a656bfa0838c274174a83ef0826f6410a0875f19090"),
 )
 
+# The routine both games have for a figure's place in the list they draw from, back to front (playtest/idle/order.asm): one that stands
+# where it stood keeps its place. Each step put it in again, so two on one spot swapped who is in front with every breath.
+SL_ORDER = (
+    (0x1AAE4, "558bec83ec041e56571ec5760cc47e088b4e10e886ff1f894efc3b4e06763cff7616ff7614ff7612894efe8d46fe50ff760eff760cff76060ee804ff83c40ec47e0cc576088b46feb103d3e003f8b90800f3a4ff4efc8b46fceb26ff7616ff7614ff76128b46068946fe8d46fe50ff760eff760cff760aff76080ee832fe83c4105f5e1f8be55dcb",
+     "5589e583ec041e56571ec47e0c6b5e0608c57608668b0426663b01750f8a4404263a410475065a8b5606eb41c5760cc47e088b4e10e864ff1fff761666ff76128d46fe5066ff760c8b560639d177108956fe66ff76080ee856fe83c410eb20894efe520ee8d9fe83c40e8b56fec47e0c6bda0801dfc57608b90400f3a589d05f5e1fc9cb90909090"),
+)
+WAKE_ORDER = (
+    (0x1DD04, "558bec83ec041e56571ec5760cc47e088b4e10e886ff1f894efc3b4e06763cff7616ff7614ff7612894efe8d46fe50ff760eff760cff76060ee804ff83c40ec47e0cc576088b46feb103d3e003f8b90800f3a4ff4efc8b46fceb26ff7616ff7614ff76128b46068946fe8d46fe50ff760eff760cff760aff76080ee832fe83c4105f5e1f8be55dcb",
+     "5589e583ec041e56571ec47e0c6b5e0608c57608668b0426663b01750f8a4404263a410475065a8b5606eb41c5760cc47e088b4e10e864ff1fff761666ff76128d46fe5066ff760c8b560639d177108956fe66ff76080ee856fe83c410eb20894efe520ee8d9fe83c40e8b56fec47e0c6bda0801dfc57608b90400f3a589d05f5e1fc9cb90909090"),
+)
 
-PATCH_NAMES = frozenset(f"idle_{at:x}" for at, _, _ in SL_STEPPER + SL_STANCE + WAKE_STEPPER + WAKE_STANCE)
+STEPPERS, STANCES, ORDERS = (SL_STEPPER, WAKE_STEPPER), (SL_STANCE, WAKE_STANCE), (SL_ORDER, WAKE_ORDER)
+PATCH_NAMES = frozenset(f"idle_{at:x}" for parts in (STEPPERS, STANCES, ORDERS) for at, _, _ in itertools.chain(*parts))
 
 
 def steps(script: bytes) -> List[bytes]:
@@ -398,7 +409,7 @@ def held(settings: dict) -> bool:
 def patches(wake: bool) -> tuple:
     from .gamepatch import Patch
     return tuple(Patch(f"idle_{at:x}", at, bytes.fromhex(old), bytes.fromhex(new))
-                 for at, old, new in (WAKE_STEPPER + WAKE_STANCE if wake else SL_STEPPER + SL_STANCE))
+                 for at, old, new in STEPPERS[wake] + STANCES[wake] + ORDERS[wake])
 
 
 def around(away: Loop, toward: Loop, side: Loop) -> Loops:
