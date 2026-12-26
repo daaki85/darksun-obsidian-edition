@@ -32,7 +32,7 @@ import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
 from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons, look,
-               itemtables, kalzith, messengers, midiout, ownsaves, scenepointer, sfxvolume, tome, worldgear)
+               itemtables, kalzith, messengers, midiout, ownfiles, ownsaves, scenepointer, sfxvolume, tome, worldgear)
 from .files import find_file, temporary_beside
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -505,6 +505,15 @@ def _keep_aside(strict: bool) -> Optional[dict]:
     ..., never one written over, #521). Looked at once more under the lock first: another Loader may have put it
     right meanwhile, and what it says then is the answer. If it can't be renamed, a STRICT read raises
     SettingsUnreadable, so the save after it can't put the change alone over the file the player may still mend by hand."""
+    def aside(bad):
+        if not look.is_link(SETTINGS):
+            return gff.put_new(SETTINGS, bad)
+        # (a link, to a file that a sync tool may be half way through: it stays, and what it leads to. A copy is kept,
+        # one of each)
+        data = ownfiles.read(SETTINGS)
+        if ownfiles.read(bad) != data:
+            gff.write_new(bad, data)
+
     with _settings_file_lock():
         bad, n = SETTINGS + ".bad", 1
         try:
@@ -514,7 +523,7 @@ def _keep_aside(strict: bool) -> Optional[dict]:
             settings = _parsed(text)
             while settings is None:
                 try:
-                    gff.put_new(SETTINGS, bad)
+                    aside(bad)
                     break
                 except FileExistsError:
                     n += 1
