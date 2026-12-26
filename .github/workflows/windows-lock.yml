@@ -22,7 +22,7 @@ jobs:
           cat > "$RUNNER_TEMP/one.sh" <<'EOF'
           out=$(python -m unittest discover -s tests -p "$1" 2>&1) || { echo "== FAILED $1"; echo "$out" | tail -40; touch "$RUNNER_TEMP/failed"; }
           EOF
-          grep -lE "launch\.(launch|hold_game|release_game|note_game)|folderlock|areatest|write_atomic|write_save|namedsaves|ownsaves|write_conf|pid_alive|viewer\." tests/test_*.py | xargs -n1 basename > "$RUNNER_TEMP/list"
+          grep -lE "launch\.(launch|hold_game|release_game|note_game)|folderlock|areatest|widen_files|write_atomic|write_save|namedsaves|ownsaves|write_conf|pid_alive|viewer\." tests/test_*.py | xargs -n1 basename > "$RUNNER_TEMP/list"
           wc -l < "$RUNNER_TEMP/list"
           xargs -P4 -n1 bash "$RUNNER_TEMP/one.sh" < "$RUNNER_TEMP/list"
           [ ! -e "$RUNNER_TEMP/failed" ]
