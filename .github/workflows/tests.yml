@@ -73,6 +73,30 @@ jobs:
           DSUN_REQUIRE_NASM: "1"
         run: python -m unittest discover -s tests
 
+  # The helpers' sources with the NASM that Dark Sun Recompiled's Linux download carries, Ubuntu 22.04's 2.15.05: its
+  # builds assemble them on the player's computer. 2.16's %strlen() in dsclog.asm stopped every build of Shattered Lands
+  # with the mod there, and nothing here saw it (darksun-recompiled issue 405, 2026-12-26). The same bytes are asked for.
+  older-nasm:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: obsidian-edition
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: NASM 2.15.05
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources   # (the image's own Microsoft source, which no job uses: its 403s stopped runs)
+          sudo apt-get update -q
+          sudo apt-get install -y -q nasm
+          nasm -v | grep -qw 2.15.05
+      - name: The DOS programs assemble to the same bytes
+        env:
+          DSUN_REQUIRE_NASM: "1"
+        run: python -m unittest tests.test_audit_builds
+
   # The same tests with both games' files, so the ones that read them run too (test_start_files,
   # the Ravager tests, test_icons and the rest: DEVELOPMENT.md's list). The games are not in this
   # repository: the job checks out the owner's private repository of GOG installers
