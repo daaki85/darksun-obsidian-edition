@@ -45,12 +45,10 @@ KEPT: Dict[str, Tuple[str, str]] = {
     "mind bar": ("", "75% resistance to spells on the mind"),
     "psionic mind bar": ("", "75% resistance to spells on the mind"),
 }
-# Unseen by the caster, a target saves better: in Shattered Lands from a spell at one target, in the sequel from one of
-# short range (ravlog.UNSEEN_RANGE). By whether the game is the sequel.
-UNSEEN = {False: "+4 when a foe who can't see you casts at you alone",
-          True: "+4 against close spells by foes who can't see you"}
-UNSEEN_UNDEAD = {False: "+4 when an undead foe who can't see you casts at you alone",
-                 True: "+4 against close spells by undead who can't see you"}
+# Unseen by the caster, a target saves better from a spell at one creature, from any distance, in both games (the sequel's
+# test is ravlog.UNSEEN_RANGE).
+UNSEEN = "+4 when a foe who can't see you casts at you alone"
+UNSEEN_UNDEAD = "+4 when an undead foe who can't see you casts at you alone"
 HIDES = {"invisibility": UNSEEN, "invisibility to undead": UNSEEN_UNDEAD, "invisible to undead": UNSEEN_UNDEAD}
 # The names the games cut short, whole; and a Roman number (game.title gives "Iii").
 WHOLE = {"prot'n from normal missiles": "Protection from Normal Missiles",
@@ -180,7 +178,7 @@ def rows(gd, rec: bytes, typ: bytes, name: str, blurb: str = "") -> List[Row]:
             if sequel and "against fire" in save:
                 save = RAV_FIRE
             elif spell.lower() in HIDES:
-                save = HIDES[spell.lower()][sequel]
+                save = HIDES[spell.lower()]
             if spell.lower() == "displacement" and slot == CLOAK:  # (the Cloak of Displacement: game.displaced)
                 every, does = game.DISPLACED_SAVE, "the first attack in a fight misses, then AC 2 better"
             elif spell.lower() == "free action" and slot == CLOAK:  # (the Cloak of Arachnida: game.arachnida)
