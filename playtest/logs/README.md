@@ -831,11 +831,17 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-draj-race-class.md) | Draj notices the leader's race and class: guards, gate, pens, lock and the talks; story text that ran into a person's line, mended |
 | [2026-12-26](2026-12-26-draj-talks-review.md) | Codex's seven issues on those talks (#1769 to #1775), each played after the fix |
 | [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
+| [2026-12-26](2026-12-26-stolen-silk.md) | Stolen silk in Draj, every ending: the night fight with three parties, flight and return, a win not counted because of acid, a defiler who only stabbed |
+| [2026-12-26](2026-12-26-hemp-fields.md) | The hemp fields outside Draj: the way in and back, by day and at night, and the side stories' people |
+| [2026-12-26](2026-12-26-draj-white-jaguar.md) | Ular Lael's hunt for the white jaguar outside Draj: every ending, and a fallen woman whose body stayed |
+| [2026-12-26](2026-12-26-chimali.md) | Chimali's side story in Draj, every ending: a test that played off the screen, a scroll that stayed in the pack, waiting in the field until dark |
+| [2026-12-26](2026-12-26-draj-three-stories.md) | Draj's three side stories in one build, on Recompiled: a beat of each with its sounds heard, their Journal entries, Citlali's knife |
+| [2026-12-26](2026-12-26-draj-stories-mended.md) | Draj's three side stories mended (issues 1779 to 1792): Citlali's 900 ceramic, the tunnel's award once, Ular's collar; Alagorn tells of their three items |
 | [2026-12-26](2026-12-26-f9-then-f1.md) | F9, then F1 in both games: the SAVE window on the page and row the player left, also with F1 pressed through the load |
 | [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
 | [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
-| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 | [2026-12-26](2026-12-26-leave-in-stride.md) | The game stood still at PLEASE WAIT as the party left an area with somebody in mid-stride: the cause, the mend |
+| [2026-12-26](2026-12-26-quick-saves-in-order.md) | Quick saves in both games: the order kept, a wrong clock, a slot that cannot be written, F2, F1 and loads right behind F5 |
 
 ## files/
 

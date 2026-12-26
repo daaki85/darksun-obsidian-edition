@@ -18,7 +18,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import areatest, folderlock, gff, launch, ownsaves  # noqa: E402
+from dsloader import areatest, folderlock, gff, launch, ownsaves, process  # noqa: E402
 
 POSIX = os.name != "nt"
 ROOT = POSIX and os.geteuid() == 0
@@ -43,6 +43,12 @@ if sys.argv[4] == "killed":
 print(launch.launch(sys.argv[3], "the other Loader")[0].pid, flush=True)
 sys.stdin.read()
 """
+
+
+def follow_in(folder, pid, what):
+    """folderlock.follow of the game PID, whose command line names FOLDER, as Dark Sun Recompiled's does."""
+    with mock.patch.object(process, "arguments", return_value=["dsun", "--game", str(folder)]):
+        return folderlock.follow(pid, what)
 
 
 def disk(good, short=0, code=errno.ENOSPC):
@@ -401,7 +407,7 @@ class AReadThatFails(Locks):
         """The first look at the file fails: the game is followed under its lock all the same."""
         self.a_game_left_running(self.game)
         with mock.patch.object(folderlock, "_read", lambda path: {}):
-            folderlock.follow(self.games[-1].pid, [str(self.game)], "the Loader's window")
+            follow_in(self.game, self.games[-1].pid, "the Loader's window")
         self.assertEqual(folderlock._HELD[str(self.lock)]["game"]["pid"], self.games[-1].pid)
 
 

@@ -1967,8 +1967,17 @@ unless a fight is on (the word at 377Eh:0019h, which the game's own menu tests: 
 DURING COMBAT") calls the routine the SAVE window's wrapper calls, the overlay entry 4242h:0089h
 (DSUN.EXE 6912Dh, `save(far file, far name)`), through its stub as `GIVE_XP` calls its overlay;
 then leaves 3 (saved), 4 (the routine returned 0) or 5 (a fight). The routine writes the SAVE
-chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing. The Loader
-gives up a request not taken within 6 seconds.
+chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing.
+
+**A request is for this moment and this game.** The helpers look only at `SAVE_REQ`, so the Loader sees to the rest (`QuickSave._ask`,
+`_in_the_way`): a request is written only with the map up, and watched for a tenth of a second, till the helper has it. If a window opens first (F9 and F1 pressed
+together), it is taken back. One that waits is taken back as soon as a window is up, a game is loading or the main loop has stood still for half a
+second, and after 6 seconds in any case: taken after F2 and a load, it would save the loaded game under the name of the one before. What is left is the instant
+between the Loader's look and the helper's, which only the helper could close.
+
+**"Quick save" is said of a save that is there.** `SAVE_REQ` is also a road's (travel.py) and the banner's, and the helper writes 3 over
+whatever is there once one of those is over. So the Loader asks for no save until they are answered (`QuickSave.run`, `_others_turn`; F5 pressed meanwhile is taken after them). After a
+3 it looks in the slot: another save than before, and a whole one (`_made`, a second at most). If not, the line is `Quick save: not made. Save again`. One that can't be read is said to be so, not saved.
 
 **A banner.** The helpers show words of the Loader's in the box of the game's own SAVING GAME and PLEASE WAIT (its overlay
 entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). `WAY_TEXT`, 32 bytes just before `SAVE_TEXT`, holds them: up to

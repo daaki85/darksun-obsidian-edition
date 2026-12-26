@@ -333,6 +333,8 @@ class Gear:
             if struct.unpack_from("<h", rec, 0)[0] <= 0 or rec[game.CREATURE_STATUS] in DEAD_STATUS:
                 continue
             itemgate.hold(gd)
+            if champion_of(gd.creature(index)) != obj:
+                continue  # (gone while the Loader waited)
             self.equip(gd, index, obj, new_spells, choose)
             self.done.add(key)
         return []

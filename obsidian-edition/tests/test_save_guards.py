@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from test_lock_promise import follow_in  # noqa: E402
 from dsloader import areatest, art, dosboxx, folderlock, gff, launch, namedsaves, ownsaves, ravager, search, wotrart  # noqa: E402
 from test_namedsaves import earlier, save  # noqa: E402
 
@@ -43,6 +44,15 @@ sys.stdin.read()
 def copies(named):
     """The slots' copies in the folder NAMED, without those in its EARLIER."""
     return sorted(set(os.listdir(named)) - {namedsaves.EARLIER})
+
+
+def waiting(folder):
+    """Whether a save in FOLDER counts as an area test's."""
+    try:
+        areatest.players(os.path.join(folder, "SAVE01.SAV"))
+        return False
+    except areatest.Waiting:
+        return True
 
 
 class Folders(unittest.TestCase):
@@ -562,7 +572,7 @@ class Recovery(Folders):
                 with self.assertRaisesRegex(ValueError, "in another copy of the mod"):
                     test.keep_saves(str(game))
                 self.assertIn(str(first), areatest.told_of_others([str(game)]))
-                self.assertTrue(areatest.waiting(str(game)))
+                self.assertTrue(waiting(game))
                 self.assertEqual((in_slots(), areatest.pending(), test.kept), (saves, False, False))
             (self.root / "away").rename(first.parent)
         self.assertEqual(areatest.KEPT, first)
@@ -765,7 +775,7 @@ class TwoLoaderFolders(Folders):
                 launch.launch(str(self.folder))
             self.assertIn(str(lock), str(caught.exception))
             with self.assertRaises(launch.GameBusy):
-                folderlock.follow(os.getpid(), [str(self.folder)], "the Loader's window")
+                follow_in(self.folder, os.getpid(), "the Loader's window")
         self.started.assert_not_called()
         proc.kill()
         proc.wait()
@@ -845,7 +855,7 @@ class TwoLoaderFolders(Folders):
         self.files.add("cloud_saves")
         proc, game, _ = self.other()
         self.close(proc)
-        folderlock.follow(game, [str(self.folder)], "the Loader's window")
+        follow_in(self.folder, game, "the Loader's window")
         copy = self.root / "copy.SAV"
         copy.write_bytes(save("Another"))
         namedsaves.restore(str(copy), str(self.folder), 1, 1, folder=str(self.root / "named"))
@@ -892,10 +902,10 @@ class TwoLoaderFolders(Folders):
         """Its lock names no game yet, or is read while it is being written."""
         self.holder(self.folder)
         with self.assertRaises(launch.GameBusy):
-            folderlock.follow(os.getpid(), [str(self.folder)], "the dicelog command")
+            follow_in(self.folder, os.getpid(), "the dicelog command")
         mine = self.game("the other game")
         folderlock.hold(str(mine), "the Loader's window")
-        folderlock.follow(os.getpid(), [str(self.folder), str(mine)], "the Loader's window")  # (this Loader's own game)
+        self.assertEqual(folderlock.follow(os.getpid(), "the Loader's window"), "")  # (this Loader's own game)
         folderlock.release()
         path = folderlock.path_for(str(self.folder))
         whole, looks = Path(path).read_text(), []
@@ -966,12 +976,11 @@ class TwoLoaderFolders(Folders):
 
     def test_following_a_game_another_folder_started(self):
         proc, game, _ = self.other()
-        dirs = (None, str(self.root / "elsewhere"), str(self.folder))
         with self.assertRaises(launch.GameBusy):
-            folderlock.follow(game, dirs, "the Loader's window")
-        folderlock.follow(os.getpid(), dirs, "the Loader's window")  # (another game: nothing to do with it)
+            follow_in(self.folder, game, "the Loader's window")
+        folderlock.follow(os.getpid(), "the Loader's window")  # (another game: nothing to do with it)
         self.close(proc)
-        folderlock.follow(game, dirs, "the Loader's window")  # (its Loader closed: this one takes over)
+        follow_in(self.folder, game, "the Loader's window")  # (its Loader closed: this one takes over)
         self.assertEqual(json.loads((self.folder / folderlock.NAME).read_text())["loader"]["pid"], os.getpid())
         launch.release_game()
         self.assertTrue((self.folder / folderlock.NAME).exists())  # (the game still runs)

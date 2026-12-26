@@ -70,7 +70,7 @@ def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True, sure: boo
     if look.is_folder(cloud):
         return cloud
     if look.is_link(cloud):
-        raise ownsaves.away(cloud)
+        raise look.away(cloud)
     return game_dir
 
 
@@ -111,10 +111,11 @@ def visible_save(game_dir: str, name: str, wotr: bool, overlay: bool = True, sur
 
 
 def _in_order(folders: Tuple[str, ...], name: str, sure: bool) -> Optional[str]:
-    """The first of FOLDERS' files NAME, or None."""
+    """The first of FOLDERS' files NAME, or None. One in a later folder than the first is none where the player deleted it
+    in the game (ownsaves.gone)."""
     for folder in folders:
         path = existing_slot(folder, name, sure)
-        if path:
+        if path and (folder == folders[0] or not ownsaves.gone(path, folders[0])):
             return path
     return None
 
@@ -180,7 +181,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
          failed: Optional[List[str]] = None) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match), and any other copy of that slot moved to EARLIER. A save
-    still being written waits for a later call (ownsaves.finished), an area test's are left out (areatest.waiting).
+    still being written waits for a later call (ownsaves.finished), an area test's are left out (areatest.players).
     The copies made; in FAILED, a line for each save that couldn't be copied. WOTR: Wake of the Ravager's."""
     from . import areatest  # (it needs the maps' modules, and theirs need this one)
     made: List[str] = []
@@ -191,7 +192,6 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
     except OSError as e:
         failed.append(str(e))
         return made
-    tested: Dict[str, bool] = {}
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
         for slot in range(1, SLOTS + 1):
             try:
@@ -199,12 +199,13 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
                 read = ownsaves.finished(path) if path else None
                 if path is None or read is None:
                     continue
-                where = os.path.dirname(path)
-                if where not in tested:
-                    tested[where] = areatest.waiting(where)
-                name = None if tested[where] else _copied(path, *read, folder, copies.get((page, slot), ()), (page, slot), wotr)
+                name = _copied(path, *read, folder, copies.get((page, slot), ()), (page, slot), wotr)
             except Changed:
                 continue  # (the next call looks at it all again)
+            except areatest.Waiting as e:
+                if (why := str(e)) and why not in failed:
+                    failed.append(why)
+                continue
             except OSError as e:
                 failed.append(f"{slot_file(page, slot)}: {e}")
                 continue
@@ -215,7 +216,8 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
 
 def _copied(path: str, data: bytes, stamp: int, folder: str, copies: Iterable[str], place: Tuple[int, int], wotr: bool) -> Optional[str]:
     """The save at PATH, DATA of the date STAMP, copied to FOLDER for its PLACE (its page and slot), with that place's
-    other COPIES moved to EARLIER. The copy's name, or None where there is one already."""
+    other COPIES moved to EARLIER. The copy's name, or None where there is one already. areatest.Waiting where the save is
+    an area test's."""
     others = [name for name in copies if look.itself(os.path.join(folder, name)) is not None]
     copy = next((name for name in others if ownsaves.copy_of(os.path.join(folder, name), data)), None)
     if copy is not None:
@@ -225,10 +227,13 @@ def _copied(path: str, data: bytes, stamp: int, folder: str, copies: Iterable[st
     name = save_name(data, wotr)
     if name is None:
         return None  # (being written, or not a save)
+    from . import areatest
+    areatest.players(path)
 
     def make_room():
         if not _same_bytes(path, data):
             raise Changed(f"{path} was saved again")
+        areatest.players(path)  # (again, last: a test may have begun, in another Loader, since these bytes were read)
         while others:
             _to_earlier(folder, others.pop())
     if copy is not None:
@@ -343,6 +348,18 @@ def is_wotr_save(path: str) -> bool:
         return False
 
 
+def _leads_somewhere(folder: str, filename: str) -> None:
+    """OSError where FOLDER's slot FILENAME, however it is spelt, is a link to a place that isn't there: the save would be
+    written in the empty folder its drive leaves, and be gone from sight once the drive is back."""
+    try:
+        names = [name for name in look.names(folder) or () if name.upper() == filename]
+    except PermissionError:
+        names = [filename]
+    for path in (os.path.join(folder, name) for name in names):
+        if look.is_link(path) and look.found(path) is None:
+            raise look.away(path)
+
+
 def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED, wotr: bool = False,
             overlay: bool = True) -> str:
     """A named copy (or any save file) put in the game's PAGE and SLOT, to be loaded from its list.
@@ -365,6 +382,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
     to = saves_dir(game_dir, wotr, overlay, sure=True)
     os.makedirs(to, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
     filename, what = slot_file(page, slot), "a Loader putting a save in a slot"
+    _leads_somewhere(to, filename)
     path = existing_slot(to, filename, sure=True) or os.path.join(to, filename)
     real = look.real(path)
 

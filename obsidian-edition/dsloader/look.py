@@ -44,6 +44,12 @@ def names(folder: str) -> Optional[List[str]]:
     return listed
 
 
+def links(folder: str) -> List[str]:
+    """The names in FOLDER that are links, by its listing alone: nothing asked of each file, for a look every two seconds."""
+    with os.scandir(folder) as there:
+        return [entry.name for entry in there if entry.is_symlink()]
+
+
 def is_link(path: str) -> bool:
     there = itself(path)
     return there is not None and stat.S_ISLNK(there.st_mode)
@@ -67,3 +73,9 @@ def real(path: str) -> str:
     if os.path.realpath(path) != where:
         raise OSError(errno.EIO, "where it leads can't be told", path)
     return where
+
+
+def away(link: str) -> OSError:
+    """The error for a LINK to a place that isn't there."""
+    return FileNotFoundError(errno.ENOENT, "it leads to a place that isn't there now, on a drive that is off perhaps. Bring "
+                             "it back and try again. If it is gone for good, delete the link", link)

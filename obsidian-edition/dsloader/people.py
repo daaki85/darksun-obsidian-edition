@@ -144,6 +144,11 @@ class People:
             moves = self.moves(gd, index)
             if moves:
                 itemgate.hold(gd)  # (before anything moves: the game busy with its lists, a later pass)
+                now = gd.creature(index)
+                if now[game.CREATURE_NAME:game.CREATURE_NAME + 16].split(b"\0", 1)[0] != name \
+                        or now[CREATURE_OBJECT:CREATURE_OBJECT + 2] != rec[CREATURE_OBJECT:CREATURE_OBJECT + 2]:
+                    continue  # (somebody else by now: seen to in the next pass)
+                moves = self.moves(gd, index)  # (worked out again: the game may have moved an item in the wait)
                 if not all([pickpocket.place(gd, index, item, slot) for item, slot in moves]):
                     tries = self.tries[key] = self.tries.get(key, 0) + 1
                     if tries < TRIES:  # (no list to be had, the game's things all in use: the rest

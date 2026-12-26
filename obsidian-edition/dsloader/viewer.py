@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -1070,7 +1070,7 @@ class Viewer:
         try:
             if game_dir is not None:
                 namedsaves.sync(game_dir, folder, wotr, launch.saves_overlay(), failed)
-            os.makedirs(folder, exist_ok=True)
+            gff.make_folder(folder)
         except OSError as err:
             self.status.set(f"Couldn't open the named saves: {err}")
             return
@@ -1942,6 +1942,8 @@ class Viewer:
         except Exception:
             pass
 
+    _unguarded = 0  # (the game that it was said of that no folder's lock guards its saves)
+
     def _dice_step(self) -> None:
         if not self.guest:
             return
@@ -1983,11 +1985,14 @@ class Viewer:
                 self.dice.set_rules(self._rules())
             try:  # (one Loader at a time follows the game: two would both make its changes)
                 launch.hold_game("the Loader's window")
-                folderlock.follow(self.guest.proc.pid, (launch.find_game_dir(), self._wotr_saves_dir()), "the Loader's window")
+                lost = folderlock.follow(self.guest.proc.pid, "the Loader's window")
             except launch.GameBusy as e:
                 self.dice_status.set(str(e))
                 self._release_game()
                 return
+            if lost and self._unguarded != self.guest.proc.pid:  # (once for each game: asked again until it attaches)
+                self._unguarded = self.guest.proc.pid
+                self._append_dice([lost])
             try:
                 self.dice_status.set(self.dice.attach())
             except DiceLogError as e:

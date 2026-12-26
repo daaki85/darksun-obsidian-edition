@@ -20,7 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from test_lock_promise import HERE, POSIX, ROOT, SLEEP, Locks, another_account, disk  # noqa: E402
+from test_lock_promise import HERE, POSIX, ROOT, SLEEP, Locks, another_account, disk, follow_in  # noqa: E402
 
 from dsloader import folderlock, gff, launch, look, ownsaves, process, ravager  # noqa: E402
 
@@ -306,7 +306,7 @@ class OneFailureIsNoAnswer(Attack):
         self.start()
         launch.release_game()
         for _ in range(2):
-            folderlock.follow(self.games[0].pid, [str(self.game)], "the Loader's window")
+            follow_in(self.game, self.games[0].pid, "the Loader's window")
             self.assertIn(str(self.lock), folderlock._HELD)
             folderlock.release()
         self.end_games()
@@ -684,13 +684,13 @@ class EachGuard(Attack):
     def test_following_its_own_game_after_its_lock_file_went(self):
         self.start()
         self.lock.unlink()
-        folderlock.follow(self.games[0].pid, [str(self.game)], "the Loader's window")
+        follow_in(self.game, self.games[0].pid, "the Loader's window")
         self.assertEqual(json.loads(self.lock.read_text())["game"]["pid"], self.games[0].pid)
 
     def test_following_a_game_of_nobodys(self):
         """The lock file there names no game: it isn't kept."""
         self.lock.touch()
-        folderlock.follow(os.getpid(), [str(self.game)], "the Loader's window")
+        folderlock.follow(os.getpid(), "the Loader's window")
         self.assertEqual(folderlock._HELD, {})
 
     def test_a_change_where_no_lock_can_be_had(self):
@@ -1270,7 +1270,7 @@ class TheFourthAttack(Attack):
 
     def test_the_held_locks_are_changed_by_one_at_a_time(self):
         for change, args in ((folderlock.hold, (str(self.game), "x")), (folderlock.ready, (str(self.game), False)), (folderlock.may_run, ()),
-                             (folderlock.not_run, ()), (folderlock.note, (1, "x")), (folderlock.keep, ()), (folderlock.follow, (1, (), "x")),
+                             (folderlock.not_run, ()), (folderlock.note, (1, "x")), (folderlock.keep, ()), (folderlock.follow, (1, "x")),
                              (folderlock.release, ()), (launch.hold_game, ("x",)), (launch.note_game, (1, "x")), (launch.release_game, ())):
             def run(change=change, args=args):
                 with contextlib.suppress(launch.LaunchError):
@@ -1426,7 +1426,7 @@ class TheFourthAttack(Attack):
         pid = self.games[0].pid
         launch.release_game()
         launch.hold_game("the Loader's window")
-        folderlock.follow(pid, (str(self.game), None), "the Loader's window")
+        follow_in(self.game, pid, "the Loader's window")
         (self.game / "SAVE02.SAV").symlink_to(other / "SAVE01.SAV")
         self.assertIsNone(launch.keep_locks())
         self.assertIn(str(pid), (other / folderlock.NAME).read_text())
@@ -1590,7 +1590,7 @@ class TheFifthAttack(Attack):
         self.assertEqual(process.parents(0), [])
         launch.release_game()
         launch.hold_game("the Loader's window")
-        folderlock.follow(emulator, (str(self.game), None), "the Loader's window")
+        folderlock.follow(emulator, "the Loader's window")  # (its command line says nothing: by its parent)
         self.assertEqual(folderlock.PLAYED, {str(self.game): [str(self.game)]})
         self.guarded()
 
@@ -1599,12 +1599,13 @@ class TheFifthAttack(Attack):
         launch.release_game()
         self.follower([str(self.game)], self.games[0].pid)
         with self.assertRaisesRegex(launch.GameBusy, "the other Loader"):
-            folderlock.follow(emulator, (str(self.game), None), "the Loader's window")
+            follow_in(self.game, emulator, "the Loader's window")
 
     def follower(self, folders, pid):
         """Another Loader that follows the game PID, for as long as this test runs."""
         code = ("import sys; sys.path.insert(0, sys.argv[1]); from dsloader import folderlock\n"
-                "folderlock.follow(int(sys.argv[2]), sys.argv[3:], 'the other Loader'); print(len(folderlock._HELD), flush=True); sys.stdin.read()")
+                "from dsloader import process\nprocess.arguments = lambda pid: ['dsun', *sys.argv[3:]]\n"
+                "folderlock.follow(int(sys.argv[2]), 'the other Loader'); print(len(folderlock._HELD), flush=True); sys.stdin.read()")
         proc = subprocess.Popen([sys.executable, "-c", code, HERE, str(pid), *folders], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.assertEqual(proc.stdout.readline().strip(), "1")
 
@@ -1630,14 +1631,14 @@ class TheFifthAttack(Attack):
                 if theirs:
                     other, pid = self.other(folder=second)
                     with self.assertRaisesRegex(launch.GameBusy, "already started or followed by the other Loader"):
-                        folderlock.follow(pid, (str(self.game), str(second)), "the dicelog command")
+                        follow_in(second, pid, "the dicelog command")
                     self.assertEqual(launch.keep_locks(), None)
                     os.kill(pid, 9)
                     other.communicate("")
                     continue
                 launch.release_game()
                 launch.hold_game("the Loader's window")
-                folderlock.follow(self.running_in(second), (str(self.game), str(second)), "the dicelog command")
+                follow_in(second, self.running_in(second), "the dicelog command")
                 self.assertEqual(list(folderlock._HELD), [str(second / folderlock.NAME)])
                 self.assertEqual(list(folderlock.PLAYED), [str(second)])
 
@@ -1810,7 +1811,7 @@ class TheFifthAttack(Attack):
                 if again == "a start":
                     self.start()
                 else:
-                    folderlock.follow(pid, (str(self.game),), "x")
+                    follow_in(self.game, pid, "x")
                 self.lock.write_bytes(b"notes")
                 self.assertIn("Another program wrote in", launch.keep_locks())
                 self.end_games()
@@ -1863,15 +1864,7 @@ class TheFifthAttack(Attack):
         folderlock.note(ended.pid, "x")
         ended.kill()
         ended.wait()
-        folderlock.follow(game.pid, (str(self.game),), "the Loader's window")
-        self.assertTrue(folderlock._have(str(self.lock)))
-
-    def test_words_that_cannot_be_read_at_first(self):
-        """The file is held then, and says it."""
-        emulator = self.script()
-        launch.release_game()
-        with mock.patch.object(folderlock, "_read", lambda path: {}):
-            folderlock.follow(emulator, (str(self.game),), "the Loader's window")
+        follow_in(self.game, game.pid, "the Loader's window")
         self.assertTrue(folderlock._have(str(self.lock)))
 
     def test_a_link_that_cannot_be_told_stops_a_start(self):
@@ -1883,6 +1876,388 @@ class TheFifthAttack(Attack):
                 self.assertFalse(folderlock._led_writable([str(self.game)], "x", seen=True))
 
 
+class JoiningAGame(Attack):
+    """Round seven of the review: a Loader that follows a game it didn't start."""
+
+    guarded = TheThirdAttack.guarded
+
+    def setUp(self):
+        super().setUp()
+        self.patch(launch, "KEEP_SECONDS", 0)
+
+    def in_mod(self, name="mod", loader=None):
+        """The mod folder NAME, as the one whose Loader this is from now on."""
+        mod = self.root / name
+        mod.mkdir(exist_ok=True)
+        self.mod = mod / "game.lock"
+        self.patch(launch, "GAME_LOCK", str(self.mod))
+        self.patch(launch, "HERE", str(mod))
+        return mod
+
+    def follow(self, pid=None):
+        launch.hold_game("the Loader's window")
+        return folderlock.follow(pid or self.games[0].pid, "the Loader's window")
+
+    def held(self):
+        return sorted(os.path.dirname(path) for path in folderlock._HELD)
+
+    def test_the_saves_lock_file_lost_while_no_loader_was_open(self):
+        """The mod folder's still names the game and its folder."""
+        old = json.dumps({"loader": None, "what": "x", "folder": "y", "game": {"pid": 1 << 30, "began": "1", "program": "x"}})
+        for lost in (None, b"", b"\0" * 4096, old.encode()):
+            with self.subTest(lost=lost):
+                self.start()
+                launch.release_game()
+                self.lock.unlink()
+                if lost is not None:
+                    self.lock.write_bytes(lost)
+                self.assertEqual(self.follow(), "")
+                self.guarded()
+                self.end_games()
+                launch.release_game()
+
+    def emulator(self, *said):
+        """Started by the Loader of mod folder "theirs" on self.game, with the command line SAID; that Loader still open or not."""
+        mine = self.mod
+        self.in_mod("theirs")
+        self.patch(launch, "_launch", lambda *a: (launch._run([*SLEEP, *said]), None))
+        game = self.start()
+        return game.pid, mine
+
+    def test_a_game_of_another_mod_folder_in_another_copy(self):
+        """Its command line names its configuration, or the folder it plays in."""
+        theirs = self.root / "theirs"
+        for said in (["-conf", "x.conf", "-conf", str(theirs / "dosbox_dicelog.conf"), "-noconsole"],
+                     ["-conf", str(theirs / "dosbox-x" / "obsidian.conf")], ["--game", str(self.game), "--cd", str(theirs / "dos")]):
+            with self.subTest(said=said):
+                pid, _ = self.emulator(*said)
+                self.in_mod("mine")
+                launch._HELD.clear()
+                words = self.lock.read_text()
+                folderlock.release()
+                self.lock.write_text(words.replace(f'"pid": {os.getpid()}', f'"pid": {os.getppid()}').replace(
+                    folderlock.began(os.getpid()), folderlock.began(os.getppid())))
+                self.no_locks()
+                with self.assertRaisesRegex(launch.GameBusy, f"process {os.getppid()}"):  # (its Loader is open: on a drive
+                    self.follow(pid)  # without locks, so that this process can stand for it)
+                self.assertEqual(self.held(), [])
+                launch.NO_LOCKS.clear()
+                self.lock.write_bytes(b"")
+                self.assertEqual(self.follow(pid), "")
+                self.assertEqual(self.held(), [str(self.game)])
+                self.assertEqual(launch.running_dir(False), str(self.game))  # (for the quick saves)
+                self.assertIsNone(launch.keep_locks())
+                self.end_games()
+                self.assertIsNone(launch.running_dir(False))
+                launch.release_game()
+                self.assertEqual(folderlock.joined(), ("", ""))
+                self.assertIsNone(folderlock._joined)
+
+    no_locks = TheThirdAttack.no_locks
+
+    def test_by_the_game_folder_alone(self):
+        """No lock file names the game any more, but Dark Sun Recompiled's command line names the folder."""
+        pid, _ = self.emulator("--game", str(self.game))
+        launch.release_game()
+        for path in (self.mod, self.lock):
+            path.unlink()
+        self.assertEqual(self.follow(pid), "")
+        self.assertEqual(self.held(), [str(self.game)])
+        game = json.loads(self.lock.read_text())["game"]
+        self.assertEqual(game, {"pid": pid, "began": folderlock.began(pid), "program": os.path.basename(sys.executable)})
+
+    def test_which_folder_and_program(self):
+        """folderlock.played_from: what the quick saves ask, by a lock or the command line, and never by a guess."""
+        pid, _ = self.emulator("-conf", str(self.root / "theirs" / "x.conf"))
+        name = os.path.basename(sys.executable)
+        self.assertEqual(folderlock.played_from(pid), (str(self.game), name))  # (its own game)
+        launch.release_game()
+        self.in_mod("mine")
+        self.assertEqual(folderlock.played_from(pid), (str(self.game), name))
+        theirs = self.root / "theirs" / "game.lock"
+        theirs.rename(self.root / "away")
+        self.assertIsNone(folderlock.played_from(pid))
+        self.assertEqual(self.held(), [])
+        with mock.patch.object(folderlock, "_playing", side_effect=launch.GameBusy("no")):
+            self.assertIsNone(folderlock.played_from(pid))
+            self.assertIsNone(launch.running_dir(False))
+        (self.root / "away").rename(theirs)
+        self.assertEqual(self.follow(pid), "")
+        theirs.unlink()
+        for path in (self.lock, self.root / "mine" / "game.lock"):
+            path.write_bytes(b"")
+        self.assertEqual((folderlock.played_from(pid), launch.running_dir(False)), ((str(self.game), name), str(self.game)))
+        self.assertIsNone(folderlock.played_from(os.getppid()))
+        self.assertIsNone(launch.running_dir(False, str(self.root / "none.lock")))  # (that mod folder's game was asked for)
+
+    def test_another_game_of_a_mod_folder(self):
+        """What its lock file says is of that game, not of the one that is followed, whose command line names its folder."""
+        other = self.folder("other")
+        self.start()
+        launch.release_game()
+        words = self.mod.read_bytes()
+        by_hand = subprocess.Popen([*SLEEP, "--game", str(other), "--cd", str(self.root / "theirs" / "dos")])
+        (self.root / "theirs").mkdir()
+        (self.root / "theirs" / "game.lock").write_bytes(words)
+        self.assertEqual(folderlock.played_from(by_hand.pid)[0], str(other))
+        by_hand = subprocess.Popen([*SLEEP, "-conf", str(self.root / "x.conf")])  # (a script that is no parent of it: one that asks
+        self.assertEqual(folderlock.played_from(by_hand.pid)[0], str(self.game))  # again and again whether it runs)
+        self.in_mod("elsewhere").joinpath("game.lock").write_bytes(words)
+        self.assertIsNone(folderlock.played_from(os.getppid()))
+        self.assertEqual(folderlock.played_from(subprocess.Popen([*SLEEP, "--game", str(self.game), "--cd", str(self.root / "dos")]).pid)[0],
+                         str(self.game))
+
+    def test_a_script_apart_from_its_emulator(self):
+        """Dark Sun Recompiled started by it: the lock files name the script, and so does the one that follows."""
+        pid = self.start().pid
+        launch.release_game()
+        emulator = subprocess.Popen([*SLEEP, "--game", str(self.game), "--cd", str(self.root / "dos")])
+        self.assertEqual(self.follow(emulator.pid), "")
+        self.assertEqual(json.loads(self.lock.read_text())["game"]["pid"], pid)
+
+    def test_an_older_loaders_lock_where_the_command_line_says_the_folder(self):
+        for whose in ("mine", "theirs"):
+            with self.subTest(whose):
+                pid, _ = self.emulator("--cd", str(self.root / "theirs" / "dos"), "--game", str(self.game))
+                launch.release_game()
+                if whose == "theirs":
+                    self.in_mod("mine")
+                theirs = self.root / "theirs" / "game.lock"
+                theirs.write_text(f"0 x\ngame {pid} {launch.lock_game(str(theirs))[1]}\nholder \n")
+                self.assertEqual(folderlock.played_from(pid)[0], str(self.game))
+                self.end_games()
+                self.lock.write_bytes(b"")
+
+    def test_the_other_mod_folders_lock_cannot_be_read_now(self):
+        """Or its Loader is just starting the game: asked again, and never "nothing says"."""
+        pid, _ = self.emulator("-conf", str(self.root / "theirs" / "dosbox_dicelog.conf"))
+        launch.release_game()
+        theirs = self.mod
+        self.in_mod("mine")
+        real = open
+
+        def failing(path, *args, **how):
+            if path == str(theirs):
+                raise OSError(errno.EIO, "no")
+            return real(path, *args, **how)
+        with mock.patch("builtins.open", failing), self.assertRaisesRegex(launch.GameBusy, "can't be read"):
+            self.follow(pid)
+        with mock.patch.object(look, "found", side_effect=OSError(errno.EIO, "no")), self.assertRaisesRegex(launch.GameBusy, "can't be read"):
+            self.follow(pid)
+        words = theirs.read_bytes()
+        theirs.write_bytes(launch.UNSURE + words[1:])
+        with self.assertRaisesRegex(launch.GameBusy, "unfinished"):
+            self.follow(pid)
+        self.assertIsNone(folderlock.played_from(pid))
+        self.assertEqual(self.held(), [])
+        theirs.write_bytes(words)
+        self.assertEqual(self.follow(pid), "")
+
+    @unittest.skipUnless(POSIX, "links")
+    def test_a_game_whose_slot_leads_into_this_loaders_own(self):
+        """Started by hand: refused, and this one's own game stays named."""
+        other = self.folder("other")
+        (other / "SAVE05.SAV").symlink_to(self.game / "SAVE01.SAV")
+        self.start()
+        words = self.lock.read_text()
+        by_hand = subprocess.Popen([*SLEEP, "--game", str(other)])
+        with self.assertRaisesRegex(launch.GameBusy, str(self.games[0].pid)):
+            folderlock.follow(by_hand.pid, "the Loader's window")
+        self.assertEqual((self.lock.read_text(), self.held()), (words, [str(self.game)]))
+
+    def test_a_relative_name_on_the_command_line(self):
+        """Relative to that process, not to this one."""
+        pid, _ = self.emulator("-conf", os.path.join("theirs", "x.conf"))
+        launch.release_game()
+        self.in_mod("mine")
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(str(self.root))
+        self.assertIsNone(folderlock.played_from(pid))
+
+    def test_the_followed_games_own_emulator(self):
+        """Where its saves are goes by the emulator that runs, not by the next start's choice or the script that ran it."""
+        self.start()
+        launch.release_game()
+        for emulator, overlay in (("dosbox-x", True), ("dsun", False)):
+            with mock.patch.object(process, "arguments", return_value=[f"/opt/{emulator}", "-x"]), \
+                    mock.patch.object(launch, "overlay_mounted", return_value=not overlay):
+                self.assertEqual(self.follow(), "")
+                self.assertEqual(launch.saves_overlay({}), overlay)
+                launch.release_game()
+
+    def test_an_ended_game_collected_meanwhile(self):
+        """Gone between the two questions of process_running: ended, not running."""
+        with mock.patch.object(os, "kill", side_effect=[None, ProcessLookupError()]), mock.patch.object(process, "proc_state", return_value=None), \
+                mock.patch.object(sys, "platform", "linux"):
+            self.assertFalse(process.process_running(1234))
+        with mock.patch.object(os, "kill"), mock.patch.object(process, "proc_state", return_value=None), mock.patch.object(sys, "platform", "darwin"):
+            self.assertTrue(process.process_running(1234))
+
+    def test_nothing_says_where_it_plays(self):
+        """Told, and followed all the same: by the window once."""
+        self.start()
+        launch.release_game()
+        for path in (self.mod, self.lock):
+            path.unlink()
+        self.assertEqual(self.follow(), launch.unguarded_line())
+        self.assertEqual(self.held(), [])
+        self.assertEqual(launch.running_dir(False), None)
+
+    def test_an_older_loaders_lock_without_the_folder(self):
+        self.start()
+        launch.release_game()
+        pid = self.games[0].pid
+        self.mod.write_text(f"0 x\ngame {pid} {launch.lock_game(str(self.mod))[1]}\nholder \n")
+        self.lock.unlink()
+        self.assertEqual(launch.game_there(str(self.mod))[1], "")
+        self.assertEqual(launch.game_there(str(self.mod))[0]["began"], folderlock.began(pid))
+        self.assertEqual(self.follow(), launch.unguarded_line())
+
+    @unittest.skipUnless(POSIX, "links")
+    def test_its_own_cloud_saves_off_for_a_while(self):
+        """The game's own folder is locked, and the other as soon as it is back."""
+        cloud = self.root / "cloud"
+        cloud.mkdir()
+        (self.game / "cloud_saves").symlink_to(cloud)
+        self.start()
+        launch.release_game()
+        cloud.rename(self.root / "off")
+        self.assertEqual(self.follow(), "")
+        self.assertEqual(self.held(), [str(self.game)])
+        self.assertIsNone(launch.keep_locks())
+        (self.root / "off").rename(cloud)
+        (cloud / folderlock.NAME).unlink()
+        self.assertIsNone(launch.keep_locks())
+        self.assertIn(str(self.games[0].pid), (cloud / folderlock.NAME).read_text())
+
+    @unittest.skipUnless(POSIX, "links")
+    def test_one_of_its_folders_is_anothers(self):
+        """Refused, and nothing is held that wasn't."""
+        linked = self.folder("linked")
+        self.start()
+        launch.release_game()
+        self.other(folder=linked)
+        (self.game / "SAVE02.SAV").symlink_to(linked / "SAVE01.SAV")
+        words = self.lock.read_text()
+        with self.assertRaisesRegex(launch.GameBusy, re.escape(str(linked))):
+            self.follow()
+        self.assertEqual(self.held(), [])
+        self.assertEqual(json.loads(self.lock.read_text())["game"], json.loads(words)["game"])
+
+    @unittest.skipUnless(POSIX, "links")
+    def test_a_folder_that_no_lock_can_be_had_in(self):
+        """Told; and one that isn't there now is taken once it is."""
+        linked = self.folder("linked")
+        self.start()
+        launch.release_game()
+        (self.game / "SAVE02.SAV").symlink_to(linked / "SAVE01.SAV")
+        with mock.patch.object(folderlock, "_get", lambda path, *a, real=folderlock._get: real(path, *a) if str(linked) not in path else None):
+            self.assertEqual(self.follow(), launch.lost_line(str(linked / folderlock.NAME)))
+            launch.release_game()
+            with mock.patch.object(folderlock, "_led_writable", return_value=False):  # (nor can the game write there)
+                self.assertEqual(self.follow(), "")
+        self.assertIsNone(launch.keep_locks())
+        self.assertEqual(self.held(), sorted([str(self.game), str(linked)]))
+
+    def test_no_folder_of_the_game_there_now(self):
+        """Its drive is off: its lock is taken when it is back."""
+        self.start()
+        launch.release_game()
+        away = self.root / "away"
+        self.game.rename(away)
+        self.assertEqual(self.follow(), launch.lost_line(str(self.lock)))
+        self.assertEqual(self.held(), [])
+        away.rename(self.game)
+        self.assertIsNone(launch.keep_locks())
+        self.assertEqual(json.loads(self.lock.read_text())["what"], "the Loader's window")
+        self.guarded()
+
+    def test_an_ended_game_in_the_same_folder(self):
+        """This Loader's lock on it goes over to the one that runs there now."""
+        launch.hold_game("the Loader's window")
+        folderlock.hold(str(self.game), "the Loader's window")
+        ended, runs = subprocess.Popen(SLEEP), subprocess.Popen([*SLEEP, "--game", str(self.game)])
+        folderlock.note(ended.pid, "x")
+        ended.kill()
+        ended.wait()
+        self.assertEqual(self.follow(pid=runs.pid), "")
+        self.assertEqual(json.loads(self.lock.read_text())["game"]["pid"], runs.pid)
+
+    def test_the_command_line_of_a_process(self):
+        said = ["-conf", str(self.root / "K\u00e4se \u0418" / "a b.conf"), "--x", 'a "quoted" one\\']
+        proc = subprocess.Popen([*SLEEP, *said])
+        self.assertEqual(process.arguments(proc.pid)[-4:], said)
+        for why in (OSError(errno.EIO, "no"), process.ProcessError("no"), ValueError("no")):
+            with mock.patch.object(process, "_arguments", side_effect=why):
+                self.assertEqual(process.arguments(proc.pid), [])
+        self.assertEqual(process.arguments(1 << 30), [])
+        with mock.patch.object(process, "_arguments", side_effect=[[], ["x"]]):
+            self.assertEqual(process.arguments(proc.pid), ["x"])
+        if POSIX:
+            line = b"/opt/DOSBox X/dosbox -conf /a b/one.conf -conf /c-d/two.conf -noconsole\n"
+            with mock.patch.object(sys, "platform", "darwin"), mock.patch.object(subprocess, "run", return_value=mock.Mock(stdout=line)):
+                self.assertEqual(process.arguments(7), ["/opt/DOSBox X/dosbox", "/a b/one.conf", "/c-d/two.conf", ""])
+
+    def test_a_lock_that_could_not_be_emptied(self):
+        """The game has ended and the window is open: no other mod folder's Loader is kept out by words that name it."""
+        for end in ("ended", "never ran"):
+            with self.subTest(end):
+                if end == "ended":
+                    self.start()
+                    self.end_games()
+                else:
+                    launch.hold_game("the Loader's window")
+                    folderlock.hold(str(self.game), "the Loader's window")
+                with mock.patch.object(os, "ftruncate", side_effect=OSError(errno.EIO, "no")):
+                    launch.release_game()
+                for path in (self.lock, self.mod):
+                    self.assertEqual(path.read_bytes().strip(), b"")
+                proc, pid = self.other(mod=self.mod)
+                os.kill(pid, 9)
+                proc.communicate("")
+
+    def test_a_look_asks_nothing_of_each_save(self):
+        """Every two seconds, by the window itself: on a slow drive 80 saves were 80 waits."""
+        for n in range(80):
+            (self.game / f"SAVB{n:02d}.SAV").write_bytes(b"GFFI")
+        self.start()
+        with mock.patch.object(os, "stat", side_effect=os.stat) as stat, mock.patch.object(os, "lstat", side_effect=os.lstat) as lstat:
+            self.assertIsNone(launch.keep_locks())
+        self.assertLess(stat.call_count + lstat.call_count, 60)
+
+    def test_dicelog_says_what_is_not_guarded(self):
+        from dsloader import __main__ as commands, ravlog
+        self.start()
+        launch.release_game()
+        out = io.StringIO()
+        with mock.patch.object(commands, "connect", return_value=mock.Mock(**{"proc.pid": self.games[0].pid})), \
+                mock.patch.object(folderlock, "follow", return_value="not guarded"), \
+                mock.patch.object(ravlog, "make", side_effect=KeyboardInterrupt), \
+                contextlib.redirect_stdout(out), self.assertRaises(KeyboardInterrupt):
+            commands._follow_once(types.SimpleNamespace(raw=False))
+        self.assertEqual(out.getvalue(), "not guarded\n")
+
+    @unittest.skipUnless(LINUX, "a desktop's own box")
+    def test_a_box_without_tkinter(self):
+        from dsloader import __main__ as commands
+        (self.root / "tkinter.py").write_text("raise ImportError('none')")
+        for name, ends in (("zenity", 1), ("kdialog", 0), ("xmessage", 0)):
+            (self.root / name).write_text(f'#!/bin/sh\necho {name} "$@" >> {self.root}/said\nexit {ends}\n')
+            (self.root / name).chmod(0o755)
+        subprocess.run([sys.executable, "-c", commands.BOX, "a title", "lost it"], check=True,
+                       env={**os.environ, "PYTHONPATH": str(self.root), "PATH": f"{self.root}:/usr/bin:/bin"})
+        self.assertEqual((self.root / "said").read_text().splitlines(),
+                         ["zenity --warning --no-markup --title a title --text lost it", "kdialog --title a title --sorry lost it"])
+
+    def test_a_box_and_the_output(self):
+        from dsloader import __main__ as commands
+        self.patch(commands, "BOXES", {})
+        out = io.StringIO()
+        with mock.patch.object(subprocess, "Popen"), contextlib.redirect_stdout(out):
+            commands._box("title", "lost")
+        self.assertEqual(out.getvalue(), "lost\n")
+
+
 class Looks(unittest.TestCase):
     """look.py: "not there" is said by the system, twice; anything else is an OSError."""
 
@@ -1890,6 +2265,7 @@ class Looks(unittest.TestCase):
         """os.path's questions and glob say "no" to any error: the locks ask look.py alone."""
         for module in (folderlock, look):
             tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
+            tree.body = [part for part in tree.body if getattr(part, "name", "") != "links"]  # (a listing's own words)
             used = {n.attr if isinstance(n, ast.Attribute) else n.id for n in ast.walk(tree) if isinstance(n, (ast.Attribute, ast.Name))}
             self.assertFalse(used & {"exists", "lexists", "isfile", "isdir", "islink", "glob", "is_file", "is_dir", "is_symlink"})
 
