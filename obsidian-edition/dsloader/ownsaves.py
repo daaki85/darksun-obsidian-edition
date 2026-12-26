@@ -10,6 +10,7 @@ of the Ravager's character sheets bigger (ravager.widen_files), the unmodded gam
 """
 
 import contextlib
+import hashlib
 import json
 import os
 import re
@@ -24,6 +25,7 @@ from .files import find_file
 
 SAVES_ENV = "DS_LOADER_SAVES"
 CLOUD_NOTE = "cloud-saves.json"  # (beside the saves: what bring_cloud copied there)
+COPIED_NOTE = "copied-saves.json"  # (beside the saves: which file each was copied from, and its bytes: _copied_again)
 CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
 SAVE_NAME = re.compile(r"SAVE\d\d\.SAV")  # (the unmodded game's ten)
 NAMES = ("shatteredlands-obsidian", "wakeofravager-obsidian")
@@ -36,6 +38,11 @@ NOT_BROUGHT: Dict[Tuple[str, str], List[str]] = {}  # {what to say of them, befo
 CHANGING = "Another program was changing these saves, so they aren't in the game's list yet", "The next start tries again."
 OLDER = ("There were two different saves for each of these slots. The newer ones are in the game's list, and these older ones "
          "were left out", "To play one, use Put a save in a slot on the Loader's Options tab.")
+STILL = ("Another program is changing these saves. The game's list has them as they were at an earlier start", "The next start tries again.")
+AGAIN = ("These saves have changed in the game's folder since they were copied, so they were copied again",
+         "The older copies are beside them, with .BAK added to their names.")
+BOTH = ("These saves have changed in the game's folder since they were copied, and so have the copies in the game's list. "
+        "Those stay in the list, and these were left out", OLDER[1])
 BROUGHT: List[str] = []  # the names of the saves that the last bring copied from the game's folder
 CUT_OFF = ("These saves were cut off as they were written, so they aren't in the game's list",
            "Save them again in the game that made them, or delete them.")
@@ -193,15 +200,16 @@ def _the_players(paths: Iterable[str]) -> List[str]:
     return out
 
 
-def _bring(path: str, to: str, data: bytes, when: int, there: Optional[str]) -> bool:
-    """DATA, the save at PATH, written as the save TO, or in place of THERE, a file left empty, unless there is one by now
-    (a game was started meanwhile), however it is spelt: then that one stays."""
+def _bring(path: str, to: str, data: bytes, when: int, there: Optional[str], was: bytes = b"") -> bool:
+    """DATA, the save at PATH, written as the save TO, or in place of THERE, a file left empty (or WAS, a copy to be made
+    again), unless there is another by now (a game was started meanwhile), however it is spelt: then that one stays."""
     from .gff import Changed, write_save
 
     def still():
-        if there and not _left_empty(there):
+        if there and not was and not _left_empty(there):
             raise Changed(f"{there} is being changed by another program")
-        if not _the_players([path]):  # (a test began since)
+        players = [path, there] if there and was else [path]
+        if len(_the_players(players)) < len(players):  # (a test began since)
             raise Changed(path)
         if read(path) != data:  # (or began and ended: a save of it may be what was read)
             _left_out(CHANGING, path)
@@ -210,9 +218,10 @@ def _bring(path: str, to: str, data: bytes, when: int, there: Optional[str]) -> 
         _left_out(CUT_OFF, path)
         return False
     try:
-        write_save(there or to, data, b"" if there else None, still, when)
+        write_save(there or to, data, was if there else None, still, when)
     except (Changed, FileExistsError):
         return False
+    _note_copied(os.path.dirname(to), os.path.basename(to).upper(), path, data)
     return True
 
 
@@ -296,9 +305,10 @@ def bring(game_dir: str) -> str:
     # (both games name their saves and rosters alike)
     paths = [path for path in ravager.sheet_files(game_dir) if not gone(path, own)]
     cloud = None if ravager.is_wotr_dir(game_dir, True) else find_file(game_dir, CLOUD_SAVES, sure=True)
+    _copied_again(own, game_dir, cloud)
     note = {}
     if cloud is not None and look.is_folder(cloud):
-        note = _cloud_note(own)
+        note = _read_note(own, CLOUD_NOTE)
         paths += _uncopied(cloud, note)
     found, lacking = _to_bring(paths, own)
     slots: Dict[str, List[str]] = {}
@@ -323,15 +333,84 @@ def bring(game_dir: str) -> str:
     return own
 
 
-def _cloud_note(saves: str) -> Dict[str, List[int]]:
-    """{save's name: [size, time] of the cloud_saves file it was copied from}. Not there or damaged: none, so
-    the saves are copied as they were the first time."""
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _note_copied(saves: str, name: str, path: str, data: bytes) -> None:
+    """The save NAME in SAVES noted as a copy of the file PATH, which was DATA."""
+    note = _copies(saves)
+    note[name] = [os.path.join(look.real(os.path.dirname(path)), os.path.basename(path)), _sha(data), _sha(data)]
+    _write_note(saves, COPIED_NOTE, note)
+
+
+def rewritten(path: str, before: bytes, after: bytes) -> None:
+    """Before the Loader itself writes the save or roster PATH as AFTER where it was BEFORE (wider sheets, a roster's
+    volume): still the copy that it was, if it was one."""
+    saves, name = os.path.dirname(path), os.path.basename(path).upper()
+    note = _copies(saves)
+    if _sha(before) in note.get(name, ())[2:]:
+        note[name].append(_sha(after))
+        _write_note(saves, COPIED_NOTE, note)
+
+
+def _copied_again(saves: str, *places: Optional[str]) -> None:
+    """The saves in SAVES copied from one of the folders PLACES at an earlier start, copied again where that file is another
+    by now: it may have been caught half written, for a program that syncs can stop longer than any wait in the middle of
+    one (#1814). Only a copy that is still byte for byte what the Loader wrote, and it is kept beside the new one. Where
+    the player has saved over it, that stays, and the player is told once of the other."""
+    from . import quicksave, ravtransfer
+    changed: Dict[str, Tuple[str, str, List[str]]] = {}
     try:
-        with open(os.path.join(saves, CLOUD_NOTE), encoding="utf-8") as f:
+        copies = _copies(saves)
+    except OSError:
+        return  # (which of them the player saved over can't be told: a later start's)
+    there = {look.real(place) for place in places if place and look.is_folder(place)}
+    for name, (path, was, *ours) in copies.items():
+        mine = find_file(saves, name, sure=True) if os.path.dirname(path) in there else None
+        try:
+            if mine and look.found(path) and _sha(read(path)) != was:
+                changed[path] = name, mine, ours
+        except OSError:
+            continue  # (what can't be read now is a later start's)
+    wanted = _the_players(changed)
+    found = settled(wanted)
+    for path in wanted:
+        name, mine, ours = changed[path]
+        old, (data, when) = read(mine), found.get(path, (b"", 0))
+        if not _whole(data):
+            if _sha(old) in ours:
+                _left_out(STILL, path)
+        elif _sha(old) in ours:
+            ravtransfer.kept_backup(mine, old)
+            quicksave.rewritten(saves, name, old, data)
+            if _bring(path, mine, data, when, mine, old):
+                _left_out(AGAIN, mine)
+                BROUGHT.append(name)
+                if os.path.basename(os.path.dirname(path)).lower() == CLOUD_SAVES:
+                    _note_cloud(saves, _read_note(saves, CLOUD_NOTE), name, (data, when))
+        else:
+            if name != CHARACTERS and old != data:  # (a roster changes with every game)
+                _left_out(BOTH, path)
+            _write_note(saves, COPIED_NOTE, {other: copy for other, copy in _copies(saves).items() if other != name})
+
+
+def _read_note(saves: str, file: str) -> Dict[str, list]:
+    """What FILE beside SAVES says of each save, by its name. Not there or damaged: nothing, so with CLOUD_NOTE the saves
+    are copied as they were the first time ([size, time] of the cloud_saves file each was copied from)."""
+    try:
+        with open(os.path.join(saves, file), encoding="utf-8") as f:
             note = json.load(f)
     except (FileNotFoundError, ValueError):
         return {}
     return note if isinstance(note, dict) else {}
+
+
+def _copies(saves: str) -> Dict[str, List[str]]:
+    """COPIED_NOTE beside SAVES: {save's name: [the file it was copied from, that one's SHA-256, its own, and its own after
+    each change of the Loader's]}."""
+    return {name: copy for name, copy in _read_note(saves, COPIED_NOTE).items()
+            if isinstance(copy, list) and len(copy) > 2 and all(isinstance(word, str) for word in copy)}
 
 
 def _uncopied(cloud: str, note: Dict[str, List[int]]) -> List[str]:
@@ -342,10 +421,14 @@ def _uncopied(cloud: str, note: Dict[str, List[int]]) -> List[str]:
 
 
 def _note_cloud(saves: str, note: Dict[str, List[int]], name: str, copied: Tuple[bytes, int]) -> None:
-    from .gff import write_atomic
     data, when = copied
     note[name] = [len(data), when // 10 ** 9]  # (of what was copied: GOG's game may have saved since)
-    write_atomic(os.path.join(saves, CLOUD_NOTE), json.dumps(note).encode())  # (after the save, never before it)
+    _write_note(saves, CLOUD_NOTE, note)  # (after the save, never before it)
+
+
+def _write_note(saves: str, file: str, note: Dict[str, list]) -> None:
+    from .gff import write_atomic
+    write_atomic(os.path.join(saves, file), json.dumps(note).encode())
 
 
 def bring_cloud(game_dir: str, saves: str) -> List[str]:
@@ -360,8 +443,9 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
     copied: List[str] = []
     if cloud is None or not look.is_folder(cloud):
         return copied
+    _copied_again(saves, cloud)
     try:
-        note = _cloud_note(saves)
+        note = _read_note(saves, CLOUD_NOTE)
     except OSError:
         return copied  # (which ones the player took out can't be told: a later start's)
     # (one of the game folder's own that bring couldn't take yet comes before GOG's)
