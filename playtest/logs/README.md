@@ -811,6 +811,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-ravager-shots-and-slips.md) | Wake of the Ravager: arrows drawn across their path, a new druid and preserver, SPLIT and buying with a full pack |
 | [2026-12-25](2026-12-25-fast-talk.md) | A caught thief talks the way out of the fight, both games; the Trustee talked round in his own talk |
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
+| [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
 
 ## files/
 
