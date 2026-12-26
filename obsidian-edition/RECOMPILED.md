@@ -93,7 +93,7 @@ parchment each item's full name (where the game cuts it short), a weapon's kind,
 trait does, and a short word on armour and other things.
 
 **With a game controller.** From 0.3.0 both games can be played with one, with the mod or without: [what each button
-does](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#with-a-controller). In DOSBox they need
+does](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller). In DOSBox they need
 the mouse and keyboard.
 
 **Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when

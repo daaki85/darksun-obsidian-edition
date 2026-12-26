@@ -738,23 +738,24 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ## Items against acid
 
-What each item's chance is against the Rampager's acid and the Babau's
-corroding touch, in the game and with
+What each item's chance is, in the game and with
 [Items saving against acid as in AD&D](PLAYER-GUIDE.md#acid)
-(the easier of the game's number and AD&D's by material). Only what is worn on
+(the easier of the game's number and AD&D's by material). Only armour worn on
 the arms, legs or chest can be lost, and the melee weapon held (the first in
 the character's list of held items with a melee reach: bows, slings and
 chatkchas never): helms, shields, cloaks, boots, belts, rings and amulets never
-are. The game checks on every such hit, whether or not the target's save
-against the attack succeeds, and at most one piece of armour is lost to a hit:
-the first that fails, in the character's list. With [the manual's
-monsters](MAGIC.md#the-monsters-as-the-manual-describes-them) the
-Babau has its deadly poison instead of the corroding touch. A worn piece with
-no magical power is lost at once in the game (0%); one with a power never is
-(100%).
+are.
 
-*In Wake of the Ravager* the rule is the same (always on there too): an item of the sequel saves as the
-item of the same material and plus in these tables.
+- **In Shattered Lands** the danger is the Rampager's acid, to armour alone. The game checks on
+  every such hit, whether or not the target's save against the attack succeeds. The Babau's corroding
+  touch, which took weapons too, is [a deadly poison with the
+  mod](MAGIC.md#the-monsters-as-the-manual-describes-them).
+- **In Wake of the Ravager** it is the spell Crystal Brittle: the weapon first, then armour if the
+  weapon came through. An item of the sequel saves as the item of the same material and plus in these
+  tables.
+
+At most one piece of armour is lost to a hit: the first that fails, in the character's list. A worn
+piece with no magical power is lost at once in the game (0%); one with a power never is (100%).
 
 ### Chest
 
@@ -796,7 +797,7 @@ Each piece on its own, as the chest.
 ### Weapons held
 
 The first melee weapon held, by material, the game's and the
-mod's. A weapon's spell (Dark Flame's Burning Hands) is a magical power. Only a
+mod's. With the mod only the sequel's Crystal Brittle puts one at risk. A weapon's spell (Dark Flame's Burning Hands) is a magical power. Only a
 melee weapon is ever taken: chatkchas (the Chatkcha +1, ***Skycutter***),
 slings and bows never are:
 

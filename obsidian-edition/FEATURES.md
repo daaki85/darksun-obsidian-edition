@@ -361,8 +361,8 @@ the helms in [Items](ITEMS.md#head). How it works: [DEVELOPMENT-RULES.md](https:
 
 #### Items saving against acid
 
-Acid that would destroy armour or a weapon outright in the game gives each item a saving throw by its
-material, less its plus, or the game's number where that's easier.
+In the game acid destroys most armour outright. Now each item gets a saving throw by its material, less
+its plus, or the game's number where that's easier. In Wake of the Ravager this covers Crystal Brittle.
 
 **Always on** (no switch). Rules: [acid](PLAYER-GUIDE.md#acid); every item's chance, [items against
 acid](ITEMS.md#items-against-acid). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#items-saving-against-acid). **Both games.**

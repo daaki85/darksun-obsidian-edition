@@ -922,12 +922,14 @@ either. These are rare finds.
 
 ### Acid
 
-Some monsters' acid or corroding touch (the Rampager's acid, the Babau's touch) can destroy worn
-armour or a held weapon. Each item gets AD&D's saving throw against acid by its material: wood 8,
-bone 11, stone and obsidian 5, metal 13, leather 10, cloth 12, less its plus and 1 more for a magical
-power; any item uses the game's own number where that's easier, so no item is worse off (leather
-armour goes from 0% to 55%). At most one piece of armour is lost to a hit. The dice log shows every
-check. *Without the mod:* an item without a magical power is destroyed outright, plus or no plus.
+In Shattered Lands the Rampager's acid can destroy a piece of worn armour. In Wake of the Ravager the
+spell Crystal Brittle can destroy the weapon in hand, or else a piece of armour. Each item gets AD&D's
+saving throw against acid by its material: wood 8, bone 11, stone and obsidian 5, metal 13, leather 10,
+cloth 12, less its plus and 1 more for a magical power; any item uses the game's own number where that's
+easier, so no item is worse off (leather armour goes from 0% to 55%). At most one piece of armour is lost
+to a hit. The dice log shows every check. *Without the mod:* armour without a magical power is destroyed
+outright, plus or no plus, and the Babau's touch can destroy armour and weapons too (with the mod it
+[poisons instead](MAGIC.md#the-monsters-as-the-manual-describes-them)).
 
 ### New items
 
