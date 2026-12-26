@@ -2775,7 +2775,7 @@
     [null,[1295,842,0,8,-10184]], [null,[818,858,0,8,-10184]], [null,[1245,861,0,8,-10182]],
     [null,[959,1248,0,8,-10196]], [null,[1151,1248,0,8,-10196]], [null,[1503,1248,0,8,-10196]],
     [null,[959,1318,0,8,-10196]], [null,[1151,1318,0,8,-10196]], [null,[1503,1318,0,8,-10196]],
-    [null,[923,1517,0,8,-10182]]
+    [null,[923,1517,0,8,-10182]], [null,[1840,1024,0,14,{"art":"grey-isles/jaguar","base":166}]]
   ],
   "recast": {
     "28": {
@@ -3552,9 +3552,9 @@
               "if": {"member": "Ranger"},
               "actions": [
                 {
-                  "message": "The jaguar looks at you for a long time. Then it turns, and walks back into the dark."
+                  "message": "The jaguars look at you for a long time. Then they turn, and walk back into the dark."
                 },
-                {"leave": true}
+                {"leave": "Jaguar"}
               ],
               "else": [
                 {
@@ -3562,13 +3562,13 @@
                     "if": {"member": "Druid"},
                     "actions": [
                       {
-                        "message": "The jaguar looks at you for a long time. Then it turns, and walks back into the dark."
+                        "message": "The jaguars look at you for a long time. Then they turn, and walk back into the dark."
                       },
-                      {"leave": true}
+                      {"leave": "Jaguar"}
                     ],
                     "else": [
-                      {"message": "A jaguar comes out of the dark, its belly flat to the floor!"},
-                      {"fight": "self"}
+                      {"message": "Two jaguars come out of the dark, their bellies flat to the floor!"},
+                      {"fight": "Jaguar"}
                     ]
                   }
                 }
@@ -5885,7 +5885,13 @@
     {"at": [1732, 1021, 9561], "loot": [1388]},
     {"at": [122, 1219, 9561], "loot": [1190]},
     {"at": [1904, 1481, 2029], "loot": [1185, 1384]},
-    {"at": [1971, 1426, 9552], "loot": [1070]}
+    {"at": [1971, 1426, 9552], "loot": [1070]},
+    {
+      "at": [1840, 1024, {"art": "grey-isles/jaguar", "base": 166}],
+      "mood": "peaceful",
+      "group": "Jaguar",
+      "gear": {}
+    }
   ],
   "speakers": {"tectuktitlay": "Tectuktitlay"},
   "shadows": {

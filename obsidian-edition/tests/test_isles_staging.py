@@ -272,6 +272,25 @@ class Staging(unittest.TestCase):
                 self.assertEqual(tuple(sheet[k] for k in sheet if k.startswith("save ")), rules.saves(rules.level))
                 self.assertEqual(sizes.size(sheet["name"], sheet["race"]), rules.size)
 
+    def test_the_jaguar_and_the_soldier_kanks(self):
+        """Both at twice the book's hit dice (the user's pick, 2026-12-25): the jaguar's hind claws on an attack set of
+        their own, and the kanks' race the thri-kreen's from 5th level up, which is what paralyzes in both games."""
+        jaguar = islesrules.JAGUAR
+        self.assertEqual((jaguar.level, jaguar.hp, jaguar.thac0, jaguar.xp), (8, 8 * 9 // 2 + 8 * 5, 13, 1400))
+        ref = {"art": "grey-isles/jaguar", "base": isles.base_object(self.stock, "jaguar"), "stats": {"name": "Jaguar"}}
+        sheet = areasheet.read(dataitems.records(isles.creature(self.stock, self.stock.objects, ref, 30000))[0], False)
+        self.assertEqual([[sheet[f"{k} {n}"] for k in ("halves", "dice", "sides", "bonus")] for n in (1, 2, 3)],
+                         [[4, 1, 3, 0], [4, 1, 4, 1], [2, 1, 8, 0]])
+        layout = json.loads((LIVE / "far-sands.json").read_bytes())
+        soldiers = [a for a in layout["actors"] if a.get("group") == "Soldiers"]
+        self.assertEqual(len(soldiers), 5)
+        for actor in soldiers:
+            sheet = areasheet.read(dataitems.records(isles.creature(self.stock, self.stock.objects, actor["at"][2], 30000))[0], False)
+            self.assertEqual([sheet[k] for k in ("race", "level 1", "max hp", "thac0", "award", "base DEX", "base CON")],
+                             [8, 6, 51, 15, 650, 16, 18])
+            self.assertEqual(sizes.size(sheet["name"], sheet["race"]), "L")
+        self.assertEqual(sizes.size("Thri-kreen", 8), sizes.RACES[8])
+
     def test_the_judges_staff_and_collar(self):
         """Last Word is the game's quarterstaff made +3, casting Bestow Curse on whoever it hits, at the price rule's 20,800 a
         plus and 1,200 for the spell. The collar is gold with no magic, worth the book's treasure as it was rolled."""
