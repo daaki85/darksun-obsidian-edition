@@ -3286,6 +3286,7 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
         gff.write_atomic(path + BACKUP[size], data)
         wider = icons.with_chunks(data, new)
         quicksave.rewritten(os.path.dirname(path), os.path.basename(path), data, wider)
+        ownsaves.rewritten(path, data, wider)
         gff.write_save(path, wider, data, when=stamp)
         done.append(os.path.basename(path))
     return done
