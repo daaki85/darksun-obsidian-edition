@@ -293,6 +293,9 @@ pixels up) the first blow; then let the game play the fight. Read the flag with 
   STUCK with Tab + Return doing nothing: give a member a magic weapon (`itemplus.py ITEM 3`, never save) and click the
   person with the attack pointer on each party turn (`foepos.py`'s screen x and y are its last two fields).
 - Attacking Dirssa turns the whole ssurran village on the party; the shaman stays friendly.
+- **After somebody who gets away instead of dying** look at the ground on a grab: a `killed` that ends in `leave` after a `spawn` or `fight` leaves the
+  body, and one that leaves first ends the fight and loses what it spawned ([the white jaguar](logs/2026-12-26-draj-white-jaguar.md)). Shoot them
+  with a bow too: every arrow of a volley runs `attacked` again.
 
 ### A whole fight played by the game
 

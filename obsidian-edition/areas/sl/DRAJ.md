@@ -105,6 +105,33 @@ answer (`Kurzak asked`, `Kurzak spared`). An older save that was already back on
 mentions him. Spared, he sits in chains in the west cell (44, 45), blamed for the grate, and points to Count Kalkin.
 What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 
+### The white jaguar
+
+Ular Lael sleeps in the westernmost cell (35-39), the cage open, once the war is won. She caught the arena's two braxat, and wants
+the white jaguar that was seen in the hemp. Her page is *The Complete Gladiator's Handbook*, p. 27: Fighter 11, 122 hit points,
+STR 17, DEX 19, lawful evil. Her CON is 17, a point over the book's, so that eleven levels can hold the hit points. The jaguar, the two hired
+men and the hunt are ours, and so is the collar. **Nobody has to die** (Daaki, 2026-12-26): whoever falls gets away.
+
+1. **After dark** she leads the party out to the hemp fields (50). Cipac and Tochtli wait there with the net. She has washed Tochtli in erdlu blood, because he is the bait and doesn't know it. The party can send him home, by her or by himself.
+2. **The way to the jaguar:** eight daggorans on the path (50-60, 66-77), then a fork (65-68, 72-76). The tracks to the east show claws
+   and end with five more daggorans (70-81, 69-80). The ones to the north don't, and a Ranger says why that matters.
+3. **The clearing** (80-95, 35-49) has the choice, and each end pays 5,000 experience points once:
+
+| What the party does | What comes of it |
+| --- | --- |
+| Lets Tochtli sit down as bait | The jaguar claws his back and is caught: 5,000 ceramic and the collar |
+| Takes the net, and pulls (STR check at -4) | Held, the same without the clawing. Torn, the jaguar has to be fought: beaten, it gets away, and nothing is paid |
+| Lets go of the net | The jaguar gets away, and nothing is paid |
+| Talks her down: a speaker who is a Druid or Ranger, or a CHA check, once | She puts the net down, and gives the collar |
+| Fights her | The jaguar goes free. She slips into the hemp, and a spotted cat (11 hit dice, 104 hit points) springs out of it. Beaten again, she offers the collar to be let go |
+
+A party that walks home by the west edge before the clearing can come back another night. A caught jaguar lives in her cell. A party that attacks the
+two of them there lets it out, and she is gone for good. With a full pack the collar waits in the pens.
+
+**The game's way with the fallen:** a `killed` that leaves takes the body with it, but the fight ends with the last foe, and whatever was spawned in the same script is
+gone too. With `spawn` and `fight` and no leaving, her body lay there while she stood beside it and talked. So the cat springs at the party's next
+step, by a trigger, which has a second one south of the clearing's edge, where fights end up.
+
 ## The arena and its two braxat
 
 An optional fight, once a game (Daaki, 2026-12-25). The king's victory games were called for when the army came home. It never did, so
@@ -298,6 +325,7 @@ there ([how](../../DEVELOPMENT-AREAS.md#named-items-and-placement-sheets)).
 | Maca | The Obsidian Smith sells it | Club +2. Worth 41,600. |
 | Cloak of Arachnida | The Cloak Seller sells it | Free Action while it is worn, and 4 better on saves against paralysis, poison and death. Worth 25,000. |
 | Cloak of Protection +2 | The Cloak Seller sells it | AC and saves 2 better, by the rules for such a cloak. Worth 30,000. |
+| Ular's Collar | Ular Lael | A collar with Cat's Grace while it is worn. Worth 15,000. |
 | Braxat Shield | One of the arena's two braxat | Bone shield +2: AC 3 better in a hand, and Protection from Normal Missiles while it is worn. Worth 60,000. |
 | Great Sword +3 | The villa's counting room | The game's own from Balkazar's chest, moved. |
 
@@ -358,9 +386,9 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   points.
 - **Those who got out** live in Teaquetzl from then on (or once the serf is dead): the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
-- **The Journal** has twelve quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+- **The Journal** has thirteen quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
-  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, and The braxat by the well.
+  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, The braxat by the well, and The white jaguar.
 
 ### Who has been told what
 
@@ -442,6 +470,8 @@ leaves ash where nothing grows. `tests/test_draj_race_class.py` walks every one 
 | 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
 | 221 | market | 0 to 2 the dearer smith, fruit seller and cloak seller are out this visit, 3 and 4 the dyer and the potter have mocked the party, 5 Dear told (one of the three has said why it is dearer), 6 Caravan told |
 | 222 | fields | 2 Road met, 3 Road beaten, 4 and 5 the two's visits, 6 Bearer dead, 7 Mate dead |
+| 230 | hemp fields | 0 Met Ular, 1 Jaguar told, 2 Hunt agreed, 3 Hunt on, 4 Bait known, 5 Bait out, 6 Trail found, 7 Jaguar seen, 8 Jaguar caged, 9 Jaguar free, 10 Hunt lost, 11 Ular beaten, 12 Ular refused (she fought the party), 13 Collar given, 14 Tochtli clawed, 15 Hunt over |
+| 231 | hemp fields | 0, 2, 3, 12 and 13 who is out this visit (Ular, she in the hemp, the caged jaguar, Tochtli, Cipac), 1 Boy told, 4 Tracks split, 5 Kill found, 6 Ular swayed, 7 Cat came (she has slipped into the hemp), 8 Net torn, 9 Ular gone, 10 Cat sprung, 11 Cage empty, 14 Cipac gone, 15 Ular asked |
 
 218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
