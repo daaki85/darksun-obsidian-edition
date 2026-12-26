@@ -2712,7 +2712,8 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
             raise LaunchError(f"{' '.join(RECOVERED)} The game doesn't start until your saves are back. To go on without "
                               f"them, move {areatest.KEPT} to another place.")
         proc, problem = _launch(game_dir, settings, build_only)
-        RECOVERED.extend(filter(None, [ownsaves.not_brought()]))
+        if left_out := ownsaves.not_brought():
+            RECOVERED[:] = [*(line for line in RECOVERED if line not in left_out), left_out]
     except BaseException:
         folderlock.release(idle=True)  # (nothing started; a game this Loader started before keeps its own)
         if not held:

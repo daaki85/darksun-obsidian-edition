@@ -827,9 +827,10 @@ class Brought(Copies):
         (game / "cloud_saves").mkdir()
         self.put(game / "cloud_saves", save("Early"))
 
-        def brought(to, *read, real=ownsaves._bring):
+        def brought(*read, real=ownsaves._bring):
+            done = real(*read)
             self.put(game / "cloud_saves", save("Late"), 5000)
-            return real(to, *read)
+            return done
         with mock.patch.object(ownsaves, "_bring", brought):
             self.assertEqual(ownsaves.bring_cloud(str(game), ownsaves.bring(str(game))), ["SAVE01.SAV"])
         slot = self.own(game) / "SAVE01.SAV"

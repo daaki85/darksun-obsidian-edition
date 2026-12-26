@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areanumbers, areas, gff, gpl, icons, kalzith, launch
+from dsloader import areanumbers, areas, gff, gpl, icons, kalzith, launch, ownsaves
 from dsloader.areanumbers import ENTRY, FIND, ITEM, KINDS, LIST, OBJECT, WORD, Book
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -169,6 +169,30 @@ class BesideTheSaves(unittest.TestCase):
                     pass
             self.assertFalse(left)
             self.assertEqual(self.give(self.old, (98, "ruby")), ruby)
+
+    def test_saves_that_get_a_folder_of_their_own(self):
+        """RecompLauncher's: the game folder's saves are brought there, and their numbers with them, but for one that the
+        saves there know another part by."""
+        both = self.give(self.old, (97, "amber"), (98, "ruby"))
+        saves = self.game / "data"
+        with patch.dict(os.environ, {ownsaves.SAVES_ENV: str(saves)}):
+            self.assertEqual(areanumbers.beside(str(self.game), "sl").parent, saves / ownsaves.NAMES[0])
+            self.assertEqual(areanumbers.beside(str(self.game), "wotr").parent, saves / ownsaves.NAMES[1])
+            (saves / ownsaves.NAMES[0]).mkdir(parents=True)
+            self.assertEqual(self.give(self.new, (98, "ruby"), (97, "amber")), both)
+            self.assertEqual(areanumbers.read(areanumbers.beside(str(self.game), "sl")),
+                             areanumbers.read(areanumbers.own_file(self.new, "sl")))
+            there = areanumbers.beside(str(self.game), "sl")
+            there.write_text(areanumbers.text({"96": {ENTRY: {"opal": both["ruby"][0]}}}))
+            areanumbers.own_file(self.new, "sl").unlink()
+            opal = self.give(self.new, (96, "opal"), (97, "amber"), (98, "ruby"))
+            self.assertEqual((opal["opal"][0], opal["amber"]), (both["ruby"][0], both["amber"]))
+            self.assertNotIn(opal["ruby"][0], (opal["opal"][0], opal["amber"][0]))
+            areanumbers.own_file(str(self.game), "sl").write_text("{")  # (the ones there will do)
+            self.assertEqual(self.give(self.new, (96, "opal"), (97, "amber"), (98, "ruby")), opal)
+            there.unlink()
+            with self.assertRaisesRegex(launch.LaunchError, "from a backup"):
+                self.give(self.new, (98, "ruby"))
 
     def test_a_map_the_game_ships_now_brings_none(self):
         """Its numbers came in and were left out again at every start, so each built all the maps."""

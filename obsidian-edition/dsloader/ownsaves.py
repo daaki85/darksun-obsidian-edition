@@ -163,6 +163,11 @@ def _lacking(paths: Iterable[str], saves: str) -> Dict[str, Optional[str]]:
     return {path: old for path, old in there.items() if old is None or _left_empty(old)}
 
 
+def _left_out(why: Tuple[str, str], path: str) -> None:
+    if path not in NOT_BROUGHT.setdefault(why, []):
+        NOT_BROUGHT[why].append(path)
+
+
 def _the_players(paths: Iterable[str]) -> List[str]:
     """Those of PATHS that are the player's own. An area test's, of any copy of the mod, are left out and told
     (NOT_BROUGHT): brought, they would stay as the player's for good."""
@@ -174,7 +179,7 @@ def _the_players(paths: Iterable[str]) -> List[str]:
             out.append(path)
         except areatest.Waiting as e:
             why = f"{e}. " if str(e) else "Your saves from before an area test aren't back yet. "
-            NOT_BROUGHT.setdefault((why + "Until then, these aren't in the game's list", ""), []).append(path)
+            _left_out((why + "So the game's list lacks these for now", ""), path)
     return out
 
 
@@ -188,8 +193,11 @@ def _bring(path: str, to: str, data: bytes, when: int, there: Optional[str]) -> 
             raise Changed(f"{there} is being changed by another program")
         if not _the_players([path]):  # (a test began since)
             raise Changed(path)
+        if read(path) != data:  # (or began and ended: a save of it may be what was read)
+            _left_out(CHANGING, path)
+            raise Changed(path)
     if not _whole(data):
-        NOT_BROUGHT.setdefault(CUT_OFF, []).append(path)
+        _left_out(CUT_OFF, path)
         return False
     try:
         write_save(there or to, data, b"" if there else None, still, when)
@@ -251,14 +259,15 @@ def _to_bring(paths: Iterable[str], saves: str) -> Tuple[Dict[str, Tuple[bytes, 
     lacking = _lacking(paths, saves)
     wanted = _the_players(lacking)
     out = settled(wanted)
-    if changing := [path for path in wanted if path not in out]:
-        NOT_BROUGHT.setdefault(CHANGING, []).extend(changing)
+    for path in wanted:
+        if path not in out:
+            _left_out(CHANGING, path)
     return out, lacking
 
 
 def not_brought() -> Optional[str]:
     """What to tell the player of the saves that a start couldn't copy, or None."""
-    return " ".join(f"{before}: {', '.join(dict.fromkeys(paths))}. {after}".rstrip() for (before, after), paths in NOT_BROUGHT.items()) or None
+    return " ".join(f"{before}: {', '.join(paths)}. {after}".rstrip() for (before, after), paths in NOT_BROUGHT.items()) or None
 
 
 def bring(game_dir: str) -> str:

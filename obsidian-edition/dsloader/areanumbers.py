@@ -13,6 +13,7 @@ saves that need them (fetch, leave): a new version of the Loader is a new folder
     python -m dsloader.areanumbers GAMEFOLDER [--other OTHERFOLDER]
 """
 import json
+import os
 from pathlib import Path
 
 from . import gff, ownfiles
@@ -275,30 +276,39 @@ def save(book, dos, game):
 def beside(game_dir, game):
     """The copy of the player's own maps' numbers that goes with the saves of the game in GAME_DIR."""
     from . import ownsaves
-    return own_file(ownsaves.folder(game_dir) or game_dir, game)
+    base = os.environ.get(ownsaves.SAVES_ENV)  # (as ownsaves.folder, which has to look which game it is)
+    return own_file(os.path.join(base, ownsaves.NAMES[game == "wotr"]) if base else game_dir, game)
 
 
 def fetch(game_dir, dos, game):
     """Before the maps are built: the numbers kept beside the saves brought into DOS, the Loader's folder. They go
-    first, as the saves were made with them (#1517). Another Loader folder can have given one of them to another
+    first, as the saves were made with them (#1517). Where the saves have a folder of their own, the game folder's come next,
+    for its saves are brought there (ownsaves.bring). Another Loader folder can have given one of them to another
     part: that part gets a new one."""
     from . import launch
     try:
         ships = whole(shipped_file(game))
     except (OSError, ValueError) as e:
         raise launch.LaunchError(f"{e}. Start again. If that doesn't help, unpack Obsidian Edition again over this folder") from e
-    maps = parted(_kept(beside(game_dir, game)), ships)
+    maps = {}
+    for path in dict.fromkeys([beside(game_dir, game), own_file(game_dir, game)]):
+        _add(maps, parted(_kept(path, read if maps else whole), ships))
     here = _kept(own_file(dos, game), read if maps else whole)
     if not maps:
         return
+    _add(maps, parted(here, ships))
+    if maps != here:
+        gff.write_atomic(str(own_file(dos, game)), text(maps).encode())
+
+
+def _add(maps, more):
+    """The parts of MORE that MAPS lacks put in it, but for those whose number another part has there."""
     given = {kind: {n for kinds in maps.values() for n in kinds[kind].values()} for kind in KINDS}
-    for area, kinds in parted(here, ships).items():
+    for area, kinds in more.items():
         mine = maps.setdefault(area, {kind: {} for kind in KINDS})
         for kind, parts in kinds.items():
             taken = set(mine[kind].values()) if kind == FIND else given[kind]  # (a find is a bit in its own map's words)
             mine[kind].update({part: n for part, n in parts.items() if part not in mine[kind] and n not in taken})
-    if maps != here:
-        gff.write_atomic(str(own_file(dos, game)), text(maps).encode())
 
 
 def leave(game_dir, dos, game):

@@ -304,6 +304,8 @@ def tests_in(folder):
             mark, _, words = path.read_bytes().partition(b"\n")
             begun = not words.endswith(NOT_BEGUN)
             home = os.fsdecode(words if begun else words[:-len(NOT_BEGUN)])
+            if home != str(KEPT) and pending() and _listed_mark(KEPT) == mark:
+                home = str(KEPT)  # (this copy of the mod was moved, or given another name, since)
             # (the place alone gone, and its copy of the mod there: its saves were all put back, or the player took it away)
             known = home and (home == str(KEPT) or look.is_folder(home) or look.is_folder(os.path.dirname(home)))
             if _waits(Path(home), mark) if known else begun:
@@ -314,12 +316,15 @@ def tests_in(folder):
 def _waits(home, mark):
     """Whether HOME, a copy of the mod's KEPT, holds the saves of the test MARK still: it may have another test's, of the
     other game, and one stopped right after its list was written has marks that say it hadn't begun."""
-    if not pending(home):
-        return False
+    return pending(home) and _listed_mark(home) in (mark, None)  # (None: it can't be told)
+
+
+def _listed_mark(home):
+    """The mark of the test whose list is in HOME, or None where there is none that can be read."""
     try:
-        return json.loads((home / LIST).read_bytes())["mark"].encode() == mark
+        return json.loads((home / LIST).read_bytes())["mark"].encode()
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return True  # (it can't be told)
+        return None
 
 
 def unfinished(folders):
@@ -359,7 +364,7 @@ def _keep(folders, game_name):
     test's end will read them: a disk or a virus scanner may have spoiled one."""
     from . import launch
     if pending():
-        raise FileExistsError(str(KEPT / LIST))
+        raise FileExistsError(f"The saves in {KEPT} are from before an earlier area test, and they aren't back yet")
     _tidy()
     if line := told_of_others(folders):
         raise ValueError(line)
@@ -488,9 +493,10 @@ def _tidy():
             elif look.itself(str(path)) is not None:
                 _gone(path)
         rows = json.loads(_bytes(KEPT / LIST) or b"{}").get("saves", ())
+        _clear_before({row[2] for row in rows if len(row) > 2}
+                      | {hashlib.sha256(_bytes(KEPT / f"{n}.sav") or b"").hexdigest() for n in range(len(rows))})
         for n in range(len(rows)):
             _gone(KEPT / f"{n}.sav")
-        _clear_before({row[2] for row in rows if len(row) > 2})
         _gone(KEPT / LIST)
         gff.flush_folder(str(KEPT))  # (the list may never come back from a power cut without BACK)
         if not away:
@@ -527,23 +533,34 @@ class Waiting(Exception):
     where it is this copy of the mod's own test."""
 
 
-def players(path):
-    """Waiting unless the save at PATH is the player's own, as far as its folder and the one it is really in tell."""
+def players(path, unlisted=False):
+    """Waiting unless the save at PATH is the player's own, as far as its folder and the one it is really in tell.
+    UNLISTED: a folder that this account may not list will do, for no test of its can have begun there."""
     try:
         for folder in dict.fromkeys((os.path.dirname(path), os.path.dirname(look.real(path)))):
+            if unlisted and _refused(folder):
+                continue
             if tests_in(folder):
                 raise Waiting(told_of_others([folder]) or "")
     except (OSError, ValueError) as e:
         raise Waiting(f"It can't be told whether {path} is an area test's ({e})") from None
 
 
+def _refused(folder):
+    try:
+        look.names(folder)
+        return False
+    except PermissionError:
+        return True
+
+
 def leave_alone(path):
     """OSError where the slot PATH has a test's save: what is put there now goes when the player's own comes back."""
     try:
-        players(path)
+        players(path, unlisted=True)
     except Waiting as e:
-        raise OSError(str(e) or "An area test has the saves now, and what you put there would go when it ends. End the test "
-                                "first") from None
+        raise OSError(str(e) or "An area test has this folder's saves now. What you put there would go when your own come back. "
+                                "If the test still runs, end it first. If it was cut short, start the game once") from None
 
 
 class Doubt(ValueError):
@@ -725,7 +742,8 @@ class Kept:
                 gff.flush_folder(str(folder))
         folders |= others
         try:
-            marks = [str(_mark_in(folder, self.mark)) for folder in folders if _marked(folder, self.mark)]
+            marks = [str(_mark_in(folder, self.mark)) for folder in folders if _marked(folder, self.mark)
+                     or self.mark and folder not in self.unmarked and not look.is_folder(str(folder))]
             marks += [str(path) for path in _marks_left() if str(path) not in marks]
             gff.write_atomic(str(KEPT / BACK), hashlib.sha256(self.raw).hexdigest().encode() + b"\n" + json.dumps(marks).encode())
         except OSError:
@@ -747,9 +765,12 @@ class Kept:
                     taken = {given.lower() for given in names.values()}
                     names[path.parent] = name if name.lower() not in taken else f"{name} ({len(names) + 1})"
                 to = KEPT / BEFORE / names[path.parent] / path.name
-                if _bytes(to) != data:
+                there = _bytes(to)
+                if there != data:
                     to.parent.mkdir(parents=True, exist_ok=True)
-                    gff.write_atomic(str(to), data, when=when)
+                    if there is not None:  # (one the player put there)
+                        _set_aside(to, there, to.parent, 1)
+                    gff.write_save(str(to), data, there, when=when)
         except OSError:
             return False
         return bool(names)
@@ -767,12 +788,13 @@ def _gone(path):
             time.sleep(0.05)
 
 
-def _set_aside(path, data):
-    """DATA, the save at PATH now, copied whole to KEPT's made-in-test."""
-    aside = KEPT / FROM_TEST
+def _set_aside(path, data, aside=None, first=0):
+    """DATA, the save at PATH now, copied whole to KEPT's made-in-test, or to the folder ASIDE: under its own name, or with
+    a number (FIRST and on) before it."""
+    aside = aside or KEPT / FROM_TEST
     gff.make_folder(str(aside))
     when = path.stat().st_mtime_ns
-    for n in itertools.count():
+    for n in itertools.count(first):
         to = aside / (f"{n}-" * bool(n) + path.name)
         if ownsaves.copy_of(str(to), data):
             gff.flush_folder(str(aside))  # (that of a try that failed may not be on the disk yet)

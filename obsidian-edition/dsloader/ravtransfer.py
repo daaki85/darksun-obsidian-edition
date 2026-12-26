@@ -1056,7 +1056,8 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     saves = ownsaves.folder(folder, sure=True) or folder
     os.makedirs(saves, exist_ok=True)
     with folderlock.asked(saves, "a party's transfer"):  # (before roster_file: it may bring the roster there)
-        areatest.leave_alone(os.path.join(saves, ownsaves.CHARACTERS))
+        for path in (os.path.join(saves, ownsaves.CHARACTERS), ownsaves.roster(folder)):  # (the one to be brought there too)
+            areatest.leave_alone(path)
         lost = [] if without or not sl_dir or not dos_dir else without_items(folder, sl_dir, dos_dir)
         if lost:
             raise GffError(f"{ravitems_file(dos_dir)} isn't there, and it holds items of {', '.join(lost)}")
