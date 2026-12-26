@@ -858,6 +858,11 @@ who stands there, the ground and the doors.
   (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
+  Never run it with a talk open: the jump waits and fires when the talk ends.
+- **The game stands still at PLEASE WAIT**: `gdb -p PID -batch -ex "thread apply all bt 40"` on Recompiled (every frame `ds1o_fn_XXXXX`
+  is a routine of the game's), three times over: the innermost frame that stays is the loop. Its C, with the game's
+  instructions as comments, is in `build/ds1o/gen/`; the same bytes are in DSUN.EXE (logs/2026-12-26-leave-in-stride.md). Try a jump's freeze by a real
+  exit too before calling it the tool's: that one was the game's, and met by the jump because the leader's step has the others walking.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's eight are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a

@@ -225,7 +225,8 @@ while the Loader's window is open, the Loader keeps **one copy of each manual sa
 ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
 When you save over a slot, its old copy moves to **Earlier saves** in the same folder, with the date it was saved in its
 name (`Page 2 slot 05 - Before Scar's battle - 2026-12-26 21.40.SAV`). The Loader never deletes a save there, so delete
-the ones you don't need yourself: each is about a tenth of a megabyte. If you delete a save file, its named copy stays until that slot is saved again. The QUICK page's quick saves and autosaves are not copied ([saving and
+the ones you don't need yourself: each is about a tenth of a megabyte. If you delete a save file, its named copy stays until that slot is saved again. If a save can't be copied, because the drive is full perhaps, the
+Loader's status line says so. The QUICK page's quick saves and autosaves are not copied ([saving and
 loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
 the `.bat` files that run it without the Loader's window. Wake of the Ravager's copies go into a
 folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).

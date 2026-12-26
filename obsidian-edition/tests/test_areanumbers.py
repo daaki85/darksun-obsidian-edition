@@ -184,6 +184,7 @@ class ItemsBook(unittest.TestCase):
             book, mine = Path(dos, "sl-area-items.json"), Path(dos, "aaa.json")
             areaitems.mend(dos, "sl", [mine])  # (no book: nothing to do)
             mine.write_text('{"items": {}}')
+            kept = []
             for cut in ("{", "[]", '{"active": 3}'):
                 book.write_text(cut)
                 self.assertEqual(areaitems.read(dos, "sl"), {})
@@ -192,12 +193,15 @@ class ItemsBook(unittest.TestCase):
                 self.assertEqual(book.read_text(), cut)
                 mine.write_text("{}")
                 areaitems.mend(dos, "sl", [mine])  # (no items of the player's)
+                kept.append(cut)
                 self.assertFalse(book.exists())
                 book.write_text(cut)
                 mine.write_text('{"items": {}}')
                 areanumbers.own_file(dos, "sl").write_text("{}")
                 areaitems.mend(dos, "sl", [mine])
-                self.assertEqual((book.exists(), Path(dos, "sl-area-items.json.bad").read_text()), (False, cut))
+                self.assertFalse(book.exists())
+                kept.append(cut)
+                self.assertEqual(sorted(p.read_text() for p in Path(dos).glob("*.bad*")), sorted(kept))  # (no earlier one gone)
                 areanumbers.own_file(dos, "sl").unlink()
 
 

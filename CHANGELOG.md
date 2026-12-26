@@ -70,6 +70,10 @@ race of the one who talks to them, and to a class the player brings up. An elf p
 bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
 chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
 **Dev**: `test_draj_race_class.py` walks every road of them.
+**Fixed** (Codex's review of it, issues #1769 to #1775): Pehtucl gives no money back for a lock a thief opened; the serf and Ylakez can still
+be asked about the crops and the sick man on a second visit; everybody can ask Xicotencatl what his cart is for, and he shows the way to the
+Alliance after the basin has stopped, too; with a captive killed nobody offers to fetch the others, at the south gate or from Izel and Pehtucl.
+Six lines say it more plainly.
 
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
@@ -105,6 +109,13 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   Giants, Melantha and the party's half-giants breathe and look one way.
 - **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
   the step routine takes a jump whose goal is left to chance.
+
+**Leaving an area with somebody in mid-stride** (Shattered Lands, every program, branch `claude/council-hall-freeze`)
+
+- **Fixed: the game**: it could stand still for good at PLEASE WAIT as the party left an area while a follower or anyone else was in mid-stride. The
+  game's own routine loses its place there, and the numbers of our scripts for figures that move while they stand made it matter
+  (seen on Dark Sun Recompiled, before any release had them). The save files are not touched by it. The sequel has a test of its own
+  (`leave_in_stride`, [how](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand), [played](playtest/logs/2026-12-26-leave-in-stride.md)).
 
 **Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
 
@@ -237,7 +248,14 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
 - **Fixed**: a disk or a shared drive that fails for a moment is never taken for "no save there": the start, the copy, the
   quick save or the area test waits or stops instead. Saves on a drive whose clock is wrong are copied only once finished.
 - **Fixed**: an area test reads its copies back before it starts. It doesn't start on a slot that is one file with another
-  save, or that leads to a drive that is away.
+  save, or that leads to a drive that is away. Nor does it start on saves another copy of the mod's test left there: each
+  start says where the player's own are.
+- **Fixed**: a quick save that failed, or was cut off, is no longer opened by F9, nor does the next F5 write over a good one
+  for it. The player is told where the game doesn't finish one. In the sequel its map limits are looked at too.
+- **Fixed**: one damaged copy among those an area test kept no longer hides the others: they are laid out by name.
+- **Added**: the Loader's status line says when a save couldn't be copied to Named saves, and why.
+- **Fixed**: a save deleted in Dark Sun Recompiled 0.3.0 stays deleted when the game's folder was copied or moved (its note
+  has the save's checksum now), and a note that can't be read brings the save back rather than losing it.
 - **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
   are never given anew when their file can't be read: the start says so.
 - **Fixed**: quick saves dated ahead of now (made while the clock was wrong, or on another system) no longer make each new
@@ -257,8 +275,9 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   (#1767).
 - **Fixed**: which folders need a lock is asked again just before the game runs; a game started through a script, such as
   Flatpak's DOSBox-X, counts as running after its Loader closed; one failed lock is no longer taken for a drive without locks;
-  a lock file deleted while the game runs is made anew; a stopped start, or a game folder copied with hard links, no
-  longer locks the player out.
+  a lock file deleted while the game runs is made anew, and tried again where that fails; a slot led into another folder
+  while the game runs gets that one's lock; two Loaders at once on a drive without locks no longer both start; a stopped
+  start, or a game folder copied with hard links, no longer locks the player out.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
@@ -389,6 +408,10 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   `settings.json.bad`.
 - **Fixed**: with the Journal's file away for a while, or replaced by another computer's, new entries got numbers it had already, and an old
   save then showed another game's lines. They get free numbers now, and the last lines are tried again as the Loader closes.
+- **Fixed**: with the Journal's file changed for another while you play (a synced folder, a second Loader), or deleted, the evening's lines ended
+  at the first number both had, or showed another game's. A Journal that can't be written, on a full disk say, is told in the log now.
+- **Fixed**: with one failed lock a second area editor offered to delete the first one's unsaved copy, and with one failed look a copy wasn't
+  offered at all. A map name of 243 letters or more can be saved.
 - **Fixed**: one failed listing of the maps' folder left your own maps out of the game without a word, at later starts too.
 - **Fixed**: a save or map that another program wrote in the last instant before the Loader put its own there was replaced. The two files change
   places in one step now, and one that came in between goes back or stays beside it under a name the message gives.

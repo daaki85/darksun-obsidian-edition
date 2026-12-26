@@ -10,7 +10,8 @@ T = TypeVar("T")
 TRIES, WAIT = 5, 0.05
 
 
-def _tried(do: Callable[[], T]) -> T:
+def tried(do: Callable[[], T]) -> T:
+    """What DO gives, tried again for a moment while the system refuses it."""
     for attempt in range(TRIES):
         try:
             return do()
@@ -38,13 +39,13 @@ def read(path) -> Optional[bytes]:
             if gone(path):
                 return None
             raise
-    return _tried(once)
+    return tried(once)
 
 
 def names(folder) -> List[str]:
     """What FOLDER holds, by name; nothing where there is no such folder. OSError where it can't be told, which Path.glob
     says nothing of."""
-    return sorted(_tried(lambda: look.names(os.fspath(folder))) or [])
+    return sorted(tried(lambda: look.names(os.fspath(folder))) or [])
 
 
 def remove(path) -> None:
@@ -57,4 +58,4 @@ def remove(path) -> None:
         except FileNotFoundError:
             if not gone(path):
                 raise
-    _tried(once)
+    tried(once)

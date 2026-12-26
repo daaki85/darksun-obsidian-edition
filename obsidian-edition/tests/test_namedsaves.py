@@ -7,11 +7,12 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import folderlock, game, gff, namedsaves, quicksave, ravager
+from dsloader import folderlock, game, gff, namedsaves, ownsaves, quicksave, ravager
 from dsloader.savefile import CREATURE_CHUNK, SHEET_CHUNK
 from test_core import build_gff
 
@@ -42,6 +43,9 @@ class NamedSavesTests(unittest.TestCase):
         self.game = os.path.join(self.tmp.name, "game")
         self.named = os.path.join(self.tmp.name, "Named saves")
         os.makedirs(self.game)
+        settled = unittest.mock.patch.object(ownsaves, "SETTLED", 0)
+        settled.start()
+        self.addCleanup(settled.stop)
 
     def copies(self):
         """The saves in the copies' folder (those in EARLIER are beside them)."""

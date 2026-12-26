@@ -11,6 +11,7 @@ FOLDER = Path(launch.HERE)
 START, END = "area-recovery-", ".json"
 HELD, UNHELD = "area-editor-", ".lock"  # beside the copy: locked for as long as its editor runs
 WAIT = 1500  # milliseconds after a change, so that a run of strokes writes one
+LOOKS, BETWEEN = 5, 0.02  # at a lock another editor may be about to take or let go, and the seconds between them
 MOST = 10000  # and after the first change that no copy has: a long run of strokes writes one on the way
 
 
@@ -46,14 +47,26 @@ class Recovery:
         self.due = self.latest = None
 
     def hold(self):
-        """This editor runs, said by a lock that ends with it: its process number can be another program's later."""
+        """This editor runs, said by a lock that ends with it: its process number can be another program's later. A lock
+        file is there only while it is locked: without one the process number has to do (runs), until the next copy."""
         if self.held is not None:
             return
         try:
-            self.held = os.open(hold_file(self.file), os.O_RDWR | os.O_CREAT, 0o644)
-            launch._lock_file(self.held)
+            fd = os.open(hold_file(self.file), os.O_RDWR | os.O_CREAT, 0o644)
         except OSError:
-            pass  # (the process number has to do)
+            return
+        try:
+            for _ in range(LOOKS):  # (another editor's look can have it for a moment)
+                taken = launch._locked(fd)
+                if taken:
+                    self.held = fd
+                if taken is not False:
+                    break
+                time.sleep(BETWEEN)
+        finally:
+            if self.held is None:
+                os.close(fd)
+                unhold(self.file)
 
     def keep(self, path, layout, saved):
         self.stop()
@@ -117,34 +130,47 @@ def discard(file):
 
 def runs(file):
     """The editor that wrote the copy FILE is still running."""
-    try:
-        fd = os.open(hold_file(file), os.O_RDWR)
-    except FileNotFoundError:  # (an older Loader's copy, or no lock could be made)
-        pid = int(file.name[len(START):].split("-")[0])
+    pid = int(file.name[len(START):].split("-")[0])
+    if ownfiles.gone(hold_file(file)):  # (an older Loader's copy, or no lock could be made)
         return pid != os.getpid() and launch.pid_alive(pid)
+    fd = os.open(hold_file(file), os.O_RDWR)
     try:
-        taken = launch._lock_file(fd)
-        if taken:
+        alive = pid != os.getpid() and launch.pid_alive(pid)
+        for _ in range(LOOKS if alive else 1):  # (an editor about to lock it gets the time to)
+            taken = launch._lock_file(fd)
+            if not taken:
+                return taken is False or launch.pid_alive(pid)
             launch._unlock_file(fd)
-            return False
-        return taken is False or launch.pid_alive(int(file.name[len(START):].split("-")[0]))
+            if alive:
+                time.sleep(3 * BETWEEN)
+        return False
     finally:
         os.close(fd)
 
 
-def left(game):
-    """[(file, what it holds)] of editors that were cut off with a map of GAME open, the newest first."""
+def left(game, tell=lambda text: None):
+    """[(file, what it holds)] of editors that were cut off with a map of GAME open, the newest first. TELL: says that
+    a copy can't be read now."""
     found = []
-    for name in ownfiles.names(FOLDER):
-        if not (name.startswith(START) and name.endswith(END)):
-            continue
-        file = FOLDER / name
-        try:
-            if runs(file):
+
+    def look(file):
+        if runs(file):
+            return
+        held = json.loads(ownfiles.read(file))
+        if held["layout"]["game"] == game:
+            found.append((file.stat().st_mtime, file, {key: held[key] for key in ("path", "layout", "saved")}))
+    try:
+        names = ownfiles.names(FOLDER)
+    except OSError as e:
+        tell(f"The Loader's folder can't be looked in for maps you hadn't saved ({e.strerror or e}). Open the editor again.")
+        return []
+    for name in names:
+        if name.startswith(START) and name.endswith(END):
+            try:
+                ownfiles.tried(lambda name=name: look(FOLDER / name))
+            except OSError as e:
+                tell(f"{name}, the copy of a map you hadn't saved, can't be read now ({e.strerror or e}). It is still there: "
+                     "open the editor again.")
+            except (ValueError, KeyError, TypeError):  # (cut short, or no copy of ours)
                 continue
-            held = json.loads(ownfiles.read(file))
-            if held["layout"]["game"] == game:
-                found.append((file.stat().st_mtime, file, {key: held[key] for key in ("path", "layout", "saved")}))
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
     return [(file, held) for _, file, held in sorted(found, key=lambda row: row[0], reverse=True)]

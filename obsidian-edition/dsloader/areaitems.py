@@ -5,7 +5,7 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, game, isles, ownfiles, prices, ravager
+from . import dataitems, game, gff, isles, ownfiles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
@@ -94,7 +94,12 @@ def mend(root, game, layouts):
         if ownfiles.gone(areanumbers.own_file(root, game)) and any(b'"items"' in layout.read_bytes() for layout in own):
             raise ValueError(f"{path} can't be read, and your saved games may need it for your own maps' items. Put it "
                              "back from a backup, or delete it if no save has such an item") from None
-        path.replace(path.with_name(path.name + ".bad"))
+        for n in range(1, 1000):
+            try:
+                gff.put_new(str(path), f"{path}.bad{f'-{n}' if n > 1 else ''}")  # (no earlier one written over)
+                break
+            except FileExistsError:
+                continue
 
 
 def drawn(game, name):

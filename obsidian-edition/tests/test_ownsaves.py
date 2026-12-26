@@ -86,6 +86,22 @@ class OwnSaves(unittest.TestCase):
             ownsaves.bring(str(self.game))
             self.assertEqual((self.own() / "SAVE03.SAV").read_bytes(), save("Another save"))
 
+    def test_a_note_with_a_checksum(self):
+        """Since 0.3.0: the note as the program writes it for a save of b"OLD1" (its tests/own_saves.c). The checksum counts
+        and not the time; one that is no such note brings the save back."""
+        there, note = self.game / "SAVE03.SAV", self.own() / "SAVE03.SAV.deleted"
+        there.write_bytes(b"OLD1")
+        self.own().mkdir(parents=True)
+        for text, when, gone in (("4 1000000000 5e7869e8\n", 1000000000, True), ("4 1000000000 5e7869e8\n", 2000, True),
+                                 ("4 1000000000 5e7869e9\n", 1000000000, False), ("5 1000000000 5e7869e8\n", 1000000000, False),
+                                 ("4 1000000000\n", 1000000000, True), ("4 1000000000\n", 2000, False),
+                                 ("4 1000000000 5e7869e8 1\n", 1000000000, False), ("4 1000000000 later\n", 1000000000, False),
+                                 ("", 1000000000, False), ("4\n", 1000000000, False)):
+            with self.subTest(text=text, when=when):
+                note.write_text(text)
+                os.utime(there, (when, when))
+                self.assertEqual(ownsaves.gone(str(there), str(self.own())), gone)
+
     def test_wakes_saves_from_gogs_shortcut_fill_only_empty_slots(self):
         """Wake's saves in cloud_saves, where GOG's shortcut keeps them, never showed in the Loader's game: each
         in a slot the game's folder has nothing in is copied, with its date; a slot in both stays as it is."""

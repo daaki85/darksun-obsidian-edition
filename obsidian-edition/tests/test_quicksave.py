@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import quicksave as q  # noqa: E402
 from test_dsclog_drawing import GAME_DS, SS, TICK, TSR, Scene, Uc  # noqa: E402
+from test_ravsheet import gff_file  # noqa: E402
 
 try:
     from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
@@ -24,6 +25,7 @@ try:
 except ImportError:  # optional dependency
     pass
 
+SAVE = gff_file({("STXT", 1): b"Quick".ljust(43, b"\0")})
 HDR, DS, TAIL_SEG, SAVE_OFF = 0x20000, 0x3000, 0x2800, 0x100
 
 
@@ -82,7 +84,7 @@ class SlotTests(unittest.TestCase):
     def put(self, slot, stamp, folder=None):
         path = os.path.join(folder or self.game, q.slot_file(slot))
         with open(path, "wb") as f:
-            f.write(b"save")
+            f.write(SAVE)
         os.utime(path, (stamp, stamp))
 
     def test_files(self):
@@ -110,6 +112,26 @@ class SlotTests(unittest.TestCase):
         self.put(8, 900)
         self.put(4, 700)
         self.assertEqual(q.newest_slot(self.game), 8)
+
+    def test_a_save_that_isnt_whole(self):
+        """Cut off as it was written (its index comes last), or empty: written over before any good one, and not the one
+        F9 loads. One that can't be read may be a good one."""
+        for slot, stamp in ((1, 100), (2, 500), (3, 900), (4, 300), (5, 400)):
+            self.put(slot, stamp)
+        path = os.path.join(self.game, q.slot_file(3))
+        for part in (b"", SAVE[:len(SAVE) // 2]):
+            with open(path, "wb") as f:
+                f.write(part)
+            os.utime(path, (900, 900))
+            self.assertEqual((q.next_slot(self.game, q.QUICK_SLOTS), q.newest_slot(self.game)), (3, 2))
+        read = open
+
+        def held(name, *mode, **how):
+            if name == path:
+                raise PermissionError(13, "held open", name)
+            return read(name, *mode, **how)
+        with mock.patch("builtins.open", held):
+            self.assertEqual((q.next_slot(self.game, q.QUICK_SLOTS), q.newest_slot(self.game)), (1, 3))
 
     def test_a_date_yet_to_come_is_no_new_one(self):
         """The clock was ahead when those were made: they go first, and none is the one to load."""
@@ -216,7 +238,7 @@ class PolicyTests(unittest.TestCase):
             for slot in range(1, 11):
                 path = os.path.join(self.dir, q.slot_file(slot))
                 with open(path, "wb") as f:
-                    f.write(b"old")
+                    f.write(SAVE)
                 os.utime(path, (time.time() + 86400 + slot,) * 2)
             self.tick()
             slots = []
@@ -226,12 +248,61 @@ class PolicyTests(unittest.TestCase):
                 slots.append(int(self.asked()[1][4:6]))
                 path = os.path.join(self.dir, self.asked()[1])
                 with open(path, "wb") as f:
-                    f.write(b"new")
+                    f.write(SAVE)
                 os.utime(path, (time.time() + written,) * 2)
                 self.answer(q.DONE)
                 self.tick()
                 self.assertEqual(q.newest_slot(self.dir, written=self.qs._written[self.dir]), slots[-1])
             self.assertEqual(slots, [1, 2, 3, 4, 5, 1, 2])
+
+    def test_one_failure_after_another_takes_no_good_save(self):
+        """A quick save that fails, or that the game never says is made, is written again in the same slot, and F9
+        loads one that was made."""
+        for slot in range(1, 6):
+            path = os.path.join(self.dir, q.slot_file(slot))
+            with open(path, "wb") as f:
+                f.write(SAVE)
+            os.utime(path, (1000 + slot,) * 2)
+        self.tick()
+        for answer in (q.FAILED, 0, q.FAILED, q.IN_FIGHT, q.DONE, q.DONE):
+            self.press(0)
+            self.tick()
+            self.assertEqual(self.asked()[1], "SAVQ01.SAV" if answer != q.DONE or not self.qs._written else "SAVQ02.SAV")
+            os.utime(os.path.join(self.dir, self.asked()[1]), (5000, 5000))  # (as far as the game came)
+            self.answer(answer)
+            self.tick()
+            if answer in (0, q.FAILED):
+                self.assertEqual(q.newest_slot(self.dir, failed=self.qs._failed[self.dir]), 5)
+                for _ in range(20):
+                    self.tick(5)
+        self.assertEqual(self.qs._failed[self.dir], set())
+        self.assertEqual(q.newest_slot(self.dir, written=self.qs._written[self.dir]), 2)
+
+    def test_a_save_that_lasts(self):
+        """The game at it for a while (a slow drive): said once after a minute, and its answer is taken when it comes, for
+        that save alone."""
+        self.tick()
+        self.press(0)
+        self.tick()
+        self.answer(0)
+        self.assertEqual(self.tick(q.ANSWER_WAIT + 10, running=False), [])
+        self.assertEqual(self.tick(20, running=False), [])
+        self.press(0)  # (none is asked for meanwhile)
+        [line] = self.tick(q.SAVING_WAIT, running=False)
+        self.assertIn("hasn't finished it after a minute", line)
+        self.assertEqual(self.tick(q.SAVING_WAIT, running=False), [])
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+        self.answer(q.DONE)
+        self.assertIn("slot 1", self.tick()[0])
+        self.press(0)  # (a game started again, that knows of no save: its map's loop runs, and no answer comes)
+        self.tick()
+        self.answer(0)
+        self.tick(q.SAVING_WAIT + 1)
+        for _ in range(q.SAVING_PASSES // 7 + 1):
+            self.tick()
+        self.press(0)
+        self.tick()
+        self.assertEqual(self.asked()[0], q.REQ_SAVE)
 
     def test_the_games_save_path_goes_before_the_file(self):
         self.gd.guest.write(DS * 16 + q.SAVE_PATH, b"C:\\SAVES\\\0")
@@ -283,7 +354,7 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(slot, n % 5 + 1)
             path = os.path.join(self.dir, q.slot_file(slot))
             with open(path, "wb") as f:
-                f.write(b"x")
+                f.write(SAVE)
             os.utime(path, (1000 + n, 1000 + n))
             self.answer(q.DONE)
             self.tick()
@@ -296,7 +367,7 @@ class PolicyTests(unittest.TestCase):
         for slot, stamp in ((2, 500), (7, 900)):
             path = os.path.join(self.dir, q.slot_file(slot))
             with open(path, "wb") as f:
-                f.write(b"x")
+                f.write(SAVE)
             os.utime(path, (stamp, stamp))
         self.gd.guest.write(DS * 16 + 0x1DCF, names := b"SAVE??.SAV\0SAVE%.2d.SAV\0")
         self.press(1)
@@ -317,7 +388,7 @@ class PolicyTests(unittest.TestCase):
 
     def f9(self):
         with open(os.path.join(self.dir, q.slot_file(1)), "wb") as f:
-            f.write(b"x")
+            f.write(SAVE)
         self.tick()
         self.press(1)
         self.tick()
@@ -442,7 +513,7 @@ class PolicyTests(unittest.TestCase):
                 self.gd.area = 0x2A
                 self.tick()
                 with open(os.path.join(self.dir, q.slot_file(1)), "wb") as save:
-                    save.write(b"x")
+                    save.write(SAVE)
                 self.press(1)
                 self.tick(q.AREA_WAIT)
                 self.window_asked()
