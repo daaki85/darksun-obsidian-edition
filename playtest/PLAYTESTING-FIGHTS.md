@@ -365,6 +365,9 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
   it runs, then the beast's own. A wait of 3 to 4 seconds is the helper's limit: the animation did not run.
   [How the change was looked over](logs/2026-12-26-shapeshift-animation.md): sheets of every druid and beast from
   `shapechange/make.py --sheets`, then films at 30 frames a second laid out frame by frame.
+- **Walk a step or two first in one of the tries**: a druid that walked and then changed in the same turn stood 4 pixels aside when it was itself again. Compare
+  its feet (+9, two words) before the change and after the change back.
+- **A Shapeshifter's change is free but once a round**: pass the turn (G) before the way back.
 - **The change back once more**: the three changes a day are counted in saved long 17; write 0 there for more.
 - **Dice log restarted for new Loader code**: `sh -c '. ./env.sh; python3 session.py stop $WORK/dice.pid; cd ../obsidian-edition; start_dice' /full/path/playtest/x.sh`
   (env.sh finds the kit by the script's own path, so sourced from a bare shell it takes `/` for the repository).

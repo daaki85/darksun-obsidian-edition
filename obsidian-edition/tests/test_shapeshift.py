@@ -66,7 +66,7 @@ class Game:
         mem[self.sheet_at + lay.scores:self.sheet_at + lay.scores + 2] = bytes((17, 15))
         mem[self.at + lay.creature_scores:self.at + lay.creature_scores + 2] = bytes((17, 15))
         self.thing = DS * 16 + lay.things + DRUID * lay.thing_size
-        struct.pack_into("<hB", mem, self.thing + lay.script, 9, 36)
+        struct.pack_into("<hB", mem, self.thing + lay.script, 9, sh.STANCES[2])
         self.users = DS * 16 + lay.scripts
         mem[self.users + 9 * 9], mem[self.users + 9 * 12] = 3, 2
 
@@ -172,6 +172,23 @@ class ShapeshiftTests(unittest.TestCase):
                     self.assertEqual(tuple(map(bytes, after)), before)
                     self.assertEqual((gd.live(), struct.unpack_from("<h", mem, gd.at)[0]), (0, 40))
                     self.assertEqual(shape.update(gd, HDR), [])
+
+    def test_after_a_walk(self):
+        """A druid that walked first has its walk's last step to run, which would take it a step aside when it is itself again;
+        and in the sequel its walk's order still up, which stops the change's script on the square the walk led to."""
+        for wake in (False, True):
+            for last, stance in ((8, 0), (30, 1), (42, 2), (36, 2), (55, 3), (61, 3)):
+                with self.subTest(wake=wake, last=last):
+                    gd, _ = self.start(wake)
+                    mem, script = gd.guest.mem, gd.thing + gd.lay.script + 2
+                    order = LOAD * 16 + sh.WAKE_ORDERS + 0x13 * DRUID
+                    for other in (15, 3):  # (a walk's, and any other is left alone)
+                        mem[script] = last
+                        struct.pack_into("<H", mem, order, other)
+                        self.ask()
+                        self.assertEqual(struct.unpack_from("<H", mem, order)[0], 0 if wake and other == 15 else other)
+                        self.ask(back=True)
+                        self.assertEqual(mem[script], sh.STANCES[stance])
 
     def test_refusals(self):
         for wake in (False, True):

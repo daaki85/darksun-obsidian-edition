@@ -22,7 +22,8 @@ import struct
 import time
 from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
-from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, ravdress, shapeanim, shapekits, sprites
+from . import (beastforms, game, itemgate, journal, kits, pickpocket, ravager, ravdress, shapeanim, shapekits, sprites,
+               stuckwalk)
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
 # The answer to the button (USE_TAKEN, the sequel's SHAPE_TURN): refused; the change made; the druid's turn over with it;
@@ -51,6 +52,7 @@ ANIMATION_MOST = 6.0  # seconds: an animation not over by then (the game paused)
 # two, the beast's either way, so 18 stay for the game (Tyr's market has 272 taken)
 ANIMATION_ROOM, ANIMATION_SLOTS = 0x10000 + sprites.STORE_SPARE, 20
 STANCES = (0, 17, 34, 51)  # the steps a figure's script stands at: its back to us, then a quarter turn each
+FACES = (13, 34, 47)  # ... and the first step that faces each of the last three ways (a walk aslant is before the stance it ends in)
 
 
 class Beast(NamedTuple):
@@ -120,6 +122,7 @@ WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, 
               ravdress.CREATURE_FIGURE, ravdress.CACHE_COUNT, ravdress.CACHE_SEG * 16 + ravdress.CACHE_OFF, 0x123360)
 WALKING, AIMING = 1, 5  # (the pointer's modes)
 PLACE, FOOT = 3, 7  # (a map thing's: where its frame is drawn, and the point of that it stands on; its frame and size: slot + 2)
+WAKE_ORDERS = 0x3F49 * 16 + 0x8A7  # (from the load segment: what each thing is walking to, stuckwalk's table)
 WAKE_RESIST = 0x0F  # (the creature's resistance class: ravlog.CREATURE_RESIST)
 WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2166  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
 
@@ -379,6 +382,11 @@ class Shape:
         lay = self.layout
         return game.far_pointer(gd.guest, gd.ds, lay.creatures) + member * lay.creature_size
 
+    def _faces(self, gd, thing: int) -> int:
+        """Which way THING's figure faces: the place in STANCES."""
+        step = gd.guest.read(thing + self.layout.script + 2, 1)[0]
+        return sum(step >= first for first in FACES)
+
     def _written(self, gd, member: int, name: str) -> List[Tuple[int, bytes]]:
         """(address, bytes) of all the beast puts over the druid's numbers, its picture first."""
         lay, beast = self.layout, BEASTS[name]
@@ -387,7 +395,7 @@ class Shape:
         sheet = game.far_pointer(gd.guest, gd.ds, lay.sheets) + number * lay.sheet_size
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
         form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
-        step = form.stances[sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])]  # (faces the same way)
+        step = form.stances[self._faces(gd, thing)]
         picture, script, moving = form.picture, form.script, self._animation(gd, member, name)
         if moving:
             picture, script, step = moving, moving, shapeanim.OUT_STEP
@@ -429,6 +437,8 @@ class Shape:
         body = b""
         for at, data in written:
             old = b"\xff\xff" if at == slot else gd.guest.read(at, len(data))
+            if at == slot - lay.slot + lay.script:  # (standing: a walk's last step, run again, would walk once more)
+                old = old[:2] + bytes((STANCES[self._faces(gd, slot - lay.slot)],))
             body += far(at) + struct.pack("<H", len(data)) + old
         body = bytes((ORDER.index(name), len(written))) + far(written[0][0]) + written[0][1] + body
         if FORM + len(body) > TIME:
@@ -537,7 +547,12 @@ class Shape:
 
     def _run_figure(self, gd, member: int) -> None:
         """The figure's script to be run: the game skips one at rest, and the new picture would not be loaded (nothing was drawn
-        where the druid stood until it walked)."""
+        where the druid stood until it walked). Wake of the Ravager stops the script of one that stands where its last walk led
+        with that order still up, as it does for the rest of the turn: the change was not seen after a walk."""
+        if self.wake:
+            order = gd.load_seg * 16 + WAKE_ORDERS + member * stuckwalk.ENTRY
+            if struct.unpack("<H", gd.guest.read(order, 2))[0] == stuckwalk.WALK:
+                self._write(gd, order, bytes(2))
         flags = gd.ds * 16 + self.layout.things + member * self.layout.thing_size
         self._write(gd, flags, bytes((gd.guest.read(flags, 1)[0] | 1,)))
 

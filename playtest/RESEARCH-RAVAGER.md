@@ -907,6 +907,9 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   a second fight right after the first is startat.py's, not the game's.
 - **The change's animation** is timed by the map thing: picture 8610 to 8689 at +19h, the step at +18h (1 to 12 there, 13 to 24 back), whose turn at
   DS:426Dh. Film it at the Loader's own speed (`RAV_CYCLES=35000`; the kit starts at 15000): with a label drawn on the map each step takes longer.
+- **Try a change after a walk too**, in the same turn: a walk's order (the word at load + 3F49h:08A7h, 13h a thing, 0Fh) stays up for the rest of the turn and
+  stops a script the figure is given on that square, and its walk's last step is still in the map thing (+18h). `(load + 3F49h):08A3h` is where it walks to.
+- **To hold foes still**, give them the running effect Paralyzed, **69 here** (34 in Shattered Lands; 34 here is Extra Hit Points and holds nobody).
 - **A new picture is not a new frame**: after a figure's picture and script are written, the game runs the script 0.4 to 2.4 seconds later in a fight, and
   draws the old frame number and place till then. Read +3 to +8 (place, foot point) and +12h to +14h (frame, size) of the map thing for 3 seconds.
 - **Tyr's market fills the table of pictures**: 272 of its 300 places are taken as the thieves' fight begins (`sprites.PICTURES_MOST`), so whatever loads a new

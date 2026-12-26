@@ -709,6 +709,9 @@ own save, as against a wild wyvern's. The helpers add it where the game adds up 
 the stings' own powers (119 and 177; Wake 179 and 274) from a member who is a beast, and the dice log names it (`GameData.sting_save`).
 
 **The figure.** The game skips the script of a figure at rest, so its flags' bit 0 is set with each change, or the new picture is not loaded and nothing is drawn (`_run_figure`, `SHAPE_UNDO`).
+Two more things matter once the druid has walked in the same turn. Its script still stands at the walk's last step, which moves the figure 4 pixels when it
+runs again, so the step saved with the druid's own numbers is the one it stands at, facing the same way (`_faces`, `STANCES`). And in Wake the walk's order
+stays up for the turn and stops any script the figure runs on that square, so `_run_figure` takes the order back (`WAKE_ORDERS`).
 
 **What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
 (`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.
