@@ -218,7 +218,7 @@ only the blow that points at us or away shows it shorter. The guard's spear is 3
 **Where a bearer stands**: both games stand a picture on the middle of its last row, so a weapon held out to one side pushes the body to the
 other, up to 12 dots in the blow from behind. The bearers' steps have the flag 40h (`isles.motion`), and `anchors.json` gives each picture
 the point where the game stands the body it is drawn on. A new picture with a long weapon needs both: lay the game's own picture under it
-and take the middle of that one, just under its last row.
+and take the middle of that one, just under the new figure's own feet (the runners are up to 3 dots shorter than the body they are drawn on).
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
 2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the

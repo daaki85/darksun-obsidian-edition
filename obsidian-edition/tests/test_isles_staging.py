@@ -90,6 +90,8 @@ class Pictures(unittest.TestCase):
                         x = art.decode_frame(isles.picture(name, part, rav), frame)[0] - x
                     self.assertTrue(flags & 0x40, name)
                     self.assertEqual([x, y], points[part][frame])
+            for i, (_, y) in enumerate(isles.bank(name)["base"]):  # (feet on the ground; a shaft may end a dot lower)
+                self.assertIn(art.decode_frame(isles.picture(name, "base", False), i)[1] - y, (0, 1), (name, i))
             # In the blow from behind the weapon is all on one side, so the body stands far off the picture's middle.
             width = art.decode_frame(isles.picture(name, "combat", False), 5)[0]
             self.assertGreater(isles.bank(name)["combat"][5][0] - width // 2, 7, name)

@@ -22,6 +22,8 @@ Three copies of the mod, each with a game and a display of its own, filmed in th
   with a long weapon to one side is moved to the other. Pictures laid side by side on their foot points don't show it; the game does.
 - **To the west the picture is turned round and the foot point isn't**: a step with the flag 40h names it from the turned picture's left edge.
   Without that the walks to the west were off by twice the distance of the body from the middle.
+- **A figure shorter than the body it is drawn on floats** on that body's foot point: the Silt Runner by 3 dots, Runner Leader by 1. The
+  row is their own feet's, the column the body's.
 - **A breathing figure takes an order late**: what is left of its wait (three bytes after the frame) runs out first. Write 0 there.
 - **Orders by the clock are lost**, and the figure ends a square away: wait for the running flags (+0, 21h) to clear.
 - Wake's camera stands elsewhere in each run: measure how far each film's view lies from the first (72 and 24 dots here) before cutting.
