@@ -201,7 +201,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `inventoryart.py` | every race's inventory painting dressed for the character's classes (`inventory-garments.zip`) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `figures.py` | the elves' ears and the half-elves' own figures | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
-| `idle.py` | the figures that move while they stand, on Dark Sun Recompiled: their frames, their scripts and the games' step routine | [GRAPHICS: figures that move while they stand](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
+| `idle.py` | the figures that move while they stand, on Dark Sun Recompiled: their frames (the wyvern's wing beat by `wing-beats.zip`), their scripts and the games' step routine | [GRAPHICS: figures that move while they stand](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
 | `idlebreath.py` | a standing person's breath, made from the picture of them standing | [GRAPHICS: a person's breath](DEVELOPMENT-GRAPHICS.md#a-persons-breath) |
 | `idlepeople.py` | what else a standing person does: looks about, bows the head, shifts their weight; who rests longer and who breathes slower | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
 | `idlerounds.py` | what a standing figure does next, left to chance, so that two of a kind don't move as one | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
