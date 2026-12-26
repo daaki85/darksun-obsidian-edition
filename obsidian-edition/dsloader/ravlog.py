@@ -1631,11 +1631,15 @@ QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = 1918, 1920  # (DSCLOG2's counts of the GREQ
 
 
 def wotr_folder(given: Optional[str]) -> Optional[str]:
-    """The sequel's folder, where its saves are: GIVEN if it is one, else the one the Loader finds (wotrart's
-    search: the folder chosen on the Options tab, beside Shattered Lands', GOG's usual places)."""
+    """The sequel's folder, where its saves are: GIVEN if it is one, else the running game's (launch.running_dir),
+    else the one the Loader finds (wotrart's search: the folder chosen on the Options tab, beside Shattered Lands',
+    GOG's usual places)."""
     if ravager.is_wotr_dir(given):
         return given
     from . import launch, wotrart
+    running = launch.running_dir(True)
+    if running:
+        return running
     try:
         found = wotrart.find_resources(launch.find_game_dir())
     except OSError:

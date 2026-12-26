@@ -2921,7 +2921,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
                   party: Optional[Callable[[gff.Chunks], Tuple[gff.Chunks, Dict[Tuple[str, int], int]]]] = None,
                   funnel: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   pictures: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
-                  glows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None) -> Tuple[bytes, List[str]]:
+                  glows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
+                  given: Optional[Callable[[gff.Chunks], gff.Chunks]] = None) -> Tuple[bytes, List[str]]:
     """OBJEX.GFF's bytes with the sequel's item types weighed (RAV_WEIGHTS, unless "weights" is in SKIP), the
     double spear's range 1 (RAV_RANGES, unless "melee_range" is), the club's, bow's and sling's material
     SL's (RAV_MATERIALS, unless "materials" is), the darts' rate of fire SL's (RAV_RATES, unless "dart_rate" is),
@@ -2930,7 +2931,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     mod's item types after them (unless "mod_types" is),
     ADDED's objects (the party transfer's: ravitems; but its names chunk) unless "transfer_items" is, and
     the mod's new items (GEAR(the sequel's chunks): ravgear's, its people's and things' objects with
-    them) unless "new_items" is (or the mod's types are left out: they are its types), and the still magic
+    them; without GEAR, GIVEN(those chunks): the few the Loader itself gives, ravgear.given_chunks, "given_items" in
+    DONE) unless "new_items" is (or the mod's types are left out: they are its types), and the still magic
     items' icons shining (ravshine) unless "item_shine" is; and the Spellarcher's spell arrows' objects
     (ARROWS(the sequel's chunks): ravarrows', in a game with no party transferred too) unless
     ravarrows.SKIP is; and the party's pictures the Loader's own Shattered Lands ones with room for their class
@@ -2991,6 +2993,9 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         made = gear({**chunks, **mended})
         new.update({k: v for k, v in made.items() if k not in new or (k in mended and new[k] == mended[k])})
         done.append("new_items")
+    elif given and "new_items" not in skip and "mod_types" not in skip:
+        new.update({k: v for k, v in given({**chunks, **mended}).items() if k not in new})
+        done.append("given_items")
     if "light_slot" in skip and TYPES_CHUNK in new and "mod_types" not in skip:
         table = bytearray(new[TYPES_CHUNK])
         table[LANTERN_TYPE * TYPE_SIZE + 5] = 2  # stock waist class
@@ -3203,11 +3208,13 @@ def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
 def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[str] = None) -> List[str]:
     """OBJEX.GFF's copy with the mod's item types, the party transfer's objects (beside DEST) and, with
     SL_DIR (Shattered Lands' folder: their pictures are its), the mod's new items (ravgear; the new spells'
-    spellbooks unless ravspells.SKIP is in SKIP), written to DEST unless already so."""
+    spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
+    (ravgear.HANDED), written to DEST unless already so."""
     from . import ravgear
     added = read_added(os.path.dirname(dest))
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
+    given = None if sl_dir else (lambda chunks: ravgear.given_from_files(chunks, game_dir))
     arrows = (lambda chunks: ravarrows.from_files(chunks, sl_dir, game_dir)) if sl_dir else None
     resource_path = find_file(game_dir, RESOURCE_FILE)
 
@@ -3241,7 +3248,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
                 return {}
     return _write_copy(game_dir, OBJECTS_FILE, dest,
                        lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
-                                                  glows),
+                                                  glows, given),
                        skip)
 
 

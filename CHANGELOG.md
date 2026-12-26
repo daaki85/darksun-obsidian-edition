@@ -59,6 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
+
+- **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
+  and autosaves picked their slot by the other copy's saves (two quick saves in a row, the second over the first), F9 chose no
+  row or the wrong one, and the world map showed the other copy's visited places. The Loader now keeps the folder the game was
+  started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
+  same could happen only to a Loader opened again, another folder chosen since, with the game still running.
+
+**Wake of the Ravager with no Shattered Lands on the computer** (branch `claude/running-game-folder`)
+
+- **Fixed**: the combat log was an empty box, and no names showed over the map or with Alt held: the letters were read from
+  Shattered Lands' folder alone. They come from Wake's own files now (the same letters).
+- **Fixed**: Ar'Anda's Shadowseeker, and the short sword, great axe, pick, polearm, cahulaks, staff sling or obsidian mace a new
+  character starts with, had no picture in the inventory. Saved games show them too (`ravgear.HANDED`).
+- **Fixed**: a seller met in such a game is no longer marked as stocked with the mod's new items when there were none to give,
+  so the shops fill once Shattered Lands' folder is set.
+- **Fixed** (every player of Wake): the Journal names the woman of the opening talk Bakula, as the game does later. It said
+  "Kael / Acar's servant" or "Draxan"; talks already written down are put right as well.
+
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
 - **Changed**: the parties that reach them had little to fear, so both have about twice the book's hit dice, with the CON, DEX, THAC0,

@@ -493,7 +493,7 @@ copy up as long as before (the top is drawn first): draw again only where the co
   The Loader's copy makes them 48 by 46 (`ravportraits`); it reads painted 32 by 32 faces from
   `dsloader/ravager-talk-faces.zip` by PORT ID (picture chunks; `python -m dsloader.ravportraits import` takes
   indexed PNGs), cuts the frame from that speaker’s stock PORT, and uses
-  the area-averaged face for an unpainted ID. For a fresh comparison, Kael speaks at the start of a new
+  the area-averaged face for an unpainted ID. For a fresh comparison, Bakula (called Kael in logs before 2026-12-26) speaks at the start of a new
   game, Uhubito’s second reply identifies him, and loading `legcrusher-fountain-user` opens the SL box.
 - **Shattered Lands' no-speaker picture and shop panel** (2026-11-27, logs/2026-11-27-ravager-no-speaker-shop.md):
   its 7DEDFh draws BMP 12000's frame 1 for no speaker too, and there that is a 32 by 32 stone dark-sun
