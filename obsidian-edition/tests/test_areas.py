@@ -1027,6 +1027,10 @@ class AreaChecks:
         free = {"sl": range(7, 17), "wotr": [16]}[self.game]
         halves = [n for n in areastory.places(self.stock) if n >= 200]
         self.assertEqual(halves, [200 + 2*n + half for n in free for half in (0, 1)])
+        # 17 is the druid's (shapeshift.LONG, 2026-12-26). Nothing could have it already: neither game's scripts use it,
+        # maps got the long numbers after 2.21.7, the last release, and none of ours holds one of the Loader's.
+        words = set(areanumbers.shipped_words(self.game)) | set(areastory.reservations(self.game, staged=True))
+        self.assertTrue(words.isdisjoint(200 + 2*n + half for n in areastory.LOADER_LONGS[self.game] for half in (0, 1)))
         flag = {"number": halves[1], "bit": 15}
         words = areastory.pool(self.stock)
         other = halves[2:4] or words[:1]  # (the sequel has one long number free: a word there)
