@@ -70,7 +70,8 @@ Releases, newest first (2.20.0 and older in the archive):
   your saves have from yours, where both maps name an item alike.
 - **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
   is copied again too (#1818).
-- **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it. It names the missing folder.
+- **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it, and F9 said that there was no quick save yet. Both
+  name the missing folder.
 - **Fixed**: a quick save asked for as the Loader was stopped was made later, of the next game loaded. F5 and F9 work again in a game started a
   second time in one DOSBox window.
 - **Fixed**: Wake of the Ravager didn't start, and took no party, where its `RAVITEMS.GFF` had a name in small letters (Linux). With *New items* off
