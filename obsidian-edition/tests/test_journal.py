@@ -11,7 +11,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import gpl, journal, quests, ravlog
+from dsloader import gpl, journal, ownfiles, quests, ravlog
 from dsloader.journal import CHOSEN, MESSAGE, REWARD, TALK, Journal
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
@@ -43,6 +43,8 @@ class JournalTests(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         self.path = os.path.join(self.dir.name, "Journal", "journal.jsonl")
         self.enterContext(mock.patch.object(journal, "first_id", lambda: 1))  # (so that the numbers below can be told)
+        self.enterContext(mock.patch.object(journal, "READ_AGAIN", 0.0))
+        self.enterContext(mock.patch.object(ownfiles, "WAIT", 0.0))
 
     def texts(self, j):
         return [e.text for e in j.shown()]
@@ -123,6 +125,159 @@ class JournalTests(unittest.TestCase):
         n.value = 1
         look(j, n, 10)
         self.assertEqual((self.texts(j), j.changed), (["one"], 0))
+
+    def test_said_while_a_game_loads_joins_that_game(self):
+        """Talk within seconds of a load, while the dice log doesn't look at the numbers yet (LOAD_SETTLE): it joined the
+        game played before, and no save showed it."""
+        for same in False, True:  # (the save loaded holds the id last written, or an earlier one)
+            j, n = Journal(self.path), Numbers()
+            look(j, n)
+            j.add(TALK, "opening", 10)
+            look(j, n, 10, 1)
+            saved = n.value
+            if not same:
+                j.add(TALK, "undone", 20)
+                look(j, n, 20, 1)
+            n.value = saved
+            j.loading(10, back=True)
+            j.add(TALK, "said at once", 11)
+            self.assertEqual([e.text for e in j.own()][-1], "said at once")
+            look(j, n, 12)
+            self.assertEqual(self.texts(j), ["opening", "said at once"])
+            self.assertEqual(n.value, j.head)
+            self.assertEqual([e.text for e in Journal(self.path).chain(n.value)], ["opening", "said at once"])
+            os.unlink(self.path)
+
+    def test_a_member_who_joins_leaves_the_journal_as_it_is(self):
+        j, n = Journal(self.path), Numbers()
+        look(j, n)
+        j.add(TALK, "may I join you?", 10)
+        j.loading(10)  # (the party changed, before the entry's id was in the game's numbers)
+        j.add(CHOSEN, "Yes", 10)
+        look(j, n, 10)
+        self.assertEqual(self.texts(j), ["may I join you?", "Yes"])
+
+    def refuse(self):
+        """The file can't be read or written till the function given back is called."""
+        if os.path.exists(self.path):
+            os.rename(self.path, self.path + "x")
+        os.makedirs(self.path)
+
+        def again():
+            os.rmdir(self.path)
+            if os.path.exists(self.path + "x"):
+                os.rename(self.path + "x", self.path)
+        return again
+
+    def test_a_talk_undone_while_the_file_was_refused(self):
+        j, n = Journal(self.path), Numbers()
+        look(j, n)
+        j.add(TALK, "before", 1)
+        look(j, n, 1)
+        again = self.refuse()
+        j.add(TALK, "undone", 10)
+        look(j, n, 10)
+        look(j, n, 5)  # (the save before it loaded: its id is the one still in the numbers)
+        j.add(TALK, "said instead", 9)
+        look(j, n, 9)
+        again()
+        look(j, n, 9)
+        self.assertEqual([e.text for e in Journal(self.path).chain(n.value)], ["before", "said instead"])
+
+    def test_a_file_that_cannot_be_read_from_the_start_loses_nothing(self):
+        again = self.refuse()
+        j, n = Journal(self.path), Numbers()
+        look(j, n)
+        for i in range(700):
+            j.add(TALK, str(i), i)
+            look(j, n, i, 1)
+        again()
+        look(j, n, 700)
+        self.assertEqual(len(Journal(self.path).chain(n.value)), 700)
+
+    def test_a_game_loaded_while_the_file_cannot_be_read(self):
+        for number, clock in (0, 5), (40, 90):  # (a save made before the talk; another game's)
+            again = self.refuse()
+            j, n = Journal(self.path), Numbers()
+            look(j, n)
+            j.add(TALK, "undone", 10)
+            look(j, n, 10)
+            n.value = number
+            j.loading(clock, back=clock < 10)
+            j.add(TALK, "the loaded game's", clock + 1)
+            look(j, n, clock + 2)
+            again()
+            look(j, n, clock + 2)
+            self.assertEqual(self.texts(j), ["the loaded game's"])
+            os.unlink(self.path)
+
+    def test_the_player_is_told_once_and_again_when_it_is_written(self):
+        j, n = Journal(self.path), Numbers()
+        look(j, n)
+        again = self.refuse()
+        j.add(TALK, "new", 1)
+        with mock.patch.object(journal, "TOLD_AFTER", 0.0):
+            look(j, n, 1)
+            first, second = j.tell(), j.tell()
+        again()
+        look(j, n, 1)
+        self.assertEqual((len(first), second), (1, []))
+        self.assertIn("written again", j.tell()[0])
+        self.assertEqual(j.tell(), [])
+
+    def test_damaged_lines_and_characters(self):
+        os.makedirs(os.path.dirname(self.path))
+        with open(self.path, "w") as f:
+            f.write("[" * 200000 + "\n")
+        j, n = Journal(self.path), Numbers()
+        look(j, n)
+        j.add(TALK, "x", 1, speaker="\ud83d")
+        look(j, n, 1)
+        self.assertTrue(j.close())
+        self.assertEqual([e.text for e in Journal(self.path).chain(n.value)], ["x"])
+
+    def test_another_line_of_the_same_length_in_place_of_ours(self):
+        """A drive without locks: two Loaders' lines can meet at one place."""
+        j, n = Journal(self.path), Numbers()
+        look(j, n)
+        j.add(TALK, "ours", 1)
+        look(j, n, 1)
+        with open(self.path, "rb") as f:
+            data = f.read()
+        with open(self.path, "wb") as f:
+            f.write(data.replace(b'"ours"', b'"them"').replace(b'"id":', b'"ie":'))
+        self.assertTrue(j.close())
+        self.assertEqual([e.text for e in Journal(self.path).chain(n.value)], ["ours"])
+
+    def test_another_loaders_lines_are_added_without_reading_all(self):
+        a, b, n, m = Journal(self.path), Journal(self.path), Numbers(), Numbers()
+        b._next = 1000
+        look(a, n), look(b, m)
+        a.add(TALK, "a0", 0)
+        look(a, n, 0), look(b, m, 0)
+        b.add(TALK, "b0", 0)
+        look(b, m, 0)
+        with mock.patch.object(Journal, "_take", side_effect=AssertionError("read whole")):
+            for i in range(1, 4):
+                a.add(TALK, f"a{i}", i)
+                look(a, n, i, 1)
+                b.add(TALK, f"b{i}", i)
+                look(b, m, i, 1)
+        last = Journal(self.path)
+        self.assertEqual([e.text for e in last.chain(n.value)], ["a0", "a1", "a2", "a3"])
+        self.assertEqual([e.text for e in last.chain(m.value)], ["b0", "b1", "b2", "b3"])
+
+    def test_a_number_that_is_the_other_games_here(self):
+        """Two Loader folders and 2.21.7's small numbers: the save's own entries are in the other folder's Journal, and
+        what is said here goes on from there."""
+        os.makedirs(os.path.dirname(self.path))
+        with open(self.path, "w") as f:
+            f.write('{"id":1,"parent":0,"kind":"talk","text":"the sequel\'s","game":"wotr"}\n')
+        j, n = Journal(self.path), Numbers(1)
+        look(j, n)
+        self.assertEqual(self.texts(j), [])
+        self.assertEqual(j.add(TALK, "here", 5).parent, 1)
+        self.assertEqual(self.texts(j), ["here"])
 
     def test_a_new_game_begins_empty_and_the_old_one_comes_back(self):
         j, n = Journal(self.path), Numbers()
