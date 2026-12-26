@@ -16781,6 +16781,7 @@ TRIP_SITE    equ NS_IMAGE + 160  ; 69588h: the party's way to another area, the 
 LIST_CARD_SITE equ NS_IMAGE + 161 ; 53BA3h, 53D33h, 53EBCh, 545D7h: the ADD list, its card (LIST_CARD)
 SHAPE_HIT_SITE equ NS_IMAGE + 162 ; 892F3h, 55BD0h: whether a member was hit this round, so can't cast (SHAPESHIFT)
 SHAPE_ITEM_SITE equ NS_IMAGE + 163 ; 8B689h: an item's own use, its power tested (SHAPESHIFT)
+SHAPE_BLAST_SITE equ NS_IMAGE + 166 ; 7AB0Bh: how many things Detonate's target carries, for one to break (SHAPESHIFT)
 SHAPE_KREEN_SITE equ NS_IMAGE + 165 ; 7A7A5h: whether the one who hit is a thri-kreen, whose bite paralyses (SHAPESHIFT)
 SHAPE_PUT_SITE equ NS_IMAGE + 164 ; 6EF7Eh: an item put somewhere on the inventory, its owner's life tested (SHAPESHIFT)
 DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
@@ -17328,8 +17329,8 @@ held_damage:                        ; (normal damage: the game's doubling gone w
 ; AMMO_TURN: "cmp ax,[bp-8]" (58C38h; 3 bytes), the attacks made against the round's: for a party
 ; member (the attacker, [BP+0Eh], 0-3) whose shot was cut, against the round's attacks before the
 ; cut, so the turn stays its own (to ready arrows, or end it) while attacks are left; the others,
-; and every attack not cut, against [BP-8] as the game has it. So too a member under Computer Control
-; with no shot left: the computer never ends a turn that stays its own, it shoots again, for ever. The
+; and every attack not cut, against [BP-8] as the game has it. So too a member under Computer Control:
+; the computer never ends a turn that stays its own, it takes the bow again, for ever. The
 ; flags its JL takes go into the INT's frame. With attacks left so (the shots cut, the round not spent), the member is AMMO_OUT.
 ; AMMO_OKAY: "cmp byte es:[bx+1Ch],1" (5843Fh, 584A4h, 5850Eh; 5 bytes each), the attack command's
 ; (58019h) tests of its target still Okay after the attacks (its jumps NEW_AS_OKAY's jbe/ja): Okay,
@@ -17370,10 +17371,8 @@ ammo_turn:
         je .plain
         cmp word [bp + 0x0E], 3
         ja .plain
-        cmp word [bp - 8], 0
-        jne .cmp                    ; (a party member: the round's attacks before the cut)
-        push es                     ; (no shot left at all, and the computer plays the member: the
-        push bx                     ;   game's way, which ends the turn. It shot for ever)
+        push es                     ; (the computer plays the member: the game's way, which ends the
+        push bx                     ;   turn. Told to go on, it chose the empty bow again, for ever)
         imul bx, [bp + 0x0E], CREATURE_SIZE
         add bx, [CREATURES]
         mov es, [CREATURES + 2]
@@ -20705,6 +20704,7 @@ site_tab:
         site SHAPE_ITEM_SITE, shape_item
         site SHAPE_PUT_SITE, shape_put
         site SHAPE_KREEN_SITE, shape_kreen
+        site SHAPE_BLAST_SITE, shape_blast
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -21594,7 +21594,10 @@ pp_show:
         cmp cx, 4
         jb .arrow
         jmp .icon
-.fight: call shape_row_shown          ; a druid's Shapeshift, on its own turn
+.fight: call shape_shown        ; (a beast turns no undead)
+        jnc .own
+        mov word [TU_ELEMENT], 0
+.own:   call shape_row_shown          ; a druid's Shapeshift, on its own turn
         jc .icon
         mov al, [es:bx]
         or al, al
@@ -21668,6 +21671,7 @@ pp_show:
         SHARED_pp_mine
 
 pp_click:
+        SHARED_pp_turn FLAGS_MASK
         push bx
         push ax
         mov bx, bp
@@ -22528,6 +22532,11 @@ END_TURN_OFF equ 0x009D
         call tail_call
         pop ax
 %endmacro
+%macro shape_scores_of 0                 ; (7B758h)
+        push cx
+        game_far TH_STUB_5B8 - DGROUP_SEG, 0x7F
+        add sp, 2
+%endmacro
 %macro shape_end_effect 0
         game_far TU_STUB - DGROUP_SEG, 0x4D
 %endmacro
@@ -23113,7 +23122,7 @@ ns_hit:
 ; weapon. Its talons, Body Weaponry's arm (effect 62, the first set: the broadsword its description
 ; names), Animal Affinity's claws (effect 61, the first set), and a thri-kreen of the party's claws
 ; and bite, cut: a natural attack of any of them is
-; slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside). Then that compare.
+; slashing, not crushing (monsters' own as the game has them, but Body Weaponry's and any on a druid's beast). Then that compare.
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
 PARTY_COUNT  equ 4             ; (game.PARTY_SIZE)
@@ -23148,9 +23157,14 @@ ns_fist:
         mov cl, AFFINITY_EFFECT
         call ns_has
         je .claws
-.kreen: cmp si, PARTY_COUNT     ; (the party's combatants are their creatures)
-        jae .test
+.kreen: mov ax, [bp + 8]                ; (a druid's beast, struck or striking: a mastyrial is safe from crushing
+        call shape_is                   ;   weapons alone, and claws, bites and stings cut: SHAPESHIFT)
+        jc .claws
         mov ax, si
+        call shape_is
+        jc .claws
+        cmp si, PARTY_COUNT             ; (the party's combatants are their creatures)
+        jae .test
         call creature_sheet
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
         jne .test

@@ -119,7 +119,7 @@ class WildTests(unittest.TestCase):
         from types import SimpleNamespace
         from dsloader import dicelog
         g = SimpleNamespace(wild={0: True, 1: False}, dance={}, kit_ids=lambda m: [])
-        log = SimpleNamespace(game=g)
+        log = SimpleNamespace(game=g, _shape=SimpleNamespace(live={}))
         attack = lambda who, mode=1: dicelog.DiceLog._kit_attack(log, who, 81, mode)
         self.assertEqual(attack(0), ("Wild Fighting", kits.WILD_TO_HIT_MOD, kits.WILD_DAMAGE))
         self.assertEqual(attack(1), ("Wild Fighting", kits.WILD_TO_HIT_MOD, 0))

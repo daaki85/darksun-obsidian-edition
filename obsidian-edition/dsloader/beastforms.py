@@ -11,8 +11,9 @@ CBMP n and SCMD n.
   still drawing.)
 """
 
+import os
 import struct
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
 from . import art, gff, isles, ravdress, sprites
 
@@ -113,3 +114,16 @@ def forms(objects: gff.Chunks, wake: bool) -> Dict[str, Form]:
     kinds: List[Tuple[str, int]] = [("BMP ", 0), ("CBMP", 0)] if wake else [("BMP ", 0), ("BMP ", 1)]
     return {name: form for name, form in (WAKE_FORMS if wake else SL_FORMS).items() if name == "fire drake" or
             ("SCMD", form.script) in objects and all((kind, form.picture + i) in objects for kind, i in kinds)}
+
+
+def shown(folder: str, wake: bool) -> Set[str]:
+    """The forms the running game can show, by the Loader's copy in FOLDER: Wake of the Ravager without Shattered Lands
+    beside it has no wyvern and no mastyrial."""
+    from . import icons, ravager
+    copy, kinds = (ravager.OBJECTS_COPY, ("BMP ", "CBMP", "SCMD")) if wake else (icons.OBJECTS_FILE, ("BMP ", "SCMD"))
+    try:
+        with open(os.path.join(folder, copy), "rb") as f:
+            data = f.read()
+        return set(forms({(kind, number): b"" for kind in kinds for number in gff.index_places(data, kind)}, wake))
+    except (OSError, gff.GffError, struct.error):
+        return {"fire drake"} if wake else {"wyvern", "mastyrial"}  # (no copy: the game's own)

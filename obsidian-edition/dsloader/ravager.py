@@ -954,6 +954,10 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("shape_item", 0x999B4, bytes.fromhex("26837f1000"), _site(135, 5)),
     Patch("shape_put", 0x77647, bytes.fromhex("26837f0e00"), _site(136, 5)),
     Patch("shape_kreen", 0x652A4, bytes.fromhex("26807f1208"), _site(138, 5)),
+    Patch("shape_blast", 0x7CF70, bytes.fromhex("8bc833d2"), _site(139, 4)),
+    # A resistance class for a druid in a mastyrial's shape (shapeshift.CRUSHING_CLASS), as the game's own mastyrials have it in
+    # Shattered Lands: crushing weapons do nothing to it. Class 8, which no creature has, took nothing from any plain weapon
+    Patch("mastyrial_class", 0x4F598, bytes.fromhex("3800"), bytes.fromhex("0800")),
     Patch("shape_poison", 0x873A7, bytes.fromhex("8bf081fe1f01"), _site(137, 6)),
     # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
     # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)
@@ -1222,6 +1226,7 @@ PATCHES: Tuple[Patch, ...] = (
     # map with the pointer for talking (630F0h, SL's 5ECD0h), "mov si,[bp+6]" (the thing clicked on)
     Patch("pp_show", 0x97AF4, bytes.fromhex("833e1c9c00"), _site(180, 5)),
     Patch("pp_click", 0x97623, bytes.fromhex("803e769d00"), _site(181, 5)),
+    Patch("pp_turn", 0x97661, bytes.fromhex("26833e190000"), _site(181, 6)),  # (in a fight the button ends the turn: PP_TURN)
     Patch("pp_lit", 0x9767B, bytes.fromhex("a1779d"), _site(182, 3)),
     Patch("pp_arm", 0x97699, bytes.fromhex("6668ffff3201"), _site(183, 6)),
     Patch("pp_text_hover", 0x975CB, bytes.fromhex("1e68082d"), _site(184, 4)),

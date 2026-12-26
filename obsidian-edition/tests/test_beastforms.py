@@ -55,6 +55,7 @@ class Scripts(unittest.TestCase):
         made = beastforms.wake_chunks({})
         self.assertEqual(set(beastforms.forms(made, True)), {"jaguar", "fire drake"})
         self.assertEqual(set(beastforms.forms(beastforms.sl_chunks({}), False)), {"jaguar"})
+        self.assertEqual(beastforms.shown("no such folder", True), {"fire drake"})
 
 
 @unittest.skipUnless(SL and WOTR, "DSUN_SL and DSUN_WOTR not set")

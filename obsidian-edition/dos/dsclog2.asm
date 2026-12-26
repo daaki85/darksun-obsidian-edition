@@ -6959,7 +6959,7 @@ site_table:
         dw shape_put                         ; 136 SITE_SHAPE_PUT (77647h: an item put on the inventory, its owner's life tested)
         dw shape_poison                      ; 137 SITE_SHAPE_POISON (873A7h: the power a natural attack casts on a hit)
         dw shape_kreen                       ; 138 SITE_SHAPE_KREEN (652A4h: whether the one who hit is a thri-kreen)
-        dw site_none                        ; 139 (another's)
+        dw shape_blast                       ; 139 SITE_SHAPE_BLAST (7CF70h: how many things Detonate's target carries)
         dw ns_cmp                           ; 140 SITE_NS_CMP (a spell's compare with a range's end: a new spell a wizard's)
         dw ns_know                          ; 141 SITE_NS_KNOW (62625h: "does member know spell": a new one's sheet bit)
         dw ns_level                         ; 142 SITE_NS_LEVEL (62AD0h: a spell's level: a new one's own)
@@ -31981,7 +31981,10 @@ pp_show:
         cmp cx, 4
         jb .arrow
         jmp .icon
-.fight: call shape_row_shown            ; a druid's Shapeshift, on its own turn
+.fight: call shape_shown          ; (a beast turns no undead)
+        jnc .own
+        mov word [TU_ELEMENT], 0
+.own:   call shape_row_shown            ; a druid's Shapeshift, on its own turn
         jc .icon
         mov al, [es:bx]
         or al, al
@@ -32057,6 +32060,7 @@ pp_show:
         SHARED_pp_mine
 
 pp_click:
+        SHARED_pp_turn PP_FLAGS
         push bx
         push ax
         mov bx, bp                      ; (the handler's frame: its +8 the button)
@@ -32603,6 +32607,14 @@ END_TURN_OFF equ 0x0098
 %macro shape_tail 1
         push word %1
         call tail_call
+%endmacro
+%macro shape_scores_of 0                 ; (8527Bh, 628h's stub)
+        push cx
+        mov ax, 0x475A
+        mov dx, 0x39
+        call pp_aim
+        call far [cs:pp_call]
+        add sp, 2
 %endmacro
 %macro shape_end_effect 0
         mov ax, SHAPE_END_SEG
@@ -33709,7 +33721,7 @@ section image
 ; attacks, 0-2). A thri-kreen of the party's claws and bite cut, and Body Weaponry's arm (the sequel's
 ; effect 14, the first set: the broadsword its description names, SL's NS_FIST) and Animal Affinity's claws
 ; (effect 3, the first set): a natural attack of one
-; is slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside), so a creature
+; is slashing, not crushing (monsters' own as the game has them, but Body Weaponry's and any on a druid's beast), so a creature
 ; crushing weapons can't hurt is no longer safe from them. Then that compare, its flags kept (RETF 2).
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
@@ -33733,7 +33745,15 @@ kreen_claws:
 .cut2:  pop cx
         pop ax
         je .cut
-.kreen: cmp si, 4                       ; (the party's combatants: 0-3)
+.kreen: push ax                         ; (a druid's beast, struck or striking: a mastyrial is safe from crushing
+        mov ax, [bp + 8]                ;   weapons alone, and claws, bites and stings cut: SHAPESHIFT)
+        call shape_is
+        jc .beast
+        mov ax, si
+        call shape_is
+.beast: pop ax
+        jc .cut
+        cmp si, 4                       ; (the party's combatants: 0-3)
         jae .test
         push es
         push bx
@@ -34182,8 +34202,8 @@ section image
 ;   against the round's: for a party member (the attacker, [BP+0Eh], 0-3) whose shots were cut, against the
 ;   round's attacks before the cut, so the turn stays its own while attacks are left (AMMO_OUT that member);
 ;   for the others, and every attack not cut, against [BP-0Ah] as the game has it.
-;   So too a member under Computer Control with no shot left: the computer never ends a turn that stays its
-;   own, it shoots again, for ever.
+;   So too a member under Computer Control: the computer never ends a turn that stays its own, it takes the
+;   bow again, for ever.
 ; - AMMO_OKAY (site 219): "cmp byte es:[bx+14h],1" (5CA92h, 5CAF7h, 5CB64h; 5 bytes each, their jumps NEW
 ;   AS OKAY's jbe/ja), the attack command's (SL's 58019h) tests of its target still Okay after the attacks:
 ;   Okay, the command ends the turn. For the AMMO_OUT member (the command's attacker, [BP-0Eh]) the target
@@ -34220,10 +34240,8 @@ ammo_turn:
         ja .plain                       ; (not a party member: the game's way)
         cmp ax, bx
         jge .cmp                        ; (the round spent)
-        cmp word [bp - 0x0A], 0
-        jne .kept
-        push es                         ; (no shot left at all, and the computer plays the member: the
-        push bx                         ;   game's way, which ends the turn. It shot for ever)
+        push es                         ; (the computer plays the member: the game's way, which ends the
+        push bx                         ;   turn. Told to go on, it chose the empty bow again, for ever)
         imul bx, [bp + 0x0E], CREATURE_SIZE
         add bx, [CREATURES_PTR]
         mov es, [CREATURES_PTR + 2]
@@ -34231,7 +34249,7 @@ ammo_turn:
         pop bx
         pop es
         jnz .plain
-.kept:  push word [bp + 0x0E]
+        push word [bp + 0x0E]
         pop word [cs:ammo_out]          ; (cut, with attacks left: AMMO_OKAY's)
         jmp short .cmp
 .plain: mov bx, [bp - 0x0A]

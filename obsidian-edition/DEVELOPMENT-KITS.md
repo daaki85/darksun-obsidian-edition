@@ -626,8 +626,64 @@ code, as for the druid itself.
 The Shapeshifter has the Wanderer's number (`KIT_SHAPESHIFTER`, 11: a druid's kit byte 3), since a class's two bits
 have no fourth kit. So a Wanderer in an older save, the roster or a party taken to the sequel is a Shapeshifter once
 this version runs it, with nothing in its sheet to tell it from one made new. The Wanderer's rules are out: AC 1
-worse, +3 on saves against fire and cold, half damage from them. Their sites are free: `FREE_SITE` in DSCLOG
-(`NS_IMAGE` + 24, 7B56Fh unpatched), 102 in DSCLOG2 (85178h).
+worse, +3 on saves against fire and cold, half damage from them. Their sites went to Shapeshift: `SHAPE_OVER_SITE` in DSCLOG, 102 in DSCLOG2.
+
+### How a druid becomes a beast
+
+`shapeshift.py`, with the helpers' `SHAPESHIFT` section (`shared_routines.inc`) and `tests/test_shapeshift.py`. The
+player's rules are in [the player's guide](PLAYER-GUIDE.md#shapeshift).
+
+**The change.** The Loader writes the beast's numbers over the druid's in the game's own records (`Shape._written`):
+the map thing's picture, animation script and stance, the hands' and worn items' lists, STR and DEX, AC and movement,
+the three natural attacks, and the monster kind that carries the poison (Wake of the Ravager: the power a natural attack casts,
+`shape_poison`). What stood there goes first into the druid's row of `SHAPE_ROWS`, in the helper's tail, as pieces: an address, a length, the bytes.
+The game is held still meanwhile (`itemgate.hold`).
+
+**The way back** is the helper's (`SHAPE_UNDO`), so the druid is itself again even if the Loader is gone:
+
+| When | Where |
+|---|---|
+| the druid falls | `SHAPE_FALL`, from `DEAD_LISTED`, before its body is drawn |
+| the fight ends | `SHAPE_OVER` (572ADh; Wake 5B0ADh), before effects end and anything is saved |
+| the party leaves the area by a script in the fight | `shape_leave` (6948Fh; Wake 70F6Ah), the same site, before the game numbers its items anew |
+| a saved game is loaded in the fight | `SHAPE_TICK`: the thing's picture is no longer the beast's, so the row is dropped and nothing put back |
+
+**The button** is `PP_PUT`'s kinds 6 and 7, icons 3053 and 3054 (`druidicons.py`), its name the row's first bytes: the Loader writes
+the changes left there. A click goes to the Loader as a spell arrow's does (`SHAPE_BY`), and it answers
+`REFUSED`, `MADE`, `TURN_OVER` or `AGAIN`.
+
+**Spell weapons.** Shillelagh and its like put an item in the hand and remember what was there, and only the game's own
+routine puts that back. The Loader answers `AGAIN`, the helper ends those effects through the game (`SHAPE_DISARM`,
+`SHAPE_BLADES`) and asks again.
+
+**What a beast can't do** is stopped where the game asks whether a member was hit this round, or is awake
+(`shape_hit_use`, `shape_hit_bar`, `shape_item`, `shape_put`), with the words `BEASTS CAN'T`. A thri-kreen's paralysing
+bite is left out by `shape_kreen`, and Turn Undead by `PP_SHOW`.
+
+**STR and DEX.** The beast's are 12, so they neither help nor hurt. The game works the scores out again from the sheet as
+any effect starts or ends, so the sheet has the 12 too. As the druid turns back its scores are its own sheet's and what the beast has above 12 then
+(`SHAPE_UNDO`), so a spell cast on the beast stays and one that ended meanwhile is gone.
+
+What the druid wears gives STR or DEX to the druid alone: `SHAPE_TICK` has the game work the member's scores out again after each change (`SHAPE_SEEN`).
+
+**The turn.** The game's handler of the Turn Undead button ends the turn itself as a fight is on. `PP_TURN` (895D8h; Wake 97661h) answers that
+none is for a button of ours, so only a change that takes the turn ends it (`TURN_OVER`).
+
+**The gear.** The worn and held lists are empty, so nothing is found there to destroy. The pack's stays, and Detonate looks there too: `SHAPE_BLAST` (7AB0Bh; Wake 7CF70h) has it find nothing.
+
+**The kits.** What a kit adds to hit, damage and attacks the helpers give a weapon only, so the Loader writes it into the beast's THAC0
+and attacks (`shapekits.blows`), and the dice log takes it out again to name it.
+
+**The kinds.** Shattered Lands' monster kinds bring more than poison. The mastyrial's (0Bh) heals 3 HP a round and takes nothing from
+crushing weapons, and the druid has both, as in Terrors Beyond Tyr. Wake's kinds have neither: the Loader heals there (`Shape._mend`), and resistance class 8, which no
+creature has, is made the crushing one (`mastyrial_class`). The wyverns' own (1Ah) lets spells on the ground pass a flier by, so the druid gets kind 2, which
+no creature has, with the sting alone (`wyvern_shape`).
+
+**What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
+(`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.
+
+**The pictures** (`beastforms.py`). Shattered Lands has the wyvern and the mastyrial; the Loader's copy of Wake's objects gets
+them from the player's Shattered Lands, in colors Wake keeps. Without it (`beastforms.shown`) the jaguar takes their place. The fire drake is Wake's own.
 
 ## Spell arrows
 

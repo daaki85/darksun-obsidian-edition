@@ -822,7 +822,7 @@ class DiceLog:
         self._initiative_at = 0.0
         self._names: Dict[int, str] = {}  # combatant -> name, for effects that end after a fight
         self._last_attacker = ""
-        self._last_natural: Optional[Tuple[int, str]] = None  # (attacker, "claw"): a thri-kreen's last
+        self._last_natural: Optional[Tuple[int, str, int]] = None  # (attacker, "claw", its set): a thri-kreen's last
         self._break_first: Optional[int] = None  # the 0-7 roll of a break check in progress
         self._ability_tries: List[int] = []  # character creation: this ability's 4d4 totals so far
         self._ability_of: Optional[int] = None  # ... and which ability they are for
@@ -1113,6 +1113,7 @@ class DiceLog:
                 kind, index = it.thing(thing) if 0 <= thing < ring.THING_COUNT else (None, None)
             if shapeshift.SHAPE_BY <= item < spellarrows.ARROWS_BY:
                 result, taken = self._shape.ask(self.game, self.tsr_hdr, item & 0xFF, bool(thing))
+                cast = shapeshift.CHANGE_SOUND if taken in (shapeshift.MADE, shapeshift.TURN_OVER) else 0
             elif spellarrows.ARROWS_BY <= item < PICKED_BY:
                 taken = True
                 if self._fighting():
@@ -1753,6 +1754,9 @@ class DiceLog:
         KIT_TO_HIT, KIT_ATTACK_DAMAGE and KIT_EXTRA: a Ravager's, a Brute's, a Ghetto Fighter's (in
         melee), an Arena Champion's; a Battle Dancer's dance, a Wilderness Avenger's; and Wild Fighting, a Wild Fury's or Gerakis's (WILD_*)."""
         g = self.game
+        if attacker in self._shape.live:  # (a druid's beast: the numbers written with it)
+            blows = self._shape.blows(g, attacker)
+            return blows.name if blows.to_hit or blows.damage else "", blows.to_hit, blows.damage
         names, to_hit, damage = [], 0, 0
         melee = mode is not None and mode <= 1
         kind = specialize.kind_of(item_type) if item_type is not None else None
@@ -2935,6 +2939,7 @@ class DiceLog:
                 continue  # (first seen: the creation screen's, a record given to someone new)
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
+            changed = hp > before and self._shape.healing.pop(index, 0)  # (a druid's change of shape: no spell's healing)
             who = g.creature_name(index)
             gone = self._destroyed.get(index)
             self._forget_destroyed(index)
@@ -2986,7 +2991,9 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif spell_on and hp > before:
+            elif index in self._shape.live and hp - before == shapeshift.BEASTS[self._shape.live[index]].mends:
+                out.append(f"  {who} regains {hp - before} HP, as a {self._shape.live[index]} does each round, {left}")
+            elif spell_on and hp > before and not changed:
                 out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
             elif hp < before:
                 out.append(f"  {who} {left} (-{before - hp}{resisted})")
@@ -3158,8 +3165,8 @@ class DiceLog:
 
     def _weapon_reason(self, index: int) -> Optional[str]:
         """What the creature's defences say about weapons, if anything."""
-        if index < game.PARTY_SIZE:
-            return None
+        if index < game.PARTY_SIZE:  # (a druid's beast)
+            return shapeshift.BEASTS[self._shape.live[index]].proof or None if index in self._shape.live else None
         try:
             d = monsters.creature_defences(self.game, self._kind_tables(), index)
         except (struct.error, IndexError, ValueError):
@@ -4330,7 +4337,7 @@ class DiceLog:
         if not weapon and item == -1 and mode is not None and mode <= 1:
             asked = attacker, e.parent_local(game.SETUP_NATURAL_LOCAL), [x.id for x in g.effects() if x.owner == attacker_combatant]
             natural = self._shape.attack(g, *asked) if attacker in self._shape.live else g.natural_attack(*asked)
-        self._last_natural = (attacker, natural[0].split()[-1]) if natural else None
+        self._last_natural = (attacker, natural[0].split()[-1], asked[1]) if natural else None
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
             f" with {natural[0]} ({natural[1]})" if natural else ""
         target = g.combatant_name(target_combatant)
@@ -4395,6 +4402,10 @@ class DiceLog:
         (and SKILL, weapon specialization's (name, to-hit), which DSCLOG takes off after them)."""
         g = self.game
         base = struct.unpack("b", g.creature(attacker)[game.CREATURE_THAC0:game.CREATURE_THAC0 + 1])[0]  # (signed)
+        beast = kit[0] if attacker in self._shape.live and kit and kit[0][0] == self._shape.blows(g, attacker).name \
+            else None  # (a druid's beast: in its own THAC0 already)
+        if beast:
+            base, kit = base + beast[1], kit[1:]
         after_f1, hit_bonus = e.parent_local(game.SETUP_THAC0_LOCAL), e.parent_local(game.SETUP_BONUS_LOCAL)
         rear, backstab = (None if v is None else v & game.SETUP_FLAG_MASK
                           for v in (e.parent_local(game.SETUP_REAR_LOCAL), e.parent_local(game.SETUP_BACKSTAB_LOCAL)))
@@ -4427,6 +4438,9 @@ class DiceLog:
         situational = base - after_f1 - rear_hit * bool(rear) - 2 * bool(backstab)
         effects = g.effects()
         on = lambda combatant, eid: any(x.owner == combatant and x.id == eid for x in effects)
+        if beast:
+            parts.append(beast)
+            situational -= beast[1]
         for name, value in self._hit_effects(attacker, attacker_combatant, target_combatant, mode, item_type, e):
             parts.append((name, value))
             situational -= value
@@ -4733,10 +4747,10 @@ class DiceLog:
                                               g.sheet(g.combatant_creature(e.glob[0])) if weapon
                                               and g.combatant_creature(e.glob[0]) is not None else b"")
         own -= blade
-        natural = self._last_natural[1] if not weapon and self._last_natural \
-            and self._last_natural[0] == attacker else "weapon"  # (a thri-kreen's bite's +1)
+        natural, later = self._last_natural[1:] if not weapon and self._last_natural \
+            and self._last_natural[0] == attacker else ("weapon", 0)  # (a thri-kreen's bite's +1)
         # Body Weaponry's arm on a large target: a broadsword's 1d6+1 for its 2d4 (DSCLOG's SIZE_DICE)
-        body_large = not weapon and (count, sides) == (1, 6) and any(
+        body_large = not weapon and (count, sides) == (1, 6) and not later and any(
             x.owner == e.parent_arg(0x18) and x.id == game.BODY_WEAPONRY_EFFECT for x in g.effects())
         if body_large:
             natural = "Body Weaponry"

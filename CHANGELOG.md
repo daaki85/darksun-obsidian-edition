@@ -59,6 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
+
+- **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
+  turn for ever: it took the bow again and again and never shot. Its turn now ends there, as the game has it. Only the empty quiver
+  was mended before (2026-12-23). A member you play yourself still keeps the turn, to ready more arrows, walk or end it.
+
+**The druid's Shapeshift** (both games, branch `claude/druid-shapeshift`, Daaki's ask)
+
+- **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
+  Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
+  again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+- **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
+  works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670 fixed on the way.
+
 **The druid kits for Shapeshift, and the Shapeshifter in the Wanderer's place** (both games, branch `claude/druid-kits`)
 
 - **New: the Shapeshifter** (druid), from *The Complete Druid's Handbook*: a jaguar from 2nd level, six changes of shape a day, each free once a
@@ -73,6 +87,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: `KIT_FORBIDS_ONE` (both), `NS_SETUP` (DSCLOG) and `SCROLL_LEARN` (DSCLOG2) run from the tails, unchanged in what
   they do. DSCLOG's segment has 1,040 bytes past its margin (0 before), DSCLOG2's 912 (112 before), for 2 and 4 paragraphs of
   upper memory. DSCLOG's tail code calls a routine of the segment through the new macro `SEG_NEAR`. No hook number taken.
+
+**Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
+
+- **Changed**: the parties that reach them had little to fear, so both have about twice the book's hit dice, with the CON, DEX, THAC0,
+  saves and experience that go with them. Under Draj's pyramid there are two jaguars, not one: 8th level, 76 hit points (CON 20), DEX 18,
+  THAC0 13, 1,400 XP each. The Far Sands' five soldier kanks: 6th level, 51 hit points (CON 18), DEX 16, THAC0 15, 650 XP each. The
+  arena's Soldier Kank is as it was.
+- **New**: the kanks' bite can paralyse, with a saving throw (the thri-kreen's bite, which both games give that race from 5th level;
+  for the soldier kank's poison, Terrors of the Desert p. 56). A jaguar rakes with its hind claws, two blows of 1d4+1.
+- **Dev**: a profile in `islesrules` may have three sets of attacks ([played](playtest/logs/2026-12-25-stronger-animals.md)).
 
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 

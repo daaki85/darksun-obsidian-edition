@@ -391,6 +391,12 @@ class AttackTests(unittest.TestCase):
         set_effects(log, [(0, 0, game.BODY_WEAPONRY_EFFECT)])  # (Body Weaponry: 2d4)
         claw = log.describe(self.attack(18, 8, 4, -1, -1, after_f1=8, hit_bonus=0, m22=0))
         self.assertIn("with a claw (2d4)", claw[0])
+        # (on a large target its claw is a broadsword's 1d6+1; a later attack that is a d6 of its own isn't: a wyvern's sting)
+        for place, says in ((0, True), (2, False)):
+            log.describe(self.attack(18, 8, 4, -1, -1, after_f1=8, hit_bonus=0, m22=place))
+            die = entry(raw_for(3, 6), dicelog.DICE_SITE, words(0, 0, 1, 6, 1), parent, (0x29, 0, 0, 0),
+                        parent_code=dicelog.WEAPON_DAMAGE_RETURN)
+            self.assertEqual("Body Weaponry on a large target" in log.describe(die)[0], says)
         set_effects(log, [])
         m[sheet + game.SHEET_RACE] = 5  # (a half-giant's fists: no name)
         fist = log.describe(self.attack(18, 8, 4, -1, -1, after_f1=8, hit_bonus=0, m22=0))
@@ -3123,6 +3129,20 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(after), ["  Mountain Stalker now 35 HP (+5)"])
         struct.pack_into("<h", m, stalker, 28)
         self.assertEqual(log.hp_changes(after + 1.0), ["  Mountain Stalker now 28 HP (-7)"])
+
+    def test_a_change_of_shape_heals_with_no_spell(self):
+        """What a druid's change heals isn't put down to a spell or a poison rolled just before it."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._spell_cast(FIREBALL, 1.0)
+        log._shape.healing[STALKER] = 5
+        struct.pack_into("<h", m, stalker, 35)
+        self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker now 35 HP (+5)"])
+        struct.pack_into("<h", m, stalker, 38)
+        self.assertEqual(log.hp_changes(1.2), ["  Mountain Stalker regains 3 HP from Fireball, now 38 HP"])
 
     def talks(self):
         """A log, who the game says is talked to ([name]), and a conversation with these portraits."""
