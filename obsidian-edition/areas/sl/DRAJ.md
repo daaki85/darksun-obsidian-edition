@@ -1,16 +1,16 @@
 # The City of Draj for Shattered Lands
 
 A last chapter after the last battle: the sorcerer-king Tectuktitlay is awake in his pyramid, the crops around Draj die in
-one night, and people in the city fall asleep and don't wake. Eight layouts make it, three new maps and five of the
+one night, and people in the city fall asleep and don't wake. Nine layouts make it, four new maps and five of the
 game's own with something added. The Loader builds them in Shattered Lands beside [the Grey Isles](README.md), and the
-release zip ships the eight JSON files (this page stays out). Players have it from release 2.22.0.
+release zip ships the nine JSON files (this page stays out). Players have it from release 2.22.0.
 
 **Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
-`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The eight layouts name each other
-(`requires`): if one can't be built, all eight are left out, and the Loader names them under **Started without**. The villa
+`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The nine layouts name each other
+(`requires`): if one can't be built, all nine are left out, and the Loader names them under **Started without**. The villa
 needs the Isles' `merchants-isle.json` too.
 
-The three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
+The first three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
 one of those still loads. Logs from before that day use the old numbers.
 
 | Slot | Layout | Built from | Sky |
@@ -18,10 +18,11 @@ one of those still loads. Logs from before that day use the old numbers.
 | 46 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
 | 47 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
 | 48 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
+| 50 | `draj-hemp.json` | The ground, furrows and ditches of the game's own fields (area 38), with hemp of our own | Open |
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
 | 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
 | 42 | `draj-arena.json` | The game's own arena, empty after the war but for a new announcer and what she feeds | As the game has it |
-| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel, and the two braxat if they were let go | As the game has it |
+| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel, the path to the hemp fields, and the two braxat if they were let go | As the game has it |
 | 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with the serf and those who got out of Draj added | As the game has it |
 
 ## The way in
@@ -34,6 +35,8 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
 - **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
   villa, and each leads back. The Golden Moon Gate only turns the party around.
+- **The hemp fields.** In the fields by the wall the path along the northern side ditch runs on east (123-124, 41-42) and asks, then
+  leads to the hemp fields (8, 69). Their west edge (0-1, 66-72) leads back to (120, 41).
 - **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor.
   Who is there now: [the arena](#the-arena-and-its-two-braxat).
 
@@ -469,6 +472,11 @@ of the Two Moons (8-32, 4-30), the regalia, the vestry, three priests' cells, th
 where they are made ready. East, off one long passage (90-94, 20-66): the royal guard, the archive and vault, his
 workroom, four jaguar cages (97-123, 51-60) with one burst, their keeper, and the bones of the garden's dead. The
 Veiled Alliance hides behind the kitchen (20-60, 86-95), by a gap at 38-40, 83-88 behind a shelf.
+
+**Hemp fields.** The path comes in from the west (0-8, 66-72) and runs on between the hemp to the ditch (42-64, 67-74), which is crossed
+at 61-64, 73-76. Three clearings are cut into the hemp: one in the west (28-44, 51-60) by a lane from the south (33-36, 60-66), a small one
+(72-81, 69-80) entered from the west (68-72, 73-76), and a large one in the north-east (80-95, 35-49) whose only way in is a lane from the
+south (86-90, 48-60). A road goes round the outside of it all.
 
 **Resting.** Fire rings (object 1310) are at (117, 73) in the jaguar keeper's room and at (36, 93) with the Veiled Alliance,
 both in the pyramid; Count Kalkin's friends have his guest bed in the villa. The market has none. The game's own ring in
