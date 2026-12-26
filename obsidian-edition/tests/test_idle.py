@@ -166,7 +166,7 @@ class Saved(unittest.TestCase):
 
     def test_one_that_hovers_goes_on_the_way_it_looks(self):
         """Its loops have none of the frames it stood on (#1715)."""
-        whole = sprites.encode_frames([[[129 + i] * 9 for i in range(20)] for _ in range(15)])
+        whole = sprites.encode_frames([[[129 + i] * 20 for i in range(20)] for _ in range(15)])
         made = idle.steps(idle.idling(person(), *idle.flying(whole, person())[1:]))
         goes = idle.stood(made)
         self.assertEqual([idle.facing(made, goes[old]) for old in range(4)], [0, 1, 2, 3])
@@ -438,6 +438,43 @@ class Copies(unittest.TestCase):
                    (range(15), range(15, 21))]
         self.assertLessEqual(colours[1], colours[0])
 
+    def test_the_wyvern_hovers_in_one_place(self):
+        """Its body rises and sinks 3 dots at most in a round, and never goes sideways. (On its way, from the side, it
+        jumps up 12 and falls 16.) The head and the body between the wings are found by their dots: each frame's laid over
+        the one before."""
+        parts = {idle.AWAY: lambda x, y: abs(x) < 5 and y > 27, idle.TOWARD: lambda x, y: abs(x) < 5 and y < 17,
+                 idle.EAST: lambda x, y: x > 18 and y < 28}  # (its head)
+        for wake, number in ((False, 1204), (True, 8602)):
+            objects = self.copies[wake, True]
+            script = objects["SCMD", number if wake else idle.SCRIPTS + number]
+            pictures = shapeanim.rows(objects["BMP ", number])
+            for slot, part in parts.items():
+                beats, drawn = idle.beats(script, slot), []
+                self.assertTrue(all(beat[2] & idle.FOOT for beat in beats))
+                for beat in beats:
+                    drawn.append({(x - beat[5], beat[6] - y): p for y, row in enumerate(pictures[beat[0]])
+                                  for x, p in enumerate(row) if p})
+                height = [0]
+                for before, now in zip(drawn, drawn[1:] + drawn[:1]):
+                    head = [at for at in before if part(*at)]
+                    same, right, up = max((sum(now.get((x + right, y + up)) == before[x, y] for x, y in head), right, up)
+                                          for right in range(-5, 6) for up in range(-18, 19))
+                    self.assertGreater(same, len(head) // 3)
+                    self.assertEqual(right, 0, (wake, slot))
+                    height.append(height[-1] + up)
+                self.assertEqual(height[-1], 0)
+                self.assertLessEqual(max(height) - min(height), 3, (wake, slot, height))
+
+    def test_the_jaguars_tail_comes_up_bit_by_bit(self):
+        """From the front it is behind the body, then its tip shows, half of it, and all: never more than half at once."""
+        for wake in (False, True):
+            objects = self.copies[wake, True]
+            tall = [idle.frame_size(objects["BMP ", 8600], beat[0])[1]
+                    for beat in idle.beats(objects["SCMD", 8600], idle.TOWARD)]
+            whole = max(tall) - tall[0]
+            self.assertGreater(whole, 10)
+            self.assertTrue(all(abs(one - two) <= whole / 2 for one, two in zip(tall, tall[1:] + tall[:1])), tall)
+
     def test_a_maps_jaguar_moves_as_the_druids(self):
         """Under the number its map gives it (#1711)."""
         for wake in (False, True):
@@ -557,9 +594,9 @@ class Copies(unittest.TestCase):
     def test_a_change_goes_on_into_the_beasts_own(self):
         """The change ends on the frame the beast's own round begins with, or, for the wyvern, on its last beat, which the
         beast begins with then: the change has shown the ones before it."""
-        def foot(objects, picture, step):  # (Shattered Lands has every figure on the middle of its last row)
+        def foot(objects, picture, step):  # (without the flag both games stand it on the middle of its last row)
             rows = shapeanim.rows(objects["BMP ", picture])[step[0]]
-            return tuple(step[5:7]) if wake else (len(rows[0]) // 2, len(rows))
+            return tuple(step[5:7]) if step[2] & idle.FOOT else (len(rows[0]) // 2, len(rows))
 
         def dots(objects, picture, step):
             x, y = foot(objects, picture, step)

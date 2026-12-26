@@ -130,9 +130,10 @@ def feet(script: bytes, picture: bytes) -> Dict[int, Point]:
     return places
 
 
-def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> bytes:
+def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop], points: bool = False) -> bytes:
     """SCRIPT with its stances in LOOPS ({slot: frames and their waits}) going on while the figure stands, each frame
-    on the ground at its point in PLACES."""
+    on the ground at its point in PLACES. (Without a script's word for it, flag 40h, both games stand a frame on the
+    middle of its last row whatever its steps say. POINTS: these steps say it.)"""
     slots, made = list(struct.unpack_from(f"<{SLOTS}H", script)), steps(script)
     stance = {slot: made[slots[slot]] for slot in loops}
     if any(not s[2] & END or s[3] or s[4] for s in stance.values()):
@@ -144,7 +145,7 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> b
     out, added = list(made), {}
     for slot, loop in sorted(loops.items()):  # (in this order: facing)
         added[slot] = len(out)
-        flags = stance[slot][2] & (MIRROR | FOOT) | END | IDLE
+        flags = stance[slot][2] & (MIRROR | FOOT) | (FOOT if points else 0) | END | IDLE
         out += [bytes((frame, wait, flags, 0, 0, *places[frame], 0)) for frame, wait in loop]
         out.append(jump(added[slot]))
     ends: Dict = {}  # (each step that is a jump now: the side it goes on to; with the side, where from there)
@@ -430,10 +431,20 @@ def breathes(objects: gff.Chunks) -> bool:
                for (kind, _), script in objects.items())
 
 
-def flying(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
-    """One whose moving frames are its flight: they go on, a little slower than on the move (7)."""
-    return picture, feet(script, picture), around(frames(7, 8, 9, 10, wait=10), frames(3, 4, 5, 6, wait=10),
-                                                  frames(11, 12, 13, 14, wait=10))
+# How far right and up the wyvern's flying frames are drawn while it hovers. On its way the lowest dot of each is on the
+# ground, so that from the side the body jumps up 12 dots as the wings come down under it and falls 16 as they go up. In
+# one place it rises 3 with the stroke, from every side; and it hovers as high up from the side as from the others.
+HOVER = {3: (1, -1), 4: (0, 1), 5: (0, 0), 6: (0, 1), 7: (0, -1), 8: (0, 1), 9: (0, 1), 10: (0, 1),
+         11: (0, -7), 12: (0, 7), 13: (0, 5), 14: (0, 3)}
+
+
+def flying(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop], bool]:
+    """The wyvern, whose moving frames are its flight: they go on, slower than on the move (7), the body in its place."""
+    places = feet(script, picture)
+    for frame, (right, up) in HOVER.items():
+        x, y = places[frame]
+        places[frame] = x - right, y + up
+    return picture, places, around(frames(7, 8, 9, 10, wait=12), frames(3, 4, 5, 6, wait=12), frames(11, 12, 13, 14, wait=12)), True
 
 
 def moved(rows: Rows, part: Callable[[int, int], bool], by: Callable[[int, int], Point]) -> Rows:
@@ -504,7 +515,8 @@ def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Di
 
 
 def jaguar(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
-    """Draj's jaguar, ours: the tail sways and the ribs rise (art/grey-isles/sl/jaguar/idle.chunk)."""
+    """Draj's jaguar, ours: the tail sways and the ribs rise; from the front the tail comes up behind it, a little more
+    each frame (art/grey-isles/sl/jaguar/idle.chunk)."""
     from . import isles
     wake = picture != isles.picture("jaguar", "base", False)
     more, first, places = isles.picture("jaguar", "idle", wake), frame_count(picture), feet(script, picture)
@@ -524,7 +536,7 @@ def jaguar(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict
 class Figure(NamedTuple):
     sl: int  # the walking picture's number (0: not in this game)
     wake: int
-    move: Callable[[bytes, bytes], Tuple[bytes, Dict[int, Point], Dict[int, Loop]]]
+    move: Callable[[bytes, bytes], tuple]  # (its picture and script) -> its new picture and what idling takes after the script
 
 
 FIGURES = (
@@ -640,8 +652,8 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
                     made["SCMD", own] = objects["SCMD", script]
                 continue
             try:
-                picture, places, loops = figure.move(objects["BMP ", number], objects["SCMD", script])
-                moving = idling(objects["SCMD", script], places, loops)
+                picture, *how = figure.move(objects["BMP ", number], objects["SCMD", script])
+                moving = idling(objects["SCMD", script], *how)
             except (ValueError, IndexError, struct.error):
                 continue  # (it moves already, or it is drawn some other way)
             made["BMP ", number] = picture

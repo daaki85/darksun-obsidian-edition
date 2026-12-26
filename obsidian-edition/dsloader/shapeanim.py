@@ -376,7 +376,8 @@ def onward(objects: gff.Chunks, wake: bool) -> gff.Chunks:
                 frames, turning = rows(objects["BMP ", n]), bytearray(objects["SCMD", n])
                 for at in range(2 * idle.SLOTS, len(turning), idle.STEP):
                     if turning[at] == len(frames) - 1:
-                        turning[at + 5:at + 7] = beats[-1][5:7]  # (its foot point)
+                        turning[at + 5:at + 7] = beats[-1][5:7]  # (its foot point, which counts only with the flag)
+                        turning[at + 2] |= beats[-1][2] & idle.FOOT
                 made["BMP ", n], made["SCMD", n] = sprites.encode_frames([*frames[:-1], last]), bytes(turning)
     return made
 

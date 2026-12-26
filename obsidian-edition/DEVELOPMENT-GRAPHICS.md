@@ -644,7 +644,10 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   that ended in a stance goes on into the loop. Many figures of Shattered Lands share script 2, so there a picture that
   moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
   other figures. The sequel's scripts are each one picture's already.
-- **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). People get two
+- **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). The wyvern's
+  steps have the flag 40h and a foot point each (`HOVER`): both games stand a frame on its last row otherwise, and the wing tips, which
+  reach the ground in one frame and not in the next, had the body jump 12 and 16 dots. It rises and sinks 3 now, from every side. A
+  figure that should hang in the air does the same: `idling`'s `points`. People get two
   new frames for each side they stand on, made from the standing one (`risen`): the row over the knees twice, so that chest, arms
   and head stand a pixel higher, then the neck. A tall person's staff rises with them. Each picture has a pace of its own, or a crowd
   breathes as one. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
