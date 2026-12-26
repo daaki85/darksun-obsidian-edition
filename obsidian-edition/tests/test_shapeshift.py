@@ -1,0 +1,271 @@
+"""shapeshift.py: a druid made a beast and itself again, in the records of a game's memory made up here, both games'."""
+
+import os
+import struct
+import sys
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+from dsloader import beastforms, druidicons, game, itemgate, kits, ravager, shapeshift as sh  # noqa: E402
+
+HDR, DS, LOAD, TAIL, ROWS = 0x90000, 0x4000, 0x1000, 0x9800, 0x40
+CREATURES, SHEETS, LONGS = 0x70000, 0x60000, 0x5F000
+DRUID, TIME = 2, 24 * 3600
+
+
+class Guest:
+    def __init__(self, wake):
+        self.mem, self.wake, self.writable = bytearray(0x100000), wake, []
+        self.item_gate = None
+
+    def read(self, at, size):
+        return bytes(self.mem[at:at + size])
+
+    def allow(self, ranges):
+        self.writable = self.writable + list(ranges)
+
+    def write(self, at, data):
+        if self.wake and not any(start <= at and at + len(data) <= start + size for start, size in self.writable):
+            raise AssertionError(f"{at:x} is not writable")
+        self.mem[at:at + len(data)] = data
+
+
+class Game:
+    """What Shape asks of GameData, party member DRUID a druid of LEVEL with KITS."""
+    def __init__(self, wake, level=8, kids=()):
+        self.wake, self.level, self.kids, self.lay = wake, level, tuple(kids), sh.WAKE if wake else sh.SL
+        self.guest, self.ds, self.load_seg = Guest(wake), DS, LOAD
+        self.time, self.fighting, self.outside, self.running = TIME, True, True, []
+        mem, lay = self.guest.mem, self.lay
+        for n in range(0x40000, 0x90000):  # (anything at all where nothing is said)
+            mem[n] = n * 7 & 0xFF
+        for pointer, at in ((lay.creatures, CREATURES), (lay.sheets, SHEETS)):
+            struct.pack_into("<HH", mem, DS * 16 + pointer, at & 15, at >> 4)
+        struct.pack_into("<HH", mem, (LOAD + game.MONEY_SEG) * 16 + game.LIVE_LONGS, LONGS & 15, LONGS >> 4)
+        struct.pack_into("<I", mem, LONGS + 4 * sh.LONG, 0)
+        struct.pack_into("<H", mem, HDR + lay.tail, TAIL)
+        struct.pack_into("<HH", mem, HDR + lay.live, 0, ROWS)
+        mem[TAIL * 16 + ROWS - 5:TAIL * 16 + ROWS] = sh.MARK
+        self.at = CREATURES + DRUID * lay.creature_size
+        struct.pack_into("<h", mem, self.at, 20)
+        struct.pack_into("<H", mem, self.at + game.CREATURE_SHEET_INDEX, 5)
+        self.sheet_at = SHEETS + 5 * lay.sheet_size
+        struct.pack_into("<H", mem, self.sheet_at + game.SHEET_MAX_HP, 60)
+        mem[self.sheet_at + game.SHEET_SAVES + 4] = 12
+        mem[self.sheet_at + lay.scores:self.sheet_at + lay.scores + 2] = bytes((17, 15))
+        mem[self.at + lay.creature_scores:self.at + lay.creature_scores + 2] = bytes((17, 15))
+        self.thing = DS * 16 + lay.things + DRUID * lay.thing_size
+        struct.pack_into("<hB", mem, self.thing + lay.script, 9, 36)
+        self.users = DS * 16 + lay.scripts
+        mem[self.users + 9 * 9], mem[self.users + 9 * 12] = 3, 2
+
+    def creature(self, n):
+        return self.guest.read(CREATURES + n * self.lay.creature_size, self.lay.creature_size)
+
+    def sheet(self, n):
+        return self.guest.read(self.sheet_at, self.lay.sheet_size) if n == DRUID else bytes(self.lay.sheet_size)
+
+    def in_party(self, n):
+        return n == DRUID
+
+    def creature_name(self, n):
+        return "Taru"
+
+    def kit_ids(self, n):
+        return list(self.kids)
+
+    def outdoors(self, n):
+        return self.outside
+
+    def game_time(self):
+        return self.time
+
+    def fight_on(self):
+        return self.fighting
+
+    def effects(self):
+        return self.running
+
+    def records(self):
+        """All a change may touch but the druid's hit points."""
+        lay, read = self.lay, self.guest.read
+        return (read(self.at + 2, lay.creature_size - 2), read(self.sheet_at, lay.sheet_size), read(self.thing, lay.thing_size),
+                read(self.users, 300))
+
+    def live(self):
+        return struct.unpack("<H", self.guest.read(HDR + self.lay.live, 2))[0]
+
+    def row(self, at=0, size=sh.ROW):
+        return self.guest.read(TAIL * 16 + ROWS + DRUID * sh.ROW + at, size)
+
+
+class ShapeshiftTests(unittest.TestCase):
+    def setUp(self):
+        level = mock.patch.object(sh.shapekits, "druid_level", lambda sheet: self.gd.level)
+        level.start()
+        self.addCleanup(level.stop)
+
+    def start(self, wake, rolls=(3,), **how):
+        self.gd, rolls = Game(wake, **how), list(rolls)
+        self.shape = sh.Shape(wake, roll=lambda low, high: rolls.pop(0) if len(rolls) > 1 else rolls[0])
+        self.shape.update(self.gd, HDR)
+        return self.gd, self.shape
+
+    def ask(self, back=False):
+        said, answer = self.shape.ask(self.gd, HDR, DRUID, back)
+        return said, answer
+
+    def test_there_and_back(self):
+        """The beast's numbers over the druid's, and every byte of the druid's own back; healed both ways."""
+        for wake in (False, True):
+            for level, name in ((8, "wyvern"), (13, "mastyrial"), (18, "fire drake" if wake else "mastyrial")):
+                with self.subTest(wake=wake, name=name):
+                    gd, shape = self.start(wake, level=level)
+                    lay, mem, beast, before = gd.lay, gd.guest.mem, sh.BEASTS[name], gd.records()
+                    self.assertEqual(gd.row(0, 28).rstrip(b"\0"), b"\x06SHAPESHIFT (3 LEFT)")
+                    said, answer = self.ask()
+                    self.assertEqual((said.text, answer), ("", sh.TURN_OVER))
+                    self.assertEqual(said.log, [f"Taru becomes a {name}, healed 12 HP: d6 = 3, 30% of the 40 lost (2 left today)"])
+                    self.assertEqual(gd.live(), 1 << DRUID)
+                    self.assertEqual(struct.unpack_from("<bB", mem, gd.at + lay.ac), (beast.ac, beast.move))
+                    self.assertEqual(struct.unpack_from("<bB", mem, gd.sheet_at + lay.sheet_ac), (beast.ac, beast.move))
+                    natural = struct.unpack_from("9B3b", mem, gd.sheet_at + lay.natural)
+                    self.assertEqual(tuple(zip(*[iter(natural)] * 3))[0], tuple(a[0] for a in (*beast.attacks, (0,) * 4)[:3]))
+                    form = (beastforms.WAKE_FORMS if wake else beastforms.SL_FORMS)[name]
+                    self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-form.script, form.stances[2]))
+                    self.assertEqual(struct.unpack_from("<H", mem, gd.thing + lay.picture)[0], form.picture)
+                    if wake:
+                        self.assertEqual(struct.unpack_from("<H", mem, HDR + sh.WAKE_POWERS + 2 * DRUID)[0], beast.power)
+                    shape.update(gd, HDR)
+                    self.assertEqual(gd.row(0, 28).rstrip(b"\0"), b"\x07OWN SHAPE")
+                    struct.pack_into("<h", mem, gd.thing + lay.script, 12)  # (the game has loaded the beast's script)
+                    said, answer = self.ask(back=True)
+                    self.assertEqual(answer, sh.TURN_OVER)
+                    self.assertEqual(said.log, [f"Taru is no longer a {name}, healed 8 HP: d6 = 3, 30% of the 28 lost"])
+                    after = [bytearray(part) for part in gd.records()]
+                    self.assertEqual(after[3][9 * 12], 1)  # (and it is let go of)
+                    after[3][9 * 12] = 2
+                    self.assertEqual(after[2][lay.slot:lay.slot + 2], b"\xff\xff")  # (the druid's picture loaded again)
+                    after[2][lay.slot:lay.slot + 2] = before[2][lay.slot:lay.slot + 2]
+                    self.assertEqual(tuple(map(bytes, after)), before)
+                    self.assertEqual((gd.live(), struct.unpack_from("<h", mem, gd.at)[0]), (0, 40))
+                    self.assertEqual(shape.update(gd, HDR), [])
+
+    def test_refusals(self):
+        for wake in (False, True):
+            gd, shape = self.start(wake, kids=(kits.GROVE_WARDEN,))
+            before = gd.records()
+            gd.outside = False
+            self.assertEqual((self.ask()[0].text, self.ask()[1]), ("Taru can only change shape outdoors.", sh.REFUSED))
+            gd.outside = True
+            for _ in range(2):
+                self.ask(), self.ask(back=True)
+            self.assertEqual(self.ask()[0].text, "Taru can't change shape again today.")
+            self.assertEqual(self.ask()[1], sh.REFUSED)
+            self.assertEqual(gd.live(), 0)
+            gd.time += 24 * 3600
+            self.assertEqual(self.ask()[1], sh.TURN_OVER)
+            self.assertNotEqual(before, gd.records())
+            gd.fighting = False
+            self.assertEqual(self.ask(back=True), (None, sh.REFUSED))
+        gd, shape = self.start(False, level=6)
+        self.assertEqual((gd.row(0, 1), self.ask()), (b"\0", (None, sh.REFUSED)))
+
+    def test_spell_weapons_end_first(self):
+        """A Flame Blade in the hand: the game's own routine is to end it, and the button is asked again."""
+        for wake, blade in ((False, 70), (True, 39)):
+            gd, shape = self.start(wake)
+            before = gd.records()
+            gd.running = [SimpleNamespace(owner=DRUID, caster=DRUID, id=blade)]
+            self.assertEqual(self.ask(), (None, sh.AGAIN))
+            self.assertEqual((gd.records(), gd.live()), (before, 0))
+            gd.running = [SimpleNamespace(owner=1, caster=DRUID, id=blade), SimpleNamespace(owner=DRUID, caster=DRUID, id=1)]
+            self.assertEqual(self.ask()[1], sh.TURN_OVER)
+
+    def test_shapeshifter(self):
+        """Free but once a round, and the day's 4th change a save against spells: failed, stuck until the fight ends, also
+        for a Loader started anew (#1663)."""
+        for wake in (False, True):
+            gd, shape = self.start(wake, rolls=(5,), kids=(kits.SHAPESHIFTER,))
+            for change in range(3):
+                self.assertEqual(self.ask()[1], sh.MADE)
+                self.assertEqual(self.ask(back=True)[0].text, "Taru can change shape only once a round.")
+                self.shape = sh.Shape(wake, roll=lambda low, high: 5)
+                self.assertEqual(self.ask(back=True)[0].text, "Taru can change shape only once a round.")
+                gd.time += 6
+                self.assertEqual(self.ask(back=True)[1], sh.MADE)
+                gd.time += 6
+            said, answer = self.ask()
+            self.assertEqual(answer, sh.MADE)
+            self.assertIn("save against spells: d20 = 5, needs 12 -> stuck in this shape for the fight", said.log[0])
+            gd.time += 6
+            for loader in (self.shape, sh.Shape(wake)):
+                self.shape = loader
+                self.assertEqual(self.ask(back=True)[0].text, "The beast won't let go of Taru until the fight is over.")
+                self.assertEqual(loader.update(gd, HDR), [])
+                self.assertEqual(loader.live, {DRUID: "wyvern"})
+            gd.fighting = False
+            loader._undo(gd, HDR, loader.rows(gd, HDR), DRUID)  # (as the helper does)
+            self.assertEqual(loader.update(gd, HDR), ["The fight is over, and Taru is no longer a wyvern"])
+            self.assertEqual(gd.row(sh.TIME, 4), bytes(4))
+
+    def test_scores_wait(self):
+        """Strength cast on a beast shows on the druid once it is itself again, not on the beast."""
+        for wake in (False, True):
+            gd, shape = self.start(wake)
+            self.ask()
+            at = gd.at + gd.lay.creature_scores
+            self.assertEqual(gd.guest.read(at, 2), bytes((11, 11)))
+            gd.guest.mem[at:at + 2] = bytes((12 + 4, 12))  # (the game works them out from the sheet, and adds the spell's)
+            shape.update(gd, HDR)
+            self.assertEqual(gd.guest.read(at, 2), bytes((11, 11)))
+            self.ask(back=True)
+            self.assertEqual(gd.guest.read(at, 2), bytes((21, 15)))
+            self.assertEqual(gd.guest.read(gd.sheet_at + gd.lay.scores, 2), bytes((17, 15)))
+
+    def test_scores_of_one_turned_back_meanwhile(self):
+        """The helper turns the druid back between the Loader's look at who is a beast and at the scores (#1662)."""
+        for wake in (False, True):
+            gd, shape = self.start(wake)
+            self.ask()
+            rows = shape.rows(gd, HDR)
+
+            def hold(_):
+                shape._undo(gd, HDR, rows, DRUID)
+            gd.guest.mem[gd.at + gd.lay.creature_scores] = 16
+            with mock.patch.object(itemgate, "hold", side_effect=[None]) as held:
+                held.side_effect = lambda g: (setattr(held, "side_effect", None), hold(g))[1]
+                shape._scores(gd, HDR, rows, DRUID)
+            self.assertEqual(gd.guest.read(gd.at + gd.lay.creature_scores, 2), bytes((17, 15)))
+
+    def test_used_up(self):
+        used = [sh.Used(3, 0), sh.Used(6, 2), sh.Used(), sh.Used(7, 3)]
+        self.assertEqual(sh.unpack(sh.pack(used, 4095 + 9), 4095 + 9), used)
+        self.assertEqual(sh.unpack(sh.pack(used, 9), 10), [sh.Used()] * 4)
+        self.assertLess(sh.pack(used, 4095), 1 << 32)
+
+    def test_wakes_places(self):
+        """The sequel's, against ravager's own."""
+        self.assertEqual((sh.WAKE.ac, sh.WAKE.sheet_ac, sh.WAKE.natural, sh.WAKE.kind), (0x12, 0x21, 0x25, 0x0E))
+        self.assertEqual((sh.WAKE.creature_scores, sh.WAKE.scores), (0x19, 0x15))
+        self.assertEqual({p.offset for p in ravager.PATCHES if p.name.startswith("shape_")},
+                         {0x5B0AD, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7})
+
+
+class IconTests(unittest.TestCase):
+    def test_green(self):
+        """Both icons on the tile in green, the paw's middle dark or gold, no color left of the stone's."""
+        for colours in (druidicons.SHATTERED_LANDS, druidicons.WAKE_OF_THE_RAVAGER):
+            stone = list(colours.green) + list(colours.old)
+            earth = [[stone[(x + y) % len(stone)] if 0 < x < 15 and 0 < y < 15 else stone[0] for x in range(16)] for y in range(16)]
+            for rows in druidicons.drawn(earth, colours).values():
+                shown = {p for row in rows for p in row}
+                self.assertLessEqual(shown, {*colours.green.values(), colours.dark, colours.light, colours.gold})
+                self.assertLessEqual({colours.dark, colours.gold}, shown)
+
+
+if __name__ == "__main__":
+    unittest.main()

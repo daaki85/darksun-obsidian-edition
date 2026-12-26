@@ -2802,12 +2802,13 @@ class DiceLog:
     def ability_changes(self) -> List[str]:
         """The party's ability scores going up or down, once a change holds at two looks: a
         spell's or an effect's (Strength, Remove Curse giving back a lowered STR, Raise Dead's
-        point of CON), and the game's own as time passes."""
+        point of CON), and the game's own as time passes. Not a druid's in a beast's shape: those are the beast's."""
         out = []
         quiet = self._creation_quiet("abilities")
         for index in range(game.PARTY_SIZE):
             rec = self.game.creature(index)
-            if len(rec) < game.CREATURE_ABILITIES + len(ABILITIES) or not rec[game.CREATURE_NAME]:
+            if len(rec) < game.CREATURE_ABILITIES + len(ABILITIES) or not rec[game.CREATURE_NAME] \
+                    or index in self._shape.live:
                 self._abilities.pop(index, None)
                 continue
             seen = (self.game.creature_name(index), tuple(rec[game.CREATURE_ABILITIES:game.CREATURE_ABILITIES + len(ABILITIES)]))

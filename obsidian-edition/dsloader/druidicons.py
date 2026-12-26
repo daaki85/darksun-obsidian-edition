@@ -60,7 +60,7 @@ UPRIGHT = (
 
 def draw(earth: icons.Rows, glyph: Tuple[str, ...], colours: Colours) -> icons.Rows:
     """GLYPH on the EARTH tile in green: D the dark line, as Pick Pockets', G the gold. Dots leave the tile alone."""
-    tile = [[colours.green[p] for p in row] for row in icons.untiled(earth, colours.old, colours.fills)]
+    tile = [[colours.green.get(p, p) for p in row] for row in icons.untiled(earth, colours.old, colours.fills)]
     out = icons.glyph_icon(tile, set(), 0, glyph, 2, colours.dark, colours.light)
     for y, row in enumerate(glyph, 2):
         for x, mark in enumerate(row):

@@ -33,7 +33,8 @@ LONG = 17  # (areastory.LOADER_LONGS)
 MARK = b"SHAPE"
 BUTTON, BACK_BUTTON = 6, 7  # (SHAPE_BUTTON)
 ROW, NAME_SIZE = 192, 27
-NAME, FORM, COUNT, CHECK, PIECES = 1, 28, 29, 30, 36
+NAME, FORM, COUNT, CHECK, PIECES, TIME = 1, 28, 29, 30, 36, 188  # (TIME: the Loader's own, the game's time of the last change)
+STUCK = 0x80  # (in FORM: the member can't change back in this fight)
 NO_ITEMS = struct.pack("<H", 0x270F)
 SCORE = 12  # a beast's STR and DEX: neither helps nor hurts (as the games' monsters)
 SCORES_AT = 4  # (the piece of a row that has the druid's own two of its sheet, the creature's next: Shape._written)
@@ -121,8 +122,6 @@ class Shape:
     def __init__(self, wake: bool = False, roll: Callable[[int, int], int] = random.randint):
         self.layout, self.wake, self.roll = WAKE if wake else SL, wake, roll
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
-        self.stuck = set()  # the members who can't change back in this fight
-        self._changed_at: Dict[int, Optional[int]] = {}  # the game's time of each member's last change
         self._heads: Dict[int, bytes] = {}  # what the rows' buttons and words were last written as
         self._rows: Optional[Tuple[int, int]] = None  # (the helper's header, its rows)
 
@@ -186,18 +185,20 @@ class Shape:
         rows = self.rows(gd, hdr)
         if rows is None:
             return []
-        live, out = self._live(gd, hdr), []
+        live, fighting, out = self._live(gd, hdr), gd.fight_on(), []
         for member in range(game.PARTY_SIZE):
             if live >> member & 1:
                 if member not in self.live:  # (a Loader started in the middle of the fight)
-                    self.live[member] = ORDER[gd.guest.read(rows + member * ROW + FORM, 1)[0] % len(ORDER)]
-                self._scores(gd, rows, member)
+                    self.live[member] = ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
+                self._scores(gd, hdr, rows, member)
             elif member in self.live:
                 name = self.live.pop(member)
-                self.stuck.discard(member)
                 self._heads.pop(member, None)
-                why = "falls" if gd.fight_on() else "the fight is over"
-                out.append(f"{gd.creature_name(member)} is no longer a {name}: {why}")
+                who = gd.creature_name(member)
+                out.append(f"{who} falls and is no longer a {name}" if fighting else
+                           f"The fight is over, and {who} is no longer a {name}")
+            if not fighting and any(gd.guest.read(rows + member * ROW + TIME, 4)):
+                self._write(gd, rows + member * ROW + TIME, bytes(4))
             self._head(gd, rows, member)
         return out
 
@@ -222,11 +223,12 @@ class Shape:
         if back != bool(self._live(gd, hdr) >> member & 1):
             return None, REFUSED
         who, kids = gd.creature_name(member), gd.kit_ids(member)
-        free, now = shapekits.free_change(kids), gd.game_time()
-        if free and self._changed_at.get(member) == now:
+        row = rows + member * ROW
+        free, now = shapekits.free_change(kids), struct.pack("<I", gd.game_time() or 0)
+        if free and gd.guest.read(row + TIME, 4) == now:
             return pickpocket.Attempt(f"{who} can change shape only once a round.", []), REFUSED
         if back:
-            if member in self.stuck:
+            if gd.guest.read(row + FORM, 1)[0] & STUCK:
                 return pickpocket.Attempt(f"The beast won't let go of {who} until the fight is over.", []), REFUSED
             name = self.live.pop(member, "beast")
             self._undo(gd, hdr, rows, member)
@@ -246,9 +248,11 @@ class Shape:
                 return None, AGAIN
             self._change(gd, hdr, rows, member, name)
             stuck, saved = self._sticks(gd, member, kids)
+            if stuck:
+                self._write(gd, row + FORM, bytes((ORDER.index(name) | STUCK,)))
             self._use_up(gd, member, stuck)
             log = f"{who} becomes a {name}{self._heal(gd, member, kids)} ({self.left(gd, member)} left today){saved}"
-        self._changed_at[member] = now
+        self._write(gd, row + TIME, now)
         self._heads.pop(member, None)
         self._head(gd, rows, member)
         return pickpocket.Attempt("", [log]), MADE if free else TURN_OVER
@@ -260,8 +264,6 @@ class Shape:
             save, roll = gd.sheet(member)[game.SHEET_SAVES + 4], self.roll(1, 20)
             stuck = shapekits.sticks(kids, used.changes + 1, roll, save, used.stuck)
             minus = f" -{used.stuck}" if used.stuck else ""
-            if stuck:
-                self.stuck.add(member)
             return stuck, (f"; save against spells: d20 = {roll}{minus}, needs {save} -> "
                            f"{'stuck in this shape for the fight' if stuck else 'can change back'}")
         return False, ""
@@ -320,7 +322,7 @@ class Shape:
             old = b"\xff\xff" if at == slot else gd.guest.read(at, len(data))
             body += far(at) + struct.pack("<H", len(data)) + old
         body = bytes((ORDER.index(name), len(written))) + far(written[0][0]) + written[0][1] + body
-        if FORM + len(body) > ROW:
+        if FORM + len(body) > TIME:
             raise ValueError("a beast's row is too long")
         self._write(gd, row + FORM, body)
         self._write(gd, written[0][0], written[0][1])
@@ -331,13 +333,22 @@ class Shape:
             self._write(gd, hdr + WAKE_POWERS + 2 * member, struct.pack("<H", BEASTS[name].power))
         self.live[member] = name
 
-    def _scores(self, gd, rows: int, member: int) -> None:
+    def _scores(self, gd, hdr: int, rows: int, member: int) -> None:
         """Strength and Cat's Grace wait while the druid is a beast. As any effect starts or ends, the game works the
         scores out again, the sheet's (SCORE) and what the effects add; a change leaves them one lower than that, so that
-        they show it was done. The druid's own are then put right in its row, and the beast's written again."""
+        they show it was done. The druid's own are then put right in its row, and the beast's written again, the game held
+        still, and only if the helper hasn't turned the druid back meanwhile (#1662)."""
         at = self._creature(gd, member) + self.layout.creature_scores
-        beast, now = bytes(2 * [SCORE - 1]), gd.guest.read(at, 2)
-        if now == beast:
+        beast = bytes(2 * [SCORE - 1])
+        if gd.guest.read(at, 2) == beast:
+            return
+        try:
+            itemgate.hold(gd)
+        except itemgate.ItemsBusy:
+            return  # (in a later pass)
+        now = gd.guest.read(at, 2)
+        if now == beast or not self._live(gd, hdr) >> member & 1:
+            itemgate.release(gd)
             return
         row = gd.guest.read(rows + member * ROW, ROW)
         places, place = [], PIECES
@@ -348,6 +359,7 @@ class Shape:
         self._write(gd, rows + member * ROW + places[SCORES_AT + 1],
                        bytes(max(1, min(25, score + had - SCORE)) for score, had in zip(own, now)))
         self._write(gd, at, beast)
+        itemgate.release(gd)
 
     def _undo(self, gd, hdr: int, rows: int, member: int) -> None:
         """The druid's own numbers put back from its row (the helper's SHAPE_UNDO)."""
