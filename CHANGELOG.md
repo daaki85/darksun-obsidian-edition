@@ -348,6 +348,20 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   there and nothing was typed (#1736). Such a page no longer holds the player on it either.
 - **Dev**: `tests/test_areaeditwalk.py` types in every box of every page, alone and in pairs, and leaves by the tabs and by each button.
 
+**Your maps, settings and Journal while a disk or another program gets in the way** (both games, branch `claude/maps-records-kept`)
+
+- **Fixed**: the area editor's copy of an unsaved map was not tried again after a failed write, was put off for as long as you kept painting, and
+  could be passed over at the next start when its editor's process number was in use again. It is written at least every ten seconds now, a failure
+  is told and tried again, and a lock file beside it says whether its editor still runs.
+- **Fixed**: a map saved by another editor while this one asked or saved could be written over unasked. A linked map stays a link, and a
+  read-only one is left alone.
+- **Fixed**: one failed look at `settings.json` could put new settings in its place, and a damaged one could be put over an earlier
+  `settings.json.bad`.
+- **Fixed**: with the Journal's file away for a while, or replaced by another computer's, new entries got numbers it had already, and an old
+  save then showed another game's lines. They get free numbers now, and the last lines are tried again as the Loader closes.
+- **Fixed**: one failed listing of the maps' folder left your own maps out of the game without a word, at later starts too.
+- **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py`.
+
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The

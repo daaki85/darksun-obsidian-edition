@@ -1,12 +1,13 @@
 """Build area layouts from stock art. The editor and the Loader use the same builder."""
 import collections
+import errno
 import json
 import struct
 from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, idle, islesart, kalzith
+from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, idle, islesart, kalzith, ownfiles
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles",)  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
@@ -87,8 +88,25 @@ def move_targets(path, modified, size):
     return targets
 
 
-def saved_layouts(game, exclude=None, *, staged=True):
-    """Reserve staged numbers in the editor only. Installation reads active files alone."""
+def layout_files(folder, sure=True):
+    """The map files in FOLDER. SURE: an OSError where they can't be listed (Path.glob says there are none)."""
+    try:
+        return [folder / name for name in ownfiles.names(folder) if name.lower().endswith(".json")]
+    except OSError:
+        if sure:
+            raise
+        return []
+
+
+def read_layout(path):
+    data = ownfiles.read(path)
+    if data is None:
+        raise FileNotFoundError(errno.ENOENT, "no such map file", str(path))
+    return json.loads(data)
+
+
+def saved_layouts(game, exclude=None, *, staged=True, sure=True):
+    """Reserve staged numbers in the editor only. Installation reads active files alone. SURE: as layout_files."""
     folders = [LAYOUTS / game]
     if staged:
         folders += [LAYOUTS.parent / stage / "areas" / game for stage in STAGES]
@@ -99,11 +117,11 @@ def saved_layouts(game, exclude=None, *, staged=True):
         target = exclude.resolve()
         if target.parent in {folder.resolve() for folder in folders}:
             owner = target.name
-    for path in (p for folder in folders for p in sorted(folder.glob("*.json"))):
+    for path in (p for folder in folders for p in layout_files(folder, sure)):
         if owner and path.name == owner:
             continue
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = read_layout(path)
         except (ValueError, OSError):
             continue
         if isinstance(data, dict) and type(data.get("area")) is int and data.get("game", game) == game:
@@ -601,7 +619,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     if paths is None:
         # (the maps that ship first: a player's own with one's area would leave out all that need it)
         ours = areanumbers.shipped_layouts(game)
-        paths = sorted((LAYOUTS / game).glob("*.json"), key=lambda p: (p.name not in ours, p.name))
+        paths = sorted(layout_files(LAYOUTS / game), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
     from . import areaitems, areamusic, carried, messengers, ravitems
     item_path = dos / (game + "-area-items.json")
@@ -643,7 +661,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
         trial = dict(chunks)
         try:
-            layout = json.loads(path.read_text(encoding="utf-8"))
+            layout = read_layout(path)
             src, dst = layout["source"], layout["area"]
             if dst in built:
                 raise ValueError(f"it repeats area {dst}: give it a free number in the area editor")
