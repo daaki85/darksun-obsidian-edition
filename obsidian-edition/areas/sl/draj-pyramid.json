@@ -3713,7 +3713,7 @@
         },
         {
           "id": "woke",
-          "text": "The Veiled Alliance. They hide down there, and I've been bringing them food they were too sick to eat.",
+          "text": "The Veiled Alliance. They hide down there. I've been bringing them food, but they were too sick to eat.",
           "answers": [
             {"text": "  Take us to them.", "next": "show", "unless": "Passage shown"},
             {"text": "  Why do you help the Alliance?", "next": "why"},
