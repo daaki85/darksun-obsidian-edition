@@ -838,6 +838,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 Maps the mod adds (the Grey Isles, Draj, the area editor's), and jumps to any map: getting there, the hour,
 who stands there, the ground and the doors.
 
+- **Clicking in the wide window** (2026-12-26, logs/2026-12-26-hemp-fields.md): on Recompiled the open map can show more than the
+  game's 320 across, so `walkto.py` and `click.py` land beside their target. Make the window 1930 x 1113 (`xdotool windowsize`), grab
+  1920x1080 at (5, 28), and click at the grab's own coordinates plus (5, 28) with `xdotool`: one map unit is 3 pixels.
+- **A new pale figure needs a look at night too** (the same log): colors 216, 217, 30, 31, 46 and 52 turn bright blue in the night's
+  light. `nighttint.night_table` gives each color's night twin without a play.
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
