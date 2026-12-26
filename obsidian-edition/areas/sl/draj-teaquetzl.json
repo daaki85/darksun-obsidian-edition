@@ -1652,11 +1652,12 @@
           ]
         }
       ],
-      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance folk"}]},
-      "attacked": {"actions": [{"fight": ["self", "Alliance folk"]}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance folk"}]},
+      "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance folk"]}]},
       "caught": {
         "actions": [
           {"say": "The Alliance hasn't got any gold, thief. It's got fire!"},
+          {"leave": "Test ohtli"},
           {"fight": ["self", "Alliance folk"]}
         ]
       }
@@ -1703,7 +1704,7 @@
         "name": "Cocoton"
       },
       "gear": {},
-      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance folk"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance folk"}]},
       "face": "cocoton",
       "talk": [
         {
@@ -1767,9 +1768,13 @@
           ]
         }
       ],
-      "attacked": {"actions": [{"fight": ["self", "Alliance folk"]}]},
+      "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance folk"]}]},
       "caught": {
-        "actions": [{"say": "You helped us, so I'll only break one finger."}, {"fight": ["self", "Alliance folk"]}]
+        "actions": [
+          {"say": "You helped us, so I'll only break one finger."},
+          {"leave": "Test ohtli"},
+          {"fight": ["self", "Alliance folk"]}
+        ]
       }
     },
     {
