@@ -18,6 +18,9 @@ project's files (`trailer/`), never in this public repository.
 | `spec.json` | The cut: each segment's clip, start, length, captions, fades. |
 | `compose_wide.py [N...]` | The 2026-12-09 cut: footage already 1920x1080 (Recompiled's wide view, the window that size), each segment of `spec_wide.py` with its caption (bottom, top, or `topleft` beside the fight's status box), splits of two DOSBox 640x480 clips with labels, the Loader's window padded; then `video.mp4`. [Its log](../logs/2026-12-09-trailer-wide-view.md). |
 | `spec_wide.py`, `cards_wide.py` | That cut's segments and its title and end cards. |
+| `short.py` | The one-feature shorts' composer (2026-12-26): clips read frame by frame at 60 fps, captions that come up on a beat, the music cut to its hit. |
+| `short_wide_view.py OUT.mp4` | The first short, the wide view: the unchanged game's screen drawn back into the wide picture on the music's hit. [Its log](../logs/2026-12-26-feature-shorts.md). |
+| `short_env.sh` | Sourced for filming: the 1920x1080 picture, clicks, `rec NAME SECONDS`, `loadsl SAVE`. |
 
 The music bed and the final file (ffmpeg, in the log): the intro's music (CINE.GFF's GSEQ 26) from 16.6 s so its
 first big hit lands on the title card, Ravager's `MUSIC/Track02.ogg` under its shots, RES 12 under the montage,
