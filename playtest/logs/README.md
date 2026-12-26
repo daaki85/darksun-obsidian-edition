@@ -795,6 +795,7 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-magic-gear-lights.md) | Magic gear that gives light: fire weapons, the Fire Ruby, the Light of Dawn, the Crystal Sword, both games and Recompiled |
 | [2026-12-24](2026-12-24-isles-draj-songs.md) | Thirteen maps' new songs, their fight music, and the music calm again after a fight |
 | [2026-12-24](2026-12-24-eleven-talks.md) | The eleven rebuilt talks of the Isles and Draj, played line by line against the layouts; three faults of order found and mended (issue #1580) |
+| [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-25](2026-12-25-merchant-talks-wake.md) | A merchant who talks before the shop and a watchman who comes at night, made in the area editor and played in both games |
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
@@ -1003,3 +1004,4 @@ schedules and diffs a log made or used.
 | [2026-12-24-eleven-talks-killname.py](files/2026-12-24-eleven-talks-killname.py) | [The same](2026-12-24-eleven-talks.md): someone on the map killed by name (memory only) |
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
+| [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
