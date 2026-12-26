@@ -366,7 +366,9 @@ SIDES = (AWAY, EAST, TOWARD)  # (the stances with pictures of their own, in the 
 
 
 def breaths(frame: int, half: int, full: int, pace: int) -> Loop:
-    return [(frame, 70 + pace % 30), (half, 16), (full, 50 + pace % 17), (half, 16)]
+    """A breath of about two seconds. (HALF is as long as Dark Sun Recompiled takes to glide a figure from step to step, its
+    runtime/wide_ease.h, so that the chest and the head rise and sink in one go.)"""
+    return [(frame, 56 + pace % 30), (half, 28), (full, 44 + pace % 17), (half, 28)]
 
 
 def breathing(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Dict[int, Loop]]:
