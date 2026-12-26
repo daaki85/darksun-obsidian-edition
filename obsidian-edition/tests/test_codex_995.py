@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import unittest
 
-from dsloader import gff, ravitems
+from dsloader import folderlock, gff, ravitems
 from dsloader import ravtransfer as rt
 
 SL = os.environ.get("DSUN_SL")
@@ -37,7 +37,7 @@ class RepeatTransferTests(unittest.TestCase):
             os.mkdir(dos)
             for name in os.listdir(WOTR):
                 path = os.path.join(WOTR, name)
-                if os.path.isfile(path) and name.upper() != rt.ROSTER:
+                if os.path.isfile(path) and name.upper() != rt.ROSTER and name != folderlock.NAME:
                     os.symlink(path, os.path.join(rav, name))
             start = roster_from(WOTR)
 

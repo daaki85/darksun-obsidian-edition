@@ -1480,28 +1480,40 @@ class Viewer:
         old a Dark Sun Recompiled told (oldrecompiled)."""
         if not (bothgames.go_on(game_dir, self.root) and oldrecompiled.go_on(game_dir, self.root)):
             return
+        if not self._window_up():  # (closed under one of the questions)
+            return
         self.wotr_status.set(self._wotr_status())  # (its folder may have been chosen just now)
         self._start_here()
         self._begin(game_dir, title)
 
-    def _begin(self, game_dir: str, title: str) -> None:
-        """_start, its questions answered: the game's files made and the game started."""
+    def _launch(self, game_dir: str, build_only: bool = False) -> Optional[str]:
+        """launch.launch for this window; Cancelled if it is closed before the game's program runs."""
         # (said first, and drawn whole: the window stands still while the files are made, from a few seconds to a
         # minute with the new maps; after that they are kept until something changes, prepcache. update(), not
         # update_idletasks(): Windows paints by events, and the window stood there half drawn, its Play buttons
-        # missing. The events may be a click too: _opening keeps the buttons off and looks for no game. Closed
-        # then, or while the files were made, which is seen once they are: no game comes up without its window.)
+        # missing. The events may be a click too: _opening keeps the buttons off and looks for no game. A close
+        # waits its turn while the files are made, and is seen just before the program runs: no game comes up
+        # without its window.)
         self._opening = True
         self._start_state()
         self.status.set(PREPARING)
         try:
-            try:
-                if not self._still_open():
-                    return
-                self._game_dir, self._started = game_dir, time.time()
-                self.dosbox, problem = launch.launch(game_dir, "the Loader's window", go_on=self._still_open)
-            finally:
-                self._opening = False
+            if not self._still_open():
+                raise launch.Cancelled()
+            self._game_dir, self._started = game_dir, time.time()
+            self.dosbox, problem = launch.launch(game_dir, "the Loader's window", build_only, self._still_open)
+        except (launch.LaunchError, OSError):
+            if not self._still_open():  # (a box about it would stand there with no window)
+                raise launch.Cancelled() from None
+            raise
+        finally:
+            self._opening = False
+        return problem
+
+    def _begin(self, game_dir: str, title: str) -> None:
+        """_start, its questions answered: the game's files made and the game started."""
+        try:
+            problem = self._launch(game_dir)
         except launch.Cancelled:
             return
         except (launch.LaunchError, OSError) as e:  # (GameBusy among them: another Loader has the game)
@@ -1566,7 +1578,8 @@ class Viewer:
             self._disconnected(ProcessError("closed"))
         if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
             self._build_other()  # (Build both: this game built, the other's turn; neither started)
-            self._start_state()
+            if self._window_up():  # (else closed as the other one's files were made)
+                self._start_state()
             return
         if building and code == 0:
             self._append_dice([launch.built_line(self._game_dir)])
@@ -1598,8 +1611,9 @@ class Viewer:
                                "so it isn't built: choose it on the Options tab, then press its Play button."])
             return
         try:
-            self._game_dir, self._started = other, time.time()
-            self.dosbox, _ = launch.launch(other, "the Loader's window", build_only=True)
+            self._launch(other, build_only=True)
+        except launch.Cancelled:
+            return
         except (launch.LaunchError, OSError) as e:
             self._append_dice([f"The other game couldn't be built: {e}"])
             return

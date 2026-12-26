@@ -74,7 +74,7 @@ class GameLockTests(unittest.TestCase):
         self.assertTrue(launch.holds_game())
         launch.release_game()
         self.assertFalse(launch.holds_game())
-        self.assertFalse(os.path.exists(self.lock))
+        self.assertEqual(os.path.getsize(self.lock), 0)
         launch.release_game()  # (nothing held: nothing done)
 
     def test_without_a_system_lock_the_pid_decides(self):
@@ -236,14 +236,14 @@ class GameLockTests(unittest.TestCase):
                 self.assertTrue(launch.game_alive(1234, "dosbox.exe"))
         self.assertFalse(launch.game_alive(0, "dosbox.exe"))
 
-    def test_a_dead_games_lock_file_is_taken_away(self):
+    def test_a_dead_games_lock_file_is_emptied(self):
         game = self.game()
         launch.hold_game("the Loader's window", self.lock)
         launch.note_game(game.pid, "python")
         game.kill()
         game.wait()
         launch.release_game()
-        self.assertFalse(os.path.exists(self.lock))
+        self.assertEqual(os.path.getsize(self.lock), 0)
 
     @unittest.skipUnless(sys.platform.startswith("linux") or os.name == "nt", "no way to ask a process's program")
     def test_process_name(self):

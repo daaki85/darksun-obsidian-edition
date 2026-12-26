@@ -826,6 +826,9 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
 | [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
+| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
+| [2026-12-26](2026-12-26-crowd-comes-in-once.md) | The arena's crowd took turns vanishing in the first bouts: a `show` in a script the game runs again and again |
+| [2026-12-26](2026-12-26-draj-race-class.md) | Draj notices the leader's race and class: guards, gate, pens, lock and the talks; story text that ran into a person's line, mended |
 | [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
 | [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
 | [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
@@ -1021,6 +1024,9 @@ schedules and diffs a log made or used.
 | [2026-12-24-eleven-talks-killname.py](files/2026-12-24-eleven-talks-killname.py) | [The same](2026-12-24-eleven-talks.md): someone on the map killed by name (memory only) |
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
+| [2026-12-26-draj-race-class-play.py](files/2026-12-26-draj-race-class-play.py) | [Draj's race and class](2026-12-26-draj-race-class.md): the side talks' player with a race and a class for the leader |
+| [2026-12-26-draj-race-class-scenes.json](files/2026-12-26-draj-race-class-scenes.json) | [Draj's race and class](2026-12-26-draj-race-class.md): its scenes |
+| [2026-12-26-draj-race-class-bye.py](files/2026-12-26-draj-race-class-bye.py) | [Draj's race and class](2026-12-26-draj-race-class.md): a hook that says Goodbye to the first captive and can make the leader a thief |
 | [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
 | [2026-12-26-shapeshift-drv.py](files/2026-12-26-shapeshift-drv.py) | [Shapeshift in Shattered Lands](2026-12-26-shapeshift-sl-plays.md): up to four games driven from Python: a fight, turns, the button, snapshots of a member before and after |
 | [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |

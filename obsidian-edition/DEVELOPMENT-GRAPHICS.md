@@ -632,8 +632,8 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 - **The routine** is written again, shorter, in its own place (`playtest/idle/stepper.asm`; `build.py` makes `idle.py`'s
   bytes), with room for one more thing: a step with the flag 8 (`IDLE`) goes on to the next while the figure is at rest.
   Such a step has the end flag too, so to the rest of the game the figure rests all the while: a blow that waits for a
-  figure's script to end, a save, a walk that begins. Only a figure in view, with a margin for the wide view, is moved, and only
-  with animations on. The game puts every script out of memory now and then (a new area, a big picture): a figure
+  figure's script to end, a save, a walk that begins. Only a figure in view is moved, and only with animations on; how wide the view
+  is, Dark Sun Recompiled says in four words at 0040:00F4h (its `runtime/wide_view.h`). The game puts every script out of memory now and then (a new area, a big picture): a figure
   that moves has its own loaded again.
 - **What stands the party** (#1722): each pass of its main loop the game looks up the stance for the side a figure looks to, for each
   of the party walking about (Shattered Lands' 1C6E0h, the sequel's 1FC11h) and for the one whose turn it is in a fight (1C324h,
@@ -641,19 +641,20 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
   while the steps have the flag 8, and leave alone one that comes to the stance's first.
 - **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
-  that ended in a stance goes on into the loop. Many figures of Shattered Lands share script 2, so there a picture that
+  that ended in a stance goes on into the loop: the step it ended on becomes a jump with the flag 80h (`THERE`), which the
+  routine follows for a figure that is on that very step too, as in a save made before. Many figures of Shattered Lands share script 2, so there a picture that
   moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
   other figures. The sequel's scripts are each one picture's already.
 - **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). The wyvern's
   steps have the flag 40h and a foot point each (`HOVER`): both games stand a frame on its last row otherwise, and the wing tips, which
   reach the ground in one frame and not in the next, had the body jump 12 and 16 dots. It rises and sinks 3 now, from every side. A
   figure that should hang in the air does the same: `idling`'s `points`. People get two
-  new frames for each side they stand on, made from the standing one (`risen`): the row over the knees twice, so that chest, arms
-  and head stand a pixel higher, then the neck. A tall person's staff rises with them. Three more are for what else a person does (below). `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
+  new frames for each side they stand on, made from the standing one (`idlebreath.py`, below), and three more for what else a person does
+  (below). Each picture has a pace of its own. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
 - **What comes next** as a figure stands is picked by chance (`idlerounds.py`): below.
 - **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
-- **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.breath`), and the room kept
+- **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.build`), and the room kept
   for each picture grows by them.
 - **A druid's beast** needs the script and the steps the copy has for it: `beastforms.shown` reads them there, and
   `Shape._facing` finds which way a druid looks whose own stance is a loop.
@@ -666,7 +667,24 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   the new frames in DOSBox's pictures as places that point back at the standing one: tried, and the next fight stopped Shattered Lands.
 
 Its cost on Dark Sun Recompiled: that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
-`tests/test_shapeshift.py`.
+`tests/test_idlebreath.py`, `tests/test_shapeshift.py`.
+
+### A person's breath
+
+`idlebreath.py` makes it from the standing picture. The chest rises a dot, the head after it, and the feet stay: in the first
+new frame a dot of each column is left out at the neck and one is drawn twice at the waist, in the second only the waist's.
+
+- **The seams** (`seam`): with one straight row for all columns, an eye, a row of teeth, a buckle or a feeler went or came twice
+  as the row ran through it (#1739, #1740, #1741, #1743). So each column has a place of its own, and the way from column to column that costs least is
+  found. A dot is dear where its colour stands alone (`detail`) or where its neighbours would no longer fit (`apart`), and a little dearer
+  the farther it is from the neck or the waist (`HOME`). Over both games' figures, 5,933 thin dots were lost
+  before and 147 are now, none of them a face's by eye.
+- **Where the head starts** (`stands`): a raised weapon beside the head doesn't count, or the neck's seam would run through the eyes.
+- **What the party carries** is moved whole. `Pictures.build` draws the member without it (`Load`: the bare figure, and with what hangs
+  on it), the seams bend only that, and each thing is put back on: a weapon or shield up with the hand (`held`), one that stands on
+  the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
+- **A new figure** needs nothing for this. Look at it with its frames side by side all the same, for a thin line that crosses
+  the whole body has no way round.
 
 ### What comes next is left to chance
 
@@ -700,7 +718,7 @@ both stood. The game has no chance in a script, so the step routine got one:
 
 ### Creatures with a movement of their own
 
-`idlebeasts.py` has the beetle, the wall-walker, the floater, the erdlu, the braxat, the giant snake, Rybochka, the greater water
+`idlebeasts.py` has the beetle, the wall-walker, the floater, the erdlu, the braxat, the giant snake and the sequel's two like it, Rybochka, the greater water
 elemental, both games' fire elemental, and the yuan-ti (whose breath leaves the lower coils alone). Every new frame is the player's own standing
 frame with parts of it moved a dot or two, so nothing of the games is in the code.
 

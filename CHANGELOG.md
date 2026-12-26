@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
+race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
+bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
+chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
+**Dev**: `test_draj_race_class.py` walks every road of them.
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
@@ -68,7 +74,10 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
   most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
   names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
-- **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
+- **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
+  eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
+  begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
@@ -147,7 +156,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
   after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
   that couldn't be read made the Loader say that the running game wasn't started (#1699).
-- **Fixed**: the Loader's window closed while it gets a start ready no longer lets the game come up without it, and
+- **Fixed**: the Loader's window closed while it gets a start ready, or **Build both**'s second build, no longer lets the
+  program come up without it, whatever runs the game and up to its last step (#1737, #1738), and
   one closed under a message of its start no longer leaves an error in `loader.log`.
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 
@@ -190,6 +200,21 @@ Releases, newest first (2.20.0 and older in the archive):
   damaged picture can't ask for gigabytes of memory.
 - **Fixed**: on Windows, Wake of the Ravager in a folder that can't be written left the Loader hanging without a word. It says
   what is wrong now (`files.temporary_beside`, for settings.json and the memory search too).
+- **Fixed**: an area test's ordinary end puts the saves back as carefully as a later start does: only in the folders it
+  marked as the test began, `cloud_saves` by its own mark (#1724, #1725). What the test saved moves to `made-in-test`.
+- **Fixed**: a slot that is a link is written only where it led before the test, with that folder locked too (#1726).
+- **Fixed**: an area test starts only once the saves are copied to the disk. With no room for them it played on without.
+- **Fixed**: saves kept by an area test in 2.21.7 or older, which can't tell whose the folder's saves are now, are laid out
+  by name for the player instead of being put back (#1727).
+- **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
+- **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
+  a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
+  save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
+  (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
+- **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
+  don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
+- **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
+- **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
 
 **With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
@@ -296,6 +321,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a name typed on Quest flags and not added yet went without a word at the next tab (#1705). The page stays now and says which
   button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
   Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
+
+**One guard for every page of the area editor's scripts** (both games, branch `claude/editor-one-guard`)
+
+- **Fixed**: words typed in a box that another box had switched off, or picked before a button cleared the page, still went without a word: a
+  chance typed while resting is off (#1731), another map's flag picked before Remove or before a change of map (#1732, #1733) and a new hour
+  for the night with the last lane taken out (#1734). Every page is now read back through one check, which asks of each box
+  whether it makes any difference to the map. The page stays and says which words aren't used.
+- **Fixed**: closing asked to discard changes when something was changed and changed back (#1735), or when the map's file names a map that isn't
+  there and nothing was typed (#1736). Such a page no longer holds the player on it either.
+- **Dev**: `tests/test_areaeditwalk.py` types in every box of every page, alone and in pairs, and leaves by the tabs and by each button.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 

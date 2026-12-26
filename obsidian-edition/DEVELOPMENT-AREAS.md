@@ -952,7 +952,8 @@ In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
 To change the speaker and a group together, name both in one action:
 `{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
 A `message` in a talk shows as narration, with no face, and the speaker's face
-comes back for the next line. A talk's `give` goes to the character who talks; a
+comes back for the next line. Put it on a reply, before the next line, not between a line and its own
+replies: there it runs into the line's box, and a `say` after it is gone when the replies come up. A talk's `give` goes to the character who talks; a
 full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
@@ -1462,6 +1463,8 @@ each down on its own square and 5Eh takes it off).
   the middle of a square, so put it on one (8 past a multiple of 16).
 - They block no square and nobody can speak to them. A shut square, as the gallery's are, is opened for as long as it takes to set one down.
   Keep them off the ways people walk. **Check area** asks for no path to them.
+- `show` leaves a picture that is in as it is. A hook on a script that the game runs again and again may hold one: the arena's
+  waits for the party that way, and set down anew on each pass the groups took turns vanishing and never moved.
 - Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
   that was left with them in still has them.
 
@@ -1689,18 +1692,11 @@ hour and puts a box trigger that runs the script on the eight squares round
 the leader, once for each load (a clock that goes back). Only the leader's
 own step sets off such a box (its byte +0Ah is 0), and any member can lead,
 so they stand round `leader_square()` and follow it. The records'
-addresses are `playtest/startat.py`'s. The saves are read as the game starts
-and put back, with their dates, when it closes. A copy is on the disk
-meanwhile (`area-test-saves`), for a Loader that ends before its test:
-`areatest.recover` puts it back at the Loader's next start. It writes and takes away save files
-alone, in folders that hold a game (`DSUN.EXE`), their `cloud_saves` and the saves' own folders
-(`ownsaves.NAMES`), whatever the list says. A game moved since is found where the Loader finds it
-now, if the test's mark is in it (`areatest.MARK`, a file put in the game's folder while its saves
-wait, which goes where the folder goes); otherwise the copy waits. A save that is the same proves
-nothing: two copies of a game can share one (#1696). The mark is asked for where the game was, too:
-another copy may stand there now (#1703). Then the saves are laid out by name in `from-before`, for
-a player who has installed the game again. Each kept save is checked against its sum first. The locks
-it takes are those of the folders it writes in, wherever this start keeps its own saves (#1694).
+addresses are `playtest/startat.py`'s. The saves are copied to `area-test-saves` just before the game's
+program starts, or the test doesn't start, and put back with their dates when it closes, or at the
+Loader's next start if the test was cut short (`areatest.recover`). What the test left in the slots
+goes to `made-in-test` there. Which folders it may write in, and what it does with a game moved,
+replaced or in use since, is in [whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

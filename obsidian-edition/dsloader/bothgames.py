@@ -8,11 +8,10 @@ from __future__ import annotations
 
 import itertools
 import os
-import struct
 from typing import Dict, Optional
 
 from . import askwindow, launch, ravager, wotrart
-from .files import size_of
+from .files import FILE, PICTURES, find_file, worth
 
 SL, WOTR = "sl", "wotr"
 NAMES = {SL: "Shattered Lands", WOTR: "Wake of the Ravager"}
@@ -20,6 +19,7 @@ SETTINGS = {SL: "game_dir", WOTR: wotrart.SETTING}  # (the Loader's settings: wh
 # What a copy whole enough to take pictures from has: its program, its resources and its objects' pictures (whose file
 # has another name in each game). A program left behind when the rest was moved isn't the game (darksun-recompiled #387).
 FILES = {SL: ("DSUN.EXE", "RESOURCE.GFF", "SEGOBJEX.GFF"), WOTR: ("DSUN.EXE", "RESOURCE.GFF", "OBJEX.GFF")}
+STEAM = {SL: launch.STEAM_SL, WOTR: launch.STEAM_WOTR}
 OTHER_ENV = "DS_OTHER_GAME"  # (the other game's folder, told by Dark Sun Recompiled to the Loader and back)
 TITLE = "Obsidian Edition needs both games"
 TEXT = ("Obsidian Edition needs both Dark Sun games: Shattered Lands and Wake of the Ravager. "
@@ -31,55 +31,41 @@ TEXT = ("Obsidian Edition needs both Dark Sun games: Shattered Lands and Wake of
 
 
 def folder_in(game: str, folder: Optional[str]) -> Optional[str]:
-    """Where GAME's files are in FOLDER, one a player chose: FOLDER itself or a folder in it. None with none."""
+    """Where GAME's files are in FOLDER, one a player chose: FOLDER itself, where Steam has them when FOLDER is one of
+    those above (its "Browse local files" opens the product's, four up), or a folder in it, the one with
+    Steam's name first. That one is taken by its name on the disk: Windows finds it in any case, and Steam's letters
+    would be remembered for the player's. None with none. Dark Sun Recompiled looks in the same order (copy_in in its
+    runtime/game_files.c)."""
     if not folder:
         return None
+    steam = ["steamapps", "common", *launch.STEAM_SERIES.split("\\"), *STEAM[game].split("\\")]
     try:
-        inner = [os.path.join(folder, name) for name in sorted(os.listdir(folder))]
+        inner = sorted(os.listdir(folder), key=lambda name: (name.lower() != steam[-1].lower(), name))
     except OSError:
         return None
-    return next((place for place in [folder] + inner if whole(game, place)), None)
+    above = (os.path.join(folder, *steam[start:]) for start in range(len(steam) - 1))
+    places = [folder, *above, *(os.path.join(folder, name) for name in inner)]
+    return next((place for place in places if whole(game, place)), None)
 
 
 def whole(game: str, folder: str) -> bool:
-    """FOLDER holds GAME, any copy of it, with every file of FILES, its name in any case. Dark Sun Recompiled has the same
-    rule (holds_copy in its runtime/main.c), tested on the same cases (tests/whole_copies.py). When in doubt a copy
-    counts: one wrongly refused keeps a player who has both games out for good."""
-    try:
-        names = os.listdir(folder)
-    except OSError:
-        return False
-    return all(any(_all_there(os.path.join(folder, name)) for name in names if name.lower() == wanted.lower())
-               for wanted in FILES[game])
-
-
-def _all_there(path: str) -> bool:
-    """PATH is a file with something in it, and an archive has its table of contents, with something in the table. That
-    is the last thing in a GFF file (its place and length are at 12 and 16, how many kinds it lists 8 into it), so an
-    empty archive or one half copied hasn't got it (#1697, #1706). The program isn't opened: nothing is read from it."""
-    if not (os.path.isfile(path) and size_of(path)):
-        return False
-    if not path.lower().endswith(".gff"):
-        return True
-    try:
-        with open(path, "rb") as f:
-            magic, _, _, place, length = struct.unpack("<4s4I", f.read(20))
-            if magic != b"GFFI" or place + length > size_of(path):
-                return False
-            f.seek(place + 8)
-            return struct.unpack("<H", f.read(2))[0] > 0
-    except (OSError, struct.error):
-        return False
+    """FOLDER holds GAME, any copy of it: every file of FILES, its name in any case, the one the mod then reads
+    (find_file). Dark Sun Recompiled has the same rule (holds_copy in its runtime/game_files.c), tested on the same
+    cases (tests/whole_copies.py). When in doubt a copy counts: one wrongly refused keeps a player who has both games
+    out for good. Nothing is read from the other game's program, so one that can't be read rules nothing out."""
+    program, *archives = (find_file(folder, name) for name in FILES[game])
+    return bool(program and worth(program) >= FILE and all(path and worth(path) == PICTURES for path in archives))
 
 
 def find(game: str, beside: Optional[str] = None) -> Optional[str]:
     """GAME's folder as the Loader finds it by itself: the one remembered, one next to the other game's (BESIDE),
     or GOG's and Steam's usual places. None when it isn't found."""
     if game == WOTR:
-        return next(filter(None, (folder_in(game, place) for place in wotrart.places(beside))), None)
-    remembered = launch.load_settings().get(SETTINGS[SL])
-    places = itertools.chain([remembered] if remembered else [], wotrart.folders_beside(beside), launch.candidate_dirs())
-    return next((os.path.abspath(place) for place in places if whole(game, place)), None)
+        places = wotrart.places(beside)
+    else:
+        remembered = launch.load_settings().get(SETTINGS[SL])
+        places = itertools.chain([remembered] if remembered else [], wotrart.folders_beside(beside), launch.candidate_dirs())
+    return next(filter(None, (folder_in(game, place) for place in places)), None)
 
 
 def missing(game_dir: str) -> Optional[str]:
@@ -93,7 +79,10 @@ def missing(game_dir: str) -> Optional[str]:
         wotrart.forget_searches()  # (it may have been installed since the rest of the Loader looked)
         if os.path.dirname(wotrart.find_resources(game_dir) or "") == folder:
             return None  # (found by itself: nothing to remember)
-    _remember(game, folder)
+    try:
+        _remember(game, folder)
+    except OSError:
+        pass  # (found all the same: what can't be written is said by the start itself)
     return None
 
 

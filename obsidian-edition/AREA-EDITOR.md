@@ -1090,11 +1090,11 @@ You don't have to save the map first.
 4. To start over, load the save again and take a step. After you change the
    map or a flag, close the game and press **Test from here** again.
 
-Saves you make in a test go away when the game closes, and your own come
-back as they were. Quick saves and autosaves are off meanwhile. If the
+When the game closes, your own saves come back as they were. Saves you made
+in the test move to `area-test-saves/made-in-test`, beside the Loader; delete
+them there when you like. Quick saves and autosaves are off meanwhile. If the
 computer or the Loader stops in the middle of a test, open the Loader again:
-it puts your own saves back and tells you so. Saves made since then are kept
-in `area-test-saves/made-in-test`, beside the Loader.
+it puts your own saves back and tells you so.
 
 ![Test from here on the Far Sands: the start square, the hour and the story flags](docs/area-editor/test-from-here.png)
 
