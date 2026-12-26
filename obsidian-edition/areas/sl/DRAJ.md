@@ -8,14 +8,14 @@ release zip ships the eight JSON files (this page stays out). Players have it fr
 **Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
 `obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The eight layouts name each other
 (`requires`): if one can't be built, all eight are left out, and the Loader names them under **Started without**. The villa
-needs the Isles' `merchants-isle.json` too.
+needs the Isles' `merchants-isle.json` and `fear-maze.json` too.
 
 The three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
 one of those still loads. Logs from before that day use the old numbers.
 
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
-| 46 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
+| 46 | `draj-market.json` | Area 11's houses in the arena's colours, under the arena's own front | Open |
 | 47 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
 | 48 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
@@ -34,7 +34,7 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
 - **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
   villa, and each leads back. The Golden Moon Gate only turns the party around.
-- **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor.
+- **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honour and GPL 3 lets the party out by the pens' corridor.
   Who is there now: [the arena](#the-arena-and-its-two-braxat).
 
 ## The market's people
@@ -47,15 +47,15 @@ can be passed only by night, or by day in robes.
 
 - **The guards** ask once who the party belongs to. A good lie, 20 ceramic or going away lets them by. "We don't have
   a master." starts a fight.
-- **The bartender** has rumors of the rich, the hungry, the pens and the arena, true as the story stands, and is a way into two quests without
+- **The bartender** has rumours of the rich, the hungry, the pens and the arena, true as the story stands, and is a way into two quests without
   Ylakez: Balint's grain and the pen by the south gate. Cuetzal's name costs a jar (2 ceramic) or a threat. After a threat a jar costs 5,
   till it is paid or the party washes his jars. He doesn't know where Ylakez hides, what the basin does, or of the tally.
 - **The alarm.** That answer, or a dead guard, sets it, and every guard then attacks on sight. It dies down once night
   falls or morning comes, seen to on the way up the pipe.
 - **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
-  Arena Guards, their armor class from the leather they wear and drop. They carry what the fields' guards do, and some
+  Arena Guards, their armour class from the leather they wear and drop. They carry what the fields' guards do, and some
   have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
-- **What they carry is what is drawn**, on every map of the chapter, and an armor class comes from what is worn. Somebody with
+- **What they carry is what is drawn**, on every map of the chapter, and an armour class comes from what is worn. Somebody with
   empty hands is drawn with empty hands (the prisoners, the dyer): [the figures](../../DEVELOPMENT-CONTENT.md#the-games-peoples-gear). Everybody
   was checked by role, class and wealth on 2026-12-23
   ([the list, with pictures](https://github.com/daaki85/darksun-obsidian-edition/pull/1440)). Friends whom nobody fights carry nothing, even where the
@@ -128,18 +128,6 @@ are the game's own, and only the crowd in the stands is ours.
 - **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
   their hit points). After the war there is a shout and Papan calls down once instead: "Are you all right down there?"
 
-### Walking out of the arena
-
-There is a price for leaving the fight once the crowd is in ("There should be repercussions for walking out of the arena fight.", Daaki,
-2026-12-25). Both ways set `Walked out`, which the market and the road read, and the win clears it.
-
-- **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the stands empty. No experience points and no money.
-- **The party runs** by the corridor to the pens with a braxat alive, in the middle of the blows too (the game's own exit there works only
-  between fights): it is asked first, then the same boos and stones, and the crowd goes home. The two stay behind the gate. On the next way in
-  Papan calls the city back, the stands fill again and the fight goes on at the gate. The quiet question there ("Do you go on?") is the other half of
-  the same hook.
-- **The stones** take 1 to 3 hit points from each member, and miss whoever has 3 or fewer (`graze`): nobody falls to them.
-
 **The numbers** start from the *Dark Sun Campaign Setting* (1991), PDF page 188, and are the champions' of its kind: 14 hit dice for the page's
 10, and a CON of 22, whose +6 a die makes 147 hit points of the dice's 63 (Daaki's rule, 2026-12-25: more hit points come from hit dice
 and CON). The dice bring the rest with them: THAC0 7 for the page's 11, better saves, and 9,000 experience points each for 5,000. From the page itself: AC 0,
@@ -158,11 +146,18 @@ until he is dead, and so does its Protection from Normal Missiles. Each has a Sp
 **In the layout.** They stand beside the leader, north-east of where the trigger fires, because the game keeps the view on the leader
 and its reply box over the lower part of the picture: anywhere else they would talk out of sight.
 
-### Walking out
+### Walking out of the arena
 
-"There should be repercussions for walking out of the arena fight." (Daaki, 2026-12-25). `Walked out` (194, bit 13) is set when the
-party lets the two go or runs in the middle of the fight, and cleared when both are dead, in the arena or in the fields.
+There is a price for leaving the fight once the crowd is in ("There should be repercussions for walking out of the arena fight.", Daaki,
+2026-12-25). `Walked out` (194, bit 13) is set when the party lets the two go or runs in the middle of the fight, and
+cleared when both are dead, in the arena or in the fields. The market and the road read it.
 
+- **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the stands empty. No experience points and no money.
+- **The party runs** by the corridor to the pens with a braxat alive, in the middle of the blows too (the game's own exit there works only
+  between fights): it is asked first, then the same boos and stones, and the crowd goes home. The two stay behind the gate. On the next way in
+  Papan calls the city back, the stands fill again and the fight goes on at the gate. The quiet question there ("Do you go on?") is the other half of
+  the same hook.
+- **The stones** take 1 to 3 hit points from each member, and miss whoever has 3 or fewer (`graze`): nobody falls to them.
 - **The market** makes fun of the party: the dyer and the potter once each, the fruit seller as it comes by. Each has words for
   a party that ran and others for one that let the two go.
 - **A fifth dearer.** The smith, the fruit seller and the cloak seller each say why (the cloak seller says how much), ask a fifth more, and keep the smith's Smoking Mirror and Maca
@@ -298,7 +293,7 @@ and 25,500 for the Cloak of Protection, as played on 2026-12-23.
 Played by three parties with the game's Computer Control and weapons alone, their hit points full before nearly every fight
 ([the log](../../../playtest/logs/2026-12-23-draj-side-by-side.md)).
 
-**Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armor and
+**Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armour and
 the priests' spell list, and two Elite Guards and six Jaguar Warriors stood by him. His rows below are for that fight.
 
 **So have the gear and numbers of the Elite Guards, Jaguar Warriors and Moon Priests.** Played again with them by the second party (levels 8 to
@@ -314,10 +309,11 @@ Lost is the damage taken as a share of the party's hit points.
 | The golem and two Elite Guards | 30% | 28% | 23% |
 | The last patrol | 9% | 10% | 14% |
 | Ydris's men | 16% | | |
-| The two braxat ([the log](../../../playtest/logs/2026-12-25-draj-braxat.md)) | 14% to 26%, twice about 40% | 18% | 7% to 19% |
+| The two braxat as first built, with 10 hit dice ([the log](../../../playtest/logs/2026-12-25-draj-braxat.md)) | 14% to 26%, twice about 40% | 18% | 7% to 19% |
 
-The braxat are meant for a party of four that has won the war. In twelve such fights, of 3 to 6 rounds, one party member fell once. Two
-people of the first party beat them too, in 10 rounds, with a sixth of their hit points left.
+The braxat are meant for a party of four that has won the war. With the 14 hit dice they have now, seven fights by Computer Control, of 4 to 6
+rounds, cost such parties 16% to 45% of their hit points, and one member was at 0 once. As first built, two people of the first party beat
+them too, in 10 rounds, with a sixth of their hit points left.
 
 The guards of the city and the villa are 4th to 7th level, as the books have them, and cost such a party next to nothing.
 The end is the test: Maxtlixoco, then the golem.
@@ -406,7 +402,8 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | 221 | market | 0 to 2 the dearer smith, fruit seller and cloak seller are out this visit, 3 and 4 the dyer and the potter have mocked the party, 5 Dear told (one of the three has said why it is dearer), 6 Caravan told |
 | 222 | fields | 2 Road met, 3 Road beaten, 4 and 5 the two's visits, 6 Bearer dead, 7 Mate dead |
 
-218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+218 and 219 are one long number (the area's ninth). Free: 194 bits 14 and 15, 219 bit 15, 221 bits 7 to 15, and
+222 bits 0, 1 and 8 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)
@@ -444,7 +441,7 @@ wheel by (45, 42) the third; with it saved, the wheel in the guard room opens bo
 one opens it when asked. The old pens' ring goes at the escape (GPL 137).
 
 Tectuktitlay's three rooms past the bars can't be entered, so Check area finds no path to their chests. Every other chest, and
-both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armor and
+both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armour and
 arrows again. The two weapon racks keep theirs.
 
 To try them on a save from before the last battle, start the game and set the war as won once the save has loaded:

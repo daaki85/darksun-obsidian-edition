@@ -44,9 +44,10 @@ game puts a weapon's helpful power on its wielder (an effect record at the game'
 spell, the effect at +6, handle +7, 15 at +8) only as the item is readied on the inventory screen, and takes it off as
 it is taken up; **a load doesn't put it on**, so an item written into a hand in memory has no power until it is taken
 up and put back (or the Loader writes the record: `defaultparty.rav_blade_power`). Look at the effects with
-`ravmem.py` (its last column). **F5 in the sequel is SOUND EFFECTS ON/OFF, not a quick save**: save with Tab (the game
-menu), the disk icon (game 141,100), SAVE (145,105), then SAVE (252,47) on the slot list; load the same way with LOAD
-(145,92) and LOAD (252,47), about 20 s.
+`ravmem.py` (its last column). **F5 in the sequel is a quick save only on the bare map with `ravdice.py`
+attached** (since 2026-11-25; the QUICK page, SAVQ01.SAV): with the game menu up, or with no dice log, it is the game's
+own SOUND EFFECTS ON/OFF. By the windows: Escape, Saves (240,48), SAVE (145,105), then SAVE (252,47) on the slot list;
+load the same way with LOAD (145,92) and LOAD (252,47), about 20 s.
 
 **Keys in the sequel's window** (2026-11-29): `xdotool key --window W` delivers nothing; `xdotool
 windowfocus W` first, then a plain `xdotool key`. A DOSBox of the sequel's that ignores SIGTERM (a hung
@@ -406,17 +407,17 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   the top-left icon brings it back (the menu keeps its last screen) and its lower icons may miss one
   (2026-11-25): **C** then the USE screen's lower small icons (47,53 / 98,53 / 47,112 / 98,112) is sure.
 - **Sides**: creature +15h: 0 the party, 7 the opening's Draxans, 1 the town's people.
-- **Saving**: the inventory's GAME MENU (game 267,187), the disk (136,100), SAVE (145,105), a slot
-  (127,46), type the name, SAVE (252,47): SAVE01.SAV, CHARSAVE.GFF (DARKSAVE.GFF not rewritten).
-  **The game menu's disk window** (2026-12-09, logs/2026-12-09-ravager-restart.md) is LOAD (y 92), SAVE (104) and the
-  mod's RESTART (117), at x 145; RESTART goes to the title menu at once. In a fight the inventory is the top-left
-  icon, then its inventory icon (75,171), then GAME MENU and the disk as above: LOAD/RESTART GAME, LOAD and RESTART.
-  Don't `import -window` a DOSBox that may have quit (the EXIT menu's SAVE quits after saving): it hung Xvfb.
+- **Saving**: Escape (the game menu), Saves (240,48), SAVE (145,105), a slot (127,46), type the name, SAVE
+  (252,47): SAVE01.SAV, CHARSAVE.GFF (DARKSAVE.GFF not rewritten).
+  **The menu's Saves window** (2026-12-09, logs/2026-12-09-ravager-restart.md; its places seen again in both games on
+  2026-12-25) is LOAD (y 92), SAVE (104) and the mod's RESTART (117), at x 145; RESTART goes to the title menu at once.
+  In a fight it is LOAD/RESTART GAME, with LOAD and RESTART only: the game can't save then. Don't `import -window` a DOSBox that may have quit (the EXIT menu's SAVE quits after saving): it hung Xvfb.
   The opening talk's "Lead on!" takes a click at (100,171) once a click has taken the mouse (at (100,124), where it
   shows, nothing happens).
   **Loading**: the title menu's LOAD SAVED GAME (159,110), the slot, LOAD (252,47): `ravload.sh NAME`
-  (`saves/ravager-after-ambush`, the opening won). Escape with nothing up opens the game menu (until
-  2026-12-25 EXIT GAME?, F3's now: QUIT / CANCEL at 145,116).
+  (`saves/ravager-after-ambush`, the opening won). Escape with nothing up opens the game menu. F3,
+  or the menu's Exit, brings what Escape brought until 2026-12-25: EXIT: SAVE GAME? with SAVE, QUIT and CANCEL (x 145,
+  y 92, 104 and 116), and in a fight EXIT GAME? with QUIT and CANCEL.
   **Each save slot keeps its own view limits** (CHARSAVE.GFF's `GREQ` N, 9 bytes: x0, y0, x1, y1 in pixels;
   DS:14D7h in play, set by the scripts' request 33), so a save copied into another slot can load with another
   view (`ravload.sh` copies into SAVE01 with the save's own CHARSAVE). A slot whose LOAD button stays grey loads
@@ -468,7 +469,7 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Mosaic museum** ([DOSBox playtest and captures](logs/2026-11-27-ravager-mosaic-museum.md)). Use `ravjump.py 0x3C 39 24` from the Roost fixture to reach the interactive rows. Row 13 lands across the wall. Look at the head of Horace or Ellith, dismiss the name, select the green hand and press 1 to remove the bust. Look picks the detached bust up. Click the empty stand to seat Horace, or open inventory with I and click a backpack slot to store Ellith. The sword breaks Khildril. Pick up the bookcase beside Fletch and set it elsewhere, then pick up the exposed book and click Biblid.
 - **Completing the museum mirror** ([playtest](logs/2026-11-27-ravager-mosaic-mirror.md)). Square (40, 34) puts the party near the cloth, hand mirror and bag. Carry them in the backpack to the stands. Drop them on clear floor so Look can pick them up again, then click the appropriate bust with the item. Once the busts match, pick up each of the eight shards and click the wall mirror. After the eighth, walk north through the repaired glass to the Veiled Alliance.
 - **Mines shelves and Yuan-ti storeroom.** In Mines 3, use the Bookcase at (35, 71) in sector 10 for the orbs or (93, 11) in sector 4 for the chemicals. In the northeast tunnel storeroom, flags 118 and 119 together open the eastern camera bound for a jump to (115, 6). [Room fixtures and stock controls](logs/2026-11-27-ravager-mine-and-tunnel-shelves.md)
-- **Mines 3 kitchen and chests.** From (72, 91) in sector 2, inspect the small poison box and use each of the three larger crates. The chef’s key opens the chest at (48, 86). The armor chest is by the lava pool at (10, 7) in sector 12. [Stock and revised visits](logs/2026-11-27-ravager-mine-kitchen-and-chests.md)
+- **Mines 3 kitchen and chests.** From (72, 91) in sector 2, inspect the small poison box and use each of the three larger crates. The chef’s key opens the chest at (48, 86). The armour chest is by the lava pool at (10, 7) in sector 12. [Stock and revised visits](logs/2026-11-27-ravager-mine-kitchen-and-chests.md)
 - **Side-facing counters.** Four of the 12 placements of 3485/3486 have bit 80h set in their ETAB flags. Flip the drawing horizontally within its existing canvas when comparing to a native capture. The other eight use the stored orientation. [Placements, travel squares and silver seat joins](logs/2026-11-27-ravager-silver-furniture.md)
 - **Forest fruit and sickbeds.** The broad Plant offers acorns and the narrow Plant offers grapes. To replay Cleave’s cure, use square (52, 10), pick up the filled Hero Flask from clear ground and click his occupied bed. The game awards 5,000 XP per party member. [Room fixtures, pose checks and camera bounds](logs/2026-11-27-ravager-forest-plants-and-sickbeds.md)
 - **Village giant artwork.** From the Roost, jump to region 41h at (22, 57) for Velden or (91, 32) for Davin. Both show standing picture 2469 in place. At (15, 7), dismiss Generoe’s greeting to see his three rocking poses. [Room cameras and comparison frames](logs/2026-11-28-ravager-silt-sea-giants.md)
@@ -574,7 +575,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   object, +0Bh the next).
 - **Keys** (gibberishh's walkthrough, in the private repository's guide/): I inventory, O overhead map, V
   character, C cast, 1-4 leader, 5 the whole party shown, 6 the leader only, F1 save (straight to the save
-  screen), F2 load, Escape (Tab before 2026-12-25) the game menu (played 2026-12-14: its sliders, 158,100, open the preferences, whose bars are MESSAGE DELAY, SOUND EFFECT VOLUME and
+  screen), F2 load, Escape (Tab before 2026-12-25) the game menu (its Options, 240,67, opens the
+  preferences, whose bars are MESSAGE DELAY, SOUND EFFECT VOLUME and
   GAME DIFFICULTY: [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md#sounds)), A animations, H the view back to the party; in a fight
   W wait, G guard, Q end turn (with the mod Q opens a GUARD / WAIT / END TURN menu beside the member: click END TURN, its place found on a grab, 2026-11-30); in a talk the number keys, Space to go on. The save screen's name field:
   End, then Backspace, before typing (the cursor starts at its start).

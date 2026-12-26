@@ -68,7 +68,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
 | `calendarscreen.py` | the calendar opened from a click on the combat log's date: its pages and their buttons | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
 | `buttonlook.py` | how a button of those pages looks under the pointer and pressed | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
-| `pagescreen.py` | pages of ours over the paused game (the calendar, the world map): a window over DOSBox, or a packet for Dark Sun Recompiled | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
+| `pagescreen.py` | pages of ours over the paused game (the calendar, the world map, the Journal, the keys): a window over DOSBox, or a packet for Dark Sun Recompiled | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
 | `worldmap.py` | the world map's places, their areas, and which of them the party has been to (the running file's `RGxx` chunks) | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `worldmapart.py` | the world map's drawing for a party, from our own pictures in `art/world-map/` | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `worldmapscreen.py` | the world map's pages: the stone board, its bars and buttons | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
@@ -91,6 +91,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `haysneak.py` | sneaking past Merzol to his hay | [CHARACTERS: hiding to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab) |
 | `locks.py` | a failed lock out of reach until the thief's next level | [CHARACTERS: another try a level later](DEVELOPMENT-CHARACTERS.md#a-lock-or-a-pocket-failed-another-try-a-level-later) |
 | `pickpocket.py` | picking pockets, and giving and moving the party's items | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
+| `fasttalk.py` | fast-talking: a thief caught picking a pocket rolls against CHA to talk the way out of the fight (both games) | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
 | `tools.py` | the Thieves' Tools older Loaders gave: kept, with today's name and picture | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
 | `sounds.py` | the mod's sounds for hiding and picking pockets | [CHARACTERS: sounds](DEVELOPMENT-CHARACTERS.md#sounds-for-hiding-and-picking-pockets) |
 | `savemend.py` | the party's saving throws worked out again when a game is loaded (both games) | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
@@ -114,6 +115,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and its packs in three of Tyr's streets at night | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `arantnight.py` | Arant's guards by the hour: ten of the twelve off the map at night, two on watch, all back by day | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `elvenevenings.py` | both games: the elves' fire, dance, dice, moon reading and Night Trader, at the Elven Caravan and in Shadow Square from 18:00 to 06:00 | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `camp.py` | the fire ring's question: the night's rest, or only a wait (both games) | [RULES: travel time and waiting](DEVELOPMENT-RULES.md#travel-time-and-waiting) |
 | `messengers.py` | Shattered Lands' four messengers, each with a letter of his own, and which letters the party stopped | [CONTENT: the four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) |
 | `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
@@ -151,7 +153,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes (his rounds, his busy line, his key before the way to Dinos, his attack on a caught thief) | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `arenafoes.py` | the Isles' creatures in the arena's fights | [CONTENT: our creatures in the arena](DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena) |
-| `bodyart.py` | the dead Tohr-kreen champion's picture | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
+| `bodyart.py` | the pictures of what a dead Tohr-kreen champion, Draj's golem and a braxat leave | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `vulture.py` | the cooked vulture, a meal at last | [CONTENT: the cooked vulture](DEVELOPMENT-CONTENT.md#the-cooked-vulture) |
 | `defilerscrolls.py` | defilers' scrolls, dropped where they die | [CONTENT: defilers' scrolls](DEVELOPMENT-CONTENT.md#defilers-scrolls) |
 | `wornpower.py` | an effect put on a creature as the game keeps its own: Celgor's spells in the opening show, a Grey Isles item's spell on someone the Loader dresses | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |

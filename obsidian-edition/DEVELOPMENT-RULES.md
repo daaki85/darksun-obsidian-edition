@@ -42,6 +42,7 @@
 - [Enlarge multiplies the weapon's dice only](#enlarge-multiplies-the-weapons-dice-only)
 - [Spells roll to hit](#spells-roll-to-hit)
 - [The enemies' strongest spells](#the-enemies-strongest-spells)
+- [Travel time and waiting](#travel-time-and-waiting)
 - [Resting as in AD&D](#resting-as-in-add)
 - [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
   - [The spell records, Stinking Cloud, Chaos and Free Action](#the-spell-records-stinking-cloud-chaos-and-free-action)
@@ -62,7 +63,7 @@ settings keys: the rule changes' (`game.RULE_SETTINGS_GONE`: `class_restrictions
 `stealth_gear`, `pickpockets`, `elf_looks`, `cilla_elf`, `show_gear`, `shadows`, `dust`,
 `see_through`, `targeting`, `scroll_map`, `camera_still`, `scene_pointer`, `mouse_start`,
 `party_spread`, `effects_kept`, `show_usable` and `squares`. The rule changes still switched are `game.RULE_SETTINGS`
-(`best_hit_die`, `half_giant_hands`, `helm_ac`, `kits`, `new_spells`).
+(`best_hit_die`, `half_giant_hands`, `helm_ac`, `kits`, `new_spells`, `travel_time`).
 
 - `launch.load_settings` and `save_settings` drop those keys (`game.drop_always_on`, with the
   old names `no_doubled_save`, `buyback`, `backstab_dice` and `two_weapons`), so an older
@@ -85,8 +86,8 @@ switch attributes for them; `DiceLog.rules` and `game.RULES_IN_FORCE` start at `
 tests of its bit clear (`ProtectionRuleTests.test_rule_bit_clear`, `StealthTests.test_rule_bit_clear`,
 `SpecializeTests.test_rule_bit_clear` ...): the bit clear changes nothing.
 
-**What stays switchable**: the five rules of `game.RULE_SETTINGS` (`RULE_HELMS`, `RULE_HALF_GIANT`,
-`RULE_HP_BEST`, `RULE_NEW_SPELLS`, `RULE_HI_KITS`), DSCLOG's tests of them kept, and Steady pace's
+**What stays switchable**: the six rules of `game.RULE_SETTINGS` (`RULE_HELMS`, `RULE_HALF_GIANT`,
+`RULE_HP_BEST`, `RULE_NEW_SPELLS`, `RULE_HI_KITS`, `RULE_HI_TRAVEL`), DSCLOG's tests of them kept, and Steady pace's
 patches. **What stays in the code although unreached in play**: the kits' functions' `spec` and
 `adnd` arguments (`kits.war_hit`, `warrior_attacks`, `allows`, `slots`: their tests drive both), the
 header's `PICK_ON` and `SKILLS_ON` bits (always all set by the Loader now, but their zero also means

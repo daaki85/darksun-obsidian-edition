@@ -175,7 +175,7 @@ back when you load an older one.
 - **Only entries with:** narrows the list to the quests whose name, place, words or progress ("2 of
   3") hold what you type.
 - The list covers the quests the game rewards with experience and the mod could tell apart for
-  certain (72 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
+  certain (more than 70 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
   errand in the game. A few leave no mark in the game but their reward's message: those are finished when
   the journal holds that message, so they need the journal kept while you play.
 - **Without the game running**, the tab shows the quests as the Loader last read them, and says

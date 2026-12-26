@@ -226,7 +226,7 @@ file, one spell a turn, and Computer Control does the rest.
 
 - **Once for a game folder**, teach it the pages: the USE screen open on a caster's first page, then `castfight.py learn Wizard 1 2 3 5`
   (the levels as the LEVEL button steps through them), and the same with `Priest`.
-- **The armor off first**: a wizard in armor can't cast, and a helm counts as armor. The screen still says 5 spells left and
+- **The armour off first**: a wizard in armour can't cast, and a helm counts as armour. The screen still says 5 spells left and
   the icons are plain, but no cast comes.
 - **Protection before the talk that starts the fight** (Stoneskin on the casters, Haste). Without it archers and swordsmen
   hit the casters before nearly every turn, and a caster hit before its turn has every icon crossed out. The same party lost
