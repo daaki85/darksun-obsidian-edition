@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import __main__ as cli, bothgames, launch, oldrecompiled, ravager, wotrart
 from test_core import build_gff
+import whole_copies
 
 
 class BothGamesTests(unittest.TestCase):
@@ -38,13 +39,14 @@ class BothGamesTests(unittest.TestCase):
 
     def sl(self, *parts: str) -> str:
         """Shattered Lands with no DOSBOX folder, as Steam or the original disc may leave it."""
-        return self.files(os.path.join(self.root, *parts), {"DSUN.EXE": b"MZ", "RESOURCE.GFF": b"GFFI",
-                                                              "SEGOBJEX.GFF": b"GFFI"})
+        return self.files(os.path.join(self.root, *parts), {
+            "DSUN.EXE": b"MZ", "RESOURCE.GFF": whole_copies.archive(), "SEGOBJEX.GFF": whole_copies.archive()})
 
     def wotr(self, *parts: str, size: int = ravager.WOTR_SIZE) -> str:
         number, name = wotrart.HEAL_SPIN
         return self.files(os.path.join(self.root, *parts), {
-            "DSUN.EXE": bytes(size), "OBJEX.GFF": b"GFFI", "RESOURCE.GFF": build_gff({("SPIN", number): name + b"  Cures..."})})
+            "DSUN.EXE": bytes(size), "OBJEX.GFF": whole_copies.archive(),
+            "RESOURCE.GFF": build_gff({("SPIN", number): name + b"  Cures..."})})
 
     def go_on(self, game_dir, answer=None, chosen=(), retry=False):
         """go_on() with ANSWER to its question, CHOSEN the folders picked one after another: what it gives, the
@@ -146,6 +148,15 @@ class BothGamesTests(unittest.TestCase):
                     self.assertIn(f"can't find {bothgames.NAMES[game]}", question)
                     self.assertIn(f"{bothgames.NAMES[game]} isn't in {folder}.", wrong[0])
                     os.rename(os.path.join(self.root, "aside"), os.path.join(folder, name))
+
+    def test_what_counts_as_a_whole_copy(self):
+        """The cases Dark Sun Recompiled is tested on too, where the same answers are needed (whole_copies.py)."""
+        for game in (bothgames.SL, bothgames.WOTR):
+            for number, (what, change, counts) in enumerate(whole_copies.CASES):
+                with self.subTest(game=game, folder=what):
+                    folder = whole_copies.lay(os.path.join(self.root, f"{game}-{number}"), game == bothgames.WOTR, change)
+                    self.assertIs(bothgames.whole(game, folder), counts)
+                    self.assertFalse(bothgames.whole(bothgames.SL if game == bothgames.WOTR else bothgames.WOTR, folder))
 
     def test_a_whole_copy_beats_part_of_one(self):
         """The folder remembered holds what a move left behind; the game is in a usual place."""
