@@ -265,6 +265,39 @@ class FromAnOlderLoader(unittest.TestCase):
                     areanumbers.fetch(str(game), dos, "sl")
                     self.assertEqual(self.items(dos, 97, "club", "new"), [1, 2])
 
+    def test_back_to_the_older_loader_and_here_again(self):
+        """2.21.7 gives a new item the slot after as many as its list has. Two items with one slot left the map out for good."""
+        from collections import Counter as Count
+        with tempfile.TemporaryDirectory() as dos:
+            listed = Path(dos, "sl-area-items.json")
+            listed.write_text(json.dumps({"reserved": {"98/a": 0, "shared/s": 1}}))
+            self.items(dos, 98, "a", "b", "c")
+            book = areanumbers.load(dos, "sl")
+            book.maps["98"][ITEM]["c"] = 9  # (a gap, as one map's items moved with it leave)
+            reserved = book.reserved()
+            self.assertEqual(Count(reserved.values()), Count(range(10)))
+            reserved["98/d"] = len(reserved)  # (2.21.7's own)
+            listed.write_text(json.dumps({"reserved": reserved}))
+            areanumbers.save(book, dos, "sl")
+            self.assertEqual(self.items(dos, 98, "a", "b", "c", "d"), [0, 2, 9, 10])
+            self.assertEqual(areanumbers.load(dos, "sl").odd, [])
+            listed.write_text(json.dumps({"reserved": {"98/a": 0, "98/z": 2}}))  # (one from before that: b has the slot now)
+            self.assertEqual(self.items(dos, 98, "b", "z"), [2, 3])
+
+    def test_a_list_put_in_after_the_first_start(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dos, game = Path(folder, "dos"), Path(folder, "game")
+            for path in (dos, game):
+                path.mkdir()
+            self.items(dos, 98, "a", "b")
+            Path(dos, "sl-area-items.json").write_text(json.dumps({"reserved": {"98/b": 0, "98/a": 1}}))
+            self.assertEqual(self.items(dos, 98, "a", "b"), [0, 1])
+            self.assertIn("other numbers for 2 items", areanumbers.leave(str(game), dos, "sl"))
+            areanumbers.own_file(dos, "sl").unlink()
+            areanumbers.beside(str(game), "sl").unlink()
+            self.assertEqual(self.items(dos, 98, "a", "b"), [1, 0])
+            self.assertIsNone(areanumbers.leave(str(game), dos, "sl"))
+
     def test_the_low_slots_are_the_players(self):
         """An item with a type of its own needs one up to 84 (the type's number is a byte)."""
         from dsloader import areaitems
@@ -273,6 +306,99 @@ class FromAnOlderLoader(unittest.TestCase):
         self.assertGreater(min(slots), 60)
         shipped = Book({"5": {}}).of(5)
         self.assertEqual([shipped.item("a", typed=True), shipped.item("b"), shipped.item("c", True, True)], [84, 85, 83])
+
+
+class TwoMapsOnOneArea(unittest.TestCase):
+    """A friend's map put beside the player's own, both on area 98."""
+    def book(self, *files):
+        book = Book({"5": {}}, {"98": {ITEM: {"sword": 0, "well": 1}, OBJECT: {"guard": 26000}}}, dict(files))
+        for kind in KINDS:
+            book.maps["98"].setdefault(kind, {})
+        return book
+
+    def test_the_numbers_go_with_the_map(self):
+        book = self.book(("98", "mine.json"))
+        book.settle({"mine.json": 97, "friend.json": 98})
+        self.assertEqual((book.owner(97), book.owner(98)), ("mine.json", None))
+        friend, mine = book.of(98), book.of(97)
+        self.assertEqual([friend.item("sword"), mine.item("sword"), mine.item("well")], [2, 0, 1])
+        self.assertEqual(mine.take(OBJECT, "guard", range(20000, 30000)), 26000)
+
+    def test_two_maps_that_change_places(self):
+        book = self.book(("98", "mine.json"), ("97", "other.json"))
+        book.maps["97"] = {kind: {"club": 7} if kind == ITEM else {} for kind in KINDS}
+        book.settle({"mine.json": 97, "other.json": 98})
+        self.assertEqual((book.maps["97"][ITEM], book.maps["98"][ITEM]), ({"sword": 0, "well": 1}, {"club": 7}))
+
+    def test_a_map_renamed_keeps_its_numbers(self):
+        book = self.book(("98", "mine.json"))
+        book.settle({"well.json": 98})
+        self.assertEqual(book.of(98).item("sword"), 0)
+
+    def test_a_map_whose_file_was_not_noted(self):
+        """The areas it had before tell (arearenumber.move), but for what the map there now has itself."""
+        book = self.book()
+        friend = book.of(98)
+        self.assertEqual(friend.item("well"), 1)
+        friend.keep()
+        mine = book.of(97)
+        self.assertEqual([mine.item("sword", was=[98]), mine.item("well", was=[98])], [0, 2])
+
+
+class RangesOfTheirOwn(unittest.TestCase):
+    def test_a_release_moves_nothing_for_who_has_a_map(self):
+        """People on the maps that ship changed numbers from one release to the next for a player with a map of their own."""
+        people, own, before = range(20000, 30000), {}, {}
+        ships = {"5": {kind: {} for kind in KINDS}}
+        for new in (["guard"], ["cook", "smith"], ["bard"]):
+            made = Book(ships).of(5)  # (at the developers')
+            for name in new:
+                made.take(OBJECT, name, people)
+                made.item(name)
+            made.keep()
+            ships = made.book.maps
+            book = Book(ships, own)
+            theirs, mine = book.of(5), book.of(98)
+            got = {name: (theirs.take(OBJECT, name, people), theirs.item(name)) for name in ships["5"][OBJECT]}
+            got.update({name: (mine.take(OBJECT, name, people), mine.item(name)) for name in ("innkeeper", "dog")})
+            theirs.keep(), mine.keep()
+            self.assertEqual({name: got[name] for name in before}, before)
+            self.assertEqual({name: got[name][0] for name in ships["5"][OBJECT]}, ships["5"][OBJECT])
+            own, before = book.own(), got
+
+    def test_none_of_the_shipped_objects_is_in_a_players_range(self):
+        for path in areas.LAYOUTS.glob("*-numbers.json"):
+            for area, kinds in areanumbers.read(path).items():
+                self.assertEqual([part for part, n in kinds[OBJECT].items() if any(n in own for own in areanumbers.OWN_OBJECTS)], [], area)
+
+    @unittest.skipUnless(SL, "needs Shattered Lands")
+    def test_the_first_numbers_2217_gave_flags_are_free(self):
+        """2.21.7's editor gave a player's maps the numbers from 147: a save read as done what was theirs, on our maps."""
+        from dsloader import areastory
+        taken = areastory.reservations("sl")
+        self.assertEqual([word for word in range(147, 164) if word in taken], [])
+        self.assertGreaterEqual(len(areastory.free_counters(areas.Stock(SL, "sl"), taken, {})), 17)
+
+    @unittest.skipUnless(SL, "needs Shattered Lands")
+    def test_one_number_for_the_hour_on_every_map(self):
+        from dsloader import areastory
+        stock = areas.Stock(SL, "sl")
+        for key, word in areastory.CLOCK_WORDS["sl"].items():
+            self.assertNotIn(word, areastory.reservations("sl"))
+            self.assertNotIn(word, areastory.places(stock))
+            self.assertEqual(areastory.validate_flags(stock, {"Dark": word}, {word: "another map"}), {(word, 0): "Dark"})
+            for flags, counters in ({"Dark": {"number": word, "bit": 1}}, {}), ({}, {"Dark": word}):
+                with self.assertRaisesRegex(ValueError, "Invalid quest number"):
+                    areastory.validate_flags(stock, flags, {}, counters)
+
+    def test_only_the_hour_has_the_number_of_the_hour(self):
+        """Every map's night would set another flag there. The area editor offers a free number."""
+        from dsloader import arearenumber, areastory
+        layout = {"game": "sl", "area": 60, "flags": {"Dark": 197, "Met": 195, "Told": 147}, "night flag": "Dark"}
+        self.assertEqual(areastory.misplaced(layout), ["Met"])
+        if SL:
+            made = arearenumber.renumbered(areas.Stock(SL, "sl"), layout, None)
+            self.assertEqual(made["flags"], {"Dark": 197, "Met": 148, "Told": 147})
 
 
 class ItemsBook(unittest.TestCase):

@@ -460,7 +460,7 @@ def _parsed(data: bytes) -> Optional[dict]:
     """The settings DATA holds, or None where it is no Loader's settings (cut off, or JSON of another shape)."""
     try:
         settings = json.loads(data.decode("utf-8-sig"))  # (a BOM from Notepad too)
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
     return settings if isinstance(settings, dict) else None
 

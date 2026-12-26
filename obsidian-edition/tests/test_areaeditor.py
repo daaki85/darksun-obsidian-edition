@@ -642,6 +642,31 @@ class Window(unittest.TestCase):
                     layout = json.loads(shipped.read_text(encoding="utf-8"))
                     self.assertEqual(arearenumber.clashes(stock, layout, shipped), (None, []), shipped.name)
 
+    def test_a_number_taken_while_the_map_was_made(self):
+        """Two new maps, both on 98: the second couldn't be saved at all, nor a copy in a folder of the player's own."""
+        from dsloader import editor
+        window = self.open("sl")
+        mine = {"game": "sl", "source": 2, "area": 98, "version": 1}
+        with tempfile.TemporaryDirectory() as folder:
+            play, own = Path(folder, "areas", "sl"), Path(folder, "mine")
+            play.mkdir(parents=True), own.mkdir()
+            (play / "first.json").write_text(json.dumps(mine), encoding="utf-8")
+            with patch.object(areas, "LAYOUTS", play.parent):
+                window.start(window.stock, copy.deepcopy(mine))
+                with patch.object(editor.filedialog, "asksaveasfilename", return_value=str(own / "copy.json")), \
+                        patch.object(editor.messagebox, "askyesno", side_effect=AssertionError):
+                    window.save()
+                self.assertEqual(json.loads((own / "copy.json").read_text(encoding="utf-8"))["area"], 98)
+                second = play / "second.json"
+                for yes in False, True:
+                    with patch.object(editor.filedialog, "asksaveasfilename", return_value=str(second)), \
+                            patch.object(editor.messagebox, "askyesno", return_value=yes) as asked:
+                        window.save(True)
+                    self.assertIn("first.json", asked.call_args.args[1])
+                    self.assertEqual(second.exists(), yes)
+                self.assertNotEqual(json.loads(second.read_text(encoding="utf-8"))["area"], 98)
+                self.assertEqual(window.path, second)
+
     def test_a_test_not_started_is_forgotten(self):
         window = self.open("sl")
         with patch.object(window, "test_page") as page:
@@ -1178,10 +1203,10 @@ class Window(unittest.TestCase):
                 gone = Path(tmp, "area-recovery-999999999-1.json")
                 gone.write_bytes(kept)
                 window = self.open(game)
-                with patch.object(editor.messagebox, "askyesno", return_value=True) as ask, \
+                with patch.object(editor.messagebox, "askyesno", side_effect=lambda title, text: title != "Numbers in use") as ask, \
                         patch.object(areaeditrecovery.gff, "write_atomic", side_effect=OSError):  # (a full disk)
                     window.folder(folder)
-                    self.assertIn("mine.json", ask.call_args.args[1])
+                    self.assertTrue(any("mine.json" in call.args[1] for call in ask.call_args_list))
                     self.assertEqual((window.layout, window.path), (made, path))
                     self.assertFalse(gone.exists())
                     self.assertEqual([f.read_bytes() for f in Path(tmp).glob("area-recovery-*")], [kept])
@@ -1205,10 +1230,10 @@ class Window(unittest.TestCase):
             for when, (file, layout) in enumerate(zip(files, (good, bad))):
                 file.write_text(json.dumps({"path": None, "layout": layout, "saved": None}))
                 os.utime(file, (1000 + when, 1000 + when))
-            with patch.object(editor.messagebox, "askyesno", return_value=True) as ask, \
+            with patch.object(editor.messagebox, "askyesno", side_effect=lambda title, text: title == "Unsaved map") as ask, \
                     patch.object(editor.messagebox, "showwarning") as told:
                 self.assertTrue(window.recover())
-            self.assertEqual(ask.call_count, 2)
+            self.assertEqual([call.args[0] for call in ask.call_args_list], ["Unsaved map"] * 2 + ["Numbers in use"])
             self.assertIn(files[1].name, told.call_args.args[1])
             self.assertEqual((window.layout, files[1].exists(), files[0].exists()), (good, True, False))
 

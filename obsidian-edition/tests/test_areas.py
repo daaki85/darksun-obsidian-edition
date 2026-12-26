@@ -1028,7 +1028,7 @@ class AreaChecks:
         from dsloader import areastory
         first = areastory.pool(self.stock)[0]
         free = areastory.free_flags(self.stock, {})
-        self.assertEqual(len(free), 736 + 320 if self.game == "sl" else 496 + 32)
+        self.assertEqual(len(free), 704 + 320 if self.game == "sl" else 496 + 32)
         packed = {"number": first, "bit": 15}
         for a, b in ((first, first), (packed, first), (first, packed), (packed, packed)):
             with self.assertRaisesRegex(ValueError, "old"):

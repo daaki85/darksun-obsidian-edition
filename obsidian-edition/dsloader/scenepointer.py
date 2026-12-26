@@ -9,7 +9,7 @@ import struct
 from typing import List, Optional
 
 from . import art, gff
-from .files import opened
+from .files import opened, without
 
 POINTER_FILE = "POINTER.BIN"
 POINTER_ICON = 6001  # (ICON: the game's pointer, as the first screens show it)
@@ -54,7 +54,8 @@ def write_pointer(resources: Optional[str], gpldata: Optional[str], dest: str) -
         data = pointer_data(icon, palette)
         with open(dest, "wb") as f:
             f.write(data)
-    except (TypeError, OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (TypeError, OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         try:
             os.remove(dest)
         except OSError:

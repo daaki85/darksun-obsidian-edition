@@ -35,7 +35,7 @@ from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 from . import game, gamepatch, gff, look, picturelimit, ravarrows, ravdress, ravfigures, ravicons, ravportraits, \
     ravspells, ravui
 from .gamepatch import Patch
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 WOTR_SIZE = 634416  # DSUN.EXE of the GOG release (1.1)
 PATCHED_EXE = "DSUNLOG2.EXE"
@@ -3071,7 +3071,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if arrows and ravarrows.SKIP not in skip:  # (the spell arrows a Spellarcher makes: DSCLOG2's SPELL ARROWS)
         try:
             made = arrows(chunks)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             made = {}  # (Shattered Lands' pictures unreadable: none, the Loader makes no arrows)
         if made:
             new.update(made)
@@ -3392,7 +3393,8 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     def pictures(chunks):
         try:
             return ravicons.from_files(chunks, sl_dir, game_dir)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             # (Shattered Lands' pictures unreadable: the redraws and the sequel's own, ravicons.OWN, alone)
             return ravicons.chunks(chunks, palette=ravicons.own_palette(game_dir))
 
@@ -3400,10 +3402,12 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         from . import ravglow
         try:
             return ravglow.from_files(chunks, sl_dir, game_dir)
-        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError) as e:
+            without(e)
             try:  # (Shattered Lands' files unreadable: the sequel's weak glints alone)
                 return ravglow.from_files(chunks, None, game_dir)
-            except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError):
+            except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError) as e:
+                without(e)
                 return {}
 
     def beasts(chunks):  # (and how a druid becomes each of them)
@@ -3427,7 +3431,8 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         try:
             with opened(source) as f:
                 palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
-        except (OSError, KeyError, gff.GffError, struct.error, IndexError):
+        except (OSError, KeyError, gff.GffError, struct.error, IndexError) as e:
+            without(e)
             palette = None
 
     def fixed(data: bytes, skip) -> Tuple[bytes, List[str]]:
@@ -3436,7 +3441,8 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         try:
             with opened(path or "") as f:
                 letters = carried.script_chunks(gff.read_gff(data), gff.read_gff(f.read()))
-        except (OSError, gff.GffError, struct.error):
+        except (OSError, gff.GffError, struct.error) as e:
+            without(e)
             letters = {}  # (Shattered Lands' scripts missing or unreadable: the letters stay shut)
         # (a fire ring's menu, which the program runs: camp.py, always)
         ours = {**letters, **camp.script_chunks("wotr")}

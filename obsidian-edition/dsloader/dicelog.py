@@ -373,10 +373,16 @@ def combat_log_level(settings: dict) -> str:
 def _remember(values: dict) -> None:
     """Settings the game itself changed (the combat log panel's level and size), saved."""
     from . import launch
+    _REFUSED.update(values)
     try:
-        launch.update_settings(values)
-    except OSError:
+        launch.update_settings(dict(_REFUSED))
+        _REFUSED.clear()
+    except OSError:  # (the disk full, or another program has the file: tried again by save_learned)
         pass
+
+
+_REFUSED: Dict[str, object] = {}  # what _remember hasn't saved yet
+REMEMBER_AGAIN = 5.0  # seconds till what settings.json refused is tried again
 
 
 def _game_font(game_dir: Optional[str]):
@@ -817,7 +823,6 @@ class DiceLog:
         self._effect_deadlines: Dict[Tuple[game.Effect, int, int], int] = {}
         self._party: Optional[bytes] = None
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
-        self._journal_told = ""  # (what was said of a Journal that can't be written)
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
@@ -2176,13 +2181,15 @@ class DiceLog:
             self._journal_note(self._dialogue[said:], messages)
         return out
 
-    def _journal_note(self, talk: Sequence[DialogueEntry], messages: Sequence[str]) -> None:
-        """What was just said and shown, into the journal, with the game's clock and region now.
+    def _journal_note(self, talk: Sequence[DialogueEntry], messages: Sequence[str], at: Optional[int] = None) -> None:
+        """What was just said and shown, into the journal, with the game's clock (or AT) and region now.
         (Within a pass the talk goes before the message boxes: the order between them isn't kept.)"""
         try:
-            clock, region = self.game.game_time(), self.game.region()
+            clock, region = self.game.game_time() if at is None else at, self.game.region()
         except (struct.error, IndexError, ValueError, OSError):
-            clock, region = None, None
+            clock, region = at, None
+        if at is None and self._journal_head() not in (None, self.journal.written):
+            self.journal.loading(clock)  # (another game's id: one was loaded since the last look)
         for entry in talk:
             if entry.chosen:
                 self.journal.add(journal.CHOSEN, entry.chosen, clock, region)
@@ -2242,11 +2249,25 @@ class DiceLog:
         what is new (a full disk): an evening's Journal went without a word."""
         if self.journal is None:
             return []
-        self.journal.sync(lambda: journal.read_head(self.game), lambda head: journal.write_head(self.game, head),
-                          self.game.game_time())
-        trouble, told = self.journal.trouble(), self._journal_told
-        self._journal_told = trouble
-        return [trouble] if trouble and not told else []
+        self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
+        return self.journal.tell()
+
+    def _journal_head(self) -> Optional[int]:
+        return journal.read_head(self.game)
+
+    def _journal_write(self, head: int) -> bool:
+        return journal.write_head(self.game, head)
+
+    def _journal_loading(self, clock: Optional[int], back: bool, until: Optional[int]) -> None:
+        """The party changed (_party_check), the game's CLOCK gone BACK or not: what is said from now is the loaded game's.
+        A talk still waiting for its end (textlog.Dialogue) was the game's played till then, UNTIL its clock."""
+        if self.journal is None:
+            return
+        if back or self._journal_head() not in (None, self.journal.written):
+            undone = self._not_ours(self.dialogue.flush())
+            self._dialogue += undone
+            self._journal_note(undone, [], max(until or 0, self.journal.clock or 0))
+        self.journal.loading(clock, back)
 
     def _quest_look(self) -> None:
         """The game's flags and numbers read for the Journal tab's quests (quests.py), with the
@@ -3364,6 +3385,8 @@ class DiceLog:
         out, self._new_speakers = self._new_speakers, {}
         return out
 
+    _remember_retry = 0.0  # (when what settings.json refused is tried again)
+
     def save_learned(self, add_speakers, set_picked, get_picked=None) -> Tuple[Dict[int, str], bool]:
         """The portrait names learned and the pockets tried since the last call, saved with
         ADD_SPEAKERS and SET_PICKED (launch's: settings.json; the latter also given the list as it was here). A save that fails (OSError: the file
@@ -3372,6 +3395,9 @@ class DiceLog:
         read with GET_PICKED (strict: OSError if it can't be read; every couple of seconds) and
         merged before anything is saved. The names saved, and whether anything failed."""
         failed = False
+        if _REFUSED and time.monotonic() >= self._remember_retry:
+            _remember({})
+            self._remember_retry = time.monotonic() + REMEMBER_AGAIN
         if not self._picked_known and get_picked is not None and time.monotonic() >= self._picked_retry:
             try:
                 self._merge_picked(get_picked())
@@ -3539,11 +3565,13 @@ class DiceLog:
     def _party_check(self, now: float) -> bool:
         """True for a while after the party changes (a game was loaded): what's there is not news."""
         party, clock = self.game.party_signature(), self.game.game_time()
-        back = clock is not None and self._party_clock is not None and clock < self._party_clock
+        until = self._party_clock
+        back = clock is not None and until is not None and clock < until
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
         if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
             self._party, self._party_changed_at = party, now
+            self._journal_loading(clock, back, until)
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
             self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)

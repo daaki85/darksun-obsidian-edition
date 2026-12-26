@@ -45,7 +45,7 @@ import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import gff, itemart, lightart, namedicons
-from .files import find_file, opened
+from .files import find_file, opened, without
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
 OJFF_ICON = 0x0C  # an object's word naming its icon (BMP chunk)
@@ -1375,14 +1375,17 @@ def objects_beside(path: str) -> Optional[gff.Chunks]:
     icons (new_chunks, and the sequel's where the player has it: sequel_chunks), for their
     pictures (None if it can't be read)."""
     folder = os.path.dirname(path) or "."
+    found = find_file(folder, OBJECTS_FILE)
+    if found is None:
+        return None
     try:
-        name = next(n for n in os.listdir(folder) if n.upper() == OBJECTS_FILE)
-        with opened(os.path.join(folder, name)) as f:
+        with opened(found) as f:
             chunks = gff.read_gff(f.read())
         added = new_chunks(chunks)
         added.update(sequel_chunks(folder, chunks, added))
         return {**chunks, **added}
-    except (OSError, StopIteration, gff.GffError, KeyError, ValueError, IndexError, struct.error):
+    except (OSError, StopIteration, gff.GffError, KeyError, ValueError, IndexError, struct.error) as e:
+        without(e)
         return None
 
 
@@ -1490,8 +1493,8 @@ def _palette(source: str) -> None:
     try:
         with opened(gpl) as f:
             sg.set_palette(art.palette_colours(gff.read_gff(f.read())[("PAL ", art.PORTRAIT_PALETTE)]))
-    except (OSError, gff.GffError, KeyError, ValueError, struct.error):
-        pass
+    except (OSError, gff.GffError, KeyError, ValueError, struct.error) as e:
+        without(e)
 
 
 def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
@@ -1540,8 +1543,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
         try:
             with opened(gpldata) as f:
                 added.update(whirlart.chunks(chunks, wotrart.stable_colours(f.read())))
-        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
-            pass
+        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+            without(e)
     from . import worldgear
     items = worldgear.data_chunks(chunks, on or {})
     added.update(items)
