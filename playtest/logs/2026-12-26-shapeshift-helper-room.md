@@ -19,7 +19,8 @@ registers, flags, game memory and helper variables):
 - `SCROLL_LEARN`: 240 cases, known and unknown spells, a full level, wizards and others.
 
 **Tests**: the 163 files that touch the helpers, with both games' files: 3,735 passed; the 48 that failed are the area
-editor's in `test_areas.py`, all "No module named 'tkinter'" (the container has none).
+editor's in `test_areas.py`, all "No module named 'tkinter'" (the container has none). The other 342 files: 2,369 passed, 240
+skipped, and 90 failures and errors with that same reason.
 
 The start-up tests on the real game files (`test_start_files.py`): 7 passed.
 
@@ -39,6 +40,10 @@ The start-up tests on the real game files (`test_start_files.py`): 7 passed.
   ![](img/2026-12-26-shapeshift-room-wake-kit.png)
 - Her left-hand item made a spellbook of Grease: "d100 = 46, needs 85 or less (INT 18) -> learnt", YOU LEARN THE SPELL, the book
   used up. A failed try and a full level were not played (the comparison above covers them).
+
+**Dark Sun Recompiled** (branch `claude/shapeshift-helper-room` there, whose `helper_symbols.py` finds where SEG_NEAR comes
+back): both games built with these helpers, and `converge_mod.sh` clean in its first round (six runs of Shattered Lands, four of
+Wake). A trial: the entry lists are not kept, since Shapeshift changes the helpers again.
 
 Memory edits only; nothing saved.
 
