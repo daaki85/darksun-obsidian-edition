@@ -4,6 +4,7 @@ Run with a Python that has tkinter, on an Xvfb of 1440x900, from a scratch copy 
 
     python 2026-12-25-docs-review-editor-pictures.py /tmp/copy/obsidian-edition /tmp/playtest/inst OUT
 
+On an Xvfb of 1440x1100 it takes modal-sl-free.png instead, the list of map numbers, which is too long for the other.
 The game folder must have had a Loader start. Nothing is saved: the map lives in the window alone.
 """
 import copy
@@ -87,6 +88,11 @@ def scripts():
 
 
 settle()
+if root.winfo_screenheight() > 1000:
+    root.after(600, lambda: (keep(shot(next(within(root, tk.Toplevel))), "modal-sl-free.png"), root.destroy()))
+    window.free_areas()
+    root.mainloop()
+    sys.exit()
 press(root, "Objects")
 window.brush.set("6")
 plain = {**window.layout, "objects": [[None, [379, 386, 0, 0, -6]]]}

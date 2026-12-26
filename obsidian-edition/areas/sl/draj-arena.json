@@ -950,6 +950,7 @@
   ],
   "encounter": {"visit": "Papan roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Papan"},
   "requires": [
+    "draj-hemp.json",
     "draj-market.json",
     "draj-villa.json",
     "draj-pyramid.json",

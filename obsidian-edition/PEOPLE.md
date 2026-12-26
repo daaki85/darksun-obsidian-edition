@@ -561,6 +561,8 @@ cleric, druid, preserver, psionicist or thief has a reply of their own here and 
   and the **Fruit Seller**. The **potter** knows what became of the obelisk's gem.
 - **Izel** keeps the templars' post on the east side by day. She can't stand Balint, who makes her wait in line
   for her own bread.
+- **Citlali** of House Voyan sells silk in the market by day. House Tsalaxa sells it for half her price, and she wants
+  to know how.
 - **Cuetzal**, Ylakez's brother, drinks at the **Headless Giant**, the pulque house in the north-west, by night.
   By day he counts sacks in Balint's office. He knows how much grain his father hides, and he can lend the party
   templars' robes.
@@ -576,13 +578,15 @@ cleric, druid, preserver, psionicist or thief has a reply of their own here and 
   before the war, and Pehtucl to him, so what he knows of the party goes by the messengers it stopped. He is afraid
   of Tectuktitlay, and he is writing him a letter that nobody is meant to see.
 - **Kurzak**, if the party let him live, sits in chains in his own slave pens. Pehtucl blamed him for the escape.
+- **Ular Lael** catches beasts for the arena, and sleeps in an open cell of the old slave pens. She wants the white
+  jaguar that was seen in the hemp fields outside the wall.
 - **Balint** hands out the city's grain by the fistful from stores beside the villa, and hides enough for a
   year.
 - **Tlotipec** teaches the Way, the arts of the mind, to slaves and guards in a hidden room of the villa, at
   night.
 - **The Veiled Alliance** hides under the pyramid's jaguar cages, behind its kitchen: **Chimali**, a wizard who
   holds back her spells; **Cocoton**, a mul who carries the sick; and **Nauhyotl**, who has a gold coin he is
-  ashamed of.
+  ashamed of. Once the sickness has stopped, Chimali wants guards for a night in the hemp fields.
 - **Papan** has the Announcer's box in the arena. She called the price of erdlu eggs in the market, and she
   wants a good show. When the party agrees to one, she calls half the market in to watch.
 - **Queen Tionaca** has a room off the long passage on the pyramid's east side. She wants her husband weak.
@@ -697,6 +701,44 @@ it by day, so take it at night. Set it in the obelisk, and Llod's Rod can take t
 **The arena.** Take the corridor from the old slave pens up to the arena and speak to Papan in the box: "We're looking for a fight.", then
 "We'll fight your braxat." and "Yes. Open the gate!". Walk out through the gap in the bones, onto the sand.
 
+**The hemp fields** lie outside the city. In the fields by the wall, follow the path along the northern ditch to the east.
+
+**The Green Test.** Once the sickness has stopped, ask Chimali "What will you do now?", in the pyramid or in Teaquetzl. She
+has to test Ohtli, who wants to join the Alliance, and she wants the party on guard. Come to the hemp fields after dark.
+Halfway to the ditch, a lane leads north to a clearing. When you tell her to start, two Moon Priests and four Jaguar Warriors
+step out of the rows, and Ohtli has to fight on their side. Chimali and Cocoton get away, whatever happens. Ask Ohtli who
+sent him, then have Chimali let him live or follow her rule. Back at home, ask her what happened to her spell, or ask
+Cocoton. Promise to tell nobody, or help her learn a real spell, and she gives you her ring (**5,000 XP**, once). A preserver
+in the party can teach her. So can two different scrolls out of Enlarge, Gaze Reflection, Blur and Blink. Cocoton then heals
+the party once, if you ask.
+
+**Stolen silk** (**5,000 XP**, however it ends). Talk to Citlali in her store by day, until she tells you about her red knots. The silk is in
+a crate in House Tsalaxa's villa, in the room with the oil jars past the big scales. Cut off a hem, and take it to one person only:
+
+- *Citlali* shows it to the whole market. Go back to her store after dark: four hired knives, two half-giants and a defiler
+  come for her. Win, and her robe of wyrm silk is yours. She asks you to lay the bodies at House Tsalaxa's door, down the alley. Do it,
+  and Ydris bricks up his tunnel, unless you have news of his brother for him. You can also say no.
+- *Ydris* pays 4,000 ceramic for the hem and your silence. Ask him what else he needs: move the crates from Citlali's back door at night,
+  and he pays 4,000 more. She loses everything.
+- *Both.* Take Ydris's money, then warn Citlali. She keeps her store, and the robe too.
+- *Izel* takes all the silk in Draj for the templars.
+
+**The white jaguar** (**5,000 XP**, however the hunt ends). Ask Ular Lael for work, agree to help, and come back after dark:
+"Lead the way." She takes the party to the hemp fields with two men, Cipac and young Tochtli. Follow the path east and over
+the ditch, past a pack of daggorans. Where the tracks part, go north, where they show no claws. The other way leads to more
+daggorans. Turn east at the first road, and take the lane north out of it to the clearing with the jaguar. Then:
+
+- *Let Tochtli sit down.* He is the bait, and nobody has told him. The jaguar claws him and is caught, and he lives. Ular pays
+  **5,000 ceramic** and gives you her collar.
+- *Send him home and hold the net.* If a d20 rolls the speaker's Strength less 4, or lower, the jaguar is caught and Ular pays the
+  same. Otherwise the net tears and the jaguar fights. Beaten, it gets away, and nobody is paid.
+- *Talk her out of it.* She listens to a ranger or a druid, and to anybody else if a d20 rolls the speaker's Charisma or
+  less. She gives you her collar.
+- *Stand in her way.* She has 122 hit points. Beaten, she comes back as a big cat with 104. Beaten again, she gives up the
+  collar.
+
+A jaguar that goes free before the Green Test comes to it, and fights the priests.
+
 **The count's letter.** Count Kalkin's room is off the villa's north corridor, near its east end. The letter he won't
 show says that Pehtucl knew of the escape all along, and that the count knew it too. A thief can take it out of his
 sleeve, and his necklace with it. Ask him to hand it over, or let him catch the thief, and he and his guards attack.
@@ -721,5 +763,6 @@ lends the room next door, which has the only bed in Draj that the party can slee
 - *The queen*: the guards stay with Maxtlixoco, and only a party with a psionicist or a preserver can turn the bowl on him,
   unless she has already said how.
 - *The Obsidian Smith*: nobody can work the Golem's Heart.
+- *Citlali*: nobody pays XP for her silk. If the killers got her, her robe is in the strongbox in her store.
 - *One of the captives*: the others in the same pen want nothing more from the party, and nobody will hand them over. In
   the pyramid they still run.

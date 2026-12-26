@@ -936,6 +936,8 @@ in. The party can also go without hearing him out.
 - **The old slave pens** aren't quite empty.
 - **The arena** holds no more games, but there is still a fight to be had in it. Nobody has to take it, and it is
   a hard one.
+- **Three side stories** stand beside the main one. A seller in the market has one, somebody in the old slave pens
+  another, and the third waits until the chapter's end. Each can end in more than one way.
 - **When to go**: the fights are set for a party that has won the last battle, about levels 8 to 12. The guards
   of the city are weaker than that. The end of the chapter is harder, and a party of two or three can't count on
   winning it by the sword alone. Bring weapons of +1 or better, and spells.

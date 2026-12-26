@@ -67,7 +67,8 @@ AREA_ICONS: Dict[str, str] = {
     "smoking-mirror": "smoking-mirror", "maca": "maca", "cloak-of-the-arachnida": "arachnida-cloak",
     "cloak-of-protection-plus2": "protection-cloak-2", "golems-heart": "golem-heart", "stoneheart": "stoneheart",
     "moonlight": "moonlight", "jaguar-helm": "jaguar-helm", "moonscale-chest": "moonscale-chest",
-    "moonscale-arms": "moonscale-arms", "moonscale-legs": "moonscale-legs", "braxat-shield": "braxat-shield"}
+    "moonscale-arms": "moonscale-arms", "moonscale-legs": "moonscale-legs", "braxat-shield": "braxat-shield",
+    "wyrm-silk-robe": "silk-robe", "ring-of-protection-plus2": "founders-ring", "ulars-collar": "ulars-collar"}
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
 # 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Five of its items have

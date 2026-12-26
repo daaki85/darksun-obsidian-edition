@@ -660,6 +660,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `else` runs, which it must have: the party keeps its letter and can
   come back (Count Kalkin, issue #1455). It has no tests of its own and
   works only in a talk.
+* The game's `take` reads the word at +2 of an item as its count, where a spell scroll keeps its spell. For one of
+  Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
+  Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
+  scroll a defiler dropped has that number too, whatever its spell.
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
@@ -686,7 +690,7 @@ fire damage). Changing a shared mask would affect stock creatures too.
 
 ## The City of Draj
 
-A last chapter, open once the last battle is won. Its eight layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
+A last chapter, open once the last battle is won. Its nine layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
 in the release zip. [Their page](areas/sl/DRAJ.md) stays out of it: who stands where, the endings, the saved numbers, and how
 hard the fights are.
 
@@ -695,9 +699,10 @@ hard the fights are.
 | `draj-market.json` | 46 | New: the market, by day and by night |
 | `draj-villa.json` | 47 | New: House Tsalaxa's villa and Balint's grain stores |
 | `draj-pyramid.json` | 48 | New: Tectuktitlay's pyramid |
+| `draj-hemp.json` | 50 | New: the hemp fields outside the wall |
 | `draj-sewers.json`, `draj-pens.json`, `draj-arena.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 42, 38, 11 | The game's own maps, edited in place |
 
-- **All eight or none.** Each `requires` the other seven, so if one can't be built all eight are left out and named under
+- **All nine or none.** Each `requires` the other eight, so if one can't be built all nine are left out and named under
   **Started without**. None borrows from Wake of the Ravager: the jaguar, the golem and the braxat are ours (`grey-isles/jaguar`,
   `grey-isles/obsidian-golem`, `grey-isles/braxat`), so the chapter is in a game without the sequel's files too.
   `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother, and `fear-maze.json`, where his
@@ -706,7 +711,7 @@ hard the fights are.
   and 3 (the arena) and 137 (the pens). The arena's own map keeps its bouts until then: every one of its hooks asks for 138.
 - **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival,
   and `dusk` lanes change them over when the hour turns with the party in the market.
-- **Its items**: seven from the pyramid and the smith, four that the market sells, and the arena's Braxat Shield
+- **Its items**: seven from the pyramid and the smith, four that the market sells, the arena's Braxat Shield, and one from each side story
   ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
   hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
   in both games.
@@ -758,8 +763,8 @@ The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36,
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
 own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take eleven of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49) and edit area 20 in place
-(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40, 41 and 42 in place. That
-leaves 17, 23, 32 and 50 to 98.
+(`elven-pass.json`). The City of Draj takes four (46, 47, 48 and 50) and edits areas 11, 38, 40, 41 and 42 in place. That
+leaves 17, 23, 32 and 51 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -812,7 +817,7 @@ for one game into its active folder. **In Shattered Lands, `desert.json` (and it
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
 all twelve Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
-need Act 1's four), and put them back together once the example is gone. Draj's eight are then left out too: its
+need Act 1's four), and put them back together once the example is gone. Draj's nine are then left out too: its
 villa needs the merchants' isle.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
@@ -985,7 +990,10 @@ with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
 original order and put additions at the end. In Shattered Lands the Loader sets
 flag 08h on every placement it writes: every stock row has it, and the game stops
-reading an area's things at the first row without it. Wake of the
+reading an area's things at the first row without it. A thing's own record (OJFF, byte 10)
+can hold a height too. The game takes it off on the first visit only, so a thing laid at
+another height moved between the first visit and the second. The Loader lays such a thing as
+a copy without a height, at the place the layout gives (`areaart.Imports.level`). Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
@@ -1371,6 +1379,11 @@ the script's turn, and the helpers keep them until the attack is over (`DEAD_HEL
 A `fight` in `killed` calls everybody else in its groups who is still here, never the one killed, and starts nothing when
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
 both (Draj's sick wizards). `killed` with nobody else named to fight is refused.
+
+For somebody who gets away instead of dying, end `killed` with `"leave": true` and start nothing in it. The leaving takes the body away, but
+it also ends the fight if nobody else is in it, and a group spawned by the same script is gone. A `fight` before the leaving keeps
+the fight on and leaves the body lying. Bring in what comes next by a trigger where the party stands (Ular Lael's cat in
+`draj-hemp.json`, 2026-12-26).
 
 An `every` encounter puts back the dead as well. To keep somebody dead, set a flag in `killed` and name it in the
 encounter's `unless`.

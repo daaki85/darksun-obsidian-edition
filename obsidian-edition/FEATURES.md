@@ -636,9 +636,10 @@ items, [Items](ITEMS.md) (spoilers). How it works:
 ### The City of Draj
 
 A last chapter, open once the game's last battle is won. The party goes back into the city it escaped from: its
-market, House Tsalaxa's villa and the great pyramid. It brings three new maps, more to do in the game's own
-slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal quests, a hard
-fight in the arena for whoever wants it, and new magic items, four of them on sale in the market. Its people notice
+market, House Tsalaxa's villa and the great pyramid. It brings four new maps, more to do in the game's own
+slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal quests, three side
+stories with more than one ending each, a hard fight in the arena for whoever wants it, and new magic items, four of
+them on sale in the market. Its people notice
 the race and class of whoever talks to them. **Always on.**
 More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
 [People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:

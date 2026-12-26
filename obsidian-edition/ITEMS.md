@@ -251,6 +251,7 @@ Worn in a hand, in this game.
 | ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, from the cloak slot | sold by the **Cloak Seller** in the market of Draj |
 | ![](docs/items/cloak-of-displacement.png) | Cloak | ***Cloak of Displacement*** | its wearer seems to stand a little to one side: the first attack on them in a fight always misses, whatever its roll; after it AC 2 better and +2 on every saving throw; any class may wear it | worn by the **ruler** of the Grey Isles' fear maze, the last foe there: beat him and look at his body |
 | ![](docs/items/cloak-of-the-arachnida.png) | Cloak | ***Cloak of Arachnida*** | Free Action on its wearer while worn (no web or hold sticks), and 4 better on saves against paralysis, poison and death magic | sold by the **Cloak Seller** in the market of Draj |
+| ![](docs/items/wyrm-silk-robe.png) | Cloak | ***Wyrm Silk Robe*** | Resist Fire on its wearer while worn: 3 better on saves against fire, and half the damage from it | **Citlali**'s thanks in the market of Draj, once House Tsalaxa's killers lie dead in her store ([Stolen silk](PEOPLE.md#the-way-through-draj)). If she dies there, it is in her strongbox |
 | ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is); Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/silver-necklace.png) | Neck | ***Kalkin's Necklace*** | Mind Bar on its wearer while worn: 75% magic resistance against charms, holds, fear, confusion and other spells on the mind | worn by **Count Kalkin**, the guest in House Tsalaxa's villa in Draj: a thief can take it, and so can a fight ([his letter](PEOPLE.md#the-way-through-draj)) |
@@ -262,6 +263,7 @@ Worn in a hand, in this game.
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
 | ![](docs/items/golden-torque.png) | Neck | ***Judge's Collar*** | no magic: a broad gold collar, worth 18,000 ceramic pieces. It is metal, so the Wand of Metal Detection points to whoever carries it | carried by the **Meorty** with Last Word |
+| ![](docs/items/ulars-collar.png) | Neck | ***Ular's Collar*** | Cat's Grace on its wearer while worn; leather and bone claws, no metal | **Ular Lael**'s, in Draj: for the white jaguar in a cage, or for talking or beating her out of it ([the white jaguar](PEOPLE.md#the-way-through-draj)) |
 | ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal, cast from the USE screen (no charges in its data); on a finger it shines blue-white, as far as a lantern ([carried lights](#carried-lights)) | on the ground, in Balkazar's region |
 | ![](docs/items/steadfast-ring.png) | Finger | Steadfast Ring | CON +3 | Laussa's gift, once the party has found her a new tribe (Ssovan's) and isn't greedy: she gives it in the Nazca Lines, after moving there |
 | ![](docs/items/ring-of-insight.png) | Finger | Ring of Insight | WIS +2 | the spirit Tanelyv's gift in the Wyrm Temple, once the Blind One and the slaves he offered to heal are healed (or with his armour, if Balkazar dies first) |
@@ -269,6 +271,7 @@ Worn in a hand, in this game.
 | ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm, cast from the USE screen (50 charges) | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
 | ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | the Wyvern Master |
 | ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Dirssa**, the false chief of the tribe's village in the Grey Isles, once he shows his true shape: beat him and look at his body. Without the Isles, **Pehtucl**, the slave pens' head templar, wears it, and a thief can lift it from his finger |
+| ![](docs/items/ring-of-protection-plus2.png) | Finger | ***Ring of Protection +2*** | +2 AC and +2 on every saving throw ([protection](PLAYER-GUIDE.md#protection)) | **Chimali**'s own, in Draj: her thanks to a party that keeps her secret, or helps her learn a spell ([the Green Test](PEOPLE.md#the-way-through-draj)) |
 
 ### Held, or used from the pack
 
@@ -312,11 +315,11 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee, the warren chief's daughter and Mow (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle, a chest in House Tsalaxa's villa (Draj) | the two braxat in Draj's arena each swing a **Spiked Club**, a club of 2d4 |
 | ![](docs/items/bone-dagger.png) | dagger | bone | Jark, Weapon Merchant | Defiler, Dinos, Jasmine, the Sage, the arena's Announcer, the arena's champions (the defiler) | **new**: 1d4: the only dagger a water cleric can use; a water cleric's starting dagger |
 | ![](docs/items/metal-dagger.png) | dagger | metal | — | Tobrian | **new**: the game's dagger, in metal |
-| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle, the Obsidian Smith, Ydris and Count Kalkin (Draj) | — |
-| ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's), a chest in House Tsalaxa's villa (Draj) | — |
+| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle, the Obsidian Smith, Ydris, Count Kalkin and the Hired Defiler (Draj) | — |
+| ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's), a chest in House Tsalaxa's villa and a Hired Knife (Draj) | — |
 | ![](docs/items/bone-short-sword.png) | short sword | bone | Jark, Weapon Merchant | Renegade, Mirlon, Demothi, the arena's champions (the halfling), Runner Leader (the Grey Isles) | **new**: 1d6 |
 | ![](docs/items/metal-short-sword.png) | short sword | metal | Weapon Merchant | — | **new**: 1d6: Shadowseeker without the plus |
-| ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero, House Tsalaxa's agent (the Grey Isles) | **new**: 1d6 |
+| ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero, House Tsalaxa's agent (the Grey Isles), Ular Lael (Draj) | **new**: 1d6 |
 | ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
 | ![](docs/items/metal-mace.png) | mace | metal | — | Templar | **new**: the game's mace, in metal |
 | ![](docs/items/obsidian-mace.png) | mace | obsidian | Jark, Weapon Merchant | Tari | **new**: the game's Mace (1d6+1), in obsidian (its only obsidian mace is Blackmace) |
@@ -532,13 +535,13 @@ dearest, the Wand of Missiles, is 65,000):
 | Bracers of Defense | 3,000 a point of AC, as the *Dungeon Master's Guide* has them (AC 9 3,000, AC 8 6,000, AC 2 24,000) |
 | Ring of Protection +1 | 15,000 |
 | Cloak of Protection +1 | 15,000 |
-| Cloak of Protection +2, Ring of Protection +3 (the sequel's) | 15,000 a plus: 30,000 and 45,000 |
+| Cloak and Ring of Protection +2, Ring of Protection +3 (the sequel's) | 15,000 a plus: 30,000 and 45,000 |
 | Robe +3 (the sequel's) | 60,000 (the Veiled Robe's and 20,000 for the plus more) |
 | Inixhide | 6,000 |
 | Ashen Robe | 6,000 |
 | Veiled Robe | 40,000 |
 | Cloak of Displacement | 17,500 |
-| Cloak of Elvenkind, Cloak of Arachnida | 25,000 |
+| Cloak of Elvenkind, Cloak of Arachnida, Wyrm Silk Robe | 25,000 |
 | Boots of Elvenkind | 20,000 |
 | Boots of Speed | 20,000 (as the game's Serpent Boots) |
 | Warden's Chest (the sequel's) | 36,000 |
@@ -563,6 +566,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Ring of Fire Resistance | 15,000 |
 | Kalkin's Necklace | 30,000 |
 | Judge's Collar | 18,000 (its gold: it has no magic) |
+| Ular's Collar | 15,000 |
 
 ![The Tome of Understanding's box in the game: a night-steel book with a fiery emblem, 43500, Tome/Understand, and the icon to click](docs/tome.png)
 

@@ -1062,8 +1062,10 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
-| Cloak of Protection +2 | +2 AC and +2 on every save |
+| Cloak of Protection +2, Ring of Protection +2 | +2 AC and +2 on every save |
 | Cloak of Arachnida | Free Action while worn, and 4 better on saves against paralysis, poison and death magic |
+| Wyrm Silk Robe | a cloak: Resist Fire while worn |
+| Ular's Collar | Cat's Grace while worn |
 | Bracers of Defense (five pairs: AC 8, sold by Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |

@@ -69,7 +69,7 @@ has every tool, and you can read it as you need it.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose**. Click a free number and press **Create**.
-   A line such as **50 to 98** gives its last number, and you can type any other
+   A line such as **51 to 98** gives its last number, and you can type any other
    on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
 
@@ -77,11 +77,11 @@ has every tool, and you can read it as you need it.
 
 The Grey Isles come with the Loader and have twelve layouts. In Shattered
 Lands eleven of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49, and
-the last changes the game's own area 20. The City of Draj has eight more. Three
-of them use areas 46, 47 and 48, and five change the game's own areas 11, 38, 40,
-41 and 42. That leaves you **17, 23, 32 and 50 to 98**.
+the last changes the game's own area 20. The City of Draj has nine more. Four
+of them use areas 46, 47, 48 and 50, and five change the game's own areas 11, 38, 40,
+41 and 42. That leaves you **17, 23, 32 and 51 to 98**.
 
-![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and three by the City of Draj's, each with Open, and 17, 23, 32 and 50 to 98 free](docs/area-editor/modal-sl-free.png)
+![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and four by the City of Draj's, each with Open, and 17, 23, 32 and 51 to 98 free](docs/area-editor/modal-sl-free.png)
 
 And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 22 more maps at **64, 70 to 73 and 75 to 91**.
@@ -1072,7 +1072,8 @@ The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
 amber when less than a tenth is left. The Grey Isles and Draj use most of
-Shattered Lands' 66 numbers: 12 are left for your maps, room for 192 flags.
+Shattered Lands' 66 numbers: 6 are left for your maps, room for 96 flags, and
+the line is amber there from the start.
 All 33 of Wake of the Ravager's are free, room for 528.
 
 **Check all maps**, in the same window, looks at every area of the game

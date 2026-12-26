@@ -85,6 +85,21 @@ be asked about the crops and the sick man on a second visit; everybody can ask X
 Alliance after the basin has stopped, too; with a captive killed nobody offers to fetch the others, at the south gate or from Izel and Pehtucl.
 Six lines say it more plainly.
 
+**Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
+sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,
+from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are called "Stand" in the Look box, not "Lever". [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#stolen-silk).
+**Dev**: `test_draj_silk.py` walks every state of the story.
+
+**The wizard who can't** (Shattered Lands, branch `claude/draj-story-chimali`). **New: City of Draj**: once the sickness has stopped, Chimali wants guards
+for a night in the hemp fields, a new map (50) outside the wall. The party judges the man she tests there, and can keep the secret it finds out or
+help her with it. 5,000 XP and, from her, a Ring of Protection +2. [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#the-wizard-who-cant).
+**Dev**: `test_draj_chimali.py` walks every state of the story.
+
+**The white jaguar** (Shattered Lands, branch `claude/draj-story-jaguar`). **New: City of Draj**: Ular Lael sleeps in an open cell of the old slave
+pens, and hunts a white jaguar in the hemp fields after dark. Help her catch it, with her bait or without, talk her out of it, or stand in her way.
+Nobody has to die. 5,000 XP and Ular's Collar (Cat's Grace while worn). [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#the-white-jaguar).
+**Dev**: `test_draj_jaguar.py` walks every state of the story.
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail,
