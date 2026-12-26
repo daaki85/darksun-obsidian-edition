@@ -367,6 +367,16 @@ material, less its plus, or the game's number where that's easier.
 **Always on** (no switch). Rules: [acid](PLAYER-GUIDE.md#acid); every item's chance, [items against
 acid](ITEMS.md#items-against-acid). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#items-saving-against-acid). **Both games.**
 
+#### Wyverns in flight
+
+Shattered Lands' wyverns moved 6, their pace on the ground. Now they move **24**, as they fly (*Monstrous Manual*,
+PDF p. 369), so they can reach any member in the first round. Their sting's poison is as before: a failed saving throw
+kills. It goes for Cedrilte's wyverns, the Lower Castle's and
+the Curse Ruins', and in a game already begun.
+
+**Always on** (no switch). Rules: [saving throws](PLAYER-GUIDE.md#saving-throws). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-monsters). **Shattered Lands**: Wake of the Ravager has none.
+
 ### Magic
 
 #### Rangers' casting level
@@ -716,9 +726,10 @@ switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager
 
-The Options tab's **Wake of the Ravager (optional)** section says where the sequel was found, and
+The mod needs both games installed, whichever one you play ([requirements](README.md#requirements)). The
+Options tab's **Wake of the Ravager** section says where the sequel was found, and
 **Choose its folder...** points the Loader to it (from the next start). Its icons and pictures serve
-the new priest spells and weapons ([requirements](README.md#requirements)). The sequel itself starts
+the new priest spells and weapons. The sequel itself starts
 from the Loader, with most of the mod, its saves converted, and **Take the party to Wake of the
 Ravager...** carries a party across, its items, ceramic pieces and story too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the

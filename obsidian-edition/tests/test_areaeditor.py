@@ -306,6 +306,27 @@ class Window(unittest.TestCase):
         ask.assert_called_once()
         self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
 
+    def test_an_unfinished_talk_stays_on_the_screen(self):
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        self.person(window)
+        page = self.scripts(window)
+        self.press(page.window, "Talk")
+        words = "Line Hours of work.\nwhen if Seen\nmessage Hello"
+        page.text.delete("1.0", "end")
+        page.text.insert("1.0", words)
+        for label in "Peaceful", "Restore stock":
+            with patch.object(areaeditstory.messagebox, "showerror") as error:
+                self.press(page.window, label)
+            self.assertIn("end", error.call_args.args[1])
+            self.assertEqual(page.text.get("1.0", "end").strip(), words)
+            self.assertEqual(page.data["actors"][0]["mood"], "talk")
+        page.text.insert("end", "\nend")
+        self.press(page.window, "Peaceful")
+        self.assertEqual(page.data["actors"][0]["mood"], "peaceful")
+        self.press(page.window, "Talk")
+        self.assertIn("message Hello", page.text.get("1.0", "end"))
+
     def test_a_merchant_may_talk_before_the_shop_opens(self):
         for game in GAMES:
             with self.subTest(game):
@@ -541,6 +562,38 @@ class Window(unittest.TestCase):
                 self.press(page.window, "Keep item")
                 self.press(page.window, "Apply")
                 self.assertEqual(window.layout["items"], {"grey": {"name": "Grey scale", "base": int(base)}})
+
+    def test_another_item_is_not_picked_over_one_not_kept(self):
+        import tkinter as tk
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        window.layout["items"] = {"one": {"name": "First", "base": 1013}, "two": {"name": "Second", "base": 1033}}
+        page = self.scripts(window)
+        self.press(page.window, "Items")
+        listed, = (w for w in self.widgets(page.body) if type(w) is tk.Listbox)
+        key, _, name = [w for w in self.widgets(page.body) if type(w) is tk.Entry][:3]
+
+        def pick(row):
+            listed.selection_clear(0, "end")
+            listed.selection_set(row)
+            listed.event_generate("<<ListboxSelect>>")
+        pick(0)
+        name.insert("end", " blade")
+        for row, told in (1, 1), (0, 0):  # (its own row again changes nothing)
+            with patch.object(areaeditstory.messagebox, "showerror") as error:
+                pick(row)
+            self.assertEqual(error.call_count, told)
+            self.assertEqual((listed.curselection(), key.get(), name.get()), ((0,), "one", "First blade"))
+        self.press(page.window, "New")
+        self.assertEqual((listed.curselection(), key.get(), name.get()), ((), "", ""))
+        name.insert(0, "Third")
+        with patch.object(areaeditstory.messagebox, "showerror") as error:
+            pick(1)
+        error.assert_called_once()
+        self.assertEqual((listed.curselection(), name.get()), ((), "Third"))
+        self.press(page.window, "New")
+        pick(1)
+        self.assertEqual((key.get(), name.get()), ("two", "Second"))
 
     def test_keep_item_keeps_what_its_boxes_do_not_show(self):
         import tkinter as tk

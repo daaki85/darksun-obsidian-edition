@@ -12,7 +12,8 @@ layout file, and the Loader makes a playable copy when you start the game.
 ## Your first map in ten minutes
 
 You'll copy a map, put a druid on it who answers two questions, and meet them
-in the game. You need Shattered Lands and any saved game. In Wake of the
+in the game. You need the mod, with both games installed, and any saved game
+in Shattered Lands. In Wake of the
 Ravager, pick a person you like in step 3.
 
 1. Double-click **Area Editor.bat** beside the Loader and choose the original

@@ -865,8 +865,7 @@ shared Spell Turning's).
 
 **Spells on the ground.** With the new spells, the 6th-level priest spells that stay on the map have
 pictures of their own: Blade Barrier's ring of circling blades and Wall of Thorns' tangle (from Wake
-of the Ravager, read from your copy; without it, the game's fire wall recoloured, grey or dark
-brown), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and Whirlwind's funnel of
+of the Ravager, read from your copy), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and Whirlwind's funnel of
 dust, which turns as you watch.
 
 ![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)

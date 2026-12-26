@@ -126,26 +126,35 @@ SETTING = "wotr_dir"  # (the Loader's settings: the folder the player chose, if 
 
 
 def _gog_folders() -> Iterator[str]:
-    """GOG's usual places on each drive, a drive looked at only when needed (launch.drives)."""
+    """GOG's usual places on each drive, then Steam's, a drive looked at only when needed (launch.drives)."""
     from . import launch  # (here, so the import stays one way)
     for drive in launch.drives():
         for parent in GOG_PARENTS:
             for name in GOG_NAMES:
                 yield os.path.join(drive, parent, name)
+        for folder in launch.steam_subdirs(launch.STEAM_WOTR):
+            yield os.path.join(drive, folder)
 
 
-def _beside(sl_dir: Optional[str]) -> List[str]:
-    """The folders beside Shattered Lands' (SL_DIR): those with Ravager, Wake or Dark Sun in their
-    names first (GOG Galaxy names it "Dark Sun 2"), then the rest."""
-    if not sl_dir:
+def folders_beside(game_dir: Optional[str]) -> List[str]:
+    """The folders beside a game's (GAME_DIR), to look for the other game in: Steam's two places when the game
+    is in one of them, then those with Ravager, Wake or Dark Sun in their names (GOG Galaxy names the two "Dark
+    Sun" and "Dark Sun 2"), then the rest."""
+    if not game_dir:
         return []
-    own = os.path.abspath(sl_dir)
+    from . import launch
+    own = os.path.abspath(game_dir)
+    series = os.path.dirname(os.path.dirname(os.path.dirname(own)))
+    steam = [os.path.join(series, *place.split("\\")) for place in (launch.STEAM_SL, launch.STEAM_WOTR)]
     parent = os.path.dirname(own)
     try:
         folders = [os.path.join(parent, d) for d in sorted(os.listdir(parent))
                    if os.path.join(parent, d) != own]
     except OSError:
-        return []
+        folders = []
+    others = [place for place in steam if os.path.normcase(place) != os.path.normcase(own)]
+    if len(others) < len(steam):
+        folders = others + folders
     likely = [f for f in folders if any(w in os.path.basename(f).lower() for w in ("ravager", "wake", "dark sun"))]
     return likely + [f for f in folders if f not in likely]
 
@@ -178,8 +187,13 @@ def find_resources(sl_dir: Optional[str], given: Optional[str] = None) -> Option
 _FOUND: Dict[Tuple[Optional[str], Optional[str]], Optional[str]] = {}
 
 
+def forget_searches() -> None:
+    """Look everywhere again the next time: the game may have been installed since."""
+    _FOUND.clear()
+
+
 def _search(sl_dir: Optional[str], first: Optional[str]) -> Optional[str]:
-    for folder in itertools.chain([first] if first else [], _beside(sl_dir), _gog_folders()):
+    for folder in itertools.chain([first] if first else [], folders_beside(sl_dir), _gog_folders()):
         path = resources_in(folder)
         if path:
             return path

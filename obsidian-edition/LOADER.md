@@ -335,11 +335,11 @@ switches](RECOMPILED.md#its-switches-on-the-options-tab). On Windows `dsun.log` 
 `dsun-previous.log`. On Linux the program writes those lines to its standard error: the terminal the
 Loader was started from.
 
-**Wake of the Ravager (optional)** and **Saves**
+**Wake of the Ravager** and **Saves**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Choose its folder... | found by itself where it can be | next start | a folder with no Wake of the Ravager RESOURCE.GFF in it is refused; the line under the button says whether the sequel can be started from there or only its pictures used: [Requirements](README.md#requirements) |
+| Choose its folder... | found by itself where it can be | next start | a folder with no Wake of the Ravager RESOURCE.GFF in it is refused; the line under the button says whether the sequel can be started from there or only its pictures used. Not found, a start of either game asks for it: [Requirements](README.md#requirements) |
 | Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | Take the party to Wake of the Ravager... | (a button) |  | [Taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save](FEATURES.md#quick-save-quick-load-and-autosave) |

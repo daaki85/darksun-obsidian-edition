@@ -12,6 +12,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `__init__.py` | the package, its `__version__` | [Making a release](DEVELOPMENT.md#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](DEVELOPMENT.md#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
+| `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
+| `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
 | `widesheet.py` | Dark Sun Recompiled's selected-party sheet text (`DSS1`: four rows, the natural attacks' THAC0, then each row's birthday and birth year, 24 + 40 bytes) and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait), a private folder for each start | [README: Dark Sun Recompiled](RECOMPILED.md) |
 | `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md at run time (the class lines, "How it plays", kit, race and sphere text and the multiclass table: reword those with this module beside you) | [README: Dark Sun Recompiled](RECOMPILED.md) |

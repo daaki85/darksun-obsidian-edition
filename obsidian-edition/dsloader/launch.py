@@ -53,6 +53,16 @@ GOG_SUBDIRS = (
     r"Program Files\GOG Galaxy\Games\Dark Sun",
     r"GOG Galaxy\Games\Dark Sun",
 )
+# Steam's: both games in one product's folder, each three folders down (Dark Sun Recompiled's recomplauncher.json
+# has the same places), under Steam's own library or another drive's
+STEAM_LIBRARIES = (r"Program Files (x86)\Steam\steamapps\common", r"SteamLibrary\steamapps\common")
+STEAM_SERIES = r"Dungeons & Dragons Dark Sun Series\games"
+STEAM_SL, STEAM_WOTR = r"Dark Sun-ENG\GAME\DARKSUN", r"Dark Sun 2\GAME\RAVAGER"
+
+
+def steam_subdirs(game: str) -> Tuple[str, ...]:
+    """Where Steam's libraries have GAME (STEAM_SL or STEAM_WOTR) on a drive."""
+    return tuple("\\".join((library, STEAM_SERIES, game)) for library in STEAM_LIBRARIES)
 
 
 class LaunchError(Exception):
@@ -351,7 +361,7 @@ def drives() -> Iterator[str]:
 
 def candidate_dirs() -> Iterator[str]:
     for drive in drives():
-        for sub in GOG_SUBDIRS:
+        for sub in GOG_SUBDIRS + steam_subdirs(STEAM_SL):
             yield os.path.join(drive, sub)
 
 
@@ -643,6 +653,17 @@ def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False)
 
 
 _SEARCHED: Dict[str, Optional[str]] = {}  # (find_game_dir's search of the drives, kept for the run)
+
+
+def forget_searches() -> None:
+    """Search the drives again the next time: the game may have been installed since."""
+    _SEARCHED.clear()
+
+
+def sl_files_dir() -> Optional[str]:
+    """Shattered Lands' folder for its files, which Wake of the Ravager takes pictures from: any copy of it, one
+    with no DOSBOX folder too (Steam's, the original disc's), so not only one that DOSBox can start here."""
+    return find_game_dir(None, True)
 
 
 SCALERS = {2: "normal2x", 3: "normal3x"}
@@ -1936,7 +1957,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     from . import ravager
     from . import areanumbers, areas
     areanumbers.fetch(game_dir, DOS_DIR, "wotr")
-    problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())
+    problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir())
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
@@ -2006,8 +2027,9 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     from game.gog), the Options tab's switches and Build both's offer in its environment."""
     global STARTED
     _clear_end_files()
-    from . import pagescreen
+    from . import bothgames, pagescreen
     env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
+    env.update(bothgames.environment(game_dir))
     proc = subprocess.Popen(recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
                             env=pagescreen.environment(widesheet.environment(env)))
     pagescreen.started(proc.pid)

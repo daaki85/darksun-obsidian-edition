@@ -1557,7 +1557,7 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(festivals.object_chunks({**chunks, **added}))
     from . import defaultparty
     added.update(defaultparty.figure_chunks(chunks, {**chunks, **added}))  # (Cilla, an elf, drawn as one)
-    from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them)
+    from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them, the wyvern's movement)
     added.update(monsters.object_chunks({**chunks, **added}))
     if commander is not None:
         from . import kraxis

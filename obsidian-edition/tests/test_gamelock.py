@@ -17,7 +17,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import dicelog, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
+from dsloader import bothgames, dicelog, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
 from dsloader import __main__ as cli  # noqa: E402
 from dsloader import ravlog  # noqa: E402,F401  (imported before a test mocks DiceLog: ravlog.PASS reads DiceLog.PASS at import)
 
@@ -252,9 +252,10 @@ class SettingsTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         self.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
         self.dir = d
-        patcher = mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json"))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for patcher in (mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json")),
+                        mock.patch.object(bothgames, "missing", return_value=None)):  # (its question: test_bothgames)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def write(self, data) -> None:
         with open(launch.SETTINGS, "w") as f:

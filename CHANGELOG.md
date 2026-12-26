@@ -63,6 +63,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Both games are needed** (both games, branch `claude/require-both-games`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **Changed**: the mod starts only with Shattered Lands and Wake of the Ravager both on the computer, whichever one is played, as it
+  takes pictures from the files of both. The Loader looks beside the game and in GOG's and Steam's usual folders; a game it can't
+  find is asked for before the start, and its folder remembered. GOG's, Steam's and the original disc's copies all count. With none
+  chosen nothing is started or changed, saves included.
+- **New**: Steam's folders are found without asking.
+- **Fixed**: Wake of the Ravager takes Shattered Lands' pictures from a copy that has no `DOSBOX` folder too.
+- **Dev**: `bothgames.py`, `askwindow.py` ([INTERNALS](obsidian-edition/DEVELOPMENT-INTERNALS.md#both-games-needed)).
+
 **With two copies of a game, the one being played is used** (both games, #1659, branch `claude/running-game-folder`)
 
 - **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
@@ -71,16 +81,18 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
   started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
   same could happen only to a Loader opened again, another folder chosen since, with the game still running.
 
-**Wake of the Ravager with no Shattered Lands on the computer** (#1659, branch `claude/running-game-folder`)
+**The Journal names Bakula in the opening talk** (Wake of the Ravager, #1659, branch `claude/running-game-folder`)
 
-- **Fixed**: the combat log was an empty box, and no names showed over the map or with Alt held: the letters were read from
-  Shattered Lands' folder alone. They come from Wake's own files now (the same letters).
-- **Fixed**: Ar'Anda's Shadowseeker, and the short sword, great axe, pick, polearm, cahulaks, staff sling or obsidian mace a new
-  character starts with, had no picture in the inventory. Saved games show them too (`ravgear.HANDED`).
-- **Fixed**: a seller met in such a game is no longer marked as stocked with the mod's new items when there were none to give,
-  so the shops fill once Shattered Lands' folder is set.
-- **Fixed** (every player of Wake): the Journal names the woman of the opening talk Bakula, as the game does later. It said
+- **Fixed**: the Journal names the woman of the opening talk Bakula, as the game does later. It said
   "Kael / Acar's servant" or "Draxan"; talks already written down are put right as well.
+- **Dev**: a Wake of the Ravager whose Shattered Lands files can't be read keeps its combat log's letters, the pictures of the
+  weapons it gives and its shops' stock for later (`ravgear.HANDED`, `tests/test_wake_alone.py`).
+
+**A fight is over when the only foe left is your own charmed companion** (both games, #1685, branch `claude/charm-ends-with-fight`)
+
+- **Fixed**: with every real foe dead, the fight went on against a party member one of them had charmed, until the charm ran out or the
+  party, under Computer Control, had killed its own companion. It ends there now, and the end takes the charm off
+  ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#a-fight-against-a-charmed-companion-alone)).
 
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
@@ -106,6 +118,12 @@ patch notes; five old pictures taken again ([the report](reports/docs-review-202
 when changing between DOSBox and Dark Sun Recompiled or updating. **Dev**: the saved numbers the mod's own maps use are no
 longer called free, the scripts' sizes are today's, and the second helper's room is told in a table.
 
+**Wyverns move 24** (Shattered Lands, #1675, branch `claude/wyvern-speed`, Daaki's ask)
+
+- **Changed**: every wyvern moves 24, its speed in the air (Monstrous Manual, PDF p. 369), up from 6: Cedrilte's, the Lower
+  Castle's and the Curse Ruins'. In a game already begun too. Nothing else about them changed. Wake of the Ravager has none.
+- **Dev**: `monsters.MANUAL_MONSTERS` may have an entry that holds whatever the switch says (`always`; [played](playtest/logs/2026-12-26-wyverns-at-24.md)).
+
 **Four small Loader fixes** (both games, #1648, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.
@@ -117,6 +135,21 @@ longer called free, the scripts' sizes are today's, and the second helper's room
 
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
+
+**The dice log says both kills when one creature takes another's place** (both games, #1688, branch `claude/second-kill-in-one-slot`, issue #1676)
+
+- **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the
+  XP line didn't name it. The party's XP was right.
+
+**The area editor keeps what is half written** (both games, #1660, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+
+- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
+- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
+- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
+- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
+- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
+  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
+  was lost without a word.
 
 **Travel by the world map** (both games, #1642, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 

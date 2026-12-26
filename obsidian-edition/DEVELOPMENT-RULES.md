@@ -1805,6 +1805,10 @@ record's +16h (0 people: no hit powers, 7A6BAh, and no special actions, 5A954h/5
   `monsters.object_chunks` for the Loader's copy of SEGOBJEX (`icons.write_objects`, with the switch),
   `monsters.mend` for a running game (the dice log's watches, the switch as `spells_manual` reads it:
   each such creature on the map made one way or the other).
+- **The wyvern** (160 on the maps, 260 brought in by scripts) is in the same table with `always`: its movement (creature +1Bh) and base
+  movement (sheet +28h) 6 to 24, its speed in the air (Monstrous Manual, PDF p. 369), whatever the switch. The Curse Ruins' wyverns are
+  copies of 160, made from the Loader's copy (`areaart.modded`), so they have it too. `mend` leaves the party's four places alone: a druid
+  in a wyvern's shape has its own number.
 - The Look box (`monsters.defences`' `kind` and `manual`): `MANUAL_SPECIAL` for the drain and the
   Tari's disease, `DJINN_NOTE`, and the breath (bit 31, the Animated Statue's too).
 - The dice log: `KIND_MANUAL`'s `MN_DRAIN`, `MN_TARI`, `MN_DJINN`.
