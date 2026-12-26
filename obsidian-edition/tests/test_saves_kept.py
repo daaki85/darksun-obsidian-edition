@@ -548,25 +548,28 @@ class Brought(Copies):
             self.assertEqual(folderlock.PLAYED, {})
 
     def test_a_game_folder_that_cannot_be_looked_into_for_cloud_saves(self):
-        """An error as it is listed, or as its cloud_saves is looked at, is no "there is none": no start."""
+        """An error at any one time it is listed, or its cloud_saves is looked at, is no "there is none": no start, or one with its lock."""
         for name in ("listdir", "stat"):
-            game, failed = self.game(name), []
-            (game / "cloud_saves").mkdir()
-            self.put(game / "cloud_saves", save("Cloud's"))
-            real, at = getattr(os, name), str(game if name == "listdir" else game / "cloud_saves")
+            for nth in range(20):
+                game, left = self.game(f"{name} {nth}"), [nth]
+                (game / "cloud_saves").mkdir()
+                self.put(game / "cloud_saves", save("Cloud's"))
+                real, at = getattr(os, name), str(game if name == "listdir" else game / "cloud_saves")
 
-            def once(path=".", *args, **kw):
-                if os.fspath(path) == at and not failed:
-                    failed.append(path)
-                    raise OSError(errno.EIO, "Input/output error")
-                return real(path, *args, **kw)
-            with mock.patch.object(os, name, once):
-                with self.assertRaises(launch.GameBusy):
+                def one(path=".", *args, **kw):
+                    if os.fspath(path) == at:
+                        left[0] -= 1
+                        if left[0] == -1:
+                            raise OSError(errno.EIO, "Input/output error")
+                    return real(path, *args, **kw)
+                with mock.patch.object(os, name, one), contextlib.suppress(launch.GameBusy):
                     folderlock.hold(str(game), "test", True)
-            self.assertTrue(failed)
-            folderlock.hold(str(game), "test", True)
-            self.assertIn(str(game / "cloud_saves"), folderlock.PLAYED[str(game)])
-            folderlock.release()
+                    self.assertIn(str(game / "cloud_saves"), folderlock.PLAYED[str(game)], (name, nth))
+                    self.assertIn(str((game / "cloud_saves").resolve() / folderlock.NAME), folderlock._HELD, (name, nth))
+                folderlock.release()
+                if left[0] >= 0:
+                    break
+            self.assertGreater(nth, 0)
 
     def test_an_archive_with_nothing_in_it_is_no_save(self):
         game = self.game()
