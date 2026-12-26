@@ -11,7 +11,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dosboxx, launch  # noqa: E402
+from dsloader import dosboxx, gamereports, launch  # noqa: E402
 
 AUTOEXEC = (launch.UMB_PLUS_COM, launch.PATCHED_EXE, launch.GAME_END_COM)
 
@@ -654,7 +654,7 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(started, [([program, "--game", wotr, "--cd", launch.DOS_DIR], here)])
         self.assertEqual(launch.STARTED, program)
         with mock.patch.object(ravager, "is_wotr_dir", return_value=True):   # (the stand-in's DSUN.EXE is empty)
-            self.assertEqual(launch.started_line(wotr), f"Starting Wake of the Ravager from {wotr} as Dark Sun Recompiled ({program}).")
+            self.assertEqual(gamereports.started_line(wotr), f"Starting Wake of the Ravager from {wotr} as Dark Sun Recompiled ({program}).")
         # DOSBox-X chosen on the Options tab comes first, as for Shattered Lands
         started.clear()
         with self.assertRaises(launch.LaunchError):
@@ -687,8 +687,8 @@ class LaunchTests(unittest.TestCase):
                                          "-fastlaunch"])
             self.assertEqual((launch.STARTED, launch.STARTED_ENGINE, launch.MEMORY_FILE),
                              (None, dosboxx.DOSBOX_X, memory))
-            self.assertEqual(launch.engine_name(), "DOSBox-X")
-            self.assertIn("in DOSBox-X", launch.started_line(self.game))
+            self.assertEqual(gamereports.engine_name(), "DOSBox-X")
+            self.assertIn("in DOSBox-X", gamereports.started_line(self.game))
             self.assertEqual(launch.lock_game(), (proc.pid, "dosbox-x"))
             self.assertEqual(launch.lock_memory(), memory)
             self.assertEqual(launch.memory_game(), (proc.pid, memory))
@@ -712,11 +712,11 @@ class LaunchTests(unittest.TestCase):
         finally:
             proc.kill()
             proc.wait()
-        self.assertEqual(launch.closed_line(0), "DOSBox-X closed.")
-        self.assertIn("signal 9", launch.closed_line(proc.returncode))
-        self.assertIn("DOSBox-X closed", launch.closed_line(proc.returncode))
-        self.assertEqual(launch.game_end_note(), launch.CUT_OFF)  # (killed mid-game: it didn't end on its own)
-        output = launch.dosbox_output(self.game, 0)
+        self.assertEqual(gamereports.closed_line(0), "DOSBox-X closed.")
+        self.assertIn("signal 9", gamereports.closed_line(proc.returncode))
+        self.assertIn("DOSBox-X closed", gamereports.closed_line(proc.returncode))
+        self.assertEqual(gamereports.game_end_note(), gamereports.CUT_OFF)  # (killed mid-game: it didn't end on its own)
+        output = gamereports.dosbox_output(self.game, 0)
         self.assertIn("started -conf", output["output (dosbox-x.log)"])
         launch.release_game()  # (the game ended: its memory file goes)
         self.assertFalse(os.path.exists(memory))
@@ -743,10 +743,10 @@ class LaunchTests(unittest.TestCase):
 
     def test_gogs_closed_lines_are_as_before(self):
         launch.STARTED, launch.STARTED_ENGINE = None, dosboxx.GOG
-        self.assertEqual(launch.closed_line(0), "DOSBox closed.")
-        self.assertIn("an access violation", launch.closed_line(0xC0000005 - (1 << 32)))
-        self.assertIn("an access violation", launch.closed_line(0xC0000005))
-        self.assertEqual(launch.closed_line(3), "DOSBox closed with exit code 3.")
+        self.assertEqual(gamereports.closed_line(0), "DOSBox closed.")
+        self.assertIn("an access violation", gamereports.closed_line(0xC0000005 - (1 << 32)))
+        self.assertIn("an access violation", gamereports.closed_line(0xC0000005))
+        self.assertEqual(gamereports.closed_line(3), "DOSBox closed with exit code 3.")
 
 
 class AppTests(unittest.TestCase):

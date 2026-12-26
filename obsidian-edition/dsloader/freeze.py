@@ -502,13 +502,13 @@ def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: s
     header and data segment while attached, else found again), the switches as they are, the
     Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED (_program_log); with the
     saves and logs of loader_bundle."""
-    from . import __version__, launch  # (launch imports much: only when a report is written)
+    from . import __version__, gamereports, launch  # (launch imports much: only when a report is written)
     attached = log is not None and log.attached
     hdr = log.tsr_hdr if attached else None
     ds = log.game.ds if attached and log.game is not None else None
     settings = launch.load_settings()
     return freeze_report(read, hdr, ds, __version__, launch.effective_switches(settings),
-                         dice, dialogue, launch.CRASH_DIR,
+                         dice, dialogue, gamereports.CRASH_DIR,
                          lambda: _program_log(_program(settings, is_recompiled(read)), started),
                          heading, lambda sequel: loader_bundle(settings, sequel, is_recompiled(read)))
 
@@ -523,17 +523,17 @@ def _program(settings: dict, recompiled: bool) -> Optional[str]:
 
 def _program_log(program: Optional[str], since: float) -> Optional[str]:
     """What the report's text says of PROGRAM's dsun.log (None: no program known): its last lines if
-    it was written since SINCE (launch.recompiled_log_tail: an older run's log is not shown as this
+    it was written since SINCE (gamereports.recompiled_log_tail: an older run's log is not shown as this
     run's). With no line to show, why, so the text and the zip (loader_bundle, which carries any log
     that can be read) agree: one that can't be read; an older one, when it was written; this run's,
     that it is empty or its end is all the lines the tail leaves out. None if there is no log."""
-    from . import launch
+    from . import gamereports
     if not program:
         return None
-    tail = launch.recompiled_log_tail(program, since)
+    tail = gamereports.recompiled_log_tail(program, since)
     if tail is not None:
         return tail
-    path = os.path.join(launch.recompiled_data(program), launch.RECOMPILED_LOG)
+    path = os.path.join(gamereports.recompiled_data(program), gamereports.RECOMPILED_LOG)
     try:
         written = os.path.getmtime(path)
     except OSError:
@@ -542,9 +542,9 @@ def _program_log(program: Optional[str], since: float) -> Optional[str]:
         return f"(there, last written {_stamp(written)}, but it could not be read: not in the zip either)"
     if written < since - 1:
         return f"(last written {_stamp(written)}: taken for an older run's, not shown)"
-    left_out = ", ".join(word for word in launch.RECOMPILED_LOG_NOISE if word.startswith("["))
+    left_out = ", ".join(word for word in gamereports.RECOMPILED_LOG_NOISE if word.startswith("["))
     return (f"(nothing to show: it is empty, or its end holds only lines left out here ({left_out} and their "
-            f"repeats); the zip has it as logs/{launch.RECOMPILED_LOG})")
+            f"repeats); the zip has it as logs/{gamereports.RECOMPILED_LOG})")
 
 
 def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
@@ -553,7 +553,7 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
     Options tab names; the sequel's found from it, SEQUEL telling which game when the helper was
     found), the Loader's settings.json, Dark Sun Recompiled's logs (the program started, else the one
     the Loader would start: _program), DOSBox-X's log and the headless Loader's play.log."""
-    from . import launch, ravager
+    from . import gamereports, launch, ravager
     game_dir = launch.STARTED_DIR
     if game_dir is None or (sequel is not None and sequel != ravager.is_wotr_dir(game_dir)):
         chosen = settings.get("game_dir")
@@ -562,8 +562,8 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
     logs = [launch.SETTINGS]
     program = _program(settings, recompiled)
     if program:
-        here = launch.recompiled_data(program)
-        logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
+        here = gamereports.recompiled_data(program)
+        logs += [os.path.join(here, gamereports.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
     logs += [launch.DBX_LOG, os.path.join(launch.HERE, "play.log")]
     # (the saves where the running game has them: a game seen in memory (SEQUEL known) by the engine its
     # memory shows, Dark Sun Recompiled's C: the game folder alone, DOSBox's and DOSBox-X's cloud_saves over

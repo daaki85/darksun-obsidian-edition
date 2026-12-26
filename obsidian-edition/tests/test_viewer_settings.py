@@ -14,7 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, following, launch  # noqa: E402
+from dsloader import game, following, gamereports, launch  # noqa: E402
 
 try:
     import tkinter as tk
@@ -183,7 +183,7 @@ class ViewerSettingsTests(unittest.TestCase):
         self.assertEqual(colour(), palette.DEEP)
         v.dosbox = mock.Mock(poll=lambda: None)  # (its program runs, building)
         progress = "43% | step 7 of 8: compiling | 8 of 65 files done, 4 compiling | 1:30 so far"
-        with mock.patch.object(launch, "recompiled_build_line", return_value=progress):
+        with mock.patch.object(gamereports, "recompiled_build_line", return_value=progress):
             v.reconnect()
         self.assertEqual(v.status.get(), progress)
         self.assertEqual(colour(), palette.AMBER)

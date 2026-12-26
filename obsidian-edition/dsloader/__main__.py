@@ -440,7 +440,7 @@ def cmd_play(args) -> Optional[int]:
     Wake of the Ravager's (its dice log the sequel's, ravlog.make, once its helper is loaded)."""
     import time
     import traceback
-    from . import areatest, following, launch, namedsaves
+    from . import areatest, following, gamereports, launch, namedsaves
     from . import ravlog
     from .dicelog import error_key
     from .guestmem import GuestMemoryError
@@ -488,7 +488,7 @@ def cmd_play(args) -> Optional[int]:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
             return
-        note(launch.started_line(game_dir))
+        note(gamereports.started_line(game_dir))
         for line in launch.RECOVERED:
             tell(line)
         if launch.left_out_line():
@@ -587,7 +587,7 @@ def cmd_play(args) -> Optional[int]:
             second, _ = launch.launch(other, "Play " + title, build_only=True)
             second.wait()
             if second.returncode != 0:
-                tell(launch.closed_line(second.returncode))
+                tell(gamereports.closed_line(second.returncode))
                 return
             note(launch.built_line(other))
             launch.release_game()
@@ -595,7 +595,7 @@ def cmd_play(args) -> Optional[int]:
             run(Layout.load(DEFAULT_LAYOUT), lambda: connect(argparse.Namespace(pid=None, host_base=None)),
                 connect_pid=lambda pid: connect(argparse.Namespace(pid=pid, host_base=None)))
             return
-        crash = launch.game_end_note()
+        crash = gamereports.game_end_note()
         if following.ending(dosbox.returncode, crash) == following.CRASHED:
             refused = list(guest.refused) if hasattr(guest, "refused") else []
             try:
@@ -604,7 +604,7 @@ def cmd_play(args) -> Optional[int]:
                 saved = f"A crash report is saved in {path}."
             except OSError as e:  # (crash-logs not writable: the reason still told)
                 saved = f"The crash report could not be saved: {e}"
-            tell(f"{launch.closed_line(dosbox.returncode)}\n\n{saved}")
+            tell(f"{gamereports.closed_line(dosbox.returncode)}\n\n{saved}")
         launch.release_game()  # (before the wait: a game started again at once isn't refused)
         if log is not None and not test:  # (a save made just before the game closed: copied once it has settled)
             time.sleep(namedsaves.SETTLED)

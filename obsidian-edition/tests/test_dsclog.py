@@ -390,11 +390,11 @@ class StubTests(unittest.TestCase):
 class GameMessageTests(unittest.TestCase):
     """DOS_WRITE and DOS_QUIT (PROBE_DOS_OPEN's AH=40h and 4Ch): the text written to the screen
     kept in the far block's FAR_MSG, and on an exit with a code other than 0 GAMEMSG.BIN written:
-    the header from DSCLOG, the stack and the text from the far block (launch.game_message)."""
+    the header from DSCLOG, the stack and the text from the far block (gamereports.game_message)."""
     DOS, PSP = 0x8000, 0x2000
 
     def test_crash_report(self):
-        from dsloader import launch
+        from dsloader import gamereports
         image = load_image()
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
@@ -455,7 +455,7 @@ class GameMessageTests(unittest.TestCase):
         self.assertEqual(data[17:11 + 256], stack[:250])
         self.assertEqual(struct.unpack_from("<H", data, 267)[0], 256)
         self.assertEqual(data[269:], text[-256:])
-        message = launch.game_message(data)
+        message = gamereports.game_message(data)
         self.assertIn("The game quit with code 1", message)
         self.assertIn("VMDelHeap()", message)
         dos(0x4C01)  # (the first time only)

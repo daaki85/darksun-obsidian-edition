@@ -567,7 +567,7 @@ class BundleTests(unittest.TestCase):
         run's: the text says when the one in the zip was written. Either game."""
         import json
         import time
-        from dsloader import launch, ravager
+        from dsloader import gamereports, launch, ravager
         for sequel in (False, True):
             mem, hdr = memory([(0x2000, 0x10)] * 8)
             mem[hdr:hdr + 8] = freeze.SEQUEL_SIG if sequel else freeze.HDR_SIG
@@ -577,7 +577,7 @@ class BundleTests(unittest.TestCase):
                 os.makedirs(os.path.dirname(program))
                 with open(program, "wb") as f:
                     f.write(b"\x7fELF" + bytes(60))  # (a program of the computer's own: launch.native_program)
-                log = os.path.join(os.path.dirname(program), launch.RECOMPILED_LOG)
+                log = os.path.join(os.path.dirname(program), gamereports.RECOMPILED_LOG)
                 with open(log, "wb") as f:
                     f.write(b"[main] Dark Sun Recompiled, started\n[port] 3C8\n[wide] a map pass ran away\n")
                 settings = os.path.join(root, "settings.json")
@@ -588,9 +588,9 @@ class BundleTests(unittest.TestCase):
                     program); its text's words on dsun.log, the rest of the text and the zip's files."""
                     with open(settings, "w") as f:
                         json.dump({} if by_loader else {"recompiled": program}, f)
-                    with mock.patch.multiple(launch, STARTED=program if by_loader else None, STARTED_DIR=None,
-                                             SETTINGS=settings, HERE=root, CRASH_DIR=os.path.join(root, "crash-logs"),
-                                             DBX_LOG=os.path.join(root, "dosbox-x.log"),
+                    with mock.patch.object(gamereports, "CRASH_DIR", os.path.join(root, "crash-logs")), \
+                            mock.patch.multiple(launch, STARTED=program if by_loader else None, STARTED_DIR=None,
+                                             SETTINGS=settings, HERE=root, DBX_LOG=os.path.join(root, "dosbox-x.log"),
                                              GAME_LOCK=os.path.join(root, "game.lock")), \
                             mock.patch.object(ravager, "find_dir", lambda chosen, given=None: None), \
                             mock.patch.object(freeze, "WATCH_SECONDS", 0):
@@ -637,7 +637,7 @@ class BundleTests(unittest.TestCase):
         text said "(not found)" while the zip carried the log. It says why nothing is shown and where the
         log is; one that is there but can't be read is said so, and is not in the zip. Either game."""
         import time
-        from dsloader import launch, ravager
+        from dsloader import gamereports, launch, ravager
         noise = b"[port] 3C8\n[sb] dsp 14\n(more lines like the last 3)\n[resume] 1\n"
         nothing = ("(nothing to show: it is empty, or its end holds only lines left out here ([resume], [port], "
                    "[sb] and their repeats); the zip has it as logs/dsun.log)")
@@ -648,15 +648,15 @@ class BundleTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as root:
                 program = os.path.join(root, "recompiled", launch.RECOMPILED_EXE)
                 os.makedirs(os.path.dirname(program))
-                log = os.path.join(os.path.dirname(program), launch.RECOMPILED_LOG)
+                log = os.path.join(os.path.dirname(program), gamereports.RECOMPILED_LOG)
                 started = int(time.time()) - 600
 
                 def report():
                     """The report of a game this Loader started: its text's words on dsun.log, the rest of
                     the text and the zip's files."""
-                    with mock.patch.multiple(launch, STARTED=program, STARTED_DIR=None, HERE=root,
+                    with mock.patch.object(gamereports, "CRASH_DIR", os.path.join(root, "crash-logs")), \
+                            mock.patch.multiple(launch, STARTED=program, STARTED_DIR=None, HERE=root,
                                              SETTINGS=os.path.join(root, "settings.json"),
-                                             CRASH_DIR=os.path.join(root, "crash-logs"),
                                              DBX_LOG=os.path.join(root, "dosbox-x.log"),
                                              GAME_LOCK=os.path.join(root, "game.lock")), \
                             mock.patch.object(ravager, "find_dir", lambda chosen, given=None: None), \

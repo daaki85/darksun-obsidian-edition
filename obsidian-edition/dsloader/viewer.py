@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -1387,7 +1387,7 @@ class Viewer:
         except Exception as e:  # shown to the user, who can fix it and retry
             self.guest = None
             # (only while its program runs: "has built it; the game is starting" stayed up a minute after a game closed)
-            building = launch.recompiled_build_line(launch.STARTED, self._started) if started is not None else None
+            building = gamereports.recompiled_build_line(launch.STARTED, self._started) if started is not None else None
             if building:  # (Dark Sun Recompiled building the game first: how far, not "Not connected")
                 self._light(building=True)
                 self.status.set(building)
@@ -1491,8 +1491,8 @@ class Viewer:
         if problem:
             self.status.set(f"Starting the game without the dice log: it can't run with this copy ({problem}).")
         else:
-            self.status.set(launch.started_line(game_dir))
-        self._append_dice([launch.started_line(game_dir)])
+            self.status.set(gamereports.started_line(game_dir))
+        self._append_dice([gamereports.started_line(game_dir)])
         self._tell_recovered(launch.RECOVERED)
         left_out = launch.left_out_line()
         if left_out:  # (a copy that couldn't be made: told, not silent)
@@ -1552,15 +1552,15 @@ class Viewer:
             self.root.lift()
             self.root.focus_force()
             return
-        self._append_dice([launch.closed_line(code)])
-        note = launch.game_end_note()
+        self._append_dice([gamereports.closed_line(code)])
+        note = gamereports.game_end_note()
         if following.ending(code, note, building) == following.CRASHED:
             self._crash_report(code, note)
         if self.guest is not None and getattr(self.guest.proc, "by_file", False):
             # (a game in DOSBox-X: its memory file reads on after it, unchanged, where a closed
             # process's memory can't be read at all: let go of it now, so nothing more is read
             # from what the game left behind, and the file goes at once)
-            self._disconnected(ProcessError(f"{launch.engine_name()} has closed"))
+            self._disconnected(ProcessError(f"{gamereports.engine_name()} has closed"))
         if self.guest is None:
             self.status.set(CLOSED)
         self._start_state()
@@ -1586,7 +1586,7 @@ class Viewer:
 
     def _crash_report(self, code: int, note) -> None:
         """DOSBox crashed, or the game stopped with an error: save what is known of it in
-        crash-logs (launch.crash_report), and say where in the log."""
+        crash-logs (gamereports.crash_report), and say where in the log."""
         refused = list(self.guest.refused) if self.guest is not None else self._refused
         try:
             path = following.save_crash_report(code, note, launch.load_settings(), self._raw_dice, self._dialogue_text(),

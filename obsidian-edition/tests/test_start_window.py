@@ -19,7 +19,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs tkinter")
 
-from dsloader import __main__ as cli, bothgames, launch, unblock, viewer
+from dsloader import __main__ as cli, bothgames, gamereports, launch, unblock, viewer
 from dsloader.layout import Layout
 
 LAYOUT = Path(__file__).resolve().parents[1] / "layouts" / "shattered_lands.json"
@@ -97,7 +97,7 @@ class WindowTests(unittest.TestCase):
         v = self.window()
         v.dosbox, v._started = Game(), 0.0
         v.connect_pid = mock.Mock(side_effect=viewer.GuestMemoryError("no BIOS signature found"))
-        with mock.patch.object(launch, "STARTED", "/x/dsun"), mock.patch.object(launch, "recompiled_build_line", lambda *_: None):
+        with mock.patch.object(launch, "STARTED", "/x/dsun"), mock.patch.object(gamereports, "recompiled_build_line", lambda *_: None):
             v.reconnect(quiet=True)
         self.assertIn("press Build it", v.status.get())
         with mock.patch.object(launch, "STARTED", None):  # (DOSBox, and a minute long gone: the fault itself)
@@ -114,7 +114,7 @@ class WindowTests(unittest.TestCase):
         v = self.window()
         v.status.set(viewer.CLOSED)
         with mock.patch.object(launch, "STARTED", "/x/dsun"), \
-                mock.patch.object(launch, "recompiled_build_line", lambda *_: "built; the game is starting."):
+                mock.patch.object(gamereports, "recompiled_build_line", lambda *_: "built; the game is starting."):
             v.reconnect(quiet=True)
         self.assertEqual(v.status.get(), viewer.CLOSED)
 
@@ -129,12 +129,12 @@ class WindowTests(unittest.TestCase):
         v.guest = types.SimpleNamespace(refused=[], read=gone, proc=types.SimpleNamespace(pid=Game.pid, close=lambda: None))
         v.ds = 0x1000
         v.dosbox.returncode = 3
-        with mock.patch.object(launch, "game_end_note", return_value=None), \
+        with mock.patch.object(gamereports, "game_end_note", return_value=None), \
                 mock.patch.object(v, "_log_names", lambda: gone() if v.guest else []), \
                 mock.patch.object(v, "_crash_report") as report:
             v._dosbox_closed()
         report.assert_called_once()
-        self.assertIn(launch.closed_line(3), v._raw_dice)
+        self.assertIn(gamereports.closed_line(3), v._raw_dice)
         self.assertEqual(v.status.get(), viewer.CLOSED)
 
     def test_a_closed_game_is_said_plainly(self):
@@ -142,7 +142,7 @@ class WindowTests(unittest.TestCase):
         v.dosbox, v._game_dir = Game(), "sl"
         v.guest = types.SimpleNamespace(refused=[], proc=types.SimpleNamespace(pid=Game.pid, close=lambda: None))
         v.dosbox.returncode = 0
-        with mock.patch.object(launch, "game_end_note", return_value=None):
+        with mock.patch.object(gamereports, "game_end_note", return_value=None):
             v._dosbox_closed()
         self.assertIsNone(v.guest)
         self.assertEqual(v.status.get(), viewer.CLOSED)
@@ -174,8 +174,8 @@ class WindowTests(unittest.TestCase):
                         mock.patch.object(v.banner, "use_game_font", side_effect=error):
                     self.root.after(0, v._start_first, "sl")
                     self.root.update()
-                self.assertEqual(v.status.get(), launch.started_line("sl"))
-                self.assertIn(launch.started_line("sl"), v._raw_dice)
+                self.assertEqual(v.status.get(), gamereports.started_line("sl"))
+                self.assertIn(gamereports.started_line("sl"), v._raw_dice)
                 self.assertTrue(launch.holds_game())
                 self.assertTrue(v.start_button.instate(["disabled"]))
                 self.assertEqual(viewer.messagebox.showerror.called, isinstance(error, KeyError))  # (_failed's box)

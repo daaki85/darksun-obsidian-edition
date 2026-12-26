@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import __main__ as cli  # noqa: E402
-from dsloader import dicelog, following, launch, namedsaves, ravlog  # noqa: E402
+from dsloader import dicelog, following, gamereports, launch, namedsaves, ravlog  # noqa: E402
 from test_namedsaves import save  # noqa: E402
 
 
@@ -111,7 +111,7 @@ class SavesTests(unittest.TestCase):
                 mock.patch("dsloader.bothgames.go_on", return_value=True), mock.patch("dsloader.oldrecompiled.go_on", return_value=True), \
                 mock.patch("dsloader.areatest.begin", return_value=test), \
                 mock.patch.object(launch, "launch", return_value=(dosbox, None)), mock.patch.object(launch, "LAST_SETTINGS", {}), \
-                mock.patch.object(launch, "left_out_line", return_value=None), mock.patch.object(launch, "game_end_note", return_value=None), \
+                mock.patch.object(launch, "left_out_line", return_value=None), mock.patch.object(gamereports, "game_end_note", return_value=None), \
                 mock.patch.object(launch, "release_game"), mock.patch.object(cli, "connect", return_value=mock.Mock()), \
                 mock.patch.object(ravlog, "running", return_value=False), mock.patch.object(ravlog, "make", return_value=log), \
                 mock.patch("time.sleep", self.slept):

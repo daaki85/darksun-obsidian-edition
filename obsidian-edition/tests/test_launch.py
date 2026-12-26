@@ -6,7 +6,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import launch
+from dsloader import gamereports, launch
 from dsloader.files import find_file
 
 
@@ -101,7 +101,7 @@ class LaunchTests(unittest.TestCase):
                         mock.patch.object(ravager, "find_dir", return_value=folder), \
                         mock.patch.object(bothgames, "missing", return_value=None), \
                         mock.patch.object(launch, "launch", side_effect=start), \
-                        mock.patch.object(launch, "game_end_note", return_value=None), \
+                        mock.patch.object(gamereports, "game_end_note", return_value=None), \
                         mock.patch.dict(sys.modules, {"dsloader.viewer": stand_in}):
                     launch.save_settings({"fullscreen": True, "window_scale": 2})
                     result = cli.main([command, "--ravager", folder, "--windowed", "--window-scale", "4"])
@@ -156,21 +156,21 @@ class LaunchTests(unittest.TestCase):
         saved = launch.STARTED
         try:
             launch.STARTED = None
-            self.assertEqual(launch.started_line("G"), "Starting Shattered Lands from G in DOSBox.")
+            self.assertEqual(gamereports.started_line("G"), "Starting Shattered Lands from G in DOSBox.")
             with tempfile.TemporaryDirectory() as d:  # (the sequel's folder: its DSUN.EXE's size)
                 from dsloader import ravager
                 with open(os.path.join(d, "DSUN.EXE"), "wb") as f:
                     f.truncate(ravager.WOTR_SIZE)
-                self.assertEqual(launch.started_line(d), f"Starting Wake of the Ravager from {d} in DOSBox.")
-            self.assertEqual(launch.closed_line(0), "DOSBox closed.")
+                self.assertEqual(gamereports.started_line(d), f"Starting Wake of the Ravager from {d} in DOSBox.")
+            self.assertEqual(gamereports.closed_line(0), "DOSBox closed.")
             launch.STARTED = "C:/dsr/dsun.exe"
-            self.assertIn("as Dark Sun Recompiled (C:/dsr/dsun.exe)", launch.started_line("G"))
-            self.assertEqual(launch.closed_line(0), "Dark Sun Recompiled closed.")
-            self.assertEqual(launch.closed_line(3), "Dark Sun Recompiled closed with exit code 3.")
-            self.assertIn("Dark Sun Recompiled closed: it crashed (an access violation", launch.closed_line(0xC0000005))
+            self.assertIn("as Dark Sun Recompiled (C:/dsr/dsun.exe)", gamereports.started_line("G"))
+            self.assertEqual(gamereports.closed_line(0), "Dark Sun Recompiled closed.")
+            self.assertEqual(gamereports.closed_line(3), "Dark Sun Recompiled closed with exit code 3.")
+            self.assertIn("Dark Sun Recompiled closed: it crashed (an access violation", gamereports.closed_line(0xC0000005))
             # (Windows' code for a program closed after it stopped responding: Daaki's freeze, 2026-12-05)
-            self.assertIn("it stopped responding and Windows closed it (code CFFFFFFFh)", launch.closed_line(3489660927))
-            self.assertIn("stopped responding", launch.closed_line(0xCFFFFFFF - (1 << 32)))
+            self.assertIn("it stopped responding and Windows closed it (code CFFFFFFFh)", gamereports.closed_line(3489660927))
+            self.assertIn("stopped responding", gamereports.closed_line(0xCFFFFFFF - (1 << 32)))
         finally:
             launch.STARTED = saved
 
@@ -541,10 +541,10 @@ class LaunchTests(unittest.TestCase):
                 self.assertNotIn("ems=", f.read())
 
     def test_dosbox_closing_said_in_the_log(self):
-        self.assertEqual(launch.closed_line(0), "DOSBox closed.")
-        self.assertIn("crashed (an access violation, code C0000005h)", launch.closed_line(3221225477))
-        self.assertIn("C0000005h", launch.closed_line(-1073741819))  # (the same, as a signed int)
-        self.assertEqual(launch.closed_line(3), "DOSBox closed with exit code 3.")
+        self.assertEqual(gamereports.closed_line(0), "DOSBox closed.")
+        self.assertIn("crashed (an access violation, code C0000005h)", gamereports.closed_line(3221225477))
+        self.assertIn("C0000005h", gamereports.closed_line(-1073741819))  # (the same, as a signed int)
+        self.assertEqual(gamereports.closed_line(3), "DOSBox closed with exit code 3.")
 
     def test_content_switches(self):
         """Each piece of new content is on unless the settings switch it off."""
@@ -742,15 +742,15 @@ class LaunchTests(unittest.TestCase):
         """No marker files: under DOSBox the game was cut off (GAMEEND.COM writes GAMEOK.TXT as it
         ends), under the recompiled program, which has no GAMEEND.COM, it ended as usual."""
         with tempfile.TemporaryDirectory() as d:
-            saved = launch.GAME_END, launch.GAME_MESSAGE, launch.GAME_OK, launch.STARTED
-            launch.GAME_END, launch.GAME_MESSAGE, launch.GAME_OK = (os.path.join(d, n) for n in ("E", "M", "OK"))
+            saved = gamereports.GAME_END, gamereports.GAME_MESSAGE, gamereports.GAME_OK, launch.STARTED
+            gamereports.GAME_END, gamereports.GAME_MESSAGE, gamereports.GAME_OK = (os.path.join(d, n) for n in ("E", "M", "OK"))
             try:
                 launch.STARTED = None
-                self.assertEqual(launch.game_end_note(), launch.CUT_OFF)
+                self.assertEqual(gamereports.game_end_note(), gamereports.CUT_OFF)
                 launch.STARTED = "game.exe"
-                self.assertIsNone(launch.game_end_note())
+                self.assertIsNone(gamereports.game_end_note())
             finally:
-                launch.GAME_END, launch.GAME_MESSAGE, launch.GAME_OK, launch.STARTED = saved
+                gamereports.GAME_END, gamereports.GAME_MESSAGE, gamereports.GAME_OK, launch.STARTED = saved
 
     def test_a_locked_settings_file_is_never_saved_over(self):
         """settings.json there but not readable for now (Windows: held by an antivirus or a
@@ -787,22 +787,22 @@ class LaunchTests(unittest.TestCase):
         as places in DSUN.EXE."""
         import struct
         load = 0x1000
-        stack = bytearray(launch.MSG_STACK)
+        stack = bytearray(gamereports.MSG_STACK)
         struct.pack_into("<HH", stack, 4, 0x01A9, load + 0x2FA6)  # (a way back into the game)
         text = b"\r\nABEND: VMDelHeap() returned error 3\r\n"
         data = b"GMSG" + struct.pack("<BHHH", 1, load, 0x5000, 0xFF00) + bytes(stack) \
             + struct.pack("<H", len(text)) + text
-        out = launch.game_message(data)
+        out = gamereports.game_message(data)
         self.assertIn("quit with code 1", out)
         self.assertIn("ABEND: VMDelHeap() returned error 3", out)
         self.assertIn(f"DSUN {0x2FA60 + 0x1A9 + 0x5400:X}h (+04: 2FA6:01A9)", out)
-        self.assertIsNone(launch.game_message(b"nope"))
+        self.assertIsNone(gamereports.game_message(b"nope"))
 
     def test_crash_report(self):
         """What DOSBox and the game left, the switches, and the end of the logs, in a file of its
         own in crash-logs."""
         dice = "\n".join(f"line {n}" for n in range(500))
-        text = launch.crash_report(0, "Return code 00h, video mode 03h\nNull pointer assignment",
+        text = gamereports.crash_report(0, "Return code 00h, video mode 03h\nNull pointer assignment",
                                    {"vulture": False, "cycles": 20000, "game_dir": "C:\\Games", "tools_given": ["Xan|Xan"]}, dice,
                                    "Dinos\nA vulture! Give it here.", ["2 bytes at 0x10 (low memory), from x"],
                                    {"stdout.txt": "DOSBox version 0.74-3"}, 1000.0, 1000.0 + 600)
@@ -824,11 +824,11 @@ class LaunchTests(unittest.TestCase):
         self.assertNotIn("The game's memory", text)  # (no sample taken)
         self.assertIn("A vulture! Give it here.", text)
         with tempfile.TemporaryDirectory() as d:
-            path = launch.write_crash_report(text, 1000.0, os.path.join(d, "crash-logs"))
+            path = gamereports.write_crash_report(text, 1000.0, os.path.join(d, "crash-logs"))
             self.assertTrue(os.path.basename(path).startswith("crash-") and path.endswith(".txt"))
             with open(path, encoding="utf-8") as f:
                 self.assertEqual(f.read(), text)
-            again = launch.write_crash_report(text, 1000.0, os.path.join(d, "crash-logs"))
+            again = gamereports.write_crash_report(text, 1000.0, os.path.join(d, "crash-logs"))
             self.assertNotEqual(again, path)
             self.assertTrue(again.endswith("-2.txt"))
 
@@ -838,7 +838,7 @@ class LaunchTests(unittest.TestCase):
         try:
             heapcheck.WATCH = heapcheck.Watch()
             heapcheck.WATCH.last = heapcheck.WATCH.lowest = heapcheck.Memory(250000, 0, 0, 0, 54000, 53000)
-            text = launch.crash_report(1, None, {}, "", "", [], {}, 0, 1000.0)
+            text = gamereports.crash_report(1, None, {}, "", "", [], {}, 0, 1000.0)
             self.assertIn("The game's memory (the map's view needs a block of 60,000 bytes each time it opens):\n"
                           "  last read: heap 244 KB with 0 KB free in it (0 pieces, the largest 0 bytes); DOS memory "
                           "free after the game 52 KB (the largest piece 53000 bytes)", text)
@@ -851,14 +851,14 @@ class LaunchTests(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as d:
             paths = {name: os.path.join(d, name) for name in ("GAMEEND.TXT", "GAMEMSG.BIN", "GAMEOK.TXT")}
-            with mock.patch.object(launch, "GAME_END", paths["GAMEEND.TXT"]), \
-                    mock.patch.object(launch, "GAME_MESSAGE", paths["GAMEMSG.BIN"]), \
-                    mock.patch.object(launch, "GAME_OK", paths["GAMEOK.TXT"]):
-                self.assertEqual(launch.game_end_note(), launch.CUT_OFF)
+            with mock.patch.object(gamereports, "GAME_END", paths["GAMEEND.TXT"]), \
+                    mock.patch.object(gamereports, "GAME_MESSAGE", paths["GAMEMSG.BIN"]), \
+                    mock.patch.object(gamereports, "GAME_OK", paths["GAMEOK.TXT"]):
+                self.assertEqual(gamereports.game_end_note(), gamereports.CUT_OFF)
                 open(paths["GAMEOK.TXT"], "w").close()
-                self.assertIsNone(launch.game_end_note())
-        text = launch.crash_report(0, launch.CUT_OFF, {}, "", "", [], {}, 0, 0)
-        self.assertIn(launch.CUT_OFF, text)
+                self.assertIsNone(gamereports.game_end_note())
+        text = gamereports.crash_report(0, gamereports.CUT_OFF, {}, "", "", [], {}, 0, 0)
+        self.assertIn(gamereports.CUT_OFF, text)
         self.assertNotIn("On the screen", text)
 
     def test_dosbox_output(self):
@@ -867,8 +867,8 @@ class LaunchTests(unittest.TestCase):
             game = make_game(d, cloud_saves=False)
             with open(os.path.join(game, "DOSBOX", "stdout.txt"), "w") as f:
                 f.write("Exit to error: CPU:GRP5:Illegal Call 7\n")
-            self.assertEqual(launch.dosbox_output(game, 0), {"stdout.txt": "Exit to error: CPU:GRP5:Illegal Call 7"})
-            self.assertEqual(launch.dosbox_output(game, os.path.getmtime(os.path.join(game, "DOSBOX", "stdout.txt")) + 1), {})
+            self.assertEqual(gamereports.dosbox_output(game, 0), {"stdout.txt": "Exit to error: CPU:GRP5:Illegal Call 7"})
+            self.assertEqual(gamereports.dosbox_output(game, os.path.getmtime(os.path.join(game, "DOSBOX", "stdout.txt")) + 1), {})
 
     def test_recompiled_log_in_the_report(self):
         """Dark Sun Recompiled: the end of its dsun.log, without the lines that come by the thousand,
@@ -878,21 +878,21 @@ class LaunchTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 program = os.path.join(d, "dsun.exe")
                 launch.STARTED = program
-                self.assertEqual(launch.dosbox_output("", 0), {})  # (no log)
+                self.assertEqual(gamereports.dosbox_output("", 0), {})  # (no log)
                 with open(os.path.join(d, "dsun.log"), "w") as f:
                     for i in range(400):
                         f.write(f"  {i}.000 [resume] ds1o_fn_F6DB1 -> F632:0AAB\n  {i}.001 [port] in 071: nothing there\n")
                         f.write(f"line {i}\n")
                     f.write("[wide] a map pass ran away (500 ms, the copy's code at B010:D111): the plain picture for 3 s\n")
-                out = launch.dosbox_output("", 0)
+                out = gamereports.dosbox_output("", 0)
                 tail = out["log (dsun.log), its last lines"]
                 self.assertTrue(tail.endswith("the plain picture for 3 s"))
                 self.assertIn("line 399", tail)
                 self.assertNotIn("line 250\n", tail)  # (the last 150)
                 self.assertNotIn("[resume]", tail)
                 self.assertNotIn("[port]", tail)
-                self.assertEqual(launch.dosbox_output("", os.path.getmtime(os.path.join(d, "dsun.log")) + 5), {})
-                text = launch.crash_report(3489660927, None, {}, "", "", [], out, 0, 0)
+                self.assertEqual(gamereports.dosbox_output("", os.path.getmtime(os.path.join(d, "dsun.log")) + 5), {})
+                text = gamereports.crash_report(3489660927, None, {}, "", "", [], out, 0, 0)
                 self.assertIn("Dark Sun Recompiled's log (dsun.log), its last lines:\n", text)
                 self.assertIn("stopped responding", text)
         finally:

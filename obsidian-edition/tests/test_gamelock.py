@@ -17,7 +17,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import bothgames, dicelog, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
+from dsloader import bothgames, dicelog, freeze, gamereports, launch, pagescreen, ravager, wotrart  # noqa: E402
 from dsloader import __main__ as cli  # noqa: E402
 from dsloader import ravlog  # noqa: E402,F401  (imported before a test mocks DiceLog: ravlog.PASS reads DiceLog.PASS at import)
 
@@ -466,7 +466,7 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.object(cli, "_game_dir", side_effect=AssertionError("Shattered Lands' folder asked")), \
                 mock.patch.object(launch, "launch", return_value=(dosbox, None)) as started, \
                 mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
-                mock.patch.object(launch, "game_end_note", return_value=None), mock.patch.object(launch, "release_game"), \
+                mock.patch.object(gamereports, "game_end_note", return_value=None), mock.patch.object(launch, "release_game"), \
                 mock.patch.object(cli, "connect", return_value=mock.Mock()), \
                 mock.patch.object(ravlog, "running", side_effect=[None, True]), \
                 mock.patch.object(ravlog, "make", return_value=made) as make, mock.patch("time.sleep"):
@@ -513,7 +513,7 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.object(launch, "launch", return_value=(dosbox, None)) as started, \
                 mock.patch.object(launch, "STARTED", "recompiled"), \
                 mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
-                mock.patch.object(launch, "game_end_note", return_value=None), \
+                mock.patch.object(gamereports, "game_end_note", return_value=None), \
                 mock.patch.object(launch, "release_game"), mock.patch("time.sleep"):
             cli.cmd_play(argparse.Namespace(ravager=False))
         started.assert_called_once()
@@ -531,10 +531,10 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.object(launch, "launch", side_effect=lambda *a, **k: (launched.append(time.time()), (dosbox, None))[1]), \
                 mock.patch.object(launch, "STARTED", "recompiled"), \
                 mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
-                mock.patch.object(launch, "game_end_note", return_value=None), \
-                mock.patch.object(launch, "dosbox_output", return_value="") as output, \
-                mock.patch.object(launch, "write_crash_report", return_value="/crash.txt") as report, \
-                mock.patch.object(launch, "crash_report", return_value="report"), \
+                mock.patch.object(gamereports, "game_end_note", return_value=None), \
+                mock.patch.object(gamereports, "dosbox_output", return_value="") as output, \
+                mock.patch.object(gamereports, "write_crash_report", return_value="/crash.txt") as report, \
+                mock.patch.object(gamereports, "crash_report", return_value="report"), \
                 mock.patch.object(launch, "release_game"), \
                 mock.patch.dict(sys.modules, {"tkinter": None}), \
                 mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))), mock.patch("time.sleep"):

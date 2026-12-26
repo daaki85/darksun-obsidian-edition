@@ -212,8 +212,8 @@ class ItemWatch:
         where = f"{was.owner}'s {was.slot}" if was.slot else f"{was.owner}'s pack"
         text = item_report(was, record, fate, current, data, now, settings, list(self.dice), list(self.talk))
         try:
-            from . import launch
-            path = launch.write_crash_report(text, time.time(), self.folder or launch.CRASH_DIR, "item")
+            from . import gamereports
+            path = gamereports.write_crash_report(text, time.time(), self.folder or gamereports.CRASH_DIR, "item")
         except OSError as e:
             path = f"(could not be saved: {e})"
         self.reports.append(path)

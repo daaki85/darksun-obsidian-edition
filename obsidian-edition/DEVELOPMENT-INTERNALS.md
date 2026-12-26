@@ -669,10 +669,10 @@ DOSBox closing with no error noted and no `GAMEOK.TXT` means the game was cut
 off while it ran (`launch.CUT_OFF`), and that is a crash report too.
 
 With DOSBox-X as the engine the same files are written (the autoexec is the same), the report's
-first line names DOSBox-X (`launch.closed_line`; on Linux a DOSBox killed or crashed has a
+first line names DOSBox-X (`gamereports.closed_line`; on Linux a DOSBox killed or crashed has a
 negative exit code, told as "ended by signal N"), and in place of GOG's DOSBox's `stdout.txt` and
 `stderr.txt` the report has the end of `dosbox-x/dosbox-x.log`, what DOSBox-X printed
-(`launch.dosbox_output`).
+(`gamereports.dosbox_output`).
 
 ### The freeze report
 
@@ -773,7 +773,7 @@ the [recompiled program](RECOMPILED.md) when it is found or remembered; DOSBox-X
 default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
 mod built (`build/ds2o`) or a release's `builder` folder to build it on first start
 (`launch.recompiled_has_sequel`), else DOSBox. While that first-start build runs the game can't be connected to, so the
-window's status line says how far it has got (`launch.recompiled_build_line`, from the `build/<tag>/progress.json` the
+window's status line says how far it has got (`gamereports.recompiled_build_line`, from the `build/<tag>/progress.json` the
 builder writes beside the program every two seconds: percent, step, time so far and left; taken as running while
 written in the last `BUILD_PROGRESS_FRESH`, 20 s; `tests/test_recompiled_build_line.py`). Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
 Ravager follows the same engine (`launch._launch_wotr`): with DOSBox-X, `_launch_wotr_dosbox_x`
@@ -828,7 +828,7 @@ taken (`process.is_dosbox_x`: a `dosbox-x` beside a `dosbox` is never taken for 
 other way), and two of a kind are listed for `--pid` as before. The window's status line says
 "Connected to the game (DOSBox-X, process N, through its memory file PATH)".
 
-**The end.** `launch.closed_line` names what closed ("DOSBox-X closed."; ended by a signal on
+**The end.** `gamereports.closed_line` names what closed ("DOSBox-X closed."; ended by a signal on
 Linux, "it was ended by signal 9 (killed)"), `GAMEEND.COM` and `GAMEOK.TXT` work as on 0.74 (a
 DOSBox-X closed mid-game is a [crash report](#the-crash-report) with
 "The game didn't end on its own"), and `launch.release_game` removes the memory file once the

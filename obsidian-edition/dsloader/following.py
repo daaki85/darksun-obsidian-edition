@@ -10,7 +10,7 @@ import os
 import time
 from typing import Callable, Iterable, List, Optional, Tuple
 
-from . import launch, namedsaves, ravager, ravlog
+from . import gamereports, launch, namedsaves, ravager, ravlog
 from .dicelog import DiceLogError
 
 SAVES_EVERY = 3.0  # seconds between looks at the game's saves
@@ -93,7 +93,7 @@ class NamedSaves:
 
 def ending(code: int, note: Optional[str], building: bool = False) -> str:
     """How a game this Loader started ended, by its exit CODE and the game's own NOTE of an error
-    (launch.game_end_note). BUILDING: it was started only to be built."""
+    (gamereports.game_end_note). BUILDING: it was started only to be built."""
     if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
         return BUILD_OTHER  # (Build both, in Dark Sun Recompiled's build question)
     if building and code == 0:
@@ -105,6 +105,6 @@ def save_crash_report(code: int, note: Optional[str], settings: dict, lines: Ite
                       refused: list, game_dir: str, started: float) -> str:
     """What is known of a crash saved in crash-logs: the report's path. OSError if it can't be."""
     now = time.time()
-    return launch.write_crash_report(launch.crash_report(
-        code, note, settings, "\n".join(lines) + "\n", dialogue, refused, launch.dosbox_output(game_dir, started),
+    return gamereports.write_crash_report(gamereports.crash_report(
+        code, note, settings, "\n".join(lines) + "\n", dialogue, refused, gamereports.dosbox_output(game_dir, started),
         started, now), now)
