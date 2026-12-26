@@ -1934,6 +1934,7 @@ SCRIPT_ENTRY equ 0x0001
 NOTICE_SEG equ 0x41B4           ; the message boxes' overlay: its entry that puts up a notice, as SAVING GAME
 NOTICE_ENTRY equ 0x0020
 NOTICE_TICKS equ 36             ; (two seconds)
+WAY_SIZE   equ 32
 SAVE_FILE  equ 64               ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME  equ 48               ; (the game writes 45 bytes of it)
 save_tick:
@@ -13632,6 +13633,8 @@ acid_round:
         mov bx, sp                      ; (BX+34: the INT's way back, its IP then CS)
         cmp word [0x55A], 0
         je .marks
+        mov ax, way_round               ; (a trip's foes: their banner)
+        call tail_call
         inc word [cs:initiative_fight]
         mov word [cs:initiative_round], 0
         mov word [cs:pc_used], 0        ; (a fight's first round: no gythka wounds, PIERCE_HIT)
@@ -28567,6 +28570,7 @@ section tail follows=image vstart=0 align=16
 tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
+way_text   times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 ; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1888):
 sell_box:
@@ -28826,12 +28830,26 @@ save_far:
         call far [gs:sp_call]
         add sp, 6
         jmp .done
-.notice:                        ; 8000h: a notice with the text the Loader wrote in SAVE_TEXT, held there
+.notice:                        ; 8000h: WAY_TEXT's words
+        call way_say
+        jmp .done
+.entry: mov [gs:sp_call], bx    ; SP_CALL: the game's routine at AX (from its DS):BX
+        mov bx, ds
+        add ax, bx
+        mov [gs:sp_call + 2], ax
+        ret
+
+; WAY_SAY: WAY_TEXT, if the Loader has written one, in the game's own banner, as SAVING GAME, held there two
+; seconds, the game standing still; then the text is gone, so it is said once (travel.py: foes on the way of a trip
+; by the world map). GS DSCLOG's segment, DS the game's; AX, BX, CX, DX, ES and GS changed.
+way_say:
+        cmp byte [cs:way_text], 0
+        je .ret
         push cs
-        push word save_text
+        push word way_text
         mov bx, NOTICE_ENTRY
         mov ax, NOTICE_SEG - DGROUP_SEG
-        call .entry
+        call save_far.entry
         call far [gs:sp_call]
         add sp, 4
         xor ax, ax
@@ -28841,12 +28859,26 @@ save_far:
         sub ax, bx
         cmp ax, NOTICE_TICKS
         jb .hold
-        jmp .done
-.entry: mov [gs:sp_call], bx    ; SP_CALL: the game's routine at AX (from its DS):BX
-        mov bx, ds
-        add ax, bx
-        mov [gs:sp_call + 2], ax
-        ret
+        mov byte [cs:way_text], 0
+.ret:   ret
+
+; WAY_ROUND: WAY_SAY as a fight starts, before its first round (ACID_ROUND's, from TAIL_CALL: a pack can start it
+; sooner than the Loader looks): SS:BX+34 the INT's way back, in a frame the overlay manager can fix up, as in
+; BURN_PASS (the banner's overlay may load over the caller's code). BX kept.
+way_round:
+        push bx
+        push word [ss:bx + 36]
+        push word [ss:bx + 34]
+        push bp
+        mov bp, sp
+        call way_say
+        pop bp
+        pop ax
+        pop cx
+        pop bx
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], cx
+        retf
 
 ; The inventory's full-length picture. Its key in RESOURCE.GFF matches
 ; inventoryart.py: 6000h + figure * 256 + one bit per class group.

@@ -436,12 +436,15 @@ class Trip:
         self.settling = loading and self.settling is not False
         return loading and not self.settling
 
-    def take_back(self, log) -> None:
-        """The road asked for and not yet taken, asked for no more."""
-        if self.asked is not None and len(self.areas) > 1:
-            at = log.tsr_hdr + log.quicksave.layout.req
-            if log.game.guest.read(at, 2) == struct.pack("<H", self.road):
-                log.game.guest.write(at, struct.pack("<H", 0))
+    def take_back(self, log, loaded=False) -> None:
+        """The road asked for and not yet taken, asked for no more; and the banner, unless foes ended the trip (as a fight
+        starts the helper puts it up itself: it may still be about to) and no other game has been LOADED since."""
+        gd, at = log.game, log.tsr_hdr + log.quicksave.layout.req
+        request, = struct.unpack("<H", gd.guest.read(at, 2))
+        if loaded or not gd.fight_on() and request != quicksave.REQ_NOTICE:
+            log.quicksave.banner(gd, "")
+        if self.asked is not None and len(self.areas) > 1 and request == self.road:
+            gd.guest.write(at, struct.pack("<H", 0))
 
     @property
     def road(self) -> int:
@@ -461,6 +464,7 @@ class Trip:
                 self.areas.pop(0)
                 if self.last or len(self.areas) == 1:
                     return False
+                log.quicksave.banner(gd, WAYLAID)  # (a pack can start its fight sooner than the next look here)
             elif area == self.areas[0]:
                 return now - self.asked < STUCK
         if area != self.areas[0]:
@@ -475,7 +479,7 @@ class Trip:
         busy, = struct.unpack("<H", gd.guest.read(at, 2))
         if area != self.start and foes_near(gd, area, self.sequel):
             if not busy or busy >= quicksave.DONE:  # (else the save asked for comes first, and the foes are seen without it)
-                log.quicksave.notice(gd, WAYLAID)
+                log.quicksave.notice(gd)
             return False
         if now - self.since < SETTLE:
             return True

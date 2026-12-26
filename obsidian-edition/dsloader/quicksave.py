@@ -45,6 +45,7 @@ from . import journal, namedsaves
 
 TSR_QS_KEYS, TSR_QS_SEQ, TSR_SAVE_REQ, TSR_SAVE_OFF = 1878, 1882, 1886, 1888  # DSCLOG's header
 TSR_TAIL_SEG, TSR_MAIN_TICKS = 1834, 260
+WAY_SIZE = 32  # WAY_TEXT, right before SAVE_TEXT: the banner's words, none once it has been up
 SAVE_FILE, SAVE_NAME = 64, 48  # SAVE_TEXT: the file's bytes, then the name's (each with its NUL)
 NAME_MOST = 42  # the save window keeps 43 bytes of a name
 REQ_SAVE, REQ_LOAD, DONE, FAILED, IN_FIGHT = 1, 2, 3, 4, 5
@@ -207,20 +208,24 @@ class QuickSave:
         return self._word(gd, self.layout.tail_seg) * 16 + self._word(gd, self.layout.save_off)
 
     def ranges(self, gd, tsr_hdr: int) -> List[Tuple[int, int]]:
-        """(address, size) of every byte tick() writes: the helper's header fields and SAVE_TEXT, the page's
+        """(address, size) of every byte tick() writes: the helper's header fields, WAY_TEXT and SAVE_TEXT, the page's
         letters and the window's chosen row in the game (a read-only view's writable list: ravlog)."""
         lay = self.layout
         fields = [lay.keys, lay.req] + ([lay.greq] if lay.greq is not None else [])
         out = [(tsr_hdr + f, 4 if f == lay.keys else 2) for f in fields]
         out.append((struct.unpack("<H", gd.guest.read(tsr_hdr + lay.tail_seg, 2))[0] * 16
-                    + struct.unpack("<H", gd.guest.read(tsr_hdr + lay.save_off, 2))[0], SAVE_FILE + SAVE_NAME))
+                    + struct.unpack("<H", gd.guest.read(tsr_hdr + lay.save_off, 2))[0] - WAY_SIZE, WAY_SIZE + SAVE_FILE + SAVE_NAME))
         out += [(gd.ds * 16 + lay.name_find, 1), (gd.ds * 16 + lay.name_save, 1),
                 ((gd.ds - lay.window_from_ds) * 16 + lay.chosen, 2)]
         return out
 
-    def notice(self, gd, text: str) -> None:
-        """TEXT in the game's own banner, as SAVING GAME, for two seconds, the game standing still meanwhile (SAVE_FAR)."""
-        gd.guest.write(self._tail(gd), text.encode("ascii") + b"\0")
+    def banner(self, gd, text: str) -> None:
+        """TEXT for the game's own banner, as SAVING GAME, up for two seconds, the game standing still meanwhile (WAY_SAY):
+        as the next fight starts, before its first round, or at notice(), and once only. "": none any more."""
+        gd.guest.write(self._tail(gd) - WAY_SIZE, text.encode("ascii") + b"\0")
+
+    def notice(self, gd) -> None:
+        """banner()'s text up now."""
         gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", REQ_NOTICE))
 
     def _camping(self, gd) -> bool:

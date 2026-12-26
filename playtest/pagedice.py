@@ -39,9 +39,9 @@ def lines(self, *args, **kwargs):
         if name.startswith("trip "):  # ("trip Red Sands": the trip a click on that place would start, no window)
             print(name, trip(self, name[5:]), flush=True)
         elif name.startswith("notice "):
-            q = self.quicksave
-            self.guest.write(q._tail(self.game), name[7:].encode() + b"\0")
-            self.guest.write(self.tsr_hdr + q.layout.req, bytes([0, 0x80]))
+            self.quicksave._hdr = self.tsr_hdr
+            self.quicksave.banner(self.game, name[7:])
+            self.quicksave.notice(self.game)
         else:
             print("page:", name, SCREENS[name].show(self), flush=True)
     return out

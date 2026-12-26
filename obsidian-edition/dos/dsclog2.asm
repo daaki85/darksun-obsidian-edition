@@ -1843,6 +1843,8 @@ acid_round:
         call burn_pass
         cmp byte [FIRST_ROUND], 0
         je .on
+        push word way_round             ; (a trip's foes: their banner)
+        call tail_call
         call tangle_clear               ; (the cahulaks' tangles: none at a fight's start)
         call tu_clear                   ; (and no failed turnings)
         call displaced_clear            ; (nor a first attack on a Cloak of Displacement's wearer)
@@ -28467,6 +28469,7 @@ QS_PAGE_GAME  equ 'E'               ; (the game's own page's letter)
 QS_PAGE_QUICK equ 'Q'               ; (the QUICK page's: SAVQnn.SAV)
 SAVE_FILE     equ 64                ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME     equ 48
+WAY_SIZE      equ 32                ; (WAY_TEXT, right before it)
 
 ; QS_KEY: (OUR_KEY's) AX a key: CF set, and counted in its word of QS_SEQ, if it is the Loader's quick save
 ; or quick load key with the map's main loop run within the last BIOS tick or two (no window, talk or
@@ -28619,12 +28622,28 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         pop gs
         mov ax, 3
         jmp .set
-.notice:                                ; 8000h: a notice with the text the Loader wrote in SAVE_TEXT, held there
+.notice:                                ; 8000h: WAY_TEXT's words
+        call way_say
+        jmp .called
+.entry: mov [gs:qs_call], bx            ; (QS_FAR's, from here)
+        mov bx, ds
+        add ax, bx
+        sub ax, QS_DGROUP
+        mov [gs:qs_call + 2], ax
+        ret
+
+; WAY_SAY, WAY_ROUND: DSCLOG's: WAY_TEXT, if the Loader has written one, in the game's banner for two seconds, once; and
+; that as a fight starts (from ACID_ROUND, SS:BX+34 the INT's way back, in a frame the overlay manager can fix up). DS
+; the game's; AX, BX, CX, DX, ES and GS changed, WAY_ROUND keeping BX and GS.
+way_say:
+        cmp byte [cs:way_text], 0
+        je .ret
+        call seg_gs
         push cs
-        push word save_text
+        push word way_text
         mov bx, NOTICE_ENTRY
         mov ax, QS_NOTICE_SEG
-        call .entry
+        call save_work_t.entry
         call far [gs:qs_call]
         add sp, 4
         xor ax, ax
@@ -28634,12 +28653,23 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         sub ax, bx
         cmp ax, NOTICE_TICKS
         jb .hold
-        jmp .called
-.entry: mov [gs:qs_call], bx            ; (QS_FAR's, from here)
-        mov bx, ds
-        add ax, bx
-        sub ax, QS_DGROUP
-        mov [gs:qs_call + 2], ax
+        mov byte [cs:way_text], 0
+.ret:   ret
+way_round:
+        push gs
+        push bx
+        push word [ss:bx + 36]
+        push word [ss:bx + 34]
+        push bp
+        mov bp, sp
+        call way_say
+        pop bp
+        pop ax
+        pop cx
+        pop bx
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], cx
+        pop gs
         ret
 section image
 
@@ -29411,6 +29441,7 @@ quick_loads dw 0
 pages_back  dw 0                ; (the QUICK page taken off by SAVE_TICK, for a look in play)
 greq_data   times 10 db 0
 section tailz
+way_text    times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text   times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1914: the tail's)
 ; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1914; DSCLOG's):
 sell_box:
