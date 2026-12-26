@@ -3242,7 +3242,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     SL_DIR (Shattered Lands' folder: their pictures are its), the mod's new items (ravgear; the new spells'
     spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
     (ravgear.HANDED), written to DEST unless already so."""
-    from . import beastforms, ravgear
+    from . import beastforms, ravgear, shapeanim
     added = read_added(os.path.dirname(dest))
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
@@ -3278,9 +3278,13 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
                 return ravglow.from_files(chunks, None, game_dir)
             except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError):
                 return {}
+
+    def beasts(chunks):  # (and how a druid becomes each of them)
+        made = beastforms.from_files(chunks, sl_dir)
+        return {**made, **shapeanim.from_files({**chunks, **made}, sl_dir, game_dir)}
     return _write_copy(game_dir, OBJECTS_FILE, dest,
                        lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
-                                                  glows, lambda c: beastforms.from_files(c, sl_dir), given),
+                                                  glows, beasts, given),
                        skip)
 
 
