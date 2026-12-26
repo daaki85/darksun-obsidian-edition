@@ -8,8 +8,10 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
-from dsloader import folderlock, gff, ravitems
+from gamefolder import stand_in
+from dsloader import gff, ravager, ravitems
 from dsloader import ravtransfer as rt
 
 SL = os.environ.get("DSUN_SL")
@@ -33,12 +35,8 @@ class RepeatTransferTests(unittest.TestCase):
         object whose chunk went, the chunks kept after the second)."""
         with tempfile.TemporaryDirectory() as tmp:
             rav, dos = os.path.join(tmp, "rav"), os.path.join(tmp, "dos")
-            os.mkdir(rav)
+            stand_in(WOTR, rav, [rt.ROSTER])
             os.mkdir(dos)
-            for name in os.listdir(WOTR):
-                path = os.path.join(WOTR, name)
-                if os.path.isfile(path) and name.upper() != rt.ROSTER and name != folderlock.NAME:
-                    os.symlink(path, os.path.join(rav, name))
             start = roster_from(WOTR)
 
             def move():
@@ -89,12 +87,8 @@ class RepeatTransferTests(unittest.TestCase):
         goes on. The items are kept with the sequel's saves too: gone from one place, they come from the other."""
         with tempfile.TemporaryDirectory() as tmp:
             rav, dos = os.path.join(tmp, "rav"), os.path.join(tmp, "dos")
-            os.mkdir(rav)
+            stand_in(WOTR, rav, [rt.ROSTER])
             os.mkdir(dos)
-            for name in os.listdir(WOTR):
-                path = os.path.join(WOTR, name)
-                if os.path.isfile(path) and name.upper() != rt.ROSTER and name != folderlock.NAME:
-                    os.symlink(path, os.path.join(rav, name))
             with open(os.path.join(rav, rt.ROSTER), "wb") as f:
                 f.write(roster_from(WOTR))
             self.assertEqual(rt.without_items(rav, SL, dos), [])
@@ -103,9 +97,27 @@ class RepeatTransferTests(unittest.TestCase):
             items = [open_bytes(path) for path in places]
             self.assertEqual(items[0], items[1])
             os.remove(places[0])
+            with open(places[1], "wb") as f:  # (with one more, another party's)
+                f.write(rt._gff_file({**gff.read_gff(items[1]), ("OJFF", 21999): b"other"}))
             self.assertEqual(rt.without_items(rav, SL, dos), [])
             rt.take_party(SAVE, rav, SL, dos)
-            self.assertEqual([open_bytes(path) for path in places], items)
+            for path in places:
+                self.assertIn(("OJFF", 21999), gff.read_gff(open_bytes(path)))
+            write, roster = gff.write_save, open_bytes(os.path.join(rav, rt.ROSTER))
+
+            def full(path, *args):
+                if path == places[1]:
+                    raise OSError(28, "No space left on device")
+                write(path, *args)
+            with open(places[0], "wb") as f:
+                f.write(rt._gff_file({("OJFF", 21999): b"other"}))
+            os.remove(places[1])
+            with mock.patch.object(gff, "write_save", full), self.assertRaisesRegex(OSError, "No space"):
+                rt.take_party(SAVE, rav, SL, dos)
+            self.assertEqual(open_bytes(os.path.join(rav, rt.ROSTER)), roster)
+            for path in places:
+                with open(path, "wb") as f:
+                    f.write(items[0])
             for path in places:
                 os.remove(path)
             lost = {m.name for m in moved if any(rt.is_own(new) for _, new in m.items)}
@@ -128,6 +140,15 @@ class RepeatTransferTests(unittest.TestCase):
             with open(os.path.join(rav, "SAVE02.SAV"), "wb") as f:
                 f.write(rt._gff_file({("SAVE", rt.WOTR_ITEMS): own}))
             self.assertEqual(rt.without_items(rav, SL, dos), ["SAVE02.SAV"])
+            copy = os.path.join(tmp, "OBJEX.GFF")  # (the Loader's own for every game are no transfer's)
+            ravager.write_objects(rav, copy, sl_dir=SL)
+            stock = {n for kind, n in gff.read_gff(open_bytes(os.path.join(rav, "OBJEX.GFF"))) if kind == "OJFF"}
+            made = [n for kind, n in gff.read_gff(open_bytes(copy)) if kind == "OJFF" and rt.is_own(n) and n not in stock]
+            self.assertTrue(made)
+            with open(os.path.join(rav, "SAVE02.SAV"), "wb") as f:
+                f.write(rt._gff_file({("SAVE", rt.WOTR_ITEMS): b"".join(
+                    (-n).to_bytes(2, "little", signed=True).ljust(rt.ITEM, b"\0") for n in made)}))
+            self.assertEqual(rt.without_items(rav, SL, dos), [])
 
 
 def open_bytes(path: str) -> bytes:

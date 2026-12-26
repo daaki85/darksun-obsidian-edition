@@ -1611,24 +1611,17 @@ def region_short(region: Optional[int]) -> str:
 # Quick save, quick load and autosave (quicksave.py) on DSCLOG2's QUICK SAVES: its header's fields past
 # DSCLOG's (+1904 on: DSCLOG's +1878 to +1889 are others there), its MAIN_TICKS at DSCLOG's +260, and the
 # sequel's addresses: the map's screen word (DS:0DABh, SL's 0BC9h), the save path (44F2h, SL's 4B81h, the
-# Loader's "path" patch), the page letter in "SAVE??.SAV" and "SAVE%.2d.SAV" (DS:2085h + 3, 20B6h + 3), the
-# save window's chosen row (its data 2F8h, the load + 3C4Ch: the word at 0; SL's 388h:4E4h). The sequel has
+# Loader's "path" patch). The sequel has
 # no camp the F9 key breaks (its rests are at fire rings and inns, the party not on the map); its pages are
-# DSCLOG2's MORE SAVES (the page put back by DSCLOG2 itself: page_back False, kept_pages unused).
+# DSCLOG2's MORE SAVES.
 # An autosave's name at most 28 letters ("Auto Day 1, 00:06 fight"; the sequel's LOAD window cut "Auto - Day 1,
 # 00:06 - after a fight" at 29 in its name field, and the row ran past its edge at 32)
-# The page goes back to the game's E by DSCLOG2 itself (SAVE_TICK), not by the Loader (page_back False): the
-# sequel's LOAD window runs passes of the map's main loop while it is open, so the Loader's test (the loop
-# running, the game on the map, no answer waited for after ANSWER_WAIT) took the QUICK page off under F9's
-# open window (seen in play, 2026-11-25), and a load from it would have read the game's own page's file.
 RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
-                                greq=1916, screen_is=0x0DAB, save_path=0x44F2, name_find=0x2085 + 3,
-                                name_save=0x20B6 + 3, window_from_ds=ravager.DGROUP - 0x3C4C, chosen=0,
-                                camp=None, kept_pages=(b"E",), region_name=region_short,
-                                name_most=RAV_NAME_MOST, name_join=" ", after_fight="fight",
-                                page_back=False, hide_log=False)
-QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = 1918, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
+                                greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
+                                save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
+                                name_join=" ", after_fight="fight", hide_log=False)
+QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
 def wotr_folder(given: Optional[str]) -> Optional[str]:

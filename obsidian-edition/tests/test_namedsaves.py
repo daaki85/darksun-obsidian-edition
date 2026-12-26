@@ -7,11 +7,12 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import folderlock, game, gff, namedsaves, quicksave, ravager
+from dsloader import folderlock, game, gff, namedsaves, ownsaves, quicksave, ravager
 from dsloader.savefile import CREATURE_CHUNK, SHEET_CHUNK
 from test_core import build_gff
 
@@ -42,6 +43,9 @@ class NamedSavesTests(unittest.TestCase):
         self.game = os.path.join(self.tmp.name, "game")
         self.named = os.path.join(self.tmp.name, "Named saves")
         os.makedirs(self.game)
+        settled = unittest.mock.patch.object(ownsaves, "SETTLED", 0)
+        settled.start()
+        self.addCleanup(settled.stop)
 
     def copies(self):
         """The saves in the copies' folder (those in EARLIER are beside them)."""
@@ -270,7 +274,7 @@ class NamedSavesTests(unittest.TestCase):
                 ("dsun.exe", False, False, True), ("dosbox.exe", False, True, False), ("", True, True, False)):
             with self.subTest(program=program, running=running, chosen_recompiled=chosen_recompiled), \
                     patch.object(launch, "lock_game", return_value=(1234 if program else 0, program)), \
-                    patch.object(launch, "game_alive", return_value=running), \
+                    patch.object(launch, "running_game", return_value=1234 if running and program else 0), \
                     patch.object(launch, "recompiled_now", return_value="/x/dsun" if chosen_recompiled else None):
                 self.assertEqual(launch.saves_overlay({}), overlay)
 
@@ -326,20 +330,20 @@ class NamedSavesTests(unittest.TestCase):
         from unittest import mock
         copy = os.path.join(self.tmp.name, "x.SAV")
         self.put(self.tmp.name, "x.SAV", save("Trustee"), 1000)
-        real, calls = os.replace, []
+        real, calls = gff._swap, []
 
         def held_once(src, dst):
             calls.append(dst)
             if len(calls) == 1:
                 raise PermissionError(13, "held by a scan")
             return real(src, dst)
-        with mock.patch("os.replace", side_effect=held_once), mock.patch("time.sleep"):
+        with mock.patch.object(gff, "_swap", side_effect=held_once), mock.patch("time.sleep"):
             self.put(self.game, "SAVE02.SAV", save("There"), 1000)
             self.assertEqual(namedsaves.restore(copy, self.game, 1, 2, self.named), "Trustee")
         self.assertEqual(len(calls), 2)
         self.assertEqual(namedsaves.slot_name(self.game, 1, 2), "Trustee")
         held = PermissionError(13, "held")
-        with mock.patch("os.replace", side_effect=held), mock.patch.object(gff, "_rename_new", side_effect=held), \
+        with mock.patch.object(gff, "_swap", side_effect=held), mock.patch.object(gff, "_rename_new", side_effect=held), \
                 mock.patch("time.sleep"):
             with self.assertRaises(PermissionError):
                 namedsaves.restore(copy, self.game, 1, 3)

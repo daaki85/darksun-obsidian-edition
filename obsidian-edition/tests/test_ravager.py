@@ -752,6 +752,7 @@ class PrepareTests(unittest.TestCase):
         """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer) and an
         OBJEX.GFF copy that holds PEOPLE: the SKIP each of the other writers is then given."""
         from unittest.mock import patch
+        from test_ravtransfer import _gff
         skips = {}
 
         def writer(name, answer=()):
@@ -767,7 +768,10 @@ class PrepareTests(unittest.TestCase):
                 patch.object(ravager, "write_patched", writer("program")), \
                 patch.object(ravager, "write_scripts", writer("scripts")), \
                 patch.object(ravager, "write_objects", writer("objects", people)), recompiled():
+            with open(os.path.join(game_dir, "RAVITEMS.GFF"), "wb") as f:  # (kept with the saves by an older Loader folder)
+                f.write(_gff({("OJFF", 21010): b"x"}))
             self.assertIsNone(ravager.prepare(game_dir, dos, {}))
+            self.assertTrue(os.path.exists(os.path.join(dos, "RAVITEMS.GFF")))
         return skips
 
     def test_no_people_no_scripts_for_them(self):

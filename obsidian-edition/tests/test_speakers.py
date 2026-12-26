@@ -70,7 +70,7 @@ class NewMapTests(unittest.TestCase):
             {"at": [0, 0, {"art": "grey-isles/druid", "base": 17, "stats": {"name": "Druid"}}]},
             {"at": [0, 0, {"art": "grey-isles/patriarch", "base": 78, "stats": {"name": "Prisoner"}}]},
             {"at": [0, 0, {"art": "grey-isles/patriarch", "base": 78, "stats": {"name": "Patriarch"}}]}]}
-        patch = mock.patch("dsloader.areas.saved_layouts", lambda game, staged=True: [("a.json", layout)] if game == "sl" else [])
+        patch = mock.patch("dsloader.areas.saved_layouts", lambda game, staged=True, sure=True: [("a.json", layout)] if game == "sl" else [])
         patch.start()
         self.addCleanup(patch.stop)
         # (the journal heads an entry with the name areaquests reads, which follows a map saved while the Loader is open)
@@ -97,7 +97,7 @@ class NewMapTests(unittest.TestCase):
             for sequel in (False, True):
                 speakers.new_maps.cache_clear()
                 layout = {"area": 17, "speakers": given}
-                with mock.patch("dsloader.areas.saved_layouts", lambda game, staged, found=layout: [(None, found)]):
+                with mock.patch("dsloader.areas.saved_layouts", lambda game, staged, sure=True, found=layout: [(None, found)]):
                     self.assertEqual(speakers.new_maps(sequel)[17].speakers, kept)
                     log = SimpleNamespace(speaker_names={}, learned_speakers={})
                     face = 27 + (speakers.RAV_PORTRAITS if sequel else 0)

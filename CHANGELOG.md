@@ -59,11 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**F9, then F1** (both games, branch `claude/quick-load-row`)
+
+- **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
+  own page: a name and Return then wrote over a save the player hadn't picked. The window now always opens on the page and the row it
+  was left on. The helpers keep both themselves (`PAGE_KEEP`, in their tails) where the Loader did it a moment later from outside.
+
 **Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
 race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
 bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
 chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
 **Dev**: `test_draj_race_class.py` walks every road of them.
+**Fixed** (Codex's review of it, issues #1769 to #1775): Pehtucl gives no money back for a lock a thief opened; the serf and Ylakez can still
+be asked about the crops and the sick man on a second visit; everybody can ask Xicotencatl what his cart is for, and he shows the way to the
+Alliance after the basin has stopped, too; with a captive killed nobody offers to fetch the others, at the south gate or from Izel and Pehtucl.
+Six lines say it more plainly.
 
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
@@ -71,6 +81,8 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   looks about, and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
+- **Smoother** (Daaki's ask): each drawing of a standing figure slides into the next (Dark Sun Recompiled's window does it), a person's breath takes
+  about two seconds, the wyvern beats its wings in 12 drawings instead of 4 (9 or 10 in Wake) and the jaguar's tail swings in a wave.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
   most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
   names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
@@ -84,10 +96,26 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
-**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+**People and crowds that don't move as one** (both games on Dark Sun Recompiled, branch `claude/more-idle-movements`)
 
-- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
-  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+- **New**: besides breathing, a person who stands looks about, bows the head and shifts their weight, what they hold with them, and what
+  comes next is left to chance: guards who all have one picture no longer breathe in step. Townspeople, traders and captives rest longer
+  between two breaths, and giants breathe slower. The silt spawn's arms writhe, the soldier kank's feelers and jaws work, the giant spider's
+  palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
+- **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
+  moves where they stand keeps their place among the figures drawn.
+- **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
+- **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
+  Giants, Melantha and the party's half-giants breathe and look one way.
+- **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
+  the step routine takes a jump whose goal is left to chance.
+
+**Leaving an area with somebody in mid-stride** (Shattered Lands, every program, branch `claude/council-hall-freeze`)
+
+- **Fixed: the game**: it could stand still for good at PLEASE WAIT as the party left an area while a follower or anyone else was in mid-stride. The
+  game's own routine loses its place there, and the numbers of our scripts for figures that move while they stand made it matter
+  (seen on Dark Sun Recompiled, before any release had them). The save files are not touched by it. The sequel has a test of its own
+  (`leave_in_stride`, [how](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand), [played](playtest/logs/2026-12-26-leave-in-stride.md)).
 
 **Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
 
@@ -96,6 +124,11 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
   and tastes the air, Rybochka pulses, foam runs along the greater water elemental's lip, and the fire elementals burn. The yuan-ti's
   lower coils lie still as it breathes.
 - **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
+
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
 
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
@@ -215,7 +248,14 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
 - **Fixed**: a disk or a shared drive that fails for a moment is never taken for "no save there": the start, the copy, the
   quick save or the area test waits or stops instead. Saves on a drive whose clock is wrong are copied only once finished.
 - **Fixed**: an area test reads its copies back before it starts. It doesn't start on a slot that is one file with another
-  save, or that leads to a drive that is away.
+  save, or that leads to a drive that is away. Nor does it start on saves another copy of the mod's test left there: each
+  start says where the player's own are.
+- **Fixed**: a quick save that failed, or was cut off, is no longer opened by F9, nor does the next F5 write over a good one
+  for it. The player is told where the game doesn't finish one. In the sequel its map limits are looked at too.
+- **Fixed**: one damaged copy among those an area test kept no longer hides the others: they are laid out by name.
+- **Added**: the Loader's status line says when a save couldn't be copied to Named saves, and why.
+- **Fixed**: a save deleted in Dark Sun Recompiled 0.3.0 stays deleted when the game's folder was copied or moved (its note
+  has the save's checksum now), and a note that can't be read brings the save back rather than losing it.
 - **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
   are never given anew when their file can't be read: the start says so.
 - **Fixed**: quick saves dated ahead of now (made while the clock was wrong, or on another system) no longer make each new
@@ -355,6 +395,25 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
 - **Fixed**: closing asked to discard changes when something was changed and changed back (#1735), or when the map's file names a map that isn't
   there and nothing was typed (#1736). Such a page no longer holds the player on it either.
 - **Dev**: `tests/test_areaeditwalk.py` types in every box of every page, alone and in pairs, and leaves by the tabs and by each button.
+
+**Your maps, settings and Journal while a disk or another program gets in the way** (both games, branch `claude/maps-records-kept`)
+
+- **Fixed**: the area editor's copy of an unsaved map was not tried again after a failed write, was put off for as long as you kept painting, and
+  could be passed over at the next start when its editor's process number was in use again. It is written at least every ten seconds now, a failure
+  is told and tried again, and a lock file beside it says whether its editor still runs.
+- **Fixed**: a map saved by another editor while this one asked or saved could be written over unasked. A linked map stays a link, and a
+  read-only one is left alone.
+- **Fixed**: one failed look at `settings.json` could put new settings in its place, and a damaged one could be put over an earlier
+  `settings.json.bad`.
+- **Fixed**: with the Journal's file away for a while, or replaced by another computer's, new entries got numbers it had already, and an old
+  save then showed another game's lines. They get free numbers now, and the last lines are tried again as the Loader closes.
+- **Fixed**: one failed listing of the maps' folder left your own maps out of the game without a word, at later starts too.
+- **Fixed**: a save or map that another program wrote in the last instant before the Loader put its own there was replaced. The two files change
+  places in one step now, and one that came in between goes back or stays beside it under a name the message gives.
+- **Fixed**: a file of the new maps' numbers that couldn't be read for a moment was taken for an empty one, and the maps' people and items got
+  new numbers that no saved game knew. The start says so instead.
+- **Dev**: tests use a stand-in for the real game folders (`tests/gamefolder.py`) where the code under test writes in them.
+- **Dev**: `ownfiles.py` reads, lists and deletes these files (`look.py`'s looks, tried again for a moment); `tests/test_ownfiles.py` and `tests/test_swap.py`.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 

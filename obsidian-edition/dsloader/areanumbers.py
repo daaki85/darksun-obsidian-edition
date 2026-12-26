@@ -15,7 +15,7 @@ saves that need them (fetch, leave): a new version of the Loader is a new folder
 import json
 from pathlib import Path
 
-from . import gff
+from . import gff, ownfiles
 
 ENTRY, OBJECT, WORD, ITEM, FIND, LIST = KINDS = "entry", "object", "word", "item", "find", "list"
 # Rows of the table of script entries. The game looks a row up by its number, so they need not follow on from its
@@ -36,54 +36,63 @@ def own_file(dos, game):
     return Path(dos) / f"{game}-area-numbers.json"
 
 
-def read(path):
-    """The numbers in PATH: {area: {kind: {part: number}}}. None there, or a file cut short: none."""
+def whole(path):
+    """The numbers in PATH: {area: {kind: {part: number}}}, and none where there is no such file. An OSError where it
+    can't be read for now, a ValueError where it is damaged: other numbers given in the place of those would have a
+    save find another map's talk and goods."""
+    return _numbers(path, _data(path))
+
+
+def _data(path):
+    data = ownfiles.read(path)
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        data = {} if data is None else json.loads(data)
+        if not all(isinstance(kinds, dict) for kinds in data.values()):
+            raise ValueError("no maps")
+        return data
+    except (ValueError, AttributeError) as e:
+        raise ValueError(f"{path} is damaged") from e
+
+
+def _numbers(path, data):
+    try:
         return {str(int(area)): {kind: {part: int(n) for part, n in kinds.get(kind, {}).items()} for kind in KINDS}
                 for area, kinds in data.items()}
-    except (OSError, ValueError, AttributeError, TypeError):
+    except (ValueError, AttributeError, TypeError) as e:
+        raise ValueError(f"{path} is damaged") from e
+
+
+def read(path):
+    """whole, for who gives no numbers out by them: a damaged file has none."""
+    try:
+        return whole(path)
+    except ValueError:
         return {}
 
 
-def _kept(path):
-    """read, for the numbers saves were made with: a LaunchError where the file is there and can't be read. Other
-    numbers given in their place would have a save find another map's talk and goods."""
+def _kept(path, read=whole):
+    """What READ finds in a player's own PATH, or a LaunchError that says what to do."""
     from . import launch
-    maps = read(path)
-    if not maps:
-        try:
-            text_there = Path(path).read_text(encoding="utf-8")
-        except FileNotFoundError:
-            return maps
-        except (OSError, ValueError) as e:
-            text_there, why = None, e
-        else:
-            maps, why = read(path), "it is damaged"  # (read again: that look may have failed alone)
-        if not maps and (text_there is None or text_there.strip() != "{}"):
-            raise launch.LaunchError(f"{path}, the numbers your saves know your own maps by, can't be read ({why}). Start "
-                                     "again. If that doesn't help, put the file back from a backup. If you have no save on "
-                                     "a map of your own, you can delete it.")
-    return maps
+    try:
+        return read(path)
+    except (OSError, ValueError) as e:
+        why = "it is damaged" if isinstance(e, ValueError) else e
+        raise launch.LaunchError(f"{path}, the numbers your saves know your own maps by, can't be read ({why}). Start "
+                                 "again. If that doesn't help, put the file back from a backup. If you have no save on "
+                                 "a map of your own, you can delete it.") from e
 
 
 def shipped_layouts(game):
     """The file names of the maps that ship: a player's own map with the area of one of them gives way to it."""
-    try:
-        data = json.loads(shipped_file(game).read_text(encoding="utf-8"))
-        return {kinds["file"] for kinds in data.values() if "file" in kinds}
-    except (OSError, ValueError, AttributeError, TypeError):
-        return set()
+    return {kinds["file"] for kinds in _data(shipped_file(game)).values() if "file" in kinds}
 
 
 def shipped_words(game):
     """{saved number: (file, part)} of what the maps that ship took for themselves: their layouts don't name it.
     What they share has no file ("")."""
-    try:
-        data = json.loads(shipped_file(game).read_text(encoding="utf-8"))
-        return {n: (kinds.get("file", ""), part) for kinds in data.values() for part, n in kinds.get(WORD, {}).items()}
-    except (OSError, ValueError, AttributeError, TypeError):
-        return {}
+    path = shipped_file(game)
+    data = _data(path)
+    return {n: (data[area].get("file", ""), part) for area, kinds in _numbers(path, data).items() for part, n in kinds[WORD].items()}
 
 
 def text(maps, files=None):
@@ -209,22 +218,22 @@ class Numbers:
 
 
 def load(dos, game):
-    own = read(own_file(dos, game))
+    """An OSError or a ValueError where a file of them can't be read: then no map is built (areas.install says so)."""
+    own = whole(own_file(dos, game))
     from . import areaitems
     for name, slot in areaitems.read(dos, game).get("reserved", {}).items():  # (as an older Loader kept them)
         area, _, item = name.partition("/")
         kinds = own.setdefault(str(OWN_SHARED) if area == "shared" else area, {kind: {} for kind in KINDS})
         kinds[ITEM].setdefault(item, slot)
-    return Book(read(shipped_file(game)), own)
+    return Book(whole(shipped_file(game)), own)
 
 
 def save(book, dos, game):
     path = own_file(dos, game)
     own = book.own()
-    if own or path.exists():
-        data = text(own).encode()
-        if not path.exists() or path.read_bytes() != data:
-            gff.write_atomic(str(path), data)
+    data, there = text(own).encode(), ownfiles.read(path)
+    if there != data and (own or there is not None):
+        gff.write_atomic(str(path), data)
 
 
 def beside(game_dir, game):
@@ -237,9 +246,14 @@ def fetch(game_dir, dos, game):
     """Before the maps are built: the numbers kept beside the saves brought into DOS, the Loader's folder. They go
     first, as the saves were made with them (#1517). Another Loader folder can have given one of them to another
     part: that part gets a new one."""
-    ships = read(shipped_file(game))  # (a map number the game has a map of its own for now: nothing of the player's)
+    from . import launch
+    try:
+        ships = whole(shipped_file(game))
+    except (OSError, ValueError) as e:
+        raise launch.LaunchError(f"{e}. Start again. If that doesn't help, unpack Obsidian Edition again over this folder") from e
+    # (a map number the game has a map of its own for now: nothing of the player's)
     maps = {area: kinds for area, kinds in _kept(beside(game_dir, game)).items() if area not in ships}
-    here = read(own_file(dos, game)) if maps else _kept(own_file(dos, game))
+    here = _kept(own_file(dos, game), read if maps else whole)
     if not maps:
         return
     given = {kind: {n for kinds in maps.values() for n in kinds[kind].values()} for kind in KINDS}
@@ -255,12 +269,12 @@ def fetch(game_dir, dos, game):
 def leave(game_dir, dos, game):
     """After a start has built the maps: its numbers for the player's own copied beside the saves. A folder that
     can't be written to stops no start: the Loader's folder has them."""
-    maps, path = read(own_file(dos, game)), beside(game_dir, game)
-    if maps and read(path) != maps:
-        try:
+    try:
+        maps, path = read(own_file(dos, game)), beside(game_dir, game)
+        if maps and read(path) != maps:
             gff.write_atomic(str(path), text(maps).encode())
-        except OSError:
-            pass
+    except OSError:
+        pass
 
 
 def record(game, folder, other=None):

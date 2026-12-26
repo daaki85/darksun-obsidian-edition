@@ -21,12 +21,13 @@ put back in a slot is made the Loader's 48h sheets first (ravager.resized_chunks
 every save of the sequel's folder as it starts the game (ravager.widen_files).
 """
 
+import errno
 import itertools
 import os
 import re
 import stat
 import time
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import folderlock, look, ownsaves
 from .files import find_file
@@ -42,6 +43,7 @@ SLOTS = 10
 EARLIER = "Earlier saves"  # (in the copies' folder: what the slots had before, each with its date)
 NAME_CHUNK = ("STXT", 1)
 NAME_MOST = 60  # letters of a save's name in its copy's (the games' own have at most 44; a file's name has a limit)
+STEM_MOST = 200  # ... and bytes of a copy's (the player may give it another), so that its date and a number go on it
 UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')  # (not in a Windows file name)
 COPY = re.compile(r"^Page ([1-4]) slot (\d\d) - .*\.SAV$", re.IGNORECASE)
 
@@ -68,7 +70,7 @@ def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True, sure: boo
     if look.is_folder(cloud):
         return cloud
     if look.is_link(cloud):
-        raise OSError(f"{cloud} leads to a place that isn't there now")
+        raise ownsaves.away(cloud)
     return game_dir
 
 
@@ -105,7 +107,12 @@ def existing_slot(folder: str, name: str, sure: bool = False) -> Optional[str]:
 def visible_save(game_dir: str, name: str, wotr: bool, overlay: bool = True, sure: bool = False) -> Optional[str]:
     """The save file NAME as the game sees it (saves_dir's over the game folder's), or None. SURE: an OSError where
     that can't be told."""
-    for folder in dict.fromkeys((saves_dir(game_dir, wotr, overlay, sure), game_dir)):
+    return _in_order(tuple(dict.fromkeys((saves_dir(game_dir, wotr, overlay, sure), game_dir))), name, sure)
+
+
+def _in_order(folders: Tuple[str, ...], name: str, sure: bool) -> Optional[str]:
+    """The first of FOLDERS' files NAME, or None."""
+    for folder in folders:
         path = existing_slot(folder, name, sure)
         if path:
             return path
@@ -147,11 +154,10 @@ def copy_name(page: int, slot: int, name: str) -> str:
 
 def _copies(folder: str) -> Dict[Tuple[int, int], List[str]]:
     out: Dict[Tuple[int, int], List[str]] = {}
-    if os.path.isdir(folder):
-        for entry in os.listdir(folder):
-            m = COPY.match(entry)
-            if m:
-                out.setdefault((int(m.group(1)), int(m.group(2))), []).append(entry)
+    for entry in look.names(folder) or ():
+        m = COPY.match(entry)
+        if m:
+            out.setdefault((int(m.group(1)), int(m.group(2))), []).append(entry)
     return out
 
 
@@ -170,69 +176,79 @@ def _same_bytes(copy: str, data: bytes) -> bool:
         return False
 
 
-def _copy_of(path: str, data: bytes) -> bool:
-    """Whether PATH is a copy of DATA in a file of its own. One with a second name (a tool that looks for files alike
-    may make one file of a slot and its copy) changes with that one, as the game writes in place."""
-    try:
-        return stat.S_ISREG((found := os.lstat(path)).st_mode) and found.st_nlink <= 1 and _same_bytes(path, data)
-    except OSError:
-        return False
-
-
-def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True) -> List[str]:
+def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True,
+         failed: Optional[List[str]] = None) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match), and any other copy of that slot moved to EARLIER. A save
     still being written waits for a later call (ownsaves.finished), an area test's are left out (areatest.waiting).
-    The copies made. WOTR: Wake of the Ravager's."""
+    The copies made; in FAILED, a line for each save that couldn't be copied. WOTR: Wake of the Ravager's."""
     from . import areatest  # (it needs the maps' modules, and theirs need this one)
-    copies = _copies(folder)
     made: List[str] = []
+    failed = [] if failed is None else failed
+    try:
+        copies = _copies(folder)
+        places = tuple(dict.fromkeys((saves_dir(game_dir, wotr, overlay, sure=True), game_dir)))
+    except OSError as e:
+        failed.append(str(e))
+        return made
+    tested: Dict[str, bool] = {}
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
         for slot in range(1, SLOTS + 1):
-            path = slot_path(game_dir, page, slot, wotr, overlay)
-            if path is None:
-                continue
             try:
-                read = ownsaves.finished(path)
-            except OSError:
-                continue
-            if read is None or areatest.waiting(os.path.dirname(path)):
-                continue
-            data, stamp = read
-            others = [name for name in copies.get((page, slot), ()) if os.path.lexists(os.path.join(folder, name))]
-            copy = next((name for name in others if _copy_of(os.path.join(folder, name), data)), None)
-            if copy is not None:
-                others.remove(copy)
-                if not others:
+                path = _in_order(places, slot_file(page, slot), sure=True)
+                read = ownsaves.finished(path) if path else None
+                if path is None or read is None:
                     continue
-            name = save_name(data, wotr)
-            if name is None:
-                continue  # (being written, or not a save)
-
-            def make_room():
-                if not _same_bytes(path, data):
-                    raise OSError(f"{path} was saved again")
-                while others:
-                    _to_earlier(folder, others.pop())
-            try:
-                if copy is not None:
-                    make_room()
-                    continue
-                make_folder(folder)
-                target = copy_name(page, slot, name)
-                write_new(os.path.join(folder, target), data, make_room, stamp)
-            except OSError:
+                where = os.path.dirname(path)
+                if where not in tested:
+                    tested[where] = areatest.waiting(where)
+                name = None if tested[where] else _copied(path, *read, folder, copies.get((page, slot), ()), (page, slot), wotr)
+            except Changed:
                 continue  # (the next call looks at it all again)
-            made.append(target)
+            except OSError as e:
+                failed.append(f"{slot_file(page, slot)}: {e}")
+                continue
+            if name:
+                made.append(name)
     return made
+
+
+def _copied(path: str, data: bytes, stamp: int, folder: str, copies: Iterable[str], place: Tuple[int, int], wotr: bool) -> Optional[str]:
+    """The save at PATH, DATA of the date STAMP, copied to FOLDER for its PLACE (its page and slot), with that place's
+    other COPIES moved to EARLIER. The copy's name, or None where there is one already."""
+    others = [name for name in copies if look.itself(os.path.join(folder, name)) is not None]
+    copy = next((name for name in others if ownsaves.copy_of(os.path.join(folder, name), data)), None)
+    if copy is not None:
+        others.remove(copy)
+        if not others:
+            return None
+    name = save_name(data, wotr)
+    if name is None:
+        return None  # (being written, or not a save)
+
+    def make_room():
+        if not _same_bytes(path, data):
+            raise Changed(f"{path} was saved again")
+        while others:
+            _to_earlier(folder, others.pop())
+    if copy is not None:
+        make_room()
+        return None
+    make_folder(folder)
+    target = copy_name(*place, name)
+    write_new(os.path.join(folder, target), data, make_room, stamp)
+    return target
 
 
 def _dated(name: str, stamp: float) -> str:
     """The copy's NAME with its save's date, by the player's clock: "Page 2 slot 05 - NAME - 2026-12-26 21.40.SAV"."""
+    stem = name[:-len(".SAV")]
+    while len(os.fsencode(stem)) > STEM_MOST:
+        stem = stem[:-1]
     try:
-        return f"{name[:-len('.SAV')]} - {time.strftime('%Y-%m-%d %H.%M', time.localtime(stamp))}.SAV"
+        return f"{stem.rstrip()} - {time.strftime('%Y-%m-%d %H.%M', time.localtime(stamp))}.SAV"
     except (OSError, OverflowError, ValueError):
-        return name
+        return f"{stem}.SAV"
 
 
 def _numbered(name: str) -> Iterator[str]:
@@ -255,7 +271,8 @@ def _earlier(folder: str) -> str:
 
 
 def _to_earlier(folder: str, name: str) -> None:
-    """The copy NAME in FOLDER moved to EARLIER, whole and in one step, under a name nothing there has."""
+    """The copy NAME in FOLDER moved to EARLIER, whole and in one step, under a name nothing there has. Where EARLIER
+    is on another drive (a link the player made), it is written there whole before it goes from here."""
     path, earlier = os.path.join(folder, name), _earlier(folder)
     for new in _numbered(_dated(name, os.lstat(path).st_mtime)):
         to = os.path.join(earlier, new)
@@ -264,6 +281,16 @@ def _to_earlier(folder: str, name: str) -> None:
             break
         except FileExistsError:
             continue
+        except OSError as e:
+            if e.errno != errno.EXDEV:
+                raise
+            with open(path, "rb") as f:
+                data, when = f.read(), os.fstat(f.fileno()).st_mtime_ns
+            _keep(folder, name, data, when)
+            if not _same_bytes(path, data):
+                raise Changed(f"{path} was changed") from None
+            os.remove(path)
+            return
     flush_folder(earlier)
     # (a player who goes from one engine to the other and back, each with saves of its own, gets no pile of the same
     # ones: the copy just moved goes if one with a lower name has its bytes, so of two Loaders each with one, one stays)
@@ -275,10 +302,10 @@ def _to_earlier(folder: str, name: str) -> None:
 def _kept_already(earlier: str, name: str, data: bytes, below: Optional[str] = None) -> bool:
     """Whether EARLIER has DATA as a save of the copy NAME's slot (BELOW: under a lower name than that)."""
     slot = COPY.match(name)
-    for other in os.listdir(earlier):
+    for other in look.names(earlier) or ():
         m = COPY.match(other)
         if m and slot and m.groups() == slot.groups() and (below is None or (len(other), other) < (len(below), below)) \
-                and _copy_of(os.path.join(earlier, other), data):
+                and ownsaves.copy_of(os.path.join(earlier, other), data):
             return True
     return False
 

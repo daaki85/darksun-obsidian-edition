@@ -357,8 +357,6 @@ def ready(game_dir: str, game_folder_too: bool) -> None:
     everything hold saw to is still so."""
     from . import launch
     folders = _played(game_dir, game_folder_too)
-    if not set(folders) <= set(PLAYED.get(game_dir, ())):
-        raise launch.LaunchError(launch.moved_line(os.path.join(folders[-1], NAME)))
     _part_saves(folders)  # (first: it may wait for a save to be finished)
     for path in places(folders):
         if not _have(path) and (path in _HELD or launch._can_change(os.path.dirname(path))):
@@ -459,8 +457,10 @@ def note(pid: int, program: str) -> None:
 def keep() -> None:
     """While this Loader's game runs: the lock of a folder that was replaced, or a file taken away (a program that syncs
     or tidies up), taken anew. GameBusy if another Loader has it by now."""
+    from . import launch
     for path in list(_HELD):
-        if look.is_folder(os.path.dirname(path)):  # (else away for now, a drive or a network: looked at again)
+        # (a folder away for now, a drive or a network, is looked at again; so is a file that can't be: it may be ours yet)
+        if not launch.still_there(_HELD[path]["fd"], path, doubt=True) and look.is_folder(os.path.dirname(path)):
             _get(path, _HELD[path]["what"])
 
 

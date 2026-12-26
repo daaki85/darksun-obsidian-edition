@@ -7,6 +7,7 @@ playtest/logs/2026-11-22-ravager-transfer-format.md)."""
 
 import json
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -14,7 +15,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from gamefolder import link  # noqa: E402
 from dsloader import dataitems, folderlock, gff, ravtransfer as rt  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
@@ -567,10 +570,42 @@ class SafetyTests(unittest.TestCase):
                 put(new, mine)
                 ravager.share_added(new, game)
                 self.assertEqual((has(new), has(game)), (mine, two))
-            put(game, b"GFFI part of one")
+            part = b"GFFI part of one"
+            for damaged, whole, there in ((game, new, other), (new, game, other)):  # (the whole one of the two is taken)
+                for _ in range(2):  # (the damaged one kept once)
+                    put(damaged, part)
+                    ravager.share_added(new, game)
+                    self.assertEqual((has(new), has(game)), (there, there))
+                self.assertEqual(sorted(os.listdir(damaged)), [ravitems.ADDED_FILE, ravitems.ADDED_FILE + ".damaged-1"])
+                self.assertEqual(Path(damaged, ravitems.ADDED_FILE + ".damaged-1").read_bytes(), part)
+            put(game, part)
+            with self.assertRaises(gff.GffError):  # (a transfer goes on from two whole ones)
+                ravager.share_added(new, game, must=True)
+            for mine in (part, None):  # (no whole one)
+                put(new, part) if mine else os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaisesRegex(gff.GffError, "take the file away"):
+                    ravager.share_added(new, game)
+                self.assertEqual((has(new), has(game)), (mine, part))
+            os.remove(os.path.join(game, ravitems.ADDED_FILE))
+            put(new, part)
             with self.assertRaises(gff.GffError):
                 ravager.share_added(new, game)
-            self.assertEqual((has(new), has(game)), (other, b"GFFI part of one"))
+            put(new, two)
+            read = ravager.added_bytes
+            put(game, one)
+
+            def held(path):
+                if path.startswith(game):
+                    raise PermissionError(13, "held open", path)
+                return read(path)
+            with mock.patch.object(ravager, "added_bytes", held):
+                ravager.share_added(new, game)  # (stops no start whose own is whole)
+                self.assertEqual((has(new), has(game)), (two, one))
+                with self.assertRaises(gff.GffError):
+                    ravager.share_added(new, game, must=True)
+                os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaises(gff.GffError):  # (it has none, and the other's may be lacking)
+                    ravager.share_added(new, game)
             put(game, one)
             put(new, two)
             with mock.patch.object(gff, "write_save", side_effect=OSError(13, "read only")):
@@ -764,7 +799,7 @@ class SequelTests(unittest.TestCase):
                     tempfile.TemporaryDirectory() as dos:
                 for name in os.listdir(WOTR):
                     if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
-                        os.symlink(os.path.join(WOTR, name), os.path.join(folder, name))
+                        link(os.path.join(WOTR, name), os.path.join(folder, name))
                 with open(os.path.join(folder, rt.ROSTER), "wb") as f:
                     f.write(_gff({("CHAR", 40): b"other"}))
                 path = os.path.join(folder, "PARTY.SAV")
@@ -900,16 +935,10 @@ class LowerCaseFilesTests(unittest.TestCase):
         os.mkdir(dest)
         for name in os.listdir(source):
             path = os.path.join(source, name)
-            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's: no Loader goes through a link)
+            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's)
                 continue
-            if name.upper() not in copied:
-                try:
-                    os.symlink(path, os.path.join(dest, name.lower()))
-                    continue
-                except OSError:  # (Windows without the right to make links: copied)
-                    pass
-            with open(path, "rb") as f, open(os.path.join(dest, name.lower()), "wb") as out:
-                out.write(f.read())
+            to = os.path.join(dest, name.lower())
+            shutil.copyfile(path, to) if name.upper() in copied else link(path, to)
 
     def test_transfer(self):
         import random
