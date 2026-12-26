@@ -291,6 +291,20 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: a linked slot's save was copied to Named saves during another game's area test, and an area test stopped as it began could leave a mark
   that kept saves from being copied. A test's end no longer goes by a second look at the folder, and what a linked slot led to gets its save back too.
 - **Fixed**: an area test and a party transfer wait for a save the game is just writing. A save isn't put in a slot that leads to a drive that is off.
+- **Changed**: F5, F9 and the autosaves are off, and the log says so, in a game whose saves folder the Loader can't tell: one started by an
+  older Loader or by hand. The Loader went by the folder on the Options tab, and with two copies of a game, or an old and a new mod folder, F5
+  could write over all five quick saves. F1 and F2 work as always.
+- **Fixed**: one failed look at a quick save, or at the note of their order, no longer makes an old one count as the newest. The order goes along
+  when the saves get a folder of their own (RecompLauncher's), and when the Loader makes the sequel's saves wider.
+- **Fixed**: one quick save that fails after another no longer takes a good one each time, nor do saves that the game writes to another folder.
+- **Fixed**: an autosave that a window came before is made once the map is back. One due as you loaded a game is no longer made of that game.
+- **Fixed**: saves made in an area test, also one of another copy of the mod, are no longer copied to RecompLauncher's saves folder as
+  yours. The Loader says which it left out. An area test stopped just as it began is known to other copies of the mod too.
+- **Fixed**: if your saves from before an area test can't be put back, the game doesn't start until they are, and the Loader says how to
+  go on without them. Putting a save in a slot, or taking a party across, is refused while an area test has those saves.
+- **Fixed**: a save you put in `from-before` yourself stays there, and one that was cut off is named, with what to do.
+- **Fixed**: the numbers your saves know your own maps by, and the items of a party taken to the sequel, come along when the saves get a folder of
+  their own.
 - **Fixed**: the items a party transfer made are kept beside the sequel's saves too, so a new version of the Loader has
   them. A start that can't read them stops; it used to leave them out, that time and every later one. Where they are
   gone, the next transfer says whose they were and asks first.

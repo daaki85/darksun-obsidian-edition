@@ -487,7 +487,7 @@ class PolicyTests(unittest.TestCase):
                     self.assertIn(f"(the QUICK page, slot {slot})", out[0])
                 else:
                     said = "Quick save: not made. Save again" if comes else \
-                        f"Quick save: the game's new save isn't in {self.dir}. Save in the game's own menu, with F1"
+                        f"Quick save: the game's new save isn't in {self.dir}. Save with F1 to be sure"
                     self.assertEqual((out, self.qs.label), ([said], None))
                 self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
 
@@ -702,7 +702,7 @@ class PolicyTests(unittest.TestCase):
         with mock.patch("builtins.open", unread):
             slot, [line] = self.f5()
             self.assertIsNone(slot)
-            self.assertIn(f"not made, for {path}, the order your quick saves were made in, can't be read", line)
+            self.assertIn(f"not made, for {path} can't be read", line)
             os.remove(os.path.join(self.dir, "SAVQ03.SAV"))
             self.assertEqual(self.f5()[0], 3)  # (a free slot needs no order)
         self.assertEqual([self.f5()[0], q.read_order(self.dir)[-2][0]], [1, 3])
@@ -758,7 +758,7 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(self.tick(), [])  # (not known yet)
         self.dir = ""
         self.gd.area = 0x2A
-        rest = "off: the Loader can't tell where this game keeps its saves. Save and load in the game's own menu"
+        rest = q.NO_FOLDER.format("")[1:]
         self.assertEqual([self.tick() for _ in range(9)], [[f"Quick saves and autosaves are {rest}"]] + [[]] * 8)
         self.press(0)
         self.assertEqual(self.tick(), [f"Quick save is {rest}"])

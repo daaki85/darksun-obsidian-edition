@@ -1983,7 +1983,17 @@ between the Loader's look and the helper's, which only the helper could close.
 
 **"Quick save" is said of a save that is there.** `SAVE_REQ` is also a road's (travel.py) and the banner's, and the helper writes 3 over
 whatever is there once one of those is over. So the Loader asks for no save until they are answered (`QuickSave.run`, `_others_turn`; F5 pressed meanwhile is taken after them). After a
-3 it looks in the slot: another save than before, and a whole one (`_made`, a second at most). If not, the line is `Quick save: not made. Save again`. One that can't be read is said to be so, not saved.
+3 it looks in the slot: another save than before, and a whole one (`_made`, four seconds at most, as a shared drive shows it late). One cut off is `Quick save: not made. Save again`.
+One that can't be read is said to be so, not saved. Where the slot has nothing new at all, the game may save in another folder than the Loader looks in. The
+line says where the save isn't, and F5 asks for that same slot until a save is seen in it (`_unseen`): the next slot could lose a good save there each time.
+
+**The folder is the running game's own.** The dice log asks for it as it joins a game (`DiceLog.played`, `folderlock.played_from`): the words come from the lock
+file of the Loader that started the game, or from the game's command line, never from the Options tab, which may name another copy of the game. Until it is
+known F5, F9 and the autosaves do nothing. It is asked for every two seconds, and after ten the player is told and at each key again (`NO_FOLDER`), as in
+a game that an older Loader started, or one started by hand. The game's own F1 and F2 always work (Daaki's choice, 2026-12-26).
+
+**An autosave that a window comes before** is asked for again once the map is back (`_not_taken`), unless another game is loaded first: that party's place is
+no new area, also when it is loaded under a banner or a road's script (`loaded`).
 
 **A banner.** The helpers show words of the Loader's in the box of the game's own SAVING GAME and PLEASE WAIT (its overlay
 entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). `WAY_TEXT`, 32 bytes just before `SAVE_TEXT`, holds them: up to

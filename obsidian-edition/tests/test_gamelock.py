@@ -217,7 +217,6 @@ class GameLockTests(unittest.TestCase):
     def log(sequel, game_dir):
         log = object.__new__(ravlog.RavDiceLog if sequel else dicelog.DiceLog)
         log.__dict__.update(_trip=None, _quick_dir=None, _quick_look=(None, 0.0), game_dir=game_dir, game=None, tsr_hdr=0, guest=mock.Mock())
-        log.guest.read.return_value = freeze.RECOMPILED_MARK
         log.quicksave = mock.Mock(log_going=False, label=None)
         log.quicksave.tick.return_value = []
         return log
@@ -245,7 +244,7 @@ class GameLockTests(unittest.TestCase):
     def page_dir(sequel, game_dir):
         """The folder the calendar, the Journal and the world map are made from."""
         log = mock.Mock(game_dir=game_dir)
-        log.play_folder.return_value = None  # (where it can't be told: the pages need the game's pictures alone)
+        log.played.return_value = None  # (where it can't be told: the pages need the game's pictures alone)
         log.game.sequel = sequel
         make = mock.Mock(return_value=None)
         with mock.patch.object(freeze, "is_recompiled", return_value=False), mock.patch.dict(sys.modules, {"tkinter": mock.Mock()}):

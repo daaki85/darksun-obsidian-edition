@@ -117,8 +117,9 @@ def show(log, title, make, older=None):
     proc = guest.proc
     native = freeze.is_recompiled(guest.read)
     # (the pictures alone are read there, so another copy's do where the game's own folder can't be told)
-    folder = log.play_folder() or (ravlog.wotr_folder(log.game_dir) if gd.sequel
-                                   else launch.running_dir(False) or launch.find_game_dir(log.game_dir, native))
+    played = log.played()
+    folder = played[0] if played else (ravlog.wotr_folder(log.game_dir) if gd.sequel
+                                       else launch.running_dir(False) or launch.find_game_dir(log.game_dir, native))
     if not folder:
         raise FileNotFoundError(f"Cannot find the game folder for {title}")
     if native and _session and proc.pid == _pid:

@@ -445,6 +445,9 @@ are the same.
   dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
   keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
   tells you. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
+- **When quick saves are off.** F5, F9 and the autosaves need to know which folder the game keeps its saves in. The Loader knows
+  it for every game you start with a Play button. In a game started by an older Loader or by hand it may not: then they
+  do nothing, and the dice log tells you so. Save with F1 and load with F2.
 - **A save you want to keep** belongs on pages 1 to 4, where nothing is written over: load the
   quick save and save it there. For the same reason the QUICK page's saves are not copied to the
   Loader's [named saves](LOADER.md#named-saves).

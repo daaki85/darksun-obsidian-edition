@@ -120,10 +120,11 @@ def slot_path(game_dir: str, slot: int, wotr: bool = False, overlay: bool = True
 
 UNKNOWN_AGE, UNWRITABLE = -1, -2  # (next_slot: a save's date unread; no slot that can be written)
 UNREAD_DATE = "{}: not made (a save in its slots couldn't be read, so the oldest isn't known; none written over)"
-UNREAD_ORDER = ("{}: not made, for {}, the order your quick saves were made in, can't be read. Save again. If that doesn't "
-                "help, delete that file")
-NO_FOLDER = "{} off: the Loader can't tell where this game keeps its saves. Save and load in the game's own menu"
-UNSEEN = "{}: the game's new save isn't in {}. Save in the game's own menu, with F1"
+UNREAD_ORDER = ("{}: not made, for {} can't be read. It has the order of your quick saves. Save again, or delete that file if "
+                "that doesn't help")
+NO_FOLDER = ("{} off: the Loader can't find this game's saves folder. Save with F1 and load with F2. To turn them on, start the "
+             "game with a Play button")
+UNSEEN = "{}: the game's new save isn't in {}. Save with F1 to be sure"
 NO_SLOT = ("{}: not made, for none of its slots in {} can be written. Check that the disk isn't full and nothing there is "
            "read-only. Then save again")
 BUSY = "Quick save: not made, the game was busy"

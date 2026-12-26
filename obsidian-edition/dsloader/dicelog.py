@@ -758,7 +758,7 @@ class DiceLog:
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
         self._ride = camp.Ride()
         self._trip: Optional[travel.Trip] = None  # (a trip by the world map under way: travel.py)
-        self._quick_dir: Optional[str] = None  # the game's folder, for it (_play_folder, once it is known)
+        self._quick_dir: Optional[str] = None  # the game's folder, for it (played, once it is known)
         self._quick_look: Tuple[Optional[float], float] = (None, 0.0)  # (when it was first asked for in vain, when it is next)
         self._locks_written: Optional[Tuple[int, bytes]] = None  # (DSCLOG's header and LOCK_BARRED as last written)
         # ... and when, by the game's clock: one tried after the game being played was saved is
@@ -2202,34 +2202,30 @@ class DiceLog:
             if kind is not None:
                 self.journal.add(kind, text, clock, region)
 
-    def play_folder(self) -> Optional[str]:
-        """The folder the game this log is attached to plays from, whichever mod folder's Loader started it. None where
-        nothing says, or it can't be told now. Never the Options tab's instead: that may be another copy of the game,
-        whose saves F5 would choose its slot by, and write over a good one in this game's (Daaki, 2026-12-26)."""
+    def played(self) -> Optional[Tuple[str, bool]]:
+        """(The folder that the game this log is attached to plays from, whether its engine is a DOSBox), whichever mod
+        folder's Loader started it. None where nothing says, or it can't be told now. Never the Options tab's instead: that
+        may be another copy of the game, whose saves F5 would choose its slot by, and write over a good one in this game's
+        (Daaki, 2026-12-26)."""
         from . import folderlock, ravager
         said = folderlock.played_from(getattr(self.guest, "guest", self.guest).proc.pid)
-        return said[0] if said and ravager.is_wotr_dir(said[0]) == (self.CASTS == "wotr") else None
+        if not said or ravager.is_wotr_dir(said[0]) != (self.CASTS == "wotr"):
+            return None
+        return said[0], "dosbox" in said[1].lower()
 
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
-        from . import freeze, launch
         if self._trip is not None and self._trip.asked is not None:
             if loading:
                 self.quicksave.loaded()
             return []  # (a road in SAVE_REQ, or its script running: a key pressed now is taken in the next area)
         folder = self._quick_dir
         if folder is None and now >= self._quick_look[1]:
-            # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
-            # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
-            # lock file's game. A short read of the mark decides nothing: the keys wait for a later pass)
-            mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
-            if len(mark) < len(freeze.RECOMPILED_MARK):
-                return []
-            recompiled = mark == freeze.RECOMPILED_MARK
-            folder = self._quick_dir = self.play_folder()
-            if folder:
-                self.quicksave.overlay = False if recompiled else launch.saves_overlay()
+            played = self.played()
+            if played:  # (DOSBox has cloud_saves over the game folder, Dark Sun Recompiled hasn't, #946)
+                folder, self.quicksave.overlay = played
+                self._quick_dir = folder
             self._quick_look = (now if self._quick_look[0] is None else self._quick_look[0]), now + FOLDER_AGAIN
         if folder is None and self._quick_look[0] is not None and now - self._quick_look[0] >= FOLDER_WAIT:
             folder = ""  # (the lock file wasn't just held by another program: quick saves are off, and the player is told)

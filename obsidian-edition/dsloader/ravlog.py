@@ -2910,7 +2910,7 @@ class RavDiceLog(dicelog.DiceLog):
         if not 0 <= clock < CERAMICS_DAYS * game.DAY:
             self._ceramics_at = loaded
             return []
-        folder = self._quick_dir  # (this game's own: play_folder)
+        folder = self._quick_dir  # (this game's own: played)
         if not folder:
             return []
         try:
