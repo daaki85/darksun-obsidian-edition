@@ -33,10 +33,10 @@ LONG = 17  # (areastory.LOADER_LONGS)
 MARK = b"SHAPE"
 BUTTON, BACK_BUTTON = 6, 7  # (SHAPE_BUTTON)
 ROW, NAME_SIZE = 192, 27
-NAME, FORM, COUNT, CHECK, PIECES, TIME = 1, 28, 29, 30, 36, 188  # (TIME: the Loader's own, the game's time of the last change)
+NAME, FORM, COUNT, CHECK, PIECES, TIME = 1, 28, 29, 30, 36, 188  # (TIME: the Loader's own, the game's time of the last change and 1, 0 none)
 STUCK = 0x80  # (in FORM: the member can't change back in this fight)
 NO_ITEMS = struct.pack("<H", 0x270F)
-SCORE = 12  # a beast's STR and DEX: neither helps nor hurts (as the games' monsters)
+SCORE = 12  # a beast's STR and DEX before spells: neither helps nor hurts (as the games' monsters)
 SCORES_AT = 4  # (the piece of a row that has the druid's own two of its sheet, the creature's next: Shape._written)
 NO_POWER = 0xFFFF
 WAKE_POISONER = 0x0E  # the sequel's monster kind whose hits ask SHAPE_POISON for a power
@@ -113,6 +113,10 @@ def unpack(number: int, today: int) -> List[Used]:
 
 def pack(used: List[Used], today: int) -> int:
     return (today & 0xFFF) << 20 | sum((min(u.changes, 7) | min(u.stuck, 3) << 3) << 5 * m for m, u in enumerate(used))
+
+
+def score(number: int) -> int:
+    return max(1, min(25, number))
 
 
 def far(at: int) -> bytes:
@@ -193,7 +197,7 @@ class Shape:
             if live >> member & 1:
                 if member not in self.live:  # (a Loader started in the middle of the fight)
                     self.live[member] = ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
-                self._scores(gd, hdr, rows, member)
+                self._scores(gd, rows, member)
             elif member in self.live:
                 name = self.live.pop(member)
                 self._heads.pop(member, None)
@@ -227,7 +231,7 @@ class Shape:
             return None, REFUSED
         who, kids = gd.creature_name(member), gd.kit_ids(member)
         row = rows + member * ROW
-        free, now = shapekits.free_change(kids), struct.pack("<I", gd.game_time() or 0)
+        free, now = shapekits.free_change(kids), struct.pack("<I", (gd.game_time() or 0) + 1)
         if free and gd.guest.read(row + TIME, 4) == now:
             return pickpocket.Attempt(f"{who} can change shape only once a round.", []), REFUSED
         if back:
@@ -301,6 +305,8 @@ class Shape:
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
         form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
         step = sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])  # (faces the same way)
+        scores = bytes(score(SCORE + now - own) for now, own in  # (what the druid's spells give it, the beast has too)
+                       zip(gd.guest.read(creature + lay.creature_scores, 2), gd.guest.read(sheet + lay.scores, 2)))
         less = shapekits.LIFEBINDER_DAMAGE if kits.LIFEBINDER in gd.kit_ids(member) else 0  # (the game's least is 1)
         attacks = (*((*attack[:3], attack[3] + less) for attack in beast.attacks), *((0, 0, 0, 0),) * 3)[:3]
         out = [(thing + lay.picture, struct.pack("<H", form.picture)),
@@ -308,7 +314,7 @@ class Shape:
                (thing + lay.script, struct.pack("<hB", -form.script, form.stances[step])),
                (creature + game.CREATURE_ITEM_LISTS[0], NO_ITEMS * 2),  # (what it wears and shoots, not its pack)
                (sheet + lay.scores, bytes(2 * [SCORE])),
-               (creature + lay.creature_scores, bytes(2 * [SCORE - 1])),  # (_scores)
+               (creature + lay.creature_scores, scores),
                (creature + lay.ac, struct.pack("<bB", beast.ac, beast.move)),
                (sheet + lay.sheet_ac, struct.pack("<bB", beast.ac, beast.move)),
                (sheet + lay.natural, struct.pack("9B3b", *(a[i] for i in range(4) for a in attacks)))]
@@ -342,33 +348,19 @@ class Shape:
             self._write(gd, hdr + WAKE_POWERS + 2 * member, struct.pack("<H", BEASTS[name].power))
         self.live[member] = name
 
-    def _scores(self, gd, hdr: int, rows: int, member: int) -> None:
-        """Strength and Cat's Grace wait while the druid is a beast. As any effect starts or ends, the game works the
-        scores out again, the sheet's (SCORE) and what the effects add; a change leaves them one lower than that, so that
-        they show it was done. The druid's own are then put right in its row, and the beast's written again, the game held
-        still, and only if the helper hasn't turned the druid back meanwhile (#1662)."""
-        at = self._creature(gd, member) + self.layout.creature_scores
-        beast = bytes(2 * [SCORE - 1])
-        if gd.guest.read(at, 2) == beast:
-            return
-        try:
-            itemgate.hold(gd)
-        except itemgate.ItemsBusy:
-            return  # (in a later pass)
-        now = gd.guest.read(at, 2)
-        if now == beast or not self._live(gd, hdr) >> member & 1:
-            itemgate.release(gd)
-            return
+    def _scores(self, gd, rows: int, member: int) -> None:
+        """Strength, Cat's Grace and the like work on the beast too: as any effect starts or ends, the game works the scores
+        out again from the sheet's (SCORE). The same more or less goes on the druid's own, kept in its row for the way back.
+        The creature itself is only read, so a druid the helper has turned back meanwhile keeps its own (#1662)."""
+        now = gd.guest.read(self._creature(gd, member) + self.layout.creature_scores, 2)
         row = gd.guest.read(rows + member * ROW, ROW)
         places, place = [], PIECES
         for _ in range(row[COUNT]):
             places.append(place + 6)
             place += 6 + struct.unpack_from("<H", row, place + 4)[0]
-        own = row[places[SCORES_AT]:][:2]
-        self._write(gd, rows + member * ROW + places[SCORES_AT + 1],
-                       bytes(max(1, min(25, score + had - SCORE)) for score, had in zip(own, now)))
-        self._write(gd, at, beast)
-        itemgate.release(gd)
+        own = bytes(score(at + had - SCORE) for at, had in zip(row[places[SCORES_AT]:][:2], now))
+        if row[places[SCORES_AT + 1]:][:2] != own and self._live(gd, self._rows[0]) >> member & 1:
+            self._write(gd, rows + member * ROW + places[SCORES_AT + 1], own)
 
     def _undo(self, gd, hdr: int, rows: int, member: int) -> None:
         """The druid's own numbers put back from its row (the helper's SHAPE_UNDO)."""

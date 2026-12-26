@@ -9,7 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from dsloader import beastforms, druidicons, game, itemgate, kits, ravager, shapeshift as sh  # noqa: E402
+from dsloader import beastforms, druidicons, game, kits, ravager, shapeshift as sh  # noqa: E402
 
 HDR, DS, LOAD, TAIL, ROWS = 0x90000, 0x4000, 0x1000, 0x9800, 0x40
 CREATURES, SHEETS, LONGS = 0x70000, 0x60000, 0x5F000
@@ -219,19 +219,19 @@ class ShapeshiftTests(unittest.TestCase):
             self.assertIn("healed 16 HP: d6 = 3, 40% of the 40 lost", self.ask()[0].log[0])
             self.assertEqual(struct.unpack_from("9B3b", gd.guest.mem, gd.sheet_at + gd.lay.natural)[9:], (-1, -1, 0))
 
-    def test_scores_wait(self):
-        """Strength cast on a beast shows on the druid once it is itself again, not on the beast."""
+    def test_scores(self):
+        """Strength cast on the druid or on the beast helps both; the druid's own scores come back with what is left of it."""
         for wake in (False, True):
             gd, shape = self.start(wake)
+            at, sheet = gd.at + gd.lay.creature_scores, gd.sheet_at + gd.lay.scores
+            gd.guest.mem[at] = 17 + 3
             self.ask()
-            at = gd.at + gd.lay.creature_scores
-            self.assertEqual(gd.guest.read(at, 2), bytes((11, 11)))
-            gd.guest.mem[at:at + 2] = bytes((12 + 4, 12))  # (the game works them out from the sheet, and adds the spell's)
+            self.assertEqual((gd.guest.read(at, 2), gd.guest.read(sheet, 2)), (bytes((15, 12)), bytes((12, 12))))
+            gd.guest.mem[at:at + 2] = bytes((12, 12 + 4))  # (the one ends, Cat's Grace starts)
             shape.update(gd, HDR)
-            self.assertEqual(gd.guest.read(at, 2), bytes((11, 11)))
+            self.assertEqual(gd.guest.read(at, 2), bytes((12, 16)))
             self.ask(back=True)
-            self.assertEqual(gd.guest.read(at, 2), bytes((21, 15)))
-            self.assertEqual(gd.guest.read(gd.sheet_at + gd.lay.scores, 2), bytes((17, 15)))
+            self.assertEqual((gd.guest.read(at, 2), gd.guest.read(sheet, 2)), (bytes((17, 19)), bytes((17, 15))))
 
     def test_scores_of_one_turned_back_meanwhile(self):
         """The helper turns the druid back between the Loader's look at who is a beast and at the scores (#1662)."""
@@ -239,13 +239,8 @@ class ShapeshiftTests(unittest.TestCase):
             gd, shape = self.start(wake)
             self.ask()
             rows = shape.rows(gd, HDR)
-
-            def hold(_):
-                shape._undo(gd, HDR, rows, DRUID)
-            gd.guest.mem[gd.at + gd.lay.creature_scores] = 16
-            with mock.patch.object(itemgate, "hold", side_effect=[None]) as held:
-                held.side_effect = lambda g: (setattr(held, "side_effect", None), hold(g))[1]
-                shape._scores(gd, HDR, rows, DRUID)
+            shape._undo(gd, HDR, rows, DRUID)
+            shape._scores(gd, rows, DRUID)
             self.assertEqual(gd.guest.read(gd.at + gd.lay.creature_scores, 2), bytes((17, 15)))
 
     def test_used_up(self):

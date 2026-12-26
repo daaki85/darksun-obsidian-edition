@@ -23,7 +23,7 @@ class Colours(NamedTuple):
 # of the purse's three golds, the only steady one.
 SHATTERED_LANDS = Colours(icons.TURN_GLYPH, icons.TURN_FILL,
                           {77: 56, 138: 55, 139: 55, 140: 55, 137: 54, 136: 54, 135: 54, 134: 54, 133: 53, 128: 188,
-                           129: 188, 203: 69}, 254, 56, 45)
+                           129: 188, 203: 53}, 254, 56, 45)
 WAKE_OF_THE_RAVAGER = Colours(icons.RAV_TURN_GLYPH, icons.RAV_TURN_FILL,
                               {177: 11, 178: 11, 197: 11, 198: 115, 199: 115, 180: 116, 218: 116, 220: 116, 222: 117,
                                223: 117, 181: 118}, 254, 11, 100)
