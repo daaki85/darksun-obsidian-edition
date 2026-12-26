@@ -73,8 +73,7 @@ class QuickSaveEngineTests(unittest.TestCase):
                         if key == 0:
                             out.append(bytes(g.read(0x28100, 10)))
                         else:
-                            addr = (log.game.ds - lay.window_from_ds) * 16 + lay.chosen
-                            out.append(int.from_bytes(g.read(addr, 2), "little") + 1)
+                            out.append(int.from_bytes(g.read(0x28100, 2), "little") + 1)  # (the row, for DSCLOG)
                     finally:
                         if sequel:
                             ravlog.restore_layout()

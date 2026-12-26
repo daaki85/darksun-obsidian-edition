@@ -7136,7 +7136,7 @@
           "text": "Then pick up that small cup. No, without your hands.",
           "answers": [
             {
-              "text": "  Is this high enough?",
+              "text": "  Watch the cup.",
               "actions": [{"message": "The cup rises and hangs in the air."}],
               "next": "lifted"
             },

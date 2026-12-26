@@ -4142,7 +4142,7 @@
         },
         {
           "id": "fifty",
-          "text": "That buys you one night, elf. Now get away from these doors!",
+          "text": "For that you can dance in the street, elf! Just keep away from these doors!",
           "actions": [{"pay": 50}, {"set": "Guard passed"}]
         },
         {
@@ -4386,6 +4386,27 @@
               "unless": "Basin done",
               "if": ["Sickness known", "Xicotencatl dead"]
             },
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
+            },
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Druid"},
+              "unless": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
+            },
             {"text": "Not yet. Goodbye."}
           ]
         },
@@ -4582,6 +4603,27 @@
             },
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
+            },
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Druid"},
+              "unless": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4883,8 +4925,17 @@
           "id": "healer",
           "text": "They all go like that, a little slower every day. What is it?",
           "answers": [
-            {"text": "  That's no plague. Something's draining him.", "next": "drained"},
-            {"text": "  I don't know. Who else falls sick?", "next": "near"},
+            {
+              "text": "  That's no plague. Something's draining him.",
+              "next": "drained",
+              "unless": "Sickness known"
+            },
+            {
+              "text": "  That's no plague. Something's draining him.",
+              "next": "drained-known",
+              "if": "Sickness known"
+            },
+            {"text": "  I don't know. Who else falls sick?", "next": "near", "unless": "Sickness known"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4892,6 +4943,34 @@
           "id": "drained",
           "text": "Then it's coming from the pyramid! I asked at every door. It's the ones who live or work closest to it.",
           "actions": [{"set": "Sickness known"}],
+          "answers": [
+            {"text": "  What's in the pyramid?", "next": "king"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "drained-known",
+          "text": "Draining him? And I've been bringing him soup! Then it has to be the pyramid.",
           "answers": [
             {"text": "  What's in the pyramid?", "next": "king"},
             {
@@ -6015,7 +6094,7 @@
           ]
         },
         {
-          "text": "A kreen! You don't sleep, do you? I could use a doorman like that! Pulque's two ceramic a jar.",
+          "text": "Welcome to the Headless Giant! You don't sleep, do you, kreen? I could use a doorman like that! Pulque's two ceramic a jar.",
           "if": {"race": "Thri-kreen"},
           "answers": [
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
@@ -8572,7 +8651,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
@@ -8605,7 +8684,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
@@ -8639,7 +8718,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
@@ -8673,7 +8752,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
@@ -8707,7 +8786,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
@@ -9246,7 +9325,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
@@ -9572,7 +9651,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
@@ -9624,7 +9703,7 @@
             {
               "text": "  What about the slaves in the pens?",
               "next": "cell",
-              "unless": ["Old pens freed", "Pens key"]
+              "unless": ["Old pens freed", "Pens key", "Cell hurt"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
@@ -10282,8 +10361,13 @@
           "answers": [
             {"text": "  What did they do?", "next": "did"},
             {"text": "  When do they go?", "next": "when"},
-            {"text": "  I'm the new overseer. Hand them over.", "next": "bluff", "if": {"race": "Mul"}},
-            {"text": "  Let them out, or you die.", "next": "fight"},
+            {
+              "text": "  I'm the new overseer. Hand them over.",
+              "next": "bluff",
+              "if": {"race": "Mul"},
+              "unless": "Pen hurt"
+            },
+            {"text": "  Let them out, or you die.", "next": "fight", "unless": "Pen hurt"},
             {"text": "Goodbye."}
           ]
         },
@@ -10292,8 +10376,13 @@
           "text": "Nothing! They're slaves. Tectuktitlay wants them, and that's that.",
           "answers": [
             {"text": "  When do they go?", "next": "when"},
-            {"text": "  I'm the new overseer. Hand them over.", "next": "bluff", "if": {"race": "Mul"}},
-            {"text": "  Let them out, or you die.", "next": "fight"},
+            {
+              "text": "  I'm the new overseer. Hand them over.",
+              "next": "bluff",
+              "if": {"race": "Mul"},
+              "unless": "Pen hurt"
+            },
+            {"text": "  Let them out, or you die.", "next": "fight", "unless": "Pen hurt"},
             {"text": "Goodbye."}
           ]
         },
@@ -10301,8 +10390,13 @@
           "id": "when",
           "text": "After dark. Some priest comes and takes them up. Then we can go home.",
           "answers": [
-            {"text": "  I'm the new overseer. Hand them over.", "next": "bluff", "if": {"race": "Mul"}},
-            {"text": "  Let them out, or you die.", "next": "fight"},
+            {
+              "text": "  I'm the new overseer. Hand them over.",
+              "next": "bluff",
+              "if": {"race": "Mul"},
+              "unless": "Pen hurt"
+            },
+            {"text": "  Let them out, or you die.", "next": "fight", "unless": "Pen hurt"},
             {"text": "Goodbye."}
           ]
         },
@@ -10326,7 +10420,7 @@
                 "if": {"check": ["CHA", 0, 0]},
                 "actions": [
                   {
-                    "say": "But you've got the voice for it. Fine, they're yours! When the priest comes for them tonight, you can explain it."
+                    "say": "But you've got the voice for it! Fine, pull the pegs and take them. You can explain it to the priest tonight."
                   },
                   {"leave": "Pen guards"}
                 ],
@@ -10511,8 +10605,8 @@
         {
           "text": "Who's there? The pen's shut!",
           "answers": [
-            {"text": "  We've come for the captives.", "next": "sent"},
-            {"text": "  Let them out, or you die.", "next": "fight"},
+            {"text": "  We've come for the captives.", "next": "sent", "unless": "Pen hurt"},
+            {"text": "  Let them out, or you die.", "next": "fight", "unless": "Pen hurt"},
             {"text": "We're leaving. Goodbye."}
           ]
         },
@@ -11350,13 +11444,21 @@
         {
           "text": "Everybody's awake! The jaguars, too. They've been roaring since the scream.",
           "if": "Basin done",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  Do you know this sign?",
+              "next": "sign",
+              "if": {"class": "Preserver"},
+              "actions": [{"message": "You put your hand over your mouth, the way wizards ask for the Veiled Alliance."}]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Don't stand under that wall. People fall asleep up here, and they don't wake up.",
           "if": "Sickness known",
           "answers": [
-            {"text": "  We're going to stop it.", "next": "stop"},
+            {"text": "  We're going to stop it.", "next": "stop", "unless": "Pen hurt"},
             {"text": "  Who are you?", "next": "you"},
             {
               "text": "  Do you know this sign?",
@@ -11371,7 +11473,7 @@
           "text": "The woman by the templars' post is eating tonight. She told me who paid. Why did you do it?",
           "if": "Fed the hungry",
           "answers": [
-            {"text": "  She was hungry.", "next": "hungry"},
+            {"text": "  She was hungry.", "next": "hungry", "unless": "Pen hurt"},
             {"text": "  Who are you?", "next": "you"},
             {
               "text": "  Do you know this sign?",
@@ -11385,6 +11487,7 @@
         {
           "text": "Don't bother me. I'm waiting for the meat cart.",
           "answers": [
+            {"text": "  What's the meat for?", "next": "you"},
             {
               "text": "  Do you know this sign?",
               "next": "sign",
@@ -11403,8 +11506,18 @@
           "id": "you",
           "text": "I feed the sorcerer-king's jaguars. People smell me coming and walk the other way.",
           "answers": [
-            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
-            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {
+              "text": "  People are falling asleep. We'll stop it.",
+              "next": "stop",
+              "if": "Sickness known",
+              "unless": "Pen hurt"
+            },
+            {
+              "text": "  That woman was hungry.",
+              "next": "hungry",
+              "unless": ["Sickness known", "Pen hurt"],
+              "if": "Fed the hungry"
+            },
             {
               "text": "  Do you feed anything but the jaguars?",
               "next": "braxat",
@@ -11477,8 +11590,18 @@
           "answers": [
             {"text": "  What's a braxat?", "next": "what-braxat"},
             {"text": "  How do we get there?", "next": "way-braxat"},
-            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
-            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {
+              "text": "  People are falling asleep. We'll stop it.",
+              "next": "stop",
+              "if": "Sickness known",
+              "unless": "Pen hurt"
+            },
+            {
+              "text": "  That woman was hungry.",
+              "next": "hungry",
+              "unless": ["Sickness known", "Pen hurt"],
+              "if": "Fed the hungry"
+            },
             {"text": "Goodbye."}
           ],
           "actions": [{"set": "Heard of braxat"}]
@@ -11488,8 +11611,18 @@
           "text": "A huge beast with a shell on its back, and it talks. One of them asked me what I taste like.",
           "answers": [
             {"text": "  How do we get there?", "next": "way-braxat"},
-            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
-            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {
+              "text": "  People are falling asleep. We'll stop it.",
+              "next": "stop",
+              "if": "Sickness known",
+              "unless": "Pen hurt"
+            },
+            {
+              "text": "  That woman was hungry.",
+              "next": "hungry",
+              "unless": ["Sickness known", "Pen hurt"],
+              "if": "Fed the hungry"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -11498,8 +11631,18 @@
           "text": "Up from the old slave pens. Don't carry any meat.",
           "answers": [
             {"text": "  What's a braxat?", "next": "what-braxat"},
-            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
-            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {
+              "text": "  People are falling asleep. We'll stop it.",
+              "next": "stop",
+              "if": "Sickness known",
+              "unless": "Pen hurt"
+            },
+            {
+              "text": "  That woman was hungry.",
+              "next": "hungry",
+              "unless": ["Sickness known", "Pen hurt"],
+              "if": "Fed the hungry"
+            },
             {"text": "Goodbye."}
           ]
         },
