@@ -27,6 +27,10 @@ On Linux it left an empty file and an open handle each time, so after some 45 ar
 
 **Played again the same afternoon**, after the saves' code was made simpler (what the game writes stays in memory until the save is
 whole on the disk): Shattered Lands' quick saves, F3 and SAVE, save and exit, a load of that save in a new start; Wake's F1 and F2. All right.
+Two areas entered with `startat.py` from `mikquetzl-dead` (Teaquetzl's council hall, the wilderness), saved there, loaded in a new
+start, both areas entered again: right. **A program built before the mod's `leave_in_stride` stops at PLEASE WAIT on the first of them**,
+with the old saves code as with the new: a patch of DSUN.EXE is in Recompiled only after `tools/build_mod.sh` has run again.
+
 **The same game started twice in one folder** (a second display, another save loaded in it): both write one DARKRUN.GFF, and the first
 one's next quick save is its own all the same (266 to 331 bytes from the one before it, as two quick saves in a row differ).
 
