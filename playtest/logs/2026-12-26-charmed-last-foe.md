@@ -20,6 +20,7 @@ sight, and a charmed member stands on that side.
 | Shattered Lands, before | Only ends its turns once the judge and his guards are dead | Cromwell stayed charmed for 5 rounds; then "Charmed ends" and the fight was over by itself, 7 rounds |
 | Shattered Lands, before | Computer Control | The party hit Cromwell round after round and **killed him**, then the fight was over |
 | Shattered Lands, after | Computer Control, Finster charmed | Over as the turn ended, 4 seconds after the last guard fell; the charm off, everybody alive ([picture](img/2026-12-26-charmed-over.png)) |
+| Shattered Lands, after, the judge left alive | Computer Control; Finster under a charm without an end (put on in memory), then Balthbeorn and Cenna dominated by the judge himself | The fight went on, Cromwell alone against them all. The judge killed: over in a second, every charm off, the endless one too |
 | Wake, before | The street's four Draxans dead, Terrannus under Controlled (put on in memory as a foe's power leaves it) | Ar'Anda's turn came round against Terrannus alone ([picture](img/2026-12-26-charmed-wake-before.png)) |
 | Wake, after | The same | Over as the turn ended, Terrannus back on the party's side ([picture](img/2026-12-26-charmed-wake-over.png)) |
 | Wake, after, one Draxan left alive | Gerakis under Controlled | The fight went on; it was over once the Draxan was dead too |
