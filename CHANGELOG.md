@@ -138,7 +138,8 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 - **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
   after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
   that couldn't be read made the Loader say that the running game wasn't started (#1699).
-- **Fixed**: the Loader's window closed while it gets a start ready no longer lets the game come up without it, and
+- **Fixed**: the Loader's window closed while it gets a start ready, or **Build both**'s second build, no longer lets the
+  program come up without it, whatever runs the game and up to its last step (#1737, #1738), and
   one closed under a message of its start no longer leaves an error in `loader.log`.
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 

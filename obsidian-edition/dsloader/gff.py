@@ -85,6 +85,69 @@ def read_gff(data: bytes) -> Chunks:
     return chunks
 
 
+def pictures_in(path: str) -> Optional[bool]:
+    """Whether the archive PATH has pictures in it. None when read_gff can't read it or its table of contents isn't all
+    there, as when its copying stopped. Its table and one picture's start are read, no more: a picture lost here and
+    there isn't seen."""
+    try:
+        with open(path, "rb") as f:
+            return _pictures_listed(f, os.fstat(f.fileno()).st_size)
+    except (OSError, struct.error):
+        return None
+
+
+def _pictures_listed(f, size: int) -> Optional[bool]:
+    """pictures_in for the open file F of SIZE bytes. Dark Sun Recompiled's has_pictures (runtime/game_files.c) goes
+    the same way. A struct.error where the file or its table ends too soon."""
+    def at(offset: int, length: int) -> bytes:
+        f.seek(offset)
+        return f.read(length)
+
+    if at(0, 4) != b"GFFI":
+        return None
+    table_at, = struct.unpack("<I", at(12, 4))
+    table = at(table_at, size)
+    lists, pos = [], 10  # (each kind's name and places, or for a ranged one the number of the chunk that holds them)
+    for _ in range(struct.unpack_from("<H", table, 8)[0]):
+        kind, count = struct.unpack_from("<4sI", table, pos)
+        pos += 8
+        if not kind[0]:
+            return None  # (a table filled so far and no further)
+        if count >> 31:
+            _, index, runs = struct.unpack_from("<III", table, pos)
+            pos += 12
+            if sum(n for _, n in struct.iter_unpack("<II", _part(table, pos, 8 * runs))) != count & 0x7FFFFFFF:
+                return None
+            lists.append((kind, count & 0x7FFFFFFF, index))
+            pos += 8 * runs
+        else:
+            lists.append((kind, list(struct.iter_unpack("<III", _part(table, pos, 12 * count))), None))
+            pos += 12 * count
+    if not lists:
+        return None
+    chunks = {number: (offset, length) for kind, entries, index in lists if kind == b"GFFI" and index is None
+              for number, offset, length in entries}
+    shown = False
+    for kind, entries, index in lists:
+        if index is None:
+            places = [(offset, length) for _, offset, length in entries]
+        elif index in chunks and chunks[index][1] >= 4 + 8 * entries:
+            places = list(struct.iter_unpack("<II", _part(at(chunks[index][0] + 4, 8 * entries), 0, 8 * entries)))
+        else:
+            return None
+        if any(offset < 28 or offset + length > size for offset, length in places):
+            return None  # (28: the header's length)
+        shown = shown or kind == b"BMP " and any(any(at(offset, min(length, 16))) for offset, length in places)
+    return shown
+
+
+def _part(data: bytes, start: int, length: int) -> bytes:
+    """LENGTH bytes of DATA from START; a struct.error when it hasn't got them all."""
+    if start + length > len(data):
+        raise struct.error("ends too soon")
+    return data[start:start + length]
+
+
 def write_gff(template: bytes, chunks: Chunks, *, preserve_room=()) -> bytes:
     """Repack a region or script file, including any new ids and resized chunks.
 
