@@ -1419,7 +1419,8 @@ def write_resources(source: str, dest: str) -> bool:
              ("ICON", PICK_POINTER): encode(pick_pointer(decode(chunks[("ICON", LOOK_POINTER)]), PURSE_POINTER_COLOURS)),
              **{("ICON", icon): encode(arrow_spell_icon(decode(chunks[("ICON", 21000 + touch)]), *how))
                 for icon, (touch, *how) in ARROW_BUTTONS.items()}}
-    from . import inventoryart
+    from . import druidicons, inventoryart
+    added.update(druidicons.buttons(decode(chunks[("ICON", TURN_EARTH_ICON)]), druidicons.SHATTERED_LANDS))
     added.update(inventoryart.chunks(chunks))
     from . import spelltexts
     added.update(spelltexts.chunks())

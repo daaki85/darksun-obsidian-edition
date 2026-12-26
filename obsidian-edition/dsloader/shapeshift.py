@@ -12,15 +12,16 @@ the game and the dice log work with them as with any creature's. What stood ther
 helper's memory first (SHAPE_ROWS: shared_routines.inc), and the helper puts it back as the fight ends and as the druid
 falls, with or without the Loader: no save ever holds a beast. The row also has the button's kind and its words.
 
-The changes used up today are in one of the game's saved long numbers (`LONG`): the day in the high half, four bits a
-party member in the low.
+Who changes when, how often and with what luck is shapekits.py's. The changes used up today are in one of the game's
+saved long numbers (`LONG`): five bits a party member, three for its changes and two for the ones it was stuck after,
+then the day (`Used`).
 """
 
 import random
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import beastforms, game, itemgate, journal, pickpocket, specialize
+from . import beastforms, game, itemgate, journal, pickpocket, shapekits
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
 TURN_OVER = 2  # USE_TAKEN: the change is made and the druid's turn is over (SHAPE_TURN)
@@ -74,11 +75,21 @@ SL = Layout(game.CREATURES_PTR, game.CREATURE_SIZE, game.SHEETS_PTR, game.SHEET_
             game.SHEET_BASE_AC, game.SHEET_NATURAL_HALVES, 0x6694, 32, 0x0F, 0x18, 1834, 1906)
 
 
-def form(level: int, wake: bool) -> Optional[str]:
-    """The beast of a druid of LEVEL."""
-    if level >= 17 and wake:
-        return "fire drake"
-    return "mastyrial" if level >= 12 else "wyvern" if level >= 7 else None
+class Used(NamedTuple):
+    """What one member has used up today."""
+    changes: int = 0
+    stuck: int = 0
+
+
+def unpack(number: int, today: int) -> List[Used]:
+    """Each member's from the saved NUMBER, all new on another day than TODAY."""
+    if number >> 20 != today & 0xFFF:
+        return [Used()] * game.PARTY_SIZE
+    return [Used(number >> 5 * m & 7, number >> 5 * m + 3 & 3) for m in range(game.PARTY_SIZE)]
+
+
+def pack(used: List[Used], today: int) -> int:
+    return (today & 0xFFF) << 20 | sum((min(u.changes, 7) | min(u.stuck, 3) << 3) << 5 * m for m, u in enumerate(used))
 
 
 def far(at: int) -> bytes:
@@ -91,6 +102,8 @@ class Shape:
     def __init__(self, layout: Layout = SL, wake: bool = False, roll: Callable[[int, int], int] = random.randint):
         self.layout, self.wake, self.roll = layout, wake, roll
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
+        self.stuck = set()  # the members who can't change back in this fight
+        self._changed_at: Dict[int, Optional[int]] = {}  # the game's time of each member's last change
         self._heads: Dict[int, bytes] = {}  # what the rows' buttons and words were last written as
         self._rows: Optional[Tuple[int, int]] = None  # (the helper's header, its rows)
 
@@ -113,29 +126,27 @@ class Shape:
 
     # what a druid may do
     def beast(self, gd, member: int) -> Optional[str]:
-        """The beast member MEMBER can turn into now, by its druid level."""
+        """The beast member MEMBER can turn into, by its druid level and kit."""
         if not gd.in_party(member):
             return None
-        level = max((lv for c, lv in specialize.active_classes(gd.sheet(member)) if c in game.DRUID_CLASSES), default=0)
-        return form(level, self.wake)
+        return shapekits.form(shapekits.druid_level(gd.sheet(member)), gd.kit_ids(member), self.wake)
 
-    def most(self, gd, member: int) -> int:
-        return 3
+    def _today(self, gd) -> int:
+        return journal.day_of(gd.game_time()) or 0
 
-    def _used(self, gd) -> Tuple[int, int]:
-        """(today, the changes used up today, four bits a member)."""
-        today = (journal.day_of(gd.game_time()) or 0) & 0xFFFF
-        used, day = struct.unpack("<HH", gd.guest.read(game.longs_pointer(gd) + 4 * LONG, 4))
-        return today, used if day == today else 0
+    def used(self, gd) -> List[Used]:
+        number, = struct.unpack("<I", gd.guest.read(game.longs_pointer(gd) + 4 * LONG, 4))
+        return unpack(number, self._today(gd))
 
     def left(self, gd, member: int) -> int:
-        return max(0, self.most(gd, member) - (self._used(gd)[1] >> 4 * member & 15))
+        """The changes member MEMBER has left today."""
+        most = shapekits.changes_a_day(gd.kit_ids(member), gd.outdoors(member))
+        return max(0, most - self.used(gd)[member].changes)
 
-    def _use_up(self, gd, member: int) -> None:
-        today, used = self._used(gd)
-        count = min(15, (used >> 4 * member & 15) + 1)
-        used = used & ~(15 << 4 * member) | count << 4 * member
-        gd.guest.write(game.longs_pointer(gd) + 4 * LONG, struct.pack("<HH", used, today))
+    def _use_up(self, gd, member: int, stuck: bool) -> None:
+        used = self.used(gd)
+        used[member] = Used(used[member].changes + 1, used[member].stuck + stuck)
+        gd.guest.write(game.longs_pointer(gd) + 4 * LONG, struct.pack("<I", pack(used, self._today(gd))))
 
     # each pass
     def update(self, gd, hdr: Optional[int]) -> List[str]:
@@ -150,6 +161,7 @@ class Shape:
                     self.live[member] = ORDER[gd.guest.read(rows + member * ROW + FORM, 1)[0] % len(ORDER)]
             elif member in self.live:
                 name = self.live.pop(member)
+                self.stuck.discard(member)
                 self._heads.pop(member, None)
                 why = "falls" if gd.fight_on() else "the fight is over"
                 out.append(f"{gd.creature_name(member)} is no longer a {name}: {why}")
@@ -176,36 +188,58 @@ class Shape:
             return None, False
         if back != bool(self._live(gd, hdr) >> member & 1):
             return None, False
-        who = gd.creature_name(member)
+        who, kids = gd.creature_name(member), gd.kit_ids(member)
+        free, now = shapekits.free_change(kids), gd.game_time()
+        if free and self._changed_at.get(member) == now:
+            return pickpocket.Attempt(f"{who} can change shape only once a round.", []), False
         if back:
+            if member in self.stuck:
+                return pickpocket.Attempt(f"The beast won't let go of {who} until the fight is over.", []), False
             name = self.live.pop(member, "beast")
             self._undo(gd, hdr, rows, member)
-            log = f"{who} is no longer a {name}{self._heal(gd, member)}"
+            log = f"{who} is no longer a {name}{self._heal(gd, member, kids)}"
         else:
-            name = self.beast(gd, member)
+            name, refused = self.beast(gd, member), None
             if name is None:
                 return None, False
-            if self.left(gd, member) <= 0:
-                return pickpocket.Attempt(f"{who} can't change shape again today.", []), False
+            if not shapekits.may_change(kids, gd.outdoors(member)):
+                refused = f"{who} can only change shape outdoors."
+            elif self.left(gd, member) <= 0:
+                refused = f"{who} can't change shape again today."
+            if refused:
+                return pickpocket.Attempt(refused, []), False
             self._change(gd, hdr, rows, member, name)
-            self._use_up(gd, member)
-            log = f"{who} becomes a {name}{self._heal(gd, member)} ({self.left(gd, member)} left today)"
+            stuck, saved = self._sticks(gd, member, kids)
+            self._use_up(gd, member, stuck)
+            log = f"{who} becomes a {name}{self._heal(gd, member, kids)} ({self.left(gd, member)} left today){saved}"
+        self._changed_at[member] = now
         self._heads.pop(member, None)
         self._head(gd, rows, member)
-        return pickpocket.Attempt("", [log]), True
+        return pickpocket.Attempt("", [log]), not free
 
-    def _heal(self, gd, member: int) -> str:
-        """The change heals 10% to 60% of what the druid has lost."""
-        rec, sheet = gd.creature(member), gd.sheet(member)
-        now, = struct.unpack_from("<h", rec, 0)
-        most, = struct.unpack_from("<H", sheet, game.SHEET_MAX_HP)
-        lost = most - now
-        if lost <= 0:
+    def _sticks(self, gd, member: int, kids) -> Tuple[bool, str]:
+        """Whether the change now made leaves a Shapeshifter in the beast's shape until the fight ends, and the save."""
+        used = self.used(gd)[member]
+        if shapekits.free_change(kids) and used.changes + 1 >= shapekits.RISKY_CHANGE:
+            save, roll = gd.sheet(member)[game.SHEET_SAVES + 4], self.roll(1, 20)
+            stuck = shapekits.sticks(kids, used.changes + 1, roll, save, used.stuck)
+            minus = f" -{used.stuck}" if used.stuck else ""
+            if stuck:
+                self.stuck.add(member)
+            return stuck, (f"; save against spells: d20 = {roll}{minus}, needs {save} -> "
+                           f"{'stuck in this shape for the fight' if stuck else 'can change back'}")
+        return False, ""
+
+    def _heal(self, gd, member: int, kids) -> str:
+        """The change heals part of what the druid has lost."""
+        now, = struct.unpack_from("<h", gd.creature(member), 0)
+        most, = struct.unpack_from("<H", gd.sheet(member), game.SHEET_MAX_HP)
+        if most <= now:
             return ""
-        d6 = self.roll(1, 6)
-        healed = lost * d6 * 10 // 100
+        d6 = self.roll(1, shapekits.HEAL_DIE)
+        healed = shapekits.healed(kids, d6, now, most)
         gd.guest.write(self._creature(gd, member), struct.pack("<h", now + healed))
-        return f", healed {healed} HP: 1d6 = [{d6}] x 10% of the {lost} lost"
+        return f", healed {healed} HP: d6 = {d6}, {shapekits.heal_percent(kids, d6)}% of the {most - now} lost"
 
     # the records
     def _creature(self, gd, member: int) -> int:
