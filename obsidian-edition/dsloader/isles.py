@@ -42,7 +42,7 @@ ART_BASES.update(MORE_FIGURES)
 # Those with a spear, a staff or a long axe in one hand. Both games stand a picture on its middle, so a weapon held out to one
 # side would push its bearer to the other, up to 7 dots in a blow. These stand on their foot points instead (flag 40h):
 # where the game stands the original each is drawn on.
-BEARERS = ("guard",)
+BEARERS = ("guard", "cipac", "silt-spearman", "silt-leader", "shaman", "druid", "captain")
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
 LYING = ("heir", "survivor")
 # The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,

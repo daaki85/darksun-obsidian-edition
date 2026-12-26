@@ -5,7 +5,7 @@ import struct
 import tempfile
 from typing import Dict, Optional, Tuple
 
-from . import creationinfo, game, itemgate, specialize
+from . import creationinfo, game, itemgate, itempowers, specialize
 
 _session = None
 _pid = None
@@ -16,6 +16,7 @@ def environment(env):
     global _session, _pid, _last, _last_items
     _last_items = None
     _kinds.clear()
+    _powers.clear()
     if env.get("DS_WIDE") == "0":
         _session = _pid = _last = None
         return env
@@ -77,6 +78,7 @@ def publish(log):
     if VULTURE_MEAL != getattr(log, "vulture_on", True):
         VULTURE_MEAL = getattr(log, "vulture_on", True)
         _kinds.clear()
+        _powers.clear()
     items = item_rows(log.game)
     if items is not None and items != _last_items and _write(os.path.join(_session.name, "items"), items):
         _last_items = items
@@ -246,6 +248,8 @@ BLURBS = {
     "rod": "A rod about three feet long, of metal, wood or bone, plain or carved; most hold charges that each use "
            "spends.",
     "scroll": "A spell written in its own magic cipher; read aloud, its magic is cast and the writing is gone.",
+    "spell scroll": "A spell written in its own magic cipher. A preserver can learn it from the scroll, and then the "
+                    "writing is gone.",
     "psionic": "A psionic item: a psionicist poured a mental power into it, and something of a mind lives on "
                "inside.",
     "lyre": "A small harp, plucked by hand; a magic one works its power when it is played.",
@@ -589,6 +593,7 @@ FULL_NAMES = {  # (the names the games cut short to fit their small item box, wh
 }
 _last_items: Optional[bytes] = None
 _kinds: Dict[Tuple[int, int], Tuple[str, str, bool, str]] = {}
+_powers: Dict[bytes, list] = {}  # ({itempowers.key: an item's rows}, read once as the names are)
 
 
 def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -> str:
@@ -624,7 +629,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     if not restrict.is_armour(typ):
         sequel = type(gd).__name__ == "RavGameData"
         if not sequel and item_type == SL_SCROLL and name not in LETTERS:
-            return "scroll"
+            return "spell scroll"
         if not sequel and item_type == SL_PSIONIC:
             return "psionic"
         if not sequel and item_type in SL_WANDS:
@@ -697,7 +702,7 @@ def item_rows(gd) -> Optional[bytes]:
     for each member, empty for the rest), the number of rows, then a row for each item of the game's item
     table that has a blurb, by its name as the item box shows it (without its plus): a weapon's kind, the
     hands each party member needs (1, 2, or 1 for a half-giant with the Options' rule; 0 for no weapon),
-    its trait, its blurb and its full name where the game cuts it short."""
+    its trait, its blurb and its full name where the game cuts it short; then the items' powers (itempowers.block)."""
     try:
         items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
         table = gd.guest.read(items, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
@@ -712,6 +717,7 @@ def item_rows(gd) -> Optional[bytes]:
         one_hand.append(len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == game.RACE_HALF_GIANT
                         and bool(game.RULES_IN_FORCE & game.RULE_HALF_GIANT))
     rows: Dict[str, bytes] = {}
+    powers: Dict[bytes, list] = {}
     unnamed: Dict[Tuple[int, int], Tuple[str, str, bool, str, bool]] = {}  # (this poll's only: see below)
     for at in range(0, len(table), game.ITEM_SIZE):
         rec = table[at:at + game.ITEM_SIZE]
@@ -732,7 +738,15 @@ def item_rows(gd) -> Optional[bytes]:
             # looked up again at the next, Codex's #891)
             (unnamed if name.startswith("item ") else _kinds)[key] = entry
         name, family, both, blurb, wielded = entry
-        if not blurb or name.startswith("item ") or name in rows:
+        if not blurb or name.startswith("item "):
+            continue
+        its = itempowers.key(rec)
+        if its not in powers:
+            if its not in _powers:
+                typ = gd.guest.read(types + item_type * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE) if types else b""
+                _powers[its] = itempowers.rows(gd, rec, typ, name, blurb)
+            powers[its] = _powers[its]
+        if name in rows:
             continue
         shown = name.lower() if family and sorted(name.lower()) == sorted(family) else family  # (the sequel's Chatchka)
         trait = TRAITS.get(family)
@@ -747,4 +761,5 @@ def item_rows(gd) -> Optional[bytes]:
                                  _text(OWN_BLURBS.get(name) or BLURBS.get(blurb, ""), 128), _text(FULL_NAMES.get(name, ""), 40))
     names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
                      for m in range(game.PARTY_SIZE))
-    return b"DSI4" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
+    return b"DSI4" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows)) + \
+        itempowers.block({at: lines for at, lines in powers.items() if lines})

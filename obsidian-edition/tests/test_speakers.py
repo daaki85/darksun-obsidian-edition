@@ -111,7 +111,7 @@ class NewMapTests(unittest.TestCase):
         self.assertEqual([name(27, 17), name(27, 60), name(27), name(82, 17), name(82, 60), name(33, 17)],
                          ["Chimali", "Old One-Eye", "Old One-Eye", "Captive / Old Pilot", "Izgg", "Algy"])
         self.assertEqual([journal.region_name(n, quests.SL) for n in (17, 41, 31)],
-                         ["Market of Draj", "The slave pens", "Area 1Fh"])
+                         ["Market of Draj", "The slave pens", "Cedrilte"])
         self.assertEqual(journal.region_name(17, quests.WOTR), "Area 11h")
 
 

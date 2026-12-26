@@ -10,6 +10,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -400,7 +401,6 @@ class BookTests(unittest.TestCase):
 
     def test_switch(self):
         """The books with the new spells' switch only (ravager.write_objects: ravspells.SKIP)."""
-        from unittest import mock
         for skip, want in ((frozenset(), True), (frozenset({ravspells.SKIP}), False)):
             asked = []
             with mock.patch.object(ravager, "_write_copy", lambda g, n, d, fixed, s: fixed(b"", s)), \
@@ -518,7 +518,6 @@ class MendTests(unittest.TestCase):
         # A save from before #496: one +2 chest worn, one +2 legs in a bag (no thing's list reaches it
         # directly), and a lesser +1 chest, which loses its plus; and a +2 chest on its own object. The mend reads the whole table under the item gate.
         import contextlib
-        from unittest import mock
         from dsloader import icons, itemgate, ring, ravlog
         size, base = ravager.ITEM_SIZE, 0x9000  # (the sequel's layout, as the running log has game's)
         memory = bytearray(itemgate.ITEM_RECORDS * size)
@@ -570,3 +569,33 @@ class MendTests(unittest.TestCase):
         self.assertEqual((number(3), cache(3)), (-ravgear.picture_object(chest), 0))
         self.assertEqual((number(250), cache(250)), (-ravgear.picture_object(legs), 0))
         self.assertEqual((number(7), cache(7)), (-ravitems.own_object(ravgear.GEAR[chest].picture.sl), 1234))
+
+    def test_a_necks_charges(self):
+        """#1802: a neck item worn before neck items stopped stacking has its power for its charges. It gets those it had
+        when new, Shattered Lands' or the sequel's own, once; one with its own charges keeps them."""
+        def neck(number, charges, power, kind=ravager.NECK_TYPE):
+            rec = bytearray(ravager.ITEM_SIZE)
+            struct.pack_into("<h", rec, 0, -number)
+            struct.pack_into("<H", rec, ravitems.ITEM_TYPE, kind)
+            struct.pack_into("<HH", rec, ravgear.ITEM_CHARGES, charges, power)
+            return bytes(rec)
+
+        def sl_record(charges):
+            rec = bytearray(21)
+            rec[ravgear.ITEM_CHARGES] = charges
+            return bytes(rec)
+        sl = {("RDFF", 31012): 12, ("RDFF", 4642): 3}
+        sequel = {("RDFF", 1209): neck(1209, 0, 247), ("RDFF", ravitems.own_object(4642)): neck(ravitems.own_object(4642), 0, 0)}
+        asked = mock.Mock(return_value=sl)
+        records = lambda chunks, obj: chunks.get(("RDFF", obj)) if chunks is sequel else sl_record(sl[("RDFF", obj)])
+        with mock.patch.object(ravitems, "_first_record", side_effect=records):
+            for number, power, want in ((1209, 247, 0), (ravitems.own_object(31012), 28, 12),
+                                        (ravitems.own_object(4642), 321, 3), (ravitems.own_object(4700), 325, None),
+                                        (ravitems.own_object(31012), 5, None)):  # (maybe used down to 5: left alone)
+                with self.subTest(number=number):
+                    worn = neck(number, power, power)
+                    self.assertTrue(ravgear.lost_charges(worn))
+                    self.assertEqual(ravgear.first_charges(worn, sequel, asked), want)
+                    self.assertFalse(ravgear.lost_charges(neck(number, want or power - 1, power)))
+        self.assertFalse(ravgear.lost_charges(neck(1209, 0, 0)))
+        self.assertFalse(ravgear.lost_charges(neck(1209, 28, 28, ravager.NECK_TYPE + 1)))

@@ -59,6 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader's title** (both games, issue #1799)
+
+- **Fixed**: the window said Shattered Lands while Wake of the Ravager was built and started. Its title now names the game being
+  started or followed, and none before one is started or after it has closed.
+
+**The Journal's names** (Shattered Lands)
+
+- **Fixed**: Papan was "Someone" in the Journal, and an area without a name of its own was a number: White Sands was "Area 0Ah".
+  It has the world map's name of the place now.
+
+**The wide item box lists what an item does** (both games on Dark Sun Recompiled 0.3.0, branch `claude/item-powers-listed`, Daaki's ask)
+
+- **New**: under the value, the damage and the rest, the box says what the item adds to saving throws ("+1, or +4 against fire") and ability
+  scores, the AC of a ring or cloak of protection, the spell it casts on a hit, when used or while worn and what that does, a robe's extra
+  Shapeshift or wizard spells, movement and light. **Dev**: `itempowers.py`, sent after the item rows (`PWR1`); an older program
+  leaves it out. `tests/test_itempowers.py`; `tests/test_item_sweep.py` goes through every item of both games, and those a party brings over,
+  and fails on one with a power, saving throw, ability score or class extra that its box leaves out.
+  Compared row by row with an independent list (#1804). A *Shattered Lands* spell scroll's text no longer says that reading it casts the spell: it teaches it.
+
 **F9, then F1** (both games, branch `claude/quick-load-row`)
 
 - **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
@@ -84,11 +103,18 @@ Six lines say it more plainly.
 - **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).
 - **Dev**: `playtest/walkfilm.py` films every walk and blow of a fight's foes side by side with another build's.
 
+**Six more hold their weapons** (both games, Daaki's ask): Cipac, the Silt Runner with a spear, the Runner Leader, the Shaman, the Druid and the
+Tsalaxa Captain.
+
+- **Fixed**: in the frames where the spear, staff, sword or axe ran behind the arm or beside the hand, it lies in front of the arm, in the same
+  place, and goes through the fist. Only colors changed. Where a closed fist lay on it already the older frame stays; the two plain shafts got grain.
+- **Fixed**: their bodies jumped aside in a blow, by up to 8 dots, as the guard's did (`isles.BEARERS`).
+
 **The Wyrm Silk Robe is a robe, and Ular's Collar no longer rolls** (branch `claude/silk-robe-chest`). **New: City of Draj**: the robe is worn on
 the chest, by preservers, psionicists and druids, as the other two robes: AC 2 better, +1 on every save, Resist Fire, and one more change of shape a
 day for a druid. It was a cloak with Resist Fire alone. The collar gives DEX +3 while worn. It put Cat's Grace on its wearer, which rolled anew each
-time it was put on. In *Wake of the Ravager* a collar taken off and put on again gave DEX 25 to anybody: the game wrote the number of a neck
-item's power over its charges, here the 3 (`worn_keeps_charges`). **Dev**: a layout's item can have the type `robe` (`areaitems.LOADER_TYPES`), and the powers 250 to 255 add to an ability score. Both helpers
+time it was put on. In *Wake of the Ravager* a collar taken off and put on again gave DEX 25 to anybody: the game takes
+neck items for a stack, and wrote the number of the item's power over its charges, here the 3. They no longer stack (`ravager.single`). A necklace already worn there in a saved game gets back the charges it had when new (`ravgear.lost_charges`, #1802): how many were left isn't known. **Dev**: a layout's item can have the type `robe` (`areaitems.LOADER_TYPES`), and the powers 250 to 255 add to an ability score. Both helpers
 give no wizard slot for a robe +2 with a power of its own (DSCLOG's `PROBE_SLOTS`, DSCLOG2's `VEILED_SLOT`); `robes.changes` adds the change of
 shape. The dice log names the robe a save's +1 comes from by the item's own name.
 
@@ -114,6 +140,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
   eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
   begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Mended before the release**, from Codex's look at the finished build: a tohr-kreen's feelers no longer come loose from the head as it looks
+  about. Every standing figure of both games was looked through for more of it, and 46 pictures had some: Kalkin's plume, elves' ears, the
+  mace that hangs from a gladiator's hand, and in the party's hands the head of a cahulaks (`idlewhole.py`; #1739).
 - **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
@@ -126,6 +155,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
 - **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
   moves where they stand keeps their place among the figures drawn.
+- **Mended before the release**: a staff or a spear stays whole down to its foot as its bearer shifts their weight. The Silt Runner's and the
+  House Guard's had dots left behind or doubled under the hand. The shift is drawn anew in 94 pictures of both games, by a dot or two in most.
+  The tips of the Shaman's feathers and of the Jaguar Warrior's ear no longer stay up as they nod.
 - **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
 - **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
   Giants, Melantha and the party's half-giants breathe and look one way.

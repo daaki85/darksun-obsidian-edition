@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, gff, idle, idlebreath, idlepeople
+from dsloader import art, gff, idle, idlebreath, idlepeople, idlewhole
 
 SKIN, CLOTH, EYE, BELT, BLADE = 10, 40, 80, 120, 200
 WIDE, TALL = 13, 30
@@ -67,6 +67,17 @@ class Breath(unittest.TestCase):
         for frame in self.breath(rows):
             now = dots(frame, EYE)
             self.assertEqual(sorted(moved(now, now[0][1])), sorted(moved(stroke, 2)))
+
+    def test_a_mace_goes_up_with_the_hand_it_hangs_from(self):
+        """By a thong a dot thick that slants out from the hand: it stayed under the waist, a row away from it (#1739)."""
+        thong, mace = [(11, 15), (12, 16), (13, 17)], [(x, y) for x in range(12, 16) for y in range(18, 22)]
+        for around in (0, 1, 2):  # (wherever the waist is)
+            rows = [row + [None] * 3 for row in person()]
+            for x, y in thong + mace:
+                rows[y + 2 * around][x] = BLADE
+            for frame in self.breath(rows):
+                self.assertEqual(len(idlewhole.parts({(x, y) for y, row in enumerate(frame) for x, dot in enumerate(row) if dot is not None})), 1)
+                self.assertEqual(len(dots(frame, BLADE)), len(thong + mace))
 
     def carrying(self, thing, hands=1, hung=()):
         bare = person()
