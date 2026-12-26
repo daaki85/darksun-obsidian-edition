@@ -40,7 +40,7 @@ class OptionsTests(unittest.TestCase):
         saved = launch.SETTINGS, launch.find_game_dir
         self.addCleanup(lambda: (setattr(launch, "SETTINGS", saved[0]), setattr(launch, "find_game_dir", saved[1])))
         launch.SETTINGS = os.path.join(d, "settings.json")
-        launch.find_game_dir = lambda: None
+        launch.find_game_dir = lambda *_: None
         # (the music devices as where they can't be read, a field to type in, whatever this
         # computer has: on Windows the real list has "Microsoft GS Wavetable Synth")
         devices = viewer.midiout.devices
@@ -759,7 +759,7 @@ class OptionsTests(unittest.TestCase):
         from dsloader import ravager, ravtransfer, wotrart
         mod = viewer
         calls, told, asked, same = [], [], [], []
-        patches = [mock.patch.object(launch, "find_game_dir", lambda: "/sl"),
+        patches = [mock.patch.object(launch, "find_game_dir", lambda *_: "/sl"),
                    mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
                    mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder == "/wotr"),
                    mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
@@ -809,7 +809,7 @@ class OptionsTests(unittest.TestCase):
         from dsloader import __main__ as cli, ravager, ravtransfer, wotrart
         mod = viewer
         calls, told = [], []
-        patches = [mock.patch.object(launch, "find_game_dir", lambda: "/sl"),
+        patches = [mock.patch.object(launch, "find_game_dir", lambda *_: "/sl"),
                    mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
                    mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder in ("/wotr", "/rav")),
                    mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
@@ -836,7 +836,7 @@ class OptionsTests(unittest.TestCase):
                 self.assertFalse(mod.take_party_alone(None, None))  # (said no)
                 self.assertEqual(cli.main(["transfer"]), 0)
             self.assertEqual(len(calls), 2)  # (nothing taken across after a no)
-            with mock.patch.object(launch, "find_game_dir", lambda: None):
+            with mock.patch.object(launch, "find_game_dir", lambda *_: None):
                 self.assertFalse(mod.take_party_alone(None, None))
             self.assertIn("hasn't found Shattered Lands", told[-1][1])
 

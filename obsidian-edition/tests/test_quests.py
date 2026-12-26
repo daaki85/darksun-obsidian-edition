@@ -671,7 +671,7 @@ class TabTests(unittest.TestCase):
         self.addCleanup(lambda: (setattr(launch, "SETTINGS", saved[0]), setattr(launch, "find_game_dir", saved[1]),
                                  setattr(journal, "JOURNAL", saved[2])))
         launch.SETTINGS = os.path.join(self.dir.name, "settings.json")
-        launch.find_game_dir = lambda: None
+        launch.find_game_dir = lambda *_: None
         journal.JOURNAL = os.path.join(self.dir.name, "Journal", "journal.jsonl")
 
         def no_game():
