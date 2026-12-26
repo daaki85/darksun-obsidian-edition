@@ -814,6 +814,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
+| [2026-12-26](2026-12-26-charmed-last-foe.md) | A charmed companion as the last foe: the fight ends there now, both games; and a computer-run archer with an arrow left that never ended its turn |
 
 ## files/
 

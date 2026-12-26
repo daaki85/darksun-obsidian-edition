@@ -301,6 +301,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** An archer that killed with its **last arrow** lost the rest of its turn, though a shot was still due.
 - **[Fixed]** The game's people put on their **weapons and armour only at their first action**: until then they were AC 10. Now from the start, and their worn items count.
 - **[Fixed]** A **berserk** or **confused** party member could be left fighting for the monsters.
+- **[Fixed]** A fight went on when the only one left standing against you was your own **charmed** companion. It ends there now, and the charm with it.
 - **[Fixed]** A **thri-kreen**'s claws and bite crushed, so some creatures were safe from it; the **fire elementals**' resistances were the wrong way round.
 - **[Fixed]** Monsters' **walls** came out a single point; an **arrow** counted as from behind by the target's facing, at any distance.
 - **[Fixed]** **Random monsters** came in numbers from the wrong monster; a fight's **music** took the wrong level, and could go on after the fight.
