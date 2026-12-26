@@ -2,7 +2,7 @@
 ; written shorter in its own place, with room for one thing more: a script step with flag 8 goes on to the next while the
 ; figure stands. Such a step is an end step too (flag 2), so the figure's "animating" bit is clear all the time and every
 ; wait in the game (a blow waits for the attacker's script to end) sees a figure at rest.
-;   nasm -DWAKE=0|1 -DPART=1..4 -f bin
+;   nasm -DWAKE=0|1 -f bin (build.py runs it)
 ; The parts go in place of the bytes from their label to the next kept instruction; the words DOS relocates stay.
 bits 16
 %if WAKE

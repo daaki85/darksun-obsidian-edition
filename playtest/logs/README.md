@@ -821,6 +821,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
+| [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
 
 ## files/
 
@@ -1016,3 +1017,5 @@ schedules and diffs a log made or used.
 | [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
 | [2026-12-26-shapeshift-drv.py](files/2026-12-26-shapeshift-drv.py) | [Shapeshift in Shattered Lands](2026-12-26-shapeshift-sl-plays.md): up to four games driven from Python: a fight, turns, the button, snapshots of a member before and after |
 | [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |
+| [2026-12-26-idle-figures-race.py](files/2026-12-26-idle-figures-race.py) | [Figures that move while they stand](2026-12-26-idle-figures.md): a party picture written as the game loads it, and how often it comes out short |
+| [2026-12-26-idle-figures-moves.py](files/2026-12-26-idle-figures-moves.py) | [The same](2026-12-26-idle-figures.md): how many of the map's figures move |

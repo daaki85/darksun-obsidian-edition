@@ -111,7 +111,8 @@ Skeletons, zombies, golems and earth elementals don't breathe, and stand still. 
 beast ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
 
 **A** (or **F6**), the game's key for its animations, stops and starts it. DOSBox and DOSBox-X show
-the figures as the games do. **Both games, with the mod.**
+the figures as the games do. How it works:
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand). **Both games, with the mod.**
 
 ## The wide view
 

@@ -16,6 +16,7 @@ stride, not on the stance). The steps' own numbers stay, so a saved game's fit e
 played without this shows nobody whose saved frame was one of the new ones, until they next move."""
 
 import struct
+import time
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import art, gff
@@ -166,6 +167,91 @@ def facing(made: Sequence[bytes], step: int) -> Optional[int]:
 def jump(to: int, instead: bytes = bytes(STEP)) -> bytes:
     """The record that goes to step TO (INSTEAD: the step in whose place it is, for a figure a saved game left on it)."""
     return bytes((to, instead[1], instead[2] & ~(END | IDLE) | JUMP)) + instead[3:]
+
+
+def stood(made: Sequence[bytes]) -> Dict[int, int]:
+    """Where a figure at rest on a step of the game's own script goes on in ours, whose steps are MADE: the same steps at
+    the same numbers, those of ours after them. {the step a saved game has it on: ours}."""
+    moving = [n for n, s in enumerate(made) if s[2] & IDLE]
+    if not moving:
+        return {}
+    loops = {}  # (what a stance's first step shows: that step)
+    for n in moving:
+        if n - 1 not in moving:
+            loops.setdefault((made[n][0], made[n][2] & MIRROR), n)
+    out = {}
+    for n, s in enumerate(made[:moving[0]]):
+        if s[2] & JUMP:
+            if s[0] >= moving[0]:
+                out[n] = s[0]
+        elif s[2] & END and not s[2] & FIGHTING and (s[0], s[2] & MIRROR) in loops:
+            out[n] = loops[s[0], s[2] & MIRROR]
+    return out
+
+
+class Waker:
+    """Has the figures of a game saved without all this move where they stand: such a save keeps each on a step of the
+    game's own script (and in Shattered Lands under that script's number), and one at rest is never looked at again."""
+    PLACES = {False: (0x6694, 32, 0x15, 0x18, 0x6450), True: (0x67BB, 37, 0x16, 0x19, 0x6577)}  # DS: the map's
+    # things, their size, a thing's script (its number less, or the slot it is loaded in; then its step) and picture; the slots
+    MOST, SLOTS, SHOWN, RUNNING, EVERY = 0x140, 64, 0x10, 0x01, 1.0
+
+    def __init__(self, gd, wake: bool):
+        self.gd, self.wake, self.next = gd, wake, 0.0
+        self.scripts: Dict[int, Dict[int, int]] = {}  # a script that moves: stood's
+        self.own: Dict[Tuple[int, int], int] = {}  # Shattered Lands' (picture, the game's script): ours
+
+    def learn(self, objects: gff.Chunks) -> None:
+        """The figures of the copy the game reads (OBJECTS)."""
+        self.scripts = {n: goes for (kind, n), data in objects.items() if kind == "SCMD" and (goes := stood(steps(data)))}
+        self.own = {}
+        if self.wake or not self.scripts:
+            return
+        game = {n: steps(data) for (kind, n), data in objects.items() if kind == "SCMD" and n < SCRIPTS}
+        ours = {n: steps(objects["SCMD", n]) for n in self.scripts if n >= SCRIPTS}
+        for script, picture in {(struct.unpack_from("<H", data, 14)[0], struct.unpack_from("<H", data, 12)[0])
+                                for (kind, _), data in objects.items() if kind == "OJFF" and len(data) >= 16}:
+            if script in ours:
+                self.own.update({(picture, n): script for n, theirs in game.items() if alike(theirs, ours[script])})
+
+    def writable(self) -> List[Tuple[int, int]]:
+        things, size, _, _, slots = self.PLACES[self.wake]
+        return [(self.gd.ds * 16 + things, self.MOST * size), (self.gd.ds * 16 + slots, self.SLOTS * 9)]
+
+    def update(self) -> int:
+        """Each such figure at rest put on our step for the same stance, its script to be run. How many."""
+        now = time.monotonic()
+        if not self.scripts or now < self.next:
+            return 0
+        self.next = now + self.EVERY
+        things, size, at, picture_at, slots = self.PLACES[self.wake]
+        guest, base = self.gd.guest, self.gd.ds * 16
+        table, used, done = guest.read(base + things, self.MOST * size), guest.read(base + slots, self.SLOTS * 9), 0
+        for n in range(self.MOST):
+            thing = table[n * size:(n + 1) * size]
+            script, step = struct.unpack_from("<hB", thing, at)
+            if thing[0] == 0xFF or thing[0] & (self.SHOWN | self.RUNNING) != self.SHOWN or not script or script >= self.SLOTS:
+                continue
+            number = -script if script < 0 else struct.unpack_from("<H", used, 9 * script + 1)[0]
+            picture, = struct.unpack_from("<H", thing, picture_at)
+            ours = self.own.get((picture, number), number)
+            goes = self.scripts.get(ours, {}).get(step)
+            where = base + things + n * size
+            if goes is None or guest.read(where, size) != thing:  # (it has begun to walk meanwhile)
+                continue
+            if ours != number:
+                if script > 0 and used[9 * script]:  # (the slot has a user less)
+                    guest.write(base + slots + 9 * script, bytes((guest.read(base + slots + 9 * script, 1)[0] - 1,)))
+                guest.write(where + at, struct.pack("<h", -ours))
+            guest.write(where + at + 2, bytes((goes,)))
+            guest.write(where, bytes((thing[0] | self.RUNNING,)))
+            done += 1
+        return done
+
+
+def alike(theirs: Sequence[bytes], made: Sequence[bytes]) -> bool:
+    """Whether MADE is THEIRS with stances that go on: the same steps but those that are now a jump."""
+    return bool(theirs) and len(theirs) < len(made) and all(a == b or b[2] & JUMP for a, b in zip(theirs, made))
 
 
 def held(settings: dict) -> bool:
@@ -352,6 +438,12 @@ SCRIPTS = 8620  # (Shattered Lands' scripts are shared by many figures: a moving
 STILL = (frozenset((2195, 2197, 2199, 2206, 1131)),
          frozenset((693, 1753, 1754, 1881, 2022, 2536, 2539)))
 PERSON = ((36, 36), (52, 62))  # (Shattered Lands, Wake: the widest and the tallest)
+# The larger ones who breathe (a size that beasts have too): half-giants, giants, slaadi, braxat, erdlus, and people whose
+# weapon makes their picture wide.
+LARGE = (frozenset((48, 719, 1691, 2076, 2081, 2331, 3166, 3174, 5152, 5156, 5160, 5312, 5314, 7400, 7402, 7462, 7470, 7536,
+                    7538, 7568, 7572)),
+         frozenset((914, 1412, 2414, 2419, 2429, 2436, 2469, 2470, 2472, 7404, 7418, 7420, 7422, 7424, 7426, 7428, 7436,
+                    7572)))
 
 
 def party_pictures(objects: gff.Chunks, wake: bool) -> List[int]:
@@ -382,15 +474,16 @@ def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
         if len(standing) < 3 or max(standing) >= count or count < 8:
             continue
         sizes = [struct.unpack_from("<HH", picture, struct.unpack_from("<I", picture, 6 + 4 * n)[0]) for n in standing]
-        if all(w <= widest and h <= tallest for w, h in sizes):
+        if number in LARGE[wake] or all(w <= widest and h <= tallest for w, h in sizes):
             found.append(Figure(0, number, breathing) if wake else Figure(number, 0, breathing))
     return found
 
 
 def chunks(objects: gff.Chunks, wake: bool) -> gff.Chunks:
-    """For the Loader's copy of the objects' file (OBJECTS: the copy so far)."""
+    """For the Loader's copy of the objects' file (OBJECTS: the copy so far; done again when the maps have added theirs)."""
     made: gff.Chunks = {}
-    own_script = SCRIPTS
+    own_script = max((n + 1 for kind, n in objects if kind == "SCMD" and SCRIPTS <= n < SCRIPTS + 200), default=SCRIPTS)
+    moves = {n for (kind, n), data in objects.items() if kind == "SCMD" and any(step[2] & IDLE for step in steps(data))}
     named = {figure.wake if wake else figure.sl for figure in FIGURES}
     others = [f for f in people(objects, wake) if (f.wake if wake else f.sl) not in named]
     party = [Figure(number, number, dressed) for number in party_pictures(objects, wake)]
@@ -405,7 +498,12 @@ def chunks(objects: gff.Chunks, wake: bool) -> gff.Chunks:
         if set(users) <= {number}:  # (a script of its own number: all of the sequel's, and ours in both games)
             users = {number: []}
         for script, theirs in sorted(users.items()):
-            if ("SCMD", script) not in objects:
+            if ("SCMD", script) not in objects or script in moves:
+                continue
+            ours = [n for n in moves.intersection(users) if alike(steps(objects["SCMD", script]), steps(objects["SCMD", n]))]
+            if ours:  # (a map's own object, drawn with a picture that moves already)
+                for obj in theirs:
+                    made["OJFF", obj] = objects["OJFF", obj][:14] + struct.pack("<H", ours[0]) + objects["OJFF", obj][16:]
                 continue
             try:
                 picture, places, loops = figure.move(objects["BMP ", number], objects["SCMD", script])

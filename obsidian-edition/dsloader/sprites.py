@@ -323,14 +323,10 @@ class Pictures:
         self.frames: Dict[int, List[sg.Rows]] = {}
         self.made: Dict[Tuple[int, bool], Optional[Tuple[int, List[sg.Rows], List[Optional[sg.Own]]]]] = {}
 
-    def breathe(self, copy) -> None:
-        """The walking pictures with the frames that breathe, or without, as the COPY they go into has its figures
-        (its chunks, or the file's bytes)."""
+    def breathe(self, copy: gff.Chunks) -> None:
+        """The walking pictures with the frames that breathe, or without, as the COPY they go into has its figures."""
         from . import idle
-        try:
-            self.breath = BREATH if idle.breathes(copy if isinstance(copy, dict) else gff.read_gff(copy)) else ()
-        except (gff.GffError, struct.error):
-            self.breath = ()
+        self.breath = BREATH if idle.breathes(copy) else ()
 
     def margins(self, figure: int, combat: bool, frame: int) -> Tuple[int, int]:
         """How much wider (on each side) and taller than the game's own a FRAME of FIGURE's walking (or COMBAT)
@@ -634,6 +630,8 @@ class Dresser:
     written into the Loader's copy of SEGOBJEX (COPY_FILE) at its own length, and the game made to
     load it from there."""
 
+    waker: Optional["idle.Waker"] = None  # (the figures of an older save set going: idle.py)
+
     def __init__(self, gd: GameData, objects_file: str, palette: List[Tuple[int, int, int]],
                  copy_file: Optional[str] = None):
         from .gff import GffError, read_gff
@@ -660,6 +658,8 @@ class Dresser:
         self.shown: Dict[int, tuple] = {}  # object: the outfit its pictures in the copy show
         self.request_redraw: Optional[Callable[[], None]] = None  # has the view drawn again (DSCLOG)
         self._redraw_at: Optional[float] = None  # (once pictures loaded anew are in)
+        from . import idle
+        self.waker = idle.Waker(gd, False)
         self.store = Store(gd)
         self._built: Dict[int, tuple] = {}  # object: (its outfit, its pictures built for it)
         # object: its pictures written to the copy whose loading anew (_in_store, _unload, _point) hasn't
@@ -692,7 +692,13 @@ class Dresser:
             # (the built pictures too: plain ones were chosen to fit the old copy's room, and a copy
             # with more room would hold them as they are: never dressed. Codex's #846)
             self.shown, self._built, self._reloads = {}, {}, {}
-            self.pics.breathe(data)
+            try:
+                objects = gff.read_gff(data)
+            except (gff.GffError, struct.error):
+                objects = {}
+            self.pics.breathe(objects)
+            if self.waker is not None:
+                self.waker.learn(objects)
         return ok
 
     def _room(self, picture: int) -> int:
@@ -900,6 +906,8 @@ class Dresser:
                 self.request_redraw()  # (their shadows too, now their pictures are in)
         if not self._check_copy():
             return []
+        if self.waker is not None:
+            self.waker.update()
         changed = []
         reloads = self.__dict__.setdefault("_reloads", {})
         for obj, (member, figure) in self.objects().items():

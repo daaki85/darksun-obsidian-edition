@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -79,6 +80,84 @@ class Scripts(unittest.TestCase):
         self.assertIsNone(idle.facing(idle.steps(person()), 2))
 
 
+class Saved(unittest.TestCase):
+    """A game saved before all this: its people stand on the game's own steps until idle.Waker looks."""
+    DS = 0x100
+
+    def setUp(self):
+        self.memory = memory = bytearray(0x20000)
+
+        class Guest:
+            @staticmethod
+            def read(at, size):
+                return bytes(memory[at:at + size])
+
+            @staticmethod
+            def write(at, data):
+                memory[at:at + len(data)] = data
+        self.gd = SimpleNamespace(guest=Guest, ds=self.DS)
+        self.picture, places, loops = idle.breathing(picture(), person())
+        self.script = idle.idling(person(), places, loops)
+
+    def figure(self, waker, n, script, step, first=0x10, shown=7000):
+        things, size, at, picture_at, _ = waker.PLACES[waker.wake]
+        where = self.DS * 16 + things + n * size
+        self.memory[where] = first
+        struct.pack_into("<hB", self.memory, where + at, script, step)
+        struct.pack_into("<H", self.memory, where + picture_at, shown)
+        return where, where + at
+
+    def loops(self):
+        slots = struct.unpack_from(f"<{idle.SLOTS}H", self.script)
+        return {f: idle.sequence(slots, idle.steps(self.script), f)[0] for f in (idle.AWAY, idle.EAST, idle.TOWARD, idle.WEST)}
+
+    def waker(self, wake, objects):
+        waker = idle.Waker(self.gd, wake)
+        waker.learn(objects)
+        return waker
+
+    def test_each_stance_goes_on_in_its_own_loop(self):
+        goes, made = idle.stood(idle.steps(self.script)), idle.steps(self.script)
+        self.assertEqual(idle.stood(idle.steps(person())), {})
+        for old, stance in ((0, idle.AWAY), (1, idle.EAST), (2, idle.TOWARD), (3, idle.WEST)):
+            with self.subTest(stance=stance):
+                self.assertEqual(made[goes[old]][0], idle.steps(person())[old][0])
+                self.assertTrue(made[goes[old]][2] & idle.IDLE)
+
+    def test_wake_sets_going_those_at_rest_alone(self):
+        waker = self.waker(True, {("SCMD", 7000): self.script})
+        rest = self.figure(waker, 0, -7000, 2)
+        others = [self.figure(waker, 1, -7000, 2, 0x11), self.figure(waker, 2, -7000, 2, 0xFF),
+                  self.figure(waker, 3, -7000, 4), self.figure(waker, 4, -31, 2)]
+        before = [bytes(self.memory[w:w + 37]) for w, _ in others]
+        self.assertEqual(waker.update(), 1)
+        self.assertEqual(struct.unpack_from("<hB", self.memory, rest[1]), (-7000, idle.stood(idle.steps(self.script))[2]))
+        self.assertTrue(self.memory[rest[0]] & waker.RUNNING)
+        self.assertEqual([bytes(self.memory[w:w + 37]) for w, _ in others], before)
+        self.assertEqual(waker.update(), 0)  # (not before a second has passed)
+        waker.next = 0.0
+        self.assertEqual(waker.update(), 0)
+
+    def test_shattered_lands_gives_them_our_script_for_the_games(self):
+        ours = idle.SCRIPTS
+        waker = self.waker(False, {("SCMD", 174): person(), ("SCMD", ours): self.script,
+                                   ("OJFF", 9): bytes(12) + struct.pack("<HH", 7000, ours)})
+        slot = self.DS * 16 + waker.PLACES[False][4] + 9 * 3
+        struct.pack_into("<BH", self.memory, slot, 2, 174)
+        loaded, left, other = (self.figure(waker, 0, 3, 2), self.figure(waker, 1, -174, 0), self.figure(waker, 2, 3, 2, shown=6))
+        self.assertEqual(waker.update(), 2)
+        goes = idle.stood(idle.steps(self.script))
+        self.assertEqual(struct.unpack_from("<hB", self.memory, loaded[1]), (-ours, goes[2]))
+        self.assertEqual(struct.unpack_from("<hB", self.memory, left[1]), (-ours, goes[0]))
+        self.assertEqual(struct.unpack_from("<hB", self.memory, other[1]), (3, 2))  # (a picture that has no breath)
+        self.assertEqual(self.memory[slot], 1)
+
+    def test_a_dosbox_copy_wakes_nobody(self):
+        waker = self.waker(True, {("SCMD", 7000): person()})
+        self.figure(waker, 0, -7000, 2)
+        self.assertEqual(waker.update(), 0)
+
+
 @unittest.skipUnless(SL and WOTR, "both games' files")
 class Copies(unittest.TestCase):
     """The Loader's copies of the figures' files, for a start of the recompiled program and for DOSBox's."""
@@ -125,6 +204,24 @@ class Copies(unittest.TestCase):
                     self.assertGreaterEqual(frames, idle.frame_count(still["BMP ", picture]), (wake, picture))
             self.assertGreater(moving, 150)
             self.assertFalse(any(objects["BMP ", n] != still["BMP ", n] for n in idle.STILL[wake] if ("BMP ", n) in still))
+
+    def test_a_maps_own_people_move_too(self):
+        """areas.install adds a map's people to a copy already gone over, and has it gone over again."""
+        for wake in (False, True):
+            objects = dict(self.copies[wake, True])
+            self.assertEqual(idle.chunks(objects, wake), {})
+            stock = self.copies[wake, False]
+            who = next(p for p in idle.people(stock, wake) if (p.wake if wake else p.sl) not in idle.LARGE[wake])
+            theirs = stock["OJFF", next(n for (k, n), d in stock.items() if k == "OJFF" and len(d) >= 16
+                                        and struct.unpack_from("<H", d, 12)[0] == (who.wake if wake else who.sl))]
+            script = who.wake if wake else struct.unpack_from("<H", theirs, 14)[0]
+            objects.update({("OJFF", 9990): theirs[:12] + struct.pack("<HH", 9990, 9990) + theirs[16:],
+                            ("BMP ", 9990): stock["BMP ", who.wake if wake else who.sl], ("SCMD", 9990): stock["SCMD", script]})
+            objects.update(idle.chunks(objects, wake))
+            number = 9990 if wake else struct.unpack_from("<H", objects["OJFF", 9990], 14)[0]
+            made = [s for s in idle.steps(objects["SCMD", number]) if s[2] & idle.IDLE]
+            self.assertTrue(made)
+            self.assertLess(max(s[0] for s in made), idle.frame_count(objects["BMP ", 9990]))
 
     def test_the_party_breathes_dressed_or_not(self):
         for wake in (False, True):

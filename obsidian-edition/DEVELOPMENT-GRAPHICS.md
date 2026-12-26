@@ -615,11 +615,14 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 - **The frames**: the wyvern and the mastyrial go round frames they have; the jaguar has frames of its own (`idle` in its art folder). People get two
   new frames for each side they stand on, made from the standing one (`risen`): the row over the knees twice, so that chest, arms
   and head stand a pixel higher, then the neck. A tall person's staff rises with them. Each picture has a pace of its own, or a crowd
-  breathes as one. `people` finds them by their size and their walk; `STILL` names those that don't breathe.
+  breathes as one. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
+  breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.breath`), and the room kept
   for each picture grows by them.
 - **A druid's beast** needs the script and the steps the copy has for it: `beastforms.shown` reads them there, and
   `Shape._facing` finds which way a druid looks whose own stance is a loop.
+- **A game saved before all this** keeps its people on a step of the game's own script, at rest: once a second `Waker`, which the party's
+  dressers run, puts each on our step for the same stance and has the script run.
 
 A game saved with a figure on one of the new steps loads without them: that figure stands undrawn, now and then, until it moves
 (seen: Shattered Lands, a save from Dark Sun Recompiled opened in a build without them). Its cost on Dark Sun Recompiled: that
