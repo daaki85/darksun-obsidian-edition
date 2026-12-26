@@ -22538,7 +22538,12 @@ arrows_ask:
         mov [cs:shape_who], ax
         call shape_disarm
         jmp arrows_ask
-.over:  cmp word [cs:use_taken], SHAPE_TURN
+.over:  mov di, [cs:use_item]
+        sub di, SHAPE_BY
+        cmp di, 4               ; (not the arrows')
+        jae .done
+        call shape_play
+        cmp word [cs:use_taken], SHAPE_TURN
         jne .done
         push word 0             ; (the turn over, as the END MOVE menu's END TURN has it: 1DC3Bh)
         push word [0x4979]
@@ -22547,6 +22552,10 @@ arrows_ask:
 .done:  ret
 END_TURN_SEG equ 0x41BE
 END_TURN_OFF equ 0x009D
+%macro shape_frame 0                     ; (8256Bh)
+        game_far 0x42F2 - DGROUP_SEG, 0x34
+%endmacro
+        SHARED_shape_play 0x6694, 32, 0x0F, 0x18
 
 %macro shape_tail 1                     ; (TAIL_CALL's: AX kept)
         push ax
