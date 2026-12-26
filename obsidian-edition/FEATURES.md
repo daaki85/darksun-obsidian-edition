@@ -721,6 +721,9 @@ board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pic
 before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
 switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
 
+Only on Dark Sun Recompiled, beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand):
+a wyvern's wings keep going, and most people breathe. **A** stops it. **Both games.**
+
 ## Wake of the Ravager
 
 The Options tab's **Wake of the Ravager (optional)** section says where the sequel was found, and
