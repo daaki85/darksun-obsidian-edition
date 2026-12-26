@@ -332,9 +332,13 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: a Loader that joins a running game guards the folder that game was started from, not the one on the Options tab,
   also where the lock file there was deleted meanwhile, and says so where it can't tell the folder. It looks for the saves
   where that game has them, also one started from RecompLauncher, or in a DOSBox-X that a script or a link starts: before, a
-  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out. A lock
+  quick save could take the newest slot. `dicelog` left open after its game has ended keeps no other Loader out, nor its own
+  folder's. A lock
   file that can't be emptied as a Loader closes no longer keeps the others out. The box about a lost lock comes without tkinter too, and the
   second build of Build both is guarded as the first.
+- **Fixed**: F5 no longer writes over the newest quick save when a syncing program brings the game's `cloud_saves` folder back
+  during play: the Loader looks for the saves where the running game was started to have them, not where they would be now. Where that
+  folder has gone since, F5 saves nothing and says so.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.

@@ -496,13 +496,14 @@ class OnlyItsOwnFile(Locks):
         """#1767: JSON, or lines that begin with a number, of somebody else's."""
         busy = {"pid": 1, "began": ""}
         words = {"loader": busy, "what": "the Loader", "folder": "/mod", "game": None}
-        near = [{"player": 42}, {}, {"loader": 5, "game": {"pid": "x"}}, {**words, "notes": "mine"}, {**words, "loader": []},
+        near = [{"player": 42}, {}, {"loader": 5, "game": {"pid": "x"}}, {**words, "loader": []},
                 {k: v for k, v in words.items() if k != "folder"}, {**words, "game": busy}, {**words, "what": 7}, [words]]
         for which, lock, alone, contents in zip(*zip(*self.each_lock()), (
                 [json.dumps(said) for said in near] + ["{", "{notes", json.dumps(words) + " mine"],
                 ["42", "42\n", "1 apple\n2 pears\n", "2024 my notes\n\nthe rest", "7 days\ngame over\n",
                  "1 the Loader\nfolder /x\nmine\n", "1 the Loader\ngame 5 dosbox.exe\nmine\n",
-                 "12 things to do in Tyr\n", "12 things to do\nholder of the key\nmine"])):
+                 "12 things to do in Tyr\n", "12 things to do\nholder of the key\nmine", "12 things\ngame over\nholder 5\n",
+                 "12 things\nfolder\nholder 5\n", "12 things\nHer name\nholder 5\n"])):
             for content in contents:
                 for system_lock in (launch._lock_file, lambda fd: None):
                     with self.subTest(which, content=content, system_lock=system_lock), alone, \
@@ -524,7 +525,8 @@ class OnlyItsOwnFile(Locks):
             self.assertTrue(ours(lock.read_text()))
         for text in ("12 the Loader\ngame 5 \n", "12 the dicelog command\ngame 5 x\nmemory /m\n",
                      "12 Play Dark Sun\ngame 5 x\nfolder /f \n", "12 the Loader's window", "0 a\nholder \n",
-                     "12 a\ngame 5 x\nmemory /m\nfolder /f\nbegan 7 pid:[1]\nholder 6 pid:[1]\n"):
+                     "12 a\ngame 5 x\nmemory /m\nfolder /f\nbegan 7 pid:[1]\nholder 6 pid:[1]\n",
+                     "12 a\nlater\ngames 5 x\nholder 6\n", "12 a\ngame 5 x\nfolder /f\nengine e\nlater one\nbegan 7\nlater \nholder \n"):
             self.assertTrue(launch._ours(text), text)
 
     def test_an_older_loaders_file_is_still_its_own(self):

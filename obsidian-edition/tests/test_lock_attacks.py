@@ -21,8 +21,9 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from test_lock_promise import HERE, POSIX, ROOT, SLEEP, Locks, another_account, disk, follow_in  # noqa: E402
+from test_ravsheet import gff_file  # noqa: E402
 
-from dsloader import folderlock, gff, launch, look, namedsaves, ownsaves, process, ravager  # noqa: E402
+from dsloader import folderlock, gff, launch, look, namedsaves, ownsaves, process, quicksave, ravager  # noqa: E402
 
 LINUX = sys.platform.startswith("linux")
 
@@ -2025,7 +2026,11 @@ class JoiningAGame(Attack):
                 theirs = self.root / "theirs" / "game.lock"
                 theirs.write_text(f"0 x\ngame {pid} {launch.lock_game(str(theirs))[1]}\nholder \n")
                 self.assertEqual(self.plays_in(pid), str(self.game))
-                self.assertIsNone(folderlock.played_from(pid))  # (where its saves are isn't said)
+                self.assertEqual(folderlock.played_from(pid), (str(self.game), "recompiled"))
+                theirs.write_text(theirs.read_text().replace(launch.lock_game(str(theirs))[1], "dosbox.exe"))
+                with mock.patch.object(launch, "game_alive", lambda pid, *a: process.process_running(pid)):
+                    self.assertEqual(self.plays_in(pid), str(self.game))
+                    self.assertIsNone(folderlock.played_from(pid))  # (whether it has cloud_saves mounted isn't said)
                 self.end_games()
                 self.lock.write_bytes(b"")
 
@@ -2144,8 +2149,7 @@ class JoiningAGame(Attack):
         self.saves_in("data")  # (a relative folder: another Loader has its own)
         self.patch(launch, "_launch", lambda *a: (launch._run(SLEEP, True), None))
         self.start()
-        line = f"\nengine recompiled {os.path.realpath('data')}\n"
-        self.assertIn(line, self.mod.read_text().replace(str(self.root), os.path.realpath(self.root)))
+        self.assertIn(f"\nengine recompiled {json.dumps(os.path.abspath('data'))}\n", self.mod.read_text())
         if POSIX:
             self.mod.unlink()
             self.assertIsNone(launch.keep_locks())
@@ -2182,23 +2186,174 @@ class JoiningAGame(Attack):
         self.assertIsNone(folderlock._joined)
 
     def test_dicelog_lets_an_ended_game_go(self):
-        """Left open, it waits for the next game and holds nothing: another folder's Loader may start it (round eight, L4)."""
-        from dsloader import __main__ as commands
+        """Left open, it waits for the next game and holds nothing: any Loader may start it (round eight, L4), from its own mod
+        folder too, and though the game ends some moments after its memory is gone (round nine, L1, L4)."""
+        from dsloader import __main__ as commands, ravlog
         self.start()
         launch.release_game()
-        self.assertEqual(self.follow(), "")
-        self.end_games()
-        held = []
+        looks = []
 
-        def once(args):
-            if once.first:
-                once.first = False
-                raise process.ProcessError("ended")
-            held.append(self.held())
-        once.first = True
-        with mock.patch.object(commands, "_follow_once", once), mock.patch.object(time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
-            commands._follow(None)
-        self.assertEqual(held, [[]])
+        def connect(args):
+            looks.append((self.held(), launch.holds_game()))
+            if len(looks) == 3:
+                raise commands.CliError("No game is running.")
+            if len(looks) == 4:
+                raise KeyboardInterrupt
+            return mock.Mock(**{"proc.pid": self.games[0].pid})
+
+        def make(guest, **kw):
+            looks.append((self.held(), launch.holds_game()))
+            raise process.ProcessError("ended")
+        with mock.patch.object(commands, "connect", connect), mock.patch.object(ravlog, "make", make), mock.patch.object(time, "sleep"), \
+                contextlib.redirect_stdout(io.StringIO()), self.assertRaises(KeyboardInterrupt):
+            commands.cmd_dicelog(mock.Mock(raw=False))
+        self.assertEqual(looks, [([], False), ([str(self.game)], True), ([], False), ([], False)])
+
+    def test_a_game_that_2_21_7_started(self):
+        """Its lock file says no folder and no engine, and it has its saves in its own folder: by that, not by what this Loader's
+        next start would be (round nine, L2)."""
+        for name, more, recompiled in (("dsun", "", True), ("dosbox.exe", "", False), ("dosbox-x", "memory /m\n", False), ("snap", "memory /m\n", False)):
+            with self.subTest(name=name), contextlib.ExitStack() as patched:
+                said = ["--game", str(self.game), "--cd", str(self.root / "theirs" / "dos")] if recompiled else \
+                    ["-conf", str(self.root / "theirs" / "dosbox-x" / "obsidian.conf")]
+                pid, _ = self.emulator(*said)
+                launch.release_game()
+                self.lock.unlink()
+                self.mod.write_text(f"{os.getpid()} the Loader's window\ngame {pid} {name}\n{more}")
+                self.saves_in(self.root / "data")
+                patched.enter_context(mock.patch.object(launch, "recompiled_now", lambda settings: None if recompiled else "/x/dsun"))
+                patched.enter_context(mock.patch.object(launch, "game_alive", lambda pid, *a: process.process_running(pid)))
+                self.assertEqual(launch.saves_overlay({}), not recompiled)  # (the same mod folder, put in place of the older)
+                self.in_mod("mine")
+                self.assertEqual(self.follow(pid), "" if recompiled else launch.unguarded_line())
+                self.assertEqual(launch.saves_overlay({}), not recompiled)
+                self.assertEqual(folderlock.played_from(pid), (str(self.game), "recompiled") if recompiled else None)
+                if recompiled:
+                    self.assertIsNone(ownsaves.folder(str(self.game)))
+                self.end_games()
+                launch.release_game()
+                self.saves_in(None)
+                (self.root / "theirs" / "game.lock").unlink()
+
+    def test_cloud_saves_that_comes_or_goes_during_play(self):
+        """Codex's #1806: a program that syncs brings cloud_saves back once DOSBox runs with the game's folder alone, and F5
+        chose its slot by that one, and wrote over the newest save. Or it takes the one away that is mounted."""
+        quick = [quicksave.slot_file(slot) for slot in quicksave.QUICK_SLOTS]
+        cloud, away = self.game / "cloud_saves", self.root / "away"
+
+        def saves(folder, *whens):
+            folder.mkdir(exist_ok=True)
+            for name, when in zip(quick, whens):
+                if when:
+                    (folder / name).write_bytes(gff_file({("STXT", 1): f"{folder.name} {name}".encode().ljust(43, b"\0")}))
+                    os.utime(folder / name, (when, when))
+
+        def slot():
+            return quicksave.next_slot(str(self.game), quicksave.QUICK_SLOTS, overlay=launch.saves_overlay({}))
+        for engine in ("gog", "dosbox-x"):
+            for comes in (True, False):
+                with self.subTest(engine=engine, comes=comes):
+                    saves(self.game, *range(1700000000, 1700000005))
+                    saves(away, *([0] * 4 + [1600000000] if comes else range(1700000014, 1700000009, -1)))
+                    if not comes:
+                        away.rename(cloud)
+                    self.in_mod("theirs")
+
+                    def start(*args):
+                        conf = launch.write_conf(str(self.game), str(self.root / "theirs" / "x.conf"), settings={"engine": engine}, memory_file="m")
+                        self.assertEqual("cloud_saves" in Path(conf).read_text(), not comes)
+                        return launch._run([*SLEEP, "-conf", conf]), None
+                    self.patch(launch, "_launch", start)
+                    pid = self.start().pid
+                    self.assertEqual(slot(), 1 if comes else 5)
+                    (away if comes else cloud).rename(cloud if comes else away)
+                    for loader in ("the one that started it", "opened again", "another mod folder's"):
+                        with self.subTest(loader=loader):
+                            self.assertEqual(slot(), 1 if comes else quicksave.UNKNOWN_AGE)
+                            overlay = launch.saves_overlay({})
+                            self.assertEqual(namedsaves.saves_dir(str(self.game), overlay=overlay), str(self.game if comes else cloud))
+                            if comes:
+                                self.assertEqual(namedsaves.visible_save(str(self.game), quick[4], False, overlay), str(self.game / quick[4]))
+                            else:
+                                with self.assertRaises(OSError):
+                                    namedsaves.saves_dir(str(self.game), overlay=overlay, sure=True)
+                        launch.release_game()
+                        if loader == "opened again":
+                            self.in_mod("mine")
+                            self.assertEqual(self.follow(pid), "")
+                    self.end_games()
+                    launch.release_game()
+                    self.assertEqual(slot(), 5 if comes else 1)  # (the next start mounts what is there then)
+                    shutil.rmtree(cloud if comes else away)
+
+    def test_the_saves_own_folder_goes_during_play(self):
+        """Dark Sun Recompiled's, from RecompLauncher: no slot is chosen by the game folder's saves meanwhile."""
+        own = self.root / "data" / ownsaves.NAMES[0]
+        self.saves_in(self.root / "data")
+        self.patch(launch, "_launch", lambda *a: (launch._run(SLEEP, True), None))
+        self.patch(launch, "_starts_recompiled", lambda *a: True)
+        self.assertEqual(namedsaves.saves_dir(str(self.game), sure=True), str(own))  # (made as the first game starts)
+        self.assertFalse(own.exists())
+        self.start()
+        self.assertEqual(quicksave.next_slot(str(self.game), quicksave.QUICK_SLOTS, overlay=False), 1)
+        own.rename(self.root / "off")
+        self.assertEqual(quicksave.next_slot(str(self.game), quicksave.QUICK_SLOTS, overlay=False), quicksave.UNKNOWN_AGE)
+        self.assertEqual(namedsaves.saves_dir(str(self.game), overlay=False), str(own))
+
+    def test_a_saves_folder_with_any_name(self):
+        """A line break in it left the engine unsaid (round nine, L3)."""
+        for name in ("a\nb", "a\rb", "a\r\nb", "a\u2028\x85b", ' "a\\" ') if POSIX else ("a\u2028\x85b",):
+            with self.subTest(name=name):
+                base = self.root / name
+                self.in_mod("theirs")
+                self.saves_in(base)
+                self.patch(launch, "_launch", lambda *a: (launch._run([*SLEEP, "--cd", str(self.root / "theirs" / "dos")], True), None))
+                self.patch(launch, "_starts_recompiled", lambda *a: True)
+                pid = self.start().pid
+                launch.release_game()
+                self.in_mod("mine")
+                self.saves_in(None)
+                self.assertEqual(self.follow(pid), "")
+                self.assertEqual(ownsaves.folder(str(self.game)), str(base / ownsaves.NAMES[0]))
+                self.assertEqual(self.held(), [str(base / ownsaves.NAMES[0])])
+                self.end_games()
+                launch.release_game()
+
+    @unittest.skipUnless(POSIX, "a name no Windows folder can have")
+    def test_a_game_folder_with_a_carriage_return(self):
+        folder = self.root / "a\rb"
+        self.game.rename(folder)
+        self.game, self.lock = folder, folder / folderlock.NAME
+        pid, _ = self.emulator("-conf", str(self.root / "theirs" / "x.conf"))
+        launch.release_game()
+        self.assertEqual(launch.game_there(str(self.mod))[1], str(folder))
+        self.in_mod("mine")
+        self.assertEqual(self.follow(pid), "")
+        self.assertEqual(self.held(), [str(folder)])
+
+    def test_a_later_loaders_lock_files(self):
+        """What they say more is passed over (round nine, L5): its running game is joined or refused as such, and its ended
+        one keeps nobody out."""
+        for ended in (False, True):
+            with self.subTest(ended=ended):
+                pid, _ = self.emulator("-conf", str(self.root / "theirs" / "x.conf"))
+                launch.release_game()
+                more = "\nlater\nsaves 7 of them: \u00e9\nfolder "
+                self.mod.write_text(self.mod.read_text().replace("\nfolder ", more), encoding="utf-8")
+                self.lock.write_text(json.dumps({**json.loads(self.lock.read_text()), "later": [1], "game": {
+                    **json.loads(self.lock.read_text())["game"], "later": None}}))
+                if ended:
+                    self.end_games()
+                    self.start()
+                else:
+                    with self.assertRaisesRegex(launch.GameBusy, f"still running .process {pid}"):
+                        self.start()
+                    launch.release_game()
+                    self.in_mod("mine")
+                    self.assertEqual(self.follow(pid), "")
+                    self.assertEqual(self.held(), [str(self.game)])
+                self.end_games()
+                launch.release_game()
 
     def plays_in(self, pid):
         return folderlock._playing([pid, *process.parents(pid)], process.arguments(pid))[1]
@@ -2227,7 +2382,7 @@ class JoiningAGame(Attack):
         pid = self.games[0].pid
         self.mod.write_text(f"0 x\ngame {pid} {launch.lock_game(str(self.mod))[1]}\nholder \n")
         self.lock.unlink()
-        self.assertEqual(launch.game_there(str(self.mod))[1:], ("", ""))
+        self.assertEqual(launch.game_there(str(self.mod))[1], "")
         self.assertEqual(launch.game_there(str(self.mod))[0]["began"], folderlock.began(pid))
         self.assertEqual(self.follow(), launch.unguarded_line())
 

@@ -993,6 +993,12 @@ class TwoLoaderFolders(Folders):
     def test_the_saves_own_folder_has_the_lock(self):
         """Dark Sun Recompiled started by RecompLauncher: nothing is written in the game's folder."""
         self.patch(launch, "recompiled_now", lambda settings: "dsun")
+
+        def start(*args):
+            proc = self.process()
+            launch._noted(proc.pid, "dsun", True)
+            return proc, None
+        self.patch(launch, "_launch", side_effect=start)
         with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):
             launch.launch(str(self.folder))
             self.assertEqual(set(os.listdir(self.folder)), self.files)

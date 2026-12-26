@@ -57,11 +57,15 @@ def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True, sure: boo
     """The folder the game writes its saves to: GOG's cloud_saves where the engine mounts it over the game
     folder (OVERLAY: Shattered Lands in DOSBox or DOSBox-X, launch.saves_overlay), else the game folder
     (Wake of the Ravager's configuration mounts no overlay; Dark Sun Recompiled's C: is the game folder).
-    A folder of the saves' own (ownsaves: RecompLauncher's) comes before either. SURE, for one that writes there: an
-    OSError where it can't be told which it is."""
-    own = ownsaves.folder(game_dir, sure)
-    if own:
-        return own
+    A folder of the saves' own (ownsaves: RecompLauncher's) comes before either. While a game runs there, the one it was
+    started with, though another came or it went since (#1806: folderlock). SURE, for one that writes there: an
+    OSError where it can't be told which it is, or where the running game's isn't there now."""
+    own, mounted = ownsaves.folder(game_dir, sure), folderlock.cloud_mounted(game_dir)
+    plays = own if own and folderlock.saves_base(game_dir) else mounted
+    if plays and sure and not look.is_folder(plays):
+        raise look.away(plays)
+    if own or mounted is not None:
+        return own or mounted or game_dir
     cloud = os.path.join(game_dir, "cloud_saves")
     if not overlay or wotr:
         return game_dir
