@@ -45,7 +45,7 @@ from . import journal, namedsaves
 
 TSR_QS_KEYS, TSR_QS_SEQ, TSR_SAVE_REQ, TSR_SAVE_OFF = 1878, 1882, 1886, 1888  # DSCLOG's header
 TSR_TAIL_SEG, TSR_MAIN_TICKS = 1834, 260
-WAY_SIZE = 32  # WAY_TEXT, right before SAVE_TEXT: the banner's words, none once it has been up
+WAY_SIZE, WAY_AREA = 32, 30  # WAY_TEXT, right before SAVE_TEXT: the banner's words, none once it has been up; the area it is for
 SAVE_FILE, SAVE_NAME = 64, 48  # SAVE_TEXT: the file's bytes, then the name's (each with its NUL)
 NAME_MOST = 42  # the save window keeps 43 bytes of a name
 REQ_SAVE, REQ_LOAD, DONE, FAILED, IN_FIGHT = 1, 2, 3, 4, 5
@@ -219,10 +219,10 @@ class QuickSave:
                 ((gd.ds - lay.window_from_ds) * 16 + lay.chosen, 2)]
         return out
 
-    def banner(self, gd, text: str) -> None:
+    def banner(self, gd, text: str, area: int = 0) -> None:
         """TEXT for the game's own banner, as SAVING GAME, up for two seconds, the game standing still meanwhile (WAY_SAY):
-        as the next fight starts, before its first round, or at notice(), and once only. "": none any more."""
-        gd.guest.write(self._tail(gd) - WAY_SIZE, text.encode("ascii") + b"\0")
+        as a fight starts in AREA, before its first round, or at notice(), and once only. "": none any more."""
+        gd.guest.write(self._tail(gd) - WAY_SIZE, text.encode("ascii").ljust(WAY_AREA, b"\0") + struct.pack("<H", area))
 
     def notice(self, gd) -> None:
         """banner()'s text up now."""
@@ -413,7 +413,7 @@ class QuickSave:
         due = self._auto_due(gd, loading, now, can_request) if self.auto else None
         if not self.auto:
             self._region = None  # (switched on later: from where the party is then)
-        if self._asked is not None or loading:
+        if self._asked is not None or loading or self._word(gd, self.layout.req) == REQ_NOTICE:
             return out  # (one at a time; a key pressed meanwhile is dropped)
         line = None
         if self.keys and pressed[0]:

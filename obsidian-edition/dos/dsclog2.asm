@@ -24920,6 +24920,10 @@ loader_fresh_t:                         ; (LOADER_FRESH, the tail's: TAIL_CALL, 
         ret
 section image
 
+; WAY_CLEAR: DSCLOG's: the panel off the view until PANEL_TICK's next pass: it would cover the banner (WAY_SAY).
+way_clear:
+        mov byte [cs:va_done], 0
+        jmp panel_tick.off
 ; PANEL_TICK: from the main loop (DS the game's; AX to DI not kept)
 panel_tick:
         xor ax, ax
@@ -28469,7 +28473,8 @@ QS_PAGE_GAME  equ 'E'               ; (the game's own page's letter)
 QS_PAGE_QUICK equ 'Q'               ; (the QUICK page's: SAVQnn.SAV)
 SAVE_FILE     equ 64                ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME     equ 48
-WAY_SIZE      equ 32                ; (WAY_TEXT, right before it)
+WAY_SIZE      equ 32                ; (WAY_TEXT, right before it: the words and their NUL, then the area a fight has to
+WAY_AREA      equ 30                ;   start in)
 
 ; QS_KEY: (OUR_KEY's) AX a key: CF set, and counted in its word of QS_SEQ, if it is the Loader's quick save
 ; or quick load key with the map's main loop run within the last BIOS tick or two (no window, talk or
@@ -28633,11 +28638,13 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         ret
 
 ; WAY_SAY, WAY_ROUND: DSCLOG's: WAY_TEXT, if the Loader has written one, in the game's banner for two seconds, once; and
-; that as a fight starts (from ACID_ROUND, SS:BX+34 the INT's way back, in a frame the overlay manager can fix up). DS
+; that as a fight starts in the area the words are for (from ACID_ROUND, SS:BX+34 the INT's way back, in a frame the overlay manager can fix up). DS
 ; the game's; AX, BX, CX, DX, ES and GS changed, WAY_ROUND keeping BX and GS.
 way_say:
         cmp byte [cs:way_text], 0
         je .ret
+        push word way_clear             ; (no log's panel over it)
+        call seg_call
         call seg_gs
         push cs
         push word way_text
@@ -28648,11 +28655,13 @@ way_say:
         add sp, 4
         xor ax, ax
         mov es, ax
+        mov cx, NOTICE_TICKS            ; (the ticks counted, not subtracted: the clock starts over at midnight)
         mov bx, [es:0x46C]
 .hold:  mov ax, [es:0x46C]
-        sub ax, bx
-        cmp ax, NOTICE_TICKS
-        jb .hold
+        cmp ax, bx
+        je .hold
+        mov bx, ax
+        loop .hold
         mov byte [cs:way_text], 0
 .ret:   ret
 way_round:
@@ -28662,7 +28671,11 @@ way_round:
         push word [ss:bx + 34]
         push bp
         mov bp, sp
+        mov ax, [REGION_AT]
+        cmp ax, [cs:way_text + WAY_AREA]
+        jne .not
         call way_say
+.not:
         pop bp
         pop ax
         pop cx

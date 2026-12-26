@@ -397,6 +397,7 @@ WANDERERS = {False: {area: kinds for areas, kinds in (  # who they can be (the o
     ((33, 34, 35), (296, 290, 292, 167, 151, 278, 179, 170, 162, 175, 164, 176))) for area in areas},
     True: {50: (200, 204, 60, 299)}}  # (Tyr's ambushes: GPL 142)
 SETTLE = 1.5  # seconds the next area is up before the party goes on: the area's scenes start in the first
+TALKED = 3.0  # ... and after a talk with foes on the way: they start the fight in the first, or let the party be
 STUCK = 20.0  # ... and for the way out to do something at all
 SERF, SERF_STOPS = 260, 10
 
@@ -410,7 +411,7 @@ def foes_near(gd, area, sequel=False) -> bool:
     table = gd.guest.read(gd.ds * 16 + thing.things, game.MAP_THING_COUNT * thing.size)
     x, y = struct.unpack_from("<HH", table, thing.feet)
     for at in range(game.PARTY_SIZE * thing.size, len(table), thing.size):
-        if -struct.unpack_from("<h", table, at + thing.obj)[0] in kinds:
+        if abs(struct.unpack_from("<h", table, at + thing.obj)[0]) in kinds:
             foe_x, foe_y = struct.unpack_from("<HH", table, at + thing.feet)
             if max(abs(foe_x - x), abs(foe_y - y)) <= SEEN * 16:
                 return True
@@ -429,6 +430,8 @@ class Trip:
         self.over: Optional[float] = None  # (when it ended)
         self.up = False  # (the map has been up: a window after that is the player's or somebody's)
         self.settling: Optional[bool] = None  # (chosen in the seconds after a load, which it waits out)
+        self.way = 0  # (the area the banner waits in)
+        self.talk: Optional[float] = None  # (when foes on the way were last seen talking)
         self.last = False  # (the road under way ends the trip: someone comes along who has something to say there)
 
     def loads(self, loading) -> bool:
@@ -441,7 +444,7 @@ class Trip:
         starts the helper puts it up itself: it may still be about to) and no other game has been LOADED since."""
         gd, at = log.game, log.tsr_hdr + log.quicksave.layout.req
         request, = struct.unpack("<H", gd.guest.read(at, 2))
-        if loaded or not gd.fight_on() and request != quicksave.REQ_NOTICE:
+        if loaded or request != quicksave.REQ_NOTICE and not (gd.fight_on() and gd.region() == self.way):
             log.quicksave.banner(gd, "")
         if self.asked is not None and len(self.areas) > 1 and request == self.road:
             gd.guest.write(at, struct.pack("<H", 0))
@@ -455,8 +458,16 @@ class Trip:
         gd = log.game
         area = gd.region()
         screen = gd._word(log.quicksave.layout.screen_is)
-        if gd.fight_on() or screen == quicksave.WINDOW_UP and self.up:
-            return False  # (a foe, or someone with something to say; or the road's script did, and kept the party there)
+        if gd.fight_on():
+            return False
+        foes = area != self.start and foes_near(gd, area, self.sequel)
+        if screen == quicksave.WINDOW_UP and self.up:
+            if not foes:
+                return False  # (someone with something to say; or the road's script did, and kept the party there)
+            self.talk = now  # (Tyr's robbers: they talk before the map's first pass, and fight after)
+            return True
+        if self.talk is not None:
+            return now - self.talk < TALKED
         ready = log._map_up() and log.quicksave._running
         if self.asked is not None:
             if area == self.areas[1]:
@@ -464,7 +475,6 @@ class Trip:
                 self.areas.pop(0)
                 if self.last or len(self.areas) == 1:
                     return False
-                log.quicksave.banner(gd, WAYLAID)  # (a pack can start its fight sooner than the next look here)
             elif area == self.areas[0]:
                 return now - self.asked < STUCK
         if area != self.areas[0]:
@@ -477,15 +487,19 @@ class Trip:
             self.since = now
         at = log.tsr_hdr + log.quicksave.layout.req
         busy, = struct.unpack("<H", gd.guest.read(at, 2))
-        if area != self.start and foes_near(gd, area, self.sequel):
-            if not busy or busy >= quicksave.DONE:  # (else the save asked for comes first, and the foes are seen without it)
-                log.quicksave.notice(gd)
+        if foes:
+            if busy and busy < quicksave.DONE or log.quicksave._asked is not None:
+                return True  # (a save, or its answer not read yet: the banner after it, or as they start the fight)
+            log.quicksave.notice(gd)
             return False
         if now - self.since < SETTLE:
             return True
         if busy and busy < quicksave.DONE or log.quicksave._asked is not None:  # (a save, or its answer not read yet)
             return True
         self.last = not self.sequel and self.areas[1] == SERF_STOPS and gd.flag(SERF)
+        # the banner, for the next area on the way alone: a pack there can start its fight before the next look here
+        self.way = 0 if self.last or len(self.areas) == 2 else self.areas[1]
+        log.quicksave.banner(gd, WAYLAID if self.way else "", self.way)
         gd.guest.write(at, struct.pack("<H", self.road))
         self.asked = now
         return True

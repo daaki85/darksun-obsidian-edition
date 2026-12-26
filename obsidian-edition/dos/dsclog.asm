@@ -1934,7 +1934,8 @@ SCRIPT_ENTRY equ 0x0001
 NOTICE_SEG equ 0x41B4           ; the message boxes' overlay: its entry that puts up a notice, as SAVING GAME
 NOTICE_ENTRY equ 0x0020
 NOTICE_TICKS equ 36             ; (two seconds)
-WAY_SIZE   equ 32
+WAY_SIZE   equ 32               ; (WAY_TEXT: the words and their NUL, then the area a fight has to start in)
+WAY_AREA   equ 30
 SAVE_FILE  equ 64               ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME  equ 48               ; (the game writes 45 bytes of it)
 save_tick:
@@ -25972,6 +25973,11 @@ panel_tick:
         mov [cs:panel_ly], ax
         call panel_draw_pointer
         ret
+; WAY_CLEAR: the panel off the view until PANEL_TICK's next pass: it would cover the banner (WAY_SAY, the tail's).
+way_clear:
+        mov byte [cs:va_done], 0
+        call panel_tick.off
+        retf
 PANEL_TICKS equ 1               ; (BIOS ticks, 18.2 a second, between puts with nothing new)
 
 ; The game's moves of the view (the sequel's PROBE_CENTRE and PROBE_FOLLOW): its drawing of a moved
@@ -28859,6 +28865,9 @@ save_far:
 way_say:
         cmp byte [cs:way_text], 0
         je .ret
+        push gs
+        seg_near way_clear              ; (no log's panel over it)
+        pop gs
         push cs
         push word way_text
         mov bx, NOTICE_ENTRY
@@ -28868,15 +28877,17 @@ way_say:
         add sp, 4
         xor ax, ax
         mov es, ax
+        mov cx, NOTICE_TICKS            ; (the ticks counted, not subtracted: the clock starts over at midnight)
         mov bx, [es:0x46C]
 .hold:  mov ax, [es:0x46C]
-        sub ax, bx
-        cmp ax, NOTICE_TICKS
-        jb .hold
+        cmp ax, bx
+        je .hold
+        mov bx, ax
+        loop .hold
         mov byte [cs:way_text], 0
 .ret:   ret
 
-; WAY_ROUND: WAY_SAY as a fight starts, before its first round (ACID_ROUND's, from TAIL_CALL: a pack can start it
+; WAY_ROUND: WAY_SAY as a fight starts in the area the words are for, before its first round (ACID_ROUND's, from TAIL_CALL: a pack can start it
 ; sooner than the Loader looks): SS:BX+34 the INT's way back, in a frame the overlay manager can fix up, as in
 ; BURN_PASS (the banner's overlay may load over the caller's code). BX kept.
 way_round:
@@ -28885,7 +28896,11 @@ way_round:
         push word [ss:bx + 34]
         push bp
         mov bp, sp
+        mov ax, [REGION_AT]
+        cmp ax, [cs:way_text + WAY_AREA]
+        jne .not
         call way_say
+.not:
         pop bp
         pop ax
         pop cx
