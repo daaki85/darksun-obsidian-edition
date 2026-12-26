@@ -123,10 +123,38 @@ class WindowTests(unittest.TestCase):
             self.assertIn("The next start is on Dark Sun Recompiled", v.recompiled_status.get())
             v.engine.set(viewer.dosboxx.GOG)
             v._engine_chosen()
-            self.assertIn("starts the games in DOSBox", v.recompiled_status.get())
+            self.assertIn("the games start in DOSBox", v.recompiled_status.get())
             v.engine.set(viewer.RECOMPILED_ENGINE)
             v._engine_chosen()
             self.assertIn("The next start is on Dark Sun Recompiled", v.recompiled_status.get())
+
+    def test_until_a_game_runs(self):
+        """Over the empty cards while no game runs; gone with one, and not back over a party's last look."""
+        v = self.window()
+        panel = v.start_panel
+        self.assertTrue(panel.shown)
+        v.guest = types.SimpleNamespace(proc=mock.Mock())
+        v._light()
+        self.assertFalse(panel.shown)
+        v._drop_guest()
+        self.assertTrue(panel.shown)  # (closed at the menu, no party seen: what to press again)
+        v._party_seen = True
+        v._light()
+        self.assertFalse(panel.shown)
+
+    def test_what_is_found_and_what_runs_it(self):
+        from dsloader import startpanel
+        with mock.patch.object(launch, "sl_files_dir", lambda: "/games/ds1"), \
+                mock.patch.object(bothgames, "find", lambda *_: None):
+            v = self.window()
+            words = [label.cget("text") for label in v.start_panel.ready]
+            self.assertEqual(words[0], "Shattered Lands: found in /games/ds1")
+            self.assertIn("Wake of the Ravager: not found. The mod needs both games", words[1])
+            self.assertIn("DOSBox 0.74", words[2])
+            self.assertEqual(v.start_panel.first[1].cget("text"), startpanel.SLOW_FIRST)
+            v.start_panel.refresh(viewer.RECOMPILED_ENGINE)
+        self.assertIn("Dark Sun Recompiled", v.start_panel.ready[2].cget("text"))
+        self.assertEqual(v.start_panel.first[1].cget("text"), startpanel.BUILDS_FIRST)
 
 
 class FaultTests(unittest.TestCase):

@@ -181,6 +181,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("Panel.TFrame", background=PANEL)
     style.configure("TLabel", background=DARK, foreground=PALE)
     style.configure("Status.TLabel", background=DARK, foreground=YELLOW)
+    style.configure("StartHead.TLabel", background=DARK, foreground=AMBER, font=heading)
     style.configure("TButton", padding=(5, 2), width=-1, font="TkDefaultFont", **bevel)
     style.configure("Play.TButton", font=heading, padding=(10, 4), foreground="#FFF2CD")
     style.map("TButton", background=[("pressed", DEEP), ("active", STONE)],
@@ -206,7 +207,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("Section.TButton", anchor="w", padding=(8, 4), font=heading, **dict(bevel, foreground=YELLOW))
     style.map("Section.TButton", background=[("pressed", DEEP), ("active", STONE)],
               lightcolor=[("pressed", SHADOW)], darkcolor=[("pressed", EDGE_LIT)])
-    style.configure("SectionBody.TFrame", background=STONE, relief="groove", borderwidth=2)
+    style.configure("SectionBody.TFrame", background=DARK, relief="groove", borderwidth=2)
     style.configure("TNotebook", background=SHADOW, bordercolor=SHADOW, tabmargins=(2, 4, 2, 0))
     style.configure("TNotebook.Tab", padding=TAB_PADDING, font=heading, **bevel)
     # the open tab sinks into the dark panel below it, its name in the game's amber

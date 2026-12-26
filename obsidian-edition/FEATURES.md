@@ -7,9 +7,9 @@ each change in a few lines. The [player's guide](PLAYER-GUIDE.md), [Characters](
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
-Loader's **Options** tab. **In the game** is its In fights section, and **Rule changes** and **More
-character customization** are its Rules and characters. Then come New content, the DOSBox section (the
-engine, game speed, picture and music), Dark Sun Recompiled, Wake of the Ravager and Saves. On the map's two switches are told
+Loader's **Options** tab, whose first section is What runs the game. **In the game** is its In fights section, and **Rule changes** and **More
+character customization** are its Rules and characters. Then come New content, the DOSBox section
+(game speed, picture and music), Dark Sun Recompiled, Wake of the Ravager and Saves. On the map's two switches are told
 beside game speed: Steady pace under it, Day and night (with the Merchants' Calendar) after it. Then what
 is **always on** and the game's bugs it mends. The Loader's own window (the dice log, the journal and its
 quests, the character cards, reports) has [a page of its own](LOADER.md).
@@ -645,7 +645,7 @@ Wake of the Ravager with the party).
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
 own, 2025.01.01 or later) or in GOG's DOSBox 0.74; DOSBox-X gives the mod more memory, Linux without
-root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *DOSBox 0.74,
+root and music from a soundfont. **Switches** (What runs the game, from the next start): *DOSBox-X* or *DOSBox 0.74,
 which comes with the game*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
 DOSBox](ENGINES.md). How it works:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**

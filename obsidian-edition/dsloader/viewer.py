@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -172,6 +172,7 @@ class Viewer:
         theme.apply(root)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self._build()
+        self._start_here()
         self.reconnect()
         if self._options_unread:
             self.status.set(f"The Options tab shows the defaults: {self._options_unread}. A switch you change is "
@@ -256,6 +257,9 @@ class Viewer:
         # the party as the game's View Character screen shows it
         self.cards = partyview.PartyCards(party_tabs, self.layout.count)
         party_tabs.add(self.cards, text="Characters", underline=0)
+        # (what to do first, over the empty cards until a game runs: _start_here)
+        self.start_panel = startpanel.StartPanel(self.cards)
+        self._party_seen = False
         # every field the layout maps, in a table (for mapping the game's memory: shown with the Options
         # tab's developer switch, _show_developer_tabs)
         self.fields_tab = party = ttk.Frame(party_tabs)
@@ -441,6 +445,9 @@ class Viewer:
                          "says \"from the next start\" waits until the game is started again.", wraplength=460)
         note.pack(anchor="w", pady=(0, 8))
         options.bind("<Configure>", lambda e: note.configure(wraplength=max(200, e.width - 60)), add="+")
+        # what the next start runs on, first: the one choice here that everything else waits for (its
+        # place under DOSBox hid it from a player of Dark Sun Recompiled)
+        motor = section("runs", "What runs the game (from the next start)")
         in_game = section("in_game", "In fights")
         # long lines wrap to the window (as with larger text) instead of running out of it
         options.bind("<Configure>", lambda e: [ttk.Style().configure(
@@ -572,10 +579,8 @@ class Viewer:
 
         # what runs the game: DOSBox-X (dosboxx.py: the mod's own copy on Windows, or the player's),
         # or GOG's DOSBox 0.74
-        # (one section for all DOSBox reads: the engine, its speed, its picture and its music; Dark Sun
+        # (the engine, then one section for all DOSBox reads: its speed, its picture and its music; Dark Sun
         # Recompiled reads none of them, so they are greyed out in a window opened from it)
-        motor = section("engine", "DOSBox (from the next start)")
-        ttk.Label(motor, text="Engine", font="LedgerHeading").pack(anchor="w")
         self.engine = tk.StringVar(value=self._engine_shown(settings))
         engine_controls = []
         engines = [(RECOMPILED_ENGINE, "Dark Sun Recompiled (the default when it is found)")] if (
@@ -613,8 +618,11 @@ class Viewer:
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
-        pace = motor
-        ttk.Label(pace, text="Game speed", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
+        pace = section("engine", "DOSBox: speed, picture and music (from the next start)")
+        if launch.RECOMPILED_NOW is not None:
+            ttk.Label(pace, text="Dark Sun Recompiled runs the games started here, and uses none of these.",
+                      style="Status.TLabel").pack(anchor="w", pady=(0, 6))
+        ttk.Label(pace, text="Game speed", font="LedgerHeading").pack(anchor="w")
         speed = settings.get("cycles", launch.DEFAULT_SPEED)
         speed = launch.SPEEDS[-1] if speed == launch.FASTEST_BEFORE else speed
         self.game_speed = tk.StringVar(value=str(speed if speed in launch.SPEEDS or speed == launch.GOG_SPEED
@@ -628,7 +636,7 @@ class Viewer:
             radio.pack(anchor="w")
             engine_controls.append(radio)
         # how DOSBox draws the game larger, and where it sends the music (launch.display_lines, midiout.py)
-        look = motor
+        look = pace
         ttk.Label(look, text="Picture", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         chosen = settings.get("picture", launch.DEFAULT_PICTURE)
         self.picture = tk.StringVar(value=chosen if chosen in launch.PICTURES else launch.DEFAULT_PICTURE)
@@ -690,7 +698,7 @@ class Viewer:
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
         # wide view, the wide map's glide and zoom, Ravager's rim rate, the MT-32's ROMs, the GUS patches
         # and the full log
-        part = section("recompiled", "Dark Sun Recompiled (from the next start)")
+        part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
         on_found = ttk.Label(part, textvariable=self.recompiled_status, style="Status.TLabel", wraplength=460,
                           justify="left")
@@ -847,6 +855,7 @@ class Viewer:
             self.status.set("Engine: DOSBox 0.74, from the next start.")
         self._refresh_window_choices()  # (the Game window list: 4:3 for DOSBox, 16:9 for Recompiled's wide view)
         self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
+        self._start_here()
 
     def _dosbox_x_line(self) -> str:
         """The DOSBox-X that would run the game: the one chosen, else the one that comes with the mod."""
@@ -904,7 +913,7 @@ class Viewer:
             return ("The next start is on Dark Sun Recompiled. These switches are for it alone, in both games; "
                     "DOSBox and DOSBox-X don't read them.")
         if launch.recompiled_program(settings) is not None:
-            return ("Dark Sun Recompiled is found, but the DOSBox section starts the games in DOSBox: these "
+            return ("Dark Sun Recompiled is found, but the games start in DOSBox (What runs the game, above): these "
                     "switches wait until a game starts on Dark Sun Recompiled.")
         return ("Dark Sun Recompiled isn't found beside the mod: these switches wait until a game starts on it "
                 "(from its own window's Obsidian Edition buttons).")
@@ -983,6 +992,7 @@ class Viewer:
             return
         self._save_settings({wotrart.SETTING: folder})
         self.wotr_status.set(self._wotr_status() + " From the next start.")
+        self._start_here()
 
     def take_party_to_wotr(self) -> None:
         """A Shattered Lands save's party into Wake of the Ravager's roster (take_party_window)."""
@@ -1123,6 +1133,7 @@ class Viewer:
             return
         self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
+        self._start_here()
         self.status.set("Options set back to their defaults (a switch marked \"from the next start\" applies from the next start).")
 
     def _sections_changed(self) -> None:
@@ -1340,7 +1351,19 @@ class Viewer:
         if hit_list is not None:
             hit_list.delete(0, "end")
 
+    def _start_here(self, look: bool = True) -> None:
+        """The Start here panel in place of the cards while no game is attached and no party has been seen
+        (after a game the cards keep the party's last look). LOOK: what is found and what runs it, again."""
+        panel = getattr(self, "start_panel", None)
+        if panel is None:
+            return
+        wanted = self.guest is None and not self._party_seen
+        if wanted and look:
+            panel.refresh(self._engine_shown(launch.load_settings()) if launch.RECOMPILED_NOW is None else RECOMPILED_ENGINE)
+        panel.show(wanted)
+
     def _light(self, building: bool = False) -> None:
+        self._start_here(look=False)
         light = getattr(self, "connection_light", None)
         if light is not None:
             light.set(self.guest is not None, building)
@@ -1426,6 +1449,7 @@ class Viewer:
         if not (bothgames.go_on(game_dir, self.root) and oldrecompiled.go_on(game_dir, self.root)):
             return
         self.wotr_status.set(self._wotr_status())  # (its folder may have been chosen just now)
+        self._start_here()
         self._begin(game_dir, title)
 
     def _begin(self, game_dir: str, title: str) -> None:
@@ -2802,6 +2826,7 @@ class Viewer:
         table = game.far_pointer(self.guest, self.ds, game.CREATURES_PTR) if gd else None
         spell_slots = self._member_slots(slots)
         for card, (name, bases, fields), member_slots in zip(self.cards.cards, slots, spell_slots):
+            self._party_seen = self._party_seen or bool(name)
             status, ac = "", None
             addr = bases.get("creature")
             if gd and addr is not None and table is not None:

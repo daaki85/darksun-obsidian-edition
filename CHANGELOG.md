@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader tells a new player what to do** (both games, branch `claude/loader-start-here`, Daaki's choice)
+
+- **New**: until a game runs, a **Start here** panel takes the place of the four empty character cards: which button to press,
+  whether both games are found, what runs them, what each tab is for and the keys to know.
+- **Changed**: the Options tab opens with **What runs the game** (Dark Sun Recompiled, DOSBox-X or DOSBox 0.74), which was inside
+  the DOSBox section; that section keeps the speed, the picture and the music. The sections' text sits on one even background.
+- **Fixed**: on Windows the Loader's window isn't titled "Not Responding" while it makes the game's files.
+- **Dev**: `startpanel.py`; `docs/options.png` retaken.
+
 **The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
 
 - **Fixed**: a start from Dark Sun Recompiled's start screen showed nothing at all until the game's files were ready (18 seconds on a
