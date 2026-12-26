@@ -8,6 +8,7 @@ import shutil
 import struct
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -110,6 +111,13 @@ class SlotTests(unittest.TestCase):
         self.put(4, 700)
         self.assertEqual(q.newest_slot(self.game), 8)
 
+    def test_a_date_yet_to_come_is_no_new_one(self):
+        """The clock was ahead when those were made: they go first, and none is the one to load."""
+        ahead = time.time() + 86400
+        for slot, stamp in ((1, ahead + 2), (2, ahead + 1), (3, 300), (4, 900), (5, 800)):
+            self.put(slot, stamp)
+        self.assertEqual((q.next_slot(self.game, q.QUICK_SLOTS), q.newest_slot(self.game)), (2, 4))
+
     def test_cloud_saves_over_the_game_folder(self):
         """GOG's DOSBox mounts cloud_saves over the game folder: a slot's save is there first."""
         cloud = os.path.join(self.game, "cloud_saves")
@@ -199,6 +207,31 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.tick(), ['Quick save: "Quick - 26 Fifthover, 14:20" (the QUICK page, slot 1)'])
         self.assertEqual((self.gd.hdr(q.TSR_SAVE_REQ), self.qs.label), (0, "Quick save"))
         self.assertEqual(self.tick(), [])  # (once)
+
+    def test_five_quick_saves_with_dates_ahead(self):
+        """Each in a slot of its own, and F9 opens the one made last, whatever clock dates them: put right in play, or
+        a shared drive's, a minute ahead or behind."""
+        for written in (0, 60, -60):
+            self.qs = q.QuickSave()
+            for slot in range(1, 11):
+                path = os.path.join(self.dir, q.slot_file(slot))
+                with open(path, "wb") as f:
+                    f.write(b"old")
+                os.utime(path, (time.time() + 86400 + slot,) * 2)
+            self.tick()
+            slots = []
+            for n in range(7):
+                self.press(0)
+                self.tick()
+                slots.append(int(self.asked()[1][4:6]))
+                path = os.path.join(self.dir, self.asked()[1])
+                with open(path, "wb") as f:
+                    f.write(b"new")
+                os.utime(path, (time.time() + written,) * 2)
+                self.answer(q.DONE)
+                self.tick()
+                self.assertEqual(q.newest_slot(self.dir, written=self.qs._written[self.dir]), slots[-1])
+            self.assertEqual(slots, [1, 2, 3, 4, 5, 1, 2])
 
     def test_the_games_save_path_goes_before_the_file(self):
         self.gd.guest.write(DS * 16 + q.SAVE_PATH, b"C:\\SAVES\\\0")

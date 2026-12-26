@@ -18,6 +18,7 @@ import struct
 import time
 from typing import Dict, List, Optional, Set, Tuple
 
+from . import look
 from .files import find_file, names_in
 
 SAVES_ENV = "DS_LOADER_SAVES"
@@ -132,9 +133,7 @@ def played(game_dir: str, game_folder_too: bool) -> List[str]:
     out = [own] if own else []
     if game_folder_too or not own:
         out.append(game_dir)
-        names: List[str] = []
-        with contextlib.suppress(FileNotFoundError):  # (no such game folder)
-            names = sorted(name for name in os.listdir(game_dir) if name.lower() == CLOUD_SAVES)
+        names = sorted(name for name in look.names(game_dir) or () if name.lower() == CLOUD_SAVES)
         out += [path for name in names if stat.S_ISDIR(os.stat(path := os.path.join(game_dir, name)).st_mode)]
     return out
 

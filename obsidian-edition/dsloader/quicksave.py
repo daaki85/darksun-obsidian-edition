@@ -39,7 +39,8 @@ DOSBox reports a fixed amount and the game's "Disk Space Low !!!" box waits for 
 import os
 import shutil
 import struct
-from typing import Callable, List, NamedTuple, Optional, Tuple
+import time
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import journal, namedsaves
 
@@ -121,8 +122,16 @@ UNKNOWN_AGE = -1  # (next_slot: a slot's save there, its date unread)
 UNREAD_DATE = "{}: not made (a save's date in its slots couldn't be read, so the oldest isn't known; none written over)"
 
 
-def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay: bool = True) -> int:
-    """The slot of SLOTS to write: the first with no save, else the one saved longest ago; UNKNOWN_AGE when
+def _age(slot: int, date: float, written: Sequence[int]) -> Tuple[int, bool, float]:
+    """What the saves of the QUICK page are put in order by, oldest first: the slots WRITTEN by this Loader last, as they
+    were written, whatever their dates; before them the others by date, and first those with a date yet to come (the
+    clock was wrong when they were made, or another system's is): they would be the newest for as long as it takes."""
+    return (written.index(slot) + 1 if slot in written else 0), date <= time.time(), date
+
+
+def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay: bool = True,
+              written: Sequence[int] = ()) -> int:
+    """The slot of SLOTS to write: the first with no save, else the one saved longest ago (_age); UNKNOWN_AGE when
     no slot is free and a save's date couldn't be read (the oldest unknown: nothing written, Codex's #962).
     A save whose date couldn't be read is never taken for an empty slot."""
     try:
@@ -135,12 +144,12 @@ def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay
     times = [(slot, _time(path)) for slot, path in paths]
     if any(t is None for _, t in times):
         return UNKNOWN_AGE
-    return min(times, key=lambda st: st[1])[0]
+    return min(times, key=lambda st: _age(*st, written))[0]
 
 
-def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True) -> Optional[int]:
-    """The slot of the page saved last (quick or auto), or None with none."""
-    times = [(t, slot) for slot in QUICK_SLOTS + AUTO_SLOTS
+def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True, written: Sequence[int] = ()) -> Optional[int]:
+    """The slot of the page saved last (quick or auto; _age), or None with none."""
+    times = [(_age(slot, t, written), slot) for slot in QUICK_SLOTS + AUTO_SLOTS
              for t in (_time(slot_path(game_dir, slot, wotr, overlay)),) if t is not None]
     return max(times)[1] if times else None
 
@@ -190,6 +199,8 @@ class QuickSave:
         self._ticks: Optional[int] = None
         self._running = False  # the map's main loop ran between the last two passes
         self._asked: Optional[Tuple[int, float, str, int, str]] = None  # (request, when, kind, slot, name)
+        self._written: Dict[str, List[int]] = {}  # {the game's folder: the slots written, the last one last} (_age)
+        self._game_dir = ""
         self.load_up = False  # F9's LOAD window on its way or open: no combat log (Layout.hide_log)
         self._load_due = False  # ... and not asked for yet
         self._load_from: Optional[int] = None  # ... TSR_MAIN_TICKS as DSCLOG was told to take the log off
@@ -263,7 +274,7 @@ class QuickSave:
         return None
 
     def _ask_load(self, gd, game_dir: str, now: float) -> Optional[str]:
-        slot = newest_slot(game_dir, self.wotr, self.overlay)
+        slot = newest_slot(game_dir, self.wotr, self.overlay, self._written.get(game_dir, ()))
         if slot is None:
             return "Quick load: no quick save or autosave yet"
         for at in (self.layout.name_find, self.layout.name_save):
@@ -318,6 +329,8 @@ class QuickSave:
         if request == REQ_LOAD:
             return []
         if got == DONE:
+            written = self._written.setdefault(self._game_dir, [])
+            written[:] = [n for n in written if n != slot] + [slot]
             if kind == AUTO:
                 self._auto_at = now
             self.label = "Quick save" if kind == QUICK else "Autosave"
@@ -399,6 +412,7 @@ class QuickSave:
         if tsr_hdr is None or gd is None or not game_dir:
             return []
         out: List[str] = []
+        self._game_dir = game_dir
         if tsr_hdr != self._hdr:  # (a new DSCLOG: nothing asked, nothing pressed yet)
             self._hdr, self._seq, self._keys_set, self._ticks, self._asked = tsr_hdr, None, None, None, None
             self._region, self._auto_at, self.load_up, self._load_due = None, None, False, False
@@ -423,7 +437,7 @@ class QuickSave:
             if gd.fight_on():
                 line = "Quick save: not in a fight (the game saves none there)"
             elif self._disk_ok(game_dir, out, True):
-                slot = next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay)
+                slot = next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay, self._written.get(game_dir, ()))
                 line = (UNREAD_DATE.format("Quick save") if slot == UNKNOWN_AGE else
                         self._ask_save(gd, QUICK, slot, quick_name(gd.game_time(), self.wotr), now))
         elif self.keys and pressed[1]:
@@ -431,7 +445,7 @@ class QuickSave:
         elif due is not None and self._disk_ok(game_dir, out, False):
             name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join,
                               self.wotr)
-            slot = next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay)
+            slot = next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay, self._written.get(game_dir, ()))
             line = UNREAD_DATE.format("Autosave") if slot == UNKNOWN_AGE else self._ask_save(gd, AUTO, slot, name, now)
         if line:
             out.append(line)

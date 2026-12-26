@@ -84,6 +84,55 @@ class RepeatTransferTests(unittest.TestCase):
     def test_lost_object(self):
         self.check("OJFF")
 
+    def test_a_transfer_whose_earlier_items_are_gone(self):
+        """Said before anything is written (without_items), and only for what a transfer made; with the player's word it
+        goes on. The items are kept with the sequel's saves too: gone from one place, they come from the other."""
+        with tempfile.TemporaryDirectory() as tmp:
+            rav, dos = os.path.join(tmp, "rav"), os.path.join(tmp, "dos")
+            os.mkdir(rav)
+            os.mkdir(dos)
+            for name in os.listdir(WOTR):
+                path = os.path.join(WOTR, name)
+                if os.path.isfile(path) and name.upper() != rt.ROSTER and name != folderlock.NAME:
+                    os.symlink(path, os.path.join(rav, name))
+            with open(os.path.join(rav, rt.ROSTER), "wb") as f:
+                f.write(roster_from(WOTR))
+            self.assertEqual(rt.without_items(rav, SL, dos), [])
+            moved, _ = rt.take_party(SAVE, rav, SL, dos)
+            places = [os.path.join(folder, ravitems.ADDED_FILE) for folder in (dos, rav)]
+            items = [open_bytes(path) for path in places]
+            self.assertEqual(items[0], items[1])
+            os.remove(places[0])
+            self.assertEqual(rt.without_items(rav, SL, dos), [])
+            rt.take_party(SAVE, rav, SL, dos)
+            self.assertEqual([open_bytes(path) for path in places], items)
+            for path in places:
+                os.remove(path)
+            lost = {m.name for m in moved if any(rt.is_own(new) for _, new in m.items)}
+            self.assertTrue(lost)
+            self.assertEqual(set(rt.without_items(rav, SL, dos)), lost)
+            before = {name: open_bytes(os.path.join(rav, name)) for name in os.listdir(rav) if name.startswith(rt.ROSTER)}
+            with self.assertRaisesRegex(gff.GffError, "isn't there"):
+                rt.take_party(SAVE, rav, SL, dos)
+            self.assertEqual({name: open_bytes(os.path.join(rav, name)) for name in before}, before)
+            self.assertFalse(any(map(os.path.exists, places)))
+            rt.take_party(SAVE, rav, SL, dos, without=True)
+            self.assertEqual([open_bytes(path) for path in places], items)
+            for path in places:
+                os.remove(path)
+            os.remove(os.path.join(rav, rt.ROSTER))  # (and one that only a save has)
+            with open(os.path.join(rav, rt.ROSTER), "wb") as f:
+                f.write(roster_from(WOTR))
+            own = b"".join((-new).to_bytes(2, "little", signed=True).ljust(rt.ITEM, b"\0")
+                           for m in moved for _, new in m.items if rt.is_own(new))
+            with open(os.path.join(rav, "SAVE02.SAV"), "wb") as f:
+                f.write(rt._gff_file({("SAVE", rt.WOTR_ITEMS): own}))
+            self.assertEqual(rt.without_items(rav, SL, dos), ["SAVE02.SAV"])
+
+
+def open_bytes(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
 
 if __name__ == "__main__":
     unittest.main()
