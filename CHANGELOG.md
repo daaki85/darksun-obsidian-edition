@@ -80,6 +80,19 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: Wake of the Ravager takes Shattered Lands' pictures from a copy that has no `DOSBOX` folder too.
 - **Dev**: `bothgames.py`, `askwindow.py` ([INTERNALS](obsidian-edition/DEVELOPMENT-INTERNALS.md#both-games-needed)).
 
+**Saves guarded where the outside review of 2026-12-26 found gaps** (both games, branch `claude/loader-save-guards`)
+
+- **Fixed**: two Loader folders, an old version's and a new one's, could run one game at the same time and write over each
+  other's saves. A lock beside the saves now stops the second (`folderlock.py`). Loaders before 2.22.0 don't know it.
+- **Fixed**: after an area test cut short, the Loader wrote to any path its list named. It writes save files alone now, in the
+  games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
+- **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
+  flushed to the disk too (`gff.write_atomic`, `write_save`).
+- **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
+- **Fixed**: a folder's name with a quote mark or a line break is refused rather than written into DOSBox's settings, and a
+  damaged picture can't ask for gigabytes of memory.
+- **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.
+
 **With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
 
 - **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
