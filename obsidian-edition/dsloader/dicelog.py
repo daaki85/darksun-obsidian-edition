@@ -1710,6 +1710,7 @@ class DiceLog:
         if self.journal is not None:  # (the game gone or started again: its numbers looked at afresh)
             self.journal.flush()
             self.journal.reset()
+            self._journal_at = None
 
     def close(self, *, stats_timeout: Optional[float] = 0.2) -> None:
         """Stop the stats thread and remove the mouse hook. Pass None to wait for the thread to exit."""
@@ -2164,8 +2165,11 @@ class DiceLog:
     def _take_text(self, now: float) -> List[str]:
         """The messages DSCLOG copied (lines), and the dialogue (kept for take_dialogue)."""
         out: List[str] = []
+        self._journal_before()
         said = len(self._dialogue)
         messages: List[str] = []
+        if self._map_loads() and not self._journal_map:  # (a talk without its END is over)
+            self._dialogue += self._not_ours(self.dialogue.flush())
         # (the replies flashed first: one the stats thread saw came before the answer this pass reads)
         self._dialogue += self._not_ours(self._reply_choice(now))
         for rec in self.text.poll():
@@ -2181,26 +2185,42 @@ class DiceLog:
             self._journal_note(self._dialogue[said:], messages)
         return out
 
-    def _journal_note(self, talk: Sequence[DialogueEntry], messages: Sequence[str], at: Optional[int] = None) -> None:
-        """What was just said and shown, into the journal, with the game's clock (or AT) and region now.
+    _journal_at: Optional[int] = None  # (the id in the game's numbers at the journal's last look)
+    _journal_map = False  # (... and whether the game was reading a map)
+
+    def _journal_before(self) -> None:
+        """Before the pass takes what was said: a talk still waiting for its end (textlog.Dialogue) is over once a game was
+        loaded (another id in its numbers, or its clock gone back), and was the game's played till then: no save has it."""
+        if self.journal is None:
+            return
+        head, clock, before = self._journal_head(), self.game.game_time(), self.journal.clock
+        back = clock is not None and before is not None and clock < before
+        if back or self._journal_at is not None and head not in (None, self._journal_at):
+            self._dialogue += self._not_ours(self.dialogue.flush())
+        if back:
+            self.journal.loading(clock, True)
+        self._journal_at = head
+
+    def _journal_note(self, talk: Sequence[DialogueEntry], messages: Sequence[str]) -> None:
+        """What was just said and shown, into the journal, with the game's clock and region now, and the id in its numbers.
         (Within a pass the talk goes before the message boxes: the order between them isn't kept.)"""
         try:
-            clock, region = self.game.game_time() if at is None else at, self.game.region()
+            clock, region = self.game.game_time(), self.game.region()
         except (struct.error, IndexError, ValueError, OSError):
-            clock, region = at, None
-        if at is None and self._journal_head() not in (None, self.journal.written):
-            self.journal.loading(clock)  # (another game's id: one was loaded since the last look)
+            clock, region = None, None
+        # (while a map is read the id is a saved game's or not yet; what comes as the reading begins is from before it)
+        where = {"under": self._journal_head(), "wait": self._map_loads() and self._journal_map}
         for entry in talk:
             if entry.chosen:
-                self.journal.add(journal.CHOSEN, entry.chosen, clock, region)
+                self.journal.add(journal.CHOSEN, entry.chosen, clock, region, **where)
             else:
                 self.journal.add(journal.TALK, entry.text, clock, region, entry.portrait,
                                  self.speaker(entry.portrait, region) if entry.portrait is not None else "",
-                                 entry.replies, entry.title)
+                                 entry.replies, entry.title, **where)
         for text in messages:
             kind = journal.kind_of_message(text)
             if kind is not None:
-                self.journal.add(kind, text, clock, region)
+                self.journal.add(kind, text, clock, region, **where)
 
     def played(self) -> Optional[Tuple[str, bool]]:
         """(The folder that the game this log is attached to plays from, whether its engine is a DOSBox), whichever mod
@@ -2241,11 +2261,16 @@ class DiceLog:
 
     def _journal_sync(self) -> List[str]:
         """The journal's look at the id the game's numbers hold (journal.Journal.sync): a game
-        loaded shows its own journal. Not while a game is loading (_after_rolls). A line once the file refuses
-        what is new (a full disk): an evening's Journal went without a word."""
+        loaded shows its own journal. Every pass, right after what was said is taken, so that a save made at once has it; but not
+        while the game reads a map (it can be a saved game's, its id not there yet), except as that begins. A line once
+        the file refuses what is new (a full disk): an evening's Journal went without a word."""
         if self.journal is None:
             return []
+        reads, self._journal_map = self._journal_map, self._map_loads()
+        if reads and self._journal_map:
+            return []
         self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
+        self._journal_at = self._journal_head()
         return self.journal.tell()
 
     def _journal_head(self) -> Optional[int]:
@@ -2253,17 +2278,6 @@ class DiceLog:
 
     def _journal_write(self, head: int) -> bool:
         return journal.write_head(self.game, head)
-
-    def _journal_loading(self, clock: Optional[int], back: bool, until: Optional[int]) -> None:
-        """The party changed (_party_check), the game's CLOCK gone BACK or not: what is said from now is the loaded game's.
-        A talk still waiting for its end (textlog.Dialogue) was the game's played till then, UNTIL its clock."""
-        if self.journal is None:
-            return
-        if back or self._journal_head() not in (None, self.journal.written):
-            undone = self._not_ours(self.dialogue.flush())
-            self._dialogue += undone
-            self._journal_note(undone, [], max(until or 0, self.journal.clock or 0))
-        self.journal.loading(clock, back)
 
     def _quest_look(self) -> None:
         """The game's flags and numbers read for the Journal tab's quests (quests.py), with the
@@ -3561,13 +3575,11 @@ class DiceLog:
     def _party_check(self, now: float) -> bool:
         """True for a while after the party changes (a game was loaded): what's there is not news."""
         party, clock = self.game.party_signature(), self.game.game_time()
-        until = self._party_clock
-        back = clock is not None and until is not None and clock < until
+        back = clock is not None and self._party_clock is not None and clock < self._party_clock
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
         if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
             self._party, self._party_changed_at = party, now
-            self._journal_loading(clock, back, until)
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
             self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
@@ -6165,17 +6177,16 @@ DiceLog.PASS = (
     PassStep("shapeshift", lambda log, now, loading: log._shape.update(log.game, log.tsr_hdr) if log.game else []),
     # (after "changes": the HP it heals are in the next pass's records)
     PassStep("take_text", lambda log, now, loading: log._take_text(now)),
+    PassStep("journal_sync", lambda log, now, loading: log._journal_sync()),  # (before a save is asked for: quick_saves)
     PassStep("effect_changes", lambda log, now, loading: log.effect_changes(now), EFFECTS),
     PassStep("write_slots", lambda log, now, loading: log._write_slots(), EFFECTS, says=False),
     PassStep("write_stats", lambda log, now, loading: log._write_stats(), EFFECTS, says=False),
     PassStep("loading", lambda log, now, loading: None, CHECK),
-    # (the committed journal head made available before a save is asked for)
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("rest_time", lambda log, now, loading: log._rest_pass(loading), AFTER_CHECK),
     PassStep("ride", lambda log, now, loading: log._ride_pass(), AFTER_CHECK, says=False),  # (camp.py)
     PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("forge", lambda log, now, loading: log._forge_pass(), LOADED, says=False),  # (Elliam's work: leftovers.py)
-    PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED),
     PassStep("trip", lambda log, now, loading: log._trip_pass(loading, now), AFTER_CHECK),  # (travel.py)
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")

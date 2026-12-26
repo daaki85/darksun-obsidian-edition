@@ -25965,6 +25965,7 @@ panel_tick:
         mov ax, [es:0x46C]
         pop es
         mov [cs:map_tick], ax
+        mov byte [cs:qs_saving], 0
         mov byte [cs:overhead], 0
         call spread_tick
         cmp word [cs:panel_on], 0
@@ -27023,8 +27024,9 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         SHARED_fl_space
 
 ; QS_KEY: (OUR_KEY's) the Loader's quick save key or quick load key (QS_KEYS) with the map's main
-; loop run within the last BIOS tick or two (no window, talk or menu waiting on keys): counted in
-; its word of QS_SEQ, and CF set (taken from the game); else CF clear. Registers kept.
+; loop run within the last BIOS tick or two (no window, talk or menu waiting on keys), or standing still for
+; a save the Loader asked for (QS_SAVING), and the Loader there: counted in its word of QS_SEQ, and CF set
+; (taken from the game); else CF clear. Registers kept.
 qs_key:
         push bx
         push es
@@ -27037,17 +27039,25 @@ qs_key:
         jne .no
 .ours:  push ax
         mov ax, [es:0x46C]      ; (the BIOS tick)
+        sub ax, [cs:stats_stamp]
+        cmp ax, STATS_FRESH
+        jae .late               ; (the Loader gone: the key is the game's again)
+        cmp byte [cs:qs_saving], 0
+        jne .take
+        mov ax, [es:0x46C]
         sub ax, [cs:map_tick]
         cmp ax, L_FRESH
-        pop ax
-        ja .no
+        ja .late
+.take:  pop ax
         inc word [cs:qs_seq + bx]
         stc
         jmp .out
+.late:  pop ax
 .no:    clc
 .out:   pop es
         pop bx
 .ret:   ret
+qs_saving db 0                  ; (1 from SAVE_FAR's call of the game's save to the loop's next pass)
 
 ; LOOT_KEY: (OUR_KEY's first) T or Shift+T with a container's window open (a body's, a chest's: the
 ; game's DS:05E6h its map thing, 9999 none) is made Escape, which closes the window, and, when the
@@ -28918,6 +28928,7 @@ save_far:
         mov bx, SAVE_ENTRY
         mov ax, SAVE_SEG2 - DGROUP_SEG
         call .entry
+        mov byte [gs:qs_saving], 1
         push cs                 ; (the tail)
         push word save_text + SAVE_FILE
         push cs

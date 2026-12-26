@@ -521,7 +521,8 @@ def conf_lines(game_dir: str, dos_dir: str, memory_file: str, settings: Optional
     if sequel is not None:
         return lines + list(sequel)
     lines += ["[autoexec]", "@echo off", f'mount c "{game_dir}"']
-    if os.path.isdir(os.path.join(game_dir, "cloud_saves")):  # where GOG keeps the saves
+    from .launch import cloud_to_mount
+    if cloud_to_mount(game_dir):
         lines.append(f'mount c "{os.path.join(game_dir, "cloud_saves")}" -t overlay')
     lines += [f'mount d "{dos_dir}"', "c:"]
     run = "dx-capture /a " if o.get("capture") else ""

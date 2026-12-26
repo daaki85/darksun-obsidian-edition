@@ -3,6 +3,7 @@ autosave is due, what is asked of DSCLOG and what is said; and DSCLOG's side run
 emulator (needs unicorn and nasm): QS_KEY counting the two keys on the map only, SAVE_TICK calling
 the game's save with the Loader's file and name, refusing in a fight, opening the LOAD window."""
 
+import itertools
 import json
 import os
 import shutil
@@ -664,15 +665,29 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.f5()[0], 3)
 
     def test_a_note_of_the_order_that_cannot_be_used(self):
-        """A damaged one is made anew. One that can't be written is left, and in an area test none is written, as the saves
+        """A damaged one is no empty one (#1808): it is made anew from the order this Loader knows, and one that doesn't know
+        it writes over no save. One that can't be written is left, and in an area test none is written, as the saves
         made then don't stay: this Loader still knows its own."""
         self.full()
         self.tick()
         path = os.path.join(self.dir, q.ORDER)
-        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]', b"[[1e999, 1]]", b"[" * 100000):
+        turn = itertools.cycle(q.QUICK_SLOTS)
+        self.assertEqual(self.f5()[0], next(turn))
+        for data in (b"{", b"[1, 2]", b"\xff\xfe", b"7", b'[["a", "b"]]', b"[[1e999, 1]]", b"[" * 100000, b"", b"{}", b"\0" * 99):
+            for slot in q.QUICK_SLOTS:  # (a clock put back, at that)
+                os.utime(os.path.join(self.dir, q.slot_file(slot)), (9000 - slot,) * 2)
             with open(path, "wb") as f:
                 f.write(data)
-            self.assertIsNotNone(self.f5()[0])
+            saves, self.qs = self.qs, q.QuickSave()
+            self.tick()
+            slot, [line] = self.f5()
+            self.assertIsNone(slot)
+            self.assertIn(f"not made, for {path} can't be read", line)
+            with self.assertRaisesRegex(OSError, "is damaged. .* Delete that file"):
+                q.read_order(self.dir)
+            self.qs = saves
+            self.tick()
+            self.assertEqual(self.f5()[0], next(turn))
             self.assertEqual(len(q.read_order(self.dir)), 10)
         with open(path, "rb") as f:
             before, read = f.read(), open
@@ -1457,9 +1472,11 @@ class HelperTests(unittest.TestCase):
             self.tick()
             self.assertEqual(self.window(), (page * 2, row))
 
-    def key(self, key, age=0):
-        """QS_KEY for KEY, the map's main loop last run AGE BIOS ticks ago: (CF, AX, the two counts)."""
+    def key(self, key, age=0, loader=0):
+        """QS_KEY for KEY, the map's main loop last run AGE BIOS ticks ago, and the Loader last there LOADER ago: (CF, AX, the
+        two counts)."""
         scene = self.scene
+        scene.word("stats_stamp", (TICK - loader) & 0xFFFF)
         scene.word("map_tick", TICK - age)
         scene.call("qs_key", eax=key, ebx=0x3333, es=0x4444)
         mu = scene.mu
@@ -1477,12 +1494,22 @@ class HelperTests(unittest.TestCase):
         # a window, a talk or a menu up (the map's loop not run lately): the game's keys
         self.assertEqual(self.key(q.KEY_SAVE, age=3), (0, q.KEY_SAVE, (2, 1)))
         self.assertEqual(self.key(q.KEY_LOAD, age=40), (0, q.KEY_LOAD, (2, 1)))
+        # the Loader closed while the game is played on: the game's again
+        self.assertEqual(self.key(q.KEY_SAVE, loader=200), (0, q.KEY_SAVE, (2, 1)))
+        # the loop stands still while the game saves: kept for the Loader, until the loop's next pass
+        self.write_text(b"SAVQ01.SAV", b"x")
+        self.req(q.REQ_SAVE)
+        self.tick()
+        self.assertEqual(self.key(q.KEY_LOAD, age=40), (1, q.KEY_LOAD, (2, 2)))
+        self.scene.call("panel_tick")
+        self.assertEqual(self.key(q.KEY_SAVE, age=40), (0, q.KEY_SAVE, (2, 2)))
 
     def test_our_key_takes_them(self):
         """Through OUR_KEY (INT 16h's): taken from the game (CF), and the other keys as before."""
         scene = self.scene
         scene.mu.mem_write(TSR * 16 + self.hdr + q.TSR_QS_KEYS, struct.pack("<HH", q.KEY_SAVE, q.KEY_LOAD))
         scene.word("map_tick", TICK)
+        scene.word("stats_stamp", TICK)
         scene.call("our_key", eax=q.KEY_SAVE)
         self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1)
         scene.call("our_key", eax=0x1E61)  # a
