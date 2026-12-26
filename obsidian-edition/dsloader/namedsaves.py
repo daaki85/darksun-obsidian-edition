@@ -7,7 +7,7 @@ its slots are written over in turn, so their copies would only come and go). Onl
 the file (its STXT chunk). The Loader copies each into its own folder NAMED, as "Page 2 slot 05 -
 Before Scar's battle.SAV", whenever the game writes one, one copy for each slot: a slot saved over
 has its copy replaced. COPIED_FROM says which game folder each copy is of: a copy of another's, or one that isn't
-known, is kept as "Replaced - ..." instead. A copy can be put back in a slot (to be loaded from the game's list) with
+known, is kept as "Replaced - ..." instead, and so is one later than the save now in the slot. A copy can be put back in a slot (to be loaded from the game's list) with
 `restore`.
 
 Wake of the Ravager's saves (`wotr=True`) the same way, into a folder of their own, NAMED_WOTR: its four
@@ -162,7 +162,7 @@ def _same_bytes(copy: str, data: bytes) -> bool:
 def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match); a slot's copy under another name (the
-    slot saved over) is replaced, one of another game folder's slot kept (COPIED_FROM). A save still being
+    slot saved over) is replaced, one of another game folder's slot (COPIED_FROM) or of a later save kept. A save still being
     written waits for a later call (ownsaves.finished), an area test's are left out (areatest.waiting). The copies made.
     WOTR: Wake of the Ravager's."""
     from . import areatest  # (it needs the maps' modules, and theirs need this one)
@@ -193,10 +193,14 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool =
             try:
                 origin = _origin(there, new=not own or there == own)
                 os.makedirs(folder, exist_ok=True)
-                if existing and not (origin and origins.get(key) == origin):
-                    for old in existing:
-                        _keep_replaced(folder, old)
-                    existing = []
+                known = origin and origins.get(key) == origin
+                for old in list(existing):
+                    try:  # (not an earlier save than the slot's: a backup of the game was put back)
+                        if not known or os.stat(os.path.join(folder, old)).st_mtime_ns >= stamp:
+                            _keep_replaced(folder, old)
+                            existing.remove(old)
+                    except FileNotFoundError:  # (the player took it away just now)
+                        existing.remove(old)
                 target_path = os.path.join(folder, target)
                 write_atomic(target_path, data, when=stamp)
                 if origin and origins.get(key) != origin:

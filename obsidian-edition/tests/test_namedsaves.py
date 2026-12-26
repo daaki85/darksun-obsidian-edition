@@ -126,12 +126,13 @@ class NamedSavesTests(unittest.TestCase):
 
     def test_older_backup_put_back(self):
         """An older save put back in a slot with its old time kept (a restored backup): its copy
-        replaces the newer one's, though older (the slot's copy follows the slot)."""
+        takes the newer one's place, though older (the slot's copy follows the slot), and that one, the
+        last of the newer save perhaps, is kept."""
         self.put(self.game, "SAVE01.SAV", save("Newer"), 2000)
         namedsaves.sync(self.game, self.named)
         self.put(self.game, "SAVE01.SAV", save("Restored older"), 1000)
         self.assertEqual(namedsaves.sync(self.game, self.named), ["Page 1 slot 01 - Restored older.SAV"])
-        self.assertEqual(self.copies(), ["Page 1 slot 01 - Restored older.SAV"])
+        self.assertEqual(sorted(self.copies()), ["Page 1 slot 01 - Restored older.SAV", "Replaced - Page 1 slot 01 - Newer.SAV"])
 
     def test_same_name_other_bytes(self):
         """The same name saved again with another time: copied anew; the same bytes again: not."""
@@ -147,7 +148,7 @@ class NamedSavesTests(unittest.TestCase):
         namedsaves.sync(self.game, self.named)
         self.put(self.game, "SAVE01.SAV", save("Camp"), 1000)
         self.assertEqual(namedsaves.sync(self.game, self.named), ["Page 1 slot 01 - Camp.SAV"])
-        self.assertEqual(self.copies(), ["Page 1 slot 01 - Camp.SAV"])
+        self.assertEqual(sorted(self.copies()), ["Page 1 slot 01 - Camp.SAV", "Replaced - Page 1 slot 01 - Pens.SAV"])
 
     def test_copy_removed_during_sync(self):
         from unittest.mock import patch

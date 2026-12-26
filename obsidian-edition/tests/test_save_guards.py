@@ -1116,6 +1116,25 @@ class CopiesOfTwoGames(Folders):
         namedsaves.sync(str(first), named)  # (its own slot saved over: replaced as ever)
         self.assertNotIn("Page 1 slot 01 - Before the arena.SAV", os.listdir(named))
 
+    def test_a_backup_of_the_game_put_back(self):
+        """The slot's save older than its copy: the copy may be the last of the later one, whatever their names."""
+        for later in ("Draj", "Tyr"):
+            with self.subTest(later=later):
+                named, game, backup = str(self.root / f"named {later}"), self.game(later), self.root / f"backup {later}"
+                early, late = save("Tyr"), save(later) + b"day 40"
+                (game / "SAVE01.SAV").write_bytes(early)
+                os.utime(game / "SAVE01.SAV", (1000, 1000))
+                namedsaves.sync(str(game), named)
+                shutil.copytree(game, backup)
+                (game / "SAVE01.SAV").write_bytes(late)
+                os.utime(game / "SAVE01.SAV", (2000, 2000))
+                self.assertTrue(namedsaves.sync(str(game), named))
+                shutil.rmtree(game)
+                backup.rename(game)
+                namedsaves.sync(str(game), named)
+                self.assertEqual(Path(named, "Page 1 slot 01 - Tyr.SAV").read_bytes(), early)
+                self.assertEqual(Path(named, f"Replaced - Page 1 slot 01 - {later}.SAV").read_bytes(), late)
+
     def test_another_game_at_the_same_path(self):
         named, game = str(self.root / "named"), self.game()
         for name in ("Before the arena", "Another campaign"):
