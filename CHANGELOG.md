@@ -116,7 +116,8 @@ Nobody has to die. 5,000 XP and Ular's Collar (Cat's Grace while worn). [DRAJ.md
 - **Fixed**: the Journal says how far Stolen silk and The Green Test have come (`Quest.stages`), and closes Stolen silk only when the bodies lie at
   House Tsalaxa's door or the party has said no to that. A test cut short by the end of the Veiled Alliance is told as the party saw it.
 - **Fixed**: Ular can be asked for the collar she promised, and about the next hunt, after the party let the jaguar out of its cage. Chimali can
-  be told about the traitor whatever became of her secret, and who told the templars is settled when the test begins.
+  be told about the traitor whatever became of her secret, and who told the templars is settled when the test begins. Cocoton has more to say
+  than goodbye once he has healed the party.
 - Two of the issues can't happen in play and stay as they are (#1789, #1790). What was seen: [the log](playtest/logs/2026-12-26-draj-stories-mended.md).
 
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)

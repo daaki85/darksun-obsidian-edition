@@ -1770,9 +1770,16 @@
         },
         {
           "id": "gt-co-why",
-          "text": "Diatlaxi led us before her. When he died, people started to leave. Chimali told them she could burn an army, and they stayed."
+          "text": "Diatlaxi led us before her. When he died, people started to leave. Chimali told them she could burn an army, and they stayed.",
+          "answers": [{"text": "  Did you believe her?", "next": "gt-co-believe"}, {"text": "Goodbye."}]
         },
-        {"id": "gt-co-better", "text": "Yes. It works every third time now."},
+        {
+          "id": "gt-co-better",
+          "text": "Yes. It works every third time now.",
+          "answers": [{"text": "  What about the other two times?", "next": "gt-co-blame"}, {"text": "Goodbye."}]
+        },
+        {"id": "gt-co-believe", "text": "For a day. Then I saw how long she took to light a lamp."},
+        {"id": "gt-co-blame", "text": "Then it's my fault. I breathe too loud."},
         {
           "id": "gt-co-heal",
           "text": "Sit down. It'll feel strange for a moment.",
