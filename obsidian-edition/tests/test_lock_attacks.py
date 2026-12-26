@@ -281,6 +281,7 @@ class OneFailureIsNoAnswer(Attack):
                 self.end_games()
                 launch.release_game()
 
+    @unittest.skipUnless(POSIX, "Windows replaces no open file")
     def test_a_loader_that_could_not_lock_is_seen_by_one_that_can(self):
         """Its words name it, and it runs: refused though the lock itself is free."""
         self.addCleanup(launch.NO_LOCKS.clear)
@@ -288,7 +289,7 @@ class OneFailureIsNoAnswer(Attack):
         words = self.lock.read_bytes()
         self.assertIn(str(proc.pid).encode(), words)
         new = self.root / "new"
-        new.write_bytes(words.replace(b'"program"', b'"program"'))
+        new.write_bytes(words)
         os.replace(new, self.lock)  # (the same words, in a file nobody has locked)
         with self.assertRaisesRegex(launch.GameBusy, f"process {proc.pid}"):
             self.start()
@@ -558,6 +559,18 @@ class WhileItRuns(Attack):
         self.folder("game")
         self.assertIsNone(launch.keep_locks())
         self.assertEqual(json.loads(self.lock.read_text())["game"]["pid"], self.games[0].pid)
+
+    def test_a_lock_file_that_cannot_be_read_for_a_while(self):
+        """A virus scanner, or its rights changed: it may be the same one, so the lock on it isn't let go."""
+        self.start()
+        held = [folderlock._HELD[str(self.lock)]["fd"], launch._HELD["fd"]]
+        for fault in (PermissionError(13, "Permission denied"), OSError(errno.EIO, "Input/output error")):
+            with mock.patch.object(launch, "_open_lock", side_effect=fault):
+                self.assertIsNone(launch.keep_locks())
+            self.assertEqual([folderlock._HELD[str(self.lock)]["fd"], launch._HELD["fd"]], held)
+        launch.release_game()
+        self.end_games()
+        self.start()
 
     def test_nothing_held_nothing_done(self):
         self.assertIsNone(launch.keep_locks())

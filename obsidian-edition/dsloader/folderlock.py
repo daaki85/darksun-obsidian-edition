@@ -459,8 +459,10 @@ def note(pid: int, program: str) -> None:
 def keep() -> None:
     """While this Loader's game runs: the lock of a folder that was replaced, or a file taken away (a program that syncs
     or tidies up), taken anew. GameBusy if another Loader has it by now."""
+    from . import launch
     for path in list(_HELD):
-        if look.is_folder(os.path.dirname(path)):  # (else away for now, a drive or a network: looked at again)
+        # (a folder away for now, a drive or a network, is looked at again; so is a file that can't be: it may be ours yet)
+        if not launch.still_there(_HELD[path]["fd"], path, doubt=True) and look.is_folder(os.path.dirname(path)):
             _get(path, _HELD[path]["what"])
 
 
