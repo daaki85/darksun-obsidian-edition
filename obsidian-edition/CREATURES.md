@@ -319,6 +319,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/bartender-human.png) | Bartender | human | M | yes | nothing |
 | ![](docs/creatures/draj/captive-human.png) | Captive | human | M | yes | nothing |
 | ![](docs/creatures/draj/chimali-human.png) | Chimali | human | M | yes | nothing; gives: Ring of Protection +2 |
+| ![](docs/creatures/draj/cipac-human.png) | Cipac | human | M | yes | nothing |
 | ![](docs/creatures/draj/cloak-seller-human.png) | Cloak Seller | human | M | yes | Cloak ×2, Boots ×2, Belt ×2; some also: Cloak of Arachnida, Cloak of Protection +2 |
 | ![](docs/creatures/draj/cocoton-mul.png) | Cocoton | mul | M | yes | nothing |
 | ![](docs/creatures/draj/cook-human.png) | Cook | human | M | yes | nothing |
@@ -354,6 +355,8 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/temple-guard-human.png) | Temple Guard | human | M | yes | Bow, Stone Lotulis, Arrows ×24, Leather Armor (chest, arms, legs); some also: Pear |
 | ![](docs/creatures/draj/tionaca-human.png) | Tionaca | human | M | yes | nothing |
 | ![](docs/creatures/draj/tlotipec-human.png) | Tlotipec | human | M | yes | nothing |
+| ![](docs/creatures/draj/tochtli-human.png) | Tochtli | human | M | yes | nothing |
+| ![](docs/creatures/draj/ular-lael-human.png) | Ular Lael | human | M | yes | some: Obsidian Short Sword; gives: Ular's Collar |
 | ![](docs/creatures/draj/weaver-human.png) | Weaver | human | M | yes | nothing |
 | ![](docs/creatures/draj/xicotencatl-human.png) | Xicotencatl | human | M | yes | nothing |
 | ![](docs/creatures/draj/ydris-human.png) | Ydris | human | M | yes | Obsidian Dagger, Leather Armor (chest, arms) |
@@ -364,8 +367,11 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
 | ![](docs/creatures/draj/braxat-monster.png) | Braxat | H | no: too big | Spiked Club; some also: Braxat Shield +2, Gem ×2 |
+| ![](docs/creatures/draj/daggoran-monster.png) | Daggoran | L ? | no: too big | nothing |
 | ![](docs/creatures/draj/jaguar-monster.png) | Jaguar | L | no: too big | nothing |
 | ![](docs/creatures/draj/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | Golem's Heart |
+| ![](docs/creatures/draj/spotted-cat-monster.png) | Spotted Cat | M | yes | nothing |
+| ![](docs/creatures/draj/white-jaguar-monster.png) | White Jaguar | L | no: too big | nothing |
 
 ## Wake of the Ravager
 
