@@ -4266,12 +4266,26 @@
             },
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
-            {"text": "  I'm a healer. Let me see one of them.", "next": "healer", "if": {"class": "Cleric"}},
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
+            },
             {
               "text": "  I'm a healer. Let me see one of them.",
               "next": "healer",
               "if": {"class": "Druid"},
-              "unless": {"class": "Cleric"}
+              "unless": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -4289,12 +4303,26 @@
             },
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
-            {"text": "  I'm a healer. Let me see one of them.", "next": "healer", "if": {"class": "Cleric"}},
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
+            },
             {
               "text": "  I'm a healer. Let me see one of them.",
               "next": "healer",
               "if": {"class": "Druid"},
-              "unless": {"class": "Cleric"}
+              "unless": {"class": "Cleric"},
+              "actions": [
+                {
+                  "message": "She takes you next door. A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+                }
+              ]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -4624,13 +4652,7 @@
         },
         {
           "id": "healer",
-          "text": "There's one next door. Come with me.",
-          "actions": [
-            {
-              "message": "A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
-            },
-            {"say": "They all go like that, a little slower every day. What is it?"}
-          ],
+          "text": "They all go like that, a little slower every day. What is it?",
           "answers": [
             {"text": "  That's no plague. Something's draining him.", "next": "drained"},
             {"text": "  I don't know. Who else falls sick?", "next": "near"},

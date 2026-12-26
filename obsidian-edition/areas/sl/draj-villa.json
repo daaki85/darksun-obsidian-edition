@@ -5550,10 +5550,18 @@
         {
           "id": "way",
           "text": "Then pick up that small cup. No, without your hands.",
-          "actions": [
-            {"message": "The cup rises and hangs in the air."},
-            {"say": "Good! My best student needed two years for that."}
-          ],
+          "answers": [
+            {
+              "text": "  Is this high enough?",
+              "actions": [{"message": "The cup rises and hangs in the air."}],
+              "next": "lifted"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "lifted",
+          "text": "Good! My best student needed two years for that.",
           "answers": [
             {"text": "  Can you teach us more?", "next": "learn"},
             {"text": "  Who are you?", "next": "who"},
