@@ -123,11 +123,12 @@ class Games(unittest.TestCase):
                 self.stood(copy, form, False)
 
     def stood(self, chunks, form, wake):
-        """FORM.stood is what its script's step sideways has (Shattered Lands stands a frame on its bottom's middle)."""
-        frame, _, _, _, _, x, y, _ = steps(chunks["SCMD", form.script])[form.stances[1]]
+        """FORM.stood is what its script's step sideways has: a frame stands on its bottom's middle, but for the sequel's
+        steps with the flag 40h, which stand on the point they name."""
+        frame, _, flags, _, _, x, y, _ = steps(chunks["SCMD", form.script])[form.stances[1]]
         picture = shapeanim.rows(chunks["BMP ", form.picture])[frame]
         wide, high = len(picture[0]), len(picture)
-        self.assertEqual(form.stood, (frame, *((x, y) if wake else (wide // 2, high)), wide, high))
+        self.assertEqual(form.stood, (frame, *((x, y) if wake and flags & 0x40 else (wide // 2, high)), wide, high))
 
 
 if __name__ == "__main__":
