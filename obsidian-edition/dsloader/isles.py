@@ -33,7 +33,10 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 # The judge in the cursed ruins' tomb and the guards of its court, on SL's own zombie.
                 "meorty": (114, 432), "court-guard": (266, 432),
                 "braxat": (151, 198),  # (the arena's, on those of SL's Mountain Stalker and Wake's Beasthead Giant)
-                "cell-guard": (105, 54)}  # (the house guard with empty hands: the maze's prisoner)
+                "cell-guard": (105, 54),
+                # The side stories': each on a record of the game's that wears the same body.
+                "ular-lael": (208, 131), "citlali": (118, 131), "ohtli": (87, 131), "tochtli": (95, 131),
+                "cipac": (32, 131), "white-jaguar": (166, 521)}  # (the house guard with empty hands: the maze's prisoner)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
@@ -56,7 +59,8 @@ DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (
 KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", "salt-hauler", "giant", "giant-herder",
               "warrior", "female", "young")
 LATE_FACES = ("meorty",
-              "papan", "braxat")  # (Draj's arena: its new announcer, and what she feeds)
+              "papan", "braxat",  # (Draj's arena: its new announcer, and what she feeds)
+              "ular-lael", "citlali", "ohtli", "tochtli", "cipac")  # (Draj's side stories)
 FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
          *KIND_FACES, *LATE_FACES)
 FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end

@@ -45,7 +45,7 @@ class TuskedNamesTests(unittest.TestCase):
                 if sheet.get("name") == "House Giant":
                     found += 1
                     self.assertEqual(sizes.size("House Giant", sheet["race"]), "L")
-        self.assertEqual(found, 7)
+        self.assertEqual(found, 9)
 
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
     def test_only_the_tusked_figure(self):

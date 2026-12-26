@@ -13,11 +13,17 @@ def states(*flags, items=((),), gone=((),)):
 
 
 # (file, name, group): the states the party can come in, as (flags, items, groups gone).
+# What became of Citlali and her silk (the stolen silk story), as far as anybody else can hear of it.
+SILK = ((), ("Met Citlali",), *(("Met Citlali", *more) for more in (
+    ("Silk shown",), ("Silk shown", "Silk settled"), ("Silk shown", "Silk settled", "Bodies left"), ("Silk settled", "Silk warned"),
+    ("Silk settled", "Silk seized"), ("Silk settled", "Back door opened"), ("Silk settled", "Citlali dead"))))
 TALKS = {
     ("draj-pyramid.json", "Slave", "Hall priests' slave"): states((), ("Basin done",)),
     ("draj-pyramid.json", "Kitchen Slave", None): states((), ("Basin done",)),
     ("draj-pyramid.json", "Xicotencatl", "Cage keeper"): states((), ("Passage shown",), ("Basin done",), ("Alliance gone",)),
-    ("draj-pyramid.json", "Cocoton", None): states((), ("Basin done",)),
+    ("draj-pyramid.json", "Cocoton", None): states(
+        (), ("Basin done",), ("Basin done", "Field burnt"), *(("Basin done", "Test over", *more) for more in (
+            (), ("Secret known",), ("Secret known", "Secret kept"), ("Secret known", "Secret kept", "Chimali taught")))),
     **{("draj-pyramid.json", "Jaguar Warrior", group): states(
         (), ("Robes",), (WARNED,), (WARNED, "Robes"), (WARNED, "Queen dead"), ("Queen betrayed",), ("Basin done",), gone=((), ("High templar",)))
        for group in ("Stair guards", "Garden guards")},
@@ -30,7 +36,7 @@ TALKS = {
         (), ("Brother known",), ("Brother known", "Ylakez dead"), ("Cuetzal told",), ("Cuetzal told", "Tally"), ("Tally found",), ("Balint paid",),
         ("Balint gone",), ("Balint gone", "Izel has tally"), ("Balint gone", "Balint dead"),
         ("Balint gone", "Balint dead", "Cuetzal told")),
-    ("draj-villa.json", "Slave", None): states((), ("Tlotipec dead",)),
+    ("draj-villa.json", "Slave", None): states((), ("Tlotipec dead",), ("Knots known",), ("Knots known", "Tlotipec dead"), ("Knots known", "Knots found")),
     ("draj-villa.json", "Tlotipec", None): states(
         *((*met, *more) for met in ((), ("Met Ydris",), ("Met Ydris", "Ydris dead"))
           for more in ((), ("Sickness known",), ("Sickness known", "Met Xicotencatl"), ("Sickness known", "Met Xicotencatl", "Pen freed"),
@@ -48,7 +54,7 @@ TALKS = {
     ("draj-market.json", "Captive", "Pen captives"): states((), ("Met Xicotencatl",), ("Pen hurt",), gone=((), ("Pen guards", "Pen watch"))),
     ("draj-market.json", "Hungry Woman", None): states((), ("Fed the hungry",), ("Balint paid",), ("Balint paid", "Fed the hungry"), ("Grain opened",)),
     ("draj-market.json", "Obsidian Smith", None): states((), ("Heart forged",), ("Dear told",), items=((), ("golem-heart",), ("stoneheart",))),
-    ("draj-market.json", "Fruit Seller", None): states((), ("Grain opened",), ("Dear told",)),
+    ("draj-market.json", "Fruit Seller", None): states(*((*at, *more) for at in ((), ("Grain opened",), ("Dear told",)) for more in SILK)),
     ("draj-market.json", "Cloak Seller", None): states((), ("Dear told",), ("Braxat gone",)),
     ("draj-market.json", "Cuetzal", "Tavern"): states(
         *((*at, *more) for at in ((), ("Brother known",), ("Brother known", "Ylakez dead"), ("Cuetzal told", "Brother known"),
