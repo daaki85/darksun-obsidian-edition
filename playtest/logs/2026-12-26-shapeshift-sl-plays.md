@@ -59,8 +59,20 @@ thread's.
 | The same as a mastyrial | d53e258ee | **casts Flame Strike**, twice in five turns |
 | The same as a mastyrial and as a wyvern | 4af8ad2d0 | no cast in six and five turns; its own attacks |
 | Dark Sun Recompiled at 1920x1080 | d9d4f2701 | change, attacks and change back; two films with sound. Sound 83 is there under the music, 5.5 s in |
+| The change animation: wyvern (7), mastyrial (12), jaguar (Shapeshifter, 2), there and back, by Cermak (a man), Cilla (a woman), K'ratchek (a thri-kreen) and Gerakis given the mul's figure | e25ad4edd | 1.09 to 1.14 s each; the turn passes once, the Shapeshifter keeps it; no jump at the last frame |
+| Two members with the same figure (300), both wyverns at once | e25ad4edd | both change, both come back |
+| Hasted (effect 22, set by hand), there and back | e25ad4edd | the same; two bites and a sting in the turn after |
+| Computer Control set 0.3 s into the change | e25ad4edd | the change ends, the wyvern fights by itself; its change back was not played |
+| A Dune Reaper's hit felling the druid in the foes' turns right after the change | e25ad4edd | "falls and is no longer a wyvern" |
+| Every foe killed 0.3 s into the change | e25ad4edd | the fight ends, the druid is itself; of the scores only PSP differs (regained) |
+| The druid at the view's left edge (walked there), at the right and top edges (the view moved) | e25ad4edd | drawn as far as the edge, nothing astray |
+| A save in slot 2, slot 1 empty | f3223a968 | **LOAD stays gray** with the row picked |
+| The same | e25ad4edd | LOAD lights up and loads it |
+| Load window, slot 2 alone: Down, LOAD | be374c122 | loads slot 2 |
+| Saves in 2 and 5: Down three times, Up three times | be374c122 | 2, 5, stays on 5; then 2, 5, 2 |
+| An empty page: Down, Up, a click on LOAD | be374c122 | LOAD stays gray, nothing happens |
 
-Not played: powers and items under Computer Control; the waylaid banner's ambush (another thread's).
+Not played: powers and items under Computer Control; the waylaid banner's ambush (another thread's); the animation on Dark Sun Recompiled.
 
 ## Learned
 
@@ -85,5 +97,7 @@ Not played: powers and items under Computer Control; the waylaid banner's ambush
   End it by its pid and remove the file.
 - Hit points written back every pass hide the hits: the log says "takes none of the 6 damage". Write them only when they run low.
 - `np.correlate` made `soundmatch.py` take over a minute for four seconds of sound. An FFT gives the same r at once.
+- **The view moved by hand** (DS:1178h) must be a multiple of 8 across: at x 1642 a change drew slanted streaks over the floor, at 1640 and after a real walk none.
+- **"Can change shape only once a round"** leaves a window that takes the next clicks. A Shapeshifter keeps its turn, so press G before the change back.
 
 **Water.** No new area.
