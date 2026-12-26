@@ -13,8 +13,9 @@ stand](2026-12-26-idle-figures.md) and [the nine creatures](2026-12-26-creature-
 | Wake, a test map with verini and mind flayers | the tail sways, the tentacles stir; the old breath beside it for comparison |
 | Wake, the slaves' cave (area 57 at 14,9) | the captives rest longer than the guards |
 
-Counted from the figures' steps in the game's memory, four times a second for a minute. In the files: 251 of Shattered Lands' pictures
-move (242 before) and 194 of Wake's (194), and none that moved before is left out.
+Counted from the figures' steps in the game's memory, 25 times a second. In the files: 247 of Shattered Lands' pictures move (242 before) and 188
+of Wake's (194 before). Those left out are meant to be: the outlines of the unseen, the dead (Draj's court guards), Wake's golem and spells' things, and
+a feyr whose walking picture is empty.
 
 ## Lessons
 
