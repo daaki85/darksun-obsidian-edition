@@ -306,7 +306,7 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
 - **Read the result from the dice log's `Fight over:` line** (rounds, damage taken). HP read after the jump misses
   what the party lost before the script looked. No such line, with a member at 1 HP, is a defeat: the game never ends it
   with everyone down.
-- **Computer Control never casts** in these fights, and it goes on swinging weapons that can't hurt the foe, walking
+- **Computer Control never casts** for the party in Shattered Lands ([why, and how to make it](logs/2026-12-26-shapeshift-sl-plays.md#learned)), and it goes on swinging weapons that can't hurt the foe, walking
   through attacks of opportunity. A person does better: read a defeat as "melee alone fails here".
 - **It stalled with a bow and no arrows** until 2026-12-23, our own fault ([log](logs/2026-12-23-fight-freezes.md)). If a turn still
   stands for 14 seconds with no change, note it as a bug, then press E for the turn.
@@ -359,6 +359,9 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
 - **What to read**: the dice log's line (`Taru becomes a wyvern, healed 15 HP: ...`), the creature's scores (12 and 12 as a beast) and the map
   thing (Shattered Lands DS:6694h + 32 a member): +18h the picture, +12h and +13h its size. FFh FFh there: the picture isn't loaded, and nothing is drawn.
 - **Try it standing still, facing each way**, not only just after a walk: the first build drew nothing in that case.
+- **Held foes keep the turns the party's** (effect 34, Paralyzed, on each): but the game then gives them no saving throw, so free the foe a sting
+  or a spell is tested on. Several games side by side and a member's numbers before and after: [the script](logs/files/2026-12-26-shapeshift-drv.py).
+- **The change back once more**: the three changes a day are counted in saved long 17; write 0 there for more.
 - **Dice log restarted for new Loader code**: `sh -c '. ./env.sh; python3 session.py stop $WORK/dice.pid; cd ../obsidian-edition; start_dice' /full/path/playtest/x.sh`
   (env.sh finds the kit by the script's own path, so sourced from a bare shell it takes `/` for the repository).
 

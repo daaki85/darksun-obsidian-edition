@@ -816,6 +816,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
 | [2026-12-26](2026-12-26-shapeshift-plays.md) | The druid's Shapeshift in both games: thirteen faults found and fixed, the sting, the kits, gear kept safe |
+| [2026-12-26](2026-12-26-shapeshift-sl-plays.md) | The druid's Shapeshift in Shattered Lands, build by build: six faults found and replayed, the sting's save, Computer Control made to cast, two wide films |
 | [2026-12-26](2026-12-26-shapeshift-balance.md) | The druid's Shapeshift, its balance: 442 fights as itself and as the beast at levels 2, 7 and 12, and what the stings did |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
@@ -1012,3 +1013,5 @@ schedules and diffs a log made or used.
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
 | [2026-12-26-shapeshift-room-equiv.py](files/2026-12-26-shapeshift-room-equiv.py) | [Room for Shapeshift in both helpers](2026-12-26-shapeshift-helper-room.md): KIT_FORBIDS_ONE (both), NS_SETUP and SCROLL_LEARN, old against new |
+| [2026-12-26-shapeshift-drv.py](files/2026-12-26-shapeshift-drv.py) | [Shapeshift in Shattered Lands](2026-12-26-shapeshift-sl-plays.md): up to four games driven from Python: a fight, turns, the button, snapshots of a member before and after |
+| [2026-12-26-shapeshift-computer-cast.py](files/2026-12-26-shapeshift-computer-cast.py) | [The same](2026-12-26-shapeshift-sl-plays.md): a member's spells marked so that Computer Control casts them, as itself or as a beast |
