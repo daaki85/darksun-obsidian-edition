@@ -4,7 +4,7 @@ standing frame of the player's own picture with parts of it moved a dot or two: 
 whole, a soft one (a tentacle, a neck) along its length. Dots are (x, y) in the standing frame, from its corner."""
 
 import struct
-from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from . import art, gff, idle
 
@@ -33,15 +33,16 @@ def but(part: Part, *others: Part) -> Part:
     return lambda x, y: part(x, y) and not any(other(x, y) for other in others)
 
 
-def moved(dots: Dots, *moves: Tuple[Part, int, int]) -> Dots:
+def moved(dots: Dots, *moves: Tuple[Part, int, int], drawn_out: bool = True) -> Dots:
     """DOTS with each part of MOVES, (part, right, down), moved: all at once, a later one over an earlier. Where a dot would
-    leave a neighbour behind with a gap between them, its colour is drawn from its old place to the new one."""
+    leave a neighbour behind with a gap between them, its colour is drawn from its old place to the new one, unless DRAWN_OUT
+    is off (for drops, and for ends that still touch what they hang from)."""
     by = {at: next(((n, right, down) for n, (part, right, down) in enumerate(moves, 1) if part(*at)), (0, 0, 0))
           for at in dots}
     goes = {(x, y): (x + by[x, y][1], y + by[x, y][2]) for x, y in dots}
     out = {goes[at]: dots[at] for at in sorted(dots, key=lambda at: by[at][0])}
     for (x, y), (right, down) in goes.items():
-        if (x, y) not in out and any(max(abs(goes[near][0] - right), abs(goes[near][1] - down)) > 1
+        if drawn_out and (x, y) not in out and any(max(abs(goes[near][0] - right), abs(goes[near][1] - down)) > 1
                                      for near in around(x, y) if near in goes):
             for n in range(max(abs(right - x), abs(down - y))):
                 out.setdefault((x + n * sign(right - x), y + n * sign(down - y)), dots[x, y])
@@ -131,8 +132,8 @@ def seconds(*steps: Tuple[int, float]) -> List[Tuple[int, int]]:
 # ---- Shattered Lands' screamer beetle: the shell is still; the jaws work, and a leg feels about -----------------------
 def beetle_toward(dots: Dots) -> List[Dots]:
     jaws = (strokes((10, 23), (11, 23), (11, 24), (12, 24)), -1, 0), (strokes((16, 23), (15, 23), (15, 24), (14, 24)), 1, 0)
-    leg, feeler = (box(3, 21, 6, 26), -1, -2), (box(24, 6, 26, 8), -1, -1)
-    return [moved(dots, *jaws), moved(dots, leg), moved(dots, feeler), moved(dots, (box(20, 21, 23, 26), 1, -2))]
+    leg, feeler = (box(3, 21, 6, 26), -1, -1), (box(24, 6, 26, 8), -1, -1)
+    return [moved(dots, *jaws), moved(dots, leg), moved(dots, feeler), moved(dots, (box(20, 21, 23, 26), 1, -1))]
 
 
 def beetle_away(dots: Dots) -> List[Dots]:
@@ -143,7 +144,7 @@ def beetle_away(dots: Dots) -> List[Dots]:
 
 def beetle_side(dots: Dots) -> List[Dots]:
     jaws = (strokes((31, 7), (33, 7), (30, 8), (31, 8), (32, 8)), 0, 1), (strokes((30, 4), (31, 3)), 0, -1)
-    return [moved(dots, *jaws), moved(dots, (box(29, 11, 33, 13), 1, -2)), moved(dots, (box(2, 1, 4, 2), -1, -1)),
+    return [moved(dots, *jaws), moved(dots, (box(29, 11, 33, 13), 1, -1)), moved(dots, (box(2, 1, 4, 2), -1, -1)),
             moved(dots, up(box(1, 13, 6, 14)))]
 
 
@@ -155,7 +156,7 @@ BEETLE = own({idle.TOWARD: Side((27, 27), beetle_toward, CLICKS), idle.AWAY: Sid
 
 # ---- the Isles' wall-walker: the sting is held ready, curls and settles, and a foreleg shifts -------------------------
 def walker_toward(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (box(20, 4, 26, 6), -1, 0), (either(box(21, 7, 25, 7), box(22, 8, 25, 8)), -2, 0))
+    curled = moved(dots, (either(box(20, 4, 26, 7), box(22, 8, 25, 8)), -1, 0))
     raised = moved(dots, up(either(box(8, 0, 26, 3), box(21, 4, 26, 7), box(22, 8, 25, 8))))
     raised = painted(raised, {(x, 8): None for x in range(22, 26)})
     return [curled, raised, moved(dots, (box(7, 20, 10, 27), -1, -1))]
@@ -167,9 +168,10 @@ def walker_away(dots: Dots) -> List[Dots]:
 
 
 def walker_side(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (box(12, 4, 17, 5), 1, 0), (box(12, 6, 17, 7), 2, 0))
+    curled = moved(dots, (box(12, 4, 17, 7), 1, 0))
     raised = moved(dots, up(either(box(1, 0, 17, 4), box(12, 5, 17, 7))))
-    return [curled, raised, moved(dots, (box(25, 19, 28, 24), 1, -1))]
+    raised = painted(raised, {(x, 7): None for x in range(14, 18)})
+    return [curled, raised, moved(dots, up(box(25, 19, 28, 24)))]
 
 
 STING = seconds((0, 1.5), (2, .45), (1, .14), (2, .5), (0, 1.9), (3, .25), (0, 1.1), (1, .16), (0, .2), (1, .3))
@@ -182,19 +184,19 @@ def hovering(bell: int, ends: Sequence[Tuple[Part, int]]) -> Callable[[Dots], Li
     """Up with the bell, whose last row is over BELL: first it, then what hangs from it to its lower half; then the bell
     sinks and the ENDS (part, right) are left behind a moment, spread. The longest end stays, and the shadow with it."""
     def poses(dots: Dots) -> List[Dots]:
-        return [moved(dots, up(above(bell))), moved(dots, up(above(bell + 5)), *(up(part) for part, _ in ends)),
-                moved(dots, *((part, right, -1) for part, right in ends))]
+        return [moved(dots, up(above(bell))), moved(dots, up(above(bell + 3)), *(up(part) for part, _ in ends)),
+                moved(dots, *((part, right, -1) for part, right in ends), drawn_out=False)]
     return poses
 
 
 HOVER = seconds((0, .8), (1, .35), (2, 1.2), (3, .35))
 FLOATER_ENDS = ((box(1, 22, 3, 24), -1), (box(5, 24, 6, 27), -1), (strokes((7, 29), (8, 29), (8, 30)), -1),
-                (box(14, 27, 16, 30), 1), (box(18, 24, 19, 27), 1), (box(20, 22, 22, 24), 1))
+                (box(14, 27, 16, 30), 1), (box(18, 24, 19, 27), 1), (box(19, 23, 22, 24), 1))
 FLOATER_SIDE_ENDS = ((box(0, 22, 2, 24), -1), (box(3, 24, 5, 27), -1), (strokes((4, 29), (5, 29), (5, 30)), -1),
-                     (box(11, 27, 13, 30), 1), (box(16, 24, 18, 27), 1), (box(19, 22, 21, 24), 1))
-FLOATER = own({idle.TOWARD: Side((27, 34), hovering(21, FLOATER_ENDS), HOVER),
-               idle.AWAY: Side((27, 34), hovering(21, FLOATER_ENDS), HOVER),
-               idle.EAST: Side((28, 34), hovering(21, FLOATER_SIDE_ENDS), HOVER)})
+                     (box(11, 27, 13, 30), 1), (box(16, 24, 18, 27), 1), (box(19, 23, 21, 24), 1))
+FLOATER = own({idle.TOWARD: Side((27, 34), hovering(23, FLOATER_ENDS), HOVER),
+               idle.AWAY: Side((27, 34), hovering(23, FLOATER_ENDS), HOVER),
+               idle.EAST: Side((28, 34), hovering(23, FLOATER_SIDE_ENDS), HOVER)})
 
 
 # ---- the Isles' erdlu: the head goes about as a bird's does, quickly, and is still between ----------------------------
@@ -212,7 +214,7 @@ def erdlu_side(dots: Dots) -> List[Dots]:
     head, neck = either(box(20, 0, 31, 5), box(24, 6, 31, 8)), box(18, 6, 24, 8)
     beak = strokes((26, 6), (26, 7), (27, 7), (27, 8), (28, 8))
     nod = moved(dots, (neck, 1, 0), (head, 1, 1))
-    return [moved(dots, up(beak)), nod, moved(dots, (head, -1, 0))]
+    return [moved(dots, up(beak)), nod, moved(dots, (either(head, neck, box(18, 9, 24, 9)), -1, 0))]
 
 
 PECKS = seconds((0, 1.6), (1, .7), (0, .5), (2, 1.1), (0, 1.3), (3, .14), (0, .16), (3, .14))
@@ -223,7 +225,7 @@ ERDLU = own({idle.TOWARD: Side((16, 37), erdlu_toward, PECKS), idle.AWAY: Side((
 
 # ---- Draj's braxat: the chest fills under the shell, then lifts shell, head and club, each whole ----------------------
 def braxat_toward(dots: Dots) -> List[Dots]:
-    club = either(box(0, 14, 13, 30), lambda x, y: y > 19 and x < 29 and x + y < 53)
+    club = either(box(0, 14, 13, 30), box(12, 31, 20, 38), lambda x, y: y > 19 and x < 29 and x + y < 53)
     arm = box(55, 21, 63, 42)
     return [moved(dots, up(club), up(arm)), moved(dots, up(either(above(35), club, arm)))]
 
@@ -236,7 +238,7 @@ def braxat_away(dots: Dots) -> List[Dots]:
 
 
 def braxat_side(dots: Dots) -> List[Dots]:
-    chest = box(17, 25, 50, 39)
+    chest = either(box(17, 25, 30, 39), box(31, 26, 50, 39))  # (and not the jaw)
     return [moved(dots, up(chest)), moved(dots, up(either(above(35), chest)))]
 
 
@@ -263,8 +265,8 @@ def snake_toward(dots: Dots) -> List[Dots]:
 def snake_away(dots: Dots) -> List[Dots]:
     head, neck = box(3, 0, 10, 3), box(5, 4, 9, 7)
     left = moved(dots, (neck, -1, 0), (head, -1, 0))
-    return [left, moved(dots, (neck, 1, 0), (head, 1, 0)), tongue(dots, (7, 4), (7, 5), (6, 6), (8, 6)),
-            tongue(left, (6, 4), (6, 5), (5, 6), (7, 6))]
+    return [left, moved(dots, (neck, 1, 0), (head, 1, 0)), tongue(dots, (7, -1), (7, -2), (6, -3), (8, -3)),
+            tongue(left, (6, -1), (6, -2), (5, -3), (7, -3))]
 
 
 def snake_side(dots: Dots) -> List[Dots]:
@@ -288,13 +290,12 @@ def yuan_ti_toward(dots: Dots) -> List[Dots]:
 
 
 def yuan_ti_away(dots: Dots) -> List[Dots]:
-    arms = either(box(0, 3, 12, 14), box(22, 6, 32, 14))
+    arms = either(box(0, 3, 11, 14), box(22, 6, 32, 14))
     return [moved(dots, up(arms)), moved(dots, up(either(above(15), box(13, 15, 21, 18))))]
 
 
 def yuan_ti_side(dots: Dots) -> List[Dots]:
-    arm = box(20, 13, 36, 16)
-    return [moved(dots, up(arm)), moved(dots, up(either(above(9), box(10, 9, 36, 19))))]
+    return [moved(dots, up(above(9))), moved(dots, up(either(above(9), box(10, 9, 36, 19))))]
 
 
 BREATHS = seconds((0, .85), (1, .17), (2, .6), (1, .17))
@@ -303,15 +304,18 @@ YUAN = own({idle.TOWARD: Side((35, 29), yuan_ti_toward, BREATHS), idle.AWAY: Sid
 
 
 # ---- Wake's Rybochka, a jellyfish: the bell draws in and lifts it, and what hangs from it is drawn after --------------
-def pulsing(left: int, right: int) -> Callable[[Dots], List[Dots]]:
-    """The bell is what is over row 10, and the blue under that; its rim is what is left of LEFT and right of RIGHT."""
+def pulsing(left: int, right: int, before: int, after: int) -> Callable[[Dots], List[Dots]]:
+    """The bell is what is over row 10, and the blue right under that. Its dome, from LEFT to RIGHT, is what lifts; its rim, all
+    BEFORE and AFTER those columns, is what stays up a moment longer: each cut where the outline has no step made worse."""
     def poses(dots: Dots) -> List[Dots]:
-        bell = {at for at, colour in dots.items() if at[1] < 10 or colour in BELL and at[1] < 14}
+        bell = {at for at in dots if at[1] < 10}
+        for row in range(10, 14):
+            bell |= {(x, row) for x in range(51) if (x, row - 1) in bell and dots.get((x, row)) in BELL}
         dome = {(x, y) for x, y in bell if left <= x <= right}
         middle = (left + right) // 2
         lifted = moved(dots, up(lambda x, y: (x, y) in dome))
         follows = moved(dots, up(lambda x, y: (x, y) in bell or y < 18))
-        spread = moved(dots, up(lambda x, y: (x, y) in bell and (x, y) not in dome),
+        spread = moved(dots, up(lambda x, y: (x, y) in bell and not before <= x <= after),
                        (lambda x, y: y > 14 and x < middle - 3, -1, 0), (lambda x, y: y > 14 and x > middle + 3, 1, 0))
         return [lifted, follows, spread]
     return poses
@@ -319,8 +323,8 @@ def pulsing(left: int, right: int) -> Callable[[Dots], List[Dots]]:
 
 BELL = frozenset(range(128, 136))
 PULSE = seconds((0, .7), (1, .3), (2, 1.0), (3, .4))
-RYBOCHKA = own({idle.TOWARD: Side((51, 22), pulsing(14, 37), PULSE), idle.AWAY: Side((51, 22), pulsing(12, 38), PULSE),
-                idle.EAST: Side((51, 22), pulsing(18, 43), PULSE)})
+RYBOCHKA = own({idle.TOWARD: Side((51, 22), pulsing(13, 36, 12, 37), PULSE), idle.AWAY: Side((51, 22), pulsing(12, 37, 14, 35), PULSE),
+                idle.EAST: Side((51, 22), pulsing(18, 43, 18, 43), PULSE)})
 
 
 # ---- the greater water elemental, a breaking wave: the foam runs along its lip, which curls over and draws back -------
@@ -342,21 +346,25 @@ def running(dots: Dots, lip: Part, right: int, down: Callable[[int], int] = lamb
 
 
 def wave_toward(dots: Dots) -> List[Dots]:
-    lip = box(16, 5, 47, 17)
+    lip = but(box(16, 5, 47, 17), box(32, 8, 36, 10))  # (a gleam behind it)
     def curled(right: int, middle: int, ends: int) -> Dots:
         return running(dots, lip, right, lambda x: middle if 28 <= x <= 35 else ends if 22 <= x <= 39 else 0, EDGE)
     return [curled(1, 1, 0), curled(0, 2, 1), running(dots, lip, -1)]
 
 
 def wave_side(dots: Dots) -> List[Dots]:
-    lip, spray, tip, end = box(11, 0, 37, 17), box(13, 0, 29, 2), box(29, 5, 37, 17), box(33, 8, 37, 17)
-    return [moved(running(dots, lip, 1), (tip, 1, 0), (spray, 1, 0)),
-            moved(running(dots, lip, 2), (tip, 1, 0), (end, 1, 1), (spray, 2, 1)), moved(running(dots, lip, -1), up(spray))]
+    lip, tip, end = box(11, 3, 37, 17), box(29, 5, 37, 17), box(33, 8, 37, 17)
+    drops = strokes((15, 2), (26, 0), (27, 0), (27, 2), (29, 2))  # (over the crest, whose top is rows 0 to 2)
+    def blown(right: int, down: int) -> Dots:
+        return moved(dots, (drops, right, down), drawn_out=False)
+    return [moved(running(blown(1, 0), lip, 1), (tip, 1, 0), (box(20, 0, 25, 1), 1, 0)),
+            moved(running(blown(2, 1), lip, 2), (tip, 1, 0), (end, 1, 1), (box(20, 0, 25, 1), 2, 0), (box(20, 2, 25, 2), 1, 0)),
+            running(blown(0, -1), lip, -1)]
 
 
 def wave_away(dots: Dots) -> List[Dots]:
     lip = either(box(0, 0, 47, 7), box(0, 8, 13, 16), box(34, 8, 47, 16))
-    crest = box(20, 0, 33, 5)
+    crest = box(20, 0, 33, 3)
     return [running(dots, lip, 1), moved(running(dots, lip, 2), up(crest)), running(dots, lip, -1)]
 
 
@@ -378,14 +386,24 @@ def burning(waist: int, hands: Part) -> Callable[[Dots], List[Dots]]:
     return poses
 
 
+def burnt(fire: Set[Point], dots: Dots) -> Set[Point]:
+    """What of FIRE burns on the body, or on fire that does: the rest are sparks in the air."""
+    held, new = set(), {at for at in fire if any(near in dots and near not in fire for near in around(*at))}
+    while new:
+        held |= new
+        new = {near for at in new for near in around(*at) if near in fire} - held
+    return held
+
+
 def flames(dots: Dots, waist: int, time: int) -> Dots:
     """DOTS with their fire as it is at TIME, 1 and on: over the row WAIST tips and sparks, under it the tail."""
     fire = {at for at, colour in dots.items() if colour in FLAME}
     out = {at: colour for at, colour in dots.items() if at not in fire or at[1] >= waist}
+    held = burnt(fire, dots)
     for x, y in fire:
         if y >= waist:
             continue
-        if (x, y + 1) in dots or (x, y + 2) in dots:
+        if (x, y) in held:
             beat = (3 * x + 5 * time) % 7
             tip = (x, y - 1) not in dots
             if not (tip and beat > 4 and (x, y + 1) in fire):  # (some tips sink)
