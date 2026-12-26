@@ -33,6 +33,7 @@ glossary](DEVELOPMENT.md#glossary).*
   - [Dark Sun Recompiled's settings](#dark-sun-recompileds-settings)
   - [Both games needed](#both-games-needed)
 - [Whose a save is, and who may change it](#whose-a-save-is-and-who-may-change-it)
+  - [What a lock promises](#what-a-lock-promises)
   - [An area test, step by step](#an-area-test-step-by-step)
   - [Every place that writes a save](#every-place-that-writes-a-save)
 - [Reading and writing memory](#reading-and-writing-memory)
@@ -816,9 +817,8 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    `game.lock` is the Loader folder's. A second lock, `obsidian-edition.lock` in each folder the
    game's saves are in (`folderlock.py`), keeps two Loader folders, an old version's and a new
    one's, off one game: a start, the dice log and an area test's recovery all ask it. It names
-   processes by pid and starting time, so one left behind never locks the player out. A lock file that
-   is only read-only counts all the same (#1695). Where the saves can be changed and there is no lock to be
-   had, the start is refused and says why (#1704, #1728): [whose a save is](#whose-a-save-is-and-who-may-change-it).
+   processes by pid and starting time, so a Loader or a game that is gone locks nobody out:
+   [what a lock promises](#what-a-lock-promises).
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
@@ -1049,7 +1049,8 @@ against them, and `tests/test_save_guards.py` has a test for each.
 3. **Nothing changes a save without the lock of the folder it is really in** (`folderlock.places`; a
    `cloud_saves` has its own, beside the game folder's): no other Loader and no other Loader's game has
    it. Where the saves can be changed and no lock can be made, the start or the change is refused and
-   says what to do. Where nothing can be changed, there is nothing to guard and no lock.
+   says what to do. Where nothing can be changed, there is nothing to guard and no lock
+   ([what a lock promises](#what-a-lock-promises)).
 4. **Nothing is lost by a replacement.** What is in the way is copied whole to another file, and flushed to
    the disk, before it is replaced or deleted. The new file is made ready beside it first, then the
    folder's mark and the old file are looked at once more, and only the renaming is left
@@ -1065,6 +1066,31 @@ What they don't cover: the game's own writes, a Loader from before 2.22.0 and th
 (neither knows the lock), the instant of a renaming or a deletion itself, and one synced folder used on
 two computers at once (a lock is one computer's). Where the system can't lock files at all, the lock's
 file says who runs, and two Loaders started in the same instant could both go on.
+
+### What a lock promises
+
+Both locks, `game.lock` in the Loader's folder and `obsidian-edition.lock` beside the saves, are taken,
+written and let go by the same code (`launch.take_lock`, `write_lock`, `unsure_lock`, `drop_lock`).
+`tests/test_lock_promise.py` has a test for each line.
+
+1. **While a Loader holds a lock, or a game one started runs, no other Loader gets it.** The first
+   part is the system's lock on the open file. The second is what the file says, as the game outlives
+   its Loader's lock.
+2. **A game never runs unrecorded** (#1751). The file has its full size (`RECORD`) from the moment it is
+   taken, so naming the game needs no more room on the disk; one that can't be written refuses the start.
+   Just before the program runs (`launch._may_run`), its first byte becomes `?` (`UNSURE`). Once the game
+   is named, that byte is put right, last of all. If the disk fails or the Loader is killed in between, the
+   mark stays. A marked file is taken by nobody, and the player is told what to do.
+3. **Nothing is written in a file that isn't the Loader's** (#1756). It must be blank, or begin as the
+   Loader's own does (`{`, or a digit in `game.lock`), and have no second name (a hard link). That
+   is looked at before its permissions or its words are changed.
+4. **Letting go touches the open file only** (#1758). It is emptied, never deleted: at its path there may be
+   another folder's by now. So an empty lock file stays in the folder, and does nothing.
+5. **A lock is on the folder that is there now.** Before one already held is counted on, the Loader looks
+   whether the path still leads to its file (`launch.still_there`), and if not takes the new folder's.
+6. **In doubt, the saves can be changed** (#1752). Only a plain refusal from the system, for the folder and for
+   each save in it, tried for writing alone, says that they can't (`launch._can_change`). A folder that
+   can't be listed is refused.
 
 ### An area test, step by step
 

@@ -2775,7 +2775,8 @@
     [null,[1295,842,0,8,-10184]], [null,[818,858,0,8,-10184]], [null,[1245,861,0,8,-10182]],
     [null,[959,1248,0,8,-10196]], [null,[1151,1248,0,8,-10196]], [null,[1503,1248,0,8,-10196]],
     [null,[959,1318,0,8,-10196]], [null,[1151,1318,0,8,-10196]], [null,[1503,1318,0,8,-10196]],
-    [null,[923,1517,0,8,-10182]], [null,[1840,1024,0,14,{"art":"grey-isles/jaguar","base":166}]]
+    [null,[923,1517,0,8,-10182]], [null,[1840,1024,0,14,{"art":"grey-isles/jaguar","base":166}]],
+    [null,[640,1456,0,14,{"art":"grey-isles/ohtli","base":87}]]
   ],
   "recast": {
     "28": {
@@ -3141,7 +3142,27 @@
     "Garden stopped": "draj-market.json",
     "Heard of braxat": "draj-arena.json",
     "Braxat gone": "draj-arena.json",
-    "Braxat beaten": "draj-arena.json"
+    "Braxat beaten": "draj-arena.json",
+    "Test asked": "draj-hemp.json",
+    "Field burnt": "draj-hemp.json",
+    "Fight won": "draj-hemp.json",
+    "Ohtli heard": "draj-hemp.json",
+    "Ohtli spared": "draj-hemp.json",
+    "Test over": "draj-hemp.json",
+    "Secret known": "draj-hemp.json",
+    "Secret kept": "draj-hemp.json",
+    "Chimali taught": "draj-hemp.json",
+    "Ring given": "draj-hemp.json",
+    "Traitor named": "draj-hemp.json",
+    "Favor used": "draj-hemp.json",
+    "Ohtli roll": "draj-hemp.json",
+    "Wizard here": "draj-hemp.json",
+    "First scroll": "draj-hemp.json",
+    "Two scrolls": "draj-hemp.json",
+    "Enlarge given": "draj-hemp.json",
+    "Gaze given": "draj-hemp.json",
+    "Blur given": "draj-hemp.json",
+    "Blink given": "draj-hemp.json"
   },
   "external": ["Serf roll"],
   "items": {
@@ -3158,7 +3179,8 @@
       "power": 13,
       "value": 20000
     },
-    "golem-heart": {"base": 2244, "name": "Golem's Heart", "icon": "golem-heart", "quest": true, "shared": true}
+    "golem-heart": {"base": 2244, "name": "Golem's Heart", "icon": "golem-heart", "quest": true, "shared": true},
+    "founders-ring": {"base": 1509, "name": "Ring/Protection", "bonus": 2, "power": 0, "value": 30000, "icon": "founders-ring"}
   },
   "encounter": [
     {"visit": "Day roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Hall priests"},
@@ -3176,6 +3198,14 @@
       "every": true,
       "chance": 100,
       "group": ["Alliance", "Sick"],
+      "unless": ["Basin carried", "Alliance gone"]
+    },
+    {
+      "visit": "Ohtli roll",
+      "every": true,
+      "if": "Ohtli spared",
+      "chance": 100,
+      "group": "Test ohtli",
       "unless": ["Basin carried", "Alliance gone"]
     }
   ],
@@ -3784,14 +3814,113 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
+          "id": "gt-ring",
+          "text": "There you are. I still have that ring for you.",
+          "if": "Secret kept",
+          "unless": "Ring given",
+          "actions": [
+            {
+              "offer": {
+                "give": [{"item": "founders-ring"}],
+                "actions": [
+                  {"set": "Ring given"},
+                  {
+                    "message": "Chimali pulls a ring off her finger and gives it to you. Diatlaxi, who led the Alliance before her, wore it until he died."
+                  }
+                ],
+                "else": [{"say": "Make some room first. It's only a ring!"}]
+              }
+            }
+          ]
+        },
+        {
+          "id": "gt-done-taught",
+          "text": "Watch my hands! No, wait. Let me start again.",
+          "if": "Chimali taught",
+          "answers": [{"text": "We'll come back when you're done. Goodbye."}]
+        },
+        {
+          "id": "gt-done-kept",
+          "text": "Nobody has asked me for a spell all day. It's been wonderful.",
+          "if": "Secret kept",
+          "answers": [
+            {
+              "text": "  Can't you learn a real spell?",
+              "next": "gt-learn",
+              "unless": ["First scroll", "Two scrolls"]
+            },
+            {
+              "text": "  Did you read the scroll?",
+              "next": "gt-scroll-more",
+              "if": "First scroll",
+              "unless": "Two scrolls"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-over",
+          "text": "You kept us alive in that field. I owe you for it.",
+          "if": "Test over",
+          "answers": [
+            {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
+            {"text": "  You almost got us killed!", "next": "gt-killed"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-mid",
+          "text": "We're not done with Ohtli. Go back to the hemp, and we'll meet you there.",
+          "if": "Fight won",
+          "unless": "Test over"
+        },
+        {
+          "id": "gt-mid-fight",
+          "text": "If one templar gets home from that field, we're all dead. Go back and finish it!",
+          "if": "Field burnt",
+          "unless": "Test over"
+        },
+        {
+          "id": "gt-wait",
+          "text": "Ohtli's still waiting for his test. Come to the hemp after dark.",
+          "if": "Test asked",
+          "answers": [{"text": "  Which field is it?", "next": "gt-where"}, {"text": "We'll be there. Goodbye."}]
+        },
+        {
           "text": "Whatever you did up there, it worked! Two of our sick are sitting up already, and they want soup.",
           "if": "Basin broken",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What will you do now?", "next": "gt-now", "unless": ["Test asked", "Test over"]},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "The sickness stopped! Two of our people are sitting up already, and they want soup.",
           "if": "Basin done",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What will you do now?", "next": "gt-now", "unless": ["Test asked", "Test over"]},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "You're back. Have you been up to the Crystal Garden yet?",
@@ -3901,6 +4030,695 @@
             {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "id": "gt-now",
+          "text": "People want to join the Alliance again! There's one waiting, a young man called Ohtli.",
+          "answers": [
+            {"text": "  What does he have to do?", "next": "gt-test"},
+            {"text": "  Can you trust him?", "next": "gt-trust"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-trust",
+          "text": "I'll know when he casts a spell. That's what the Green Test is for.",
+          "answers": [{"text": "  What's the Green Test?", "next": "gt-test"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "gt-test",
+          "text": "He casts a spell in a hemp field at night. If the plants die, he's a defiler, and we kill him.",
+          "answers": [
+            {"text": "  You'd kill him over dead plants?", "next": "gt-plants"},
+            {"text": "  Why are you telling us?", "next": "gt-why"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-plants",
+          "text": "A defiler takes the life out of everything near him. I won't have one sleeping next to us.",
+          "answers": [{"text": "  Why are you telling us?", "next": "gt-why"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "gt-why",
+          "text": "Templars walk those fields at night. I need somebody there who can fight. Will you come?",
+          "answers": [
+            {"text": "  We'll be there.", "next": "gt-yes"},
+            {"text": "  Can't your own people fight them?", "next": "gt-burn"},
+            {"text": "Find somebody else. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-burn",
+          "text": "I could burn them all myself. But the whole city would see the fire.",
+          "answers": [{"text": "  We'll be there.", "next": "gt-yes"}, {"text": "Find somebody else. Goodbye."}]
+        },
+        {
+          "id": "gt-yes",
+          "text": "Good. Go out to the fields, and take the path by the wall to the hemp. We'll be there every night until you come.",
+          "actions": [{"set": "Test asked"}]
+        },
+        {
+          "id": "gt-where",
+          "text": "Go out to the fields, and take the path by the wall to the hemp. We'll be there every night until you come."
+        },
+        {
+          "id": "gt-held",
+          "text": "I held it back. One spark in a dry field, and we'd all have burned with the priests.",
+          "actions": [
+            {
+              "when": {
+                "if": {"member": "Preserver"},
+                "actions": [{"set": "Wizard here"}],
+                "else": [{"clear": "Wizard here"}]
+              }
+            }
+          ],
+          "answers": [
+            {"text": "  There was no spell. Our wizard can tell.", "next": "gt-caught", "if": "Wizard here"},
+            {"text": "  Then why did Cocoton carry you away?", "next": "gt-kneel"},
+            {"text": "  You almost got us killed!", "next": "gt-killed"},
+            {"text": "If you say so. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-kneel",
+          "text": "He worries about me. That's his job. Ask him, if you don't believe me.",
+          "answers": [
+            {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
+            {"text": "  You almost got us killed!", "next": "gt-killed"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-caught",
+          "text": "Sit down. Cocoton, keep the others away from us for a while.",
+          "actions": [{"set": "Secret known"}],
+          "answers": [
+            {"text": "  You can't burn anything, can you?", "next": "gt-known"},
+            {"text": "  We won't tell anybody.", "next": "gt-keep", "unless": "Secret kept"},
+            {"text": "We have to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-known",
+          "text": "Not so loud! If these people hear that, they'll run, and the templars will catch every one.",
+          "answers": [
+            {"text": "  Who else knows?", "next": "gt-who"},
+            {
+              "text": "  Can't you learn a real spell?",
+              "next": "gt-learn",
+              "unless": ["First scroll", "Two scrolls"]
+            },
+            {
+              "text": "  Did you read the scroll?",
+              "next": "gt-scroll-more",
+              "if": "First scroll",
+              "unless": "Two scrolls"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "  We won't tell anybody.", "next": "gt-keep", "unless": "Secret kept"},
+            {"text": "We have to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-who",
+          "text": "Cocoton does. Diatlaxi did. He led us before me, and he told me to act like a great wizard.",
+          "answers": [
+            {"text": "  Who else knows?", "next": "gt-who"},
+            {
+              "text": "  Can't you learn a real spell?",
+              "next": "gt-learn",
+              "unless": ["First scroll", "Two scrolls"]
+            },
+            {
+              "text": "  Did you read the scroll?",
+              "next": "gt-scroll-more",
+              "if": "First scroll",
+              "unless": "Two scrolls"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "  We won't tell anybody.", "next": "gt-keep", "unless": "Secret kept"},
+            {"text": "We have to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-learn",
+          "text": "Who would I ask? The wizards here all want me to teach them.",
+          "actions": [
+            {
+              "when": {
+                "if": {"member": "Preserver"},
+                "actions": [{"set": "Wizard here"}],
+                "else": [{"clear": "Wizard here"}]
+              }
+            }
+          ],
+          "answers": [
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach",
+              "if": "Wizard here",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach-late",
+              "if": ["Wizard here", "Secret kept"]
+            },
+            {"text": "  Could you learn from a scroll?", "next": "gt-scroll-ask"},
+            {"text": "  We won't tell anybody.", "next": "gt-keep", "unless": "Secret kept"},
+            {"text": "We have to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-scroll-ask",
+          "text": "Maybe, if it's an easy one, like Blur or Blink. And I'm slow, so I'd need two of them.",
+          "answers": [
+            {
+              "text": "  Take our Enlarge scroll.",
+              "next": "gt-scroll-1404",
+              "if": {"has": 1404},
+              "unless": ["Two scrolls", "Enlarge given"]
+            },
+            {
+              "text": "  Take our Gaze Reflection scroll.",
+              "next": "gt-scroll-1413",
+              "if": {"has": 1413},
+              "unless": ["Two scrolls", "Gaze given"]
+            },
+            {
+              "text": "  Take our Blur scroll.",
+              "next": "gt-scroll-1417",
+              "if": {"has": 1417},
+              "unless": ["Two scrolls", "Blur given"]
+            },
+            {
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
+            },
+            {"text": "We'll come back later. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-scroll-more",
+          "text": "I'm trying. It starts to make sense, and then it stops. I need another one.",
+          "actions": [
+            {
+              "when": {
+                "if": {"member": "Preserver"},
+                "actions": [{"set": "Wizard here"}],
+                "else": [{"clear": "Wizard here"}]
+              }
+            }
+          ],
+          "answers": [
+            {
+              "text": "  Take our Enlarge scroll.",
+              "next": "gt-scroll-1404",
+              "if": {"has": 1404},
+              "unless": ["Two scrolls", "Enlarge given"]
+            },
+            {
+              "text": "  Take our Gaze Reflection scroll.",
+              "next": "gt-scroll-1413",
+              "if": {"has": 1413},
+              "unless": ["Two scrolls", "Gaze given"]
+            },
+            {
+              "text": "  Take our Blur scroll.",
+              "next": "gt-scroll-1417",
+              "if": {"has": 1417},
+              "unless": ["Two scrolls", "Blur given"]
+            },
+            {
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach",
+              "if": "Wizard here",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach-late",
+              "if": ["Wizard here", "Secret kept"]
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "We'll come back later. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-scroll-1404",
+          "text": "Cocoton's big enough already. But the words are short, so I'll try it.",
+          "actions": [
+            {"take": 1404},
+            {"set": "Enlarge given"},
+            {
+              "when": {"if": "First scroll", "actions": [{"set": "Two scrolls"}], "else": [{"set": "First scroll"}]}
+            }
+          ],
+          "answers": [
+            {
+              "text": "  Take our Enlarge scroll.",
+              "next": "gt-scroll-1404",
+              "if": {"has": 1404},
+              "unless": ["Two scrolls", "Enlarge given"]
+            },
+            {
+              "text": "  Take our Gaze Reflection scroll.",
+              "next": "gt-scroll-1413",
+              "if": {"has": 1413},
+              "unless": ["Two scrolls", "Gaze given"]
+            },
+            {
+              "text": "  Take our Blur scroll.",
+              "next": "gt-scroll-1417",
+              "if": {"has": 1417},
+              "unless": ["Two scrolls", "Blur given"]
+            },
+            {
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach",
+              "if": "Wizard here",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach-late",
+              "if": ["Wizard here", "Secret kept"]
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "We'll come back later. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-scroll-1413",
+          "text": "I could use that one. People here stare at me all day.",
+          "actions": [
+            {"take": 1413},
+            {"set": "Gaze given"},
+            {
+              "when": {"if": "First scroll", "actions": [{"set": "Two scrolls"}], "else": [{"set": "First scroll"}]}
+            }
+          ],
+          "answers": [
+            {
+              "text": "  Take our Enlarge scroll.",
+              "next": "gt-scroll-1404",
+              "if": {"has": 1404},
+              "unless": ["Two scrolls", "Enlarge given"]
+            },
+            {
+              "text": "  Take our Gaze Reflection scroll.",
+              "next": "gt-scroll-1413",
+              "if": {"has": 1413},
+              "unless": ["Two scrolls", "Gaze given"]
+            },
+            {
+              "text": "  Take our Blur scroll.",
+              "next": "gt-scroll-1417",
+              "if": {"has": 1417},
+              "unless": ["Two scrolls", "Blur given"]
+            },
+            {
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach",
+              "if": "Wizard here",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach-late",
+              "if": ["Wizard here", "Secret kept"]
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "We'll come back later. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-scroll-1417",
+          "text": "I saw a man do that once. The guards kept grabbing the air next to him.",
+          "actions": [
+            {"take": 1417},
+            {"set": "Blur given"},
+            {
+              "when": {"if": "First scroll", "actions": [{"set": "Two scrolls"}], "else": [{"set": "First scroll"}]}
+            }
+          ],
+          "answers": [
+            {
+              "text": "  Take our Enlarge scroll.",
+              "next": "gt-scroll-1404",
+              "if": {"has": 1404},
+              "unless": ["Two scrolls", "Enlarge given"]
+            },
+            {
+              "text": "  Take our Gaze Reflection scroll.",
+              "next": "gt-scroll-1413",
+              "if": {"has": 1413},
+              "unless": ["Two scrolls", "Gaze given"]
+            },
+            {
+              "text": "  Take our Blur scroll.",
+              "next": "gt-scroll-1417",
+              "if": {"has": 1417},
+              "unless": ["Two scrolls", "Blur given"]
+            },
+            {
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach",
+              "if": "Wizard here",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach-late",
+              "if": ["Wizard here", "Secret kept"]
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "We'll come back later. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-scroll-1418",
+          "text": "I've been blinking since I was born. How hard can it be?",
+          "actions": [
+            {"take": 1418},
+            {"set": "Blink given"},
+            {
+              "when": {"if": "First scroll", "actions": [{"set": "Two scrolls"}], "else": [{"set": "First scroll"}]}
+            }
+          ],
+          "answers": [
+            {
+              "text": "  Take our Enlarge scroll.",
+              "next": "gt-scroll-1404",
+              "if": {"has": 1404},
+              "unless": ["Two scrolls", "Enlarge given"]
+            },
+            {
+              "text": "  Take our Gaze Reflection scroll.",
+              "next": "gt-scroll-1413",
+              "if": {"has": 1413},
+              "unless": ["Two scrolls", "Gaze given"]
+            },
+            {
+              "text": "  Take our Blur scroll.",
+              "next": "gt-scroll-1417",
+              "if": {"has": 1417},
+              "unless": ["Two scrolls", "Blur given"]
+            },
+            {
+              "text": "  Take our Blink scroll.",
+              "next": "gt-scroll-1418",
+              "if": {"has": 1418},
+              "unless": ["Two scrolls", "Blink given"]
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach",
+              "if": "Wizard here",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  Our wizard can teach you one.",
+              "next": "gt-teach-late",
+              "if": ["Wizard here", "Secret kept"]
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls",
+              "if": "Two scrolls",
+              "unless": "Secret kept"
+            },
+            {
+              "text": "  You have your two scrolls. Try a spell!",
+              "next": "gt-scrolls-late",
+              "if": ["Two scrolls", "Secret kept"]
+            },
+            {"text": "We'll come back later. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-killed",
+          "text": "You're still standing, aren't you? I picked the right people.",
+          "answers": [
+            {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
+            {"text": "  You almost got us killed!", "next": "gt-killed"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-templar",
+          "text": "His priests never came home. He'll think I burned them all.",
+          "answers": [
+            {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
+            {"text": "  You almost got us killed!", "next": "gt-killed"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-traitor",
+          "text": "I know. Cocoton had a long talk with him. He won't do it again.",
+          "answers": [
+            {"text": "  What happened to your spell?", "next": "gt-held", "unless": "Secret known"},
+            {
+              "text": "  We know you can't burn anything.",
+              "next": "gt-known",
+              "if": "Secret known",
+              "unless": "Secret kept"
+            },
+            {"text": "  You almost got us killed!", "next": "gt-killed"},
+            {"text": "  What about the templar who sent Ohtli?", "next": "gt-templar", "if": "Ohtli heard"},
+            {"text": "  One of your people told the templars.", "next": "gt-traitor", "if": "Traitor named"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-keep",
+          "text": "Then I'll sleep tonight, for once. I want you to have something of mine.",
+          "actions": [
+            {"set": "Secret kept"},
+            {
+              "offer": {
+                "give": [{"item": "founders-ring"}],
+                "actions": [
+                  {"set": "Ring given"},
+                  {
+                    "message": "Chimali pulls a ring off her finger and gives it to you. Diatlaxi, who led the Alliance before her, wore it until he died."
+                  }
+                ],
+                "else": [{"say": "I have a ring for you, but you can't carry it! Make some room, and come back."}]
+              }
+            },
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "gt-teach",
+          "text": "Now? All right. Show me slowly, and don't laugh if I burn my sleeves.",
+          "actions": [
+            {"set": "Chimali taught"},
+            {"set": "Secret kept"},
+            {
+              "message": "For hours, Chimali gets the words wrong, swears and starts again. Cocoton keeps everybody away."
+            },
+            {"sound": 72},
+            {
+              "message": "Then you hear a slow drum, but there's no drum here. Yellow light pours out of Chimali's hands, and everybody turns to look!"
+            },
+            {"message": "It goes very quiet. Then Cocoton starts to laugh."},
+            {"say": "Did you see that? Did you all see that?!"},
+            {
+              "offer": {
+                "give": [{"item": "founders-ring"}],
+                "actions": [
+                  {"set": "Ring given"},
+                  {
+                    "message": "Chimali pulls a ring off her finger and gives it to you. Diatlaxi, who led the Alliance before her, wore it until he died."
+                  }
+                ],
+                "else": [{"say": "I have a ring for you, but you can't carry it! Make some room, and come back."}]
+              }
+            },
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "gt-teach-late",
+          "text": "Now? All right. Show me slowly, and don't laugh if I burn my sleeves.",
+          "actions": [
+            {"set": "Chimali taught"},
+            {"set": "Secret kept"},
+            {
+              "message": "For hours, Chimali gets the words wrong, swears and starts again. Cocoton keeps everybody away."
+            },
+            {"sound": 72},
+            {
+              "message": "Then you hear a slow drum, but there's no drum here. Yellow light pours out of Chimali's hands, and everybody turns to look!"
+            },
+            {"message": "It goes very quiet. Then Cocoton starts to laugh."},
+            {"say": "Did you see that? Did you all see that?!"}
+          ]
+        },
+        {
+          "id": "gt-scrolls",
+          "text": "Stand back, all of you. No, farther than that!",
+          "actions": [
+            {"set": "Chimali taught"},
+            {"set": "Secret kept"},
+            {
+              "message": "For hours, Chimali gets the words wrong, swears and starts again. Cocoton keeps everybody away."
+            },
+            {"sound": 72},
+            {
+              "message": "Then you hear a slow drum, but there's no drum here. Yellow light pours out of Chimali's hands, and everybody turns to look!"
+            },
+            {"message": "It goes very quiet. Then Cocoton starts to laugh."},
+            {"say": "Did you see that? Did you all see that?!"},
+            {
+              "offer": {
+                "give": [{"item": "founders-ring"}],
+                "actions": [
+                  {"set": "Ring given"},
+                  {
+                    "message": "Chimali pulls a ring off her finger and gives it to you. Diatlaxi, who led the Alliance before her, wore it until he died."
+                  }
+                ],
+                "else": [{"say": "I have a ring for you, but you can't carry it! Make some room, and come back."}]
+              }
+            },
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "gt-scrolls-late",
+          "text": "Stand back, all of you. No, farther than that!",
+          "actions": [
+            {"set": "Chimali taught"},
+            {"set": "Secret kept"},
+            {
+              "message": "For hours, Chimali gets the words wrong, swears and starts again. Cocoton keeps everybody away."
+            },
+            {"sound": 72},
+            {
+              "message": "Then you hear a slow drum, but there's no drum here. Yellow light pours out of Chimali's hands, and everybody turns to look!"
+            },
+            {"message": "It goes very quiet. Then Cocoton starts to laugh."},
+            {"say": "Did you see that? Did you all see that?!"}
+          ]
         }
       ],
       "gear": {},
@@ -3954,6 +4772,40 @@
       "face": "cocoton",
       "talk": [
         {
+          "id": "gt-co-taught",
+          "text": "Chimali wants to practice all night. I'm moving my blanket.",
+          "if": "Chimali taught",
+          "answers": [
+            {"text": "  Some of us are hurt. Can you help?", "next": "gt-co-heal", "unless": "Favor used"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-co-kept",
+          "text": "Chimali told me what you promised. I'll remember it.",
+          "if": "Secret kept",
+          "answers": [
+            {"text": "  Some of us are hurt. Can you help?", "next": "gt-co-heal", "unless": "Favor used"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-co-home",
+          "text": "Chimali isn't sleeping. She says it's the heat.",
+          "if": "Test over",
+          "answers": [
+            {"text": "  Why didn't her spell work?", "next": "gt-co-lie", "unless": "Secret known"},
+            {"text": "  Why does she pretend?", "next": "gt-co-why", "if": "Secret known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-co-mid",
+          "text": "Chimali says I shouldn't have picked her up. I'd do it again.",
+          "if": "Field burnt",
+          "unless": "Test over"
+        },
+        {
           "text": "The sick can walk by themselves now. I'm out of work.",
           "if": "Basin done",
           "answers": [{"text": "Goodbye."}]
@@ -4004,6 +4856,31 @@
             {"text": "  Can you fight?", "next": "fight"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "id": "gt-co-lie",
+          "text": "You were there. Don't make me lie to you.",
+          "answers": [{"text": "  She can't do it, can she?", "next": "gt-co-truth"}, {"text": "All right. Goodbye."}]
+        },
+        {
+          "id": "gt-co-truth",
+          "text": "She can light a lamp. She can put a guard to sleep, if he's tired. Talk to her, not to me.",
+          "actions": [{"set": "Secret known"}],
+          "answers": [{"text": "  Why does she pretend?", "next": "gt-co-why"}, {"text": "We'll talk to her. Goodbye."}]
+        },
+        {
+          "id": "gt-co-why",
+          "text": "Diatlaxi led us before her. When he died, people started to leave. Chimali told them she could burn an army, and they stayed."
+        },
+        {
+          "id": "gt-co-heal",
+          "text": "Sit down. It'll feel strange for a moment.",
+          "actions": [
+            {"set": "Favor used"},
+            {"message": "Cocoton closes his eyes, and something warm moves through all of you!"},
+            {"money": 1},
+            {"heal": 1}
+          ]
         }
       ],
       "gear": {},
@@ -4052,6 +4929,12 @@
       "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "nauhyotl",
       "talk": [
+        {
+          "id": "gt-na-after",
+          "text": "The old templar only asked me where the test would be! He said his priests would just watch.",
+          "if": ["Nauhyotl shamed", "Test over", "Traitor named"],
+          "answers": [{"text": "  They came with swords, Nauhyotl.", "next": "gt-na-swords"}, {"text": "Goodbye."}]
+        },
         {"text": "I have nothing to say to you.", "if": "Nauhyotl shamed", "answers": [{"text": "Goodbye."}]},
         {
           "text": "I'm not sick! I only sat down for a moment.",
@@ -4087,7 +4970,8 @@
               }
             }
           ]
-        }
+        },
+        {"id": "gt-na-swords", "text": "I know. Cocoton told me about every one of them."}
       ],
       "gear": {},
       "group": "Alliance",
@@ -5915,6 +6799,86 @@
       "mood": "peaceful",
       "group": "Jaguar",
       "gear": {}
+    },
+    {
+      "at": [640, 1456, {"art": "grey-isles/ohtli", "base": 87}],
+      "mood": "talk",
+      "group": "Test ohtli",
+      "sheet": {
+        "name": "Ohtli",
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 16,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "ac": 10
+      },
+      "face": "ohtli",
+      "gear": {},
+      "talk": [
+        {
+          "id": "gt-oh-home",
+          "text": "Eleven sacks of flour and four of beans. The list says five of beans!",
+          "answers": [
+            {"text": "  Do they treat you well?", "next": "gt-oh-well"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-busy", "unless": "Chimali taught"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-learn", "if": "Chimali taught"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-well",
+          "text": "They gave me a blanket, and I haven't been hit once. The soup's better here, too.",
+          "answers": [
+            {"text": "  Do they treat you well?", "next": "gt-oh-well"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-busy", "unless": "Chimali taught"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-learn", "if": "Chimali taught"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-busy",
+          "text": "No. I'd only kill something. I asked Chimali to teach me, but she's always busy.",
+          "answers": [
+            {"text": "  Do they treat you well?", "next": "gt-oh-well"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-busy", "unless": "Chimali taught"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-learn", "if": "Chimali taught"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-learn",
+          "text": "Chimali's teaching me! She goes very slowly, so that I can keep up.",
+          "answers": [
+            {"text": "  Do they treat you well?", "next": "gt-oh-well"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-busy", "unless": "Chimali taught"},
+            {"text": "  Do you still cast spells?", "next": "gt-oh-learn", "if": "Chimali taught"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
+      "caught": {"actions": [{"say": "Hey! That's four beans you've got there!"}, {"fight": ["self", "Alliance"]}]}
     }
   ],
   "speakers": {"tectuktitlay": "Tectuktitlay"},

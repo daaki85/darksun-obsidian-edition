@@ -12,8 +12,8 @@ sequel's form (darksun-recompiled's `tools/sl_figures.py build`: empty slots FFF
 when the sequel's own script has it on all of them), with room kept after each picture for a dressed one.
 
 In the running game (`RavDresser`) the Loader writes each party figure's two pictures in the class outfit of
-the first member who has that figure (classoutfits.for_sheet, on the sequel's sheet) over the old in the copy,
-their new lengths in the file's index, and has the game load them anew as Shattered Lands' Dresser does: the
+the first member who has that figure (classoutfits.for_sheet, on the sequel's sheet) into the copy, beside the
+old (gff.CopyIndex, loadgate), and has the game load them anew as Shattered Lands' Dresser does: the
 picture cache's slots holding that number made STALE (FFFEh: the sequel's cache, load + 42A2h:0CA8h, 300 slots of
 16 bytes, SL's layout; DS:265Dh of them) and each map thing drawn with it (DS:67BBh + 25h n, its picture's number
 at +19h, its cache slot at +10h) given no slot (FFFFh), which the game fills by loading the picture again
@@ -38,7 +38,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 (inventoryart.picture_id's, from SMALL_BASE), which DSCLOG2's SMALL_FIG names for the creature's classes."""
 
 import struct
-from typing import Collection, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff, spriteskin
 from .files import find_file
@@ -417,11 +417,12 @@ class RavDresser:
     the Loader's OBJEX2.GFF (COPY_FILE), and the game made to load them from there."""
 
     def __init__(self, gd, sources: Sources, copy_file: str):
-        from . import areaitems, idle
+        from . import areaitems, idle, loadgate
         self.waker = idle.Waker(gd, True)
         self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
-        self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"))  # (the party pictures' places and room)
+        self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"),  # (the party pictures' places and room)
+                                  loadgate.LoadGate(gd, CACHE_SEG, CACHE_OFF, CACHE_COUNT, loadgate.WR_CLOCK))
         self.objects: Dict[int, int] = {}  # party object: its picture
         self.shown: Dict[int, object] = {}  # picture: the look (object, role, gear, armour, age) it shows in the copy
         self._built: Dict[Tuple[int, object], Tuple[bytes, bytes]] = {}
@@ -430,6 +431,7 @@ class RavDresser:
         self.drawn: Dict[int, int] = {}  # party member: the picture they are drawn from (their figure's, or a spare)
         self._reloads: Set[int] = set()  # pictures written to the copy whose _reload hasn't finished yet (a short
         # read stopped it): tried again each pass until it does, so the game never keeps drawing the old picture
+        self._changing: Dict[int, bytes] = {}  # druid's object: its walking picture, for its changes (shapeanim.dress)
 
     def _check_copy(self) -> bool:
         """The copy's index read (again, if the Loader has written it anew since: then it shows the plain
@@ -447,7 +449,7 @@ class RavDresser:
                     if self.sources.sl_table else {}
             except (ValueError, IndexError, KeyError, struct.error):
                 self.types = {}
-            self.shown, self._built, self._reloads = {}, {}, set()
+            self.shown, self._built, self._reloads, self._changing = {}, {}, set(), {}
             self.sources.pics.breathe(self.copy_objects)
             self.waker.learn(self.copy_objects)
         return ok
@@ -493,6 +495,13 @@ class RavDresser:
             at = gd.ds * 16 + THINGS + n * THING_SIZE
             if struct.unpack("<H", g.read(at + THING_PICTURE, 2))[0] == picture:
                 g.write(at + THING_SLOT, struct.pack("<H", WR_NONE))
+
+    def _load_again(self, pictures: Iterable[int]) -> None:
+        """PICTURES, written into the copy, loaded anew: _RELOADS holds each till its _reload is through."""
+        self._reloads.update(pictures)
+        for picture in pictures:
+            self._reload(picture)
+            self._reloads.discard(picture)
 
     def _point(self) -> List[int]:
         """Each party member's map thing (things 0-3, the member's own) drawn from the picture wanted gives them
@@ -560,13 +569,14 @@ class RavDresser:
                 continue
             self.shown[picture] = look  # (before the reload: were it left out, the next pass's reconnect
             # shortcut above would find the copy holding it and take it for loaded)
-            again = [picture]
             if look[1] == shapeanim.ROLE and look[0] in shapeanim.FIGURES:  # (its change into a beast begins so)
-                again += shapeanim.dress(self.copy, look[0], built[0], wake=True)
-            for number in again:
-                self._reloads.add(number)
-                self._reload(number)
-                self._reloads.discard(number)
+                self._changing[look[0]] = built[0]
+            self._load_again([picture])
             changed.append(picture)
+        for figure, walk in list(self._changing.items()):
+            again = shapeanim.dress(self.copy, figure, walk, wake=True)
+            if again is not None:  # (else tried again in the next pass)
+                del self._changing[figure]
+                self._load_again(again)
         self._point()
         return changed

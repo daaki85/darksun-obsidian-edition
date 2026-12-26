@@ -76,16 +76,35 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   looks about, and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
+- **Smoother** (Daaki's ask): each drawing of a standing figure slides into the next (Dark Sun Recompiled's window does it), a person's breath takes
+  about two seconds, the wyvern beats its wings in 12 drawings instead of 4 (9 or 10 in Wake) and the jaguar's tail swings in a wave.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
-  most likely as a save loaded: the picture came without its end (`gff.CopyIndex.write` gives the longer length first).
-- **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
+  most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
+  names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).
+- **Fixed: Wake of the Ravager** (every program): the Beasthead Giants and Ptar's Friend who share picture 1412 were not there to see: Wake
+  draws no picture over 37,600 bytes, and theirs, redrawn, had 42,154. The frames nobody ever sees are left out of such a picture now
+  (`picturelimit.py`), and nothing the Loader writes is over either game's limit (Shattered Lands': 60,000).
+- **Mended before the release**, from Codex's two reviews: the wyvern hovers level from the side too; the jaguar's tail comes up bit by bit;
+  eyes, teeth, belts, feelers, and what the party holds stay whole as they breathe; who is on the map's edge moves, on the wide view too; nobody
+  begins a walk on the wrong foot or stands still after a fight (#1709 to #1722, #1739 to #1741, #1743).
+- **Dev**: `idle.py` (the scripts and the new frames), `idlebreath.py` (a person's breath), the step routine written anew in its own place (`playtest/idle`), the party's
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
-**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+**People and crowds that don't move as one** (both games on Dark Sun Recompiled, branch `claude/more-idle-movements`)
 
-- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
-  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+- **New**: besides breathing, a person who stands looks about, bows the head and shifts their weight, what they hold with them, and what
+  comes next is left to chance: guards who all have one picture no longer breathe in step. Townspeople, traders and captives rest longer
+  between two breaths, and giants breathe slower. The silt spawn's arms writhe, the soldier kank's feelers and jaws work, the giant spider's
+  palps and hind part move, the Sand Howler's eyes blink by turns, the verini's tail sways and the mind flayer's tentacles stir.
+- **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
+  moves where they stand keeps their place among the figures drawn.
+- **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
+- **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
+  Giants, Melantha and the party's half-giants breathe and look one way.
+- **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
+  the step routine takes a jump whose goal is left to chance.
+
 **Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
 
 - **New**: where a person's breath doesn't suit the body, a creature has a movement of its own while it stands: the screamer beetle's jaws
@@ -93,6 +112,11 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
   and tastes the air, Rybochka pulses, foam runs along the greater water elemental's lip, and the fire elementals burn. The yuan-ti's
   lower coils lie still as it breathes.
 - **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
+
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
 
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
@@ -197,6 +221,10 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: saves kept by an area test in 2.21.7 or older, which can't tell whose the folder's saves are now, are laid out
   by name for the player instead of being put back (#1727).
 - **Fixed**: a game whose saves can be changed is not started where no lock can be made. The message says what to do (#1728).
+- **Fixed**: the lock holds whatever fails: a game that can't be written down in it keeps other starts out all the same (#1751),
+  a folder that can't be listed or a save that can only be written is no longer taken for one nobody can change (#1752), a
+  save under the lock file's name is never written over (#1756), and a Loader that closes leaves another's lock alone
+  (#1758). The lock file now stays beside the saves, empty ([what a lock promises](obsidian-edition/DEVELOPMENT-INTERNALS.md#what-a-lock-promises)).
 - **Fixed**: with two copies of a game, a slot's named copy no longer replaces the other copy's, and an area test's saves
   don't replace the player's named copies. Putting a save in a slot, or a party in the roster, waits for the lock too.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.

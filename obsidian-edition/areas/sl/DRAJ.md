@@ -389,9 +389,9 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   points.
 - **Those who got out** live in Teaquetzl from then on (or once the serf is dead): the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
-- **The Journal** has thirteen quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+- **The Journal** has fifteen quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
-  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, The braxat by the well, and Stolen silk.
+  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, The braxat by the well, Stolen silk, The Green Test, and Chimali's spell.
 
 ### Who has been told what
 
