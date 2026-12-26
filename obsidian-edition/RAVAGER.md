@@ -19,8 +19,8 @@ can't read them ([below](#your-sequel-saves-are-converted)).
 **Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, starts it
 from its folder in the same engine as Shattered Lands ([the
 engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)), with the mod's fixes and rules ported to it
-(below) and the dice log of its fights. When the Loader hasn't found it, the button tells you and points
-to **Choose its folder...** ([starting it](README.md#other-ways-to-start)). **It converts the sequel's
+(below) and the dice log of its fights. When the Loader hasn't found it, the button asks for its folder. The mod
+needs Shattered Lands installed too, and asks for that the same way ([requirements](README.md#requirements)). **It converts the sequel's
 roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (no Loader window).bat` starts it with
 the in-game additions and no Loader window, as `Play Shattered Lands (no Loader window).bat` does Shattered Lands (a
 problem said in a message box and written to `play.log`).
@@ -39,7 +39,7 @@ again in its own form; the next start from the Loader converts them again and **
 copy with the newer one**. So a `.42H` copy holds only the file as it was before its latest
 conversion: keep a backup of your own if you want an older one. ([Taking the party
 across](#taking-the-party-to-wake-of-the-ravager) changes the roster too, and keeps it first as
-`CHARSAVE.GFF.BAK`.)
+`CHARSAVE.GFF.BAK`, then `.BAK-2` and on.)
 
 Once converted, the files are the Loader's, so play them from the Loader. **The sequel started by
 itself can't read them**: it shows the Loader's items as money bags, and can stop in a fight on the
@@ -115,8 +115,10 @@ turns the mod's into money bags.
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
-  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`: copy it
-  across when you [update the mod](README.md#updating), or a party taken across loses them.
+  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`, and beside the
+  sequel's saves, where a new version of the Loader finds them. From 2.21.7 or older, copy the file across when you
+  [update the mod](README.md#updating), or a party taken across loses them. Where the file is missing, the Loader names the
+  characters and saves with such items when it starts the game, and the next party transfer asks before it goes on.
 - **The party's ceramic pieces come across.** Each member carries an equal share of the party's money (the
   first member the odd pieces), and the share goes into the party's money once the new game has started with
   that member in the party (on the game's first day: a member added later brings nothing), in place of the 5,000 a new game starts with (1,810 in a Shattered Lands save is
@@ -134,7 +136,8 @@ turns the mod's into money bags.
   its story were not kept then: take the party across again from its Shattered Lands save, for a new game.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
-- **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
+- **The roster**: the sequel's own is kept first as `CHARSAVE.GFF.BAK`, and before each later
+  transfer as `.BAK-2` and on; none is written over. If the roster
   already has a character of a member's name, the Loader names it and its place and asks: **Yes**
   replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
   free places. With too few free, the Loader tells you and changes nothing: delete characters in the
@@ -167,7 +170,7 @@ Ar'Anda starts the sequel with a Longsword +1 in her hand, though no psionicist 
 put it down she could never take it up again. The Loader gives her **Shadowseeker** in its place (Shattered
 Lands' short sword +1, Kurzak's: whoever wields it sees the invisible), in the same hand and readied, its Detect
 Invisibility on her at once, when a game is begun or loaded (a game under way is mended too). It comes with the
-mod's *New items*, and needs no Shattered Lands on the computer; with them off she keeps the Longsword. If too many spells and
+mod's *New items*; with them off she keeps the Longsword. If too many spells and
 powers are in play for the sword's to be added, she keeps the Longsword until a later load.
 
 ## Saves in the sequel
@@ -362,7 +365,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [6th-level priest spells](FEATURES.md#6th-level-priest-spells) | yes, with the switch | the sequel's own spells sorted as Shattered Lands' (Blade Barrier for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's. Sunstroke as in Shattered Lands: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good) |
 | [Celgor](FEATURES.md#celgor), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout), [new creatures in the arena](FEATURES.md#new-creatures-in-the-arena), [uses for leftover items](FEATURES.md#uses-for-leftover-items) | no | Shattered Lands' story only (a Shadowseeker made +2 stays +2) |
 | [Defilers' scrolls](FEATURES.md#defilers-scrolls) | yes, with the switch | its defilers are the Lord Warrior, El, Fermin, the Pyramid's Defilers, the Yuan-ti, Solurnis and Raenika; the scroll is the sequel's kind that teaches, a Spellbook (right-clicked, its spell icon teaches it), of any of its wizard spells (and the new ones with the new spells on), 3,000 a spell level |
-| [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across. With no Shattered Lands on the computer, whose pictures they use, only Shadowseeker and the weapons a new warrior starts with |
+| [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across. |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
 | [Game speed](FEATURES.md#game-speed) | yes | the speeds and steady pace |
 | [Day and night](FEATURES.md#day-and-night) | mostly | the tint, the carried and world lights and the night's rules; not the hunters after dark or Arant's sleeping camp, which change scripts only Shattered Lands has; feyrs stalk Tyr's streets at night, in the sequel alone; elves dance, gamble and trade in Shadow Square by night, as in Shattered Lands' Elven Caravan; its own bands carry the lights (Draxans, mercenaries, Tyrian soldiers, warriors, guards and the Pyramid's defilers); the sequel has no roofless map open to the sun, as the slave pens are |

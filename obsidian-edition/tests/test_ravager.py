@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, idle, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -28,6 +28,13 @@ def helper_vectors(exe):
     image, hdr, _, install = helper_parts(exe)
     table = install + struct.unpack_from("<H", image, hdr + 144)[0]
     return {image[at] for at in range(table, len(image), 3)}
+
+
+def recompiled():
+    """A start of Dark Sun Recompiled, which has all there is: in DOSBox the figures that move while they stand are
+    left out (idle.held)."""
+    from unittest.mock import patch
+    return patch.object(launch, "RECOMPILED_NOW", "dsun")
 
 
 class TableTests(unittest.TestCase):
@@ -56,8 +63,8 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row",  # (DSCLOG2's own site number)
-                               "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+        self.assertEqual(own - {p.name for p in idle.patches(True)}, {"list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+                               "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -68,7 +75,7 @@ class TableTests(unittest.TestCase):
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
                                "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_places", "menu_frame", "menu_click", "menu_key_esc", "menu_key_tab", "menu_map_button", "menu_map_test", "question_left", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
                                *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
-                               "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_exit_answer", "save_exit_left", "save_exit_clear", "save_page_open", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
+                               "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_exit_answer", "save_exit_left", "save_exit_clear", "save_page_open", "load_down", "load_down_room", "load_pick", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
                                "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "unseen_target", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
                                "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
@@ -79,7 +86,7 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "wander_dmg", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "sound_3c", "sound_3e", "sfx_volume_full", "sunstroke_saved", "sunstroke_held", "sheet_party_loop", "sheet_table", "sheet_record_size",
                             "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
@@ -335,11 +342,10 @@ class TableTests(unittest.TestCase):
         spells kept on the Effects screen and the rest) leave nothing out of the sequel's copy, whatever
         an older settings file says, as in Shattered Lands. The sequel alone still read two of them.
         Its own manual patches are in its table by name."""
-        self.assertEqual(ravager.skipped({}), frozenset())
-        self.assertEqual(ravager.skipped({"spells_manual": False}), frozenset())
-        self.assertEqual(ravager.skipped({"effects_kept": False}), frozenset())
         gone = {key: False for key in game.ALWAYS_ON | frozenset(game.ALWAYS_ON_OLD_NAMES)}
-        self.assertEqual(ravager.skipped(gone), frozenset())
+        with recompiled():
+            for settings in ({}, {"spells_manual": False}, {"effects_kept": False}, gone):
+                self.assertEqual(ravager.skipped(settings), frozenset(), settings)
         self.assertLessEqual(set(ravager.RAV_SPELLS_MANUAL), {p.name for p in ravager.PATCHES})
 
     def test_conf_lines(self):
@@ -614,7 +620,7 @@ class ItemTypeTests(unittest.TestCase):
         fits the sequel's byte (the mod's types too, through wotr_type)."""
         from test_ravtransfer import _gff
         table = self._ssi_table()
-        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table}), {"mod_types"})[0])[("ALL ", 4)]
+        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table}), {"mod_types", ravager.NECKS_SKIP})[0])[("ALL ", 4)]
         self.assertEqual(len(got), len(table))
         for k in range(ravager.GAME_TYPES):
             old, new = table[k * 15:(k + 1) * 15], got[k * 15:(k + 1) * 15]
@@ -631,7 +637,7 @@ class ItemTypeTests(unittest.TestCase):
         from test_ravtransfer import _gff
         table = self._ssi_table()
         data = _gff({("ALL ", 4): table})
-        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights"}), (data, []))
+        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights", ravager.NECKS_SKIP}), (data, []))
         odd = bytearray(table)
         odd[97 * 15 + 2] = 33
         with self.assertRaises(ravager.RavagerError):
@@ -746,6 +752,7 @@ class PrepareTests(unittest.TestCase):
         """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer) and an
         OBJEX.GFF copy that holds PEOPLE: the SKIP each of the other writers is then given."""
         from unittest.mock import patch
+        from test_ravtransfer import _gff
         skips = {}
 
         def writer(name, answer=()):
@@ -760,8 +767,11 @@ class PrepareTests(unittest.TestCase):
                 patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
                 patch.object(ravager, "write_patched", writer("program")), \
                 patch.object(ravager, "write_scripts", writer("scripts")), \
-                patch.object(ravager, "write_objects", writer("objects", people)):
+                patch.object(ravager, "write_objects", writer("objects", people)), recompiled():
+            with open(os.path.join(game_dir, "RAVITEMS.GFF"), "wb") as f:  # (kept with the saves by an older Loader folder)
+                f.write(_gff({("OJFF", 21010): b"x"}))
             self.assertIsNone(ravager.prepare(game_dir, dos, {}))
+            self.assertTrue(os.path.exists(os.path.join(dos, "RAVITEMS.GFF")))
         return skips
 
     def test_no_people_no_scripts_for_them(self):
@@ -858,6 +868,61 @@ class GameFileTests(unittest.TestCase):
             self.assertIn(anchor[1] - max(ys) - 1, (0, 1, 2))
             self.assertEqual(sum(row.count(129) for row in rows), 4)  # two blue rays per spark
 
+    def test_a_worn_neck_item_is_one_item(self):
+        """What the game notes as an item is put on (7B99Ah), run with the Loader's item types: Ular's Collar and a ring get
+        their power in +2 and keep their charges (the 3 the collar's DEX goes up by), and neither type stacks, so the
+        word at +2 is no count to the box and the shops. With the game's own types the collar's charges are lost."""
+        try:
+            from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, x86_const as reg
+        except ImportError:
+            self.skipTest("needs unicorn")
+        with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
+            exe = gamepatch.patched(f.read(), patches=ravager.PATCHES, size=ravager.WOTR_SIZE)
+        with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            data = f.read()
+        def table(skip=frozenset()):
+            return gff.read_gff(ravager.objects_fixed(data, skip)[0])[ravager.TYPES_CHUNK]
+        code, ds, items, types, stack = 0x10000, 0x20000, 0x30000, 0x40000, 0x50000
+        def put_on(kind, records):
+            mu = Uc(UC_ARCH_X86, UC_MODE_16)
+            mu.mem_map(0, 0x100000)
+            mu.mem_write(code, bytes(exe[0x7B99A:0x7BA12]))
+            mu.mem_write(ds + ravager.ITEMS_PTR, struct.pack("<HH", 0, items >> 4))
+            mu.mem_write(ds + 0x19CD, struct.pack("<HH", 0, types >> 4))
+            mu.mem_write(types, bytes(records))
+            at = items + 5 * ravager.ITEM_SIZE
+            mu.mem_write(at + 0x0A, struct.pack("<H", kind))
+            mu.mem_write(at + 0x0E, struct.pack("<HH", 3, 0x141))
+            mu.mem_write(stack + 0x100, struct.pack("<HHH", 0x500, code >> 4, 5))  # (the way back, the item)
+            for r, v in ((reg.UC_X86_REG_CS, code >> 4), (reg.UC_X86_REG_DS, ds >> 4), (reg.UC_X86_REG_SS, stack >> 4),
+                         (reg.UC_X86_REG_SP, 0x100)):
+                mu.reg_write(r, v)
+            mu.emu_start(code, code + 0x500, count=200)
+            return struct.unpack("<H", mu.mem_read(at + 2, 2)) + struct.unpack("<HH", mu.mem_read(at + 0x0E, 4))
+        ours = table()
+        for kind in (ravager.NECK_TYPE, 45):
+            with self.subTest(type=kind):
+                self.assertFalse(ours[kind * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
+                self.assertEqual(put_on(kind, ours), (0x141, 3, 0x141))
+        self.assertEqual(put_on(ravager.NECK_TYPE, table({ravager.NECKS_SKIP}))[1], 0x141)
+
+    def test_every_neck_type_is_single(self):
+        """The Loader's OBJEX.GFF: no object's copy of the neck's type stacks either, and darts still do."""
+        with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            out, done = ravager.objects_fixed(f.read())
+        self.assertIn(ravager.NECKS_SKIP, done)
+        found = 0
+        chunks = gff.read_gff(out)
+        for key, chunk in chunks.items():
+            if key[0] != "RDFF":
+                continue
+            for r in dataitems.records(chunk)[0]:
+                if r.kind == ravager.TYPE_KIND_RECORD and r.number == ravager.NECK_TYPE:
+                    found += 1
+                    self.assertFalse(r.data[ravager.TYPE_FLAGS] & ravager.STACKS, key)
+        self.assertTrue(found)
+        self.assertTrue(chunks[ravager.TYPES_CHUNK][38 * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
+
     def test_sunstroke_record_with_new_spells_unticked(self):
         """On the game's files, the New spells box unticked: the copy's Sunstroke lasts 2 rounds a level, as the
         program's patches expect, and has Shattered Lands' description; none of the new spells is in it."""
@@ -889,10 +954,11 @@ class GameFileTests(unittest.TestCase):
             other = os.path.join(tmp, ravager.RESOURCE_FILE)  # (outside the repository, gone with the test)
             with open(other, "wb") as f:
                 f.write(small)
-            with patch.object(ravager, "find_file", side_effect=lambda folder, name:
+            with patch.object(ravager, "find_file", side_effect=lambda folder, name, *_, **__:
                               other if name == ravager.RESOURCE_FILE else find(folder, name)), \
                     patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
-                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write):
+                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write), \
+                    recompiled():
                 self.assertIsNone(ravager.prepare(WOTR, dos, {}))
             with open(os.path.join(dos, ravager.RESOURCE_COPY), "rb") as f:
                 self.assertFalse(("ICON", icons.RAV_PICK_POINTER) in gff.read_gff(f.read()))
@@ -963,7 +1029,8 @@ class GameFileTests(unittest.TestCase):
             exe = open(os.path.join(d, ravager.PATCHED_EXE), "rb").read()
             orig = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
             for p in ravager.PATCHES:
-                self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+                if p.name not in idle.PATCH_NAMES:  # (Dark Sun Recompiled's alone)
+                    self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
             changed = sum(len(p.original) for p in ravager.PATCHES)
             self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)
             res = gff.read_gff(open(os.path.join(d, ravager.RESOURCE_COPY), "rb").read())
@@ -981,6 +1048,7 @@ class GameFileTests(unittest.TestCase):
                              | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
                              | {("ICON", icons.RAV_PICK_POINTER)}  # the pointer while a pick is ready,
                              | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)}  # the spell arrows' buttons,
+                             | {("ICON", 3053), ("ICON", 3054)}  # Shapeshift's two,
                              | set(sounds.rav_chunks()))  # the hiding's and the purse's sounds)
             from dsloader import wotrart
             purse = wotrart.decode_plnr(res[("ICON", icons.PICK_ICON)])
@@ -1031,8 +1099,8 @@ class GameFileTests(unittest.TestCase):
             objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
             own = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
             types = objs[ravager.TYPES_CHUNK]
-            mended = bytearray(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
-                own[ravager.TYPES_CHUNK])))))  # (weighed, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
+            mended = bytearray(ravager.single_table(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
+                own[ravager.TYPES_CHUNK]))))))  # (weighed, neck items single, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
             # material SL's; the plain weapons' class lists SL's)
             for t, classes in ravager.SL_CLASSES.items():
                 struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)
@@ -1045,7 +1113,7 @@ class GameFileTests(unittest.TestCase):
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
             bracers = ravager.bracers_objects(own, types, ())  # (the bracers the mod's Bracers of Defense; no SL folder: the shops' AC 9)
             self.assertTrue(bracers)
-            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True)}  # (the objects' copies of
+            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True, necks=True)}  # (the objects' copies of
             # their types, weighed as ALL 4)
             weighed = {**ravobjects.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
             sword = ravager.sword_fixed(own)  # (Mordenkainen's Sword's summons one attack a round: SWORD_ATTACKS)
@@ -1060,7 +1128,8 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<H", objs["OJFF", 200], 12)[0], 7472)
             self.assertTrue(equipment)
             figures.update(equipment)
-            for k, chunk in figures.items():
+            from dsloader import picturelimit
+            for k, chunk in picturelimit.within(own, figures, True).items():  # (one of them too large for the sequel whole)
                 self.assertEqual(objs[k], chunk, k)
             from dsloader import ravicons
             redrawn = {("BMP ", n) for n in ravicons.drawn() if ("BMP ", n) in own}  # (no Shattered Lands: no swaps)

@@ -302,7 +302,7 @@ still and the silt runs past it. The pilot walks to the bow and back
 nothing waits for the player. It takes about 9 seconds and a second map load. The leader stands at (66,49) and the open
 squares are chosen so that each of the four gets one of their own whichever way the leader faced at the shore.
 
-- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags (number 166, bits 8 to 11) and
+- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags and
   moves the party to (66,49) on area 49. The ride clears the flag and lands there. With none set it lands at the
   merchants' isle. A new trip needs a flag, a branch in the pilot's `arrive` and this map in its `requires`.
 - **The look** follows the books: a wagon with one tall sail on solid wheels up to the deck, which sink about to the hub,
@@ -659,6 +659,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `else` runs, which it must have: the party keeps its letter and can
   come back (Count Kalkin, issue #1455). It has no tests of its own and
   works only in a talk.
+* The game's `take` reads the word at +2 of an item as its count, where a spell scroll keeps its spell. For one of
+  Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
+  Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
+  scroll a defiler dropped has that number too, whatever its spell.
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
@@ -745,8 +749,9 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
-  path and what was last saved, written a moment after each change. A save, another map or a normal close deletes it.
-  One whose editor no longer runs is offered at the next start. It lacks what is still open in the Scripts window.
+  path and what was last saved, written a moment after each change, and at least every ten seconds while they go on. One
+  that can't be written is tried again, and the status line says so. A save, another map or a normal close deletes it.
+  One whose editor no longer holds its lock (`area-editor-PID-TIME.lock`) is offered at the next start. It lacks what is still open in the Scripts window.
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
@@ -952,7 +957,8 @@ In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
 To change the speaker and a group together, name both in one action:
 `{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
 A `message` in a talk shows as narration, with no face, and the speaker's face
-comes back for the next line. A talk's `give` goes to the character who talks; a
+comes back for the next line. Put it on a reply, before the next line, not between a line and its own
+replies: there it runs into the line's box, and a `say` after it is gone when the replies come up. A talk's `give` goes to the character who talks; a
 full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
@@ -983,7 +989,10 @@ with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
 original order and put additions at the end. In Shattered Lands the Loader sets
 flag 08h on every placement it writes: every stock row has it, and the game stops
-reading an area's things at the first row without it. Wake of the
+reading an area's things at the first row without it. A thing's own record (OJFF, byte 10)
+can hold a height too. The game takes it off on the first visit only, so a thing laid at
+another height moved between the first visit and the second. The Loader lays such a thing as
+a copy without a height, at the place the layout gives (`areaart.Imports.level`). Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
@@ -1370,6 +1379,11 @@ A `fight` in `killed` calls everybody else in its groups who is still here, neve
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
 both (Draj's sick wizards). `killed` with nobody else named to fight is refused.
 
+For somebody who gets away instead of dying, end `killed` with `"leave": true` and start nothing in it. The leaving takes the body away, but
+it also ends the fight if nobody else is in it, and a group spawned by the same script is gone. A `fight` before the leaving keeps
+the fight on and leaves the body lying. Bring in what comes next by a trigger where the party stands (Ular Lael's cat in
+`draj-hemp.json`, 2026-12-26).
+
 An `every` encounter puts back the dead as well. To keep somebody dead, set a flag in `killed` and name it in the
 encounter's `unless`.
 
@@ -1449,19 +1463,21 @@ that way, as the game's own old Announcer does (`areastory.speaking`):
 
 #### A crowd
 
-People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's seats. As creatures each kind would take one of
+People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's gallery. As creatures each kind would take one of
 a map's dozen sheets, and they would join the fight. A placement with a `group` and nothing else is such a picture. It is off
 the map until a script says `show` with the group's name, and `hide` sends the whole group home (`areastory.Story.showing`: 25h sets
 each down on its own square and 5Eh takes it off).
 
 ```json
-{"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"}
+{"at": [568, 88, {"art": "grey-isles/crowd-rail-2"}], "group": "Crowd"}
 ```
 
 - It is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
   the middle of a square, so put it on one (8 past a multiple of 16).
-- They block no square and nobody can speak to them. A shut square, as a seat is, is opened for as long as it takes to set one down.
+- They block no square and nobody can speak to them. A shut square, as the gallery's are, is opened for as long as it takes to set one down.
   Keep them off the ways people walk. **Check area** asks for no path to them.
+- `show` leaves a picture that is in as it is. A hook on a script that the game runs again and again may hold one: the arena's
+  waits for the party that way, and set down anew on each pass the groups took turns vanishing and never moved.
 - Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
   that was left with them in still has them.
 
@@ -1488,9 +1504,18 @@ python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
 ```
 
 A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
-Wake of the Ravager), in ranges of their own. Each start copies that file beside the game's
+Wake of the Ravager), in ranges of their own: people and things take `areanumbers.OWN_OBJECTS`, which no map that ships
+may use, doors pair up from the far end, and items without a type of their own go up from slot 200 after `OWN_LAST`. So neither side's
+numbers move when the other grows. The book also keeps each map's `file`: when two maps claim one area, the one that has its numbers
+stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A friend's map
+can say that it had the same area, so the maps whose numbers are known are built first (`Book.turn`), and others get only what
+those leave. For two maps from 2.21.7 that both say so at the first start, nothing tells whose the numbers are. A copy for
+2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
+Where the saves have a folder of their own (RecompLauncher), the game folder's copy is taken in after it, for its saves are brought there.
+A numbers file that can't be read, or is damaged, is never taken for an empty one: the start stops and says so, or
+goes on without the new maps, and gives no new numbers.
 A number is never given to
 another part. A talk or trigger taken away leaves a row that runs nothing.
 Someone moved keeps their number. Someone taken away doesn't leave an object:
@@ -1503,14 +1528,24 @@ All 808 Shattered Lands bit flags (the game's and the Loader's, 0–807) are spo
 the editor uses the bits of two kinds of numbers that a save keeps: the 200 global numbers of 16 bits
 (words, variables 07h and 87h) and the scripts' 20 long numbers of 32 (0Ah and 8Ah). The editor scans
 reads and writes in every installed MAS and GPL script, including tests in answers. It also excludes the
-Loader's numbers: the four haysneak words 190–193, say, and the long numbers 18 (the Trustee's) and 19 (the messengers') in Shattered Lands, and Ravager's 18 and 19
+Loader's numbers: the four haysneak words 190–193, say, and the long numbers 17 (a druid's changes of shape, `shapeshift.LONG`), 18 (the Trustee's) and 19 (the messengers') in Shattered Lands, and Ravager's 17 to 19
 and its words 188–195, the story a party brings (`carried.WORDS`)
 (`areastory.LOADER_WORDS`, `LOADER_LONGS`). With stock files and no layouts installed the places are:
 
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
-| Shattered Lands | 147–189, 194, 195 and 197 (`SAVE` 30), 736 flags | 7–17 (`SAVE` 31), 352 | 1,088 |
-| Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 and 17 (`SAVE` 32), 64 | 560 |
+| Shattered Lands | 147–189 and 194 (`SAVE` 30), 704 flags | 7–16 (`SAVE` 31), 320 | 1,024 |
+| Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 (`SAVE` 32), 32 | 528 |
+
+**Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
+leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its
+flags read as ours (`tests/test_areanumbers.py` keeps them free). They were packed so on 2026-12-26, before any of them was
+released: a new flag of a shipped map goes in a word that map has, else in the last free word, not the first. 2.21.7 also gave
+out words that the Loader has a use for now (195 to 197 in Shattered Lands, 188 to 197 in Wake of the Ravager): the editor
+counts them as taken when it opens such a map, and offers free ones (`areastory.outside`).
+
+**The hour** (`areastory.CLOCK_WORDS`): Shattered Lands' words 197 (`night flag`) and 195 (`starlight flag`) belong to every
+map, a player's too, as the Loader writes the same hour for each. A flag that is a clock takes one of them, whole.
 
 **A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long
 number n and 201 + 2n the high 16. So `{"number": 214, "bit": 15}` is bit 15 of Shattered Lands' long number 7,
@@ -1628,8 +1663,8 @@ its own locals. For a split talk the editor therefore reserves two whole
 numbers in `counters`, named `Talk: next line` and `Talk: current line`.
 All long conversations of every map use the same pair: the numbers only
 count while a talk is open. The shipped maps' pair is kept under area 0 of
-`areas/sl-numbers.json`. Leave these
-and the automatic death counters in place when editing a saved layout.
+`areas/sl-numbers.json`. 2.21.7 gave each map a pair of its own: what a layout says of them is not used now, and of all those
+pairs one is kept free (`reservations`). Leave the automatic death counters in place when editing a saved layout.
 When typing a flag name that begins with a test word, use `if flag Has a
 blade` to keep the word “Has” as part of the name.
 
@@ -1689,10 +1724,11 @@ hour and puts a box trigger that runs the script on the eight squares round
 the leader, once for each load (a clock that goes back). Only the leader's
 own step sets off such a box (its byte +0Ah is 0), and any member can lead,
 so they stand round `leader_square()` and follow it. The records'
-addresses are `playtest/startat.py`'s. The saves are read as the game starts
-and put back, with their dates, when it closes. A copy is on the disk
-meanwhile (`area-test-saves`), for a Loader that ends before its test:
-`areatest.recover` puts it back at the Loader's next start.
+addresses are `playtest/startat.py`'s. The saves are copied to `area-test-saves` just before the game's
+program starts, or the test doesn't start, and put back with their dates when it closes, or at the
+Loader's next start if the test was cut short (`areatest.recover`). What the test left in the slots
+goes to `made-in-test` there. Which folders it may write in, and what it does with a game moved,
+replaced or in use since, is in [whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:
@@ -1763,7 +1799,10 @@ for it (`Imports.shown`). With the item's switch off, `stand_in` gives a stock i
 lists are `areaeditpicker.py`. An item another layout defines is copied into this one as it is
 picked (`areaitems.elsewhere`, `adopt`).
 
-Slots start at object and icon 4600. Shattered Lands names start at 400.
+Slots start at object and icon 4600. The shipped maps' items leave the low slots to a player's own maps, which 2.21.7
+gave 0, 1, 2 and on: one with a type of its own takes a slot from 84 down, another from 85 up (`areanumbers.TYPED_LAST`).
+A player's map from then whose area a shipped map has now finds its items' slots again after the editor gives it another
+area (`areanumbers.LEFT`; the map's `was` lists the areas it had). Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
@@ -1792,7 +1831,8 @@ doors, a saved word for successful use and the existing GPL give command.
 Wake's 2201 is a chest picture on a type 50 object. For loot the build
 uses the contents list representation of Wake crate 5164 (type 58).
 An item's `power` is the number of a spell plus one, put on its wearer while
-it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
+it is worn, as the game's Serpent Boots do (153, Displacement). In Shattered Lands 250 to 255 add its `charges` to
+STR, DEX, CON, INT, WIS or CHA instead, as El's Ring does (251 and 3). The game casts
 it when the party puts the item on. For one of the game's people the Loader
 puts the item on, and `wornpower.keep` puts the effect on them and looks
 at it each pass: the game numbers a map's people afresh as they arrive, and
@@ -1814,6 +1854,7 @@ kind for specialization, its look on the figure, and its type in Wake of the Rav
 | `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword` | The mod's own plain weapon of that name. |
 | `bone helm` | The mod's Bone Helm: worn on the head, made of bone, AC 1 while the rule **Helms give AC 1** is on and 0 while it is off, with the item's `bonus` on top. The figure wears it as the Bone Helm's spikes. |
 | `cloak of protection` | A cloak whose `bonus` counts for AC and saves by the rules for a Cloak of Protection. |
+| `robe` | A magic robe worn on the chest, for preservers, psionicists and druids, not armour. Its `bonus` counts for AC and says whose rules it follows: +1 the Ashen Robe's, +2 the Veiled Robe's. A robe +2 with a `power` gives a druid one more change of shape a day in place of the wizard slots. |
 | `moonlight` | An obsidian long sword that follows the clock (`moonlight.py`). By day it is +2 with one damage die. From 18:00 to 06:00 it is +4 with two, unless **Day and night** is off on the Loader's Options tab. In its owner's hand it is also the same light as an Eternal Light Coin. |
 
 - The layout can still set the item's `name`, `icon`, `value`, `charges`, `bonus` and `power`. `worn`, `quest`, `edit`
@@ -2105,7 +2146,7 @@ What the helpers do at the games' places (OWN SPELLS in `dsclog.asm` and `dsclog
 | the list read as the day's casts are counted, and as a spell is looked up | 5DB0Bh, 5DCBEh | 622A4h, 622EFh, 624C2h, 624E1h, 62E94h, 62ED8h, 62F80h, 62FC4h |
 | a spell's weight | 5A45Eh, 5A48Bh | 5EF46h, 5EF73h |
 | where to cast it | 5A4A2h | 5EF8Ah |
-| the caster's step back from a foe nearer than five squares | 57AD5h | 5BE32h |
+| the caster's step back from a foe nearer than five squares (a changed druid under Computer Control goes past its cast there: [KITS](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)) | 57AD5h | 5BE32h |
 
 - **A touch.** The game draws a creature's target at random from all in sight, and its casters step back before they
   cast. So one with a touch spell of its own stays, and turns to a foe next to it if the one drawn stands further off.

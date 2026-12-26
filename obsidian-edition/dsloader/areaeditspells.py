@@ -84,6 +84,7 @@ def pick(menu, root, stock, chosen, level):
     every.bind("<Double-Button-1>", add)
     own.bind("<Double-Button-1>", remove)
     fill()
+    menu.asks(window, lambda: list(chosen))
     menu.show(window)
     root.wait_window(window)
     return result[0] if result else None

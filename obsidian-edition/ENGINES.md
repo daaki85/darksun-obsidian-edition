@@ -18,7 +18,7 @@ Installing and starting the mod is in the [README](README.md).
 
 The game runs in an emulator of an old PC. GOG's release comes with one, DOSBox 0.74. The mod runs
 it in a newer one, [DOSBox-X](https://dosbox-x.com), whenever there is one, and in GOG's DOSBox
-otherwise. Choose in the Options tab's **DOSBox** section,
+otherwise. Choose in the Options tab's first section, **What runs the game**,
 from the next start. A third way needs no emulator: [Dark Sun Recompiled](RECOMPILED.md),
 an alpha, started in place of DOSBox when it is found and no engine is chosen there ([which engine
 starts](#which-engine-starts)). Switching engines changes where Shattered Lands' saves are read:
@@ -29,7 +29,7 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
   version 2) and `SOURCE.txt`, which says where its source is (a copy of it is beside the mod's
   download).
 - **On Linux and macOS** install DOSBox-X yourself, and point the Loader to its program with
-  **Choose the DOSBox-X program...** in the **DOSBox** section; the tab then says which version it
+  **Choose the DOSBox-X program...** in the **What runs the game** section; the tab then says which version it
   found. It needs **DOSBox-X 2025.01.01 or later**: an older one is refused, with the reason, and
   isn't used by default. So is an **OS-free** build (DOSBox-X's downloads with "osfree" in their
   name, on a release page of their own): it has no DOS of its own, so it can't run the game. For
@@ -46,13 +46,13 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
 
 | What you do | What starts |
 |---|---|
-| Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **DOSBox** section says. Its path is remembered. |
-| Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **DOSBox** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
+| Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **What runs the game** section says. Its path is remembered. |
+| Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **What runs the game** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
 | Press **Play** with no engine chosen (the default) | The first of these that the Loader finds: 1. Dark Sun Recompiled, at its remembered path or in or beside this folder (for Wake of the Ravager, only a program that has the sequel or can build it); 2. a DOSBox-X that works; 3. GOG's DOSBox. |
 | Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
-| Press **Restore defaults** | The **DOSBox** section's engine choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
+| Press **Restore defaults** | The choice in the **What runs the game** section is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
 
-The **DOSBox** section shows the engine the next start uses. When the Loader finds Dark Sun Recompiled, it is
+The **What runs the game** section shows the engine the next start uses. When the Loader finds Dark Sun Recompiled, it is
 the first in the list: choose it to go back to it after an emulator.
 
 The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
@@ -101,12 +101,12 @@ pictures, and the three game speeds, each set to walk as it does on GOG's DOSBox
 - A DOSBox-X in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not reach the Loader's memory
   file; untried.
 
-If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** in the Options tab's **DOSBox**
-section, and [tell us what happened](README.md#reporting-a-problem).
+If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** in the Options tab's
+**What runs the game** section, and [tell us what happened](README.md#reporting-a-problem).
 
 ## The picture
 
-The Options tab's **DOSBox** section also has the **Picture** and the **Music** device, both from the next start,
+The Options tab's **DOSBox** section has the **Picture** and the **Music** device, both from the next start,
 in either engine; where DOSBox-X draws or plays them differently, the table above says how.
 
 **Picture** is how DOSBox draws the game's 320x200 picture larger, in a [game

@@ -153,8 +153,8 @@ class DefilerScrolls:
                 self.rolled.add(key)
                 continue  # (given one before this game was saved)
             itemgate.hold(gd)  # (before the roll: the game busy with its lists, rolled for in a later pass)
-            if not self._still_there(gd, index, rec):
-                continue
+            if not self._still_there(gd, index, rec) or self._carries_one(gd, index):
+                continue  # (looked at again in the next pass)
             self.rolled.add(key)
             if roll() > self.chance:
                 continue

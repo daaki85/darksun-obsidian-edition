@@ -271,6 +271,12 @@ def shades(layout):
     return result
 
 
+def uneven(stock, layout):
+    """Whether the layout lays one of the game's things at another height than its record's (Imports.level)."""
+    return any(record and record[10:11] != struct.pack("b", row[2]) for _, row in layout.get("objects", [])
+               if row and isinstance(row[4], int) for record in [stock.objects.get(("OJFF", abs(row[4])))])
+
+
 def local_art(layout):
     """Stock scenery that needs a copy in this map's own colours."""
     placed = {row[-1] for _, row in layout.get("objects", []) if row and isinstance(row[-1], int)}
@@ -322,6 +328,7 @@ class Imports:
         self.fixtures = set()  # The other game's objects that stand on the map as part of the place (standing).
         self.rims = {}  # Wake's rims: {(area, picture): object} (arearecast.rims).
         self.cut_parts = {}  # A large piece laid as several pictures: {(object, top, left): object} (islesart.cut).
+        self.levelled = {}  # {(object, height): its copy that stands at one height on every visit} (level).
         self.lights = {}  # {object: the torch or lantern that person carries} (arealights).
         self.casts = {}  # {a spell set: the spells of the creatures with it} (areacasts).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
@@ -495,6 +502,28 @@ class Imports:
             self.fountains[n] = obj
             self.refs[obj] = n
         return self.fountains[n]
+
+    def level(self, rows, own=()):
+        """The map's ROWS with nothing laid at another height than its record's. The games take the record's height
+        off on the first visit only, so such a thing hung in the air then and stood right on every later one (Draj's
+        dragon heads, 64 pixels). The map's own copies lose their height, and the game's things are laid as a copy
+        without one. Rows of the game's OWN stay as they are."""
+        out = []
+        for row in rows:
+            x, y, height, flags, obj = row
+            n, private = abs(obj), ("OJFF", abs(obj)) in self.chunks
+            record = self.chunks.get(("OJFF", n)) or (self.objects or self.stock.objects).get(("OJFF", n))
+            if (n, height) not in self.levelled and record and row not in own and record[10:11] != struct.pack("b", height):
+                copy = n if private else self.allocate(f"level {n} {height}")
+                foot, = struct.unpack_from("<h", record, 4)
+                self.chunks["OJFF", copy] = record[:4] + struct.pack("<h", foot + height) + record[6:10] + b"\0" + record[11:]
+                if not private and ("RDFF", n) in self.objects:
+                    self.chunks["RDFF", copy] = dataitems.renumbered(self.objects["RDFF", n], copy)
+                self.levelled[n, height] = copy
+            if copy := row not in own and self.levelled.get((n, height)):
+                row = x, y, 0, flags, copy if obj > 0 else -copy
+            out.append(row)
+        return out
 
     def number(self, game_id, pic, obj, drawn):
         """The number for a copied picture: the object's, or for a light the one that tells the Loader to

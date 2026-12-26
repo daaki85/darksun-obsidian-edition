@@ -1,5 +1,5 @@
 """The class outfits on the sequel's party (ravdress): Shattered Lands' scripts in the sequel's form, the
-colours mapped, the party's pictures found, and the running game's copy rewritten in place with the
+colours mapped, the party's pictures found, and the running game's copy given new ones with the
 pictures taken out of the cache and the party's map things given no slot; with DSUN_SL and DSUN_WOTR the
 copy's party pictures made from Shattered Lands' objects."""
 
@@ -8,6 +8,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -132,6 +133,7 @@ class _Game:
 
 class _Sources:
     sl, sl_table, pairs = {}, b"", {}
+    pics = SimpleNamespace(breathe=lambda objects: None)
 
     def __init__(self):
         self.asked = []
@@ -196,6 +198,12 @@ class DresserTests(unittest.TestCase):
         # (nothing changed: nothing written again)
         self.assertEqual(dresser.update(), [])
 
+    def test_a_beast_is_left_alone(self):
+        """A member in a beast's shape has its gear put by: its figure stays as it was until it is itself again."""
+        dresser = ravdress.RavDresser(self._game([0]), _Sources(), self.path)
+        self.assertEqual(dresser.update({0: "wyvern"}), [])
+        self.assertEqual(dresser.update(), [25])
+
     def test_a_reconnect_loads_nothing_anew(self):
         """A new RavDresser (the dice log connected again) finding the copy already dressed so: nothing written
         and no cache slot made stale, as Shattered Lands' Dresser (_same_in_copy)."""
@@ -252,13 +260,16 @@ class DresserTests(unittest.TestCase):
             gd.in_combat = lambda: fighting
             sources = _Sources()
             sources.pictures = lambda *a, **k: pictures
-            at = gd.ds * 16 + ravdress.THINGS + ravdress.THING_ANCHOR
-            gd.guest.write(at, bytes((9, 26)))
-            gd.guest.write(at + sprites.ANCHOR_FRAME, bytes((4, 18, 26)))
+            at = gd.ds * 16 + ravdress.THINGS
+            gd.guest.write(at + sprites.THING_PLACE, struct.pack("<hhBh", 1191, 1374, 9, 26))  # (standing at 1200, 1400)
+            gd.guest.write(at + ravdress.THING_SLOT - 6, struct.pack("<hh", 1200, 1400))
+            gd.guest.write(at + ravdress.THING_SLOT + 2, bytes((4, 18, 26)))
             dresser = ravdress.RavDresser(gd, sources, self.path)
             dresser.copy.write = lambda chunks: True  # (the test's copy has no room for real pictures)
             dresser.update()
-            self.assertEqual(tuple(gd.guest.read(at, 2)), (9, 26) if fighting else (12, 34))
+            self.assertEqual(struct.unpack("<hhBh", gd.guest.read(at + sprites.THING_PLACE, 7)),
+                             (1191, 1374, 9, 26) if fighting else (1188, 1366, 12, 34))
+            self.assertEqual(tuple(gd.guest.read(at + ravdress.THING_SLOT + 2, 3)), (4, 18, 26) if fighting else (4, 24, 34))
 
     def test_no_copy(self):
         dresser = ravdress.RavDresser(self._game([0]), _Sources(), self.path + ".none")

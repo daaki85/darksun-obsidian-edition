@@ -10,6 +10,7 @@ DSCLOG and what the Loader reads and writes. The player's page is [Kits](KITS.md
 - [Choosing one](#choosing-one)
 - [Multiclass kits](#multiclass-kits)
 - [Where each effect goes](#where-each-effect-goes)
+- [Shapeshift and the druid kits](#shapeshift-and-the-druid-kits)
 - [Spell arrows](#spell-arrows)
 - [Kits in Wake of the Ravager](#kits-in-wake-of-the-ravager)
 - [How they're checked](#how-theyre-checked)
@@ -92,8 +93,8 @@ The rows' letters are carved from the game's own labels, as the weapon
 pages' (`kitpages.py`, with a J and a hyphen drawn). The panel's frame comes
 in to about 95 pixels past the rows' left at the second kit's row, so a row
 is held to 88 (`ROW_WIDTH`, its mark's room in), clear of it: ARENA CHAMPION,
-SWASHBUCKLER, ELEMENTALIST, GROVE WARDEN, BATTLE MAGE, MIND BENDER and MIND
-WARRIOR are shortened (CHAMPION, SWASHBUCK, ELEMENTAL, WARDEN, BATTLMAGE,
+SWASHBUCKLER, ELEMENTALIST, GROVE WARDEN, SHAPESHIFTER, BATTLE MAGE, MIND BENDER and MIND
+WARRIOR are shortened (CHAMPION, SWASHBUCK, ELEMENTAL, WARDEN, SHAPESHIFT, BATTLMAGE,
 M-BENDER, M-WARRIOR), the last two as the game's P-KINESIS. Each row's button
 is a copy of the game's AIR row's, which is 33 pixels wide, made as wide as its
 label (`weaponpages.row_button`): at 33, a click on
@@ -200,7 +201,7 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   Champion, Sentinel (melee without a shield in a hand: −1, `KIT_CHAMPION`), Battle Dancer, Wilderness Avenger, Wild Fury (fighting wild, passed or failed: −3, `WILD_TO_HIT` by
   `KIT_WILD`'s bit N). Where: `PROBE_ATTACKS` (`KIT_TO_HIT`: `KIT_CHAMPION`, `KIT_EXTRA`, and `KIT_MELEE` in
   melee).
-- **AC.** Ravager (`RAVAGER_AC` by level against the sheet's base AC, `+27h`), Wanderer, Sentinel
+- **AC.** Ravager (`RAVAGER_AC` by level against the sheet's base AC, `+27h`), Sentinel
   and Arena Champion (a shield in a hand: `PROT_SCAN`), Grove Warden, Battle Dancer (its dance:
   `KIT_DANCE`), Wild Fury (fighting wild, passed or failed: 3 worse, no worse than 10, `KIT_WILD`'s bit N). Where:
   `PROBE_AC` (`INT 62h`, the end of the AC routine: `KIT_AC`).
@@ -241,10 +242,7 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   has rolled it, DI the spell; a helpless target's at `[BP-14h]`) and `WALL_DMG` (761A9h, a
   lasting area's, `[BP-8]`): when `CAST_SITE` last saw that spell cast by an Avenger
   (`CAST_WHO`, `CAST_SPELL`), the bonus on the damage and on a helpless target's; the dice log's
-  `_harm_bonus`, by the last `KIND_CAST`. And the Wanderer (half of a spell all fire or all cold, as Resist Fire and Resist
-  Cold). Where: `WANDER_DMG` (an `NS_IMAGE` site: "test [bp+0Ch],di" at DSUN.EXE 7B56Fh, in the
-  routine giving the share of a spell's damage a creature takes, 7B492h, where DI holds the kinds
-  its effects guard it from; fire and cold added for a Wanderer); `GameData.damage_halved_by`.
+  `_harm_bonus`, by the last `KIND_CAST`.
 - **Healing spells never known.** Wilderness Avenger (Cure Light, Serious, Critical Wounds, Blood
   Flow; Heal and Water of Life). Where: `AV_HEAL`'s list in `PROBE_EL_KNOW` (`AV_KNOW`: as a
   character is made, the spell its place in the table / 7; a level up marks none) and `AV_GRANT`
@@ -351,8 +349,7 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
 - **A priest spell's level.** Spirit Caller, Wasteland Seer (2 more under the open sky, 1 less under
   a roof, no less than 1). Where: `PROBE_SPELL_LEVEL`'s `SKY_LEVEL` (`kits.sky_level`): the level a
   spell's duration and damage take, not the levels it may cast.
-- **Saves.** Myrmidon (charms), Sentinel (spells, 0-137), Wanderer (fire and cold: the spell
-  record's `+1Ah`, 2 or 4, as the game's Resist Fire and Resist Cold read it). Where:
+- **Saves.** Myrmidon (charms), Sentinel (spells, 0-137). Where:
   `PROBE_RING_SAVE` (the modifier routine's start: `KIT_SAVE`).
 - **Thief skills.** Assassin (pick pockets, open locks), Shadowblade, Ghetto Fighter, Wayfinder
   (`KIT_SKILLS`, a signed byte a skill), Military Scout (+10 or −5 by its `KIT_OUTDOORS` bit),
@@ -616,6 +613,116 @@ character has one kit now, so they meet only in older saves' characters):
 Every kit also needs its Python side: the Characters tab and the in-game
 THAC0 and saves (`game.py`), the dice log's lines, and tests that hold DSCLOG's code (emulated) to the Python.
 
+## Shapeshift and the druid kits
+
+`shapekits.py` has what is Shapeshift's own, as functions of a sheet's kits that count (`kitpages.kit_ids`), with
+`tests/test_shapekits.py`: the form by druid level (`form`, `druid_level`), the day's changes (`changes_a_day`, asked
+as a change is made, by the sky over it, so a Wasteland Seer with two made under a roof has two more outside), the
+Grove Warden's roof (`may_change`), the Shapeshifter's free change and its save from the 4th (`free_change`, `sticks`),
+the healing (`heal_percent`, `healed`: a share of the hit points lost, rounded down) and the Lifebinder's -1 damage
+(`LIFEBINDER_DAMAGE`). A Grove Warden's AC, a Wilderness Avenger's +1 and a Wild Fury's Wild Fighting are the kits' own
+code, as for the druid itself.
+
+The Shapeshifter has the Wanderer's number (`KIT_SHAPESHIFTER`, 11: a druid's kit byte 3), since a class's two bits
+have no fourth kit. So a Wanderer in an older save, the roster or a party taken to the sequel is a Shapeshifter once
+this version runs it, with nothing in its sheet to tell it from one made new. The Wanderer's rules are out: AC 1
+worse, +3 on saves against fire and cold, half damage from them. Their sites went to Shapeshift: `SHAPE_OVER_SITE` in DSCLOG, 102 in DSCLOG2.
+
+### How a druid becomes a beast
+
+`shapeshift.py`, with the helpers' `SHAPESHIFT` section (`shared_routines.inc`) and `tests/test_shapeshift.py`. The
+player's rules are in [the player's guide](PLAYER-GUIDE.md#shapeshift).
+
+**The change.** The Loader writes the beast's numbers over the druid's in the game's own records (`Shape._written`):
+the map thing's picture, animation script and stance, the hands' and worn items' lists, STR and DEX, AC and movement,
+the three natural attacks, and the monster kind that carries the poison (Wake of the Ravager: the power a natural attack casts,
+`shape_poison`). What stood there goes first into the druid's row of `SHAPE_ROWS`, in the helper's tail, as pieces: an address, a length, the bytes.
+The game is held still meanwhile (`itemgate.hold`).
+
+**The way back** is the helper's (`SHAPE_UNDO`), so the druid is itself again even if the Loader is gone:
+
+| When | Where |
+|---|---|
+| the druid falls | `SHAPE_FALL`, from `DEAD_LISTED`, before its body is drawn |
+| the fight ends | `SHAPE_OVER` (572ADh; Wake 5B0ADh), before effects end and anything is saved |
+| the party leaves the area by a script in the fight | `shape_leave` (6948Fh; Wake 70F6Ah), the same site, before the game numbers its items anew |
+| a saved game is loaded in the fight | `SHAPE_TICK`: the thing's picture is no longer the beast's, so the row is dropped and nothing put back |
+
+**The button** is `PP_PUT`'s kinds 6 and 7, icons 3053 and 3054 (`druidicons.py`), its name the row's first bytes: the Loader writes
+the changes left there. A click goes to the Loader as a spell arrow's does (`SHAPE_BY`), and it answers
+`REFUSED`, `MADE`, `TURN_OVER` or `AGAIN`.
+
+**Spell weapons.** Shillelagh and its like put an item in the hand and remember what was there, and only the game's own
+routine puts that back. The Loader answers `AGAIN`, the helper ends those effects through the game (`SHAPE_DISARM`,
+`SHAPE_BLADES`) and asks again.
+
+**What a beast can't do** is stopped where the game asks whether a member was hit this round, or is awake
+(`shape_hit_use`, `shape_hit_bar`, `shape_item`, `shape_put`), with the words `BEASTS CAN'T`. Computer Control asks none of these:
+its choice of a spell is passed by at `own_spells_near` (57AD5h, `CT_NEAR_NONE`; Wake 5BE32h). It uses no powers of a party member's
+(5A78Bh; Wake 5F418h), and a beast has no items on. A thri-kreen's paralysing
+bite is left out by `shape_kreen`, and Turn Undead by `PP_SHOW`.
+
+**STR and DEX.** The beast's are 12, so they neither help nor hurt. The game works the scores out again from the sheet as
+any effect starts or ends, so the sheet has the 12 too. As the druid turns back its scores are its own sheet's and what the beast has above 12 then
+(`SHAPE_UNDO`), so a spell cast on the beast stays and one that ended meanwhile is gone.
+
+What the druid wears gives STR or DEX to the druid alone: `SHAPE_TICK` has the game work the member's scores out again after each change (`SHAPE_SEEN`).
+
+**The turn.** The game's handler of the Turn Undead button ends the turn itself as a fight is on. `PP_TURN` (895D8h; Wake 97661h) answers that
+none is for a button of ours, so only a change that takes the turn ends it (`TURN_OVER`).
+No turn ends with an aim up: one left from a power chosen first (Escape doesn't drop it) goes with the change, as the game drops it for a power
+without a target (893F2h, both the pointer's mode and the one the screen puts back; Wake 9748Eh).
+
+**The gear.** The worn and held lists are empty, so nothing is found there to destroy. The pack's stays, and Detonate looks there too: `SHAPE_BLAST` (7AB0Bh; Wake 7CF70h) has it find nothing.
+
+**The kits.** What a kit adds to hit, damage and attacks the helpers give a weapon only, so the Loader writes it into the beast's THAC0
+and attacks (`shapekits.blows`), and the dice log takes it out again to name it.
+
+**The kinds.** Shattered Lands' monster kinds bring more than poison, so the druid gets two that no creature has, made for it: kind 2, the
+wyvern's deadly sting without what lets spells on the ground pass a flier by (`wyvern_shape`), and kind 10, the mastyrial's sting and its class, which takes nothing from
+crushing weapons (`mastyrial_shape`). The game's mastyrials heal 3 HP twice a round; the druid's heals once, in both games (`Shape._mend`). In Wake
+resistance class 8, which no creature has, is made the crushing one (`mastyrial_class`), which no weapon's magic beats (`resist_class_magic`). The game counts claws, bites and fists as crushing too: `NS_FIST` (Wake `KREEN_CLAWS`) has them cut
+where a druid's beast strikes or is struck.
+
+**The turn waits.** Changing and changing back end the druid's turn only once they have been seen (`SHAPE_PLAY`): the helper draws the game's
+frames (its own "so many frames", Shattered Lands' 8256Bh, Wake 8F39Eh) while the druid's figure has a picture of the change (`SHAPE_ANIMATIONS`, 80
+numbers from 8610) or its new one isn't loaded, 4 seconds at most. The game runs only the figures in its own 4:3 part of a wide view, so with the
+turn over at once the druid stood undrawn until the view came back to it.
+
+**The change seen** (`shapeanim.py`, `shape-change.zip`). Twelve frames there and twelve back, about 0.1 seconds each, one picture for each druid's
+figure and beast (from 8610, `shapeanim.picture`), drawn by `playtest/shapechange/`. The Loader puts the pictures into its copies of both games.
+As it writes a change it gives the figure that picture and script (`Shape._show`), and the beast's or the druid's own as the script
+ends (`_settle`), 6 seconds at most after the start (`ANIMATION_MOST`). With no picture for the pair, or no room for it in the
+game's store of pictures (`_animation`), the figure changes at once, as before. If the helper turns the druid back meanwhile, the
+helper's word stands. A picture still loaded from the last change always plays.
+
+- **The weapon in hand**: the first frames show the druid as it stands, so the Loader's outfits (`sprites.Dresser`, `ravdress.RavDresser`)
+  write those frames with the outfit's colors and the weapon held (`shapeanim.dress`). They leave a druid in a beast's shape alone.
+- **The beast stands right at once**: the game runs the figure's new script up to 2.4 seconds later and until then draws the new picture with
+  the old frame number and place, so `_stand` writes the frame, foot point and size the beast's script begins with (`beastforms.Form.stood`).
+  It does so once the change's last picture is drawn (`shapeanim.last_frame`): the game clears what a figure covered as its record says, so a
+  smaller one written earlier left the top of the picture before it on the screen.
+- **The wyvern hovers on**: in a copy whose figures move while they stand, its change ends on the last beat of its hover, not on it standing
+  (`shapeanim.onward`), and its script begins there (`beastforms.standing`). The change's pictures before that are the hover's other beats.
+- **The fire drake** is the mod's redrawn one (`ravfigures`), and the game turns its picture round without its foot point: it stands 24 pixels
+  further right than its picture says, and the change ends there (`beasts.DRAKE_STANDS`).
+
+**The save against a sting.** `SHAPE_SAVES` (DSCLOG +1910, DSCLOG2 +2162, a signed byte a party member) is what a foe adds to its save
+against that druid's sting, filled as the druid changes from `shapekits.STING_SAVES` (by beast and druid level). It is empty: the game's
+own save, as against a wild wyvern's. The helpers add it where the game adds up a save's modifiers (`PROBE_RING_SAVE`; Wake `PROT_SAVE`), only for
+the stings' own powers (119 and 177; Wake 179 and 274) from a member who is a beast, and the dice log names it (`GameData.sting_save`).
+
+**The figure.** The game skips the script of a figure at rest, so its flags' bit 0 is set with each change, or the new picture is not loaded and nothing is drawn (`_run_figure`, `SHAPE_UNDO`).
+Two more things matter once the druid has walked in the same turn. Its script still stands at the walk's last step, which moves the figure 4 pixels when it
+runs again, so the step saved with the druid's own numbers is the one it stands at, facing the same way (`_faces`, `STANCES`). And in Wake the walk's order
+stays up for the turn and stops any script the figure runs on that square, so `_run_figure` takes the order back (`WAKE_ORDERS`).
+
+**What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
+(`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.
+
+**The pictures** (`beastforms.py`). Shattered Lands has the wyvern and the mastyrial; the Loader's copy of Wake's objects gets
+them from the player's Shattered Lands, in colors Wake keeps. Without it (`beastforms.shown`) the jaguar takes their place. The fire drake is Wake's own.
+
 ## Spell arrows
 
 ([In the kits page](KITS.md#spellarcher): the Spellarcher; `spellarrows.py`.)
@@ -709,13 +816,13 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 
 | Effect | Kits | DSCLOG2 | The sequel's site (SL's) |
 |---|---|---|---|
-| AC | Ravager, Wanderer, Sentinel, Arena Champion, Grove Warden, Battle Dancer, Wild Fury | `KIT_AC` in `PROBE_AC` | the AC function's end, 5D6E6h (58F8Dh) |
+| AC | Ravager, Sentinel, Arena Champion, Grove Warden, Battle Dancer, Wild Fury | `KIT_AC` in `PROBE_AC` | the AC function's end, 5D6E6h (58F8Dh) |
 | to hit | Ravager, Brute, Ghetto Fighter, Arena Champion, Sentinel, Military Scout, Battle Dancer, Wilderness Avenger, Wild Fury; the warrior THAC0 kits' (`WAR_HIT`) | `KIT_ATTACKS` from `OFF_HAND` | the attacks' store, 5CEE8h (58892h) |
 | damage | Ravager, Brute, Ghetto Fighter, Arena Champion, Battle Dancer, Wilderness Avenger, Wild Fury | `KIT_DAMAGE` from `SPEC_DAMAGE` (site 51) | 5CF6Dh (588F2h) |
 | attacks a round | Battle Mage, Crusader, Mind Warrior (`EXPERT_HALVES`), Wild Fury (`KIT_WILD_MORE`) | `SPEC_ATTACKS`, `OFF_HAND` | 5CEE8h |
 | weapon skill | Battle Mage, Crusader, Mind Warrior, Justifier, Myrmidon, Seeker | `SPEC_OF_SHEET` | |
 | gear forbidden or allowed | every kit with limits or gear of its own (`kits.forbids`, `kits.allows`); a Spellarcher's spell arrows readied by a Spellarcher alone | `KIT_ALLOWS`, `KIT_FORBIDS` (`KF_OFF_HAND`: the equip routine's slot 14) and `ARROWS_FORBID` from `CU_SITE` (site 19); `WP_KINDS` asks the first two for the weapon window's kinds (`KF_SPEC`) | the equip test's end, 775FDh (SL's `PROBE_CAN_USE`) |
-| saves | Sentinel, Myrmidon (the sequel's charms, `KIT_CHARMS`: `ravlog.RAV_CHARMS`), Wanderer (`WANDER_SPELLS`: the sequel's spell records with `+1Ah` fire or cold) | `KIT_SAVE` from `PROT_SAVE` (site 44) | 8360Eh (79D47h) |
+| saves | Sentinel, Myrmidon (the sequel's charms, `KIT_CHARMS`: `ravlog.RAV_CHARMS`) | `KIT_SAVE` from `PROT_SAVE` (site 44) | 8360Eh (79D47h) |
 | thief skills | Assassin, Shadowblade, Ghetto Fighter, Wayfinder, Military Scout, Swashbuckler (its bad luck, `BAD_LUCK` at the header's +1862) | `KIT_SKILL` from `BELT_SITE` (site 20) | 8C7C5h (803B2h) |
 | from behind, backstab | Military Scout, Rescuer | `KIT_REAR` from `MISSILE_REAR` | 5C99Fh |
 | the backstab's multiplier | Assassin (one more, x3 to x6) | `STAB_TIMES` (site 53, Thieves as in AD&D's) | 5D11Bh (58A80h) |
@@ -723,7 +830,6 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | the two-weapon penalty | Ghetto Fighter, Twin-blade, Battle Dancer | `KIT_TWO` from `PROBE_TWO` | 5DE7Ch (59634h) |
 | initiative | Myrmidon, Wayfinder, Military Scout | `KIT_INIT` (site 60, new) | `add dx,14h` at 5B7E9h (5750Eh), SI the creature |
 | casting level | Seeker (the ranger level less 5), Justifier (less 9) | `KIT_RANGER_CAST` (site 61, new); `RANGER_DROP` in `RANGER_LEVEL` | the caster level routine's `sub dx,7`, 97E00h (81B6Ah); the spell's level, 629F0h (5E3B8h) |
-| half the damage of a spell all fire or all cold | Wanderer | `WANDER_DMG` (site 102, new) | "test [bp+0Ch],di" at 85178h in the spell damage share routine 85052h (7B56Fh in 7B492h; the creature `[BP-2]`, SL's `[BP-4]`) |
 | the READ LANG. line on the Effects screen | Shinobi | `RL_LINE_OF` in `EF_LINES_OF` (its chance `SH_READ_LANG`'s, at its thief level) | |
 | a second sphere's spells | Elementalist (the sheet's `+3Fh`, low three bits) | `EL_SPHERE` (sites 90-92, new) | `add sp,4` after each call to 62B45h (spell, class) that has the member: 62CAEh in 62C00h (the USE screen's spells known; DI the member), 629BEh in 628AFh (the cast's level) and 97DE1h in 97DC5h (the caster level; both `[BP+6]`) |
 | PSP costs | Mind Bender, Kineticist, Titan Mind, Wasteland Seer (and a thri-kreen of the games' own party with a psionicist class) | `PSP_USE`, `PSP_TABLE`, `PSP_DEFENCE`, `PSP_KEEP`, `PSP_KEEP_DX` (sites 191-195, new; `KIT_PSP`, `PSI_KIT`, `KIT_PSP_OF` as DSCLOG's, `FIGHTER_CR` the combatant's creature) | the power routines' cost in DI, 6178Eh (5CBE7h); the powers' table (3D0h:7E0h, 3 bytes a power: SL's 8) read at 6162Dh (5CAA3h), 6183Dh (5CCA2h), 619DCh (5CE49h), 616A8h (5CB02h); a defence paid, 61FA1h (5D820h) |
@@ -785,7 +891,7 @@ numbered past the game's records (320-325), so DSCLOG2's NEW SPELLS answers for 
 Each kit's DSCLOG code is held to its Python by emulated tests (unicorn), the Python by its own:
 
 - `tests/test_dsclog.py`: `KitTests` (the kit page's windows, the Effects screen's kit lines, two
-  kits' AC, the Ravager's AC, the Wanderer's damage, the Avenger's spells), and the kits' cases in
+  kits' AC, the Ravager's AC, the Avenger's spells), and the kits' cases in
   `SpecializeTests` (to hit, damage, attacks, `KIT_SHOT`, Wild Fury), `CanUseTests` (gear, spell
   arrows), `BeltTests` (thief skills, the Swashbuckler), `StealthTests`, `LevelPickTests` (the
   Shinobi's spells), `NewSpellTests` (the Lifebinder's Cell Adjustment) and `WornTests` (the Arena

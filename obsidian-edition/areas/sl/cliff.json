@@ -8,17 +8,17 @@
   "fill": 1,
   "sky": "open",
   "flags": {
-    "Night": 148,
-    "Flock": {"number": 150, "bit": 0},
-    "Found Toma": {"number": 150, "bit": 1},
-    "Cord given": {"number": 150, "bit": 2},
-    "Met Toma": {"number": 150, "bit": 3},
-    "Toma dead": {"number": 150, "bit": 4},
-    "Sister roll": 156,
-    "Saw the bite": {"number": 150, "bit": 5},
-    "Heard of the docks": {"number": 150, "bit": 6},
-    "Sent by Hadra": {"number": 150, "bit": 7},
-    "Heard of the bite": {"number": 150, "bit": 8}
+    "Night": 197,
+    "Flock": {"number": 175, "bit": 0},
+    "Found Toma": {"number": 175, "bit": 1},
+    "Cord given": {"number": 175, "bit": 2},
+    "Met Toma": {"number": 175, "bit": 3},
+    "Toma dead": {"number": 175, "bit": 4},
+    "Sister roll": {"number": 175, "bit": 5},
+    "Saw the bite": {"number": 175, "bit": 6},
+    "Heard of the docks": {"number": 175, "bit": 7},
+    "Sent by Hadra": {"number": 175, "bit": 8},
+    "Heard of the bite": {"number": 175, "bit": 9}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -5134,11 +5134,11 @@
         }
       ],
       "flags": {
-        "Night": 148,
-        "Flock": {"number": 150, "bit": 0},
-        "Found Toma": {"number": 150, "bit": 1},
-        "Cord given": {"number": 150, "bit": 2},
-        "Sister roll": 156
+        "Night": 197,
+        "Flock": {"number": 175, "bit": 0},
+        "Found Toma": {"number": 175, "bit": 1},
+        "Cord given": {"number": 175, "bit": 2},
+        "Sister roll": {"number": 175, "bit": 5}
       },
       "shared": null,
       "items": {

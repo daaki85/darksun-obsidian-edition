@@ -1,6 +1,6 @@
 """Area editor menu. All bitmaps, lettering and textures come from the open game."""
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from PIL import Image, ImageTk
 
@@ -174,6 +174,17 @@ class Menu:
         body = tk.Frame(panel, bg=NIGHT)
         body.pack(padx=10, pady=(4, 10))
         return window, body
+
+    @staticmethod
+    def asks(window, written):
+        """Escape and the title bar's X ask before they drop what differs in WINDOW from now. WRITTEN gives what it says."""
+        opened = written()
+
+        def close():
+            if written() == opened or messagebox.askyesno("Unsaved changes", "Discard your changes here?", parent=window):
+                window.destroy()
+        window.bind("<Escape>", lambda e: close())
+        window.protocol("WM_DELETE_WINDOW", close)
 
     @staticmethod
     def available_height(window):

@@ -24,7 +24,7 @@ def setup(asm, seed, prep):
         tail = TSR + struct.unpack_from('<H', image, 1836)[0]
     struct.pack_into('<H', image, 1834, tail)
     rnd = random.Random(seed)
-    mem = bytearray(rnd.getrandbits(8) for _ in range(MEM))
+    mem = bytearray(rnd.randbytes(MEM))
     mem[TSR * 16:TSR * 16 + len(image)] = image
     mem[HLT_SEG * 16:HLT_SEG * 16 + 0x10000] = b'\xF4' * 0x10000
     rnd2 = random.Random(seed * 31 + 7)
@@ -72,7 +72,8 @@ def run(asm, entry, seed, regs, prep, frame='near', stop=None, vars=(), flags_ma
     after = bytes(mu.mem_read(0, MEM))
     lo, hi = TSR * 16, TSR * 16 + ilen
     slo, shi = SSEG * 16 + 0x0C00, SSEG * 16 + sp   # (the stack under the entry's SP: scratch)
-    changed = {a: after[a] for a in range(MEM) if after[a] != mem[a] and not (lo <= a < hi) and not (slo <= a < shi)}
+    pages = [p for p in range(0, MEM, 0x400) if after[p:p + 0x400] != mem[p:p + 0x400]]
+    changed = {a: after[a] for p in pages for a in range(p, p + 0x400) if after[a] != mem[a] and not (lo <= a < hi) and not (slo <= a < shi)}
     return out, changed, mu, sym
 
 def same_but_pointers(a, b):

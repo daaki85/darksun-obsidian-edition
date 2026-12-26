@@ -5,6 +5,8 @@ and the starting age's roll: each patch's shape run in an emulated CPU, the patc
 a 42h stride left (with DSUN_WOTR), DSCLOG2's NEW_SHEET (site 50) run, and the game folder's files
 widened and narrowed (widen_files). The emulation needs unicorn (and nasm for DSCLOG2), else skipped."""
 
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -17,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dataitems, gamepatch, gff, ravager  # noqa: E402
+from dsloader import dataitems, gamepatch, gff, quicksave, ravager  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -330,6 +332,9 @@ class WidenTests(unittest.TestCase):
                 with open(os.path.join(d, name), "wb") as f:
                     f.write(gff_file(chunks))
             before = {n: open(os.path.join(d, n), "rb").read() for n in os.listdir(d)}
+            digest = hashlib.sha256(before["SAVQ03.SAV"]).hexdigest()
+            with open(os.path.join(d, quicksave.ORDER), "w", encoding="utf-8") as f:
+                json.dump([[3, digest], [1, "newer"]], f)
             self.assertEqual(ravager.widen_files(d), ["CHARSAVE.GFF", "SAVE01.SAV", "SAVQ03.SAV", "save02.sav"])
             for n in ("CHARSAVE.GFF", "SAVE01.SAV", "SAVQ03.SAV", "save02.sav"):
                 self.assertEqual(open(os.path.join(d, n + ".42H"), "rb").read(), before[n])
@@ -339,6 +344,8 @@ class WidenTests(unittest.TestCase):
             self.assertEqual({len(x.data) for k in (32, 33) for x in dataitems.records(wide[("CHAR", k)])[0] if x.kind == 3},
                              {0x48})
             self.assertEqual(len(gff.read_gff(open(os.path.join(d, "SAVE01.SAV"), "rb").read())[ravager.SHEETS_CHUNK]), 0x4C8)
+            wider = hashlib.sha256(open(os.path.join(d, "SAVQ03.SAV"), "rb").read()).hexdigest()  # (its place among the quick saves kept)
+            self.assertEqual(quicksave.read_order(d), [[3, digest], [3, wider], [1, "newer"]])
             self.assertEqual(ravager.widen_files(d), [])
             self.assertEqual(ravager.widen_files(d, ravager.GAME_SHEET_SIZE), ["CHARSAVE.GFF", "SAVE01.SAV", "SAVQ03.SAV", "save02.sav"])
             narrow = gff.read_gff(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read())

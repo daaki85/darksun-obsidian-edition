@@ -20,6 +20,8 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   (r 0.11 over the whole fight); a hide heard alone matched r 0.996. The game plays nothing much on its own while the party stands about: a
   recording of minutes was silence but for a second at the start. The game's own 53 and 96 recorded
   at peaks near 2,800.
+- **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
+  sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s
   between, the raw file's size noted round each, then the peak and the loudest 400 ms RMS of each
   stretch (numpy over the memmap): the game's fight sounds peak about 2,960, RMS -27 to -31 dBFS. A
@@ -159,6 +161,11 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   before and after DSCLOG's VIEW_REDRAW, header +242, and the pixels changed round each member: a
   figure missing then drawn shows hundreds). An inventory move in a test: `click.py` the item, then
   the place.
+- **A thing of ours that comes and goes on the map** (logs/2026-12-26-crowd-comes-in-once.md): read the map's list (DS:6690h, a far
+  pointer to 8 bytes a thing; DS:57C8h the count) a few hundred times a second. If the thing leaves it and comes back, a script sets
+  it down anew: some of the game's scripts, the arena's GPL 2 for one, run again on every pass of its loop. A layout with an error
+  is left out of the kit's start without a word, and so are the maps that need it: print `areas.LEFT_OUT` after
+  `launch.prepare_patched_game`.
 - **The store itself** (logs/2026-11-09-picture-store.md): an XMS block behind the game's paged
   memory manager (handle DS:4C33h, pages through the directory at DS:42D2h); in DOSBox it was guest
   RAM at 110000h, XMS pages 2-2Fh in one run. `picstore.py` finds it and checks every in-memory
@@ -772,7 +779,8 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   `pacerec.sh` set :55 themselves and `picstart.sh` kills every DOSBox by name, so do their steps by hand beside another game. A
   folder first in `PATH` whose `dosbox` runs a renamed copy with `SDL_VIDEO_X11_WMCLASS=dosbox` lets the kit's scripts work. The Loader
   window attaches to any DOSBox it finds: give it `--pid`.
-- `options.png`: crop 696x3547 at (620,98) (24 December, evening: **Travel time** in). The Options tab at (840,118); click the
+- `options.png`: crop 696x3564 at (620,116) under openbox (26 December: **What runs the game** first, `runs` first in
+  `options_open`; both games as links in `/opt/GOG Games`, named in `settings.json`). The Options tab at (840,137); click the
   Characters tab last, or a yellow frame shows round the page. `picture-modes.png`: crops 294x290 at (380,204).
 - `magic-glint.gif`: `setitem.py 15 63`, `itemplus.py 15 2` (the metal long sword; a bone one glints in fire's colours).
 - `effects-charges.png`: cast Armor before any `spellsetup.py`, which raises her level (10 charges became 13).

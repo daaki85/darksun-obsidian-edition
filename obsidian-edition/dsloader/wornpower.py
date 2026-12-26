@@ -37,7 +37,8 @@ def put_on(gd, combatant: int, effect: int, spell: int, charges: int = 0) -> Opt
     entries = records(gd, base)
     if entries is None:
         return None
-    if any(struct.unpack_from("<h", e)[0] == combatant and e[6] == effect for e in entries):
+    on = lambda: any(struct.unpack_from("<h", e)[0] == combatant and e[6] == effect for e in entries)
+    if on():
         return False
     # (the records and their count are written back whole: the game held still from the reading to
     # the last write, so an effect it adds or ends meanwhile isn't undone)
@@ -45,6 +46,8 @@ def put_on(gd, combatant: int, effect: int, spell: int, charges: int = 0) -> Opt
     entries = records(gd, base)
     if entries is None:
         return None
+    if on():  # (cast while the Loader waited for the game to hold still, #1776)
+        return False
     handles = {e[7] for e in entries if struct.unpack_from("<h", e)[0] == combatant}
     handle = next(h for h in range(FIRST_HANDLE, 256) if h not in handles)
     at = next((i for i, e in enumerate(entries) if struct.unpack_from("<h", e)[0] > combatant), len(entries))

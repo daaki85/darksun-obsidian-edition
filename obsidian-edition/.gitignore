@@ -48,4 +48,5 @@ dos/*-area-items.json
 dos/*-area-numbers.json
 area-recovery-*.json
 area-recovery-*.json.*.tmp
+area-editor-*.lock
 area-test-saves/

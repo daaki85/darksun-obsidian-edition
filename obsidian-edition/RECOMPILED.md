@@ -7,6 +7,7 @@ the other engines start and differ: [DOSBox-X or GOG's DOSBox](ENGINES.md).
 ## Contents
 
 - [The program and the mod](#the-program-and-the-mod)
+- [Figures that move while they stand](#figures-that-move-while-they-stand)
 - [The wide view](#the-wide-view)
   - [The map](#the-map-in-the-wide-view)
   - [Zoom](#zoom)
@@ -30,7 +31,7 @@ your DOSBox installation and [back up your saves](README.md#files-backups-and-re
 folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
 `darksun-recompiled...` folder beside this one works too. Up to 0.2.7 that is only when you start the game from
 the Loader; from 0.3.0 the program's own window finds this folder as well, under the name its zip gives it. From
-then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
+then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless another is chosen in the Options tab's **What runs the game** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](ENGINES.md#which-engine-starts)). The dice log says
 which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. If you
@@ -74,7 +75,8 @@ not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOS
 
 From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
 that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
-mod starts, a save that only the game folder has is copied there. The game folder itself is not changed. The mod then
+mod starts, a save that only the game folder has is copied there. For Shattered Lands, so are the saves in the game folder's
+`cloud_saves`. If both have a save in one slot, the newer is copied, and the Loader names the other. The game folder itself is not changed. The mod then
 runs from a copy in `obsidian-edition` in the data folder, with your options, **Named saves** and **Journal**, and an
 update keeps them.
 
@@ -90,8 +92,8 @@ its folder is inside this one (from 0.3.0 wherever it is, with the mod that came
 start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
 is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
 saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
-as you set them). For that start the Options tab's **DOSBox** section (the engine, the speed, the picture and the
-music) is greyed, under a line saying both games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
+as you set them). For that start the Options tab's **What runs the game** section and its **DOSBox** section (the speed, the
+picture and the music) are greyed, each with a line saying the games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
 mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
@@ -100,6 +102,24 @@ mod's files.
 widening the roster's sheets as for DOSBox, and the first time unpacks the CD's files from
 `game.gog` into a `cd` folder in the sequel's folder. An older program without it is passed over and
 the sequel starts in DOSBox.
+
+## Figures that move while they stand
+
+In the games a figure that isn't walking or fighting is a still picture. On Dark Sun Recompiled a
+wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
+looks about, and most people breathe, your own party with them, whatever they wear and hold. Now and then
+they look about, bow their heads or shift their weight, each in their own time: two guards side by side
+don't move as one. Townspeople and captives rest longer in between, and giants breathe slower.
+Each drawing slides into the next, so a chest rises and a head sinks without a jump.
+Some creatures have a movement of their own: a screamer beetle clicks its jaws, a floater rises and sinks,
+a giant snake sways and flicks its tongue, a silt spawn's arms writhe, a Sand Howler blinks, a mind flayer's
+tentacles stir, and a fire elemental's flames burn.
+Skeletons, zombies, golems and earth elementals don't breathe, and stand still. A druid changed into a
+beast ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
+
+**A** (or **F6**), the game's key for its animations, stops and starts it. DOSBox and DOSBox-X show
+the figures as the games do; a game saved on one can be played on in the other. How it works:
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand). **Both games, with the mod.**
 
 ## The wide view
 
@@ -163,7 +183,9 @@ places to click:
   gythka in one), its material, its damage against small and large, its bonus to
   hit, and after **INFO**, who can use it. With the Loader running it also gives each item's full
   name (where the game cuts it short), a weapon's kind and what its [trait](PLAYER-GUIDE.md#equipment)
-  does, and a short word on armour and the other things carried.
+  does, and a short word on armour and the other things carried. From Dark Sun Recompiled 0.3.0 it lists what a
+  magic item does, too: what it adds to saving throws and ability scores, the AC of a ring or cloak of protection, the spell it
+  casts on a hit, when used or while worn, an extra Shapeshift or wizard spells, movement and light.
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
 - **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark

@@ -1,7 +1,6 @@
-"""Codex's #1036: Put a save in a slot named its "Replaced - ..." backup with os.path.exists, false on an I/O
+"""Codex's #1036: Put a save in a slot named its backup with os.path.exists, false on an I/O
 error, so a backup whose metadata couldn't be read was taken for a free name and written over (both games). Now
-only a name known not to be there is free: any other error stops the restore with the slot and every backup
-as they were, for the Loader's dialog to show."""
+nothing asks whether a name is free: the backup is made under one that has nothing, in one step, or not at all."""
 
 import os
 import sys
@@ -48,22 +47,24 @@ class ReplacedBackupTests(unittest.TestCase):
         src, slot = self.root / "incoming.SAV", self.game / namedsaves.slot_file(1, 1)
         src.write_bytes(make("Town"))
         slot.write_bytes(make("Camp") + b"slot")
-        earlier = self.backups / namedsaves.replaced_name(1, 1, "Camp")
+        os.utime(slot, (1000, 1000))
+        self.backups = self.root / "backups" / namedsaves.EARLIER
+        self.backups.mkdir(parents=True, exist_ok=True)
+        earlier = self.backups / namedsaves._dated(namedsaves.copy_name(1, 1, "Camp"), 1000)
         earlier.write_bytes(make("Camp") + b"earlier")
         return src, slot, earlier
 
-    def test_unreadable_backup_name_stops_the_restore(self):
+    def test_unreadable_backup_name_is_not_written_over(self):
         for wotr, make in GAMES:
             with self.subTest(wotr=wotr):
                 self.setUp()
                 src, slot, earlier = self.place(make)
-                before = (slot.read_bytes(), earlier.read_bytes())
-                patch, failed = eio_once(earlier)
-                with patch, self.assertRaises(OSError):
-                    namedsaves.restore(str(src), str(self.game), 1, 1, str(self.backups), wotr)
-                self.assertTrue(failed)
-                self.assertEqual((slot.read_bytes(), earlier.read_bytes()), before)
-                self.assertEqual(sorted(p.name for p in self.backups.iterdir()), [earlier.name])
+                before = {slot.read_bytes(), earlier.read_bytes()}
+                patch, _ = eio_once(earlier)
+                with patch:
+                    namedsaves.restore(str(src), str(self.game), 1, 1, str(self.root / "backups"), wotr)
+                self.assertEqual(earlier.read_bytes(), make("Camp") + b"earlier")
+                self.assertEqual({p.read_bytes() for p in self.backups.iterdir()}, before)
 
     def test_taken_name_gets_a_number(self):
         for wotr, make in GAMES:
@@ -71,7 +72,7 @@ class ReplacedBackupTests(unittest.TestCase):
                 self.setUp()
                 src, slot, earlier = self.place(make)
                 old_slot, old_earlier = slot.read_bytes(), earlier.read_bytes()
-                namedsaves.restore(str(src), str(self.game), 1, 1, str(self.backups), wotr)
+                namedsaves.restore(str(src), str(self.game), 1, 1, str(self.root / "backups"), wotr)
                 numbered = self.backups / (earlier.name[:-len(".SAV")] + " (2).SAV")
                 self.assertEqual(earlier.read_bytes(), old_earlier)
                 self.assertEqual(numbered.read_bytes(), old_slot)
@@ -86,7 +87,7 @@ class ReplacedBackupTests(unittest.TestCase):
                     earlier.symlink_to(self.root / "gone.SAV")
                 except (OSError, NotImplementedError):
                     self.skipTest("no symbolic links here")
-                namedsaves.restore(str(src), str(self.game), 1, 1, str(self.backups), wotr)
+                namedsaves.restore(str(src), str(self.game), 1, 1, str(self.root / "backups"), wotr)
                 self.assertTrue(earlier.is_symlink())
                 self.assertTrue((self.backups / (earlier.name[:-len(".SAV")] + " (2).SAV")).exists())
 

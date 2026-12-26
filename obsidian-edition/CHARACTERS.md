@@ -421,7 +421,7 @@ the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks)).
 | [Thief](#thief) | d6 | DEX | not half-giant, thri-kreen | light (with another class: heavier, without thief skills) | most | Swashbuckler, Assassin, Shinobi |
 | [Preserver](#preserver) | d4 | INT | elf, half-elf, human | none | a few light ones | Scholar, Battle Mage, Arcanist |
 | [Cleric](#cleric) | d8 | WIS | all | any | its sphere's | Elementalist, Healer, Crusader |
-| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | most | Grove Warden, Lifebinder, Wanderer |
+| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | most | Grove Warden, Lifebinder, Shapeshifter |
 | [Psionicist](#psionicist) | d6 | CON, WIS | all | light | small ones | Mind Bender, Mind Warrior, Kineticist |
 
 The [THAC0](#thac0-by-level) and [experience](#experience-and-levels) tables
@@ -892,7 +892,7 @@ for 2nd level 2,000, for 10th 125,000*
 
 **How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon save great axes and two-handed swords, the cheapest
 levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
-fire and electricity.
+fire and electricity. From 7th level they can [take a beast's shape](PLAYER-GUIDE.md#shapeshift) in a fight, three times a day.
 
 **What the mod changes.**
 
@@ -915,9 +915,8 @@ they keep watch. They take up only the weapons their element allows.
 would mend a dying field. They fight only with blunt weapons, and never learn any spells that can
 harm.
 
-*Wanderer.* Druids with no grove of their own, crossing salt flats and stony barrens under the sun
-and the freezing night. Heat and cold barely touch them, but they rarely stop long enough to defend
-themselves properly.
+*Shapeshifter.* Druids more at home in a beast's skin than in their own, changing shape years before
+the others learn to. They change so often that sometimes the beast won't let go.
 
 Each kit's gains, costs and starting gear:
 [Druid kits](KITS.md#druid-kits) on the Kits page.

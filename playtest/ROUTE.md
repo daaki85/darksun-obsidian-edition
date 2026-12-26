@@ -254,7 +254,7 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   the box twice, then "Show us what you have" opens his shop. `openshop.sh` does it from
   `selling-junk-user` ([selling](PLAYTESTING.md#inventory-looting-selling-and-shops)).
 - **Alagorn himself** (logs/2026-12-23-alagorn-stories.md; the game's talk box names him Algernon), without the
-  next recipe's trick: from `pens-after-scar`, give the items, then `startat.py 7 55 30`. He wanders area 7, so if he
+  next recipe's trick: from `pens-after-scar`, give the items, then `startat.py 7 55 30 --clear` (without it the badlands' foes attack). He wanders area 7, so if he
   doesn't come up, `whereis.py Sage` gives his place in pixels: `startat.py 7 X/16+2 Y/16`, and he talks at once. If he has walked on by then,
   put the party on his place in memory instead (`teleport.py X Y X-160 Y-100`, then `walkto.py X+16 Y 1`). 1, 1, Y
   gives "What kind of magic item...". A story that is its menu's last waits for a key (Return) before the next menu.
@@ -430,3 +430,5 @@ map position. Nothing is built for it yet.
   Skull Temple: none seen either. The party carries an **Empty Water Pot** (Cromwell's pack since the pens), and
   the fire ring north of the chief is at (90, 46) (2026-12-24, [log](logs/2026-12-24-draj-rest-and-drain.md): it still
   rests after the war); the walkthrough's container of water to fill liquid holders at isn't reached yet.
+- City of Draj, hemp fields and old pens: stone-lined ditches along the hemp's paths, not looked at up close, and a clay jug in the pens'
+  corridor south of Ular Lael's cell, about (558, 947). Nobody sells water at either ([log](logs/2026-12-26-draj-white-jaguar.md)).

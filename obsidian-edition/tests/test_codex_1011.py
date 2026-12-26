@@ -1,4 +1,4 @@
-"""Codex's issue #1011: gff.CopyIndex.write (the class outfits' pictures written in place: sprites.Dresser in
+"""Codex's issue #1011: gff.CopyIndex.write (the class outfits' pictures written while the game runs: sprites.Dresser in
 Shattered Lands' SEGOBJEX copy, ravdress.RavDresser in the sequel's OBJEX2.GFF) wrote at the places it had read
 even when another copy, laid out differently, had been put at the path since (the Loader preparing one during an
 outfit update): other pictures were overwritten and the update reported done. Now the file opened must be the one
