@@ -538,8 +538,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,216, so 2,320 bytes of the segment free, 272 past `MARGIN`; `UMB_NEED` 7,724 and
-`UMB_KEPT` 8,007 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
+`IMAGE_END` 63,264, so 2,272 bytes of the segment free, 224 past `MARGIN`; `UMB_NEED` 7,727 and
+`UMB_KEPT` 8,010 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -581,7 +581,8 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | | the druid's Shapeshift (`SHAPESHIFT`), the waylaid banner, the archer's turn and LOAD's button (`LOAD_PICK`) | 736 | 1,328 |
 | | the save window's page and row put back after F9 (`PAGE_KEEP`) | 64 back | 112 |
 | | no wizard slot for a robe +2 with a power of its own (`VEILED_SLOT`) | 16 | 16 |
-| | | F5 and F9 kept for the Loader while the game writes a quick save (`QS_SAVING`) | 16 | - |
+| | F5 and F9 kept for the Loader while the game writes a quick save (`QS_SAVING`) | 16 | - |
+| | the copied combat log panel drawn over at once as the view moves (`VIEW_MOVED`) | 48 | - |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and

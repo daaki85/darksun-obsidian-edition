@@ -25095,8 +25095,11 @@ probe_follow:
         iret
 
 ; VIEW_MOVED: if the view has moved (CAM_X, CAM_Y not the panel's PANEL_CX, PANEL_CY) while the panel
-; is shown on the map, it is drawn again AL times (VIEW_AGAIN); CENTRE_BUSY keeps those draws from
-; coming here again. DS the game's; keeps all.
+; is shown on the map: with AL 1 (the game drew the move) only the place its scroll copied the panel to
+; (the panel's, moved by the old view less the new) is drawn again, the panel put again, and the whole view
+; left to the map's next pass (VIEW_REDRAW), as DSCLOG does: VIEW_AGAIN at once draws the top first, and the copy
+; was seen as long as that took, up to a second on a busy computer (a turn's start, 2026-12-26). Else drawn again
+; AL times (VIEW_AGAIN). CENTRE_BUSY keeps those draws from coming here again. DS the game's; keeps all.
 view_moved:
         cmp byte [cs:centre_busy], 0
         jne .ret
@@ -25113,17 +25116,32 @@ view_moved:
         mov bx, [CAM_Y]
         cmp bx, [cs:panel_cy]
         je .same
-.moved: mov bx, [CAM_X]
-        mov [cs:panel_cx], bx
-        mov bx, [CAM_Y]
-        mov [cs:panel_cy], bx
-        mov byte [cs:centre_busy], 1
-        push ax
+.moved: mov byte [cs:centre_busy], 1
+        pusha
+        mov si, [CAM_X]                 ; (SI, DI: how far the view moved; the panel's noted as it is now)
+        xchg si, [cs:panel_cx]
+        sub si, [cs:panel_cx]
+        mov di, [CAM_Y]
+        xchg di, [cs:panel_cy]
+        sub di, [cs:panel_cy]
+        cmp al, 1
+        jne .again
+        lea ax, [si + PANEL_X0]
+        lea cx, [si + PANEL_X0 + PANEL_W - 1]
+        mov bx, [cs:panel_drawn]
+        add bx, di
+        mov dx, bx
+        add dx, [cs:panel_rows]
+        dec dx
+        call redraw_rect
+        call panel_draw_pointer
+        inc byte [cs:view_redraw]
+        jmp .done
 .again: mov byte [cs:va_done], 0
         call view_again
         dec al
         jnz .again
-        pop ax
+.done:  popa
         mov byte [cs:centre_busy], 0
         inc word [cs:centre_redraws]
 .same:  pop bx
