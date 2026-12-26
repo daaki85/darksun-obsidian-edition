@@ -3094,7 +3094,8 @@
     "Hem": {"number": 229, "bit": 1},
     "Silk settled": {"number": 229, "bit": 2},
     "Bodies refused": {"number": 229, "bit": 3},
-    "Robe offered": {"number": 229, "bit": 4}
+    "Robe offered": {"number": 229, "bit": 4},
+    "Knots seen": {"number": 229, "bit": 5}
   },
   "triggers": [
     {
@@ -3260,7 +3261,7 @@
             "actions": [
               {
                 "when": {
-                  "ask": "Do you leave the killers' bodies at House Tsalaxa's door?",
+                  "ask": "Do you lay the killers' bodies at House Tsalaxa's door?",
                   "actions": [
                     {"set": "Bodies left"},
                     {"set": "Ydris refused"},
@@ -4576,29 +4577,7 @@
               "actions": [
                 {
                   "when": {
-                    "if": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "I used to go and touch hers when the street was quiet. Now only House Tsalaxa has silk, and its guards don't let you touch it."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
-                    "if": "Back door opened",
-                    "unless": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "Citlali's gone, and House Tsalaxa wants three times as much for a bolt now. I'd have to sell the house to hem a sleeve!"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "The templars sent me a bolt with a red knot in it. They want curtains! I cried on it a little."
@@ -4608,8 +4587,30 @@
                 },
                 {
                   "when": {
+                    "if": "Citlali dead",
+                    "unless": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "I used to go and touch Citlali's silk, before she was killed. Now only House Tsalaxa has any, and its guards keep me out."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
+                    "if": "Back door opened",
+                    "unless": ["Silk seized", "Citlali dead"],
+                    "actions": [
+                      {
+                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Silk settled",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "Citlali lets me have the ends of her bolts now. I've made my youngest a silk pocket. It's bigger than the shirt!"
@@ -4620,17 +4621,17 @@
                 {
                   "when": {
                     "if": "Silk shown",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled"],
                     "actions": [
                       {
-                        "say": "I've tied off hems all my life. When Citlali held that one up, I knew it was her knot. You can't copy another woman's knot!"
+                        "say": "Citlali held up a hem in the street, and I knew it was her knot. You can't copy another woman's knot!"
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled", "Silk shown"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled", "Silk shown"],
                     "actions": [
                       {
                         "say": "At 900 ceramic a bolt? I go to Citlali's store and touch it when the street's quiet. She lets me, if my hands are clean."
@@ -4657,29 +4658,7 @@
               "actions": [
                 {
                   "when": {
-                    "if": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "I used to go and touch hers when the street was quiet. Now only House Tsalaxa has silk, and its guards don't let you touch it."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
-                    "if": "Back door opened",
-                    "unless": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "Citlali's gone, and House Tsalaxa wants three times as much for a bolt now. I'd have to sell the house to hem a sleeve!"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "The templars sent me a bolt with a red knot in it. They want curtains! I cried on it a little."
@@ -4689,8 +4668,30 @@
                 },
                 {
                   "when": {
+                    "if": "Citlali dead",
+                    "unless": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "I used to go and touch Citlali's silk, before she was killed. Now only House Tsalaxa has any, and its guards keep me out."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
+                    "if": "Back door opened",
+                    "unless": ["Silk seized", "Citlali dead"],
+                    "actions": [
+                      {
+                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Silk settled",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "Citlali lets me have the ends of her bolts now. I've made my youngest a silk pocket. It's bigger than the shirt!"
@@ -4701,17 +4702,17 @@
                 {
                   "when": {
                     "if": "Silk shown",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled"],
                     "actions": [
                       {
-                        "say": "I've tied off hems all my life. When Citlali held that one up, I knew it was her knot. You can't copy another woman's knot!"
+                        "say": "Citlali held up a hem in the street, and I knew it was her knot. You can't copy another woman's knot!"
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled", "Silk shown"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled", "Silk shown"],
                     "actions": [
                       {
                         "say": "At 900 ceramic a bolt? I go to Citlali's store and touch it when the street's quiet. She lets me, if my hands are clean."
@@ -4750,29 +4751,7 @@
               "actions": [
                 {
                   "when": {
-                    "if": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "I used to go and touch hers when the street was quiet. Now only House Tsalaxa has silk, and its guards don't let you touch it."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
-                    "if": "Back door opened",
-                    "unless": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "Citlali's gone, and House Tsalaxa wants three times as much for a bolt now. I'd have to sell the house to hem a sleeve!"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "The templars sent me a bolt with a red knot in it. They want curtains! I cried on it a little."
@@ -4782,8 +4761,30 @@
                 },
                 {
                   "when": {
+                    "if": "Citlali dead",
+                    "unless": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "I used to go and touch Citlali's silk, before she was killed. Now only House Tsalaxa has any, and its guards keep me out."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
+                    "if": "Back door opened",
+                    "unless": ["Silk seized", "Citlali dead"],
+                    "actions": [
+                      {
+                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Silk settled",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "Citlali lets me have the ends of her bolts now. I've made my youngest a silk pocket. It's bigger than the shirt!"
@@ -4794,17 +4795,17 @@
                 {
                   "when": {
                     "if": "Silk shown",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled"],
                     "actions": [
                       {
-                        "say": "I've tied off hems all my life. When Citlali held that one up, I knew it was her knot. You can't copy another woman's knot!"
+                        "say": "Citlali held up a hem in the street, and I knew it was her knot. You can't copy another woman's knot!"
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled", "Silk shown"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled", "Silk shown"],
                     "actions": [
                       {
                         "say": "At 900 ceramic a bolt? I go to Citlali's store and touch it when the street's quiet. She lets me, if my hands are clean."
@@ -4842,29 +4843,7 @@
               "actions": [
                 {
                   "when": {
-                    "if": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "I used to go and touch hers when the street was quiet. Now only House Tsalaxa has silk, and its guards don't let you touch it."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
-                    "if": "Back door opened",
-                    "unless": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "Citlali's gone, and House Tsalaxa wants three times as much for a bolt now. I'd have to sell the house to hem a sleeve!"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "The templars sent me a bolt with a red knot in it. They want curtains! I cried on it a little."
@@ -4874,8 +4853,30 @@
                 },
                 {
                   "when": {
+                    "if": "Citlali dead",
+                    "unless": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "I used to go and touch Citlali's silk, before she was killed. Now only House Tsalaxa has any, and its guards keep me out."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
+                    "if": "Back door opened",
+                    "unless": ["Silk seized", "Citlali dead"],
+                    "actions": [
+                      {
+                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Silk settled",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "Citlali lets me have the ends of her bolts now. I've made my youngest a silk pocket. It's bigger than the shirt!"
@@ -4886,17 +4887,17 @@
                 {
                   "when": {
                     "if": "Silk shown",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled"],
                     "actions": [
                       {
-                        "say": "I've tied off hems all my life. When Citlali held that one up, I knew it was her knot. You can't copy another woman's knot!"
+                        "say": "Citlali held up a hem in the street, and I knew it was her knot. You can't copy another woman's knot!"
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled", "Silk shown"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled", "Silk shown"],
                     "actions": [
                       {
                         "say": "At 900 ceramic a bolt? I go to Citlali's store and touch it when the street's quiet. She lets me, if my hands are clean."
@@ -4976,29 +4977,7 @@
               "actions": [
                 {
                   "when": {
-                    "if": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "I used to go and touch hers when the street was quiet. Now only House Tsalaxa has silk, and its guards don't let you touch it."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
-                    "if": "Back door opened",
-                    "unless": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "Citlali's gone, and House Tsalaxa wants three times as much for a bolt now. I'd have to sell the house to hem a sleeve!"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "The templars sent me a bolt with a red knot in it. They want curtains! I cried on it a little."
@@ -5008,8 +4987,30 @@
                 },
                 {
                   "when": {
+                    "if": "Citlali dead",
+                    "unless": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "I used to go and touch Citlali's silk, before she was killed. Now only House Tsalaxa has any, and its guards keep me out."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
+                    "if": "Back door opened",
+                    "unless": ["Silk seized", "Citlali dead"],
+                    "actions": [
+                      {
+                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Silk settled",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "Citlali lets me have the ends of her bolts now. I've made my youngest a silk pocket. It's bigger than the shirt!"
@@ -5020,17 +5021,17 @@
                 {
                   "when": {
                     "if": "Silk shown",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled"],
                     "actions": [
                       {
-                        "say": "I've tied off hems all my life. When Citlali held that one up, I knew it was her knot. You can't copy another woman's knot!"
+                        "say": "Citlali held up a hem in the street, and I knew it was her knot. You can't copy another woman's knot!"
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled", "Silk shown"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled", "Silk shown"],
                     "actions": [
                       {
                         "say": "At 900 ceramic a bolt? I go to Citlali's store and touch it when the street's quiet. She lets me, if my hands are clean."
@@ -5070,29 +5071,7 @@
               "actions": [
                 {
                   "when": {
-                    "if": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "I used to go and touch hers when the street was quiet. Now only House Tsalaxa has silk, and its guards don't let you touch it."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
-                    "if": "Back door opened",
-                    "unless": "Citlali dead",
-                    "actions": [
-                      {
-                        "say": "Citlali's gone, and House Tsalaxa wants three times as much for a bolt now. I'd have to sell the house to hem a sleeve!"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "The templars sent me a bolt with a red knot in it. They want curtains! I cried on it a little."
@@ -5102,8 +5081,30 @@
                 },
                 {
                   "when": {
+                    "if": "Citlali dead",
+                    "unless": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "I used to go and touch Citlali's silk, before she was killed. Now only House Tsalaxa has any, and its guards keep me out."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
+                    "if": "Back door opened",
+                    "unless": ["Silk seized", "Citlali dead"],
+                    "actions": [
+                      {
+                        "say": "Somebody emptied Citlali's store! Now the only silk in Draj is House Tsalaxa's. I'd have to sell my house to hem a sleeve!"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Silk settled",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
                         "say": "Citlali lets me have the ends of her bolts now. I've made my youngest a silk pocket. It's bigger than the shirt!"
@@ -5114,17 +5115,17 @@
                 {
                   "when": {
                     "if": "Silk shown",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled"],
                     "actions": [
                       {
-                        "say": "I've tied off hems all my life. When Citlali held that one up, I knew it was her knot. You can't copy another woman's knot!"
+                        "say": "Citlali held up a hem in the street, and I knew it was her knot. You can't copy another woman's knot!"
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk settled", "Silk shown"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk settled", "Silk shown"],
                     "actions": [
                       {
                         "say": "At 900 ceramic a bolt? I go to Citlali's store and touch it when the street's quiet. She lets me, if my hands are clean."
@@ -5209,7 +5210,7 @@
         },
         {
           "id": "silk-on",
-          "text": "Now, was there anything else? This loom won't mend itself.",
+          "text": "What else do you want to know? I've got no thread, so I've got time.",
           "answers": [
             {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
             {"text": "  Why is there no thread?", "next": "thread"},
@@ -5227,7 +5228,6 @@
               "unless": ["Weaver told", "Ylakez dead"]
             },
             {"text": "  What's in the back?", "next": "back", "unless": ["Weaver told", "Met Ylakez"]},
-            {"text": "  What if you can't finish them?", "next": "late"},
             {"text": "Goodbye."}
           ]
         }
@@ -5516,7 +5516,7 @@
                     "if": "Citlali dead",
                     "actions": [
                       {
-                        "say": "She's dead! Killed in her own store. I kept her jar on the shelf for a while, and then somebody drank it."
+                        "say": "She's dead! Killed in her own store. She'd already paid for a jar, and I don't know who to give it to."
                       }
                     ]
                   }
@@ -5527,7 +5527,7 @@
                     "unless": "Citlali dead",
                     "actions": [
                       {
-                        "say": "Gone! Somebody cleaned out her store in one night. She came by at sunrise with one sack, and it wasn't a big one."
+                        "say": "Bad! Somebody emptied her store in the night. All she's got left would fit in one sack, and not a big one."
                       }
                     ]
                   }
@@ -5560,18 +5560,18 @@
                     "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
                     "actions": [
                       {
-                        "say": "Good! There were seven bodies at House Tsalaxa's door, and now everybody buys from her. I sold forty jars that day, too!"
+                        "say": "Good! Somebody left seven bodies at House Tsalaxa's door, and now everybody buys from her. I'm still pouring for people who saw it!"
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "if": "Silk settled",
+                    "if": "Silk night won",
                     "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned", "Bodies left"],
                     "actions": [
                       {
-                        "say": "Good! She bought a jar for everybody who helped her clean up. It's the first time killers ever did my business any good."
+                        "say": "Better than the killers'! They came for her, and they died in her store. Everybody's talking about it, and that makes them thirsty."
                       }
                     ]
                   }
@@ -5585,7 +5585,7 @@
                       "Silk seized",
                       "Silk warned",
                       "Bodies left",
-                      "Silk settled"
+                      "Silk night won"
                     ],
                     "actions": [
                       {
@@ -5602,7 +5602,7 @@
                       "Silk seized",
                       "Silk warned",
                       "Bodies left",
-                      "Silk settled",
+                      "Silk night won",
                       "Silk shown"
                     ],
                     "actions": [
@@ -6652,9 +6652,24 @@
           "id": "silk-on",
           "text": "I've got more rumors. Which kind do you want?",
           "answers": [
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
             {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
@@ -7057,7 +7072,11 @@
                 {
                   "when": {
                     "if": "Citlali dead",
-                    "actions": [{"say": "I put a lime aside for her this morning. Then I remembered that she's dead."}]
+                    "actions": [
+                      {
+                        "say": "Every morning she asked me for a cheaper lime, and I never gave her one. Now she's dead."
+                      }
+                    ]
                   }
                 },
                 {
@@ -7084,7 +7103,7 @@
                     "unless": ["Citlali dead", "Back door opened", "Silk seized"],
                     "actions": [
                       {
-                        "say": "She used to buy one lime every morning. Now she sends a boy for it, and he has to taste it first!"
+                        "say": "She doesn't come herself now. She sends a boy to ask what a lime costs. He wants to taste it first!"
                       }
                     ]
                   }
@@ -7148,7 +7167,11 @@
                 {
                   "when": {
                     "if": "Citlali dead",
-                    "actions": [{"say": "I put a lime aside for her this morning. Then I remembered that she's dead."}]
+                    "actions": [
+                      {
+                        "say": "Every morning she asked me for a cheaper lime, and I never gave her one. Now she's dead."
+                      }
+                    ]
                   }
                 },
                 {
@@ -7175,7 +7198,7 @@
                     "unless": ["Citlali dead", "Back door opened", "Silk seized"],
                     "actions": [
                       {
-                        "say": "She used to buy one lime every morning. Now she sends a boy for it, and he has to taste it first!"
+                        "say": "She doesn't come herself now. She sends a boy to ask what a lime costs. He wants to taste it first!"
                       }
                     ]
                   }
@@ -7258,6 +7281,7 @@
           "text": "Now, are you buying something? The flies aren't paying me.",
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
             {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
             {"text": "  Can you lower the price?", "next": "price"},
             {"text": "Goodbye."}
@@ -8314,7 +8338,7 @@
           "id": "silk",
           "text": "Stolen goods belong to the Mighty King! Who's selling it, and how do you know?",
           "answers": [
-            {"text": "  House Tsalaxa. Look at this hem.", "next": "silk-seized"},
+            {"text": "  House Tsalaxa. This hem is Citlali's.", "next": "silk-seized"},
             {"text": "  What will happen to the silk?", "next": "silk-goes"},
             {"text": "We'll think about it. Goodbye."}
           ]
@@ -8323,13 +8347,13 @@
           "id": "silk-goes",
           "text": "It goes into the temple's stores. All of it, no matter who's crying about it at my door.",
           "answers": [
-            {"text": "  Look at this hem. It's Citlali's.", "next": "silk-seized"},
+            {"text": "  House Tsalaxa. This hem is Citlali's.", "next": "silk-seized"},
             {"text": "We'll think about it. Goodbye."}
           ]
         },
         {
           "id": "silk-seized",
-          "text": "A red knot. So every red knot means stolen silk, and that trader has a store full! We'll take it all.",
+          "text": "A red knot. So every bolt with a red knot is stolen. Citlali has a store full of them! We'll take it all.",
           "actions": [
             {"clear": "Hem"},
             {"set": "Silk seized"},
@@ -10827,7 +10851,11 @@
                 {
                   "when": {
                     "if": "Citlali dead",
-                    "actions": [{"say": "I put a lime aside for her this morning. Then I remembered that she's dead."}]
+                    "actions": [
+                      {
+                        "say": "Every morning she asked me for a cheaper lime, and I never gave her one. Now she's dead."
+                      }
+                    ]
                   }
                 },
                 {
@@ -10854,7 +10882,7 @@
                     "unless": ["Citlali dead", "Back door opened", "Silk seized"],
                     "actions": [
                       {
-                        "say": "She used to buy one lime every morning. Now she sends a boy for it, and he has to taste it first!"
+                        "say": "She doesn't come herself now. She sends a boy to ask what a lime costs. He wants to taste it first!"
                       }
                     ]
                   }
@@ -10919,7 +10947,11 @@
                 {
                   "when": {
                     "if": "Citlali dead",
-                    "actions": [{"say": "I put a lime aside for her this morning. Then I remembered that she's dead."}]
+                    "actions": [
+                      {
+                        "say": "Every morning she asked me for a cheaper lime, and I never gave her one. Now she's dead."
+                      }
+                    ]
                   }
                 },
                 {
@@ -10946,7 +10978,7 @@
                     "unless": ["Citlali dead", "Back door opened", "Silk seized"],
                     "actions": [
                       {
-                        "say": "She used to buy one lime every morning. Now she sends a boy for it, and he has to taste it first!"
+                        "say": "She doesn't come herself now. She sends a boy to ask what a lime costs. He wants to taste it first!"
                       }
                     ]
                   }
@@ -11029,6 +11061,7 @@
           "text": "Now, are you buying something? The flies aren't paying me.",
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
             {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
             {"text": "  Can you lower the price?", "next": "price"},
             {"text": "Goodbye."}
@@ -11146,7 +11179,7 @@
       },
       "face": 48,
       "gear": {"3": 1184},
-      "killed": {"actions": [{"set": "Citlali dead"}, {"set": "Silk settled"}]},
+      "killed": {"actions": [{"set": "Citlali dead"}, {"set": "Silk settled"}, {"clear": "Hem"}]},
       "caught": {"actions": [{"say": "I count my bolts every night. Did you think I wouldn't count my purse?"}]},
       "talk": [
         {
@@ -11156,7 +11189,7 @@
         },
         {
           "if": "Silk warned",
-          "text": "You again. That purse of yours still has House Tsalaxa's eyes on it. What do you want?",
+          "text": "You're still carrying House Tsalaxa's purse! I can see those yellow eyes from here. What do you want?",
           "answers": [
             {"text": "  We did warn you.", "next": "warned-again"},
             {"text": "  Is your store safe?", "next": "safe"},
@@ -11166,8 +11199,16 @@
         {
           "if": "Bodies taken",
           "unless": "Bodies left",
-          "text": "Are those bodies still in my yard? The flies have found them! House Tsalaxa's door is down the alley, by the slaves' quarters.",
-          "answers": [{"text": "We'll take them there."}]
+          "text": "You've still got seven bodies to lay at House Tsalaxa's door! It's down the alley, by the slaves' quarters.",
+          "answers": [
+            {"text": "We'll take them there."},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            }
+          ]
         },
         {
           "if": ["Silk settled", {"hour": [18, 6]}],
@@ -11180,6 +11221,12 @@
           "answers": [
             {"text": "  What does House Tsalaxa say about it?", "next": "says"},
             {"text": "  Do you still tie red knots?", "next": "still"},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -11189,28 +11236,44 @@
           "answers": [
             {"text": "  Has House Tsalaxa left you alone?", "next": "alone"},
             {"text": "  Do you still tie red knots?", "next": "still"},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "if": "Robe given",
-          "text": "The killers are still in the back room, and I can't sweep around them. What do we do with them?",
+          "text": "The killers' bodies are still in the back room, and I can't sweep around them. What do we do with them?",
           "answers": [{"text": "  What do you want to do?", "next": "bodies"}, {"text": "Goodbye."}]
         },
         {
           "if": "Robe offered",
           "text": "I'm still holding on to that robe for you. Have you got room for it now?",
-          "answers": [{"text": "  Yes, we'll take it.", "next": "robe"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Yes, we'll take it.", "next": "robe-again"},
+            {"text": "  What about the bodies?", "next": "bodies"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "if": ["Killers come", {"gone": "Silk killers"}],
-          "text": "They're dead! I've sold silk for twenty years, and I never had to stab anybody over it.",
+          "text": "The killers are dead! I've sold silk for twenty years, and I never had to stab anybody over it.",
           "actions": [{"set": "Silk night won"}],
           "answers": [
             {"text": "  Are you hurt?", "next": "hurt"},
-            {"text": "  What do we get for that?", "next": "robe"},
+            {"text": "  You're safe now.", "next": "robe"},
+            {"text": "  What do we get for saving you?", "next": "robe"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "if": "Killers come",
+          "text": "They burned my crates to ash, and some of them are still alive! They'll come back tonight. Don't leave me alone with them again.",
+          "answers": [{"text": "We'll be here tonight."}, {"text": "Goodbye."}]
         },
         {
           "if": "Silk shown",
@@ -11225,14 +11288,14 @@
           "if": "Knots known",
           "text": "You're back! Did you find my red knots?",
           "answers": [
-            {"text": "  Yes. Here's a hem from their stores.", "next": "show", "if": "Hem"},
+            {"text": "  Yes. House Tsalaxa had this hem.", "next": "show", "if": "Hem"},
             {
               "text": "  House Tsalaxa paid us to keep quiet.",
               "next": "paid",
               "if": "Silence sold",
               "unless": "Back door agreed"
             },
-            {"text": "  They want your back door open tonight.", "next": "door", "if": "Back door agreed"},
+            {"text": "  House Tsalaxa wants your back door open.", "next": "door", "if": "Back door agreed"},
             {"text": "  Where should we look?", "next": "look", "unless": "Knots found"},
             {"text": "  What do we get for finding them?", "next": "pay", "unless": "Silence sold"},
             {"text": "Goodbye."}
@@ -11240,10 +11303,10 @@
         },
         {
           "if": "Met Citlali",
-          "text": "Back again? It's still 900 ceramic a bolt. If I sell it for less, I don't eat.",
+          "text": "Back again? My silk is 900 ceramic a bolt, and I can't go any lower. If I do, I don't eat.",
           "answers": [
             {"text": "  Why isn't anybody buying it?", "next": "cheap"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
@@ -11253,7 +11316,7 @@
           "answers": [
             {"text": "  Why isn't anybody buying it?", "next": "cheap"},
             {"text": "  What does it cost?", "next": "price"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
@@ -11263,7 +11326,7 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
@@ -11273,27 +11336,23 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "lower",
-          "text": "I've got weavers to pay, and drivers, and guards. For 450, I could only sell you the string around it!",
+          "text": "I've got weavers to pay, and drivers, and guards. At half the price, I could only sell you the string around it!",
           "answers": [
             {"text": "  How can House Tsalaxa do it?", "next": "robbed"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "voyan",
           "text": "Silk traders. We're a small house, so we share caravans with Terg and Shakktur. House Tsalaxa has tried to ruin all three of us.",
-          "answers": [
-            {"text": "  How can House Tsalaxa sell so cheap?", "next": "robbed"},
-            {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "Goodbye."}
-          ]
+          "answers": [{"text": "  How has it tried to ruin you?", "next": "robbed"}, {"text": "Goodbye."}]
         },
         {
           "id": "robbed",
@@ -11306,7 +11365,7 @@
         },
         {
           "id": "templars",
-          "text": "So they can take the silk to look at it? I'd never see it again. Templars don't give things back!",
+          "text": "And have them take the silk away to look at it? I'd never see it again. Templars don't give things back!",
           "answers": [{"text": "  Can you prove that it's yours?", "next": "thread"}, {"text": "Goodbye."}]
         },
         {
@@ -11314,16 +11373,16 @@
           "text": "I knot a red thread into every hem, to count them in the dark. Find my knots in House Tsalaxa's stores, and I can prove it!",
           "actions": [{"set": "Knots known"}],
           "answers": [
-            {"text": "  Where are its stores?", "next": "look", "unless": "Knots found"},
+            {"text": "  Where are its stores?", "next": "look", "unless": ["Knots found", "Knots seen"]},
             {"text": "  What do we get for finding them?", "next": "pay"},
-            {"text": "  We'll find your knots.", "next": "cut", "unless": "Knots found"},
-            {"text": "  We've seen those knots.", "next": "seen", "if": "Knots found"},
+            {"text": "  We'll find your knots.", "next": "cut", "unless": ["Knots found", "Knots seen"]},
+            {"text": "  We've seen those knots.", "next": "seen", "if": "Knots seen", "unless": "Knots found"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "look",
-          "text": "In the villa, down the alley by the slaves' quarters. Try the rooms without guards. A guard only makes people ask what's inside.",
+          "text": "In House Tsalaxa's villa, down the alley by the slaves' quarters. Try the rooms without guards, because a guard makes people ask what's inside.",
           "answers": [
             {"text": "  What do we get for finding them?", "next": "pay"},
             {"text": "  We'll find your knots.", "next": "cut"},
@@ -11355,7 +11414,7 @@
             {"clear": "Hem"},
             {"set": "Silk shown"},
             {
-              "message": "Citlali walks from stall to stall with the hem over her head. By the time she comes back, the whole market is shouting."
+              "message": "Citlali walks from stall to stall holding the hem over her head. By the time she comes back, the whole market is shouting."
             },
             {
               "say": "Did you hear them? Now House Tsalaxa has to shut me up, and it won't wait long. Come back after dark, please!"
@@ -11364,21 +11423,25 @@
         },
         {
           "id": "tonight",
-          "text": "Good! I've piled crates against the back door, and I've got a knife. I've only ever cut cloth with it."
+          "text": "Good! There are crates against the back door, and I've got a knife. I've only ever cut cloth with it."
         },
         {
           "id": "afraid",
-          "text": "House Tsalaxa hires killers when it's losing. They come at night, so that people can't tell you what they looked like.",
+          "text": "House Tsalaxa hires killers when it's losing. They come at night, when it's too dark to see their faces.",
           "answers": [{"text": "  We'll be here tonight.", "next": "tonight"}, {"text": "Goodbye."}]
         },
         {
           "id": "hurt",
           "text": "It's only a scratch. They got blood on the blue silk, though, and that won't come out!",
-          "answers": [{"text": "  What do we get for that?", "next": "robe"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  You're safe now.", "next": "robe"},
+            {"text": "  What do we get for saving you?", "next": "robe"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "robe",
-          "text": "This is my own robe, and it's wyrm silk. My aunt dropped hers into the cooking fire once, and it came out clean. Take it!",
+          "text": "Here, take my own robe. It's wyrm silk! My aunt dropped hers into the cooking fire once, and it came out clean.",
           "actions": [
             {"set": "Robe offered"},
             {
@@ -11391,18 +11454,40 @@
           ],
           "answers": [
             {"text": "  What is wyrm silk?", "next": "wyrm"},
-            {"text": "  What about the bodies?", "next": "bodies", "if": "Robe given"},
+            {"text": "  What about the bodies?", "next": "bodies"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "robe-again",
+          "text": "Here it is! I've been sleeping with it under my head.",
+          "actions": [
+            {"set": "Robe offered"},
+            {
+              "offer": {
+                "give": [{"item": "silk-robe"}],
+                "actions": [{"set": "Robe given"}],
+                "else": [{"say": "You can't even carry it! Make some room, and I'll hold on to it for you."}]
+              }
+            }
+          ],
+          "answers": [
+            {"text": "  What is wyrm silk?", "next": "wyrm"},
+            {"text": "  What about the bodies?", "next": "bodies", "unless": "Silk settled"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "wyrm",
-          "text": "A silk wyrm spins it. It's stronger than leather, and fire can't get a grip on it. Getting the wyrm to part with it is the hard part!",
-          "answers": [{"text": "  What about the bodies?", "next": "bodies", "if": "Robe given"}, {"text": "Goodbye."}]
+          "text": "A silk wyrm spins it. The hunters get the silk, and sometimes the wyrm gets a hunter. That's why I only have one robe!",
+          "answers": [
+            {"text": "  What about the bodies?", "next": "bodies", "unless": "Silk settled"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "bodies",
-          "text": "House Tsalaxa sent killers after us before. That time, their bodies went back to its own door, for everybody to see. Would you do that for me?",
+          "text": "House Tsalaxa sent killers after us once before. Their bodies ended up on its own doorstep. Would you do that for me?",
           "answers": [
             {"text": "  Yes. We'll take them to its door.", "next": "taken"},
             {"text": "  What will House Tsalaxa do?", "next": "angry"},
@@ -11421,7 +11506,7 @@
         },
         {
           "id": "taken",
-          "text": "Put them in a row, where everybody can see them. Thank you! I'll open the store in the morning, and people will come.",
+          "text": "Put them right in front, where the whole avenue can see them. Thank you! After that, people won't be afraid to buy from me.",
           "actions": [
             {"set": "Bodies taken"},
             {"set": "Silk settled"},
@@ -11431,7 +11516,7 @@
         },
         {
           "id": "refused",
-          "text": "You have. I'll pay somebody to bury them, and I'll open the store in the morning. Thank you!",
+          "text": "You have, and I won't forget it! I'll find a man with a cart. He can keep the killers' boots for his trouble.",
           "actions": [
             {"set": "Bodies refused"},
             {"set": "Silk settled"},
@@ -11449,7 +11534,7 @@
         },
         {
           "id": "door",
-          "text": "Tonight?! Then I'll sleep somewhere else, and so will my silk. What did they pay you for that?",
+          "text": "My back door?! Then every bolt I've got is coming home with me tonight. What did they pay you for that?",
           "answers": [
             {"text": "  Four thousand, and more tonight.", "next": "warned"},
             {"text": "  We thought you should know.", "next": "warned"}
@@ -11457,7 +11542,7 @@
         },
         {
           "id": "warned",
-          "text": "You warned me, so I'll live, and I'll keep what silk I've got. But I had a present for you, and now I'm keeping that, too.",
+          "text": "Thank you for telling me! Now I can hide my silk before they come for it. But I had a present for you, and after that purse, I'm keeping it.",
           "actions": [
             {"clear": "Back door agreed"},
             {"set": "Silk warned"},
@@ -11478,22 +11563,22 @@
         },
         {
           "id": "safe",
-          "text": "Safe enough. The crates go up to the roof now. I sleep behind them with a bell on my foot.",
+          "text": "Safe enough. The crates go up to the roof now. I've hung a bell on the top one.",
           "answers": [{"text": "  We did warn you.", "next": "warned-again"}, {"text": "Goodbye."}]
         },
         {
           "id": "says",
-          "text": "That it never saw them before! People come in here just to tell me that, and then they buy something.",
+          "text": "That it never saw those killers before! People come in here just to tell me that, and then they buy something.",
           "answers": [{"text": "  Do you still tie red knots?", "next": "still"}, {"text": "Goodbye."}]
         },
         {
           "id": "alone",
-          "text": "So far. It has stopped selling silk. The bolts it has left are mine, and everybody knows it!",
+          "text": "So far. House Tsalaxa has stopped selling silk, because everybody knows whose silk it was!",
           "answers": [{"text": "  Do you still tie red knots?", "next": "still"}, {"text": "Goodbye."}]
         },
         {
           "id": "still",
-          "text": "Two in every hem now! My fingers hurt, but I can count them in the dark twice as fast."
+          "text": "Two in every hem now! One's easy to see, and the other's hidden. A thief will only cut out the first."
         }
       ],
       "sight": {"range": 5, "unless": "Met Citlali", "actions": [{"say": "Silk! Come in and feel it. That's free!"}]}
@@ -11523,7 +11608,7 @@
       },
       "face": 48,
       "gear": {"3": 1184},
-      "killed": {"actions": [{"set": "Citlali dead"}, {"set": "Silk settled"}]},
+      "killed": {"actions": [{"set": "Citlali dead"}, {"set": "Silk settled"}, {"clear": "Hem"}]},
       "caught": {"actions": [{"say": "I count my bolts every night. Did you think I wouldn't count my purse?"}]},
       "talk": [
         {
@@ -11533,7 +11618,7 @@
         },
         {
           "if": "Silk warned",
-          "text": "You again. That purse of yours still has House Tsalaxa's eyes on it. What do you want?",
+          "text": "You're still carrying House Tsalaxa's purse! I can see those yellow eyes from here. What do you want?",
           "answers": [
             {"text": "  We did warn you.", "next": "warned-again"},
             {"text": "  Is your store safe?", "next": "safe"},
@@ -11543,8 +11628,16 @@
         {
           "if": "Bodies taken",
           "unless": "Bodies left",
-          "text": "Are those bodies still in my yard? The flies have found them! House Tsalaxa's door is down the alley, by the slaves' quarters.",
-          "answers": [{"text": "We'll take them there."}]
+          "text": "You've still got seven bodies to lay at House Tsalaxa's door! It's down the alley, by the slaves' quarters.",
+          "answers": [
+            {"text": "We'll take them there."},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            }
+          ]
         },
         {
           "if": ["Silk settled", {"hour": [18, 6]}],
@@ -11557,6 +11650,12 @@
           "answers": [
             {"text": "  What does House Tsalaxa say about it?", "next": "says"},
             {"text": "  Do you still tie red knots?", "next": "still"},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -11566,28 +11665,44 @@
           "answers": [
             {"text": "  Has House Tsalaxa left you alone?", "next": "alone"},
             {"text": "  Do you still tie red knots?", "next": "still"},
+            {
+              "text": "  We've got room for that robe now.",
+              "next": "robe-again",
+              "if": "Robe offered",
+              "unless": "Robe given"
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "if": "Robe given",
-          "text": "The killers are still in the back room, and I can't sweep around them. What do we do with them?",
+          "text": "The killers' bodies are still in the back room, and I can't sweep around them. What do we do with them?",
           "answers": [{"text": "  What do you want to do?", "next": "bodies"}, {"text": "Goodbye."}]
         },
         {
           "if": "Robe offered",
           "text": "I'm still holding on to that robe for you. Have you got room for it now?",
-          "answers": [{"text": "  Yes, we'll take it.", "next": "robe"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Yes, we'll take it.", "next": "robe-again"},
+            {"text": "  What about the bodies?", "next": "bodies"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "if": ["Killers come", {"gone": "Silk killers"}],
-          "text": "They're dead! I've sold silk for twenty years, and I never had to stab anybody over it.",
+          "text": "The killers are dead! I've sold silk for twenty years, and I never had to stab anybody over it.",
           "actions": [{"set": "Silk night won"}],
           "answers": [
             {"text": "  Are you hurt?", "next": "hurt"},
-            {"text": "  What do we get for that?", "next": "robe"},
+            {"text": "  You're safe now.", "next": "robe"},
+            {"text": "  What do we get for saving you?", "next": "robe"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "if": "Killers come",
+          "text": "They burned my crates to ash, and some of them are still alive! They'll come back tonight. Don't leave me alone with them again.",
+          "answers": [{"text": "We'll be here tonight."}, {"text": "Goodbye."}]
         },
         {
           "if": "Silk shown",
@@ -11602,14 +11717,14 @@
           "if": "Knots known",
           "text": "You're back! Did you find my red knots?",
           "answers": [
-            {"text": "  Yes. Here's a hem from their stores.", "next": "show", "if": "Hem"},
+            {"text": "  Yes. House Tsalaxa had this hem.", "next": "show", "if": "Hem"},
             {
               "text": "  House Tsalaxa paid us to keep quiet.",
               "next": "paid",
               "if": "Silence sold",
               "unless": "Back door agreed"
             },
-            {"text": "  They want your back door open tonight.", "next": "door", "if": "Back door agreed"},
+            {"text": "  House Tsalaxa wants your back door open.", "next": "door", "if": "Back door agreed"},
             {"text": "  Where should we look?", "next": "look", "unless": "Knots found"},
             {"text": "  What do we get for finding them?", "next": "pay", "unless": "Silence sold"},
             {"text": "Goodbye."}
@@ -11617,10 +11732,10 @@
         },
         {
           "if": "Met Citlali",
-          "text": "Back again? It's still 900 ceramic a bolt. If I sell it for less, I don't eat.",
+          "text": "Back again? My silk is 900 ceramic a bolt, and I can't go any lower. If I do, I don't eat.",
           "answers": [
             {"text": "  Why isn't anybody buying it?", "next": "cheap"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
@@ -11630,7 +11745,7 @@
           "answers": [
             {"text": "  Why isn't anybody buying it?", "next": "cheap"},
             {"text": "  What does it cost?", "next": "price"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
@@ -11640,7 +11755,7 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
@@ -11650,27 +11765,23 @@
           "answers": [
             {"text": "  How can they sell it so cheap?", "next": "robbed"},
             {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "lower",
-          "text": "I've got weavers to pay, and drivers, and guards. For 450, I could only sell you the string around it!",
+          "text": "I've got weavers to pay, and drivers, and guards. At half the price, I could only sell you the string around it!",
           "answers": [
             {"text": "  How can House Tsalaxa do it?", "next": "robbed"},
-            {"text": "  Who are House Voyan?", "next": "voyan"},
+            {"text": "  What is House Voyan?", "next": "voyan"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "voyan",
           "text": "Silk traders. We're a small house, so we share caravans with Terg and Shakktur. House Tsalaxa has tried to ruin all three of us.",
-          "answers": [
-            {"text": "  How can House Tsalaxa sell so cheap?", "next": "robbed"},
-            {"text": "  Can't you lower your price?", "next": "lower"},
-            {"text": "Goodbye."}
-          ]
+          "answers": [{"text": "  How has it tried to ruin you?", "next": "robbed"}, {"text": "Goodbye."}]
         },
         {
           "id": "robbed",
@@ -11683,7 +11794,7 @@
         },
         {
           "id": "templars",
-          "text": "So they can take the silk to look at it? I'd never see it again. Templars don't give things back!",
+          "text": "And have them take the silk away to look at it? I'd never see it again. Templars don't give things back!",
           "answers": [{"text": "  Can you prove that it's yours?", "next": "thread"}, {"text": "Goodbye."}]
         },
         {
@@ -11691,16 +11802,16 @@
           "text": "I knot a red thread into every hem, to count them in the dark. Find my knots in House Tsalaxa's stores, and I can prove it!",
           "actions": [{"set": "Knots known"}],
           "answers": [
-            {"text": "  Where are its stores?", "next": "look", "unless": "Knots found"},
+            {"text": "  Where are its stores?", "next": "look", "unless": ["Knots found", "Knots seen"]},
             {"text": "  What do we get for finding them?", "next": "pay"},
-            {"text": "  We'll find your knots.", "next": "cut", "unless": "Knots found"},
-            {"text": "  We've seen those knots.", "next": "seen", "if": "Knots found"},
+            {"text": "  We'll find your knots.", "next": "cut", "unless": ["Knots found", "Knots seen"]},
+            {"text": "  We've seen those knots.", "next": "seen", "if": "Knots seen", "unless": "Knots found"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "look",
-          "text": "In the villa, down the alley by the slaves' quarters. Try the rooms without guards. A guard only makes people ask what's inside.",
+          "text": "In House Tsalaxa's villa, down the alley by the slaves' quarters. Try the rooms without guards, because a guard makes people ask what's inside.",
           "answers": [
             {"text": "  What do we get for finding them?", "next": "pay"},
             {"text": "  We'll find your knots.", "next": "cut"},
@@ -11732,7 +11843,7 @@
             {"clear": "Hem"},
             {"set": "Silk shown"},
             {
-              "message": "Citlali walks from stall to stall with the hem over her head. By the time she comes back, the whole market is shouting."
+              "message": "Citlali walks from stall to stall holding the hem over her head. By the time she comes back, the whole market is shouting."
             },
             {
               "say": "Did you hear them? Now House Tsalaxa has to shut me up, and it won't wait long. Come back after dark, please!"
@@ -11741,21 +11852,25 @@
         },
         {
           "id": "tonight",
-          "text": "Good! I've piled crates against the back door, and I've got a knife. I've only ever cut cloth with it."
+          "text": "Good! There are crates against the back door, and I've got a knife. I've only ever cut cloth with it."
         },
         {
           "id": "afraid",
-          "text": "House Tsalaxa hires killers when it's losing. They come at night, so that people can't tell you what they looked like.",
+          "text": "House Tsalaxa hires killers when it's losing. They come at night, when it's too dark to see their faces.",
           "answers": [{"text": "  We'll be here tonight.", "next": "tonight"}, {"text": "Goodbye."}]
         },
         {
           "id": "hurt",
           "text": "It's only a scratch. They got blood on the blue silk, though, and that won't come out!",
-          "answers": [{"text": "  What do we get for that?", "next": "robe"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  You're safe now.", "next": "robe"},
+            {"text": "  What do we get for saving you?", "next": "robe"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "robe",
-          "text": "This is my own robe, and it's wyrm silk. My aunt dropped hers into the cooking fire once, and it came out clean. Take it!",
+          "text": "Here, take my own robe. It's wyrm silk! My aunt dropped hers into the cooking fire once, and it came out clean.",
           "actions": [
             {"set": "Robe offered"},
             {
@@ -11768,18 +11883,40 @@
           ],
           "answers": [
             {"text": "  What is wyrm silk?", "next": "wyrm"},
-            {"text": "  What about the bodies?", "next": "bodies", "if": "Robe given"},
+            {"text": "  What about the bodies?", "next": "bodies"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "robe-again",
+          "text": "Here it is! I've been sleeping with it under my head.",
+          "actions": [
+            {"set": "Robe offered"},
+            {
+              "offer": {
+                "give": [{"item": "silk-robe"}],
+                "actions": [{"set": "Robe given"}],
+                "else": [{"say": "You can't even carry it! Make some room, and I'll hold on to it for you."}]
+              }
+            }
+          ],
+          "answers": [
+            {"text": "  What is wyrm silk?", "next": "wyrm"},
+            {"text": "  What about the bodies?", "next": "bodies", "unless": "Silk settled"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "wyrm",
-          "text": "A silk wyrm spins it. It's stronger than leather, and fire can't get a grip on it. Getting the wyrm to part with it is the hard part!",
-          "answers": [{"text": "  What about the bodies?", "next": "bodies", "if": "Robe given"}, {"text": "Goodbye."}]
+          "text": "A silk wyrm spins it. The hunters get the silk, and sometimes the wyrm gets a hunter. That's why I only have one robe!",
+          "answers": [
+            {"text": "  What about the bodies?", "next": "bodies", "unless": "Silk settled"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "bodies",
-          "text": "House Tsalaxa sent killers after us before. That time, their bodies went back to its own door, for everybody to see. Would you do that for me?",
+          "text": "House Tsalaxa sent killers after us once before. Their bodies ended up on its own doorstep. Would you do that for me?",
           "answers": [
             {"text": "  Yes. We'll take them to its door.", "next": "taken"},
             {"text": "  What will House Tsalaxa do?", "next": "angry"},
@@ -11798,7 +11935,7 @@
         },
         {
           "id": "taken",
-          "text": "Put them in a row, where everybody can see them. Thank you! I'll open the store in the morning, and people will come.",
+          "text": "Put them right in front, where the whole avenue can see them. Thank you! After that, people won't be afraid to buy from me.",
           "actions": [
             {"set": "Bodies taken"},
             {"set": "Silk settled"},
@@ -11808,7 +11945,7 @@
         },
         {
           "id": "refused",
-          "text": "You have. I'll pay somebody to bury them, and I'll open the store in the morning. Thank you!",
+          "text": "You have, and I won't forget it! I'll find a man with a cart. He can keep the killers' boots for his trouble.",
           "actions": [
             {"set": "Bodies refused"},
             {"set": "Silk settled"},
@@ -11826,7 +11963,7 @@
         },
         {
           "id": "door",
-          "text": "Tonight?! Then I'll sleep somewhere else, and so will my silk. What did they pay you for that?",
+          "text": "My back door?! Then every bolt I've got is coming home with me tonight. What did they pay you for that?",
           "answers": [
             {"text": "  Four thousand, and more tonight.", "next": "warned"},
             {"text": "  We thought you should know.", "next": "warned"}
@@ -11834,7 +11971,7 @@
         },
         {
           "id": "warned",
-          "text": "You warned me, so I'll live, and I'll keep what silk I've got. But I had a present for you, and now I'm keeping that, too.",
+          "text": "Thank you for telling me! Now I can hide my silk before they come for it. But I had a present for you, and after that purse, I'm keeping it.",
           "actions": [
             {"clear": "Back door agreed"},
             {"set": "Silk warned"},
@@ -11855,22 +11992,22 @@
         },
         {
           "id": "safe",
-          "text": "Safe enough. The crates go up to the roof now. I sleep behind them with a bell on my foot.",
+          "text": "Safe enough. The crates go up to the roof now. I've hung a bell on the top one.",
           "answers": [{"text": "  We did warn you.", "next": "warned-again"}, {"text": "Goodbye."}]
         },
         {
           "id": "says",
-          "text": "That it never saw them before! People come in here just to tell me that, and then they buy something.",
+          "text": "That it never saw those killers before! People come in here just to tell me that, and then they buy something.",
           "answers": [{"text": "  Do you still tie red knots?", "next": "still"}, {"text": "Goodbye."}]
         },
         {
           "id": "alone",
-          "text": "So far. It has stopped selling silk. The bolts it has left are mine, and everybody knows it!",
+          "text": "So far. House Tsalaxa has stopped selling silk, because everybody knows whose silk it was!",
           "answers": [{"text": "  Do you still tie red knots?", "next": "still"}, {"text": "Goodbye."}]
         },
         {
           "id": "still",
-          "text": "Two in every hem now! My fingers hurt, but I can count them in the dark twice as fast."
+          "text": "Two in every hem now! One's easy to see, and the other's hidden. A thief will only cut out the first."
         }
       ]
     },
@@ -12085,7 +12222,7 @@
           {
             "when": {
               "if": ["Back door agreed", {"hour": [18, 6]}],
-              "unless": "Silk settled",
+              "unless": ["Silk settled", "House hostile", "Ydris dead"],
               "actions": [
                 {
                   "when": {
@@ -12102,7 +12239,7 @@
                       },
                       {"toggle": [72, 78]},
                       {
-                        "message": "The last one puts a black purse in your hand. It has two yellow eyes sewn on it."
+                        "message": "The last man puts a black purse in your hand. It has two yellow eyes sewn onto it."
                       },
                       {"money": 4000},
                       {"message": "The party gains 5,000 experience points!"},
@@ -12137,7 +12274,7 @@
           {
             "when": {
               "if": ["Back door agreed", {"hour": [18, 6]}],
-              "unless": "Silk settled",
+              "unless": ["Silk settled", "House hostile", "Ydris dead"],
               "actions": [
                 {
                   "when": {
@@ -12154,7 +12291,7 @@
                       },
                       {"toggle": [72, 78]},
                       {
-                        "message": "The last one puts a black purse in your hand. It has two yellow eyes sewn on it."
+                        "message": "The last man puts a black purse in your hand. It has two yellow eyes sewn onto it."
                       },
                       {"money": 4000},
                       {"message": "The party gains 5,000 experience points!"},
@@ -12191,7 +12328,7 @@
         "empty": "The strongbox is empty.",
         "actions": [
           {
-            "message": "Citlali's key fits the strongbox. Inside lies a robe of wyrm silk, folded in a clean cloth."
+            "message": "You find a key on Citlali, and it fits the strongbox. Inside lies a robe of wyrm silk, folded in a clean cloth."
           },
           {"give": {"item": "silk-robe"}}
         ]
@@ -12344,6 +12481,7 @@
     "Hem",
     "Hideout roll",
     "Knots found",
+    "Knots seen",
     "News",
     "Old master dead",
     "Old master roll",

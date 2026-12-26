@@ -3118,7 +3118,8 @@
     "Silk seized": "draj-market.json",
     "Silk settled": "draj-market.json",
     "Citlali dead": "draj-market.json",
-    "Bodies left": "draj-market.json"
+    "Bodies left": "draj-market.json",
+    "Knots seen": "draj-market.json"
   },
   "items": {"kalkin-necklace": {"base": 30018, "name": "Kalkin's Necklace", "power": 168, "value": 30000}},
   "actors": [
@@ -3268,7 +3269,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -3279,7 +3291,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3289,32 +3301,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -3325,13 +3326,28 @@
           ]
         },
         {
-          "if": "Bodies left",
+          "if": ["Bodies left", "Met Ydris"],
           "unless": "Tunnel",
-          "text": "You laid seven bodies at my door, and the whole avenue came to look! I have nothing for you, and that tunnel's full of bricks.",
+          "text": "You laid seven bodies at my door, and the whole avenue came to look! I had a way out of Draj for you, and now it's full of bricks.",
           "answers": [
             {
               "text": "  We met the patriarch on the Grey Isles.",
-              "next": "met",
+              "next": "silk-met",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "if": "Bodies left",
+          "unless": "Tunnel",
+          "text": "So you're the slaves who left seven bodies at my door. The whole avenue came to look! Now what do you want?",
+          "actions": [{"set": "Met Ydris"}],
+          "answers": [
+            {
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "silk-met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -3360,7 +3376,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -3371,7 +3398,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3381,32 +3408,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -3449,7 +3465,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -3460,7 +3487,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3470,32 +3497,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -3523,7 +3539,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -3534,7 +3561,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3544,32 +3571,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -3603,7 +3619,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -3614,7 +3641,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3624,32 +3651,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -3738,7 +3754,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -3749,7 +3776,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -3759,32 +3786,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -3888,6 +3904,52 @@
           "answers": [{"text": "  Where is it?", "next": "find"}, {"text": "Goodbye."}]
         },
         {
+          "id": "silk-met",
+          "text": "My brother? He never could write a decent letter. For a year now they've been so polite!",
+          "answers": [
+            {"text": "  A shapechanger took his place. He's dead.", "next": "silk-dead", "if": "True bones"},
+            {"text": "  A shapechanger took his place.", "next": "silk-missing", "unless": "True bones"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "silk-dead",
+          "text": "Dead? And I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "silk-free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "silk-sell"}
+          ]
+        },
+        {
+          "id": "silk-missing",
+          "text": "Then where is he? I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "silk-free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "silk-sell"}
+          ]
+        },
+        {
+          "id": "silk-free",
+          "text": "Now I owe you, and I hate that. I'll have the bricks taken out of my tunnel. It comes out past the wall.",
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "silk-sell",
+          "text": "Ha! You should have been merchants. Take it, and I'll have the bricks out of my tunnel, too. It comes out past the wall.",
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"money": 3000},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
           "id": "silk",
           "text": "Silk? What about it?",
           "answers": [
@@ -3905,7 +3967,7 @@
             },
             {"text": "  When do we move the crates?", "next": "silk-when", "if": "Back door agreed"},
             {
-              "text": "  The market has seen those knots.",
+              "text": "  The market has seen Citlali's knots.",
               "next": "silk-shown",
               "if": "Silk shown",
               "unless": "Killers come"
@@ -3951,7 +4013,7 @@
         },
         {
           "id": "silk-door",
-          "text": "At night, Citlali piles crates against her back door. If somebody moved them, I'd pay another 4,000 ceramic.",
+          "text": "Citlali keeps crates piled against her back door. If somebody moved them one night, I'd pay another 4,000 ceramic.",
           "answers": [
             {"text": "  What will happen to her?", "next": "silk-her"},
             {"text": "  We'll move them.", "next": "silk-agreed"},
@@ -3960,7 +4022,7 @@
         },
         {
           "id": "silk-her",
-          "text": "Nothing. Killing people is expensive, and then there are questions. She'll have no silk, so she'll go home.",
+          "text": "Nothing. Killing people is expensive, and then there are questions. She'll have no silk, so she'll pack up and leave Draj.",
           "answers": [
             {"text": "  We'll move them.", "next": "silk-agreed"},
             {"text": "  No. Move them yourself.", "next": "silk-no"}
@@ -4107,7 +4169,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -4118,7 +4191,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4128,32 +4201,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -4164,13 +4226,28 @@
           ]
         },
         {
-          "if": "Bodies left",
+          "if": ["Bodies left", "Met Ydris"],
           "unless": "Tunnel",
-          "text": "You laid seven bodies at my door, and the whole avenue came to look! I have nothing for you, and that tunnel's full of bricks.",
+          "text": "You laid seven bodies at my door, and the whole avenue came to look! I had a way out of Draj for you, and now it's full of bricks.",
           "answers": [
             {
               "text": "  We met the patriarch on the Grey Isles.",
-              "next": "met",
+              "next": "silk-met",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "if": "Bodies left",
+          "unless": "Tunnel",
+          "text": "So you're the slaves who left seven bodies at my door. The whole avenue came to look! Now what do you want?",
+          "actions": [{"set": "Met Ydris"}],
+          "answers": [
+            {
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "silk-met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -4199,7 +4276,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -4210,7 +4298,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4220,32 +4308,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -4288,7 +4365,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -4299,7 +4387,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4309,32 +4397,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -4362,7 +4439,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -4373,7 +4461,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4383,32 +4471,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -4442,7 +4519,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -4453,7 +4541,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4463,32 +4551,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -4577,7 +4654,18 @@
               "actions": [
                 {
                   "when": {
+                    "if": "Silk seized",
+                    "actions": [
+                      {
+                        "say": "The templars emptied my stores, and they were asking for red knots. My guards would like to know who told them."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "when": {
                     "if": "Citlali dead",
+                    "unless": "Silk seized",
                     "actions": [
                       {
                         "say": "I'm told that the lady from House Voyan is dead. That leaves me, and I'm raising the price."
@@ -4588,7 +4676,7 @@
                 {
                   "when": {
                     "if": "Back door opened",
-                    "unless": "Citlali dead",
+                    "unless": ["Silk seized", "Citlali dead"],
                     "actions": [
                       {
                         "say": "There's only one silk trader in Draj now. That's me, and a bolt costs three times what it did."
@@ -4598,32 +4686,21 @@
                 },
                 {
                   "when": {
-                    "if": "Silk seized",
-                    "unless": ["Citlali dead", "Back door opened"],
-                    "actions": [
-                      {
-                        "say": "The templars emptied my stores, and they knew just which crate to open. My guards would like to know who told them."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "when": {
                     "if": "Silk warned",
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened"],
                     "actions": [
                       {
-                        "say": "That woman piles crates up to her roof now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
+                        "say": "My men can't get near Citlali's store now. Somebody talked to her, and I'd paid for silence! Don't ask me for work again."
                       }
                     ]
                   }
                 },
                 {
                   "when": {
-                    "unless": ["Citlali dead", "Back door opened", "Silk seized", "Silk warned"],
+                    "unless": ["Silk seized", "Citlali dead", "Back door opened", "Silk warned"],
                     "actions": [
                       {
-                        "say": "I've stopped selling silk. Everybody who comes in wants to look at the hem first!"
+                        "say": "I've stopped selling silk. One small piece of cloth, and it ruined the whole trade for me!"
                       }
                     ]
                   }
@@ -4727,6 +4804,52 @@
           "answers": [{"text": "  Where is it?", "next": "find"}, {"text": "Goodbye."}]
         },
         {
+          "id": "silk-met",
+          "text": "My brother? He never could write a decent letter. For a year now they've been so polite!",
+          "answers": [
+            {"text": "  A shapechanger took his place. He's dead.", "next": "silk-dead", "if": "True bones"},
+            {"text": "  A shapechanger took his place.", "next": "silk-missing", "unless": "True bones"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "silk-dead",
+          "text": "Dead? And I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "silk-free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "silk-sell"}
+          ]
+        },
+        {
+          "id": "silk-missing",
+          "text": "Then where is he? I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "silk-free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "silk-sell"}
+          ]
+        },
+        {
+          "id": "silk-free",
+          "text": "Now I owe you, and I hate that. I'll have the bricks taken out of my tunnel. It comes out past the wall.",
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "silk-sell",
+          "text": "Ha! You should have been merchants. Take it, and I'll have the bricks out of my tunnel, too. It comes out past the wall.",
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"money": 3000},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
           "id": "silk",
           "text": "Silk? What about it?",
           "answers": [
@@ -4744,7 +4867,7 @@
             },
             {"text": "  When do we move the crates?", "next": "silk-when", "if": "Back door agreed"},
             {
-              "text": "  The market has seen those knots.",
+              "text": "  The market has seen Citlali's knots.",
               "next": "silk-shown",
               "if": "Silk shown",
               "unless": "Killers come"
@@ -4790,7 +4913,7 @@
         },
         {
           "id": "silk-door",
-          "text": "At night, Citlali piles crates against her back door. If somebody moved them, I'd pay another 4,000 ceramic.",
+          "text": "Citlali keeps crates piled against her back door. If somebody moved them one night, I'd pay another 4,000 ceramic.",
           "answers": [
             {"text": "  What will happen to her?", "next": "silk-her"},
             {"text": "  We'll move them.", "next": "silk-agreed"},
@@ -4799,7 +4922,7 @@
         },
         {
           "id": "silk-her",
-          "text": "Nothing. Killing people is expensive, and then there are questions. She'll have no silk, so she'll go home.",
+          "text": "Nothing. Killing people is expensive, and then there are questions. She'll have no silk, so she'll pack up and leave Draj.",
           "answers": [
             {"text": "  We'll move them.", "next": "silk-agreed"},
             {"text": "  No. Move them yourself.", "next": "silk-no"}
@@ -6316,7 +6439,7 @@
               "text": "  Where does the house keep its silk?",
               "next": "silk-where",
               "if": "Knots known",
-              "unless": "Knots found"
+              "unless": ["Knots found", "Silk settled"]
             },
             {"text": "Goodbye."}
           ]
@@ -6329,12 +6452,6 @@
             {"text": "  Who taught you that?", "next": "who-was", "if": "Tlotipec dead"},
             {"text": "  We didn't see that cup move.", "next": "lie"},
             {"text": "  What if somebody catches you?", "next": "danger"},
-            {
-              "text": "  Where does the house keep its silk?",
-              "next": "silk-where",
-              "if": "Knots known",
-              "unless": "Knots found"
-            },
             {"text": "Goodbye."}
           ]
         },
@@ -6345,12 +6462,6 @@
             {"text": "  Who taught you that?", "next": "who", "unless": "Tlotipec dead"},
             {"text": "  Who taught you that?", "next": "who-was", "if": "Tlotipec dead"},
             {"text": "  What if somebody catches you?", "next": "danger"},
-            {
-              "text": "  Where does the house keep its silk?",
-              "next": "silk-where",
-              "if": "Knots known",
-              "unless": "Knots found"
-            },
             {"text": "Goodbye."}
           ]
         },
@@ -6361,12 +6472,6 @@
             {"text": "  Who taught you that?", "next": "who", "unless": "Tlotipec dead"},
             {"text": "  Who taught you that?", "next": "who-was", "if": "Tlotipec dead"},
             {"text": "  We didn't see that cup move.", "next": "lie"},
-            {
-              "text": "  Where does the house keep its silk?",
-              "next": "silk-where",
-              "if": "Knots known",
-              "unless": "Knots found"
-            },
             {"text": "Goodbye."}
           ]
         },
@@ -6376,12 +6481,6 @@
           "answers": [
             {"text": "  We didn't see that cup move.", "next": "lie"},
             {"text": "  What if somebody catches you?", "next": "danger"},
-            {
-              "text": "  Where does the house keep its silk?",
-              "next": "silk-where",
-              "if": "Knots known",
-              "unless": "Knots found"
-            },
             {"text": "Goodbye."}
           ]
         },
@@ -6391,19 +6490,22 @@
           "answers": [
             {"text": "  We didn't see that cup move.", "next": "lie"},
             {"text": "  What if somebody catches you?", "next": "danger"},
-            {
-              "text": "  Where does the house keep its silk?",
-              "next": "silk-where",
-              "if": "Knots known",
-              "unless": "Knots found"
-            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "silk-where",
           "text": "In the room with the oil jars, past the big scales. We had to carry it in at night, and they wouldn't tell us why.",
-          "answers": [{"text": "  What if somebody catches you?", "next": "danger"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What if they catch us in there?", "next": "silk-caught"},
+            {"text": "  What did you want to show us?", "next": "cup"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "silk-caught",
+          "text": "Then you found it by yourselves! They'd whip me for telling you.",
+          "answers": [{"text": "  What did you want to show us?", "next": "cup"}, {"text": "Goodbye."}]
         }
       ],
       "gear": {},
@@ -6742,7 +6844,10 @@
                               }
                             }
                           ],
-                          "else": [{"message": "Bolts of silk! There is a red thread knotted into every hem."}]
+                          "else": [
+                            {"set": "Knots seen"},
+                            {"message": "Bolts of silk! There is a red thread knotted into every hem."}
+                          ]
                         }
                       }
                     ]
