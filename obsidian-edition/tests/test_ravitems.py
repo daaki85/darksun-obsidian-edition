@@ -10,7 +10,9 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from gamefolder import stand_in  # noqa: E402
 from dsloader import dataitems, game, gff, icons, inventoryart, names, npcitems, ravager, ravitems, ravtransfer as rt  # noqa: E402
 
 WOTR, SL = os.environ.get("DSUN_WOTR"), os.environ.get("DSUN_SL")
@@ -220,13 +222,14 @@ class ObjectTests(unittest.TestCase):
 @unittest.skipUnless(WOTR and SL, "DSUN_WOTR and DSUN_SL: the player's two game folders")
 class GameTests(unittest.TestCase):
     def test_trap_user_every_item(self):
+        wake = stand_in(WOTR, os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "wake"))
         save = gff.read_gff(open(os.path.join(SAVES, "trap-user", "SAVE01.SAV"), "rb").read())
         with tempfile.TemporaryDirectory() as d:
-            sequel, failed = rt.with_added(save, rt.load_sequel(WOTR), SL, WOTR, d)
+            sequel, failed = rt.with_added(save, rt.load_sequel(WOTR), SL, wake, d)
             self.assertEqual(failed, [])
             _, moved = rt.roster(save, sequel)
             self.assertFalse([old for m in moved for old, new in m.items if new == rt.MONEY_BAG])
-            again, _ = rt.with_added(save, rt.load_sequel(WOTR), SL, WOTR, d)  # (kept, not made again)
+            again, _ = rt.with_added(save, rt.load_sequel(WOTR), SL, wake, d)  # (kept, not made again)
             self.assertEqual(again.counterparts, sequel.counterparts)
             copy, done = ravager.objects_fixed(open(os.path.join(WOTR, "OBJEX.GFF"), "rb").read(), frozenset(),
                                                ravager.read_added(d))
@@ -398,6 +401,7 @@ class GameTests(unittest.TestCase):
         """The Light of Dawn crosses as a ring, the Dagolar's Wand as itself with Control Body, a Lime as a fruit eaten
         for its own spell, Tynan's Heart worn at the neck, the Chatkcha +1 with its Produce Fire, Balk's Staff in the
         sequel's picture of it, whose small copy the item box has."""
+        wake = stand_in(WOTR, os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "wake"))
         import test_carried
         with open(os.path.join(SL, "SEGOBJEX.GFF"), "rb") as f:
             sl_objects = gff.read_gff(f.read())
@@ -407,7 +411,7 @@ class GameTests(unittest.TestCase):
                 30106: (14106, 14, 0, b"Rope"), 1384: (21384, 14, 0, b"")}
         recs = {sl: ravitems._first_record(sl_objects, sl) for sl in want}
         with tempfile.TemporaryDirectory() as dos:
-            sequel, failed = rt.with_added(test_carried.party(list(recs.values())), rt.load_sequel(WOTR), SL, WOTR, dos)
+            sequel, failed = rt.with_added(test_carried.party(list(recs.values())), rt.load_sequel(WOTR), SL, wake, dos)
             kept = ravager.read_added(dos)
         self.assertEqual(failed, [])
         with open(os.path.join(WOTR, "RESOURCE.GFF"), "rb") as f:

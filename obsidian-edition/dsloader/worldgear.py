@@ -64,6 +64,7 @@ import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import dataitems, game, gff, lightart, npcitems, specialize, torchfuel, weaponchoice
+from .files import opened
 from .game import table_pointer
 
 _log = logging.getLogger(__name__)
@@ -1028,7 +1029,7 @@ def write_region(source: str, dest: str, region: int, gifts: Sequence[Gift]) -> 
     """The game's region file (SOURCE, only read) with GIFTS' clones in it, to DEST."""
     from .gff import read_gff
     from .icons import with_chunks
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     out = with_chunks(data, region_chunks(region, read_gff(data), gifts))
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)

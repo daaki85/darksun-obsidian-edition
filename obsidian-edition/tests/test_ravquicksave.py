@@ -16,7 +16,9 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import gff, namedsaves, quicksave as q, ravager, ravlog  # noqa: E402
+from dsloader import gff, namedsaves, ownsaves, quicksave as q, ravager, ravlog  # noqa: E402
+from test_namedsaves import earlier  # noqa: E402
+from test_ravsheet import gff_file  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_MEM_READ
@@ -82,7 +84,7 @@ class LoaderTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.gd, self.qs, self.now, self.ticks = Game(), q.QuickSave(LAY, wotr=True), 100.0, 0
         self.gd.guest.allowed = self.qs.ranges(self.gd, HDR)
-        self.free = mock.patch.object(q, "disk_free", return_value=500 * 1024 * 1024)
+        self.free = mock.patch.multiple(q, disk_free=lambda *a: 500 * 1024 * 1024, TAKE_WATCH=0)
         self.free.start()
 
     def tearDown(self):
@@ -110,12 +112,29 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(text[:q.SAVE_FILE].split(b"\0")[0], b"SAVQ01.SAV")
         self.assertEqual(text[q.SAVE_FILE:].split(b"\0")[0], b"Quick - 15 Octavus, 09:05")
         self.assertEqual((self.gd.hdr(LAY.req), self.gd.hdr(LAY.greq)), (q.REQ_SAVE, q.GREQ_QUICK + 1))
-        self.gd.hdr(LAY.req, q.DONE)
-        self.assertEqual(self.tick(), ['Quick save: "Quick - 15 Octavus, 09:05" (the QUICK page, slot 1)'])
+        limits = struct.pack("<4H", 0, 0, 2048, 1568)
+        at = self.gd.ds * 16 + LAY.limits
+        self.gd.guest.m[at:at + 8] = limits
+        roster = os.path.join(self.tmp.name, "CHARSAVE.GFF")
+        for kept, count, told in ((limits + b"\0", 1, False), (limits + b"\0", 0, True), (bytes(9), 1, True), (None, 1, True)):
+            with self.subTest(kept=kept, count=count):  # (the count: DSCLOG2 couldn't open the roster)
+                slot = self.qs._asked[3]
+                with open(roster, "wb") as f:
+                    f.write(gff_file({("GREQ", q.GREQ_QUICK + slot): kept} if kept else {("GREQ", 1): limits}))
+                self.gd.hdr(LAY.greq_saves, self.gd.hdr(LAY.greq_saves) + count)
+                with open(os.path.join(self.tmp.name, q.slot_file(slot)), "wb") as f:
+                    f.write(save_file(f"Quick {kept} {count}"))
+                self.gd.hdr(LAY.req, q.DONE)
+                line, *more = self.tick()
+                made = f'Quick save: "Quick - 15 Octavus, 09:05" (the QUICK page, slot {slot})'
+                self.assertEqual((line, ["edges" in m for m in more]), (made, [True] * told))
+            os.remove(roster)
+            self.gd.hdr(LAY.seq, self.gd.hdr(LAY.seq) + 1)
+            self.tick()
 
     def test_quick_load(self):
         with open(os.path.join(self.tmp.name, "SAVQ07.SAV"), "wb") as f:
-            f.write(b"x")
+            f.write(save_file("Quick"))
         self.tick()
         self.gd.hdr(LAY.seq + 2, 1)
         self.tick()
@@ -158,7 +177,6 @@ def save_file(name, size=ravager.SHEET_SIZE):
     """A sequel's save: STXT 1 its name, SAVE 6 its 17 sheets."""
     chunks = {("STXT", 1): name.encode().ljust(43, b"\0"), ravager.SHEETS_CHUNK: bytes(range(size)) * 17,
               ("SAVE", 5): bytes(0x31 * 4)}
-    from test_ravsheet import gff_file
     return gff_file(chunks)
 
 
@@ -167,6 +185,9 @@ class NamedSavesTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.game, self.named = (os.path.join(self.tmp.name, n) for n in ("game", "named"))
         os.makedirs(self.game)
+        settled = mock.patch.object(ownsaves, "SETTLED", 0)
+        settled.start()
+        self.addCleanup(settled.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -178,7 +199,6 @@ class NamedSavesTests(unittest.TestCase):
                             ("SAVQ01.SAV", "Quick")):
             with open(os.path.join(self.game, name), "wb") as f:
                 f.write(save_file(title, ravager.GAME_SHEET_SIZE if name == "SAVE03.SAV" else ravager.SHEET_SIZE))
-            os.utime(os.path.join(self.game, name), (1000, 1000))  # (one just written waits: namedsaves.SETTLED)
         made = namedsaves.sync(self.game, self.named, wotr=True)
         self.assertEqual(sorted(made), ["Page 1 slot 01 - AFTER AMBUSH.SAV", "Page 1 slot 03 - AT THE ROOST.SAV",
                                        "Page 2 slot 02 - PAGE TWO.SAV"])
@@ -195,7 +215,7 @@ class NamedSavesTests(unittest.TestCase):
         self.assertEqual(namedsaves.restore(copy, self.game, 1, 4, self.named, wotr=True), "OLD")
         chunks = gff.read_gff(open(os.path.join(self.game, "SAVE04.SAV"), "rb").read())
         self.assertEqual(len(chunks[ravager.SHEETS_CHUNK]), 17 * ravager.SHEET_SIZE)
-        self.assertTrue(os.path.exists(os.path.join(self.named, "Replaced - Page 1 slot 04 - THERE.SAV")))
+        self.assertEqual(earlier(self.named), {"Page 1 slot 04 - THERE.SAV": save_file("THERE")})
         self.assertEqual(namedsaves.restore(copy, self.game, 4, 10, self.named, wotr=True), "OLD")  # (page 4: SAVD)
         self.assertTrue(os.path.exists(os.path.join(self.game, "SAVD10.SAV")))
         with self.assertRaises(ValueError):

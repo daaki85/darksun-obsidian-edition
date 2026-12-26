@@ -23,13 +23,18 @@ Layout, as seen in both games' saves, rosters and resource files:
   out the free list and the 28-byte header on our saves, 2026-12-17.)
 """
 
+import contextlib
+import ctypes
+import errno
 import os
 import stat
 import struct
+import sys
 import time
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
-from .files import temporary_beside
+from . import look as looks
+from .files import find_file, temporary_beside
 
 Chunks = Dict[Tuple[str, int], bytes]
 
@@ -458,13 +463,15 @@ REPLACE_TRIES, REPLACE_WAIT = 5, 0.05
 COPY_MODE = 0o644  # (a copy of the game's files: as open() makes one with the usual umask)
 
 
-def replace_retried(tmp: str, dest: str) -> None:
+def replace_retried(tmp: str, dest: str, look: Callable[[], None] = lambda: None, put: Optional[Callable[[str, str], None]] = None) -> None:
     """TMP put in DEST's place, again after a moment (5 tries, 50 ms apart, as
     launch.save_settings) when Windows refuses it: a virus scan holding the last DSUNLOG.EXE for a
-    moment had the game start without the dice log."""
+    moment had the game start without the dice log. LOOK is called before every try, and stops it if it raises: a
+    game can save in the slot during the wait (#1745). PUT: what puts it there, os.replace unless given."""
     for attempt in range(REPLACE_TRIES):
+        look()
         try:
-            os.replace(tmp, dest)
+            (put or os.replace)(tmp, dest)
             return
         except PermissionError:
             if attempt == REPLACE_TRIES - 1:
@@ -472,33 +479,231 @@ def replace_retried(tmp: str, dest: str) -> None:
             time.sleep(REPLACE_WAIT)
 
 
-def _flush_folder(folder: str) -> None:
+# what a system answers that can't flush a folder (some shared ones), or doesn't let this account open it
+CANT_FLUSH = {errno.EINVAL, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS, errno.EBADF, errno.EISDIR, errno.EACCES, errno.EPERM}
+
+
+def flush_folder(folder: str) -> None:
     """FOLDER's own entries flushed to the disk, where the system can (not Windows): without it a power cut
-    may bring back the file a write has just replaced."""
+    may bring back the file a write has just replaced. OSError where the disk says it couldn't write them: what
+    was put there may be gone tomorrow, so nothing may be deleted on the strength of it (#1761)."""
     if os.name == "nt":
         return
     try:
         fd = os.open(folder, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError as e:
+        if e.errno not in CANT_FLUSH:
+            raise
+
+
+def make_folder(folder: str) -> None:
+    """os.makedirs, each new folder on the disk before anything in it counts. OSError where a link leads nowhere now, or
+    the drive isn't there."""
+    if looks.is_folder(folder):
+        return
+    if looks.is_link(folder):
+        raise looks.away(folder)
+    above = os.path.dirname(os.path.abspath(folder))
+    if above == os.path.abspath(folder):
+        raise FileNotFoundError(errno.ENOENT, "this drive isn't there now", folder)
+    make_folder(above)
+    os.makedirs(folder, exist_ok=True)
+    flush_folder(above)
+
+
+class Changed(OSError):
+    """A save isn't what the caller saw there: another program has it now, and it isn't touched. KEPT: the name that
+    what it saved has instead, where it couldn't be put back in its place."""
+
+    def __init__(self, text: str, kept: Optional[str] = None):
+        super().__init__(text + (f"; what it saved is in {kept}" if kept else ""))
+        self.kept = kept
+
+
+def _renamed(tmp: str, dest: str, linux: int, mac: int) -> bool:
+    """TMP renamed DEST in the way the system's flag says, or False where this system or this drive has none."""
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        if sys.platform == "darwin":
+            failed = libc.renamex_np(os.fsencode(tmp), os.fsencode(dest), mac)
+        else:
+            failed = libc.renameat2(-100, os.fsencode(tmp), -100, os.fsencode(dest), linux)  # (-100: AT_FDCWD)
+    except (AttributeError, OSError):
+        return False
+    if failed:
+        error = ctypes.get_errno()
+        if error in (errno.EINVAL, errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP):
+            return False
+        raise OSError(error, os.strerror(error), tmp, None, dest)
+    return True
+
+
+def _rename_new(tmp: str, dest: str) -> bool:
+    """TMP renamed DEST by the system's own renaming that writes over nothing (FileExistsError), or False where this
+    system or this drive has none."""
+    if os.name == "nt":
+        os.rename(tmp, dest)
+        return True
+    return _renamed(tmp, dest, 1, 4)  # (RENAME_NOREPLACE, RENAME_EXCL)
+
+
+# what ReplaceFileW answers: another program has the file for now (so it may be writing it), or this drive can't
+HELD = {5, 32, 33, 1175, 1176}  # (ACCESS_DENIED, SHARING_VIOLATION, LOCK_VIOLATION, UNABLE_TO_REMOVE_REPLACED, _MOVE_REPLACEMENT)
+CANT_REPLACE = {1, 50, 87, 120}  # (INVALID_FUNCTION, NOT_SUPPORTED, INVALID_PARAMETER, CALL_NOT_IMPLEMENTED)
+HALF_DONE = 1177  # (UNABLE_TO_MOVE_REPLACEMENT_2: what was there has the other name already, and nothing its own)
+
+
+def _swap(tmp: str, dest: str) -> Optional[str]:
+    """TMP put in DEST's place, and what was there up to that very moment kept: its name now, or None, and nothing
+    done, where this system or this drive has no such step."""
+    if os.name != "nt":
+        return tmp if _renamed(tmp, dest, 2, 2) else None  # (RENAME_EXCHANGE, RENAME_SWAP)
+    fd, out = temporary_beside(dest)
+    os.close(fd)
+    os.remove(out)  # (a name nobody has)
+    replace = ctypes.WinDLL("kernel32", use_last_error=True).ReplaceFileW
+    replace.argtypes = [ctypes.c_wchar_p] * 3 + [ctypes.c_ulong, ctypes.c_void_p, ctypes.c_void_p]
+    if replace(dest, tmp, out, 2 | 4, None, None):  # (REPLACEFILE_IGNORE_MERGE_ERRORS, _IGNORE_ACL_ERRORS)
+        return out
+    error = ctypes.get_last_error()
+    if error in CANT_REPLACE:
+        return None
+    if error == HALF_DONE:
+        try:
+            put_new(out, dest)
+        except OSError as e:
+            raise Changed(f"{dest} is being changed by another program", out) from e
+    if error in HELD or error == HALF_DONE:
+        raise PermissionError(errno.EACCES, ctypes.FormatError(error), dest)
+    raise ctypes.WinError(error)
+
+
+def _holds(path: str, data: bytes) -> bool:
+    """Whether PATH is surely a file with DATA in it."""
+    try:
+        return stat.S_ISREG(os.lstat(path).st_mode) and _there(path) == data
     except OSError:
+        return False
+
+
+def _put_instead(tmp: str, dest: str, data: bytes, instead: bytes) -> None:
+    """TMP, with DATA in it, in DEST's place, where INSTEAD was at the last look. What another program saved there
+    since comes out in the same step, goes back, and is Changed."""
+    try:
+        out = _swap(tmp, dest)
+    except FileNotFoundError as e:
+        raise Changed(f"{dest} is being changed by another program") from e
+    if out is None:
+        os.replace(tmp, dest)
+    elif _holds(out, instead):
+        _drop(out)
+    else:
+        raise Changed(f"{dest} is being changed by another program", _put_back(out, dest, data))
+
+
+def _put_back(theirs: str, dest: str, ours: bytes) -> Optional[str]:
+    """THEIRS, what another program saved, at DEST again in the place of OURS. One it saved over ours meanwhile is
+    newer, and goes back in its turn. Where that can't be done: the name it is kept by."""
+    for attempt in range(REPLACE_TRIES):
+        try:
+            put = _there(theirs) if stat.S_ISREG(os.lstat(theirs).st_mode) else None
+            out = _swap(theirs, dest)
+        except FileNotFoundError:  # (it took ours away)
+            with contextlib.suppress(OSError):
+                put_new(theirs, dest)
+                return None
+        except OSError:
+            time.sleep(REPLACE_WAIT)
+        else:
+            if out is None:
+                break
+            if _holds(out, ours):
+                _drop(out)
+                return None
+            if put is None:
+                theirs = out
+                break
+            theirs, ours = out, put
+    for n in range(1, 1000):
+        kept = f"{dest}.kept-{n}"
+        try:
+            put_new(theirs, kept)
+            return kept
+        except FileExistsError:
+            continue
+        except OSError:
+            break
+    return theirs
+
+
+def _drop(path: str) -> None:
+    """PATH, no use any more, deleted; again after a moment where a virus scan holds it."""
+    for _ in range(REPLACE_TRIES):
+        try:
+            return os.remove(path)
+        except FileNotFoundError:
+            return
+        except OSError:
+            time.sleep(REPLACE_WAIT)
+
+
+def put_new(tmp: str, dest: str) -> None:
+    """TMP renamed DEST in one step that never writes over anything there: FileExistsError then."""
+    if _rename_new(tmp, dest):
         return
     try:
-        os.fsync(fd)
-    except OSError:
-        pass  # (some shared folders can't; the file itself is in place)
-    finally:
-        os.close(fd)
+        os.link(tmp, dest)
+    except FileExistsError:
+        raise
+    except OSError:  # (no hard links there either: the name is claimed with an empty file, and that one replaced.
+        #   A stop between the two leaves it empty, and a game that saves there in that instant is written over)
+        with _claimed(dest):
+            if os.path.getsize(dest):
+                raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), dest)
+            os.replace(tmp, dest)
+    else:
+        os.unlink(tmp)
+
+
+@contextlib.contextmanager
+def _claimed(path: str):
+    """PATH made as an empty file, for its name to be this caller's alone (FileExistsError: it is another's), and
+    something put in its place. Taken away again if that failed."""
+    os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, COPY_MODE))
+    try:
+        yield
+    except BaseException:
+        with contextlib.suppress(OSError):
+            if not os.path.getsize(path):
+                os.remove(path)
+        raise
+
+
+def write_new(dest: str, data: bytes, look: Callable[[], None] = lambda: None, when: Optional[int] = None) -> None:
+    """write_atomic for a file that must not be there yet: FileExistsError, and nothing written, if it is, even one
+    that came a moment ago. Nothing can be lost by it, whoever else writes in the folder."""
+    _write(dest, data, look, when, put_new)
 
 
 def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[[], None] = lambda: None,
                when: Optional[int] = None) -> None:
     """write_atomic for a save or roster of the player's: where DEST is a link (a slot kept in a synced folder),
-    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing), and has
-    seen to; anything else there by now is somebody's, and OSError. LOOK: the caller's own last look."""
+    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing, however
+    it is spelt), and has seen to; anything else there by now is somebody's, and Changed, even one that came
+    after the last look (_put_instead). LOOK: the caller's own last
+    look."""
+    to = looks.real(dest) if looks.is_link(dest) else dest
+
     def last():
         look()
-        if _there(dest) != instead:
-            raise OSError(f"{dest} is being changed by another program")
-    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data, last, when)
+        if instead is None and not looks.is_link(dest) and find_file(os.path.dirname(dest) or ".", os.path.basename(dest), sure=True) \
+                or _there(dest) != instead:
+            raise Changed(f"{dest} is being changed by another program")
+    _write(to, data, last, when, put_new if instead is None else lambda tmp, dest: _put_instead(tmp, dest, data, instead))
 
 
 def _there(path: str) -> Optional[bytes]:
@@ -519,12 +724,17 @@ def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None
     permissions, but for the owner's, who can always read and write it. A link at DEST is replaced,
     never followed (a copy's could lead to the game's own file): a save's writers use write_save. LOOK is called
     last, the new file ready beside DEST, and stops the write if it raises. WHEN: the file's time, in nanoseconds."""
+    _write(dest, data, look, when, os.replace)
+
+
+def _write(dest: str, data: bytes, look: Callable[[], None], when: Optional[int], put: Callable[[str, str], None]) -> None:
     try:
         mode = os.stat(dest, follow_symlinks=False)
         mode = COPY_MODE if stat.S_ISLNK(mode.st_mode) else mode.st_mode & 0o777 | 0o600
     except OSError:
         mode = COPY_MODE
     fd, tmp = temporary_beside(dest)
+    written = kept = None
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
@@ -533,12 +743,24 @@ def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None
         os.chmod(tmp, mode)
         if when is not None:
             os.utime(tmp, ns=(when, when))
-        look()
-        replace_retried(tmp, dest)
-        _flush_folder(os.path.dirname(dest) or ".")
+        written = _written(tmp)
+
+        def last():
+            look()
+            if written != _written(tmp):
+                raise Changed(f"{tmp} is being changed by another program")
+        replace_retried(tmp, dest, last, put)
+        flush_folder(os.path.dirname(dest) or ".")
+    except Changed as e:
+        kept = e.kept
+        raise
     finally:
-        if os.path.exists(tmp):
-            try:
+        with contextlib.suppress(OSError):
+            if kept != tmp and written in (None, _written(tmp)):
                 os.remove(tmp)
-            except OSError:
-                pass
+
+
+def _written(path: str) -> Tuple[int, int]:
+    """What tells the file PATH from another put there since, or from itself cut off or written to."""
+    found = os.lstat(path)
+    return found.st_size, found.st_mtime_ns

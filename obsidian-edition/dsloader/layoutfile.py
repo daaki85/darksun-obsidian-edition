@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+from . import gff
+
 WIDTH = 110
 PACKED = ("tiles", "grid", "objects", "shadows")  # long tables of small records, several on a line
 
@@ -46,8 +48,8 @@ def text(layout):
 
 def main(files):
     for name in files:
-        path = Path(name)
-        path.write_text(text(json.loads(path.read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
+        was = Path(name).read_bytes()
+        gff.write_save(name, text(json.loads(was)).encode(), was)
 
 
 if __name__ == "__main__":

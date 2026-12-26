@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gamefolder import link  # noqa: E402
 from test_ravtransfer import made_save  # noqa: E402
 from dsloader import (areaitems, areanumbers, areas, areastory, carried, dataitems, gff, gpl, icons,  # noqa: E402
                       itemtables, kalzith, launch, messengers, quests, ravager, ravgear, ravitems, ravtransfer as rt)
@@ -258,7 +259,7 @@ class MapItemTests(unittest.TestCase):
         self.enterContext(mock.patch.object(launch, "DOS_DIR", str(self.dos)))
         for name in os.listdir(WOTR):
             if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
-                os.symlink(os.path.join(WOTR, name), self.wake / name)
+                link(os.path.join(WOTR, name), self.wake / name)
         (self.wake / rt.ROSTER).write_bytes(rt._gff_file({("CHAR", 40): b"other"}))
 
     def start(self, items):

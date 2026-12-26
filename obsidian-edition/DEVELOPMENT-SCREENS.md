@@ -118,7 +118,8 @@ GAME, GAME SAVED, CAN'T SAVE DURING COMBAT). Within one pass the talk goes
 before the message boxes; the order between them isn't kept.
 
 **The file.** `Journal/journal.jsonl`, a line of JSON for each entry, only ever
-added to: `id`, `parent` (the entry before it in that game; 0 for a game's
+added to: `id` (counted from a random place each time the Loader starts, `journal.first_id`, so that two Loaders,
+two computers or a new folder never give one number twice; before 2.22.0 from 1), `parent` (the entry before it in that game; 0 for a game's
 first), `kind` (`talk`, `chosen`, `message`, `reward`), `clock` (game seconds),
 `region`, `portrait`, `speaker` (the name as known when it was said; the tab
 shows the name as known now), `text`, `replies`, `title`, `game` (`sl` or `wotr`: the
@@ -126,7 +127,8 @@ game it was written in, whose region table names its area whatever layout the Lo
 when it is read; entries an older Loader wrote have none and take the layout's). A game's journal is
 the chain from its newest entry back through the parents, so one file holds
 every game and every branch. A line that isn't an entry is passed over; a file
-that can't be written keeps its entries in memory for the next try.
+that can't be written keeps its entries in memory for the next try, and the log says so, and when it is written again.
+Another Loader's new lines are read from where this one left the file's end; the whole file only when that end is another.
 
 **Following the saves.** The newest entry's id is kept in the game's global
 numbers 198 and 199 (low word, high word: `journal.NUMBERS`; [the game's
@@ -154,8 +156,12 @@ save in `playtest/saves`. Every quarter second, not while a game is loading
   earlier than the loaded game's. An entry from the same game second can
   belong to play after the save was made.
 
-Before the first id is read (the Loader just started), entries wait (up to
-500) and join the game's chain when it is known; until then the tab shows the
+A load or a new game is noticed at the party's own watch, a pass before the numbers are read: `Journal.loading` tells the
+Journal then, and what is said from there on waits for the game that `sync` finds, with its clock. A load back to the id
+last written takes away what was said since. If the file can't be read at that moment, `sync` sorts it out once it can.
+
+Before the first id is read (the Loader just started), entries wait
+and join the game's chain when it is known; until then the tab shows the
 chain last added to. On the first stable read after attachment, the journal
 reads from disk again before assigning IDs, under the game's lock. This
 accounts for entries another Loader wrote while the window was waiting.
@@ -1916,11 +1922,11 @@ over in turn, each with the day and time in its name, so a copy of each would on
 GOG's DOSBox mounts it over the folder), and copies a save whose bytes differ to
 `Named saves/` as `Page P slot NN - NAME.SAV`, the name from the save's
 `STXT 1` (up to its first NUL; characters Windows won't take become `_`). A
-slot's copy under another name is removed, unless it is of another game folder's slot (`copied-from.json`) or later than the slot's save,
-which is kept as `Replaced - ...`. **Put a save in a slot...** copies
+slot's other copy moves to `Earlier saves` there, its save's date added to its name
+(`Page P slot NN - NAME - 2026-12-26 21.40.SAV`): no copy is ever written over or deleted
+([why](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it)). **Put a save in a slot...** copies
 a file with valid party tables back as `SAVE`/`SAVB`/`SAVC`/`SAVD` + the slot, through a temporary file,
-the slot's save first kept as `Replaced - Page P slot NN - NAME.SAV` (which
-`sync` doesn't match, so never removes).
+the slot's save first kept in `Earlier saves` too.
 
 **In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h) and the
 same buttons. The sequel's save and load window is WIND 18500 (Shattered Lands' 3009, the same items at the same
@@ -1967,8 +1973,27 @@ unless a fight is on (the word at 377Eh:0019h, which the game's own menu tests: 
 DURING COMBAT") calls the routine the SAVE window's wrapper calls, the overlay entry 4242h:0089h
 (DSUN.EXE 6912Dh, `save(far file, far name)`), through its stub as `GIVE_XP` calls its overlay;
 then leaves 3 (saved), 4 (the routine returned 0) or 5 (a fight). The routine writes the SAVE
-chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing. The Loader
-gives up a request not taken within 6 seconds.
+chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing.
+
+**A request is for this moment and this game.** The helpers look only at `SAVE_REQ`, so the Loader sees to the rest (`QuickSave._ask`,
+`_in_the_way`): a request is written only with the map up, and watched for a tenth of a second, till the helper has it. If a window opens first (F9 and F1 pressed
+together), it is taken back. One that waits is taken back as soon as a window is up, a game is loading or the main loop has stood still for half a
+second, and after 6 seconds in any case: taken after F2 and a load, it would save the loaded game under the name of the one before. What is left is the instant
+between the Loader's look and the helper's, which only the helper could close.
+
+**"Quick save" is said of a save that is there.** `SAVE_REQ` is also a road's (travel.py) and the banner's, and the helper writes 3 over
+whatever is there once one of those is over. So the Loader asks for no save until they are answered (`QuickSave.run`, `_others_turn`; F5 pressed meanwhile is taken after them). After a
+3 it looks in the slot: another save than before, and a whole one (`_made`, four seconds at most, as a shared drive shows it late). One cut off is `Quick save: not made. Save again`.
+One that can't be read is said to be so, not saved. Where the slot has nothing new at all, the game may save in another folder than the Loader looks in. The
+line says where the save isn't, and F5 asks for that same slot until a save is seen in it (`_unseen`): the next slot could lose a good save there each time.
+
+**The folder is the running game's own.** The dice log asks for it as it joins a game (`DiceLog.played`, `folderlock.played_from`): the words come from the lock
+file of the Loader that started the game, or from the game's command line, never from the Options tab, which may name another copy of the game. Until it is
+known F5, F9 and the autosaves do nothing. It is asked for every two seconds, and after ten the player is told and at each key again (`NO_FOLDER`), as in
+a game that an older Loader started, or one started by hand. The game's own F1 and F2 always work (Daaki's choice, 2026-12-26).
+
+**An autosave that a window comes before** is asked for again once the map is back (`_not_taken`), unless another game is loaded first: that party's place is
+no new area, also when it is loaded under a banner or a road's script (`loaded`).
 
 **A banner.** The helpers show words of the Loader's in the box of the game's own SAVING GAME and PLEASE WAIT (its overlay
 entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). `WAY_TEXT`, 32 bytes just before `SAVE_TEXT`, holds them: up to

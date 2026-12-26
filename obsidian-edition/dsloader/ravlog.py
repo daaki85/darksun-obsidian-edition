@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
@@ -1617,22 +1617,21 @@ def region_short(region: Optional[int]) -> str:
 # 00:06 - after a fight" at 29 in its name field, and the row ran past its edge at 32)
 RAV_NAME_MOST = 28
 QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, tail_seg=1834, main_ticks=260,
-                                greq=1916, screen_is=0x0DAB, save_path=0x44F2, camp=None, region_name=region_short,
-                                name_most=RAV_NAME_MOST, name_join=" ", after_fight="fight",
-                                hide_log=False)
-QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = 1918, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
+                                greq=1916, greq_saves=1918, limits=0x14D7, screen_is=0x0DAB,
+                                save_path=0x44F2, camp=None, region_name=region_short, name_most=RAV_NAME_MOST,
+                                name_join=" ", after_fight="fight", hide_log=False)
+QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = QUICK_LAYOUT.greq_saves, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 
 def wotr_folder(given: Optional[str]) -> Optional[str]:
-    """The sequel's folder, where its saves are: GIVEN if it is one, else the running game's (launch.running_dir),
-    else the one the Loader finds (wotrart's search: the folder chosen on the Options tab, beside Shattered Lands',
+    """The sequel's folder, where its saves are: the running game's (launch.running_dir), else GIVEN if it is one, else the one the Loader finds (wotrart's search: the folder chosen on the Options tab, beside Shattered Lands',
     GOG's usual places)."""
-    if ravager.is_wotr_dir(given):
-        return given
     from . import launch, wotrart
     running = launch.running_dir(True)
     if running:
         return running
+    if ravager.is_wotr_dir(given):
+        return given
     try:
         found = wotrart.find_resources(launch.find_game_dir())
     except OSError:
@@ -1785,13 +1784,6 @@ class RavDiceLog(dicelog.DiceLog):
             self.text = SequelText(self.text)
         return result
 
-    def _journal_sync(self) -> None:
-        """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers
-        (game.numbers_pointer, journal.NUMBERS): a game loaded shows its own journal, as in SL. The head is
-        written past the read-only view (the game's own numbers, saved with the game)."""
-        if self.journal is not None:
-            self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
-
     def _journal_numbers(self) -> Optional[int]:
         """Where the journal's two numbers are now (the last two of the game's 200), or None while the
         numbers have no place in memory."""
@@ -1803,6 +1795,7 @@ class RavDiceLog(dicelog.DiceLog):
         return None if at is None else struct.unpack("<I", self.guest.read(at, 4))[0]
 
     def _journal_write(self, head: int) -> bool:
+        """HEAD past the read-only view (the game's own numbers, saved with the game)."""
         at = self._journal_numbers()
         if at is None:
             return False
@@ -2340,11 +2333,11 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """Shattered Lands' (quicksave.py: F5, F9, the autosaves; "Quick save" over the leader), on DSCLOG2's
-        QUICK SAVES, the saves in the sequel's folder (wotr_folder)."""
+        QUICK SAVES."""
         if not self._quick_ranges():
+            if loading:
+                self.quicksave.loaded()
             return []
-        if not self._quick_dir:
-            self._quick_dir = wotr_folder(self.game_dir) or ""
         return super()._quick_pass(loading, now)
 
     def _write_slots(self) -> None:
@@ -2914,12 +2907,14 @@ class RavDiceLog(dicelog.DiceLog):
             self._ceramics_up = now
         if now - self._ceramics_up < dicelog.LOAD_SETTLE:
             return []
-        folder = wotr_folder(self.game_dir)
-        if not 0 <= clock < CERAMICS_DAYS * game.DAY or not folder:
+        if not 0 <= clock < CERAMICS_DAYS * game.DAY:
             self._ceramics_at = loaded
             return []
+        folder = self._quick_dir  # (this game's own: played)
+        if not folder:
+            return []
         try:
-            with open(ravtransfer.roster_file(folder), "rb") as f:  # (any case: charsave.gff too, #775)
+            with open(ownsaves.roster(folder), "rb") as f:  # (any case: charsave.gff too, #775)
                 roster = gff.read_gff(f.read())
                 shares = ravtransfer.ceramics_of(roster)
         except (OSError, gff.GffError, struct.error, ValueError):

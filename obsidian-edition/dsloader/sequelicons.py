@@ -27,7 +27,7 @@ import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons, ravshine, wotrart
-from .files import find_file
+from .files import find_file, opened, without
 
 Rows = List[List[Optional[int]]]
 PALETTE = ("PAL ", 1000)
@@ -182,12 +182,13 @@ def read(wotr_resources: Optional[str]) -> Tuple[Dict[str, Rows], Sequence[Tuple
         return {}, []
     objex = find_file(os.path.dirname(wotr_resources), wotrart.OBJECTS_FILE)
     try:
-        with open(objex or "", "rb") as f:
+        with opened(objex or "") as f:
             theirs = gff.read_gff(f.read())
-        with open(wotr_resources, "rb") as f:
+        with opened(wotr_resources) as f:
             palette = art.palette_colours(gff.read_gff(f.read())[PALETTE])
         return {kind: decode(theirs[("BMP ", number)]) for kind, number in PICTURES.items()}, palette
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return {}, []
 
 
@@ -200,9 +201,10 @@ def chunks(wotr_resources: Optional[str], sl_chunks: gff.Chunks, added: gff.Chun
     if not theirs:
         return {}
     try:
-        with open(sl_gpldata, "rb") as f:
+        with opened(sl_gpldata) as f:
             stable = wotrart.stable_colours(f.read())
-    except (OSError, ValueError, IndexError, struct.error, gff.GffError):
+    except (OSError, ValueError, IndexError, struct.error, gff.GffError) as e:
+        without(e)
         return {}
     if not stable:
         return {}

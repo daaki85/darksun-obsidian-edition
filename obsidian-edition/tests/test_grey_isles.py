@@ -293,6 +293,11 @@ def repr_vars(op):
 
 
 @unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
+def written(flag, on):
+    """What command 16h is given to set a layout's packed FLAG, or to clear it."""
+    return gpl.decode(gpl.encode_op((0x16, areastory.flag_write(flag, on))), b"")[0].args
+
+
 class CampaignTests(unittest.TestCase):
     def test_messages_reset_only_after_leaving_the_strip(self):
         stock = areas.Stock(SL, "sl")
@@ -561,8 +566,8 @@ class CampaignTests(unittest.TestCase):
         call, = [o for o in master if o.code == 0x14]
         roll = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
         visit = layout["flags"]["Hunt roll"]
-        self.assertIn(("var", 135, visit), roll[1].args[0][1])
-        self.assertEqual(roll[3].args, [("n", 1), ("var", 7, visit)])
+        self.unset_only(visit, roll[1])
+        self.assertEqual(roll[3].args, written(visit, True))
         ready = layout["flags"]["Hunt ready"]
         word, mask = ready["number"], 1 << ready["bit"]
         self.assertEqual(roll[4].args[0][1], ["(", ("var", 135, word), "&", ("n", mask), ")",
@@ -593,7 +598,7 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(present.count(("n", 999)), 3)
         self.assertEqual(travel[2].args, [("expr", [("var", 135, word), "|", ("n", mask)]),
                                           ("var", 7, word)])
-        self.assertEqual(travel[3].args, [("n", 0), ("var", 7, visit)])
+        self.assertEqual(travel[3].args, written(visit, False))
         self.assertEqual(travel[4].code, 0x67)
         self.assertEqual(travel[5].code, 0x5e)
 
@@ -662,6 +667,13 @@ class CampaignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Guard the ambush"):
             arealimits.preview(stock, layout)
 
+    def unset_only(self, flag, op):
+        """OP asks that the packed FLAG isn't set, and reads no other flag of its word."""
+        test = op.args[0][1]
+        at = test.index(("var", 135, flag["number"]))
+        self.assertEqual(test[at-1:at+6], ["(", ("var", 135, flag["number"]), "&", ("n", 1 << flag["bit"]), ")", "==", ("n", 0)])
+        self.assertEqual(test.count(("var", 135, flag["number"])), 1)
+
     def test_far_sands_roll_returns_to_the_master_and_both_exits_reset_the_visit(self):
         stock = areas.Stock(SL, "sl")
         layout = json.loads((STAGED / "far-sands.json").read_bytes())
@@ -677,10 +689,9 @@ class CampaignTests(unittest.TestCase):
         # 31h here would end MAS before it registered the east crossing.
         self.assertEqual(body[-1].code, 0x19)
         visit = layout["flags"]["On watch"]
-        self.assertIn(("var", 135, visit), body[1].args[0][1])
         # The kanks come back on later visits (Daaki, 2026-12-21): no permanent flag guards them.
-        self.assertNotIn(("var", 135, 151), body[1].args[0][1])
-        self.assertEqual(body[3].args, [("n", 1), ("var", 7, visit)])
+        self.unset_only(visit, body[1])
+        self.assertEqual(body[3].args, written(visit, True))
         roll = body[4].args[0][1]
         self.assertEqual((roll[1][1].code, roll[1][1].args), (0x52, [("n", 99)]))
         self.assertEqual(roll[-2:], ["<", ("n", 35)])
@@ -701,21 +712,17 @@ class CampaignTests(unittest.TestCase):
             hook, = [o for o in master if o.code == 0x6a and o.args[0] == ("n", x)]
             off, script = (a[1] for a in hook.args[4:6])
             ops = gpl.decode(chunks["GPL ", script][off:], b"")
-            self.assertEqual(ops[0].args, [("n", 0), ("var", 7, visit)])
-            # (three rolls keep their visit in a bit of the map's own word, which the way out clears)
-            clear = [areastory.flag_write(layout["flags"][name], False)
-                     for name in ("Reaper roll", "Raid roll", "Howler roll")]
-            self.assertEqual([op.args for op in ops[1:4]], [gpl.decode(gpl.encode_op((0x16, args)), b"")[0].args for args in clear])
+            self.assertEqual([op.args for op in ops[:4]], [written(layout["flags"][name], False)
+                                                           for name in ("On watch", "Reaper roll", "Raid roll", "Howler roll")])
             self.assertEqual(ops[4].code, 0x5e)
         # The silt runners' raid rolls on every daytime visit: no permanent flag, the night
         # word tested before the roll, and its eight runners created only behind both gates.
         raid = gpl.decode(chunks["GPL ", raid_call.args[1][1]], b"")
         self.assertEqual(raid[-1].code, 0x19)
-        word = layout["flags"]["Raid roll"]
-        self.assertIn(("var", 135, word), raid[1].args[0][1])
-        self.assertNotIn(("var", 135, 151), raid[1].args[0][1])
+        rolled = layout["flags"]["Raid roll"]
+        self.unset_only(rolled, raid[1])
         sets = [op for op in raid if op.code == 0x16 and op.args[1][1] == 7]  # (kind 2 is the place chosen)
-        self.assertEqual([op.args for op in sets], [[("n", 1), ("var", 7, word)]])
+        self.assertEqual([op.args for op in sets], [written(rolled, True)])
         text = repr(raid)
         self.assertIn(("var", 135, layout["flags"]["Night"]), [a for op in raid for a in repr_vars(op)])
         self.assertIn("('n', 50)", text)

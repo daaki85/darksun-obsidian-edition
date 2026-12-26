@@ -283,13 +283,14 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   is read in the game puts the party's sheets back, and a birthday's new age was told, then lost (2026-12-24).
 - **Quick saves and autosaves** (`dsloader/quicksave.py`; the dice log does them, so `start.sh`'s
   game has them): F5 on the map saves to `SAVQ01-05.SAV`, F9 opens the LOAD window on the QUICK
-  page (Return loads the newest), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
+  page (Return loads the newest; `quick-saves.json` beside the saves has their order, whatever their dates say), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
   change or a fight's end (a fight's end within 60 seconds of the last autosave saves nothing: `AUTO_GAP`). **They are saves of the game as it stands: none after a memory edit**
   (rule 8), so before a test that edits memory switch them off (`"quick_save": false, "autosave":
   false` in `obsidian-edition/settings.json` after `start.sh` has written it, then restart the dice
   log), and fight with `PT_NO_EDIT=1 sh fightout.sh` (no foe's HP changed) when the autosave after
   the fight is what is under test. `loadsave.sh` copies only `SAVE01.SAV`: the folder's `SAVQ*`
-  files stay from the last play (delete them for a test that counts them).
+  files stay from the last play (delete them, and `quick-saves.json`, for a test that counts them). DOSBox lists a folder once: a save copied in
+  while the game runs isn't in the LOAD window until DOSBox is started again (2026-12-26).
   F9's window opens about half a second after the key in SL, the combat log first taken off; look at it with the log shown
   (`panel.sh show`), as DS:0BC9h stays 1 under it. End a test with the window shut (Escape): a dice log started with it still up
   puts the log and the map's tiles over it (2026-12-25).
@@ -298,6 +299,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
   keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
   game's pens).
+  - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and
+    `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`.
   - `qsave.py SLOT [NAME]` asks DSCLOG for a save as the Loader does and times it; `qsave.py load`
     opens the LOAD window; `qsave.py state` prints the keys, the counts, `SAVE_REQ`, the main
     loop's count, DS:0BC9h (1 on the map, 2 with a window, a talk or a screen up) and the game's
@@ -1416,8 +1419,8 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
 - **Work a talk by its words**: `talkpick.py "Tell us about the isles." @isles "Goodbye."` picks each reply by its text on
   whatever page it stands, takes the pictures with the pointer off the words, and prints what the talk log says. Five replies
   show at once, and one click on MORE goes to the last five, not a row on. [Six talks](logs/2026-12-24-six-talks-second-play.md)
-- **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 7 is 4607),
-  so `giveobj.py 0 4607`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
+- **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 73 is 4673; the numbers
+  changed on 2026-12-26, so a save or log from before has others), so `giveobj.py 0 4673`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
 - **A picture of the replies**: a pointer left on one turns it red. `click.py 10 104 none` before `shot.sh`.
 - **Clicks meant for a talk that never opened** land on the party and bring up the USE screen: Escape closes it.
   [The portraits](logs/2026-12-23-portraits-draj-isles.md)

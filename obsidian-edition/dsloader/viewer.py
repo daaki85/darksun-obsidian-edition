@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -32,6 +32,7 @@ from .process import ProcessError
 
 REFRESH_MS = 500
 SAVES_EVERY = 3.0  # seconds between looks at the game's saves (namedsaves.py)
+NOT_COPIED = "Not copied to Named saves: "  # (then each save, and why)
 DICE_MS = 50
 RETRY_SECONDS = 2.0
 MAX_LOG_LINES = 3000
@@ -1032,9 +1033,9 @@ class Viewer:
     def _saves_game_dir(self) -> Optional[str]:
         """Shattered Lands' folder, for its saves (not Wake of the Ravager's: _wotr_saves_dir)."""
         from . import ravager
-        game_dir = self._game_dir
+        game_dir = launch.running_dir(False) or self._game_dir
         if not game_dir or ravager.is_wotr_dir(game_dir):
-            game_dir = launch.running_dir(False) or launch.find_game_dir()
+            game_dir = launch.find_game_dir()
         if game_dir is None:
             messagebox.showinfo("Saves", "The Loader hasn't found the game yet: start it once from the Loader.",
                                 parent=self.root)
@@ -1065,10 +1066,11 @@ class Viewer:
         if game_dir is None and not wotr:
             return
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
+        failed: List[str] = []
         try:
             if game_dir is not None:
-                namedsaves.sync(game_dir, folder, wotr, launch.saves_overlay())
-            os.makedirs(folder, exist_ok=True)
+                namedsaves.sync(game_dir, folder, wotr, launch.saves_overlay(), failed)
+            gff.make_folder(folder)
         except OSError as err:
             self.status.set(f"Couldn't open the named saves: {err}")
             return
@@ -1079,6 +1081,9 @@ class Viewer:
                 subprocess.Popen(["xdg-open", folder])
         except OSError:
             self.status.set(f"The named saves are in {folder}")
+            return
+        if failed:
+            self.status.set(NOT_COPIED + "; ".join(failed))
 
     def restore_save(self) -> None:
         """A save file (a named copy) put in a page and slot of the game's list, to be loaded from there:
@@ -1120,7 +1125,7 @@ class Viewer:
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         if there is not None and not messagebox.askyesno(
                 "Put a save in a slot", f"{place} has \"{there}\". Put this save there instead? "
-                f"(It is kept in the {os.path.basename(folder)} folder as \"Replaced - ...\".)", parent=self.root):
+                f"(It is kept in the {os.path.basename(folder)} folder, under {namedsaves.EARLIER}.)", parent=self.root):
             return
         try:
             name = namedsaves.restore(copy, game_dir, page, slot, folder, wotr, overlay)
@@ -1305,7 +1310,7 @@ class Viewer:
                                             filetypes=[("Text", "*.txt"), ("All files", "*.*")], parent=self.root)
         if path:
             try:
-                with open(path, "w", encoding="utf-8") as f:
+                with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:
                     f.write(widget.get("1.0", "end-1c"))
             except OSError as e:
                 messagebox.showerror(f"Save the {what}", f"It could not be saved there:\n{e}", parent=self.root)
@@ -1530,7 +1535,7 @@ class Viewer:
         else:
             self.status.set(launch.started_line(game_dir))
         self._append_dice([launch.started_line(game_dir)])
-        self._tell_recovered(launch.RECOVERED)
+        self._tell_recovered(list(launch.RECOVERED))
         left_out = launch.left_out_line()
         if left_out:  # (a copy that couldn't be made: told, not silent)
             self._append_dice([left_out])
@@ -1561,10 +1566,11 @@ class Viewer:
             self._append_dice([launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + "."])
 
     def _tell_recovered(self, lines: List[str]) -> None:
-        """What became of the saves of an area test that ended early (areatest.recover)."""
+        """What became of the saves of an area test that ended early (areatest.recover), and what else
+        launch.RECOVERED has to say."""
         if lines:
             self._append_dice(lines)
-            messagebox.showinfo("Area test", "\n".join(lines), parent=self.root)
+            messagebox.showinfo("Dark Sun Obsidian Edition", "\n".join(lines), parent=self.root)
 
     def _dosbox_closed(self) -> None:
         """DOSBox started from here has closed: say how, in the log (an exit code a crash of
@@ -1832,7 +1838,9 @@ class Viewer:
         except Exception:
             pass
         try:
-            self.journal.close()
+            if not self.journal.close():
+                messagebox.showwarning("The journal", "What is new in the Journal couldn't be written, and is lost.\n\n"
+                                       "Look at the disk: is it full, or is the Journal folder read-only?", parent=self.root)
         except Exception:
             pass
         launch.release_game()
@@ -1871,20 +1879,23 @@ class Viewer:
             return
         self._saves_due = now + SAVES_EVERY
         from . import ravager
-        made = []
-        game_dir = self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir")
+        made: List[str] = []
+        failed: List[str] = []
+        game_dir = launch.running_dir(False) or self._game_dir or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
-                made += namedsaves.sync(game_dir, overlay=launch.saves_overlay())
-            except OSError:
-                pass
+                made += namedsaves.sync(game_dir, overlay=launch.saves_overlay(), failed=failed)
+            except OSError as e:  # (which program plays can't be told)
+                failed.append(str(e))
         wotr_dir = self._wotr_saves_dir()  # (Wake of the Ravager's, into its own folder)
         if wotr_dir:
-            try:
-                made += namedsaves.sync(wotr_dir, namedsaves.NAMED_WOTR, True)
-            except OSError:
-                pass
-        if made:
+            made += namedsaves.sync(wotr_dir, namedsaves.NAMED_WOTR, True, failed=failed)
+        before, told = getattr(self, "_saves_failed", ([], []))
+        lasting = [line for line in failed if line in before]  # (not one that another program held for a moment)
+        self._saves_failed = (failed, lasting)
+        if lasting and lasting != told:
+            self.status.set(NOT_COPIED + "; ".join(lasting))
+        elif made:
             self.status.set("Save copied to Named saves: " + ", ".join(made))
 
     def _auto_locate(self) -> None:
@@ -1916,6 +1927,9 @@ class Viewer:
     def _dice_tick(self) -> None:
         try:
             self._dosbox_closed()
+            lost = launch.keep_locks()
+            if lost:
+                self._append_dice([lost])
             self._watch_freeze()
             try:
                 self._dice_step()
@@ -1942,6 +1956,8 @@ class Viewer:
                                f"({os.path.basename(where.filename)}:{where.lineno}); it carries on"])
         except Exception:
             pass
+
+    _unguarded = 0  # (the game that it was said of that no folder's lock guards its saves)
 
     def _dice_step(self) -> None:
         if not self.guest:
@@ -1984,11 +2000,14 @@ class Viewer:
                 self.dice.set_rules(self._rules())
             try:  # (one Loader at a time follows the game: two would both make its changes)
                 launch.hold_game("the Loader's window")
-                folderlock.follow(self.guest.proc.pid, (launch.find_game_dir(), self._wotr_saves_dir()), "the Loader's window")
+                lost = folderlock.follow(self.guest.proc.pid, "the Loader's window")
             except launch.GameBusy as e:
                 self.dice_status.set(str(e))
                 self._release_game()
                 return
+            if lost and self._unguarded != self.guest.proc.pid:  # (once for each game: asked again until it attaches)
+                self._unguarded = self.guest.proc.pid
+                self._append_dice([lost])
             try:
                 self.dice_status.set(self.dice.attach())
                 if self.dice.attached:  # (a game this window didn't start is known only now)
@@ -2200,15 +2219,15 @@ class Viewer:
         if every:  # (Restore defaults: no engine chosen, so DOSBox-X when one is found, as for a new player)
             changes = {key: value for key, value in changes.items() if key != dosboxx.SETTING}
             changes["cycles"] = self._speed_value()
+
+        def change(settings):
+            for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
+                settings.pop(old, None)
+            settings.update(changes)
+            if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
+                settings.pop(dosboxx.SETTING, None)
         try:
-            with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (one step, against another Loader too: #837)
-                settings = launch.load_settings(strict=True)
-                for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
-                    settings.pop(old, None)
-                settings.update(changes)
-                if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
-                    settings.pop(dosboxx.SETTING, None)
-                launch.save_settings(settings)
+            settings = launch.change_settings(change)  # (one step, against another Loader too: #837)
         except OSError as e:  # (settings.json held elsewhere: kept as it was, not saved over)
             self.status.set(f"The options could not be saved just now ({e}); {retry} to retry.")
             return False
@@ -2777,7 +2796,7 @@ class Viewer:
         if not path:
             return
         try:
-            with open(path, "w", encoding="utf-8") as f:
+            with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:
                 f.write("\n".join(self._raw_dice) + "\n")
         except OSError as e:
             messagebox.showerror("Save", f"Couldn't save the dice log: {e}", parent=self.root)
@@ -3032,12 +3051,20 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         return None
     try:
         same = ravtransfer.same_named_in(save, wotr_dir)
+        lost = ravtransfer.without_items(wotr_dir, sl_dir, launch.DOS_DIR)
     except (OSError, ravtransfer.GffError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
         return None
+    if lost and not messagebox.askyesno(title, f"Items from an earlier party transfer are missing their file, "
+                                        f"{ravtransfer.ravitems_file(launch.DOS_DIR)}. These have such items: {', '.join(lost)}.\n\n"
+                                        "Is there an older Loader folder? Then choose No, copy the file from its dos "
+                                        "folder to this one's, and try again.\n\nTake the party across without it? The new "
+                                        "party has all its items, but those earlier ones stay money bags.",
+                                        default="no", icon="warning", parent=parent):
+        return None
     ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({ownsaves.folder(wotr_dir) or wotr_dir})? The save "
-           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time). It can take half a minute.")
+           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (then .BAK-2 and on). It can take half a minute.")
     replace = False
     if same:
         listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
@@ -3051,7 +3078,8 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
     elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=parent):
         return None
     try:
-        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace)
+        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace, agreed=same,
+                                    without=bool(lost))
     except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
@@ -3080,7 +3108,7 @@ def take_party_alone(sl_dir: Optional[str], wotr_dir: Optional[str]) -> bool:
     try:
         recovered = launch.recover_saves()  # (before a save is chosen)
         if recovered:
-            messagebox.showinfo("Area test", recovered, parent=root)
+            messagebox.showinfo("Dark Sun Obsidian Edition", recovered, parent=root)
         sl_dir = sl_dir or launch.find_game_dir()
         if not sl_dir:
             messagebox.showinfo(TAKE_PARTY, "The Loader hasn't found Shattered Lands yet: start it once from the "

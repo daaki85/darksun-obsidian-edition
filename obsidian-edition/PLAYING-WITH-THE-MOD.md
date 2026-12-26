@@ -422,8 +422,8 @@ are the same.
 
 - **40 saves.** The save and load window holds 40, on four pages of ten, and a fifth page,
   **QUICK**, that fills itself. The **PAGE 1** to **PAGE 4** and **QUICK** buttons under EXIT, or
-  **PgDn** and **PgUp**, show a page. The window opens on the page last shown (never on QUICK by
-  itself). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
+  **PgDn** and **PgUp**, show a page. The window opens on the page of 1 to 4 last used (never on QUICK by
+  itself: closed on QUICK, it opens next on the page it opened on this time). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
   `SAVE01.SAV` to `SAVE10.SAV` (in the game folder or GOG's `cloud_saves`). Pages 2 to 4 are
   `SAVB..`, `SAVC..` and `SAVD..`, and the QUICK page `SAVQ..`, beside them; the game started
   without the Loader doesn't see those. *Without the mod:* 10 saves.
@@ -438,12 +438,16 @@ are the same.
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each
-  kind fills its empty rows and then writes over its oldest, so the last five of each are kept. They
+  kind fills its empty rows and then writes over its oldest, so the last five of each are kept. "Oldest" goes by the
+  order they were made in, not by your computer's clock. They
   are saves like any other, and load in a game started by the `(no Loader window)` files too.
 - **When nothing is saved.** Never in a fight (the game itself saves none there: F5 tells you in the
   dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
   keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
   tells you. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
+- **When quick saves are off.** F5, F9 and the autosaves need to know which folder the game keeps its saves in. The Loader knows
+  it for every game you start with a Play button. In a game started by an older Loader or by hand it may not: then they
+  do nothing, and the dice log tells you so. Save with F1 and load with F2.
 - **A save you want to keep** belongs on pages 1 to 4, where nothing is written over: load the
   quick save and save it there. For the same reason the QUICK page's saves are not copied to the
   Loader's [named saves](LOADER.md#named-saves).

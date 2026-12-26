@@ -367,17 +367,17 @@ What the mod writes, and where (in the games' own folders only the two last rows
 |---|---|
 | `settings.json` | your options, and what the Loader remembers (who has had their pockets picked, speakers' names); if it is ever damaged, it is kept as `settings.json.bad` (then `settings.json.bad-2` and on, none written over) and the defaults used |
 | `crash-logs` | crash, freeze and item reports |
-| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot, replaced when the game saves over that slot (not a backup history), and the `Replaced -` copies: what a restore replaced, and the copies of another game folder's saves |
+| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot. In it, `Earlier saves` has what the slots held before, by date. The Loader deletes none of them: delete the ones you don't need yourself. Copies from before 2.22.0 can be there as `Replaced - ...` |
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](LOADER.md#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
-| `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's |
-| `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off |
+| `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's or one of the kept copies is damaged |
+| `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off; and beside it a small `area-editor-....lock`, by which the Loader knows that the editor still runs |
 | `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
 | `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. One file is yours: `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across ([updating](#updating)) |
 | `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
-| the game folder (and its `cloud_saves`, if it has one) | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF`, where the Loader sets the sound effects' starting volume at each start, a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled (a volume you chose in the game stays), and sets a music volume above the game's own 100 back to 100 (an earlier version of the Loader left 159 there, which played as 100 but spoiled the game's music bar); and in the game folder itself, only if you made maps of your own, `sl-area-numbers.json`: the numbers your saves know those maps' people and things by. Keep it there: a new version of the Loader reads it; and `obsidian-edition.lock`, which tells a Loader from another folder to leave the game alone while this one or its game runs (Wake of the Ravager's folder too; it stays there, empty, and can go once no Loader and no game is open); and, only while an area editor's test runs or its saves wait to be put back, a small file whose name starts with `obsidian-edition.area-test-`, by which the Loader knows the folder again if you move it; and `obsidian-edition.folder`, a number by which the named saves know this folder from another at the same place |
-| Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`, where the sound effects' starting volume is set to full, a volume you chose staying; the same in a `CHARSAVE.GFF` in its `cloud_saves`, with no copy kept), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK` from the first party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)); `cloud-saves.json`, which saves were copied here from `cloud_saves`; and, for your own maps, `wotr-area-numbers.json`, as Shattered Lands' above |
+| the game folder (and its `cloud_saves`, if it has one) | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`, with `quick-saves.json`, the order they were made in) and characters in `CHARSAVE.GFF`, where the Loader sets the sound effects' starting volume at each start, a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled (a volume you chose in the game stays), and sets a music volume above the game's own 100 back to 100 (an earlier version of the Loader left 159 there, which played as 100 but spoiled the game's music bar); and in the game folder itself, only if you made maps of your own, `sl-area-numbers.json`: the numbers your saves know those maps' people and things by. Keep it there: a new version of the Loader reads it; and `obsidian-edition.lock`, which tells a Loader from another folder to leave the game alone while this one or its game runs (Wake of the Ravager's folder too; it stays there, empty, and can go once no Loader and no game is open); and, only while an area editor's test runs or its saves wait to be put back, a small file whose name starts with `obsidian-edition.area-test-`, by which the Loader knows the folder again if you move it |
+| Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`, where the sound effects' starting volume is set to full, a volume you chose staying; the same in a `CHARSAVE.GFF` in its `cloud_saves`, with no copy kept), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK`, `.BAK-2` and on, the roster from before each party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)); `cloud-saves.json`, which saves were copied here from `cloud_saves`; `quick-saves.json`, as Shattered Lands' above; and, for your own maps, `wotr-area-numbers.json`, as Shattered Lands' above |
 
 Page 1's saves (`SAVE*`) and `CHARSAVE.GFF` of Shattered Lands load in the original game as long as they
 hold none of the new items ([back up your saves](#one-time-setup)); the extra pages (`SAVB*`, `SAVC*`,
@@ -397,13 +397,14 @@ leave somebody out of sight until they first move; the mod shows everyone, on an
    it as well: 2.22.0 needs Dark Sun Recompiled 0.3.0 or newer, and 0.2.7 and older can't play it.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
-   - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from
-     restores. A restore copy can be the only remaining copy of a save.
-   - **Named saves (Wake of the Ravager)** keeps the sequel's named and replaced saves.
+   - **Named saves** keeps the named copies of manual saves, the ones in its `Earlier saves` folder and the
+     `Replaced -` copies of older versions. Any of them can be the only remaining copy of a save.
+   - **Named saves (Wake of the Ravager)** keeps the sequel's.
    - **Journal** keeps your journal history and the last quest reading. Each game save
      contains a reference to its journal history here.
    - `dos/RAVITEMS.GFF`, **if you have taken a party to Wake of the Ravager**, keeps the items the
-     Loader made for it: without it the party loses them. Copy this one file into the new `dos` folder;
+     Loader made for it: without it the party loses them. (From 2.22.0 on the Loader keeps a copy beside the sequel's
+     saves too, and finds it there by itself.) Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.
    - `area-test-saves`, if it is still there, keeps your saves from before a map's test that was cut short and what was
      saved during your tests: the only copies of them.
@@ -412,10 +413,18 @@ leave somebody out of sight until they first move; the mod shows everyone, on an
      (`cliff.json`, `collapsed-tunnel.json`, `curse-ruins.json`, `druids-isle.json`, `elven-pass.json`,
      `far-sands.json`, `fear-maze.json`, `giants-isle.json`, `merchants-isle.json`, `skimmer-crossing.json`,
      `tribe-village.json` and `tsalaxa-outpost.json`). The Isles use Shattered Lands' areas 1, 12, 16, 19, 20,
-     21, 22, 24, 25, 36, 37 and 49, so a layout of yours for one of them is left out. The City of Draj has eight
-     (`draj-arena.json`, `draj-fields.json`, `draj-market.json`, `draj-pens.json`, `draj-pyramid.json`, `draj-sewers.json`,
-     `draj-teaquetzl.json` and `draj-villa.json`), for areas 11, 38, 40, 41, 42, 46, 47 and 48. The Loader's
+     21, 22, 24, 25, 36, 37 and 49, so a layout of yours for one of them is left out. The City of Draj has nine
+     (`draj-arena.json`, `draj-fields.json`, `draj-hemp.json`, `draj-market.json`, `draj-pens.json`, `draj-pyramid.json`, `draj-sewers.json`,
+     `draj-teaquetzl.json` and `draj-villa.json`), for areas 11, 38, 40, 41, 42, 46, 47, 48 and 50. If a game of yours is saved
+     on a map of your own with one of these numbers, load it in the old version first, leave that map and save. The Loader's
      line "Started without ..." names what it left out. Open yours in the new area editor: it offers to give the map free numbers.
+   - `area-recovery-....json`, if any, is a map of yours that was not saved when the area editor was cut off.
+     Open the area editor from the old Loader once more, and it offers it.
+   - `dos/sl-area-items.json` and `dos/wotr-area-items.json`, **if a map of yours has items of its own**: from 2.21.7
+     and older they are the only record of the numbers your saves know those items by. Copy them into the new `dos`
+     folder, or a save's own-made sword can turn into another item. (From 2.22.0 on the Loader keeps the numbers beside your saves too.)
+     If a save from 2.21.7 or older was made on a map of your own, let the party leave that map and come back once: its
+     people, doors and talk have other numbers now.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
 4. If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder, move it
@@ -452,7 +461,7 @@ turn them back.
 
 1. Close the game and the Loader.
 2. Keep what you want of the Loader's own files ([what the mod writes](#what-the-mod-writes)): the
-   **Named saves** folders (their `Replaced -` copies too), **Journal**, `area-test-saves` if it is there, your own areas in `areas` and, with a party taken to
+   **Named saves** folders (with all in them), **Journal**, `area-test-saves` if it is there, your own areas in `areas` and, with a party taken to
    Wake of the Ravager, `dos/RAVITEMS.GFF`. Back up your game saves too, from every folder in [where
    your saves are](#where-your-saves-are).
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
@@ -463,9 +472,8 @@ turn them back.
 4. Keep your own copy of the saves as well: a later start from the Loader converts them again, and
    its `.42H` copies replace the older ones.
 5. Then delete the Loader's folder.
-6. In the sequel's folder, the `.42H` and `.48H` copies and `CHARSAVE.GFF.BAK` can go once your saves load.
+6. In the sequel's folder, the `.42H` and `.48H` copies and those of `CHARSAVE.GFF.BAK` can go once your saves load.
    So can `cd` (90 MB), which Dark Sun Recompiled unpacked there, if you don't play the sequel on it.
-7. `obsidian-edition.folder`, in either game's folder and beside your saves, can go too.
 
 Shattered Lands' saves need no converting: see [what the mod writes](#what-the-mod-writes) for which
 of them the original game reads.

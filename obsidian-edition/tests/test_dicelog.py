@@ -4,6 +4,7 @@ import os
 import struct
 import sys
 import threading
+import types
 import unittest
 from unittest import mock
 
@@ -27,6 +28,7 @@ class FakeGuest:
     def __init__(self):
         self.mem = bytearray(0x110000)
         self.size = len(self.mem)
+        self.proc = types.SimpleNamespace(pid=0)  # (no game that a Loader started)
 
     def read(self, addr, size):
         return bytes(self.mem[addr:addr + size])
@@ -4082,12 +4084,12 @@ class PassTests(unittest.TestCase):
         log.picked, log._picked_changed = {"Kurzak"}, True
         log._new_speakers = {5: "Kurzak"}
 
-        def held(_):
+        def held(*_):
             raise OSError("in use")
         self.assertEqual(log.save_learned(held, held), ({}, True))
         saved = {}
         learned, failed = log.save_learned(lambda names: saved.update(names=names),
-                                           lambda picked: saved.update(picked=picked))
+                                           lambda picked, known: saved.update(picked=picked))
         self.assertEqual((learned, failed), ({5: "Kurzak"}, False))
         self.assertEqual(saved, {"names": {5: "Kurzak"}, "picked": ["Kurzak"]})
         self.assertEqual(log.save_learned(held, held), ({}, False))  # (nothing new: nothing tried)
@@ -4397,9 +4399,11 @@ class RingAndAttachTests(unittest.TestCase):
         game.GameData(log.guest, DS + 0x100)  # (the viewer's, each tick: the gate kept)
         self.assertIs(log.guest.item_gate, first)
         log._dresser, log._dresser_at = object(), 99.0
+        log._quick_dir, log._quick_look = "another copy's", (1.0, 3.0)
         log._destroyed[STALKER] = "destroyed by Turn Undead"
         self.assertEqual(log.attach(), "Dice log attached.")
         self.assertEqual((log._dresser, log._dresser_at), (None, 0.0))
+        self.assertEqual((log._quick_dir, log._quick_look), (None, (None, 0.0)))
         self.assertIsNot(log.guest.item_gate, first)  # (the new game's own)
         self.assertIs(log.guest.item_gate.gd, log.game)
         self.assertEqual(log._destroyed, {})
@@ -4497,20 +4501,20 @@ class Audit2Tests(unittest.TestCase):
         log.lines(now=1.0)  # (the game's clock seen)
         log._remember_pick("Dag|41|9|Slave")
         saved = []
-        self.assertEqual(log.save_learned(lambda names: None, saved.append), ({}, False))
+        self.assertEqual(log.save_learned(lambda names: None, lambda picked, known: saved.append(picked)), ({}, False))
         self.assertEqual(saved, [])  # (no way to read the list given: nothing saved)
 
         def held():
             raise OSError("in use")
-        log.save_learned(lambda names: None, saved.append, held)
+        log.save_learned(lambda names: None, lambda picked, known: saved.append(picked), held)
         self.assertEqual(saved, [])
         log._picked_retry = 0.0
-        log.save_learned(lambda names: None, saved.append, lambda: ["Dag|41|7|Trader@500", "Dag|41|8|Guard@5000"])
+        log.save_learned(lambda names: None, lambda picked, known: saved.append(picked), lambda: ["Dag|41|7|Trader@500", "Dag|41|8|Guard@5000"])
         # (the file's Guard tried at 5000, later than this game's clock: another game's, forgotten)
         self.assertEqual(saved, [["Dag|41|7|Trader@500", "Dag|41|9|Slave@1000"]])
         self.assertEqual(log.picked, {"Dag|41|7|Trader", "Dag|41|9|Slave"})
         log._remember_pick("Dag|41|8|Guard")
-        log.save_learned(lambda names: None, saved.append, lambda: self.fail("read again"))
+        log.save_learned(lambda names: None, lambda picked, known: saved.append(picked), lambda: self.fail("read again"))
         self.assertEqual(saved[-1], ["Dag|41|7|Trader@500", "Dag|41|8|Guard@1000", "Dag|41|9|Slave@1000"])
 
     def test_combat_log_shown_at_first(self):

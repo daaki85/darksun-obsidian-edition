@@ -1069,8 +1069,9 @@ same name.
 The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
-amber when less than a tenth is left. With no other maps installed there is
-room for 1,056 flags in Shattered Lands and 528 in Wake of the Ravager.
+amber when less than a tenth is left. Beside the maps that come with the mod there is
+room for 17 numbers in Shattered Lands (272 flags, or 17 counters) and 33 in Wake of the Ravager,
+for all your own maps together. The hour of the night (**Set at night** on **This map**) takes none.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
@@ -1124,6 +1125,9 @@ it puts your own saves back and tells you so.
    the new release uses its number or its quest flags, the editor offers free
    ones: press **Yes**, then **Save**. If another map of yours leads to it, make that one lead to
    the new number. Do this before you play: until then the Loader leaves your map out.
+   A game saved on a map whose number changes would go on in the new release's map of that number: before
+   you update, load it, leave your map and save. A flag that gets another number is forgotten by your saves.
+   Maps from 2.21.7 that together have 17 numbers or fewer keep all their flags.
 
 If the editor or the computer crashes, open the editor again on the same
 game. It offers to bring back the changes you hadn't saved. Press **Yes**, then

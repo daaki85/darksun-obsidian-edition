@@ -7,6 +7,7 @@ playtest/logs/2026-11-22-ravager-transfer-format.md)."""
 
 import json
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -14,7 +15,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from gamefolder import link  # noqa: E402
 from dsloader import dataitems, folderlock, gff, ravtransfer as rt  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
@@ -450,39 +453,50 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), roster)
             self.assertIn(("CHAR", 35), gff.read_gff(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read()))
 
-    def test_a_good_backup_is_kept_and_a_broken_one_stops_it(self):
-        with tempfile.TemporaryDirectory() as d:
-            first = _gff({("CHAR", 39): b"from before", ("CACT", 39): b"a"})
-            save, _ = self.folder(d, first)
-            rt.take_party(save, d)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first)
-        with tempfile.TemporaryDirectory() as d:
-            save, roster = self.folder(d, first[:16])  # (part of one: an older Loader's, a full disk)
-            with self.assertRaisesRegex(gff.GffError, "copy of the roster from before the first transfer"):
-                rt.take_party(save, d)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first[:16])
-
-    def test_a_broken_backup_leaves_the_items_file_alone(self):
-        """The backup is checked before the items of earlier transfers are written (with_added): a
-        transfer it stops leaves RAVITEMS.GFF as it was, or not there (Codex's review of #531)."""
-        from unittest import mock
-        from dsloader import ravitems
-        for kept in (None, _gff({("OJFF", 21010): b"x"})):
+    def test_each_transfer_keeps_the_roster_it_changes(self):
+        """Under a new name where an earlier one's is there, whatever that holds: none is written over."""
+        for there in (_gff({("CHAR", 39): b"from before", ("CACT", 39): b"a"}), b"broken"):
             with tempfile.TemporaryDirectory() as d:
-                save, roster = self.folder(d, b"broken")
-                dos = os.path.join(d, "dos")
-                os.makedirs(dos)
-                items = os.path.join(dos, ravitems.ADDED_FILE)
-                if kept is not None:
-                    with open(items, "wb") as f:
-                        f.write(kept)
-                with mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), \
-                        mock.patch.object(rt, "load_sequel", return_value=made_sequel()):
-                    with self.assertRaisesRegex(gff.GffError, "copy of the roster"):
-                        rt.take_party(save, d, d, dos)
-                self.assertEqual(open(items, "rb").read() if os.path.exists(items) else None, kept)
-                self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
+                save, roster = self.folder(d, there)
+                rosters, path = [], os.path.join(d, "CHARSAVE.GFF")
+                for _ in range(2):
+                    rosters.append(open(path, "rb").read())
+                    rt.take_party(save, d)
+                    with open(path, "ab") as f:  # (played on)
+                        f.write(b"\0")
+                self.assertEqual(rosters[0], roster)
+                self.assertEqual([open(f"{path}.BAK{n}", "rb").read() for n in ("", "-2", "-3")], [there, *rosters])
+
+    def test_a_transfer_that_is_refused_keeps_nothing(self):
+        """A full roster (the review's round four): what was kept then stood for the roster before the transfer that
+        came later, and that one was nowhere."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            save, roster = self.folder(d)
+            dos, path = os.path.join(d, "dos"), os.path.join(d, "CHARSAVE.GFF")
+            os.makedirs(dos)
+            with mock.patch.object(rt, "places", side_effect=ValueError("needs 1 more places")), \
+                    mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), self.assertRaises(ValueError):
+                rt.take_party(save, d, d, dos)
+            self.assertFalse(os.path.exists(path + ".BAK"))
+            now = _gff({("CHAR", 40): b"played on", ("CACT", 40): b"a"})
+            with open(path, "wb") as f:
+                f.write(now)
+            rt.take_party(save, d)
+            self.assertEqual(open(path + ".BAK", "rb").read(), now)
+
+    def test_a_copy_kept_by_a_try_that_failed(self):
+        """Its folder couldn't be flushed: it counts once that is done, and isn't made twice."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path, flushed = os.path.join(d, "CHARSAVE.GFF"), []
+            with mock.patch.object(gff, "flush_folder", side_effect=OSError(5, "Input/output error")):
+                for _ in range(2):
+                    with self.assertRaises(OSError):
+                        rt.kept_backup(path, b"now")
+            with mock.patch.object(gff, "flush_folder", flushed.append):
+                rt.kept_backup(path, b"now")
+            self.assertEqual((flushed, os.listdir(d)), ([d], ["CHARSAVE.GFF.BAK"]))
 
     def test_earlier_transfers_items_unreadable(self):
         """No file: nothing kept yet. One that can't be read or isn't whole: {} for a start, but a
@@ -511,6 +525,122 @@ class SafetyTests(unittest.TestCase):
                     ravager.read_added(d, strict=True)
             self.assertEqual(open(path, "rb").read(), good)
             self.assertIn(("OJFF", 21010), ravager.read_added(d, strict=True))
+
+    def test_a_start_with_items_that_cannot_be_read(self):
+        """The copy of the game's objects would lack them, and be kept for every later start: none is made."""
+        from dsloader import ravager, ravitems
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, ravitems.ADDED_FILE)
+            with open(path, "wb") as f:
+                f.write(_gff({("OJFF", 21010): b"x"}))
+            for error in (FileNotFoundError(2, "gone for a moment"), PermissionError(13, "held by a scan")):
+                with mock.patch("builtins.open", side_effect=error), mock.patch.object(ravager, "_write_copy") as copy:
+                    with self.assertRaisesRegex(gff.GffError, "take the file away"):
+                        ravager.write_objects(d, os.path.join(d, "OBJEX2.GFF"))
+                copy.assert_not_called()
+
+    def test_the_items_go_with_the_sequels_saves(self):
+        """A new version of the Loader is a new folder: its first start, or transfer, has the earlier transfers' items."""
+        from dsloader import ravager, ravitems
+        from unittest import mock
+        one, two = _gff({("OJFF", 21010): b"x"}), _gff({("OJFF", 21010): b"x", ("OJFF", 21011): b"y"})
+        other = _gff({("OJFF", 21012): b"z"})
+        with tempfile.TemporaryDirectory() as d:
+            old, new, game = (os.path.join(d, name) for name in ("old", "new", "game"))
+            for folder in (old, new, game):
+                os.mkdir(folder)
+
+            def put(folder, data):
+                with open(os.path.join(folder, ravitems.ADDED_FILE), "wb") as f:
+                    f.write(data)
+
+            def has(folder):
+                path = os.path.join(folder, ravitems.ADDED_FILE)
+                return Path(path).read_bytes() if os.path.exists(path) else None
+            ravager.share_added(old, game)
+            self.assertEqual((has(old), has(game)), (None, None))
+            for data in (one, two):  # (a transfer more)
+                put(old, data)
+                ravager.share_added(old, game)
+                self.assertEqual(has(game), data)
+            ravager.share_added(new, game)
+            self.assertEqual(has(new), two)
+            for mine in (one, other):  # (another mod folder's: neither is written over)
+                put(new, mine)
+                ravager.share_added(new, game)
+                self.assertEqual((has(new), has(game)), (mine, two))
+            part = b"GFFI part of one"
+            for damaged, whole, there in ((game, new, other), (new, game, other)):  # (the whole one of the two is taken)
+                for _ in range(2):  # (the damaged one kept once)
+                    put(damaged, part)
+                    ravager.share_added(new, game)
+                    self.assertEqual((has(new), has(game)), (there, there))
+                self.assertEqual(sorted(os.listdir(damaged)), [ravitems.ADDED_FILE, ravitems.ADDED_FILE + ".damaged-1"])
+                self.assertEqual(Path(damaged, ravitems.ADDED_FILE + ".damaged-1").read_bytes(), part)
+            put(game, part)
+            with self.assertRaises(gff.GffError):  # (a transfer goes on from two whole ones)
+                ravager.share_added(new, game, must=True)
+            for mine in (part, None):  # (no whole one)
+                put(new, part) if mine else os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaisesRegex(gff.GffError, "take the file away"):
+                    ravager.share_added(new, game)
+                self.assertEqual((has(new), has(game)), (mine, part))
+            os.remove(os.path.join(game, ravitems.ADDED_FILE))
+            put(new, part)
+            with self.assertRaises(gff.GffError):
+                ravager.share_added(new, game)
+            put(new, two)
+            read = ravager.added_bytes
+            put(game, one)
+
+            def held(path):
+                if path.startswith(game):
+                    raise PermissionError(13, "held open", path)
+                return read(path)
+            with mock.patch.object(ravager, "added_bytes", held):
+                ravager.share_added(new, game)  # (stops no start whose own is whole)
+                self.assertEqual((has(new), has(game)), (two, one))
+                with self.assertRaises(gff.GffError):
+                    ravager.share_added(new, game, must=True)
+                os.remove(os.path.join(new, ravitems.ADDED_FILE))
+                with self.assertRaises(gff.GffError):  # (it has none, and the other's may be lacking)
+                    ravager.share_added(new, game)
+            put(game, one)
+            put(new, two)
+            with mock.patch.object(gff, "write_save", side_effect=OSError(13, "read only")):
+                ravager.share_added(new, game)  # (stops no start)
+                with self.assertRaises(OSError):
+                    ravager.share_added(new, game, must=True)
+
+    def test_added_items_of_saves_with_a_folder_of_their_own(self):
+        """RecompLauncher's: the saves were brought there, and a new Loader's folder has no items file. The one beside the
+        game's saves is taken, and one that is with the saves already is never written over."""
+        from unittest import mock
+        from dsloader import ownsaves, ravager, ravitems
+        one, two = (_gff({("ITEM", n): b"x"}) for n in (1, 2))
+        with tempfile.TemporaryDirectory() as d:
+            dos, game, saves = (Path(d, name) for name in ("dos", "game", "saves"))
+            for folder in (dos, game, saves):
+                folder.mkdir()
+
+            def share(at_game, at_saves, mine=None):
+                """What the Loader's folder and the saves' have after a start."""
+                for folder, data in ((dos, mine), (game, at_game), (saves, at_saves)):
+                    path = folder / ravitems.ADDED_FILE
+                    path.unlink(missing_ok=True)
+                    if data is not None:
+                        path.write_bytes(data)
+                with mock.patch.object(ownsaves, "folder", lambda *a, **k: str(saves)):
+                    ravager.share_added(str(dos), str(game))
+                self.assertEqual((game / ravitems.ADDED_FILE).read_bytes(), at_game)
+                return tuple((folder / ravitems.ADDED_FILE).read_bytes() for folder in (dos, saves))
+            self.assertEqual(share(one, None), (one, one))
+            self.assertEqual(share(one, two), (two, two))
+            self.assertEqual(share(one, None, two), (two, one))
+            for part in (b"GFFI", b""):
+                with self.assertRaises(gff.GffError):
+                    share(part, None)
 
     def test_the_report_is_read_before_the_roster_is_written(self):
         """GPLDATA.GFF (the report's names) unreadable: the transfer fails before anything is taken
@@ -698,7 +828,7 @@ class SequelTests(unittest.TestCase):
                     tempfile.TemporaryDirectory() as dos:
                 for name in os.listdir(WOTR):
                     if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
-                        os.symlink(os.path.join(WOTR, name), os.path.join(folder, name))
+                        link(os.path.join(WOTR, name), os.path.join(folder, name))
                 with open(os.path.join(folder, rt.ROSTER), "wb") as f:
                     f.write(_gff({("CHAR", 40): b"other"}))
                 path = os.path.join(folder, "PARTY.SAV")
@@ -834,16 +964,10 @@ class LowerCaseFilesTests(unittest.TestCase):
         os.mkdir(dest)
         for name in os.listdir(source):
             path = os.path.join(source, name)
-            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's: no Loader goes through a link)
+            if not os.path.isfile(path) or name == folderlock.NAME:  # (an earlier start's)
                 continue
-            if name.upper() not in copied:
-                try:
-                    os.symlink(path, os.path.join(dest, name.lower()))
-                    continue
-                except OSError:  # (Windows without the right to make links: copied)
-                    pass
-            with open(path, "rb") as f, open(os.path.join(dest, name.lower()), "wb") as out:
-                out.write(f.read())
+            to = os.path.join(dest, name.lower())
+            shutil.copyfile(path, to) if name.upper() in copied else link(path, to)
 
     def test_transfer(self):
         import random

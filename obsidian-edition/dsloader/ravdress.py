@@ -41,7 +41,7 @@ import struct
 from typing import Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff, spriteskin
-from .files import find_file
+from .files import find_file, opened, without
 
 SKIP = "class_outfits"
 PARTY = range(300, 314)
@@ -204,14 +204,15 @@ class Sources:
             path = find_file(folder, name)
             if not path:
                 raise OSError(name)
-            with open(path, "rb") as f:
+            with opened(path) as f:
                 return gff.read_gff(f.read())
         try:
             sl_objects = read(sl_dir, icons.OBJECTS_FILE)
             gpl = read(sl_dir, "GPLDATA.GFF")
             palette = art.palette_colours(gpl[("PAL ", art.PORTRAIT_PALETTE)])
             stable = ravitems.stable_colours(read(sequel_dir, ravager.RESOURCE_FILE), ravitems.region_palettes(sequel_dir))
-        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+        except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
+            without(e)
             return None
         if not stable:
             return None
@@ -221,10 +222,10 @@ class Sources:
             sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
             path = find_file(sequel_dir, "ITEMS.BIN")
             if path:
-                with open(path, "rb") as f:
+                with opened(path) as f:
                     pairs = ravtransfer.counterparts(f.read())
-        except (OSError, KeyError, ValueError, IndexError, struct.error):
-            pass
+        except (OSError, KeyError, ValueError, IndexError, struct.error) as e:
+            without(e)
         return cls(sl_objects, palette, stable, sl_table, pairs)
 
     def model(self, obj: int) -> Optional[int]:

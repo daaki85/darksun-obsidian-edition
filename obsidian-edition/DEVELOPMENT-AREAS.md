@@ -302,7 +302,7 @@ still and the silt runs past it. The pilot walks to the bow and back
 nothing waits for the player. It takes about 9 seconds and a second map load. The leader stands at (66,49) and the open
 squares are chosen so that each of the four gets one of their own whichever way the leader faced at the shore.
 
-- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags (number 166, bits 8 to 11) and
+- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags and
   moves the party to (66,49) on area 49. The ride clears the flag and lands there. With none set it lands at the
   merchants' isle. A new trip needs a flag, a branch in the pilot's `arrive` and this map in its `requires`.
 - **The look** follows the books: a wagon with one tall sail on solid wheels up to the deck, which sink about to the hub,
@@ -749,8 +749,9 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
-  path and what was last saved, written a moment after each change. A save, another map or a normal close deletes it.
-  One whose editor no longer runs is offered at the next start. It lacks what is still open in the Scripts window.
+  path and what was last saved, written a moment after each change, and at least every ten seconds while they go on. One
+  that can't be written is tried again, and the status line says so. A save, another map or a normal close deletes it.
+  One whose editor no longer holds its lock (`area-editor-PID-TIME.lock`) is offered at the next start. It lacks what is still open in the Scripts window.
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
@@ -1503,9 +1504,16 @@ python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
 ```
 
 A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
-Wake of the Ravager), in ranges of their own. Each start copies that file beside the game's
+Wake of the Ravager), in ranges of their own: people and things take `areanumbers.OWN_OBJECTS`, which no map that ships
+may use, doors pair up from the far end, and items without a type of their own go up from slot 200 after `OWN_LAST`. So neither side's
+numbers move when the other grows. The book also keeps each map's `file`: when two maps claim one area, the one that has its numbers
+stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A copy for
+2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
+Where the saves have a folder of their own (RecompLauncher), the game folder's copy is taken in after it, for its saves are brought there.
+A numbers file that can't be read, or is damaged, is never taken for an empty one: the start stops and says so, or
+goes on without the new maps, and gives no new numbers.
 A number is never given to
 another part. A talk or trigger taken away leaves a row that runs nothing.
 Someone moved keeps their number. Someone taken away doesn't leave an object:
@@ -1524,8 +1532,16 @@ and its words 188–195, the story a party brings (`carried.WORDS`)
 
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
-| Shattered Lands | 147–189, 194, 195 and 197 (`SAVE` 30), 736 flags | 7–16 (`SAVE` 31), 320 | 1,056 |
+| Shattered Lands | 147–189 and 194 (`SAVE` 30), 704 flags | 7–16 (`SAVE` 31), 320 | 1,024 |
 | Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 (`SAVE` 32), 32 | 528 |
+
+**Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
+leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its
+flags read as ours (`tests/test_areanumbers.py` keeps them free). They were packed so on 2026-12-26, before any of them was
+released: a new flag of a shipped map goes in a word that map has, else in the last free word, not the first.
+
+**The hour** (`areastory.CLOCK_WORDS`): Shattered Lands' words 197 (`night flag`) and 195 (`starlight flag`) belong to every
+map, a player's too, as the Loader writes the same hour for each. A flag that is a clock takes one of them, whole.
 
 **A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long
 number n and 201 + 2n the high 16. So `{"number": 214, "bit": 15}` is bit 15 of Shattered Lands' long number 7,
@@ -1779,7 +1795,10 @@ for it (`Imports.shown`). With the item's switch off, `stand_in` gives a stock i
 lists are `areaeditpicker.py`. An item another layout defines is copied into this one as it is
 picked (`areaitems.elsewhere`, `adopt`).
 
-Slots start at object and icon 4600. Shattered Lands names start at 400.
+Slots start at object and icon 4600. The shipped maps' items leave the low slots to a player's own maps, which 2.21.7
+gave 0, 1, 2 and on: one with a type of its own takes a slot from 84 down, another from 85 up (`areanumbers.TYPED_LAST`).
+A player's map from then whose area a shipped map has now finds its items' slots again after the editor gives it another
+area (`areanumbers.LEFT`; the map's `was` lists the areas it had). Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
