@@ -190,3 +190,22 @@ which. Both now begin with the same "Start here": one download, five steps with 
 and a plain sentence on the two copies of a save slot. Dark Sun Recompiled's warning that it is an alpha stands before its features. The
 mod's inner README, RECOMPILED.md and the patch notes' first lines say the same. Dark Sun Recompiled's front page is a quarter shorter
 than it was, and the mod's no longer.
+
+## The pieces that came in last (26 December)
+
+While 2.22.0 waited, its last pieces were finished one by one. The pages of each were read against its code, then joined:
+
+- **the mod**: both games needed, the druid's Shapeshift and the druid kits, a charmed companion at a fight's end, wyverns at 24, the
+  save guards, the Loader's Start here panel, LOAD in the load window;
+- **Dark Sun Recompiled**: the wide map in fights, game controllers, the checks against tampered files, the question about an older mod.
+
+Most of it was right. Mended:
+
+| Where | It said | It is |
+| --- | --- | --- |
+| PLAYER-GUIDE, ITEMS and DICE-LOG on acid | the Babau's touch can destroy armour and weapons | with the mod it poisons instead, since 9 November (found in a play). The Rampager's acid can take armour; in the sequel Crystal Brittle can take a weapon or armour |
+| PLAYER-GUIDE's common questions | the mod adds nothing for a game controller | Dark Sun Recompiled 0.3.0 plays both games with one; DOSBox doesn't |
+| PATCH-NOTES and RAVAGER | nothing on the wyverns' new speed | 24, in Shattered Lands only |
+| LOADER's picture of the Options tab | Wake of the Ravager could be left out | the mod needs both games |
+| Shapeshift in PLAYER-GUIDE | Erdlu Claw and its like help every beast; a point on the sequel without Shattered Lands | they are better than a jaguar's claws alone; the mod starts with both games or not at all |
+| Recompiled's PLAYING.md | nothing on a controller in the Journal and the world map | the D-pad, A and B do there what the keys do |
