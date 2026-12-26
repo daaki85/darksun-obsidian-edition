@@ -32157,7 +32157,8 @@ is_preserver_t:
 ; CT_AIM_AT   5A4A2h "mov word [bp-16h],0", where to cast spell [BP+8] of thing [BP+6]: a spell for itself at
 ;             its own square, on to the routine's end with "yes"; any other as the game aims it;
 ; CT_NEAR_AT  57AD5h "cmp word [bp-0Ah],5 / jge 57B4Fh": thing SI's caster steps back from a foe nearer than that
-;             before it picks a spell, so a touch never reached anyone: one with a touch spell stays.
+;             before it picks a spell, so a touch never reached anyone: one with a touch spell stays. And a druid in
+;             a beast's shape (SHAPE_LIVE) under Computer Control casts nothing.
 CT_FIRST     equ 10
 CT_HEAL      equ 0xFF
 CT_TOUCH     equ 0xFE
@@ -32170,6 +32171,7 @@ CT_FIND_ON   equ 0x5DCC9 - 0x5DCC2      ; (from the way back, past the INT's two
 CT_FIND_OUT  equ 0x5DCF4 - 0x5DCC2      ;   ... and the routine's end, the place in AX)
 CT_AIM_OUT   equ 0x5A729 - 0x5A4A6
 CT_NEAR_CAST equ 0x57B4F - 0x57AD9
+CT_NEAR_NONE equ 0x57B86 - 0x57AD9      ; (... and past its cast, as with no spell left)
 CT_TARGETS_SEG equ 0x3931 - 0x4356      ; (from DS: the thing each creature is after, a word a creature)
 CT_TARGETS   equ 0x1DD
 CT_PLACES    equ 0x669D                 ; (DS: each thing's place, 20h bytes a thing, sixteenths of a square)
@@ -32198,6 +32200,13 @@ own_spells_far:
 ; CT_NEAR_AT
         mov dx, [ss:di + CT_SI]
         mov ax, dx
+        cmp ax, 4
+        jae .near_own
+        bt word [gs:shape_live], ax     ; (a beast casts none of its druid's: SHAPESHIFT)
+        jnc .near_own
+        add word [ss:di + CT_IP], CT_NEAR_NONE
+        jmp .out
+.near_own:
         call ct_has_touch
         jc .near_game
         call ct_turn_to

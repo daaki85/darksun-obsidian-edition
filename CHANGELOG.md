@@ -77,6 +77,7 @@ Releases, newest first (2.20.0 and older in the archive):
   again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
 - **Dev**: `shapeshift.py`, `beastforms.py`, `druidicons.py` and the helpers' `SHAPESHIFT` section ([how it
   works](obsidian-edition/DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)). Codex's findings #1661 to #1670, #1672 to #1674 and #1677 fixed on the way.
+  A changed druid under Computer Control cast its own spells, found in play: it casts none now (`CT_NEAR_NONE`).
 
 **The druid kits for Shapeshift, and the Shapeshifter in the Wanderer's place** (both games, branch `claude/druid-kits`)
 

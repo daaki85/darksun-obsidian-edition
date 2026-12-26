@@ -657,7 +657,9 @@ routine puts that back. The Loader answers `AGAIN`, the helper ends those effect
 `SHAPE_BLADES`) and asks again.
 
 **What a beast can't do** is stopped where the game asks whether a member was hit this round, or is awake
-(`shape_hit_use`, `shape_hit_bar`, `shape_item`, `shape_put`), with the words `BEASTS CAN'T`. A thri-kreen's paralysing
+(`shape_hit_use`, `shape_hit_bar`, `shape_item`, `shape_put`), with the words `BEASTS CAN'T`. Computer Control asks none of these:
+its choice of a spell is passed by at `own_spells_near` (57AD5h, `CT_NEAR_NONE`; Wake 5BE32h). It uses no powers of a party member's
+(5A78Bh; Wake 5F418h), and a beast has no items on. A thri-kreen's paralysing
 bite is left out by `shape_kreen`, and Turn Undead by `PP_SHOW`.
 
 **STR and DEX.** The beast's are 12, so they neither help nor hurt. The game works the scores out again from the sheet as

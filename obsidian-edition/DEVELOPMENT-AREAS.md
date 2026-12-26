@@ -2105,7 +2105,7 @@ What the helpers do at the games' places (OWN SPELLS in `dsclog.asm` and `dsclog
 | the list read as the day's casts are counted, and as a spell is looked up | 5DB0Bh, 5DCBEh | 622A4h, 622EFh, 624C2h, 624E1h, 62E94h, 62ED8h, 62F80h, 62FC4h |
 | a spell's weight | 5A45Eh, 5A48Bh | 5EF46h, 5EF73h |
 | where to cast it | 5A4A2h | 5EF8Ah |
-| the caster's step back from a foe nearer than five squares | 57AD5h | 5BE32h |
+| the caster's step back from a foe nearer than five squares (a changed druid under Computer Control goes past its cast there: [KITS](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast)) | 57AD5h | 5BE32h |
 
 - **A touch.** The game draws a creature's target at random from all in sight, and its casters step back before they
   cast. So one with a touch spell of its own stays, and turns to a foe next to it if the one drawn stands further off.

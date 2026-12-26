@@ -33362,7 +33362,8 @@ ai_wall:
 ; CT_AIM_AT   5EF8Ah "mov word [bp-14h],0", where to cast spell [BP+8] of thing [BP+6]: a spell for itself at
 ;             its own square, on to the routine's end with "yes"; any other as the game aims it;
 ; CT_NEAR_AT  5BE32h "cmp word [bp-0Ah],5 / jge 5BEACh": thing SI's caster steps back from a foe nearer than that
-;             before it picks a spell, so a touch never reached anyone: one with a touch spell stays.
+;             before it picks a spell, so a touch never reached anyone: one with a touch spell stays. And a druid in
+;             a beast's shape (SHAPE_LIVE) under Computer Control casts nothing.
 ; OWN_LIST (NS_LIST's): the mod's spells among them, which the game's own loop over its 235 doesn't reach.
 CT_FIRST     equ 13
 CT_ROWS      equ 32
@@ -33376,6 +33377,7 @@ CT_WEIGHT_AT equ 1
 CT_AIM_AT    equ 2
 CT_NEAR_AT   equ 3
 CT_NEAR_CAST equ 0x5BEAC - 0x5BE36
+CT_NEAR_NONE equ 0x5BEE3 - 0x5BE36      ; (... and past its cast, as with no spell left)
 CT_TARGETS_GAP equ 0x47E0 - 0x3E71      ; (DS less the segment of the thing each creature is after, a word a creature)
 CT_TARGETS   equ 0xAC6
 CT_AIM_OUT   equ 0x5F3B9 - 0x5EF8E      ; (from the way back, past the INT's two bytes: the routine's end, AL the answer)
@@ -33404,6 +33406,18 @@ own_spells_t:
         cmp dl, CT_AIM_AT
         je .aim
 ; CT_NEAR_AT
+        cmp si, 4
+        jae .near_own
+        push gs
+        mov ax, cs
+        sub ax, TAIL_PARAS
+        mov gs, ax
+        bt word [gs:shape_live], si     ; (a beast casts none of its druid's: SHAPESHIFT)
+        pop gs
+        jnc .near_own
+        add word [ss:di + 36], CT_NEAR_NONE
+        jmp .out
+.near_own:
         mov ax, si
         call ct_has_touch
         jc .near_game
