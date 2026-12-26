@@ -105,6 +105,9 @@ pages give today's places. Six smaller ones:
 - The sequel's shop was said to be held open by a wait that went on 6 December.
 - Five rows of TOOLS, the page a script writes, had been typed by hand. It is written again.
 
+The stronger jaguars and soldier kanks (#1651) came in while this was written. Their pages were held against the code and the two books'
+pages: the numbers are right in every place, and one fact was put right there, when the book's kank poison takes hold.
+
 ## 9. Missing
 
 Written now:
@@ -160,7 +163,6 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 
 - Recompiled's install pictures 1, 3, 9, 11 and 12 show Windows and wait for the finished 0.3.0.
 - The dates of the release: 21 December in Recompiled's CHANGELOG.md:7 and STATUS, and in the heading "Pull request #1206" of the mod's CHANGELOG.
-- The stronger Jaguar and Soldier Kanks were not in yet: CREATURES, DRAJ, areas/sl/README and PEOPLE's arena table need a look when they are.
 - A comment in `dos/dsclog2.asm` (line 26140) still has planar figures cast no shadow. The code is right.
 - The developer pages name the project's owner three ways ("the user", "the owner", "Daaki").
 
