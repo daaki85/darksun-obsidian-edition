@@ -14,6 +14,8 @@ bits 16
  %define CLOCK 145Eh
  %define STEPS 657Ah
  %define COUNT 657Eh
+ %define PLACES 67B7h
+ %define SEEN bp-0Eh
  BASE   equ 29837h
  AT_WAIT  equ 29884h
  AT_GO0   equ 298C1h        ; "test byte [thing],1"
@@ -35,6 +37,8 @@ bits 16
  %define CLOCK 11D6h
  %define STEPS 6453h
  %define COUNT 6457h
+ %define PLACES 6690h
+ %define SEEN bp-0Ah
  BASE   equ 256D9h
  AT_WAIT  equ 25723h
  AT_GO0   equ 25760h
@@ -135,10 +139,8 @@ b_:     les bx,[bp-8]
 next:   inc byte [T+STEPNO]
         call record
 jump:   test byte [es:bx+2],1
-        je .no
-        mov al,[es:bx]
-        mov [T+STEPNO],al
-.no:    ret
+        jne near chosen
+        ret
 record: movzx ax,byte [T+STEPNO]
         shl ax,3
         imul bx,[T+SCRIPT],9
@@ -150,3 +152,55 @@ record: movzx ax,byte [T+STEPNO]
 giveup: mov byte [T+WAITS],0 ; (no room for its script: it stands still, as it did)
         jmp short V(AT_OUT)
         times V(AT_BEND)-($-$$) db 90h
+        times V(AT_DONE)-($-$$) db 0CCh
+; ---- the end: whether it is in view, where it was or where it is now
+        imul ax,[T+1],8
+        les bx,[PLACES]
+        add bx,ax
+        and byte [es:bx+5],0BFh
+%if WAKE
+        les bx,[bp-0Ch]
+        mov ax,[es:bx]
+        mov dx,[es:bx+2]
+        mov cx,[es:bx+4]
+        mov bx,[es:bx+6]
+        call inbox
+        mov ax,[T+3]
+        mov dx,[T+5]
+        movzx cx,byte [T+13h]
+        movzx bx,byte [T+14h]
+%else
+        mov ax,[di]
+        mov dx,[di+2]
+        mov cx,[di+4]
+        mov bx,[di+6]
+        call inbox
+        mov ax,[T+3]
+        mov dx,[T+5]
+        movsx cx,byte [T+12h]
+        movsx bx,byte [T+13h]
+%endif
+        call inbox
+        or byte [SEEN],1
+        jmp short V(AT_OUT)
+inbox:  cmp ax,[bp+0Ah]
+        jg .no
+        add ax,cx
+        cmp ax,[bp+6]
+        jl .no
+        cmp dx,[bp+0Ch]
+        jg .no
+        add dx,bx
+        cmp dx,[bp+8]
+        jl .no
+        mov byte [SEEN],2
+.no:    ret
+; (a jump goes to its step; one whose last byte isn't 0, which no jump of the games' is, to that step or one past it, by the
+; bits that byte lets through: the clock and the figure's own place in the map's list choose, so two of a kind go their own ways)
+chosen: mov ax,T
+        imul ax,[CLOCK]
+        and ah,[es:bx+7]
+        add ah,[es:bx]
+        mov [T+STEPNO],ah
+        ret
+        times V(AT_OUT)-($-$$) db 90h
