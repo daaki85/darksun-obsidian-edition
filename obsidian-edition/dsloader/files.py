@@ -7,14 +7,23 @@ from typing import Optional, Set, Tuple
 
 
 def find_file(folder: str, name: str) -> Optional[str]:
-    """NAME inside FOLDER, ignoring case; None if it isn't there or FOLDER can't be read."""
+    """NAME inside FOLDER, ignoring case; None if it isn't there or FOLDER can't be read. Of several that differ by
+    their case, a file with something in it, then an empty one, then a folder (#1707)."""
     try:
-        for entry in os.listdir(folder):
-            if entry.lower() == name.lower():
-                return os.path.join(folder, entry)
+        found = [os.path.join(folder, entry) for entry in os.listdir(folder) if entry.lower() == name.lower()]
     except OSError:
-        pass
-    return None
+        return None
+    if len(found) < 2:
+        return found[0] if found else None
+    return min(found, key=lambda path: (not os.path.isfile(path), not size_of(path)))
+
+
+def size_of(path: str) -> int:
+    """PATH's size, 0 when it can't be told."""
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return 0
 
 
 def names_in(folder: str) -> Set[str]:

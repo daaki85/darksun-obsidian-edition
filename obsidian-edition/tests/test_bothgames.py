@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import io
+import itertools
 import os
 import sys
 import tempfile
@@ -11,7 +12,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import __main__ as cli, bothgames, launch, oldrecompiled, ravager, wotrart
+from dsloader import __main__ as cli, bothgames, files, launch, oldrecompiled, ravager, wotrart
 from test_core import build_gff
 import whole_copies
 
@@ -157,6 +158,15 @@ class BothGamesTests(unittest.TestCase):
                     folder = whole_copies.lay(os.path.join(self.root, f"{game}-{number}"), game == bothgames.WOTR, change)
                     self.assertIs(bothgames.whole(game, folder), counts)
                     self.assertFalse(bothgames.whole(bothgames.SL if game == bothgames.WOTR else bothgames.WOTR, folder))
+
+    @unittest.skipUnless(whole_copies.TWO_CASES, "a name in two cases is one name here")
+    def test_a_name_in_two_cases(self):
+        """The file is found whatever the folder lists before it: a folder or an empty file of the same name (#1707)."""
+        folder = self.files(os.path.join(self.root, "two"), {"OBJEX.GFF": b"GFFI", "Objex.gff": b""})
+        os.mkdir(os.path.join(folder, "objex.gff"))
+        for names in itertools.permutations(os.listdir(folder)):
+            with self.subTest(listed=names), mock.patch("os.listdir", return_value=list(names)):
+                self.assertEqual(files.find_file(folder, "objex.GFF"), os.path.join(folder, "OBJEX.GFF"))
 
     def test_a_whole_copy_beats_part_of_one(self):
         """The folder remembered holds what a move left behind; the game is in a usual place."""

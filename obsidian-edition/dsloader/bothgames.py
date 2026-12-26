@@ -12,7 +12,7 @@ import struct
 from typing import Dict, Optional
 
 from . import askwindow, launch, ravager, wotrart
-from .files import find_file
+from .files import size_of
 
 SL, WOTR = "sl", "wotr"
 NAMES = {SL: "Shattered Lands", WOTR: "Wake of the Ravager"}
@@ -42,23 +42,34 @@ def folder_in(game: str, folder: Optional[str]) -> Optional[str]:
 
 
 def whole(game: str, folder: str) -> bool:
-    """FOLDER holds GAME, any copy of it, with every file of FILES. Dark Sun Recompiled has the same rule (holds_copy
-    in its runtime/main.c), tested on the same cases (tests/whole_copies.py)."""
-    return all(_all_there(find_file(folder, name)) for name in FILES[game])
-
-
-def _all_there(path: Optional[str]) -> bool:
-    """PATH is a file with something in it, and an archive isn't cut short: its table of contents (its place and length
-    are at 12 and 16) is the last thing in a GFF file, so an empty one or one half copied hasn't got it (#1697)."""
+    """FOLDER holds GAME, any copy of it, with every file of FILES, its name in any case. Dark Sun Recompiled has the same
+    rule (holds_copy in its runtime/main.c), tested on the same cases (tests/whole_copies.py). When in doubt a copy
+    counts: one wrongly refused keeps a player who has both games out for good."""
     try:
-        with open(path or "", "rb") as f:  # (a folder of that name can't be opened)
-            start = f.read(20)
-            size = os.fstat(f.fileno()).st_size
+        names = os.listdir(folder)
     except OSError:
         return False
-    if not (path or "").upper().endswith(".GFF"):
-        return size > 0
-    return len(start) == 20 and start[:4] == b"GFFI" and sum(struct.unpack_from("<II", start, 12)) <= size
+    return all(any(_all_there(os.path.join(folder, name)) for name in names if name.lower() == wanted.lower())
+               for wanted in FILES[game])
+
+
+def _all_there(path: str) -> bool:
+    """PATH is a file with something in it, and an archive has its table of contents, with something in the table. That
+    is the last thing in a GFF file (its place and length are at 12 and 16, how many kinds it lists 8 into it), so an
+    empty archive or one half copied hasn't got it (#1697, #1706). The program isn't opened: nothing is read from it."""
+    if not (os.path.isfile(path) and size_of(path)):
+        return False
+    if not path.lower().endswith(".gff"):
+        return True
+    try:
+        with open(path, "rb") as f:
+            magic, _, _, place, length = struct.unpack("<4s4I", f.read(20))
+            if magic != b"GFFI" or place + length > size_of(path):
+                return False
+            f.seek(place + 8)
+            return struct.unpack("<H", f.read(2))[0] > 0
+    except (OSError, struct.error):
+        return False
 
 
 def find(game: str, beside: Optional[str] = None) -> Optional[str]:
