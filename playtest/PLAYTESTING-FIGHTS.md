@@ -347,6 +347,21 @@ signal (Wake paints the member whose turn it is yellow). [The jaguar's films](lo
 and his polearm, 0x2D; in Wake a Draxan with a great sword and a gladiator with a lotulis, `--rav 0x34 30 23`. Those two are neutral until
 the creature's side byte (+15h) is 7. [How they were filmed](logs/2026-12-23-two-handed-arms.md)
 
+### A druid in a beast's shape
+
+The button works only in a fight, on the druid's own turn ([the plays of 2026-12-26](logs/2026-12-26-shapeshift-plays.md)).
+
+- **A druid of the level you want**, Shattered Lands, before the fight: `kitset.py 2 6 LEVEL KIT` makes member 2 a druid (class 6),
+  KIT 0 none, 1 Grove Warden, 2 Lifebinder, 3 Shapeshifter. Wake: `ravlevel.py set 1 200000 1 6,0,0 LEVEL,0,0`. The Loader sees the new class at its next pass.
+  7 is a wyvern, 12 a mastyrial, 17 in Wake a fire drake; the Shapeshifter's jaguar from 2.
+- **Any fight at hand**: `startat.py 0x05 88 32 --run` with [an area fight's script](#foes-in-a-test-fight), or Wake's `ravager-after-ambush` and its robbers.
+- **The button**: U, then a click at 156,146 (175,146 when the druid has Turn Undead too). The same place changes back.
+- **What to read**: the dice log's line (`Taru becomes a wyvern, healed 15 HP: ...`), the creature's scores (12 and 12 as a beast) and the map
+  thing (Shattered Lands DS:6694h + 32 a member): +18h the picture, +12h and +13h its size. FFh FFh there: the picture isn't loaded, and nothing is drawn.
+- **Try it standing still, facing each way**, not only just after a walk: the first build drew nothing in that case.
+- **Dice log restarted for new Loader code**: `sh -c '. ./env.sh; python3 session.py stop $WORK/dice.pid; cd ../obsidian-edition; start_dice' /full/path/playtest/x.sh`
+  (env.sh finds the kit by the script's own path, so sourced from a bare shell it takes `/` for the repository).
+
 ### An archer's shots
 
 - **A Computer Control archer in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
