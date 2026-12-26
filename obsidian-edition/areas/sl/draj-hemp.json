@@ -4016,9 +4016,7 @@
                               "unless": "Cat sprung",
                               "actions": [
                                 {"set": "Cat sprung"},
-                                {
-                                  "message": "The stalks shake, and a spotted cat springs at you!"
-                                },
+                                {"message": "The stalks shake, and a spotted cat springs at you!"},
                                 {"spawn": {"group": "Ular's cat", "at": [[90, 44]], "side": "foe"}},
                                 {"fight": "Ular's cat"}
                               ],
