@@ -828,6 +828,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-both-games.md) | Both games needed: the Loader and Recompiled started with one of them missing, a wrong folder, an older settings file, Steam's layout and a stand-in disc copy |
 | [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
 | [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
+| [2026-12-26](2026-12-26-crowd-comes-in-once.md) | The arena's crowd took turns vanishing in the first bouts: a `show` in a script the game runs again and again |
 
 ## files/
 
