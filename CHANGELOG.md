@@ -93,6 +93,8 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
 - **Mended before the release**: two of the party who stand on one spot no longer change who is in front as they breathe (Daaki). Whoever
   moves where they stand keeps their place among the figures drawn.
 - **Fixed**: a figure whose script grew past 256 steps stood still without a word; it gets fewer movements now, and a test finds one left out.
+- **Room**: the movements are fewer where the picture would be too large for the sequel to draw: some of the Beasthead
+  Giants, Melantha and the party's half-giants breathe and look one way.
 - **Dev**: `idlepeople.py`, `idlerounds.py`, `idlecrowds.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance));
   the step routine takes a jump whose goal is left to chance.
 

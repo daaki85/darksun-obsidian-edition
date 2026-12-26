@@ -40,6 +40,15 @@ a feyr whose walking picture is empty.
   [Who is in front](../../obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand). After it: none, with three of the
   party on one spot in Wake's cave too, and none among the people of the Draj market. In the fight at the fountain (`fountain-user`) no
   figure at rest changed place; no two shared a spot there. In Wake's fight with
-  Tyr's thieves (`ravager-after-ambush`) two of the party stood on one spot and kept their places for 40 seconds. A walker's entry is out of its row for 1 to 2 ms as the game moves it, 54 times
+  Tyr's thieves (`ravager-after-ambush`) two of the party stood on one spot and kept their places for 40 seconds. A walker's
+  entry is out of its row for 1 to 2 ms as the game moves it, 54 times
   in 40 seconds, and is right again before anything is drawn. Look for such a pair before filming, with
   [`whoinfront.py`](../TOOLS.md): the party spreads out where there is room, and stands on one spot in a gateway.
+- **Too large to be drawn** (found by the breath's own thread: [log](2026-12-26-idle-figures.md)): with three poses a side six of Wake's figures
+  were over the 37,600 bytes it draws, 914, 1412, 2469, 2470, 2472 and 7404. Without the frames nobody sees the first, third, fourth and last
+  fit with all three; 1412 (36,520) and 2472 (37,322) with one. All six stood on a test map in the game (area 35h from region 32h) and moved.
+- **A half-giant of the party** may hold a great weapon in each hand (`half_giant_hands`): two gythkas, a bow, a cloak and a helm came to 41,559
+  bytes with three poses, and 38,827 with the gythkas alone. One pose a side now, in Wake only; the member was seen with two gythkas in the game,
+  30,510 bytes. My first count, "no gear a member can hold is over it", had left that rule out: try both hands with everything.
+- **The Loader's dressing beside a game without the Loader**: a script that makes its own `RavDresser` must add `dresser.writable()` to the
+  dice log's guest, which drops every other write. Without it the gate (`loadgate`) never opens, and nothing says so.
