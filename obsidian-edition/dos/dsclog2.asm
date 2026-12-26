@@ -34208,7 +34208,9 @@ section image
 ; ax,[bp-0Ah] / jl" at 5D32Ch), which ends the turn: so a party member whose quiver ran dry lost the turn with
 ; shots still due, and could ready no more arrows for them.
 ; - AMMO_CAP (site 217): "mov ax,[bp-8] / mov [bp-0Ah],ax" (5D031h; 6 bytes: the cut, [BP-8] the arrows),
-;   the round's attacks before it kept (AMMO_REAL), then cut as before, so no shot is made without an arrow.
+;   cut to the shots made this round ([BP-0Ch]) and the arrows left, where the game's took the arrows alone,
+;   though its loop counts on from the shots made (#1686). The round's attacks before it are kept (AMMO_REAL);
+;   with arrows for all of them there is no cut.
 ; - AMMO_TURN (site 218): "cmp ax,[bp-0Ah]" (5D32Ch; 3 bytes; the "jl" after it kept), the attacks made
 ;   against the round's: for a party member (the attacker, [BP+0Eh], 0-3) whose shots were cut, against the
 ;   round's attacks before the cut, so the turn stays its own while attacks are left (AMMO_OUT that member);
@@ -34222,11 +34224,14 @@ section image
 ;   made, or a walk). The target itself is as it was. Others: the game's compare.
 ; Each keeps every register; AMMO_TURN's and AMMO_OKAY's flags are their compare's (RETF 2).
 ammo_cap:
+        mov ax, [bp - 8]                ; (AX: the game's own, taken anew after it)
+        add ax, [bp - 0x0C]
+        cmp ax, [bp - 0x0A]
+        jge .out
         push word [bp - 0x0A]
         pop word [cs:ammo_real]
-        mov ax, [bp - 8]
         mov [bp - 0x0A], ax
-        iret
+.out:   iret
 ammo_turn:
         call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         push bx

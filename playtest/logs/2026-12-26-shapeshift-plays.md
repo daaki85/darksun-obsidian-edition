@@ -20,6 +20,7 @@ works: [DEVELOPMENT-KITS.md](../../obsidian-edition/DEVELOPMENT-KITS.md#how-a-dr
 | In Wake clubs hurt it all the same | class 8 had no magic to beat | `mastyrial_class` |
 | SL's mastyrial healed 6 HP a round, not 3 | the game gives 3 twice a round, its own mastyrials too | kind 10, `Shape._mend` |
 | The druid vanished on changing, until it walked | the script of a figure at rest is skipped, so the picture isn't loaded | flags' bit 0 |
+| "Takes none of the 3 damage" said of an arrow that hurt the mastyrial | the round's 3 HP hid it | `hp_changes` |
 
 ## Seen right
 
@@ -29,4 +30,5 @@ works: [DEVELOPMENT-KITS.md](../../obsidian-edition/DEVELOPMENT-KITS.md#how-a-dr
   three pieces of leather and a longsword by the same druid in its own shape.
 - Strength cast on the beast and ended, before and after the change back, with the Loader open and closed: the druid's own scores back.
 - Web holds the wyvern. A druid/cleric has Turn Undead with Shapeshift to its right.
-- In Wake: a wyvern's fall, blades and fists against the mastyrial, its 3 HP a round.
+- In Wake: falls as wyvern, mastyrial and fire drake; clubs up to +2 do nothing to the mastyrial, blades, fists, claws and bites all; 3 HP a round;
+  Strength cast on the druid, ended on the wyvern, gone after the change back.

@@ -3144,6 +3144,30 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 38)
         self.assertEqual(log.hp_changes(1.2), ["  Mountain Stalker regains 3 HP from Fireball, now 38 HP"])
 
+    def test_a_mastyrials_healing_hides_no_hit(self):
+        """The 3 HP a round are told by themselves: a hit for 3 beside them isn't "none of the 3 damage" (2026-12-26)."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        for damage in (3, 5):
+            log._hit(STALKER, damage, 1.0)
+            log._shape.live[STALKER], log._shape.mended[STALKER] = "mastyrial", 3
+            struct.pack_into("<h", m, stalker, 33 - damage)
+            self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker regains 3 HP, as a mastyrial does each round, now 33 HP",
+                                                   f"  Mountain Stalker now {33 - damage} HP (-{damage})"])
+            self.assertEqual(log.unhurt(1.1 + dicelog.HIT_WAIT, force=True), [])
+            struct.pack_into("<h", m, stalker, 30)
+            log.hp_changes(1.2)
+        log._weapon_reason = lambda index: "crushing weapons can't hurt a mastyrial"
+        log._hit(STALKER, 9, 2.0)
+        log._shape.mended[STALKER] = 3
+        struct.pack_into("<h", m, stalker, 33)
+        self.assertEqual(log.hp_changes(2.1), ["  Mountain Stalker regains 3 HP, as a mastyrial does each round, now 33 HP"])
+        self.assertEqual(log.unhurt(2.1 + dicelog.HIT_WAIT, force=True),
+                         ["  Mountain Stalker takes none of the 9 damage: crushing weapons can't hurt a mastyrial"])
+
     def talks(self):
         """A log, who the game says is talked to ([name]), and a conversation with these portraits."""
         log = make_game()

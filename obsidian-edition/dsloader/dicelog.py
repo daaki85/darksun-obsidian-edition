@@ -2934,9 +2934,16 @@ class DiceLog:
                 mosts[index] = most
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
-            before = self._hp.get(index)
+            before, mended = self._hp.get(index), self._shape.mended.pop(index, 0)
             if quiet or self._hp_who.get(index, (None, name))[1] != name:
                 continue  # (first seen: the creation screen's, a record given to someone new)
+            if mended and before is not None:
+                # (told apart from what else changed the HP: a hit for as many was "none of the 3 damage", 2026-12-26)
+                before += mended
+                if (self._hits.get(index) or {}).get("hp") is not None:
+                    self._hits[index]["hp"] += mended
+                out.append(f"  {g.creature_name(index)} regains {mended} HP, as a {self._shape.live.get(index, 'beast')} does "
+                           f"each round, now {before}" + (f"/{most} HP" if most and most > 0 else " HP"))
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
             changed = hp > before and self._shape.healing.pop(index, 0)  # (a druid's change of shape: no spell's healing)
@@ -2991,8 +2998,6 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif index in self._shape.live and hp - before == shapeshift.BEASTS[self._shape.live[index]].mends:
-                out.append(f"  {who} regains {hp - before} HP, as a {self._shape.live[index]} does each round, {left}")
             elif spell_on and hp > before and not changed:
                 out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
             elif hp < before:
@@ -6044,7 +6049,6 @@ DiceLog.PASS = (
     PassStep("kit_tick", lambda log, now, loading: log._kit_tick(now), says=False),
     PassStep("answer_stats", lambda log, now, loading: log._answer_stats(), says=False),
     PassStep("answer_use", lambda log, now, loading: log._answer_use()),
-    PassStep("shapeshift", lambda log, now, loading: log._shape.update(log.game, log.tsr_hdr) if log.game else []),
     PassStep("gear_due", lambda log, now, loading: log._gear_due()),
     PassStep("creation_figure", lambda log, now, loading: log._creation_figure(now), says=False),
     PassStep("loot", lambda log, now, loading: log._loot_pass()),
@@ -6052,6 +6056,8 @@ DiceLog.PASS = (
     PassStep("locks", lambda log, now, loading: log._locks_pass(), says=False),
     PassStep("answer_look", lambda log, now, loading: log._answer_look()),
     PassStep("changes", lambda log, now, loading: log._changes(now)),
+    PassStep("shapeshift", lambda log, now, loading: log._shape.update(log.game, log.tsr_hdr) if log.game else []),
+    # (after "changes": the HP it heals are in the next pass's records)
     PassStep("take_text", lambda log, now, loading: log._take_text(now)),
     PassStep("effect_changes", lambda log, now, loading: log.effect_changes(now), EFFECTS),
     PassStep("write_slots", lambda log, now, loading: log._write_slots(), EFFECTS, says=False),

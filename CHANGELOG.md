@@ -64,6 +64,9 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
   turn for ever: it took the bow again and again and never shot. Its turn now ends there, as the game has it. Only the empty quiver
   was mended before (2026-12-23). A member you play yourself still keeps the turn, to ready more arrows, walk or end it.
+- **Fixed: DSCLOG** (#1686, from Codex's review): an archer whose first target fell shoots at the next with every arrow and shot left. The
+  game's own cut counted the shots already made against the arrows left, so with two shots, two arrows and two foes the second was never shot.
+- **Fixed: the Loader**: the dice log tells a mastyrial's 3 HP a round apart from a hit in the same moment: an arrow for 3 was "none of the 3 damage".
 
 **The druid's Shapeshift** (both games, branch `claude/druid-shapeshift`, Daaki's ask)
 

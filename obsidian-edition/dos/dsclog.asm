@@ -17325,8 +17325,10 @@ held_damage:                        ; (normal damage: the game's doubling gone w
 ; spent (+181h 63h at 58C45h, "cmp ax,[bp-8] / jl" at 58C38h), which ends the turn (5844Eh): so a
 ; party member whose quiver ran dry lost the turn with shots still due, as did a shot tried with an
 ; empty quiver, and could ready no more arrows for them. (The game's bug.)
-; AMMO_CAP: "mov [bp-8],dx" (5899Ah; 3 bytes), the cut: the round's attacks before it kept
-; (AMMO_REAL), then cut as before, so no shot is made without an arrow.
+; AMMO_CAP: "mov [bp-8],dx" (5899Ah; 3 bytes), the cut: to the shots made this round ([BP-0Ah]) and the
+; arrows left, where the game's took the arrows alone, though its loop counts on from the shots made: with
+; one of two made and an arrow left it shot no more (#1686). The round's attacks before it are kept (AMMO_REAL);
+; with arrows for all of them there is no cut.
 ; AMMO_TURN: "cmp ax,[bp-8]" (58C38h; 3 bytes), the attacks made against the round's: for a party
 ; member (the attacker, [BP+0Eh], 0-3) whose shot was cut, against the round's attacks before the
 ; cut, so the turn stays its own (to ready arrows, or end it) while attacks are left; the others,
@@ -17342,9 +17344,14 @@ held_damage:                        ; (normal damage: the game's doubling gone w
 AMMO_FLAGS equ 0x08D5               ; (CF, PF, AF, ZF, SF, OF: a compare's)
 ammo_cap:
         push ax
+        push dx                     ; (the arrows left: the game asks for none, next)
+        add dx, [bp - 0x0A]
         mov ax, [bp - 8]
+        cmp dx, ax
+        jge .out
         mov [cs:ammo_real], ax
         mov [bp - 8], dx
+.out:   pop dx
         pop ax
         iret
 ammo_turn:

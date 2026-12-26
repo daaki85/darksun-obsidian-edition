@@ -141,6 +141,7 @@ class Shape:
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
         self.shown: Optional[Collection[str]] = None  # (the beasts this copy of the game has pictures of: beast)
         self.healing: Dict[int, int] = {}  # (by member, for the dice log: what a change healed, till it is seen)
+        self.mended: Dict[int, int] = {}  # (the same of a mastyrial's healing each round)
         self._rounds: Dict[int, Optional[int]] = {}  # (the game's time, one a round, each of them last healed at: _mend)
         self._heads: Dict[int, bytes] = {}  # what the rows' buttons and words were last written as
         self._rows: Optional[Tuple[int, int]] = None  # (the helper's header, its rows)
@@ -238,7 +239,9 @@ class Shape:
         hp, = struct.unpack_from("<h", gd.creature(member), 0)
         most, = struct.unpack_from("<H", gd.sheet(member), game.SHEET_MAX_HP)
         if mends and now != last and 0 < hp < most:
-            self._write(gd, self._creature(gd, member), struct.pack("<h", min(hp + mends, most)))
+            healed = min(mends, most - hp)
+            self._write(gd, self._creature(gd, member), struct.pack("<h", hp + healed))
+            self.mended[member] = self.mended.get(member, 0) + healed
 
     def _head(self, gd, rows: int, member: int) -> None:
         if member in self.live:
