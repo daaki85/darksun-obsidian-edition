@@ -29,7 +29,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
-    gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
+    gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -1666,6 +1666,7 @@ SF_SWINGS, SF_LESSES, SF_BACKS, TRIP_SAVES, TRIPS = 2020, 2022, 2024, 2026, 2028
 # ARROWS_ROW (spellarrows.ARROWS' place); +2108 to +2112 its counts (buttons shown, asks late, buttons beside
 # Turn Undead's drawn). The refusal's words go in PICK POCKETS' PICK_TEXT.
 AR_ON, AR_SEQ, AR_REPLY, AR_WHO, AR_ROW = 2098, 2100, 2102, 2104, 2106
+SHAPE_ROW = 4  # (AR_ROW past the arrows': Shapeshift, 5 to change back)
 AR_SHOWN, AR_LATE, AR_DRAWN = 2108, 2110, 2112
 # DSCLOG2's HDR_LEN (+30, glob's fourth word, 0 in every helper before it): its header's length. The header has no
 # version and its signature is still DSCLOGR1, so a word past +2012 is written only where HDR_LEN reaches past it
@@ -2722,7 +2723,8 @@ class RavDiceLog(dicelog.DiceLog):
         (_arrows_ready); an arrows button let go of (ARROWS_SEQ, +2100, ahead of ARROWS_REPLY), ravarrows.make for
         that member (ARROWS_WHO) and spell (ARROWS_ROW) under the item gate, the request looked at again first
         (one DSCLOG2 gave up waiting for is dropped); a refusal's words into PICK_TEXT (PICK POCKETS' +2012's),
-        empty when made, and ARROWS_REPLY given ARROWS_SEQ."""
+        empty when made, and ARROWS_REPLY given ARROWS_SEQ. SHAPE_ROW and the next are the druid's Shapeshift and its
+        change back (shapeshift.py), whose answer goes in SHAPE_TURN."""
         if self.tsr_hdr is None or self.game is None:
             return []
         hdr = self.tsr_hdr
@@ -2739,7 +2741,7 @@ class RavDiceLog(dicelog.DiceLog):
         if seq == self.guest.read(hdr + AR_REPLY, 2):
             return []
         from . import ravarrows
-        result = None
+        result, turn = None, shapeshift.REFUSED
         try:
             member, row = struct.unpack("<HH", self.guest.read(hdr + AR_WHO, 4))
             with self._items_writable():
@@ -2749,7 +2751,9 @@ class RavDiceLog(dicelog.DiceLog):
                 try:
                     if self.guest.read(hdr + AR_REPLY, 2) == seq:
                         return []  # (DSCLOG2 gave up waiting: nothing made)
-                    if self._fighting():
+                    if row in (SHAPE_ROW, SHAPE_ROW + 1):
+                        result, turn = self._shape.ask(self.game, hdr, member, row > SHAPE_ROW)
+                    elif self._fighting():
                         result = pickpocket.Attempt(spellarrows.NOT_IN_A_FIGHT, [])
                     else:
                         result = ravarrows.make(self.game, member, row)
@@ -2761,10 +2765,19 @@ class RavDiceLog(dicelog.DiceLog):
             result = None
         text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
         self.guest.write(base + text_off, text + b"\0")
+        if self.header_holds(shapeshift.WAKE_END):
+            self.guest.allow([(hdr + shapeshift.WAKE_TURN, 2)])
+            self.guest.write(hdr + shapeshift.WAKE_TURN, struct.pack("<H", turn))
         self.guest.write(hdr + AR_REPLY, seq)
         if result and result.text and result.text not in self._own_text:
             self._own_text.append(result.text)
         return ravarrows.lines_for(result)
+
+    def _shape_pass(self) -> List[str]:
+        """The druids' Shapeshift buttons, and the druids the helper has turned back (shapeshift.Shape.update)."""
+        if self.game is None or not self.header_holds(shapeshift.WAKE_END):
+            return []
+        return self._shape.update(self.game, self.tsr_hdr)
 
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
@@ -3378,6 +3391,7 @@ RavDiceLog.PASS = (
     _take("answer_stats"),  # (a screen about to show STATS: RS_SYNC; the stats thread answers it sooner)
     _own("answer_pick", lambda log, now, loading: log._answer_pick()),  # (Pick Pockets: DSCLOG2's PICK POCKETS)
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
+    _own("shapeshift", lambda log, now, loading: log._shape_pass()),
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
     _own("hp_changes", lambda log, now, loading: log.hp_changes(now)),
     _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)

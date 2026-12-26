@@ -948,6 +948,13 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("rest_spells", 0x8CA82, bytes.fromhex("c746fa0000"), _site(18, 5)),
     # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
     # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)
+    # the druid's Shapeshift (shapeshift.py): Shattered Lands' five, and the power a natural attack casts on a hit
+    Patch("shape_over", 0x5B0AD, bytes.fromhex("be0f27"), _site(102, 3)),
+    Patch("shape_hit_use", 0x97384, bytes.fromhex("2680bfb20000"), _site(134, 6)),
+    Patch("shape_hit_bar", 0x5A150, bytes.fromhex("2680bfb20000"), _site(134, 6)),
+    Patch("shape_item", 0x999B4, bytes.fromhex("26837f1000"), _site(135, 5)),
+    Patch("shape_put", 0x77647, bytes.fromhex("26837f0e00"), _site(136, 5)),
+    Patch("shape_poison", 0x873A7, bytes.fromhex("8bf081fe1f01"), _site(137, 6)),
     Patch("trip", 0x71043, bytes.fromhex("8b4606a30c14"), _site(132, 6)),
     # A fire ring looked at (SL's fire_ring): its rest made "run script 3880 from its start", the Loader's menu
     # (camp.py: the rest, or only a wait); the call stays where it was
@@ -2259,6 +2266,7 @@ KIT_PAGES = "kit_pages"  # (resources_fixed's name for the kit pages, a SKIP's t
 ROLL_BUTTONS = "roll_buttons"  # (... for STORE and RECALL on the creation screen: rollstore.rav_chunks)
 WEAPON_WINDOW = "weapon_window"  # (... for the weapon window: weaponpages.rav_chunks)
 PICK_BUTTON_ICON = "pick_icon"  # (... for the Pick Pockets button's purse: icons.rav_pick_icon)
+SHAPE_BUTTON_ICONS = "shape_icons"  # (... for the Shapeshift button: druidicons.drawn)
 PICK_POINTER = "pick_pointer"  # (... for the pointer while a pick is armed: icons.pick_pointer)
 MOD_SOUNDS = "mod_sounds"  # (... for the hiding's and the purse's sounds: sounds.rav_chunks)
 INVENTORY_ART = "inventory_art"  # (... for the class pictures on the inventory: inventoryart.rav_chunks)
@@ -2275,7 +2283,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import addlist, art, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2292,6 +2300,10 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
+
+    def shape_icons(chunks):  # (a druid's paw and its own shape, from the same)
+        earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
+        return {key: art.plnr_frames([rows]) for key, rows in druidicons.drawn(earth, druidicons.WAKE_OF_THE_RAVAGER).items()}
 
     def pick_pointer(chunks):  # (the boxed face with a purse in its window, from the face the copy shows)
         look = icons.decode(chunks[("ICON", icons.RAV_LOOK_POINTER)])
@@ -2331,6 +2343,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (ravfigures.SKIP, ravfigures.resource_chunks, (ravfigures.FigureError, gff.GffError, struct.error)),
         # (a thief's purse on the USE screen: DSCLOG2's PICK POCKETS, sites 180-186; no earth Turn Undead: no icon)
         (PICK_BUTTON_ICON, pick_icon, (KeyError, ValueError, IndexError, struct.error)),
+        (SHAPE_BUTTON_ICONS, shape_icons, plain),
         # (the hiding's and the purse's sounds: DSCLOG2's PLAY_SOUND plays them, BVOC 239 and 240)
         (MOD_SOUNDS, sounds.rav_chunks, plain),
         # (DSCLOG2's INV_FIGURE and INV_LOAD read them: sites 251, 252; no SL folder: the sequel's own figures)

@@ -1035,7 +1035,7 @@ walls_off  dw wall_areas        ; +2146 offset of WALL_AREAS in the tail: the Lo
 shape_live dw 0                 ; +2148 bit N while party member N is a beast (SHAPESHIFT): the Loader sets it once
                                 ;      the member's row is written, the helper clears it as it puts them back
 shape_off  dw shape_rows        ; +2150 offset of SHAPE_ROWS in the tail, behind SHAPE_MARK
-shape_turn dw 0                 ; +2152 the Loader's, with ARROWS_REPLY: 1 the change is made and the turn over, 2 it is made
+shape_turn dw 0                 ; +2152 the Loader's, with ARROWS_REPLY: 1 the change is made, 2 and the turn is over (SHAPE_TURN), 3 SHAPE_AGAIN
 shape_powers times 4 dw 0xFFFF  ; +2154 the Loader's: the power each member's last attack casts as a beast (its poison)
 hdr_end:                        ; +2162 (HDR_LEN: the header's end; new words go above this line)
 align 16
@@ -32511,10 +32511,16 @@ arrows_ask:
         mov word [cs:show_text], pick_text
         call show_window
 .done:  ret
-.shape: push ax                         ; (the shape changed: its sound, and the turn over as the END MOVE menu's END
+.shape: cmp ax, SHAPE_AGAIN
+        jne .shaped
+        mov ax, [cs:arrows_who]
+        mov [cs:shape_who], ax
+        call shape_disarm
+        jmp arrows_ask
+.shaped: push ax                        ; (the shape changed: its sound, and the turn over as the END MOVE menu's END
         call .made                      ;   TURN has it, 6A57Ah)
         pop ax
-        cmp ax, 1
+        cmp ax, SHAPE_TURN
         jne .done
         push word 0
         push word [WHOSE_TURN]
@@ -32539,6 +32545,15 @@ END_TURN_OFF equ 0x0098
         push word %1
         call tail_call
 %endmacro
+%macro shape_end_effect 0
+        mov ax, SHAPE_END_SEG
+        mov dx, 0x4D
+        call pp_aim
+        call far [cs:pp_call]
+%endmacro
+SHAPE_END_SEG equ 0x473B                ; (608h's stub segment)
+shape_blades db 17, 39, 43, 63, 81, 90, 95, 0 ; (effects: Bramble Staff, Flame Blade, Heart Seeker, Magma Blade, Rainbow Bow,
+                                        ;  Shillelagh, Spirit Hammer)
         SHARED_shape_sites USE_WHO_SEG, USE_WHO_OFF, WHOSE_TURN, 0xB2, 0x0E
 shape_item:                             ; "cmp word es:[bx+10h],0" (5 bytes)
         pushad
@@ -32573,7 +32588,7 @@ shape_poison:
         cmp si, 0x11F
         jmp ns_flags_iret
 section tail
-        SHARED_shape_tail 0x2CE4, 0x0504, 0x1AB2
+        SHARED_shape_tail 0x2CE4, 0x0504, 0x1AB2, 0x67BB + 0x16, 0x25, 0x6577
 shape_rows times 4 * SHAPE_ROW db 0
 %macro shape_entry 2                    ; (SHAPE_TAIL's entries: GS the segment)
 %1:     push gs

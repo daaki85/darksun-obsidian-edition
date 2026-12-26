@@ -3624,6 +3624,7 @@ lc_aim:
 SHAPE_BUTTON equ 6                      ; (PP_PUT's kinds: ICON 3053 and 3054)
 SHAPE_BY     equ 0xFD00                 ; (USE_ITEM for the button's click, the member its low byte: SL's)
 SHAPE_TURN   equ 2                      ; (the Loader's answer: changed, and the turn is over)
+SHAPE_AGAIN  equ 3                      ; (... : end the member's spell weapons (SHAPE_BLADES), then ask again; nothing done yet)
 SHAPE_COUNT  equ 29
 SHAPE_CHECK  equ 30
 SHAPE_PIECES equ 36
@@ -3632,8 +3633,10 @@ SHAPE_ROW    equ 192
 ; The two helpers' own ways between their two parts: SHAPE_TAIL X, from the segment, runs X (SHAPE_ENTRY's) in the tail;
 ; there GS is the segment (SHAPE_LIVE and SHAPE_WHO), CS the tail (the rows), DS the game's.
 
-; The tail's. Arguments: the DS places of the USE screen's and the quick bar's YOU WERE HIT and of INACTIVE CHARACTER.
-%macro SHARED_shape_tail 3
+; The tail's. Arguments: the DS places of the USE screen's and the quick bar's YOU WERE HIT and of INACTIVE CHARACTER, of
+; thing 0's animation script (the slot it is loaded in, or less its number until it is), how far apart things are, and of
+; slot 0's count of the things using it (9 bytes apart).
+%macro SHARED_shape_tail 6
 shape_all:                              ; every changed druid itself again
         push ax
         xor ax, ax
@@ -3662,13 +3665,21 @@ shape_undo:                             ; member AX (0-3) itself again, if it is
         and [gs:shape_live], dx
         imul si, ax, SHAPE_ROW
         add si, shape_rows
-        push cs
-        pop ds
-        mov byte [si], 0                ; (its button the Loader's to set again)
-        les di, [si + SHAPE_CHECK]
-        mov ax, [si + SHAPE_CHECK + 4]
-        cmp [es:di], ax
+        mov byte [cs:si], 0             ; (its button the Loader's to set again)
+        les di, [cs:si + SHAPE_CHECK]
+        mov dx, [cs:si + SHAPE_CHECK + 4]
+        cmp [es:di], dx
         jne .out
+        imul bx, ax, %5                 ; (the beast's script let go of, as the game does: 24EF7h, the sequel's 28B38h; the
+        mov bx, [bx + %4]               ;  druid's own is held all the while)
+        cmp bx, 0
+        jle .held
+        imul bx, bx, 9
+        cmp byte [bx + %6], 0
+        je .held
+        dec byte [bx + %6]
+.held:  push cs
+        pop ds
         movzx dx, byte [si + SHAPE_COUNT]
         add si, SHAPE_PIECES
         cld
@@ -3794,6 +3805,23 @@ shape_say:                              ; SHAPE_IS, and the refusals' words set
         shape_tail shape_words_far
         jmp shape_is
 shape_who dw 0
+
+; SHAPE_DISARM: each spell weapon of member [SHAPE_WHO] ended, by the game's own routine, which takes the weapon off the
+; member's list: a beast's list is empty, and the weapon would stay for good. DS the game's; AX-DX and SI lost.
+shape_disarm:
+        mov si, shape_blades
+.each:  movzx ax, byte [cs:si]
+        or ax, ax
+        jz .ret
+        inc si
+        push si
+        push ax
+        push word [cs:shape_who]
+        shape_end_effect
+        add sp, 4
+        pop si
+        jmp .each
+.ret:   ret
 
 ; SHAPE_OVER: "mov si,270Fh" (3 bytes) as a fight ends, before its effects end, its fallen rise and its experience is given:
 ; every druid itself again. SHAPE_TICK: the same from the map's main loop with no fight on, for a game loaded in one.

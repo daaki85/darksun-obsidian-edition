@@ -20,12 +20,14 @@ from . import art, gff, isles, ravdress, sprites
 class Form(NamedTuple):
     picture: int
     script: int
+    stances: Tuple[int, int, int, int] = (0, 17, 34, 52)  # the script's steps standing still: its slots 0, 8, 16 and 24
 
 
 JAGUAR, WYVERN_FORM, MASTYRIAL_FORM = 8600, 8602, 8604  # (free in both games' files and in the mod's copies)
-SL_FORMS = {"jaguar": Form(JAGUAR, JAGUAR), "wyvern": Form(1204, 2), "mastyrial": Form(2159, 2)}
-WAKE_FORMS = {"jaguar": Form(JAGUAR, JAGUAR), "wyvern": Form(WYVERN_FORM, WYVERN_FORM),
-              "mastyrial": Form(MASTYRIAL_FORM, MASTYRIAL_FORM), "fire drake": Form(11006, 11006)}
+JAGUAR_STANCES = (0, 17, 34, 51)
+SL_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, JAGUAR_STANCES), "wyvern": Form(1204, 2), "mastyrial": Form(2159, 2)}
+WAKE_FORMS = {"jaguar": Form(JAGUAR, JAGUAR, JAGUAR_STANCES), "wyvern": Form(WYVERN_FORM, WYVERN_FORM),
+              "mastyrial": Form(MASTYRIAL_FORM, MASTYRIAL_FORM), "fire drake": Form(11006, 11006, (0, 18, 33, 50))}
 SKIP = "beast_forms"  # (left out whole)
 
 # Shattered Lands' colour: Wake's, by hand, so that every step of a ramp stays a step (the nearest colours by number

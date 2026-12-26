@@ -21,10 +21,14 @@ import random
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import beastforms, game, itemgate, journal, pickpocket, shapekits
+from . import beastforms, game, itemgate, journal, pickpocket, ravager, shapekits
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
-TURN_OVER = 2  # USE_TAKEN: the change is made and the druid's turn is over (SHAPE_TURN)
+# The answer to the button (USE_TAKEN, the sequel's SHAPE_TURN): refused; the change made; the druid's turn over with it;
+# or nothing yet, its spell weapons to be ended first and the button asked again (SHAPE_AGAIN)
+REFUSED, MADE, TURN_OVER, AGAIN = 0, 1, 2, 3
+# The effects that put a weapon in the hand, which only the game's own routine takes out of it (SHAPE_DISARM's lists).
+BLADES, WAKE_BLADES = {70, 71, 72}, {17, 39, 43, 63, 81, 90, 95}
 LONG = 17  # (areastory.LOADER_LONGS)
 MARK = b"SHAPE"
 BUTTON, BACK_BUTTON = 6, 7  # (SHAPE_BUTTON)
@@ -32,7 +36,10 @@ ROW, NAME_SIZE = 192, 27
 NAME, FORM, COUNT, CHECK, PIECES = 1, 28, 29, 30, 36
 NO_ITEMS = struct.pack("<H", 0x270F)
 SCORE = 12  # a beast's STR and DEX: neither helps nor hurts (as the games' monsters)
-SCORES_AT = 3  # (the piece of a row that has the druid's own two of its sheet, the creature's next: Shape._written)
+SCORES_AT = 4  # (the piece of a row that has the druid's own two of its sheet, the creature's next: Shape._written)
+NO_POWER = 0xFFFF
+WAKE_POISONER = 0x0E  # the sequel's monster kind whose hits ask SHAPE_POISON for a power
+STANCES = (0, 17, 34, 51)  # the steps a figure's script stands at: its back to us, then a quarter turn each
 
 
 class Beast(NamedTuple):
@@ -40,15 +47,15 @@ class Beast(NamedTuple):
     ac: int
     move: int
     attacks: Tuple[Tuple[int, int, int, int], ...]  # (halves a round, dice, sides, bonus), the poisoned one last
-    kind: int = 0  # the game's monster kind, for its poison (the last attack's); 0 leaves the druid's
-    rav_kind: int = 0
+    kind: int = 0  # Shattered Lands' monster kind, for its poison (the last attack's); 0 leaves the druid's
+    power: int = NO_POWER  # the power the sequel's last attack casts, for the same (SHAPE_POWERS)
 
 
 # The numbers are the games' own (their monsters' sheets) but the wyvern's movement: 24, its flying speed (Daaki)
 BEASTS = {
     "jaguar": Beast("jaguar", 6, 15, ((4, 1, 3, 0), (2, 1, 8, 0))),
-    "wyvern": Beast("wyvern", 3, 24, ((2, 2, 8, 0), (2, 1, 6, 0)), 0x1A, 0x1A),
-    "mastyrial": Beast("mastyrial", 0, 15, ((4, 1, 10, 0), (2, 2, 6, 0), (2, 1, 6, 0)), 0x0B, 0x0B),
+    "wyvern": Beast("wyvern", 3, 24, ((2, 2, 8, 0), (2, 1, 6, 0)), 0x1A, 179),
+    "mastyrial": Beast("mastyrial", 0, 15, ((4, 1, 10, 0), (2, 2, 6, 0), (2, 1, 6, 0)), 0x0B, 274),
     "fire drake": Beast("fire drake", -3, 12, ((4, 1, 10, 10), (2, 3, 8, 0), (2, 4, 8, 0))),
 }
 ORDER = tuple(BEASTS)  # (a row's form: its place here)
@@ -70,13 +77,21 @@ class Layout(NamedTuple):
     things: int  # DS: the map's things
     thing_size: int
     slot: int
+    script: int  # the thing's animation script: the slot it is loaded in, or less its number until it is; then its step
+    scripts: int  # DS: how many things use each slot's (9 bytes apart)
     picture: int
     tail: int  # the helper's header: its tail's segment ...
     live: int  # ... SHAPE_LIVE, and after it SHAPE_ROWS' offset
 
 
 SL = Layout(game.CREATURES_PTR, game.CREATURE_SIZE, game.SHEETS_PTR, game.SHEET_SIZE, 0x16, 2, 0x1A,
-            game.CREATURE_ABILITIES, 0x1B, game.SHEET_BASE_AC, game.SHEET_NATURAL_HALVES, 0x6694, 32, 0x0F, 0x18, 1834, 1906)
+            game.CREATURE_ABILITIES, 0x1B, game.SHEET_BASE_AC, game.SHEET_NATURAL_HALVES, 0x6694, 32, 0x0F, 0x15, 0x6450, 0x18,
+            1834, 1906)
+WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, ravager.SHEET_SIZE,
+              *(ravager.creature_field(0x16), 1, ravager.creature_field(0x1A), ravager.creature_field(0x22)),
+              *map(ravager.sheet_field, (0x1B, SL.sheet_ac, SL.natural)),
+              ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148)
+WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2162  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
 
 
 class Used(NamedTuple):
@@ -103,13 +118,26 @@ def far(at: int) -> bytes:
 class Shape:
     """The party's Shapeshift, for one game (LAYOUT)."""
 
-    def __init__(self, layout: Layout = SL, wake: bool = False, roll: Callable[[int, int], int] = random.randint):
-        self.layout, self.wake, self.roll = layout, wake, roll
+    def __init__(self, wake: bool = False, roll: Callable[[int, int], int] = random.randint):
+        self.layout, self.wake, self.roll = WAKE if wake else SL, wake, roll
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
         self.stuck = set()  # the members who can't change back in this fight
         self._changed_at: Dict[int, Optional[int]] = {}  # the game's time of each member's last change
         self._heads: Dict[int, bytes] = {}  # what the rows' buttons and words were last written as
         self._rows: Optional[Tuple[int, int]] = None  # (the helper's header, its rows)
+
+    def _write(self, gd, at: int, data: bytes) -> None:
+        """DATA to AT (the sequel's memory is only written where a feature says it will: ravlog's guest)."""
+        guest = gd.guest
+        if not self.wake:
+            guest.write(at, data)
+            return
+        before = guest.writable
+        guest.allow([(at, len(data))])
+        try:
+            guest.write(at, data)
+        finally:
+            guest.writable = before
 
     # the helper's rows
     def rows(self, gd, hdr: Optional[int]) -> Optional[int]:
@@ -150,7 +178,7 @@ class Shape:
     def _use_up(self, gd, member: int, stuck: bool) -> None:
         used = self.used(gd)
         used[member] = Used(used[member].changes + 1, used[member].stuck + stuck)
-        gd.guest.write(game.longs_pointer(gd) + 4 * LONG, struct.pack("<I", pack(used, self._today(gd))))
+        self._write(gd, game.longs_pointer(gd) + 4 * LONG, struct.pack("<I", pack(used, self._today(gd))))
 
     # each pass
     def update(self, gd, hdr: Optional[int]) -> List[str]:
@@ -182,37 +210,40 @@ class Shape:
             kind, name = 0, ""
         head = bytes((kind,)) + name.encode("ascii").ljust(NAME_SIZE, b"\0")
         if self._heads.get(member) != head:
-            gd.guest.write(rows + member * ROW, head)
+            self._write(gd, rows + member * ROW, head)
             self._heads[member] = head
 
     # the button
-    def ask(self, gd, hdr: int, member: int, back: bool) -> Tuple[Optional["pickpocket.Attempt"], bool]:
-        """Member MEMBER's button let go of: (what to say, whether its turn is over)."""
+    def ask(self, gd, hdr: int, member: int, back: bool) -> Tuple[Optional["pickpocket.Attempt"], int]:
+        """Member MEMBER's button let go of: (what to say, the answer: REFUSED to AGAIN)."""
         rows = self.rows(gd, hdr)
         if rows is None or not 0 <= member < game.PARTY_SIZE or not gd.fight_on():
-            return None, False
+            return None, REFUSED
         if back != bool(self._live(gd, hdr) >> member & 1):
-            return None, False
+            return None, REFUSED
         who, kids = gd.creature_name(member), gd.kit_ids(member)
         free, now = shapekits.free_change(kids), gd.game_time()
         if free and self._changed_at.get(member) == now:
-            return pickpocket.Attempt(f"{who} can change shape only once a round.", []), False
+            return pickpocket.Attempt(f"{who} can change shape only once a round.", []), REFUSED
         if back:
             if member in self.stuck:
-                return pickpocket.Attempt(f"The beast won't let go of {who} until the fight is over.", []), False
+                return pickpocket.Attempt(f"The beast won't let go of {who} until the fight is over.", []), REFUSED
             name = self.live.pop(member, "beast")
             self._undo(gd, hdr, rows, member)
             log = f"{who} is no longer a {name}{self._heal(gd, member, kids)}"
         else:
             name, refused = self.beast(gd, member), None
             if name is None:
-                return None, False
+                return None, REFUSED
             if not shapekits.may_change(kids, gd.outdoors(member)):
                 refused = f"{who} can only change shape outdoors."
             elif self.left(gd, member) <= 0:
                 refused = f"{who} can't change shape again today."
             if refused:
-                return pickpocket.Attempt(refused, []), False
+                return pickpocket.Attempt(refused, []), REFUSED
+            blades = WAKE_BLADES if self.wake else BLADES
+            if any(e.owner == member and e.id in blades for e in gd.effects()):
+                return None, AGAIN
             self._change(gd, hdr, rows, member, name)
             stuck, saved = self._sticks(gd, member, kids)
             self._use_up(gd, member, stuck)
@@ -220,7 +251,7 @@ class Shape:
         self._changed_at[member] = now
         self._heads.pop(member, None)
         self._head(gd, rows, member)
-        return pickpocket.Attempt("", [log]), not free
+        return pickpocket.Attempt("", [log]), MADE if free else TURN_OVER
 
     def _sticks(self, gd, member: int, kids) -> Tuple[bool, str]:
         """Whether the change now made leaves a Shapeshifter in the beast's shape until the fight ends, and the save."""
@@ -243,7 +274,7 @@ class Shape:
             return ""
         d6 = self.roll(1, shapekits.HEAL_DIE)
         healed = shapekits.healed(kids, d6, now, most)
-        gd.guest.write(self._creature(gd, member), struct.pack("<h", now + healed))
+        self._write(gd, self._creature(gd, member), struct.pack("<h", now + healed))
         return f", healed {healed} HP: d6 = {d6}, {shapekits.heal_percent(kids, d6)}% of the {most - now} lost"
 
     # the records
@@ -258,17 +289,21 @@ class Shape:
         number, = struct.unpack("<H", gd.guest.read(creature + game.CREATURE_SHEET_INDEX, 2))
         sheet = game.far_pointer(gd.guest, gd.ds, lay.sheets) + number * lay.sheet_size
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
-        picture = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name].picture
+        form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
+        step = sum(gd.guest.read(thing + lay.script + 2, 1)[0] >= stance for stance in STANCES[1:])  # (faces the same way)
         attacks = (*beast.attacks, *((0, 0, 0, 0),) * 3)[:3]
-        out = [(thing + lay.picture, struct.pack("<H", picture)),
+        out = [(thing + lay.picture, struct.pack("<H", form.picture)),
                (thing + lay.slot, b"\xff\xff"),  # (its picture loaded again)
+               (thing + lay.script, struct.pack("<hB", -form.script, form.stances[step])),
                (creature + game.CREATURE_ITEM_LISTS[0], NO_ITEMS * 2),  # (what it wears and shoots, not its pack)
                (sheet + lay.scores, bytes(2 * [SCORE])),
                (creature + lay.creature_scores, bytes(2 * [SCORE - 1])),  # (_scores)
                (creature + lay.ac, struct.pack("<bB", beast.ac, beast.move)),
                (sheet + lay.sheet_ac, struct.pack("<bB", beast.ac, beast.move)),
                (sheet + lay.natural, struct.pack("9B3b", *(a[i] for i in range(4) for a in attacks)))]
-        kind = beast.rav_kind if self.wake else beast.kind
+        kind = beast.kind
+        if self.wake and beast.power != NO_POWER:
+            kind = WAKE_POISONER
         if kind:
             out.append((creature + lay.kind, kind.to_bytes(lay.kind_size, "little")))
         return out
@@ -287,11 +322,13 @@ class Shape:
         body = bytes((ORDER.index(name), len(written))) + far(written[0][0]) + written[0][1] + body
         if FORM + len(body) > ROW:
             raise ValueError("a beast's row is too long")
-        gd.guest.write(row + FORM, body)
-        gd.guest.write(written[0][0], written[0][1])
-        gd.guest.write(hdr + lay.live, struct.pack("<H", self._live(gd, hdr) | 1 << member))
+        self._write(gd, row + FORM, body)
+        self._write(gd, written[0][0], written[0][1])
+        self._write(gd, hdr + lay.live, struct.pack("<H", self._live(gd, hdr) | 1 << member))
         for at, data in written[1:]:
-            gd.guest.write(at, data)
+            self._write(gd, at, data)
+        if self.wake:
+            self._write(gd, hdr + WAKE_POWERS + 2 * member, struct.pack("<H", BEASTS[name].power))
         self.live[member] = name
 
     def _scores(self, gd, rows: int, member: int) -> None:
@@ -308,17 +345,24 @@ class Shape:
             places.append(place + 6)
             place += 6 + struct.unpack_from("<H", row, place + 4)[0]
         own = row[places[SCORES_AT]:][:2]
-        gd.guest.write(rows + member * ROW + places[SCORES_AT + 1],
+        self._write(gd, rows + member * ROW + places[SCORES_AT + 1],
                        bytes(max(1, min(25, score + had - SCORE)) for score, had in zip(own, now)))
-        gd.guest.write(at, beast)
+        self._write(gd, at, beast)
 
     def _undo(self, gd, hdr: int, rows: int, member: int) -> None:
         """The druid's own numbers put back from its row (the helper's SHAPE_UNDO)."""
         itemgate.hold(gd)
         row = gd.guest.read(rows + member * ROW, ROW)
-        gd.guest.write(hdr + self.layout.live, struct.pack("<H", self._live(gd, hdr) & ~(1 << member)))
-        at = PIECES
+        self._write(gd, hdr + self.layout.live, struct.pack("<H", self._live(gd, hdr) & ~(1 << member)))
+        lay, at = self.layout, PIECES
+        thing = gd.ds * 16 + lay.things + member * lay.thing_size
+        script, = struct.unpack("<h", gd.guest.read(thing + lay.script, 2))
+        if script > 0:
+            users = gd.ds * 16 + lay.scripts + 9 * script
+            count = gd.guest.read(users, 1)[0]
+            if count:
+                self._write(gd, users, bytes((count - 1,)))
         for _ in range(row[COUNT]):
             off, seg, size = struct.unpack_from("<HHH", row, at)
-            gd.guest.write(seg * 16 + off, row[at + 6:at + 6 + size])
+            self._write(gd, seg * 16 + off, row[at + 6:at + 6 + size])
             at += 6 + size

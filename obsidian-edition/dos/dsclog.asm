@@ -22489,13 +22489,22 @@ arrows_ask:
 .ready: pop es
         cmp byte [cs:pick_text], 0
         jne .say
+        cmp word [cs:use_taken], SHAPE_AGAIN
+        je .turn
         mov ax, 0xFFFF          ; (made: nothing to say, and the spell's cast sound, PICK_SOUND,
         xchg ax, [cs:pick_sound] ;  now: the map's main loop, SOUND_REQ's, waits for the screen)
         call play_sound
         jmp .turn
 .say:   mov word [cs:show_text], pick_text
         call show_window
-.turn:  cmp word [cs:use_taken], SHAPE_TURN
+.turn:  cmp word [cs:use_taken], SHAPE_AGAIN
+        jne .over
+        mov ax, [cs:use_item]
+        xor ax, SHAPE_BY
+        mov [cs:shape_who], ax
+        call shape_disarm
+        jmp arrows_ask
+.over:  cmp word [cs:use_taken], SHAPE_TURN
         jne .done
         push word 0             ; (the turn over, as the END MOVE menu's END TURN has it: 1DC3Bh)
         push word [0x4979]
@@ -22511,6 +22520,10 @@ END_TURN_OFF equ 0x009D
         call tail_call
         pop ax
 %endmacro
+%macro shape_end_effect 0
+        game_far TU_STUB - DGROUP_SEG, 0x4D
+%endmacro
+shape_blades db 70, 71, 72, 0           ; (effects: Flame Blade, Spiritual Hammer, Shillelagh)
         SHARED_shape_sites USE_WHO_SEG, 0x25B, 0x4979, 0xAF, 0x10
 shape_item:                             ; "cbw / or ax,ax" (3 bytes)
         cbw
@@ -28551,7 +28564,7 @@ sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer 
 sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
 sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
-        SHARED_shape_tail 0x323E, 0x0442, 0x181E
+        SHARED_shape_tail 0x323E, 0x0442, 0x181E, 0x6694 + 0x15, 32, 0x6450
 shape_rows times 4 * SHAPE_ROW db 0
 shape_all_far:                          ; (SHAPE_TAIL's entries)
         call shape_all
