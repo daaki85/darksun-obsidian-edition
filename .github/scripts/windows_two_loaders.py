@@ -389,7 +389,7 @@ def play_read_only(old, new, game, temp):
     finally:
         allow(game)
     print("  a lock file left behind that is itself read-only", flush=True)
-    (game / NAME).write_text("{}")
+    (game / NAME).write_text(json.dumps({"loader": None, "what": "a Loader", "folder": "C:/mod", "game": None}))
     (game / NAME).chmod(0o444)
     third = started(old, game, temp, "a normal start")
     if third:
