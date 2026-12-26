@@ -1810,8 +1810,7 @@ class Viewer:
         self.root.destroy()
         # (the timed calls still waiting: a box or a start that was up when the window closed runs them yet, each an
         # "invalid command name" in the log)
-        for call in self.root.tk.splitlist(self.root.tk.call("after", "info")):
-            self.root.tk.call("after", "cancel", call)
+        self.root.tk.eval("foreach call [after info] {after cancel $call}")
 
     def _again(self, wait: int, step: Callable[[], None]) -> None:
         """STEP once more in WAIT ms, unless the window closed in this one."""
