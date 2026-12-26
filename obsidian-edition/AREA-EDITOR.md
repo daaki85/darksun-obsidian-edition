@@ -624,7 +624,7 @@ lowercase key, its stock item number and a name. Start with an item of the
 same kind in the game you are editing. For a Grey's Scale chest piece try
 1033 in Shattered Lands or 813 in Wake. Pick **grey-scale** for both
 picture and worn look. **Keep item** adds the definition to this layout.
-Use **Apply** and save the map.
+Use **Apply** and save the map. The editor asks before it clears boxes you haven't kept.
 
 * Leave a rule blank to keep the original value. The boxes show the
   limits. Bonus is the item's plus. Dice, sides and damage are the number

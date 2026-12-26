@@ -192,6 +192,8 @@ def record_page(dialog, title, rows, index, page, caption, new):
     pick.bind("<<ComboboxSelected>>", select)
 
     def remove():
+        if not dialog.lets_go():
+            return
         del rows()[index]
         reload(dialog, lambda: page(dialog))
     dialog.button(bar, "Remove", remove)
