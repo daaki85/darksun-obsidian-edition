@@ -34,6 +34,11 @@ with the old saves code as with the new: a patch of DSUN.EXE is in Recompiled on
 **The same game started twice in one folder** (a second display, another save loaded in it): both write one DARKRUN.GFF, and the first
 one's next quick save is its own all the same (266 to 331 bytes from the one before it, as two quick saves in a row differ).
 
+**A third time, traced**, with which handles each game keeps: a list, a load and a save leave none open on a slot, and there is never a
+second one, in both games. Both use DOS's commit (AH=68h), on DARKRUN.GFF and CHARSAVE.GFF only. Wake commits its roster four times
+per save, and after the first and the third a part of it is missing. A read-only slot brings the box; unlocked, Try again saves it.
+With the drive failing and the window shut, the box still comes, and the program ends after the answer.
+
 **Water:** no new area.
 
 **Lost to my own tools:** a write to a junk slot spoiled a save ([the ambush](../RESEARCH-RAVAGER.md)), and clicks go nowhere once the X
