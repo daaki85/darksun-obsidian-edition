@@ -364,7 +364,7 @@ class SettingsTests(unittest.TestCase):
 
         class Stop(Exception):
             pass
-        log, guest = mock.Mock(), mock.Mock()
+        log, guest = mock.Mock(), mock.Mock(**{"proc.pid": 7})
         log.use_settings.side_effect = Stop
         with mock.patch.object(launch, "load_settings", load), mock.patch.object(cli, "connect", return_value=guest), \
                 mock.patch("dsloader.dicelog.DiceLog", return_value=log), mock.patch("time.sleep"), \
@@ -383,7 +383,7 @@ class SettingsTests(unittest.TestCase):
         """When DOSBox exits, close the old log and handle before connecting again."""
         from dsloader.dicelog import DiceLog
         from dsloader.process import ProcessError
-        first_guest, next_guest = mock.Mock(), mock.Mock()
+        first_guest, next_guest = mock.Mock(**{"proc.pid": 7}), mock.Mock(**{"proc.pid": 8})
         first_log, next_log = DiceLog(first_guest), DiceLog(next_guest)
         for log in (first_log, next_log):
             self.addCleanup(log.close)
@@ -467,7 +467,7 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.object(launch, "launch", return_value=(dosbox, None)) as started, \
                 mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
                 mock.patch.object(launch, "game_end_note", return_value=None), mock.patch.object(launch, "release_game"), \
-                mock.patch.object(cli, "connect", return_value=mock.Mock()), \
+                mock.patch.object(cli, "connect", return_value=mock.Mock(**{"proc.pid": 7})), \
                 mock.patch.object(ravlog, "running", side_effect=[None, True]), \
                 mock.patch.object(ravlog, "make", return_value=made) as make, mock.patch("time.sleep"):
             cli.cmd_play(argparse.Namespace(ravager=True))
@@ -639,7 +639,7 @@ class SettingsTests(unittest.TestCase):
 
 class ConnectTests(unittest.TestCase):
     def test_dicelog_closes_the_process_when_log_construction_fails(self):
-        guest = mock.Mock()
+        guest = mock.Mock(**{"proc.pid": 7})
         with mock.patch.object(cli, "connect", return_value=guest), \
                 mock.patch("dsloader.dicelog.DiceLog", side_effect=RuntimeError("setup failed")):
             with self.assertRaisesRegex(RuntimeError, "setup failed"):
@@ -647,7 +647,7 @@ class ConnectTests(unittest.TestCase):
         guest.proc.close.assert_called_once()
 
     def test_dicelog_closes_the_process_when_the_worker_cannot_start(self):
-        guest = mock.Mock()
+        guest = mock.Mock(**{"proc.pid": 7})
         with mock.patch.object(cli, "connect", return_value=guest), \
                 mock.patch("threading.Thread.start", side_effect=RuntimeError("cannot start worker")):
             with self.assertRaisesRegex(RuntimeError, "cannot start worker"):
@@ -655,7 +655,7 @@ class ConnectTests(unittest.TestCase):
         guest.proc.close.assert_called_once()
 
     def test_dicelog_reattaches_inside_the_same_dosbox(self):
-        guest, log = mock.Mock(), mock.Mock()
+        guest, log = mock.Mock(**{"proc.pid": 7}), mock.Mock()
 
         def attach():
             if log.attach.call_count == 1:

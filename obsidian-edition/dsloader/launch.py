@@ -1860,6 +1860,7 @@ def lock_memory(path: Optional[str] = None) -> str:
     return _word_in(_lock_words(path), MEMORY_LINE)
 
 
+@folderlock.alone
 def running_dir(sequel: bool, path: Optional[str] = None) -> Optional[str]:
     """The folder the game now running was started from, by this Loader or one closed since: its saves are there,
     whatever folder the Options tab names (a player may have two copies of a game). None if no game runs, it is the
@@ -1875,6 +1876,7 @@ def running_dir(sequel: bool, path: Optional[str] = None) -> Optional[str]:
     return folder if ravager.is_wotr_dir(folder) == bool(sequel) else None
 
 
+@folderlock.alone
 def memory_game(path: Optional[str] = None) -> Tuple[int, str]:
     """(pid, memory file) of the DOSBox-X game started from this folder if it still runs and has a
     memory file; (0, "") otherwise."""
@@ -1904,6 +1906,7 @@ def lock_game(path: Optional[str] = None) -> Tuple[int, str]:
     return _game_in(_lock_words(path))
 
 
+@folderlock.alone
 def running_game(path: Optional[str] = None) -> int:
     """The pid of the game a Loader started from this folder if it still runs (the Loader that
     started it closed since, or this one), else 0."""
@@ -2020,6 +2023,12 @@ _slower = 1  # (times KEEP_SECONDS after a look that failed: each try takes up t
 _told: List[str] = []  # (what the last look told)
 
 
+def look_anew() -> None:
+    """Another game from now on: keep_locks looks at once, and what it told of the last one says nothing of this one."""
+    global _kept, _slower, _told
+    _kept, _slower, _told = float("-inf"), 1, []
+
+
 def keep_locks() -> Optional[str]:
     """Called all the time while a game runs that this Loader started or follows: a lock file that was taken away, or whose
     folder was replaced, is taken anew, so no other Loader finds none. Where that can't be, it is tried again at each look.
@@ -2038,6 +2047,16 @@ def keep_locks() -> Optional[str]:
         folderlock.BUSY.release()
 
 
+def say(text: str) -> None:
+    """TEXT printed, if it can be: the output may be closed, on a full disk, or lack a letter of a folder's name."""
+    try:
+        print(text, flush=True)
+    except UnicodeError:
+        say(text.encode("ascii", "backslashreplace").decode())
+    except (OSError, ValueError):
+        pass
+
+
 @contextlib.contextmanager
 def locks_kept(tell: Callable[[str], None]) -> Iterator[None]:
     """keep_locks called all the time by a thread of its own, whatever the caller waits for (the game's memory, a box that
@@ -2051,7 +2070,7 @@ def locks_kept(tell: Callable[[str], None]) -> Iterator[None]:
                 if lost:
                     tell(lost)
             except Exception as e:  # (never the end of it)
-                print(f"The Loader's look at its lock files failed: {type(e).__name__}: {e}")
+                say(f"The Loader's look at its lock files failed: {type(e).__name__}: {e}")
     looking = threading.Thread(target=look_after, name="locks", daemon=True)
     looking.start()
     try:
@@ -2519,7 +2538,7 @@ def write_crash_report(text: str, now: float, folder: str = CRASH_DIR, kind: str
     while os.path.exists(path):  # (two in the same second)
         n += 1
         path = f"{stem}-{n}.txt"
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:  # (a folder's name may be no text)
         f.write(text)
     return path
 
@@ -2563,6 +2582,7 @@ def _may_run(game_folder_too: bool) -> None:
     """Every lock this start needs looked at once more (folderlock.ready), then the held ones' files marked just before the
     game's program runs (unsure_lock): from here until they name it, this Loader may be killed or its disk fill up, and
     they still keep others out. LaunchError where one is missing, no longer the folder's (still_there) or can't be marked."""
+    look_anew()
     try:
         if _starting:
             folderlock.ready(_starting, game_folder_too)

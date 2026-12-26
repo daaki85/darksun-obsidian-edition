@@ -302,7 +302,9 @@ from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are c
 - **Fixed**: the start without the Loader's window (`play`) looks after its locks at all times, and tells the player in a box
   where one is lost. A Loader opened again looks after the folders of the game it follows. On a drive without locks, a
   refused Loader leaves the other's words in the lock file. A refusal says which file to move where nobody can tell
-  whether the other Loader still runs.
+  whether the other Loader still runs. A Loader opened again knows its game also where a script starts the emulator, and
+  `dicelog` left open doesn't follow a second game that another Loader has. A game folder whose name isn't UTF-8 no longer
+  ends `play` as the game starts.
 - **Fixed**: a save another Loader's game is just writing is no longer copied in part to the saves' own folder for good.
 - **Docs**: [whose a save is, and who may change it](obsidian-edition/DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 - **Docs**: Updating says to keep `area-test-saves` and not to run an old Loader beside the new one.

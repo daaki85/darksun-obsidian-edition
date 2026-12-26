@@ -99,27 +99,27 @@ def _led_to(path: str) -> Optional[str]:
     return folder if there is not None and stat.S_ISDIR(there.st_mode) else None
 
 
-def places(folders: Iterable[str], unlisted: bool = False) -> List[str]:
+def places(folders: Iterable[str], unlisted: bool = False, seen: bool = False) -> List[str]:
     """The lock files that guard the saves in FOLDERS: each folder's, and that of the folder a linked save is
     really in (a slot kept in a synced folder, or led into another game's: #1726). GameBusy for a folder that can't be
     listed: which saves are links can't be told (#1752). UNLISTED: its own lock alone then, for one save the player asked
-    to have written though the folder can't be looked into (#957)."""
+    to have written though the folder can't be looked into (#957). SEEN: those that can be told now, and no GameBusy."""
     from . import launch
     out: List[str] = []
     for folder in folders:
         try:
             out.append(look.real(folder))
             saves = _saves_in(folder)
-        except PermissionError as e:
-            if unlisted and out:
-                continue
-            raise _unseen(folder, e) from None
         except OSError as e:
+            if seen or unlisted and out and isinstance(e, PermissionError):
+                continue
             raise _unseen(folder, e) from None
         for path in saves:
             try:
                 real = _led_to(path)
             except OSError as e:
+                if seen:
+                    continue
                 raise launch.GameBusy(
                     f"The Loader can't see where the save {path} leads ({e.strerror or e}), so it can't keep a second game "
                     "from writing over it. If it is on another drive or a network, connect that, then start the game "
@@ -138,10 +138,22 @@ def _held_as(path: str) -> str:
     return next((one for one, held in _HELD.items() if launch.still_there(held["fd"], path)), path)
 
 
-def _led_writable(folders: Iterable[str], folder: str) -> bool:
-    """Whether a linked save in FOLDERS is a file in FOLDER that can be written, whatever its name there."""
-    return any(_led_to(path) == folder and look.found(path, denied=True) is not None and _writable(path)
-               for one in folders for path in _saves_in(one))
+def _led_writable(folders: Iterable[str], folder: str, seen: bool = False) -> bool:
+    """Whether a linked save in FOLDERS is a file in FOLDER that can be written, whatever its name there. SEEN: as far as
+    can be told now, and no OSError."""
+    for one in folders:
+        try:
+            for path in _saves_in(one):
+                try:
+                    if _led_to(path) == folder and look.found(path, denied=True) is not None and _writable(path):
+                        return True
+                except OSError:
+                    if not seen:
+                        raise
+        except OSError:
+            if not seen:
+                raise
+    return False
 
 
 def _space() -> str:
@@ -566,12 +578,17 @@ def keep() -> List[str]:
     be: it is tried again at the next look."""
     from . import launch
     lost: List[str] = []
-    game = next((held["game"] for held in _HELD.values() if _runs(held["game"])), None)
     what = next((held["what"] for held in _HELD.values()), "")
-    wanted, played = list(_HELD), [folder for folders in PLAYED.values() for folder in folders] if game else []
-    with contextlib.suppress(launch.GameBusy):  # (a folder that can't be looked into now is looked at again)
-        wanted += [path for path in places(played) if path not in wanted]
-    for path in wanted:
+    wanted: Dict[str, Optional[dict]] = {path: None for path in _HELD}  # {a lock file: the game that writes there}
+    played: List[str] = []
+    for folders in PLAYED.values():
+        found = places(folders, seen=True)  # (what can't be looked into now is looked at again)
+        game = next((_HELD[path]["game"] for path in found if path in _HELD and _runs(_HELD[path]["game"])), None)
+        if game:
+            played += folders
+            for path in found:
+                wanted.setdefault(path, game)
+    for path, game in wanted.items():
         old = _HELD.get(path)
         try:
             # (a folder away for now, a drive or a network, is looked at again; so is a file that can't be: it may be ours yet)
@@ -581,7 +598,7 @@ def keep() -> List[str]:
             held = old if there else _get(path, what, game)
             if held:
                 lost += launch.still_said(path, held, _write, _ours, _others_there, _runs(held["game"]))
-            elif old or _led_writable(played, os.path.dirname(path)):
+            elif old or _led_writable(played, os.path.dirname(path), seen=True):
                 lost.append(launch.lost_line(path))
         except launch.LaunchError as e:
             if not (old and launch.still_there(old["fd"], path)):  # (else only the look had failed)
@@ -595,10 +612,13 @@ def keep() -> List[str]:
 def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
     """Before a Loader follows the running game PID, which one from another folder may have started in one of
     GAME_DIRS: that game's locks taken over if its Loader has closed, GameBusy if it still follows the game. Its folders are
-    looked after from then on, as those of a game this Loader started (keep)."""
-    folders = [folder for folder in game_dirs if folder]
-    own = [path for path in map(path_for, folders) if path in _HELD]
-    if own:  # (this Loader's own game)
+    looked after from then on, as those of a game this Loader started (keep). The game a file names may be the script or
+    the container that started PID."""
+    from . import launch
+    from .process import parents
+    folders, game = [folder for folder in game_dirs if folder], [pid, *parents(pid)]
+    own = [path for path, held in _HELD.items() if held["game"] is None or _names(held["game"], game)]
+    if own:  # (this Loader's own game, or the one it is starting)
         for path in own:
             _get(path, what)
         return
@@ -606,24 +626,33 @@ def follow(pid: int, game_dirs: Iterable[Optional[str]], what: str) -> None:
         theirs, played = False, _played(folder, True)
         for path in places(played):
             try:
-                if look.itself(path) is None:
+                if path in _HELD or look.itself(path) is None:  # (held for another game, or one that has ended)
                     continue
             except OSError:
                 pass  # (_take says what is wrong)
             said = _read(path)
             if _runs(said.get("game")):
-                if said["game"]["pid"] == pid:
+                if _names(said["game"], game):
                     _get(path, what)
                     theirs = True
             elif (not said or _runs(said.get("loader"))) and _get(path, what):
                 # (it couldn't be read, or named no game yet: held by nobody, or GameBusy)
-                if (_HELD[path]["game"] or {}).get("pid") == pid:
+                if _names(_HELD[path]["game"], game):
                     theirs = True
                 else:
                     _drop(path)
         if theirs:
+            release(idle=True)  # (an ended game's: another Loader may start there now)
+            for start in [start for start, places_ in PLAYED.items() if not any(_lock_in(one) in _HELD for one in places_)]:
+                del PLAYED[start]
             PLAYED[folder] = played
+            launch.look_anew()
             return
+
+
+def _names(game: Optional[dict], pids: List[int]) -> bool:
+    """Whether the GAME of a lock file is one of the processes PIDS that runs."""
+    return _runs(game) and game["pid"] in pids
 
 
 @contextlib.contextmanager

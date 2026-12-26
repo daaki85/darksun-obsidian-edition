@@ -1310,7 +1310,7 @@ class Viewer:
                                             filetypes=[("Text", "*.txt"), ("All files", "*.*")], parent=self.root)
         if path:
             try:
-                with open(path, "w", encoding="utf-8") as f:
+                with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:
                     f.write(widget.get("1.0", "end-1c"))
             except OSError as e:
                 messagebox.showerror(f"Save the {what}", f"It could not be saved there:\n{e}", parent=self.root)
@@ -1533,7 +1533,7 @@ class Viewer:
         else:
             self.status.set(launch.started_line(game_dir))
         self._append_dice([launch.started_line(game_dir)])
-        self._tell_recovered(launch.RECOVERED)
+        self._tell_recovered(list(launch.RECOVERED))
         left_out = launch.left_out_line()
         if left_out:  # (a copy that couldn't be made: told, not silent)
             self._append_dice([left_out])
@@ -2775,7 +2775,7 @@ class Viewer:
         if not path:
             return
         try:
-            with open(path, "w", encoding="utf-8") as f:
+            with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:
                 f.write("\n".join(self._raw_dice) + "\n")
         except OSError as e:
             messagebox.showerror("Save", f"Couldn't save the dice log: {e}", parent=self.root)
