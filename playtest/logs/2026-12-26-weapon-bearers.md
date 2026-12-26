@@ -1,4 +1,4 @@
-# The House Guard's spear in his hand
+# Spears and staffs in the hands that hold them
 
 2026-12-26. Dark Sun Recompiled at 1920x1080, both games. Shattered Lands: save `selling-junk-celgor`, `startat.py tsalaxa-outpost 63 58`,
 the outpost's Young turned into the figures by the test's layout. Wake of the Ravager: save `ravager-roost`, `startat.py --rav 53 76 88`, foes
@@ -16,10 +16,17 @@ the guard as he was, and the guard with his new colors.
 | The body in a blow | Up to 7 dots from where the original's is, 1 to 5 in the walk to the east | Where the original's is, all four ways |
 | The end of each walk and blow | On the spot it began | The same |
 
+Then the six others the same way (Cipac, the Silt Runner with a spear, the Runner Leader, the Shaman, the Druid, the Tsalaxa Captain), all six in
+one scene, as they were and with their new colors: each weapon lies in the fist in every step from the front and the side, their bodies no
+longer jump in a blow, and all end each walk and blow on the spot they began.
+
 ## Learned
 
 - **Change colors before drawing anything.** Seven redraws of the arms were turned down, as each changed how the body moves. What was
   accepted as the model keeps every dot: the shaft in front of the arm it ran behind, spots along it, and fingers from the dots of the hand.
+- **Check new colors through Wake's table too** (`isles.wake_colours`). The spots first put on the Silt Runner's spear and the Shaman's staff were
+  brown in Shattered Lands and gray and red in Wake; some of them (89 to 94) even change from map to map in Shattered Lands. The wood now
+  uses 128, 129, 132 to 134, 137 to 139, 157, 179, 201, 204, 205 and 207: brown in both games and the same on every map.
 - **From behind an arm in front of the shaft is right**: he holds the spear before him. Those pictures needed nothing but the
   shaft's spots (Daaki's word), and one a hand that closes on the spear.
 - **A shaft goes under the wrist and into the fist.** Drawn over the band at the wrist, it lies on the arm and isn't held.
