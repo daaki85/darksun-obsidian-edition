@@ -16773,6 +16773,9 @@ DEAD_LEAVE_SITE equ NS_IMAGE + 157 ; 587A1h: the dead taken off the map (DEAD_HE
 ATTACK_OVER_SITE equ NS_IMAGE + 158 ; 57CD6h and 3 more: an attack command over (DEAD_HELD)
 TRIP_SITE    equ NS_IMAGE + 160  ; 69588h: the party's way to another area, the region set (TRIP_FAR)
 LIST_CARD_SITE equ NS_IMAGE + 161 ; 53BA3h, 53D33h, 53EBCh, 545D7h: the ADD list, its card (LIST_CARD)
+SHAPE_HIT_SITE equ NS_IMAGE + 162 ; 892F3h, 55BD0h: whether a member was hit this round, so can't cast (SHAPESHIFT)
+SHAPE_ITEM_SITE equ NS_IMAGE + 163 ; 8B689h: an item's own use, its power tested (SHAPESHIFT)
+SHAPE_PUT_SITE equ NS_IMAGE + 164 ; 6EF7Eh: an item put somewhere on the inventory, its owner's life tested (SHAPESHIFT)
 DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
 CAST_LIST_SITE equ NS_IMAGE + 156 ; six places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
 CT_ROWS      equ 32             ; (... OWN_CASTS' rows, each its number, CT_MOST spells, their weights and kinds)
@@ -17797,6 +17800,8 @@ aoo_bare:
         push word [cs:r_things]
         call combatant_creature
         jc .armed
+        call shape_is
+        jc .armed                       ; (a changed druid: the beast's own weapons)
         mov dx, ax
         call creature_sheet
         cmp byte [es:bx + 0x21], 0
@@ -20416,7 +20421,7 @@ SHOP_LOOP equ NS_IMAGE + 22      ; 7DE11h: a shop's own event loop, its test (..
 DET_ITEM  equ NS_IMAGE + 23      ; 7AB95h: Detonate's blast on an item, the number its d20 must be under
 AV_GRANT  equ NS_IMAGE + 53     ; 5E499h: a priest given its spells, one's mask tested (AV_GRANT)
 AREA_DMG  equ NS_IMAGE + 54     ; 754ECh: a spell's damage to the creatures it reaches, rolled (AREA_DMG)
-FREE_SITE equ NS_IMAGE + 24      ; (no longer patched, free: the Wanderer's fire and cold, till the Shapeshifter took its place)
+SHAPE_OVER_SITE equ NS_IMAGE + 24 ; 572ADh: a fight over, before its effects end and its experience (SHAPESHIFT)
 REQ_SITE  equ NS_IMAGE + 25      ; 7FF42h: a script's REQUEST, its number read
 AIM_SITE  equ NS_IMAGE + 26      ; 8455Bh: a spell cast with a click, the aim check's answer
 AMULET_SITE equ NS_IMAGE + 27    ; 7A4FDh: a creature's magic resistance against a spell
@@ -20551,7 +20556,7 @@ site_tab:
         site SHOP_SHINE, shop_shine
         site SHOP_LOOP, shop_loop
         site DET_ITEM, det_item
-        site FREE_SITE, ..@site_iret
+        site SHAPE_OVER_SITE, shape_over
         site REQ_SITE, req_site
         site AIM_SITE, aim_site
         site AMULET_SITE, amulet_mr
@@ -20689,6 +20694,9 @@ site_tab:
         site DEAD_LISTED_SITE, dead_listed
         site TRIP_SITE, trip_site
         site LIST_CARD_SITE, list_card
+        site SHAPE_HIT_SITE, shape_hit
+        site SHAPE_ITEM_SITE, shape_item
+        site SHAPE_PUT_SITE, shape_put
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -20849,7 +20857,9 @@ ns_name:
         popad
         iret
 
-; NS_CLAW: "or dx,dx / jne 7B755h" (7B70Ah; 4 bytes: the site's number and a NOP after the INT) in
+; NS_CLAW: (a changed druid's first attack, SHAPESHIFT: the claws' as above, and the game goes on to Body Weaponry's
+; and Animal Affinity's only where the beast's own is worse than their 2d4 and 1d10.)
+; "or dx,dx / jne 7B755h" (7B70Ah; 4 bytes: the site's number and a NOP after the INT) in
 ; the routine giving natural attack DX of thing SI (7B66Ch; its dice's number to the far word at
 ; [BP+0Eh], their sides to [BP+12h], its bonus to [BP+16h], all set by now), where the game goes on
 ; to its effects only for the first (Body Weaponry's 2d4, Animal Affinity's 1d10). With Erdlu
@@ -20868,15 +20878,7 @@ ns_claw:
         mov cl, CLAW_EFFECT
         call ns_has
         jne .on
-        les bx, [bp + 0x0E]     ; (its average, twice over: dice x (sides + 1) + 2 x bonus)
-        mov ax, [es:bx]
-        les bx, [bp + 0x12]
-        mov cx, [es:bx]
-        inc cx
-        imul ax, cx
-        les bx, [bp + 0x16]
-        add ax, [es:bx]
-        add ax, [es:bx]
+        call .twice
         cmp ax, 9               ; (1d6+1's: 4.5)
         jge .on
         mov word [es:bx], 1
@@ -20885,11 +20887,27 @@ ns_claw:
         les bx, [bp + 0x12]
         mov word [es:bx], 6
 .on:    cmp word [ss:di + NS_DX], 0
-        je .out
-        add word [ss:di + 34], NS_CLAW_PAST
+        jne .past
+        mov ax, si
+        call shape_is
+        jnc .out
+        call .twice
+        cmp ax, 10              ; (2d4's: 5)
+        jb .out
+.past:  add word [ss:di + 34], NS_CLAW_PAST
 .out:   pop es
         popad
         iret
+.twice: les bx, [bp + 0x0E]     ; (AX the attack's average, twice over: dice x (sides + 1) + 2 x bonus; ES:BX the
+        mov ax, [es:bx]         ;   bonus; CX lost)
+        les bx, [bp + 0x12]
+        mov cx, [es:bx]
+        inc cx
+        imul ax, cx
+        les bx, [bp + 0x16]
+        add ax, [es:bx]
+        add ax, [es:bx]
+        ret
 
 ; NS_IMAGE: "cmp ax,4Bh" (7A5CDh; 3 bytes) where a spell of thing DI lands on thing SI with Mirror
 ; Images (25) on it: a spell for one creature (not an area's, a cone's or a wall's: 618:20h's 8 or
@@ -22504,6 +22522,81 @@ shape_row:
         ret
 .no:    stc
         ret
+
+; SHAPE_IS: CF set if party member (or its thing) AX is a beast now. All registers kept.
+shape_is:
+        cmp ax, 4
+        jae .no
+        bt word [cs:shape_live], ax
+        ret
+.no:    clc
+        ret
+
+; SHAPE_HIT: "cmp byte es:[bx+0AFh],0" (6 bytes; not 0: member BX was hit this round) where the USE screen and the quick
+; bar would cast a spell or a power in a fight, refused with YOU WERE HIT: a beast is refused too, in BEASTS CAN'T's words.
+; SHAPE_ITEM: "cbw / or ax,ax" (3 bytes; 0: the item has no power, NOTHING HAPPENS) as the member on show uses an item:
+; a beast's has none. SHAPE_PUT: "cmp word es:[bx+10h],0" (5 bytes; 0: INACTIVE CHARACTER) where an item in hand is put
+; anywhere on the inventory of the member on show: a beast takes none, so its lists stay as SHAPE_UNDO left them.
+shape_hit:
+        pushad
+        push es
+        mov di, sp
+        mov ax, bx
+        call shape_say
+        jc .beast
+        cmp byte [es:bx + 0xAF], 0
+        jmp ns_flags_iret
+.beast: or di, di
+        jmp ns_flags_iret
+shape_item:
+        cbw
+        pushad
+        push es
+        mov di, sp
+        mov bx, ax
+        call shape_shown
+        jc .beast
+        or bx, bx
+        jmp ns_flags_iret
+.beast: cmp ax, ax
+        jmp ns_flags_iret
+shape_put:
+        pushad
+        push es
+        mov di, sp
+        push es
+        call shape_shown
+        pop es
+        call shape_say
+        jc shape_item.beast
+        cmp word [es:bx + 0x10], 0
+        jmp ns_flags_iret
+shape_shown:                    ; AX the member on show, CF set if it is a beast; ES lost
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        movzx ax, byte [es:0x25B]
+        jmp shape_is
+
+; SHAPE_SAY: SHAPE_IS for AX, and the game's words for the refusals (DS) made the beast's or its own again.
+shape_say:
+        push ax
+        mov [cs:shape_who], ax
+        mov ax, shape_say_far
+        call tail_call
+        pop ax
+        jmp shape_is
+shape_who dw 0
+
+; SHAPE_OVER: "mov si,270Fh" (3 bytes) as a fight ends, before its effects end, its fallen rise and its experience is given:
+; every druid itself again.
+shape_over:
+        push ax
+        mov ax, shape_tick_far
+        call tail_call
+        pop ax
+        mov si, 0x270F
+        iret
 
 ; SHAPE_TICK: from the map's main loop, SHAPE_FALL: from DEAD_LISTED, SI the creature. All registers kept.
 shape_tick:
@@ -28554,6 +28647,48 @@ sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has s
 sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
         SHARED_shape_far gs
+shape_say_far:                          ; (SHAPE_SAY's; all registers kept)
+        pusha
+        push es
+        push ds
+        pop es
+        push cs
+        pop ds
+        mov ax, [gs:shape_who]
+        mov bx, shape_words
+        cld
+.each:  mov di, [bx]
+        lea si, [bx + 3]
+        movzx cx, byte [bx + 2]
+        add bx, cx
+        add bx, 3
+        cmp ax, 4
+        jae .words
+        bt word [gs:shape_live], ax
+        jnc .words
+        mov si, shape_cant
+        mov cx, SHAPE_CANT
+.words: rep movsb
+        cmp bx, shape_words_end
+        jb .each
+        push es
+        pop ds
+        pop es
+        popa
+        retf
+%macro shape_word 2                     ; where in DS the game has them, the words
+        dw %1
+        db %%end - $ - 1
+        db %2, 0
+%%end:
+%endmacro
+shape_words:
+        shape_word 0x323E, "YOU WERE HIT"
+        shape_word 0x0442, "YOU WERE HIT"
+        shape_word 0x181E, "INACTIVE CHARACTER"
+shape_words_end:
+shape_cant db "BEASTS CAN'T", 0
+SHAPE_CANT equ $ - shape_cant
 casts_mark db 'CASTS'                   ; (the Loader writes OWN_CASTS only behind this mark, as NIGHT_ON's)
 own_casts  times CT_ROWS * CT_ROW db 0  ; (the Loader's, +1904: OWN SPELLS)
            db 'LIGHT'                   ; (right before NIGHT_MARK, or the Loader lights no lamp: NightTint._night_on)
