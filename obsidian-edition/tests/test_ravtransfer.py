@@ -450,39 +450,50 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), roster)
             self.assertIn(("CHAR", 35), gff.read_gff(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read()))
 
-    def test_a_good_backup_is_kept_and_a_broken_one_stops_it(self):
-        with tempfile.TemporaryDirectory() as d:
-            first = _gff({("CHAR", 39): b"from before", ("CACT", 39): b"a"})
-            save, _ = self.folder(d, first)
-            rt.take_party(save, d)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first)
-        with tempfile.TemporaryDirectory() as d:
-            save, roster = self.folder(d, first[:16])  # (part of one: an older Loader's, a full disk)
-            with self.assertRaisesRegex(gff.GffError, "copy of the roster from before the first transfer"):
-                rt.take_party(save, d)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
-            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first[:16])
-
-    def test_a_broken_backup_leaves_the_items_file_alone(self):
-        """The backup is checked before the items of earlier transfers are written (with_added): a
-        transfer it stops leaves RAVITEMS.GFF as it was, or not there (Codex's review of #531)."""
-        from unittest import mock
-        from dsloader import ravitems
-        for kept in (None, _gff({("OJFF", 21010): b"x"})):
+    def test_each_transfer_keeps_the_roster_it_changes(self):
+        """Under a new name where an earlier one's is there, whatever that holds: none is written over."""
+        for there in (_gff({("CHAR", 39): b"from before", ("CACT", 39): b"a"}), b"broken"):
             with tempfile.TemporaryDirectory() as d:
-                save, roster = self.folder(d, b"broken")
-                dos = os.path.join(d, "dos")
-                os.makedirs(dos)
-                items = os.path.join(dos, ravitems.ADDED_FILE)
-                if kept is not None:
-                    with open(items, "wb") as f:
-                        f.write(kept)
-                with mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), \
-                        mock.patch.object(rt, "load_sequel", return_value=made_sequel()):
-                    with self.assertRaisesRegex(gff.GffError, "copy of the roster"):
-                        rt.take_party(save, d, d, dos)
-                self.assertEqual(open(items, "rb").read() if os.path.exists(items) else None, kept)
-                self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
+                save, roster = self.folder(d, there)
+                rosters, path = [], os.path.join(d, "CHARSAVE.GFF")
+                for _ in range(2):
+                    rosters.append(open(path, "rb").read())
+                    rt.take_party(save, d)
+                    with open(path, "ab") as f:  # (played on)
+                        f.write(b"\0")
+                self.assertEqual(rosters[0], roster)
+                self.assertEqual([open(f"{path}.BAK{n}", "rb").read() for n in ("", "-2", "-3")], [there, *rosters])
+
+    def test_a_transfer_that_is_refused_keeps_nothing(self):
+        """A full roster (the review's round four): what was kept then stood for the roster before the transfer that
+        came later, and that one was nowhere."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            save, roster = self.folder(d)
+            dos, path = os.path.join(d, "dos"), os.path.join(d, "CHARSAVE.GFF")
+            os.makedirs(dos)
+            with mock.patch.object(rt, "places", side_effect=ValueError("needs 1 more places")), \
+                    mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), self.assertRaises(ValueError):
+                rt.take_party(save, d, d, dos)
+            self.assertFalse(os.path.exists(path + ".BAK"))
+            now = _gff({("CHAR", 40): b"played on", ("CACT", 40): b"a"})
+            with open(path, "wb") as f:
+                f.write(now)
+            rt.take_party(save, d)
+            self.assertEqual(open(path + ".BAK", "rb").read(), now)
+
+    def test_a_copy_kept_by_a_try_that_failed(self):
+        """Its folder couldn't be flushed: it counts once that is done, and isn't made twice."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path, flushed = os.path.join(d, "CHARSAVE.GFF"), []
+            with mock.patch.object(gff, "flush_folder", side_effect=OSError(5, "Input/output error")):
+                for _ in range(2):
+                    with self.assertRaises(OSError):
+                        rt.kept_backup(path, b"now")
+            with mock.patch.object(gff, "flush_folder", flushed.append):
+                rt.kept_backup(path, b"now")
+            self.assertEqual((flushed, os.listdir(d)), ([d], ["CHARSAVE.GFF.BAK"]))
 
     def test_earlier_transfers_items_unreadable(self):
         """No file: nothing kept yet. One that can't be read or isn't whole: {} for a start, but a

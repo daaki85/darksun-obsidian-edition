@@ -23,13 +23,17 @@ Layout, as seen in both games' saves, rosters and resource files:
   out the free list and the 28-byte header on our saves, 2026-12-17.)
 """
 
+import contextlib
+import ctypes
+import errno
 import os
 import stat
 import struct
+import sys
 import time
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
-from .files import temporary_beside
+from .files import find_file, temporary_beside
 
 Chunks = Dict[Tuple[str, int], bytes]
 
@@ -230,8 +234,8 @@ def write_gff(template: bytes, chunks: Chunks, *, preserve_room=()) -> bytes:
 
 def index_places(data: bytes, ctype: str) -> Dict[int, Tuple[int, int, int]]:
     """{id: (where its offset and length are in DATA, offset, length)} for the chunks of CTYPE:
-    where the file's index says each one is, and where that is said (to change a chunk's length
-    in place: the game reads it there each time it loads the chunk)."""
+    where the file's index says each one is, and where that is said (to have it name another
+    place: the game reads it there each time it loads the chunk)."""
     try:
         toc_offset, = struct.unpack_from("<I", data, 12)
         pos = toc_offset + 8
@@ -278,9 +282,9 @@ def index_places(data: bytes, ctype: str) -> Dict[int, Tuple[int, int, int]]:
         raise GffError(f"Truncated GFF table of contents: {e}") from e
 
 
-def rooms(data: bytes, ctype: str) -> Dict[int, int]:
+def rooms(data: bytes, ctype: str, left: Iterable[int] = ()) -> Dict[int, int]:
     """{id: the bytes from where each chunk of CTYPE starts to where the next chunk of any type
-    (or the table of contents, or the file's end) does}: how much may be written there in place."""
+    (or the table of contents, or the file's end, or one of LEFT, where a chunk was once) does}: the room it has."""
     try:
         toc_offset, = struct.unpack_from("<I", data, 12)
         type_count, = struct.unpack_from("<H", data, toc_offset + 8)
@@ -298,7 +302,7 @@ def rooms(data: bytes, ctype: str) -> Dict[int, int]:
         except struct.error as e:  # (a ranged type's run count cut short too)
             raise GffError(f"Truncated GFF table of contents: {e}") from e
     starts = sorted({off for kind in kinds for _, off, _ in index_places(data, kind).values()}
-                    | {toc_offset, len(data)})
+                    | {toc_offset, len(data), *left})
     out: Dict[int, int] = {}
     for cid, (_, off, _) in index_places(data, ctype).items():
         after = next((s for s in starts if s > off), len(data))
@@ -306,19 +310,35 @@ def rooms(data: bytes, ctype: str) -> Dict[int, int]:
     return out
 
 
-SETTLE = 0.1  # (seconds: longer than the game takes from a chunk's length to the chunk)
+PLACE = struct.Struct("<4sII")  # (before each place CopyIndex adds: ADDED, its room, where its chunk was at first)
+ADDED = b"DSOE"
+REST = 5.0  # (seconds a place is left alone once its chunk has gone elsewhere)
 
 
 class CopyIndex:
-    """A copy of a game file the Loader writes chunks into in place while the game runs (the class outfits'
-    pictures: sprites.Dresser in SEGOBJEX's copy, ravdress.RavDresser in OBJEX2.GFF): for each chunk of KINDS,
-    keyed (kind, id), its place (index_places: where its length is said, offset, length) and its room (rooms),
-    read again whenever the file has changed since it was last read or written here."""
+    """A copy of a game file the Loader writes chunks into while the game runs (the class outfits' pictures:
+    sprites.Dresser in SEGOBJEX's copy, ravdress.RavDresser in OBJEX2.GFF): for each chunk of KINDS, keyed
+    (kind, id), its place (index_places: where the index says it, offset, length) and its room (rooms), read again
+    whenever the file has changed since it was last read or written here.
 
-    def __init__(self, path: str, kinds=("BMP ",)):
-        self.path, self.kinds = path, tuple(kinds)
+    The game reads a chunk's place and length together, 8 bytes in one read, and then the chunk: it may do so at any
+    moment, and stop for any time between the two. So a chunk is never written over the one the index names: it goes
+    whole into another place as big, and then its 8 bytes in the index are changed in one write. Whoever read them
+    before finds the old chunk where it was. The places are added at the end of the file, past its table of contents,
+    where the game doesn't look; one is used again when it was left REST ago and another since, so three do for a chunk
+    changed now and then.
+
+    GATE(lengths, change): calls change(), which changes the index, and says whether it did: the game reads the 8 bytes
+    twice for a picture, and mustn't find a longer one the second time (loadgate.LoadGate)."""
+
+    def __init__(self, path: str, kinds=("BMP ",), gate: Optional[Callable[[dict, Callable[[], None]], bool]] = None):
+        self.path, self.kinds, self.gate = path, tuple(kinds), gate
         self.places: Dict[Tuple[str, int], Tuple[int, int, int]] = {}
         self.rooms: Dict[Tuple[str, int], int] = {}
+        self._first: Dict[Tuple[str, int], int] = {}  # (where each chunk was at first)
+        self._left: Dict[Tuple[str, int], List[Tuple[float, int]]] = {}  # (its places in the file no longer named: when
+        # each was left, the longest ago first)
+        self._next: Dict[Tuple[str, int], int] = {}  # (the place it goes to next, chosen and not named yet)
         self._stamp: Optional[Tuple[int, int, int]] = None  # (the file as last read or written here)
 
     @staticmethod
@@ -340,13 +360,18 @@ class CopyIndex:
         try:
             with open(self.path, "rb") as f:
                 data = f.read()
-            places, rooms_ = {}, {}
-            for kind in self.kinds:
-                places.update({(kind, n): p for n, p in index_places(data, kind).items()})
-                rooms_.update({(kind, n): r for n, r in rooms(data, kind).items()})
+            places = {(kind, n): p for kind in self.kinds for n, p in index_places(data, kind).items()}
+            contents, = struct.unpack_from("<I", data, 12)
+            added = {key: PLACE.unpack_from(data, offset - PLACE.size) for key, (_, offset, _) in places.items()
+                     if offset > contents and data.startswith(ADDED, offset - PLACE.size)}  # (by an earlier Loader)
+            left = [first for _, _, first in added.values()]
+            rooms_ = {(kind, n): r for kind in self.kinds for n, r in rooms(data, kind, left).items()}
         except (OSError, GffError, struct.error):
             return False, None
+        rooms_.update({key: room for key, (_, room, _) in added.items()})
         self.places, self.rooms, self._stamp = places, rooms_, stamp
+        self._first = {key: added[key][2] if key in added else offset for key, (_, offset, _) in places.items()}
+        self._left, self._next = {}, {}
         return True, data
 
     def forget(self) -> None:
@@ -360,16 +385,24 @@ class CopyIndex:
             f.seek(offset)
             return f.read(length)
 
-    def write(self, chunks: Dict[Tuple[str, int], bytes]) -> bool:
-        """CHUNKS ({(kind, id): bytes}) each where its old one is, its length in the file's index; False
-        (nothing written) if one has no place, or no room there (ROOMS: the room the copy itself has, whatever
-        the caller reckons). The file opened must be the one the places were read from: another copy made
-        since (the Loader preparing one while an outfit is updated, #1011) has its chunks elsewhere, and a write
-        at the old places would land in other pictures; then nothing is written and the next refresh reads it.
+    def _place(self, f, key: Tuple[str, int]) -> int:
+        """Where KEY's next chunk goes in the file F: a place it left long enough ago, else a new one at the end."""
+        if key not in self._next:
+            left = self._left.setdefault(key, [])
+            if len(left) > 1 and time.monotonic() - left[0][0] >= REST:
+                self._next[key] = left.pop(0)[1]
+            else:
+                self._next[key] = f.seek(0, os.SEEK_END) + PLACE.size
+                f.write(PLACE.pack(ADDED, self.rooms[key], self._first[key]) + bytes(self.rooms[key]))
+        return self._next[key]
 
-        A longer chunk's length goes in first, and the chunk SETTLE later: the game reads the length, makes room and
-        then reads the chunk, and with the old length and the new chunk it had a picture without its end, and drew on
-        for ever in what the memory held before."""
+    def write(self, chunks: Dict[Tuple[str, int], bytes]) -> bool:
+        """CHUNKS ({(kind, id): bytes}) each in a place of its own no one reads, and then in the file's index; False
+        (the index as it was) if one is not in it, or longer than its room (ROOMS: the room the copy itself has,
+        whatever the caller reckons), or while the gate says no. The file opened must be the one the places were read
+        from: another copy made since (the Loader preparing one while an outfit is updated, #1011) has its chunks
+        elsewhere, and a write at the old places would land in other pictures; then nothing is written and the next
+        refresh reads it."""
         if any(key not in self.places or len(chunk) > self.rooms.get(key, 0) for key, chunk in chunks.items()):
             return False
         try:
@@ -377,20 +410,27 @@ class CopyIndex:
                 if self._stamp is None or self._stamp_of(os.fstat(f.fileno())) != self._stamp:
                     self.forget()
                     return False
-                longer = [key for key, chunk in chunks.items() if len(chunk) > self.places[key][2]]
-                for key in longer:
-                    f.seek(self.places[key][0] + 4)
-                    f.write(struct.pack("<I", len(chunks[key])))
-                if longer:
-                    f.flush()
-                    time.sleep(SETTLE)
+                places = {key: (self.places[key][0], self._place(f, key), len(chunk)) for key, chunk in chunks.items()}
                 for key, chunk in chunks.items():
-                    entry, offset, _ = self.places[key]
-                    f.seek(offset)
+                    f.seek(places[key][1])
                     f.write(chunk)
-                    f.seek(entry + 4)
-                    f.write(struct.pack("<I", len(chunk)))
-                    self.places[key] = (entry, offset, len(chunk))
+                f.flush()
+
+                def change():
+                    for entry, offset, length in places.values():
+                        f.seek(entry)
+                        f.write(struct.pack("<II", offset, length))
+                        f.flush()  # (each in one write of its own)
+                changed = True
+                if self.gate is None:
+                    change()
+                else:
+                    changed = self.gate({key: self.places[key][2] for key in chunks}, change)
+                if changed:
+                    for key in places:
+                        self._left[key].append((time.monotonic(), self.places[key][1]))
+                        del self._next[key]
+                    self.places.update(places)
                 number = os.fstat(f.fileno()).st_ino
             now = self._now()  # (after the close: some systems set the time then)
             if now[2] != number:  # (another file put at the path after the open: read at the next refresh)
@@ -400,7 +440,7 @@ class CopyIndex:
         except OSError:
             self.forget()
             return False  # (tried again at the next update)
-        return True
+        return changed
 
     def holds(self, chunks: Dict[Tuple[str, int], bytes]) -> bool:
         """Whether the copy already holds each of CHUNKS as it is (and there are some)."""
@@ -422,13 +462,15 @@ REPLACE_TRIES, REPLACE_WAIT = 5, 0.05
 COPY_MODE = 0o644  # (a copy of the game's files: as open() makes one with the usual umask)
 
 
-def replace_retried(tmp: str, dest: str) -> None:
+def replace_retried(tmp: str, dest: str, look: Callable[[], None] = lambda: None, put: Optional[Callable[[str, str], None]] = None) -> None:
     """TMP put in DEST's place, again after a moment (5 tries, 50 ms apart, as
     launch.save_settings) when Windows refuses it: a virus scan holding the last DSUNLOG.EXE for a
-    moment had the game start without the dice log."""
+    moment had the game start without the dice log. LOOK is called before every try, and stops it if it raises: a
+    game can save in the slot during the wait (#1745). PUT: what puts it there, os.replace unless given."""
     for attempt in range(REPLACE_TRIES):
+        look()
         try:
-            os.replace(tmp, dest)
+            (put or os.replace)(tmp, dest)
             return
         except PermissionError:
             if attempt == REPLACE_TRIES - 1:
@@ -436,33 +478,112 @@ def replace_retried(tmp: str, dest: str) -> None:
             time.sleep(REPLACE_WAIT)
 
 
-def _flush_folder(folder: str) -> None:
+# what a system answers that can't flush a folder (some shared ones), or doesn't let this account open it
+CANT_FLUSH = {errno.EINVAL, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS, errno.EBADF, errno.EISDIR, errno.EACCES, errno.EPERM}
+
+
+def flush_folder(folder: str) -> None:
     """FOLDER's own entries flushed to the disk, where the system can (not Windows): without it a power cut
-    may bring back the file a write has just replaced."""
+    may bring back the file a write has just replaced. OSError where the disk says it couldn't write them: what
+    was put there may be gone tomorrow, so nothing may be deleted on the strength of it (#1761)."""
     if os.name == "nt":
         return
     try:
         fd = os.open(folder, os.O_RDONLY)
-    except OSError:
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError as e:
+        if e.errno not in CANT_FLUSH:
+            raise
+
+
+def make_folder(folder: str) -> None:
+    """os.makedirs, each new folder on the disk before anything in it counts."""
+    if not os.path.isdir(folder):
+        above = os.path.dirname(os.path.abspath(folder))
+        make_folder(above)
+        os.makedirs(folder, exist_ok=True)
+        flush_folder(above)
+
+
+class Changed(OSError):
+    """A save isn't what the caller saw there: another program has it now, and it isn't touched."""
+
+
+def _rename_new(tmp: str, dest: str) -> bool:
+    """TMP renamed DEST by the system's own renaming that writes over nothing (FileExistsError), or False where this
+    system or this drive has none."""
+    if os.name == "nt":
+        os.rename(tmp, dest)
+        return True
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        if sys.platform == "darwin":
+            failed = libc.renamex_np(os.fsencode(tmp), os.fsencode(dest), 4)  # (RENAME_EXCL)
+        else:
+            failed = libc.renameat2(-100, os.fsencode(tmp), -100, os.fsencode(dest), 1)  # (AT_FDCWD, RENAME_NOREPLACE)
+    except (AttributeError, OSError):
+        return False
+    if failed:
+        error = ctypes.get_errno()
+        if error in (errno.EINVAL, errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP):
+            return False
+        raise OSError(error, os.strerror(error), tmp, None, dest)
+    return True
+
+
+def put_new(tmp: str, dest: str) -> None:
+    """TMP renamed DEST in one step that never writes over anything there: FileExistsError then."""
+    if _rename_new(tmp, dest):
         return
     try:
-        os.fsync(fd)
-    except OSError:
-        pass  # (some shared folders can't; the file itself is in place)
-    finally:
-        os.close(fd)
+        os.link(tmp, dest)
+    except FileExistsError:
+        raise
+    except OSError:  # (no hard links there either: the name is claimed with an empty file, and that one replaced.
+        #   A stop between the two leaves it empty, and a game that saves there in that instant is written over)
+        with _claimed(dest):
+            os.replace(tmp, dest)
+    else:
+        os.unlink(tmp)
+
+
+@contextlib.contextmanager
+def _claimed(path: str):
+    """PATH made as an empty file, for its name to be this caller's alone (FileExistsError: it is another's), and
+    something put in its place. Taken away again if that failed."""
+    os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, COPY_MODE))
+    try:
+        yield
+    except BaseException:
+        with contextlib.suppress(OSError):
+            if not os.path.getsize(path):
+                os.remove(path)
+        raise
+
+
+def write_new(dest: str, data: bytes, look: Callable[[], None] = lambda: None, when: Optional[int] = None) -> None:
+    """write_atomic for a file that must not be there yet: FileExistsError, and nothing written, if it is, even one
+    that came a moment ago. Nothing can be lost by it, whoever else writes in the folder."""
+    _write(dest, data, look, when, put_new)
 
 
 def write_save(dest: str, data: bytes, instead: Optional[bytes], look: Callable[[], None] = lambda: None,
                when: Optional[int] = None) -> None:
     """write_atomic for a save or roster of the player's: where DEST is a link (a slot kept in a synced folder),
-    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing), and has
-    seen to; anything else there by now is somebody's, and OSError. LOOK: the caller's own last look."""
+    the file it leads to is written and the link stays. INSTEAD: what the caller read there (None: nothing, however
+    it is spelt), and has seen to; anything else there by now is somebody's, and Changed. LOOK: the caller's own last
+    look."""
+    to = os.path.realpath(dest) if os.path.islink(dest) else dest
+
     def last():
         look()
-        if _there(dest) != instead:
-            raise OSError(f"{dest} is being changed by another program")
-    write_atomic(os.path.realpath(dest) if os.path.islink(dest) else dest, data, last, when)
+        if instead is None and not os.path.islink(dest) and find_file(os.path.dirname(dest) or ".", os.path.basename(dest), sure=True) \
+                or _there(dest) != instead:
+            raise Changed(f"{dest} is being changed by another program")
+    _write(to, data, last, when, put_new if instead is None else os.replace)
 
 
 def _there(path: str) -> Optional[bytes]:
@@ -483,12 +604,17 @@ def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None
     permissions, but for the owner's, who can always read and write it. A link at DEST is replaced,
     never followed (a copy's could lead to the game's own file): a save's writers use write_save. LOOK is called
     last, the new file ready beside DEST, and stops the write if it raises. WHEN: the file's time, in nanoseconds."""
+    _write(dest, data, look, when, os.replace)
+
+
+def _write(dest: str, data: bytes, look: Callable[[], None], when: Optional[int], put: Callable[[str, str], None]) -> None:
     try:
         mode = os.stat(dest, follow_symlinks=False)
         mode = COPY_MODE if stat.S_ISLNK(mode.st_mode) else mode.st_mode & 0o777 | 0o600
     except OSError:
         mode = COPY_MODE
     fd, tmp = temporary_beside(dest)
+    written = None
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
@@ -497,12 +623,21 @@ def write_atomic(dest: str, data: bytes, look: Callable[[], None] = lambda: None
         os.chmod(tmp, mode)
         if when is not None:
             os.utime(tmp, ns=(when, when))
-        look()
-        replace_retried(tmp, dest)
-        _flush_folder(os.path.dirname(dest) or ".")
+        written = _written(tmp)
+
+        def last():
+            look()
+            if written != _written(tmp):
+                raise Changed(f"{tmp} is being changed by another program")
+        replace_retried(tmp, dest, last, put)
+        flush_folder(os.path.dirname(dest) or ".")
     finally:
-        if os.path.exists(tmp):
-            try:
+        with contextlib.suppress(OSError):
+            if written in (None, _written(tmp)):
                 os.remove(tmp)
-            except OSError:
-                pass
+
+
+def _written(path: str) -> Tuple[int, int]:
+    """What tells the file PATH from another put there since, or from itself cut off or written to."""
+    found = os.lstat(path)
+    return found.st_size, found.st_mtime_ns

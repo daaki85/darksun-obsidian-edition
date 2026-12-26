@@ -6,13 +6,15 @@ import secrets
 from typing import Optional, Set, Tuple
 
 
-def find_file(folder: str, name: str) -> Optional[str]:
+def find_file(folder: str, name: str, sure: bool = False) -> Optional[str]:
     """NAME inside FOLDER, ignoring case; None if it isn't there or FOLDER can't be read. Of several that differ by
     their case, the one worth most (worth): not a folder, an empty file or a broken archive that is listed before a
-    good one (#1707, #1730)."""
+    good one (#1707, #1730). SURE: an OSError where FOLDER is there and can't be read, for a caller that acts on None."""
     try:
         found = [os.path.join(folder, entry) for entry in os.listdir(folder) if entry.lower() == name.lower()]
-    except OSError:
+    except OSError as e:
+        if sure and not isinstance(e, FileNotFoundError):
+            raise
         return None
     if len(found) < 2:
         return found[0] if found else None

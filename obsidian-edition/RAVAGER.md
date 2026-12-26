@@ -39,7 +39,7 @@ again in its own form; the next start from the Loader converts them again and **
 copy with the newer one**. So a `.42H` copy holds only the file as it was before its latest
 conversion: keep a backup of your own if you want an older one. ([Taking the party
 across](#taking-the-party-to-wake-of-the-ravager) changes the roster too, and keeps it first as
-`CHARSAVE.GFF.BAK`.)
+`CHARSAVE.GFF.BAK`, then `.BAK-2` and on.)
 
 Once converted, the files are the Loader's, so play them from the Loader. **The sequel started by
 itself can't read them**: it shows the Loader's items as money bags, and can stop in a fight on the
@@ -134,7 +134,8 @@ turns the mod's into money bags.
   its story were not kept then: take the party across again from its Shattered Lands save, for a new game.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
-- **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
+- **The roster**: the sequel's own is kept first as `CHARSAVE.GFF.BAK`, and before each later
+  transfer as `.BAK-2` and on; none is written over. If the roster
   already has a character of a member's name, the Loader names it and its place and asks: **Yes**
   replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
   free places. With too few free, the Loader tells you and changes nothing: delete characters in the

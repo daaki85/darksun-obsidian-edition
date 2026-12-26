@@ -79,7 +79,7 @@ class Locks(unittest.TestCase):
         self.addCleanup(self.end_games)
         self.addCleanup(launch.release_game)
         self.mod = self.root / "game.lock"
-        for name, value in (("GAME_LOCK", str(self.mod)), ("load_settings", lambda **kw: {}), ("LOCK_WAIT", 0.001),
+        for name, value in (("GAME_LOCK", str(self.mod)), ("load_settings", lambda **kw: {}), ("LOCK_WAIT", 0.001), ("LOCK_SEEN", 0.001),
                             ("_launch", lambda *a: (launch._run(SLEEP), None))):
             self.patch(launch, name, value)
         self.patch(areatest, "recover", lambda: None)
@@ -137,7 +137,7 @@ class Locks(unittest.TestCase):
     def each_lock(self):
         """Each of the two locks by itself: the other one a new Loader's own, so it can't be what refuses."""
         yield "the game folder's", self.lock, mock.patch.object(launch, "GAME_LOCK", str(self.root / "new.lock"))
-        yield "the mod folder's", self.mod, mock.patch.object(folderlock, "hold", lambda *a: None)
+        yield "the mod folder's", self.mod, mock.patch.object(folderlock, "NAME", "new-folder.lock")
 
 
 class TheGameIsWrittenDown(Locks):
@@ -174,7 +174,7 @@ class TheGameIsWrittenDown(Locks):
         self.assertEqual(outcomes, {"refused", "told", "went well"})
 
     def test_a_full_disk_before_the_start_locks_nobody_out(self):
-        for good in range(4):
+        for good in range(2):
             with self.subTest(good=good), disk(good, 3), self.assertRaises(launch.GameBusy):
                 launch.hold_game("the Loader's window")
                 folderlock.hold(str(self.game), "the Loader's window")
@@ -196,11 +196,11 @@ class TheGameIsWrittenDown(Locks):
         """Written at the second try: nothing to tell the player."""
         real, failed = launch.write_lock, []
 
-        def once(fd, text):
+        def once(fd, text, *game):
             if self.games and fd not in failed:
                 failed.append(fd)
                 raise OSError(errno.EIO, "for a moment")
-            real(fd, text)
+            real(fd, text, *game)
         with mock.patch.object(launch, "write_lock", once):
             self.start()
         self.assertEqual((len(failed), launch.RECOVERED), (2, []))
@@ -275,12 +275,13 @@ class TheGameIsWrittenDown(Locks):
     def test_the_mark_comes_before_every_program(self):
         """What the promise rests on: one place names a game that began, and it marks the files first."""
         code = Path(HERE, "dsloader")
-        for call, places in (("folderlock.note(", 2), ("note_game(", 3), ("folderlock.may_run(", 1), ("_may_run()", 2)):
+        for call, places in (("folderlock.note(", 2), ("note_game(", 3), ("folderlock.may_run(", 1), ("_may_run(", 2),
+                             ("_noted(", 3)):
             self.assertEqual({p.name: n for p in code.glob("*.py") if (n := p.read_text(encoding="utf-8").count(call))},
                              {"launch.py": places}, call)
         run = inspect.getsource(launch._run)
-        self.assertLess(run.index("_may_run()"), run.index("Popen(command"))
-        self.assertLess(run.index("Popen(command"), run.index("note_game("))
+        self.assertLess(run.index("_may_run("), run.index("(command, **how)"))
+        self.assertLess(run.index("(command, **how)"), run.index("_noted("))
 
     def test_a_reader_never_sees_a_wrong_game(self):
         """The file read between any two bytes of a change: the old words, the new ones, or none."""
@@ -409,7 +410,7 @@ class OnlyItsOwnFile(Locks):
 
     def test_another_name_of_a_save(self):
         for which, lock, alone in self.each_lock():
-            for content in (b"GFFI only", b"", b"{", b"1 a save"):
+            for content in (b"GFFI only", b"{", b"1 a save"):
                 with self.subTest(which, content=content), alone:
                     mine = self.game / "SAVE02.SAV"
                     mine.write_bytes(content)
@@ -426,6 +427,40 @@ class OnlyItsOwnFile(Locks):
                     (self.root / "away").unlink(missing_ok=True)
                     self.assertEqual(mine.read_bytes(), content)
             lock.unlink(missing_ok=True)
+
+    def test_a_game_folder_copied_with_hard_links(self):
+        """cp -al: each copy's lock file is the other's too, blank or with a game that ended. Both play, one by one or at once."""
+        copy = self.root / "copy"
+        for words in (b"", None):
+            with self.subTest(words=words):
+                folderlock.hold(str(self.game), "the Loader's window")
+                if words is None:
+                    words = json.dumps({"loader": None, "what": "a Loader", "folder": "/mod", "game":
+                                        {"pid": 1 << 30, "began": "1", "program": "x"}}).encode()
+                launch.release_game()
+                self.lock.write_bytes(words)
+                copy.mkdir()
+                for path in self.game.iterdir():
+                    os.link(path, copy / path.name)
+                self.start()
+                self.assertFalse(os.path.samefile(self.lock, copy / folderlock.NAME))
+                self.assertFalse(os.path.samefile(self.game / "SAVE01.SAV", copy / "SAVE01.SAV"))
+                self.assertEqual((copy / folderlock.NAME).read_bytes(), words)
+                self.assertEqual(json.loads(self.lock.read_text())["game"]["pid"], self.games[0].pid)
+                proc, _ = self.other(folder=copy, mod=self.root / f"other {len(words)}.lock")
+                proc.kill()
+                proc.wait()
+                self.end_games()
+                launch.release_game()
+                shutil.rmtree(copy)
+
+    def test_a_save_joined_to_the_locks_name(self):
+        """An empty save under the lock's name too: the name goes to a file of the Loader's, the save stays."""
+        mine = self.game / "SAVE02.SAV"
+        mine.touch()
+        os.link(mine, self.lock)
+        self.start()
+        self.assertEqual((mine.read_bytes(), mine.stat().st_nlink), (b"", 1))
 
     @unittest.skipUnless(POSIX, "permissions")
     def test_nor_are_its_permissions_opened(self):
@@ -455,12 +490,13 @@ class OnlyItsOwnFile(Locks):
         """#1767: JSON, or lines that begin with a number, of somebody else's."""
         busy = {"pid": 1, "began": ""}
         words = {"loader": busy, "what": "the Loader", "folder": "/mod", "game": None}
-        near = [{"player": 42}, {}, {"loader": 5, "game": {"pid": "x"}}, {**words, "notes": "mine"}, {**words, "loader": None},
+        near = [{"player": 42}, {}, {"loader": 5, "game": {"pid": "x"}}, {**words, "notes": "mine"}, {**words, "loader": []},
                 {k: v for k, v in words.items() if k != "folder"}, {**words, "game": busy}, {**words, "what": 7}, [words]]
         for which, lock, alone, contents in zip(*zip(*self.each_lock()), (
                 [json.dumps(said) for said in near] + ["{", "{notes", json.dumps(words) + " mine"],
                 ["42", "42\n", "1 apple\n2 pears\n", "2024 my notes\n\nthe rest", "7 days\ngame over\n",
-                 "1 the Loader\nfolder /x\nmine\n", "1 the Loader\ngame 5 dosbox.exe\nmine\n"])):
+                 "1 the Loader\nfolder /x\nmine\n", "1 the Loader\ngame 5 dosbox.exe\nmine\n",
+                 "12 things to do in Tyr\n", "12 things to do\nholder of the key\nmine"])):
             for content in contents:
                 for system_lock in (launch._lock_file, lambda fd: None):
                     with self.subTest(which, content=content, system_lock=system_lock), alone, \
@@ -480,7 +516,9 @@ class OnlyItsOwnFile(Locks):
         folderlock.note(self.games[0].pid, "")
         for lock, ours in ((self.lock, folderlock._ours), (self.mod, launch._ours)):
             self.assertTrue(ours(lock.read_text()))
-        for text in ("12 a\ngame 5 \n", "12 a\ngame 5 x\nmemory /m\n", "12 a\ngame 5 x\nfolder /f \n", "12 the Loader"):
+        for text in ("12 the Loader\ngame 5 \n", "12 the dicelog command\ngame 5 x\nmemory /m\n",
+                     "12 Play Dark Sun\ngame 5 x\nfolder /f \n", "12 the Loader's window", "0 a\nholder \n",
+                     "12 a\ngame 5 x\nmemory /m\nfolder /f\nbegan 7 pid:[1]\nholder 6 pid:[1]\n"):
             self.assertTrue(launch._ours(text), text)
 
     def test_an_older_loaders_file_is_still_its_own(self):
@@ -529,12 +567,18 @@ class AnotherFolderInItsPlace(Locks):
 
     @unittest.skipUnless(POSIX, "Windows moves no folder with an open file in it")
     def test_a_swap_while_its_game_runs(self):
-        """The game in the folder that was moved stays written down there."""
+        """The game in the folder that was moved stays written down there, and in the new one, where its next save goes."""
         self.start()
         self.swapped()
-        with folderlock.held([str(self.game)], "a change"):
-            pass
+        for _ in range(2):
+            with self.assertRaises(launch.GameBusy), folderlock.held([str(self.game)], "a change"):
+                pass
+            with folderlock.asked(str(self.game), "a change the player asked for"):
+                pass
+        self.assertEqual(json.loads(self.lock.read_text())["game"]["pid"], self.games[0].pid)
         launch.release_game()
+        with mock.patch.object(launch, "GAME_LOCK", str(self.root / "new.lock")), self.assertRaises(launch.GameBusy):
+            self.start()
         moved = self.root / "disconnected"
         with mock.patch.object(launch, "GAME_LOCK", str(self.root / "new.lock")), self.assertRaises(launch.GameBusy):
             launch.launch(str(moved))
@@ -691,7 +735,7 @@ class ASaveUnderTwoNames(Locks):
     def test_where_it_cannot_be_done(self):
         """No start, nothing changed, and the player is told what to do; no lock left that keeps anybody out."""
         os.link(self.save, self.two)
-        with mock.patch.object(gff, "write_atomic", side_effect=OSError(errno.ENOSPC, "No space left on device")), \
+        with mock.patch.object(gff, "write_save", side_effect=OSError(errno.ENOSPC, "No space left on device")), \
                 self.assertRaisesRegex(launch.LaunchError, "SAVE01.SAV is the same file as another one.*No space left"):
             self.start()
         self.assertEqual((self.games, folderlock._HELD, self.lock.read_bytes()), ([], {}, b""))

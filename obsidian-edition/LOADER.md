@@ -223,8 +223,9 @@ those same lines. **Clear** empties the log, for **Save...** too, so save first 
 The game's save files have numbers, not names: only its own list says which file is which save. So
 while the Loader's window is open, the Loader keeps **one copy of each manual save slot** (the mod's save window has [four pages of
 ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
-When you save over a slot, the new copy replaces that slot's old one: the folder is not an archive of
-every save. With two copies of a game, or a backup of it put back, the copy of the other or later save is kept, as `Replaced - ...`. If you delete a save file, its named copy stays until that slot is saved again. The QUICK page's quick saves and autosaves are not copied ([saving and
+When you save over a slot, its old copy moves to **Earlier saves** in the same folder, with the date it was saved in its
+name (`Page 2 slot 05 - Before Scar's battle - 2026-12-26 21.40.SAV`). The Loader never deletes a save there, so delete
+the ones you don't need yourself: each is about a tenth of a megabyte. If you delete a save file, its named copy stays until that slot is saved again. The QUICK page's quick saves and autosaves are not copied ([saving and
 loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
 the `.bat` files that run it without the Loader's window. Wake of the Ravager's copies go into a
 folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).
@@ -232,8 +233,8 @@ folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).
 - **Open the folder**, in the Options tab's **Saves** section, opens the Named saves folder.
 - **Put a save in a slot...** puts a save back: a named copy, or any other save of either game. The
   Loader tells which game the save is from, and you give the page and slot in that game's list. If
-  that slot already holds a save, the Loader asks before replacing it and keeps the old one as
-  `Replaced - Page 1 slot 05 - NAME.SAV`.
+  that slot already holds a save, the Loader asks before replacing it and keeps the old one in
+  **Earlier saves**.
 
 Older saves: [compatibility with older saves](README.md#compatibility-with-older-saves).
 

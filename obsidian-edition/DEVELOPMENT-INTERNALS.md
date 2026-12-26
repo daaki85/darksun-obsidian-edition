@@ -1035,7 +1035,13 @@ Lands' files stays, for a folder that is known but can't be read (`tests/test_wa
 
 A save here is any `.SAV` file or the roster, `CHARSAVE.GFF` (`ownsaves.is_save`). These rules hold
 wherever the Loader writes, replaces, moves or deletes one. A change to any of that code is checked
-against them, and `tests/test_save_guards.py` has a test for each.
+against them, and `tests/test_save_guards.py` and `tests/test_saves_kept.py` have a test for each: take a
+guard out and one of them must fail.
+
+Four reviews in one day (2026-12-26) each found new ways to lose a save, most of them in code that decided
+which of two saves could go. So the first rule is to decide as little as possible: **where both can be kept,
+keep both.** Nothing is deleted because of a date, a name, a path, a note or a number, for each of those can be
+wrong: a save unpacked from a backup has today's date, a disk fills between the save and the note about it.
 
 1. **A save belongs to the folder it is really in.** For a link (a slot, or a whole `cloud_saves`, kept in
    a synced folder or led into another game) that is the folder the link leads to, not the one the
@@ -1044,8 +1050,7 @@ against them, and `tests/test_save_guards.py` has a test for each.
 2. **A folder is known by a mark in that very folder.** An area test writes one, named after the test,
    in each folder its saves are really in: the game's, `cloud_saves`, a folder of the saves' own, and
    the ones linked slots lead to. The mark of the folder above says nothing of the one inside it.
-   The named copies know a folder by its path and a number in it, `obsidian-edition.folder`. The
-   system's own number for a folder won't do: ext4 gives a deleted folder's to the next one made.
+   The system's own number for a folder won't do: ext4 gives a deleted folder's to the next one made.
 3. **Nothing changes a save without the lock of the folder it is really in** (`folderlock.places`; a
    `cloud_saves` has its own, beside the game folder's): no other Loader and no other Loader's game has
    it. Where the saves can be changed and no lock can be made, the start or the change is refused and
@@ -1054,29 +1059,54 @@ against them, and `tests/test_save_guards.py` has a test for each.
 4. **Nothing is lost by a replacement.** What is in the way is copied whole to another file, and flushed to
    the disk, before it is replaced or deleted. The new file is made ready beside it first, then the
    folder's mark and the old file are looked at once more, and only the renaming is left
-   (`gff.write_save`). A file that changed meanwhile stops the work.
-5. **A save is copied only when it is finished** (`ownsaves.finished`): not written in the last two
-   seconds, and the same before and after the reading. Another Loader's game may be saving there.
-6. **In doubt, nothing is touched.** One folder or slot in doubt and none of the saves are put back.
+   (`gff.write_save`). That look is repeated before every try: Windows can refuse a renaming for a moment,
+   and a game can save in it. A file that changed meanwhile stops the work. Where there was nothing, the
+   renaming itself refuses to write over anything (`gff.write_new`), however the name is spelt. (On a drive with
+   neither such a renaming nor hard links, the name is claimed with an empty file first: an empty
+   file that has been so for five seconds is no save, and a newer one is a save the game has just begun to write.)
+5. **A save is copied, or replaced, only when it is finished** (`ownsaves.finished`): the same at two looks two
+   seconds apart (its date says so only when it is more than an hour old, for a shared drive's clock can be
+   wrong), the same before and after the reading, and, to be brought to another folder, whole: everything its own index names is in the
+   file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way.
+6. **A look that fails is no "nothing there".** Only "no such file" says that a save, a folder or a `cloud_saves`
+   isn't there; any other error stops the work (`files.find_file`'s and `ownsaves.folder`'s `sure`, `areatest._is`).
+   `os.path.exists`, `isfile` and, in newer Pythons, pathlib's own answer no to every error, so nothing about a
+   save is decided by them. A link to a place that isn't there now is no "nothing" either: its drive may be back in
+   a moment.
+7. **In doubt, nothing is touched.** One folder or slot in doubt and none of the saves are put back.
    The kept ones stay where they are, laid out by name for the player, who is told on every start.
-7. **A change is whole or not there** (`gff.write_atomic`: a temporary file, flushed, then put in
-   place). `gff.write_save` follows a link, so only code that has checked where it leads uses it.
+8. **A change is whole or not there** (`gff.write_atomic`: a temporary file, flushed, then put in
+   place, unless it was changed meanwhile). `gff.write_save` follows a link, so only code that has checked where it leads uses it.
+   A disk that says it couldn't write the folder is a failure too (`gff.flush_folder`): nothing is deleted
+   on the strength of a file that may be gone tomorrow, and a copy found there from a try that failed counts once
+   its folder is written. A system that can't flush folders is none.
+9. **A look changes nothing.** What only reads (a question to the player, the dice log) copies no save and
+   takes no lock: `ownsaves.roster`, not `ravtransfer.roster_file`.
 
 What they don't cover: the game's own writes, a Loader from before 2.22.0 and the game's own shortcut
 (neither knows the lock), the instant of a renaming or a deletion itself, and one synced folder used on
-two computers at once (a lock is one computer's). Where the system can't lock files at all, the lock's
+two computers at once (a lock is one computer's). The game writes over a save in place, so one stopped half way
+for more than two seconds can have a whole index and part of its old contents: the Loader can't tell it from a
+whole save, and copies it. In Named saves that loses nothing; in a folder of the saves' own the slot stays so
+till it is saved again or a save put in it. Where the system can't lock files at all, the lock's
 file says who runs, and two Loaders started in the same instant could both go on.
+
+The game writes in place, so a save that is one file under two names (a hard link, which a tool that looks for files
+alike may make) changes under both. No area test starts on one, and a copy in Named saves that is one file with
+another doesn't count as a copy.
 
 ### What a lock promises
 
 Both locks, `game.lock` in the Loader's folder and `obsidian-edition.lock` beside the saves, are taken,
 written and let go by the same code (`launch.take_lock`, `write_lock`, `unsure_lock`, `drop_lock`).
-`tests/test_lock_promise.py` has a test for each line.
+`tests/test_lock_promise.py` has a test for each line; `tests/test_lock_attacks.py` has the states of a
+player's folders that once got around them.
 
 1. **While a Loader holds a lock, or a game one started runs, no other Loader gets it.** The first
    part is the system's lock on the open file. The second is what the file says, as the game outlives
    its Loader's lock. The words are read through the held file; where they can't be read, the start is
-   refused and they stay (#1764, `launch.lock_text`).
+   refused and they stay (#1764, `launch.lock_text`). The game is known by its number and by when it
+   began (`folderlock.same_process`), not by its program's name: a script may have started it.
 2. **A game the Loader starts never runs unrecorded** (#1751). The file has its full size (`RECORD`) from the
    moment it is taken, so naming the game needs no more room on the disk; one that can't be written refuses
    the start. Just before the program runs (`launch._may_run`), its first byte becomes `?` (`UNSURE`). Once the
@@ -1084,19 +1114,27 @@ written and let go by the same code (`launch.take_lock`, `write_lock`, `unsure_l
    mark stays. A marked file is taken by nobody, and the player is told what to do.
    This rests on the mark: `note_game` and `folderlock.note` alone, on a disk that takes nothing more, leave the
    old words. So only `launch._run` starts a game, and it marks first. A game that couldn't be named is tried
-   once more as the lock is let go.
+   once more as the lock is let go. Before the mark, and where no game runs, the words are written in one
+   piece without it, so a Loader stopped there keeps nobody out.
 3. **Nothing is written in a file that isn't the Loader's** (#1756, #1767). It must be blank, or all of it be
-   what a Loader writes (`launch._ours`, `folderlock._ours`: every line, every word of the JSON and its kind),
-   and have no second name (a hard link). That is looked at before its permissions or its words are changed.
+   what a Loader writes (`launch._ours`, `folderlock._ours`: every line, every word of the JSON and its kind).
+   That is looked at before its permissions or its words are changed; one that can't be read is left as it is.
+   One with a second name (a game's folder copied with hard links) isn't written in either: a new file takes its
+   place under this name, and the other name keeps the old one.
 4. **Letting go touches the open file only** (#1758). It is emptied, never deleted: at its path there may be
    another folder's by now. So an empty lock file stays in the folder, and does nothing.
 5. **A lock is on the folder that is there now.** Before one already held is counted on, by a new start
-   (`hold_game`, #1766, and `folderlock.hold`), a change of a save (`folderlock.held`), or the game's program
-   about to run (`_may_run`), the Loader looks whether the path still leads to its file (`launch.still_there`).
-   If not, it takes the new folder's, or refuses. A folder replaced while the game runs is seen at the next of these.
-6. **In doubt, the saves can be changed** (#1752). Only a plain refusal from the system, for the folder and for
-   each save in it, tried for writing alone, says that they can't (`launch._can_change`). A folder that
-   can't be listed is refused.
+   (`hold_game`, #1766, and `folderlock.hold`) or a change of a save (`folderlock.held`), the Loader looks
+   whether the path still leads to its file (`launch.still_there`). If not, it takes the new folder's, with its own
+   game that still runs. Just before the game's program runs, everything is asked again (`folderlock.ready`): which
+   folders have saves, where linked ones lead, and that each lock is held and still there. If anything changed since
+   the start began, nothing runs. While the game runs, the locks are looked at every two seconds
+   (`launch.keep_locks`): a file that was deleted, or whose folder was replaced, is made anew.
+6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the
+   system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
+   (`launch._can_change`). A folder that can't be listed is refused. "Not there" counts only where the system says so
+   twice (`look.py`); any other failure stops the start. That a drive can't lock files at all is believed after ten
+   tries (`launch._locked`), and the files' words then say who runs.
 7. **A game writes in no save that has a second name** (#1765). A lock guards a folder, and a hard link is the same
    file in another one. The game writes in a save where it is, so another game's save or a kept copy changed with
    it. Once the locks are held, and again just before the program runs, each such save is made a file of its own,
@@ -1104,8 +1142,19 @@ written and let go by the same code (`launch.take_lock`, `write_lock`, `unsure_l
    done, there is no start. The Loader's own changes put a new file in a save's place (`gff.write_save`), which
    parts it too.
 
-What the rules above don't cover, the locks don't either. Nor do they cover a save joined to another one by some
-program while the game runs.
+What the rules above don't cover, the locks don't either. What else no lock file can do, and why:
+
+- **A change in the instant between the last look and the program's first step.** The system has no way to do
+  both as one. The same goes for a folder replaced while the game runs: another Loader could start in the up
+  to two seconds before the file is made anew. That one's start is told to the player; it can't be taken back.
+- **A save joined to another one by some program while the game runs.** The game would have to part them itself.
+- **A program given as DOSBox-X that starts the game and ends at once.** The Loader knows the program it
+  started, not what that one started. One that waits for the game, as Flatpak's does, is fine.
+- **A game started in another container** (its own process numbers), once its Loader has closed: nobody outside can
+  see whether it runs. It counts as running, and the player is told what to do if it has ended.
+- **Two Loaders at once on a drive that can't lock files,** where one of them stands still for more than half a second
+  between its look and its writing. Each waits that long to see whether the other wrote over its words
+  (`launch.still_first`).
 
 ### An area test, step by step
 
@@ -1116,13 +1165,14 @@ program while the game runs.
 |---|---|---|
 | the game's files made, locks held | the test hasn't started; the saves are the player's | nothing |
 | each save copied to `area-test-saves/N.sav` | the test doesn't start and says why; the saves are untouched | nothing: with no list, the copies count for nothing. The next test moves them to `from-an-earlier-test-N` |
-| each folder marked | the same; a mark can be left behind, and does nothing | nothing |
-| `saves.json`, the list, written last | the same | from here on the list is there: puts back (nothing differs yet) |
+| each folder marked (none where a slot leads to a file that isn't there, or has a second name) | the same; a mark can be left behind, and does nothing | nothing |
+| `saves.json`, the list, written last, and all read back as the end will read it | the same: a copy that can't be read back takes the list away again | from here on the list is there: puts back (nothing differs yet) |
 | the game started and played | the test's saves are in the slots, the player's in `area-test-saves` | puts back |
 | put back: every folder and link looked at, the locks taken, all looked at again | nothing changed | puts back, or says why not |
 | each save in the way copied to `made-in-test`, then replaced or deleted | some saves are back, the others wait; what was in the way is in `made-in-test` | puts back the rest |
-| all compared with the list, then the list deleted | all are back; the list may still be there | finds nothing to change, and deletes the list |
-| the copies and the marks deleted | all are back; a copy or a mark can be left behind, and does nothing | nothing |
+| all compared with the list | all are back, the list still waits | finds nothing to change, and goes on from here |
+| `saves-are-back` written, with the list's digest: from now on the list doesn't count, even if a virus scanner holds it open (`pending`) | the same: with neither that written nor the list deleted, the player is told and **no game starts** (`all_back`), for its saves would be taken for the test's | goes on from here |
+| the marks deleted, then the copies, the list and last `saves-are-back` (`_tidy`) | all are back; what is left does nothing | deletes the rest |
 
 What is found as the saves are to be put back:
 
@@ -1140,20 +1190,20 @@ What is found as the saves are to be put back:
 | a slot that was a link and is a file now | the file is put back; what the link led to isn't touched |
 | a folder, or one a slot leads to, in use by another Loader or its game | waits, and says who has it |
 | a list from 2.21.7 or older, which has no marks (#1727) | left alone; laid out in `from-before`, till the player deletes the list |
-| a list or a copy that is damaged | nothing changed, and said |
+| a list that isn't as it was written (its own digest says so), or names a slot twice; a copy that is damaged | nothing changed, and said |
 
 ### Every place that writes a save
 
 | Where | What it writes | By which rules |
 |---|---|---|
 | `areatest.py` | the tested game's saves, put back | all of them, above |
-| `namedsaves.restore` | a save put in a slot by the player | lock; the slot's save kept first as `Replaced - ...` |
-| `namedsaves.sync` | only the copies in `Named saves`, never the game's | a copy is replaced only by a later save of the same folder's slot (`copied-from.json`: its path and number); another folder's, one not known, or one later than the slot's save (a backup of the game put back) is kept as `Replaced - ...`. An area test's saves are left out |
-| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished ones only, never over a save that is there, nor one that came meanwhile |
+| `namedsaves.restore` | a save put in a slot by the player | lock; the slot's save waited for if the game is writing it, and kept first in `Earlier saves` |
+| `namedsaves.sync` | only the copies in `Named saves`, never the game's | nothing there is written over or deleted, so it needs no lock and needn't know whose a copy is: a slot's other copies are moved to `Earlier saves`, each under a name claimed for it, and the new one goes in where there is nothing. Only a second copy of the same bytes is deleted, and only while one with a lower name has them. An area test's saves are left out |
+| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), never over a save that is there, nor one that came meanwhile, in small letters too |
 | `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; the file as it was kept first as `NAME.42H`, the last one only |
-| `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; `CHARSAVE.GFF.BAK` kept before the first transfer, and the player asked before a character is replaced |
+| `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; the roster kept before every transfer that goes through, each time under a new name (`CHARSAVE.GFF.BAK`, `.BAK-2` and on), and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
 | `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks |
-| `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them |
+| `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them: numbers that can't be read are never given anew, the start is refused and says what to do |
 
 ## Reading and writing memory
 

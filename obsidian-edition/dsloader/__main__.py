@@ -303,6 +303,9 @@ def _follow_once(args) -> None:
         try:
             attach()
             while True:
+                lost = launch.keep_locks()
+                if lost:
+                    print(lost, flush=True)
                 if not log.still_patched():
                     print("The game restarted; attaching again.", flush=True)
                     log.detach()
@@ -511,6 +514,9 @@ def cmd_play(args) -> Optional[int]:
         from . import freeze
         watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report written by itself)
         while dosbox.poll() is None:
+            lost = launch.keep_locks()
+            if lost:
+                note(lost)
             try:  # (its own try: a problem here never holds up the dice log)
                 why = watch.look(guest.read, time.monotonic())
                 if why:

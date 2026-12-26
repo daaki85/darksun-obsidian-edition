@@ -10,11 +10,12 @@ The game loads a picture from the file when it first needs it (DSUN.EXE 25FA6h),
 table of the pictures it has (PICTURE_TABLE: 16 bytes each, +0 the picture's number, +2 its
 length), and draws a figure's whole picture each time: so a picture's length is what drawing it
 costs, and the Loader's are exactly as long as they need be. When a party member's worn items
-change, the Loader writes their object's two pictures, dressed, over the old in its copy of the
-file, with their new lengths in the file's index (where the game reads them each time it loads
-one), puts each where the game already keeps the old one, or in a cell of its picture store it no
-longer uses (Dresser._in_store: no new slot taken), else takes the old one out of the game's table
-(its number changed to STALE: the game frees it itself, as any it no longer draws) for the game to
+change, the Loader writes their object's two pictures, dressed, into its copy of the file beside the
+old and has the file's index name them (where the game reads a picture's place and length each time
+it loads one: gff.CopyIndex, loadgate), puts each where the game already keeps the old one, or in a
+cell of its picture store it no longer uses (Dresser._in_store: no new slot taken), else takes the
+old one out of the game's table (its number changed to STALE: the game frees it itself, as any it
+no longer draws) for the game to
 load the new one into a new slot, and empties the member's slots on the map, so the game draws the
 new ones at once (in a few milliseconds, as fast as writing them into its memory).
 
@@ -33,7 +34,8 @@ import collections
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Set, Tuple
 
-from . import art, classoutfits, figures, game, gff, greyhair, halfelf, partyweapons, spritegear as sg, spriteparts as sp, spriteskin
+from . import (art, classoutfits, figures, game, gff, greyhair, halfelf, idlebreath, loadgate, partyweapons, spritegear as sg,
+               spriteparts as sp, spriteskin)
 from .game import GameData
 from .files import find_file
 
@@ -326,6 +328,7 @@ def standing_script(script: bytes) -> bytes:
     return bytes(out)
 
 
+HELD, HUNG = ("right", "left", "torch"), ("missile", "ammo", "lantern")  # (the gear that doesn't bend as the body breathes)
 BREATH = (1, 2, partyweapons.STANDING)  # the party standing: away, from the side and toward (idle.SIDES)
 
 
@@ -429,15 +432,15 @@ class Pictures:
         if extra:
             from . import areaitems
             gear = {k: v for k, v in gear.items() if k not in extra}
-        for f, rows in enumerate(frames):
-            shown = f if f or combat else partyweapons.STANDING
-            if only is not None and only not in (f, shown):
-                continue
+
+        def dress(f: int, worn: Dict[str, Tuple[int, ...]], carried: Dict) -> sg.Rows:
+            """Frame F in the outfit with WORN, and what the areas' own is CARRIED."""
+            rows, shown = frames[f], f if f or combat else partyweapons.STANDING
             template = sg.cloak_template(cloaks[f], sg.CLOAK_MODEL, f, combat) if f < len(cloaks) else None
             side, top = partyweapons.room(layers, combat, shown)
             pad = padding(max(side, top))
             helm: Set[Tuple[int, int]] = set()  # (the helm's pixels: never greyed as hair, #1018)
-            dressed = sg.armed(rows, model, f, combat, gear, pad, armour, template, owns[f],
+            dressed = sg.armed(rows, model, f, combat, worn, pad, armour, template, owns[f],
                                costumes[f] if costumes else None, registered=fitted and (own or layers == model),
                                helm=helm)
             if not own:
@@ -454,16 +457,30 @@ class Pictures:
                         hair |= halfelf._hair(rows)
                 dressed = greyhair.aged(dressed, hair - helm, greyhair.look(model, figure), stage, pad)
             ready = trimmed(sg.steadied(dressed, rows, pad), pad, layers, combat, shown)
-            out.append([list(map(colours, row)) for row in ready])
-            if extra:
-                areaitems.overlay(out[-1], extra, figure, role, combat, f, areas, (side, top))
+            done = [list(map(colours, row)) for row in ready]
+            if carried:
+                areaitems.overlay(done, carried, figure, role, combat, f, areas, (side, top))
+            return done
+
+        for f in range(len(frames)):
+            if only is None or only in (f, f if f or combat else partyweapons.STANDING):
+                out.append(dress(f, gear, extra))
         if not combat and only in (None, partyweapons.SMALL):
             standing, small = (partyweapons.room(layers, combat, f)[1] for f in (partyweapons.STANDING, partyweapons.SMALL))
             if only is None:
                 out.append(out[0])
-                from . import idle
-                for f in self.breath:
-                    out += idle.breath(out[f], len(frames[0 if f == partyweapons.STANDING else f]))
+                hung = {slot: item for slot, item in gear.items() if slot not in HELD}
+                bare = {slot: item for slot, item in hung.items() if slot not in HUNG}
+                hands = len(gear) - len(hung) + len(extra)
+                for shown in self.breath:
+                    f, load = 0 if shown == partyweapons.STANDING else shown, None
+                    if hands or len(bare) < len(hung):
+                        side, top = partyweapons.room(layers, combat, shown)
+                        fists = [partyweapons.fist(model, f, combat, owns[f], second) for second in (False, True)]
+                        body = dress(f, bare, {})
+                        load = idlebreath.Load(body, dress(f, hung, {}) if len(bare) < len(hung) else body, hands,
+                                               [(x + side, y + top) for x, y in fists])
+                    out += idlebreath.breath(out[shown], len(out[shown]) - len(frames[f]), len(out[shown]), load)
             out[0] = out[0][standing - small:]
         return encode_frames(out)
 
@@ -672,7 +689,8 @@ class Dresser:
                 self.items = collections.ChainMap(own, self.pics.chunks)
             except (OSError, GffError, ValueError, struct.error):
                 pass
-        self.copy = gff.CopyIndex(copy_file) if copy_file else None  # (its pictures' places and room)
+        gate = loadgate.LoadGate(gd, PICTURE_TABLE_SEG, 0, PICTURE_COUNT, loadgate.SL_CLOCK)
+        self.copy = gff.CopyIndex(copy_file, gate=gate) if copy_file else None  # (its pictures' places and room)
         self.shown: Dict[int, tuple] = {}  # object: the outfit its pictures in the copy show
         self.request_redraw: Optional[Callable[[], None]] = None  # has the view drawn again (DSCLOG)
         self._redraw_at: Optional[float] = None  # (once pictures loaded anew are in)
@@ -683,6 +701,7 @@ class Dresser:
         # object: its pictures written to the copy whose loading anew (_in_store, _unload, _point) hasn't
         # finished (a short read stopped it): done again each pass until it does (Codex's #924)
         self._reloads: Dict[int, Dict[int, bytes]] = {}
+        self._changing: Dict[int, bytes] = {}  # druid's object: its walking picture, for its changes (shapeanim.dress)
         self.reused = 0  # (pictures put in a cell of the store: for tests and the freeze report)
 
     @classmethod
@@ -709,7 +728,7 @@ class Dresser:
         if data is not None:
             # (the built pictures too: plain ones were chosen to fit the old copy's room, and a copy
             # with more room would hold them as they are: never dressed. Codex's #846)
-            self.shown, self._built, self._reloads = {}, {}, {}
+            self.shown, self._built, self._reloads, self._changing = {}, {}, {}, {}
             try:
                 objects = gff.read_gff(data)
             except (gff.GffError, struct.error):
@@ -720,14 +739,14 @@ class Dresser:
         return ok
 
     def _room(self, picture: int) -> int:
-        """The bytes the copy has for PICTURE in place (gff.rooms)."""
+        """The bytes the copy has for PICTURE (gff.rooms)."""
         return self.copy.rooms.get((BMP, picture), 0)
 
     def _write(self, pictures: Dict[int, bytes]) -> bool:
-        """PICTURES ({number: chunk}) into the copy, each where its plain one is, its length in the
-        file's index. False (nothing written) if one has no place or no room there: the room the
-        copy has after it, whatever Pictures reckons (the copy may have been written with the other
-        LOOKS, the switch changed and the Loader connected again since)."""
+        """PICTURES ({number: chunk}) into the copy (gff.CopyIndex.write). False (the copy shows what it
+        did) if the game may be loading one now, or one isn't in the copy or is longer than its room:
+        the room the copy has for it, whatever Pictures reckons (the copy may have been written with the
+        other LOOKS, the switch changed and the Loader connected again since)."""
         return self.copy.write({(BMP, p): chunk for p, chunk in pictures.items()})
 
     def _same_in_copy(self, pictures: Dict[int, bytes]) -> bool:
@@ -929,6 +948,7 @@ class Dresser:
             self.waker.update()
         changed = []
         reloads = self.__dict__.setdefault("_reloads", {})
+        changing = self.__dict__.setdefault("_changing", {})
         for obj, (member, figure) in self.objects().items():
             if member in beasts:
                 continue
@@ -980,7 +1000,7 @@ class Dresser:
                 self.shown[obj] = key
                 reloads[obj] = pictures
                 if role == shapeanim.ROLE and figure in shapeanim.FIGURES:  # (its change into a beast begins so)
-                    self._unload(shapeanim.dress(self.copy, figure, pictures[picture_ids(obj)[0]]))
+                    changing[figure] = pictures[picture_ids(obj)[0]]
             pending = reloads.get(obj)
             if pending is not None:
                 placed = self._in_store(pending)
@@ -989,4 +1009,9 @@ class Dresser:
             if self._point(member, figure, obj, reload=pending is not None) or pending is not None:
                 changed.append(obj)
             reloads.pop(obj, None)
+        for figure, walk in list(changing.items()):
+            again = shapeanim.dress(self.copy, figure, walk)
+            if again is not None:  # (else tried again in the next pass)
+                self._unload(again)
+                del changing[figure]
         return changed
