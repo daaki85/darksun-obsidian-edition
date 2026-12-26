@@ -306,11 +306,19 @@ gold hoops and a wrap with a yellow edge.
 
 ## The crowd in Draj's arena
 
-Shattered Lands only, on a map made from area 42. Two strips of people of all sizes, some turned to a neighbour, drawn from nothing in
-that map's colours and lit as the game's townsfolk are, from above and a little left: `crowd-rail-1` and `-2`, for the gallery on both
-sides of the box. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
-of its own (`islesart.CROWD`): place it on the middle of a square. They block no square. A layout brings them in and sends them home with
+Shattered Lands only, on a map made from area 42. Two groups of seven people of Draj, `crowd-rail-1` and `-2`, for the gallery on both
+sides of the box: four lean on the rail and three stand behind them, a little darker, with a shade on the wall. All are human, as Draj's
+people in the mod are, and nobody wears more than one feather, since more are for the city's warriors (*Veiled Alliance*, p. 40).
+
+They are the game's own townsfolk (men, women, a tunic, a vest, robes, a cap, a cape), pixel for pixel in new colours of that map's, cut
+off at the rail with both hands on it. An arm in the air is each body's own, from its cheer. Each strip has eight frames. In the first
+two the group is at rest, breathing or with a head turned. In the next three one of them pumps a fist, and in the last three another
+does. `islesart.CROWD_ROUND` has the order and how long each frame stands, and `islesart.CROWD` an anchor of its own for each: place
+it on the middle of a square. They block no square. A layout brings them in and sends them home with
 [`show` and `hide`](../../DEVELOPMENT-AREAS.md#a-crowd).
+
+Keep such strips small. The game holds 60,000 bytes of pictures at a time for a view, and the wall, the box and the figures at the
+gate take most of it. These two take 30 KB.
 
 ## Landscape additions
 

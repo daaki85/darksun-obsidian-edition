@@ -1459,7 +1459,7 @@ each down on its own square and 5Eh takes it off).
 {"at": [568, 88, {"art": "grey-isles/crowd-rail-2"}], "group": "Crowd"}
 ```
 
-- It is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
+- It is a strip with a whole group in it ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
   the middle of a square, so put it on one (8 past a multiple of 16).
 - They block no square and nobody can speak to them. A shut square, as the gallery's are, is opened for as long as it takes to set one down.
   Keep them off the ways people walk. **Check area** asks for no path to them.
