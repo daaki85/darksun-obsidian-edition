@@ -745,8 +745,9 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
-  path and what was last saved, written a moment after each change. A save, another map or a normal close deletes it.
-  One whose editor no longer runs is offered at the next start. It lacks what is still open in the Scripts window.
+  path and what was last saved, written a moment after each change, and at least every ten seconds while they go on. One
+  that can't be written is tried again, and the status line says so. A save, another map or a normal close deletes it.
+  One whose editor no longer holds its lock (`area-editor-PID-TIME.lock`) is offered at the next start. It lacks what is still open in the Scripts window.
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,

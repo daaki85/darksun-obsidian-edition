@@ -27,6 +27,7 @@ Recompiled's dsun.log and dsun-previous.log, DOSBox-X's, the headless Loader's p
 it has the player's name taken out of the paths it names (private).
 """
 
+import contextlib
 import functools
 import json
 import os
@@ -451,14 +452,14 @@ REPORT_NAME = re.compile(r"freeze-\d{4}-\d\d-\d\d-\d{6}(-\d+)?\.zip")  # (write_
 def prune(folder: str, kept: str, keep: int = KEEP_REPORTS) -> None:
     """The freeze reports in FOLDER past the newest KEEP removed (by time written, then name; KEPT,
     the one just written, never). Only the Loader's own freeze-*.zip: the crash reports' text, a
-    few KB each, a player's own freeze-before-upgrade.zip and anything else there left alone. One that can't be removed (held open): left."""
-    def when(name: str):
-        try:
-            return os.path.getmtime(os.path.join(folder, name)), name
-        except OSError:
-            return 0.0, name
-    names = [n for n in os.listdir(folder) if REPORT_NAME.fullmatch(n) and os.path.join(folder, n) != kept]
-    for name in sorted(names, key=when, reverse=True)[max(0, keep - 1):]:
+    few KB each, a player's own freeze-before-upgrade.zip and anything else there left alone. One that can't be removed
+    (held open) or whose date can't be read: left."""
+    found = []
+    for name in os.listdir(folder):
+        if REPORT_NAME.fullmatch(name) and os.path.join(folder, name) != kept:
+            with contextlib.suppress(OSError):
+                found.append((os.path.getmtime(os.path.join(folder, name)), name))
+    for _, name in sorted(found, reverse=True)[max(0, keep - 1):]:
         try:
             os.remove(os.path.join(folder, name))
         except OSError:

@@ -355,7 +355,7 @@ def sl_made(dos, sl_objects, sl_table):
         return next((maps[a][areanumbers.ITEM][key] for a in areas_of
                      if key in maps.get(a, {}).get(areanumbers.ITEM, {})), None)
     bases, records, names = {}, {}, {}
-    for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
+    for path in areas.layout_files(areas.LAYOUTS / "sl", sure=False):
         try:
             layout = json.loads(path.read_text(encoding="utf-8"))
             items = dict(layout.get("items") or {})

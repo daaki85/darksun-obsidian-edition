@@ -17,13 +17,15 @@ seen and the loaded id is an entry of the chain shown till then, entries after i
 earlier clock can be kept. A save and a later entry can have the same game second.
 """
 
+import contextlib
 import json
 import os
 import re
 import struct
+import time
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from . import game, quests, speakers
+from . import game, ownfiles, quests, speakers
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(HERE, "Journal")
@@ -42,6 +44,8 @@ SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
 REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
 UNNAMED = "Portrait "  # (how DiceLog.speaker's word for a face without a name begins)
+LOCK_WAIT = 0.5  # seconds a write waits for another Loader's, at most
+CLOSE_TRIES, CLOSE_WAIT = 5, 0.1  # the last write's tries, and the seconds between them
 UNSYNCED_MOST = 500  # entries kept in memory while the game's numbers can't be read
 
 
@@ -174,6 +178,25 @@ def write_head(gd, head: int) -> bool:
     return True
 
 
+@contextlib.contextmanager
+def _alone(lock: str):
+    """No other Loader (with the other game, say) writes the journal meanwhile, by a system's lock on the file LOCK. Waited for
+    up to LOCK_WAIT, then gone on without; none where the system can't."""
+    from . import launch
+    try:
+        fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o644)
+    except OSError:
+        yield
+        return
+    try:
+        end = time.monotonic() + LOCK_WAIT
+        while launch._lock_file(fd) is False and time.monotonic() < end:
+            time.sleep(0.01)
+        yield
+    finally:
+        os.close(fd)  # (and the lock goes with it)
+
+
 class Journal:
     """The journal's file and the chain shown. `changed` counts the times the chain shown became
     another (a game loaded): whoever shows it draws it again then; `added` are the entries added to
@@ -191,6 +214,8 @@ class Journal:
         self._unwritten: List[Entry] = []  # entries the file refused, for the next try
         self._seen: Tuple[Optional[int], int] = (None, 0)  # the id read last, and the looks in a row it was read
         self._next = 1
+        self._session: List[Entry] = []  # those written by this one, for a file that turns out to be another
+        self._file: Tuple[int, int] = (0, 0)  # the file last read or written (its number, its size)
         self._reserved: Optional[int] = None  # an id past a save's missing head, for the file (NEXT_KEY), not written yet
         self._refresh_needed = True
         self._refresh()  # for display before attaching; refresh again under the game lock
@@ -200,29 +225,50 @@ class Journal:
 
     def _refresh(self) -> bool:
         """Refresh the ID allocation before the session writes, even for a window opened earlier."""
-        entries, floor = {}, 0
         try:
-            with open(self.path, encoding="utf-8", errors="replace") as f:
-                for line in f:
-                    entry = Entry.parse(line)
-                    if entry is not None:
-                        entries[entry.id] = entry
-                    else:
-                        floor = max(floor, next_floor(line))
-        except FileNotFoundError:
-            pass
+            data = ownfiles.read(self.path)
         except OSError:
             self.failed = True
             return False
-        for pending in self._unwritten:
-            existing = entries.get(pending.id)
-            if existing is not None and existing.line() != pending.line():
-                self.failed = True
-                return False  # keep the pending entries without overwriting another game's IDs
-        self.entries.update(entries)
-        self._next = max(self._next, max(self.entries, default=0) + 1, floor)
+        self._take(data or b"")
         self._refresh_needed, self.failed = False, False
         return True
+
+    def _take(self, data: bytes) -> None:
+        """DATA, all that the file holds, joined with what this session wrote. The file can be another than the one
+        read before (its drive was off, a sync tool put another computer's there). An entry of ours it lacks
+        waits to be written again, and one whose id it has for another entry gets a new id, so no save shows
+        another game's lines."""
+        entries, floor = {}, 0
+        for line in data.decode("utf-8", "replace").split("\n"):
+            entry = Entry.parse(line)
+            if entry is not None:
+                entries[entry.id] = entry
+            else:
+                floor = max(floor, next_floor(line))
+        ours = self._session + self._unwritten
+        lines = {entry.id: entry.line() for entry in ours}
+        self._next = max(self._next, max(self.entries, default=0) + 1, max(entries, default=0) + 1, floor)
+        self._session, self._unwritten, moved = [], [], {}
+        for entry in ours:
+            there = entries.get(entry.id)
+            if there is not None and there.line() == lines[entry.id]:
+                self._session.append(entry)
+                continue
+            if there is not None:
+                if self._next > MAX_ID:
+                    self.failed = True
+                    self._unwritten.append(entry)
+                    continue
+                moved[entry.id] = self._next
+                entry.id = self._next
+                self._next += 1
+            entry.parent = moved.get(entry.parent, entry.parent)
+            self._unwritten.append(entry)
+        if self.head in moved:
+            self.head = moved[self.head]
+        self.entries.update(entries)
+        self.entries.update({entry.id: entry for entry in ours})
 
     def flush(self) -> None:
         """What the file doesn't hold yet, written now."""
@@ -234,12 +280,17 @@ class Journal:
             return True
         if self._refresh_needed and not self._refresh():
             return False
-        lines = [entry.line() for entry in self._unwritten]
-        if self._reserved is not None:
-            lines.append(json.dumps({NEXT_KEY: max(self._reserved, self._next)}, separators=(",", ":")))
         try:
             os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
-            with open(self.path, "a+b") as f:
+            with _alone(os.path.splitext(self.path)[0] + ".lock"), open(self.path, "a+b") as f:
+                f.seek(0, os.SEEK_END)
+                if self._stamp(f) != self._file:  # (not as this Loader left it: read before any id is used)
+                    f.seek(0)
+                    self._take(f.read())
+                    f.seek(0, os.SEEK_END)
+                lines = [entry.line() for entry in self._unwritten]
+                if self._reserved is not None:
+                    lines.append(json.dumps({NEXT_KEY: max(self._reserved, self._next)}, separators=(",", ":")))
                 if f.tell():
                     f.seek(-1, os.SEEK_END)
                     if f.read(1) != b"\n":
@@ -247,11 +298,18 @@ class Journal:
                 f.write("".join(line + "\n" for line in lines).encode("utf-8"))
                 f.flush()
                 os.fsync(f.fileno())
+                self._file = self._stamp(f)
+            self._session += self._unwritten
             self._unwritten, self._reserved, self.failed = [], None, False
             return True
         except OSError:
-            self.failed = True
+            self.failed, self._file = True, (0, 0)  # (a part of it can be there)
             return False
+
+    @staticmethod
+    def _stamp(f) -> Tuple[int, int]:
+        info = os.fstat(f.fileno())
+        return info.st_ino, info.st_size
 
     # ---- entries ----------------------------------------------------------------
 
@@ -357,16 +415,22 @@ class Journal:
 
     def close(self) -> None:
         """The Loader is done: what waits is written (entries whose game was never known as their
-        own chain, so they are not lost)."""
+        own chain, so they are not lost), tried again for a moment."""
+        for _ in range(CLOSE_TRIES):
+            if self._close():
+                return
+            time.sleep(CLOSE_WAIT)
+
+    def _close(self) -> bool:
         if self._unsynced:
             if self._refresh_needed and not self._refresh():
-                return
+                return False
             if self.written is None or self.head is None:
                 self.head = 0
             waiting, self._unsynced = self._unsynced, []
             for entry in waiting:
                 self._append(entry)
-        self._write()
+        return self._write()
 
 
 def speaker_of(entry: Entry, dice) -> str:
