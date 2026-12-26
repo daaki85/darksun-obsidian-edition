@@ -32,9 +32,16 @@ class Stop(BaseException):
     """The Loader's process gone."""
 
 
+def links():
+    """A system or drive with no renaming that writes over nothing, but with hard links."""
+    return mock.patch.object(gff, "_rename_new", lambda tmp, dest: False)
+
+
+@contextlib.contextmanager
 def no_links():
-    """A drive without hard links (a memory stick's)."""
-    return mock.patch.object(os, "link", side_effect=PermissionError(1, "Operation not permitted"), create=True)
+    """One with neither."""
+    with links(), mock.patch.object(os, "link", side_effect=PermissionError(1, "Operation not permitted"), create=True):
+        yield
 
 
 class Copies(Folders):
@@ -165,7 +172,7 @@ class NamedCopies(Copies):
 
     def test_a_copy_that_comes_at_the_last_moment(self):
         """The copy's own name taken between the last look and the renaming: neither is lost."""
-        for drive in (contextlib.nullcontext, no_links):
+        for drive in (contextlib.nullcontext, links, no_links):
             with self.subTest(drive=drive.__name__), drive():
                 game = self.game()
                 self.put(game, save("Tyr"))
@@ -233,7 +240,7 @@ class NamedCopies(Copies):
         gone or the disk full, on a drive with hard links and one without."""
         changes = ("open", "replace", "rename", "link", "unlink", "remove", "fsync", "mkdir", "utime")
         full, held = (lambda: OSError(28, "No space left on device")), (lambda: PermissionError(13, "held"))
-        for drive, error, steps in ((contextlib.nullcontext, Stop, changes), (no_links, Stop, changes),
+        for drive, error, steps in ((links, Stop, changes), (no_links, Stop, changes),
                                     (contextlib.nullcontext, held, changes), (no_links, full, (*changes, "stat", "listdir"))):
             with self.subTest(drive=drive.__name__, error=error):
                 at = 0
@@ -245,7 +252,7 @@ class NamedCopies(Copies):
                     def one(name, real):
                         def step(*args, **kw):
                             left[0] -= 1
-                            if left[0] == -1:
+                            if left[0] == -1 or left[0] < 0 and error is Stop:  # (no process: nothing after it either)
                                 reached.append(real)
                                 raise error()
                             return None if name == "fsync" else real(*args, **kw)
@@ -262,6 +269,8 @@ class NamedCopies(Copies):
                                         stack.enter_context(mock.patch.object(os, name, one(name, getattr(os, name))))
                                 with contextlib.suppress(Stop, OSError):
                                     act()
+                            if error is Stop and reached:
+                                left[0] = 10 ** 9  # (the next Loader)
                             now = self.kept() if os.path.isdir(self.named) else set()
                             self.assertLessEqual(had, now, (drive.__name__, at, n))
                             if before is not None:  # (what a restore took out of the slot is there or kept)
@@ -292,7 +301,10 @@ for n in range(60):
         with open(slot + me, "wb") as f:
             f.write(save(random.choice(("Tyr", "Draj"))) + f"{me} {n}".encode())
         os.utime(slot + me, (random.randrange(5) * 60,) * 2)
-        os.replace(slot + me, slot)
+        try:
+            os.replace(slot + me, slot)
+        except PermissionError:
+            pass  # (Windows: another window reads it)
     here = os.path.join(named, namedsaves.EARLIER)
     for name in namedsaves.sync(game, named):
         print("copied", flush=True)
@@ -393,9 +405,21 @@ class SlotsWritten(Copies):
             put_back()
         self.assertEqual((elsewhere / "SAVE01.SAV").read_bytes(), save("Restore"))
 
+    def test_the_systems_own_renaming_comes_first(self):
+        """The one that writes over nothing, in one step: a drive without hard links has it too, and no empty file is
+        left if the Loader is stopped."""
+        folder = self.game()
+        with mock.patch.object(os, "link", side_effect=AssertionError, create=True), \
+                mock.patch.object(gff, "claimed", side_effect=AssertionError):
+            gff.write_new(str(folder / "SAVE01.SAV"), b"one")
+            with self.assertRaises(FileExistsError):
+                gff.write_new(str(folder / "SAVE01.SAV"), b"two")
+        self.assertEqual((folder / "SAVE01.SAV").read_bytes(), b"one")
+        self.assertEqual(sorted(os.listdir(folder)), ["DSUN.EXE", "SAVE01.SAV"])
+
     def test_an_empty_slot_saved_at_the_last_moment(self):
         """After the last look, in the renaming itself: a slot that was empty is never written over."""
-        for drive in (contextlib.nullcontext, no_links):
+        for drive in (contextlib.nullcontext, links, no_links):
             with self.subTest(drive=drive.__name__), drive():
                 path = self.game() / "SAVE01.SAV"
                 real = gff._put_new
@@ -442,6 +466,48 @@ class Brought(Copies):
         ownsaves.bring(str(game))
         self.assertEqual(ownsaves.bring_cloud(str(game), str(self.own(game))), ["SAVE02.SAV"])
         self.assertEqual([(self.own(game) / f"SAVE0{n}.SAV").read_bytes() for n in (1, 2)], [whole, whole])
+
+    def test_a_bringing_stopped_half_way(self):
+        """At every step, on every kind of drive: the next start brings the save, or has it."""
+        steps = ("open", "replace", "rename", "link", "unlink", "remove", "utime", "chmod", "mkdir")
+        for drive in (contextlib.nullcontext, links, no_links):
+            for at in range(100):
+                game, left = self.game(f"{drive.__name__} {at}"), [at]
+                (game / "cloud_saves").mkdir()
+                self.put(game, save("Mine"))
+                self.put(game / "cloud_saves", save("Cloud's"), name="SAVE02.SAV")
+
+                def one(real):
+                    def step(*args, **kw):
+                        left[0] -= 1
+                        if left[0] < 0:
+                            raise Stop  # (and nothing after it either)
+                        return real(*args, **kw)
+                    return step
+                shutil.rmtree(self.root / "data", ignore_errors=True)
+
+                def bring():
+                    ownsaves.bring_cloud(str(game), ownsaves.bring(str(game)))
+                with drive():
+                    with contextlib.ExitStack() as stack:
+                        for name in steps:
+                            if hasattr(os, name):
+                                stack.enter_context(mock.patch.object(os, name, one(getattr(os, name))))
+                        with contextlib.suppress(Stop):
+                            bring()
+                    bring()
+                self.assertEqual([(self.own(game) / f"SAVE0{n}.SAV").read_bytes() for n in (1, 2)],
+                                 [save("Mine"), save("Cloud's")], (drive.__name__, at))
+                if left[0] >= 0:
+                    break
+            self.assertGreater(at, 8)
+
+    def test_an_archive_with_nothing_in_it_is_no_save(self):
+        game = self.game()
+        self.put(game, _gff({}))
+        self.assertEqual(gff.read_gff(_gff({})), {})
+        ownsaves.bring(str(game))
+        self.assertEqual(os.listdir(self.own(game)), [])
 
     @unittest.skipIf(os.path.exists(__file__.swapcase()), "a drive that tells no save01.sav from SAVE01.SAV")
     def test_a_save_in_small_letters_that_came_meanwhile(self):

@@ -14,7 +14,7 @@ import os
 import re
 import struct
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from .files import find_file, names_in
 
@@ -63,17 +63,34 @@ def _waited(path: str) -> Optional[Tuple[bytes, int]]:
     while (read := finished(path)) is None and time.monotonic() < end:
         time.sleep(0.05)
     try:
-        return read and read_gff(read[0]) and read
+        return read if read and read_gff(read[0]) else None
     except (GffError, struct.error):
         return None
+
+
+def _taken(saves: str) -> Set[str]:
+    """The names in SAVES in small letters, those of empty files left out: no save, and where a drive has no renaming
+    that writes over nothing, what a Loader stopped as it brought one leaves (gff._put_new)."""
+    return {name for name in names_in(saves) if not _empty(find_file(saves, name))}
+
+
+def _empty(path: Optional[str]) -> bool:
+    try:
+        return path is not None and os.path.isfile(path) and not os.path.getsize(path)
+    except OSError:
+        return False
 
 
 def _bring(to: str, data: bytes, when: int) -> bool:
     """DATA written as the save TO, unless there is one by now (a game was started meanwhile), however it is spelt
     (#1759): then that one stays."""
     from .gff import Changed, write_save
+    there = find_file(os.path.dirname(to), os.path.basename(to))
     try:
-        write_save(to, data, None, when=when)
+        if _empty(there):
+            write_save(there, data, b"", when=when)
+        else:
+            write_save(to, data, None, when=when)
     except (Changed, FileExistsError):
         return False
     return True
@@ -123,7 +140,7 @@ def bring(game_dir: str) -> str:
     if own is None:
         return game_dir
     os.makedirs(own, exist_ok=True)
-    there = names_in(own)  # (one that can't be listed stops here: every save in it looked missing, #1476)
+    there = _taken(own)  # (one that can't be listed stops here: every save in it looked missing, #1476)
     for path in ravager.sheet_files(game_dir):  # (both games name their saves and rosters alike)
         name = os.path.basename(path)
         if name.lower() not in there and not gone(path, own):
@@ -158,7 +175,7 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
     copied: List[str] = []
     if cloud is None or not os.path.isdir(cloud):
         return copied
-    there, note = names_in(saves), _cloud_note(saves)
+    there, note = _taken(saves), _cloud_note(saves)
     for path in ravager.sheet_files(cloud):
         name = os.path.basename(path).upper()
         if not SAVE_NAME.fullmatch(name) or name.lower() in there:

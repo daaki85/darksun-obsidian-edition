@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import folderlock, game, namedsaves, quicksave, ravager
+from dsloader import folderlock, game, gff, namedsaves, quicksave, ravager
 from dsloader.savefile import CREATURE_CHUNK, SHEET_CHUNK
 from test_core import build_gff
 
@@ -339,8 +339,8 @@ class NamedSavesTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(namedsaves.slot_name(self.game, 1, 2), "Trustee")
         held = PermissionError(13, "held")
-        with mock.patch("os.replace", side_effect=held), mock.patch("os.link", side_effect=held, create=True), \
-                mock.patch("os.rename", side_effect=held), mock.patch("time.sleep"):
+        with mock.patch("os.replace", side_effect=held), mock.patch.object(gff, "_rename_new", side_effect=held), \
+                mock.patch("time.sleep"):
             with self.assertRaises(PermissionError):
                 namedsaves.restore(copy, self.game, 1, 3)
             self.assertEqual(namedsaves.sync(self.game, self.named), [])
