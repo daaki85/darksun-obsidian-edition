@@ -178,6 +178,14 @@ def boxed(mod, game, temp):
         kill(loader.proc.pid)
 
 
+def unreadable(path):
+    try:
+        path.read_bytes()
+        return False
+    except OSError:
+        return True
+
+
 def closed_normally(loader, game, before, what):
     lock = game / NAME
     pids = games()
@@ -186,7 +194,7 @@ def closed_normally(loader, game, before, what):
     check(f"{what}: the game closes", bool(ends(*pids)))
     code = loader.ended()
     check("its Loader ends well", code == 0, f"code {code}; {loader.new_log()[-300:]}")
-    check("the lock is empty", lock.read_bytes() == b"")
+    check("the lock is empty", not lock.exists() or lock.read_bytes() == b"")
     check("saves as they were", saves(game) == before)
 
 
@@ -226,7 +234,8 @@ def play(old, new, game, temp):
         subprocess.run(["icacls", str(lock), "/remove:d", os.environ["USERNAME"]], capture_output=True)
         if subprocess.run(["icacls", str(lock), "/deny", f"{os.environ['USERNAME']}:(R,W)"], capture_output=True).returncode == 0:
             print("  one that can't be read at all (#1704)", flush=True)
-            refused(new, old, game, temp, before, ("its lock file", str(lock), "can't be read", "delete that file"))
+            refused(new, old, game, temp, before, ("its lock file", os.path.realpath(lock), "can't be read", "delete that file")
+                    if unreadable(lock) else ("already started or followed by",))  # (exFAT keeps no rights)
             subprocess.run(["icacls", str(lock), "/remove:d", os.environ["USERNAME"]], capture_output=True)
     closed_normally(first, game, before, "a normal close")
 
@@ -249,7 +258,7 @@ def play(old, new, game, temp):
     kill(pid)
     code = third.ended()
     check("the game killed: its Loader ends", code is not None)
-    check("the lock is empty", lock.read_bytes() == b"")
+    check("the lock is empty", not lock.exists() or lock.read_bytes() == b"")
 
     fourth = started(new, game, temp, "a start after that")
     if not fourth:
