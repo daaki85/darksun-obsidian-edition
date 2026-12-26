@@ -1,15 +1,17 @@
 """The wizard who can't, Chimali's side story: every road through its talks and through the fight in the hemp, on the
 layouts themselves. She stays the Alliance's leader whatever the party does."""
 import json
+import os
 import unittest
+from types import SimpleNamespace
 
-from dsloader import areastory
+from dsloader import areas, areastory
 from tests.test_isles_quest_order import layout
 from tests.test_talk_lists import Party, talk_of
 
 HEMP, PYRAMID, TOWN = "draj-hemp.json", "draj-pyramid.json", "draj-teaquetzl.json"
 HOMES = (PYRAMID, TOWN)
-SCROLLS = (1400, 1404, 1413, 1417)
+SCROLLS = (1404, 1413, 1417, 1418)
 CURED = ("Basin done", "Met Chimali")
 OVER = (*CURED, "Test asked", "Field burnt", "Fight won", "Test over")
 WIZARD = "wizard"  # (an item that stands for a Preserver in the party)
@@ -57,7 +59,7 @@ def nodes(tree):
 BAGS = [(), (WIZARD,), (1404,), (1404, 1417), SCROLLS, (WIZARD, *SCROLLS)]
 HOME = [(flags, bag) for bag in BAGS for flags in (
     CURED, (*CURED, "Test asked"), OVER, (*OVER, "Traitor named"), (*OVER, "Secret known"),
-    (*CURED, "Test asked", "Field burnt"), (*OVER, "Ohtli heard"), (*OVER, "Secret known", "First scroll", "Old given"), (*OVER, "Secret known", "Secret kept"),
+    (*CURED, "Test asked", "Field burnt"), (*OVER, "Ohtli heard"), (*OVER, "Secret known", "First scroll", "Blink given"), (*OVER, "Secret known", "Secret kept"),
     (*OVER, "Secret known", "Secret kept", "Ring given"),
     (*OVER, "Secret known", "Secret kept", "Ring given", "Chimali taught"))]
 FIELD = [((*CURED, "Test asked", *more), ()) for more in (
@@ -146,11 +148,11 @@ class Field(unittest.TestCase):
         cls.hemp = layout(HEMP)
 
     def test_chimali_is_never_in_the_fight(self):
-        """She, Cocoton and Ohtli are gone from the map before a foe stands on it, and no blow kills her."""
+        """She, Cocoton and Ohtli are gone from the map before the fight starts, and no blow kills her."""
         scene = next(n["actions"] for n in nodes(self.hemp["actors"]) if n.get("id") == "gt-start")
         kinds = [json.dumps(action) for action in scene]
         left = next(i for i, a in enumerate(kinds) if a == json.dumps({"leave": "Test cell"}))
-        self.assertLess(left, min(i for i, a in enumerate(kinds) if '"spawn"' in a))
+        self.assertLess(left, min(i for i, a in enumerate(kinds) if '"fight"' in a or "Test clerk" in a))
         for actor in self.hemp["actors"]:
             if actor.get("group") == "Test cell":
                 for blow in ("attacked", "killed"):
@@ -177,6 +179,16 @@ class Field(unittest.TestCase):
         ring = layout(PYRAMID)["items"]["founders-ring"]
         self.assertEqual((ring["bonus"], ring["icon"]), (2, "founders-ring"))
         self.assertEqual(layout(TOWN)["items"]["founders-ring"]["of"], layout(PYRAMID)["area"])
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL"), "needs DSUN_SL (the game's folder)")
+class Scrolls(unittest.TestCase):
+    def test_a_whole_scroll_is_taken(self):
+        """The game's TAKE reads a scroll's spell as its count (played: Enlarge's 5 less 1 left the scroll in the pack)."""
+        stock = areas.Stock(os.environ["DSUN_SL"], "sl")
+        story = SimpleNamespace(stock=stock, objects=stock.objects)
+        for kind, spell in ((1404, 5), (1413, 6), (1417, 12), (1418, 25), (1500, 1)):
+            self.assertEqual(areastory.Story.taken_count(story, kind), spell)
 
 
 if __name__ == "__main__":
