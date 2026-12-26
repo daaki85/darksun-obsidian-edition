@@ -19,6 +19,7 @@ first for it, and it is only asked for once the figure is told to move. A frame 
 so the Loader puts such a figure on its feet (Waker.settle). Those frames can't be there as the standing one's place in
 the picture again: a fight in Shattered Lands stopped the game on places that don't rise."""
 
+import itertools
 import struct
 import time
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
@@ -154,17 +155,30 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop]) -> b
     return struct.pack(f"<{SLOTS}H", *slots) + b"".join(out)
 
 
+def beats(script: bytes, slot: int = EAST) -> List[bytes]:
+    """The round of the stance SLOT in SCRIPT, a step at a time (none: it stands still)."""
+    at = struct.unpack_from("<H", script, 2 * slot)[0]
+    return list(itertools.takewhile(lambda step: step[2] & IDLE, steps(script)[at:]))
+
+
+def rest(made: Sequence[bytes], at: int) -> int:
+    """The first step of the loop that a figure on step AT of the steps MADE goes on in."""
+    seen: List[int] = []
+    while at < len(made) and at not in seen:
+        seen.append(at)
+        at = made[at][0] if made[at][2] & JUMP else at + 1
+    return min(seen[seen.index(at):]) if at in seen else at
+
+
+def stances(made: Sequence[bytes]) -> List[int]:
+    """The first step of each stance that goes on: away, east, toward and west."""
+    return sorted({rest(made, n) for n, s in enumerate(made) if s[2] & IDLE})
+
+
 def facing(made: Sequence[bytes], step: int) -> Optional[int]:
     """Which way a figure at rest on STEP of the steps MADE looks: 0 away, 1 east, 2 toward, 3 west (None: its script has
     no stances that go on)."""
-    def rest(at: int) -> int:  # (the first step of the loop it goes on in)
-        seen: List[int] = []
-        while at < len(made) and at not in seen:
-            seen.append(at)
-            at = made[at][0] if made[at][2] & JUMP else at + 1
-        return min(seen[seen.index(at):]) if at in seen else at
-    loops = sorted({rest(n) for n, s in enumerate(made) if s[2] & IDLE})
-    at = rest(step)
+    loops, at = stances(made), rest(made, step)
     return loops.index(at) if len(loops) == 4 and at in loops else None
 
 
@@ -552,3 +566,12 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
             if figure in party and theirs and ("SCMD", script) not in made:
                 made["SCMD", script] = moving  # (the ready-made party's: objects of their own, drawn as the party is)
     return made
+
+
+def again(objects: gff.Chunks, wake: bool) -> gff.Chunks:
+    """chunks for what the maps have added to a copy (OBJECTS) gone over before, moving or held as it is; nothing for the
+    game's own file, or a copy that has none of this."""
+    moving = breathes(objects)
+    if not moving and not any(kind == "SCMD" and n >= SCRIPTS for kind, n in objects):
+        return {}
+    return chunks(objects, wake, not moving)

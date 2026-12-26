@@ -176,10 +176,12 @@ class SpriteTests(unittest.TestCase):
         guest = FakeGuest()
 
         def stand(frame, size):
-            guest.write(0x100, bytes((1, 1)))
-            guest.write(0x100 + sprites.ANCHOR_FRAME, bytes((frame, *size)))
-            moved = sprites.stood_right(guest, 0x100, ours)
-            return moved, tuple(guest.read(0x100, 2)), tuple(guest.read(0x100 + sprites.ANCHOR_FRAME, 3))
+            guest.write(0x100 + sprites.THING_PLACE, struct.pack("<hhBBhh", 90, 170, 1, 1, 100, 200))  # (its feet at 100, 200)
+            guest.write(0x100 + sprites.MAP_SLOT + 2, bytes((frame, *size)))
+            moved = sprites.stood_right(guest, 0x100, sprites.MAP_SLOT, ours)
+            *place, x, y = struct.unpack("<hhBB", guest.read(0x100 + sprites.THING_PLACE, 6))
+            self.assertEqual(place, [100 - x, 200 - y] if moved else [90, 170])
+            return moved, (x, y), tuple(guest.read(0x100 + sprites.MAP_SLOT + 2, 3))
         old = len(rows()[0]), len(rows())
         w, h = sizes[4]
         self.assertEqual(stand(4, old), (True, (w // 2, h), (4, w, h)))
@@ -377,6 +379,15 @@ class SpriteTests(unittest.TestCase):
             self.assertLessEqual(length, len(plain))
             end = places[walk][1] + rooms[walk]
             self.assertEqual(after[offset + len(plain):end], before[offset + len(plain):end])
+
+    def test_a_beast_is_left_alone(self):
+        """A member in a beast's shape has its gear put by: its figure stays as it was until it is itself again."""
+        worn, sprites.worn = sprites.worn, lambda gd, member, chunks=None: ({"right": (SWORD, METAL)}, ())
+        self.addCleanup(setattr, sprites, "worn", worn)
+        with tempfile.TemporaryDirectory() as d:
+            dresser, _ = self.dressed_copy(d)
+            self.assertEqual(dresser.update(True, 1.0, {0: "wyvern"}), [])
+            self.assertEqual(dresser.update(True, 2.0), [300])
 
     def test_rooms(self):
         """gff.rooms: from each chunk's start to the next chunk's, of any type, or the index."""

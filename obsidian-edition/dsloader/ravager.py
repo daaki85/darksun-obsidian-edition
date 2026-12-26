@@ -2994,7 +2994,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, icons, itemart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -3145,9 +3145,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         made = beasts({**chunks, **new})
         if made:
             new.update(made)
+            room = {**room, **shapeanim.room(made)}
             done.append(beastforms.SKIP)
     if idle.SKIP not in skip:  # (figures that move while they stand)
         new.update(idle.chunks({**chunks, **new}, True))
+        new.update(shapeanim.onward({**chunks, **new}, True))
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
@@ -3270,7 +3272,7 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     SL_DIR (Shattered Lands' folder: their pictures are its), the mod's new items (ravgear; the new spells'
     spellbooks unless ravspells.SKIP is in SKIP), or without it the few the Loader gives the party itself
     (ravgear.HANDED), written to DEST unless already so."""
-    from . import beastforms, ravgear, sprites
+    from . import beastforms, ravgear, shapeanim, sprites
     added = read_added(os.path.dirname(dest))
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
@@ -3308,9 +3310,13 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
                 return ravglow.from_files(chunks, None, game_dir)
             except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError):
                 return {}
+
+    def beasts(chunks):  # (and how a druid becomes each of them)
+        made = beastforms.from_files(chunks, sl_dir)
+        return {**made, **shapeanim.from_files({**chunks, **made}, sl_dir, game_dir)}
     return _write_copy(game_dir, OBJECTS_FILE, dest,
                        lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
-                                                  glows, lambda c: beastforms.from_files(c, sl_dir), given),
+                                                  glows, beasts, given),
                        skip)
 
 

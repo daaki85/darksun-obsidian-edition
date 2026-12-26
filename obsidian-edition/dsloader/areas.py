@@ -744,8 +744,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
     # once left the new map in place without its doorway)
     if objects_changed:
-        # (the maps' own people move while they stand too, where the others do)
-        objects.update(idle.chunks(objects, game == "wotr", not idle.breathes(objects)))
+        objects.update(idle.again(objects, game == "wotr"))  # (the maps' own people move while they stand too)
         # Dressers rewrite the party banks in place. Packing away the reserved
         # space silently replaces larger outfits with plain figures.
         packed_objects = gff.write_gff(object_data, objects, preserve_room=("BMP ", "CBMP", "SCMD"))

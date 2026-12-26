@@ -681,6 +681,12 @@ button shows a standing person, and gives the druid its own shape back.
 
 ![Left, a wounded druid's USE screen in a fight: the pointer on the green paw button, and SHAPESHIFT (3 LEFT) in the bar below. Right, the druid as a wyvern beside the party, with ssurrans around them](docs/shapeshift.png)
 
+You see the change: the druid crouches, dust coils up, and the beast grows out of it. Changing back
+shows it in reverse. On Dark Sun Recompiled the wyvern's wings
+[go on beating](RECOMPILED.md#figures-that-move-while-they-stand), as here.
+
+![A moving picture of the change: a druid in a green cloak crouches, dust coils up, the cloak opens into wings, and a wyvern hovers on beating wings. Then the wyvern becomes the druid again](docs/shapeshift-change.gif)
+
 The druid's level picks the beast:
 
 | Druid level | Beast | AC | Movement | Attacks a round | Its poison |

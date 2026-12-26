@@ -1568,12 +1568,18 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(npcgear.object_chunks({**chunks, **added}))
     from . import beastforms  # (the jaguar a druid turns into)
     added.update(beastforms.sl_chunks({**chunks, **added}))
+    from . import shapeanim
+    turning = shapeanim.chunks({**chunks, **added})
+    added.update(turning)
+    room.update(shapeanim.room(turning))
     from . import messengers  # (the messengers past the first, and their scrolls: the first's figure, sword and all)
     riders = messengers.object_chunks({**chunks, **added})
     items.update(riders)
     added.update(riders)
     from . import idle  # (figures that move while they stand: with the program that moves them alone)
     added.update(idle.chunks({**chunks, **added}, False, not breath))
+    if breath:
+        added.update(shapeanim.onward({**chunks, **added}, False))
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \

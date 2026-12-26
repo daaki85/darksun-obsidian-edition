@@ -621,7 +621,7 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.breath`), and the room kept
   for each picture grows by them.
 - **A druid's beast** needs the script and the steps the copy has for it: `beastforms.shown` reads them there, and
-  `Shape._facing` finds which way a druid looks whose own stance is a loop.
+  `Shape._stance` finds which way a druid looks whose own stance is a loop.
 - **A game saved before all this** keeps its people on a step of the game's own script, at rest: once a second `Waker`, which the party's
   dressers run, puts each on our step for the same stance and has the script run.
 

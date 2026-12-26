@@ -172,7 +172,8 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 1. **Give "Testing a map of ours" a page of its own** (46 KB of PLAYTESTING), as the fights and the spells have, once 2.22.0 is out and no
    branch is adding to it.
 2. **Tests that would have caught what drifted**: every module has a row in the module map; the script sizes DEVELOPMENT-CONTENT gives are
-   those of the built copies; a page's list of contents names all its sections; release-notes/README lists every file beside it.
+   those of the built copies; a page's list of contents names all its sections; release-notes/README lists every file beside it; a name
+   in code letters on a developer page is still in the code (on 26 December two weren't).
 3. **Watch two scripts**: 12 bytes are left in the arena's second script and 21 in the Trustee's (146), of the 11,376 a script may have.
 4. **The Journal** headed a talk in one of the game's own areas "Area 1Fh". Done on 26 December: it takes the world map's names, and the
    temple beneath Teaquetzl is "The buried temple", as its quests call it.
@@ -197,7 +198,7 @@ While 2.22.0 waited, its last pieces were finished one by one. The pages of each
 
 - **the mod**: both games needed, the druid's Shapeshift and the druid kits, a charmed companion at a fight's end, wyverns at 24, the
   save guards, the Loader's Start here panel, LOAD and Down in the load window, the area editor's questions before it drops what you typed,
-  the beasts and people that move while they stand;
+  the beasts and people that move while they stand, a druid's change into a beast as it is seen;
 - **Dark Sun Recompiled**: the wide map in fights, game controllers, the checks against tampered files, the question about an older mod.
 
 Most of it was right. Mended:
@@ -210,6 +211,7 @@ Most of it was right. Mended:
 | GAME-BUGS and PATCH-NOTES | nothing on **Down** in the load window with the first slot empty | the games' own fault: it stopped on the empty slot, and LOAD then began a broken game |
 | LOADER's picture of the Options tab | Wake of the Ravager could be left out | the mod needs both games |
 | DEVELOPMENT-MODULES | nothing on `idle.py` | a row for it |
+| DEVELOPMENT-KITS and DEVELOPMENT-GRAPHICS on Shapeshift | `_faces` and `Shape._facing` | `Shape._stance`: both had become one routine |
 | DEVELOPMENT-GRAPHICS on the moving figures | in a save opened in DOSBox some of them stand undrawn until they move | mended in the Loader before the release: they stand still there, and drawn |
 | Shapeshift in PLAYER-GUIDE | Erdlu Claw and its like help every beast; a point on the sequel without Shattered Lands | they are better than a jaguar's claws alone; the mod starts with both games or not at all |
 | Recompiled's PLAYING.md | nothing on a controller in the Journal and the world map | the D-pad, A and B do there what the keys do |

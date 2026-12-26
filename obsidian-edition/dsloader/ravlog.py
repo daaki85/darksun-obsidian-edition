@@ -2285,7 +2285,7 @@ class RavDiceLog(dicelog.DiceLog):
             self._rav_dresser = ravdress.RavDresser(self.game, sources, copy)
         try:
             with self._writable(self._rav_dresser.writable()):
-                self._rav_dresser.update()
+                self._rav_dresser.update(self._shape.live)
         except (struct.error, IndexError, ValueError, OSError):
             pass
 

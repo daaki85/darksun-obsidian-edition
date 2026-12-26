@@ -2508,8 +2508,9 @@ class DiceLog:
             self._labels.font = _game_font(self.game_dir)
         self._hover.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels,
                            lambda: self._foes, self._predict)
+        # the attacks of opportunity a walk draws
         self._aoo_count.update(self.game, self.tsr_hdr, self.aoo_count, now, self._labels, self._foes,
-                               self._hover.thing is not None)  # (the attacks of opportunity a walk draws)
+                               self._hover.thing is not None, self._shape.changing)
         self._labels_gone()
 
     def _labels_gone(self) -> None:
@@ -2702,7 +2703,7 @@ class DiceLog:
         """The party's sprites in what they wear, once the game has the Loader's SEGOBJEX (whose
         party pictures the Loader keeps dressed); as the game's own when switched off."""
         if self._made_dresser(now) is not None:
-            self._dresser.update(True, now)
+            self._dresser.update(True, now, self._shape.live)
             if self.tsr_hdr is not None:
                 self._dresser.write_small(self.tsr_hdr, self.game.creating())
 

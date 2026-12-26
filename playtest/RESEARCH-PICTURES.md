@@ -833,6 +833,11 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   made [a druid of the 7th level](PLAYTESTING-FIGHTS.md#a-druid-in-a-beasts-shape) by `kitset.py 2 6 7 0`, with some wounds. **The left**: his
   USE screen, the pointer on the button. **The right**: just after the click. Each frame cut to 1680x1080 (from x 120 and from x 240),
   box-scaled to 840x540, 12 apart, under a line 34 high with the captions.
+- `shapeshift-change.gif`, 376x300, 98 pictures, 4.9 seconds: a film of the same place on Dark Sun Recompiled at 1920x1080 and 30 a second,
+  the figures moving while they stand, the druid turned into a wyvern and back. Two cuts of `crop=376:300:572:272,fps=20` run on as one. The
+  first goes from just before the druid crouches to the wyvern's second round of wing beats, wings up. The second starts 0.15 seconds
+  after the USE screen closes and ends as the druid stands, its last picture held for 0.8 seconds (`tpad`). 128 colours
+  (`palettegen=max_colors=128:stats_mode=full`, `paletteuse=dither=none:diff_mode=rectangle`).
 
 ## Research with pictures, not for the docs
 
