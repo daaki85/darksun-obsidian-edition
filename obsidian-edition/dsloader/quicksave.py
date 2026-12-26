@@ -325,7 +325,8 @@ class QuickSave:
         self._greq_before = 0  # Layout.greq_saves as it was asked for
         self._other: Optional[int] = None  # TSR_MAIN_TICKS as SAVE_REQ was given something that is no save (run)
         self._order: Dict[str, List[Sequence]] = {}  # {the game's folder: the order of its saves as last read or written}
-        self._to_note: Dict[str, List[Sequence]] = {}  # {...: the saves since that ORDER couldn't take, in order}
+        self._to_note: Dict[str, List[Tuple[Sequence, bool]]] = {}  # {...: the saves since that ORDER couldn't take, in
+        #                                                               order, and whether this Loader saw it made last}
         self._unseen: Dict[Tuple[str, str], Tuple[int, Optional[Stamp]]] = {}  # {(..., kind): the slot of a save that the
         #                                                game called made and nobody found there, and what the slot has}
         self._failed: Dict[str, Dict[int, Stamp]] = {}  # {...: {slot: what a save that failed, or was never answered, left}}
@@ -459,7 +460,9 @@ class QuickSave:
         with contextlib.suppress(OSError):
             self._order[self._game_dir] = read_order(namedsaves.saves_dir(self._game_dir, self.wotr, self.overlay, sure=True))
         noted = self._order.get(self._game_dir)
-        return None if noted is None else [*noted, *self._to_note.get(self._game_dir, ())]
+        if noted is None:
+            return None
+        return [*noted, *(entry for entry, made in self._to_note.get(self._game_dir, ()) if made or entry not in noted)]
 
     def _note(self, slot: int) -> None:
         """The save just made in SLOT noted as the newest. In memory alone where the note can't be read or written, and in
@@ -479,8 +482,8 @@ class QuickSave:
             self._order[self._game_dir] = order
             self._to_note.pop(self._game_dir, None)
         except OSError:
-            self._to_note.setdefault(self._game_dir, []).extend(  # (the others' by a note alone: dates say too little)
-                entry for entry in order if entry[0] == slot or noted is not None and entry not in noted)
+            later = self._to_note.setdefault(self._game_dir, [])
+            later += [(entry, entry[0] == slot) for entry in order if entry[0] == slot or entry not in (e for e, _ in later)]
 
     def _not_made(self, slot: int) -> None:
         """What SLOT has after a save that failed, or that nobody answered, noted: the save that was there, which the game
