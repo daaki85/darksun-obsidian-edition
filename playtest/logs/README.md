@@ -828,6 +828,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-idle-figures.md) | People and beasts that move while they stand, on Recompiled, and a picture loaded without its end that stopped the game |
 | [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 | [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
+| [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
 
 ## files/
 

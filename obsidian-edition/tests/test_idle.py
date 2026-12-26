@@ -440,8 +440,8 @@ class Copies(unittest.TestCase):
 
     def test_the_wyvern_hovers_in_one_place(self):
         """Its body rises and sinks 3 dots at most in a round, and never goes sideways. (On its way, from the side, it
-        jumps up 12 and falls 16.) The head and the body between the wings are found by their dots: each frame's laid over
-        the one before."""
+        jumps up 12 and falls 16.) It rises one at a time. The head and the body between the wings are found by their dots:
+        each frame's laid over the one before (a quarter alike at least: from the side a wing covers much of the head)."""
         parts = {idle.AWAY: lambda x, y: abs(x) < 5 and y > 27, idle.TOWARD: lambda x, y: abs(x) < 5 and y < 17,
                  idle.EAST: lambda x, y: x > 18 and y < 28}  # (its head)
         for wake, number in ((False, 1204), (True, 8602)):
@@ -459,11 +459,38 @@ class Copies(unittest.TestCase):
                     head = [at for at in before if part(*at)]
                     same, right, up = max((sum(now.get((x + right, y + up)) == before[x, y] for x, y in head), right, up)
                                           for right in range(-5, 6) for up in range(-18, 19))
-                    self.assertGreater(same, len(head) // 3)
+                    self.assertGreater(same, len(head) // 4)
+                    self.assertLessEqual(abs(up), 1, (wake, slot))
                     self.assertEqual(right, 0, (wake, slot))
                     height.append(height[-1] + up)
                 self.assertEqual(height[-1], 0)
                 self.assertLessEqual(max(height) - min(height), 3, (wake, slot, height))
+
+    def test_the_beasts_fit_in_each_game(self):
+        """A picture past the game's limit is never drawn, a frame's number is a byte, and a longer wait counts ten times."""
+        for wake in (False, True):
+            objects = self.copies[wake, True]
+            for number in (8602 if wake else 1204, 8600):
+                picture = objects["BMP ", number]
+                self.assertLessEqual(len(picture), idle.PICTURE_MOST[wake], (wake, number))
+                self.assertLess(idle.frame_count(picture), 255)
+                script = objects["SCMD", idle.SCRIPTS + number if number == 1204 else number]
+                self.assertTrue(all(beat[1] <= 99 for slot in idle.SIDES for beat in idle.beats(script, slot)))
+
+    def test_the_wings_new_drawings_only_name_the_games_own_dots(self):
+        """The zip holds places in the wyvern's frames, never a colour; Wake leaves some drawings out, in the same time."""
+        beats = idle.wing_beats()
+        self.assertEqual(set(beats), {"frames", "away", "toward", "side"})
+        for side in ("away", "toward", "side"):
+            for beat in beats[side]:
+                for y, x, n, sy, sx, dots in beat.get("runs", ()):
+                    width, height = beats["frames"][n]
+                    self.assertTrue(0 <= sy < height and 0 <= sx and sx + dots <= width)
+                    self.assertTrue(0 <= y < beat["size"][1] and x + dots <= beat["size"][0])
+        rounds = [[sum(beat[1] for beat in idle.beats(self.copies[wake, True]["SCMD", number], slot)) for slot in parts]
+                  for parts in ((idle.AWAY, idle.EAST, idle.TOWARD),)
+                  for wake, number in ((False, idle.SCRIPTS + 1204), (True, 8602))]
+        self.assertEqual(*rounds)
 
     def test_the_jaguars_tail_comes_up_bit_by_bit(self):
         """From the front it is behind the body, then its tip shows, half of it, and all: never more than half at once."""
