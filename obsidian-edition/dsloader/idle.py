@@ -25,7 +25,7 @@ import struct
 import time
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import art, gff
+from . import art, gff, picturelimit
 from .idlebreath import breath, stands
 
 SKIP = "idle"  # (the switch: in a set of what is left out, or Shattered Lands' dictionary of what is on)
@@ -188,6 +188,18 @@ def idling(script: bytes, places: Dict[int, Point], loops: Dict[int, Loop], poin
     if len(out) > 256:
         raise ValueError(f"{len(out)} steps: a figure's step is one byte")
     return struct.pack(f"<{SLOTS}H", *slots) + b"".join(out)
+
+
+def grounded(script: bytes, picture: bytes) -> bytes:
+    """A moving SCRIPT of PICTURE's whose steps name the place both games give a frame without the flag 40h, the middle of
+    its last row. They move the figure only for a step that names another place than it has: the jaguar's third frame named
+    the one the second had been given, and hung five dots low till the fourth."""
+    out = bytearray(script)
+    for at in range(2 * SLOTS, len(script) - STEP + 1, STEP):
+        if script[at + 2] & IDLE and not script[at + 2] & (FOOT | JUMP):
+            width, height = frame_size(picture, script[at])
+            out[at + 5:at + 7] = bytes((width // 2, height))
+    return bytes(out)
 
 
 def beats(script: bytes, slot: int = EAST) -> List[bytes]:
@@ -601,6 +613,11 @@ def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
     return found
 
 
+def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
+    """The ways FIGURE can move, the one with the most drawings first: it has the first whose picture its game can draw."""
+    return (figure.move,)
+
+
 def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
     """For the Loader's copy of the objects' file (OBJECTS: the copy so far; done again when the maps have added theirs).
     HELD: for DOSBox, where the figures stand still: only the numbers of our own scripts, which a game saved in Dark Sun
@@ -639,11 +656,18 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
                 if theirs:
                     made["SCMD", own] = objects["SCMD", script]
                 continue
-            try:
-                picture, *how = figure.move(objects["BMP ", number], objects["SCMD", script])
-                moving = idling(objects["SCMD", script], *how)
-            except (ValueError, IndexError, struct.error):
-                continue  # (it moves already, or it is drawn some other way)
+            for move in tries(figure):
+                try:
+                    picture, *how = move(objects["BMP ", number], objects["SCMD", script])
+                    moving = grounded(idling(objects["SCMD", script], *how), picture)
+                except (ValueError, IndexError, struct.error):
+                    continue  # (it moves already, or it is drawn some other way)
+                if wake and not picturelimit.fits(picture, wake):
+                    picture = picturelimit.slimmed(objects, "BMP ", number, picture, moving)
+                if picturelimit.fits(picture, wake):
+                    break
+            else:  # (none, or the game would not draw a picture so large at all: it stands still)
+                continue
             made["BMP ", number] = picture
             for obj in theirs:
                 data = objects["OJFF", obj]
