@@ -86,7 +86,7 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "worn_keeps_charges", "shot_facing", "split_no_room", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "sound_3c", "sound_3e", "sfx_volume_full", "sunstroke_saved", "sunstroke_held", "sheet_party_loop", "sheet_table", "sheet_record_size",
                             "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
@@ -620,7 +620,7 @@ class ItemTypeTests(unittest.TestCase):
         fits the sequel's byte (the mod's types too, through wotr_type)."""
         from test_ravtransfer import _gff
         table = self._ssi_table()
-        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table}), {"mod_types"})[0])[("ALL ", 4)]
+        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table}), {"mod_types", ravager.NECKS_SKIP})[0])[("ALL ", 4)]
         self.assertEqual(len(got), len(table))
         for k in range(ravager.GAME_TYPES):
             old, new = table[k * 15:(k + 1) * 15], got[k * 15:(k + 1) * 15]
@@ -637,7 +637,7 @@ class ItemTypeTests(unittest.TestCase):
         from test_ravtransfer import _gff
         table = self._ssi_table()
         data = _gff({("ALL ", 4): table})
-        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights"}), (data, []))
+        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights", ravager.NECKS_SKIP}), (data, []))
         odd = bytearray(table)
         odd[97 * 15 + 2] = 33
         with self.assertRaises(ravager.RavagerError):
@@ -864,34 +864,60 @@ class GameFileTests(unittest.TestCase):
             self.assertIn(anchor[1] - max(ys) - 1, (0, 1, 2))
             self.assertEqual(sum(row.count(129) for row in rows), 4)  # two blue rays per spark
 
-    def test_a_worn_item_keeps_its_charges(self):
-        """What the game notes as an item is put on (7B99Ah), run: a neck item (type 70, which holds charges) and a
-        ring both get their power in +2, and Ular's Collar keeps the 3 its DEX goes up by."""
+    def test_a_worn_neck_item_is_one_item(self):
+        """What the game notes as an item is put on (7B99Ah), run with the Loader's item types: Ular's Collar and a ring get
+        their power in +2 and keep their charges (the 3 the collar's DEX goes up by), and neither type stacks, so the
+        word at +2 is no count to the box and the shops. With the game's own types the collar's charges are lost."""
         try:
             from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, x86_const as reg
         except ImportError:
             self.skipTest("needs unicorn")
         with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
             exe = gamepatch.patched(f.read(), patches=ravager.PATCHES, size=ravager.WOTR_SIZE)
+        with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            data = f.read()
+        def table(skip=frozenset()):
+            return gff.read_gff(ravager.objects_fixed(data, skip)[0])[ravager.TYPES_CHUNK]
         code, ds, items, types, stack = 0x10000, 0x20000, 0x30000, 0x40000, 0x50000
-        for kind, holds in ((70, 0x02), (45, 0x00)):
+        def put_on(kind, records):
+            mu = Uc(UC_ARCH_X86, UC_MODE_16)
+            mu.mem_map(0, 0x100000)
+            mu.mem_write(code, bytes(exe[0x7B99A:0x7BA12]))
+            mu.mem_write(ds + ravager.ITEMS_PTR, struct.pack("<HH", 0, items >> 4))
+            mu.mem_write(ds + 0x19CD, struct.pack("<HH", 0, types >> 4))
+            mu.mem_write(types, bytes(records))
+            at = items + 5 * ravager.ITEM_SIZE
+            mu.mem_write(at + 0x0A, struct.pack("<H", kind))
+            mu.mem_write(at + 0x0E, struct.pack("<HH", 3, 0x141))
+            mu.mem_write(stack + 0x100, struct.pack("<HHH", 0x500, code >> 4, 5))  # (the way back, the item)
+            for r, v in ((reg.UC_X86_REG_CS, code >> 4), (reg.UC_X86_REG_DS, ds >> 4), (reg.UC_X86_REG_SS, stack >> 4),
+                         (reg.UC_X86_REG_SP, 0x100)):
+                mu.reg_write(r, v)
+            mu.emu_start(code, code + 0x500, count=200)
+            return struct.unpack("<H", mu.mem_read(at + 2, 2)) + struct.unpack("<HH", mu.mem_read(at + 0x0E, 4))
+        ours = table()
+        for kind in (ravager.NECK_TYPE, 45):
             with self.subTest(type=kind):
-                mu = Uc(UC_ARCH_X86, UC_MODE_16)
-                mu.mem_map(0, 0x100000)
-                mu.mem_write(code, bytes(exe[0x7B99A:0x7BA12]))
-                mu.mem_write(ds + ravager.ITEMS_PTR, struct.pack("<HH", 0, items >> 4))
-                mu.mem_write(ds + 0x19CD, struct.pack("<HH", 0, types >> 4))
-                mu.mem_write(types + kind * ravager.TYPE_SIZE + 0x0B, bytes((holds,)))
-                at = items + 5 * ravager.ITEM_SIZE
-                mu.mem_write(at + 0x0A, struct.pack("<H", kind))
-                mu.mem_write(at + 0x0E, struct.pack("<HH", 3, 0x141))
-                mu.mem_write(stack + 0x100, struct.pack("<HHH", 0x500, code >> 4, 5))  # (the way back, the item)
-                for r, v in ((reg.UC_X86_REG_CS, code >> 4), (reg.UC_X86_REG_DS, ds >> 4), (reg.UC_X86_REG_SS, stack >> 4),
-                             (reg.UC_X86_REG_SP, 0x100)):
-                    mu.reg_write(r, v)
-                mu.emu_start(code, code + 0x500, count=200)
-                self.assertEqual(struct.unpack("<H", mu.mem_read(at + 2, 2))[0], 0x141)
-                self.assertEqual(struct.unpack("<HH", mu.mem_read(at + 0x0E, 4)), (3, 0x141))
+                self.assertFalse(ours[kind * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
+                self.assertEqual(put_on(kind, ours), (0x141, 3, 0x141))
+        self.assertEqual(put_on(ravager.NECK_TYPE, table({ravager.NECKS_SKIP}))[1], 0x141)
+
+    def test_every_neck_type_is_single(self):
+        """The Loader's OBJEX.GFF: no object's copy of the neck's type stacks either, and darts still do."""
+        with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            out, done = ravager.objects_fixed(f.read())
+        self.assertIn(ravager.NECKS_SKIP, done)
+        found = 0
+        chunks = gff.read_gff(out)
+        for key, chunk in chunks.items():
+            if key[0] != "RDFF":
+                continue
+            for r in dataitems.records(chunk)[0]:
+                if r.kind == ravager.TYPE_KIND_RECORD and r.number == ravager.NECK_TYPE:
+                    found += 1
+                    self.assertFalse(r.data[ravager.TYPE_FLAGS] & ravager.STACKS, key)
+        self.assertTrue(found)
+        self.assertTrue(chunks[ravager.TYPES_CHUNK][38 * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
 
     def test_sunstroke_record_with_new_spells_unticked(self):
         """On the game's files, the New spells box unticked: the copy's Sunstroke lasts 2 rounds a level, as the
@@ -1069,8 +1095,8 @@ class GameFileTests(unittest.TestCase):
             objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
             own = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
             types = objs[ravager.TYPES_CHUNK]
-            mended = bytearray(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
-                own[ravager.TYPES_CHUNK])))))  # (weighed, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
+            mended = bytearray(ravager.single_table(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
+                own[ravager.TYPES_CHUNK]))))))  # (weighed, neck items single, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
             # material SL's; the plain weapons' class lists SL's)
             for t, classes in ravager.SL_CLASSES.items():
                 struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)
@@ -1083,7 +1109,7 @@ class GameFileTests(unittest.TestCase):
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
             bracers = ravager.bracers_objects(own, types, ())  # (the bracers the mod's Bracers of Defense; no SL folder: the shops' AC 9)
             self.assertTrue(bracers)
-            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True)}  # (the objects' copies of
+            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True, necks=True)}  # (the objects' copies of
             # their types, weighed as ALL 4)
             weighed = {**ravobjects.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
             sword = ravager.sword_fixed(own)  # (Mordenkainen's Sword's summons one attack a round: SWORD_ATTACKS)

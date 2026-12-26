@@ -739,11 +739,11 @@ class ItemSpellTests(unittest.TestCase):
         self.assertEqual((new, struct.unpack_from("<H", rec, rt.ITEM_POWER)[0],
                           struct.unpack_from("<H", rec, rt.ITEM_SPELL_SHOWN)[0]), (21500, 175, 175))
         objects = dict(objects)
-        objects[("RDFF", 21500)] = wotr_record(21500, rt.NECKLACE, 0, 30)  # (Kalkin's Necklace: one of them, not 175)
+        objects[("RDFF", 21500)] = wotr_record(21500, rt.NECKLACE, 0, 30)  # (Kalkin's Necklace: its type doesn't stack)
         rec, _ = rt.item(bytes(blade), sequel._replace(objects=objects))
         self.assertEqual((struct.unpack_from("<H", rec, rt.ITEM_POWER)[0],
-                          struct.unpack_from("<H", rec, rt.ITEM_SPELL_SHOWN)[0]), (175, 0))
-        objects[("RDFF", 704)] = wotr_record(704, rt.NECKLACE, 0, 30)  # (and the sequel's own silver one)
+                          struct.unpack_from("<H", rec, rt.ITEM_SPELL_SHOWN)[0]), (175, 175))
+        objects[("RDFF", 704)] = wotr_record(704, rt.NECKLACE, 0, 30)  # (and the sequel's own silver one: no power, so none shown)
         silver = bytearray(sl_item(1010))
         struct.pack_into("<H", silver, 0x02, 150)
         rec, _ = rt.item(bytes(silver), sequel._replace(objects=objects))

@@ -23,9 +23,11 @@ Recompiled at 1920x1080.
 | His Shapeshift in the first fight | SHAPESHIFT (4 LEFT), then "becomes a wyvern (3 left today)" in the dice log |
 | The collar as the party joins | DEX 21 to 24 |
 | The collar taken off and put on, three times | 25 each time: a fault. The game (7B99Ah) wrote the collar's power number, 141h, over its charges, the 3 |
-| The same with `worn_keeps_charges`, the program built again | 21 without it and 24 with it, four times |
+| The same with a patch that kept the charges (since taken out) | 21 without it and 24 with it, but the box showed it worth 4,815,000: the game took it for 321 collars |
+| The same with neck items that don't stack (`ravager.single`), the patch out and the program built again | 21 without it and 24 with it, three times; worth 15,000 before and after, its icon right |
 
 **Learned.**
+- After a worn item's mend, open its box too: the price showed what the character's scores didn't.
 - A worn item in the sequel must be taken off and put on again too: the party's joining readies it by another way, and showed no fault.
 - `ravload_recomp.sh` with a folder in `saves/` whose CHARSAVE.GFF is the transfer's, `RAV_MENU=1`, gives the ADD list. In the wide window its
   ADD button takes a click at 60,157 of the game's pixels, not `ravclick.py`'s 252,47; use `ravclick_recomp.py`.

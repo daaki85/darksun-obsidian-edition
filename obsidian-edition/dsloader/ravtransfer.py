@@ -152,8 +152,9 @@ def scroll_spell(rec: bytes) -> Optional[Tuple[int, int]]:
 # objects keep the sequel's own spell; the Loader's own objects (ravitems: the mod's items) take
 # their SL item's. The Spellarcher's arrows have their spell by their name (spellarrows.ARROWS).
 SL_ITEM_SPELL, ITEM_POWER, ITEM_SPELL_SHOWN = 0x0F, 0x10, 0x02
-# The sequel's necklaces are a stacking type (its item types' +0Bh, bit 02; SL's are not): their word
-# at +2 is how many there are, never the icon's spell. Its own plain ones hold 0.
+# The sequel's necklaces, which its game takes for a stack: the Loader's copy of its item types doesn't
+# (ravager.single), and their word at +2 is their own power, as the game writes it when one is put on, never the
+# word Shattered Lands' item had there.
 NECKLACE = 70
 SPELL_ALIASES = {  # (SL's name: the sequel's, where the two spell one spell apart)
     "DETECT INVISIBILITY": "DETECT INVISIBLE", "MELF'S ACID ARROW": "ACID ARROW",
@@ -393,7 +394,7 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] not in ARROW_NAMES and rec[SL_ITEM_SPELL]:
             struct.pack_into("<H", out, ITEM_SPELL_SHOWN, power)
     if sequel.loader and struct.unpack_from("<H", out, SL_TYPE)[0] == NECKLACE:
-        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, 0)  # (a spell there: that many necklaces, each at its price)
+        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, struct.unpack_from("<H", out, ITEM_POWER)[0])
     return bytes(out), new
 
 
