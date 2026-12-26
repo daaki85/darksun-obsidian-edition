@@ -575,7 +575,7 @@ class LaunchTests(unittest.TestCase):
         ravager.widen_files = lambda game_dir, size=None: []
         saved_find = launch.find_game_dir
         self.addCleanup(setattr, launch, "find_game_dir", saved_find)
-        launch.find_game_dir = lambda: "/the/shattered-lands"  # (the new items' pictures come from it)
+        launch.find_game_dir = lambda *given: "/the/shattered-lands"  # (the new items' pictures come from it)
         program = self.program()
         settings = self.settings(dosbox_x_path=program)
         proc, problem = launch._launch_wotr(wotr, settings)
@@ -624,7 +624,7 @@ class LaunchTests(unittest.TestCase):
         ravager.widen_files = lambda game_dir, size=None: done.append("widen") or []
         saved_find = launch.find_game_dir
         self.addCleanup(setattr, launch, "find_game_dir", saved_find)
-        launch.find_game_dir = lambda: None
+        launch.find_game_dir = lambda *given: None
         here = os.path.join(self.dir.name, "recompiled")
         program = os.path.join(here, "dsun")
         os.makedirs(here)

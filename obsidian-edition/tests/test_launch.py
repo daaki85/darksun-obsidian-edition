@@ -82,9 +82,10 @@ class LaunchTests(unittest.TestCase):
         import sys
         import types
         from unittest import mock
-        from dsloader import __main__ as cli, ravager
+        from dsloader import __main__ as cli, bothgames, ravager
         stand_in = types.ModuleType("dsloader.viewer")
-        stand_in.run = mock.Mock()
+        # (the window starts the game itself, once it is up)
+        stand_in.run = lambda *_a, game_dir=None, **_k: launch.launch(game_dir, "the Loader's window")
 
         for command in ("launch", "play"):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as folder:
@@ -98,6 +99,7 @@ class LaunchTests(unittest.TestCase):
                 with mock.patch.object(launch, "SETTINGS", settings), \
                         mock.patch.object(launch, "HERE", folder), \
                         mock.patch.object(ravager, "find_dir", return_value=folder), \
+                        mock.patch.object(bothgames, "missing", return_value=None), \
                         mock.patch.object(launch, "launch", side_effect=start), \
                         mock.patch.object(launch, "game_end_note", return_value=None), \
                         mock.patch.dict(sys.modules, {"dsloader.viewer": stand_in}):

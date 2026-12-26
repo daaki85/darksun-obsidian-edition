@@ -962,6 +962,19 @@ PATCHES = (
     # give the driver): the music is back at its setting. The segment word before it (a fixup) stays put
     # (found by the Preserver Engine)
     Patch("fight_music_volume", 0x5729D, bytes.fromhex("26a0ae02b40005f1ff"), bytes.fromhex("a02e23b400909090" "90")),
+    # ... and a fight whose only foe left is one of the party, charmed: the game's test for whether a fight goes on
+    # (594DFh, at each turn's end and each round's start) looks round everybody on the party's side for a living
+    # creature on the foes' within 24 squares and in sight (56CC0h, which lists them: distance, thing), and a member
+    # under Domination or a charm stands on the foes'. So with the judge and his guards dead the party fought its
+    # own thief until the power ran out (a charm with no end: until one of them fell), and Computer Control killed
+    # her (seen in DOSBox, 2026-12-26). Now one of the things listed must be no member (4 or more), else the fight
+    # is over, and its end takes the charm off. The loop's middle written again, shorter, to make room for the search
+    Patch("fight_over_charmed", 0x59537, bytes.fromhex(
+              "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
+              "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
+          bytes.fromhex(
+              "83fe047d0826807f1c037d0147837efc0075436a018d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item

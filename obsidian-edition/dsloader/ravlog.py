@@ -2278,7 +2278,7 @@ class RavDiceLog(dicelog.DiceLog):
             self._dresser_retry = now + 30.0
             from . import launch, ravdress
             copy = os.path.join(launch.DOS_DIR, ravager.OBJECTS_COPY)
-            sources = ravdress.Sources.from_files(launch.find_game_dir(),
+            sources = ravdress.Sources.from_files(launch.sl_files_dir(),
                                                   ravager.find_dir(launch.load_settings().get("game_dir")))
             if sources is None or not os.path.exists(copy):
                 return

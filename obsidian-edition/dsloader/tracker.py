@@ -115,9 +115,10 @@ class PartyTracker:
         # own line (KILL_WAIT at most), as its HP is read live here and from a snapshot taken earlier in
         # the pass there (up to 2.20.3 "Defiler is killed" came before "Defiler takes 15 from Acid")
         self.said_hp = said_hp
-        # combatant -> (when its kill was first held, its XP value then: read as it falls, as an area
-        # change before the kill is logged may give its sheet to the next area's monster, issue #562)
-        self.held: Dict[int, Tuple[float, int]] = {}
+        # creature -> (its name, its XP value, when its kill was first held). Name and XP are read as it falls: an area
+        # change before the kill is logged may give its sheet to the next area's monster (issue #562). By creature, not
+        # combatant: another may have taken its slot, and be killed there, before its line is said (issue #1676)
+        self.held: Dict[int, Tuple[str, int, float]] = {}
         self.members: Optional[List[Optional[Member]]] = None
         self.monsters: Dict[int, Tuple[int, str, int]] = {}  # combatant -> (creature, name, HP)
         self.region: Optional[int] = None
@@ -270,7 +271,7 @@ class PartyTracker:
     def _check_monsters(self, now: float) -> List[str]:
         out = []
         combatants = {c: i for c, i in self.game.combatants().items() if c >= game.PARTY_SIZE and i >= game.PARTY_SIZE}
-        count = max(list(combatants.values()) + [i for i, _, _ in self.monsters.values()] + [0]) + 1
+        count = max(list(combatants.values()) + [i for i, _, _ in self.monsters.values()] + list(self.held) + [0]) + 1
         table = self.game.creatures(count)
 
         def hp(index: int) -> Optional[int]:
@@ -279,37 +280,50 @@ class PartyTracker:
 
         # (a slot keeps its name only while it holds the same creature: one that now holds another, in the
         # same area, is said by the new one's name, issue #980)
-        seen = {c: (i, self.monsters[c][1] if self.monsters.get(c, (None,))[0] == i else self.game.creature_name(i),
-                    hp(i))
-                for c, i in combatants.items() if hp(i) is not None}
+        def named(combatant: int, index: int) -> str:
+            before, name, _ = self.monsters.get(combatant, (None, "", 0))
+            # (one lying dead keeps the name it fell with; one up by another name is somebody new in the same
+            # record, or the same one renamed: issue #1690)
+            return name if before == index and (hp(index) or 0) <= 0 else self.game.creature_name(index)
+
+        seen = {c: (i, named(c, i), hp(i)) for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
-            out = [self._killed(self.monsters[c][1], xp, now) for c, (_, xp) in self.held.items() if c in self.monsters]
+            out = [self._killed(name, xp, now) for name, xp, _ in self.held.values()]
             self.held.clear()
             # (its people by their own names: a combatant slot the old area had may now be someone else's,
             # issue #565; the old names were for the held deaths above)
             self.monsters = {c: (i, self.game.creature_name(i), h) for c, (i, _, h) in seen.items()}
             return out
+        def unsaid(index: int) -> bool:
+            """Whether the log's last word on creature INDEX's HP still has it up."""
+            said = self.said_hp(index) if self.said_hp is not None else None
+            return said is not None and said > 0
+
+        for index, (name, xp, since) in list(self.held.items()):
+            if self.game.creature_name(index) == name:  # (its record still its own)
+                now_hp = hp(index)
+                if now_hp is not None and now_hp > 0:  # (up again: no death)
+                    del self.held[index]
+                    continue
+                if unsaid(index) and now - since < KILL_WAIT:  # (looked at again next pass)
+                    continue
+            del self.held[index]  # (its line said, the wait over, or its record another's: issue #558)
+            out.append(self._killed(name, xp, now))
         gone = [c for c, (i, _, _) in self.monsters.items() if seen.get(c, (None,))[0] != i]
         area_change = len(gone) >= MASS_VANISH and len(gone) == len(self.monsters)
         for combatant, (index, name, old_hp) in self.monsters.items():
             if combatant in gone:  # its record may remain, if it is still its own
                 if area_change or self.game.creature_name(index) != name:
-                    death = self.held.pop(combatant, None)
-                    if death is not None:  # (a death seen before the area went: issue #558)
-                        out.append(self._killed(name, death[1], now))
                     continue
                 now_hp = hp(index)
             else:
                 now_hp = seen[combatant][2]
             if now_hp is not None and old_hp > 0 >= now_hp:
-                said = self.said_hp(index) if self.said_hp is not None else None
-                if said is not None and said > 0 and \
-                        now - self.held.setdefault(combatant, (now, self._xp_value(index)))[0] < KILL_WAIT:
-                    seen[combatant] = (index, name, old_hp)  # (looked at again next pass)
-                    continue
-                death = self.held.pop(combatant, None)
-                out.append(self._killed(name, death[1] if death else self._xp_value(index), now))
+                if unsaid(index):
+                    self.held[index] = (name, self._xp_value(index), now)
+                else:
+                    out.append(self._killed(name, self._xp_value(index), now))
         self.monsters = seen
         return out
 

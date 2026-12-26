@@ -31,6 +31,7 @@ glossary](DEVELOPMENT.md#glossary).*
   - [The item watch](#the-item-watch)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
   - [Dark Sun Recompiled's settings](#dark-sun-recompileds-settings)
+  - [Both games needed](#both-games-needed)
 - [Reading and writing memory](#reading-and-writing-memory)
   - [The item gate](#the-item-gate)
   - [Mapping memory](#mapping-memory)
@@ -803,13 +804,17 @@ whole path, since the emulator starts in its own folder: Codex's #878). One name
    the Loader's folder (`dosboxx.conf_lines`; nothing of GOG's `dosbox_darksun.conf` is read,
    because DOSBox-X's defaults differ from 0.74's), and DOSBox-X is started in that folder as
    `dosbox-x -conf obsidian.conf -nopromptfolder -nomenu -fastlaunch`, what it prints kept in
-   `dosbox-x/dosbox-x.log` for the crash report. The game's folder is mounted by its full path
-   and never written to.
+   `dosbox-x/dosbox-x.log` for the crash report. The game's folder is mounted by its full path.
 5. `launch.note_game` writes the game's pid, program and memory file in `game.lock` (a third
    line, `memory PATH`), so a Loader opened later finds the game and its file again
    (`launch.memory_game`). On every engine it also writes the folder the game was started from
    (`folder PATH`): the quick saves, F9's window, the named saves and the pages take their folder
    from there (`launch.running_dir`), not from the Options tab, which may name another copy.
+   `game.lock` is the Loader folder's. A second lock, `obsidian-edition.lock` in the folder the
+   game's saves are in (`folderlock.py`), keeps two Loader folders, an old version's and a new
+   one's, off one game: a start, the dice log and an area test's recovery all ask it. It names
+   processes by pid and starting time, so one left behind never locks the player out. A lock file that
+   is only read-only counts all the same (#1695); a whole folder that can't be written has no lock.
 
 **Following the game.** `__main__.connect` reads a game in DOSBox-X through
 `process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
@@ -999,6 +1004,24 @@ and the program's build question offers **Build both** (darksun-recompiled's bui
 builds the game it was started with and ends with code 75; only the Loader makes a game's files for the mod, so it
 makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
 neither game started. Tests: `tests/test_launch.py`.
+
+### Both games needed
+
+The mod starts only with both games on the computer, whichever is started (Daaki, 2026-12-26). `bothgames.go_on` is
+asked before every start, beside `oldrecompiled.go_on`: the window's Play buttons (`viewer._start`), `launch` and
+`play`. It looks for the other game (`bothgames.missing`): the folder in the settings (`game_dir`, `wotr_dir`), one
+beside the game being started, GOG's and Steam's usual folders (`launch.candidate_dirs`, `wotrart.folders_beside`), then
+the folder Dark Sun Recompiled names in `DS_OTHER_GAME`. Any copy counts, as only its files are read, but a whole one
+(`bothgames.whole`): DSUN.EXE and RESOURCE.GFF with SEGOBJEX.GFF (Shattered Lands) or OBJEX.GFF (Wake of the Ravager),
+files with their names in any case and the archives not cut short, so not what a move left behind (darksun-recompiled
+#387, #1697). Dark Sun Recompiled has the same rule, and both are tested on the cases in `tests/whole_copies.py`, the
+same file in both repositories. Playing Wake of the Ravager still needs GOG's DSUN.EXE (`ravager.is_wotr_dir`).
+
+Not found, the player is asked for the folder (`bothgames.ask`), and it is remembered. With none chosen nothing is
+started or written. `launch` then ends with code 0: Dark Sun Recompiled takes any other early end for a Loader that
+can't run, and would start the mod without it. What Wake of the Ravager falls back on without Shattered
+Lands' files stays, for a folder that is known but can't be read (`tests/test_wake_alone.py`). Tests:
+`tests/test_bothgames.py`.
 
 ## Reading and writing memory
 
