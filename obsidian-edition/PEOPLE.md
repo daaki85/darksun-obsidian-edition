@@ -547,6 +547,10 @@ Journal keeps its quests under "The city of Draj".
 How it works:
 [the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md).
 
+**Who does the talking counts.** Many people in the city have a word for the race of whoever speaks to them, and a
+cleric, druid, preserver, psionicist or thief has a reply of their own here and there. What that changes in play is in
+[the way through Draj](#the-way-through-draj) below.
+
 - **The serf** in Teaquetzl walked five days to find the party. His brother is one of those who won't wake. He
   names the drain in the fields, the green pipe in the sewers and Ylakez, who sent him.
 - **Ylakez** hides in the back of the weavers' house, west of the market's avenue. She is the daughter of the
@@ -629,15 +633,18 @@ fights. Most of it can be done in any order, and only the basin has to be.
 
 1. **In.** Hear the serf in Teaquetzl, then take the drain in the fields down to the sewers. Climb the pipe that
    runs green, or come from the arena down to the old slave pens and through their grate. The avenue's guards
-   ask who the party belongs to: say the master sent you to buy bread, or pay 20 ceramic.
+   ask who the party belongs to: say the master sent you to buy bread, or pay 20 ceramic. They don't believe an
+   elf, who must pay 50, so let somebody else do the talking.
 2. **Ylakez.** Tell the weaver the party is looking for her. Ask what's wrong in the city, then who falls sick.
    She answers about the pyramid after that.
 3. **The pen by the south gate.** Come after dark and tell its two guards "We've come for the captives." They walk
-   off. Pull the pegs from the gate (**5,000 XP**). By day its four guards must be fought.
+   off. Pull the pegs from the gate (**5,000 XP**). By day its four guards must be fought. A mul can also say "I'm the
+   new overseer. Hand them over.": they go if a d20 rolls the mul's Charisma or less, and fight if not.
 4. **The old slave pens.** Pehtucl has the key to the captives' chains, for 1,000 ceramic, or 2,000 if the party
    killed him before. He takes the money and calls the guards. It is in his purse when he dies. A party that
    killed him can threaten to do it again: if a d20 rolls the speaker's Charisma or less, he hands over the key
-   for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**).
+   for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**). A thief needs no
+   key: one of the captives lets a thief try the lock, but a slip calls the guards.
 5. **Balint's tally.** Buy Cuetzal a jar at the Headless Giant at night and ask about his father's grain. A party that doesn't know
    Cuetzal can buy his name from the bartender: ask for rumours, then about the hungry. By day
    he looks the other way while the party opens the yellow chest in Balint's office, in the villa. The tally
@@ -655,8 +662,9 @@ fights. Most of it can be done in any order, and only the basin has to be.
 8. **The counting room** in the north of the villa has a trapped chest with the Great Sword +3. Taking it rings
    a bell, and the house turns on the party.
 9. **Into the pyramid.** Its gate opens to anybody at night. By day it takes the robes Cuetzal lends once the
-   party knows who falls sick. Or let Xicotencatl take you in: he trusts a party that freed the pen, or one that
-   Tlotipec speaks for (**2,000 XP**). In the hall, say you bring meat for the jaguars. Moon Priests stand there
+   party knows who falls sick, or a psionicist who tells its guards that the House of the Mind sent the party. Or let
+   Xicotencatl take you in: he trusts a party that freed the pen, one that Tlotipec speaks for (**2,000 XP**), or a
+   preserver who shows him the Veiled Alliance's sign. In the hall, say you bring meat for the jaguars. Moon Priests stand there
    by day, Jaguar Warriors by night.
 10. **The Veiled Alliance.** Ask Xicotencatl, by the cages, about the people under them. The trapdoor is under
     the straw of the broken cage, where two jaguars are loose. Chimali says what is above them, and the shelf in the

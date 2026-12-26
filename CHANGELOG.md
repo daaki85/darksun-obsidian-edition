@@ -69,6 +69,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
+race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
+bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
+chained slaves' lock. Twelve more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
+**Dev**: `test_draj_race_class.py` walks every road of them.
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and

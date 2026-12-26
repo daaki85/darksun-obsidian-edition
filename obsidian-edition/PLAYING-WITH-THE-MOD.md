@@ -943,6 +943,8 @@ in. The party can also go without hearing him out.
   lets the party by, and more than one door opens to people who help the city. A guard killed or insulted raises
   the alarm, and every guard then attacks on sight. It dies down by the next night or morning, once the party
   has been out by the sewers.
+- **Who does the talking** matters too. People there notice the race of whoever speaks to them, and some replies are
+  only for one race or class. If a talk goes badly, put somebody else in front (**1** to **4**).
 - **Day and night** matter. By day (06:00 to 18:00) the shops are open and the streets are guarded. By night the
   watch is thin, other people are about, and the temple's gate can be passed.
 - **Resting**: the sewers have a fire ring north of the Warren Chief (a wheel or the Tari guard opens a gate that is

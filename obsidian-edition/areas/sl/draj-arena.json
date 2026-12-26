@@ -517,6 +517,82 @@
           ]
         },
         {
+          "text": "Up here, in the box! Look at the size of you! They'll see you from the back row! Did you come to fight?",
+          "if": {"race": "Half-giant"},
+          "actions": [{"set": "Met Papan"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "  Why are the stands empty?", "next": "empty", "unless": "Heard of braxat"},
+            {"text": "  We're looking for a fight.", "next": "beasts", "unless": "Heard of braxat"},
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Up here, in the box! Is that a halfling? I haven't seen one on the sand in years! Please say you came to fight!",
+          "if": {"race": "Halfling"},
+          "actions": [{"set": "Met Papan"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "  Why are the stands empty?", "next": "empty", "unless": "Heard of braxat"},
+            {"text": "  We're looking for a fight.", "next": "beasts", "unless": "Heard of braxat"},
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "A mul! Up here, in the box! Everybody pays to see a mul. Did you come to fight?",
+          "if": {"race": "Mul"},
+          "actions": [{"set": "Met Papan"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "  Why are the stands empty?", "next": "empty", "unless": "Heard of braxat"},
+            {"text": "  We're looking for a fight.", "next": "beasts", "unless": "Heard of braxat"},
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "A kreen! Up here, in the box! They say you people can jump right over a half-giant! Did you come to fight?",
+          "if": {"race": "Thri-kreen"},
+          "actions": [{"set": "Met Papan"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "  Why are the stands empty?", "next": "empty", "unless": "Heard of braxat"},
+            {"text": "  We're looking for a fight.", "next": "beasts", "unless": "Heard of braxat"},
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "People! In the arena! Up here, in the box! Did you come to fight? Please say you came to fight!",
           "actions": [{"set": "Met Papan"}],
           "answers": [

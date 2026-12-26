@@ -638,7 +638,8 @@ items, [Items](ITEMS.md) (spoilers). How it works:
 A last chapter, open once the game's last battle is won. The party goes back into the city it escaped from: its
 market, House Tsalaxa's villa and the great pyramid. It brings three new maps, more to do in the game's own
 slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal quests, a hard
-fight in the arena for whoever wants it, and new magic items, four of them on sale in the market. **Always on.**
+fight in the arena for whoever wants it, and new magic items, four of them on sale in the market. Its people notice
+the race and class of whoever talks to them. **Always on.**
 More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
 [People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:
 [the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md). **Shattered Lands only** (its items cross into

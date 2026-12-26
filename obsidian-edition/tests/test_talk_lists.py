@@ -103,6 +103,23 @@ def screens(talk, states):
             todo.append(((frozenset(after.flags), frozenset(after.items)), to, gone))
 
 
+def personal(node):
+    """Whether NODE (a line or a reply) is there for one race or class."""
+    return any(isinstance(test, dict) and test.keys() & {"race", "class"} for test in conditions(node.get("if")))
+
+
+def personal_lines(talk):
+    """The places in TALK, as numbered, of the lines that only a race or class can bring up (walked in test_draj_race_class.py)."""
+    led_to = {a["next"] - 1 for line in talk for a in line.get("answers", ()) if "next" in a}
+    todo, common = [n for n, line in enumerate(talk) if n not in led_to and not personal(line)], set()
+    while todo:
+        at = todo.pop()
+        if at not in common:
+            common.add(at)
+            todo += [a["next"] - 1 for a in talk[at].get("answers", ()) if "next" in a and not personal(a)]
+    return set(range(len(talk))) - common
+
+
 class Lists(unittest.TestCase):
     def setUp(self):
         self.talks = {key: areastory.numbered(talk_of(*key)) for key in TALKS}
@@ -133,7 +150,8 @@ class Lists(unittest.TestCase):
         for key, talk in self.talks.items():
             said = {line["text"] for _, line, _ in self.screens(key)}
             with self.subTest(key=key):
-                left = [line["text"] for line in talk if line["text"] not in said]
+                theirs = personal_lines(talk)
+                left = [line["text"] for n, line in enumerate(talk) if line["text"] not in said and n not in theirs]
                 if key[1] == "Toma":  # (a healer's hand is needed)
                     left = [text for text in left if "Careful, healer!" not in text]
                 if key[1] == "Old Watcher":  # (the greeting from before the fight, the carving and a priest)
