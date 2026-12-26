@@ -181,6 +181,7 @@ class ViewerSettingsTests(unittest.TestCase):
             return light.itemcget(light.lens, "fill")
 
         self.assertEqual(colour(), palette.DEEP)
+        v.dosbox = mock.Mock(poll=lambda: None)  # (its program runs, building)
         progress = "43% | step 7 of 8: compiling | 8 of 65 files done, 4 compiling | 1:30 so far"
         with mock.patch.object(launch, "recompiled_build_line", return_value=progress):
             v.reconnect()

@@ -68,7 +68,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: on Windows the Loader's window isn't titled "Not Responding", or left half drawn, while it makes the game's files;
   and while Dark Sun Recompiled asks whether to build the game, the status line says to press Build it (it read "Could not find
   DOSBox guest RAM").
-- **Fixed**: on Linux a game that stopped with an error could leave neither its line in the dice log nor a crash report.
+- **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
+  after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting.
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 
 **The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)

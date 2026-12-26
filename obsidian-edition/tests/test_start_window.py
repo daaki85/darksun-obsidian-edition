@@ -108,9 +108,19 @@ class WindowTests(unittest.TestCase):
             v.reconnect()
         self.assertEqual(v.status.get(), viewer.STARTING)
 
+    def test_a_closed_game_is_not_starting(self):
+        """The build's "has built it; the game is starting" stands a minute: not once that game has closed (seen on
+        Windows, 2026-12-26)."""
+        v = self.window()
+        v.status.set(viewer.CLOSED)
+        with mock.patch.object(launch, "STARTED", "/x/dsun"), \
+                mock.patch.object(launch, "recompiled_build_line", lambda *_: "built; the game is starting."):
+            v.reconnect(quiet=True)
+        self.assertEqual(v.status.get(), viewer.CLOSED)
+
     def test_a_closed_game_is_logged_though_its_memory_is_gone(self):
         """The party's names, looked up for the log's line, can't be read any more: the line and the crash report came
-        to nothing with them (seen on Linux, 2026-12-26)."""
+        to nothing with them (seen on Linux and Windows, 2026-12-26)."""
         v = self.window()
 
         def gone(*_):

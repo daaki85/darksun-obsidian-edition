@@ -1386,7 +1386,8 @@ class Viewer:
                 self.guest = self.connect()
         except Exception as e:  # shown to the user, who can fix it and retry
             self.guest = None
-            building = launch.recompiled_build_line(launch.STARTED, self._started)
+            # (only while its program runs: "has built it; the game is starting" stayed up a minute after a game closed)
+            building = launch.recompiled_build_line(launch.STARTED, self._started) if started is not None else None
             if building:  # (Dark Sun Recompiled building the game first: how far, not "Not connected")
                 self._light(building=True)
                 self.status.set(building)
