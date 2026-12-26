@@ -377,7 +377,7 @@ The first rows are in the Loader's own folder. From **your saves** on they are i
 | `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's |
 | `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off |
 | `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
-| `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. One file is yours: `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across ([updating](#updating)) |
+| `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. Some files in it are yours ([updating](#updating)): `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across, and `sl-area-items.json` and `wotr-area-items.json`, the numbers of the items you made for maps of your own |
 | `game.lock`, `settings.lock` | the first keeps a second window of this Loader off the game being played, the second keeps two of them from saving your options at once. They stay there, empty |
 | `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
 | your saves, in the game folder and its `cloud_saves` if it has one | page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ` |
@@ -415,6 +415,10 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
    - **Named saves (Wake of the Ravager)** keeps the sequel's named and replaced saves.
    - **Journal** keeps your journal history and the last quest reading. Each game save
      contains a reference to its journal history here.
+   - `dos/sl-area-items.json` and `dos/wotr-area-items.json`, **if you made items in the [area editor](AREA-EDITOR.md)**,
+     keep the numbers your saves know those items by. Without them an item of yours can turn into another one. Copy them
+     into the new `dos` folder before you first start the new Loader. (From 2.22.0 on the Loader keeps the numbers beside
+     your saves too, and finds them there.)
    - `dos/RAVITEMS.GFF`, **if you have taken a party to Wake of the Ravager**, keeps the items the
      Loader made for it: without it the party loses them. Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.

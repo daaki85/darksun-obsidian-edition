@@ -645,7 +645,9 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
   clears the stack flag. Keep quest items out of shop stock.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working
-  folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`).
+  folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`). Versions before 2.22.0
+  kept no copy, so take `dos/sl-area-items.json` or `dos/wotr-area-items.json` along when you
+  [update](README.md#updating).
   Keep the layout installed when returning to a save that uses its items.
 * An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
   a sword like Moonlight, which grows stronger at night. Pick it under **mod's kind**, in Shattered Lands. The kind brings
