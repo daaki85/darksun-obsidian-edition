@@ -314,12 +314,47 @@ class ShapeshiftTests(unittest.TestCase):
             self.assertEqual(gd.guest.mem[gd.at + sh.WAKE_RESIST], resist)
 
     def test_crushing_class(self):
-        """The sequel's class 8: crushing weapons under +3 do nothing, everything else all of it; class 16 stays as it was."""
+        """The sequel's class 8: crushing weapons do nothing, magic ones neither, everything else all of it; class 16 stays as it was."""
         words = {p.name: struct.unpack("<H", p.replacement)[0] for p in ravager.PATCHES if p.name in ("mastyrial_class", "resist_class_16")}
         taken = lambda name, *kinds: [ravlog.resist_percent(words[name], 0, kind) for kind in kinds]
-        self.assertEqual(taken("mastyrial_class", 0x8, 0x1008, 0x3008, 0xB008), [0, 0, 0, 100])
+        self.assertEqual(taken("mastyrial_class", 0x8, 0x1008, 0x3008, 0xB008), [0, 0, 0, 0])
         self.assertEqual(set(taken("mastyrial_class", 0x10, 0x1010, 0x3010, 0xB010, 0x20, 0xB020, 0x202, 0xA04, 0xFFFF)), {100})
         self.assertEqual(taken("resist_class_16", 0x10, 0x3010, 0xB010, 0x202), [0, 0, 100, 0])
+
+    @unittest.skipIf(Uc is None or not os.environ.get("DSUN_WOTR"), "needs unicorn and DSUN_WOTR")
+    def test_crushing_class_in_the_game(self):
+        """The sequel's own test of a class and a hit (85080h to 85100h), unpatched and patched: only class 8 differs."""
+        with open(os.path.join(os.environ["DSUN_WOTR"], "DSUN.EXE"), "rb") as f:
+            plain = bytearray(f.read())
+        ours = [p for p in ravager.PATCHES if p.name in ("mastyrial_class", "resist_class_magic", "resist_class_16")]
+        patched = bytearray(plain)
+        for p in ours:
+            self.assertIn(plain[p.offset:p.offset + len(p.original)], (p.original, p.replacement))
+            plain[p.offset:p.offset + len(p.original)] = p.original
+            patched[p.offset:p.offset + len(p.original)] = p.replacement
+        table = next(p.offset for p in ours if p.name == "mastyrial_class") - 2 * sh.CRUSHING_CLASS
+
+        def takes(exe, resist, kinds):
+            mu = Uc(UC_ARCH_X86, UC_MODE_16)
+            mu.mem_map(0, 0x100000)
+            mu.mem_write(0x10000, bytes(exe[0x85000:0x85200]))
+            mu.mem_write(0x20000 + ravlog.RESIST_IMMUNE, bytes(exe[table:table + 36]))
+            mu.mem_write(0x20000 + 0x19C9, struct.pack("<HH", 0, 0x3000))
+            mu.mem_write(0x30000 + ravlog.CREATURE_RESIST, bytes((resist,)))
+            mu.mem_write(0x40100 + 0x0C, struct.pack("<H", kinds))
+            for reg, value in ((x86.UC_X86_REG_CS, 0x1000), (x86.UC_X86_REG_DS, 0x2000), (x86.UC_X86_REG_SS, 0x4000),
+                               (x86.UC_X86_REG_BP, 0x100), (x86.UC_X86_REG_SP, 0x80), (x86.UC_X86_REG_SI, 0xFFFF)):
+                mu.reg_write(reg, value)
+            mu.emu_start(0x10080, 0x10100, count=60)
+            self.assertEqual(mu.reg_read(x86.UC_X86_REG_IP), 0x100)
+            return mu.reg_read(x86.UC_X86_REG_SI) != 0
+        hits = [kind | magic for kind in (0x8, 0x10, 0x20, 0x1, 0x2, 0x4, 0x100, 0x200, 0x400) for magic in (0, 0x1000, 0x3000, 0xB000)] + [0xFFFF]
+        for resist in range(18):
+            for kinds in hits:
+                want = kinds == 0xFFFF or not kinds & 8 if resist == sh.CRUSHING_CLASS else takes(plain, resist, kinds)
+                self.assertEqual(takes(patched, resist, kinds), want, (resist, hex(kinds)))
+                word, = struct.unpack_from("<H", patched, table + 2 * resist)
+                self.assertEqual(ravlog.resist_percent(word, 0, kinds) != 0, want, (resist, hex(kinds)))
 
     def test_lifebinder(self):
         """A Lifebinder heals a tenth more, and each of its beast's hits does 1 less; an attack it hasn't stays none."""

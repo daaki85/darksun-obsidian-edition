@@ -956,12 +956,14 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("shape_kreen", 0x652A4, bytes.fromhex("26807f1208"), _site(138, 5)),
     Patch("shape_blast", 0x7CF70, bytes.fromhex("8bc833d2"), _site(139, 4)),
     # A resistance class for a druid in a mastyrial's shape (shapeshift.CRUSHING_CLASS), as the game's own mastyrials have it in
-    # Shattered Lands: crushing weapons do nothing to it. Class 8, which no creature has, took nothing from any plain weapon
-    # (its magic 4000h, a bit only Prismatic Sphere has, so that a +1 or +2 crushing weapon doesn't beat it, as a +1 weapon beats class 9's
-    # 1000h; one of +3 does, 8000h. The routine's compare of the two (85052h) is made to read that bit of a class too, and class 16, all bits, to
-    # go without it: as it was. What doesn't crush meets no bit of class 8)
+    # Shattered Lands: crushing weapons do nothing to it, magic ones neither. Class 8, which no creature has, took nothing from any
+    # plain weapon. Its 4000h is a bit only Prismatic Sphere's class has beside it: the routine (85052h), which has the class's word at
+    # BX, takes the bit for "whatever the weapon's magic" (850B5h, where it only works BX out again), and goes on to its compare of the
+    # two's magic (850CBh) without it. Class 16, all bits, goes without it: as it was. What doesn't crush meets no bit of class 8
     Patch("mastyrial_class", 0x4F598, bytes.fromhex("3800"), bytes.fromhex("0840")),
-    Patch("resist_class_magic", 0x850CF, bytes.fromhex("2500b0"), bytes.fromhex("2500f0")),
+    # (mov ax,[bx+2588h] / mov dx,[bp+0Ch] / not dx / and ax,dx / test ah,40h / jnz 850FEh / jmp 850CBh: a hit of every kind at once, FFFFh, gets through)
+    Patch("resist_class_magic", 0x850B5, bytes.fromhex("8b46fe6bc0318b1ec91903d8268a470fb400"),
+          bytes.fromhex("8b8788258b560cf7d223c2f6c4407539eb04")),
     Patch("resist_class_16", 0x4F5A8, bytes.fromhex("ffff"), bytes.fromhex("ffbf")),
     Patch("shape_poison", 0x873A7, bytes.fromhex("8bf081fe1f01"), _site(137, 6)),
     # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the

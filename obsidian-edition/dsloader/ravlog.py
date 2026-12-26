@@ -962,14 +962,14 @@ NAMES_START = b"Tombstone\r\x00Olive Branch\r\x00"
 CREATURE_RESIST = 0x0F
 RESIST_IMMUNE, RESIST_IMMUNE_COUNT = 0x2588, 18
 RESIST_HALF, RESIST_HALF_COUNT = 0x25AC, 7
-WEAPON_BITS, RESIST_MAGIC, HIT_MAGIC = 0x38, 0xF000, 0xB000  # (as patched: ravager's "resist_class_magic")
+WEAPON_BITS, HIT_MAGIC, ANY_MAGIC = 0x38, 0xB000, 0x4000  # (the last as patched: ravager's "resist_class_magic")
 
 
 def resist_percent(immune: int, half: int, kinds: int) -> int:
     """The percent of a hit with KINDS a creature of a class with these masks takes, as 85052h works it out."""
     taken = -1
     if immune & kinds & WEAPON_BITS:
-        if (immune & RESIST_MAGIC) > (kinds & HIT_MAGIC):
+        if immune & ~kinds & ANY_MAGIC or (immune & HIT_MAGIC) > (kinds & HIT_MAGIC):
             taken = 0
     elif immune & kinds:
         taken = 0

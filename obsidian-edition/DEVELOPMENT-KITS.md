@@ -681,7 +681,7 @@ and attacks (`shapekits.blows`), and the dice log takes it out again to name it.
 **The kinds.** Shattered Lands' monster kinds bring more than poison, so the druid gets two that no creature has, made for it: kind 2, the
 wyvern's deadly sting without what lets spells on the ground pass a flier by (`wyvern_shape`), and kind 10, the mastyrial's sting and its class, which takes nothing from
 crushing weapons (`mastyrial_shape`). The game's mastyrials heal 3 HP twice a round; the druid's heals once, in both games (`Shape._mend`). In Wake
-resistance class 8, which no creature has, is made the crushing one (`mastyrial_class`), beaten only by a weapon of +3. The game counts claws, bites and fists as crushing too: `NS_FIST` (Wake `KREEN_CLAWS`) has them cut
+resistance class 8, which no creature has, is made the crushing one (`mastyrial_class`), which no weapon's magic beats (`resist_class_magic`). The game counts claws, bites and fists as crushing too: `NS_FIST` (Wake `KREEN_CLAWS`) has them cut
 where a druid's beast strikes or is struck.
 
 **The save against a sting.** `SHAPE_SAVES` (DSCLOG +1910, DSCLOG2 +2162, a signed byte a party member) is what a foe adds to its save
