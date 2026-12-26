@@ -1423,8 +1423,8 @@ class RavGameData(game.GameData):
         out = self.save_protection(ti, spell) + self.arachnida(ti, save)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
         from . import kits
         for kid in self.kit_ids(ti):
-            if kits.save(kid, spell, kinds):
-                out.append((kits.save(kid, spell, kinds), kits.name(kid)))
+            if kits.save(kid, spell):
+                out.append((kits.save(kid, spell), kits.name(kid)))
         if spell == ravspells.SPOOK and self.rules & game.RULE_NEW_SPELLS:  # (DSCLOG2's NS_SPOOK_SAVE)
             levels = [caster_sheet[game.SHEET_LEVELS + p] for p in range(3) if len(caster_sheet) >= game.SHEET_SIZE
                       and caster_sheet[game.SHEET_CLASSES + p] in SPOOK_CLASSES]

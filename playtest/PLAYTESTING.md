@@ -1574,7 +1574,7 @@ to check the clear approach to the seat.
   are at y 114, 122, 130 (fighter: Myrmidon, Sentinel, Ravager; gladiator: Champion, Twin-blade,
   Brute; ranger: Stalker, Justifier, Seeker; thief: Swashbuckler, Assassin, Shinobi; preserver:
   Scholar, Battle Mage, Arcanist; cleric: Elementalist, Healer, Crusader, the Healer offered with
-  WATER marked; druid: Warden, Lifebinder, Wanderer); a multiclass race's own kit is the only row (a
+  WATER marked; druid: Warden, Lifebinder, Shapeshifter); a multiclass race's own kit is the only row (a
   mul druid/fighter: WILD FURY; a dwarf fighter/thief: G-FIGHTER, WAYFINDER). `sheetinfo.py` lists
   each member's classes, kits and weapon specs by name; `known.py M` its spells; `canuse.py M
   TYPE...` the kit rules for item types; `carried.py NAME` what it holds.

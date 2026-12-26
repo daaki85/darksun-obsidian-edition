@@ -1419,7 +1419,8 @@ def write_resources(source: str, dest: str) -> bool:
              ("ICON", PICK_POINTER): encode(pick_pointer(decode(chunks[("ICON", LOOK_POINTER)]), PURSE_POINTER_COLOURS)),
              **{("ICON", icon): encode(arrow_spell_icon(decode(chunks[("ICON", 21000 + touch)]), *how))
                 for icon, (touch, *how) in ARROW_BUTTONS.items()}}
-    from . import inventoryart
+    from . import druidicons, inventoryart
+    added.update(druidicons.buttons(decode(chunks[("ICON", TURN_EARTH_ICON)]), druidicons.SHATTERED_LANDS))
     added.update(inventoryart.chunks(chunks))
     from . import spelltexts
     added.update(spelltexts.chunks())
@@ -1564,6 +1565,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
         added["RDFF", kraxis.OBJECT] = commander
     from . import npcgear
     added.update(npcgear.object_chunks({**chunks, **added}))
+    from . import beastforms  # (the jaguar a druid turns into)
+    added.update(beastforms.sl_chunks({**chunks, **added}))
     from . import messengers  # (the messengers past the first, and their scrolls: the first's figure, sword and all)
     riders = messengers.object_chunks({**chunks, **added})
     items.update(riders)

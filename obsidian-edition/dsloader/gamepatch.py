@@ -147,7 +147,6 @@ NS_WALL = NS_IMAGE + 20  # (the computer's cast: a wall across the line of fire)
 SHOP_SHINE = NS_IMAGE + 21  # (the wait for an event: a shop's magic items' shine turned, as on the map)
 SHOP_LOOP = NS_IMAGE + 22  # (... and a shop's own event loop)
 DET_ITEM = NS_IMAGE + 23  # (Detonate's blast on an item: the check recorded for the dice log)
-WANDER_DMG = NS_IMAGE + 24  # (a spell's damage: a Wanderer guarded from fire and cold, halving it)
 REQ_SITE = NS_IMAGE + 25  # (a script's REQUEST: recorded for the dice log)
 AIM_SITE = NS_IMAGE + 26  # (a spell cast with a click, refused: why, recorded for the dice log)
 AMULET_SITE = NS_IMAGE + 27  # (a creature's magic resistance: the Amulet of Magic Resistance's 15% added)
@@ -308,6 +307,8 @@ TRIP_SITE = NS_IMAGE + 160  # (the party's way to another area: its hours, DSCLO
 LIST_CARD_SITE = NS_IMAGE + 161  # (the ADD list's card of the chosen character, addlist.py: DSCLOG's LIST_CARD)
 DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
+SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
+SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
@@ -1308,9 +1309,6 @@ PATCHES = (
     # Detonate's blast on an item (7AAEBh) left nothing in the dice log: "mov dx,0Fh / sub dx,ax",
     # the number its d20 must be under (DSCLOG's DET_ITEM: the check recorded, the game's rule kept)
     Patch("detonate_item", 0x7AB95, bytes.fromhex("ba0f002bd0"), _site(DET_ITEM, 5)),
-    # ... and the kinds of a spell's damage a creature is guarded from, which halves a spell all of
-    # those kinds (DSCLOG's WANDER_DMG: a Wanderer's fire and cold, as Resist Fire and Resist Cold)
-    Patch("wanderer_damage", 0x7B56F, bytes.fromhex("857e0c"), _site(WANDER_DMG, 3)),
     # Dual-classing (the Loader's rule "dual_class", RULE_DUAL_CLASS; each site does the game's compare
     # with it off: DSCLOG's DUAL_LEVEL, DUAL_PRIMES): the level DUAL needs, "cmp byte [es:bx+24h],2" in
     # the two portrait menus (70CE4h, 70F03h) and the DUAL window's class test (86F58h), 3 with the
@@ -1349,6 +1347,12 @@ PATCHES = (
       for at in ATTACK_OVER_SITES),
     # (the fire hurts the body as well, and the game gave the kill's experience again each time: DSCLOG's DEAD_LISTED)
     Patch("dead_listed", 0x586E4, bytes.fromhex("26807f1c02"), _site(DEAD_LISTED_SITE, 5)),
+    # the druid's Shapeshift (shapeshift.py)
+    Patch("shape_hit_use", 0x892F3, bytes.fromhex("2680bfaf0000"), _site(SHAPE_HIT_SITE, 6)),
+    Patch("shape_hit_bar", 0x55BD0, bytes.fromhex("2680bfaf0000"), _site(SHAPE_HIT_SITE, 6)),
+    Patch("shape_item", 0x8B689, bytes.fromhex("980bc0"), _site(SHAPE_ITEM_SITE, 3)),
+    Patch("shape_put", 0x6EF7E, bytes.fromhex("26837f1000"), _site(SHAPE_PUT_SITE, 5)),
+    Patch("shape_over", 0x572AD, bytes.fromhex("be0f27"), _site(SHAPE_OVER_SITE, 3)),
     Patch("scroll_use", 0x6D3B9, bytes.fromhex("26854710"), _site(SCROLL_USE, 4)),
     Patch("box_said", 0x8B815, bytes.fromhex("83c404"), _site(BOX_SAID, 3)),
     Patch("line_said_6E125", 0x6E125, bytes.fromhex("83c40a"), _site(LINE_SAID, 3)),

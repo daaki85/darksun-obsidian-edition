@@ -59,6 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The druid kits for Shapeshift, and the Shapeshifter in the Wanderer's place** (both games, branch `claude/druid-kits`)
+
+- **New: the Shapeshifter** (druid), from *The Complete Druid's Handbook*: a jaguar from 2nd level, six changes of shape a day, each free once a
+  round, and from the 4th a save against spells or stuck until the fight ends. It takes the Wanderer's place and number, so a Wanderer in an older
+  save is a Shapeshifter: no resistance to fire and cold any more, and no worse AC.
+- **Changed: the other five druid kits** each gain and lose something as a beast ([the Kits page](obsidian-edition/KITS.md#druid-kits)).
+- **Dev**: `shapekits.py`, what Shapeshift's rules make of each druid kit. The Wanderer's rules out of both helpers: 80 bytes of DSCLOG's segment and 64
+  of DSCLOG2's back, and a site free in each (`FREE_SITE`; 102).
+
+**Room in both helpers for the druid's Shapeshift** (both games, branch `claude/shapeshift-helper-room`)
+
+- **Dev**: `KIT_FORBIDS_ONE` (both), `NS_SETUP` (DSCLOG) and `SCROLL_LEARN` (DSCLOG2) run from the tails, unchanged in what
+  they do. DSCLOG's segment has 1,040 bytes past its margin (0 before), DSCLOG2's 912 (112 before), for 2 and 4 paragraphs of
+  upper memory. DSCLOG's tail code calls a routine of the segment through the new macro `SEG_NEAR`. No hook number taken.
+
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.

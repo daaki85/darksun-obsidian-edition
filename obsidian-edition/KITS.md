@@ -350,13 +350,18 @@ A druid starts with a club and sling.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Grove Warden](#grove-warden) | AC 1 better for every 3 druid levels | its sphere's weapon limits |
-| [Lifebinder](#lifebinder) | cures heal a die more | blunt weapons only; do not have access to any harming spells |
-| [Wanderer](#wanderer) | resists fire and cold: +3 on saves against them, half damage from fire or cold spells | AC 1 worse |
+| [Grove Warden](#grove-warden) | AC 1 better for every 3 druid levels, in beast shape too | its sphere's weapon limits; two changes a day, and only under the open sky |
+| [Lifebinder](#lifebinder) | cures heal a die more; changing shape heals 20 to 70% of its wounds | blunt weapons only; do not have access to any harming spells; −1 damage in beast shape |
+| [Shapeshifter](#shapeshifter) | becomes a jaguar from 2nd level; six changes a day; can change and still act, once a round | from its 4th change in a day, a save against spells or it is stuck in that shape until the fight ends |
+
+Any other druid changes shape three times a day from 7th level, each change taking its whole turn, and
+heals 10 to 60% of its wounds (1d6 x 10%) on changing and again on changing back.
 
 #### Grove Warden
 
-AC **1 better at 3rd level, 2 at 6th, 3 at 9th, 4 at 12th**. It keeps to its
+AC **1 better at 3rd level, 2 at 6th, 3 at 9th, 4 at 12th**, on the beast's AC
+as on its own. It changes shape twice a day, and never under a roof ([what counts as
+one](#multiclass-kits)). It keeps to its
 sphere's weapon limits as a cleric of that sphere does, the bow too. **Starts
 with** the druid's gear. Can't dual to gladiator, and a gladiator who duals to
 druid can't take it (its AC would add to a gladiator's own).
@@ -369,13 +374,21 @@ d4; the dice log notes the extra die. Blunt weapons only (club, mace,
 quarterstaff, sling, staff sling); it **never knows the harming spells**: Cause
 Light, Serious and Critical Wounds, Cause Disease, Poison, Slay Living, Harm (and in
 Wake of the Ravager Heartseeker, Energy Drain and Symbol of Pain: [the Healer's](#healer)).
+Changing shape, and changing back, heals it (1d6 + 1) x 10% of its wounds. A beast's
+hit does 1 less, at least 1. **Starts with** the druid's gear.
+
+#### Shapeshifter
+
+From *The Complete Druid's Handbook*. It becomes a **jaguar from 2nd level** (AC 6, two claws of 1d3
+and a bite of 1d8), and from 7th the same beasts as any other druid. It has **six changes a
+day**, and changing costs it nothing: it changes, or changes back, and still acts, once a round.
+
+From the **4th change in a day** on, each asks a save against spells, at -1 for each one failed that day. Failed, it can't change back until
+the fight ends, so it has no spells, powers or items till then. After the fight it has its own shape again.
 **Starts with** the druid's gear.
 
-#### Wanderer
-
-It resists fire and cold as the Resist Fire and Resist Cold spells do: +3 on
-saves against fire and cold spells, and half the damage of a spell that is all
-fire or all cold. **Starts with** the druid's gear.
+It has the place of the Wanderer of 2.21 and earlier: a Wanderer in an older save is a Shapeshifter,
+without the Wanderer's resistance to fire and cold and without its worse AC.
 
 ## Psionicist kits
 
@@ -425,7 +438,7 @@ roofless slave pens, the Gemfields and the serfs' trading field count as under a
 | [Battle Dancer](#battle-dancer) | elf cleric/fighter | a dance as each fight starts: at best +1 to hit, damage and AC for some rounds; two weapons in light armour | long swords and bows only; no shield; −1 to hit, damage and AC for 1d8 rounds if it stumbles |
 | [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy; +1 fast-talking | −10 pick pockets; no shield; light armour only, even with its fighter class |
 | [Military Scout](#military-scout) | half-elf fighter/thief | under the open sky, +10 to four thief skills, +2 initiative, +1 to hit with a bow, sling or staff sling | under a roof, −5 to the same skills; never backstabs |
-| [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage; Cause Wounds spells do 1 more a die; hides and moves silently as a ranger, 5 a level | no healing spells |
+| [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too; Cause Wounds spells do 1 more a die; hides and moves silently as a ranger, 5 a level | no healing spells; changing shape heals only half as much |
 | [Rescuer](#rescuer) | half-elf cleric/ranger | cures heal 1 more a die; +2 movement in a fight | their attacks from behind receive only a +1 to hit instead of +2; no shield |
 | [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger; two daggers at −0/−2 (others −2/−4); +5 pick pockets and hide in shadows | −5 find/remove traps; −1 to hit with anything but a dagger; no shield; −3 fast-talking with guards, templars and soldiers |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently; Path-finder: the party +1 initiative, itself +3 | −10 pick pockets; −2 fast-talking with other dwarves |
@@ -433,8 +446,8 @@ roofless slave pens, the Gemfields and the serfs' trading field count as under a
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | psychometabolism powers cost 2 PSP less | telepathy powers (the defence modes too) cost 2 PSP more |
 | [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only, even with its fighter class; −2 fast-talking, but not with halflings |
 | [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | under the open sky, cleric spells cast 2 levels higher | under a roof, 1 level lower |
-| [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells cast 2 levels higher and powers 2 PSP less | under a roof, spells 1 level lower and powers 1 PSP more |
-| [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting: at best one more attack a round in melee and +3 damage | in every fight, its check passed or not, −3 to hit and AC 3 worse |
+| [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells cast 2 levels higher and powers 2 PSP less; four changes of shape a day | under a roof, spells 1 level lower and powers 1 PSP more; only two changes |
+| [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting, in beast shape too: at best one more attack a round in melee and +3 damage | in every fight, its check passed or not, −3 to hit and AC 3 worse |
 
 Each kit starts with its classes' gear, fitted as other kits' is ([Starting
 gear](#starting-gear)); where it differs, its section says. A thief skill a kit
@@ -477,7 +490,8 @@ silently as a ranger does, but at 5 a level of its best class (lower than a
 ranger's table; the table below), with its race's and DEX's adjustments; its
 [hiding](PLAYER-GUIDE.md#hiding-in-shadows) gives an attack from behind (+2 to hit), never a backstab, as a ranger's
 does. **No healing spells**: it never knows Cure Light, Serious or Critical
-Wounds, Blood Flow, Heal or Water of Life.
+Wounds, Blood Flow, Heal or Water of Life. Changing shape heals it 5 to 30% of its wounds
+(1d6 x 5%), where another druid's heals 10 to 60%.
 
 | Level (its best class's) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -586,7 +600,8 @@ damage), and its psionic powers cost **2 PSP less**; under a roof, its druid
 spells 1 level lower (no lower than 1), and its powers 1 PSP more. As the Spirit
 Caller's, the spells it may cast and its slots are its own level's; the PSP counts
 both to use a power and to keep it up, never below 1 (a power with no upkeep still
-has none).
+has none). It may change shape while it has made fewer than four changes that day under the open
+sky, or fewer than two under a roof.
 
 #### Wild Fury
 
@@ -596,7 +611,7 @@ round in melee and +3 damage** (melee or missile) for the fight, checked anew in
 each fight (each of the arena's waves too). Fighting wild, the check passed or
 not, it has **−3 to hit and AC 3 worse** (no worse than 10) for the fight: a
 failed check gives these and none of the gains, as *The Complete Barbarian's
-Handbook* has it. The dice log shows the check.
+Handbook* has it. All of it goes for a beast's shape as for its own. The dice log shows the check.
 
 ## Choosing a kit
 
@@ -607,7 +622,7 @@ for a cleric, druid or ranger. NO KIT, the first row, is what a new character
 has. As with the clerical spheres, the
 rows not chosen are greyed: click the marked row to take it back, then click
 the kit you want. A few names are shortened to fit the panel (CHAMPION,
-SWASHBUCK, ELEMENTAL, WARDEN, BATTLMAGE, M-BENDER, M-WARRIOR, B-DANCER,
+SWASHBUCK, ELEMENTAL, WARDEN, SHAPESHIFT, BATTLMAGE, M-BENDER, M-WARRIOR, B-DANCER,
 SHADOWBLD, M-SCOUT, W-AVENGER, G-FIGHTER, SPELLARCH, S-CALLER, WASTE SEER). A
 multiclass character with kits finds KITS where its classes put it: under the
 clerical spheres if one class has them, else under the psionic disciplines.
