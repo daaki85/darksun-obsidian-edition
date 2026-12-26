@@ -774,9 +774,10 @@ piece with no magical power is lost at once in the game (0%); one with a power n
 | Tanelyv's Armor (metal, no plus) | 0% | 40% (needs 13) |
 | Silk Armor +2 (no material: cloth's) | 0% | 55% (needs 10) |
 | ***Chitinward*** (none, chitin: cloth's) | 0% | 45% (needs 12) |
-| Drake Armor +1, Shimmer Armor +3, ***Grey's Scale*** +2 (the chest), the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% (the game's) |
+| Drake Armor +1, Shimmer Armor +3, ***Grey's Scale*** +2 (the chest), ***Wyrm Silk Robe*** +2, the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% (the game's) |
 | ***Ashen Robe*** (cloth, +1) | 0% | 50% (needs 11) |
 | ***Veiled Robe*** (cloth, +2) | 0% | 55% (needs 10) |
+| The sequel's ***Dusk Robe*** (cloth, +3) | 0% | 60% (needs 9) |
 
 ### Arms and legs
 
