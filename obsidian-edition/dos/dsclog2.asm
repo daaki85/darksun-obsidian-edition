@@ -33676,6 +33676,8 @@ kreen_claws:
         je .cut
 .kreen: cmp si, 4                       ; (the party's combatants: 0-3)
         jae .test
+        bt word [cs:shape_live], si     ; (a beast's are its own: SHAPESHIFT)
+        jc .test
         push es
         push bx
         push ax

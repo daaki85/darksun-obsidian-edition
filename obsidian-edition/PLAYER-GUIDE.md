@@ -700,7 +700,9 @@ The druid's level picks the beast:
   in its own shape. Dispel Magic doesn't end it.
 - **The druid keeps** its own hit points, THAC0 and saving throws.
 - **A beast can't** cast spells, use powers or use items (`BEASTS CAN'T`), and its weapons, armour and
-  rings do nothing until it is itself again. Nothing is dropped.
+  rings do nothing until it is itself again.
+- **Its gear is safe.** All of it goes into the shape with the druid, so no acid, Detonate or corroding touch can destroy
+  a piece while it is a beast, and a beast's own attacks never break a weapon.
 - **Spells already on the druid carry on**, such as Bless, Haste, Strength and Stoneskin. Armor and Barkskin count if
   they are better than the beast's AC. Erdlu Claw, Animal Affinity, Body Weaponry and Graft Weapon count
   if they are better than the beast's own attack.

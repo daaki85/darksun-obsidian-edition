@@ -3628,6 +3628,9 @@ SHAPE_AGAIN  equ 3                      ; (... : end the member's spell weapons 
 SHAPE_COUNT  equ 29
 SHAPE_CHECK  equ 30
 SHAPE_PIECES equ 36
+SHAPE_OWN    equ 77                     ; (in the pieces: the druid's own STR and DEX, its sheet's; the creature's piece
+SHAPE_SCORES equ 79                     ;  is the next: Shape._written's order)
+SHAPE_SCORE  equ 12                     ; (a beast's STR and DEX)
 SHAPE_ROW    equ 192
 
 ; The two helpers' own ways between their two parts: SHAPE_TAIL X, from the segment, runs X (SHAPE_ENTRY's) in the tail;
@@ -3680,6 +3683,21 @@ shape_undo:                             ; member AX (0-3) itself again, if it is
         dec byte [bx + %6]
 .held:  push cs
         pop ds
+        les di, [si + SHAPE_SCORES]     ; (the druid's own STR and DEX, and what its spells give it now: the game has
+        xor bx, bx                      ;  worked the beast's out again as each started or ended, #1672)
+.score: mov al, [es:bx + di]
+        sub al, SHAPE_SCORE
+        add al, [bx + si + SHAPE_OWN]
+        cmp al, 1
+        jge .least
+        mov al, 1
+.least: cmp al, 25
+        jle .most
+        mov al, 25
+.most:  mov [bx + si + SHAPE_SCORES + 6], al
+        inc bx
+        cmp bx, 2
+        jb .score
         movzx dx, byte [si + SHAPE_COUNT]
         add si, SHAPE_PIECES
         cld

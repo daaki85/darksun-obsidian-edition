@@ -30,6 +30,7 @@ REFUSED, MADE, TURN_OVER, AGAIN = 0, 1, 2, 3
 # The effects that put a weapon in the hand, which only the game's own routine takes out of it (SHAPE_DISARM's lists).
 BLADES, WAKE_BLADES = {70, 71, 72}, {17, 39, 43, 63, 81, 90, 95}
 LONG = 17  # (areastory.LOADER_LONGS)
+TSR_SHAPE_LIVE, TSR_SHAPE_OFF = 1906, 1908  # (DSCLOG's header; DSCLOG2's are two words together too: Layout.live)
 MARK = b"SHAPE"
 BUTTON, BACK_BUTTON = 6, 7  # (SHAPE_BUTTON)
 ROW, NAME_SIZE = 192, 27
@@ -37,7 +38,7 @@ NAME, FORM, COUNT, CHECK, PIECES, TIME = 1, 28, 29, 30, 36, 188  # (TIME: the Lo
 STUCK = 0x80  # (in FORM: the member can't change back in this fight)
 NO_ITEMS = struct.pack("<H", 0x270F)
 SCORE = 12  # a beast's STR and DEX before spells: neither helps nor hurts (as the games' monsters)
-SCORES_AT = 4  # (the piece of a row that has the druid's own two of its sheet, the creature's next: Shape._written)
+SCORES_AT = 4  # (the piece of a row that has the druid's own two of its sheet, the creature's next: Shape._written, SHAPE_OWN)
 NO_POWER = 0xFFFF
 WAKE_POISONER = 0x0E  # the sequel's monster kind whose hits ask SHAPE_POISON for a power
 STANCES = (0, 17, 34, 51)  # the steps a figure's script stands at: its back to us, then a quarter turn each
@@ -90,7 +91,7 @@ class Layout(NamedTuple):
 
 SL = Layout(game.CREATURES_PTR, game.CREATURE_SIZE, game.SHEETS_PTR, game.SHEET_SIZE, 0x16, 2, 0x1A,
             game.CREATURE_ABILITIES, 0x1B, game.SHEET_BASE_AC, game.SHEET_NATURAL_HALVES, 0x6694, 32, 0x0F, 0x15, 0x6450, 0x18,
-            1834, 1906)
+            1834, TSR_SHAPE_LIVE)
 WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, ravager.SHEET_SIZE,
               *(ravager.creature_field(0x16), 1, ravager.creature_field(0x1A), ravager.creature_field(0x22)),
               *map(ravager.sheet_field, (0x1B, SL.sheet_ac, SL.natural)),
@@ -154,7 +155,7 @@ class Shape:
             return None
         if self._rows is None or self._rows[0] != hdr:
             seg, = struct.unpack("<H", gd.guest.read(hdr + self.layout.tail, 2))
-            off, = struct.unpack("<H", gd.guest.read(hdr + self.layout.live + 2, 2))
+            off, = struct.unpack("<H", gd.guest.read(hdr + self.layout.live + TSR_SHAPE_OFF - TSR_SHAPE_LIVE, 2))
             at = seg * 16 + off
             if gd.guest.read(at - len(MARK), len(MARK)) != MARK:
                 return None
@@ -205,7 +206,6 @@ class Shape:
             if live >> member & 1:
                 if member not in self.live:  # (a Loader started in the middle of the fight)
                     self.live[member] = ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
-                self._scores(gd, rows, member)
             elif member in self.live:
                 name = self.live.pop(member)
                 self._heads.pop(member, None)
@@ -357,22 +357,9 @@ class Shape:
             self._write(gd, hdr + WAKE_POWERS + 2 * member, struct.pack("<H", BEASTS[name].power))
         self.live[member] = name
 
-    def _scores(self, gd, rows: int, member: int) -> None:
-        """Strength, Cat's Grace and the like work on the beast too: as any effect starts or ends, the game works the scores
-        out again from the sheet's (SCORE). The same more or less goes on the druid's own, kept in its row for the way back.
-        The creature itself is only read, so a druid the helper has turned back meanwhile keeps its own (#1662)."""
-        now = gd.guest.read(self._creature(gd, member) + self.layout.creature_scores, 2)
-        row = gd.guest.read(rows + member * ROW, ROW)
-        places, place = [], PIECES
-        for _ in range(row[COUNT]):
-            places.append(place + 6)
-            place += 6 + struct.unpack_from("<H", row, place + 4)[0]
-        own = bytes(score(at + had - SCORE) for at, had in zip(row[places[SCORES_AT]:][:2], now))
-        if row[places[SCORES_AT + 1]:][:2] != own and self._live(gd, self._rows[0]) >> member & 1:
-            self._write(gd, rows + member * ROW + places[SCORES_AT + 1], own)
-
     def _undo(self, gd, hdr: int, rows: int, member: int) -> None:
-        """The druid's own numbers put back from its row (the helper's SHAPE_UNDO)."""
+        """The druid's own numbers put back from its row (the helper's SHAPE_UNDO). Its STR and DEX are its sheet's and what
+        its spells give the beast now: the game works the beast's out again as each of them starts or ends."""
         itemgate.hold(gd)
         row = gd.guest.read(rows + member * ROW, ROW)
         self._write(gd, hdr + self.layout.live, struct.pack("<H", self._live(gd, hdr) & ~(1 << member)))
@@ -384,7 +371,13 @@ class Shape:
             count = gd.guest.read(users, 1)[0]
             if count:
                 self._write(gd, users, bytes((count - 1,)))
-        for _ in range(row[COUNT]):
+        own = b""
+        for piece in range(row[COUNT]):
             off, seg, size = struct.unpack_from("<HHH", row, at)
-            self._write(gd, seg * 16 + off, row[at + 6:at + 6 + size])
+            data = row[at + 6:at + 6 + size]
+            if piece == SCORES_AT:
+                own = data
+            elif piece == SCORES_AT + 1:
+                data = bytes(score(mine + now - SCORE) for mine, now in zip(own, gd.guest.read(seg * 16 + off, size)))
+            self._write(gd, seg * 16 + off, data)
             at += 6 + size

@@ -1,6 +1,7 @@
 """shapeshift.py: a druid made a beast and itself again, in the records of a game's memory made up here, both games'."""
 
 import os
+import shutil
 import struct
 import sys
 import unittest
@@ -11,6 +12,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from dsloader import beastforms, druidicons, game, kits, ravager, shapeshift as sh  # noqa: E402
 
+try:
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
+    from unicorn import x86_const as x86
+except ImportError:
+    Uc = None
+
+DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
 HDR, DS, LOAD, TAIL, ROWS = 0x90000, 0x4000, 0x1000, 0x9800, 0x40
 CREATURES, SHEETS, LONGS = 0x70000, 0x60000, 0x5F000
 DRUID, TIME = 2, 24 * 3600
@@ -231,20 +239,8 @@ class ShapeshiftTests(unittest.TestCase):
             self.ask()
             self.assertEqual((gd.guest.read(at, 2), gd.guest.read(sheet, 2)), (bytes((15, 12)), bytes((12, 12))))
             gd.guest.mem[at:at + 2] = bytes((12, 12 + 4))  # (the one ends, Cat's Grace starts)
-            shape.update(gd, HDR)
-            self.assertEqual(gd.guest.read(at, 2), bytes((12, 16)))
             self.ask(back=True)
             self.assertEqual((gd.guest.read(at, 2), gd.guest.read(sheet, 2)), (bytes((17, 19)), bytes((17, 15))))
-
-    def test_scores_of_one_turned_back_meanwhile(self):
-        """The helper turns the druid back between the Loader's look at who is a beast and at the scores (#1662)."""
-        for wake in (False, True):
-            gd, shape = self.start(wake)
-            self.ask()
-            rows = shape.rows(gd, HDR)
-            shape._undo(gd, HDR, rows, DRUID)
-            shape._scores(gd, rows, DRUID)
-            self.assertEqual(gd.guest.read(gd.at + gd.lay.creature_scores, 2), bytes((17, 15)))
 
     def test_used_up(self):
         used = [sh.Used(3, 0), sh.Used(6, 2), sh.Used(), sh.Used(7, 3)]
@@ -258,6 +254,57 @@ class ShapeshiftTests(unittest.TestCase):
         self.assertEqual((sh.WAKE.creature_scores, sh.WAKE.scores), (0x19, 0x15))
         self.assertEqual({p.offset for p in ravager.PATCHES if p.name.startswith("shape_")},
                          {0x5B0AD, 0x70F6A, 0x97384, 0x5A150, 0x999B4, 0x77647, 0x873A7, 0x652A4})
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class HelperTests(unittest.TestCase):
+    """Each helper's own code, run on what the Loader wrote."""
+    HELPER, STACK = 0xB000, 0xD000  # (segments for the helper's own words and the stack)
+
+    def undone(self, wake, meanwhile=lambda gd: None):
+        """A druid changed by the Loader, MEANWHILE, and turned back by the helper's SHAPE_UNDO: the druid before, and after."""
+        from test_dsclog_drawing import build
+        exe, sym = build(os.path.join(DOS, "dsclog2.asm" if wake else "dsclog.asm"))
+        tail = sym["TAIL_PARAS"] * 16
+        image = struct.unpack_from("<H", exe, 8)[0] * 16 + tail
+        with mock.patch.dict(globals(), ROWS=sym["shape_rows"] - tail):
+            gd = Game(wake)
+            shape = sh.Shape(wake, roll=lambda low, high: 1)
+            shape.shown = sh.shapekits.EVERY_FORM
+            gd.guest.mem[gd.at + gd.lay.creature_scores] = 17 + 3
+            before = gd.records()
+            shape._change(gd, HDR, shape.rows(gd, HDR), DRUID, "wyvern")
+            meanwhile(gd)
+            mu = Uc(UC_ARCH_X86, UC_MODE_16)
+            mu.mem_map(0, 0x100000)
+            mu.mem_write(0, bytes(gd.guest.mem[:0x100000]))
+            rows = sym["shape_rows"]
+            mu.mem_write(TAIL * 16, exe[image:image + rows - tail - 5])
+            mu.mem_write(self.HELPER * 16 + sym["shape_live"], struct.pack("<H", gd.live()))
+            for name, value in dict(ax=DRUID, ds=DS, gs=self.HELPER, ss=self.STACK, sp=0x800, cs=TAIL).items():
+                mu.reg_write(getattr(x86, "UC_X86_REG_" + name.upper()), value)
+            mu.mem_write(self.STACK * 16 + 0x800, struct.pack("<H", 0xFFF0))
+            mu.emu_start(TAIL * 16 + sym["shape_undo"] - tail, TAIL * 16 + 0xFFF0, count=5000)
+            self.assertEqual(mu.reg_read(x86.UC_X86_REG_SP), 0x802)
+            self.assertEqual(bytes(mu.mem_read(self.HELPER * 16 + sym["shape_live"], 2)), bytes(2))
+            gd.guest.mem[:0x100000] = mu.mem_read(0, 0x100000)
+            return gd, before, gd.records()
+
+    def test_undo(self):
+        for wake in (False, True):
+            gd, before, after = self.undone(wake)
+            self.assertEqual(after[:2], before[:2])
+
+    def test_a_spell_that_ended_meanwhile(self):
+        """Strength runs out and Cat's Grace starts with no Loader to see it (#1672); a score is never past 1 to 25."""
+        for wake in (False, True):
+            for now, want in (((12, 16), (17, 19)), ((1, 25), (6, 25))):
+                def spells(gd):
+                    at = gd.at + gd.lay.creature_scores
+                    gd.guest.mem[at:at + 2] = bytes(now)
+                gd, before, after = self.undone(wake, spells)
+                self.assertEqual(gd.guest.read(gd.at + gd.lay.creature_scores, 2), bytes(want))
+                self.assertEqual(after[1], before[1])
 
 
 class IconTests(unittest.TestCase):

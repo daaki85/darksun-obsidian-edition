@@ -23145,6 +23145,8 @@ ns_fist:
 .kreen: cmp si, PARTY_COUNT     ; (the party's combatants are their creatures)
         jae .test
         mov ax, si
+        call shape_is                   ; (a beast's are its own: SHAPESHIFT)
+        jc .test
         call creature_sheet
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
         jne .test
