@@ -22,6 +22,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import areatest, folderlock, gff, launch, namedsaves, ownsaves, quicksave, ravager, ravtransfer  # noqa: E402
+from dsloader.files import find_file  # noqa: E402
 from test_namedsaves import earlier, save  # noqa: E402
 from test_ravtransfer import _gff, listed, made_save  # noqa: E402
 from test_save_guards import LINKS, Folders, copies  # noqa: E402
@@ -304,6 +305,35 @@ class NamedCopies(Copies):
         self.put(game, save("Draj"))
         self.sync(game)
         self.assertEqual(self.kept(), {save("Tyr"), save("Draj"), b"in the way"})
+
+    def test_a_file_missed_for_a_moment(self):
+        """"No such file" said once is no "nothing there"."""
+        game, real = self.game("game"), os.listdir
+        self.put(game, save("Tyr"))
+        path = game / "SAVE01.SAV"
+
+        def missed(folder):
+            looks.append(folder)
+            if len(looks) == 1:
+                raise FileNotFoundError(2, "No such file or directory")
+            return real(folder)
+        for ask, want in ((lambda: find_file(str(game), "SAVE01.SAV", sure=True), str(path)),
+                          (lambda: ravager.sheet_files(str(game)), [str(path)])):
+            looks = []
+            with mock.patch.object(os, "listdir", missed):
+                self.assertEqual(ask(), want)
+
+    @unittest.skipUnless(LINKS, "links")
+    def test_links_that_lead_nowhere(self):
+        """A cloud_saves whose drive is away: where the game saves can't be told. A slot: its save is made there."""
+        game = self.game("game")
+        away = self.root / "away.SAV"
+        (game / "SAVE01.SAV").symlink_to(away)
+        gff.write_save(str(game / "SAVE01.SAV"), save("Tyr"), None)
+        self.assertEqual((away.read_bytes(), (game / "SAVE01.SAV").is_symlink()), (save("Tyr"), True))
+        (game / "cloud_saves").symlink_to(self.root / "nowhere")
+        with self.assertRaisesRegex(OSError, "isn't there now"):
+            namedsaves.saves_dir(str(game), False, sure=True)
 
     def test_a_look_that_fails_is_no_nothing_for_an_area_test(self):
         """Not for a save, nor for which folder is a game's."""
@@ -1216,7 +1246,8 @@ class AreaTests(Copies):
         def forget(kept, places):
             self.folder.rename(self.root / "away")
             return real(kept, places)
-        with mock.patch.object(areatest.Kept, "forget", forget):
+        with mock.patch.object(areatest.Kept, "forget", forget), \
+                mock.patch.object(gff, "flush_folder"):  # (Windows can't flush one)
             self.assertIn("couldn't be put away", test.restore_saves())
         self.assertEqual([(areatest.KEPT / f"{n}.sav").read_bytes() for n in (0, 1)], [b"first", b"second"])
         (self.root / "away").rename(self.folder)

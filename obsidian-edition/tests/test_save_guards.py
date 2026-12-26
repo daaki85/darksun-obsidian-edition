@@ -1213,7 +1213,7 @@ class Names(Folders):
                 self.path.write_bytes(save(name))
                 os.utime(self.path, (when, when))
                 self.assertEqual(namedsaves.sync(str(self.folder), self.named), [])
-                now[0] += 2 if name == "Full" else 1.9
+                now[0] += 2
             self.assertEqual(namedsaves.sync(str(self.folder), self.named), ["Page 1 slot 01 - Full.SAV"])
 
     def test_a_save_changed_as_it_is_read_waits(self):
