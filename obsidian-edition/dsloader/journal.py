@@ -38,7 +38,7 @@ _REWARD = re.compile(r"\b(receives?|gains?|earns?)\b[^.!?]*?\b\d[\d,]*\s*(experi
 # message boxes that say nothing of the story (the game's own notices)
 _NOTICES = re.compile(r"^(saving game|game saved|loading game|can't save during combat|disk space low)", re.I)
 # the regions with a name (the rest: "Area 1Fh"); playtest/PLAYTESTING.md's route
-SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
+SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena", 0x2D: "The buried temple"}  # (2Dh: as its quests name it)
 REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
 UNNAMED = "Portrait "  # (how DiceLog.speaker's word for a face without a name begins)
