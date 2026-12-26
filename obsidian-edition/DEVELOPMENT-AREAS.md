@@ -984,7 +984,10 @@ with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
 original order and put additions at the end. In Shattered Lands the Loader sets
 flag 08h on every placement it writes: every stock row has it, and the game stops
-reading an area's things at the first row without it. Wake of the
+reading an area's things at the first row without it. A thing's own record (OJFF, byte 10)
+can hold a height too. The game takes it off on the first visit only, so a thing laid at
+another height moved between the first visit and the second. The Loader lays such a thing as
+a copy without a height, at the place the layout gives (`areaart.Imports.level`). Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
