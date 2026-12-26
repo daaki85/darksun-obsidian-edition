@@ -141,13 +141,14 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 - Some 600 tests that hold a page against the code or the games' files, all passing.
 - Both helpers, assembled again: byte for byte the ones that ship, with 85 header offsets and every constant the developer pages give a value for.
 - 621 patches, the saved numbers of all 20 added maps, and the script sizes DEVELOPMENT-CONTENT gives.
+- The scripts' ability checks: 17 in the Loader's copy, 14 in the game's own, as DEVELOPMENT-INTERNALS says. And the talks the area editor's
+  check remarks on: 15 of 116 today, where DEVELOPMENT-AREAS still gave 17 of 106 from before eleven of them were rebuilt.
 
 **Style**: every changed line went through the writing guide's checks for docs: short sentences (1), the point first (3), no "X says so"
 (9), spelling (11), no filler (12), only what the page can back (13), read aloud (14).
 
 ## Not verified
 
-- "17 of them" of the game's 106 talks with an ability test, and the same count in the Loader's copy (DEVELOPMENT-CONTENT).
 - What the developer pages mark "no log kept": seen in a play once, not played again.
 - The steps for Windows and macOS: read, not run.
 
