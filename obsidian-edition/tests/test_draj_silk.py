@@ -23,21 +23,21 @@ def step(layout, words):
 class Story:
     """What is so at one moment: flags, the hour, what the party has been given."""
 
-    def __init__(self, flags=(), night=False, room=True, silver=0, xp=0, robes=0):
-        self.flags, self.night, self.room, self.silver, self.xp, self.robes = set(flags), night, room, silver, xp, robes
+    def __init__(self, flags=(), night=False, room=True, silver=0, xp=0, robes=0, here=()):
+        self.flags, self.night, self.room, self.silver, self.xp, self.robes, self.here = set(flags), night, room, silver, xp, robes, set(here)
         self.heard, self.fight, self.came = [], False, []
 
     @property
     def key(self):
-        return frozenset(self.flags), self.night, self.room, self.silver, self.xp, self.robes
+        return frozenset(self.flags), self.night, self.room, self.silver, self.xp, self.robes, frozenset(self.here)
 
     def holds(self, test):
         if isinstance(test, str):
             return test in self.flags
         if "hour" in test:
             return (test["hour"] == [18, 6]) == self.night
-        if "gone" in test:  # (a killer: by day the living leave too)
-            return test["gone"] in KILLERS
+        if "gone" in test:
+            return test["gone"] in KILLERS and test["gone"] not in self.here
         return False  # (letters, races, items of other stories)
 
     def shows(self, node):
@@ -62,6 +62,7 @@ class Story:
                 self.run(node.get("actions" if self.shows(node) else "else"))
             elif "spawn" in action:
                 self.came.append(action["spawn"]["group"])
+                self.here |= {action["spawn"]["group"]} & set(KILLERS)
             elif "fight" in action:
                 self.fight = True
             for words in ("message", "say"):
@@ -81,7 +82,7 @@ CITLALI = people("Citlali")
 YDRIS = people("Ydris")[0]
 IZEL = people("Izel")[0]
 # What happens as each of the killers dies, in turn.
-FALLEN = [{"when": {"actions": a["killed"]["actions"]}} for a in MARKET["actors"] if a.get("group") in KILLERS]
+FALLEN = [a["killed"]["actions"] for name in KILLERS for a in MARKET["actors"] if a.get("group") == name]
 
 
 def talks(key, actor):
@@ -106,6 +107,21 @@ def talks(key, actor):
                 yield then, None, []
 
 
+def fallen(key, *killers, acid=()):
+    """The state once KILLERS (by number) are dead. ACID: those of them who died of something other than a blow."""
+    story = Story(*key)
+    for n in killers:
+        story.here.discard(KILLERS[n])
+        if n not in acid:
+            story.run(FALLEN[n])
+    return story
+
+
+def arrived(key, night):
+    """The market at the party's next visit: the living killers aren't there by day."""
+    return after(key, [{"set": "Killers roll"}], night=night, here=set() if not night or "Silk settled" in key[0] else set(key[-1]))
+
+
 def moves(key):
     """Every state that the party's next step can bring."""
     flags, night, *_ = key
@@ -115,12 +131,13 @@ def moves(key):
     for story, _, _ in talks(key, IZEL):
         yield story
     if "Citlali dead" not in flags and "Back door opened" not in flags and (not night or ("Killers come" in flags and "Silk settled" not in flags)):
-        if not night or "Silk night won" in flags:
+        if not night or not key[-1]:
             for story, _, _ in talks(key, CITLALI[night]):
                 yield story
         if not night:  # (a thief caught with a hand in her purse, and a fight to the death)
             yield after(key, CITLALI[0]["killed"]["actions"])
-    yield after(key, night=not night)
+    yield arrived(key, not night)
+    yield arrived(key, night)
     yield after(key, room=not key[2])
     yield after(key, thing(VILLA, "Bolts of silk"))
     if {"Knots known", "Silk settled", "Knots found"} & flags == {"Knots known"}:
@@ -131,12 +148,13 @@ def moves(key):
     story = Story(*key)
     if story.shows(fight):
         came = story.run(fight["actions"])
-        assert came.fight
+        assert came.fight or "Silk night won" in came.flags
+        living = sorted(map(KILLERS.index, came.here))
         yield after(came.key)  # (the party runs)
-        yield after(came.key, FALLEN[:3])  # (and runs with three of them dead)
-        yield after(came.key, FALLEN)
-        yield after(came.key, CITLALI[1]["killed"]["actions"] + FALLEN)
-        yield after(came.key, FALLEN + CITLALI[1]["killed"]["actions"])
+        yield fallen(came.key, *living[:3])  # (and runs with three of them dead)
+        yield fallen(came.key, *living)
+        yield fallen(came.key, *living, acid=living[2:3])
+        yield fallen(after(came.key, CITLALI[1]["killed"]["actions"]).key, *living)
     box = next(a["use"] for a in MARKET["actors"] if "use" in a and "Killers come" in listed(a["use"]))
     if story.shows(box) and box["flag"] not in flags:
         dead = after(key, [{"set": box["flag"]}])
@@ -146,7 +164,7 @@ def moves(key):
 
 def walked():
     """Every state that can be reached, and from which others: {state: the next ones}."""
-    ways, todo = {}, [Story().key, Story({"House hostile"}).key]
+    ways, todo = {}, [Story({"Killers roll"}).key, Story({"Killers roll", "House hostile"}).key]
     while todo:
         key = todo.pop()
         if key not in ways:
@@ -161,7 +179,7 @@ class Silk(unittest.TestCase):
         cls.ways = walked()
 
     def test_nobody_is_paid_twice(self):
-        for flags, *_, silver, xp, robes in self.ways:
+        for flags, *_, silver, xp, robes, _ in self.ways:
             self.assertIn(xp, (0, 5000))
             self.assertEqual(xp == 5000, bool(flags & (ENDINGS - {"Citlali dead"})), sorted(flags))
             self.assertEqual(silver, 4000 * (("Silence sold" in flags) + ("Back door opened" in flags)))
@@ -213,12 +231,17 @@ class Silk(unittest.TestCase):
 
     def test_the_living_killers_come_back_and_the_dead_do_not(self):
         fight = step(MARKET, "Killers come")["actions"]
-        story = Story({"Silk shown"}, night=True).run(fight)
+        story = Story({"Silk shown", "Killers roll"}, night=True).run(fight)
         self.assertEqual(story.came, ["Citlali, by night", *KILLERS])
-        story = after(after(story.key, FALLEN[:3]).key, fight)
-        self.assertEqual(story.came, ["Citlali, by night", *KILLERS[3:]])
+        back = arrived(arrived(fallen(story.key, 0, 1, 2).key, False).key, True).run(fight)
+        self.assertEqual(back.came, ["Citlali, by night", *KILLERS[3:]])
+        self.assertNotIn("Silk night won", back.flags)
+        self.assertIn("Silk night won", fallen(back.key, 6, 5, 4, 3).flags)
+        # One dies of acid (played, 2026-12-26): the next step in the store sees that nobody is left.
+        story = fallen(back.key, 3, 4, 5, 6, acid=[4])
         self.assertNotIn("Silk night won", story.flags)
-        self.assertIn("Silk night won", after(story.key, FALLEN[:2:-1]).flags)
+        story.run(fight)
+        self.assertEqual((story.came, "Silk night won" in story.flags), ([], True))
         away = next(e for e in MARKET["encounter"] if e["group"] == KILLERS)
         self.assertEqual((away["chance"], away["if"]), (0, ["Killers come", {"hour": [18, 6]}]))
 
