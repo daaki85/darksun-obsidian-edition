@@ -23,7 +23,7 @@ You need 64-bit Windows 10 or 11 and **both games** from GOG, installed. GOG sel
    PC", click **More info**, then **Run anyway**: the program isn't signed yet. (An antivirus alert that names a threat
    is something else. Don't override it: [report it](https://github.com/daaki85/darksun-recompiled/issues).)
 5. **Click a game marked OBSIDIAN EDITION**, then **Build it**. The first start takes a few minutes. If a button says a
-   game isn't found yet, click it and choose that game's folder.
+   game isn't found yet, click it, choose that game's folder, then click the game again.
 
 Start a new game: an old save loads, but without some of the mod. [The steps with
 pictures](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#on-windows) and [the steps for
@@ -33,7 +33,8 @@ guide.
 **To play in DOSBox instead**, download [the mod
 alone](https://github.com/daaki85/darksun-obsidian-edition/releases/latest), which brings DOSBox-X, and unzip it.
 Double-click `Start Obsidian Edition.bat`. If Windows says "The publisher could not be verified", click **Run**. If the mod
-offers to install Python, press **Y**. Then press **Play Shattered Lands** ([step by
+offers to install Python, press **Y**. Do you have Dark Sun Recompiled too? Then first choose **DOSBox-X** on the
+**Options** tab, under **What runs the game**. Press **Play Shattered Lands** ([step by
 step](obsidian-edition/README.md#running-it-windows)).
 
 You need only one of the two downloads, so nothing has to go inside anything else. **The mod in DOSBox and Dark Sun
@@ -41,10 +42,11 @@ Recompiled may read different copies of the same save slot** ([which copy each
 reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
 other.
 
-**Updating?** Unzip the new version into a folder of its own, not over the old one. If your old mod folder is beside it
-(both in `C:\Games`, say), Dark Sun Recompiled asks which to play: **New version** first copies your options, Journal,
-named saves and own maps over. Otherwise [copy them yourself](obsidian-edition/README.md#updating). 2.22.0 needs Dark Sun
-Recompiled 0.3.0 or newer. The Loader's title bar shows which version you are playing.
+**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\0.3.0`, say, with your old
+mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks about the old
+folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't ask, or you play
+in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). 2.22.0 needs Dark Sun Recompiled 0.3.0 or newer.
+The Loader's title bar shows which version you are playing.
 
 ![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
 
@@ -64,7 +66,8 @@ Your download has these pages too: press the Loader's **Help** button.
 - [DOSBox-X or GOG's DOSBox](obsidian-edition/ENGINES.md), and [Dark Sun Recompiled](obsidian-edition/RECOMPILED.md)
 - [Outfits and portraits](obsidian-edition/OUTFITS.md), and [the outfits' design
   reviews](obsidian-edition/docs/class-outfits/README.md)
-- For developers: [the development notes](obsidian-edition/DEVELOPMENT.md) and the [changelog](CHANGELOG.md)
+- For developers: [the development notes](obsidian-edition/DEVELOPMENT.md) and the [changelog](CHANGELOG.md), which has
+  spoilers
 
 ## What's new
 

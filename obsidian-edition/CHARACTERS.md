@@ -1,12 +1,11 @@
 # Obsidian Edition: characters
 
-Making a party for **Dark Sun: Shattered Lands** with the Obsidian Edition mod: the ability scores, races
-and ages, more than one class, the classes and what each may use, kits, weapon specialization and the
-attacks a round, and experience, levels, hit points and THAC0. It is part of [the player's
-guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default options**; **Wake
-of the Ravager** (the sequel; "Ravager" by itself is a fighter's kit) plays by the same rules, unless an
-*In Wake of the Ravager* line says what differs. **The Loader** is the program that starts the game with
-the mod. The
+Making a party for **Dark Sun: Shattered Lands** with the Obsidian Edition mod, which [needs both
+games](README.md#requirements): the ability scores, races and ages, more than one class, the classes and what each may
+use, kits, weapon specialization and the attacks a round, and experience, levels, hit points and THAC0. It is part of
+[the player's guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default options**;
+**Wake of the Ravager** (the sequel; "Ravager" by itself is a fighter's kit) plays by the same rules, unless an *In
+Wake of the Ravager* line says what differs. **The Loader** is the program that starts the game with the mod. The
 [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md) pages have the numbers.
 
 ## Contents

@@ -1,7 +1,8 @@
 # Items in Wake of the Ravager
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page says where
-every item of the sequel (Wake of the Ravager) is. Shattered Lands' items are on the [Items](ITEMS.md) page.*
+*Part of Obsidian Edition's documentation. **Spoilers:** this page says where every item of the sequel (Wake of the
+Ravager) is. Shattered Lands' items are on the [Items](ITEMS.md) page. The mod [needs both
+games](README.md#requirements).*
 
 ## Contents
 

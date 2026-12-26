@@ -1,8 +1,8 @@
 # The dice log, line by line
 
-*Part of Obsidian Edition's documentation, from [the Loader's page](LOADER.md#the-dice-log): how to read
-the dice log of the Loader (the program that starts the game with the mod), and every kind of line it writes, with what it means. Finding a line and the
-log's boxes are on the Loader's page.*
+*Part of Obsidian Edition's documentation, from [the Loader's page](LOADER.md#the-dice-log): how to read the dice log
+of the Loader (the program that starts the game with the mod), and every kind of line it writes, with what it means.
+Finding a line and the log's boxes are on the Loader's page. The mod [needs both games](README.md#requirements).*
 
 **The readable layout** (**Readable layout**, above the log, ticked: the default) gives each event a
 line of its own, with the outcome first: `● Seneca hits Arena Guard for 11 — backstab, Bone Hayneedle

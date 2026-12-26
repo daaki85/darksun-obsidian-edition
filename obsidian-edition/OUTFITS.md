@@ -1,8 +1,8 @@
 # Outfits and portraits
 
-*Part of Obsidian Edition's documentation, from the [README](README.md) and
-[Features and rules](FEATURES.md#what-the-party-wears): every class outfit the party wears on the map
-and every painting of the inventory and the creation screen, race by race, in both games.*
+*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and
+rules](FEATURES.md#what-the-party-wears): every class outfit the party wears on the map and every painting of the
+inventory and the creation screen, race by race, in both games. The mod [needs both games](README.md#requirements).*
 
 With the mod (always on, no switch, in both games), each party member is dressed for their classes.
 On the map, in a fight, in the party column and in the creation screen's small figure, they wear a
@@ -179,8 +179,7 @@ map, in a fight, in the party column and in the creation screen's small figure, 
 the inventory and the creation screen, and the gear drawn over them. The pictures are taken from your
 Shattered Lands folder at each start and put in the sequel's colours, the ones no area of it changes.
 So they look a little different, the skin a little tanner (the sequel's own colours are [left as they are](RAVAGER.md#the-sequels-colours)).
-Without a Shattered Lands folder, the sequel's own pictures are used. More of Shattered Lands' look in the
-sequel, the talk portraits at Shattered Lands' size among it:
+More of Shattered Lands' look in the sequel, the talk portraits at Shattered Lands' size among it:
 [Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel).
 
 ![The human man's and woman's inventory paintings in Wake of the Ravager's colours, in each of the eight classes](docs/outfits/ravager-portraits-human.png)

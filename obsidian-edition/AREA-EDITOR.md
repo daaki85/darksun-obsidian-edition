@@ -13,8 +13,11 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 You'll copy a map, put a druid on it who answers two questions, and meet them
 in the game. You need the mod, with both games installed, and any saved game
-in Shattered Lands. In Wake of the
-Ravager, pick a person you like in step 3.
+in Shattered Lands.
+
+*In Wake of the Ravager* the steps are the same, but choose that game's folder
+in step 1. In step 2 the first map is **Forest**, and your copy gets number
+91. In step 3 pick a person you like, and in step 6 load a Wake save.
 
 1. Double-click **Area Editor.bat** beside the Loader and choose the original
    game folder. Close the **Map numbers** list.
@@ -199,9 +202,9 @@ people should get through.
 
 A map has one high ground, one low ground and one rock for all its cliffs. A
 cliff takes about 80 of the 255 tile pictures a map can hold, and the next one
-few or none. In Wake of the Ravager the rocks come from Shattered Lands, so
-that map needs both games. If a message asks for Shattered Lands, press **SL
-art** in Ground or Objects and choose its folder.
+few or none. In Wake of the Ravager the rocks come from Shattered Lands. If a
+message asks for that game, press **SL art** in Ground or Objects and choose
+its folder.
 
 ![Cliffs: the shapes, the two grounds and the rock's colours](docs/area-editor/cliffs.png)
 
@@ -242,7 +245,7 @@ desert town, the ones the City of Draj is built from.
 Walls block the way, and their shade falls as it does in the games. Leave
 three squares between two rooms, or draw one into the other. A map has
 one set of colours for each of the three. In Wake of the
-Ravager they all come from Shattered Lands, so that map needs both games.
+Ravager they all come from Shattered Lands.
 
 ![Walls: the shapes for a dungeon, for brick and for a town, with their colours](docs/area-editor/walls.png)
 
@@ -318,9 +321,8 @@ other one comes with open doorways.
 ### Use SSI's unused pictures
 
 Open **Objects → Unused SSI art**. Click a picture and then click the
-map. If you have both games, the blue labels show pictures from the
-other one. Use **Add SL** or **Add WotR** to find a missing folder.
-Anyone playing a map with blue imports needs both games.
+map. The blue labels show pictures from the other game. Use **Add SL** or
+**Add WotR** if the editor hasn't found its folder.
 
 - Shattered Lands supplies **Cold Campfire**, **Lit Campfire** and
   **Magic Circle**. Only the lit fire lights up the ground at night.
@@ -390,7 +392,7 @@ walk-in trap fire only once.
 
 ### Borrow pictures from the other game
 
-If you own both games, choose **SL art** or **WotR art** in Ground or
+Choose **SL art** or **WotR art** in Ground or
 Objects. Choose the other game's folder if asked. The Loader remembers
 it. Blue labels mark pictures from the other game. You can use its tiles,
 creatures, items and scenery. For a Ravager wall in Shattered Lands, place
@@ -1074,11 +1076,15 @@ same name.
 
 The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
-free. One number holds 16 flags, or one counter. The bar's line turns
-amber when less than a tenth is left. The Grey Isles and Draj use most of
-Shattered Lands' 66 numbers: 6 are left for your maps, room for 96 flags, and
-the line is amber there from the start.
-All 33 of Wake of the Ravager's are free, room for 528.
+free. The line turns amber when less than a tenth is left. One number holds
+16 flags. A counter takes one number too, or two once the single ones are
+gone.
+
+- **Shattered Lands:** the Grey Isles and Draj use most of the 66 numbers, so
+  the line is amber from the start. 6 are left for your maps, and no single
+  one for a counter: they hold 96 flags, or two counters and 32 flags.
+- **Wake of the Ravager:** all 33 are free. They hold 528 flags, or 32
+  counters.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
@@ -1123,10 +1129,9 @@ it puts your own saves back and tells you so.
    To delete an area, get the party out, save in a separate slot, then delete
    the layout's `.json` file. Its number is free again.
 5. To share an area, send the layout's `.json` file. It contains your choices
-   and no game files. Your friend checks **Map numbers** first, then puts
-   the file in the matching folder and starts the Loader with their own game.
-   If **Map numbers** shows **needs both games**, your friend needs both
-   games installed too.
+   and no game files. Your friend needs the mod and both games, as you do.
+   They check **Map numbers** first, then put the file in the matching folder
+   and start the Loader.
 6. When you update the mod, copy your own `.json` files into the new Loader's
    folder ([how to update](README.md#updating)), then open each with **File → Open my map**. If
    the new release uses its number or its quest flags, the editor offers free

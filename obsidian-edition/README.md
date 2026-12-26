@@ -10,7 +10,8 @@ The sequel has most of the mod, and your party can go on into it ([Wake of the R
 - **New here?** [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here), on the project's front
   page, has the five steps and the one download you need.
 - **You have the mod's own download?** Double-click `Start Obsidian Edition.bat` and press **Play Shattered Lands**
-  ([Running it](#running-it-windows)). It plays in DOSBox-X, which the Windows download brings.
+  ([Running it](#running-it-windows)). It plays in DOSBox-X, which the Windows download brings, or on Dark Sun Recompiled
+  if it finds that ([which engine starts](ENGINES.md#which-engine-starts)).
 - **You have Dark Sun Recompiled 0.3.0 or newer?** The mod is in it: double-click `dsun` and click a game marked OBSIDIAN
   EDITION. It runs both games without DOSBox, in a 16:9 [wide view](RECOMPILED.md#the-wide-view), and is still an alpha
   ([the program and the mod](RECOMPILED.md#the-program-and-the-mod)).
@@ -197,6 +198,10 @@ slows instead of speeding up: choose the next setting down.
 
 These are the steps for the mod's own download, which plays in DOSBox. With Dark Sun Recompiled's download, the five
 steps of [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here) are all you need.
+
+**Do you have Dark Sun Recompiled too?** The Loader plays on it when it finds it. For DOSBox, choose **DOSBox-X** on the
+Options tab, under **What runs the game**, before you press **Play**. The two may read [different copies of a save
+slot](#where-your-saves-are).
 
 ### One-time setup
 
@@ -406,8 +411,10 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
 
    Do you play on [Dark Sun Recompiled](#dark-sun-recompiled)? Update it too: 2.22.0 needs 0.3.0 or newer, and 0.2.7 and
    older can't play it. From 0.3.0 its download has the mod in it, so that download is the whole update, and its
-   `obsidian-edition` folder is the new Loader folder. If your old Loader folder is beside it, under the name its zip gave
-   it, the program asks which to play: **New version** does step 3 for you.
+   `obsidian-edition` folder is the new Loader folder. When you click a game marked OBSIDIAN EDITION, the program asks
+   about your old Loader folder, and **New version** does step 3 for you. It finds that folder, whatever its name, inside its
+   own, beside it, or beside the folder that holds it. With the old one in `C:\Games`, both `C:\Games\darksun-recompiled` and
+   `C:\Games\0.3.0\darksun-recompiled` will do. **If it doesn't ask**, it didn't find the old folder: do step 3 yourself.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
    - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from
@@ -435,10 +442,9 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
      line "Started without ..." names what it left out. Open yours in the new area editor: it offers to give the map free numbers.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
-4. If your [Dark Sun Recompiled](#dark-sun-recompiled) was inside the old Loader folder, unzip the new one (0.3.0 or
-   newer) into the new folder, or into a `darksun-recompiled...` folder beside it. Copy its `dsun.ini`, which holds
-   your settings, from the old one, and delete the copy's line that starts with `mod=`: it names the old Loader folder,
-   which the new program would go on using. It builds each game again at the first start.
+4. Your old [Dark Sun Recompiled](#dark-sun-recompiled) folder, if you have one, holds `dsun.ini`: your settings for the
+   window and the music, and where your games are. Copy it into the new `darksun-recompiled` folder. The new program
+   builds each game again at the first start.
 5. From now on use the new Loader only. Never have the old one, or the game's own shortcut, open while the new
    one runs the game: two at once change the same saves and characters and can write over each other's.
 6. Check before you delete the old Loader folder: open a known save from the new Loader and check

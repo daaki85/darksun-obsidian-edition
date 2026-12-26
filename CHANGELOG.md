@@ -103,7 +103,7 @@ shape. The dice log names the robe a save's +1 comes from by the item's own name
 
 **Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
 sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,
-from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are called "Stand" in the Look box, not "Lever". [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#stolen-silk).
+from her, the Wyrm Silk Robe (what it does now is above). The market's stalls are called "Stand" in the Look box, not "Lever". [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#stolen-silk).
 **Dev**: `test_draj_silk.py` walks every state of the story.
 
 **The wizard who can't** (Shattered Lands, branch `claude/draj-story-chimali`). **New: City of Draj**: once the sickness has stopped, Chimali wants guards
@@ -113,7 +113,7 @@ help her with it. 5,000 XP and, from her, a Ring of Protection +2. [DRAJ.md](obs
 
 **The white jaguar** (Shattered Lands, branch `claude/draj-story-jaguar`). **New: City of Draj**: Ular Lael sleeps in an open cell of the old slave
 pens, and hunts a white jaguar in the hemp fields after dark. Help her catch it, with her bait or without, talk her out of it, or stand in her way.
-Nobody has to die. 5,000 XP and Ular's Collar (Cat's Grace while worn). [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#the-white-jaguar).
+Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#the-white-jaguar).
 **Dev**: `test_draj_jaguar.py` walks every state of the story.
 
 **Draj's three side stories, mended before the release** (Shattered Lands, branch `claude/alagorn-draj-items`, issues #1779 to #1792)
@@ -339,7 +339,10 @@ page and the guide no longer tell how the Isles' and Draj's stories go; travel b
 flags in the area editor, updating Dark Sun Recompiled and other facts put right; travel added to the sequel's features, three of its fixes to the
 patch notes; five old pictures taken again and two of Shapeshift added ([the report](reports/docs-review-2026-12-25.md)). The front page begins with
 [Start here](README.md#start-here): the one download a new player needs, five steps with Windows' warning in its place, the backup, and what to mind
-when changing between DOSBox and Dark Sun Recompiled or updating. **Dev**: the saved numbers the mod's own maps use are no
+when changing between DOSBox and Dark Sun Recompiled or updating. From issue #1800: updating with an older mod beside the new one,
+the engine to choose for DOSBox, both games needed on every page that says what you need, the area editor's first lesson in Wake of the
+Ravager and how many counters each game has, the druid's changes a day with each kit, and the Start here panel and the moving figures in
+the release notes. **Dev**: the saved numbers the mod's own maps use are no
 longer called free, the scripts' sizes are today's, and the second helper's room is told in a table.
 
 **Wyverns move 24** (Shattered Lands, #1675, branch `claude/wyvern-speed`, Daaki's ask)
@@ -1155,13 +1158,12 @@ A box on the Options tab puts the old way back at once, in Dark Sun Recompiled t
 
 **A figure of his own for Count Kalkin** (both games, branch `claude/count-kalkin-figure`). **New**: the count who is to be a guest
 in Draj's villa has 26 poses on the game's man in a cape, and the area editor has him for any map of either game. **Dev**:
-`art/grey-isles/sl/kalkin`; no layout uses him yet.
+`art/grey-isles/sl/kalkin`.
 
 **Figures of their own for Draj's people** (both games, branch `claude/count-kalkin-figure`). **New**: Maxtlixoco, the Jaguar
 Warriors, Tionaca, Tlotipec, Cocoton and Chimali each have 26 poses of their own, and the area editor has them for any map of either
 game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face and how a belt or a hem
-moves with the body, in the art's README. The layouts still show the
-borrowed figures.
+moves with the body, in the art's README.
 
 **A jaguar of its own for Draj** (both games, #1427, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was
 Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
@@ -2031,9 +2033,6 @@ and 2, so the Far Sands' drop no longer ends in a flat cut (`areas.py`, `islesar
 #1246, the way over: the Watcher's promise, the five lamps, the crawlway and the isle stair). Staged in `grey-isles/`,
 not loaded by the Loader.
 
-**Docs** (#1242, branch `claude/docs-review-2026-12-21`) The weekly docs review: every page read in full, 39 pictures
-retaken in both games, Recompiled's five wide-view pictures retaken, Grey Isles people in PEOPLE.
-
 **Dev** (#1248, branch `claude/party-start-here`) `startat.py` puts the party in a chosen area and square for a test;
 a shipped layout wins over its staged copy.
 
@@ -2252,8 +2251,9 @@ editor and Grey Isles group); misplaced area-test blocks in PLAYTESTING put with
 and play-log indexes completed; the Grey Isles art READMEs, which ship, no longer link to reports outside the zip.
 Report: `reports/docs-review-2026-12-20.md`.
 
-**Docs review, 21 December** (branch `claude/docs-review-2026-12-21`, report `reports/docs-review-2026-12-21.md`), over
-#1157-#1241. The Grey Isles, Act 1 has a player's section in Playing with the mod, an entry in Features, a row in the
+**Docs review, 21 December** (#1242, branch `claude/docs-review-2026-12-21`, report `reports/docs-review-2026-12-21.md`), over
+#1157-#1241. Every page read in full, 39 pictures retaken in both games, Recompiled's five wide-view pictures too, and the
+Isles' people added to PEOPLE. The Grey Isles, Act 1 has a player's section in Playing with the mod, an entry in Features, a row in the
 sequel's feature table and a line in both READMEs. An update notes that a player's own layout for area 1, 19, 20 or
 22 now clashes with Act 1's. Items gives Windlash's and Arrowbane's new places (the Far Sands crate, the Cliff
 locker). Game bugs lists the sequel's Insect Plague. The player's guide says a lamp put out gives no light, and

@@ -1,8 +1,8 @@
 # Items
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page says where
-every item is. The [player's guide](PLAYER-GUIDE.md#new-items) lists what the
-mod adds and who can use it, without saying where.*
+*Part of Obsidian Edition's documentation. **Spoilers:** this page says where every item is. The [player's
+guide](PLAYER-GUIDE.md#new-items) lists what the mod adds and who can use it, without saying where. The mod [needs
+both games](README.md#requirements).*
 
 Every magic item, mundane weapon and mundane armour piece in a game with the mod's [new
 items](FEATURES.md#new-items), the game's and the mod's, with their icons and where each is;

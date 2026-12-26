@@ -1,8 +1,8 @@
 # The game's bugs, fixed
 
-*Part of Obsidian Edition's documentation, from [Features and rules](FEATURES.md#the-games-bugs-fixed).
-**Spoilers:** some of these name places and people from later in the game, most of them under
-[People and quests](#people-and-quests).*
+*Part of Obsidian Edition's documentation, from [Features and rules](FEATURES.md#the-games-bugs-fixed). **Spoilers:**
+some of these name places and people from later in the game, most of them under [People and
+quests](#people-and-quests). The mod [needs both games](README.md#requirements).*
 
 The mod mends these whatever the Options tab says, all but one: [the enemies' strongest spells](#sides-and-blows) have a box there. The rules the game got wrong are
 [further down](#rules-it-got-wrong). **The Loader** is the program that starts

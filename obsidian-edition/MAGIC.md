@@ -1,11 +1,12 @@
 # Obsidian Edition: magic
 
-Spells in **Dark Sun: Shattered Lands** with the Obsidian Edition mod: spell slots, how a preserver learns
-spells, how spells work, the spells and psionics as the game's manual describes them, the spell lists,
-status effects and resting. It is part of [the player's guide](PLAYER-GUIDE.md) and, like it,
-**spoiler-free** and written for the mod's **default options**; **Wake of the Ravager** (the sequel) plays by the same
-rules, unless an *In Wake of the Ravager* line says what differs. Psionics are in [the player's
-guide](PLAYER-GUIDE.md#psionics). **The Loader** is the program that starts the game with the mod.
+Spells in **Dark Sun: Shattered Lands** with the Obsidian Edition mod, which [needs both
+games](README.md#requirements): spell slots, how a preserver learns spells, how spells work, the spells and psionics
+as the game's manual describes them, the spell lists, status effects and resting. It is part of [the player's
+guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default options**; **Wake of the
+Ravager** (the sequel) plays by the same rules, unless an *In Wake of the Ravager* line says what differs. Psionics
+are in [the player's guide](PLAYER-GUIDE.md#psionics). **The Loader** is the program that starts the game with the
+mod.
 
 ## Contents
 

@@ -67,8 +67,8 @@ is on it. The dice log says which engine runs as the game starts.
 - **Linux without root.** The Loader has to read and write the game's memory while it runs. With
   DOSBox 0.74 it does that through DOSBox's process, which on Linux needs root or a system setting
   (`kernel.yama.ptrace_scope=0`), and GOG's DOSBox is a Windows program there besides. DOSBox-X can
-  keep the emulated PC's memory in a file, and the Loader follows the game through that file: no
-  root, no setting, and **Play Shattered Lands** works on Linux with only the game's folder.
+  keep the emulated PC's memory in a file, and the Loader follows the game through that file. So on Linux it
+  needs no root and no setting: only DOSBox-X and the folders of [both games](README.md#requirements).
 - **Music without a synthesizer set up outside.** DOSBox-X has a synthesizer of its own
   (FluidSynth). Give it a soundfont, a `.sf2` file of instrument sounds that you have, with **Choose
   a soundfont file...** in the **DOSBox** section (**No soundfont** forgets it), and it

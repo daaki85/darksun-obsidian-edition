@@ -283,7 +283,7 @@ which bugs of its own are mended. First, what differs at more length.
   skips them (the sequel by itself skips its intro only with Shift held about a second, and its opening not
   at all). The pointer starts in the middle, keeps its place between screens and moves as far up and down
   as across, as in Shattered Lands. The arrow is Shattered Lands' (the sequel has none of its own for
-  scenes), taken from your Shattered Lands folder each start (a plain arrow without it).
+  scenes), taken from your Shattered Lands folder each start.
 - **The sequel's messages are seen**: its message box (a scroll's [YOU LEARN THE
   SPELL](FEATURES.md#what-a-scroll-says) and the rest, a shop's I COULDN'T SELL THAT) was never on screen, drawn
   and gone at once; now it shows as briefly as Shattered Lands' does (about a twentieth of a second; it held
@@ -426,8 +426,8 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 Started from the Loader, the sequel is drawn as much like Shattered Lands as its colours allow: its figures,
 furniture, screens, icons, portraits and the party's clothes are Shattered Lands' or redrawn in its style. The
 Shattered Lands pictures are taken from your Shattered Lands folder at each start and put into the Loader's
-copies of the sequel's files (nothing in the sequel's own folder changes); without a Shattered Lands folder the
-sequel's own are used. Its colours stay its own ([the sequel's colours](#the-sequels-colours)).
+copies of the sequel's files (nothing in the sequel's own folder changes). Its colours stay its own ([the sequel's
+colours](#the-sequels-colours)).
 
 - **The sequel's figures drawn in Shattered Lands' style**: its people, the party's figures, its creatures,
   the Tarrasque and its three drakes, redrawn at Shattered Lands' size and look, and its furniture
@@ -437,9 +437,9 @@ sequel's own are used. Its colours stay its own ([the sequel's colours](#the-seq
   END menu and the other screens the two games share draw Shattered Lands' own pictures (smoother, a little
   bluer stone), and 221 spell, psionic and button icons are Shattered Lands' drawings of the same thing,
   taken from your Shattered Lands folder each start and put in the sequel's colours. The MORE and scroll
-  buttons stay the sequel's, since they sit on its own talk boxes. Without a Shattered Lands folder the
-  sequel's own are used. The box "Shattered Lands' screens and icons in Wake of the Ravager", in the Options
-  tab's Wake of the Ravager section, turns it off (from the sequel's next start).
+  buttons stay the sequel's, since they sit on its own talk boxes. The box "Shattered Lands' screens and icons in
+  Wake of the Ravager", in the Options tab's Wake of the Ravager section, turns it off (from the sequel's next
+  start).
 - **Item pictures as Shattered Lands'**: where Shattered Lands has the same item, 62 of the
   sequel's item pictures are Shattered Lands' picture of it (weapons, armour pieces, shields, helms, boots,
   belts, rings), and 11 of its own that clashed (ten clothes and a weapon) are redrawn in Shattered Lands'
@@ -455,8 +455,8 @@ sequel's own are used. Its colours stay its own ([the sequel's colours](#the-seq
   dressed as there, taken from your Shattered Lands folder each start and put in the sequel's colours that
   no area changes. The creation screen's full-length picture is the same, for the classes being picked,
   changing with a class, the race or the sex, and with no class picked it is Shattered Lands' own picture of
-  the figure, as there (the thri-kreen keeps its one painting). Without a Shattered Lands folder the sequel's own pictures are
-  used throughout. Every painting and outfit, race by race: [Outfits and portraits](OUTFITS.md#in-wake-of-the-ravager).
+  the figure, as there (the thri-kreen keeps its one painting). Every painting and outfit, race by race: [Outfits and
+  portraits](OUTFITS.md#in-wake-of-the-ravager).
 - **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
   outfits on the map, in a fight, in the party column and on the creation screen's small figure,
   and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear
@@ -471,8 +471,8 @@ sequel's own are used. Its colours stay its own ([the sequel's colours](#the-seq
   ([side by side](docs/ravager-portrait-resample.png)), the eyes, nose and mouth touched up so they read at
   that size.
   ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
-  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
-  player's Shattered Lands with its interface; the sequel's grey wash without it), and the shop's
+  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (or the sequel's grey
+  wash, with the box for Shattered Lands' screens and icons unticked), and the shop's
   right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under it, MORE
   alone at the bottom.
   ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
@@ -617,7 +617,7 @@ The weaponer sells every plain weapon but the pick; the receptionist and two oth
 saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you
 buy isn't put back; its other people and chests keep what they had. The Bone Helm gives AC 1 with
 [Helms give AC 1](FEATURES.md#helms-give-ac-1), as in Shattered Lands (a transferred one too). The Loader
-makes all of these when the Shattered Lands folder is set.
+makes all of these.
 
 **The Warden's Plate.** Plate mail +1 in four pieces ([the Warden's Plate](ITEMS.md#the-wardens-plate)), AC 10 to −2
 in all: the sequel's best metal set but Promere's Armor, and it doesn't slow its wearer. The chest gives Resist Fire
@@ -645,7 +645,7 @@ Defense](ITEMS.md#bracers-of-defense): the plain pairs its people carry are the 
 AC 4 pair and its Bracers +3 the AC 2 pair, worn by any class and giving their AC only with no armour worn,
 and a preserver casts in them (the sequel's were leather arm armour, plain, +1 and +3, on its list for
 preservers alone). The Armorer and a Salesperson sell the AC 8 pair, at 6,000, in place of their plain pair
-(with the new items on and the Shattered Lands folder set; else they sell the AC 9 pair). A game saved before gets the AC 8 pair in those
+(with the new items on; else they sell the AC 9 pair). A game saved before gets the AC 8 pair in those
 two shops beside the plain one, and the bracers it already holds stay the sequel's own, in the new pictures.
 
 **Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so

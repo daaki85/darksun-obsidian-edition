@@ -4,7 +4,8 @@ The controls and screens you meet while playing **Dark Sun: Shattered Lands** wi
 Edition, as they come up in play. Like the rest of [the player's guide](PLAYER-GUIDE.md), this page is
 **spoiler-free** but for a few parts, each marked: the festivals' prizes, what comes out after dark, and what to
 bring to [the Grey Isles](#the-grey-isles) and [Draj](#the-city-of-draj). It is written for the mod's **default
-options**. **Wake of the Ravager** plays the same way, unless an *In Wake of the Ravager* line says what differs.
+options**. **Wake of the Ravager** plays the same way, unless an *In Wake of the Ravager* line says what differs. The mod
+[needs both games](README.md#requirements), whichever one you play.
 Each change's switch is in [Features and rules](FEATURES.md).
 
 The window beside the game (the dice log, the characters' sheets, the

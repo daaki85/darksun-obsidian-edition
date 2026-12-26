@@ -1,8 +1,8 @@
 # Kits
 
-*Part of Obsidian Edition's documentation, from the [README](README.md) and
-[Features and rules](FEATURES.md#kits). The
-[player's guide](CHARACTERS.md#kits) tells who takes each kit on Athas.*
+*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and rules](FEATURES.md#kits).
+The [player's guide](CHARACTERS.md#kits) tells who takes each kit on Athas. The mod [needs both
+games](README.md#requirements).*
 
 A kit is a variant of a class: each gives something and costs something. With **Kits** ticked, a
 character of one class may take one of three kits for its class when it is made, or none (the class as
@@ -354,8 +354,11 @@ A druid starts with a club and sling.
 | [Lifebinder](#lifebinder) | cures heal a die more; changing shape heals 20 to 70% of its wounds | blunt weapons only; do not have access to any harming spells; −1 damage in beast shape |
 | [Shapeshifter](#shapeshifter) | becomes a jaguar from 2nd level; six changes a day; can change and still act, once a round | from its 4th change in a day, a save against spells or it is stuck in that shape until the fight ends |
 
-Any other druid changes shape three times a day from 7th level (the [Wyrm Silk Robe](ITEMS.md#robes) gives any of them one more), each change taking its whole turn, and
-heals 10 to 60% of its wounds (1d6 x 10%) on changing and again on changing back.
+A druid without a kit changes shape three times a day from 7th level. Each change takes its whole turn. The druid
+heals 10 to 60% of its wounds (1d6 x 10%) on changing, and again on changing back. The [Wyrm Silk Robe](ITEMS.md#robes)
+gives any druid one more change. Two [multiclass kits](#multiclass-kits) have numbers of their own: a [Wasteland
+Seer](#wasteland-seer) has four changes under the open sky and two under a roof, and changing heals a [Wilderness
+Avenger](#wilderness-avenger) half as much.
 
 #### Grove Warden
 

@@ -1,10 +1,10 @@
 # How the game works, and the manual's rules
 
-*Part of Obsidian Edition's documentation: the original game's own rules, for
-the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md) and
-[Magic](MAGIC.md).
-[The README](README.md) is about the mod. Where in the game's code each of these is, and how the
-Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
+*Part of Obsidian Edition's documentation: the original game's own rules, for the curious. The mod's rules are in [the
+player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md) and [Magic](MAGIC.md). [The README](README.md) is about
+the mod. Where in the game's code each of these is, and how the Loader patches it:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).
+The mod [needs both games](README.md#requirements).*
 
 What the game does that its manual doesn't say, from its code and checked in
 play. The dice log shows each as it happens. **The mod's [rule

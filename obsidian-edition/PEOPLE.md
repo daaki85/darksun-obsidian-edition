@@ -1,8 +1,8 @@
 # People
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page tells who the mod's new people
-are, where they are and what happens with them. [Features and rules](FEATURES.md#new-content) has
-each one's switch, without the story.*
+*Part of Obsidian Edition's documentation. **Spoilers:** this page tells who the mod's new people are, where they are
+and what happens with them. [Features and rules](FEATURES.md#new-content) has each one's switch, without the story.
+The mod [needs both games](README.md#requirements).*
 
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what Dinos and
 the Trustee say of them, the champions' bout, the arena's new creatures, the cooked vulture, Legcrusher at the
@@ -712,7 +712,7 @@ Cocoton. Promise to tell nobody, or help her learn a real spell, and she gives y
 in the party can teach her. So can two different scrolls out of Enlarge, Gaze Reflection, Blur and Blink. Cocoton then heals
 the party once, if you ask.
 
-**Stolen silk** (**5,000 XP**, however it ends). Talk to Citlali in her store by day, until she tells you about her red knots. The silk is in
+**Stolen silk** (**5,000 XP**, unless Citlali dies). Talk to Citlali in her store by day, until she tells you about her red knots. The silk is in
 a crate in House Tsalaxa's villa, in the room with the oil jars past the big scales. Cut off a hem, and take it to one person only:
 
 - *Citlali* shows it to the whole market. Go back to her store after dark: four hired knives, two half-giants and a defiler
