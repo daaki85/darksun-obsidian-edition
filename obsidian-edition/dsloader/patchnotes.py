@@ -191,7 +191,7 @@ def build() -> str:
   </main>
 </div>
 <footer>
-  <p>Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, and of Wake of the Ravager if you have it, in DOSBox-X (which comes with it) or GOG's DOSBox, and needs 64-bit Python 3.8 or later (its .bat files offer to install it). It never changes the game's own files. <a href="{REPO}/releases/latest">Download the latest release</a> · <a href="{ONLINE}">Full documentation</a> · <a href="{REPO}/blob/obsidian-edition/CHANGELOG.md">Changelog</a></p>
+  <p>Obsidian Edition runs on Windows and needs the GOG releases of both games, Dark Sun: Shattered Lands and Wake of the Ravager. It plays on Dark Sun Recompiled, whose download has the mod in it, or in DOSBox-X, which comes with the mod's own download (that way needs 64-bit Python 3.8 or later, and its .bat files offer to install it). It never changes the games' own files. <a href="{REPO}#start-here">Start here</a> · <a href="{ONLINE}">Full documentation</a> · <a href="{REPO}/blob/obsidian-edition/CHANGELOG.md">Changelog</a></p>
 </footer>
 <textarea id="md" aria-hidden="true" tabindex="-1"></textarea>
 <script type="text/markdown" id="source">{source}</script>

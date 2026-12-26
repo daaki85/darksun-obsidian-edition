@@ -7,12 +7,19 @@ each change in a few lines. The [player's guide](PLAYER-GUIDE.md), [Characters](
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
-Loader's **Options** tab, whose first section is What runs the game. **In the game** is its In fights section, and **Rule changes** and **More
-character customization** are its Rules and characters. Then come New content, the DOSBox section
-(game speed, picture and music), Dark Sun Recompiled, Wake of the Ravager and Saves. On the map's two switches are told
-beside game speed: Steady pace under it, Day and night (with the Merchants' Calendar) after it. Then what
-is **always on** and the game's bugs it mends. The Loader's own window (the dice log, the journal and its
-quests, the character cards, reports) has [a page of its own](LOADER.md).
+Loader's **Options** tab:
+
+- first comes What runs the game, told with [the engine](#the-engine-gogs-dosbox-or-dosbox-x);
+- **In the game** is the tab's In fights section, and **Rule changes** and **More character customization** are
+  its Rules and characters;
+- then come New content, the DOSBox section (game speed, picture and music), Dark Sun Recompiled,
+  Wake of the Ravager and Saves;
+- the tab's On the map section has two switches, told beside game speed: Steady pace in its entry, Day and night after
+  it, with travel, the world map and the calendar;
+- last comes what is **always on**, with the game's bugs the mod mends.
+
+The Loader's own window (the dice log, the journal and its quests, the character cards, reports) has [a page of
+its own](LOADER.md).
 
 How to read an entry:
 
@@ -355,8 +362,8 @@ the helms in [Items](ITEMS.md#head). How it works: [DEVELOPMENT-RULES.md](https:
 
 #### Items saving against acid
 
-Acid that would destroy armour or a weapon outright in the game gives each item a saving throw by its
-material, less its plus, or the game's number where that's easier.
+In the game acid destroys most armour outright. Now each item gets a saving throw by its material, less
+its plus, or the game's number where that's easier. In Wake of the Ravager this covers Crystal Brittle.
 
 **Always on** (no switch). Rules: [acid](PLAYER-GUIDE.md#acid); every item's chance, [items against
 acid](ITEMS.md#items-against-acid). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#items-saving-against-acid). **Both games.**
@@ -617,12 +624,10 @@ works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-editio
 ### The Grey Isles
 
 SSI's dropped expansion, in four acts. A road runs east from the Elven Slavers' camp through the Far Sands
-and a cliff over the silt to an old halfling tunnel (Act 1). Past its lamps lie the merchants' isle, House
-Tsalaxa's outpost and a ssurran village at odds with each other (Act 2), then the Druid's isle, the giants'
-isle and the ruins of an old curse (Act 3), and a maze below them where shapechangers keep their ruler (Act
-4). It brings new people, foes, Journal quests, the chest and helm of Grey's Scale, twenty of the mod's
-magic items, small finds in chests, crates and jars, a hard fight in the ruins that the party can leave alone
-([the judge in the tomb](PEOPLE.md#the-judge-in-the-tomb), spoilers), and a war band from the Isles at the game's last battle if the tribe and the house make peace.
+and a cliff over the silt to an old halfling tunnel. Past its lamps lie the merchants' isle, House Tsalaxa's
+outpost and a ssurran village at odds with each other, and more isles beyond them. It brings new people, foes,
+Journal quests, twenty of the mod's magic items, small finds in chests, crates and jars, and a hard fight that
+the party can leave alone ([what it is](PEOPLE.md#the-judge-in-the-tomb), spoilers).
 **Always on** (with *New items* off its finds are plainer). More: [the Grey
 Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
 items, [Items](ITEMS.md) (spoilers). How it works:
@@ -630,13 +635,13 @@ items, [Items](ITEMS.md) (spoilers). How it works:
 
 ### The City of Draj
 
-A last chapter after the game's last battle. Tectuktitlay is back in his city, the crops around it die in a
-night, and people there fall asleep and don't wake. The party climbs out of the sewers into Draj's market, and
-goes on to House Tsalaxa's villa and the sorcerer-king's great pyramid. It brings three new maps, more to do in
-the game's own slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal
-quests, one of three meetings on the way home, a fight with the high templar at the end, another in the arena for whoever wants it, and new magic items:
-four on sale in the market, and Moonlight, Moonscale, the Jaguar Helm, Stoneheart, the Braxat Shield and Kalkin's Necklace to win. **Always on.** It opens
-once the last battle is won. More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
+A last chapter, open once the game's last battle is won. The party goes back into the city it escaped from: its
+market, House Tsalaxa's villa and the great pyramid. It brings four new maps, more to do in the game's own
+slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal quests, three side
+stories with more than one ending each, a hard fight in the arena for whoever wants it, and new magic items, four of
+them on sale in the market. Its people notice
+the race and class of whoever talks to them. **Always on.**
+More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
 [People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:
 [the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md). **Shattered Lands only** (its items cross into
 Wake of the Ravager with the party).
@@ -723,7 +728,7 @@ before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). Mo
 switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
 
 Only on Dark Sun Recompiled, beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand):
-a wyvern's wings keep going, and most people breathe. **A** stops it. **Both games.**
+a wyvern's wings keep going, and most people breathe and look about. **A** stops it. **Both games.**
 
 ## Wake of the Ravager
 
@@ -772,7 +777,8 @@ More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it w
 ### Saves under their names
 
 While its window is open, the Loader copies each manual save into its **Named saves** folder under
-the name you typed. **Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
+the name you typed. When you save over a slot, the older copy is kept too, in **Earlier saves**.
+**Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
 saves](LOADER.md#named-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
 (saves under their names). **Both games.**
@@ -841,8 +847,9 @@ pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEV
 
 #### Reading old writing
 
-A thief's read languages is rolled where the story puts writing not everyone can read (Dagolar's
-slime-covered book; the sequel's Pay Schedule and Zydeko's scroll shelf). **Always on.** Rules:
+*Spoilers.* A thief's read languages is rolled at the story's old writing that not everyone can read:
+Dagolar's slime-covered book, where a cleric, druid, preserver or psionicist reads it as before, and [two
+places in the sequel](RAVAGER.md#the-mod-in-the-sequel). **Always on.** Rules:
 [thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
 
 ## Graphics
@@ -962,7 +969,11 @@ log in the game](#the-combat-log-in-the-game), most [rule changes](#rule-changes
 half-giants' two-handed weapons, helms' AC and the enemies' strongest spells), [weapon specialization](#weapon-specialization),
 [STORE and RECALL](#store-and-recall-on-the-creation-screen), and all of [expanded
 features](#expanded-features), [graphics](#graphics) and [controls](#controls) (the red ring keeps
-its switch).
+its switch). So are [travel by the world map](#travel-by-the-world-map), waiting at [a fire
+ring](#travel-time-and-waiting), [the Merchants' Calendar](#the-merchants-calendar), [festivals](#festivals), [the
+arena's new creatures](#new-creatures-in-the-arena), [uses for leftover items](#uses-for-leftover-items), [the Grey
+Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), and among the saves [more
+saves](#more-saves), [the ADD list](#the-add-list-shows-the-character) and [more characters](#more-characters).
 
 ### THAC0, saves and thief skills
 

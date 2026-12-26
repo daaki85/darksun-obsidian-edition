@@ -6,8 +6,8 @@ How [Shapeshift](2026-12-26-shapeshift-plays.md)'s change into a beast was drawn
 
 ## How it was looked at
 
-- **On sheets first**: `python3 playtest/shapechange/make.py SL WAKE --sheets FOLDER` draws each druid and beast in both games' colors, frame by frame.
-  24 rows in Shattered Lands, 32 in Wake. A jump or a wrong color shows there without a game.
+- **On sheets first**: `python3 playtest/shapechange/make.py SL WAKE --sheets FOLDER` draws each druid and beast in both games' colours, frame by frame.
+  24 rows in Shattered Lands, 32 in Wake. A jump or a wrong colour shows there without a game.
 - **Then in a fight**: a film of the game's window at 30 frames a second (`ffmpeg -f x11grab`), laid out as one picture
   (`-vf fps=15,crop=...,tile=6x6`), beside the map thing's bytes printed each time they changed.
 - The last frame of the change against the first of the beast's own is where faults were: look at those two side by side.
