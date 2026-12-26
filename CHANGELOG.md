@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
+
+- **Fixed**: a start from Dark Sun Recompiled's start screen showed nothing at all until the game's files were ready (18 seconds on a
+  first start, with the new maps), and never said why a start had failed. The Loader's window now opens first, says it is getting
+  the files ready, and shows what went wrong.
+- **Fixed**: a Play button's wait no longer reads "Not connected"; a game closed reads "the game has closed", not a memory address;
+  a fault the Loader didn't foresee is told in a box; maps left out because a game file is damaged fill one line, not nineteen.
+- **Fixed**: on a small screen (a 7-inch handheld's 1280x720 or 1280x800) the window fits, where its edges were off the screen; the
+  dice log's "Readable layout" isn't cut off any more; Recompiled's line on the Options tab follows the engine chosen.
+- **Dev**: `viewer.run` starts the game itself (`_start_first`); `tests/test_start_window.py`.
+
 **Both games are needed** (both games, branch `claude/require-both-games`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **Changed**: the mod starts only with Shattered Lands and Wake of the Ravager both on the computer, whichever one is played, as it

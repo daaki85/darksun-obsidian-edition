@@ -1,0 +1,168 @@
+"""The Loader's window as a game starts from it: what it says while the game's files are made, when a start
+fails and when the game has closed, and its size on a small screen."""
+
+import os
+import shutil
+import sys
+import tempfile
+import types
+import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+try:
+    import tkinter as tk
+except ImportError:
+    raise unittest.SkipTest("needs tkinter")
+
+from dsloader import __main__ as cli, bothgames, launch, unblock, viewer
+from dsloader.layout import Layout
+
+LAYOUT = Path(__file__).resolve().parents[1] / "layouts" / "shattered_lands.json"
+
+
+class Game:
+    """A DOSBox started from the window, running until its returncode is set."""
+    pid, args, returncode = 4242, ["dosbox"], None
+
+    def poll(self):
+        return self.returncode
+
+
+class WindowTests(unittest.TestCase):
+    def setUp(self):
+        try:
+            self.root = tk.Tk()
+        except tk.TclError:
+            self.skipTest("needs a display")
+        self.root.withdraw()
+        self.addCleanup(self.root.destroy)
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        for patch in (mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json")),
+                      mock.patch.object(launch, "GAME_LOCK", os.path.join(d, "game.lock")),
+                      mock.patch.object(launch, "find_game_dir", lambda *_: None),
+                      mock.patch.object(launch, "found_recompiled_program", lambda *_: None),
+                      mock.patch.object(bothgames, "go_on", lambda *_: True),
+                      mock.patch.object(viewer.messagebox, "showerror"),
+                      mock.patch.object(viewer.messagebox, "showwarning")):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(launch.release_game)
+        self.looked = []
+
+    def window(self, **kwargs):
+        def no_game(*_):
+            self.looked.append(1)
+            raise OSError("no game in a test")
+        v = viewer.Viewer(self.root, Layout.load(LAYOUT), no_game, no_game, **kwargs)
+        self.root.update_idletasks()
+        return v
+
+    def test_says_it_is_getting_ready_before_the_files_are_made(self):
+        v, said = self.window(), []
+        with mock.patch.object(launch, "launch", lambda *_: said.append(v.status.get()) or (Game(), None)):
+            v._start("sl", "Play Shattered Lands")
+        self.assertEqual(said, [viewer.PREPARING])
+        self.assertNotEqual(v.status.get(), viewer.PREPARING)
+
+    def test_a_start_that_fails_is_told(self):
+        """Refused by the Loader: a box, and the status no longer says the files are being made. A fault nobody
+        foresaw: a box too, not a button that does nothing."""
+        for error in (launch.LaunchError("no room"), KeyError("RGN02.GFF")):
+            with self.subTest(error=error):
+                v = self.window()
+                v.start_button.configure(command=lambda: v._start("sl", "Play Shattered Lands"))
+                viewer.messagebox.showerror.reset_mock()
+                with mock.patch.object(launch, "launch", side_effect=error), redirect_stderr(StringIO()):
+                    v.start_button.invoke()
+                self.assertIn(str(error), viewer.messagebox.showerror.call_args[0][1])
+                self.assertIn("wasn't started", v.status.get())
+                self.assertFalse(v.start_button.instate(["disabled"]))
+
+    def test_a_closed_game_is_said_plainly(self):
+        v = self.window()
+        v.dosbox, v._game_dir = Game(), "sl"
+        v.guest = types.SimpleNamespace(refused=[], proc=types.SimpleNamespace(pid=Game.pid, close=lambda: None))
+        v.dosbox.returncode = 0
+        with mock.patch.object(launch, "game_end_note", return_value=None):
+            v._dosbox_closed()
+        self.assertIsNone(v.guest)
+        self.assertEqual(v.status.get(), viewer.CLOSED)
+        v.reconnect(quiet=True)  # (and no "Not connected" over it at the next look)
+        self.assertEqual(v.status.get(), viewer.CLOSED)
+
+    def test_the_window_opens_before_the_game_it_was_opened_for(self):
+        """Dark Sun Recompiled's picker runs `launch` and closes: the window is up while the files are made, looks
+        for no other DOSBox meanwhile, and a start that fails is told in it and lets the game's lock go."""
+        launch.hold_game("the Loader's window")  # (cmd_launch)
+        v = self.window(opening=True)
+        self.assertEqual((v.status.get(), self.looked), (viewer.PREPARING, []))
+        self.assertTrue(v.start_button.instate(["disabled"]))
+        with mock.patch.object(launch, "launch", side_effect=launch.LaunchError("no room")):
+            v._start_first("sl")
+        viewer.messagebox.showerror.assert_called_once()
+        self.assertFalse(launch.holds_game())
+        self.assertFalse(v.start_button.instate(["disabled"]))
+
+    def test_launch_hands_the_start_to_the_window(self):
+        with mock.patch.object(cli, "_game_dir", return_value="sl"), mock.patch.object(unblock, "unblock"), \
+                mock.patch.object(viewer, "run") as run, mock.patch.object(launch, "launch") as engine:
+            self.assertEqual(cli.main(["launch"]), 0)
+        engine.assert_not_called()
+        self.assertEqual(run.call_args.kwargs["game_dir"], "sl")
+        self.assertTrue(launch.holds_game())
+
+    def test_recompiled_line_follows_the_engine_chosen(self):
+        with mock.patch.object(launch, "recompiled_program", return_value="dsun"):
+            v = self.window()
+            self.assertIn("The next start is on Dark Sun Recompiled", v.recompiled_status.get())
+            v.engine.set(viewer.dosboxx.GOG)
+            v._engine_chosen()
+            self.assertIn("starts the games in DOSBox", v.recompiled_status.get())
+            v.engine.set(viewer.RECOMPILED_ENGINE)
+            v._engine_chosen()
+            self.assertIn("The next start is on Dark Sun Recompiled", v.recompiled_status.get())
+
+
+class FaultTests(unittest.TestCase):
+    def test_an_unforeseen_fault_is_told_once(self):
+        """Tk only printed it: the button seemed to do nothing."""
+        v = viewer.Viewer.__new__(viewer.Viewer)
+        v.root, v._told_faults = None, set()
+        with mock.patch.object(viewer.messagebox, "showerror") as box, mock.patch("traceback.print_exception"):
+            for _ in range(2):
+                try:
+                    {}["gone"]
+                except KeyError as e:
+                    v._failed(KeyError, e, e.__traceback__)
+        self.assertEqual(box.call_count, 1)
+        self.assertIn("KeyError: 'gone'; test_start_window.py:", box.call_args[0][1])
+
+
+class SizeTests(unittest.TestCase):
+    def test_fits_the_screen(self):
+        for screen, wanted in (((1920, 1080), "1320x780"), ((1280, 720), "1280x632+0+0"),
+                               ((1280, 800), "1280x712+0+0"), ((1366, 768), "1320x680+0+0")):
+            self.assertEqual(viewer.first_size(*screen), wanted, screen)
+
+
+class LeftOutTests(unittest.TestCase):
+    def test_many_maps_left_out_in_one_line(self):
+        why = "Truncated GFF table of contents: unpack_from requires (a buffer)"
+        parts = ["the new spells' icons and texts (RESOURCE.GFF: gone)"] + [f"the area in map-{n}.json ({why})" for n in range(19)]
+        with mock.patch.object(launch, "LEFT_OUT", parts):
+            line = launch.left_out_line()
+        self.assertIn("the new spells' icons and texts (RESOURCE.GFF: gone)", line)
+        self.assertIn(f"19 of the new maps (map-0: {why}; also map-1, map-2,", line)
+        self.assertEqual(line.count(why), 1)
+        with mock.patch.object(launch, "LEFT_OUT", parts[:3]):
+            self.assertIn("the area in map-1.json", launch.left_out_line())
+
+
+if __name__ == "__main__":
+    unittest.main()

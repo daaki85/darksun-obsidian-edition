@@ -18,6 +18,7 @@ and follows the game through DOSBox-X's memory file.
 import glob
 import json
 import os
+import re
 import string
 import struct
 import subprocess
@@ -934,7 +935,13 @@ def left_out_line() -> Optional[str]:
     """A line for the player on what LEFT_OUT holds, or None if nothing was left out."""
     if not LEFT_OUT:
         return None
-    return ("Started without " + "; ".join(LEFT_OUT) + ". The game runs on its own files there, and a save "
+    # (one damaged file of the game's leaves out every map that needs it, 19 with a reason each: more than a box can show)
+    maps = [m.groups() for m in (re.fullmatch(r"the area in (\S+)\.json \((.*)\)", part, re.S) for part in LEFT_OUT) if m]
+    parts = LEFT_OUT
+    if len(maps) > 2:
+        parts = [part for part in LEFT_OUT if not part.startswith("the area in ")]
+        parts.append(f"{len(maps)} of the new maps ({maps[0][0]}: {maps[0][1]}; also {', '.join(name for name, _ in maps[1:])})")
+    return ("Started without " + "; ".join(parts) + ". The game runs on its own files there, and a save "
             "made with them may not load: start the game again once the cause is put right.")
 
 
