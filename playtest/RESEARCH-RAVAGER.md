@@ -907,6 +907,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   a second fight right after the first is startat.py's, not the game's.
 - **The change's animation** is timed by the map thing: picture 8610 to 8689 at +19h, the step at +18h (1 to 12 there, 13 to 24 back), whose turn at
   DS:426Dh. Film it at the Loader's own speed (`RAV_CYCLES=35000`; the kit starts at 15000): with a label drawn on the map each step takes longer.
+- **A new picture is not a new frame**: after a figure's picture and script are written, the game runs the script 0.4 to 2.4 seconds later in a fight, and
+  draws the old frame number and place till then. Read +3 to +8 (place, foot point) and +12h to +14h (frame, size) of the map thing for 3 seconds.
+- **Tyr's market fills the table of pictures**: 272 of its 300 places are taken as the thieves' fight begins (`sprites.PICTURES_MOST`), so whatever loads a new
+  picture is best tried there. The count is the word at `shapeshift.WAKE.loaded`.
 - **LOAD with an empty first slot**: save in slot 2 in the game, take SAVE01.SAV out of the folder, and start with `ravstart.sh` (`RAV_LOADER=1 RAV_MENU=1`), not
   `ravload.sh`, which puts a slot 1 back. Then a click on row 2, Down and Up from it, and an empty page (PAGE 2), each with a look at LOAD.
 - **Wait for the walk to the fight to end** before the next script touches the game: one that sets hit points while the party still walks spoils the
