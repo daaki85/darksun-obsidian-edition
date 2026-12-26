@@ -1,0 +1,152 @@
+; stepper.asm: the games' animation step routine (Shattered Lands DSUN.EXE 256D9h, Wake of the Ravager's 29837h)
+; written shorter in its own place, with room for one thing more: a script step with flag 8 goes on to the next while the
+; figure stands. Such a step is an end step too (flag 2), so the figure's "animating" bit is clear all the time and every
+; wait in the game (a blow waits for the attacker's script to end) sees a figure at rest.
+;   nasm -DWAKE=0|1 -f bin (build.py runs it)
+; The parts go in place of the bytes from their label to the next kept instruction; the words DOS relocates stay.
+bits 16
+%if WAKE
+ %define T di
+ %define WAITS 15h
+ %define SCRIPT 16h
+ %define STEPNO 18h
+ %define SINCE 1Dh
+ %define CLOCK 145Eh
+ %define STEPS 657Ah
+ %define COUNT 657Eh
+ BASE   equ 29837h
+ AT_WAIT  equ 29884h
+ AT_GO0   equ 298C1h        ; "test byte [thing],1"
+ AT_OUTJ  equ 298D0h        ; the jump out of a figure at rest
+ AT_GO    equ 298D3h
+ AT_A     equ 2996Ch
+ AT_KEPT  equ 299D0h
+ AT_B     equ 29A34h
+ AT_BEND  equ 29A7Bh
+ AT_DONE  equ 29A7Eh
+ AT_OUT   equ 29AF4h
+ LOADER   equ 28808h        ; (thing): its script put in memory, when it isn't
+%else
+ %define T si
+ %define WAITS 14h
+ %define SCRIPT 15h
+ %define STEPNO 17h
+ %define SINCE 1Ch
+ %define CLOCK 11D6h
+ %define STEPS 6453h
+ %define COUNT 6457h
+ BASE   equ 256D9h
+ AT_WAIT  equ 25723h
+ AT_GO0   equ 25760h
+ AT_OUTJ  equ 2576Fh
+ AT_GO    equ 25772h
+ AT_A     equ 257EFh
+ AT_KEPT  equ 25853h
+ AT_B     equ 258B2h
+ AT_BEND  equ 258F9h
+ AT_DONE  equ 258FCh
+ AT_OUT   equ 25961h
+ LOADER   equ 24CC9h
+%endif
+%define ANIMATIONS_SL 11ACh
+%define ANIMATIONS_WR 1437h
+MARGIN_X equ 224            ; past the game's own view: the wide view shows that much more
+MARGIN_Y equ 144
+%define V(x) (x-BASE)
+        org 0
+        times V(AT_WAIT) db 0CCh
+; ---- the step's wait: a byte in 96ths of a second, above 99 ten times that
+wait_:  movzx eax,byte [T+WAITS]
+        cmp al,63h
+        jbe .short
+        imul eax,eax,10
+.short: add eax,[T+SINCE]
+        cmp eax,[CLOCK]
+        ja near V(AT_OUT)
+        jmp short V(AT_GO0)
+; (the figure at rest, on a step with flag 8: seen, or nearly?)
+inview: mov ax,[T+3]
+        sub ax,[bp+6]
+        add ax,MARGIN_X
+        cmp ax,320+2*MARGIN_X
+        ja .no
+        mov ax,[T+5]
+        sub ax,[bp+8]
+        add ax,MARGIN_Y
+        cmp ax,200+2*MARGIN_Y
+.no:    ret
+wait_end:
+        times V(AT_OUTJ)-($-$$) db 90h
+outj:   jmp near idle
+        times V(AT_A)-($-$$) db 0CCh
+; ---- the step's record
+a_:     call inrange
+        jl .ok
+        and byte [T],0FEh
+        mov byte [T+STEPNO],0
+.ok:    call record
+        jmp short V(AT_KEPT)
+inrange: movzx ax,byte [T+STEPNO]
+        imul bx,[T+SCRIPT],9
+        cmp ax,[bx+COUNT]
+        ret
+; (the game puts every script out of memory now and then: in an area's change, before a big picture. One at rest is
+; loaded again when the figure next acts; one that moves at rest, which its wait tells, here)
+unloaded: cmp byte [T+WAITS],10
+        jb idle.out
+        push word [bp+0Eh]
+        push cs
+        call V(LOADER)
+        pop cx
+        cmp word [T+SCRIPT],0
+        jge idle.have
+        jmp near giveup
+        times V(AT_A)+37h-($-$$) db 90h
+        dw 0                ; (the word DOS relocates: kept by the maker)
+idle:
+%if WAKE
+        cmp byte [ANIMATIONS_WR],0
+%else
+        cmp word [ANIMATIONS_SL],0
+%endif
+        je .out
+        call inview
+        ja .out
+        cmp word [T+SCRIPT],0
+        jl unloaded
+.have:  call inrange
+        jge .out
+        call record
+        test byte [es:bx+2],8
+        je .out
+        call next
+        jmp near V(AT_GO)
+.out:   jmp near V(AT_OUT)
+        times V(AT_KEPT)-($-$$) db 90h
+        times V(AT_B)-($-$$) db 0CCh
+; ---- on to the next step
+b_:     les bx,[bp-8]
+        test byte [es:bx+2],2
+        jnz .end
+        call next
+        jmp short V(AT_DONE)
+.end:   call jump
+        jmp short V(AT_DONE)
+next:   inc byte [T+STEPNO]
+        call record
+jump:   test byte [es:bx+2],1
+        je .no
+        mov al,[es:bx]
+        mov [T+STEPNO],al
+.no:    ret
+record: movzx ax,byte [T+STEPNO]
+        shl ax,3
+        imul bx,[T+SCRIPT],9
+        les bx,[bx+STEPS]
+        add bx,ax
+        mov [bp-8],bx
+        mov [bp-6],es
+        ret
+giveup: mov byte [T+WAITS],0 ; (no room for its script: it stands still, as it did)
+        jmp short V(AT_OUT)
+        times V(AT_BEND)-($-$$) db 90h

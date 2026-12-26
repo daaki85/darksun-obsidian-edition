@@ -71,7 +71,7 @@ jobs:
       - name: Tests
         env:
           DSUN_REQUIRE_NASM: "1"
-        run: python -m unittest discover -s tests
+        run: python ../.github/scripts/run_tests.py
 
   # The helpers' sources with the NASM that Dark Sun Recompiled's Linux download carries, Ubuntu 22.04's 2.15.05: its
   # builds assemble them on the player's computer. 2.16's %strlen() in dsclog.asm stopped every build of Shattered Lands
@@ -106,8 +106,14 @@ jobs:
   # hand fails, so a secret gone or expired can't leave obsidian-edition green with these tests
   # unrun (the push of #421's merge skipped them so, 2026-11-29). Nothing unpacked or made from a
   # game may go into an artifact or the log: this repository and its runs are public.
-  game-files:
+  # Three machines share the test files (.github/scripts/run_tests.py), each a file a core: one after
+  # another they took 34 minutes (2026-12-26). `game-files` below adds the three up.
+  game-files-part:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     defaults:
       run:
         working-directory: obsidian-edition
@@ -149,8 +155,35 @@ jobs:
         run: |
           G="$RUNNER_TEMP/games/sl"
           export DSUN_SL="$G" DSUN_EXE="$G/DSUN.EXE" DSUN_GPLDATA="$G/GPLDATA.GFF" DSUN_OBJECTS="$G/SEGOBJEX.GFF" DSUN_RESOURCE="$G/RESOURCE.GFF" DSUN_WOTR="$RUNNER_TEMP/games/rav"
-          xvfb-run -a python -m unittest discover -s tests
+          xvfb-run -a python ../.github/scripts/run_tests.py --part ${{ matrix.part }}/3 --counts "$RUNNER_TEMP/part-${{ matrix.part }}.json"
+      - name: How many tests ran (numbers and the test files' names alone)
+        if: steps.games.outputs.have
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-counts-${{ matrix.part }}
+          path: ${{ runner.temp }}/part-${{ matrix.part }}.json
+          retention-days: 7
       - name: Nothing of the games left behind
         if: always() && steps.games.outputs.have
         working-directory: .
         run: rm -rf "$RUNNER_TEMP/games" install
+
+  # The three parts together: every test file ran in one of them, and no test skipped for want of a game
+  # (two skip for other reasons).
+  game-files:
+    needs: game-files-part
+    if: always()
+    runs-on: ubuntu-24.04
+    env: { TOKEN: "${{ secrets.INSTALL_FILES_TOKEN }}", EVENT: "${{ github.event_name }}" }
+    steps:
+      - name: Did each part pass?
+        run: test "${{ needs.game-files-part.result }}" = success
+      - uses: actions/checkout@v4
+        if: env.TOKEN
+        with: { sparse-checkout: "/.github/\n/obsidian-edition/tests/", sparse-checkout-cone-mode: false }
+      - uses: actions/download-artifact@v4
+        if: env.TOKEN
+        with: { pattern: test-counts-*, path: counts }
+      - name: Every test file ran, and nothing skipped for want of a game
+        if: env.TOKEN
+        run: python3 .github/scripts/run_tests.py --total counts 2

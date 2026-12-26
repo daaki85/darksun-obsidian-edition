@@ -1697,8 +1697,10 @@ alone, in folders that hold a game (`DSUN.EXE`), their `cloud_saves` and the sav
 (`ownsaves.NAMES`), whatever the list says. A game moved since is found where the Loader finds it
 now, if the test's mark is in it (`areatest.MARK`, a file put in the game's folder while its saves
 wait, which goes where the folder goes); otherwise the copy waits. A save that is the same proves
-nothing: two copies of a game can share one (#1696). The locks it takes are those of the folders it
-writes in, wherever this start keeps its own saves (#1694).
+nothing: two copies of a game can share one (#1696). The mark is asked for where the game was, too:
+another copy may stand there now (#1703). Then the saves are laid out by name in `from-before`, for
+a player who has installed the game again. Each kept save is checked against its sum first. The locks
+it takes are those of the folders it writes in, wherever this start keeps its own saves (#1694).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

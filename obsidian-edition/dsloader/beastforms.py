@@ -120,22 +120,46 @@ def forms(objects: gff.Chunks, wake: bool) -> Dict[str, Form]:
             ("SCMD", form.script) in objects and all((kind, form.picture + i) in objects for kind, i in kinds)}
 
 
-def in_copy(folder: str, wake: bool) -> Optional[Set[Tuple[str, int]]]:
-    """The pictures and scripts (kind, number) in the Loader's copy in FOLDER, None if it can't be read."""
+def standing(form: Form, data: bytes, places: Dict[str, dict], wake: bool) -> Form:
+    """FORM as the copy (DATA, its chunks' PLACES) draws it: the beasts that move while they stand have scripts of their
+    own in Shattered Lands, and other steps to stand at in both games (idle.py)."""
+    number = form.script
+    if not wake:
+        scripts = {struct.unpack_from("<H", data, at + sprites.OJFF_SCRIPT)[0] for _, at, size in places["OJFF"].values()
+                   if size >= sprites.OJFF_SCRIPT + 2 and
+                   struct.unpack_from("<H", data, at + sprites.OJFF_PICTURE)[0] == form.picture}
+        number = number if number in scripts or not scripts else min(scripts)
+    if number not in places["SCMD"]:
+        return form
+    slots = struct.unpack_from(f"<{sprites.SCRIPT_SLOTS}H", data, places["SCMD"][number][1])
+    return form._replace(script=number, stances=tuple(slots[:32:8]))
+
+
+def _copy(folder: str, wake: bool) -> Tuple[bytes, Dict[str, dict]]:
+    """The Loader's copy in FOLDER and where its pictures and scripts are, by kind."""
     from . import icons, ravager
-    copy, kinds = (ravager.OBJECTS_COPY, ("BMP ", "CBMP", "SCMD")) if wake else (icons.OBJECTS_FILE, ("BMP ", "SCMD"))
+    copy, kinds = ((ravager.OBJECTS_COPY, ("BMP ", "CBMP", "SCMD")) if wake else
+                   (icons.OBJECTS_FILE, ("BMP ", "SCMD", "OJFF")))
+    with open(os.path.join(folder, copy), "rb") as f:
+        data = f.read()
+    return data, {kind: gff.index_places(data, kind) for kind in kinds}
+
+
+def scripts(folder: str, wake: bool) -> Set[int]:
+    """The animation scripts in the Loader's copy in FOLDER."""
     try:
-        with open(os.path.join(folder, copy), "rb") as f:
-            data = f.read()
-        return {(kind, number) for kind in kinds for number in gff.index_places(data, kind)}
+        return set(_copy(folder, wake)[1]["SCMD"])
     except (OSError, gff.GffError, struct.error):
-        return None
+        return set()
 
 
-def shown(folder: str, wake: bool) -> Set[str]:
+def shown(folder: str, wake: bool) -> Dict[str, Form]:
     """The forms the running game can show, by the Loader's copy in FOLDER: Wake of the Ravager without Shattered Lands
     beside it has no wyvern and no mastyrial."""
-    copy = in_copy(folder, wake)
-    if copy is None:  # (the game's own)
-        return {"fire drake"} if wake else {"wyvern", "mastyrial"}
-    return set(forms(dict.fromkeys(copy, b""), wake))
+    try:
+        data, places = _copy(folder, wake)
+        there = forms({(kind, number): b"" for kind in places for number in places[kind]}, wake)
+        return {name: standing(form, data, places, wake) for name, form in there.items()}
+    except (OSError, gff.GffError, struct.error):  # (no copy: the game's own)
+        return {name: WAKE_FORMS[name] for name in ("fire drake",)} if wake else {
+            name: SL_FORMS[name] for name in ("wyvern", "mastyrial")}
