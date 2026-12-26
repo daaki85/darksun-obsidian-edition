@@ -237,7 +237,14 @@ chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsid
 - **Fixed**: a disk or a shared drive that fails for a moment is never taken for "no save there": the start, the copy, the
   quick save or the area test waits or stops instead. Saves on a drive whose clock is wrong are copied only once finished.
 - **Fixed**: an area test reads its copies back before it starts. It doesn't start on a slot that is one file with another
-  save, or that leads to a drive that is away.
+  save, or that leads to a drive that is away. Nor does it start on saves another copy of the mod's test left there: each
+  start says where the player's own are.
+- **Fixed**: a quick save that failed, or was cut off, is no longer opened by F9, nor does the next F5 write over a good one
+  for it. The player is told where the game doesn't finish one. In the sequel its map limits are looked at too.
+- **Fixed**: one damaged copy among those an area test kept no longer hides the others: they are laid out by name.
+- **Added**: the Loader's status line says when a save couldn't be copied to Named saves, and why.
+- **Fixed**: a save deleted in Dark Sun Recompiled 0.3.0 stays deleted when the game's folder was copied or moved (its note
+  has the save's checksum now), and a note that can't be read brings the save back rather than losing it.
 - **Fixed**: a save put in a slot the game is writing at that moment waits for it, and the numbers of the player's own maps
   are never given anew when their file can't be read: the start says so.
 - **Fixed**: quick saves dated ahead of now (made while the clock was wrong, or on another system) no longer make each new

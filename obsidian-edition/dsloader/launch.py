@@ -2412,6 +2412,9 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
         folderlock.hold(game_dir, what, not _starts_recompiled(game_dir, settings))
         from . import areatest
         RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
+        with contextlib.suppress(OSError):
+            if line := areatest.told_of_others(folderlock.PLAYED.get(game_dir, ())):
+                RECOVERED.append(f"{line}.")
         if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
             raise LaunchError(f"{' '.join(RECOVERED)} No area test starts until they are back. To go on without them, "
                               f"move {areatest.KEPT} to another place.")
