@@ -186,16 +186,38 @@ class Viewer:
     def _failed(self, kind, error, trace) -> None:
         """A button's or a menu's fault the Loader didn't foresee: said in a box, with where it came from for a
         report, once for each place (a fault as the window is resized comes again and again). Tk only prints it,
-        behind the window or nowhere, and the button seems to do nothing."""
+        behind the window or nowhere, and the button seems to do nothing. With the window closed, under a box or a
+        wait of the call's own, there is no fault to tell: the call only found its window gone."""
+        gone = not self._window_up()
+        if gone and issubclass(kind, tk.TclError):
+            return
         import traceback
         traceback.print_exception(kind, error, trace)
         at = traceback.extract_tb(trace)[-1]
-        if (at.filename, at.lineno) in self._told_faults:
+        if gone or (at.filename, at.lineno) in self._told_faults:
             return
         self._told_faults.add((at.filename, at.lineno))
-        messagebox.showerror("The Loader", f"That didn't work ({kind.__name__}: {error}; "
-                             f"{os.path.basename(at.filename)}:{at.lineno}). Please send this message with a "
-                             "description of what you did.", parent=self.root)
+        try:
+            messagebox.showerror("The Loader", f"That didn't work ({kind.__name__}: {error}; "
+                                 f"{os.path.basename(at.filename)}:{at.lineno}). Please send this message with a "
+                                 "description of what you did.", parent=self.root)
+        except tk.TclError:  # (the window closed under this very box)
+            if self._window_up():
+                raise
+
+    def _window_up(self) -> bool:
+        try:
+            return bool(self.root.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def _still_open(self) -> bool:
+        """What was pressed meanwhile seen to, the window's close button among it, and whether the window is still up."""
+        try:
+            self.root.update()
+        except tk.TclError:
+            return False
+        return self._window_up()
 
     # ---- layout of the window -------------------------------------------------
 
@@ -1467,20 +1489,21 @@ class Viewer:
         # (said first, and drawn whole: the window stands still while the files are made, from a few seconds to a
         # minute with the new maps; after that they are kept until something changes, prepcache. update(), not
         # update_idletasks(): Windows paints by events, and the window stood there half drawn, its Play buttons
-        # missing. The events may be a click too: _opening keeps the buttons off and looks for no game.)
+        # missing. The events may be a click too: _opening keeps the buttons off and looks for no game. Closed
+        # then, or while the files were made, which is seen once they are: no game comes up without its window.)
         self._opening = True
         self._start_state()
         self.status.set(PREPARING)
         try:
-            self.root.update()
-            self.root.winfo_exists()
-        except tk.TclError:  # (closed just then)
+            try:
+                if not self._still_open():
+                    return
+                self._game_dir, self._started = game_dir, time.time()
+                self.dosbox, problem = launch.launch(game_dir, "the Loader's window", go_on=self._still_open)
+            finally:
+                self._opening = False
+        except launch.Cancelled:
             return
-        finally:
-            self._opening = False
-        try:
-            self._game_dir, self._started = game_dir, time.time()
-            self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
         except (launch.LaunchError, OSError) as e:  # (GameBusy among them: another Loader has the game)
             self._not_started()
             messagebox.showerror(title, str(e), parent=self.root)
@@ -1785,6 +1808,15 @@ class Viewer:
             pass
         launch.release_game()
         self.root.destroy()
+        # (the timed calls still waiting: a box or a start that was up when the window closed runs them yet, each an
+        # "invalid command name" in the log)
+        for call in self.root.tk.splitlist(self.root.tk.call("after", "info")):
+            self.root.tk.call("after", "cancel", call)
+
+    def _again(self, wait: int, step: Callable[[], None]) -> None:
+        """STEP once more in WAIT ms, unless the window closed in this one."""
+        if self._window_up():
+            self.root.after(wait, step)
 
     def _tick(self) -> None:
         if not self.guest and time.monotonic() >= self.next_try:
@@ -1802,7 +1834,7 @@ class Viewer:
         except Exception as e:  # (anything else: said once, and the loop goes on)
             self._loop_error("the party table", e)
         finally:
-            self.root.after(REFRESH_MS, self._tick)
+            self._again(REFRESH_MS, self._tick)
 
     def _sync_saves(self) -> None:
         """Every few seconds, the game's saves copied under their names (namedsaves.py)."""
@@ -1864,7 +1896,7 @@ class Viewer:
         except Exception as e:  # (anything else: said once, and the loop goes on)
             self._loop_error("the dice log", e)
         finally:
-            self.root.after(DICE_MS, self._dice_tick)
+            self._again(DICE_MS, self._dice_tick)
 
     def _loop_error(self, what: str, err: Exception) -> None:
         """An error a refresh loop didn't expect: written to the dice log once for each kind (with
@@ -3052,5 +3084,6 @@ def run(layout: Layout, connect: Callable[[], GuestMemory], game_dir: Optional[s
     if game_dir is not None:  # (its first lines need the window drawn: a moment after it opens)
         root.after(300, lambda: viewer._start_first(game_dir))
     else:  # (a start does it itself)
-        viewer._tell_recovered([line for line in (launch.recover_saves(),) if line])
+        recovered = [line for line in (launch.recover_saves(),) if line]
+        root.after(0, viewer._tell_recovered, recovered)
     root.mainloop()

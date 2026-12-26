@@ -69,6 +69,10 @@ class LaunchError(Exception):
     pass
 
 
+class Cancelled(Exception):
+    """The start given up before the game's program ran (launch's GO_ON): nothing started, nothing to tell."""
+
+
 def is_game_dir(folder: str, recompiled_running: bool = False) -> bool:
     """The GOG install: DSUN.EXE and its DOSBox (just DSUN.EXE and the data files, when the game
     is to run as Dark Sun Recompiled instead of in DOSBox, or in the player's own DOSBox-X: the
@@ -1948,6 +1952,17 @@ def write_crash_report(text: str, now: float, folder: str = CRASH_DIR, kind: str
     return path
 
 
+_go_on: Callable[[], bool] = lambda: True  # (the last launch's GO_ON)
+
+
+def _about_to_start() -> None:
+    """The files are made and the game's program is next, either game, either engine: Cancelled if the start isn't
+    wanted any more; else the last game's end files go."""
+    if not _go_on():
+        raise Cancelled()
+    _clear_end_files()
+
+
 def _clear_end_files() -> None:
     """The last game's end files taken away (GAME_END, GAME_MESSAGE, GAME_OK) before a start, either game,
     either engine."""
@@ -1958,13 +1973,17 @@ def _clear_end_files() -> None:
             pass
 
 
-def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
+def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
+           go_on: Callable[[], bool] = lambda: True) -> Tuple[subprocess.Popen, Optional[str]]:
     """Start the game. Returns DOSBox's process (or the recompiled program's) and, if the dice log
     can't run, why. BUILD_ONLY: the recompiled program only builds the game (a Build both's second
     build), with no question, and doesn't start it. Takes the game's lock first (hold_game, WHAT naming this Loader): GameBusy if
     another has the game; the caller lets it go (release_game) once the game has closed. Raises
     LaunchError if the saved settings can't be read or an unusable game data override can't be
-    removed."""
+    removed. GO_ON is asked once the files are made, up to a minute after the start was wanted: False, and
+    Cancelled is raised with no game started and the locks let go."""
+    global _go_on
+    _go_on = go_on
     game_dir = os.path.abspath(game_dir)  # (DOSBox runs in its own folder: a relative path would miss)
     try:
         settings = load_settings(strict=True, tries=40)  # (two seconds: held a moment, then read)
@@ -2066,7 +2085,7 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
     if not exe or not settings_conf:
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
     _prepare_wotr(game_dir, settings)
-    _clear_end_files()
+    _about_to_start()
     conf = write_conf_wotr(game_dir, settings=settings)
     return _start_gog_dosbox(exe, settings_conf, conf, dosbox_dir), None
 
@@ -2086,7 +2105,7 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     dos folder as D: (recompiled_command; the program puts the CD on F:, as the DOSBox autoexec does,
     from game.gog), the Options tab's switches and Build both's offer in its environment."""
     global STARTED
-    _clear_end_files()
+    _about_to_start()
     from . import bothgames, pagescreen
     env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
     env.update(bothgames.environment(game_dir))
@@ -2147,7 +2166,7 @@ def _start_dosbox_x(settings: dict, write: Callable[[str], str]) -> Tuple[subpro
     DBX_DIR, what it prints kept in DBX_LOG; returns the process and its memory file."""
     global STARTED, STARTED_ENGINE, STARTED_DOSBOX_X, MEMORY_FILE
     program = os.path.abspath(dosboxx.program(settings))  # (problem() said None: it is there)
-    _clear_end_files()
+    _about_to_start()
     memory = dosboxx.memory_path(HERE, settings)
     if not dosboxx.remove_memory_file(memory):  # (Windows: still open somewhere; DOSBox-X couldn't cut it)
         raise LaunchError(f"The memory file of an earlier game is still in use ({memory}): close the "
@@ -2196,7 +2215,7 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
     if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the GOG install folder")
     problem = prepare_patched_game(game_dir, settings)
-    _clear_end_files()
+    _about_to_start()
     exe = find_file(dosbox_dir, "DOSBox.exe")
     if exe is None:
         raise LaunchError(f"No DOSBox.exe in {dosbox_dir}")
