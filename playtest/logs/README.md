@@ -853,6 +853,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
 | [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
+| [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
 
 ## files/
 

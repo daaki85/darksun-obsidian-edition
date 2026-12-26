@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Healing past the maximum** (both games, branch `claude/healing-stops-at-maximum`)
+
+- **Fixed: the game** (Wake of the Ravager): a cure on someone already above their maximum added its whole amount, every time. It adds
+  nothing now.
+- **Fixed: the game** (both): Lend Health, Altruism and Water of Life on such a one cost the giver all but 5 hit points in Wake and
+  gave the giver some in Shattered Lands. Now they do nothing.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
