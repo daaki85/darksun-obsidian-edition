@@ -28870,6 +28870,7 @@ way_say:
         push gs
         seg_near way_clear              ; (no log's panel over it)
         pop gs
+        push gs                         ; (the game's routines may change it)
         push cs
         push word way_text
         mov bx, NOTICE_ENTRY
@@ -28886,9 +28887,8 @@ way_say:
         je .hold
         mov bx, ax
         loop .hold
-        push gs
-        seg_near way_clear              ; (no banner left for the fight to scroll about)
         pop gs
+        seg_near way_clear              ; (no banner left for the fight to scroll about)
         mov byte [cs:way_text], 0
 .ret:   ret
 
