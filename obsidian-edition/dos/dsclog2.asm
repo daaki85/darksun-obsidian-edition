@@ -32677,7 +32677,7 @@ shape_poison:
         cmp si, 0x11F
         jmp ns_flags_iret
 section tail
-        SHARED_shape_tail 0x2CE4, 0x0504, 0x1AB2, 0x67BB + 0x16, 0x25, 0x6577
+        SHARED_shape_tail 0x2CE4, 0x0504, 0x1AB2, 0x67BB + 0x16, 0x25, 0x6577, 0x67BB
 shape_rows times 4 * SHAPE_ROW db 0
 %macro shape_entry 2                    ; (SHAPE_TAIL's entries: GS the segment)
 %1:     push gs

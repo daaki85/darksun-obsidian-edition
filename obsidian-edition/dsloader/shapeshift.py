@@ -41,7 +41,7 @@ NO_ITEMS = struct.pack("<H", 0x270F)
 SCORE = 12  # a beast's STR and DEX before spells: neither helps nor hurts (as the games' monsters)
 SCORES_AT = 4  # (the piece of a row that has the druid's own two of its sheet, the creature's next: Shape._written, SHAPE_OWN)
 NO_POWER = 0xFFFF
-WYVERN_KIND = 2  # Shattered Lands' kind with the wyverns' sting alone (gamepatch "wyvern_shape")
+WYVERN_KIND, MASTYRIAL_KIND = 2, 10  # Shattered Lands' kinds with these beasts' stings (gamepatch "wyvern_shape", "mastyrial_shape")
 CRUSHING_CLASS = 8  # the sequel's resistance class that crushing weapons do nothing to (ravager "mastyrial_class")
 WAKE_POISONER = 0x0E  # the sequel's monster kind whose hits ask SHAPE_POISON for a power
 STANCES = (0, 17, 34, 51)  # the steps a figure's script stands at: its back to us, then a quarter turn each
@@ -55,7 +55,7 @@ class Beast(NamedTuple):
     names: Tuple[str, ...]  # (each one's, for the dice log)
     kind: int = 0  # Shattered Lands' monster kind, for its poison (the last attack's); 0 leaves the druid's
     power: int = NO_POWER  # the power the sequel's last attack casts, for the same (SHAPE_POWERS)
-    mends: int = 0  # the HP it gets back each round (Shattered Lands' kind does it; in the sequel the Loader)
+    mends: int = 0  # the HP it gets back each round (the Loader's: _mend)
     resists: int = 0  # the sequel's resistance class (Shattered Lands' is its kind's) ...
     proof: str = ""  # ... and why a blow does nothing to it, for the dice log
 
@@ -65,7 +65,7 @@ BEASTS = {
     "jaguar": Beast("jaguar", 6, 15, ((4, 1, 3, 0), (2, 1, 8, 0)), ("a claw", "its bite")),
     "wyvern": Beast("wyvern", 3, 24, ((2, 2, 8, 0), (2, 1, 6, 0)), ("its bite", "its sting"), WYVERN_KIND, 179),
     "mastyrial": Beast("mastyrial", 0, 15, ((4, 1, 10, 0), (2, 2, 6, 0), (2, 1, 6, 0)),
-                       ("a pincer", "its bite", "its sting"), 0x0B, 274, 3, CRUSHING_CLASS,
+                       ("a pincer", "its bite", "its sting"), MASTYRIAL_KIND, 274, 3, CRUSHING_CLASS,
                        "crushing weapons can't hurt a mastyrial"),
     "fire drake": Beast("fire drake", -3, 12, ((4, 1, 10, 10), (2, 3, 8, 0), (2, 4, 8, 0)),
                         ("a claw", "its bite", "its tail")),
@@ -217,7 +217,7 @@ class Shape:
             if live >> member & 1:
                 if member not in self.live:  # (a Loader started in the middle of the fight)
                     self.live[member] = ORDER[(gd.guest.read(rows + member * ROW + FORM, 1)[0] & ~STUCK) % len(ORDER)]
-                if fighting and self.wake:
+                if fighting:
                     self._mend(gd, member)
             elif member in self.live:
                 name = self.live.pop(member)
@@ -232,7 +232,7 @@ class Shape:
         return out
 
     def _mend(self, gd, member: int) -> None:
-        """The sequel's mastyrial heals each new round, as Shattered Lands' game has it."""
+        """A mastyrial heals each new round."""
         mends, now = BEASTS[self.live[member]].mends, gd.game_time()
         last, self._rounds[member] = self._rounds.get(member, now), now
         hp, = struct.unpack_from("<h", gd.creature(member), 0)
@@ -386,10 +386,17 @@ class Shape:
         self._write(gd, hdr + lay.live, struct.pack("<H", self._live(gd, hdr) | 1 << member))
         for at, data in written[1:]:
             self._write(gd, at, data)
+        self._run_figure(gd, member)
         if self.wake:
             self._write(gd, hdr + WAKE_POWERS + 2 * member, struct.pack("<H", BEASTS[name].power))
         self.live[member] = name
         self._rounds[member] = gd.game_time()
+
+    def _run_figure(self, gd, member: int) -> None:
+        """The figure's script to be run: the game skips one at rest, and the new picture would not be loaded (nothing was drawn
+        where the druid stood until it walked)."""
+        flags = gd.ds * 16 + self.layout.things + member * self.layout.thing_size
+        self._write(gd, flags, bytes((gd.guest.read(flags, 1)[0] | 1,)))
 
     def _undo(self, gd, hdr: int, rows: int, member: int) -> None:
         """The druid's own numbers put back from its row (the helper's SHAPE_UNDO). Its STR and DEX are its sheet's and what
@@ -415,3 +422,4 @@ class Shape:
                 data = bytes(score(mine + now - SCORE) for mine, now in zip(own, gd.guest.read(seg * 16 + off, size)))
             self._write(gd, seg * 16 + off, data)
             at += 6 + size
+        self._run_figure(gd, member)

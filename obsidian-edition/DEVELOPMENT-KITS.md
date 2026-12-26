@@ -674,10 +674,13 @@ none is for a button of ours, so only a change that takes the turn ends it (`TUR
 **The kits.** What a kit adds to hit, damage and attacks the helpers give a weapon only, so the Loader writes it into the beast's THAC0
 and attacks (`shapekits.blows`), and the dice log takes it out again to name it.
 
-**The kinds.** Shattered Lands' monster kinds bring more than poison. The mastyrial's (0Bh) heals 3 HP a round and takes nothing from
-crushing weapons, and the druid has both, as in Terrors Beyond Tyr. Wake's kinds have neither: the Loader heals there (`Shape._mend`), and resistance class 8, which no
-creature has, is made the crushing one (`mastyrial_class`). The wyverns' own (1Ah) lets spells on the ground pass a flier by, so the druid gets kind 2, which
-no creature has, with the sting alone (`wyvern_shape`).
+**The kinds.** Shattered Lands' monster kinds bring more than poison, so the druid gets two that no creature has, made for it: kind 2, the
+wyvern's deadly sting without what lets spells on the ground pass a flier by (`wyvern_shape`), and kind 10, the mastyrial's sting and its class, which takes nothing from
+crushing weapons (`mastyrial_shape`). The game's mastyrials heal 3 HP twice a round; the druid's heals once, in both games (`Shape._mend`). In Wake
+resistance class 8, which no creature has, is made the crushing one (`mastyrial_class`), beaten only by a weapon of +3. The game counts claws, bites and fists as crushing too: `NS_FIST` (Wake `KREEN_CLAWS`) has them cut
+where a druid's beast strikes or is struck.
+
+**The figure.** The game skips the script of a figure at rest, so its flags' bit 0 is set with each change, or the new picture is not loaded and nothing is drawn (`_run_figure`, `SHAPE_UNDO`).
 
 **What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
 (`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.

@@ -1179,6 +1179,10 @@ PATCHES = (
     # and not what their flying gives them, spells on the ground passing them by (bit 1); its class, all of whose damage counts
     Patch("wyvern_shape", _kind(2), struct.pack("<I", 0), struct.pack("<I", 1 << 15)),
     Patch("wyvern_shape_class", KINDS_FILE + 0xA8 + 2, bytes((2,)), bytes((0,))),
+    # ... and in a mastyrial's (MASTYRIAL_KIND): kind 10, which no creature has either, with the mastyrials' sting (bit 14) and their class
+    # (3: nothing from crushing weapons), but not their healing (bit 17: 3 HP twice a round), which the Loader gives once a round
+    Patch("mastyrial_shape", _kind(10), struct.pack("<I", 0x10080020), struct.pack("<I", 1 << 14)),
+    Patch("mastyrial_shape_class", KINDS_FILE + 0xA8 + 10, bytes((2,)), bytes((3,))),
     Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
     Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
     Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,

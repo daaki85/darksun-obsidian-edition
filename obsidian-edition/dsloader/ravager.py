@@ -957,7 +957,12 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("shape_blast", 0x7CF70, bytes.fromhex("8bc833d2"), _site(139, 4)),
     # A resistance class for a druid in a mastyrial's shape (shapeshift.CRUSHING_CLASS), as the game's own mastyrials have it in
     # Shattered Lands: crushing weapons do nothing to it. Class 8, which no creature has, took nothing from any plain weapon
-    Patch("mastyrial_class", 0x4F598, bytes.fromhex("3800"), bytes.fromhex("0800")),
+    # (its magic 4000h, a bit only Prismatic Sphere has, so that a +1 or +2 crushing weapon doesn't beat it, as a +1 weapon beats class 9's
+    # 1000h; one of +3 does, 8000h. The routine's compare of the two (85052h) is made to read that bit of a class too, and class 16, all bits, to
+    # go without it: as it was. What doesn't crush meets no bit of class 8)
+    Patch("mastyrial_class", 0x4F598, bytes.fromhex("3800"), bytes.fromhex("0840")),
+    Patch("resist_class_magic", 0x850CF, bytes.fromhex("2500b0"), bytes.fromhex("2500f0")),
+    Patch("resist_class_16", 0x4F5A8, bytes.fromhex("ffff"), bytes.fromhex("ffbf")),
     Patch("shape_poison", 0x873A7, bytes.fromhex("8bf081fe1f01"), _site(137, 6)),
     # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
     # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)

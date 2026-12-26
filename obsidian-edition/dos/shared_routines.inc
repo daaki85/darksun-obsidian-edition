@@ -3638,8 +3638,8 @@ SHAPE_ROW    equ 192
 
 ; The tail's. Arguments: the DS places of the USE screen's and the quick bar's YOU WERE HIT and of INACTIVE CHARACTER, of
 ; thing 0's animation script (the slot it is loaded in, or less its number until it is), how far apart things are, and of
-; slot 0's count of the things using it (9 bytes apart).
-%macro SHARED_shape_tail 6
+; slot 0's count of the things using it (9 bytes apart), and of thing 0 (its flags).
+%macro SHARED_shape_tail 7
 shape_all:                              ; every changed druid itself again
         push ax
         xor ax, ax
@@ -3673,7 +3673,9 @@ shape_undo:                             ; member AX (0-3) itself again, if it is
         mov dx, [cs:si + SHAPE_CHECK + 4]
         cmp [es:di], dx
         jne .out
-        imul bx, ax, %5                 ; (the beast's script let go of, as the game does: 24EF7h, the sequel's 28B38h; the
+        imul bx, ax, %5
+        or byte [bx + %7], 1            ; (its script to be run: the game skips a figure at rest)
+                                        ; (the beast's script let go of, as the game does: 24EF7h, the sequel's 28B38h; the
         mov bx, [bx + %4]               ;  druid's own is held all the while)
         cmp bx, 0
         jle .held

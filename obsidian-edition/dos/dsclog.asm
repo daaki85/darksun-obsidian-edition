@@ -28602,7 +28602,7 @@ sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer 
 sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
 sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
-        SHARED_shape_tail 0x323E, 0x0442, 0x181E, 0x6694 + 0x15, 32, 0x6450
+        SHARED_shape_tail 0x323E, 0x0442, 0x181E, 0x6694 + 0x15, 32, 0x6450, 0x6694
 shape_rows times 4 * SHAPE_ROW db 0
 shape_all_far:                          ; (SHAPE_TAIL's entries)
         call shape_all

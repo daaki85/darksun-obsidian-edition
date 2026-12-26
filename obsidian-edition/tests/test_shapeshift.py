@@ -161,6 +161,8 @@ class ShapeshiftTests(unittest.TestCase):
                     after[3][9 * 12] = 2
                     self.assertEqual(after[2][lay.slot:lay.slot + 2], b"\xff\xff")  # (the druid's picture loaded again)
                     after[2][lay.slot:lay.slot + 2] = before[2][lay.slot:lay.slot + 2]
+                    self.assertEqual(after[2][0], before[2][0] | 1)  # (its script to be run)
+                    after[2][0] = before[2][0]
                     self.assertEqual(tuple(map(bytes, after)), before)
                     self.assertEqual((gd.live(), struct.unpack_from("<h", mem, gd.at)[0]), (0, 40))
                     self.assertEqual(shape.update(gd, HDR), [])
@@ -250,8 +252,7 @@ class ShapeshiftTests(unittest.TestCase):
                     self.assertEqual(gd.guest.mem[gd.at + lay.thac0], own)
 
     def test_mastyrial_mends(self):
-        """3 HP each new round in the sequel, whose monsters don't, never past the most; crushing weapons do nothing to it there
-        either. (Shattered Lands' kind does both.)"""
+        """3 HP each new round, never past the most; and the sequel's class for crushing weapons (Shattered Lands' is its kind's)."""
         for wake in (False, True):
             gd, shape = self.start(wake, level=13)
             hp = lambda: struct.unpack_from("<h", gd.guest.mem, gd.at)[0]
@@ -266,14 +267,23 @@ class ShapeshiftTests(unittest.TestCase):
                 gd.time += 60
                 for _ in range(3):
                     shape.update(gd, HDR)
-            self.assertEqual(hp(), 38 if wake else 32)
+            self.assertEqual(hp(), 38)
             for now, want in ((59, 60), (60, 60), (0, 0), (-3, -3)):
                 struct.pack_into("<h", gd.guest.mem, gd.at, now)
                 gd.time += 60
                 shape.update(gd, HDR)
-                self.assertEqual(hp(), want if wake else now)
+                self.assertEqual(hp(), want)
             self.ask(back=True)
             self.assertEqual(gd.guest.mem[gd.at + sh.WAKE_RESIST], resist)
+
+    def test_crushing_class(self):
+        """The sequel's class 8: crushing weapons under +3 do nothing, everything else all of it; class 16 stays as it was."""
+        from dsloader import ravlog
+        words = {p.name: struct.unpack("<H", p.replacement)[0] for p in ravager.PATCHES if p.name in ("mastyrial_class", "resist_class_16")}
+        taken = lambda name, *kinds: [ravlog.resist_percent(words[name], 0, kind) for kind in kinds]
+        self.assertEqual(taken("mastyrial_class", 0x8, 0x1008, 0x3008, 0xB008), [0, 0, 0, 100])
+        self.assertEqual(set(taken("mastyrial_class", 0x10, 0x1010, 0x3010, 0xB010, 0x20, 0xB020, 0x202, 0xA04, 0xFFFF)), {100})
+        self.assertEqual(taken("resist_class_16", 0x10, 0x3010, 0xB010, 0x202), [0, 0, 100, 0])
 
     def test_lifebinder(self):
         """A Lifebinder heals a tenth more, and each of its beast's hits does 1 less; an attack it hasn't stays none."""
@@ -346,6 +356,7 @@ class HelperTests(unittest.TestCase):
         for wake in (False, True):
             gd, before, after = self.undone(wake)
             self.assertEqual(after[:2], before[:2])
+            self.assertEqual(after[2][0], before[2][0] | 1)  # (its script to be run)
 
     def test_a_spell_that_ended_meanwhile(self):
         """Strength runs out and Cat's Grace starts with no Loader to see it (#1672); a score is never past 1 to 25."""
