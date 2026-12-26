@@ -1,6 +1,6 @@
 # Obsidian Edition: Dark Sun Recompiled
 
-Both games without DOSBox, in a 16:9 wide view, with the mod: installing the program beside the mod,
+Both games without DOSBox, in a 16:9 wide view, with the mod: installing the program,
 its first start, what the wide view does screen by screen, and its switches on the Options tab. How
 the other engines start and differ: [DOSBox-X or GOG's DOSBox](ENGINES.md).
 
@@ -26,10 +26,21 @@ program of its own. It carries none of the game: it builds each one on your comp
 rest ([how far](https://github.com/daaki85/darksun-recompiled#status-alpha)), so it may stop with an error. Keep
 your DOSBox installation and [back up your saves](README.md#files-backups-and-recovery).
 
-**Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
+**Installing it.** From 0.3.0 its download brings the mod too, in an `obsidian-edition` folder of its own, with a Python
+that runs the Loader. So that one download is enough, and there is no Python to install: [Start
+here](https://github.com/daaki85/darksun-obsidian-edition#start-here) has the steps. The `obsidian-edition` folder is
+then the Loader's own: your options, **Named saves** and **Journal** are in it. Before you delete an old Dark Sun
+Recompiled folder, copy them into the new one ([Updating](README.md#updating), step 3). This copy comes without DOSBox-X.
+RecompLauncher, a launcher for programs like this one, can install it as well, and shows each game twice: with the mod
+and without.
+
+**Another copy of the mod goes first**, even an older one: a copy beside Dark Sun Recompiled's folder, under the name its
+zip gives it, or one that has the program inside it. So unzip a new version into a new, empty folder.
+
+**With the mod's own download.** To play on it from this folder, with the options, named saves and Journal you have here,
+unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
 folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
-`darksun-recompiled...` folder beside this one works too. Up to 0.2.7 that is only when you start the game from
-the Loader; from 0.3.0 the program's own window finds this folder as well, under the name its zip gives it. From
+`darksun-recompiled...` folder beside this one works too. From
 then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](ENGINES.md#which-engine-starts)). The dice log says
@@ -45,14 +56,6 @@ py -3-64 -m dsloader launch --dosbox
 (`py -3-64` runs the 64-bit Python, as the `.bat` files do; a plain `python` can be a 32-bit one
 installed beside it and first on the path, which can't follow the game. These pages' other
 commands are typed the same way.)
-
-**Without installing the mod first.** From Dark Sun Recompiled 0.3.0 its download brings the mod too, in an
-`obsidian-edition` folder of its own, with a Python that runs the Loader. So on a computer with neither, Dark Sun
-Recompiled alone is enough, and there is no Python to install. A copy of the mod you put beside it, or unzip it
-into, is used before the one that came with it. That `obsidian-edition` folder is then the Loader's own: your options,
-**Named saves** and **Journal** are in it. Before you delete an old Dark Sun Recompiled folder, copy them into the new
-one ([Updating](README.md#updating), step 3). This copy comes without DOSBox-X. RecompLauncher, a launcher for programs like this one, can
-install it as well, and shows each game twice: with the mod and without.
 
 **Update both together.** From 2.22.0 the mod needs Dark Sun Recompiled 0.3.0 or newer. With an older one the Loader
 says so before the game starts, and asks whether to start it anyway: **No** opens the download page. On the older

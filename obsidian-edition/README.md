@@ -1,38 +1,36 @@
 # Obsidian Edition
 
-Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release). You play it in
-DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
-Recompiled](#dark-sun-recompiled), a separate program, still an alpha, that runs the game with no DOSBox. Start
-the game with the **Dark Sun Obsidian Edition Loader**, the program you double-click: it starts the game
-with the mod and your options, and shows your party and every roll beside it. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and your party
-can go on into it ([Wake of the Ravager](RAVAGER.md)).
+Obsidian Edition is a mod for the GOG releases of **Dark Sun: Shattered Lands** and its sequel, **Wake of the
+Ravager**. It needs both games installed, whichever one you play. You start it with the **Dark Sun Obsidian Edition
+Loader**, a window that starts the game with the mod and your options, and shows your party and every roll beside it.
+The sequel has most of the mod, and your party can go on into it ([Wake of the Ravager](RAVAGER.md)).
 
 **Where to start**
 
-- **To play:** download the latest [Obsidian
-  Edition](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) and unzip it, then
-  double-click `Start Obsidian Edition.bat` and press **Play Shattered Lands** ([Running
-  it](#running-it-windows)). That is all you need: the Windows download comes with DOSBox-X. Start a
-  **new game** to get all of the mod: an old save loads, but [without some of it](#compatibility-with-older-saves).
-- **For the wide view (optional):** download [Dark Sun
-  Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest) too, for its
-  16:9 [wide view](RECOMPILED.md#the-wide-view). **It is an alpha:** the opening areas of each game have been played
-  through on it and only parts of the rest, so it may stop with an error. Once it is in place the Loader starts
-  it by default; you can go back to DOSBox at any time ([which engine starts](ENGINES.md#which-engine-starts)).
+- **New here?** [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here), on the project's front
+  page, has the five steps and the one download you need.
+- **You have the mod's own download?** Double-click `Start Obsidian Edition.bat` and press **Play Shattered Lands**
+  ([Running it](#running-it-windows)). It plays in DOSBox-X, which the Windows download brings.
+- **You have Dark Sun Recompiled 0.3.0 or newer?** The mod is in it: double-click `dsun` and click a game marked OBSIDIAN
+  EDITION. It runs both games without DOSBox, in a 16:9 [wide view](RECOMPILED.md#the-wide-view), and is still an alpha
+  ([the program and the mod](RECOMPILED.md#the-program-and-the-mod)).
+- **Have an old save?** It loads, but [without some of the mod](#compatibility-with-older-saves). Start a **new game** to
+  get all of it.
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
   spoilers, with a [glossary](PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and
   the rest.
 - [Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
 - **What runs the game:** [DOSBox-X or GOG's DOSBox](ENGINES.md) (which starts, how they differ, the picture and the
-  music), and [Dark Sun Recompiled](RECOMPILED.md) (the wide view, its first start and its switches).
+  music), or [Dark Sun Recompiled](RECOMPILED.md) (the wide view, its first start and its switches).
 - **The Loader's window:** [its own page](LOADER.md): the tabs, the dice log, named saves, every
   switch of the Options tab, and accessibility.
 - **If something goes wrong:** [When something goes
   wrong](#when-something-goes-wrong).
 - **As web pages:** these pages are also the manual, web pages that link to each other, in the
   `manual` folder (open `manual/index.html`, or press the Loader's **Help** button) and
-  [online](https://daaki85.github.io/darksun-obsidian-edition/). The bar at the top of every page has
-  the pages in four menus, and a search box (or **/**) that finds a word anywhere in the manual, on the disk as online.
+  [online](https://daaki85.github.io/darksun-obsidian-edition/), where they follow the work in progress. The bar at the
+  top of every page has the pages in four menus, and a search box (or **/**) that finds a word anywhere in the manual, on
+  the disk as online.
 - **Everything in detail:** the contents below, and
   - the player's guide's other pages, without spoilers but for a few marked ones: [characters](CHARACTERS.md) (making a party,
     the classes, kits and levels), [magic](MAGIC.md) (spell slots, spells, status effects and resting) and
@@ -193,6 +191,9 @@ slows instead of speeding up: choose the next setting down.
 
 ## Running it (Windows)
 
+These are the steps for the mod's own download, which plays in DOSBox. With Dark Sun Recompiled's download, the five
+steps of [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here) are all you need.
+
 ### One-time setup
 
 1. Download the latest release,
@@ -315,15 +316,16 @@ scanlines, TV or sharp) and [the music device](ENGINES.md#the-music-device).
 ![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) runs both games without DOSBox, in
-a 16:9 wide view. It is a download of its own, and **still an alpha**: the opening areas of each game have
+a 16:9 wide view. It is **still an alpha**: the opening areas of each game have
 been played through on it and only parts of the rest, so it may stop with an error. Keep your DOSBox
 installation and [back up your saves](#files-backups-and-recovery).
 
-To use it, unzip `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
-folder, the one with `Start Obsidian Edition.bat`. From then on **Play** starts it instead of DOSBox,
-unless you choose an engine in the **DOSBox** section. The first start builds the game from your own
-copy, a few minutes. From 0.3.0 its download also brings a copy of the mod, so you can play
-from that download alone ([how](RECOMPILED.md#the-program-and-the-mod)).
+From 0.3.0 its download has this mod in it, so that one download is enough ([Start
+here](https://github.com/daaki85/darksun-obsidian-edition#start-here)). To play on it from this folder instead, with the
+options, named saves and Journal you have here, unzip `darksun-recompiled-windows-x64.zip` (on Linux, unpack its
+`.tar.gz`) into this folder, the one with `Start Obsidian Edition.bat`. From then on **Play** starts it instead of
+DOSBox, unless you choose an engine in the **DOSBox** section. The first start builds the game from your own copy, a few
+minutes.
 
 [Dark Sun Recompiled](RECOMPILED.md), a page of its own, has the rest: [keeping the program elsewhere,
 its saves and its first start](RECOMPILED.md#the-program-and-the-mod), [the wide
@@ -381,11 +383,16 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
 
 ## Updating
 
-1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery). If you have
+1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery). (With an `area-test-saves` folder
+   in the old Loader folder, open the old Loader once before you do: if a test from the [area editor](AREA-EDITOR.md)
+   was cut short, that puts your own saves back.) If you have
    taken a party to Wake of the Ravager, keep `dos/RAVITEMS.GFF` too (step 3): the party's mod
    items depend on it.
-2. Unzip the new release into a folder of its own. If you play on [Dark Sun Recompiled](#dark-sun-recompiled), update
-   it as well: 2.22.0 needs Dark Sun Recompiled 0.3.0 or newer, and 0.2.7 and older can't play it.
+2. Unzip the new release into a new, empty folder. The Loader's title bar shows which version you are playing.
+
+   Do you play on [Dark Sun Recompiled](#dark-sun-recompiled)? Update it too: 2.22.0 needs 0.3.0 or newer, and 0.2.7 and
+   older can't play it. From 0.3.0 its download has the mod in it, so that download is the whole update, and its
+   `obsidian-edition` folder is the new Loader folder. Don't unzip it beside an older copy of the mod: it starts that one.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
    - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from

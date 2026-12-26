@@ -82,7 +82,9 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 **The docs read once more before 2.22.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
 page and the guide no longer tell how the Isles' and Draj's stories go; travel by the world map, the two braxat's armour class, the room left for
 flags in the area editor, updating Dark Sun Recompiled and other facts put right; travel added to the sequel's features, three of its fixes to the
-patch notes; five old pictures taken again ([the report](reports/docs-review-2026-12-25.md)). **Dev**: the saved numbers the mod's own maps use are no
+patch notes; five old pictures taken again ([the report](reports/docs-review-2026-12-25.md)). The front page begins with
+[Start here](README.md#start-here): the one download a new player needs, five steps with Windows' warning in its place, the backup, and what to mind
+when changing between DOSBox and Dark Sun Recompiled or updating. **Dev**: the saved numbers the mod's own maps use are no
 longer called free, the scripts' sizes are today's, and the second helper's room is told in a table.
 
 **Four small Loader fixes** (both games, #1648, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)

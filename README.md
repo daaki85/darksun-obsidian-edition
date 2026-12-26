@@ -2,82 +2,86 @@
 
 **[Read the Obsidian Edition manual](https://daaki85.github.io/darksun-obsidian-edition/)**
 
-Obsidian Edition brings **Dark Sun: Shattered Lands** (the GOG release) closer to the rules of
-AD&D. Take a kit, follow every roll as it happens and see your party on the map in clothes for
-their classes, carrying the gear they hold. The mod also adds spells, items and people to meet, the Grey Isles, an expansion SSI planned and dropped,
-and a last chapter in the City of Draj.
+Obsidian Edition is a mod for **Dark Sun: Shattered Lands** and its sequel, **Wake of the Ravager**. It brings them
+closer to the rules of AD&D, logs every roll as it happens and dresses your party for their classes. It adds kits,
+spells, items and people to meet and, in Shattered Lands, two new journeys: the Grey Isles, an expansion SSI planned and
+dropped, and the City of Draj.
 
-Start the game with the **Dark Sun Obsidian Edition Loader**: it loads the mod with your options and
-keeps the full dice log while you play. Most of the mod is always on. The new content and a few rules
-have a switch on the Loader's Options tab ([each switch, its default and when it takes
-effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
+## Start here
 
-You can play in DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
-Recompiled](obsidian-edition/RECOMPILED.md), a separate program, still an alpha, that runs
-the game with no DOSBox. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
-the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
+**One download is enough: Dark Sun Recompiled.** It runs both games without DOSBox, in a wide picture, with a mouse or a
+game controller, and this mod is in it. It is **still an alpha**: only the opening areas of each game have been played
+through on it, so it may stop with an error.
+
+You need 64-bit Windows 10 or 11 and **both games** from GOG, installed. GOG sells them together.
+
+1. **Back up both games.** Copy each game's whole folder, the one with `DSUN.EXE` and your saves in it, somewhere safe.
+2. **Download**
+   [`darksun-recompiled-windows-x64.zip`](https://github.com/daaki85/darksun-recompiled/releases/latest/download/darksun-recompiled-windows-x64.zip).
+3. **Unzip it.** Right-click it, choose **Extract All...**, type `C:\Games` and click **Extract**.
+4. **Start it.** Open `C:\Games\darksun-recompiled` and double-click `dsun`. If Windows says "Windows protected your
+   PC", click **More info**, then **Run anyway**: the program isn't signed yet. (An antivirus alert that names a threat
+   is something else. Don't override it: [report it](https://github.com/daaki85/darksun-recompiled/issues).)
+5. **Click a game marked OBSIDIAN EDITION**, then **Build it**. The first start takes a few minutes. If a button says a
+   game isn't found yet, click it and choose that game's folder.
+
+Start a new game: an old save loads, but without some of the mod. [The steps with
+pictures](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#on-windows) and [the steps for
+Linux](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#installing-on-linux) are in the program's
+guide.
+
+**To play in DOSBox instead**, download [the mod
+alone](https://github.com/daaki85/darksun-obsidian-edition/releases/latest), which brings DOSBox-X, and unzip it.
+Double-click `Start Obsidian Edition.bat`. If Windows says "The publisher could not be verified", click **Run**. If the mod
+offers to install Python, press **Y**. Then press **Play Shattered Lands** ([step by
+step](obsidian-edition/README.md#running-it-windows)).
+
+You need only one of the two downloads, so nothing has to go inside anything else. **The mod in DOSBox and Dark Sun
+Recompiled may read different copies of the same save slot** ([which copy each
+reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
+other.
+
+**Updating?** Unzip the new version into a new, empty folder, such as `C:\Games\2.22.0`. With an older copy of the mod
+beside it, Dark Sun Recompiled starts that one. The Loader's title bar shows which version you are playing: 2.22.0 needs
+Dark Sun Recompiled 0.3.0 or newer. See [what to keep](obsidian-edition/README.md#updating) from the old folder.
 
 ![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
 
-## Getting started
-
-1. Check the [requirements](obsidian-edition/README.md#requirements): Windows, the GOG release of
-   the game, and a 64-bit Python, which the `.bat` files offer to install. On Linux, follow [its own
-   steps](obsidian-edition/README.md#requirements).
-2. Download the latest release from the
-   [Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases) and unzip it
-   into any folder you can write to.
-3. Double-click **`Start Obsidian Edition.bat`**, pick your options and press **Play Shattered Lands**
-   ([running it](obsidian-edition/README.md#running-it-windows), step by step). Start a new game to get all of
-   the mod: an old save loads, but without some of it.
-
 ## Documentation
 
-- [The full documentation](obsidian-edition/README.md): installing, running, troubleshooting, and
-  [the full list of pages](obsidian-edition/README.md#contents) (features, kits, items, creatures, the
-  dice log and more)
-- What runs the game: [DOSBox-X or GOG's DOSBox](obsidian-edition/ENGINES.md), and [Dark Sun
-  Recompiled](obsidian-edition/RECOMPILED.md) with its 16:9 wide view
-- [The Loader](obsidian-edition/LOADER.md): its window and tabs, the dice log, named saves and every
-  switch of the Options tab
-- [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers, with a
-  [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest, and its other pages:
-  [characters](obsidian-edition/CHARACTERS.md), [magic](obsidian-edition/MAGIC.md) and
-  [playing with the mod](obsidian-edition/PLAYING-WITH-THE-MOD.md)
-- [Outfits and portraits](obsidian-edition/OUTFITS.md): every outfit and painting as the Loader draws them now, and
-  [the outfits' design reviews](obsidian-edition/docs/class-outfits/README.md) of November 2026, with animated galleries
-- [Features and rules](obsidian-edition/FEATURES.md): every switch of the Options tab and every
-  change with none
-- [The patch notes](PATCH-NOTES.md): what the mod adds and changes from the original game, in one
-  page to share
-- The manual: these pages as web pages, [online](https://daaki85.github.io/darksun-obsidian-edition/)
-  (kept up with the work in progress) and in the release's `manual` folder (open
-  `manual/index.html`, or press the Loader's **Help** button)
-- For developers, [the development notes](obsidian-edition/DEVELOPMENT.md) and the
-  [changelog](CHANGELOG.md)
+Your download has these pages too: press the Loader's **Help** button.
+
+- [Installing, running and troubleshooting](obsidian-edition/README.md), and [every
+  page](obsidian-edition/README.md#contents)
+- [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers: [characters](obsidian-edition/CHARACTERS.md),
+  [magic](obsidian-edition/MAGIC.md), [playing with the mod](obsidian-edition/PLAYING-WITH-THE-MOD.md) and a
+  [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary)
+- [The Loader](obsidian-edition/LOADER.md), the mod's window: the dice log, named saves and [every
+  switch](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)
+- [Features and rules](obsidian-edition/FEATURES.md) and [the patch notes](PATCH-NOTES.md): what the mod adds and changes
+- [Wake of the Ravager](obsidian-edition/RAVAGER.md): the sequel with most of the mod, and taking your party into it
+- [DOSBox-X or GOG's DOSBox](obsidian-edition/ENGINES.md), and [Dark Sun Recompiled](obsidian-edition/RECOMPILED.md)
+- [Outfits and portraits](obsidian-edition/OUTFITS.md), and [the outfits' design
+  reviews](obsidian-edition/docs/class-outfits/README.md)
+- For developers: [the development notes](obsidian-edition/DEVELOPMENT.md) and the [changelog](CHANGELOG.md)
 
 ## What's new
 
-**Obsidian Edition 2.22.0** is out. Shattered Lands gets two new journeys: the Grey Isles, the expansion SSI planned
-and dropped, in four acts, and a last chapter in the City of Draj, once the game's last battle is won. In both games
-Esc opens a bigger game menu, with the Journal, the calendar, a page of the keys and a world map to travel by. The ADD
-list shows a card of each saved character, and trips between maps take time ([release notes](release-notes/v2.22.0.md)).
-Playing on Dark Sun Recompiled? Update it to 0.3.0 alpha with this release: 0.2.7 and older can't play 2.22.0.
+**Obsidian Edition 2.22.0** is out, and **the mod now needs both games installed**, whichever one you play. Shattered
+Lands gets two new journeys: the Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In
+both games Esc opens a bigger game menu, with the Journal and a world map to travel by ([release
+notes](release-notes/v2.22.0.md)).
 
-**2.21.7** made the people you fight carry their own weapons and shields on the map, tidied the Loader's Options tab
-and fixed many small faults with items, coins and the dice log ([its notes](release-notes/v2.21.7.md)).
-
-Every earlier release has its notes in [`release-notes`](release-notes) and on the
-[Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases). Before you update, read
-[Updating](obsidian-edition/README.md#updating): it lists the files to keep.
+[Every earlier release](release-notes) has its notes too, also on the [Releases
+page](https://github.com/daaki85/darksun-obsidian-edition/releases).
 
 ## About
 
 Obsidian Edition is a fan project, not affiliated with or endorsed by the
 owners of Dark Sun or Dungeons & Dragons, whose names and trademarks are
-theirs. It includes none of the game's files: you need your own copy of the
-GOG release. Screenshots and item pictures in these pages are taken from the
-game to show what the mod does.
+theirs. It includes none of the games' files: you need your own copies, from
+GOG. Screenshots and item pictures in these pages are taken from the
+games to show what the mod does.
 
 Obsidian Edition's own code and documentation are free software under the
 [GNU General Public License v3.0](LICENSE). That doesn't extend to

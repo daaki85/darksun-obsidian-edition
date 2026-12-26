@@ -174,7 +174,19 @@ Each entry of FEATURES was held against the code's switches and RAVAGER's table.
 2. **Tests that would have caught what drifted**: every module has a row in the module map; the script sizes DEVELOPMENT-CONTENT gives are
    those of the built copies; a page's list of contents names all its sections; release-notes/README lists every file beside it.
 3. **Watch two scripts**: 12 bytes are left in the arena's second script and 21 in the Trustee's (146), of the 11,376 a script may have.
-4. **The Journal** headed a talk in one of the game's own areas "Area 1Fh". Done on 26 December: it takes the world map's names. One
-   place with people to talk to has none there, the temple beneath Teaquetzl ("Area 2Dh"), which the quests call "The buried temple".
+4. **The Journal** headed a talk in one of the game's own areas "Area 1Fh". Done on 26 December: it takes the world map's names, and the
+   temple beneath Teaquetzl is "The buried temple", as its quests call it.
 5. **An autosave's name** has room for 42 letters, so one made in the Tribe's Village ends "The Tribe's Villa". Without the hour, as in the
    sequel's names, it would fit.
+6. **An old copy of the mod beside Dark Sun Recompiled 0.3.0** is started instead of the 2.22.0 in its download (`mod_place` in its
+   `runtime/main.c`: a folder under a zip's name goes before its own, whatever its version). The guide long had players unzip both
+   into `C:\Games`, so somebody who updates there plays the old mod without being told. Tried with stand-in folders on 26 December and
+   reported. The front pages, the update steps and Dark Sun Recompiled's guide say to use a new, empty folder.
+
+## A new player's eyes (26 December)
+
+An outside reviewer read both repositories and could not tell from the front pages which download to take, or which folder goes into
+which. Both now begin with the same "Start here": one download, five steps with Windows' warning where it comes up, the backup first,
+and a plain sentence on the two copies of a save slot. Dark Sun Recompiled's warning that it is an alpha stands before its features. The
+mod's inner README, RECOMPILED.md and the patch notes' first lines say the same. Dark Sun Recompiled's front page is a quarter shorter
+than it was, and the mod's no longer.
