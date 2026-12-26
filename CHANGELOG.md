@@ -59,20 +59,24 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**The dice log says both kills when one creature takes another's place** (both games, branch `claude/second-kill-in-one-slot`, #1676)
+**With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
 
-- **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the
-  XP line didn't name it. The party's XP was right.
+- **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
+  and autosaves picked their slot by the other copy's saves (two quick saves in a row, the second over the first), F9 chose no
+  row or the wrong one, and the world map showed the other copy's visited places. The Loader now keeps the folder the game was
+  started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
+  same could happen only to a Loader opened again, another folder chosen since, with the game still running.
 
-**The area editor keeps what is half written** (both games, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+**Wake of the Ravager with no Shattered Lands on the computer** (branch `claude/running-game-folder`)
 
-- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
-- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
-- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
-- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
-- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
-  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
-  was lost without a word.
+- **Fixed**: the combat log was an empty box, and no names showed over the map or with Alt held: the letters were read from
+  Shattered Lands' folder alone. They come from Wake's own files now (the same letters).
+- **Fixed**: Ar'Anda's Shadowseeker, and the short sword, great axe, pick, polearm, cahulaks, staff sling or obsidian mace a new
+  character starts with, had no picture in the inventory. Saved games show them too (`ravgear.HANDED`).
+- **Fixed**: a seller met in such a game is no longer marked as stocked with the mod's new items when there were none to give,
+  so the shops fill once Shattered Lands' folder is set.
+- **Fixed** (every player of Wake): the Journal names the woman of the opening talk Bakula, as the game does later. It said
+  "Kael / Acar's servant" or "Draxan"; talks already written down are put right as well.
 
 **Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
 
@@ -95,6 +99,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
   tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
+
+**The dice log says both kills when one creature takes another's place** (both games, branch `claude/second-kill-in-one-slot`, #1676)
+
+- **Fixed**: a creature killed in the place of one whose own kill still waited for its hit point line got no line of its own, and the
+  XP line didn't name it. The party's XP was right.
+
+**The area editor keeps what is half written** (both games, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+
+- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
+- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
+- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
+- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
+- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
+  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
+  was lost without a word.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
