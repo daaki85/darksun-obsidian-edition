@@ -658,6 +658,17 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   (below). Each picture has a pace of its own. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
 - **What comes next** as a figure stands is picked by chance (`idlerounds.py`): below.
+- **A frame's place**: both games stand a frame without the flag 40h on the middle of its last row, but only when its step names another
+  foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
+  low for a moment, once a round. The steps name the true point now (`grounded`).
+- **How large a picture may be** (`picturelimit.py`): Wake of the Ravager draws no picture over 37,600 bytes and Shattered Lands none over
+  60,000, and neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
+  Of a picture of the sequel's over it, the frames its script never comes to are emptied (`lean`): a figure redrawn with its weapon in hand
+  has the game's own frames before the new ones, a third of the picture or more. One that is still over it gets fewer new frames, or none
+  (`idle.tries`, the one with the most first: a person gives up two of the three poses, then the
+  third, then the breath), and stands still. The sequel's half-giants in the party have one pose (`idlepeople.party_poses`): with a great weapon in
+  each hand, as they may have, three were too many. `within` goes over all that is written to either game's copy, the maps' own
+  people too. More frames for anybody: see that `tests/test_idle.py`'s `test_none_is_too_large_to_be_drawn` passes, and look at them in the game.
 - **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.build`), and the room kept
   for each picture grows by them.

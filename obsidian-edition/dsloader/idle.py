@@ -26,7 +26,7 @@ import time
 from functools import partial
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import art, gff, idlepeople, idlerounds
+from . import art, gff, idlepeople, idlerounds, picturelimit
 from .idlebreath import breath, stands
 from .idlerounds import Loop, Rounds
 
@@ -230,6 +230,18 @@ def with_rounds(script: bytes, places: Dict[int, Point], loops: Loops, most: int
     return struct.pack(f"<{SLOTS}H", *slots) + b"".join(out)
 
 
+def grounded(script: bytes, picture: bytes) -> bytes:
+    """A moving SCRIPT of PICTURE's whose steps name the place both games give a frame without the flag 40h, the middle of
+    its last row. They move the figure only for a step that names another place than it has: the jaguar's third frame named
+    the one the second had been given, and hung five dots low till the fourth."""
+    out = bytearray(script)
+    for at in range(2 * SLOTS, len(script) - STEP + 1, STEP):
+        if script[at + 2] & IDLE and not script[at + 2] & (FOOT | JUMP):
+            width, height = frame_size(picture, script[at])
+            out[at + 5:at + 7] = bytes((width // 2, height))
+    return bytes(out)
+
+
 def turn(made: Sequence[bytes], at: int) -> List[int]:
     """The steps of the round that a figure on step AT of the steps MADE goes on in, by number, in the order they are shown (of several
     rounds the first)."""
@@ -424,42 +436,42 @@ def frames(*numbers: int, wait: int) -> Loop:
 SIDES = (AWAY, EAST, TOWARD)  # (the stances with pictures of their own, in the order of the new frames)
 
 
-def standing(sides: Sequence[Rows], breaths: Sequence[Sequence[Rows]], stirs: bool = True,
+def standing(sides: Sequence[Rows], breaths: Sequence[Sequence[Rows]], poses: int = idlepeople.POSES,
              bare: Sequence[Optional[Rows]] = ()) -> List[Rows]:
-    """The new frames of a person who stands as in SIDES (in the order of SIDES), side by side: the breath's (BREATHS), and, where the
-    figure STIRS, those it looks about in and shifts its weight (idlepeople.py). BARE: SIDES without what the figure carries, where
+    """The new frames of a person who stands as in SIDES (in the order of SIDES), side by side: the breath's (BREATHS), and the first
+    POSES of those it looks about in and shifts its weight (idlepeople.py). BARE: SIDES without what the figure carries, where
     that is known."""
-    more = idlepeople.stirring(sides, SIDES.index(EAST), bare) if stirs else [()] * len(sides)
-    return [frame for breath_, poses in zip(breaths, more) for frame in (*breath_, *poses)]
+    more = idlepeople.stirring(sides, SIDES.index(EAST), bare) if poses else [[]] * len(sides)
+    return [frame for breath_, made in zip(breaths, more) for frame in (*breath_, *made[:poses])]
 
 
-def stirred(places: Dict[int, Point], stand: Sequence[int], first: int, own: int, pace: idlepeople.Pace, stirs: bool) -> Loops:
+def stirred(places: Dict[int, Point], stand: Sequence[int], first: int, own: int, pace: idlepeople.Pace, count: int) -> Loops:
     """What a person does while they stand (in the frames STAND, by SIDES), with standing's frames in their picture from FIRST on,
-    whose PLACES on the ground this adds. OWN: a number for a pace of their own, a crowd that breathes as one looks wrong."""
+    whose PLACES on the ground this adds: COUNT poses a side. OWN: a number for a pace of their own, a crowd that breathes as one looks wrong."""
     loops: Loops = {}
-    each = 2 + (idlepeople.POSES if stirs else 0)
+    each = 2 + count
     for n, (slot, frame) in enumerate(zip(SIDES, stand)):
         (x, y), half = places[frame], first + each * n
         full, poses = half + 1, range(half + 2, half + each)
         places[half], places[full] = (x, y), (x, y + 1)
         places.update({pose: (x + idlepeople.MARGIN, y) for pose in poses})
-        loops[slot] = idlepeople.rounds(frame, half, full, poses, own, pace) if stirs else [
+        loops[slot] = idlepeople.rounds(frame, half, full, poses, own, pace) if count else [
             *idlerounds.held(frame, pace.rest + own % 14), (half, pace.rise), (full, pace.full + own % 17), (half, pace.rise)]
     loops[WEST] = loops[EAST]
     return loops
 
 
-def breathing(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.ALERT, stirs: bool = False
+def breathing(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.ALERT, poses: int = 0
               ) -> Tuple[bytes, Dict[int, Point], Loops]:
     """A person: the chest rises, the head follows, and both sink again, and now and then they look about or shift their weight
-    (one who doesn't STIR only breathes)."""
+    (in as many POSES a side; without any they only breathe)."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
     sides = [art.decode_frame(picture, frame)[2] for frame in stand]
     breaths = [breath(rows, *stands(rows)) for rows in sides]
     places = feet(script, picture)
-    loops = stirred(places, stand, frame_count(picture), len(picture) // 2, pace, stirs)
-    return with_frames(picture, standing(sides, breaths, stirs)), places, loops
+    loops = stirred(places, stand, frame_count(picture), len(picture) // 2, pace, poses)
+    return with_frames(picture, standing(sides, breaths, poses)), places, loops
 
 
 def dressed(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.ALERT) -> Tuple[bytes, Dict[int, Point], Loops]:
@@ -467,17 +479,18 @@ def dressed(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.AL
     the outfits' sources it is the game's own still: made here then, as anybody's."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
-    each = 2 + idlepeople.POSES
-    first = frame_count(picture) - each * len(SIDES)
-    if max(stand) >= first or any(frame_size(picture, first + each * n + more) != (width, height + more)
-                                  for n, (width, height) in enumerate(frame_size(picture, frame) for frame in stand)
-                                  for more in (0, 1)):
-        return breathing(picture, script, pace, True)
-    places = feet(script, picture)
-    return picture, places, stirred(places, stand, first, sum(picture[:400]), pace, True)
+    for poses in (idlepeople.POSES, idlepeople.LOOK):  # (idlepeople.party_poses)
+        each = 2 + poses
+        first = frame_count(picture) - each * len(SIDES)
+        if max(stand) < first and all(frame_size(picture, first + each * n + more) == (width, height + more)
+                                      for n, (width, height) in enumerate(frame_size(picture, frame) for frame in stand)
+                                      for more in (0, 1)):
+            places = feet(script, picture)
+            return picture, places, stirred(places, stand, first, sum(picture[:400]), pace, poses)
+    return breathing(picture, script, pace, idlepeople.POSES)
 
 
-PARTY = partial(breathing, stirs=True)  # (one of the party in a copy without their new frames: the same steps as dressed's)
+PARTY = partial(breathing, poses=idlepeople.POSES)  # (one of the party in a copy without their new frames: the same steps as dressed's)
 
 
 def breathes(objects: gff.Chunks) -> bool:
@@ -669,10 +682,18 @@ def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
             continue
         sizes = [frame_size(picture, n) for n in standing]
         if number in LARGE[wake] or all(w <= widest and h <= tallest for w, h in sizes):
-            pace, stirs = idlepeople.manner(number, wake)
-            move = partial(breathing, pace=pace, stirs=stirs)
+            pace, poses = idlepeople.manner(number, wake)
+            move = partial(breathing, pace=pace, poses=poses)
             found.append(Figure(0, number, move) if wake else Figure(number, 0, move))
     return found
+
+
+def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
+    """The ways FIGURE can move, the one with the most drawings first: it has the first whose picture its game can draw. (A
+    person without room for the poses has one of them, or breathes all the same.)"""
+    if isinstance(figure.move, partial) and figure.move.keywords.get("poses"):
+        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.LOOK, 0))
+    return (figure.move,)
 
 
 def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
@@ -713,11 +734,18 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
                 if theirs:
                     made["SCMD", own] = objects["SCMD", script]
                 continue
-            try:
-                picture, *how = figure.move(objects["BMP ", number], objects["SCMD", script])
-                moving = idling(objects["SCMD", script], *how)
-            except (ValueError, IndexError, struct.error):
-                continue  # (it moves already, or it is drawn some other way)
+            for move in tries(figure):
+                try:
+                    picture, *how = move(objects["BMP ", number], objects["SCMD", script])
+                    moving = grounded(idling(objects["SCMD", script], *how), picture)
+                except (ValueError, IndexError, struct.error):
+                    continue  # (it moves already, or it is drawn some other way)
+                if wake and not picturelimit.fits(picture, wake):
+                    picture = picturelimit.slimmed(objects, "BMP ", number, picture, moving)
+                if picturelimit.fits(picture, wake):
+                    break
+            else:  # (none, or the game would not draw a picture so large at all: it stands still)
+                continue
             made["BMP ", number] = picture
             for obj in theirs:
                 data = objects["OJFF", obj]

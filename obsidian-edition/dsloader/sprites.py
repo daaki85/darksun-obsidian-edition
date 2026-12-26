@@ -484,7 +484,8 @@ class Pictures:
                                                [(x + side, y + top) for x, y in fists])
                     breaths.append(idlebreath.breath(out[shown], len(out[shown]) - len(frames[f]), len(out[shown]), load))
                     bodies.append(load and load.bare)
-                out += idle.standing([out[f] for f in self.breath], breaths, bare=bodies)
+                out += idle.standing([out[f] for f in self.breath], breaths,
+                                     idlepeople.party_poses(figure, areas == "wr"), bodies)
             out[0] = out[0][standing - small:]
         return encode_frames(out)
 

@@ -13,6 +13,7 @@ from .idlerounds import LONGEST, Loop, Rounds, held
 Rows = List[List[Optional[int]]]
 
 POSES = 3  # (the frames of each side made here: the head one way and the other, and the weight shifted)
+LOOK = 1  # (the first of them alone, for whom all three would make the picture too large to be drawn: picturelimit.py)
 MARGIN = 1  # dots of room at the left and the right of them, for what goes aside
 HEAD, SIDE_HEAD, BIG_HEAD = .23, .25, .18  # how much of a person is the head: from the front or behind, from the side; a giant's
 BIG = 36  # (as tall as this is a half-giant or a giant)
@@ -255,20 +256,26 @@ ONLY_BREATHE = (frozenset((1077, 2109, 2171, *range(2403, 2417, 2))),
                            3957, 3958, 3959, 4000, 7000, 7556, 7560, 7562)))
 
 
-def manner(picture: int, wake: bool) -> Tuple[Pace, bool]:
-    """How the figure drawn with PICTURE goes about it: (its pace, whether it does more than breathe)."""
+def manner(picture: int, wake: bool) -> Tuple[Pace, int]:
+    """How the figure drawn with PICTURE goes about it: (its pace, the poses of a side it has besides the breath)."""
     pace = HUGE if picture in GIANTS[wake] else PEACEFUL if picture in EMPTY_HANDED[wake] else ALERT
-    return pace, picture not in ONLY_BREATHE[wake]
+    return pace, 0 if picture in ONLY_BREATHE[wake] else POSES
+
+
+def party_poses(obj: int, wake: bool) -> int:
+    """The poses of a side that the party's figure OBJ has: one for the sequel's half-giants, who may hold a great weapon in each
+    hand. With all three they would not be drawn then."""
+    return LOOK if wake and obj in (308, 309) else POSES
 
 
 def rounds(stand: int, half: int, full: int, poses: Sequence[int], own: int, pace: Pace = ALERT) -> Rounds:
     """The four things a person does: a breath and a smaller one; a look one way and the other, and a breath; the weight shifted
     a while, the head first, and a smaller breath; a rest, and a breath. Each begins with something else, so that two who set out together part at once,
     and can begin at its second step as well.
-    OWN: the picture's number, for a pace of its own."""
+    OWN: the picture's number, for a pace of its own. With one of the POSES alone it is a look one way, for a moment or longer."""
     breath = [(half, pace.rise), (full, pace.full + own % 17), (half, pace.rise)]
     rest = held(stand, pace.rest + own % 14)
-    one, other, shifted = poses
+    one, other, shifted = poses if len(poses) == POSES else (poses[0], stand, poses[0])
     return Rounds(stand, (
         [(half, 2 * pace.rise), (stand, 80), *breath, *rest],
         [*held(one, 110 + own % 50), (stand, 26), (other, 70 + own % 30), *breath],
