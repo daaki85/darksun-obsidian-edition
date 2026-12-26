@@ -1386,6 +1386,19 @@ to check the clear approach to the seat.
   key, then test the lever and walk through. Record party positions
   as well as the grid. An occupied cell can read 96.
 
+**An ambush the party can run from.** Play the flight too, and come back by day and by night:
+
+- Whoever lives stays where the fight left them, in daylight too, until something takes them away. An `every` encounter with a chance of 0 does.
+- A side ally isn't one any more on the next visit: `spawn` them again.
+- `killed` hears only a blow. Acid, poison or a cloud kills without it (`gone` sees those), so end a fight with a party that carries acid.
+- A caster with a foe next to him stabs. Set him eight squares off with a clear view, and look for his spells in the log.
+- A friend's `gear` is only drawn. In a fight they hit with their sheet's `dice 1` and `sides 1`.
+
+**A talk left open swallows every click after it.** Answer Goodbye before the next jump or Look.
+
+**A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
+plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
+
 ## Talking
 
 - **No jump with a talk, a message or a menu open**: it fires when that ends. After a load, walk a few squares first. Clicks while
