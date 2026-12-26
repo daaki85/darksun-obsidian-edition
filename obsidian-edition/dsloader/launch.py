@@ -2708,6 +2708,9 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False,
                               f"move {areatest.KEPT} to another place.")
         if areatest.all_back():
             raise LaunchError(" ".join(RECOVERED))
+        if areatest.unfinished(folderlock.PLAYED.get(game_dir, ())):  # (what is saved now would go with the test's)
+            raise LaunchError(f"{' '.join(RECOVERED)} The game doesn't start until your saves are back. To go on without "
+                              f"them, move {areatest.KEPT} to another place.")
         proc, problem = _launch(game_dir, settings, build_only)
         RECOVERED.extend(filter(None, [ownsaves.not_brought()]))
     except BaseException:

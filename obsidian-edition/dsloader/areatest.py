@@ -11,6 +11,7 @@ the game starts, or it doesn't start; every folder they are really in marked as 
 ends, or by a later start (recover), in the same way. Nothing is written or taken away in a folder without the
 test's mark and without its lock held, and whatever is there instead is copied to made-in-test first.
 """
+import contextlib
 import hashlib
 import itertools
 import json
@@ -21,7 +22,6 @@ import shutil
 import stat
 import struct
 import time
-from contextlib import nullcontext
 from pathlib import Path
 
 from . import areas, areaset, areastory, game, gff, gpl, kalzith, look, ownsaves, ravager
@@ -252,7 +252,7 @@ class Test:
 
 
 def _writable(log, ranges):
-    return log._writable(ranges) if hasattr(log, "_writable") else nullcontext()
+    return log._writable(ranges) if hasattr(log, "_writable") else contextlib.nullcontext()
 
 
 def _is_save(path):
@@ -296,20 +296,41 @@ def _testable(folders):
 def tests_in(folder):
     """The tests whose saves FOLDER has now, the player's kept somewhere else: {the mark's file: that place}. A mark
     says where in its second line. One left by a test that is over, or that never began, counts for nothing; one whose copy
-    of the mod can't be found (on another drive, or deleted) does."""
+    of the mod can't be found (on another drive, or deleted) does, unless it says that the test hadn't begun."""
     out = {}
     for name in look.names(str(folder)) or ():
         if MARKED.fullmatch(name):
             path = Path(folder, name)
-            home = path.read_bytes().partition(b"\n")[2]
-            if home.endswith(NOT_BEGUN):
-                continue
-            home = os.fsdecode(home)
+            mark, _, words = path.read_bytes().partition(b"\n")
+            begun = not words.endswith(NOT_BEGUN)
+            home = os.fsdecode(words if begun else words[:-len(NOT_BEGUN)])
             # (the place alone gone, and its copy of the mod there: its saves were all put back, or the player took it away)
             known = home and (home == str(KEPT) or look.is_folder(home) or look.is_folder(os.path.dirname(home)))
-            if not known or pending(Path(home)):
+            if _waits(Path(home), mark) if known else begun:
                 out[path] = home
     return out
+
+
+def _waits(home, mark):
+    """Whether HOME, a copy of the mod's KEPT, holds the saves of the test MARK still: it may have another test's, of the
+    other game, and one stopped right after its list was written has marks that say it hadn't begun."""
+    if not pending(home):
+        return False
+    try:
+        return json.loads((home / LIST).read_bytes())["mark"].encode() == mark
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return True  # (it can't be told)
+
+
+def unfinished(folders):
+    """Whether one of FOLDERS has the saves of a test of this copy of the mod still, or may have: the player's own aren't
+    back, and what a game saves there now would be taken for the test's when they are."""
+    if not pending():
+        return False
+    try:
+        return any(home == str(KEPT) for folder in _with_led(folders) for home in tests_in(folder).values())
+    except OSError:
+        return True
 
 
 def told_of_others(folders):
@@ -460,21 +481,45 @@ def _tidy():
     try:
         if pending() or look.itself(str(KEPT / BACK)) is None:
             return
-        marks = json.loads((KEPT / BACK).read_bytes().partition(b"\n")[2] or b"[]")
-        for path in map(Path, marks):
-            if MARKED.fullmatch(path.name) and look.itself(str(path)) is not None:
+        away = []
+        for path in _marks_left():
+            if not look.is_folder(str(path.parent)):
+                away.append(path)  # (on a drive that is off: BACK stays, for the start that finds it there)
+            elif look.itself(str(path)) is not None:
                 _gone(path)
-        listed = json.loads(_bytes(KEPT / LIST) or b"{}")
-        for n in range(len(listed.get("saves", ()))):
+        rows = json.loads(_bytes(KEPT / LIST) or b"{}").get("saves", ())
+        for n in range(len(rows)):
             _gone(KEPT / f"{n}.sav")
-        if look.itself(str(KEPT / BEFORE)) is not None:
-            shutil.rmtree(KEPT / BEFORE)
+        _clear_before({row[2] for row in rows if len(row) > 2})
         _gone(KEPT / LIST)
         gff.flush_folder(str(KEPT))  # (the list may never come back from a power cut without BACK)
-        _gone(KEPT / BACK)
+        if not away:
+            _gone(KEPT / BACK)
         KEPT.rmdir()
     except (OSError, ValueError, TypeError, AttributeError):
         pass  # (made-in-test in it, or a file held: the next start tries again, and BACK keeps the list from counting)
+
+
+def _marks_left():
+    """The marks that BACK names, of tests that are over."""
+    try:
+        said = json.loads((_bytes(KEPT / BACK) or b"").partition(b"\n")[2] or b"[]")
+        return [path for path in map(Path, said) if MARKED.fullmatch(path.name)]
+    except (ValueError, TypeError):
+        return []
+
+
+def _clear_before(kept):
+    """BEFORE's copies of the KEPT saves (their digests) deleted, and its folders once empty. Any other file there is one
+    the player put there: it stays."""
+    if look.itself(str(KEPT / BEFORE)) is None:
+        return
+    for folder, _, names in os.walk(KEPT / BEFORE, topdown=False):
+        for path in (Path(folder, name) for name in names):
+            if not look.is_link(str(path)) and hashlib.sha256(path.read_bytes()).hexdigest() in kept:
+                _gone(path)
+        with contextlib.suppress(OSError):
+            os.rmdir(folder)
 
 
 class Waiting(Exception):
@@ -489,7 +534,16 @@ def players(path):
             if tests_in(folder):
                 raise Waiting(told_of_others([folder]) or "")
     except (OSError, ValueError) as e:
-        raise Waiting(f"it can't be told whether {path} is an area test's ({e})") from None
+        raise Waiting(f"It can't be told whether {path} is an area test's ({e})") from None
+
+
+def leave_alone(path):
+    """OSError where the slot PATH has a test's save: what is put there now goes when the player's own comes back."""
+    try:
+        players(path)
+    except Waiting as e:
+        raise OSError(str(e) or "An area test has the saves now, and what you put there would go when it ends. End the test "
+                                "first") from None
 
 
 class Doubt(ValueError):
@@ -629,7 +683,7 @@ class Kept:
             kept = self.of(folder)
             # (those read above, not a second listing's: one that a look misses there would be replaced unkept)
             for path, data in [(Path(path), data) for path, (data, _) in finished.items() if Path(path).parent == to]:
-                if path in led:
+                if path in led or _leads(path) in led:  # (kept and written above: two slots can lead to one file)
                     continue
                 _set_aside(path, data)
                 self._still(to, path, data)
@@ -672,6 +726,7 @@ class Kept:
         folders |= others
         try:
             marks = [str(_mark_in(folder, self.mark)) for folder in folders if _marked(folder, self.mark)]
+            marks += [str(path) for path in _marks_left() if str(path) not in marks]
             gff.write_atomic(str(KEPT / BACK), hashlib.sha256(self.raw).hexdigest().encode() + b"\n" + json.dumps(marks).encode())
         except OSError:
             _gone(KEPT / LIST)
@@ -756,7 +811,8 @@ def _bring_back(what):
     try:
         kept = Kept()
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:  # (one of the listed saves gone too, #1519)
-        return False, f"The saves kept from an area test in {KEPT} can't be read ({e}). Nothing was changed."
+        return False, (f"The saves kept from an area test in {KEPT} can't be read ({e}). Nothing was changed, and the next "
+                       "start tries again.")
     if kept.damaged:
         names = ", ".join(f"{path} ({why})" for path, why in kept.damaged.items())
         line = f"{what}. Your saves from before it were kept, but these copies can't be read: {names}. Nothing was changed. "
