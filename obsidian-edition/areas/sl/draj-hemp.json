@@ -3822,7 +3822,17 @@
     [null,[520,1048,0,8,{"art":"grey-isles/hemp-ash-4"}]],
     [null,[616,1048,0,8,{"art":"grey-isles/hemp-ash-1"}]],
     [null,[680,1048,0,8,{"art":"grey-isles/hemp-ash-2"}]],
-    [null,[544,928,0,14,{"art":"grey-isles/chimali","base":118}]],
+    [null,[192,1104,0,14,{"art":"grey-isles/ular-lael"}]],
+    [null,[224,1152,0,14,{"art":"grey-isles/tochtli"}]], [null,[256,1120,0,14,{"art":"grey-isles/cipac"}]],
+    [null,[1376,752,0,14,{"art":"grey-isles/ular-lael"}]],
+    [null,[1344,736,0,14,{"art":"grey-isles/tochtli"}]], [null,[1440,752,0,14,{"art":"grey-isles/cipac"}]],
+    [null,[1408,672,0,14,{"art":"grey-isles/white-jaguar"}]],
+    [null,[1376,720,0,14,{"art":"grey-isles/jaguar"}]], [null,[1376,704,0,14,{"art":"grey-isles/ular-lael"}]],
+    [null,[880,1184,0,14,-152]], [null,[896,1216,0,14,-152]], [null,[912,1168,0,14,-152]],
+    [null,[912,1200,0,14,-152]], [null,[928,1216,0,14,-152]], [null,[944,1184,0,14,-152]],
+    [null,[960,1168,0,14,-152]], [null,[960,1200,0,14,-152]], [null,[1216,1136,0,14,-152]],
+    [null,[1248,1184,0,14,-152]], [null,[1216,1232,0,14,-152]], [null,[1264,1152,0,14,-152]],
+    [null,[1264,1216,0,14,-152]], [null,[544,928,0,14,{"art":"grey-isles/chimali","base":118}]],
     [null,[496,960,0,14,{"art":"grey-isles/cocoton","base":181}]],
     [null,[608,944,0,14,{"art":"grey-isles/ohtli","base":87}]],
     [null,[624,944,0,14,{"art":"grey-isles/ohtli","base":87}]], [null,[656,896,0,14,321]],
@@ -3838,7 +3848,309 @@
         {
           "when": {
             "ask": "The path leads back to the fields by the wall. Do you go back?",
-            "actions": [{"move": [38, 120, 41]}]
+            "actions": [
+              {
+                "when": {
+                  "if": "Hunt on",
+                  "actions": [
+                    {
+                      "when": {
+                        "if": "Jaguar seen",
+                        "unless": ["Jaguar caged", "Jaguar free", "Hunt lost", "Ular beaten"],
+                        "actions": [{"clear": "Jaguar seen"}],
+                        "else": [
+                          {
+                            "when": {
+                              "if": "Jaguar seen",
+                              "actions": [
+                                {"message": "The party gains 5,000 experience points!"},
+                                {"xp": 5000},
+                                {"set": "Hunt over"}
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {"clear": "Hunt on"}
+                  ]
+                }
+              },
+              {"move": [38, 120, 41]}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [50, 66, 11, 12],
+      "if": "Hunt on",
+      "missable": true,
+      "actions": [
+        {
+          "when": {
+            "unless": "Trail found",
+            "actions": [
+              {"set": "Trail found"},
+              {"message": "White hairs hang from a hemp stalk. Below it is a paw print as wide as your hand."},
+              {
+                "message": "Then the stalks ahead of you shake, and there's no wind. You aren't the only hunters out tonight!"
+              },
+              {"ambush": "Trail pack"}
+            ],
+            "else": [{"when": {"unless": {"gone": "Trail pack"}, "actions": [{"fight": "Trail pack"}]}}]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [65, 72, 4, 5],
+      "if": "Hunt on",
+      "unless": "Tracks split",
+      "missable": true,
+      "actions": [
+        {"set": "Tracks split"},
+        {"message": "The tracks split here. The ones going east show claws. The ones going north don't."},
+        {
+          "when": {
+            "if": {"member": "Ranger"},
+            "actions": [{"message": "Your ranger points north. A jaguar doesn't walk with its claws out."}]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [70, 69, 12, 12],
+      "if": "Hunt on",
+      "missable": true,
+      "actions": [
+        {
+          "when": {
+            "unless": "Kill found",
+            "actions": [
+              {"set": "Kill found"},
+              {
+                "message": "The tracks end at a dead erdlu. The daggorans that killed it look up from their meal."
+              },
+              {"ambush": "Kill pack"}
+            ],
+            "else": [{"when": {"unless": {"gone": "Kill pack"}, "actions": [{"fight": "Kill pack"}]}}]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [80, 35, 16, 10],
+      "if": "Hunt on",
+      "unless": "Hunt over",
+      "missable": true,
+      "actions": [
+        {
+          "when": {
+            "unless": "Jaguar seen",
+            "actions": [
+              {"set": "Jaguar seen"},
+              {"leave": "Ular start"},
+              {"leave": "Tochtli start"},
+              {"leave": "Cipac start"},
+              {"spawn": {"group": "White jaguar", "at": [[93, 47]], "side": "ally"}},
+              {"spawn": {"group": "Ular ahead", "at": [[90, 46]], "side": "ally"}},
+              {
+                "when": {
+                  "unless": "Cipac gone",
+                  "actions": [{"spawn": {"group": "Cipac ahead", "at": [[85, 46]], "side": "ally"}}]
+                }
+              },
+              {
+                "when": {
+                  "unless": "Bait out",
+                  "actions": [{"spawn": {"group": "Tochtli ahead", "at": [[83, 45]], "side": "ally"}}]
+                }
+              },
+              {
+                "message": "A white jaguar stands in the open, sniffing the air. Ular creeps up beside you with the net."
+              },
+              {"talk": "Ular ahead"}
+            ],
+            "else": [
+              {
+                "when": {
+                  "if": ["Cat sprung", {"gone": "Ular's cat"}],
+                  "unless": "Ular beaten",
+                  "actions": [{"set": "Ular beaten"}]
+                }
+              },
+              {
+                "when": {
+                  "if": ["Ular refused", {"gone": "Ular ahead"}],
+                  "unless": ["Cat came", "Ular beaten"],
+                  "actions": [{"set": "Ular beaten"}]
+                }
+              },
+              {
+                "when": {
+                  "if": ["Net torn", {"gone": "White jaguar"}],
+                  "unless": ["Hunt lost", "Jaguar free", "Jaguar caged"],
+                  "actions": [{"set": "Hunt lost"}]
+                }
+              },
+              {
+                "when": {
+                  "if": "Ular beaten",
+                  "actions": [
+                    {
+                      "when": {
+                        "if": {"gone": "Ular beaten"},
+                        "actions": [{"spawn": {"group": "Ular beaten", "at": [[86, 44]], "side": "ally"}}]
+                      }
+                    },
+                    {"talk": "Ular beaten"}
+                  ],
+                  "else": [
+                    {
+                      "when": {
+                        "if": "Cat came",
+                        "actions": [
+                          {
+                            "when": {
+                              "unless": "Cat sprung",
+                              "actions": [
+                                {"set": "Cat sprung"},
+                                {
+                                  "message": "The hemp shakes. A spotted cat comes out of it, straight at you!"
+                                },
+                                {"spawn": {"group": "Ular's cat", "at": [[90, 44]], "side": "foe"}},
+                                {"fight": "Ular's cat"}
+                              ],
+                              "else": [
+                                {
+                                  "when": {"unless": {"gone": "Ular's cat"}, "actions": [{"fight": "Ular's cat"}]}
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "else": [
+                          {
+                            "when": {
+                              "if": "Ular refused",
+                              "actions": [
+                                {
+                                  "when": {"unless": {"gone": "Ular ahead"}, "actions": [{"fight": "Ular ahead"}]}
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "when": {
+                                    "if": "Net torn",
+                                    "unless": ["Hunt lost", "Jaguar free"],
+                                    "actions": [
+                                      {
+                                        "when": {
+                                          "unless": {"gone": "White jaguar"},
+                                          "actions": [{"fight": "White jaguar"}]
+                                        }
+                                      }
+                                    ],
+                                    "else": [{"talk": "Ular ahead"}]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [80, 45, 16, 4],
+      "if": ["Hunt on", "Jaguar seen"],
+      "unless": "Hunt over",
+      "missable": true,
+      "actions": [
+        {
+          "when": {
+            "if": ["Cat sprung", {"gone": "Ular's cat"}],
+            "unless": "Ular beaten",
+            "actions": [{"set": "Ular beaten"}]
+          }
+        },
+        {
+          "when": {
+            "if": ["Ular refused", {"gone": "Ular ahead"}],
+            "unless": ["Cat came", "Ular beaten"],
+            "actions": [{"set": "Ular beaten"}]
+          }
+        },
+        {
+          "when": {
+            "if": ["Net torn", {"gone": "White jaguar"}],
+            "unless": ["Hunt lost", "Jaguar free", "Jaguar caged"],
+            "actions": [{"set": "Hunt lost"}]
+          }
+        },
+        {
+          "when": {
+            "if": "Ular beaten",
+            "actions": [
+              {
+                "when": {
+                  "if": {"gone": "Ular beaten"},
+                  "actions": [{"spawn": {"group": "Ular beaten", "at": [[86, 44]], "side": "ally"}}]
+                }
+              },
+              {"talk": "Ular beaten"}
+            ],
+            "else": [
+              {
+                "when": {
+                  "if": "Cat came",
+                  "actions": [
+                    {
+                      "when": {
+                        "unless": "Cat sprung",
+                        "actions": [
+                          {"set": "Cat sprung"},
+                          {"message": "The hemp shakes. A spotted cat comes out of it, straight at you!"},
+                          {"spawn": {"group": "Ular's cat", "at": [[90, 44]], "side": "foe"}},
+                          {"fight": "Ular's cat"}
+                        ],
+                        "else": [{"when": {"unless": {"gone": "Ular's cat"}, "actions": [{"fight": "Ular's cat"}]}}]
+                      }
+                    }
+                  ],
+                  "else": [
+                    {
+                      "when": {
+                        "if": "Ular refused",
+                        "actions": [{"when": {"unless": {"gone": "Ular ahead"}, "actions": [{"fight": "Ular ahead"}]}}],
+                        "else": [
+                          {
+                            "when": {
+                              "if": "Net torn",
+                              "unless": ["Hunt lost", "Jaguar free"],
+                              "actions": [
+                                {
+                                  "when": {"unless": {"gone": "White jaguar"}, "actions": [{"fight": "White jaguar"}]}
+                                }
+                              ],
+                              "else": [{"talk": "Ular ahead"}]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]
@@ -3859,6 +4171,7 @@
                   "if": [{"gone": "Test hunters"}, {"gone": "Test clerk"}, {"gone": "Test cell"}],
                   "actions": [
                     {"leave": "Test clerk"},
+                    {"leave": "White jaguar"},
                     {"spawn": {"group": "Test cell", "at": [[34, 58], [31, 60], [38, 59]], "side": "ally"}},
                     {
                       "when": {
@@ -3880,6 +4193,7 @@
               {
                 "when": {
                   "if": ["Test asked", {"hour": [18, 6]}, {"gone": "Test cell"}],
+                  "unless": ["Hunt on"],
                   "actions": [
                     {"spawn": {"group": "Test cell", "at": [[34, 58], [31, 60], [38, 59]], "side": "ally"}},
                     {
@@ -3943,6 +4257,1639 @@
     {"at": [520, 1048, {"art": "grey-isles/hemp-ash-4"}], "group": "Test ash"},
     {"at": [616, 1048, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
     {"at": [680, 1048, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {
+      "at": [192, 1104, {"art": "grey-isles/ular-lael"}],
+      "mood": "talk",
+      "group": "Ular start",
+      "sheet": {
+        "name": "Ular Lael",
+        "alignment": 3,
+        "class 1": 9,
+        "level 1": 11,
+        "hp": 122,
+        "max hp": 122,
+        "rolled hp": 122,
+        "thac0": 10,
+        "attacks x2": 4,
+        "save death": 7,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 8,
+        "save spell": 10,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 19,
+        "base DEX": 19,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 17,
+        "base INT": 17,
+        "WIS": 18,
+        "base WIS": 18,
+        "CHA": 17,
+        "base CHA": 17,
+        "sex": 2,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "award": 3000
+      },
+      "face": "ular-lael",
+      "gear": {},
+      "loot": [{"item": "ular-sword"}],
+      "talk": [
+        {
+          "text": "You found the jaguar's tracks? Then stay on them! We're coming up behind you.",
+          "if": "Trail found",
+          "answers": [
+            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {"text": "  What does a jaguar's track look like?", "next": "track"},
+            {
+              "text": "  Send the boy home. We'll hold the net.",
+              "next": "hold",
+              "if": "Bait known",
+              "unless": "Bait out"
+            },
+            {"text": "  Take us back to the city.", "next": "home"},
+            {"text": "We'll go and look. Goodbye."}
+          ]
+        },
+        {
+          "text": "The boy's gone home, so you're holding his end of the net. Go and find me some tracks.",
+          "if": "Bait out",
+          "answers": [
+            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {"text": "  What does a jaguar's track look like?", "next": "track"},
+            {"text": "  Where should we look?", "next": "where"},
+            {
+              "text": "  Send the boy home. We'll hold the net.",
+              "next": "hold",
+              "if": "Bait known",
+              "unless": "Bait out"
+            },
+            {"text": "  Take us back to the city.", "next": "home"},
+            {"text": "We'll go and look. Goodbye."}
+          ]
+        },
+        {
+          "text": "Keep your voices down. Go and find me some tracks. We'll come behind you with the net.",
+          "answers": [
+            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {"text": "  What does a jaguar's track look like?", "next": "track"},
+            {"text": "  Where should we look?", "next": "where"},
+            {
+              "text": "  Send the boy home. We'll hold the net.",
+              "next": "hold",
+              "if": "Bait known",
+              "unless": "Bait out"
+            },
+            {"text": "  Take us back to the city.", "next": "home"},
+            {"text": "We'll go and look. Goodbye."}
+          ]
+        },
+        {
+          "id": "blood",
+          "text": "That's erdlu blood. It brings the jaguar to him. The cat has to come close, or the net won't reach.",
+          "actions": [{"set": "Bait known"}],
+          "answers": [
+            {"text": "  Does he know that?", "next": "know", "unless": "Boy told"},
+            {"text": "  What does a jaguar's track look like?", "next": "track"},
+            {"text": "  Where should we look?", "next": "where"},
+            {
+              "text": "  Send the boy home. We'll hold the net.",
+              "next": "hold",
+              "if": "Bait known",
+              "unless": "Bait out"
+            },
+            {"text": "  Take us back to the city.", "next": "home"},
+            {"text": "We'll go and look. Goodbye."}
+          ]
+        },
+        {
+          "id": "know",
+          "text": "No. If he knew, he'd run, and the jaguar would hear him.",
+          "answers": [
+            {"text": "  What does a jaguar's track look like?", "next": "track"},
+            {"text": "  Where should we look?", "next": "where"},
+            {
+              "text": "  Send the boy home. We'll hold the net.",
+              "next": "hold",
+              "if": "Bait known",
+              "unless": "Bait out"
+            },
+            {"text": "  Take us back to the city.", "next": "home"},
+            {"text": "We'll go and look. Goodbye."}
+          ]
+        },
+        {
+          "id": "hold",
+          "text": "You? All right. But if you let go of it, I don't pay.",
+          "actions": [
+            {"set": "Bait out"},
+            {
+              "message": "Ular says a word in the boy's ear. He drops his end of the net and runs for the city wall."
+            },
+            {"leave": "Tochtli start"}
+          ]
+        },
+        {
+          "id": "track",
+          "text": "As wide as your hand, with four toes and no claws. A jaguar pulls its claws in when it walks.",
+          "answers": [
+            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {"text": "  Where should we look?", "next": "where"},
+            {
+              "text": "  Send the boy home. We'll hold the net.",
+              "next": "hold",
+              "if": "Bait known",
+              "unless": "Bait out"
+            },
+            {"text": "  Take us back to the city.", "next": "home"},
+            {"text": "We'll go and look. Goodbye."}
+          ]
+        },
+        {
+          "id": "where",
+          "text": "Follow the path east, over the ditch. Something's been killing erdlus out there.",
+          "answers": [
+            {"text": "  Why does that boy smell of blood?", "next": "blood", "unless": "Bait out"},
+            {"text": "  What does a jaguar's track look like?", "next": "track"},
+            {
+              "text": "  Send the boy home. We'll hold the net.",
+              "next": "hold",
+              "if": "Bait known",
+              "unless": "Bait out"
+            },
+            {"text": "  Take us back to the city.", "next": "home"},
+            {"text": "We'll go and look. Goodbye."}
+          ]
+        },
+        {
+          "id": "home",
+          "text": "I've paid for tonight either way. Come on, then.",
+          "actions": [{"clear": "Hunt on"}, {"move": [41, 113, 27]}]
+        }
+      ],
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Ular refused",
+              "actions": [
+                {"set": "Ular refused"},
+                {"message": "The net drops in the dirt."},
+                {"leave": "Tochtli start"},
+                {"leave": "Cipac start"}
+              ]
+            }
+          },
+          {"fight": "self"}
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "You're about as quiet as a mekillot! Get your hand out!"},
+          {
+            "when": {
+              "unless": "Ular refused",
+              "actions": [
+                {"set": "Ular refused"},
+                {"message": "The net drops in the dirt."},
+                {"leave": "Tochtli start"},
+                {"leave": "Cipac start"}
+              ]
+            }
+          },
+          {"fight": "self"}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Ular gone",
+              "actions": [
+                {"set": "Ular gone"},
+                {
+                  "message": "Ular drops onto all fours. A spotted cat springs away from you, and the hemp closes behind it!"
+                },
+                {"leave": true},
+                {"set": "Hunt over"},
+                {"clear": "Hunt on"}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [224, 1152, {"art": "grey-isles/tochtli"}],
+      "mood": "talk",
+      "group": "Tochtli start",
+      "sheet": {
+        "name": "Tochtli",
+        "alignment": 4,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 8,
+        "max hp": 8,
+        "rolled hp": 8,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 13,
+        "base STR": 13,
+        "DEX": 11,
+        "base DEX": 11,
+        "CON": 12,
+        "base CON": 12,
+        "WIS": 7,
+        "base WIS": 7
+      },
+      "face": "tochtli",
+      "gear": {},
+      "talk": [
+        {
+          "text": "I'm still here. My mother needs the money. How big is this jaguar?",
+          "if": "Boy told",
+          "answers": [
+            {"text": "  Go home to her. Run!", "next": "run"},
+            {"text": "  Big. We'll be right beside you.", "next": "stay"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Can I ask you something? Why did I have to wash in erdlu blood? The other man didn't.",
+          "answers": [
+            {"text": "  Did you ask Ular?", "next": "ask", "unless": "Bait known"},
+            {"text": "  You're the bait!", "next": "bait", "if": "Bait known"},
+            {"text": "  What did Ular hire you to do?", "next": "job"},
+            {"text": "  What is Ular paying you?", "next": "pay"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "ask",
+          "text": "I did. She looked at me like I was a roast erdlu.",
+          "answers": [
+            {"text": "  You're the bait!", "next": "bait", "if": "Bait known"},
+            {"text": "  What did Ular hire you to do?", "next": "job"},
+            {"text": "  What is Ular paying you?", "next": "pay"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "job",
+          "text": "To sit down! She points at a spot, and I sit there till she's done.",
+          "answers": [
+            {"text": "  Did you ask Ular?", "next": "ask", "unless": "Bait known"},
+            {"text": "  You're the bait!", "next": "bait", "if": "Bait known"},
+            {"text": "  What is Ular paying you?", "next": "pay"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pay",
+          "text": "Fifty ceramic! I've never had more than five.",
+          "answers": [
+            {"text": "  Did you ask Ular?", "next": "ask", "unless": "Bait known"},
+            {"text": "  You're the bait!", "next": "bait", "if": "Bait known"},
+            {"text": "  What did Ular hire you to do?", "next": "job"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "bait",
+          "text": "The bait?! Ular said I only had to sit there! I've got a mother to feed!",
+          "actions": [{"set": "Boy told"}],
+          "answers": [
+            {"text": "  Then go home to her. Run!", "next": "run"},
+            {"text": "  We'll be right beside you.", "next": "stay"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "run",
+          "text": "Tell the others I'm sorry! And don't let Ular wash you in anything!",
+          "actions": [
+            {"set": "Bait out"},
+            {"set": "Bait known"},
+            {"message": "Tochtli drops his end of the net and runs for the city wall. He doesn't look back."},
+            {"leave": true}
+          ]
+        },
+        {"id": "stay", "text": "Right beside me? Promise? All right. But if I yell, you'd better come fast!"}
+      ],
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Bait out",
+              "actions": [{"set": "Bait out"}, {"message": "Tochtli runs for the city wall."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Bait out",
+              "actions": [{"set": "Bait out"}, {"message": "Tochtli runs for the city wall."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "That's all the money I have! I thought you were nice!"},
+          {
+            "when": {
+              "unless": "Bait out",
+              "actions": [{"set": "Bait out"}, {"message": "Tochtli runs for the city wall."}]
+            }
+          },
+          {"leave": true}
+        ]
+      }
+    },
+    {
+      "at": [256, 1120, {"art": "grey-isles/cipac"}],
+      "mood": "talk",
+      "group": "Cipac start",
+      "sheet": {
+        "name": "Cipac",
+        "alignment": 5,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 8,
+        "max hp": 8,
+        "rolled hp": 8,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 13,
+        "base STR": 13,
+        "DEX": 11,
+        "base DEX": 11,
+        "CON": 12,
+        "base CON": 12,
+        "WIS": 12,
+        "base WIS": 12
+      },
+      "face": "cipac",
+      "gear": {},
+      "talk": [
+        {
+          "text": "I saw the boy run off. Good. My oldest is about his age.",
+          "if": "Bait out",
+          "answers": [
+            {"text": "  Have you hunted with Ular before?", "next": "before"},
+            {
+              "text": "  Does the boy know he's the bait?",
+              "next": "boy",
+              "if": "Bait known",
+              "unless": ["Bait out", "Boy told"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I carry the net. Ask Ular the rest.",
+          "answers": [
+            {"text": "  Have you hunted with Ular before?", "next": "before"},
+            {
+              "text": "  Does the boy know he's the bait?",
+              "next": "boy",
+              "if": "Bait known",
+              "unless": ["Bait out", "Boy told"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "before",
+          "text": "Once. We went for two braxat in the hills. I still dream about it.",
+          "answers": [
+            {"text": "  Then why hunt with Ular again?", "next": "why", "if": "Met Ular"},
+            {
+              "text": "  Does the boy know he's the bait?",
+              "next": "boy",
+              "if": "Bait known",
+              "unless": ["Bait out", "Boy told"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "why",
+          "text": "She pays what she promises. I've got four children, and they eat.",
+          "answers": [
+            {
+              "text": "  Does the boy know he's the bait?",
+              "next": "boy",
+              "if": "Bait known",
+              "unless": ["Bait out", "Boy told"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "boy",
+          "text": "Don't ask me that. I've got to stand next to him all night.",
+          "answers": [{"text": "  Have you hunted with Ular before?", "next": "before"}, {"text": "Goodbye."}]
+        }
+      ],
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Cipac gone",
+              "actions": [{"set": "Cipac gone"}, {"message": "Cipac backs away from you into the hemp."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Cipac gone",
+              "actions": [{"set": "Cipac gone"}, {"message": "Cipac backs away from you into the hemp."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "Four children live on what's in there. Take your hand out."},
+          {
+            "when": {
+              "unless": "Cipac gone",
+              "actions": [{"set": "Cipac gone"}, {"message": "Cipac backs away from you into the hemp."}]
+            }
+          },
+          {"leave": true}
+        ]
+      }
+    },
+    {
+      "at": [1376, 752, {"art": "grey-isles/ular-lael"}],
+      "mood": "talk",
+      "group": "Ular ahead",
+      "sheet": {
+        "name": "Ular Lael",
+        "alignment": 3,
+        "class 1": 9,
+        "level 1": 11,
+        "hp": 122,
+        "max hp": 122,
+        "rolled hp": 122,
+        "thac0": 10,
+        "attacks x2": 4,
+        "save death": 7,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 8,
+        "save spell": 10,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 19,
+        "base DEX": 19,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 17,
+        "base INT": 17,
+        "WIS": 18,
+        "base WIS": 18,
+        "CHA": 17,
+        "base CHA": 17,
+        "sex": 2,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "award": 3000
+      },
+      "face": "ular-lael",
+      "gear": {},
+      "loot": [{"item": "ular-sword"}],
+      "talk": [
+        {
+          "text": "The jaguar got away.... But it looked right at me. Did you see that?",
+          "if": "Hunt lost",
+          "answers": [{"text": "  Do we get paid?", "next": "nopay"}, {"text": "  We're sorry, Ular.", "next": "sorry"}]
+        },
+        {
+          "text": "The jaguar's in the net! Look at it! You've got your ceramic. Take my collar, too.",
+          "if": "Jaguar caged",
+          "answers": [
+            {"text": "  Where did you get that collar?", "next": "origin-caged"},
+            {
+              "text": "  Thank you. We'll take it.",
+              "next": "byecaged",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "The jaguar's gone, and I let it go. Here, take this collar off me. The jaguar wasn't wearing one.",
+          "if": "Jaguar free",
+          "answers": [
+            {"text": "  Where did you get that collar?", "next": "origin-free"},
+            {
+              "text": "  Thank you. We'll take it.",
+              "next": "byefree",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "There it is! It has to come close, and I'm out of bait. Hold the net, and don't move till it jumps!",
+          "if": "Bait out",
+          "answers": [
+            {
+              "text": "  Give us the net.",
+              "next": "hold",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"check": ["STR", 0, -4]},
+                    "actions": [{"clear": "Net torn"}],
+                    "else": [{"set": "Net torn"}]
+                  }
+                }
+              ]
+            },
+            {"text": "  Leave the jaguar alone.", "next": "leave"}
+          ]
+        },
+        {
+          "text": "There it is! Tochtli, go and sit down over there. You've earned a rest.",
+          "answers": [
+            {
+              "text": "  Go ahead. We'll watch.",
+              "next": "caught",
+              "actions": [
+                {"voice": {"face": "ular-lael", "text": "Now! The net!"}},
+                {"message": "The jaguar lands on Tochtli's back, and the net comes down over both of them!"},
+                {
+                  "message": "Tochtli crawls out from under it. His back is torn, but he's alive, and he's yelling."
+                },
+                {"set": "Jaguar caged"},
+                {"set": "Tochtli clawed"},
+                {"money": 5000},
+                {"leave": "Tochtli ahead"},
+                {"leave": "Cipac ahead"}
+              ]
+            },
+            {
+              "text": "  Run, Tochtli! It'll go for you!",
+              "next": "ran",
+              "actions": [
+                {"set": "Bait out"},
+                {"set": "Bait known"},
+                {"leave": "Tochtli ahead"},
+                {"message": "Tochtli looks at the jaguar. Then he looks at Ular, and he runs."}
+              ]
+            },
+            {"text": "  Leave the jaguar alone.", "next": "leave"}
+          ]
+        },
+        {
+          "id": "ran",
+          "text": "Kank-breath! Fine. You take the net, and plant your feet!",
+          "answers": [
+            {
+              "text": "  Give us the net.",
+              "next": "hold",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"check": ["STR", 0, -4]},
+                    "actions": [{"clear": "Net torn"}],
+                    "else": [{"set": "Net torn"}]
+                  }
+                }
+              ]
+            },
+            {"text": "  Leave the jaguar alone.", "next": "leave"}
+          ]
+        },
+        {
+          "id": "hold",
+          "text": "Here it comes! Pull, and don't let go!",
+          "answers": [
+            {
+              "text": "  Pull!",
+              "next": "caught",
+              "unless": "Net torn",
+              "actions": [
+                {
+                  "message": "The jaguar hits the net and drags you halfway across the clearing. You don't let go!"
+                },
+                {"set": "Jaguar caged"},
+                {"money": 5000},
+                {"leave": "Tochtli ahead"},
+                {"leave": "Cipac ahead"}
+              ]
+            },
+            {
+              "text": "  Pull!",
+              "next": "torn",
+              "if": "Net torn",
+              "actions": [{"message": "The net tears from end to end, and the jaguar comes out claws first!"}]
+            },
+            {
+              "text": "  Let go of the net!",
+              "next": "letgo",
+              "actions": [
+                {"clear": "Net torn"},
+                {"set": "Hunt lost"},
+                {"message": "You let go. The jaguar shakes off the net, and it's gone between the rows."},
+                {"leave": "Tochtli ahead"},
+                {"leave": "Cipac ahead"},
+                {"leave": "White jaguar"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "letgo",
+          "text": "It was in the net! What did you do that for?!",
+          "answers": [{"text": "  Do we get paid?", "next": "nopay"}, {"text": "  We're sorry, Ular.", "next": "sorry"}]
+        },
+        {
+          "id": "torn",
+          "text": "Get it down again! And don't kill it!",
+          "actions": [{"leave": "Tochtli ahead"}, {"leave": "Cipac ahead"}, {"fight": "White jaguar"}]
+        },
+        {
+          "id": "caught",
+          "text": "Look at it! It's whiter than salt! Here's your 5,000 ceramic. Take my collar, too.",
+          "answers": [
+            {"text": "  Where did you get that collar?", "next": "origin-caged"},
+            {
+              "text": "  Thank you. We'll take it.",
+              "next": "byecaged",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "origin-caged",
+          "text": "The old beast master put it on me. That way the guards knew I wasn't meat.",
+          "answers": [
+            {
+              "text": "  Thank you. We'll take it.",
+              "next": "byecaged",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "origin-free",
+          "text": "The old beast master put it on me. That way the guards knew I wasn't meat.",
+          "answers": [
+            {
+              "text": "  Thank you. We'll take it.",
+              "next": "byefree",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "byecaged",
+          "text": "I'm walking home right beside it. I want to hear it breathe.",
+          "actions": [
+            {"leave": "White jaguar"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000},
+            {"set": "Hunt over"},
+            {"clear": "Hunt on"},
+            {"leave": true}
+          ]
+        },
+        {
+          "id": "byefree",
+          "text": "Go home. I'm walking back the long way.",
+          "actions": [
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000},
+            {"set": "Hunt over"},
+            {"clear": "Hunt on"},
+            {"leave": true}
+          ]
+        },
+        {
+          "id": "nopay",
+          "text": "For what? The cage is still empty!",
+          "actions": [
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000},
+            {"set": "Hunt over"},
+            {"clear": "Hunt on"},
+            {"leave": true}
+          ]
+        },
+        {
+          "id": "sorry",
+          "text": "Don't be. I've seen a white one now. I was close enough to count its whiskers.",
+          "actions": [
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000},
+            {"set": "Hunt over"},
+            {"clear": "Hunt on"},
+            {"leave": true}
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Leave it? I've waited my whole life for one of these! Get out of my way.",
+          "answers": [
+            {"text": "  It's looking for others like it.", "next": "others", "if": {"class": "Ranger"}},
+            {"text": "  It's looking for others like it.", "next": "others", "if": {"class": "Druid"}},
+            {"text": "  It'll pace that cage until it dies.", "next": "pace"},
+            {"text": "  You'll have to get past us first.", "next": "draw"},
+            {"text": "  Fine. Catch your jaguar.", "next": "ran2", "if": "Bait out"},
+            {"text": "  Fine. Catch your jaguar.", "next": "ran3", "unless": "Bait out"}
+          ]
+        },
+        {
+          "id": "ran2",
+          "text": "Then get hold of this net before the jaguar smells you.",
+          "answers": [
+            {
+              "text": "  Give us the net.",
+              "next": "hold",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"check": ["STR", 0, -4]},
+                    "actions": [{"clear": "Net torn"}],
+                    "else": [{"set": "Net torn"}]
+                  }
+                }
+              ]
+            },
+            {"text": "  Leave the jaguar alone.", "next": "leave"}
+          ]
+        },
+        {
+          "id": "ran3",
+          "text": "Good. Tochtli, go and sit down over there.",
+          "answers": [
+            {
+              "text": "  Go ahead. We'll watch.",
+              "next": "caught",
+              "actions": [
+                {"voice": {"face": "ular-lael", "text": "Now! The net!"}},
+                {"message": "The jaguar lands on Tochtli's back, and the net comes down over both of them!"},
+                {
+                  "message": "Tochtli crawls out from under it. His back is torn, but he's alive, and he's yelling."
+                },
+                {"set": "Jaguar caged"},
+                {"set": "Tochtli clawed"},
+                {"money": 5000},
+                {"leave": "Tochtli ahead"},
+                {"leave": "Cipac ahead"}
+              ]
+            },
+            {
+              "text": "  Run, Tochtli! It'll go for you!",
+              "next": "ran",
+              "actions": [
+                {"set": "Bait out"},
+                {"set": "Bait known"},
+                {"leave": "Tochtli ahead"},
+                {"message": "Tochtli looks at the jaguar. Then he looks at Ular, and he runs."}
+              ]
+            },
+            {"text": "  Leave the jaguar alone.", "next": "leave"}
+          ]
+        },
+        {
+          "id": "others",
+          "text": "There aren't any. I've looked for years.",
+          "answers": [
+            {"text": "  Then it's all alone, isn't it?", "next": "soft"},
+            {"text": "  Then you'd better catch it.", "next": "ran2", "if": "Bait out"},
+            {"text": "  Then you'd better catch it.", "next": "ran3", "unless": "Bait out"}
+          ]
+        },
+        {
+          "id": "pace",
+          "text": "They all do that at first.",
+          "answers": [
+            {
+              "text": "  They never stop, do they?",
+              "next": "stop",
+              "unless": "Ular asked",
+              "actions": [
+                {"set": "Ular asked"},
+                {
+                  "when": {
+                    "if": {"check": ["CHA", 0, 0]},
+                    "actions": [{"set": "Ular swayed"}],
+                    "else": [{"clear": "Ular swayed"}]
+                  }
+                }
+              ]
+            },
+            {"text": "  You'll have to get past us first.", "next": "draw"},
+            {"text": "  Fine. Catch your jaguar.", "next": "ran2", "if": "Bait out"},
+            {"text": "  Fine. Catch your jaguar.", "next": "ran3", "unless": "Bait out"}
+          ]
+        },
+        {
+          "id": "stop",
+          "text": "No. I hear them through the straw.",
+          "answers": [
+            {"text": "  Then put the net down.", "next": "soft", "if": "Ular swayed"},
+            {"text": "  Then put the net down.", "next": "no", "unless": "Ular swayed"},
+            {"text": "  You'll have to get past us first.", "next": "draw"}
+          ]
+        },
+        {
+          "id": "no",
+          "text": "And go home to an empty cage? No! Move!",
+          "answers": [
+            {"text": "  Make us.", "next": "draw"},
+            {"text": "  Fine. Catch your jaguar.", "next": "ran2", "if": "Bait out"},
+            {"text": "  Fine. Catch your jaguar.", "next": "ran3", "unless": "Bait out"}
+          ]
+        },
+        {
+          "id": "soft",
+          "text": "Don't say any more.... All right. I'm putting the net down.",
+          "answers": [
+            {
+              "text": "  Thank you, Ular.",
+              "next": "freed",
+              "actions": [
+                {"leave": "Tochtli ahead"},
+                {"leave": "Cipac ahead"},
+                {
+                  "message": "The jaguar looks at Ular for a long time. Then it walks into the hemp, and not a stalk moves."
+                },
+                {"leave": "White jaguar"},
+                {"set": "Jaguar free"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "freed",
+          "text": "Here, take this collar off me. The jaguar wasn't wearing one.",
+          "answers": [
+            {"text": "  Where did you get that collar?", "next": "origin-free"},
+            {
+              "text": "  Thank you. We'll take it.",
+              "next": "byefree",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "draw",
+          "text": "I brought in two braxat alive. Do you think I'm afraid of you?",
+          "actions": [
+            {"leave": "White jaguar"},
+            {"set": "Jaguar free"},
+            {"message": "Her sword is out before you see her reach for it. The jaguar is already gone."},
+            {"leave": "Tochtli ahead"},
+            {"leave": "Cipac ahead"},
+            {"set": "Ular refused"},
+            {"fight": "self"}
+          ]
+        }
+      ],
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "unless": ["Jaguar caged", "Jaguar free", "Hunt lost"],
+              "actions": [{"leave": "White jaguar"}, {"set": "Jaguar free"}]
+            }
+          },
+          {"leave": "Tochtli ahead"},
+          {"leave": "Cipac ahead"},
+          {"set": "Ular refused"},
+          {"fight": "self"}
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "You're picking my pocket now?! Out here?!"},
+          {
+            "when": {
+              "unless": ["Jaguar caged", "Jaguar free", "Hunt lost"],
+              "actions": [{"leave": "White jaguar"}, {"set": "Jaguar free"}]
+            }
+          },
+          {"leave": "Tochtli ahead"},
+          {"leave": "Cipac ahead"},
+          {"set": "Ular refused"},
+          {"fight": "self"}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Cat came",
+              "actions": [
+                {"set": "Cat came"},
+                {
+                  "message": "Ular falls onto her hands and knees. Spotted fur runs up her arms, and she's gone between the stalks!"
+                },
+                {"leave": true}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [1344, 736, {"art": "grey-isles/tochtli"}],
+      "mood": "peaceful",
+      "group": "Tochtli ahead",
+      "sheet": {
+        "name": "Tochtli",
+        "alignment": 4,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 8,
+        "max hp": 8,
+        "rolled hp": 8,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 13,
+        "base STR": 13,
+        "DEX": 11,
+        "base DEX": 11,
+        "CON": 12,
+        "base CON": 12,
+        "WIS": 7,
+        "base WIS": 7
+      },
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Bait out",
+              "actions": [{"set": "Bait out"}, {"message": "Tochtli runs for the city wall."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Bait out",
+              "actions": [{"set": "Bait out"}, {"message": "Tochtli runs for the city wall."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "What are you doing? I'm supposed to sit still!"},
+          {
+            "when": {
+              "unless": "Bait out",
+              "actions": [{"set": "Bait out"}, {"message": "Tochtli runs for the city wall."}]
+            }
+          },
+          {"leave": true}
+        ]
+      }
+    },
+    {
+      "at": [1440, 752, {"art": "grey-isles/cipac"}],
+      "mood": "peaceful",
+      "group": "Cipac ahead",
+      "sheet": {
+        "name": "Cipac",
+        "alignment": 5,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 8,
+        "max hp": 8,
+        "rolled hp": 8,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 13,
+        "base STR": 13,
+        "DEX": 11,
+        "base DEX": 11,
+        "CON": 12,
+        "base CON": 12,
+        "WIS": 12,
+        "base WIS": 12
+      },
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Cipac gone",
+              "actions": [{"set": "Cipac gone"}, {"message": "Cipac backs away from you into the hemp."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Cipac gone",
+              "actions": [{"set": "Cipac gone"}, {"message": "Cipac backs away from you into the hemp."}]
+            }
+          },
+          {"leave": true}
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "I've got a jaguar in front of me and a thief behind me!"},
+          {
+            "when": {
+              "unless": "Cipac gone",
+              "actions": [{"set": "Cipac gone"}, {"message": "Cipac backs away from you into the hemp."}]
+            }
+          },
+          {"leave": true}
+        ]
+      }
+    },
+    {
+      "at": [1408, 672, {"art": "grey-isles/white-jaguar"}],
+      "mood": "peaceful",
+      "group": "White jaguar",
+      "sheet": {"name": "White Jaguar"},
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "if": "Hunt on",
+              "actions": [{"leave": "Tochtli ahead"}, {"leave": "Cipac ahead"}, {"set": "Net torn"}, {"fight": "self"}]
+            }
+          }
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "if": "Hunt on",
+              "unless": "Hunt lost",
+              "actions": [
+                {"set": "Hunt lost"},
+                {"message": "The jaguar tears itself loose from you, and it's gone between the rows."}
+              ]
+            }
+          },
+          {"leave": true}
+        ]
+      }
+    },
+    {
+      "at": [1376, 720, {"art": "grey-isles/jaguar"}],
+      "mood": "peaceful",
+      "group": "Ular's cat",
+      "sheet": {
+        "name": "Spotted Cat",
+        "level 1": 11,
+        "hp": 104,
+        "max hp": 104,
+        "rolled hp": 104,
+        "thac0": 9,
+        "award": 3000
+      },
+      "gear": {},
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Ular beaten",
+              "actions": [
+                {"set": "Ular beaten"},
+                {"message": "The cat rolls over, and it's Ular who lies there."},
+                {"leave": true}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [1376, 704, {"art": "grey-isles/ular-lael"}],
+      "mood": "talk",
+      "group": "Ular beaten",
+      "sheet": {
+        "name": "Ular Lael",
+        "alignment": 3,
+        "class 1": 9,
+        "level 1": 11,
+        "hp": 10,
+        "max hp": 122,
+        "rolled hp": 122,
+        "thac0": 10,
+        "attacks x2": 4,
+        "save death": 7,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 8,
+        "save spell": 10,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 19,
+        "base DEX": 19,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 17,
+        "base INT": 17,
+        "WIS": 18,
+        "base WIS": 18,
+        "CHA": 17,
+        "base CHA": 17,
+        "sex": 2,
+        "class flags": 32,
+        "spell set": 0,
+        "psionic set": 0,
+        "award": 3000
+      },
+      "face": "ular-lael",
+      "gear": {},
+      "talk": [
+        {
+          "text": "Stop! Please! Take my collar, and let me go home!",
+          "answers": [
+            {"text": "  You turned into a cat!", "next": "cat"},
+            {
+              "text": "  Give us the collar, then go.",
+              "next": "take",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {"text": "  Keep it. Go home.", "next": "keep"}
+          ]
+        },
+        {
+          "id": "cat",
+          "text": "I was a girl the first time. Two guards got me in a corner. When I could think again, they were dead. I never told anybody.",
+          "answers": [
+            {
+              "text": "  Give us the collar, then go.",
+              "next": "take",
+              "actions": [
+                {
+                  "offer": {
+                    "give": [{"item": "ulars-collar"}],
+                    "actions": [{"set": "Collar given"}],
+                    "else": [
+                      {
+                        "voice": {
+                          "face": "ular-lael",
+                          "text": "Your packs are full. I'll keep my collar on till you come for it."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {"text": "  Keep it. Go home.", "next": "keep"}
+          ]
+        },
+        {
+          "id": "take",
+          "text": "Don't tell anybody what you saw me turn into. They'd put me out on the sand.",
+          "actions": [
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000},
+            {"set": "Hunt over"},
+            {"clear": "Hunt on"},
+            {"leave": true}
+          ]
+        },
+        {
+          "id": "keep",
+          "text": "You mean it? Nothing I ever cornered got off that easy.",
+          "actions": [
+            {"set": "Collar given"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000},
+            {"set": "Hunt over"},
+            {"clear": "Hunt on"},
+            {"leave": true}
+          ]
+        }
+      ],
+      "attacked": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Ular gone",
+              "actions": [
+                {"set": "Ular gone"},
+                {
+                  "message": "Ular drops onto all fours. A spotted cat springs away from you, and the hemp closes behind it!"
+                },
+                {"leave": true},
+                {"set": "Hunt over"},
+                {"clear": "Hunt on"}
+              ]
+            }
+          }
+        ]
+      },
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Ular gone",
+              "actions": [
+                {"set": "Ular gone"},
+                {
+                  "message": "Ular drops onto all fours. A spotted cat springs away from you, and the hemp closes behind it!"
+                },
+                {"leave": true},
+                {"set": "Hunt over"},
+                {"clear": "Hunt on"}
+              ]
+            }
+          }
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "I said you can have it! Don't tear it off me!"},
+          {
+            "when": {
+              "unless": "Ular gone",
+              "actions": [
+                {"set": "Ular gone"},
+                {
+                  "message": "Ular drops onto all fours. A spotted cat springs away from you, and the hemp closes behind it!"
+                },
+                {"leave": true},
+                {"set": "Hunt over"},
+                {"clear": "Hunt on"}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [880, 1184, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [896, 1216, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [912, 1168, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [912, 1200, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [928, 1216, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [944, 1184, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [960, 1168, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [960, 1200, 152],
+      "mood": "hostile",
+      "group": "Trail pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [1216, 1136, 152],
+      "mood": "hostile",
+      "group": "Kill pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [1248, 1184, 152],
+      "mood": "hostile",
+      "group": "Kill pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [1216, 1232, 152],
+      "mood": "hostile",
+      "group": "Kill pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [1264, 1152, 152],
+      "mood": "hostile",
+      "group": "Kill pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
+    {
+      "at": [1264, 1216, 152],
+      "mood": "hostile",
+      "group": "Kill pack",
+      "sheet": {
+        "name": "Daggoran",
+        "level 1": 8,
+        "hp": 52,
+        "max hp": 52,
+        "rolled hp": 52,
+        "thac0": 13,
+        "CON": 16,
+        "base CON": 16
+      },
+      "gear": {}
+    },
     {
       "at": [544, 928, {"art": "grey-isles/chimali", "base": 118}],
       "mood": "talk",
@@ -4066,6 +6013,15 @@
             {"message": "Cocoton throws Chimali over his shoulder and runs into the hemp!"},
             {"leave": "Test cell"},
             {"spawn": {"group": "Test clerk", "at": [[39, 59]], "side": "foe"}},
+            {
+              "when": {
+                "if": "Jaguar free",
+                "actions": [
+                  {"message": "Something white jumps out of the rows and lands on a priest!"},
+                  {"spawn": {"group": "White jaguar", "at": [[40, 58]], "side": "ally"}}
+                ]
+              }
+            },
             {"fight": ["Test hunters", "Test clerk"]}
           ]
         },
@@ -4746,12 +6702,36 @@
   ],
   "encounter": [
     {
+      "visit": "Hunters roll",
+      "every": true,
+      "if": "Hunt on",
+      "chance": 100,
+      "group": "Ular start",
+      "unless": ["Jaguar seen", "Hunt over", "Ular gone"]
+    },
+    {
+      "visit": "Tochtli roll",
+      "every": true,
+      "if": "Hunt on",
+      "chance": 100,
+      "group": "Tochtli start",
+      "unless": ["Jaguar seen", "Hunt over", "Bait out"]
+    },
+    {
+      "visit": "Cipac roll",
+      "every": true,
+      "if": "Hunt on",
+      "chance": 100,
+      "group": "Cipac start",
+      "unless": ["Jaguar seen", "Hunt over", "Cipac gone"]
+    },
+    {
       "visit": "Test roll",
       "every": true,
       "if": ["Test asked", {"hour": [18, 6]}],
       "chance": 100,
       "group": "Test cell",
-      "unless": ["Field burnt", "Alliance gone"]
+      "unless": ["Field burnt", "Alliance gone", "Hunt on"]
     }
   ],
   "flags": {
@@ -4777,8 +6757,44 @@
     "Enlarge given": {"number": 227, "bit": 3},
     "Gaze given": {"number": 227, "bit": 4},
     "Blur given": {"number": 227, "bit": 5},
-    "Blink given": {"number": 227, "bit": 6}
+    "Blink given": {"number": 227, "bit": 6},
+    "Met Ular": {"number": 230, "bit": 0},
+    "Jaguar told": {"number": 230, "bit": 1},
+    "Hunt agreed": {"number": 230, "bit": 2},
+    "Hunt on": {"number": 230, "bit": 3},
+    "Bait known": {"number": 230, "bit": 4},
+    "Bait out": {"number": 230, "bit": 5},
+    "Trail found": {"number": 230, "bit": 6},
+    "Jaguar seen": {"number": 230, "bit": 7},
+    "Jaguar caged": {"number": 230, "bit": 8},
+    "Jaguar free": {"number": 230, "bit": 9},
+    "Hunt lost": {"number": 230, "bit": 10},
+    "Ular beaten": {"number": 230, "bit": 11},
+    "Ular refused": {"number": 230, "bit": 12},
+    "Collar given": {"number": 230, "bit": 13},
+    "Tochtli clawed": {"number": 230, "bit": 14},
+    "Hunt over": {"number": 230, "bit": 15},
+    "Ular roll": {"number": 231, "bit": 0},
+    "Boy told": {"number": 231, "bit": 1},
+    "Hunters roll": {"number": 231, "bit": 2},
+    "Caged roll": {"number": 231, "bit": 3},
+    "Tracks split": {"number": 231, "bit": 4},
+    "Kill found": {"number": 231, "bit": 5},
+    "Ular swayed": {"number": 231, "bit": 6},
+    "Cat came": {"number": 231, "bit": 7},
+    "Net torn": {"number": 231, "bit": 8},
+    "Ular gone": {"number": 231, "bit": 9},
+    "Cat sprung": {"number": 231, "bit": 10},
+    "Cage empty": {"number": 231, "bit": 11},
+    "Tochtli roll": {"number": 231, "bit": 12},
+    "Cipac roll": {"number": 231, "bit": 13},
+    "Cipac gone": {"number": 231, "bit": 14},
+    "Ular asked": {"number": 231, "bit": 15}
   },
   "shared": {"Alliance gone": "draj-market.json", "Nauhyotl shamed": "draj-pyramid.json"},
-  "external": ["Test asked", "Ohtli spared", "Traitor named"]
+  "external": ["Test asked", "Ohtli spared", "Traitor named"],
+  "items": {
+    "ulars-collar": {"base": 1107, "name": "Ular's Collar", "icon": "ulars-collar", "power": 197, "value": 15000},
+    "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 20}
+  }
 }

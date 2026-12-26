@@ -219,6 +219,7 @@ class TableTests(unittest.TestCase):
             "draj-count": (["Met Kalkin"], [], ["Izel has letter", "Pehtucl has letter", "Count dead"]),
             "draj-braxat": (["Heard of braxat"], [], ["Braxat beaten", "Braxat gone"]),
             "draj-well": (["Caravan told", "Road met"], [], ["Road beaten"]),
+            "draj-jaguar": (["Jaguar told"], [], ["Hunt over"]),
             "draj-silk": (["Knots known", "Knots found", "Silk shown"], ["Knots found", "Silk shown"],
                           ["Bodies taken", "Bodies refused", "Back door opened", "Silk warned", "Silk seized"]),
             "draj-green-test": (["Test asked"], [], ["Test over"]),
@@ -230,7 +231,8 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ends, {"draj-ylakez": ["Ylakez dead"], "draj-golem": ["Smith dead"], "draj-home": ["Serf dead"],
                                 "draj-pen": ["Pen hurt"], "draj-old-pens": ["Cell hurt"],
                                 "draj-green-test": ["Alliance gone"], "draj-chimali": ["Alliance gone"],
-                                 "draj-silk": ["Citlali dead"]})
+                                 "draj-silk": ["Citlali dead"],
+                                "draj-jaguar": ["Ular gone"]})
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY

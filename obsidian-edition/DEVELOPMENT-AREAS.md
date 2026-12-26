@@ -1378,6 +1378,11 @@ A `fight` in `killed` calls everybody else in its groups who is still here, neve
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
 both (Draj's sick wizards). `killed` with nobody else named to fight is refused.
 
+For somebody who gets away instead of dying, end `killed` with `"leave": true` and start nothing in it. The leaving takes the body away, but
+it also ends the fight if nobody else is in it, and a group spawned by the same script is gone. A `fight` before the leaving keeps
+the fight on and leaves the body lying. Bring in what comes next by a trigger where the party stands (Ular Lael's cat in
+`draj-hemp.json`, 2026-12-26).
+
 An `every` encounter puts back the dead as well. To keep somebody dead, set a flag in `killed` and name it in the
 encounter's `unless`.
 
