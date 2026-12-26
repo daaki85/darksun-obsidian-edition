@@ -1155,9 +1155,13 @@ player's folders that once got around them.
    moment, the disk is full), the player is told, and it is tried again for as long as the game runs, at most 16 seconds
    apart. The window looks from its own loop. The commands without a window, which may wait for the game's memory or
    for a click, look from a thread of its own (`launch.locks_kept`), and `play` tells the player in a box that nothing waits
-   for. The held locks are changed by one thread at a time (`folderlock.BUSY`). A Loader that follows a game that is
-   running looks after its folders in the same way, also where the file names the script that started the emulator
-   (`process.parents`).
+   for. The held locks are changed by one thread at a time (`folderlock.BUSY`).
+   A Loader that follows a running game it didn't start (`folderlock.follow`) takes the locks of the folder that game
+   plays in, as a start does, and looks after them in the same way. Which folder that is, `folderlock.played_from` says,
+   and the quick saves ask it too: this mod folder's `game.lock`, else that of the mod folder the emulator's command line
+   leads to (each game a Loader starts has its own there), else a game folder on the command line. The file may name the
+   script that started the emulator (`process.parents`). The folders on the Options tab aren't asked: a player may have two
+   copies of a game. Where nothing says it, the player is told that this game's saves aren't guarded.
 6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the
    system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
    (`launch._can_change`). A folder that can't be listed is refused. "Not there" counts only where the system says so
@@ -1181,7 +1185,9 @@ What the rules above don't cover, the locks don't either. What else no lock file
   another Loader could start in the seconds before the next look. That one's start is told to the player; it can't be
   taken back.
 - **A lock file deleted, or its folder replaced, once the Loader has closed and only its game runs.** Nobody is there to
-  make it anew, and nothing else says that the game runs.
+  make it anew until a Loader is opened again.
+- **A game that a Loader follows and that no `game.lock` names any more** (deleted while no Loader was open), or that an
+  older Loader or the player started, with no game folder in its emulator's command line. The player is told.
 - **A save joined to another one by some program while the game runs.** The game would have to part them itself.
 - **A program given as DOSBox-X that starts the game and ends at once,** or hands it to another program that is
   running already. The Loader knows the program it started, and what that one starts itself, no more. One that waits for the

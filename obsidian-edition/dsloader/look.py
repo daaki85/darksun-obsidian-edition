@@ -44,6 +44,12 @@ def names(folder: str) -> Optional[List[str]]:
     return listed
 
 
+def links(folder: str) -> List[str]:
+    """The names in FOLDER that are links, by its listing alone: nothing asked of each file, for a look every two seconds."""
+    with os.scandir(folder) as there:
+        return [entry.name for entry in there if entry.is_symlink()]
+
+
 def is_link(path: str) -> bool:
     there = itself(path)
     return there is not None and stat.S_ISLNK(there.st_mode)

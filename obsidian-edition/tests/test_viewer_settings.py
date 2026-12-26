@@ -296,6 +296,17 @@ class ViewerSettingsTests(unittest.TestCase):
         self.assertFalse(launch.holds_game())
         self.assertIn("not the patched game", v.dice_status.get())
 
+    def test_a_game_no_lock_guards_is_told_once(self):
+        from dsloader import folderlock
+        v = self.window()
+        said = []
+        v._append_dice = said.extend
+        with mock.patch.object(folderlock, "follow", return_value="no lock"):
+            for _ in range(3):
+                v.dice = None
+                self.attach_once(v)
+        self.assertEqual(said, ["no lock"])
+
     def test_attach_with_the_settings_read(self):
         launch.save_settings({"pickpocketed": ["Dag|41|7|Trader@500"]})
         v = self.window()
