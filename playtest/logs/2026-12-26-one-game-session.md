@@ -9,7 +9,7 @@ from `claude/joined-0-3-0`. Started as a player starts them ([how](../PLAYTESTIN
 | `play`, DOSBox | attached; the save there copied; saved as LAST from the EXIT menu, which quits: copied 2 s after the game had gone | attached, loaded, F5; DOSBox killed (signal 11): told, crash report written |
 | `play`, Recompiled | the same save-and-quit: copied; a missing build: told, crash report written | not played |
 | The window, DOSBox | Play, load, the party's cards, quit: "DOSBox closed.", no report | Play in the same window after Shattered Lands: its own dice log attached |
-| The window, Recompiled | not played | Play, attached, the save copied; killed (exit code 139): told, crash report written |
+| The window, Recompiled | not played | Play, attached, the save copied; loaded, F5; killed (exit code 139): told, crash report written |
 | `dicelog` | not played | attached to a game whose Loader had closed; the save copied |
 
 - With the CPU full (a build beside it) a mouse click on the title menu in DOSBox did nothing though the entry lit up; L
