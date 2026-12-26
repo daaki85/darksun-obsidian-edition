@@ -818,7 +818,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-shapeshift-plays.md) | The druid's Shapeshift in both games: thirteen faults found and fixed, the sting, the kits, gear kept safe |
 | [2026-12-26](2026-12-26-shapeshift-sl-plays.md) | The druid's Shapeshift in Shattered Lands, build by build: six faults found and replayed, the sting's save, Computer Control made to cast, two wide films |
 | [2026-12-26](2026-12-26-shapeshift-balance.md) | The druid's Shapeshift, its balance: 442 fights as itself and as the beast at levels 2, 7 and 12, and what the stings did; 133 more in Wake of the Ravager at 7, 12 and 17 |
-| [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner, the animation, LOAD with an empty first slot |
+| [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner, the animation, LOAD with an empty first slot, Dark Sun Recompiled at 1920x1080, a save made without the mod's figures |
 | [2026-12-26](2026-12-26-shapeshift-animation.md) | The druid's change drawn as an animation, both games: eight faults found on sheets and in films, each fixed and filmed again |
 | [2026-12-26](2026-12-26-wyverns-at-24.md) | Wyverns at 24 against wyverns at 6: 66 fights at levels 5 and 7 in the Curse Ruins, the Lower Castle and Cedrilte, and an old save |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |

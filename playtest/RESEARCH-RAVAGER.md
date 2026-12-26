@@ -916,6 +916,12 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   picture is best tried there. The count is the word at `shapeshift.WAKE.loaded`.
 - **LOAD with an empty first slot**: save in slot 2 in the game, take SAVE01.SAV out of the folder, and start with `ravstart.sh` (`RAV_LOADER=1 RAV_MENU=1`), not
   `ravload.sh`, which puts a slot 1 back. Then a click on row 2, Down and Up from it, and an empty page (PAGE 2), each with a look at LOAD.
+- **Walk first, then change, in one turn**: the arrow keys walk whose turn it is, 16 pixels a press. The thing's feet (+0Ah and +0Ch, words) less its foot
+  point (+7 a byte, +8 a word) are its place (+3, +5): that must hold before a change, as a beast, after it and after the next step.
+- **The party's outfits are drawn only if the Loader finds both games**: put `game_dir` (Shattered Lands) and `wotr_dir` in the checkout's
+  `obsidian-edition/settings.json`. Without them `ravdice.py` runs on and says nothing, and the figures keep the copy's plain pictures.
+- **A save made without the mod's figures**: load with `RAV_SKIP=class_outfits`, walk a step and save (Escape, then `ravclick.py` 210,49, 145,105, a row, 252,47). To
+  see what the Loader does while a save loads, start the dice log at the title menu, and film the map coming up at 50 frames a second.
 - **Wait for the walk to the fight to end** before the next script touches the game: one that sets hit points while the party still walks spoils the
   play, and it must be loaded again.
 - **The look pointer is barred on party members**: a beast's Look text is read with `ravlog.monster_lines(gd, MEMBER, None)`.
