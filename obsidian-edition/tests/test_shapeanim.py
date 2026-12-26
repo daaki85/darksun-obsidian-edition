@@ -3,10 +3,10 @@ import os
 import struct
 import unittest
 
-from dsloader import art, beastforms, gff, shapeanim, spritegear
+from dsloader import art, beastforms, gff, ravdress, ravitems, shapeanim, spritegear
 from dsloader.files import find_file
 
-SL = os.environ.get("DSUN_SL")
+SL, WAKE = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 FLAGS, END = 2, 2
 
 
@@ -40,8 +40,8 @@ class Drawing(unittest.TestCase):
             self.assertEqual(len(made), shapeanim.BACK_LAST + 1)
             self.assertEqual([s[0] for s in out], [s[0] for s in back][::-1])
             self.assertEqual((made[0][0], out[0][0], out[-1][0]), (count - 1, 0, count - 1))
-            self.assertEqual([s[FLAGS] for s in out], [0] * (shapeanim.FRAMES - 1) + [END])
-            self.assertEqual([s[FLAGS] for s in back], [0] * (shapeanim.FRAMES - 1) + [END])
+            self.assertEqual([s[FLAGS] & ~ravdress.WR_PARTY_FLAG for s in out], [0] * (shapeanim.FRAMES - 1) + [END])
+            self.assertEqual([s[FLAGS] & ~ravdress.WR_PARTY_FLAG for s in back], [0] * (shapeanim.FRAMES - 1) + [END])
 
     def test_a_picture_is_cut_round_its_foot(self):
         canvas = [[None] * 9 for _ in range(6)]
@@ -52,20 +52,29 @@ class Drawing(unittest.TestCase):
         self.assertEqual((len(frame), foot), (5, 4))
 
 
+def read(folder, name):
+    with open(find_file(folder, name), "rb") as f:
+        return gff.read_gff(f.read())
+
+
+def stance(script, step):
+    """(the frame, its foot point) of a SCMD's STEP."""
+    frame, _, _, _, _, x, y, _ = steps(script)[step]
+    return frame, (x, y)
+
+
 @unittest.skipUnless(SL, "needs DSUN_SL, Shattered Lands' folder")
 class Pictures(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        def read(name):
-            with open(find_file(SL, name), "rb") as f:
-                return gff.read_gff(f.read())
-        cls.objects = read("SEGOBJEX.GFF")
-        spritegear.set_palette(list(art.palette_colours(read("GPLDATA.GFF")["PAL ", art.PORTRAIT_PALETTE])))
+        objects = read(SL, "SEGOBJEX.GFF")
+        cls.objects = {**objects, **beastforms.sl_chunks(objects)}
+        spritegear.set_palette(list(art.palette_colours(read(SL, "GPLDATA.GFF")["PAL ", art.PORTRAIT_PALETTE])))
         cls.made = shapeanim.chunks(cls.objects)
 
     def test_every_druid_into_every_beast(self):
         for figure in shapeanim.FIGURES:
-            for beast in shapeanim.drawings():
+            for beast in beastforms.SL_FORMS:
                 n = shapeanim.picture(figure, beast)
                 with self.subTest(figure=figure, beast=beast):
                     self.assertLess(len(self.made["BMP ", n]), 45000)
@@ -74,11 +83,50 @@ class Pictures(unittest.TestCase):
         self.assertFalse(set(self.made) & set(self.objects))
 
     def test_it_ends_as_the_beast_stands(self):
-        for beast in shapeanim.drawings():
-            walk, _ = shapeanim.beast_pictures({**self.objects, **beastforms.sl_chunks(self.objects)}, beast, False)
+        for beast in beastforms.SL_FORMS:
+            walk, _ = shapeanim.beast_look(self.objects, beast).shown
             last = shapeanim.rows(self.made["BMP ", shapeanim.picture(300, beast)])[-1]
-            own = [[None] * (len(row) % 2) + row for row in shapeanim.rows(walk)[2]]
-            self.assertEqual(last, own)
+            self.assertEqual(last, [[None] * (len(row) % 2) + row for row in walk[2]])
+
+
+@unittest.skipUnless(SL and WAKE, "needs DSUN_SL and DSUN_WOTR, both games' folders")
+class WakePictures(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        objects = read(WAKE, "OBJEX.GFF")
+        cls.resources = read(WAKE, "RESOURCE.GFF")
+        cls.objects = {**objects, **beastforms.from_files(objects, SL)}
+        cls.made = shapeanim.from_files(cls.objects, SL, WAKE)
+
+    def test_every_druid_into_every_beast(self):
+        steady = {n for n, _ in ravitems.stable_colours(self.resources, ravitems.region_palettes(WAKE))}
+        for figure in shapeanim.FIGURES:
+            for beast in beastforms.WAKE_FORMS:
+                n = shapeanim.picture(figure, beast)
+                with self.subTest(figure=figure, beast=beast):
+                    self.assertLess(len(self.made["BMP ", n]), 45000)
+                    self.assertIn(("CBMP", n), self.made)
+                    used = {p for frame in shapeanim.rows(self.made["BMP ", n]) for row in frame for p in row} - {None}
+                    own = {p for bank in ("BMP ", "CBMP") for frame in shapeanim.rows(self.resources[bank, 11006])
+                           for row in frame for p in row} if beast == "fire drake" else set()
+                    self.assertLessEqual(used, steady | own)
+        self.assertFalse(set(self.made) & (set(self.objects) | set(self.resources)))
+
+    def test_it_ends_as_the_beast_stands(self):
+        """On the same foot point as its own picture sideways: the drake's faces west, and is turned round."""
+        for beast, form in beastforms.WAKE_FORMS.items():
+            theirs = self.resources if beast == "fire drake" else self.objects
+            n = shapeanim.picture(300, beast)
+            frame, (x, y) = stance(theirs["SCMD", form.script], form.stances[shapeanim.FACES])
+            walks = shapeanim.rows(theirs["BMP ", form.picture], beast == "fire drake")
+            walk = walks[min(frame, len(walks) - 1)]  # (the drake's own script names one past its last, which it is drawn as)
+            if beast == "fire drake":
+                x = len(walk[0]) - x
+            last, (middle, foot) = stance(self.made["SCMD", n], shapeanim.OUT_LAST)
+            rows = shapeanim.rows(self.made["BMP ", n])[last]
+            with self.subTest(beast):
+                self.assertEqual({(i - middle, j - foot, p) for j, row in enumerate(rows) for i, p in enumerate(row) if p},
+                                 {(i - x, j - y, p) for j, row in enumerate(walk) for i, p in enumerate(row) if p})
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 """The change into each beast, picture by picture (make.py writes them down). BEAST: its own pictures (Beast)."""
 import math
 
-from rig import (CLOTH, FX, FY, GREEN, GREEN_RIBS, H, HAIR, HIDE, IN_CLOTH, PIECE, SHELL, Frame, blank, inside, line, piece,
-                 place, pset, put, ragged, spines, tube, wing)
+from rig import (FX, FY, GREEN, GREEN_RIBS, HAIR, HIDE, IN_CLOTH, PIECE, SHELL, WAKE, Frame, inside, line, mark, piece, place,
+                 pset, put, ragged, spines, tube, wing)
 
 # The druid's own frames, the same in each of the party's figures: sideways, crouched, on one knee, a hand thrown forward
 STANDING, CROUCHED, KNEELING, REACHING = (0, 2), (0, 11), (0, 12), (1, 7)
@@ -24,14 +24,52 @@ class Beast:
         return self.banks[bank][frame][y][x]
 
 
-def gather(seed, phase, puffs=2):
+def gather(seed, phase, puffs=2, middle=FX):
     """The first two: the druid as it stands, then crouched with the dust rising."""
     first, second = Frame(), Frame()
-    first.stand(*STANDING, FX)
-    second.stand(*CROUCHED, 48.5)
-    second.puffs(46, FY - 4, 12, puffs, 10, 2.2)
-    second.dust(46, FY - 4, 5, 13, 12, .9, phase, 3, seed)
+    first.stand(*STANDING, middle)
+    second.stand(*CROUCHED, middle - 3.5)
+    second.puffs(middle - 6, FY - 4, 12, puffs, 10, 2.2)
+    second.dust(middle - 6, FY - 4, 5, 13, 12, .9, phase, 3, seed)
     return [first, second]
+
+
+def scaled(c, src, x, y, k, part=None):
+    """SRC, or the PART of it inside a polygon, at K of its size."""
+    there = {(i, j) for j in range(src.shape[0]) for i in range(src.shape[1])
+             if src[j, i] >= 0 and (part is None or inside(i + .01, j + .01, part))}
+    (x0, x1), (y0, y1) = ((min(v), max(v)) for v in zip(*there))
+    for j in range(int((y1 - y0 + 1) * k)):
+        for i in range(int((x1 - x0 + 1) * k)):
+            at = int(x0 + (i + .5) / k), int(y0 + (j + .5) / k)
+            if at in there:
+                pset(c, x + i, y + j, src[at[1], at[0]])
+
+
+def tilted(c, src, x, y, pivot, degrees, floor):
+    """SRC turned about PIVOT (its nose up), which comes to X, Y; nothing below FLOOR."""
+    cos, sin = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    for v in range(floor):
+        for u in range(c.shape[1]):
+            du, dv = u - x, v - y
+            i, j = round(pivot[0] + du * cos - dv * sin), round(pivot[1] + du * sin + dv * cos)
+            if 0 <= j < src.shape[0] and 0 <= i < src.shape[1] and src[j, i] >= 0:
+                c[v, u] = src[j, i]
+
+
+def in_cloth(c, rags):
+    """The beast's pixels of C inside one of RAGS in the druid's cloth."""
+    for y in range(c.shape[0]):
+        for x in range(c.shape[1]):
+            if c[y, x] >= PIECE and any(inside(x + .01, y + .01, rag) for rag in rags):
+                c[y, x] |= IN_CLOTH
+
+
+def hair(c, strands):
+    """The druid's hair blown back: STRANDS (x, y, how long) one over the other."""
+    for q, (x0, y0, n) in enumerate(strands):
+        for i in range(n):
+            pset(c, x0 - i, y0 + int(i * (.12 + .13 * q) + (i > 5)), HAIR + (0, 1, 3, 0, 1, 0, 2, 1, 0, 0, 1)[(i + q * 2) % 11])
 
 
 def last(beast, bank, frame, x, y):
@@ -106,9 +144,9 @@ def wyvern(beast):
     tube(f.middle, [(51, 68), (56, 64), (56, 58), (58, 53)], lambda t: 3.6 - 1.1 * t, GREEN, tex=.14,
          ramp_at=lambda t: GREEN if t < .35 else HIDE)
     head(f.middle, 56, 46)
-    hair = "56 48 0,55 48 1,58 47 0,57 47 2,56 47 0,59 46 1,58 46 3,57 46 1,55 47 3,54 49 0,53 48 1,60 46 3,60 47 1," \
+    strands = "56 48 0,55 48 1,58 47 0,57 47 2,56 47 0,59 46 1,58 46 3,57 46 1,55 47 3,54 49 0,53 48 1,60 46 3,60 47 1," \
            "59 47 0,61 47 1,56 49 0,55 49 1,52 49 0,54 48 3,57 49 1,55 50 0,53 50 1"
-    for x, y, step in (map(int, spot.split()) for spot in hair.split(",")):
+    for x, y, step in (map(int, spot.split()) for spot in strands.split(",")):
         pset(f.middle, x, y, HAIR + step)
     wing(f.middle, (51, 67), (42, 48), [(35, 31), (25, 41), (23, 54), (31, 69)], GREEN, GREEN_RIBS, ramp_at=hide_above(52), elbow=(48, 58))
     f.dust(47, FY - 4, 34, 19, 15, 2.2, .8, 5, 4)
@@ -183,15 +221,7 @@ def mastyrial(beast):
         pset(c, x + dx + dy, y + dy + dx, 169)
 
     def small(c, part, x, y, k):
-        """PART of the beast's side view at K of its size."""
-        there = {(i, j) for j in range(side.shape[0]) for i in range(side.shape[1])
-                 if side[j, i] >= 0 and inside(i + .01, j + .01, part)}
-        (x0, x1), (y0, y1) = ((min(v), max(v)) for v in zip(*there))
-        for j in range(int((y1 - y0 + 1) * k)):
-            for i in range(int((x1 - x0 + 1) * k)):
-                at = int(x0 + (i + .5) / k), int(y0 + (j + .5) / k)
-                if at in there:
-                    pset(c, x + i, y + j, side[at[1], at[0]])
+        scaled(c, side, x, y, k, part)
 
     def leg(c, hip, knee, foot, far=0):
         line(c, hip, knee, 209 if far else 211, 2)
@@ -233,7 +263,7 @@ def mastyrial(beast):
     line(f.middle, (60, 64), (62, 59), 211, 2)
     line(f.middle, (62, 64), (64, 59), 209, 2)
     small(f.middle, upper_claw, 62, 48, .78)
-    tube(f.middle, [(49, 62), (50, 70), (49, 77)], lambda t: 4.2, SHELL, seg=5)
+    tube(f.middle, [(50, 69), (50, 73), (49, 77)], lambda t: 4.0, SHELL, seg=5)
     f.stand(*REACHING, 59, FY - 7, drop=[(60, 0, 104, 93), (0, 78, 104, 93)], turned=(SHELL, 68, 150))
     tube(f.middle, [(43, 79), (49, 78), (53, 73)], lambda t: 4.8 - .6 * t, SHELL, seg=5)
     line(f.middle, (55, 71), (61, 73), 211, 3)
@@ -253,13 +283,8 @@ def mastyrial(beast):
     f.middle[FY:, :] = -1
     rags = [[(53, 65), (58, 66), (65, 67), (64, 71), (61, 75), (59, 71), (57, 79), (54, 73), (52, 70)],
             [(44, 70), (52, 69), (52, 76), (49, 73), (47, 79), (45, 75)]]
-    for y in range(H):
-        for x in range(f.middle.shape[1]):
-            if f.middle[y, x] >= PIECE and any(inside(x + .01, y + .01, rag) for rag in rags):
-                f.middle[y, x] |= IN_CLOTH
-    for q, (x0, y0, n) in enumerate(((56, 54, 9), (55, 55, 11), (54, 57, 9), (53, 59, 6))):  # hair, blown back off the shell
-        for i in range(n):
-            pset(f.middle, x0 - i, y0 + int(i * (.12 + .13 * q) + (i > 5)), HAIR + (0, 1, 3, 0, 1, 0, 2, 1, 0, 0, 1)[(i + q * 2) % 11])
+    in_cloth(f.middle, rags)
+    hair(f.middle, ((56, 54, 9), (55, 55, 11), (54, 57, 9), (53, 59, 6)))  # (off the shell)
     small(f.middle, lower_claw, 61, 69, .88)
     small(f.middle, upper_claw, 59, 44, .88)
     f.dust(50, FY - 4, 40, 26, 25, 1.6, 2.1, 5, 15, .1)
@@ -284,3 +309,142 @@ def mastyrial(beast):
     f.puffs(51, FY - 3, 44, 36, 8, 1.3, .09, 1)
     f.grains(51, FY - 3, 2, 42, 46, 14, 20, .09)
     return out + [f, last(beast, 0, 2, FX - 29, FY - 54)]
+
+
+COAT = [208, 129, 128, 205, 201, 201, 168, 169, 170]
+SPOTS = "spots", 208
+JAGUAR_STANDS = FX + 4, FY - 3  # (the foot point of its sideways stance: isles.bank)
+
+
+def jaguar(beast):
+    side = beast(0, 2)
+    left, top = FX - 29, FY - 21  # where it stands
+    hind, fore = [(-1, -1), (31, -1), (35, 8), (30, 22), (-1, 22)], [(38, 13), (56, 13), (56, 22), (38, 22)]
+
+    def part(c, x, y, *parts):
+        put(c, side, x, y, lambda i, j: any(inside(i + .01, j + .01, p) for p in parts))
+
+    out = gather(21, 1.4, 32)
+
+    f = Frame()  # on one knee, gold creeping up the druid's legs
+    f.stand(*KNEELING, 48, turned=(COAT, 77, 170), marks=SPOTS)
+    f.puffs(46, FY - 4, 16, 35, 9, 2.2)
+    f.dust(46, FY - 4, 13, 17, 14, 1.3, .2, 4.4, 22)
+    f.grains(46, FY - 4, 18, 16, 13, 12, 23)
+    out.append(f)
+
+    f = Frame()  # it leans on its hands, a tail behind it
+    tail = [(46, 77), (37, 81), (29, 79), (23, 72), (21, 66)]
+    tube(f.middle, tail, lambda t: 1.9 - .5 * t, COAT, seg=4)
+    tube(f.middle, tail[3:], lambda t: 1.4, [254, 208, 208, 252])
+    f.stand(*REACHING, 59, turned=(COAT, 69, 170), marks=SPOTS)
+    f.dust(47, FY - 4, 15, 21, 19, 1.4, 1.2, 4.7, 24)
+    f.grains(48, FY - 4, 26, 21, 17, 14, 25)
+    out.append(f)
+
+    f = Frame()  # half druid, half cat: the hind legs and forepaws are the beast's
+    part(f.middle, left + 2, top, hind, fore)
+    tube(f.middle, [(53, 76), (60, 72), (64, 68)], lambda t: 6.5 - 1.5 * t, COAT, tex=.2)
+    mark(f.middle, *SPOTS, COAT[3:])
+    f.stand(*REACHING, 64, FY - 6, drop=[(0, 80, 104, 93), (0, 74, 50, 93)], turned=(COAT, 71, 170), marks=SPOTS)
+    f.dust(51, FY - 4, 20, 27, 24, 1.5, 2.4, 4.8, 26)
+    f.grains(51, FY - 4, 34, 24, 21, 20, 27)
+    out.append(f)
+
+    f = Frame()  # the beast's own head and coat, the cape still on its back
+    put(f.middle, side, left, top)
+    in_cloth(f.middle, [[(43, 66), (70, 66), (71, 75), (68, 72), (65, 81), (61, 75), (58, 79), (55, 73), (51, 78), (49, 72), (44, 74), (47, 70)]])
+    hair(f.middle, ((72, 69, 9), (71, 70, 11), (70, 72, 8)))
+    f.dust(52, FY - 4, 28, 30, 28, 1.7, 2.6, 4.8, 28, .1)
+    f.grains(52, FY - 4, 40, 28, 25, 28, 29)
+    out.append(f)
+
+    f = last(beast, 1, 7, FX - 30, FY - 35)  # it springs out of the sand
+    f.dust(52, FY - 4, 32, 30, 32, 1.9, 2.9, 4.2, 30, .5)
+    f.puffs(50, FY - 4, 25, 36, 13, 2.6)
+    f.grains(52, FY - 4, 46, 30, 30, 44, 31)
+    out.append(f)
+    f = last(beast, 1, 8, FX - 29, FY - 21)  # and lands
+    f.dust(52, FY - 4, 12, 36, 38, 1.2, .6, 3.2, 32, .7)
+    f.puffs(51, FY - 4, 31, 37, 17, 3.2, .22, 3)
+    f.grains(51, FY - 4, 22, 34, 40, 40, 33, .2)
+    out.append(f)
+    f = last(beast, 1, 6, FX - 28, FY - 19)
+    f.puffs(51, FY - 4, 39, 38, 15, 2.6, .16, 2)
+    f.grains(51, FY - 4, 10, 38, 45, 32, 34, .15)
+    out.append(f)
+    f = last(beast, 0, 12, FX - 28, FY - 21)
+    f.puffs(51, FY - 3, 43, 39, 11, 1.8, .11, 1)
+    f.grains(51, FY - 3, 4, 40, 47, 20, 35, .11)
+    out.append(f)
+    f = last(beast, 0, 14, FX - 29, FY - 21)
+    f.puffs(51, FY - 3, 46, 40, 7, 1.1, .08, 1)
+    f.grains(51, FY - 3, 2, 43, 48, 10, 36, .08)
+    return out + [f, last(beast, 0, 2, left, top)]
+
+
+SCALES = [WAKE + p for p in (182, 181, 180, 179, 178, 178, 177, 177, 176)]
+STRIPES = "stripes", WAKE + 250
+DRAKE_WIDE = 144
+
+
+def fire_drake(beast):
+    """Drawn in Wake's own colours, on a wider canvas; its pictures face west, and are turned round here."""
+    middle, side = DRAKE_WIDE // 2, beast(0, 20)
+    left, top = middle - 58, FY - 46  # where it stands
+    haunch = [(-1, 14), (52, 14), (66, 13), (84, 18), (84, 47), (-1, 47)]
+
+    out = gather(41, 2.0, 42, middle)
+
+    f = Frame()  # on one knee, red scales creeping up the druid's legs
+    f.stand(*KNEELING, middle - 4, turned=(SCALES, 77, 170), marks=STRIPES)
+    f.puffs(middle - 6, FY - 4, 16, 45, 9, 2.2)
+    f.dust(middle - 6, FY - 4, 15, 17, 14, 1.4, 1.8, 4.4, 42)
+    f.grains(middle - 6, FY - 4, 20, 16, 13, 12, 43)
+    out.append(f)
+
+    f = Frame()  # a long tail behind it
+    tube(f.back, [(66, 78), (54, 80), (42, 76), (32, 67)], lambda t: 4.2 - 3.4 * t, SCALES, tex=.08)
+    f.stand(*REACHING, middle + 7, turned=(SCALES, 70, 170), marks=STRIPES)
+    f.dust(middle - 5, FY - 4, 19, 21, 18, 1.45, .6, 4.8, 44)
+    f.grains(middle - 5, FY - 4, 32, 19, 16, 16, 45)
+    out.append(f)
+
+    f = Frame()  # half druid, half drake: it stands on the beast's haunches
+    scaled(f.back, side, 20, FY - 24, .72, haunch)
+    f.stand(*REACHING, middle + 10, FY - 11, drop=[(0, 73, 60, 93), (0, 77, 144, 93)], turned=(SCALES, 66, 170), marks=STRIPES)
+    f.dust(middle - 1, FY - 4, 32, 25, 21, 2.0, 2.2, 5, 46)
+    f.grains(middle - 1, FY - 4, 40, 23, 20, 22, 47)
+    out.append(f)
+
+    f = Frame()  # the beast's own head and hide, rags of the cape on it
+    scaled(f.middle, side, middle - 49, FY - 39, .86)
+    in_cloth(f.middle, [[(60, 62), (74, 57), (87, 59), (92, 64), (88, 70), (84, 66), (80, 75), (75, 69), (70, 77), (66, 70), (60, 73)]])
+    hair(f.middle, ((100, 54, 9), (99, 55, 11), (98, 57, 9), (97, 59, 6)))
+    f.dust(middle + 2, FY - 4, 44, 32, 28, 2.3, 2.4, 5, 48, .1)
+    f.grains(middle + 2, FY - 4, 54, 30, 27, 32, 49)
+    out.append(f)
+
+    f = Frame()  # it rears up out of the sand
+    tilted(f.middle, side, middle - 2, FY - 27, (62, 24), 24, FY)
+    f.dust(middle + 3, FY - 4, 54, 36, 34, 2.4, 3.2, 4.6, 50, .45)
+    f.puffs(middle, FY - 4, 28, 46, 14, 2.8)
+    f.grains(middle + 3, FY - 4, 66, 34, 32, 48, 51)
+    out.append(f)
+    f = last(beast, 1, 12, middle - 61, FY - 35)  # and roars
+    f.dust(middle, FY - 4, 26, 42, 46, 1.3, .4, 3.8, 52, .7)
+    f.puffs(middle, FY - 4, 38, 47, 18, 3.4, .2, 3)
+    f.grains(middle, FY - 4, 42, 42, 46, 52, 53, .2)
+    out.append(f)
+    f = last(beast, 1, 13, middle - 62, FY - 36)
+    f.puffs(middle, FY - 5, 48, 48, 20, 3.2, .15, 3)
+    f.grains(middle, FY - 4, 18, 48, 56, 44, 54, .15)
+    out.append(f)
+    f = last(beast, 1, 11, middle - 55, FY - 42)
+    f.puffs(middle, FY - 4, 55, 49, 16, 2.4, .11, 2)
+    f.grains(middle, FY - 4, 7, 54, 62, 32, 55, .11)
+    out.append(f)
+    f = last(beast, 0, 16, left - 2, FY - 46)
+    f.puffs(middle, FY - 3, 60, 50, 9, 1.4, .08, 1)
+    f.grains(middle, FY - 3, 2, 58, 66, 16, 56, .08)
+    return out + [f, last(beast, 0, 20, left, top)]
