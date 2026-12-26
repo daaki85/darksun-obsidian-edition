@@ -95,15 +95,17 @@ class Layout(NamedTuple):
     picture: int
     tail: int  # the helper's header: its tail's segment ...
     live: int  # ... SHAPE_LIVE, and after it SHAPE_ROWS' offset
+    pointers: Tuple[int, int]  # DS: the pointer's mode, and what the screens put back as it (words)
 
 
 SL = Layout(game.CREATURES_PTR, game.CREATURE_SIZE, game.SHEETS_PTR, game.SHEET_SIZE, 0x16, 2, 0x1A,
             game.CREATURE_THAC0, game.CREATURE_ABILITIES, 0x1B, game.SHEET_BASE_AC, game.SHEET_NATURAL_HALVES, 0x6694, 32, 0x0F, 0x15, 0x6450, 0x18,
-            1834, TSR_SHAPE_LIVE)
+            1834, TSR_SHAPE_LIVE, (0x11B8, 0x4C25))
 WAKE = Layout(ravager.CREATURES_PTR, ravager.CREATURE_SIZE, ravager.SHEETS_PTR, ravager.SHEET_SIZE,
               *(ravager.creature_field(0x16), 1, *map(ravager.creature_field, (0x1A, game.CREATURE_THAC0, 0x22))),
               *map(ravager.sheet_field, (0x1B, SL.sheet_ac, SL.natural)),
-              ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148)
+              ravager.MAP_OBJECTS, 0x25, 0x10, 0x16, 0x6577, 0x19, 1834, 2148, (0x1440, 0x4596))
+WALKING, AIMING = 1, 5  # (the pointer's modes)
 WAKE_RESIST = 0x0F  # (the creature's resistance class: ravlog.CREATURE_RESIST)
 WAKE_TURN, WAKE_POWERS, WAKE_END = 2152, 2154, 2162  # (DSCLOG2's SHAPE_TURN, SHAPE_POWERS, and where its header ends)
 
@@ -243,6 +245,13 @@ class Shape:
             self._write(gd, self._creature(gd, member), struct.pack("<h", hp + healed))
             self.mended[member] = self.mended.get(member, 0) + healed
 
+    def _drop_aim(self, gd) -> None:
+        """An aim left up (a power chosen, then the USE screen again) dropped, as the game drops it for a power that
+        needs none (893F2h; the sequel's 9748Eh): the turn can't end with one up, and the beast could still cast it."""
+        for at in self.layout.pointers:
+            if gd.guest.read(gd.ds * 16 + at, 2) == struct.pack("<H", AIMING):
+                self._write(gd, gd.ds * 16 + at, struct.pack("<H", WALKING))
+
     def _head(self, gd, rows: int, member: int) -> None:
         if member in self.live:
             kind, name = BACK_BUTTON, "OWN SHAPE"
@@ -294,6 +303,7 @@ class Shape:
             self._use_up(gd, member, stuck)
             log = f"{who} becomes a {name}{self._heal(gd, member, kids)} ({self.left(gd, member)} left today){saved}"
         self._write(gd, row + TIME, now)
+        self._drop_aim(gd)
         self._heads.pop(member, None)
         self._head(gd, rows, member)
         return pickpocket.Attempt("", [log]), MADE if free else TURN_OVER

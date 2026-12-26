@@ -251,6 +251,25 @@ class ShapeshiftTests(unittest.TestCase):
                     self.ask(back=True)
                     self.assertEqual(gd.guest.mem[gd.at + lay.thac0], own)
 
+    def test_an_aim_is_dropped(self):
+        """A power's aim left up goes with the change, both ways; the eye stays, and a change refused leaves the aim."""
+        for wake in (False, True):
+            gd, _ = self.start(wake)
+            at = [DS * 16 + pointer for pointer in gd.lay.pointers]
+            point = lambda *modes: [struct.pack_into("<H", gd.guest.mem, a, mode) for a, mode in zip(at, modes)]
+            modes = lambda: [struct.unpack_from("<H", gd.guest.mem, a)[0] for a in at]
+            for back in (False, True):
+                point(5, 5)
+                self.ask(back=back)
+                self.assertEqual(modes(), [1, 1])
+            point(2, 5)
+            self.ask()
+            self.assertEqual(modes(), [2, 1])
+            gd.outside, gd.fighting = False, False
+            point(5, 5)
+            self.ask(back=True)
+            self.assertEqual(modes(), [5, 5])
+
     def test_mastyrial_mends(self):
         """3 HP each new round, never past the most; and the sequel's class for crushing weapons (Shattered Lands' is its kind's)."""
         for wake in (False, True):

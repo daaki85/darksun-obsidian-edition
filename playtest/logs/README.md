@@ -815,7 +815,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
-| [2026-12-26](2026-12-26-shapeshift-plays.md) | The druid's Shapeshift in both games: twelve faults found and fixed, the sting, the kits, gear kept safe |
+| [2026-12-26](2026-12-26-shapeshift-plays.md) | The druid's Shapeshift in both games: thirteen faults found and fixed, the sting, the kits, gear kept safe |
 
 ## files/
 

@@ -21,6 +21,7 @@ works: [DEVELOPMENT-KITS.md](../../obsidian-edition/DEVELOPMENT-KITS.md#how-a-dr
 | SL's mastyrial healed 6 HP a round, not 3 | the game gives 3 twice a round, its own mastyrials too | kind 10, `Shape._mend` |
 | The druid vanished on changing, until it walked | the script of a figure at rest is skipped, so the picture isn't loaded | flags' bit 0 |
 | "Takes none of the 3 damage" said of an arrow that hurt the mastyrial | the round's 3 HP hid it | `hp_changes` |
+| A power aimed at first and left with Escape, then the change: the turn stayed, with the aim still up | the game ends no turn with an aim up | `Shape._drop_aim` |
 
 ## Seen right
 

@@ -668,6 +668,8 @@ What the druid wears gives STR or DEX to the druid alone: `SHAPE_TICK` has the g
 
 **The turn.** The game's handler of the Turn Undead button ends the turn itself as a fight is on. `PP_TURN` (895D8h; Wake 97661h) answers that
 none is for a button of ours, so only a change that takes the turn ends it (`TURN_OVER`).
+No turn ends with an aim up: one left from a power chosen first (Escape doesn't drop it) goes with the change, as the game drops it for a power
+without a target (893F2h, both the pointer's mode and the one the screen puts back; Wake 9748Eh).
 
 **The gear.** The worn and held lists are empty, so nothing is found there to destroy. The pack's stays, and Detonate looks there too: `SHAPE_BLAST` (7AB0Bh; Wake 7CF70h) has it find nothing.
 
