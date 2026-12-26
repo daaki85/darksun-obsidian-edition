@@ -213,6 +213,8 @@ Releases, newest first (2.20.0 and older in the archive):
   a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
   (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
   Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+- **Fixed**: the Down key past the last save stops on a save. With the first slot empty the games' own code stopped there, no slot
+  shown as chosen, and LOAD began a broken game (`load_down`).
 
 **No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
 `claude/editor-and-kill-names`, #1689 to #1692)
