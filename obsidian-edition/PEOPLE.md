@@ -656,7 +656,7 @@ fights. Most of it can be done in any order, and only the basin has to be.
    Tlotipec speaks for (**2,000 XP**). In the hall, say you bring meat for the jaguars. Moon Priests stand there
    by day, Jaguar Warriors by night.
 10. **The Veiled Alliance.** Ask Xicotencatl, by the cages, about the people under them. The trapdoor is under
-    the straw of the broken cage, where a jaguar is loose. Chimali says what is above them, and the shelf in the
+    the straw of the broken cage, where two jaguars are loose. Chimali says what is above them, and the shelf in the
     kitchen opens too. Leave Nauhyotl his secret: shamed before Chimali, he warns the guards, and two more
     warriors wait on the stair.
 11. **The queen.** Tell her "We'll do it. Send the guards away." and only the two priests stay with Maxtlixoco.

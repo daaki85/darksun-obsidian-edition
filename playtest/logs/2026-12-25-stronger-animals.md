@@ -12,15 +12,30 @@ The kanks' chance was set to 100% in the test copies.
 | 5, 33 hit points, DEX 12 | levels 7, 8 | 2 | 0 | nobody |
 | | A | 2 | 22 | Cromwell, twice |
 | | C | 2 | 4 | nobody (three saves) |
-| 5, 51 hit points (CON 18), DEX 16 | A | 3 | 19 | Cromwell |
-| | A | 3 | 25 | Cromwell |
+| 5, 51 hit points (CON 18), DEX 16 | A | 3 | 27 | nobody |
+| | A | 3 | 19 or more (the log's end was lost) | Cromwell |
+| | A | 3 | 22 or more (the same) | Cromwell |
+| | C | 4 | 18 | Finster |
+| | C | 4 | 16 | nobody |
 
 - **The bite**: "Paralysing attack: lasts 13 rounds unless saved against (2d8 = [6 + 7] = 13)", then the saving throw. The paralysis ends
   with the fight.
 
 ## The jaguar (`startat.py 48 106 63`, the Ranger's and the Druid's bits off: `sheetbyte.py 1 0x12 0x20`, `3 0x12 0x80`)
 
-@@JAG@@
+| Jaguar | Party | Rounds | Damage taken | Turns it had |
+|---|---|---|---|---|
+| One, 8th level, 52 hit points, DEX 12 | levels 7, 8 | 1 | 0 | none |
+| | A | 1 | 0 | none |
+| | C | 1 | 0 | none |
+| One, 8th level, 76 hit points (CON 20), DEX 18 | levels 7, 8 | 1 | 1 | one |
+| | A | 1 | 0 | none |
+| | A | 1 | 16 | one |
+| | C | 1 | 0 | none |
+| One, 12th level, 114 hit points | A | 2 | 0 | none |
+| | C | 2 | 12 | one |
+| Two, 8th level, 76 hit points each | A | 1 | 9 | one |
+| | C | 2 | 1 | two |
 
 - **Why the first one fell**: initiative is 20 + d10 + the DEX adjustment. With DEX 12 it has none and each member of these parties has
   3 or 4, so it was last each time, and one round of such a party deals 49 to 61 hit points.
