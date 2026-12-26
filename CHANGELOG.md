@@ -278,6 +278,16 @@ Releases, newest first (2.20.0 and older in the archive):
   button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
   Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
 
+**One guard for every page of the area editor's scripts** (both games, branch `claude/editor-one-guard`)
+
+- **Fixed**: words typed in a box that another box had switched off, or picked before a button cleared the page, still went without a word: a
+  chance typed while resting is off (#1731), another map's flag picked before Remove or before a change of map (#1732, #1733) and a new hour
+  for the night with the last lane taken out (#1734). Every page is now read back through one check, which asks of each box
+  whether it makes any difference to the map. The page stays and says which words aren't used.
+- **Fixed**: closing asked to discard changes when something was changed and changed back (#1735), or when the map's file names a map that isn't
+  there and nothing was typed (#1736). Such a page no longer holds the player on it either.
+- **Dev**: `tests/test_areaeditwalk.py` types in every box of every page, alone and in pairs, and leaves by the tabs and by each button.
+
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The
