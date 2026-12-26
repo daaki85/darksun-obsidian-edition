@@ -29,7 +29,8 @@ From the mod directory, check a disposable build of the Isles with
 * In the Far Sands take the northern trail by the ruined lookout or
   the southern wash past the camp. Both lead to the ochre crossing
   at the east edge, rows 50–61. On entry there is a 35% chance of five
-  soldier kanks guarding a brood in the south. They come back on
+  soldier kanks guarding a brood in the south (6th level, 51 hit
+  points, a bite that can paralyse). They come back on
   later visits, even after a win.
   Use the crate at (34,70) for the Skimmer Key, a Hooded Lantern
   and Windlash +1. With new items off, expect a torch and a plain
