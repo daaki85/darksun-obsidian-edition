@@ -65,6 +65,11 @@ bluff the pen's guards, a psionicist can talk the party into the pyramid by day,
 chained slaves' lock. Thirteen more have new words. Who and why: [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#who-notices-race-and-class).
 **Dev**: `test_draj_race_class.py` walks every road of them.
 
+**Stolen silk** (Shattered Lands, branch `claude/draj-story-silk`). **New: City of Draj**: Citlali sells silk in the market, and House Tsalaxa
+sells hers for half. Prove it and fight beside her at night, sell your silence to Ydris, take money from both, or tell the templars. 5,000 XP and,
+from her, the Wyrm Silk Robe (Resist Fire while worn). The market's stalls are called "Stand" in the Look box, not "Lever". [DRAJ.md](obsidian-edition/areas/sl/DRAJ.md#stolen-silk).
+**Dev**: `test_draj_silk.py` walks every state of the story.
+
 **Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
 
 - **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and

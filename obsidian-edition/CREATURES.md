@@ -319,6 +319,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/bartender-human.png) | Bartender | human | M | yes | nothing |
 | ![](docs/creatures/draj/captive-human.png) | Captive | human | M | yes | nothing |
 | ![](docs/creatures/draj/chimali-human.png) | Chimali | human | M | yes | nothing |
+| ![](docs/creatures/draj/citlali-human.png) | Citlali | human | M | yes | nothing; gives: Wyrm Silk Robe |
 | ![](docs/creatures/draj/cloak-seller-human.png) | Cloak Seller | human | M | yes | Cloak ×2, Boots ×2, Belt ×2; some also: Cloak of Arachnida, Cloak of Protection +2 |
 | ![](docs/creatures/draj/cocoton-mul.png) | Cocoton | mul | M | yes | nothing |
 | ![](docs/creatures/draj/cook-human.png) | Cook | human | M | yes | nothing |
@@ -330,7 +331,8 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/dyer-human.png) | Dyer | human | M | yes | nothing |
 | ![](docs/creatures/draj/elite-guard-human.png) | Elite Guard | human | M | yes | Metal Long Sword, Scale Armor (chest, arms, legs); some also: Pear |
 | ![](docs/creatures/draj/fruit-seller-human.png) | Fruit Seller | human | M | yes | Pear ×3, Grapes, Lime, Corn |
-| ![](docs/creatures/draj/hired-knife-human.png) | Hired Knife | human | M | yes | Bone Long Sword, Leather Armor (chest, arms); some also: Pear |
+| ![](docs/creatures/draj/hired-defiler-human.png) | Hired Defiler | human | M | yes | Obsidian Dagger, Belt, Cloak, Gem |
+| ![](docs/creatures/draj/hired-knife-human.png) | Hired Knife | human | M | yes | Bone Long Sword, Leather Armor (chest, arms); some also: Stone Dagger, Pear, Grapes |
 | ![](docs/creatures/draj/house-giant-half-giant.png) | House Giant | half-giant | L | no: too big (a half-giant) | Obsidian Long Sword ×2, Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/draj/house-guard-human.png) | House Guard | human | M | yes | Bone Long Sword, Leather Armor (chest, arms, legs), Boots; some also: Grapes |
 | ![](docs/creatures/draj/hungry-woman-human.png) | Hungry Woman | human | M | yes | nothing |
