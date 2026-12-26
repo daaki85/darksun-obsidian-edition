@@ -32,16 +32,19 @@ TEXT = ("Obsidian Edition needs both Dark Sun games: Shattered Lands and Wake of
 
 def folder_in(game: str, folder: Optional[str]) -> Optional[str]:
     """Where GAME's files are in FOLDER, one a player chose: FOLDER itself, where Steam has them when FOLDER is one of
-    those above (its "Browse local files" opens the product's, four up), or a folder in it. None with none. Dark Sun
-    Recompiled looks the same way (copy_in in its runtime/game_files.c)."""
+    those above (its "Browse local files" opens the product's, four up), or a folder in it, the one with
+    Steam's name first. That one is taken by its name on the disk: Windows finds it in any case, and Steam's letters
+    would be remembered for the player's. None with none. Dark Sun Recompiled looks in the same order (copy_in in its
+    runtime/game_files.c)."""
     if not folder:
         return None
     steam = ["steamapps", "common", *launch.STEAM_SERIES.split("\\"), *STEAM[game].split("\\")]
     try:
-        inner = [os.path.join(folder, name) for name in sorted(os.listdir(folder))]
+        inner = sorted(os.listdir(folder), key=lambda name: (name.lower() != steam[-1].lower(), name))
     except OSError:
         return None
-    places = [folder, *(os.path.join(folder, *steam[start:]) for start in range(len(steam))), *inner]
+    above = (os.path.join(folder, *steam[start:]) for start in range(len(steam) - 1))
+    places = [folder, *above, *(os.path.join(folder, name) for name in inner)]
     return next((place for place in places if whole(game, place)), None)
 
 
