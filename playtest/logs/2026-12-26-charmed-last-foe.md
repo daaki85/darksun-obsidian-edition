@@ -46,6 +46,22 @@ at once. Under Computer Control the game's own way now stands whatever the quive
 | Shattered Lands | `tofight.sh 2` (Ester, two arrows), `cc_archer.py 2 0 150`, `passuntil.sh 2` | One arrow shot, then her turn's bytes flapping with Move 0 to the end of the watch, two minutes on | One arrow shot, the turn passed |
 | Wake | `ravager-after-ambush`, the thieves' fight, Gerakis with a bow and two arrows, `cc_archer_rav.py` | One arrow shot, then his turn for the rest of the watch, 180 s, Move 0, one arrow left | One arrow shot, the round spent, the turn passed |
 
+### The shot lost after a kill ([issue #1686](https://github.com/daaki85/darksun-obsidian-edition/issues/1686))
+
+Codex saw what the mend above left: the turn passed, but with the first target dead the round's second arrow stayed in the quiver. The
+game's cut itself was the fault, and `AMMO_CAP` now cuts to the shots made **plus** the arrows left, for everybody. Played with
+Shapeshift's helpers (f9ea21778), two shots and two arrows:
+
+| Game | Setting | Before (1c3b341cb) | After |
+|---|---|---|---|
+| Shattered Lands | As above, every foe at 1 hit point (`foehp.py 1`) | A guard fell, the next was chosen, no shot at him; the turn passed | Two guards fell to two arrows; the turn passed |
+| Shattered Lands | Every foe at 50 | One arrow shot | Both arrows at the Templar; the turn passed |
+| Shattered Lands | By hand, one arrow (`tofight.sh 1`, `pointer.py attack`, a click on the Templar's body) | | One shot, "Out of arrows", and her turn stays |
+| Wake | As above, every foe at 1 hit point (`foehp_rav.py 1`) | | Two thieves fell to two arrows; next round, the quiver empty, he struck by hand and the turn passed |
+| Wake | Foes as they are | One arrow shot | Both arrows; the turn passed |
+
+Not played: three shots with two made and one arrow left (an emulated test has it), Haste, and foes who shoot.
+
 This is likely the time Computer Control "once stood still" in [the judge's court](2026-12-25-judges-court.md).
 
 ## Learned
