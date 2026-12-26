@@ -53,6 +53,25 @@ the Loader's own `monster_lines`: the look pointer is barred on a party member, 
 
 ![The banner over the thieves of Tyr](img/2026-12-26-shapeshift-wake-waylaid.png)
 
+## The change's animation, and LOAD (e25ad4edd and be374c122, DSCLOG2.EXE f6804429)
+
+Each change filmed at 20 frames a second, the figure's picture, script step and whose turn it is read from memory beside it.
+
+- **Wyvern, mastyrial, jaguar, fire drake**, there and back: steps 1 to 12, then 13 to 24, about 115 ms each; the turn stays the druid's
+  throughout and passes once, 0.4 seconds after the last. The Shapeshifter's stays after the change. The same druid each time.
+- **The fire drake jumped at the last frame**: the frames had a drake with gray stripes and its head low, its own picture (11006) has none. Reported, and being
+  drawn again.
+- **Four druids in one fight**: Terrannus and Thy'rokh play it. Ar'Anda and Gerakis, an elf and a half-giant who can't be druids in play, change without.
+- **Computer Control** put on and the change pressed on one USE screen: one turn passed, then three rounds of bite and sting. **Haste**: one turn each way.
+- **A win in the round after the change, a fall at the next blow**: the same druid.
+- **At 15000 cycles with the "attacks of opportunity" label up** a step takes 0.35 to 0.6 seconds, and the turn passes at the helper's limit, about step 10.
+  The rest plays on and nothing sticks. At the Loader's 35000 it takes its 1.1 seconds, label or not.
+- **LOAD with slot 1 empty**: gray until row 2 is chosen by a click or Down, then it loads. **Found**: from the last save Down went to the empty first row with
+  LOAD lit, and LOAD began the game in Tyr with no party. Mended in be374c122 (`load_down`): with a save in 2 alone, in 2 and 5, and on an
+  empty page, Down and Up stay on saves and LOAD stays gray where there is none.
+
+![Terrannus becomes a wyvern, every second frame](img/2026-12-26-shapeshift-wake-animation.png)
+
 ## Not played
 
 - The banner from a trip that rolls foes itself, on these helpers: the trips tried from areas 1 and 59 met none.

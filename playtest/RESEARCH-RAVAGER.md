@@ -905,6 +905,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **A fight anywhere**: put creatures by the leader with `startat.py --rav AREA COL ROW --run HEX`. One script holds 32 bytes, about two
   creatures with their sides, so a bigger fight takes several. The triggers it leaves round the leader can start a fight again later:
   a second fight right after the first is startat.py's, not the game's.
+- **The change's animation** is timed by the map thing: picture 8610 to 8689 at +19h, the step at +18h (1 to 12 there, 13 to 24 back), whose turn at
+  DS:426Dh. Film it at the Loader's own speed (`RAV_CYCLES=35000`; the kit starts at 15000): with a label drawn on the map each step takes longer.
+- **LOAD with an empty first slot**: save in slot 2 in the game, take SAVE01.SAV out of the folder, and start with `ravstart.sh` (`RAV_LOADER=1 RAV_MENU=1`), not
+  `ravload.sh`, which puts a slot 1 back. Then a click on row 2, Down and Up from it, and an empty page (PAGE 2), each with a look at LOAD.
 - **Wait for the walk to the fight to end** before the next script touches the game: one that sets hit points while the party still walks spoils the
   play, and it must be loaded again.
 - **The look pointer is barred on party members**: a beast's Look text is read with `ravlog.monster_lines(gd, MEMBER, None)`.
