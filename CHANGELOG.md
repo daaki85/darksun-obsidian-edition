@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The bracelet of Mind Bar** (Wake of the Ravager, branch `claude/psionic-bracelets`)
+
+- **Fixed: the game**: the bracelet in the crypt's niche teaches Mind Bar, as the clue book has it. It held Mental Barrier, a
+  defence every psionicist has.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
