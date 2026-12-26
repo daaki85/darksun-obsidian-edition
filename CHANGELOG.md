@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**F9, then F1** (both games, branch `claude/quick-load-row`)
+
+- **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's
+  own page: a name and Return then wrote over a save the player hadn't picked. The window now always opens on the page and the row it
+  was left on. The helpers keep both themselves (`PAGE_KEEP`, in their tails) where the Loader did it a moment later from outside.
+
 **Draj notices race and class** (Shattered Lands, branch `claude/draj-race-class-talks`). **New: City of Draj**: people react to the
 race of the one who talks to them, and to a class the player brings up. An elf pays the street guards 50 ceramic, a half-giant is waved on, a mul can
 bluff the pen's guards, a psionicist can talk the party into the pyramid by day, a preserver is led in by night, and a thief can open the
