@@ -43,10 +43,10 @@ By day (06:00 to 18:00): the avenue, temple gate and post guards in pairs, the O
 Seller, Izel, the hungry woman, the potter, a slave, and four guards at the pen by the south gate. By night: a watch of two
 on the avenue, two at the pen, a deserter, a drinker and Balint's son Cuetzal in the pulque house, and the man who feeds
 the jaguars, Xicotencatl, by the temple gate. Ylakez, the weaver, the bartender and the dyer are always there. The temple gate
-can be passed only by night, or by day in robes.
+can be passed only by night, by day in robes, or by day on a psionicist's word.
 
 - **The guards** ask once who the party belongs to. A good lie, 20 ceramic or going away lets them by. "We don't have
-  a master." starts a fight.
+  a master." starts a fight. An elf's lie doesn't work and costs more: [race and class](#who-notices-race-and-class).
 - **The bartender** has rumors of the rich, the hungry, the pens and the arena, true as the story stands, and is a way into two quests without
   Ylakez: Balint's grain and the pen by the south gate. Cuetzal's name costs a jar (2 ceramic) or a threat. After a threat a jar costs 5,
   till it is paid or the party washes his jars. He doesn't know where Ylakez hides, what the basin does, or of the tally.
@@ -79,6 +79,10 @@ The arena's corridor leads down to them once the war is won. The game's own pris
 GPL 137 no longer sends eighteen guards. Four captives sit chained in one cell, with two Arena Guards (4th level)
 outside it and two more by the guard room. The captives leave by the grate. Any of the four can be told where to go: on a full map one of them may find no
 room on the first visit.
+
+A thief can try the lock of the one by the wall instead (the game's own open locks roll). Open, all four go as with the key, and
+nobody has the key for sale any more (`Pens key` is set with `Old pens freed`). A slip calls the two guards outside, if
+they still stand there.
 
 **Pehtucl is always there** (8th level, 40 hit points), whatever the party did to him, and he has the key.
 
@@ -389,6 +393,32 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | The smith | Nobody can work the golem's heart, and that quest ends. |
 | The braxat | Both dead, Papan calls the win and the quest is done. By the well the Journal's own quest of the well is done, and the market's prices go back. |
 | A captive | The others in the same pen want nothing more from the party, and that quest ends. In the pyramid they still run. |
+
+### Who notices race and class
+
+Added 2026-12-26 (Daaki's ask, for 2.22.0). The one who talks counts, not the whole party (`race` and `class` in the area
+builder's tests), so somebody else can do the talking. People remark unasked only on what they can see, a race. A class
+shows when the player picks its reply. No new saved numbers: the greetings go by the flags of a first meeting.
+
+| Who | What changes in play |
+| --- | --- |
+| Avenue guard, night watch | An elf's story isn't believed, and the bribe is 50 ceramic, not 20. Leaving still works. A half-giant is taken for a straggler of the half-giant regiment, and a mul by day for the new overseer: both can pass on that. |
+| South pen, by day | A mul can claim to be the new overseer. One d20 throw under CHA sends all four guards home, over it they fight. |
+| Pyramid gate, by day | A psionicist says that the House of the Mind sent them, and is let in without robes. |
+| Xicotencatl at the gate, by night | A preserver shows the Veiled Alliance's sign and is led in, with no pen to empty first. |
+| Old pens | A thief can open the captives' lock without the key (above). |
+
+New words only: the bartender (every race but a human), the fruit and cloak sellers, Izel, the villa's door guard, Kurzak
+in chains and Papan by race; Ylakez to a cleric or druid, the serf to a druid or preserver, Chimali to a preserver,
+Tlotipec to a psionicist, Cocoton to a mul.
+
+From the books (printed pages): Draj's Tectuktitlay has turned against the elves (Dune Trader p. 46) and elves are watched as thieves
+wherever they trade; half-giants fill regiments of their own, and muls are bred for the arena and end as overseers and
+guards (Wanderer's Journal pp. 19-21, Dune Trader p. 26); thri-kreen are rare and disliked in Draj for eating its livestock,
+and never sleep (Thri-Kreen of Athas pp. 70, 20); a halfling is a rare sight in an arena (Wanderer's Journal p. 21); the
+House of the Mind is Tectuktitlay's own school of psionics (The Will and the Way p. 12); a hand over the lower face
+asks for the local Alliance (Wanderer's Journal p. 19), whose skull racks in Draj chatter at defiler magic (Veiled Alliance p. 39); a defiler
+leaves ash where nothing grows. `tests/test_draj_race_class.py` walks every one of these roads.
 
 **The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
 (GPL 147), so these four were bought later (Daaki, 2026-12-23).

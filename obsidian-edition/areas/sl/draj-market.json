@@ -3315,6 +3315,56 @@
           ]
         },
         {
+          "text": "Halt! What's an elf doing in Draj? Whose purse is that?",
+          "if": {"race": "Elf"},
+          "answers": [
+            {"text": "  Our master sent us to buy bread.", "next": "elf-bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "elf-bribe", "if": {"purse": 20}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "text": "Halt! What's left of your regiment came home without you! Where have you been?",
+          "if": {"race": "Half-giant"},
+          "answers": [
+            {"text": "  We got lost.", "next": "lost"},
+            {"text": "  What regiment?", "next": "regiment"},
+            {"text": "  We don't serve Draj.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "text": "Halt! Are you the new overseer? The last one didn't get up this morning.",
+          "if": {"race": "Mul"},
+          "answers": [
+            {"text": "  Yes. We're late.", "next": "overseer"},
+            {"text": "  No. We're only here to buy bread.", "next": "bread"},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "text": "Halt! A kreen in the city? Who's watching the kanks?",
+          "if": {"race": "Thri-kreen"},
+          "answers": [
+            {"text": "  Our master sent us to buy bread.", "next": "kreen-bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "text": "Halt! I thought you were a child. Where's your master, halfling?",
+          "if": {"race": "Halfling"},
+          "answers": [
+            {"text": "  He sent us to buy bread.", "next": "bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
           "text": "Halt! I don't know you. Where's your master?",
           "answers": [
             {"text": "  He sent us to buy bread.", "next": "bread"},
@@ -3350,7 +3400,50 @@
           "text": "The rest marched out to burn some villages. The slaves there killed most of them. Don't you get any ideas!",
           "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
-        {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
+        {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"},
+        {
+          "id": "elf-bread",
+          "text": "With his ceramic? Nobody's that stupid! Give me 50, and I'll believe you.",
+          "answers": [
+            {"text": "  Here's 50 ceramic.", "next": "fifty", "if": {"purse": 50}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "id": "elf-bribe",
+          "text": "That's what I take from people I trust. From an elf, it's 50!",
+          "answers": [
+            {"text": "  Here's 50 ceramic.", "next": "fifty", "if": {"purse": 50}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "id": "fifty",
+          "text": "Fifty! Now you're an honest elf. Off you go!",
+          "actions": [{"pay": 50}, {"set": "Guard passed"}]
+        },
+        {
+          "id": "lost",
+          "text": "Lost? You can see over every roof in Draj! Hurry up, before your captain sees you.",
+          "actions": [{"set": "Guard passed"}]
+        },
+        {
+          "id": "regiment",
+          "text": "The half-giant one! What other regiment would take you? Get back to it!",
+          "actions": [{"set": "Guard passed"}]
+        },
+        {
+          "id": "overseer",
+          "text": "Then hurry! There are forty slaves up at the temple, and nobody's yelling at them.",
+          "actions": [{"set": "Guard passed"}]
+        },
+        {
+          "id": "kreen-bread",
+          "text": "Just bread! If one kank goes missing, I'm coming to you first!",
+          "actions": [{"set": "Guard passed"}]
+        }
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
       "face": 90,
@@ -3444,18 +3537,32 @@
           "answers": [
             {"text": "  What's inside?", "next": "in"},
             {"text": "  Tectuktitlay sent for us.", "next": "sent"},
+            {"text": "  The House of the Mind sent us.", "next": "mind", "if": {"class": "Psionicist"}},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "in",
           "text": "Tectuktitlay. Do you want to meet him? The last ones didn't come out again.",
-          "answers": [{"text": "  Tectuktitlay sent for us.", "next": "sent"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Tectuktitlay sent for us.", "next": "sent"},
+            {"text": "  The House of the Mind sent us.", "next": "mind", "if": {"class": "Psionicist"}},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "sent",
           "text": "He sends for people in chains. Where are yours?",
-          "answers": [{"text": "  What's inside?", "next": "in"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What's inside?", "next": "in"},
+            {"text": "  The House of the Mind sent us.", "next": "mind", "if": {"class": "Psionicist"}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mind",
+          "text": "The mind readers? I wasn't thinking anything! Go in, go in!",
+          "actions": [{"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}}, {"move": [48, 83, 93]}]
         }
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
@@ -3706,6 +3813,46 @@
           ]
         },
         {
+          "text": "Stop! An elf, out after dark! Show me your hands!",
+          "if": {"race": "Elf"},
+          "answers": [
+            {"text": "  Our master wants his pulque.", "next": "elf-bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "elf-bribe", "if": {"purse": 20}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "text": "Stop! Who left you out here in the dark? You nearly stepped on me!",
+          "if": {"race": "Half-giant"},
+          "answers": [
+            {"text": "  We got lost.", "next": "lost"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "text": "Stop! Whose mul are you? You should be chained up by now!",
+          "if": {"race": "Mul"},
+          "answers": [
+            {"text": "  Our master wants his pulque.", "next": "bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
+            {"text": "  Nobody's. We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "text": "What are you doing out here, kreen? I thought you were something from the desert!",
+          "if": {"race": "Thri-kreen"},
+          "answers": [
+            {"text": "  Our master wants his pulque.", "next": "bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
+            {"text": "  Whatever we like. We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
           "text": "Stop! It's after dark. What are you doing out here?",
           "answers": [
             {"text": "  Our master wants his pulque.", "next": "bread"},
@@ -3745,7 +3892,35 @@
           "text": "My whole watch marched out with the army. Two of us came back, so we walk all night.",
           "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
-        {"id": "pyramid", "text": "Don't ask me that out here! Go home, and bar your door."}
+        {"id": "pyramid", "text": "Don't ask me that out here! Go home, and bar your door."},
+        {
+          "id": "elf-bread",
+          "text": "He sent an elf for it? Then he'll never see a drop! Give me 50 ceramic, or go home.",
+          "answers": [
+            {"text": "  Here's 50 ceramic.", "next": "fifty", "if": {"purse": 50}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "id": "elf-bribe",
+          "text": "Twenty? That's probably mine! Make it 50.",
+          "answers": [
+            {"text": "  Here's 50 ceramic.", "next": "fifty", "if": {"purse": 50}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "id": "fifty",
+          "text": "That buys you one night, elf. Now get away from these doors!",
+          "actions": [{"pay": 50}, {"set": "Guard passed"}]
+        },
+        {
+          "id": "lost",
+          "text": "In a city with one avenue? Follow the wall home. And don't lean on it!",
+          "actions": [{"set": "Guard passed"}]
+        }
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
       "face": 90,
@@ -4091,6 +4266,13 @@
             },
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "  I'm a healer. Let me see one of them.", "next": "healer", "if": {"class": "Cleric"}},
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Druid"},
+              "unless": {"class": "Cleric"}
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4107,6 +4289,13 @@
             },
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "  I'm a healer. Let me see one of them.", "next": "healer", "if": {"class": "Cleric"}},
+            {
+              "text": "  I'm a healer. Let me see one of them.",
+              "next": "healer",
+              "if": {"class": "Druid"},
+              "unless": {"class": "Cleric"}
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4432,6 +4621,50 @@
         {
           "id": "basin",
           "text": "You did that under Tectuktitlay's nose? Thank you! Now get out of Draj, before he finds out who it was!"
+        },
+        {
+          "id": "healer",
+          "text": "There's one next door. Come with me.",
+          "actions": [
+            {
+              "message": "A man lies on a mat. There's no fever, and there's no wound. His heart beats more slowly while you listen."
+            },
+            {"say": "They all go like that, a little slower every day. What is it?"}
+          ],
+          "answers": [
+            {"text": "  That's no plague. Something's draining him.", "next": "drained"},
+            {"text": "  I don't know. Who else falls sick?", "next": "near"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "drained",
+          "text": "Then it's coming from the pyramid! I asked at every door. It's the ones who live or work closest to it.",
+          "actions": [{"set": "Sickness known"}],
+          "answers": [
+            {"text": "  What's in the pyramid?", "next": "king"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
         }
       ],
       "caught": {"actions": [{"say": "If you're hungry, say so! Don't steal from me!"}]}
@@ -4744,6 +4977,140 @@
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "Welcome to the Headless Giant! I had a dwarf in here who swore he'd finish the barrel. He did! Pulque's two ceramic a jar.",
+          "if": {"race": "Dwarf"},
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Welcome to the Headless Giant! It's two ceramic a jar, and you pay first, elf. The last one ran off with the jar!",
+          "if": {"race": "Elf"},
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Welcome to the Headless Giant! Elves pay first in here. Do you count as one? Oh, just sit down! It's two ceramic a jar.",
+          "if": {"race": "Half-elf"},
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Welcome to the Headless Giant! Nobody you knew, I hope? Pulque's two ceramic a jar.",
+          "if": {"race": "Half-giant"},
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Welcome to the Headless Giant! Pulque's two ceramic a jar. If you finish one, halfling, I'll carry you out for nothing!",
+          "if": {"race": "Halfling"},
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Welcome to the Headless Giant! I've seen a mul drink all night and haul stone in the morning. It's two ceramic a jar!",
+          "if": {"race": "Mul"},
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "A kreen! You don't sleep, do you? I could use a doorman like that! Pulque's two ceramic a jar.",
+          "if": {"race": "Thri-kreen"},
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ],
+          "unless": "Basin done"
         },
         {
           "text": "Welcome to the Headless Giant! There's pulque for two ceramic, and there's more pulque for two ceramic.",
@@ -6381,6 +6748,39 @@
           ]
         },
         {
+          "text": "An elf sold me a whole basket of fruit once. Under the top row it was sand! What do you want?",
+          "if": {"race": "Elf"},
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Keep your elbows in! A half-giant turned around at this stall once, and I sold juice for two days.",
+          "if": {"race": "Half-giant"},
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You don't eat fruit, do you? And don't look at my leg like that!",
+          "if": {"race": "Thri-kreen"},
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Look at the fruit, but don't squeeze it! If you bruise it, you've bought it.",
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
@@ -6453,6 +6853,39 @@
           "text": "You killed those braxat! You get the old price again, and you can feel the best cloth, too.",
           "if": "Dear told",
           "actions": [{"clear": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Feel that cloth! On you it's a scarf, but it's a good scarf.",
+          "if": {"race": "Half-giant"},
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Feel that cloth! On you it's a cloak and a blanket, and I only charge for the cloak.",
+          "if": {"race": "Halfling"},
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Four arms! I'd have to sell you two cloaks. Go on, feel that cloth!",
+          "if": {"race": "Thri-kreen"},
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
             {"text": "  Isn't it too hot for cloaks?", "next": "who"},
@@ -6711,6 +7144,138 @@
               "next": "king",
               "unless": ["Heard the proclamation", "Basin done"]
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I don't write elves down. They're gone before the ink dries! What do you want?",
+          "if": {"race": "Elf"},
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Don't sit on anything! What do you want?",
+          "if": {"race": "Half-giant"},
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "If this is about the overseers' bread, the answer's no. What do you want?",
+          "if": {"race": "Mul"},
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
             {"text": "Goodbye."}
           ]
         },
@@ -8024,6 +8589,7 @@
           "answers": [
             {"text": "  What did they do?", "next": "did"},
             {"text": "  When do they go?", "next": "when"},
+            {"text": "  I'm the new overseer. Hand them over.", "next": "bluff", "if": {"race": "Mul"}},
             {"text": "  Let them out, or you die.", "next": "fight"},
             {"text": "Goodbye."}
           ]
@@ -8033,6 +8599,7 @@
           "text": "Nothing! They're slaves. Tectuktitlay wants them, and that's that.",
           "answers": [
             {"text": "  When do they go?", "next": "when"},
+            {"text": "  I'm the new overseer. Hand them over.", "next": "bluff", "if": {"race": "Mul"}},
             {"text": "  Let them out, or you die.", "next": "fight"},
             {"text": "Goodbye."}
           ]
@@ -8040,7 +8607,11 @@
         {
           "id": "when",
           "text": "After dark. Some priest comes and takes them up. Then we can go home.",
-          "answers": [{"text": "  Let them out, or you die.", "next": "fight"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  I'm the new overseer. Hand them over.", "next": "bluff", "if": {"race": "Mul"}},
+            {"text": "  Let them out, or you die.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "fight",
@@ -8051,6 +8622,31 @@
             {"clear": "Raised by day"},
             {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}},
             {"fight": "Pen guards"}
+          ]
+        },
+        {
+          "id": "bluff",
+          "text": "You? Nobody told me about a new overseer.",
+          "actions": [
+            {
+              "when": {
+                "if": {"check": ["CHA", 0, 0]},
+                "actions": [
+                  {
+                    "say": "But you've got the voice for it. Fine, they're yours! When the priest comes for them tonight, you can explain it."
+                  },
+                  {"leave": "Pen guards"}
+                ],
+                "else": [
+                  {"say": "And where's your whip? Get them!"},
+                  {"set": "Alarm"},
+                  {"clear": "Guard passed"},
+                  {"clear": "Raised by day"},
+                  {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}},
+                  {"fight": "Pen guards"}
+                ]
+              }
+            }
           ]
         }
       ],
@@ -9043,6 +9639,12 @@
             {"text": "  Tell me about the pen.", "next": "ask"},
             {"text": "  How will we know your friend?", "next": "know"},
             {"text": "  Why don't you do it?", "next": "why"},
+            {
+              "text": "  Do you know this sign?",
+              "next": "sign",
+              "if": {"class": "Preserver"},
+              "actions": [{"message": "You put your hand over your mouth, the way wizards ask for the Veiled Alliance."}]
+            },
             {"text": "Not yet. Goodbye."}
           ]
         },
@@ -9057,6 +9659,12 @@
           "answers": [
             {"text": "  We're going to stop it.", "next": "stop"},
             {"text": "  Who are you?", "next": "you"},
+            {
+              "text": "  Do you know this sign?",
+              "next": "sign",
+              "if": {"class": "Preserver"},
+              "actions": [{"message": "You put your hand over your mouth, the way wizards ask for the Veiled Alliance."}]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -9066,10 +9674,27 @@
           "answers": [
             {"text": "  She was hungry.", "next": "hungry"},
             {"text": "  Who are you?", "next": "you"},
+            {
+              "text": "  Do you know this sign?",
+              "next": "sign",
+              "if": {"class": "Preserver"},
+              "actions": [{"message": "You put your hand over your mouth, the way wizards ask for the Veiled Alliance."}]
+            },
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Don't bother me. I'm waiting for the meat cart.", "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "Don't bother me. I'm waiting for the meat cart.",
+          "answers": [
+            {
+              "text": "  Do you know this sign?",
+              "next": "sign",
+              "if": {"class": "Preserver"},
+              "actions": [{"message": "You put your hand over your mouth, the way wizards ask for the Veiled Alliance."}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
         {
           "id": "whom",
           "text": "Not out here! That wall belongs to Tectuktitlay.",
@@ -9176,6 +9801,15 @@
             {"text": "  What's a braxat?", "next": "what-braxat"},
             {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
             {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sign",
+          "text": "Put your hand down, before the watch sees it! Come inside. There are people you should meet.",
+          "answers": [
+            {"text": "  Lead the way.", "next": "in"},
+            {"text": "  Who are they?", "next": "whom"},
             {"text": "Goodbye."}
           ]
         }

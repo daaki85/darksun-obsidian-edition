@@ -9,7 +9,7 @@ from pathlib import Path
 from dsloader import (alagorn, areaart, areacheck, areaeditstory, areaitems, areas, areastory, art, dataitems, gpl, islesart,
                       islesrules, spritegear, spriteparts, spriteshields, widesheet)
 from tests.test_areahooks import GAMES, ops, ops_of
-from tests.test_talk_lists import Party
+from tests.test_talk_lists import Party, personal
 
 LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "areas/sl/draj-arena.json").read_text(encoding="utf-8"))
 SHIPPED = [json.loads(path.read_text(encoding="utf-8")) for path in
@@ -105,7 +105,7 @@ class Talk(unittest.TestCase):
                         self.assertLessEqual(len(replies), 5, replies)
                         self.assertEqual(len(replies), len(set(replies)), replies)
                         self.assertTrue(replies[-1].endswith("Goodbye."), replies)
-        self.assertEqual([line["text"] for line in PAPAN["talk"] if line["text"] not in said], [])
+        self.assertEqual([line["text"] for line in PAPAN["talk"] if line["text"] not in said and not personal(line)], [])
 
     def test_the_fight_is_offered_once_heard_of_and_only_once(self):
         fight, yes = "We'll fight your braxat.", "Yes. Open the gate!"
