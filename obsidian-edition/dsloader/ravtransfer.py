@@ -1013,7 +1013,7 @@ def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace):
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
     new, moved = roster(save, sequel, place_of, years)
-    write_save(path, icons.with_chunks(data, new))
+    write_save(path, icons.with_chunks(data, new), data)
     return moved, failed
 
 

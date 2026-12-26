@@ -12,7 +12,8 @@ of the Ravager's character sheets bigger (ravager.widen_files), the unmodded gam
 import json
 import os
 import re
-from typing import Dict, List, Optional
+import time
+from typing import Dict, List, Optional, Tuple
 
 from .files import find_file, names_in
 
@@ -21,6 +22,7 @@ CLOUD_NOTE = "cloud-saves.json"  # (beside the saves: what bring_cloud copied th
 CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
 SAVE_NAME = re.compile(r"SAVE\d\d\.SAV")  # (the unmodded game's ten)
 NAMES = ("shatteredlands-obsidian", "wakeofravager-obsidian")
+SETTLED = 2.0  # seconds a save is left alone after a write, so the game has finished it
 CHARACTERS = "CHARSAVE.GFF"  # (the roster, saved beside the saves)
 
 
@@ -36,6 +38,27 @@ def folder(game_dir: Optional[str]) -> Optional[str]:
     if not base or not game_dir:
         return None
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir)])
+
+
+def finished(path: str) -> Optional[Tuple[bytes, float]]:
+    """The save at PATH and its time, or None while a game may still be writing it: written a moment ago, or
+    changed as it was read (a part-written one can read as whole, and would be kept for good)."""
+    with open(path, "rb") as f:
+        before = os.fstat(f.fileno())
+        data = f.read()
+        after = os.fstat(f.fileno())
+    if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns) or len(data) != after.st_size \
+            or 0 <= time.time() - after.st_mtime < SETTLED:
+        return None
+    return data, after.st_mtime
+
+
+def _waited(path: str) -> Optional[Tuple[bytes, float]]:
+    """finished, given the moment it takes: a start's one look at a save just made. None if it is still changing."""
+    end = time.monotonic() + SETTLED + 1
+    while (read := finished(path)) is None and time.monotonic() < end:
+        time.sleep(0.05)
+    return read
 
 
 def played(game_dir: str, game_folder_too: bool) -> List[str]:
@@ -80,12 +103,11 @@ def bring(game_dir: str) -> str:
     for path in ravager.sheet_files(game_dir):  # (both games name their saves and rosters alike)
         name = os.path.basename(path)
         if name.lower() not in there and not gone(path, own):
-            with open(path, "rb") as f:
-                data = f.read()
+            read = _waited(path)  # (another Loader's game may be saving there)
+            if read is None:
+                continue  # (the next start's)
             to = os.path.join(own, name.upper())
-            write_atomic(to, data)
-            stamp = os.stat(path).st_mtime
-            os.utime(to, (stamp, stamp))  # (the date it was saved: the oldest quick save is written over)
+            write_atomic(to, read[0], when=int(read[1] * 1e9))  # (the date it was saved: the oldest quick save is written over)
     return own
 
 
@@ -121,11 +143,11 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
         found = os.stat(path)
         if note.get(name) == [found.st_size, int(found.st_mtime)]:
             continue
-        with open(path, "rb") as f:
-            data = f.read()
-        to = os.path.join(saves, name)
-        write_atomic(to, data)
-        os.utime(to, (found.st_mtime, found.st_mtime))
+        read = _waited(path)
+        if read is None:
+            continue
+        found = os.stat(path)
+        write_atomic(os.path.join(saves, name), read[0], when=found.st_mtime_ns)
         copied.append(name)
         note[name] = [found.st_size, int(found.st_mtime)]
         write_atomic(os.path.join(saves, CLOUD_NOTE), json.dumps(note).encode())  # (after the save, never before it)

@@ -3239,10 +3239,9 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
             continue  # (not a GFF file the game wrote: left alone)
         if not new:
             continue
-        stamp = os.stat(path).st_mtime
+        stamp = os.stat(path).st_mtime_ns
         gff.write_atomic(path + BACKUP[size], data)
-        gff.write_save(path, icons.with_chunks(data, new))
-        os.utime(path, (stamp, stamp))
+        gff.write_save(path, icons.with_chunks(data, new), data, when=stamp)
         done.append(os.path.basename(path))
     return done
 
