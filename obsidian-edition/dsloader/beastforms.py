@@ -138,7 +138,7 @@ def standing(form: Form, data: bytes, places: Dict[str, dict], wake: bool) -> Fo
     away, side, toward, west = struct.unpack_from(f"<{sprites.SCRIPT_SLOTS}H", script)[:32:8]
     beats, stood = idle.beats(script), form.stood
     if beats and beats[0][0] != stood[0] and form.picture in places["BMP "]:
-        side += len(beats) - 1
+        side = idle.turn(idle.steps(script), side)[-1]
         at, frame = places["BMP "][form.picture][1], beats[-1][0]
         stood = (frame, *beats[-1][5:7], *struct.unpack_from("<HH", data, at + struct.unpack_from("<I", data, at + 6 + 4 * frame)[0]))
     return form._replace(script=number, stood=stood, stances=(away, side, toward, west))
@@ -160,6 +160,16 @@ def scripts(folder: str, wake: bool) -> Set[int]:
         return set(_copy(folder, wake)[1]["SCMD"])
     except (OSError, gff.GffError, struct.error):
         return set()
+
+
+def script_in(folder: str, wake: bool, number: int) -> bytes:
+    """The animation script NUMBER of the Loader's copy in FOLDER (b"": none there)."""
+    try:
+        data, places = _copy(folder, wake)
+        _, at, size = places["SCMD"][number]
+        return data[at:at + size]
+    except (OSError, KeyError, gff.GffError, struct.error):
+        return b""
 
 
 def shown(folder: str, wake: bool) -> Dict[str, Form]:

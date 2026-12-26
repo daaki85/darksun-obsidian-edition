@@ -832,6 +832,9 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-creature-idle-movements.md) | Nine creatures that move in a way of their own while they stand, on Recompiled, in both games, and how to put a creature on the map for a look |
 | [2026-12-26](2026-12-26-hemp-fields.md) | The hemp fields outside Draj: the way in and back, by day and at night, and the side stories' people |
 | [2026-12-26](2026-12-26-chimali.md) | Chimali's side story in Draj, every ending: a test that played off the screen, a scroll that stayed in the pack, waiting in the field until dark |
+| [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
+| [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |
+| [2026-12-26](2026-12-26-whole-map.md) | One whole map made in the area editor's windows and played in both games: no false questions, six pages that lost a typed word, the talk, shop, fight, reward and doorway |
 
 ## files/
 

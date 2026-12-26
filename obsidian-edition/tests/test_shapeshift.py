@@ -219,6 +219,30 @@ class ShapeshiftTests(unittest.TestCase):
                     self.ask(back=True)
                     self.assertEqual(mem[gd.thing + lay.script + 2], 1 + 3 * facing)  # (standing, its walk behind it)
 
+    def test_so_does_one_whose_druid_has_its_script_out_of_memory(self):
+        """Then its number is in the figure, less, and its steps in the copy the game reads (#1716)."""
+        def step(frame, flags):
+            return bytes((frame, 0, flags, 0, 0, 0, 0, 0))
+        end, loops = idle.END | idle.IDLE, [step(0, idle.END)]
+        for facing in range(4):
+            loops += [step(facing, end), step(facing + 4, end), step(1 + 3 * facing, idle.JUMP)]
+        script = bytes(2 * idle.SLOTS) + b"".join(loops)
+        for wake in (False, True):
+            for facing in range(4):
+                for there in (script, b""):  # (none in the copy: as in a game whose figures stand still)
+                    with self.subTest(wake=wake, facing=facing, there=bool(there)):
+                        gd, shape = self.start(wake)
+                        lay, mem = gd.lay, gd.guest.mem
+                        shape.shown = {"wyvern": beastforms.Form(1204, 8620, (2, 28, 44, 57, 44), (70, 75, 80, 85))}
+                        struct.pack_into("<hB", mem, gd.thing + lay.script, -174, 2 + 3 * facing if there else sh.STANCES[facing])
+                        with mock.patch.object(beastforms, "script_in", lambda folder, wake, n: there if n == 174 else b""):
+                            self.ask()
+                            looks = self.FACES if self.COPY else facing
+                            self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script), (-8620, 70 + 5 * looks))
+                            self.ask(back=True)
+                        self.assertEqual(struct.unpack_from("<hB", mem, gd.thing + lay.script),
+                                         (-174, 1 + 3 * facing if there else sh.STANCES[facing]))
+
     def test_refusals(self):
         for wake in (False, True):
             gd, shape = self.start(wake, kids=(kits.GROVE_WARDEN,))

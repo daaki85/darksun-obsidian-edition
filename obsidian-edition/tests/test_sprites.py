@@ -353,7 +353,7 @@ class SpriteTests(unittest.TestCase):
     def test_never_past_the_copys_room(self):
         """Pictures reckoning more room than the copy kept (written with the other LOOKS, the
         switch changed and the Loader connected again): what is written fits the copy's own room
-        (gff.rooms), the plain picture if the dressed one wouldn't, and the chunks after it are
+        (gff.rooms), the plain picture if the dressed one wouldn't, and the chunks there and after it are
         untouched."""
         outfits = [({"right": (SWORD, METAL), "cloak": (65, 5), "boots": (68, 5)}, (57,))]
         worn, sprites.worn = sprites.worn, lambda gd, member, chunks=None: outfits[0]
@@ -369,7 +369,7 @@ class SpriteTests(unittest.TestCase):
             self.assertGreater(len(dressed), len(plain))
             # (the copy's room for the walking picture: just the plain one's)
             real_rooms = gff.rooms
-            gff.rooms = lambda data, ctype: {**real_rooms(data, ctype), walk: len(plain)}
+            gff.rooms = lambda data, ctype, left=(): {**real_rooms(data, ctype, left), walk: len(plain)}
             self.addCleanup(setattr, gff, "rooms", real_rooms)
             dresser.pics.room = lambda obj, combat: 1 << 20  # (Pictures overstating it)
             dresser.gd.entry(0, walk, 7)
@@ -378,7 +378,8 @@ class SpriteTests(unittest.TestCase):
             _, offset, length = gff.index_places(after, "BMP ")[walk]
             self.assertLessEqual(length, len(plain))
             end = places[walk][1] + rooms[walk]
-            self.assertEqual(after[offset + len(plain):end], before[offset + len(plain):end])
+            self.assertEqual(after[places[walk][1]:end], before[places[walk][1]:end])
+            self.assertGreaterEqual(offset, len(before))  # (the new one is past all the copy had)
 
     def test_a_beast_is_left_alone(self):
         """A member in a beast's shape has its gear put by: its figure stays as it was until it is itself again."""
