@@ -75,6 +75,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
   ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+**Creatures that move in a way of their own** (both games on Dark Sun Recompiled, branch `claude/creature-idle-movements`)
+
+- **New**: where a person's breath doesn't suit the body, a creature has a movement of its own while it stands: the screamer beetle's jaws
+  click, the wall-walker's sting curls, the floater hovers, the erdlu turns and pecks, the braxat's chest lifts its shell whole, the giant snake sways
+  and tastes the air, Rybochka pulses, foam runs along the greater water elemental's lip, and the fire elementals burn. The yuan-ti's
+  lower coils lie still as it breathes.
+- **Dev**: `idlebeasts.py` ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own)).
 
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 

@@ -32,7 +32,7 @@ have walk and combat banks for these pieces, all but the javelin.
   item's material (`areaitems.SHELLS`, `spritegear.SHELL`).
 * Draj's side stories: `founders-ring` is a worn gold ring with a pale stone, `silk-robe` yellow silk with a red edge and
   `ulars-collar` a leather collar with bone claws and a spot of green.
-* Codex drew these but the maca, the shield and the side stories' three; `../../item-icons` holds its drawings of older items.
+* Codex drew these but the maca and the shield; `../../item-icons` holds its drawings of older items.
 
 The thri-kreen has no class outfit. Its two weapon banks live under
 `313/Thri-kreen`. An empty layer in a particular pose leaves the figure
