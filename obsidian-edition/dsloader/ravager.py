@@ -1563,6 +1563,11 @@ PATCHES: Tuple[Patch, ...] = (
     # effects of that spell) with "cmp dx,-1 / jbe" (77D0Fh), an unsigned compare every spell passes
     # (the C's "spell > -1" on an unsigned): jbe made jle (logs/2026-11-23-ravager-worn.md)
     Patch("worn_spell_off", 0x77D12, bytes.fromhex("7610"), bytes.fromhex("7e10")),
+    # An item put on shows its power from then on: 7B99Ah writes the item's +10h to its +2, but for a type that holds
+    # charges (+0Bh bit 2: of what is worn, the neck's 70) to its +0Eh, over the charges. Ular's Collar, DEX +3 by its
+    # charges, gave DEX 25 to whoever took it off and put it on again: written to +2 for every type
+    # (playtest/logs/2026-12-26-silk-robe-and-collar.md)
+    Patch("worn_keeps_charges", 0x7B9EC, bytes.fromhex("2689470e"), bytes.fromhex("26894702")),
     # A missile in flight drawn across its path: the routine that picks its picture of eight (8FD43h) divides dx by
     # dy and reads the answer as dy by dx, so a shot nearly up the screen showed the arrow lying left to right and
     # one nearly along it an arrow standing up (straight lines and slants near the diagonal were right): dy * 2000h

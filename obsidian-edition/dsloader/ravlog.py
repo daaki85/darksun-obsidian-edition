@@ -1265,15 +1265,14 @@ class RavGameData(game.GameData):
         from . import tables
         return tables.rav_slots(cls, level, spell_level) if self.rules & game.RULE_ADND_TABLES else None
 
-    def robe_slots(self, member: int, bit: int, spell_level: int, total: int) -> int:
-        """TOTAL slots with the member's worn robe's: the party transfer's robes are the mod's type in the
-        sequel (ravager.mod_type), the Veiled Robe's one more as SL's (robes.slots; DSCLOG2's VEILED_SLOT)."""
+    def robe_worn(self, member: int) -> Tuple[int, int]:
+        """SL's: the party transfer's robes are the mod's type in the sequel (ravager.mod_type)."""
         from . import robes
         robe = ravager.mod_type(game.ROBE_TYPE)
-        plus = next((struct.unpack("b", rec[RAV_ITEM_PLUS:RAV_ITEM_PLUS + 1])[0] for _, rec, _ in self._worn(member)
+        return next(((struct.unpack_from("b", rec, RAV_ITEM_PLUS)[0], struct.unpack_from("<H", rec, RAV_ITEM_POWER)[0])
+                     for _, rec, _ in self._worn(member)
                      if struct.unpack_from("<H", rec, RAV_ITEM_TYPE)[0] == robe and rec[RAV_ITEM_SLOT] == robes.CHEST_SLOT),
-                    0)
-        return robes.slots(plus, bit, spell_level, total)
+                    (0, 0))
 
     def spell_record(self, spell: int) -> bytes:
         """SL's, for all of the sequel's spells (SPELL_COUNT: its psionic powers and monsters' powers go past
@@ -1354,7 +1353,7 @@ class RavGameData(game.GameData):
         protection's plus, a cloak of protection's without magical or metal armour or a shield in a hand,
         the Veiled Robe and the Dusk Robe (+3) +1, the Ashen Robe +1 against a wizard's or priest's spell (PROT_SCAN's reading)."""
         from . import restrict
-        rings, cloak, robe, blocked = [0], 0, 0, False
+        rings, cloak, robe, blocked, robe_name = [0], 0, 0, False, ""
         for _, item, typ in self._worn(creature):
             kind, slot = struct.unpack_from("<H", item, game.ITEM_TYPE)[0], item[game.ITEM_SLOT]
             plus = struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0]
@@ -1366,7 +1365,7 @@ class RavGameData(game.GameData):
                     cloak = plus
             elif kind == PROT_ROBE:
                 if slot == CHEST_SLOT:
-                    robe = plus & 0xFF
+                    robe, robe_name = plus & 0xFF, self.item_name(struct.unpack_from("<H", item, game.ITEM_NAME)[0])
             elif len(typ) == game.ITEM_TYPE_SIZE:
                 if typ[0] & 4:
                     blocked |= slot in HAND_SLOTS
@@ -1376,7 +1375,7 @@ class RavGameData(game.GameData):
         if cloak > 0 and not blocked:
             out.append((cloak, "Cloak of Protection"))
         if robe >= 2 or robe == 1 and spell <= RAV_SPELL_LAST:
-            out.append((1, "Dusk Robe" if robe >= 3 else "Veiled Robe" if robe == 2 else "Ashen Robe"))
+            out.append((1, robe_name))
         return out + self.displaced(creature)
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:

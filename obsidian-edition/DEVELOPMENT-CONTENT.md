@@ -1548,7 +1548,8 @@ bracers branch). The Ashen Robe is +1, the Veiled Robe +2, and the plus tells
 them apart: `ROBE_PLUS` finds the one worn on the chest (`WORN_SCAN`).
 `KIT_SAVE` adds 1 to every save for +2, and for +1 to a save against a wizard's
 or priest's spell (0-137); `PROBE_SLOTS` adds a wizard slot at spell levels 1-3
-for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
+for +2 where there are any, unless the robe has a power of its own (+0Fh, the sequel's word at +10h): the Wyrm Silk
+Robe, which gives a druid a change of shape a day more instead (`robes.changes`, `Shape.left`). The Loader: `restrict.is_robe`, `robes.save`,
 `robes.slots`, `GameData.protection` (not armour). The icons are drawn
 (`icons.robe_icon`, objects 2580 and 2582); Kel's object (107) carries the
 Veiled Robe in the data (`worldgear.MAGIC`), and the pens' defiler's Ashen Robe is put

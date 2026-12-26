@@ -838,6 +838,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-chimali.md) | Chimali's side story in Draj, every ending: a test that played off the screen, a scroll that stayed in the pack, waiting in the field until dark |
 | [2026-12-26](2026-12-26-draj-three-stories.md) | Draj's three side stories in one build, on Recompiled: a beat of each with its sounds heard, their Journal entries, Citlali's knife |
 | [2026-12-26](2026-12-26-draj-stories-mended.md) | Draj's three side stories mended (issues 1779 to 1792): Citlali's 900 ceramic, the tunnel's award once, Ular's collar; Alagorn tells of their three items |
+| [2026-12-26](2026-12-26-silk-robe-and-collar.md) | The Wyrm Silk Robe worn on the chest (AC 2, saves, Resist Fire, a druid's extra Shapeshift) and Ular's Collar at DEX +3, on Recompiled; the party taken across to Wake of the Ravager, where the collar gave 25 when put on again |
 | [2026-12-26](2026-12-26-f9-then-f1.md) | F9, then F1 in both games: the SAVE window on the page and row the player left, also with F1 pressed through the load |
 | [2026-12-26](2026-12-26-smoother-beasts.md) | The wyvern's wings and the jaguar's tail with more drawings, and how large a picture each game takes |
 | [2026-12-26](2026-12-26-varied-idle-movements.md) | People, giants and creatures that come in numbers move each in their own time while they stand, on Recompiled, both games, and how often two of a kind move as one |

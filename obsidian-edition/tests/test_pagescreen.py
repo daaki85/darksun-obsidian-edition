@@ -32,6 +32,18 @@ class Book(pagescreen.Pages):
         return Book(number)
 
 
+def in_turn(use, *args):
+    """USE (a read or write of the mailbox) again while Windows has the other side's file open: "Permission denied"."""
+    until = time.monotonic() + 5
+    while True:
+        try:
+            return use(*args)
+        except PermissionError:
+            if time.monotonic() > until:
+                raise
+            time.sleep(.005)
+
+
 class PagesTests(unittest.TestCase):
     def test_packet(self):
         data = pagescreen.packet(Book(40))
@@ -79,12 +91,12 @@ class PagesTests(unittest.TestCase):
             path.write_bytes(pagescreen.packet(Book(40)))
             thread = threading.Thread(target=pagescreen._answer, args=(path, Book(40), Mock(), pagescreen._opening, .001))
             thread.start()
-            path.write_bytes(b"R\7\0")
+            in_turn(path.write_bytes, b"R\7\0")
             until = time.monotonic() + 5
-            while path.read_bytes() == b"R\7\0" and time.monotonic() < until:
+            while in_turn(path.read_bytes) == b"R\7\0" and time.monotonic() < until:
                 time.sleep(.005)
-            self.assertEqual(path.read_bytes(), pagescreen.packet(Book(7), True))
-            path.write_bytes(b"WP")
+            self.assertEqual(in_turn(path.read_bytes), pagescreen.packet(Book(7), True))
+            in_turn(path.write_bytes, b"WP")
             thread.join(5)
             self.assertFalse(thread.is_alive())
 

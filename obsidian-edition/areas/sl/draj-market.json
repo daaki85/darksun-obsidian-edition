@@ -14364,7 +14364,15 @@
     "golem-heart": {"base": 2244, "name": "Golem's Heart", "icon": "golem-heart", "quest": true, "shared": true},
     "stoneheart": {"base": 30006, "name": "Stoneheart", "icon": "stoneheart", "power": 0, "bonus": 4, "value": 65000},
     "obelisk-gem": {"base": 1349, "name": "Obelisk Gem", "quest": true},
-    "silk-robe": {"base": 30022, "name": "Wyrm Silk Robe", "icon": "silk-robe", "power": 88, "value": 25000}
+    "silk-robe": {
+      "base": 30022,
+      "name": "Wyrm Silk Robe",
+      "type": "robe",
+      "icon": "silk-robe",
+      "bonus": 2,
+      "power": 88,
+      "value": 25000
+    }
   },
   "obelisk": {"flag": "Obelisk lit", "reply": "Market of Draj.", "name": "the market of Draj", "at": [13, 85]},
   "speakers": {"villa-guard": "House Guard", "jaguar-warrior": "Jaguar Warrior"},

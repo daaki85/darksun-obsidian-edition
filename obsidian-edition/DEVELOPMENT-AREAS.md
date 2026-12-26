@@ -1827,7 +1827,8 @@ doors, a saved word for successful use and the existing GPL give command.
 Wake's 2201 is a chest picture on a type 50 object. For loot the build
 uses the contents list representation of Wake crate 5164 (type 58).
 An item's `power` is the number of a spell plus one, put on its wearer while
-it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
+it is worn, as the game's Serpent Boots do (153, Displacement). In Shattered Lands 250 to 255 add its `charges` to
+STR, DEX, CON, INT, WIS or CHA instead, as El's Ring does (251 and 3). The game casts
 it when the party puts the item on. For one of the game's people the Loader
 puts the item on, and `wornpower.keep` puts the effect on them and looks
 at it each pass: the game numbers a map's people afresh as they arrive, and
@@ -1849,6 +1850,7 @@ kind for specialization, its look on the figure, and its type in Wake of the Rav
 | `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword` | The mod's own plain weapon of that name. |
 | `bone helm` | The mod's Bone Helm: worn on the head, made of bone, AC 1 while the rule **Helms give AC 1** is on and 0 while it is off, with the item's `bonus` on top. The figure wears it as the Bone Helm's spikes. |
 | `cloak of protection` | A cloak whose `bonus` counts for AC and saves by the rules for a Cloak of Protection. |
+| `robe` | A magic robe worn on the chest, for preservers, psionicists and druids, not armour. Its `bonus` counts for AC and says whose rules it follows: +1 the Ashen Robe's, +2 the Veiled Robe's. A robe +2 with a `power` gives a druid one more change of shape a day in place of the wizard slots. |
 | `moonlight` | An obsidian long sword that follows the clock (`moonlight.py`). By day it is +2 with one damage die. From 18:00 to 06:00 it is +4 with two, unless **Day and night** is off on the Loader's Options tab. In its owner's hand it is also the same light as an Eternal Light Coin. |
 
 - The layout can still set the item's `name`, `icon`, `value`, `charges`, `bonus` and `power`. `worn`, `quest`, `edit`

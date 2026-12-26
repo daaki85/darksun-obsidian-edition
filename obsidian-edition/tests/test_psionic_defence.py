@@ -58,7 +58,7 @@ class PsionicDefenceTests(unittest.TestCase):
         exe, sym = build(str(Path(DOS) / g["asm"]))
         cpu = Uc(UC_ARCH_X86, UC_MODE_16)
         cpu.mem_map(0, 0x100000)
-        image = 0x10000
+        image = 0x58000  # (past both games' data and below RECORDS: the distance routine lies at 1xxxxh)
         body = bytearray(exe[16 * struct.unpack_from("<H", exe, 8)[0]:])
         if g["asm"] == "dsclog.asm":  # (TAIL_SEG, as the install sets it)
             body[1834:1836] = struct.pack("<H", image // 16 + struct.unpack_from("<H", body, 1836)[0])
