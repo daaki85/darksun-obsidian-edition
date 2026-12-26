@@ -1639,6 +1639,27 @@ class GameFileTests(unittest.TestCase):
         self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
         self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
 
+    def test_quelles(self):
+        """Quelles (GPL 109): the weapon she promises is made and handed over (GPL 27 at 491), and what the two have
+        said of each other (number 74) is kept when she has been asked too often."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = bytearray(own[("GPL ", 109)])
+        _, at, was, now = ravscripts.SCRIPT_FIXES["quelles_remembers"]
+        self.assertEqual(bytes(code[at:at + len(was)]), was)
+        code[at:at + len(now)] = now
+        fixed = scriptfixes.repaired(109, bytes(code), [r for r in ravscripts.SCRIPT_DETOURS if r.script == 109],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = {o.at: o for o in gplmod.decode(fixed, types)}
+        kept = ("expr", ["(", ("var", 135, 74), "|", ("n", 16), ")"])
+        self.assertEqual((ops[at].code, ops[at].args), (0x16, [kept, ("var", 7, 74)]))
+        self.assertEqual(ops[at + len(now)].code, scriptfixes.ENDIF)
+        self.assertEqual(ops[0x134].code, 0x64)
+        added = [(o.code, o.args) for o in ops.values() if o.at > len(code)]
+        self.assertTrue(any(c == 0x16 and repr(("n", -652)) in repr(a) for c, a in added))
+        self.assertIn((0x14, [("n", 491), ("n", 27)]), added)
+
     def test_portal_view(self):
         """The Templar building's cabinet portal (GPL 300) sets the region's sector and whole-map view limits
         before it moves the party to the meeting room, then goes back to unfreeze the view."""
