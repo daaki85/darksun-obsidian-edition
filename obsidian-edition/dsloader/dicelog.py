@@ -2149,7 +2149,7 @@ class DiceLog:
             self.quicksave.overlay = False if recompiled else launch.saves_overlay()
             # (the running game's folder: a Recompiled game's needs no DOSBOX folder, whatever the next
             # start is set to, else another install's slots chose F5's slot, #955)
-            self._quick_dir = launch.find_game_dir(self.game_dir, recompiled) or ""
+            self._quick_dir = launch.running_dir(False) or launch.find_game_dir(self.game_dir, recompiled) or ""
         out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
         if self.quicksave.log_going:  # (F9's window waits for the combat log to be off: quicksave.LOG_PASSES)
             self._panel.update(self.game, self.tsr_hdr, False, self._shadows.palettes)

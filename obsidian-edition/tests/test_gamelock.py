@@ -17,7 +17,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import launch  # noqa: E402
+from dsloader import dicelog, freeze, launch, pagescreen, ravager, wotrart  # noqa: E402
 from dsloader import __main__ as cli  # noqa: E402
 from dsloader import ravlog  # noqa: E402,F401  (imported before a test mocks DiceLog: ravlog.PASS reads DiceLog.PASS at import)
 
@@ -151,6 +151,68 @@ class GameLockTests(unittest.TestCase):
             started.assert_called_once()
             self.assertEqual(launch.lock_game(self.lock)[0], 4321)
             self.assertEqual(launch.LAST_SETTINGS, {})
+
+    def copies(self):
+        """Two copies of each game: {name: folder}, the sequel's two and Shattered Lands' two."""
+        root = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(root, ignore_errors=True))
+        out = {}
+        for name, size in (("wake", ravager.WOTR_SIZE), ("wake 2", ravager.WOTR_SIZE), ("sl", 611408), ("sl 2", 611408)):
+            out[name] = os.path.join(root, name)
+            os.mkdir(out[name])
+            with open(os.path.join(out[name], "DSUN.EXE"), "wb") as f:
+                f.truncate(size)
+            open(os.path.join(out[name], "RESOURCE.GFF"), "wb").close()
+        return out
+
+    def test_the_running_copys_folder_is_the_one_whose_saves_are_used(self):
+        """Two copies of a game, the Options tab naming one and the other running: the quick saves, F9's window and
+        the pages take the running one's folder, from a Loader opened later too, and the named one's once it has closed."""
+        folders, game = self.copies(), self.game()
+        named = {"game_dir": folders["sl"], "wotr_dir": folders["wake"], "recompiled": sys.executable}
+        with mock.patch.object(launch, "GAME_LOCK", self.lock), \
+                mock.patch.object(wotrart, "is_wotr_resources", return_value=True), \
+                mock.patch.object(launch, "load_settings", lambda *a, **k: dict(named)):
+            for sequel, running in ((True, "wake 2"), (False, "sl 2")):
+                launch.hold_game("the Loader's window")
+                launch.note_game(game.pid, sys.executable, folder=folders[running])
+                for later in (False, True):
+                    if later:
+                        launch.release_game()
+                        launch.hold_game("the dicelog command")
+                    with self.subTest(running=running, later=later):
+                        self.assertEqual(launch.running_dir(sequel), folders[running])
+                        self.assertIsNone(launch.running_dir(not sequel))  # (never the other game's)
+                        self.assertEqual(self.quick_dir(sequel, folders["sl"]), folders[running])
+                        self.assertEqual(self.page_dir(sequel, folders["sl"]), folders[running])
+                launch.release_game()
+                self.assertEqual(launch.running_dir(sequel), folders[running])  # (nobody holding it, the game still up)
+            game.kill()
+            game.wait()
+            self.assertIsNone(launch.running_dir(False))
+            self.assertEqual(ravlog.wotr_folder(folders["sl"]), folders["wake"])
+
+    @staticmethod
+    def quick_dir(sequel, game_dir):
+        """The folder a pass of the quick saves is given."""
+        log = object.__new__(ravlog.RavDiceLog if sequel else dicelog.DiceLog)
+        log.__dict__.update(_trip=None, _quick_dir=None, game_dir=game_dir, game=None, tsr_hdr=0, guest=mock.Mock())
+        log.guest.read.return_value = freeze.RECOMPILED_MARK
+        log.quicksave = mock.Mock(log_going=False, label=None)
+        log.quicksave.tick.return_value = []
+        with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=True):
+            log._quick_pass(False, 0.0)
+        return log.quicksave.tick.call_args[0][2]
+
+    @staticmethod
+    def page_dir(sequel, game_dir):
+        """The folder the calendar, the Journal and the world map are made from."""
+        log = mock.Mock(game_dir=game_dir)
+        log.game.sequel = sequel
+        make = mock.Mock(return_value=None)
+        with mock.patch.object(freeze, "is_recompiled", return_value=False), mock.patch.dict(sys.modules, {"tkinter": mock.Mock()}):
+            pagescreen.show(log, "The map", make)
+        return make.call_args[0][0]
 
     def test_a_pid_reused_by_another_program_is_not_the_game(self):
         with mock.patch.object(launch, "pid_alive", lambda pid: True):

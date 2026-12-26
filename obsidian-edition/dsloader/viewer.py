@@ -962,7 +962,9 @@ class Viewer:
     def _saves_game_dir(self) -> Optional[str]:
         """Shattered Lands' folder, for its saves (not Wake of the Ravager's: _wotr_saves_dir)."""
         from . import ravager
-        game_dir = self._game_dir if self._game_dir and not ravager.is_wotr_dir(self._game_dir) else launch.find_game_dir()
+        game_dir = self._game_dir
+        if not game_dir or ravager.is_wotr_dir(game_dir):
+            game_dir = launch.running_dir(False) or launch.find_game_dir()
         if game_dir is None:
             messagebox.showinfo("Saves", "The Loader hasn't found the game yet: start it once from the Loader.",
                                 parent=self.root)
@@ -1680,7 +1682,7 @@ class Viewer:
         self._saves_due = now + SAVES_EVERY
         from . import ravager
         made = []
-        game_dir = self._game_dir or launch.load_settings().get("game_dir")
+        game_dir = self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
                 made += namedsaves.sync(game_dir, overlay=launch.saves_overlay())

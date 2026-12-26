@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**With two copies of a game, the one being played is used** (both games, branch `claude/running-game-folder`)
+
+- **Fixed**: with two copies of Wake of the Ravager on a computer and the one not named on the Options tab started, quick saves
+  and autosaves picked their slot by the other copy's saves (two quick saves in a row, the second over the first), F9 chose no
+  row or the wrong one, and the world map showed the other copy's visited places. The Loader now keeps the folder the game was
+  started from (`launch.running_dir`). In Shattered Lands the start itself sets the Options tab's folder, so the
+  same could happen only to a Loader opened again, another folder chosen since, with the game still running.
+
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.

@@ -1306,20 +1306,41 @@ def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
 
 
 GAME_LINE = "game"  # (the lock file's second line: "game PID PROGRAM", the game the holder started)
-MEMORY_LINE = "memory"  # (its third, for a game in DOSBox-X: "memory PATH", that game's memory file)
+MEMORY_LINE = "memory"  # (its next, for a game in DOSBox-X: "memory PATH", that game's memory file)
+FOLDER_LINE = "folder"  # (and its last: "folder PATH", the folder that game was started from)
 
 
-def lock_memory(path: Optional[str] = None) -> str:
-    """The memory file the lock file says its game has (DOSBox-X's: dosboxx.py), or ""."""
+def _lock_word(wanted: str, path: Optional[str]) -> str:
+    """What follows WANTED in the lock file's lines about its game, or ""."""
     try:
         with open(path or GAME_LOCK, encoding="utf-8", errors="replace") as f:
             for line in f.read().splitlines()[1:]:
                 word, _, rest = line.strip().partition(" ")
-                if word == MEMORY_LINE and rest:
+                if word == wanted and rest:
                     return rest
     except OSError:
         pass
     return ""
+
+
+def lock_memory(path: Optional[str] = None) -> str:
+    """The memory file the lock file says its game has (DOSBox-X's: dosboxx.py), or ""."""
+    return _lock_word(MEMORY_LINE, path)
+
+
+def running_dir(sequel: bool, path: Optional[str] = None) -> Optional[str]:
+    """The folder the game now running was started from, by this Loader or one closed since: its saves are there,
+    whatever folder the Options tab names (a player may have two copies of a game). None if no game runs, it is the
+    other game (SEQUEL: Wake of the Ravager's folder is wanted), or its lock is an older Loader's, without the folder."""
+    from . import ravager
+    path = path or GAME_LOCK
+    if _HELD.get("path") == path:
+        game, folder = _HELD.get("game", (0, "")), _HELD.get("folder", "")
+    else:
+        game, folder = lock_game(path), _lock_word(FOLDER_LINE, path)
+    if not folder or not game[0] or not game_alive(*game) or not find_file(folder, "DSUN.EXE"):
+        return None
+    return folder if ravager.is_wotr_dir(folder) == bool(sequel) else None
 
 
 def memory_game(path: Optional[str] = None) -> Tuple[int, str]:
@@ -1414,7 +1435,8 @@ def hold_game(what: str, path: Optional[str] = None) -> None:
     memory = lock_memory(path)
     if memory and not alive:  # (a DOSBox-X game that ended with no Loader watching: its file left behind)
         dosboxx.remove_memory_file(memory)
-    _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "")
+    _HELD.update(fd=fd, path=path, what=what, game=game if alive else (0, ""), memory=memory if alive else "",
+                 folder=_lock_word(FOLDER_LINE, path) if alive else "")
     _write_lock()
 
 
@@ -1426,6 +1448,8 @@ def _write_lock() -> None:
     text = f"{os.getpid()} {_HELD['what']}\n" + (f"{GAME_LINE} {pid} {name}\n" if pid else "")
     if pid and _HELD.get("memory"):
         text += f"{MEMORY_LINE} {_HELD['memory']}\n"
+    if pid and _HELD.get("folder"):
+        text += f"{FOLDER_LINE} {_HELD['folder']}\n"
     try:
         os.lseek(fd, 0, os.SEEK_SET)
         os.ftruncate(fd, 0)
@@ -1434,14 +1458,15 @@ def _write_lock() -> None:
         pass
 
 
-def note_game(pid: int, program: str, memory: str = "") -> None:
+def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> None:
     """The game this process started (its pid and program; MEMORY its memory file, for one in
-    DOSBox-X) written in the held lock file: while it runs, no Loader starts the game again from
+    DOSBox-X; FOLDER the one it was started from: running_dir) written in the held lock file: while it runs, no Loader starts the game again from
     this folder (running_game), even once this one has let the lock go (the window closed with the
     game still running), and a Loader opened later finds its memory (memory_game)."""
     if "fd" in _HELD:
         _HELD["game"] = (pid, os.path.basename(os.path.realpath(program)).lower() if program else "")
         _HELD["memory"] = memory
+        _HELD["folder"] = os.path.abspath(folder) if folder else ""
         _write_lock()
 
 
@@ -1451,6 +1476,7 @@ def release_game() -> None:
     _HELD.pop("what", None)
     game = _HELD.pop("game", (0, ""))
     memory = _HELD.pop("memory", "")
+    _HELD.pop("folder", None)
     if fd is None:
         return
     keep = bool(game[0]) and game_alive(*game)  # (the game still runs: its line stays for the next Loader)
@@ -1885,7 +1911,7 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
             release_game()  # (nothing started: nothing held)
         raise
     args = proc.args if isinstance(proc.args, (list, tuple)) else [proc.args]
-    note_game(proc.pid, str(args[0]) if args else "", MEMORY_FILE or "")
+    note_game(proc.pid, str(args[0]) if args else "", MEMORY_FILE or "", game_dir)
     LAST_SETTINGS = settings
     global STARTED_DIR
     STARTED_DIR = game_dir
