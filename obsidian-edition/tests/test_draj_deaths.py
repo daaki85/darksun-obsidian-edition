@@ -245,7 +245,7 @@ class TheFourInThePens(unittest.TestCase):
 
 
 class SmallThings(unittest.TestCase):
-    """What the bug hunt before 2.22.0 found in Draj (2026-12-24)."""
+    """What the bug hunt before 3.0.0 found in Draj (2026-12-24)."""
 
     def test_pehtucls_purse_holds_only_what_he_was_paid(self):
         """The letter buys the key as well as money does, and he had "Your 1,000 ceramic" in his purse all the same."""

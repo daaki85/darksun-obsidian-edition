@@ -127,7 +127,7 @@ for areas up to 98 (`cmp` with 63h: Shattered Lands 24C80h, the sequel 8925Dh); 
 areas. The numbers past them are `areas.PAST`, which the helpers' lists of region files hold too. A region file not in a helper's list ends the game with
 return code 1, and so does a save made on a map that is gone. An area's saved things go by its number, whatever map is there now.
 **The scripts' long numbers** (kinds 0Ah and 8Ah; same log): 20 of 32 bits at the far pointer 2C0h:343h, the sequel's 2E8h:343h, kept in
-`SAVE` 31 and 32. Only scripts read or write them. 7 to 19 were free in Shattered Lands, 16 and 17 in the sequel (18 and 19 are the Loader's), and every bit works in a script's sums. The area
+`SAVE` 31 and 32. Only scripts read or write them. 7 to 17 are free in Shattered Lands, 16 and 17 in the sequel (18 and 19 are the Loader's in both), and every bit works in a script's sums. The area
 builder's flags and counters use them since 2026-12-23 ([log](logs/2026-12-23-story-memory.md)). The program clears all 80 bytes wherever it
 clears the flags and the words (1A521h and 5343Ah, the sequel's 1C9D4h and 57AD3h). `gameflags.py` reads and sets them as `nN` from 200 up.
 **A play with no memory edit, for a test of saves**: hang the way to the test's map on a stock exit the save stands near (a

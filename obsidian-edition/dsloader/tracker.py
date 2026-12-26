@@ -168,7 +168,7 @@ class PartyTracker:
             return []
         if self.game._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS:
             # (the party's sheets hold an older copy while a map is read, for some 6 s: its lower levels and
-            # XP are no news, nor is the party's own coming back, told as new levels up to 2.22)
+            # XP are no news, nor is the party's own coming back, told as new levels up to 2.21.7)
             return []
         out = self._check_monsters(now)
         members = [self._member(i) for i in range(game.PARTY_SIZE)]

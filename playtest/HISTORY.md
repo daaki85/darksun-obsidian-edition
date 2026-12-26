@@ -895,6 +895,9 @@ recipe there states how things work today.
 
 ## From the guide: Controls
 
+- The game menu (2026-12-25, [log](logs/2026-12-25-esc-menu-and-stone.md)): until that day Tab opened it and Escape with
+  nothing open asked EXIT: SAVE GAME?. Older logs click on the game's own smaller menu: the disk (saves) at (141, 100),
+  the sliders (options) at (160, 99), the sequel's (158, 100), and the maze (area map) at (184, 100).
 - The overhead map's O (2026-12-01): the game's own O opened the overhead map and couldn't shut it; since
   that day O does nothing on the map under the Loader, and M opens and shuts it in both games.
 - The squares in reach: since 2026-11-29 a settings.json without `squares_shown` means hidden (they stay

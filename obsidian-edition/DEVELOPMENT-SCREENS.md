@@ -11,6 +11,9 @@
   - [What the game allows](#what-the-game-allows)
   - [The panel](#the-panel)
   - [The Merchants' Calendar from the date](#the-merchants-calendar-from-the-date)
+  - [Pages over the paused game](#pages-over-the-paused-game)
+  - [The world map](#the-world-map)
+  - [Travel by the world map](#travel-by-the-world-map)
   - [The game menu's Journal](#the-game-menus-journal)
 - [Names over figures](#names-over-figures)
 - [THAC0, saves and thief skills](#thac0-saves-and-thief-skills)
@@ -119,7 +122,7 @@ before the message boxes; the order between them isn't kept.
 
 **The file.** `Journal/journal.jsonl`, a line of JSON for each entry, only ever
 added to: `id` (counted from a random place each time the Loader starts, `journal.first_id`, so that two Loaders,
-two computers or a new folder never give one number twice; before 2.22.0 from 1), `parent` (the entry before it in that game; 0 for a game's
+two computers or a new folder never give one number twice; before 3.0.0 from 1), `parent` (the entry before it in that game; 0 for a game's
 first), `kind` (`talk`, `chosen`, `message`, `reward`), `clock` (game seconds),
 `region`, `portrait`, `speaker` (the name as known when it was said; the tab
 shows the name as known now), `text`, `replies`, `title`, `game` (`sl` or `wotr`: the
@@ -128,7 +131,9 @@ when it is read; entries an older Loader wrote have none and take the layout's).
 the chain from its newest entry back through the parents, so one file holds
 every game and every branch. A line that isn't an entry is passed over; a file
 that can't be written keeps its entries in memory for the next try, and the log says so, and when it is written again.
-Another Loader's new lines are read from where this one left the file's end; the whole file only when that end is another.
+Another Loader's new lines are read from where this one left the file's end; the whole file only when that end is another
+(a synced folder can change it too). What the file lacks is written to it, and an entry whose id it has for another gets a new one
+(`Journal._take`).
 
 **Following the saves.** The newest entry's id is kept in the game's global
 numbers 198 and 199 (low word, high word: `journal.NUMBERS`; [the game's
@@ -182,8 +187,10 @@ again (`journal.chosen` keeps an answer with its talk). The switch is `journal`
 in `settings.json` (**Keep a journal**, on the tab); the windowless starts keep
 the journal too.
 
-Region names: `journal.REGIONS` has the slave pens and the arena; the others
-are to be added as play reaches them.
+Region names (`journal.region_name`): `journal.REGIONS` has the slave pens, the arena and the buried temple (all the areas, in the sequel:
+`ravlog.REGIONS`), a map of ours has its layout's name (`areaquests.place`), any other the world map's name of the place it is
+part of (`_map_place`: White Sands for 0Ah), and one with none of these is `Area 63h`, its number. Shattered Lands' autosaves
+take the same names; the sequel's have shorter ones (`ravlog.region_short`).
 
 A message box is a reward (`journal.kind_of_message`) when it says someone
 receives, gains or earns a number of experience (or "exp"): the game's routine
@@ -219,10 +226,11 @@ in a script with variable 8Dh, set with destination 13) and 200 global numbers
 
 **The table.** `QUESTS`, each a `Quest`: a name, the area or person it
 belongs to, `told` (shown while it is open: only what the party was told
-when it was given), `ended` (shown once finished), `turns` (how a finished quest turned out: a condition and its
-words each, the first that holds, in place of `ended`), `ends` (other endings, a condition and its words each, that
-finish it with no `done`: its giver killed, say), its `given` and `done`
-conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more; `B(n, b)`: bit b of number n), `steps`
+when it was given), `stages` (what it says as it goes on: a condition and its words each, the first that holds, in place of
+`told`), `ended` (shown once finished), `turns` (how a finished quest turned out, written the same way, in
+place of `ended`), `ends` (other endings, written the same way, that finish it with no `done`: its giver
+killed, say), its `given` and `done` conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more;
+`B(n, b)`: bit b of number n; `All(...)`: every one of those in it), `steps`
 (an open quest's progress, "2 of 3"), a `reward` (the regions, the amount,
 each party member or one) for a quest finished when the journal holds that
 message, the rewards it was read from (`sites`: script and offset), and how
@@ -238,12 +246,12 @@ sure it is:
 `quests.status`: finished when any `done` or `ends` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does). Open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. Of the 72
+and not listed. A quest with no `given` shows only once finished. Of the 79
 quests, 41 come from the rewards of the game's routine (51 of the 57 calls)
 and 2 from scripts' own awards (two more such awards end quests of the 41: the
 chief's daughter and the alliance). The mod has 4 of its own (Semyon's shipment,
 the champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags), and the maps built for the mod 25 (the Grey Isles road 2, the Grey Isles 13, the City of Draj 10: the
+flags), and the maps built for the mod 32 (the Grey Isles road 2, the Grey Isles 14, the City of Draj 16: the
 area layouts' own flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
 for a cause not known. The
 words are the project's own: with the game's scripts at hand,
@@ -265,8 +273,8 @@ for its own passing state (317 and 318 are set beside two rewards). Flags
 65, 267 and 268 (an ally's word given) are cleared by the last battle's
 script 62.
 
-**Reading the game.** With the journal's look, every quarter second and not
-while a game is loading, `DiceLog._quest_look` reads the 101 bytes of flags,
+**Reading the game.** Every quarter second, but not while a game is loading,
+`DiceLog._quest_look` reads the 101 bytes of flags,
 the 400 of numbers and the 80 of long numbers (`quests.read_state`) and keeps the reading
 (`quest_state`); while the flags' pointer is null the last one stays, until the game is gone or started again
 (`DiceLog.detach` forgets it: the next game's is read afresh). The tab asks
@@ -592,7 +600,7 @@ each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a nu
 or None to close them.
 
 A button lights up under the pointer and shows that it is pressed; it acts when the mouse is let go on it. `Pages.looks` gives both
-pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colors the games' own have under the
+pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colours the games' own have under the
 pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow letters) and sink while pressed, which the games' own don't;
 a list's lines get lighter parchment, darker while pressed. A screen whose places need another look overrides `looks`.
 
@@ -642,7 +650,9 @@ area on the way by the game's own roads, so an area's hours, master script, foes
   end until the party has broken through: the live grid with the party there, else the area's saved squares (`SAVE` 2289).
 - **A script a road** (`script`, `wake_script`; Shattered Lands' 300 on, the sequel's 3910 on, in the tables' order): the story's
   tests first, with what they say, then what the game's own edge does on the way out, then the move. It asks nothing. `_WAR`, `_HELD` and
-  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. The two areas whose
+  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. `INSIDE` has the squares of
+  the sequel's outdoor maps that are a building or lie behind walls (Humbleton's tree houses and tunnels, the Jann's tents, the
+  grounds of El's Temple), where the party is told to find open ground first. The two areas whose
   edges have scripts of their own (`OWN_EDGE`) run them.
 - **Starting one.** The Loader writes the script's number in the helper's `SAVE_REQ` ([quick save](#quick-save-quick-load-and-autosave) has the rest of
   its values), and `SAVE_TICK` runs it from the map's loop, where the player could have opened a menu.

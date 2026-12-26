@@ -50,14 +50,13 @@ glossary](DEVELOPMENT.md#glossary).*
 Every roll in the game goes through one function, Borland C++'s `rand()`.
 
 1. When you start the game with the dice log, the Loader writes
-   `dos\DSUNLOG.EXE`: a copy of the game's `DSUN.EXE` with a few hundred
+   `dos\DSUNLOG.EXE`: a copy of the game's `DSUN.EXE` with some six hundred
    small changes, listed in `PATCHES` in `dsloader/gamepatch.py`. Most replace a few
-   bytes of the game's code with an `INT` (60h to 65h, and 80h to FFh; they ran
-   out once, so later sites share one, a site number after the `INT`: E9h and
-   ECh have been free since the seventh memory pass, and no patch uses 93h to
-   96h or F7h), as
-   in [Scores and hit points as rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled)) that
-   DSCLOG answers: `rand()`, the saving throw, AC, the dialogue window and
+   bytes of the game's code with an `INT` (60h to 65h, and 80h to FFh) that DSCLOG answers. The
+   numbers ran out once, so later sites share one, with a site number after the `INT`, as in
+   [Scores and hit points as rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled). E9h and
+   ECh have been free since the seventh memory pass, and no patch uses 93h to 96h or F7h. What the
+   INTs are for: `rand()`, the saving throw, AC, the dialogue window and
    message boxes for the dice log; the inventory, View Character, USE and
    Effects screens and the Look box for what the Loader adds to them; and the
    places each rule change, new item and screen addition needs. The sections
@@ -511,7 +510,7 @@ DSCLOG's `UMB_PLAIN`).
 
 The tail holds the item names past 256 (`ITEM_NAMES`, +196), the USE screen's lines (`SLOTS_TEXT`,
 +148, and `U_LINE`), the Look box's whole description (`LOOK_FULL`, +158; `SHOW_TAIL` tells
-`SHOW_WINDOW` its segment), the labels' slots (`LBL_SLOTS`, +1838), `LARGE_BITS` and `LARGE_DICE`, the kit slot rows (`SEEKER_SLOTS`, `JUSTIFIER_SLOTS`), `VIEW_MATERIAL_FAR`,
+`SHOW_WINDOW` its segment), the labels' slots (`LBL_SLOTS`, +1838), `LARGE_BITS` and `LARGE_DICE`, `VIEW_MATERIAL_FAR`,
 `SAVE_TEXT` (+1914), the sites' table (`SITE_TABLE`), the new spells' compares (`NS_CMP_TABLE`; the
 entry found is copied to `NS_ENTRY`), the AD&D slots and XP (`RAV_SLOTS`, `RAV_XP`), the creation
 screen's spell list (`CR_DEFS`), the kits' names (`KIT_NAMES`, `KIT_SHORT`: `kit_names_table.inc`, as
@@ -540,11 +539,49 @@ ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DR
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
 `IMAGE_END` 63,216, so 2,320 bytes of the segment free, 272 past `MARGIN`; `UMB_NEED` 7,724 and
-`UMB_KEPT` 8,007 paragraphs of the 8,182 (2026-12-16: `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the
-tail as `TAIL_GO`-style stubs, 1,040 bytes of the segment freed; 2026-12-17: `RIFT_CUT` and the priests'
-Rift bar, 80, and the 10th spell level in `RAV_SLOTS`, 90 in the tail; SUMMONS FIXED, 192 bytes with its guard and the Fist's own object; DISJUNCTION, 16; MC_FRIEND, in the tail but for its 10-byte stub; Symbol of Pain's In Pain, 48, Wall of Ash animation adds 96 bytes to the tail; Reverse Winds' RW_SWING, 32, its tables in the tail; Disruption's sides in MC_FRIEND's tail; thieves' illusions past 20th (`SH_ROGUE_IS`, `SH_HIGH_TOP`, `KIT_TABLE`'s rows), 320, their tables in the tail; an Elementalist's least slot at the 8th to 10th, 16; free look in foes' turns; 2026-12-20: Body Weaponry's arm a broadsword, 80, and Animal Affinity's claws cutting, 16, and SPELL_BLADES (the Flameblade on undead, the Spiritual Hammer's plus), 144; with the combat log's edge hold beside them, `WC_ARCHER`'s and `EDGE_TEST`'s work moved to the tail behind TAIL_CALL stubs, as DSCLOG's EDGE_TEST_FAR, 336 back; the memory pass of that evening: `EF_KINDS` and `XP_FIXES` to the tail, `PSI_ASK` and `TOME_READ`'s reading behind TAIL_CALL stubs, 720 back; 2026-12-22: `DARK_TICK` and the area `DARK` is for, 112, and the Cloak of Displacement, 176; 2026-12-23: `FX_TABLE`, the effects' names and icons with the mod's own, 3,808 bytes of the tail with its code; OWN SPELLS, 32 of the segment and about 2,450 of the tail, 2,048 of them the table; `SIZE_DICE` reads its large dice through `SZ_CHANGE`, 144 back, Moonlight's type, 16, and PRISMATIC SPRAY, 32 of the segment and 662 of the tail; the walls' shade from a table, `wall_shade.inc`, 96 of the segment and about 6,100 of the tail; a human's own level in SPELL_BLADES, 16; 2026-12-24: `ROLL_MAX_HP` to the tail behind a stub, 80 back; TIME PASSES (trips and waits), 16 of the segment and about 440 of the tail; the pick windows' keys and clicks, `PICK_MOUSE`, 48 of the segment and about 430 of the tail; 2026-12-25: the ADD list's card, `SHARED_list_card`, about 2,500 of the tail; `SAVE_TICK`'s work to the tail as DSCLOG's is, with the script asked for by its number, 96 back; 2026-12-26: `KIT_FORBIDS_ONE` behind a TAIL_CALL stub and
-`SCROLL_LEARN` behind a TAIL_SITE one, 800 back; the Wanderer's rules out, 64 back). A port that needs more of the segment moves a table or a
-routine to the tail first.
+`UMB_KEPT` 8,007 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
+moves a table or a routine to the tail first.
+
+What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
+
+| When | What | Of the segment | Of the tail |
+|---|---|---|---|
+| 12-16 | `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the tail as `TAIL_GO`-style stubs | 1,040 back | - |
+| 12-17 | `RIFT_CUT` and the priests' Rift bar | 80 | - |
+| | the 10th spell level in `RAV_SLOTS` | - | 90 |
+| | SUMMONS FIXED, with its guard and the Fist's own object | 192 | - |
+| | DISJUNCTION | 16 | - |
+| | `MC_FRIEND`, with Disruption's sides, in the tail but for its stub | 10 | - |
+| | Symbol of Pain's In Pain | 48 | - |
+| | Wall of Ash's animation | - | 96 |
+| | Reverse Winds' `RW_SWING`, its tables in the tail | 32 | - |
+| | thieves' illusions past 20th (`SH_ROGUE_IS`, `SH_HIGH_TOP`, `KIT_TABLE`'s rows), their tables in the tail | 320 | - |
+| | an Elementalist's least slot at the 8th to 10th | 16 | - |
+| 12-20 | Body Weaponry's arm a broadsword | 80 | - |
+| | Animal Affinity's claws cutting | 16 | - |
+| | `SPELL_BLADES` (the Flameblade on undead, the Spiritual Hammer's plus) and the combat log's edge hold | 144 | - |
+| | `WC_ARCHER`'s and `EDGE_TEST`'s work moved to the tail behind `TAIL_CALL` stubs, as DSCLOG's `EDGE_TEST_FAR` | 336 back | - |
+| | that evening's memory pass: `EF_KINDS` and `XP_FIXES` to the tail, `PSI_ASK` and `TOME_READ`'s reading behind `TAIL_CALL` stubs | 720 back | - |
+| 12-22 | `DARK_TICK` and the area `DARK` is for | 112 | - |
+| | the Cloak of Displacement | 176 | - |
+| 12-23 | `FX_TABLE`, the effects' names and icons with the mod's own, and its code | - | 3,808 |
+| | OWN SPELLS (2,048 of the tail's are its table) | 32 | about 2,450 |
+| | `SIZE_DICE` reads its large dice through `SZ_CHANGE` | 144 back | - |
+| | Moonlight's type | 16 | - |
+| | PRISMATIC SPRAY | 32 | 662 |
+| | the walls' shade from a table, `wall_shade.inc` | 96 | about 6,100 |
+| | a human's own level in `SPELL_BLADES` | 16 | - |
+| 12-24 | `ROLL_MAX_HP` to the tail behind a stub | 80 back | - |
+| | TIME PASSES (trips and waits) | 16 | about 440 |
+| | the pick windows' keys and clicks, `PICK_MOUSE` | 48 | about 430 |
+| 12-25 | the ADD list's card, `SHARED_list_card` | - | about 2,500 |
+| | `SAVE_TICK`'s work to the tail, as DSCLOG's is, with the script asked for by its number | 96 back | - |
+| 12-26 | `KIT_FORBIDS_ONE` and `SCROLL_LEARN` moved to the tail behind stubs | 800 back | 864 |
+| | the Wanderer's rules out | 64 back | 48 back |
+| | the druid's Shapeshift (`SHAPESHIFT`), the waylaid banner, the archer's turn and LOAD's button (`LOAD_PICK`) | 736 | 1,328 |
+| | the save window's page and row put back after F9 (`PAGE_KEEP`) | 64 back | 112 |
+| | no wizard slot for a robe +2 with a power of its own (`VEILED_SLOT`) | 16 | 16 |
+| | | F5 and F9 kept for the Loader while the game writes a quick save (`QS_SAVING`) | 16 | - |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
@@ -1099,8 +1136,12 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    The order changes only on proof. A note that can't be read, or is damaged, is no empty one: the Loader goes on with the order it last read or wrote,
    and if it never read one, F5 fills a free slot or makes no save. A save that can't be read as the note is written, or is away at that moment, keeps its place. The note goes
    along when saves are brought to a folder of their own (`brought`) and when the Loader makes one wider (`rewritten`), written before the saves.
+   Two notes joined there keep each its own order. Which save of the one goes before which of the other only their dates can say, so a
+   wrong clock can put the brought ones too early or too late, but never the newest of a note before the others in it.
+   While a save can't be read (a synced folder off line: it is only in the cloud), the newest of those that can isn't written over
+   either: with one alone left to read, F5 makes no save and says why.
    A quick save that failed isn't a whole save: F9 passes it by, the next F5 takes its slot first, and the player is told. It is known by
-   its bytes and date, so a save made in that slot since is a good one. A slot that can't be written, or that the game
+   its bytes and date, so a save made in that slot since is a good one. One that can be read all the same is noted as the oldest, for a Loader started later. A slot that can't be written, or that the game
    couldn't write over, is passed over for the next, but a good save is written over only while no free slot can be.
 10. **A running game's saves are where that game says.** Nothing that writes in them, or picks a slot to write over, goes by the Options
    tab while a game runs: `folderlock.played_from` (`DiceLog.played`), `launch.running_dir`. Where nothing says, no quick save is made.
@@ -1110,7 +1151,7 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
 11. **A look changes nothing.** What only reads (a question to the player, the dice log) copies no save and
    takes no lock: `ownsaves.roster`, not `ravtransfer.roster_file`.
 
-What they don't cover: the game's own writes, a Loader from before 2.22.0 and the game's own shortcut
+What they don't cover: the game's own writes, a Loader from before 3.0.0 and the game's own shortcut
 (neither knows the lock), the instant of a renaming or a deletion itself, and one synced folder used on
 two computers at once (a lock is one computer's). The game writes over a save in place, so one stopped half way
 for more than two seconds can have a whole index and part of its old contents: the Loader can't tell it from a
@@ -1176,7 +1217,7 @@ player's folders that once got around them.
    script that started the emulator (`process.parents`). It says the engine too (`launch.ENGINE_LINE`), and with it
    the `cloud_saves` that DOSBox was given to mount, or the folder RecompLauncher keeps the saves in: while a game runs,
    `ownsaves.folder`, `namedsaves.saves_dir` and `launch.saves_overlay` go by that, never by this Loader's own environment or by
-   what is on the disk by then. A Loader before 2.22.0 says no engine and no folder (`launch.game_there`): its Dark Sun
+   what is on the disk by then. A Loader before 3.0.0 says no engine and no folder (`launch.game_there`): its Dark Sun
    Recompiled has the game's folder on its command line and the saves in it; of its DOSBox only the engine is known, by the
    program's name. The folders on the
    Options tab aren't asked: a player may have two copies of a game. Where nothing says it, the player is told that this
@@ -1230,8 +1271,8 @@ What the rules above don't cover, the locks don't either. What else no lock file
 | Step | If it stops here, or a write fails here | What the next start does |
 |---|---|---|
 | the game's files made, locks held | the test hasn't started; the saves are the player's | nothing |
-| each save copied to `area-test-saves/N.sav` | the test doesn't start and says why; the saves are untouched | nothing: with no list, the copies count for nothing. The next test moves them to `from-an-earlier-test-N` |
-| each folder marked, "not begun" at the mark's end (none where a slot leads to a file that isn't there, or has a second name) | the same; a mark can be left behind, or the file it was being written in, and does nothing: only a mark's whole name counts, and one that says "not begun" is of no test while its copy of the mod has no list with the mark's number, even if that copy is deleted later | nothing |
+| the slots looked at: with one that leads to a file that isn't there, or a save that has a second name (a hard link), no test starts. Then each folder marked, "not begun" at the mark's end | the test doesn't start and says why; the saves are untouched. A mark can be left behind, or the file it was being written in, and does nothing: only a mark's whole name counts, and one that says "not begun" is of no test while its copy of the mod has no list with the mark's number, even if that copy is deleted later | nothing |
+| each save copied to `area-test-saves/N.sav`, then the marks and the saves looked at again | the same | nothing: with no list, the copies count for nothing. The next test moves them to `from-an-earlier-test-N` |
 | `saves.json`, the list, written last, and all read back as the end will read it; then "not begun" taken off the marks | the same: a copy that can't be read back, or a mark that can't be finished, takes the list away again | from here on the list is there: puts back (nothing differs yet). A mark that still says "not begun" counts too, so another copy of the mod tells the player |
 | the game started and played | the test's saves are in the slots, the player's in `area-test-saves` | puts back |
 | put back: every folder and link looked at, the locks taken, all looked at again | nothing changed | puts back, or says why not. While the saves in a folder with this test's mark can't be put back, **the game doesn't start from it** (`unfinished`): what is saved there now would go with the test's. The player is told what is in the way, and that moving `area-test-saves` goes on without them. Another copy of the game, with no mark, starts |
@@ -1256,7 +1297,7 @@ What is found as the saves are to be put back:
 | two slots that lead to one file | the file is put back once; a slot deleted in the test comes back as a file of its own |
 | a slot that was a link and is a file now, or is gone | the save is put back in the slot, as a file, and in the file the link led to where that one's folder has the mark: the game may have saved through the link before |
 | a folder, or one a slot leads to, in use by another Loader or its game | waits, and says who has it |
-| a list from 2.21.7 or older, which has no marks (#1727) | left alone; laid out in `from-before`, till the player deletes the list |
+| a list without marks, from a copy of the mod made before 26 December 2026 (#1727); no release has such a list | left alone; laid out in `from-before`, till the player deletes the list |
 | a list that isn't as it was written (its own digest says so), or names a slot twice | nothing changed, and said |
 | a copy that is damaged or gone | nothing changed; the player is told which, and the others are laid out in `from-before` |
 | a file in `from-before` that isn't one of the kept saves' copies: the player put it there | stays, as `1-SAVE01.SAV` where a copy needs its name; only the copies are deleted (by their SHA-256) once the saves are back |
@@ -1272,13 +1313,13 @@ What is found as the saves are to be put back:
 | `areatest.py` | the tested game's saves, put back | all of them, above |
 | `namedsaves.restore` | a save put in a slot by the player | the file picked read once it is finished; lock; refused while an area test has the slot's folder, or the one it leads to (`areatest.leave_alone`); the slot's save waited for if the game is writing it, and kept first in `Earlier saves`; refused where the slot leads to a drive that is off |
 | `namedsaves.sync` | only the copies in `Named saves`, never the game's | nothing there is written over or deleted, so it needs no lock and needn't know whose a copy is: a slot's other copies are moved to `Earlier saves`, each under a name claimed for it, and the new one goes in where there is nothing. (Where `Earlier saves` leads to another drive, it is written there whole first.) A save that couldn't be copied, twice in a row, is named in the Loader's status line. Only a second copy of the same bytes is deleted, and only while one with a lower name has them. An area test's saves are left out, by the marks of the slot's folder and of the one it leads to, asked again just before the copy goes in (`areatest.players`); another copy of the mod's test is told |
-| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), none of an area test, asked before they are read and again just before each goes in, with the file read once more; never over a save that is there (but its own copy, below), nor one that came meanwhile, in small letters too. One the player deleted in Dark Sun Recompiled stays deleted: its note, `NAME.deleted`, has the size and the CRC-32 of the game folder's file (before 0.3.0 its size and time). A note that says anything else counts for nothing. Shattered Lands' `cloud_saves` is read with the game folder, as either can have the later game (DOSBox plays from the one, Dark Sun Recompiled from the other): of two saves for one slot the newer is copied and the other named (`OLDER`); while one of them can't be read yet, neither. `cloud-saves.json` notes both, so a slot the player empties stays empty. **Copied again** (`_copied_again`, #1814): `copied-saves.json` notes the file each save was copied from, its SHA-256 and the copy's own, each change of the Loader's to the copy with it (`rewritten`). A file that is gone from there is looked for under the same name in other letters, as the game does on Linux, and so is its `cloud_saves` (#1818). Where a later start finds that file changed, as after a sync that stopped half way, a copy that is still what the Loader wrote is replaced in one step, and kept first beside the new one as `NAME.BAK`, `.BAK-2` and on. One the player saved over stays, and the other is named once (`BOTH`). No date decides that, and one still being written waits for the start after (`STILL`). Saves made with other numbers for the player's own maps are named (`areanumbers.mixed`) |
+| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), none of an area test, asked before they are read and again just before each goes in, with the file read once more; never over a save that is there (but its own copy, below), nor one that came meanwhile, in small letters too. One the player deleted in Dark Sun Recompiled stays deleted: its note, `NAME.deleted`, has the size, the time and the CRC-32 of the game folder's file, and the time counts only where a note has no CRC-32 (a build of 0.3.0 from before 26 December 2026). A note that says anything else counts for nothing. Shattered Lands' `cloud_saves` is read with the game folder, as either can have the later game (DOSBox plays from the one, Dark Sun Recompiled from the other): of two saves for one slot the newer is copied and the other named (`OLDER`); while one of them can't be read yet, neither. `cloud-saves.json` notes the one of `cloud_saves`, copied or left out, so it isn't brought again once the player takes it out. **Copied again** (`_copied_again`, #1814): `copied-saves.json` notes for each save the file it was copied from, that file's SHA-256 and the copy's own, with one more for each change the Loader makes to the copy (`rewritten`). A file that is gone from there is looked for under the same name in other letters, as the game does on Linux, and so is its `cloud_saves` (#1818). A later start may find that file changed, as after a sync that stopped half way. A copy that is still what the Loader wrote is then replaced in one step, and kept first beside the new one as `NAME.BAK`, `.BAK-2` and on. One the player saved over stays, and the other is named once (`BOTH`). No date decides any of it. While the file is still being written, the copy stays, and the next start tries again (`STILL`). Saves made with other numbers for the player's own maps are named (`areanumbers.mixed`) |
 | `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; finished ones only: with one still being written the start stops, and none is changed; the file as it was kept first as `NAME.42H`, the last one only |
 | `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; refused while an area test has the roster, or the one that would be brought there; both files read once they are finished; the roster kept before every transfer that goes through, each time under a new name (`CHARSAVE.GFF.BAK`, `.BAK-2` and on), and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
-| `ravager.share_added` | no save: the items a transfer made (`RAVITEMS.GFF`), without which the sequel's saves and roster have money bags in their place. Kept in the Loader's `dos` folder and beside the saves | under the saves' lock; one that can't be read stops the start, before a copy of the game's objects is made without them; the two copies become one with all that either has (`ravitems.joined`: an object keeps its number, a name and a changed item their row where that is free), so two mod folders on one game don't lose each other's; for saves with a folder of their own, the file beside the game folder's is read at each start and never written; where a character or save has items that none of them has, the start says so (`ravtransfer.money_bags`), and a transfer asks the player first (`without_items`) |
+| `ravager.share_added` | no save: the items a transfer made (`RAVITEMS.GFF`), without which the sequel's saves and roster have money bags in their place. Kept in the Loader's `dos` folder and beside the saves | under the saves' lock; a damaged one is replaced by the other, and stays beside it as `RAVITEMS.GFF.damaged-1`; where the Loader's own can't be opened, or none that is there can be read, the start stops before a copy of the game's objects is made without them; the two become one with all that either has (`ravitems.joined`: an object keeps its number, a name and a changed item their row where that is free), so two mod folders on one game don't lose each other's; for saves with a folder of their own, the file beside the game folder's is read at each start and never written; where a character or save has items that none of them has, the start says so (`ravtransfer.money_bags`; with the *New items* switch off, nothing of those the switch takes away), and a transfer asks the player first (`without_items`) |
 | the game's own quick saves (`quicksave.py` picks the slot) | F5's and the autosave's slot | an empty slot first, then the oldest by rule 9; none while a date that is needed, or the order, can't be read; none where the game's folder can't be told (rule 10); never a slot that leads to another save, or is one file with one |
 | `quicksave.py` | `quick-saves.json`, the order the quick saves were made in | no save. One that can't be read or written leaves the order in the Loader's memory. A damaged one is made anew by a Loader that knows the order, never by one that doesn't: that one makes quick saves in free slots only, and a start that has to add to the note stops. Both say to delete it |
-| `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks; a finished one only. No copy: nothing else in it changes |
+| `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks; a finished one only. No copy: nothing else in it changes. It keeps its date, by which `ownsaves.bring` takes the newer of two |
 | `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them. Where the saves get a folder of their own, the numbers beside the game folder's saves are taken in there too (`fetch`), after those that are there already: numbers that can't be read are never given anew, the start is refused and says what to do |
 
 ## Reading and writing memory
@@ -1708,12 +1749,14 @@ after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prize
 (`haysneak.HIDE_NEED` to `QUIET_ROLL`: [Merzol's hay, unseen](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)).
 **196** is 1 while a caught thief's fight begins
 (`pickpocket.CAUGHT_NUMBER`, both games: [caught, and attacked](DEVELOPMENT-CHARACTERS.md#picking-pockets)).
-147-189 and 194 are free: the area editor's quest words take them, and 197 and 195 are the hour on its maps ([sharing saved
-numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+147-189 and 194 are the area editor's, for its quest words, and 197 and 195 are the hour on its maps ([sharing saved
+numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). The maps that ship
+use those from 164 on (the `flags` of each `areas/sl` layout, and `areas/sl-numbers.json`); 147 to 163 are a player's own. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
-(the day's festival, `festivals.NUMBER`), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
-journal's place). 151-159 and 166-195 are the area editor's, and 196 the caught thief's, as in Shattered Lands. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
+(the day's festival, `festivals.NUMBER`), 188-195 (the deeds a party brings, `carried.WORDS`), 196 (the caught
+thief's, as in Shattered Lands), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
+journal's place). 151-159 and 166-187 are the area editor's. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
 sequel's 32) have free ones for it too: 7-16 (17 is a druid's changes of shape in both games, `shapeshift.LONG`; 18 is a thief's fast talk with the Trustee, `pensasks.TALK`; 19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
 sequel's 16 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 
