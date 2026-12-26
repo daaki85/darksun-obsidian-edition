@@ -363,6 +363,46 @@ class AreaTest(Copies):
         areatest.KEPT.rename(self.root / "elsewhere")  # (as the line says)
         self.assertEqual(self.starts(), "")
 
+    def test_only_a_test_of_this_copy_of_the_mod_stops_a_start(self):
+        """Another copy's is told, as ever. In doubt whose the saves are, it is this one's, if one waits at all."""
+        other = self.game("another")
+        with self.other_copy():
+            self.assertFalse(areatest.unfinished([other]))
+            self.begun(other)
+        for waits in (False, True):
+            if waits:
+                self.begun()
+            self.assertEqual([areatest.unfinished([folder]) for folder in (other, self.folder)], [False, waits])
+            with mock.patch.object(os, "listdir", failing(os.listdir, other)):
+                self.assertEqual(areatest.unfinished([other]), waits)
+
+    def test_a_mark_that_cannot_be_read_as_the_test_ends(self):
+        """Left there, it would be a test's for good once that copy of the mod is gone."""
+        test, real = self.begun(), areatest.Kept.forget
+
+        def forget(kept, places):
+            with mock.patch.object(areatest, "_marked", lambda *a: False), \
+                    mock.patch.object(os, "lstat", failing(os.lstat, self.marks()[0])), mock.patch.object(areatest, "_tidy"):
+                real(kept, places)
+        with mock.patch.object(areatest.Kept, "forget", forget):
+            self.assertIsNone(test.restore_saves())
+        self.assertEqual(len(self.marks()), 1)
+        self.assertIsNone(areatest.recover())
+        self.assertEqual(self.marks(), [])
+
+    def test_a_cloud_saves_taken_away_as_the_test_ends(self):
+        """With no save in it, it stops nothing. Its mark goes once it is there again."""
+        cloud = self.folder / "cloud_saves"
+        cloud.mkdir()
+        test = self.begun()
+        cloud.rename(self.root / "off")
+        self.assertIsNone(test.restore_saves())
+        self.assertIsNone(areatest.recover())
+        (self.root / "off").rename(cloud)
+        self.assertEqual(len(list(cloud.iterdir())), 1)
+        self.assertIsNone(areatest.recover())
+        self.assertEqual(list(cloud.iterdir()), [])
+
     def test_what_the_player_put_in_from_before(self):
         """A save of theirs is neither written over nor deleted with the copies laid out there."""
         self.begun()
@@ -433,6 +473,11 @@ class AreaTest(Copies):
         with mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "data")}):  # (the roster would be brought there)
             with self.assertRaisesRegex(OSError, "cut short"):
                 ravtransfer.take_party(str(other), str(self.folder))
+            another = self.game("another")  # (or the test is in the folder it would come to)
+            self.put(another, save("Mine"), name="CHARSAVE.GFF")
+            (Path(ownsaves.folder(str(another))) / f"{areatest.MARK}-01234567").write_bytes(b"0\n")
+            with self.assertRaisesRegex(OSError, "in another copy"):
+                ravtransfer.take_party(str(other), str(another))
 
     def test_the_kept_saves_folder_taken_away(self):
         """By the player, to go on without them, with that copy of the mod still there: nothing waits."""
@@ -822,9 +867,11 @@ class Brought(Copies):
         self.put(self.cloud, save("The test's"), name="SAVE02.SAV")
         for home, words in ((self.root / "mod 2" / "area-test-saves", "in another copy of the mod isn't over.*lacks these for now"),
                             (first, "from before an area test aren't back yet. So the game's list lacks these for now")):
-            with mock.patch.object(areatest, "KEPT", home):
+            asked, real = [], ownsaves.settled
+            with mock.patch.object(areatest, "KEPT", home), \
+                    mock.patch.object(ownsaves, "settled", lambda paths: asked.extend(paths) or real(paths)):
                 self.bring()
-            self.assertEqual(self.in_own(), {})
+            self.assertEqual((self.in_own(), asked), ({}, []))  # (nor waited for: its game may be saving)
             self.assertRegex(ownsaves.not_brought(), words)
             for path in (self.folder / "SAVE01.SAV", self.cloud / "SAVE02.SAV"):
                 self.assertEqual(ownsaves.not_brought().count(str(path)), 1)

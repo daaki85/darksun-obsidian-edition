@@ -1051,6 +1051,8 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
    in each folder its saves are really in: the game's, `cloud_saves`, a folder of the saves' own, and
    the ones linked slots lead to. The mark of the folder above says nothing of the one inside it.
    The system's own number for a folder won't do: ext4 gives a deleted folder's to the next one made.
+   The mark is asked wherever a save is taken for the player's: before it is copied to `Named saves`, before it is brought to a
+   folder of the saves' own, and before anything is put in a slot or a roster (`areatest.players`, `leave_alone`).
 3. **Nothing changes a save without the lock of the folder it is really in** (`folderlock.places`; a
    `cloud_saves` has its own, beside the game folder's): no other Loader and no other Loader's game has
    it. Where the saves can be changed and no lock can be made, the start or the change is refused and
@@ -1072,8 +1074,8 @@ wrong: a save unpacked from a backup has today's date, a disk fills between the 
 5. **A save is copied, or replaced, only when it is finished** (`ownsaves.finished`; `ownsaves.settled` waits once
    for many, and gives each its two seconds from its own first look, for a slow drive needs longer than that to read them all): the same at two looks two seconds apart, whatever its date says (a shared drive's clock can be wrong,
    and this computer's may just have been put right), the same before and after the reading, and, to be brought to another folder, whole: everything its own index names is in the
-   file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way. One left for a later start because
-   it kept changing is told to the player (`ownsaves.not_brought`).
+   file (`gff.read_gff`). Another Loader's game may be saving there, or have stopped half way. One left out because it kept
+   changing, was cut off or is an area test's is told to the player, each with what to do (`ownsaves.not_brought`).
 6. **A look that fails is no "nothing there".** Only "no such file", said twice, says that a save, a folder or a
    `cloud_saves` isn't there; any other error stops the work (`look.py`, which `files.find_file`'s and
    `ownsaves.folder`'s `sure` use).
@@ -1204,14 +1206,14 @@ What the rules above don't cover, the locks don't either. What else no lock file
 |---|---|---|
 | the game's files made, locks held | the test hasn't started; the saves are the player's | nothing |
 | each save copied to `area-test-saves/N.sav` | the test doesn't start and says why; the saves are untouched | nothing: with no list, the copies count for nothing. The next test moves them to `from-an-earlier-test-N` |
-| each folder marked, "not begun" at the mark's end (none where a slot leads to a file that isn't there, or has a second name) | the same; a mark can be left behind, or the file it was being written in, and does nothing: only a mark's whole name counts, and one that says "not begun" is of no test, even if its copy of the mod is deleted later | nothing |
-| `saves.json`, the list, written last, and all read back as the end will read it; then "not begun" taken off the marks | the same: a copy that can't be read back, or a mark that can't be finished, takes the list away again | from here on the list is there: puts back (nothing differs yet) |
+| each folder marked, "not begun" at the mark's end (none where a slot leads to a file that isn't there, or has a second name) | the same; a mark can be left behind, or the file it was being written in, and does nothing: only a mark's whole name counts, and one that says "not begun" is of no test while its copy of the mod has no list with the mark's number, even if that copy is deleted later | nothing |
+| `saves.json`, the list, written last, and all read back as the end will read it; then "not begun" taken off the marks | the same: a copy that can't be read back, or a mark that can't be finished, takes the list away again | from here on the list is there: puts back (nothing differs yet). A mark that still says "not begun" counts too, so another copy of the mod tells the player |
 | the game started and played | the test's saves are in the slots, the player's in `area-test-saves` | puts back |
-| put back: every folder and link looked at, the locks taken, all looked at again | nothing changed | puts back, or says why not |
+| put back: every folder and link looked at, the locks taken, all looked at again | nothing changed | puts back, or says why not. While the saves in a folder with this test's mark can't be put back, **the game doesn't start from it** (`unfinished`): what is saved there now would go with the test's. The player is told what is in the way, and that moving `area-test-saves` goes on without them. Another copy of the game, with no mark, starts |
 | each save in the way copied to `made-in-test`, then replaced or deleted | some saves are back, the others wait; what was in the way is in `made-in-test` | puts back the rest |
 | all compared with the list | all are back, the list still waits | finds nothing to change, and goes on from here |
 | `saves-are-back` written, with the list's digest: from now on the list doesn't count, even if a virus scanner holds it open (`pending`) | the same: with neither that written nor the list deleted, the player is told and **no game starts** (`all_back`), for its saves would be taken for the test's | goes on from here |
-| the marks deleted, then the copies, the list and last `saves-are-back` (`_tidy`), which names the marks | all are back; what is left does nothing. While a mark can't be deleted, `saves-are-back` stays too | deletes the rest |
+| the marks deleted, then the copies, the list and last `saves-are-back` (`_tidy`), which names the marks | all are back; what is left does nothing. While a mark can't be deleted, or its folder isn't there (a drive that is off), `saves-are-back` stays too, and the next test's takes its marks over | deletes the rest |
 
 What is found as the saves are to be put back:
 
@@ -1226,30 +1228,33 @@ What is found as the saves are to be put back:
 | the list says the folder couldn't take a mark (nothing there could be changed) | done if nothing differs, else left alone |
 | a slot that is a link: to the file it led to as the test began, in a folder with the mark | put back through it |
 | a slot that is a link to anywhere else, or a new link | left alone; laid out in `from-before` |
+| two slots that lead to one file | the file is put back once; a slot deleted in the test comes back as a file of its own |
 | a slot that was a link and is a file now, or is gone | the save is put back in the slot, as a file, and in the file the link led to where that one's folder has the mark: the game may have saved through the link before |
 | a folder, or one a slot leads to, in use by another Loader or its game | waits, and says who has it |
 | a list from 2.21.7 or older, which has no marks (#1727) | left alone; laid out in `from-before`, till the player deletes the list |
 | a list that isn't as it was written (its own digest says so), or names a slot twice | nothing changed, and said |
 | a copy that is damaged or gone | nothing changed; the player is told which, and the others are laid out in `from-before` |
+| a file in `from-before` that isn't one of the kept saves' copies: the player put it there | stays, as `1-SAVE01.SAV` where a copy needs its name; only the copies are deleted (by their SHA-256) once the saves are back |
 | a save in the way that another program is writing | waited for; if it goes on, nothing changed, and said |
 | `area-test-saves` a link to a drive that is off | counts as saves that wait: said, and no test starts |
-| a folder with the mark of another copy of the mod | no test starts there, no save of it goes to `Named saves`, and each start says where the player's own saves are |
+| a folder with the mark of another copy of the mod | no test starts there, no save of it goes to `Named saves` or to a folder of the saves' own, nothing is put in its slots or roster, and each start says where the player's own saves are |
+| a mark that names another folder, but has the number of this copy's own list | this copy's: the mod's folder was moved or given another name |
 
 ### Every place that writes a save
 
 | Where | What it writes | By which rules |
 |---|---|---|
 | `areatest.py` | the tested game's saves, put back | all of them, above |
-| `namedsaves.restore` | a save put in a slot by the player | lock; the slot's save waited for if the game is writing it, and kept first in `Earlier saves`; refused where the slot leads to a drive that is off |
+| `namedsaves.restore` | a save put in a slot by the player | lock; refused while an area test has the slot's folder, or the one it leads to (`areatest.leave_alone`); the slot's save waited for if the game is writing it, and kept first in `Earlier saves`; refused where the slot leads to a drive that is off |
 | `namedsaves.sync` | only the copies in `Named saves`, never the game's | nothing there is written over or deleted, so it needs no lock and needn't know whose a copy is: a slot's other copies are moved to `Earlier saves`, each under a name claimed for it, and the new one goes in where there is nothing. (Where `Earlier saves` leads to another drive, it is written there whole first.) A save that couldn't be copied, twice in a row, is named in the Loader's status line. Only a second copy of the same bytes is deleted, and only while one with a lower name has them. An area test's saves are left out, by the marks of the slot's folder and of the one it leads to, asked again just before the copy goes in (`areatest.players`); another copy of the mod's test is told |
-| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), never over a save that is there, nor one that came meanwhile, in small letters too. One the player deleted in Dark Sun Recompiled stays deleted: its note, `NAME.deleted`, has the size and the CRC-32 of the game folder's file (before 0.3.0 its size and time). A note that says anything else counts for nothing |
+| `ownsaves.bring`, `bring_cloud` | saves copied to a folder that lacks them | under the start's locks; finished, whole ones only (the others wait for a later start), none of an area test, asked before they are read and again just before each goes in, with the file read once more; never over a save that is there, nor one that came meanwhile, in small letters too. One the player deleted in Dark Sun Recompiled stays deleted: its note, `NAME.deleted`, has the size and the CRC-32 of the game folder's file (before 0.3.0 its size and time). A note that says anything else counts for nothing |
 | `ravager.widen_files` | the sequel's saves and roster with the Loader's bigger sheets | under the start's locks; finished ones only: with one still being written the start stops, and none is changed; the file as it was kept first as `NAME.42H`, the last one only |
-| `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; both files read once they are finished; the roster kept before every transfer that goes through, each time under a new name (`CHARSAVE.GFF.BAK`, `.BAK-2` and on), and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
+| `ravtransfer.take_party` | the sequel's roster, asked for by the player | lock; refused while an area test has the roster, or the one that would be brought there; both files read once they are finished; the roster kept before every transfer that goes through, each time under a new name (`CHARSAVE.GFF.BAK`, `.BAK-2` and on), and the player asked before a character is replaced: the question copies nothing, and the transfer stops if the roster has others by then |
 | `ravager.share_added` | no save: the items a transfer made (`RAVITEMS.GFF`), without which the sequel's saves and roster have money bags in their place. Kept in the Loader's `dos` folder and beside the saves | under the saves' lock; one that can't be read stops the start, before a copy of the game's objects is made without them; neither copy is replaced by one that lacks something of it; where both are gone and a character or save has such items, a transfer asks the player first (`ravtransfer.without_items`) |
 | the game's own quick saves (`quicksave.py` picks the slot) | F5's and the autosave's slot | an empty slot first, then the oldest by rule 9; none while a date that is needed can't be read; never a slot that leads to another save, or is one file with one |
 | `quicksave.py` | `quick-saves.json`, the order the quick saves were made in | no save. One that can't be read or written leaves the order in the Loader's memory; a damaged one is made anew |
 | `sfxvolume.set_roster` | two volume bytes and the music bar's top in a roster | under the start's locks; a finished one only. No copy: nothing else in it changes |
-| `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them: numbers that can't be read are never given anew, the start is refused and says what to do |
+| `areanumbers.leave` | the numbers of the player's own maps, beside the saves | no save, but goes with them. Where the saves get a folder of their own, the numbers beside the game folder's saves are taken in there too (`fetch`), after those that are there already: numbers that can't be read are never given anew, the start is refused and says what to do |
 
 ## Reading and writing memory
 

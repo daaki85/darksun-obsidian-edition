@@ -164,8 +164,7 @@ def _lacking(paths: Iterable[str], saves: str) -> Dict[str, Optional[str]]:
 
 
 def _left_out(why: Tuple[str, str], path: str) -> None:
-    if path not in NOT_BROUGHT.setdefault(why, []):
-        NOT_BROUGHT[why].append(path)
+    NOT_BROUGHT.setdefault(why, []).append(path)
 
 
 def _the_players(paths: Iterable[str]) -> List[str]:

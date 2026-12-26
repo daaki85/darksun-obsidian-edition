@@ -438,6 +438,14 @@ def _mark_in(folder, mark):
     return folder / f"{MARK}-{mark[:8]}"
 
 
+def _perhaps(path):
+    """Whether PATH is there, or it can't be told."""
+    try:
+        return look.itself(str(path)) is not None
+    except OSError:
+        return True
+
+
 def _marked(folder, mark):
     return bool(mark) and (_bytes(_mark_in(folder, mark)) or b"").partition(b"\n")[0] == mark.encode()
 
@@ -493,8 +501,7 @@ def _tidy():
             elif look.itself(str(path)) is not None:
                 _gone(path)
         rows = json.loads(_bytes(KEPT / LIST) or b"{}").get("saves", ())
-        _clear_before({row[2] for row in rows if len(row) > 2}
-                      | {hashlib.sha256(_bytes(KEPT / f"{n}.sav") or b"").hexdigest() for n in range(len(rows))})
+        _clear_before({row[2] for row in rows if len(row) > 2})
         for n in range(len(rows)):
             _gone(KEPT / f"{n}.sav")
         _gone(KEPT / LIST)
@@ -742,8 +749,8 @@ class Kept:
                 gff.flush_folder(str(folder))
         folders |= others
         try:
-            marks = [str(_mark_in(folder, self.mark)) for folder in folders if _marked(folder, self.mark)
-                     or self.mark and folder not in self.unmarked and not look.is_folder(str(folder))]
+            marks = [str(_mark_in(folder, self.mark)) for folder in folders if self.mark and (
+                _perhaps(_mark_in(folder, self.mark)) or folder not in self.unmarked and not look.is_folder(str(folder)))]
             marks += [str(path) for path in _marks_left() if str(path) not in marks]
             gff.write_atomic(str(KEPT / BACK), hashlib.sha256(self.raw).hexdigest().encode() + b"\n" + json.dumps(marks).encode())
         except OSError:
