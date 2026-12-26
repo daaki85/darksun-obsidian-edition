@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The wide item box lists what an item does** (both games on Dark Sun Recompiled 0.3.0, branch `claude/item-powers-listed`, Daaki's ask)
+
+- **New**: under the value, the damage and the rest, the box says what the item adds to saving throws ("+1, or +4 against fire") and ability
+  scores, the AC of a ring or cloak of protection, the spell it casts on a hit, when used or while worn and what that does, a robe's extra
+  Shapeshift or wizard spells, movement and light. **Dev**: `itempowers.py`, sent after the item rows (`PWR1`); an older program
+  leaves it out. `tests/test_itempowers.py`; `tests/test_item_sweep.py` goes through every item of both games, and those a party brings over,
+  and fails on one with a power, saving throw, ability score or class extra that its box leaves out.
+
 **F9, then F1** (both games, branch `claude/quick-load-row`)
 
 - **Fixed**: F1 pressed right after F9 could open the SAVE window still on the QUICK page, or on the quick save's row of the player's

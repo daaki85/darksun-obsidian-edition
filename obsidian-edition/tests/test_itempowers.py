@@ -1,0 +1,122 @@
+"""The wide item box's rows of what an item does (dsloader.itempowers), both games' records."""
+import os
+import struct
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dsloader import game, itempowers, ravager, ravlog  # noqa: E402
+
+FINGER, NECK, CHEST = 7, 1, 2  # (any slot but the hand's, the quiver's, the cloak's and none)
+
+
+class Data:
+    SPELLS = {1: ("Resist Fire", 5), 2: ("Fireball", 4), 3: ("prot'n from normal missiles", 5), 4: ("Monster Summoning Iii", 4),
+              5: ("Displacement", 5), 6: ("Bless", 5)}
+
+    def spell_name(self, spell):
+        return self.SPELLS.get(spell, ("?", 0))[0]
+
+    def spell_record(self, spell):
+        return bytes((self.SPELLS.get(spell, ("?", 0))[1],)) + bytes(31)
+
+
+def item(item_type, name=1, power=0, charges=0, plus=0, obj=30000):
+    rec = bytearray(game.ITEM_SIZE)
+    struct.pack_into("<h", rec, 0, -obj)
+    struct.pack_into("<H", rec, game.ITEM_TYPE, item_type)
+    struct.pack_into("<H", rec, game.ITEM_NAME, name)
+    rec[game.ITEM_POWER:game.ITEM_POWER + game.POWER_BYTES] = power.to_bytes(game.POWER_BYTES, "little")
+    rec[itempowers.CHARGES] = charges
+    struct.pack_into("b", rec, game.ITEM_PLUS, plus)
+    return bytes(rec)
+
+
+def kind(slot=FINGER, material=0):
+    typ = bytearray(game.ITEM_TYPE_SIZE)
+    typ[8], typ[9] = material, slot
+    return bytes(typ)
+
+
+def rows(rec, typ=None, name="Thing", blurb=""):
+    return itempowers.rows(Data(), rec, typ or kind(), name, blurb)
+
+
+class BothGames:
+    mod = staticmethod(int)
+    ring, cloak, neck, scores = game.RING_TYPE, game.CLOAK_TYPE, 200, itempowers.SL_SCORES
+
+    def test_protection(self):
+        """A ring's and a cloak's AC, which the games' box leaves out, before their saving throws."""
+        self.assertEqual(rows(item(self.ring, plus=1)), [("AC bonus", "1, or none with magical armor"), ("Saving throws", "+1")])
+        self.assertEqual(rows(item(self.cloak, plus=2), kind(itempowers.CLOAK)),
+                         [("AC bonus", "2"), ("Saving throws", "+2"), ("Not with", "A shield, or armor that is metal or magical")])
+
+    def test_robes(self):
+        robe = self.mod(game.ROBE_TYPE)
+        self.assertEqual(rows(item(robe, plus=1), kind(CHEST)), [("Saving throws", "+1 against spells")])
+        self.assertEqual(rows(item(robe, plus=2), kind(CHEST)),
+                         [("Saving throws", "+1"), ("Wizard", "+1 spell a day at each of levels 1 to 3")])
+        self.assertEqual(rows(item(robe, power=2, plus=2), kind(CHEST)),
+                         [("Saving throws", "+1, or +4 against fire"), ("While worn", "Resist Fire: half damage from fire"),
+                          ("Druid", "+1 Shapeshift a day")])
+
+    def test_scores(self):
+        """Every ability item: added up to 0Fh, from 10h on the least the score is."""
+        for n, score in enumerate(game.ABILITY_NAMES):
+            self.assertEqual(rows(item(self.neck, power=self.scores + n, charges=3), kind(NECK)), [(score, "+3")])
+        self.assertEqual(rows(item(self.neck, power=self.scores, charges=24)), [("STR", "At least 24")])
+
+    def test_spells(self):
+        self.assertEqual(rows(item(self.neck, power=3)), [("Casts", "Fireball")])
+        self.assertEqual(rows(item(self.neck, power=5)), [("Casts", "Monster Summoning III")])
+        self.assertEqual(rows(item(self.neck, power=4)),
+                         [("While worn", "Protection from Normal Missiles: missiles that aren't magical do no harm")])
+        self.assertEqual(rows(item(self.neck, power=7), kind(0), "Pear", "fruit"), [("Eating it", "Bless")])
+        self.assertEqual(rows(item(self.neck, power=7), kind(0), "Potion", "potion"), [("Drinking it", "Bless")])
+        self.assertEqual(rows(item(self.neck, power=3), kind(0), "Spellbook"), [("Teaches", "Fireball")])
+
+    def test_nothing_to_say(self):
+        self.assertEqual(rows(item(self.neck)), [])
+        self.assertEqual(rows(item(self.neck, power=3), kind(material=itempowers.SCENERY)), [])  # (a door)
+
+    def test_the_block(self):
+        rec = item(self.ring, plus=1)
+        out = itempowers.block({itempowers.key(rec): rows(rec)})
+        self.assertEqual((out[:4], struct.unpack_from("<H", out, 4)[0]), (b"PWR1", 1))
+        self.assertEqual(struct.unpack_from("<HHHhh", out, 6), (self.ring, 1, 0, 0, 1))
+        self.assertEqual(len(out), 6 + 10 + itempowers.ROWS * (itempowers.LABEL + itempowers.VALUE))
+        self.assertEqual(out[16:30].rstrip(b"\0"), b"AC bonus")
+
+
+class ShatteredLands(BothGames, unittest.TestCase):
+    pass
+
+
+class Ravager(BothGames, unittest.TestCase):
+    mod = staticmethod(ravager.mod_type)
+    ring, cloak, scores = ravlog.PROT_RING, ravlog.PROT_CLOAK, itempowers.RAV_SCORES
+
+    def setUp(self):
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+
+    def test_the_sequels_own(self):
+        self.assertEqual(rows(item(self.neck, power=itempowers.RAV_MOVEMENT, charges=6)), [("Movement", "+6")])
+        self.assertEqual(rows(item(self.neck, power=318), kind(0)), [("Reading it", "+1 WIS for good")])
+
+
+class Words(unittest.TestCase):
+    def test_every_text_fits(self):
+        """No row's words are cut: the labels' 13 letters, the values' 95, plain ASCII."""
+        for name, (saves, does) in itempowers.KEPT.items():
+            whole = itempowers.WHOLE.get(name, name)
+            self.assertLess(len(f"{whole}: {does}"), itempowers.VALUE, name)
+            self.assertLess(len(saves), itempowers.VALUE)
+            self.assertTrue((saves + does).isascii())
+        for label in ("Saving throws", "Reading it", "Drinking it", "In a fight", "While worn", itempowers.AC):
+            self.assertLess(len(label), itempowers.LABEL)
+
+
+if __name__ == "__main__":
+    unittest.main()
