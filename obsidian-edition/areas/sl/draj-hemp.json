@@ -4712,7 +4712,7 @@
           "id": "torn",
           "text": "Get it down again! And don't kill it!",
           "actions": [
-            {"message": "The net tears from end to end, and the jaguar comes out of it with its claws first!"},
+            {"message": "The net tears from end to end, and the jaguar comes out claws first!"},
             {"leave": "Tochtli ahead"},
             {"leave": "Cipac ahead"},
             {"fight": "White jaguar"}
