@@ -77,8 +77,8 @@ Six lines say it more plainly.
 
 **The House Guard holds his spear** (both games, Daaki's ask)
 
-- **Fixed**: the shaft ran behind an open hand. It lies in front of his arm now, in the same place, and his fingers close over it, standing, walking,
-  striking and when a doppelganger drops his shape. Only colors changed, no dot was added or moved (`art/grey-isles/README.md`).
+- **Fixed**: the shaft ran behind an open hand. From the front and the side it lies in front of his arm now, in the same place, and his fingers
+  close over it, standing, walking, striking and when a doppelganger drops his shape. Only colors changed (`art/grey-isles/README.md`).
 - **Fixed**: he jumped aside in a blow, up to 7 dots, as the spear made his picture wider on one side. He stands where the game's own body does
   (`isles.BEARERS`, the flag 40h).
 - **Fixed**: the foot of a slanted spear stayed behind as its bearer shifted their weight, standing (`idlepeople.shafts`).

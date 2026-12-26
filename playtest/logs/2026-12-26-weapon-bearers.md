@@ -11,7 +11,8 @@ the guard as he was, and the guard with his new colors.
 
 | | As it was | New |
 |---|---|---|
-| The spear | Behind an open hand | In front of the arm, the fingers over it, from every side |
+| The spear, front and side | Behind an open hand | In front of the arm, the fingers over it |
+| The spear from behind | His arm hides the shaft | The same, with spots along the shaft |
 | The body in a blow | Up to 7 dots from where the original's is, 1 to 5 in the walk to the east | Where the original's is, all four ways |
 | The end of each walk and blow | On the spot it began | The same |
 
@@ -19,6 +20,9 @@ the guard as he was, and the guard with his new colors.
 
 - **Change colors before drawing anything.** Seven redraws of the arms were turned down, as each changed how the body moves. What was
   accepted as the model keeps every dot: the shaft in front of the arm it ran behind, spots along it, and fingers from the dots of the hand.
+- **From behind an arm in front of the shaft is right**: he holds the spear before him. Those pictures needed nothing but the
+  shaft's spots (Daaki's word), and one a hand that closes on the spear.
+- **A shaft goes under the wrist and into the fist.** Drawn over the band at the wrist, it lies on the arm and isn't held.
 - **Both games stand a picture on the middle of its last row** unless its step has the flag 40h, whatever foot point the step names. A figure
   with a long weapon to one side is moved to the other. Pictures laid side by side on their foot points don't show it; the game does.
 - **To the west the picture is turned round and the foot point isn't**: a step with the flag 40h names it from the turned picture's left edge.
