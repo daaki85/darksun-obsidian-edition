@@ -331,6 +331,26 @@ class SlotsWritten(Copies):
         self.assertEqual((game / "SAVE01.SAV").read_bytes(), save("Just saved"))
         self.assertEqual(self.kept(), {save("Original")})
 
+    @unittest.skipUnless(os.name == "nt", "Windows refuses to replace a file that is open")
+    def test_a_slot_held_open_and_then_saved(self):
+        """#1745 with nothing pretended but the moment: another program has the slot open, lets go of it, and the game
+        saves there."""
+        game, copy = self.game(), self.root / "Restore.SAV"
+        self.put(game, save("Original"))
+        copy.write_bytes(save("Restore"))
+        held, waits = open(game / "SAVE01.SAV", "rb"), []
+        self.addCleanup(held.close)
+
+        def wait(_):
+            waits.append(1)
+            held.close()
+            self.put(game, save("Just saved"), 2000)
+        with mock.patch.object(gff.time, "sleep", wait), self.assertRaisesRegex(OSError, "being changed by another program"):
+            namedsaves.restore(str(copy), str(game), 1, 1, self.named)
+        self.assertEqual(len(waits), 1)
+        self.assertEqual((game / "SAVE01.SAV").read_bytes(), save("Just saved"))
+        self.assertEqual(self.kept(), {save("Original")})
+
     def test_an_empty_slot_saved_at_the_last_moment(self):
         """After the last look, in the renaming itself: a slot that was empty is never written over."""
         for drive in (contextlib.nullcontext, no_links):
@@ -489,6 +509,19 @@ class AreaTests(Copies):
         self.assertEqual([p.name for p in areatest.KEPT.iterdir()], [areatest.FROM_TEST])
         self.assertIsNone(self.begun().restore_saves())  # (and the next test goes as ever)
         self.assertEqual(self.saves(), {**self.MINE, "SAVE01.SAV": b"played on"})
+
+    def test_a_list_really_held_open(self):
+        """#1754 with nothing pretended: Windows deletes no file another program has open."""
+        test = self.begun()
+        with open(areatest.KEPT / areatest.LIST, "rb"):
+            self.assertIsNone(test.restore_saves())
+            self.assertEqual((areatest.KEPT / areatest.LIST).exists(), os.name == "nt")
+            self.assertFalse(areatest.pending())
+            self.put(self.folder, b"played on", 4000)
+            self.assertIsNone(areatest.recover())
+        self.assertIsNone(areatest.recover())
+        self.assertEqual(self.saves(), {**self.MINE, "SAVE01.SAV": b"played on"})
+        self.assertEqual([p.name for p in areatest.KEPT.iterdir()], [areatest.FROM_TEST])
 
     def test_a_list_that_can_be_neither_put_away_nor_marked(self):
         """The mod's disk full too: the player is told, no game starts, and the next start ends it."""
