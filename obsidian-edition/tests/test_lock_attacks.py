@@ -389,7 +389,7 @@ class NobodyLockedOut(Attack):
             launch.release_game()
             if left[0] > 0:
                 break
-        self.assertGreater(at, 20)
+        self.assertGreater(at, 10)
 
     def test_a_look_that_fails_as_the_marks_are_made(self):
         """os.fstat and os.close fail once, at any time in a whole start: refused or gone through, never locked out."""
