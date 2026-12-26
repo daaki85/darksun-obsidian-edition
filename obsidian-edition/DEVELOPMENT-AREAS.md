@@ -659,6 +659,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `else` runs, which it must have: the party keeps its letter and can
   come back (Count Kalkin, issue #1455). It has no tests of its own and
   works only in a talk.
+* The game's `take` reads the word at +2 of an item as its count, where a spell scroll keeps its spell. For one of
+  Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
+  Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
+  scroll a defiler dropped has that number too, whatever its spell.
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
@@ -985,7 +989,10 @@ with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
 original order and put additions at the end. In Shattered Lands the Loader sets
 flag 08h on every placement it writes: every stock row has it, and the game stops
-reading an area's things at the first row without it. Wake of the
+reading an area's things at the first row without it. A thing's own record (OJFF, byte 10)
+can hold a height too. The game takes it off on the first visit only, so a thing laid at
+another height moved between the first visit and the second. The Loader lays such a thing as
+a copy without a height, at the place the layout gives (`areaart.Imports.level`). Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
@@ -1371,6 +1378,11 @@ the script's turn, and the helpers keep them until the attack is over (`DEAD_HEL
 A `fight` in `killed` calls everybody else in its groups who is still here, never the one killed, and starts nothing when
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
 both (Draj's sick wizards). `killed` with nobody else named to fight is refused.
+
+For somebody who gets away instead of dying, end `killed` with `"leave": true` and start nothing in it. The leaving takes the body away, but
+it also ends the fight if nobody else is in it, and a group spawned by the same script is gone. A `fight` before the leaving keeps
+the fight on and leaves the body lying. Bring in what comes next by a trigger where the party stands (Ular Lael's cat in
+`draj-hemp.json`, 2026-12-26).
 
 An `every` encounter puts back the dead as well. To keep somebody dead, set a flag in `killed` and name it in the
 encounter's `unless`.

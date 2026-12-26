@@ -839,6 +839,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 Maps the mod adds (the Grey Isles, Draj, the area editor's), and jumps to any map: getting there, the hour,
 who stands there, the ground and the doors.
 
+- **Clicking in the wide window** (2026-12-26, logs/2026-12-26-hemp-fields.md): on Recompiled the open map can show more than the
+  game's 320 across, so `walkto.py` and `click.py` land beside their target. Make the window 1930 x 1113 (`xdotool windowsize`), grab
+  1920x1080 at (5, 28), and click at the grab's own coordinates plus (5, 28) with `xdotool`: one map unit is 3 pixels.
+- **A shut gate in the old pens** opens with the look pointer on its foot, from beside it. "NO LINE OF SIGHT" at somebody in a cell means
+  that the gate is shut ([log](logs/2026-12-26-draj-white-jaguar.md)).
+- **A new pale figure needs a look at night too** (the same log): colors 216, 217, 30, 31, 46 and 52 turn bright blue in the night's
+  light. `nighttint.night_table` gives each color's night twin without a play.
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
@@ -859,6 +866,12 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **Who is on the screen when a talk opens** (2026-12-26, [log](logs/2026-12-26-chimali.md)): a talk opened by `sight` or a walked-on
+  trigger leaves the view where the walk left it, often with the leader near the edge walked toward, and the box hides the top 57
+  lines. A talk the player clicks on brings the view to the speaker. For a scene with people to be seen, let somebody call with `say`,
+  and leave the talk to the click. Play it by walking in, not from a jump to the middle.
+- **A story's people come at an arrival only** (`encounter`), so try the wait as well: be on the map before the hour comes, then move the clock.
+- **A `whereis.py` click that opens nothing** near the map's edge or under the log: stand elsewhere (20 left or right and 40 up) and try again.
 - **The game stands still at PLEASE WAIT**: `gdb -p PID -batch -ex "thread apply all bt 40"` on Recompiled (every frame `ds1o_fn_XXXXX`
   is a routine of the game's), three times over: the innermost frame that stays is the loop. Its C, with the game's
   instructions as comments, is in `build/ds1o/gen/`; the same bytes are in DSUN.EXE (logs/2026-12-26-leave-in-stride.md). Try a jump's freeze by a real
@@ -1374,6 +1387,19 @@ to check the clear approach to the seat.
   run with no change to passability. Close the gate after trying the
   key, then test the lever and walk through. Record party positions
   as well as the grid. An occupied cell can read 96.
+
+**An ambush the party can run from.** Play the flight too, and come back by day and by night:
+
+- Whoever lives stays where the fight left them, in daylight too, until something takes them away. An `every` encounter with a chance of 0 does.
+- A side ally isn't one any more on the next visit: `spawn` them again.
+- `killed` hears only a blow. Acid, poison or a cloud kills without it (`gone` sees those), so end a fight with a party that carries acid.
+- A caster with a foe next to him stabs. Set him eight squares off with a clear view, and look for his spells in the log.
+- A friend's `gear` is only drawn. In a fight they hit with their sheet's `dice 1` and `sides 1`.
+
+**A talk left open swallows every click after it.** Answer Goodbye before the next jump or Look.
+
+**A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
+plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
 
 ## Talking
 
@@ -1894,6 +1920,11 @@ tools, and where each is described:
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.
+- **A quest's Journal entries, open and finished, in a minute** ([log](logs/2026-12-26-draj-three-stories.md)): with the Loader's
+  window on the game, `gameflags.py nN=V` sets a state and the Quests page follows within 5 seconds. Set every flag that play
+  would have set: `nN` is the whole word, and a quest left open may only be missing one.
+- **The mouth icon of a person's box moves** with where the person stands: find it in a grab before clicking, or a talk is
+  never opened and the clicks after it open boxes of their own.
 - **The Journal tab's quests** need the Loader window's own dice log: stop the kit's (`start.sh`'s), or it says the flags
   have not been read ([log](logs/2026-12-23-map-journal-quests.md)).
 - `festivalday.py sl|rav KIND` goes on to the next day of one festival (2 is Dessalia). Scripts see it only while a dice

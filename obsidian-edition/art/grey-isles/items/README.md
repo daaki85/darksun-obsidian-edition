@@ -30,6 +30,8 @@ have walk and combat banks for these pieces, all but the javelin.
   seams, a dark rim, two spikes at each side and one glint at the upper left. On an arm it is the figures' round shield in those
   colours, a dark rim, lit at the upper left and one bright pixel, its seams seen only from behind, in both games, whatever its
   item's material (`areaitems.SHELLS`, `spritegear.SHELL`).
+* Draj's side stories: `founders-ring` is a worn gold ring with a pale stone, `silk-robe` yellow silk with a red edge and
+  `ulars-collar` a leather collar with bone claws and a spot of green.
 * Codex drew these but the maca and the shield; `../../item-icons` holds its drawings of older items.
 
 The thri-kreen has no class outfit. Its two weapon banks live under

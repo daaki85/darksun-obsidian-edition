@@ -1,16 +1,16 @@
 # The City of Draj for Shattered Lands
 
 A last chapter after the last battle: the sorcerer-king Tectuktitlay is awake in his pyramid, the crops around Draj die in
-one night, and people in the city fall asleep and don't wake. Eight layouts make it, three new maps and five of the
+one night, and people in the city fall asleep and don't wake. Nine layouts make it, four new maps and five of the
 game's own with something added. The Loader builds them in Shattered Lands beside [the Grey Isles](README.md), and the
-release zip ships the eight JSON files (this page stays out). Players have it from release 2.22.0.
+release zip ships the nine JSON files (this page stays out). Players have it from release 2.22.0.
 
 **Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
-`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The eight layouts name each other
-(`requires`): if one can't be built, all eight are left out, and the Loader names them under **Started without**. The villa
+`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The nine layouts name each other
+(`requires`): if one can't be built, all nine are left out, and the Loader names them under **Started without**. The villa
 needs the Isles' `merchants-isle.json` too.
 
-The three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
+The first three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
 one of those still loads. Logs from before that day use the old numbers.
 
 | Slot | Layout | Built from | Sky |
@@ -18,10 +18,11 @@ one of those still loads. Logs from before that day use the old numbers.
 | 46 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
 | 47 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
 | 48 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
+| 50 | `draj-hemp.json` | The ground, furrows and ditches of the game's own fields (area 38), with hemp of our own | Open |
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
 | 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
 | 42 | `draj-arena.json` | The game's own arena, empty after the war but for a new announcer and what she feeds | As the game has it |
-| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel, and the two braxat if they were let go | As the game has it |
+| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel, the path to the hemp fields, and the two braxat if they were let go | As the game has it |
 | 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with the serf and those who got out of Draj added | As the game has it |
 
 ## The way in
@@ -34,6 +35,8 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
 - **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
   villa, and each leads back. The Golden Moon Gate only turns the party around.
+- **The hemp fields.** In the fields by the wall the path along the northern side ditch runs on east (123-124, 41-42) and asks, then
+  leads to the hemp fields (8, 69). Their west edge (0-1, 66-72) leads back to (120, 41).
 - **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor.
   Who is there now: [the arena](#the-arena-and-its-two-braxat).
 
@@ -74,6 +77,64 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
   to the party and opens the talk, not the shop ("Show me your goods." opens it from there). He makes Stoneheart from the
   heart, for nothing, and the heart is gone from the pack.
 
+## The wizard who can't
+
+One of the three side stories of 2026-12-26 (Daaki's answer: she always stays the leader). Everybody in the Veiled Alliance believes that Chimali
+could burn an army. She is a 4th level apprentice who bluffs, and only Cocoton knows. She asks the party to the Green Test: a newcomer casts a spell in
+the hemp fields at night, and a defiler's magic kills the plants.
+
+- **Where and when.** She asks in the pyramid. The three stand in the hemp fields' west clearing (area 50; 27-44, 50-60) from 18:00 to 6:00. A party that
+  is there already when night falls meets them at its next step in the clearing.
+- **The test.** Ohtli's spell turns the hemp round him to ash, and the templars are waiting. Chimali calls on them to kneel, no fire comes, and Cocoton
+  carries her off. The party fights two Moon Priests and four Jaguar Warriors. Ohtli gives up when he is beaten, and lives.
+- **The verdict.** Spared, Ohtli counts the Alliance's food from then on, in the pyramid and in Teaquetzl. By the rule, Cocoton kills him.
+
+| Ending | How | What it brings |
+| --- | --- | --- |
+| The secret kept | Promise Chimali not to tell | Her Ring of Protection +2 |
+| A real spell | A preserver teaches her one, or the party gives her two easy scrolls | The ring too, if it wasn't given. She can cast it, and everybody sees |
+| The Alliance attacked | In the field or at home | It is gone, and both quests close |
+
+The story gives 5,000 experience points, once.
+
+- **They leave together.** Chimali, Cocoton, Nauhyotl and Ohtli have one fact for their deaths, `Alliance gone`, and every roll that places them tests it.
+  Ohtli stands in a group of his own (`Test ohtli`), so he is sent off as soon as one of the others is attacked, or he would speak of a dead Chimali as alive.
+- **Chimali calls, and the player opens the talk.** A talk that opens by itself leaves the view where it is, and the box hid the people in the clearing.
+- **How hard.** 3 to 4 rounds for a party of levels 8 and 9, which took 11 to 54 damage.
+- **From the books:** *Veiled Alliance* pp. 42 (the Green Test) and 43-44 (Chimali, who can't do what her people think). Ohtli and the old templar who
+  sent him are ours.
+- `tests/test_draj_chimali.py` walks every state of it.
+
+## Stolen silk
+
+One of the three side stories of 2026-12-26 (Daaki's answers: "Either side, or both pay", and House Tsalaxa is never beaten for good). Citlali
+of House Voyan sells silk from the featherworker's old house (56-73, 71-84) at 900 ceramic a bolt. House Tsalaxa had her caravan robbed and
+sells the same silk for half. She ties a red thread into every hem, and a crate in the villa (82, 60) is full of them. The party can cut one off.
+
+| Ending | How | What it brings |
+| --- | --- | --- |
+| Proof | The hem to Citlali, who shows it to the whole market. That night seven killers come | Her robe. The bodies go to House Tsalaxa's door in the alley, or not |
+| House Tsalaxa | The hem to Ydris for 4,000 ceramic and silence, then the crates at her back door (73, 78-79) moved at night for 4,000 more | His men empty her store, and she is gone |
+| Both pay | Ydris's money taken, and Citlali warned | She lives and gives 900 ceramic, her driver's pay, but keeps her robe |
+| The templars | The hem to Izel | She takes all the silk of both sides |
+
+Each gives 5,000 experience points, once. Citlali killed ends it without them. The fruit seller, the weaver and the bartender each say what became of the store.
+
+- **The tunnel.** The bodies at his door brick up Ydris's tunnel and close his bargain. News of his brother opens it again. No other ending touches it.
+- **The night fight** starts at a step into her store (58-71, 80-83) after dark. Citlali fights too (7th level, 40 hit points, a knife's 1d4) and can
+  die there. Against the party: four Hired Knives, two House Giants and a **Hired Defiler** (9th level, 45 hit points; Magic Missile, Mirror Image, Stinking
+  Cloud, Lightning Bolt, Ice Storm, Cone of Cold). He waits back in the yard (81, 79): with a foe next to him the game's casters use their dagger, and from
+  behind the crates he never cast once.
+- **Running away.** The living killers are gone by day (`Killers roll`, an encounter that brings nobody and takes them off) and come back at night
+  with their wounds healed. The dead stay dead (`Killer 1 dead` to `Killer 7 dead`).
+- **When it is won.** `killed` hears only a blow. A knife that died of acid wasn't counted (played), so the store's trigger and Citlali's greeting also
+  ask whether all seven are gone while they are out this visit (`Killers roll` clear).
+- **How hard.** Computer Control, weapons alone: four at levels 8 to 10 lost 66 and 154 hit points in two plays, three of them 115, the second party 24.
+  Nobody fell. 3 to 5 rounds.
+- **From the books:** *Dune Trader* pp. 26-27 (Tsalaxa undercuts rivals and hires defilers) and 40 (houses Terg, Voyan and Shakktur, and assassins whose
+  bodies were sent back); the silk wyrm, *Dark Sun Campaign Setting* (1991) p. 95. Citlali and the caravan are ours.
+- `tests/test_draj_silk.py` walks every state of it: nobody is paid twice, nobody is stuck, every line can be heard.
+
 ## The old slave pens (area 41)
 
 The arena's corridor leads down to them once the war is won. The game's own prisoners and guards are gone (`shifts`) and
@@ -102,6 +163,33 @@ back (GPL 137, 733h), so a hook before it (498h) asks once whether he still stan
 answer (`Kurzak asked`, `Kurzak spared`). An older save that was already back once has the first bit clear and nobody
 mentions him. Spared, he sits in chains in the west cell (44, 45), blamed for the grate, and points to Count Kalkin.
 What Izel does with the pens is [below](#count-kalkin-and-his-letter).
+
+### The white jaguar
+
+Ular Lael sleeps in the westernmost cell (35-39) once the war is won. The gate is shut, but not locked. She caught the arena's two braxat, and wants
+the white jaguar that was seen in the hemp. Her page is *The Complete Gladiator's Handbook*, p. 27: Fighter 11, 122 hit points,
+STR 17, DEX 19, lawful evil. Her CON is 17, a point over the book's, so that eleven levels can hold the hit points. The jaguar, the two hired
+men and the hunt are ours, and so is the collar. **Nobody has to die** (Daaki, 2026-12-26): whoever falls gets away.
+
+1. **After dark** she leads the party out to the hemp fields (50). Cipac and Tochtli wait there with the net. She has washed Tochtli in erdlu blood, because he is the bait and doesn't know it. The party can send him home, by her or by himself.
+2. **The way to the jaguar:** eight daggorans on the path (50-60, 66-77), then a fork (65-68, 72-76). The tracks to the east show claws
+   and end with five more daggorans (70-81, 69-80). The ones to the north don't, and a Ranger says why that matters.
+3. **The clearing** (80-95, 35-49) has the choice, and each end pays 5,000 experience points once:
+
+| What the party does | What comes of it |
+| --- | --- |
+| Lets Tochtli sit down as bait | The jaguar claws his back and is caught: 5,000 ceramic and the collar |
+| Takes the net, and pulls (STR check at -4) | Held, the same without the clawing. Torn, the jaguar has to be fought: beaten, it gets away, and nothing is paid |
+| Lets go of the net | The jaguar gets away, and nothing is paid |
+| Talks her down: a speaker who is a Druid or Ranger, or a CHA check, once | She puts the net down, and gives the collar |
+| Fights her | The jaguar goes free. She slips into the hemp, and a spotted cat (11 hit dice, 104 hit points) springs out of it. Beaten again, she offers the collar to be let go |
+
+A party that walks home by the west edge before the clearing can come back another night. A caught jaguar lives in her cell. A party that attacks the
+two of them there lets it out, and she is gone for good. With a full pack the collar waits in the pens.
+
+**The game's way with the fallen:** a `killed` that leaves takes the body with it, but the fight ends with the last foe, and whatever was spawned in the same script is
+gone too. With `spawn` and `fight` and no leaving, her body lay there while she stood beside it and talked. So the cat springs at the party's next
+step, by a trigger, which has a second one south of the clearing's edge, where fights end up.
 
 ## The arena and its two braxat
 
@@ -296,6 +384,8 @@ there ([how](../../DEVELOPMENT-AREAS.md#named-items-and-placement-sheets)).
 | Maca | The Obsidian Smith sells it | Club +2. Worth 41,600. |
 | Cloak of Arachnida | The Cloak Seller sells it | Free Action while it is worn, and 4 better on saves against paralysis, poison and death. Worth 25,000. |
 | Cloak of Protection +2 | The Cloak Seller sells it | AC and saves 2 better, by the rules for such a cloak. Worth 30,000. |
+| Ular's Collar | Ular Lael | A collar with Cat's Grace while it is worn. Worth 15,000. |
+| Wyrm Silk Robe | Citlali | A cloak of silk with Resist Fire while it is worn. Worth 25,000. |
 | Braxat Shield | One of the arena's two braxat | Bone shield +2: AC 3 better in a hand, and Protection from Normal Missiles while it is worn. Worth 60,000. |
 | Great Sword +3 | The villa's counting room | The game's own from Balkazar's chest, moved. |
 
@@ -356,9 +446,9 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   points.
 - **Those who got out** live in Teaquetzl from then on (or once the serf is dead): the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
-- **The Journal** has twelve quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+- **The Journal** has sixteen quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
-  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, and The braxat by the well.
+  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, The braxat by the well, Stolen silk, The Green Test, Chimali's spell, and The white jaguar.
 
 ### Who has been told what
 
@@ -393,6 +483,7 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | The serf | The freed people still come to Teaquetzl. The Journal's last quest ends. |
 | The smith | Nobody can work the golem's heart, and that quest ends. |
 | The braxat | Both dead, Papan calls the win and the quest is done. By the well the Journal's own quest of the well is done, and the market's prices go back. |
+| Citlali | Stolen silk ends without experience. Killed in the night fight, she leaves her robe in the strongbox (60, 82). Her neighbors speak of it. |
 | A captive | The others in the same pen want nothing more from the party, and that quest ends. In the pyramid they still run. |
 
 ### Who notices race and class
@@ -439,9 +530,13 @@ leaves ash where nothing grows. `tests/test_draj_race_class.py` walks every one 
 | 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
 | 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
 | 221 | market | 0 to 2 the dearer smith, fruit seller and cloak seller are out this visit, 3 and 4 the dyer and the potter have mocked the party, 5 Dear told (one of the three has said why it is dearer), 6 Caravan told |
+| 228 | market | 0 Met Citlali, 1 Knots known, 2 Knots found, 3 Silk shown, 4 Killers come, 5 Silk night won, 6 Robe given, 7 Bodies taken, 8 Bodies left, 9 Silence sold, 10 Back door agreed, 11 Back door opened, 12 Silk warned, 13 Silk seized, 14 Citlali dead, 15 her visit |
+| 229 | market | 0 Citlali's night visit, 1 Hem, 2 Silk settled, 3 Bodies refused, 4 Robe offered, 5 Knots seen, 6 Killers roll (set at each arrival, clear once the killers are out), 7 to 13 the seven killers dead, 14 Tunnel paid (Ydris has the tally: the tunnel's experience is given once) |
 | 222 | fields | 2 Road met, 3 Road beaten, 4 and 5 the two's visits, 6 Bearer dead, 7 Mate dead |
+| 230 | hemp fields | 0 Met Ular, 1 Jaguar told, 2 Hunt agreed, 3 Hunt on, 4 Bait known, 5 Bait out, 6 Trail found, 7 Jaguar seen, 8 Jaguar caged, 9 Jaguar free, 10 Hunt lost, 11 Ular beaten, 12 Ular refused (she fought the party), 13 Collar given, 14 Tochtli clawed, 15 Hunt over |
+| 231 | hemp fields | 0, 2, 3, 12 and 13 who is out this visit (Ular, she in the hemp, the caged jaguar, Tochtli, Cipac), 1 Boy told, 4 Tracks split, 5 Kill found, 6 Ular swayed, 7 Cat came (she has slipped into the hemp), 8 Net torn, 9 Ular gone, 10 Cat sprung, 11 Cage empty, 14 Cipac gone, 15 Ular asked |
 
-218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+218 and 219 are one long number (the area's ninth), and 228 and 229 another. Free: 219 bit 15, 229 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)
@@ -450,7 +545,7 @@ leaves ash where nothing grows. `tests/test_draj_race_class.py` walks every one 
 (82-83, 9-11), with a broad avenue between them and a blue stone seal in its middle (80-86, 49-55), where captives are
 shown. West side: the pulque house (8-34, 15-33), the weavers (42-66, 14-30), a potter (7-20, 40-52), the dyers (28-50,
 39-54), a big household (6-25, 58-74), the obsidian smith (32-50, 68-84), the
-featherworker (56-73, 71-84). The roofed well is in the yard before the smith's door (30-36, 60-65). Its two stones (31, 65 and 34, 65) and the fountain
+featherworker (56-73, 71-84), now Citlali's silk store. The roofed well is in the yard before the smith's door (30-36, 60-65). Its two stones (31, 65 and 34, 65) and the fountain
 in the villa's pool (44, 46) give a drink when they are used (`areaart.at_home`). The bazaar is two rows of stalls face to face (53-72, 37-67). East side: the
 templars' post (98-121, 15-34), House Tsalaxa's front court (106-125, 40-58), the slaves' quarters (97-125, 66-87)
 with a bone pen before its door. The grate over the sewers (object
@@ -470,6 +565,11 @@ of the Two Moons (8-32, 4-30), the regalia, the vestry, three priests' cells, th
 where they are made ready. East, off one long passage (90-94, 20-66): the royal guard, the archive and vault, his
 workroom, four jaguar cages (97-123, 51-60) with one burst, their keeper, and the bones of the garden's dead. The
 Veiled Alliance hides behind the kitchen (20-60, 86-95), by a gap at 38-40, 83-88 behind a shelf.
+
+**Hemp fields.** The path comes in from the west (0-8, 66-72) and runs on between the hemp to the ditch (42-64, 67-74), which is crossed
+at 61-64, 73-76. Three clearings are cut into the hemp: one in the west (28-44, 51-60) by a lane from the south (33-36, 60-66), a small one
+(72-81, 69-80) entered from the west (68-72, 73-76), and a large one in the north-east (80-95, 35-49) whose only way in is a lane from the
+south (86-90, 48-60). A road goes round the outside of it all.
 
 **Resting.** Fire rings (object 1310) are at (117, 73) in the jaguar keeper's room and at (36, 93) with the Veiled Alliance,
 both in the pyramid; Count Kalkin's friends have his guest bed in the villa. The market has none. The game's own ring in
