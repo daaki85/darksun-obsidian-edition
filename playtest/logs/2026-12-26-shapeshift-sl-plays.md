@@ -89,6 +89,7 @@ function", "Stack overflow" or "fatal" line in any of it.
 | Two long fights, the foes free, all four druids changing and attacking by turns | 51 changes in 19 rounds, none refused, the longest 1.4 s |
 | At 4:3: two rests at a ring, a talk, a shop, a sale, a power | right |
 | At 4:3: Cure Light Wounds on a portrait in the USE window | heals, but **SPELLS LEFT stays 5/5** until the page is changed; DOSBox says 4/5 at once. An older program (ce2da4b) has it too |
+| Walked, then changed in the same turn, back the turn after, three times (mod 31a9c15a3), and the same in DOSBox | the druid stands on the same spot each time, to the pixel |
 
 Not played there: Haste, the view's edge.
 
