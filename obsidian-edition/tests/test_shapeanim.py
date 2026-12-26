@@ -1,13 +1,15 @@
 """The change into a beast (dsloader/shapeanim.py): its drawing, its pictures and its script."""
 import os
 import struct
+import tempfile
 import unittest
 
-from dsloader import art, beastforms, gff, ravdress, ravitems, shapeanim, spritegear
+from dsloader import art, beastforms, gff, icons, ravdress, ravfigures, ravitems, shapeanim, spritegear
 from dsloader.files import find_file
 
 SL, WAKE = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 FLAGS, END = 2, 2
+STAFF = {"right": (3, 4, None)}
 
 
 def steps(script):
@@ -63,6 +65,22 @@ def stance(script, step):
     return frame, (x, y)
 
 
+def begun(test, made, figure, walk, dust):
+    """FIGURE's change into each beast of MADE, armed as WALK(its gear) has it: nothing but a staff is new."""
+    for beast, drawing in shapeanim.drawings().items():
+        change = made.get(("BMP ", shapeanim.picture(figure, beast)))
+        if change is None:
+            continue
+        with test.subTest(figure=figure, beast=beast):
+            plain, staff = (shapeanim.armed(change, drawing, shapeanim.rows(walk(gear)), dust) for gear in ({}, STAFF))
+            test.assertEqual(shapeanim.rows(plain), shapeanim.rows(change))
+            test.assertEqual(shapeanim.armed(staff, drawing, shapeanim.rows(walk({})), dust), plain)  # (and put away)
+            first, *_, last = shapeanim.rows(staff)
+            test.assertEqual(first, [row + [None] * (len(row) % 2) for row in shapeanim.rows(walk(STAFF))[2]])
+            test.assertEqual(last, shapeanim.rows(change)[-1])
+            test.assertLess(len(staff), len(change) + shapeanim.ROOM)
+
+
 @unittest.skipUnless(SL, "needs DSUN_SL, Shattered Lands' folder")
 class Pictures(unittest.TestCase):
     @classmethod
@@ -82,6 +100,22 @@ class Pictures(unittest.TestCase):
                     self.assertEqual(len(steps(self.made["SCMD", n])), shapeanim.BACK_LAST + 1)
         self.assertFalse(set(self.made) & set(self.objects))
 
+    def test_it_begins_with_the_weapon_in_hand(self):
+        pictures = shapeanim.party(self.objects)
+        for figure in shapeanim.FIGURES:
+            begun(self, self.made, figure, lambda gear, figure=figure: pictures.build(figure, False, gear, (), role=shapeanim.ROLE), {})
+
+    def test_the_copy_is_armed_in_place(self):
+        """And only where something is new: the game loads those pictures again."""
+        staff = shapeanim.party(self.objects).build(300, False, STAFF, (), role=shapeanim.ROLE)
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "COPY.GFF")
+            icons.write_objects(find_file(SL, "SEGOBJEX.GFF"), path)
+            copy = gff.CopyIndex(path)
+            copy.refresh()
+            self.assertCountEqual(shapeanim.dress(copy, 300, staff), [shapeanim.picture(300, beast) for beast in beastforms.SL_FORMS])
+            self.assertEqual(shapeanim.dress(copy, 300, staff), [])
+
     def test_it_ends_as_the_beast_stands(self):
         for beast in beastforms.SL_FORMS:
             walk, _ = shapeanim.beast_look(self.objects, beast).shown
@@ -95,6 +129,7 @@ class WakePictures(unittest.TestCase):
     def setUpClass(cls):
         objects = read(WAKE, "OBJEX.GFF")
         cls.resources = read(WAKE, "RESOURCE.GFF")
+        cls.resources.update(ravfigures.resource_chunks(cls.resources))  # (the drake the mod's copy of it has)
         cls.objects = {**objects, **beastforms.from_files(objects, SL)}
         cls.made = shapeanim.from_files(cls.objects, SL, WAKE)
 
@@ -112,14 +147,18 @@ class WakePictures(unittest.TestCase):
                     self.assertLessEqual(used, steady | own)
         self.assertFalse(set(self.made) & (set(self.objects) | set(self.resources)))
 
+    def test_it_begins_with_the_weapon_in_hand(self):
+        sources = ravdress.Sources.from_files(SL, WAKE)
+        for figure in shapeanim.FIGURES:
+            begun(self, self.made, figure, lambda gear, figure=figure: sources.pictures(figure, shapeanim.ROLE, gear)[0], shapeanim.DUST)
+
     def test_it_ends_as_the_beast_stands(self):
         """On the same foot point as its own picture sideways: the drake's faces west, and is turned round."""
         for beast, form in beastforms.WAKE_FORMS.items():
             theirs = self.resources if beast == "fire drake" else self.objects
             n = shapeanim.picture(300, beast)
             frame, (x, y) = stance(theirs["SCMD", form.script], form.stances[shapeanim.FACES])
-            walks = shapeanim.rows(theirs["BMP ", form.picture], beast == "fire drake")
-            walk = walks[min(frame, len(walks) - 1)]  # (the drake's own script names one past its last, which it is drawn as)
+            walk = shapeanim.rows(theirs["BMP ", form.picture], beast == "fire drake")[frame]
             if beast == "fire drake":
                 x = len(walk[0]) - x
             last, (middle, foot) = stance(self.made["SCMD", n], shapeanim.OUT_LAST)

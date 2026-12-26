@@ -2702,7 +2702,7 @@ class DiceLog:
         """The party's sprites in what they wear, once the game has the Loader's SEGOBJEX (whose
         party pictures the Loader keeps dressed); as the game's own when switched off."""
         if self._made_dresser(now) is not None:
-            self._dresser.update(True, now)
+            self._dresser.update(True, now, self._shape.live)
             if self.tsr_hdr is not None:
                 self._dresser.write_small(self.tsr_hdr, self.game.creating())
 

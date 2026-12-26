@@ -384,15 +384,16 @@ def jaguar(beast):
 
 
 SCALES = [WAKE + p for p in (182, 181, 180, 179, 178, 178, 177, 177, 176)]
-STRIPES = "stripes", WAKE + 250
+STRIPES = "stripes", WAKE + 222
 DRAKE_WIDE = 144
 
 
 def fire_drake(beast):
-    """Drawn in Wake's own colours, on a wider canvas; its pictures face west, and are turned round here."""
+    """Drawn in Wake's own colours, on a wider canvas, from the mod's own drake (dsloader/ravfigures.py), which the
+    game shows; its pictures face west, and are turned round here."""
     middle, side = DRAKE_WIDE // 2, beast(0, 20)
-    left, top = middle - 58, FY - 46  # where it stands
-    haunch = [(-1, 14), (52, 14), (66, 13), (84, 18), (84, 47), (-1, 47)]
+    left, top = middle - 70, FY - 47  # where it stands
+    haunch = [(-1, 12), (60, 11), (80, 12), (85, 18), (90, 34), (90, 48), (-1, 48)]
 
     out = gather(41, 2.0, 42, middle)
 
@@ -411,40 +412,40 @@ def fire_drake(beast):
     out.append(f)
 
     f = Frame()  # half druid, half drake: it stands on the beast's haunches
-    scaled(f.back, side, 20, FY - 24, .72, haunch)
+    scaled(f.back, side, middle - 50, FY - 26, .72, haunch)
     f.stand(*REACHING, middle + 10, FY - 11, drop=[(0, 73, 60, 93), (0, 77, 144, 93)], turned=(SCALES, 66, 170), marks=STRIPES)
     f.dust(middle - 1, FY - 4, 32, 25, 21, 2.0, 2.2, 5, 46)
     f.grains(middle - 1, FY - 4, 40, 23, 20, 22, 47)
     out.append(f)
 
     f = Frame()  # the beast's own head and hide, rags of the cape on it
-    scaled(f.middle, side, middle - 49, FY - 39, .86)
+    scaled(f.middle, side, middle - 60, FY - 41, .86)
     in_cloth(f.middle, [[(60, 62), (74, 57), (87, 59), (92, 64), (88, 70), (84, 66), (80, 75), (75, 69), (70, 77), (66, 70), (60, 73)]])
-    hair(f.middle, ((100, 54, 9), (99, 55, 11), (98, 57, 9), (97, 59, 6)))
+    hair(f.middle, ((95, 50, 9), (94, 51, 11), (93, 53, 9), (92, 55, 6)))
     f.dust(middle + 2, FY - 4, 44, 32, 28, 2.3, 2.4, 5, 48, .1)
     f.grains(middle + 2, FY - 4, 54, 30, 27, 32, 49)
     out.append(f)
 
     f = Frame()  # it rears up out of the sand
-    tilted(f.middle, side, middle - 2, FY - 27, (62, 24), 24, FY)
+    tilted(f.middle, side, middle - 2, FY - 25, (70, 24), 24, FY)
     f.dust(middle + 3, FY - 4, 54, 36, 34, 2.4, 3.2, 4.6, 50, .45)
     f.puffs(middle, FY - 4, 28, 46, 14, 2.8)
     f.grains(middle + 3, FY - 4, 66, 34, 32, 48, 51)
     out.append(f)
-    f = last(beast, 1, 12, middle - 61, FY - 35)  # and roars
+    f = last(beast, 1, 11, middle - 62, FY - 42)  # and roars
     f.dust(middle, FY - 4, 26, 42, 46, 1.3, .4, 3.8, 52, .7)
     f.puffs(middle, FY - 4, 38, 47, 18, 3.4, .2, 3)
     f.grains(middle, FY - 4, 42, 42, 46, 52, 53, .2)
     out.append(f)
-    f = last(beast, 1, 13, middle - 62, FY - 36)
+    f = last(beast, 1, 12, middle - 64, FY - 42)
     f.puffs(middle, FY - 5, 48, 48, 20, 3.2, .15, 3)
     f.grains(middle, FY - 4, 18, 48, 56, 44, 54, .15)
     out.append(f)
-    f = last(beast, 1, 11, middle - 55, FY - 42)
+    f = last(beast, 1, 13, middle - 68, FY - 47)
     f.puffs(middle, FY - 4, 55, 49, 16, 2.4, .11, 2)
     f.grains(middle, FY - 4, 7, 54, 62, 32, 55, .11)
     out.append(f)
-    f = last(beast, 0, 16, left - 2, FY - 46)
+    f = last(beast, 1, 9, left, top)
     f.puffs(middle, FY - 3, 60, 50, 9, 1.4, .08, 1)
     f.grains(middle, FY - 3, 2, 58, 66, 16, 56, .08)
     return out + [f, last(beast, 0, 20, left, top)]

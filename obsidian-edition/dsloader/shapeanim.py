@@ -13,6 +13,7 @@ A picture's last frame is the beast standing as its own picture has it, sideways
 
 import functools
 import json
+import math
 import os
 import struct
 import zipfile
@@ -38,6 +39,8 @@ OUT_STEP, OUT_LAST, BACK_STEP, BACK_LAST = 1, FRAMES, FRAMES + 1, 2 * FRAMES
 WAKE_PALETTE = 1000  # (in its RESOURCE.GFF)
 FACES = 1  # (which of a form's stances the last frame is: sideways)
 END = 2
+ARMED = 3  # (the pictures the druid still has its weapon in; then it is part of the beast)
+ROOM = 2048  # (bytes kept after each picture in the copy, for the weapon)
 
 # How the drawing names a colour (playtest/shapechange/rig.py): below CLOTH Shattered Lands' own number, then a step of
 # the druid's cloth, of its hair, and a number of Wake of the Ravager's
@@ -138,6 +141,19 @@ def drawn(drawing: dict, frame: dict, druid: Look, beast: Look, ink: Callable, r
     return canvas
 
 
+def corner(how: dict, shown: Rows, leans: int = 0) -> Tuple[int, int]:
+    """Where on the canvas the druid's frame SHOWN starts, left and top, HOW the drawing has it (rig.Frame.stand)."""
+    left = int(how["middle"] - len(shown[0]) / 2)
+    return left - (leans if (how["bank"], how["frame"]) == REACHING else 0), how["bottom"] - len(shown)
+
+
+def turned_line(how: dict, shown: Rows) -> float:
+    """The row below which the druid is in the beast's hide: as far up a short figure as a tall one."""
+    if "turned" not in how:
+        return math.inf
+    return how["bottom"] - (how["bottom"] - how["turned"][1]) * len(shown) / TALL[how["bank"], how["frame"]]
+
+
 def by_light(light: float, ramp: Sequence[int], most: float) -> int:
     """The step of RAMP for LIGHT, its last at MOST."""
     return ramp[int(min(1, light / most) * (len(ramp) - 1) + .5)]
@@ -159,12 +175,10 @@ def marked(kind: Optional[str], x: int, y: int) -> bool:
 def stand(canvas: Rows, how: dict, druid: Look, ink: Callable) -> None:
     """The druid's own frame on CANVAS, HOW rig.Frame.stand has it."""
     shown, lit = (bank[how["bank"]][how["frame"]] for bank in (druid.shown, druid.lit))
-    left, top = int(how["middle"] - len(shown[0]) / 2), how["bottom"] - len(shown)
-    if (how["bank"], how["frame"]) == REACHING:
-        left -= druid.leans
-    drop, (ramp, line, most) = how.get("drop", ()), how.get("turned", (None, 0, 0))
+    left, top = corner(how, shown, druid.leans)
+    drop, (ramp, _, most) = how.get("drop", ()), how.get("turned", (None, 0, 0))
     kind, colour = how.get("marks", (None, None))
-    line = how["bottom"] - (how["bottom"] - line) * len(shown) / TALL[how["bank"], how["frame"]]  # (as far up a short figure)
+    line = turned_line(how, shown)
     for j, row in enumerate(shown):
         y = top + j
         for i, p in enumerate(row):
@@ -177,27 +191,30 @@ def stand(canvas: Rows, how: dict, druid: Look, ink: Callable) -> None:
             canvas[y][x] = p
 
 
-def trimmed(canvas: Rows, foot: Sequence[int], under: bool) -> Tuple[Rows, int]:
-    """CANVAS cut to what is drawn, with the FOOT's column in the middle, and its rows above the foot. Shattered Lands
-    stands a picture on its last row, so there nothing goes below the foot (UNDER: Wake can)."""
+def trimmed(canvas: Rows, foot: Sequence[int], under: bool, box: Sequence[int] = ()) -> Tuple[Rows, int]:
+    """CANVAS cut to what is drawn (and BOX: left, top, right), with the FOOT's column in the middle, and its rows above
+    the foot. Shattered Lands stands a picture on its last row, so there nothing goes below the foot (UNDER: Wake can)."""
     middle, ground = foot
     canvas = canvas if under else canvas[:ground]
     used = [y for y, row in enumerate(canvas) if any(p is not None for p in row)]
     columns = [x for y in used for x, p in enumerate(canvas[y]) if p is not None]
+    if box:
+        columns += [box[0], box[2] - 1]
+        used = [min(used[0], box[1]), *used]
     half = max(middle - min(columns), max(columns) + 1 - middle)
     span = range(middle - half, middle + half)
     return [[row[x] if 0 <= x < len(row) else None for x in span]
             for row in canvas[used[0]:max(used[-1] + 1, ground)]], ground - used[0]
 
 
-def script(frames: Sequence[Rows], feet: Sequence[int]) -> bytes:
+def script(frames: Sequence[Rows], feet: Sequence[int], wake: bool = False) -> bytes:
     """The SCMD: every slot the beast standing, then OUT_STEP and BACK_STEP's runs. A change drawn in fewer than FRAMES
-    pictures holds its middle one. (Wake reads each step's foot point by WR_PARTY_FLAG; Shattered Lands passes over it.)"""
+    pictures holds its middle one. (WAKE stands on each step's foot point by WR_PARTY_FLAG.)"""
     middle = len(frames) // 2 + 1
     order = [*range(middle), *(middle - 1,) * (FRAMES - len(frames)), *range(middle, len(frames))]
 
     def step(frame, wait, flags=0):
-        return struct.pack("<BBBbbBBB", frame, wait, flags | ravdress.WR_PARTY_FLAG, 0, 0, len(frames[frame][0]) // 2, feet[frame], 0)
+        return struct.pack("<BBBbbBBB", frame, wait, flags | (ravdress.WR_PARTY_FLAG if wake else 0), 0, 0, len(frames[frame][0]) // 2, feet[frame], 0)
 
     def run(frames):
         return b"".join(step(frame, WAIT if 0 < i < FRAMES - 1 else 0, 0 if i < FRAMES - 1 else END)
@@ -231,9 +248,17 @@ def change(drawing: dict, figure: int, druid: Look, beast: Look, ink: Callable, 
     ramps = {"cloth": CHITIN if figure == THRI_KREEN else GREEN, "hair": HAIRS.get(figure, (None,) * 4)}
     if wake is not None:  # (a druid's 188 is not a wyvern's)
         ramps = {name: [p and WAKE + wake(p) for p in ramp] for name, ramp in ramps.items()}
-    frames, feet = zip(*(trimmed(drawn(drawing, frame, druid, beast, ink, ramps), foot_of(drawing, i, wake is not None), wake is not None)
-                         for i, frame in enumerate(drawing["frames"])))
-    return list(frames), list(feet)
+    frames, feet = [], []
+    for i, frame in enumerate(drawing["frames"]):
+        box = ()
+        if i < ARMED:  # (its whole frame, which has room for any weapon: dress)
+            shown = druid.shown[frame["druid"]["bank"]][frame["druid"]["frame"]]
+            left, top = corner(frame["druid"], shown)
+            box = left, top, left + len(shown[0])
+        rows_, foot = trimmed(drawn(drawing, frame, druid, beast, ink, ramps), foot_of(drawing, i, wake is not None), wake is not None, box)
+        frames.append(rows_)
+        feet.append(foot)
+    return frames, feet
 
 
 def foot_of(drawing: dict, frame: int, wake: bool) -> Tuple[int, int]:
@@ -248,7 +273,7 @@ def foot_of(drawing: dict, frame: int, wake: bool) -> Tuple[int, int]:
 
 def _written(made: gff.Chunks, n: int, frames: List[Rows], feet: List[int], wake: bool) -> None:
     made["BMP ", n], made[("CBMP", n) if wake else ("BMP ", n + 1)] = sprites.encode_frames(frames), icons.encode(frames[-1])
-    made["SCMD", n] = script(frames, feet)
+    made["SCMD", n] = script(frames, feet, wake)
 
 
 def chunks(objects: gff.Chunks, wake: bool = False, sources: Optional[ravdress.Sources] = None,
@@ -277,7 +302,7 @@ DUST = {58: 216, 59: 213, 60: 195, 61: 203, 199: 202, 62: 202, 63: 201}
 
 def wake_chunks(objects: gff.Chunks, sources: ravdress.Sources, resources: gff.Chunks) -> gff.Chunks:
     """For the Loader's copy of Wake of the Ravager's OBJEX.GFF (OBJECTS, with the mod's own), in colours no region
-    changes: SOURCES has Shattered Lands' party, RESOURCES (RESOURCE.GFF) the fire drake."""
+    changes: SOURCES has Shattered Lands' party, RESOURCES the fire drake as the mod redraws it (ravfigures)."""
     made: gff.Chunks = {}
     theirs = {**sources.sl, **beastforms.sl_chunks(sources.sl)}
     colours, pictures = sources.colours, party(theirs)
@@ -286,7 +311,7 @@ def wake_chunks(objects: gff.Chunks, sources: ravdress.Sources, resources: gff.C
         n = beastforms.WAKE_FORMS[name].picture
         if name not in drawings():
             continue
-        if name == "fire drake":
+        if name == "fire drake" and ("BMP ", n) in resources:
             own = [rows(resources[kind, n], mirrored=True) for kind in ("BMP ", "CBMP")]
             palette = art.palette_colours(resources["PAL ", WAKE_PALETTE])
             beasts[name] = Look(own, own, lambda p, palette=palette: .3 * palette[p][0] + .59 * palette[p][1] + .11 * palette[p][2])
@@ -308,13 +333,57 @@ def wake_chunks(objects: gff.Chunks, sources: ravdress.Sources, resources: gff.C
 
 def from_files(objects: gff.Chunks, sl_dir: Optional[str], game_dir: str) -> gff.Chunks:
     """wake_chunks from the Shattered Lands in SL_DIR and the sequel in GAME_DIR; nothing without either."""
-    from . import ravager
+    from . import ravager, ravfigures
     from .files import find_file
     sources = ravdress.Sources.from_files(sl_dir, game_dir)
     if sources is None:
         return {}
     try:
         with open(find_file(game_dir, ravager.RESOURCE_FILE) or "", "rb") as f:
-            return wake_chunks(objects, sources, gff.read_gff(f.read()))
+            resources = gff.read_gff(f.read())
+        palette = "PAL ", WAKE_PALETTE
+        try:
+            drake = ravfigures.resource_chunks(resources)
+        except ravfigures.FigureError:  # (the game's own is shown then, which the drawing doesn't fit)
+            drake = {}
+        return wake_chunks(objects, sources, {palette: resources[palette], **drake})
     except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
         return {}
+
+
+def room(made: gff.Chunks) -> Dict[Tuple[str, int], int]:
+    """The room to keep in the copy after each of the pictures MADE."""
+    return {("BMP ", n): ROOM for kind, n in made if kind == "SCMD" and n in OWN}
+
+
+def dress(copy: gff.CopyIndex, figure: int, worn: bytes, wake: bool = False) -> List[int]:
+    """The changes of FIGURE (a party object) in the Loader's COPY made to begin with the druid as it is drawn now, its
+    weapon in hand: WORN is its walking picture. The pictures that are different now."""
+    druid, made = rows(worn), {}
+    for beast, drawing in drawings().items():
+        n = picture(figure, beast)
+        if ("BMP ", n) in copy.places:
+            made["BMP ", n] = armed(copy.read("BMP ", n), drawing, druid, DUST if wake else {})
+    made = {key: chunk for key, chunk in made.items() if not copy.holds({key: chunk})}
+    return [n for _, n in made] if made and copy.write(made) else []
+
+
+def armed(change_: bytes, drawing: dict, druid: List[Rows], dust: Dict[int, int]) -> bytes:
+    """The picture CHANGE_ of DRAWING with the walking DRUID in its first frames (ARMED). What has become the beast's hide
+    by then stays as it is."""
+    frames = rows(change_)
+    middle, _ = drawing["foot"]
+    wide, tall = drawing["size"]
+    for own, frame in zip(frames[:ARMED], drawing["frames"]):
+        how, runs = frame["druid"], frame["behind"] + frame["front"]
+        shown = druid[how["frame"]]
+        plain = {key: how[key] for key in ("bank", "frame", "middle", "bottom")}
+        canvas = drawn(drawing, {**frame, "druid": plain}, Look([druid], [druid], light), None,
+                       lambda p, x, y: dust.get(p, p), {"cloth": (), "hair": ()})
+        line, top = turned_line(how, shown), min([corner(how, shown)[1], *(run[0] for run in runs)])
+        for y, row in enumerate(own, top):
+            for x in range(len(row)):
+                at = middle - len(row) // 2 + x
+                if y <= line + ragged(at, y):
+                    row[x] = canvas[y][at] if 0 <= at < wide and 0 <= y < tall else None
+    return sprites.encode_frames(frames)

@@ -38,7 +38,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 (inventoryart.picture_id's, from SMALL_BASE), which DSCLOG2's SMALL_FIG names for the creature's classes."""
 
 import struct
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Collection, Dict, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff, spriteskin
 from .files import find_file
@@ -523,9 +523,10 @@ class RavDresser:
         return [((gd.load_seg + CACHE_SEG) * 16 + CACHE_OFF, CACHE_MOST * CACHE_ENTRY),
                 (gd.ds * 16 + THINGS, PARTY_SIZE * THING_SIZE)]
 
-    def update(self) -> List[int]:
+    def update(self, beasts: Collection[int] = ()) -> List[int]:
         """Each party member's figure in their outfit, where it has changed, and their things drawn from the picture
-        that shows it. The pictures written."""
+        that shows it. The pictures written. BEASTS: members in a beast's shape, whose gear is put by: left as they were."""
+        from . import shapeanim
         if not self._check_copy():
             return []
         changed = []
@@ -536,7 +537,7 @@ class RavDresser:
         wanted = self.wanted()
         self.drawn = {member: picture for picture, (member, _) in wanted.items()}
         for picture, (member, look) in wanted.items():
-            if self.shown.get(picture) == look:
+            if self.shown.get(picture) == look or member in beasts:
                 continue
             built = self._built.get(look)
             if built is None:
@@ -556,9 +557,13 @@ class RavDresser:
                 continue
             self.shown[picture] = look  # (before the reload: were it left out, the next pass's reconnect
             # shortcut above would find the copy holding it and take it for loaded)
-            self._reloads.add(picture)
-            self._reload(picture)
-            self._reloads.discard(picture)
+            again = [picture]
+            if look[1] == shapeanim.ROLE and look[0] in shapeanim.FIGURES:  # (its change into a beast begins so)
+                again += shapeanim.dress(self.copy, look[0], built[0], wake=True)
+            for number in again:
+                self._reloads.add(number)
+                self._reload(number)
+                self._reloads.discard(number)
             changed.append(picture)
         self._point()
         return changed

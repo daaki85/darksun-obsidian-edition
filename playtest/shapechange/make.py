@@ -18,7 +18,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "obsidian-edition")]
 
 import beasts  # noqa: E402
 import rig  # noqa: E402
-from dsloader import art, beastforms, gff, ravdress, shapeanim, spritegear  # noqa: E402
+from dsloader import art, beastforms, gff, ravdress, ravfigures, shapeanim, spritegear  # noqa: E402
 from dsloader.files import find_file  # noqa: E402
 
 BEASTS = {"wyvern": (beasts.wyvern, 104, {}), "mastyrial": (beasts.mastyrial, 104, {}),
@@ -43,6 +43,7 @@ def main():
     palette = art.palette_colours(read(args.folder, "GPLDATA.GFF")["PAL ", art.PORTRAIT_PALETTE])
     spritegear.set_palette(list(palette))
     resources = read(args.wake, "RESOURCE.GFF")
+    resources.update(ravfigures.resource_chunks(resources))
     drake = [shapeanim.rows(resources[kind, beastforms.WAKE_FORMS["fire drake"].picture], mirrored=True) for kind in ("BMP ", "CBMP")]
     with zipfile.ZipFile(shapeanim.ART, "w", zipfile.ZIP_DEFLATED) as z:
         for name, (draw, wide, more) in BEASTS.items():

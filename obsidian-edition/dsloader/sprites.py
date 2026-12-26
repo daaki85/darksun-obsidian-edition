@@ -31,7 +31,7 @@ pictures.
 
 import collections
 import struct
-from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Callable, Collection, Dict, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, figures, game, gff, greyhair, halfelf, partyweapons, spritegear as sg, spriteparts as sp, spriteskin
 from .game import GameData
@@ -870,9 +870,10 @@ class Dresser:
         flags = self.gd.guest.read(at + MAP_FLAGS, 1)[0]
         self.gd.guest.write(at + MAP_FLAGS, bytes([flags | MAP_CHANGED]))
 
-    def update(self, on: bool = True, now: float = 0.0) -> List[int]:
+    def update(self, on: bool = True, now: float = 0.0, beasts: Collection[int] = ()) -> List[int]:
         """Each party member's sprites in what they wear (ON; else as the game's own), where it
-        has changed. The objects written."""
+        has changed. The objects written. BEASTS: members in a beast's shape, whose gear is put by: left as they were."""
+        from . import shapeanim
         redraw_at = getattr(self, "_redraw_at", None)
         if redraw_at is not None and now >= redraw_at:
             self._redraw_at = None
@@ -883,6 +884,8 @@ class Dresser:
         changed = []
         reloads = self.__dict__.setdefault("_reloads", {})
         for obj, (member, figure) in self.objects().items():
+            if member in beasts:
+                continue
             if not pair_free(self.pics.chunks, obj):
                 continue  # (its numbers another's in this copy of the game: no pictures of ours there, #867)
             outfit = ({}, ())
@@ -930,6 +933,8 @@ class Dresser:
                 # pass's reconnect shortcut above would find the copy holding them and load nothing)
                 self.shown[obj] = key
                 reloads[obj] = pictures
+                if role == shapeanim.ROLE and figure in shapeanim.FIGURES:  # (its change into a beast begins so)
+                    self._unload(shapeanim.dress(self.copy, figure, pictures[picture_ids(obj)[0]]))
             pending = reloads.get(obj)
             if pending is not None:
                 placed = self._in_store(pending)

@@ -285,6 +285,13 @@ class CopyIndex:
         """The file read again at the next refresh (what was read of it made no sense to the caller)."""
         self._stamp = None
 
+    def read(self, kind: str, number: int) -> bytes:
+        """The chunk as the copy has it now (KeyError: none; OSError: no copy)."""
+        _, offset, length = self.places[kind, number]
+        with open(self.path, "rb") as f:
+            f.seek(offset)
+            return f.read(length)
+
     def write(self, chunks: Dict[Tuple[str, int], bytes]) -> bool:
         """CHUNKS ({(kind, id): bytes}) each where its old one is, its length in the file's index; False
         (nothing written) if one has no place, or no room there (ROOMS: the room the copy itself has, whatever
