@@ -140,7 +140,9 @@ Releases, newest first (2.20.0 and older in the archive):
   games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
 - **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
   one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
-- **Fixed**: the lock counts when its file alone is read-only (#1695).
+  Another copy at the tested game's old place is left alone too (#1703): the message says where your saves are.
+- **Fixed**: the lock counts when its file alone is read-only (#1695). One that can't be read at all stops the start and
+  names the file to delete if no other Loader is open (#1704).
 - **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
   flushed to the disk too (`gff.write_atomic`, `write_save`).
 - **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
@@ -248,6 +250,12 @@ Releases, newest first (2.20.0 and older in the archive):
   Undo's reach. Undo brings it back now as it was typed, and words that can't be read yet are asked about first.
 - **Fixed**: Escape and the title bar's X dropped changes in Character sheet, Spells of its own, Creature stats and Two-way doorway without a
   question.
+
+**The area editor's pages stay until every box is used** (both games, branch `claude/editor-names-kept`)
+
+- **Fixed**: a name typed on Quest flags and not added yet went without a word at the next tab (#1705). The page stays now and says which
+  button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
+  Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 

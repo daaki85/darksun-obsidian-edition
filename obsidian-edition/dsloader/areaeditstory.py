@@ -713,6 +713,11 @@ class StoryDialog:
         field = self.menu.entry(bar, 25)
         field.pack(side="left")
 
+        def waiting():
+            if field.get().strip():
+                raise ValueError("Press Add flag, Add counter or Add visit flag first, or empty the name box.")
+        self.flush = waiting
+
         def add(counter=False, visit=False):
             name = field.get().strip()
             if (not name or name in flags or name in counters or
@@ -729,6 +734,7 @@ class StoryDialog:
                 flags[name] = {"number": word, "bit": bit}
             else:
                 return messagebox.showerror("Quest", "No free quest flags remain.", parent=self.window)
+            self.flush = None  # (the name is in)
             self.switch(self.flags)
         self.button(bar, "Add flag", add)
         self.button(bar, "Add counter", lambda: add(True))
@@ -991,7 +997,7 @@ class StoryDialog:
         chance.pack(side="left", padx=6)
         self.menu.label(row, "Group").pack(side="left")
         groups = sorted({a["group"] for a in self.data.get("actors", []) if a.get("group")})
-        group = ttk.Combobox(row, values=groups, state="readonly")
+        group = ttk.Combobox(row, values=["", *groups], state="readonly")
         group.set(policy.get("group", ""))
         group.pack(side="left", padx=6)
 
@@ -999,6 +1005,8 @@ class StoryDialog:
             value = areas.number(int(chance.get()), 0, 100)
             if allowed.get() and value and not group.get():
                 raise ValueError("Choose a group for the encounter")
+            if allowed.get() and group.get() and not value and "group" not in policy:
+                raise ValueError("Set a chance above 0 for that group, or leave the group empty")
             if not allowed.get():
                 self.data["rest"] = {"allowed": False}
             elif value:
@@ -1182,7 +1190,8 @@ class StoryDialog:
         if event == "sight":
             self.menu.label(bar, "Squares away").pack(side="left")
             reach = self.menu.entry(bar, 4)
-            reach.insert(0, str(node.get("range", 5)))
+            opened = str(node.get("range", 5))
+            reach.insert(0, opened)
             reach.pack(side="left", padx=6)
         self.button(bar, "Back", lambda: self.switch(self.placement))
         self.menu.label(self.body, "say speaks the creature's own words. Leave the box empty for nothing.").pack()
@@ -1191,6 +1200,8 @@ class StoryDialog:
         def store():
             edited = parse(text.get("1.0", "end"), False)
             if not edited:
+                if event == "sight" and reach.get() != opened:
+                    raise ValueError("Write what happens at that distance, or put Squares away back to " + opened + ".")
                 actor.pop(event, None)
                 return
             if event == "sight":
