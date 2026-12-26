@@ -81,8 +81,8 @@ outside it and two more by the guard room. The captives leave by the grate. Any 
 room on the first visit.
 
 A thief can try the lock of the one by the wall instead (the game's own open locks roll). Open, all four go as with the key, and
-nobody has the key for sale any more (`Pens key` is set with `Old pens freed`). A slip calls the two guards outside, if
-they still stand there.
+nobody has the key for sale any more (`Pens key` is set with `Old pens freed`). A slip calls the four guards,
+those still standing (from inside a shut cell the fight waits until they can reach the party).
 
 **Pehtucl is always there** (8th level, 40 hit points), whatever the party did to him, and he has the key.
 
