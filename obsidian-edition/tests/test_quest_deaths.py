@@ -16,6 +16,7 @@ A person or fact left out is named below with the reason, so that each new one i
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from dsloader import areastory, quests
 
@@ -41,6 +42,9 @@ NO_DEATH = {
     ("draj-arena.json", "grey-isles/papan-box", "Papan"): "she is out of reach in the box, behind the old Announcer's ward",
     ("draj-villa.json", "Temple Guard", "Store watch"): "his bribe opens the door he guards, and so does his death",
 }
+
+# People whose killed action isn't a death: beaten, they give up and live.
+GIVES_UP = {("draj-hemp.json", "Ohtli", "Test clerk"): "the priests made him fight, and he drops flat on his face"}
 
 # Groups placed every visit whose dead come back, and why that is right.
 RETURNS = {
@@ -299,6 +303,34 @@ def readers(fact, besides):
     return [u for u in UNITS if u is not besides and fact in named_within(u.node)]
 
 
+def groups_in(node, *keys):
+    """The groups NODE's actions name under KEYS (fight, leave, spawn), wherever in it they stand."""
+    out = set()
+    if isinstance(node, dict):
+        for key in keys:
+            value = node.get(key)
+            value = value.get("group") if isinstance(value, dict) else value
+            out |= {g for g in as_list(value) if isinstance(g, str)}
+        for value in node.values():
+            out |= groups_in(value, *keys)
+    elif isinstance(node, list):
+        for value in node:
+            out |= groups_in(value, *keys)
+    return out
+
+
+def gone_together(speaker, dead):
+    """Whether SPEAKER is never there once DEAD is killed, so that no line of theirs can speak of them: the death sets
+    a fact that everything which brings SPEAKER in asks for (the map's rolls, and whatever spawns the group), and on
+    DEAD's own map the death also fights SPEAKER's group or sends it away there and then."""
+    facts = flags_set(dead.node.get("killed", {}))
+    ways = [u for u in UNITS if u.file == speaker.file and set(speaker.groups) & (
+        set(u.groups) if u.kind == "encounter" else groups_in(u.node, "spawn"))]
+    if not facts or not ways or not all(facts & set(as_list(u.node.get("unless"))) for u in ways):
+        return False
+    return speaker.file != dead.file or bool(set(speaker.groups) & groups_in(dead.node["killed"], "fight", "leave"))
+
+
 def checked(unit):
     return unit.file not in ELSEWHERE
 
@@ -339,6 +371,8 @@ class Deaths(unittest.TestCase):
         for person in quest_people():
             for fact in sorted(own_facts(person) - set(LASTING)):
                 for reader in readers(fact, person):
+                    if gone_together(reader, person):
+                        continue
                     for line in reader.talk or ():
                         for item, parent in [(line, None)] + [(a, line) for a in line.get("answers", [])]:
                             if fact in as_list(item.get("if")):
@@ -352,7 +386,8 @@ class Deaths(unittest.TestCase):
         node it hangs from, on every reply that leads to it, or behind an earlier greeting that the death
         brings on (Codex's review of PR 1497: the gardener's word for a dead Watcher, the shaman's chief)."""
         import re
-        people = [u for u in UNITS if u.kind == "actor" and u.deaths and checked(u)]
+        people = [u for u in UNITS if u.kind == "actor" and u.deaths and checked(u) and u.key not in GIVES_UP]
+        self.assertEqual([key for key in GIVES_UP if not any(u.key == key for u in UNITS)], [])
         wrong = []
         for person in people:
             calls = [(None, re.escape(person.name))] if (" " not in person.name
@@ -362,6 +397,8 @@ class Deaths(unittest.TestCase):
                 continue
             for unit in UNITS:
                 if not unit.talk or unit.name == person.name or unit.key in HAS_NOT_HEARD:
+                    continue
+                if gone_together(unit, person):
                     continue
                 words = [w for where, w in calls if where in (None, unit.file)]
                 if not words:
@@ -403,6 +440,25 @@ class Deaths(unittest.TestCase):
                             continue
                         wrong.append((person.name, unit.file, unit.name, text))
         self.assertEqual(wrong, [], "Test the death of whoever the line names, or name the line in STILL_TRUE")
+
+    def test_people_who_are_gone_together(self):
+        """Chimali's Alliance: kill one, and none of them is left to talk. A roll that doesn't ask, or somebody the
+        death leaves standing there, isn't that."""
+        def unit(name, group, killed=None):
+            return Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": name}}], "group": group, "talk": [{"text": "x"}],
+                                            **({"killed": {"actions": killed}} if killed else {})})
+        def roll(*unless):
+            return Unit("x.json", "encounter", {"group": "Friends", "unless": list(unless)})
+        speaker = unit("A", "Friends")
+        dead = unit("B", "Leaders", [{"set": "All gone"}, {"leave": "Friends"}])
+        silent = unit("B", "Leaders", [{"set": "All gone"}])
+        def together(rolls, who):
+            with mock.patch(f"{__name__}.UNITS", [speaker, who, *rolls]):
+                return gone_together(speaker, who)
+        self.assertTrue(together([roll("All gone")], dead))
+        self.assertFalse(together([roll("All gone"), roll("Else")], dead))
+        self.assertFalse(together([roll("All gone")], silent))
+        self.assertFalse(together([], dead))
 
     def test_the_main_quest_outlives_anyone(self):
         for fact in MAIN:

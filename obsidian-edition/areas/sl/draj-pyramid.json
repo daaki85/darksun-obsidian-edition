@@ -3804,7 +3804,7 @@
         "sex": 2,
         "alignment": 1
       },
-      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "face": "chimali",
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
@@ -4723,9 +4723,13 @@
       ],
       "gear": {},
       "group": "Alliance",
-      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
       "caught": {
-        "actions": [{"say": "I could burn that hand to ash, and I think I will!"}, {"fight": ["self", "Alliance"]}]
+        "actions": [
+          {"say": "I could burn that hand to ash, and I think I will!"},
+          {"leave": "Test ohtli"},
+          {"fight": ["self", "Alliance"]}
+        ]
       }
     },
     {
@@ -4768,7 +4772,7 @@
         "base ac": 8,
         "ac": 8
       },
-      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "face": "cocoton",
       "talk": [
         {
@@ -4885,8 +4889,10 @@
       ],
       "gear": {},
       "group": "Alliance",
-      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
-      "caught": {"actions": [{"say": "Take your hand out. Slowly."}, {"fight": ["self", "Alliance"]}]}
+      "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
+      "caught": {
+        "actions": [{"say": "Take your hand out. Slowly."}, {"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]
+      }
     },
     {
       "at": [816, 1504, 257],
@@ -4926,7 +4932,7 @@
         "psp": 0,
         "max psp": 0
       },
-      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "face": "nauhyotl",
       "talk": [
         {
@@ -4975,8 +4981,14 @@
       ],
       "gear": {},
       "group": "Alliance",
-      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
-      "caught": {"actions": [{"say": "Not that pocket! Leave it alone!"}, {"fight": ["self", "Alliance"]}]}
+      "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
+      "caught": {
+        "actions": [
+          {"say": "Not that pocket! Leave it alone!"},
+          {"leave": "Test ohtli"},
+          {"fight": ["self", "Alliance"]}
+        ]
+      }
     },
     {
       "at": [416, 1472, 127],
@@ -5008,7 +5020,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "face": "sick-wizard",
       "talk": [
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
@@ -5016,9 +5028,13 @@
       ],
       "gear": {},
       "group": "Sick",
-      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
       "caught": {
-        "actions": [{"say": "I'm too tired to stop you.... No, I'm not! Thief!"}, {"fight": ["self", "Alliance"]}]
+        "actions": [
+          {"say": "I'm too tired to stop you.... No, I'm not! Thief!"},
+          {"leave": "Test ohtli"},
+          {"fight": ["self", "Alliance"]}
+        ]
       }
     },
     {
@@ -5051,11 +5067,17 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"leave": "Test ohtli"}, {"fight": "Alliance"}]},
       "gear": {},
       "group": "Sick",
-      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
-      "caught": {"actions": [{"say": "Cocoton! They're robbing the sick!"}, {"fight": ["self", "Alliance"]}]}
+      "attacked": {"actions": [{"leave": "Test ohtli"}, {"fight": ["self", "Alliance"]}]},
+      "caught": {
+        "actions": [
+          {"say": "Cocoton! They're robbing the sick!"},
+          {"leave": "Test ohtli"},
+          {"fight": ["self", "Alliance"]}
+        ]
+      }
     },
     {
       "at": [1040, 1040, {"art": "grey-isles/jaguar-warrior", "base": 272}],
