@@ -59,7 +59,7 @@ def nodes(tree):
 BAGS = [(), (WIZARD,), (1404,), (1404, 1417), SCROLLS, (WIZARD, *SCROLLS)]
 HOME = [(flags, bag) for bag in BAGS for flags in (
     CURED, (*CURED, "Test asked"), OVER, (*OVER, "Traitor named"), (*OVER, "Secret known"),
-    (*CURED, "Test asked", "Field burnt"), (*OVER, "Ohtli heard"), (*OVER, "Secret known", "First scroll", "Blink given"), (*OVER, "Secret known", "Secret kept"),
+    (*CURED, "Test asked", "Field burnt"), OVER[:-1], (*OVER, "Ohtli heard"), (*OVER, "Secret known", "First scroll", "Blink given"), (*OVER, "Secret known", "Secret kept"),
     (*OVER, "Secret known", "Secret kept", "Ring given"),
     (*OVER, "Secret known", "Secret kept", "Ring given", "Chimali taught"))]
 FIELD = [((*CURED, "Test asked", *more), ()) for more in (

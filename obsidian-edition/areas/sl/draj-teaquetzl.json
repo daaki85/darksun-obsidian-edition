@@ -53,6 +53,7 @@
     "Old master dead": "draj-market.json",
     "Test asked": "draj-hemp.json",
     "Field burnt": "draj-hemp.json",
+    "Fight won": "draj-hemp.json",
     "Ohtli heard": "draj-hemp.json",
     "Ohtli spared": "draj-hemp.json",
     "Test over": "draj-hemp.json",
@@ -143,6 +144,8 @@
           "answers": [
             {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  Something drained the life out of them.", "next": "drew", "if": {"class": "Druid"}},
+            {"text": "  Did you see any ash, or a wizard?", "next": "ash", "if": {"class": "Preserver"}},
             {"text": "We'll go. Goodbye.", "next": "thanks"}
           ]
         },
@@ -481,7 +484,25 @@
             {"xp": 10000}
           ]
         },
-        {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."}
+        {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."},
+        {
+          "id": "drew",
+          "text": "Out of all of them, in one night? What's big enough to eat a whole field?",
+          "answers": [
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "ash",
+          "text": "No ash! I know what a wizard leaves behind. It's a black patch, as wide as my hut. This was every row at once!",
+          "answers": [
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        }
       ],
       "killed": {"actions": [{"set": "Serf dead"}, {"set": "Folk come"}]},
       "sight": {
@@ -914,6 +935,12 @@
         {
           "id": "gt-mid",
           "text": "We're not done with Ohtli. Go back to the hemp, and we'll meet you there.",
+          "if": "Fight won",
+          "unless": "Test over"
+        },
+        {
+          "id": "gt-mid-fight",
+          "text": "If one templar gets home from that field, we're all dead. Go back and finish it!",
           "if": "Field burnt",
           "unless": "Test over"
         },
@@ -1125,7 +1152,7 @@
         },
         {
           "id": "gt-scroll-ask",
-          "text": "From two of them, maybe, if they're easy ones. I can't read what the great wizards write.",
+          "text": "Maybe, if it's an easy one, like Blur or Blink. And I'm slow, so I'd need two of them.",
           "answers": [
             {
               "text": "  Take our Enlarge scroll.",
@@ -1218,7 +1245,7 @@
         },
         {
           "id": "gt-scroll-1404",
-          "text": "Enlarge? The templars are big enough. But the words are short. I'll try it.",
+          "text": "Cocoton's big enough already. But the words are short, so I'll try it.",
           "actions": [
             {"take": 1404},
             {"set": "Enlarge given"},
@@ -1398,7 +1425,7 @@
         },
         {
           "id": "gt-scroll-1418",
-          "text": "I've been doing that since I was born. All right, show me how wizards do it.",
+          "text": "I've been blinking since I was born. How hard can it be?",
           "actions": [
             {"take": 1418},
             {"set": "Blink given"},
@@ -1706,6 +1733,12 @@
             {"text": "  Why does she pretend?", "next": "gt-co-why", "if": "Secret known"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "id": "gt-co-mid",
+          "text": "Chimali says I shouldn't have picked her up. I'd do it again.",
+          "if": "Field burnt",
+          "unless": "Test over"
         },
         {"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]},
         {

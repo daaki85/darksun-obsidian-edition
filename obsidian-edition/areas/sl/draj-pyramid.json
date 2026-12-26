@@ -3145,6 +3145,7 @@
     "Braxat beaten": "draj-arena.json",
     "Test asked": "draj-hemp.json",
     "Field burnt": "draj-hemp.json",
+    "Fight won": "draj-hemp.json",
     "Ohtli heard": "draj-hemp.json",
     "Ohtli spared": "draj-hemp.json",
     "Test over": "draj-hemp.json",
@@ -3890,6 +3891,12 @@
         {
           "id": "gt-mid",
           "text": "We're not done with Ohtli. Go back to the hemp, and we'll meet you there.",
+          "if": "Fight won",
+          "unless": "Test over"
+        },
+        {
+          "id": "gt-mid-fight",
+          "text": "If one templar gets home from that field, we're all dead. Go back and finish it!",
           "if": "Field burnt",
           "unless": "Test over"
         },
@@ -3933,6 +3940,7 @@
             {"text": "  What's making your people sick?", "next": "ill"},
             {"text": "  Can't your magic stop the sickness?", "next": "burn"},
             {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
+            {"text": "  I'm a preserver.", "next": "preserver", "if": {"class": "Preserver"}},
             {"text": "Goodbye."}
           ]
         },
@@ -3943,6 +3951,7 @@
           "answers": [
             {"text": "  What's making your people sick?", "next": "ill"},
             {"text": "  Can't your magic stop the sickness?", "next": "burn"},
+            {"text": "  I'm a preserver.", "next": "preserver", "if": {"class": "Preserver"}},
             {"text": "Goodbye."}
           ]
         },
@@ -3952,6 +3961,7 @@
           "answers": [
             {"text": "  What's making your people sick?", "next": "ill"},
             {"text": "  Can't your magic stop the sickness?", "next": "burn"},
+            {"text": "  I'm a preserver.", "next": "preserver", "if": {"class": "Preserver"}},
             {"text": "Goodbye."}
           ]
         },
@@ -4009,6 +4019,15 @@
           "answers": [
             {"text": "  How do we get up there?", "next": "up", "if": "Garden known"},
             {"text": "  Can you hide what we steal from up there?", "next": "hide", "if": "Garden known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "preserver",
+          "text": "I know. We keep old skulls down here that chatter at defilers. They were quiet when you came in.",
+          "answers": [
+            {"text": "  What's making your people sick?", "next": "ill"},
+            {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
             {"text": "Goodbye."}
           ]
         },
@@ -4202,7 +4221,7 @@
         },
         {
           "id": "gt-scroll-ask",
-          "text": "From two of them, maybe, if they're easy ones. I can't read what the great wizards write.",
+          "text": "Maybe, if it's an easy one, like Blur or Blink. And I'm slow, so I'd need two of them.",
           "answers": [
             {
               "text": "  Take our Enlarge scroll.",
@@ -4295,7 +4314,7 @@
         },
         {
           "id": "gt-scroll-1404",
-          "text": "Enlarge? The templars are big enough. But the words are short. I'll try it.",
+          "text": "Cocoton's big enough already. But the words are short, so I'll try it.",
           "actions": [
             {"take": 1404},
             {"set": "Enlarge given"},
@@ -4475,7 +4494,7 @@
         },
         {
           "id": "gt-scroll-1418",
-          "text": "I've been doing that since I was born. All right, show me how wizards do it.",
+          "text": "I've been blinking since I was born. How hard can it be?",
           "actions": [
             {"take": 1418},
             {"set": "Blink given"},
@@ -4781,6 +4800,12 @@
           ]
         },
         {
+          "id": "gt-co-mid",
+          "text": "Chimali says I shouldn't have picked her up. I'd do it again.",
+          "if": "Field burnt",
+          "unless": "Test over"
+        },
+        {
           "text": "The sick can walk by themselves now. I'm out of work.",
           "if": "Basin done",
           "answers": [{"text": "Goodbye."}]
@@ -4791,6 +4816,7 @@
             {"text": "  We haven't seen her cast a spell.", "next": "spell"},
             {"text": "  What do you do here?", "next": "do"},
             {"text": "  Can you fight?", "next": "fight"},
+            {"text": "  You're a mul, like me.", "next": "mul", "if": {"race": "Mul"}},
             {"text": "Goodbye."}
           ]
         },
@@ -4818,6 +4844,16 @@
           "answers": [
             {"text": "  We haven't seen her cast a spell.", "next": "spell"},
             {"text": "  What do you do here?", "next": "do"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mul",
+          "text": "Then you know. They always hand us the heavy end.",
+          "answers": [
+            {"text": "  We haven't seen her cast a spell.", "next": "spell"},
+            {"text": "  What do you do here?", "next": "do"},
+            {"text": "  Can you fight?", "next": "fight"},
             {"text": "Goodbye."}
           ]
         },

@@ -3144,6 +3144,21 @@
         },
         {"text": "Go on in. Don't touch anything.", "if": "Met Ydris", "answers": [{"text": "Goodbye."}]},
         {
+          "text": "You're the ones from the sewers! Nobody told me one of you was an elf. Well, somebody's waiting for you, so I have to let you in.",
+          "if": {"race": "Elf"},
+          "answers": [{"text": "  Who is waiting for us?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "You're the ones from the sewers! Our man saw you climb out. He said it took a while. Somebody's waiting for you.",
+          "if": {"race": "Half-giant"},
+          "answers": [{"text": "  Who is waiting for us?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "You're the ones from the sewers! Our man said one of you had four arms. We thought he was drunk! Somebody's waiting for you.",
+          "if": {"race": "Thri-kreen"},
+          "answers": [{"text": "  Who is waiting for us?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {
           "text": "You're the ones from the sewers! One of our men saw you climb out. Somebody's waiting for you.",
           "answers": [{"text": "  Who is waiting for us?", "next": "who"}, {"text": "Goodbye."}]
         },
@@ -5445,6 +5460,7 @@
           "text": "The Way. Nobody can put a chain on your mind.",
           "answers": [
             {"text": "  Can you teach us more?", "next": "learn"},
+            {"text": "  I know the Way, too.", "next": "way", "if": {"class": "Psionicist"}},
             {"text": "  Who are you?", "next": "who"},
             {
               "text": "  Does Ydris know you're here?",
@@ -5531,6 +5547,39 @@
           "id": "known",
           "text": "He's careful. He has to be. Go back to him after dark. I'll tell him about you.",
           "actions": [{"set": "Tlotipec vouches"}, {"message": "The party gains 2,000 experience points!"}, {"xp": 2000}]
+        },
+        {
+          "id": "way",
+          "text": "Then pick up that small cup. No, without your hands.",
+          "answers": [
+            {
+              "text": "  Is this high enough?",
+              "actions": [{"message": "The cup rises and hangs in the air."}],
+              "next": "lifted"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "lifted",
+          "text": "Good! My best student needed two years for that.",
+          "answers": [
+            {"text": "  Can you teach us more?", "next": "learn"},
+            {"text": "  Who are you?", "next": "who"},
+            {
+              "text": "  Does Ydris know you're here?",
+              "next": "own",
+              "if": "Met Ydris",
+              "unless": "Ydris dead"
+            },
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},

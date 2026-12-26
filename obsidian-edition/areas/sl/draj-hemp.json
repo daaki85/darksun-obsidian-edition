@@ -3822,14 +3822,14 @@
     [null,[520,1048,0,8,{"art":"grey-isles/hemp-ash-4"}]],
     [null,[616,1048,0,8,{"art":"grey-isles/hemp-ash-1"}]],
     [null,[680,1048,0,8,{"art":"grey-isles/hemp-ash-2"}]],
-    [null,[528,912,0,14,{"art":"grey-isles/chimali","base":118}]],
-    [null,[496,928,0,14,{"art":"grey-isles/cocoton","base":181}]],
-    [null,[576,848,0,14,{"art":"grey-isles/ohtli","base":87}]],
-    [null,[592,848,0,14,{"art":"grey-isles/ohtli","base":87}]], [null,[528,816,0,14,321]],
-    [null,[640,816,0,14,321]], [null,[464,848,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
-    [null,[688,864,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
-    [null,[464,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
-    [null,[688,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]]
+    [null,[544,928,0,14,{"art":"grey-isles/chimali","base":118}]],
+    [null,[496,960,0,14,{"art":"grey-isles/cocoton","base":181}]],
+    [null,[608,944,0,14,{"art":"grey-isles/ohtli","base":87}]],
+    [null,[624,944,0,14,{"art":"grey-isles/ohtli","base":87}]], [null,[656,896,0,14,321]],
+    [null,[688,960,0,14,321]], [null,[480,912,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[448,976,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[704,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[592,976,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]]
   ],
   "triggers": [
     {
@@ -3843,33 +3843,53 @@
         }
       ]
     },
-    {"rect": [10, 64, 4, 13], "unless": "Field burnt", "actions": [{"show": "Test hemp"}]},
+    {"rect": [9, 64, 5, 13], "unless": "Field burnt", "actions": [{"show": "Test hemp"}]},
     {
-      "rect": [27, 50, 21, 17],
-      "if": "Field burnt",
+      "rect": [27, 50, 18, 11],
       "unless": ["Test over", "Alliance gone"],
       "actions": [
-        {"when": {"unless": {"gone": "Test hunters"}, "actions": [{"fight": "Test hunters"}]}},
-        {"when": {"unless": {"gone": "Test clerk"}, "actions": [{"fight": "Test clerk"}]}},
         {
           "when": {
-            "if": [{"gone": "Test hunters"}, {"gone": "Test clerk"}, {"gone": "Test cell"}],
+            "if": "Field burnt",
             "actions": [
-              {"leave": "Test clerk"},
-              {"spawn": {"group": "Test cell", "at": [[33, 57], [31, 58], [36, 53]], "side": "ally"}},
+              {"when": {"unless": {"gone": "Test hunters"}, "actions": [{"fight": "Test hunters"}]}},
+              {"when": {"unless": {"gone": "Test clerk"}, "actions": [{"fight": "Test clerk"}]}},
               {
                 "when": {
-                  "unless": "Fight won",
+                  "if": [{"gone": "Test hunters"}, {"gone": "Test clerk"}, {"gone": "Test cell"}],
                   "actions": [
+                    {"leave": "Test clerk"},
+                    {"spawn": {"group": "Test cell", "at": [[34, 58], [31, 60], [38, 59]], "side": "ally"}},
                     {
-                      "message": "Cocoton comes back out of the hemp and sets Chimali on her feet. Then he pulls Ohtli up by the collar."
-                    }
-                  ],
-                  "else": [{"message": "Chimali, Cocoton and Ohtli are waiting for you between the rows."}]
+                      "when": {
+                        "unless": "Fight won",
+                        "actions": [
+                          {
+                            "message": "Cocoton comes back out of the hemp and sets Chimali on her feet. Then he pulls Ohtli up by the collar."
+                          }
+                        ],
+                        "else": [{"message": "Chimali, Cocoton and Ohtli are waiting for you between the rows."}]
+                      }
+                    },
+                    {"set": "Fight won"},
+                    {"talk": "Test cell"}
+                  ]
                 }
-              },
-              {"set": "Fight won"},
-              {"talk": "Test cell"}
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "if": ["Test asked", {"hour": [18, 6]}, {"gone": "Test cell"}],
+                  "actions": [
+                    {"spawn": {"group": "Test cell", "at": [[34, 58], [31, 60], [38, 59]], "side": "ally"}},
+                    {
+                      "message": "Chimali steps out of the hemp. Cocoton is behind her, with a nervous young man."
+                    },
+                    {"talk": "Test cell"}
+                  ]
+                }
+              }
             ]
           }
         }
@@ -3926,7 +3946,7 @@
     {"at": [616, 1048, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
     {"at": [680, 1048, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
     {
-      "at": [528, 912, {"art": "grey-isles/chimali", "base": 118}],
+      "at": [544, 928, {"art": "grey-isles/chimali", "base": 118}],
       "mood": "talk",
       "group": "Test cell",
       "sheet": {
@@ -4030,7 +4050,7 @@
             {
               "spawn": {
                 "group": "Test hunters",
-                "at": [[33, 51], [40, 51], [29, 53], [43, 54], [29, 58], [43, 58]],
+                "at": [[41, 56], [43, 60], [30, 57], [28, 61], [44, 58], [37, 61]],
                 "side": "foe"
               }
             },
@@ -4047,7 +4067,7 @@
             },
             {"message": "Cocoton throws Chimali over his shoulder and runs into the hemp!"},
             {"leave": "Test cell"},
-            {"spawn": {"group": "Test clerk", "at": [[37, 53]], "side": "foe"}},
+            {"spawn": {"group": "Test clerk", "at": [[39, 59]], "side": "foe"}},
             {"fight": ["Test hunters", "Test clerk"]}
           ]
         },
@@ -4148,10 +4168,10 @@
           }
         ]
       },
-      "sight": {"range": 6, "unless": "Field burnt", "actions": [{"talk": true}]}
+      "sight": {"range": 2, "unless": "Field burnt", "actions": [{"talk": true}]}
     },
     {
-      "at": [496, 928, {"art": "grey-isles/cocoton", "base": 181}],
+      "at": [496, 960, {"art": "grey-isles/cocoton", "base": 181}],
       "mood": "talk",
       "group": "Test cell",
       "sheet": {
@@ -4260,7 +4280,7 @@
       }
     },
     {
-      "at": [576, 848, {"art": "grey-isles/ohtli", "base": 87}],
+      "at": [608, 944, {"art": "grey-isles/ohtli", "base": 87}],
       "mood": "talk",
       "group": "Test cell",
       "sheet": {
@@ -4500,7 +4520,7 @@
       }
     },
     {
-      "at": [592, 848, {"art": "grey-isles/ohtli", "base": 87}],
+      "at": [624, 944, {"art": "grey-isles/ohtli", "base": 87}],
       "mood": "peaceful",
       "group": "Test clerk",
       "sheet": {
@@ -4556,7 +4576,7 @@
       }
     },
     {
-      "at": [528, 816, 321],
+      "at": [656, 896, 321],
       "mood": "peaceful",
       "group": "Test hunters",
       "sheet": {
@@ -4579,7 +4599,7 @@
       }
     },
     {
-      "at": [640, 816, 321],
+      "at": [688, 960, 321],
       "mood": "peaceful",
       "group": "Test hunters",
       "sheet": {
@@ -4602,7 +4622,7 @@
       }
     },
     {
-      "at": [464, 848, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "at": [480, 912, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Test hunters",
       "sheet": {
@@ -4633,7 +4653,7 @@
       "loot": [1013, 1022, 1023, 1026, 31018]
     },
     {
-      "at": [688, 864, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "at": [448, 976, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Test hunters",
       "sheet": {
@@ -4664,7 +4684,7 @@
       "loot": [1013, 1022, 1023, 1026, 31018]
     },
     {
-      "at": [464, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "at": [704, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Test hunters",
       "sheet": {
@@ -4695,7 +4715,7 @@
       "loot": [1013, 1022, 1023, 1026, 31018]
     },
     {
-      "at": [688, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "at": [592, 976, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Test hunters",
       "sheet": {

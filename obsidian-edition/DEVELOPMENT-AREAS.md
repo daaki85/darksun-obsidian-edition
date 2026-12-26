@@ -956,7 +956,8 @@ In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
 To change the speaker and a group together, name both in one action:
 `{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
 A `message` in a talk shows as narration, with no face, and the speaker's face
-comes back for the next line. A talk's `give` goes to the character who talks; a
+comes back for the next line. Put it on a reply, before the next line, not between a line and its own
+replies: there it runs into the line's box, and a `say` after it is gone when the replies come up. A talk's `give` goes to the character who talks; a
 full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.

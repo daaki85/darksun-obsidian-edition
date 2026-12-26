@@ -3,7 +3,7 @@ in every state the party can come in. At most six replies, no reply twice, the w
 import unittest
 
 from dsloader import areastory
-from tests.test_talk_lists import Party, screens, talk_of
+from tests.test_talk_lists import Party, personal_lines, screens, talk_of
 
 WARNED = "Queen's wish"
 
@@ -18,7 +18,7 @@ TALKS = {
     ("draj-pyramid.json", "Kitchen Slave", None): states((), ("Basin done",)),
     ("draj-pyramid.json", "Xicotencatl", "Cage keeper"): states((), ("Passage shown",), ("Basin done",), ("Alliance gone",)),
     ("draj-pyramid.json", "Cocoton", None): states(
-        (), ("Basin done",), *(("Basin done", "Test over", *more) for more in (
+        (), ("Basin done",), ("Basin done", "Field burnt"), *(("Basin done", "Test over", *more) for more in (
             (), ("Secret known",), ("Secret known", "Secret kept"), ("Secret known", "Secret kept", "Chimali taught")))),
     **{("draj-pyramid.json", "Jaguar Warrior", group): states(
         (), ("Robes",), (WARNED,), (WARNED, "Robes"), (WARNED, "Queen dead"), ("Queen betrayed",), ("Basin done",), gone=((), ("High templar",)))
@@ -41,6 +41,7 @@ TALKS = {
         *((*killed, *tip, *kurzak, *basin) for killed in ((), ("fact 218",)) for tip in ((), ("fact 551",)) for basin in ((), ("Basin done",))
           for kurzak in ((), ("Kurzak asked",), ("Kurzak asked", "Kurzak spared"), ("Kurzak asked", "Kurzak spared", "Met Kurzak"))),
         ("Old master scared", "Pens key"), ("Old master scared", "Pens key", "Old pens freed"), ("Pehtucl has letter", "Pens key", "Old pens freed"),
+        ("Old pens freed", "Pens key"), ("fact 218", "Old pens freed", "Pens key"),  # (a thief has been at the lock)
         items=((), (30063,))),
     ("draj-market.json", "Drajian Guard", "Gate guards"): states((), ("Robes",), ("Alarm",)),
     ("draj-market.json", "Drajian Guard", "Post guards"): states((), ("Grain opened",), ("Izel has tally",), ("Izel dead",), ("Alarm",), ("Alarm", "Izel dead")),
@@ -103,7 +104,7 @@ class SidePeople(unittest.TestCase):
 
     def test_every_line_is_said_somewhere(self):
         for key, talk in self.talks.items():
-            said = {id(line) for _, line, _ in screens(talk, TALKS[key])}
+            said = {id(line) for _, line, _ in screens(talk, TALKS[key])} | {id(talk[n]) for n in personal_lines(talk)}
             with self.subTest(key=key):
                 self.assertEqual([line.get("text") for line in talk if id(line) not in said], [])
 
