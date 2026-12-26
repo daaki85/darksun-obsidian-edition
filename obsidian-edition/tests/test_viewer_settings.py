@@ -14,7 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, launch  # noqa: E402
+from dsloader import game, following, launch  # noqa: E402
 
 try:
     import tkinter as tk
@@ -268,7 +268,7 @@ class ViewerSettingsTests(unittest.TestCase):
         def Log(guest):
             log = mock.MagicMock()
             log.attached = False
-            log.attach.side_effect = viewer.DiceLogError("not the patched game")
+            log.attach.side_effect = following.DiceLogError("not the patched game")
             made.append(log)
             return log
         real_open = builtins.open

@@ -375,7 +375,7 @@ class SettingsTests(unittest.TestCase):
         settings, = log.use_settings.call_args.args
         self.assertEqual(settings["pickpocketed"], ["Dag|41|7|Trader@500"])
         self.assertIs(settings["helms"], False)
-        log.use_settings.assert_called_once_with(settings)
+        log.use_settings.assert_called_once_with(settings, picked_known=True)
         log.close.assert_called_once()
         guest.proc.close.assert_called_once()
 

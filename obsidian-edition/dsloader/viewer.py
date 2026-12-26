@@ -24,14 +24,13 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
-from .dicelog import DiceLog, DiceLogError
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, folderlock, following, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, startpanel, theme, values
+from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
 from .process import ProcessError
 
 REFRESH_MS = 500
-SAVES_EVERY = 3.0  # seconds between looks at the game's saves (namedsaves.py)
 DICE_MS = 50
 RETRY_SECONDS = 2.0
 MAX_LOG_LINES = 3000
@@ -158,6 +157,7 @@ class Viewer:
         self._game_dir, self._started, self._refused = None, 0.0, []  # (for a crash report)
         self._building_other = False  # (a Build both's second build runs: build_other)
         self._freeze_watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report by itself)
+        self._named_saves = following.NamedSaves()
         self._learned_unsaved = False  # (names or pockets the settings file refused, last pass)
         # the game's portraits and font, from the player's own install (if it can be found)
         self.art = art.GameArt.of(launch.find_game_dir())
@@ -1541,11 +1541,11 @@ class Viewer:
         # that read's failure lost the closing's line and its crash report. DOSBox-X's memory file reads on: below)
         if self.guest is not None and self.guest.proc.pid == pid and not getattr(self.guest.proc, "by_file", False):
             self._disconnected(ProcessError("closed"))
-        if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
+        if following.ending(code, None, building) == following.BUILD_OTHER:
             self._build_other()  # (Build both: this game built, the other's turn; neither started)
             self._start_state()
             return
-        if building and code == 0:
+        if following.ending(code, None, building) == following.BUILT:
             self._append_dice([launch.built_line(self._game_dir)])
             self._start_state()
             self.root.deiconify()  # (Daaki: the Loader's window up, its Play buttons ready; no question)
@@ -1554,7 +1554,7 @@ class Viewer:
             return
         self._append_dice([launch.closed_line(code)])
         note = launch.game_end_note()
-        if code != 0 or note:
+        if following.ending(code, note, building) == following.CRASHED:
             self._crash_report(code, note)
         if self.guest is not None and getattr(self.guest.proc, "by_file", False):
             # (a game in DOSBox-X: its memory file reads on after it, unchanged, where a closed
@@ -1587,13 +1587,10 @@ class Viewer:
     def _crash_report(self, code: int, note) -> None:
         """DOSBox crashed, or the game stopped with an error: save what is known of it in
         crash-logs (launch.crash_report), and say where in the log."""
-        now = time.time()
         refused = list(self.guest.refused) if self.guest is not None else self._refused
-        text = launch.crash_report(code, note, launch.load_settings(), "\n".join(self._raw_dice) + "\n",
-                                   self._dialogue_text(), refused,
-                                   launch.dosbox_output(self._game_dir, self._started), self._started, now)
         try:
-            path = launch.write_crash_report(text, now)
+            path = following.save_crash_report(code, note, launch.load_settings(), self._raw_dice, self._dialogue_text(),
+                                               refused, self._game_dir, self._started)
         except OSError as e:
             self._append_dice([f"Couldn't save a crash report: {e}"])
             return
@@ -1806,24 +1803,9 @@ class Viewer:
 
     def _sync_saves(self) -> None:
         """Every few seconds, the game's saves copied under their names (namedsaves.py)."""
-        now = time.monotonic()
-        if now < getattr(self, "_saves_due", 0.0):
-            return
-        self._saves_due = now + SAVES_EVERY
-        from . import ravager
-        made = []
-        game_dir = self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir")
-        if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
-            try:
-                made += namedsaves.sync(game_dir, overlay=launch.saves_overlay())
-            except OSError:
-                pass
-        wotr_dir = self._wotr_saves_dir()  # (Wake of the Ravager's, into its own folder)
-        if wotr_dir:
-            try:
-                made += namedsaves.sync(wotr_dir, namedsaves.NAMED_WOTR, True)
-            except OSError:
-                pass
+        made = self._named_saves.look(
+            lambda: self._game_dir or launch.running_dir(False) or launch.load_settings().get("game_dir"),
+            self._wotr_saves_dir)
         if made:
             self.status.set("Save copied to Named saves: " + ", ".join(made))
 
@@ -1899,10 +1881,7 @@ class Viewer:
                 from . import ravlog
                 self.dice = ravlog.make(self.guest)  # (Wake of the Ravager's when its helper is loaded)
                 self._layout_for_game()
-                self.dice.use_settings(saved, picked_known=known)  # (the panel's size and state as saved; then the tab's own)
-                self.dice.answer_stats_in_background()
-                self.dice.speaker_names = launch.speaker_names()
-                self.dice.learned_speakers = launch.learned_speakers()
+                following.prepare(self.dice, saved, known)  # (the panel's size and state as saved; then the tab's own)
                 self.dice.monster_info = self.monster_info.get()
                 self.dice.arena_ring = self.content_vars[launch.NEW_ITEMS].get()
                 self.dice.starting_gear = self.starting_gear.get()
@@ -1929,21 +1908,17 @@ class Viewer:
                 self.dice_status.set(str(e))
                 self._release_game()
                 return
-            try:
-                self.dice_status.set(self.dice.attach())
-            except DiceLogError as e:
-                self.dice_status.set(str(e))
-                from . import ravlog
-                if ravlog.running(self.guest) is not None and \
-                        ravlog.running(self.guest) != isinstance(self.dice, ravlog.RavDiceLog):
+            attached, said = following.try_attach(self.dice)
+            self.dice_status.set(said)
+            if not attached:
+                if following.other_games(self.guest, self.dice):
+                    self.dice.close()
                     self.dice = None  # (the other game's helper: made afresh for it at the next try)
                 self._release_game()  # (nothing followed: the lock not kept from `play` meanwhile; taken again next try)
             return
         if now >= self.next_try:  # every couple of seconds: has the game restarted?
             self.next_try = now + RETRY_SECONDS
-            if not self.dice.still_patched():
-                self._quests_keep_last()  # (detach forgets the reading: a restart kept it too)
-                self.dice.detach()
+            if following.restarted(self.dice, self._quests_keep_last):  # (its last quest reading kept too)
                 self.dice_status.set("The game restarted; attaching again...")
                 return
         lines = self.dice.lines(self.show_all.get())

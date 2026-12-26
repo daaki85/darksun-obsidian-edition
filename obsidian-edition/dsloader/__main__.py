@@ -255,11 +255,9 @@ def _follow(args) -> None:
 
 def _follow_once(args) -> None:
     import time
-    from . import folderlock, launch, ravlog
-    from .dicelog import DiceLog, DiceLogError
+    from . import folderlock, following, launch, ravlog
     from .guestmem import GuestMemoryError
-    from .launch import (SettingsUnreadable, add_learned_speakers, learned_speakers, load_settings,
-                         set_pickpocketed, speaker_names)
+    from .launch import SettingsUnreadable, add_learned_speakers, load_settings, set_pickpocketed
     while True:  # DOSBox may still be starting
         try:
             guest = connect(args)
@@ -273,10 +271,6 @@ def _follow_once(args) -> None:
             folderlock.follow(guest.proc.pid, (launch.find_game_dir(), ravlog.wotr_folder(None)), "the dicelog command")
         except launch.GameBusy as e:
             raise CliError(str(e)) from None
-        log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
-        connection.callback(log.close, stats_timeout=None)
-        connection.callback(log.detach)
-        log.answer_stats_in_background()
         while True:  # (read strictly: one held elsewhere isn't the defaults, every rule on, no pockets tried)
             try:
                 settings = load_settings(strict=True)
@@ -284,29 +278,45 @@ def _follow_once(args) -> None:
             except SettingsUnreadable as e:
                 print(f"{e.strerror}. Waiting...", flush=True)
                 time.sleep(1)
-        log.use_settings(settings)  # the Ring +1, the rule changes, monster descriptions
-        log.speaker_names = speaker_names()
-        log.learned_speakers = learned_speakers()
+        log = None
+
+        def let_go() -> None:
+            if log is not None:
+                try:
+                    log.detach()
+                finally:
+                    log.close(stats_timeout=None)
+        connection.callback(let_go)
+
+        def new_log():
+            nonlocal log
+            log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
+            following.prepare(log, settings)
+            return log
 
         def attach() -> None:
+            nonlocal log
             waiting = False
             while True:
-                try:
-                    print(log.attach(), "Press Ctrl+C to stop.", flush=True)
+                log = following.log_for(guest, log, new_log)
+                attached, said = following.try_attach(log)
+                if attached:
+                    print(said, "Press Ctrl+C to stop.", flush=True)
                     return
-                except DiceLogError as e:
-                    if not waiting:
-                        print(f"{e} Waiting...", flush=True)
-                        waiting = True
-                    time.sleep(1)
+                if not waiting:
+                    print(f"{said} Waiting...", flush=True)
+                    waiting = True
+                time.sleep(1)
 
+        saves = following.NamedSaves()
         try:
             attach()
             while True:
-                if not log.still_patched():
+                if following.restarted(log):
                     print("The game restarted; attaching again.", flush=True)
-                    log.detach()
                     attach()
+                for name in saves.look(lambda: launch.running_dir(False), lambda: launch.running_dir(True)):
+                    print(f"(Save copied to Named saves: {name})", flush=True)
                 for line in log.lines(show_all=args.all):
                     print(line, flush=True)
                 learned, _ = log.save_learned(add_learned_speakers, set_pickpocketed)  # (one refused: next pass)
@@ -430,9 +440,9 @@ def cmd_play(args) -> Optional[int]:
     Wake of the Ravager's (its dice log the sequel's, ravlog.make, once its helper is loaded)."""
     import time
     import traceback
-    from . import areatest, launch
+    from . import areatest, following, launch, namedsaves
     from . import ravlog
-    from .dicelog import DiceLogError, error_key
+    from .dicelog import error_key
     from .guestmem import GuestMemoryError
     from .process import ProcessError
     log_path = os.path.join(launch.HERE, "play.log")
@@ -497,10 +507,7 @@ def cmd_play(args) -> Optional[int]:
         def new_log():
             # (the game's own: Shattered Lands' or the sequel's, by the helper it has loaded, as the window's)
             made = ravlog.make(guest)
-            made.answer_stats_in_background()
-            made.use_settings(settings)  # as last set on the Loader's Options tab
-            made.speaker_names = launch.speaker_names()
-            made.learned_speakers = launch.learned_speakers()
+            following.prepare(made, settings)  # (as last set on the Loader's Options tab)
             made.area_test = test
             if test:  # (its saves aren't kept)
                 made.quicksave.keys = made.quicksave.auto = False
@@ -512,6 +519,8 @@ def cmd_play(args) -> Optional[int]:
         errors = set()  # (each kind of error written to play.log once)
         from . import freeze
         watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report written by itself)
+        saves = following.NamedSaves()
+        sl_dir, wotr_dir = (None, game_dir) if ravager_dir else (game_dir, None)
         while dosbox.poll() is None:
             try:  # (its own try: a problem here never holds up the dice log)
                 why = watch.look(guest.read, time.monotonic())
@@ -537,19 +546,16 @@ def cmd_play(args) -> Optional[int]:
                     if loaded is None:
                         time.sleep(1)
                         continue
-                    if log is None or loaded != isinstance(log, ravlog.RavDiceLog):
-                        if log is not None:
-                            log.close()
-                        log = new_log()
+                    log = following.log_for(guest, log, new_log)
                     try:
-                        log.attach()
-                        attached = True
-                        note("The dice log follows " + ("Wake of the Ravager" if loaded else "Shattered Lands") + ".")
-                    except (DiceLogError, GuestMemoryError, ProcessError, OSError):
+                        attached, _ = following.try_attach(log)
+                    except (GuestMemoryError, ProcessError, OSError):
+                        pass
+                    if not attached:
                         time.sleep(1)
                         continue
-                elif not log.still_patched():
-                    log.detach()
+                    note("The dice log follows " + ("Wake of the Ravager" if loaded else "Shattered Lands") + ".")
+                elif following.restarted(log):
                     attached = False
                     continue
                 said.extend(log.lines())
@@ -558,6 +564,8 @@ def cmd_play(args) -> Optional[int]:
                 log.save_learned(launch.add_learned_speakers, launch.set_pickpocketed)  # (one refused: next pass)
                 if not test:
                     log.follow_switches()  # (settings.json changed by hand: the quick save switches)
+                    for name in saves.look(lambda: sl_dir, lambda: wotr_dir):
+                        note(f"Save copied to Named saves: {name}")
             except ProcessError:
                 # (DOSBox closing, or gone: the loop's test says which; if it runs on, attached again)
                 attached = False
@@ -571,8 +579,7 @@ def cmd_play(args) -> Optional[int]:
             time.sleep(0.02)
         if test:  # (before any message box, which waits for a click)
             test.restore_saves()
-        if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
-            # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
+        if following.ending(dosbox.returncode, None) == following.BUILD_OTHER:  # (the other game built too, neither started)
             other = launch.other_game_dir(game_dir)
             if other is None:
                 tell("The game is built. The other game's folder wasn't found, so it isn't built.")
@@ -589,16 +596,20 @@ def cmd_play(args) -> Optional[int]:
                 connect_pid=lambda pid: connect(argparse.Namespace(pid=pid, host_base=None)))
             return
         crash = launch.game_end_note()
-        if dosbox.returncode != 0 or crash:
+        if following.ending(dosbox.returncode, crash) == following.CRASHED:
             refused = list(guest.refused) if hasattr(guest, "refused") else []
             try:
-                path = launch.write_crash_report(launch.crash_report(
-                    dosbox.returncode, crash, settings, "\n".join(said), "\n".join(talk), refused,
-                    launch.dosbox_output(game_dir, started), started, time.time()), time.time())
+                path = following.save_crash_report(dosbox.returncode, crash, settings, said, "\n".join(talk), refused,
+                                                   game_dir, started)
                 saved = f"A crash report is saved in {path}."
             except OSError as e:  # (crash-logs not writable: the reason still told)
                 saved = f"The crash report could not be saved: {e}"
             tell(f"{launch.closed_line(dosbox.returncode)}\n\n{saved}")
+        launch.release_game()  # (before the wait: a game started again at once isn't refused)
+        if log is not None and not test:  # (a save made just before the game closed: copied once it has settled)
+            time.sleep(namedsaves.SETTLED)
+            for name in saves.copy(sl_dir, wotr_dir):
+                note(f"Save copied to Named saves: {name}")
     except (CliError, launch.LaunchError) as e:
         tell(str(e))
         return 1  # (told, and the process's status says so too: the game didn't start, #789)
