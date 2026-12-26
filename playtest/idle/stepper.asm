@@ -25,6 +25,7 @@ bits 16
  AT_BEND  equ 29A7Bh
  AT_DONE  equ 29A7Eh
  AT_OUT   equ 29AF4h
+ LOADER   equ 28808h        ; (thing): its script put in memory, when it isn't
 %else
  %define T si
  %define WAITS 14h
@@ -45,6 +46,7 @@ bits 16
  AT_BEND  equ 258F9h
  AT_DONE  equ 258FCh
  AT_OUT   equ 25961h
+ LOADER   equ 24CC9h
 %endif
 %define ANIMATIONS_SL 11ACh
 %define ANIMATIONS_WR 1437h
@@ -84,11 +86,21 @@ a_:     call inrange
         mov byte [T+STEPNO],0
 .ok:    call record
         jmp short V(AT_KEPT)
-inrange: mov al,[T+STEPNO]
-        mov ah,0
+inrange: movzx ax,byte [T+STEPNO]
         imul bx,[T+SCRIPT],9
         cmp ax,[bx+COUNT]
         ret
+; (the game puts every script out of memory now and then: in an area's change, before a big picture. One at rest is
+; loaded again when the figure next acts; one that moves at rest, which its wait tells, here)
+unloaded: cmp byte [T+WAITS],10
+        jb idle.out
+        push word [bp+0Eh]
+        push cs
+        call V(LOADER)
+        pop cx
+        cmp word [T+SCRIPT],0
+        jge idle.have
+        jmp near giveup
         times V(AT_A)+37h-($-$$) db 90h
         dw 0                ; (the word DOS relocates: kept by the maker)
 idle:
@@ -98,12 +110,12 @@ idle:
         cmp word [ANIMATIONS_SL],0
 %endif
         je .out
-        cmp word [T+SCRIPT],0
-        jl .out
-        call inrange
-        jge .out
         call inview
         ja .out
+        cmp word [T+SCRIPT],0
+        jl unloaded
+.have:  call inrange
+        jge .out
         call record
         test byte [es:bx+2],8
         je .out
@@ -127,14 +139,14 @@ jump:   test byte [es:bx+2],1
         mov al,[es:bx]
         mov [T+STEPNO],al
 .no:    ret
-record: mov al,[T+STEPNO]
-        mov ah,0
+record: movzx ax,byte [T+STEPNO]
         shl ax,3
         imul bx,[T+SCRIPT],9
-        add ax,[bx+STEPS]
-        mov [bp-8],ax
-        mov ax,[bx+STEPS+2]
-        mov [bp-6],ax
-        les bx,[bp-8]
+        les bx,[bx+STEPS]
+        add bx,ax
+        mov [bp-8],bx
+        mov [bp-6],es
         ret
+giveup: mov byte [T+WAITS],0 ; (no room for its script: it stands still, as it did)
+        jmp short V(AT_OUT)
         times V(AT_BEND)-($-$$) db 90h
