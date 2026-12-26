@@ -65,6 +65,8 @@ Releases, newest first (2.20.0 and older in the archive):
   looks about, and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
   **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
   on one program can be played on in the other.
+- **Smoother** (Daaki's ask): each drawing of a standing figure slides into the next (Dark Sun Recompiled's window does it), a person's breath takes
+  about two seconds, the wyvern beats its wings in 12 drawings instead of 4 (9 or 10 in Wake) and the jaguar's tail swings in a wave.
 - **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
   most likely as a save loaded: the picture came without its end. The new picture now goes beside the old one in the copy, and the file's index
   names it only while the game isn't loading it, as the game looks there twice for one picture (`gff.CopyIndex`, `loadgate.py`; #1710).

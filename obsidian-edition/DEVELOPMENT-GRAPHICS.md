@@ -655,6 +655,10 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   new frames for each side they stand on, made from the standing one (`idlebreath.py`, below). Each picture has a pace of its own, or
   a crowd breathes as one. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
   breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
+- **The glide**: Dark Sun Recompiled fades each dot that changed on a standing figure from the old frame to the new over the step's own wait,
+  0.06 to 0.3 seconds (its `runtime/wide_ease.h`), which moves a part by less than a dot at a time. Walks, blows and turns change at once. So a
+  breath's two steps between rest and full (`breaths`) last as long as the longest glide. More drawings between them were tried for people:
+  over one dot there is nothing left between them, and mixed ones lose the eyes. The wyvern's wings go far, and have 12 drawings a beat.
 - **A frame's place**: both games stand a frame without the flag 40h on the middle of its last row, but only when its step names another
   foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
   low for a moment, once a round. The steps name the true point now (`grounded`).
