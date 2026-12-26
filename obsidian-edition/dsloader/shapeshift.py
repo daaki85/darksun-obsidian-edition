@@ -489,11 +489,7 @@ class Shape:
         script, step = struct.unpack("<hB", gd.guest.read(thing + lay.script, 3))
         leaving = member in self._leaving or step >= shapeanim.BACK_STEP  # (the last for a Loader started meanwhile)
         until = (self._leaving if leaving else self._moving).get(member, 0)
-        if not (script > 0 and step in (shapeanim.OUT_LAST, shapeanim.BACK_LAST) or time.monotonic() > until):
-            if script > 0 and step == 0:  # (the game stood the figure anew as a screen closed: the change from its start)
-                itemgate.hold(gd)
-                self._write(gd, thing + lay.script + 2, bytes((shapeanim.BACK_STEP if leaving else shapeanim.OUT_STEP,)))
-                self._run_figure(gd, member)
+        if not (script > 0 and step in (0, shapeanim.OUT_LAST, shapeanim.BACK_LAST) or time.monotonic() > until):
             return
         itemgate.hold(gd)
         if leaving:
