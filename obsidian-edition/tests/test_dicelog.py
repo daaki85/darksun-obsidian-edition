@@ -3124,6 +3124,20 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 28)
         self.assertEqual(log.hp_changes(after + 1.0), ["  Mountain Stalker now 28 HP (-7)"])
 
+    def test_a_change_of_shape_heals_with_no_spell(self):
+        """What a druid's change heals isn't put down to a spell or a poison rolled just before it."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._spell_cast(FIREBALL, 1.0)
+        log._shape.healing[STALKER] = 5
+        struct.pack_into("<h", m, stalker, 35)
+        self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker now 35 HP (+5)"])
+        struct.pack_into("<h", m, stalker, 38)
+        self.assertEqual(log.hp_changes(1.2), ["  Mountain Stalker regains 3 HP from Fireball, now 38 HP"])
+
     def talks(self):
         """A log, who the game says is talked to ([name]), and a conversation with these portraits."""
         log = make_game()

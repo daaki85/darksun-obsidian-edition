@@ -981,6 +981,7 @@ class GameFileTests(unittest.TestCase):
                              | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
                              | {("ICON", icons.RAV_PICK_POINTER)}  # the pointer while a pick is ready,
                              | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)}  # the spell arrows' buttons,
+                             | {("ICON", 3053), ("ICON", 3054)}  # Shapeshift's two,
                              | set(sounds.rav_chunks()))  # the hiding's and the purse's sounds)
             from dsloader import wotrart
             purse = wotrart.decode_plnr(res[("ICON", icons.PICK_ICON)])

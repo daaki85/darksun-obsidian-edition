@@ -19,7 +19,7 @@ then the day (`Used`).
 
 import random
 import struct
-from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
+from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
 from . import beastforms, game, itemgate, journal, kits, pickpocket, ravager, shapekits
 
@@ -129,6 +129,8 @@ class Shape:
     def __init__(self, wake: bool = False, roll: Callable[[int, int], int] = random.randint):
         self.layout, self.wake, self.roll = WAKE if wake else SL, wake, roll
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
+        self.shown: Optional[Collection[str]] = None  # (the beasts this copy of the game has pictures of: beast)
+        self.healing: Dict[int, int] = {}  # (by member, for the dice log: what a change healed, till it is seen)
         self._heads: Dict[int, bytes] = {}  # what the rows' buttons and words were last written as
         self._rows: Optional[Tuple[int, int]] = None  # (the helper's header, its rows)
 
@@ -167,7 +169,13 @@ class Shape:
         """The beast member MEMBER can turn into, by its druid level and kit."""
         if not gd.in_party(member):
             return None
-        return shapekits.form(shapekits.druid_level(gd.sheet(member)), gd.kit_ids(member), self.wake)
+        level = shapekits.druid_level(gd.sheet(member))
+        if not level:
+            return None
+        if self.shown is None:
+            from . import launch
+            self.shown = beastforms.shown(launch.DOS_DIR, self.wake)
+        return shapekits.form(level, gd.kit_ids(member), self.wake, self.shown)
 
     def _today(self, gd) -> int:
         return journal.day_of(gd.game_time()) or 0
@@ -284,6 +292,7 @@ class Shape:
         d6 = self.roll(1, shapekits.HEAL_DIE)
         healed = shapekits.healed(kids, d6, now, most)
         self._write(gd, self._creature(gd, member), struct.pack("<h", now + healed))
+        self.healing[member] = healed
         return f", healed {healed} HP: d6 = {d6}, {shapekits.heal_percent(kids, d6)}% of the {most - now} lost"
 
     def attack(self, gd, member: int, place: Optional[int], effects=()) -> Optional[Tuple[str, str]]:

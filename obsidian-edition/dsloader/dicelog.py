@@ -2935,6 +2935,7 @@ class DiceLog:
                 continue  # (first seen: the creation screen's, a record given to someone new)
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
+            changed = hp > before and self._shape.healing.pop(index, 0)  # (a druid's change of shape: no spell's healing)
             who = g.creature_name(index)
             gone = self._destroyed.get(index)
             self._forget_destroyed(index)
@@ -2986,7 +2987,7 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif spell_on and hp > before:
+            elif spell_on and hp > before and not changed:
                 out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
             elif hp < before:
                 out.append(f"  {who} {left} (-{before - hp}{resisted})")

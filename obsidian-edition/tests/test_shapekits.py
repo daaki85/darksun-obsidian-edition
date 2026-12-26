@@ -33,6 +33,13 @@ class ShapeshiftTests(unittest.TestCase):
                                  [None if name is None else name if wake or name != "fire drake" else "mastyrial"
                                   for name in (want[:2] + ["jaguar"] * 5 + want[7:] if jaguar else want)])
 
+    def test_a_copy_without_the_beasts(self):
+        """Wake of the Ravager with no Shattered Lands beside it: the jaguar where the wyvern and the mastyrial would be."""
+        shown = {"jaguar", "fire drake"}
+        self.assertEqual([sk.form(level, (), True, shown) for level in (6, 7, 12, 17)], [None, "jaguar", "jaguar", "fire drake"])
+        self.assertEqual([sk.form(level, SHIFTER, True, shown) for level in (1, 2, 12)], [None, "jaguar", "jaguar"])
+        self.assertIsNone(sk.form(12, (), True, {"fire drake"}))
+
     def test_every_form_has_its_picture(self):
         self.assertEqual({sk.JAGUAR} | {name for _, name in sk.FORMS}, set(beastforms.WAKE_FORMS))
         self.assertEqual({sk.JAGUAR} | {name for level, name in sk.FORMS if level < 17}, set(beastforms.SL_FORMS))

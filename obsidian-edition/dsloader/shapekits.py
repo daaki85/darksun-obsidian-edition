@@ -20,6 +20,7 @@ from . import game, kitpages, kits
 
 JAGUAR, WYVERN, MASTYRIAL, FIRE_DRAKE = "jaguar", "wyvern", "mastyrial", "fire drake"  # (beastforms' names)
 FORMS = ((17, FIRE_DRAKE), (12, MASTYRIAL), (7, WYVERN))  # (the druid level each starts at, the highest first)
+EVERY_FORM = (JAGUAR, *(name for _, name in FORMS))
 SHAPESHIFTER_FIRST = 2  # (a Shapeshifter's jaguar)
 
 CHANGES = 3  # a day; changing back is not one
@@ -43,12 +44,14 @@ def druid_level(sheet: bytes) -> int:
     return 0
 
 
-def form(level: int, kids: Collection[int], wake: bool) -> Optional[str]:
-    """The beast a druid of LEVEL becomes, or None: the highest its level has, the fire drake in WAKE alone."""
-    for first, name in FORMS:
-        if level >= first and (wake or name != FIRE_DRAKE):
+def form(level: int, kids: Collection[int], wake: bool, shown: Collection[str] = EVERY_FORM) -> Optional[str]:
+    """The beast a druid of LEVEL becomes, or None: the highest its level has, the fire drake in WAKE alone. Of those not
+    SHOWN (beastforms.shown) the jaguar has the place."""
+    first = SHAPESHIFTER_FIRST if kits.SHAPESHIFTER in kids else min(first for first, _ in FORMS)
+    for at, name in FORMS:
+        if level >= at and name in shown and (wake or name != FIRE_DRAKE):
             return name
-    return JAGUAR if kits.SHAPESHIFTER in kids and level >= SHAPESHIFTER_FIRST else None
+    return JAGUAR if level >= first and JAGUAR in shown else None
 
 
 def changes_a_day(kids: Collection[int], outdoors: bool) -> int:

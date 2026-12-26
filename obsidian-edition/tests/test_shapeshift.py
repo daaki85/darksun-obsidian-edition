@@ -107,6 +107,9 @@ class ShapeshiftTests(unittest.TestCase):
         level = mock.patch.object(sh.shapekits, "druid_level", lambda sheet: self.gd.level)
         level.start()
         self.addCleanup(level.stop)
+        shown = mock.patch.object(sh.beastforms, "shown", lambda folder, wake: sh.shapekits.EVERY_FORM)
+        shown.start()
+        self.addCleanup(shown.stop)
 
     def start(self, wake, rolls=(3,), **how):
         self.gd, rolls = Game(wake, **how), list(rolls)

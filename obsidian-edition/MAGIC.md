@@ -288,7 +288,8 @@ limits:
   spec counts with them as with a club, a long sword and a mace. Flame Blade
   does 2 more to an undead target, and Spiritual Hammer is +1 to hit and damage
   at caster levels 1-6, +2 at 7-12 and +3 from 13th ([as the books](#spells-and-psionics-as-the-manual-describes-them)); the dice log names
-  each (`+2 Flame Blade on undead`, `+2 Spiritual Hammer (level 13)`).
+  each (`+2 Flame Blade on undead`, `+2 Spiritual Hammer (level 13)`). All three end when a druid
+  [changes shape](PLAYER-GUIDE.md#shapeshift).
 - Six **new wizard spells**, from AD&D's *Spells & Magic*, the *Player's Handbook* and the Dark Sun
   books, added to the game's own 69 and learnt like any other (at a level up, as starting spells,
   or from a scroll), with their own icons, descriptions, sounds and Effects screen entries. A
