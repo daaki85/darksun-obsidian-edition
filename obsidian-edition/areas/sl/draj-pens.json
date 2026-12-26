@@ -11,7 +11,7 @@
     [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]],
     [null,[800,720,0,14,-37]], [null,[832,736,0,14,{"art":"grey-isles/kalkin-unarmed","base":26}]],
     [null,[704,720,0,14,-29]], [null,[800,560,0,14,-90]],
-    [null,[576,736,0,14,{"art":"grey-isles/ular-lael"}]],
+    [null,[592,736,0,14,{"art":"grey-isles/ular-lael"}]],
     [null,[608,736,0,14,{"art":"grey-isles/white-jaguar"}]]
   ],
   "shared": {
@@ -1798,11 +1798,12 @@
       "caught": {"actions": [{"say": "After my keys, are you? Come here!"}, {"fight": ["Kurzak", "Pens guards"]}]}
     },
     {
-      "at": [576, 736, {"art": "grey-isles/ular-lael"}],
+      "at": [592, 736, {"art": "grey-isles/ular-lael"}],
       "mood": "talk",
       "group": "Ular",
       "sheet": {
         "name": "Ular Lael",
+        "alignment": 3,
         "class 1": 9,
         "level 1": 11,
         "hp": 122,
@@ -1875,10 +1876,10 @@
           "if": "Cage empty",
           "answers": [
             {
-              "text": "  Did you see the jaguar?",
+              "text": "  Did you see the jaguar again?",
               "next": "field",
               "if": "Jaguar free",
-              "unless": "Ular beaten"
+              "unless": ["Ular beaten", "Ular refused"]
             },
             {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
             {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
@@ -1942,10 +1943,10 @@
           "if": "Jaguar free",
           "answers": [
             {
-              "text": "  Did you see the jaguar?",
+              "text": "  Did you see the jaguar again?",
               "next": "field",
               "if": "Jaguar free",
-              "unless": "Ular beaten"
+              "unless": ["Ular beaten", "Ular refused"]
             },
             {
               "text": "  We came for your collar.",
@@ -2115,7 +2116,7 @@
           ]
         },
         {
-          "text": "Go away. The straw's mine.",
+          "text": "Go away. This straw is Ular Lael's.",
           "actions": [{"set": "Met Ular"}],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
@@ -2152,7 +2153,7 @@
         },
         {
           "id": "who",
-          "text": "Ular Lael. I catch beasts for the arena. Since the war, the templars won't pay for any.",
+          "text": "Ular Lael. That's me. I catch beasts for the arena. Since the war, the templars won't pay for any.",
           "answers": [
             {"text": "  Why do you sleep in a cage?", "next": "straw"},
             {
@@ -2244,10 +2245,10 @@
             {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
             {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
             {
-              "text": "  Did you see the jaguar?",
+              "text": "  Did you see the jaguar again?",
               "next": "field",
               "if": "Jaguar free",
-              "unless": "Ular beaten"
+              "unless": ["Ular beaten", "Ular refused"]
             },
             {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
             {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
@@ -2469,7 +2470,7 @@
                 "unless": ["Bait out", "Cipac gone"],
                 "actions": [
                   {
-                    "message": "Ular leads you out into the hemp. It's taller than you are, and two men are waiting there with a net."
+                    "message": "Ular leads you out into the hemp. It's taller than you are. A man and a boy wait there with a net."
                   }
                 ],
                 "else": [
@@ -2484,14 +2485,14 @@
         },
         {
           "id": "cat",
-          "text": "It never takes its eyes off the gate. I haven't opened it.",
+          "text": "It watches that gate all day and all night. Shut the gate when you go!",
           "answers": [
             {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
             {
-              "text": "  Did you see the jaguar?",
+              "text": "  Did you see the jaguar again?",
               "next": "field",
               "if": "Jaguar free",
-              "unless": "Ular beaten"
+              "unless": ["Ular beaten", "Ular refused"]
             },
             {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
             {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
@@ -2528,10 +2529,10 @@
           "answers": [
             {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
             {
-              "text": "  Did you see the jaguar?",
+              "text": "  Did you see the jaguar again?",
               "next": "field",
               "if": "Jaguar free",
-              "unless": "Ular beaten"
+              "unless": ["Ular beaten", "Ular refused"]
             },
             {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
             {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
@@ -2564,7 +2565,7 @@
         },
         {
           "id": "field",
-          "text": "It came back after you left. It sat down, and we looked at each other until my feet went numb.",
+          "text": "It came back after you left. It lay down in the hemp and washed its paws, as if I wasn't there.",
           "answers": [
             {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
             {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
@@ -2604,10 +2605,10 @@
             {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
             {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
             {
-              "text": "  Did you see the jaguar?",
+              "text": "  Did you see the jaguar again?",
               "next": "field",
               "if": "Jaguar free",
-              "unless": "Ular beaten"
+              "unless": ["Ular beaten", "Ular refused"]
             },
             {"text": "  Are you still hunting?", "next": "men", "if": "Ular beaten"},
             {
@@ -2639,15 +2640,15 @@
         },
         {
           "id": "men",
-          "text": "With who? Both men ran off, and now they tell everybody not to work for me.",
+          "text": "With who? Nobody in Draj will carry a net for me now.",
           "answers": [
             {"text": "  How's the jaguar?", "next": "cat", "if": "Jaguar caged"},
             {"text": "  How's Tochtli?", "next": "boy", "if": "Tochtli clawed"},
             {
-              "text": "  Did you see the jaguar?",
+              "text": "  Did you see the jaguar again?",
               "next": "field",
               "if": "Jaguar free",
-              "unless": "Ular beaten"
+              "unless": ["Ular beaten", "Ular refused"]
             },
             {"text": "  Will you hunt it again?", "next": "again", "if": "Hunt lost"},
             {

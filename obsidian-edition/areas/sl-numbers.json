@@ -1427,7 +1427,7 @@
    "figure ular-lael base": 5326,
    "figure white-jaguar base": 5328,
    "grey-isles/kalkin-unarmed @832,736": 20408,
-   "grey-isles/ular-lael @576,736": 20618,
+   "grey-isles/ular-lael @592,736": 20618,
    "grey-isles/white-jaguar @608,736": 20619
   }
  },
@@ -2344,6 +2344,7 @@
    "6a 70 69 12 12": 20850,
    "6a 80 35 16 10": 20875,
    "6a 80 35 16 14": 20851,
+   "6a 80 45 16 4": 20880,
    "arrival": 20832,
    "arrival #2": 20833,
    "arrival #3": 20834,
