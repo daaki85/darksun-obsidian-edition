@@ -320,7 +320,7 @@ def play_read_only(old, new, game, temp):
         for pid in games():
             close_window(pid)
         check("a normal close", third.ended() == 0)
-    (game / NAME).chmod(0o666)
+    check("and that file is gone", not (game / NAME).exists())
 
 
 def main():
