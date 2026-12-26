@@ -984,13 +984,21 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     with it; with MONTHS (roll_gap: the age rule on) each member a year older with a chance of MONTHS
     in 12 (RNG). The save is only read. Nothing is written before every check has passed (a backup
     that can't be read, the items of earlier transfers unreadable, too few places). What moved, and
-    the items that couldn't be made (each SL object and why), are returned for the report."""
+    the items that couldn't be made (each SL object and why), are returned for the report. OSError while another
+    Loader or its game has the sequel's saves (folderlock)."""
+    from . import folderlock, ownsaves
+    saves = ownsaves.folder(folder) or folder
+    os.makedirs(saves, exist_ok=True)
+    with folderlock.asked(saves, "a party's transfer"):  # (before roster_file: it may bring the roster there)
+        return _take_party(save_path, folder, roster_file(folder), sl_dir, dos_dir, months, rng, replace)
+
+
+def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace):
     from . import icons
     from .gff import read_gff, write_save
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
     sequel = load_sequel(folder)
-    path = roster_file(folder)
     with open(path, "rb") as f:
         data = f.read()
     current = read_gff(data)  # (a roster the game can read, before anything is written)
@@ -1006,7 +1014,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
     new, moved = roster(save, sequel, place_of, years)
-    write_save(path, icons.with_chunks(data, new))
+    write_save(path, icons.with_chunks(data, new), data)
     return moved, failed
 
 
