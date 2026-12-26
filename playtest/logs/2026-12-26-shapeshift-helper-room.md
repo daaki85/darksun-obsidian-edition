@@ -21,6 +21,8 @@ registers, flags, game memory and helper variables):
 **Tests**: the 163 files that touch the helpers, with both games' files: 3,735 passed; the 48 that failed are the area
 editor's in `test_areas.py`, all "No module named 'tkinter'" (the container has none).
 
+The start-up tests on the real game files (`test_start_files.py`): 7 passed.
+
 **Shattered Lands in DOSBox** (`buildcheck.py`: every vector at its handler; `label_put` DIFFERS as always, live data):
 
 - `pens-after-arena`, the inventory: Gerakis a Brute (kit byte 67 written in memory) can't take a dagger (type 17), CANNOT
