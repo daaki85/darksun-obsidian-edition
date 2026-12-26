@@ -211,6 +211,8 @@ Releases, newest first (2.20.0 and older in the archive):
   a save, by a click or the arrow keys. Enter, or a page button and back, was the only way to load it. LOAD now follows the chosen slot
   (DSCLOG's and DSCLOG2's LOAD_PICK). It came in with the pages of saves (Shattered
   Lands since 2.19.2 at least, Wake of the Ravager since 2.20.0).
+- **Fixed**: the Down key past the last save stops on a save. With the first slot empty the games' own code stopped there, no slot
+  shown as chosen, and LOAD began a broken game (`load_down`).
 
 **No item or talk written over without a word in the area editor, and a kill by its own name** (both games, branch
 `claude/editor-and-kill-names`, #1689 to #1692)
@@ -234,6 +236,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
   can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
   was lost without a word.
+
+**The area editor asks before it drops what you typed** (both games, branch `claude/editor-drafts-guarded`)
+
+- **Fixed**: New on the Items page cleared an item that wasn't kept yet, without a question (#1698).
+- **Fixed**: Apply closed the window over a talk written for a person who had since been made Peaceful, or given another choice, and the talk
+  was gone (#1700). It asks now, unless the map has that talk already.
+- **Fixed**: Remove, on every page of the Scripts window, and the choices on the Placement page took what was typed since the page opened out of
+  Undo's reach. Undo brings it back now as it was typed, and words that can't be read yet are asked about first.
+- **Fixed**: Escape and the title bar's X dropped changes in Character sheet, Spells of its own, Creature stats and Two-way doorway without a
+  question.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
