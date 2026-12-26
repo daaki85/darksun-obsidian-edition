@@ -82,6 +82,16 @@ Releases, newest first (2.20.0 and older in the archive):
   they do. DSCLOG's segment has 1,040 bytes past its margin (0 before), DSCLOG2's 912 (112 before), for 2 and 4 paragraphs of
   upper memory. DSCLOG's tail code calls a routine of the segment through the new macro `SEG_NEAR`. No hook number taken.
 
+**Stronger jaguars and soldier kanks** (Shattered Lands, #1651, Daaki's ask)
+
+- **Changed**: the parties that reach them had little to fear, so both have about twice the book's hit dice, with the CON, DEX, THAC0,
+  saves and experience that go with them. Under Draj's pyramid there are two jaguars, not one: 8th level, 76 hit points (CON 20), DEX 18,
+  THAC0 13, 1,400 XP each. The Far Sands' five soldier kanks: 6th level, 51 hit points (CON 18), DEX 16, THAC0 15, 650 XP each. The
+  arena's Soldier Kank is as it was.
+- **New**: the kanks' bite can paralyse, with a saving throw (the thri-kreen's bite, which both games give that race from 5th level;
+  for the soldier kank's poison, Terrors of the Desert p. 56). A jaguar rakes with its hind claws, two blows of 1d4+1.
+- **Dev**: a profile in `islesrules` may have three sets of attacks ([played](playtest/logs/2026-12-25-stronger-animals.md)).
+
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.

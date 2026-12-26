@@ -176,7 +176,7 @@ scales on the one, a round ribbed dome and whole arms on the other.
 brought down to the coat's own eight shades (170 to 208). The rosettes sit at fixed points of the body, whole pixels, dimmer in
 the shade, and the heads are drawn by hand. From the front the head is low and the back rises behind it, darker and
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
-Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36; `islesrules.JAGUAR`).
+Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36) at twice the hit dice, eight (`islesrules.JAGUAR`).
 
 `braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88) and drawn again (2026-12-25): a hunched
 beast that walks upright in a deep crouch, its arms and legs clear of a domed shell. The shell is six rows of gold-brown plates,
