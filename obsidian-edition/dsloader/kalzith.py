@@ -593,7 +593,8 @@ LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "
                   **{n: "Elven evenings: the caravan by night" for n in range(226, 233)},  # (elvenevenings.SL)
                   **{n: "The four messengers and their letters" for n in range(233, 261)},  # (messengers.SCRIPTS)
                   261: "Count Kalkin's unsent letter",
-                  262: "A fire ring: rest or wait"}  # (camp.SCRIPT)
+                  262: "A fire ring: rest or wait",  # (camp.SCRIPT)
+                  **{n: "Travel by the world map: a road" for n in range(300, 346)}}  # (travel.FIRST)
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
@@ -706,6 +707,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(kurzakweapons.script_chunks(chunks, field_types, out))
     from . import leftovers  # uses for the Sword Blank, a skull and Degula's Tear (leftovers.py): always
     out.update(leftovers.script_chunks(chunks, field_types, out, arms))
+    from . import travel  # travel by the world map (travel.py): always. After whatever changes the edges' script
+    out.update(travel.script_chunks(chunks, out))
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))

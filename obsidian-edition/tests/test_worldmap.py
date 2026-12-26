@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from dsloader import art as gameart, calendarboard, gff, pagescreen, smallfont, worldmap, worldmapart as art, worldmapscreen
+from dsloader import art as gameart, buttonlook, calendarboard, pagescreen, smallfont, worldmap, worldmapart as art, worldmapscreen
 
 SHEETS = {"draj": worldmap.SL, "tablelands": {}, "wake": worldmap.RAVAGER}
 
@@ -29,27 +29,26 @@ class Visited(unittest.TestCase):
 
     def test_areas_of_a_save(self):
         data = {("RG29", 1): b"", ("RG0a", 1): b"", ("RGN1", 1): b"", ("SAVE", 0x29): b"", ("RG2B", 3): b"", ("RG2B", 4): b""}
-        with patch.object(gff, "read_gff", return_value=data):
-            self.assertEqual(worldmap.visited_areas(b""), {0x29, 0x0A, 0x2B})
+        self.assertEqual(worldmap.visited_areas(data), {0x29, 0x0A, 0x2B})
 
     def test_a_new_party_and_one_on_the_road(self):
-        self.assertEqual(worldmap.travels((), 41, False), ({"Draj"}, "Draj", "Draj"))
-        self.assertEqual(worldmap.travels((), 50, True), ({"Tyr"}, "Tyr", "Tyr"))
-        self.assertEqual(worldmap.travels((41, 10), 36, False), ({"Draj", "White Sands", "Merchants' Isle"},) + ("Merchants' Isle",) * 2)
-        self.assertEqual(worldmap.travels((), 60, True), ({"Tyr"}, None, "Hall of the Mosaic"))
+        self.assertEqual(worldmap.travels((), 41, False)[:3], ({"Draj"}, "Draj", "Draj"))
+        self.assertEqual(worldmap.travels((), 50, True)[:3], ({"Tyr"}, "Tyr", "Tyr"))
+        self.assertEqual(worldmap.travels((41, 10), 36, False)[:3], ({"Draj", "White Sands", "Merchants' Isle"},) + ("Merchants' Isle",) * 2)
+        self.assertEqual(worldmap.travels((), 60, True)[:3], ({"Tyr"}, None, "Hall of the Mosaic"))
 
     def test_an_area_of_a_players_own_and_none(self):
         with patch.object(worldmap.areaquests, "place", return_value="Ward's Rest") as place:
-            self.assertEqual(worldmap.travels((), 90, False), ({"Draj"}, None, "Ward's Rest"))
+            self.assertEqual(worldmap.travels((), 90, False)[:3], ({"Draj"}, None, "Ward's Rest"))
             place.assert_called_once_with(90, "sl")
             place.return_value = ""
-            self.assertEqual(worldmap.travels((), None, True), ({"Tyr"}, None, ""))
+            self.assertEqual(worldmap.travels((), None, True)[:3], ({"Tyr"}, None, ""))
 
     def test_a_running_file_half_written(self):
         with patch.object(worldmap.namedsaves, "visible_save", return_value=__file__):
-            self.assertEqual(worldmap.of_game("", 10, False, True).visited, {"Draj", "White Sands"})
+            self.assertEqual(worldmap.of_game("", 10, False, True, None).visited, {"Draj", "White Sands"})
         with patch.object(worldmap.namedsaves, "visible_save", return_value=None):
-            self.assertEqual(worldmap.of_game("", 41, False, True).visited, {"Draj"})
+            self.assertEqual(worldmap.of_game("", 41, False, True, None).visited, {"Draj"})
 
 
 class Drawing(unittest.TestCase):
@@ -140,12 +139,21 @@ class Pages(unittest.TestCase):
                 self.assertEqual([call.args[3] for call in picture.call_args_list], here, area)
 
     def test_show_reads_the_running_game(self):
-        log = SimpleNamespace(game=SimpleNamespace(sequel=False), area=lambda: 10, quicksave=SimpleNamespace(overlay=True))
+        log = SimpleNamespace(game=SimpleNamespace(sequel=False, rules=0, fight_on=lambda: 0), start_trip=print, area=lambda: 10, quicksave=SimpleNamespace(overlay=True))
         with patch.object(pagescreen, "show") as show, patch.object(worldmap, "of_game") as of_game:
             worldmapscreen.show(log)
             self.assertEqual(show.call_args.args[:2], (log, "The World Map"))
             self.assertEqual(show.call_args.args[2]("folder", True).travels, of_game.return_value)
-            of_game.assert_called_once_with("folder", 10, False, True)
+            of_game.assert_called_once_with("folder", 10, False, True, log.game)
+
+    def test_a_place_lights_up(self):
+        seen = worldmap.travels({7, 8, 10}, 10, False)
+        pages = worldmapscreen.WorldMap("", True, False, seen, print)
+        train = pages._names().index("Wagon Train")
+        button = pagescreen.Button(0, 0, 1, 1, pagescreen.ASK + train, None)
+        ink, chosen, lit = (bytes(c) for c in (art.INK, art.CHOSEN, buttonlook.YELLOW))
+        self.assertEqual(pages.looks(button, ink + chosen), (lit + chosen,) * 2)
+        self.assertEqual(pages.ask(train).looks(button, ink + chosen), (ink + lit,) * 2)
 
     def test_installed_boards(self):
         for sequel, var in enumerate(("DSUN_SL", "DSUN_WOTR")):

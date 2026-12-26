@@ -3436,6 +3436,7 @@ RavDiceLog.PASS = (
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
+    _take("trip"),  # (travel by the world map: travel.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)
@@ -3451,6 +3452,7 @@ PASS_LEFT_OUT = {
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",
     "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
+    "trustee_talk": "Shattered Lands' story only (the Trustee's pocket in the slave pens: pensasks.py)",
     "forge": "Shattered Lands' story only (Elliam's work on Shadowseeker: leftovers.py; a transfer brings the sword as it is)",
     "ride": "Shattered Lands' silt skimmer only (camp.Ride)",
     "scroll": "DSCLOG2 has the map's drag on from the start (its scroll_on): the Loader writes nothing",

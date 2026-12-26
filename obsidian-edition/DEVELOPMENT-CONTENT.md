@@ -704,6 +704,12 @@ click, turns him on the party (22h 18 and 08h, as his own attacked part), starts
 **The click is needed**: with 35h run behind an open menu, the fight waited for good and the menu stayed up. Verified in
 play: [log](../playtest/logs/2026-12-23-caught-thief.md). Tests: `PickCaughtTests`.
 
+First the thief may talk the way out ([fast-talking](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The Loader (`TrusteeTalk`, each pass
+in the pens) keeps what the leader's d20 needs in long number 18 (`TALK`); the script leaves its roll there (100 to 119), which the
+Loader tells in the dice log and puts the need back. Under the need, the excuse and his answer are said and his menu goes on. The
+Loader then remembers the thief and writes 50 (`WARY`): the command that offers the pick (local 13, at 8ABh) jumps to a test of it, so he isn't
+tried again at that thief level. With no Loader running, it is a new game's 0 and every failure is a fight. Tests: `TrusteeTalkTests`.
+
 ### Restored people and answers
 
 ElWardoLoco (Preserver Engine) found these missing people and answers. The Loader changes
@@ -1157,9 +1163,9 @@ command. A copy whose Sword isn't the game's gets no Fist (`clenched_fist` not i
 **Descriptions** are in `ravtexts.py` (SPIN the spell + 1 in the Loader's RESOURC2.GFF, by
 `ravager.resources_fixed`; `ravtexts.SKIP` leaves them out). `SHARED` gives 27 spells Shattered Lands'
 mended texts where the rules were ported (the spell fixes, the creature size rule, Cat's Grace's and
-Strength's dice by class, Water of Life, Bestow Curse). `OWN` writes 21 8th- and 9th-level texts, as
-each plays, that were the bare name or another spell's (Mass Charm had Charm Person's, Mind Blank the
-psionic mode's). `FIXED` mends 10 of the sequel's own slips. Each is in the game's form: the name in capitals,
+Strength's dice by class, Water of Life, Bestow Curse). `OWN` writes 22 texts, as each plays (Prismatic
+Spray's and 21 of the 8th and 9th levels), that were the bare name or another spell's (Mass Charm had Charm
+Person's, Mind Blank the psionic mode's). `FIXED` mends 10 of the sequel's own slips. Each is in the game's form: the name in capitals,
 two spaces, at most about 186 letters (the USE box's seven lines).
 
 ## Prismatic Spray's seven rays
@@ -1383,7 +1389,7 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   game's script lists (seen in play: Kreenfang told, Gutterknot and Deepbiter gone).
 - The arena's weapons and the missiles are whole parts of a script of the Loader's (224, `alagorn.OWN_SCRIPT`,
   `own_parts`), each with its own test, loop, menu and stories; `with_own` puts their two replies into his menu of
-  weapons and armor (211). With every switch on: 222 is 10,751 bytes, 220 10,755, 221 9,829, 224 3,398, all under the
+  weapons and armour (211). With every switch on: 222 is 10,974 bytes, 220 10,755, 221 9,829, 224 3,398, all under the
   limit (`pensasks.LONGEST`, 11,376). A kind whose copy is too long (or not as expected) is left out with its reason in
   `alagorn.LEFT_OUT` and the log, not silently.
 - The added "none carried" check replays the game's own tests with their own
@@ -1781,7 +1787,7 @@ with the new questions after its last about someone. Each then jumps back to
 where the game's script carries on.
 
 That (with [his busy line](DEVELOPMENT-CHARACTERS.md#picking-pockets)) makes the Trustee's script
-11,131 bytes, and the game reads every script into one buffer of 10,000 bytes
+11,355 bytes, and the game reads every script into one buffer of 10,000 bytes
 (a script that calls into another reads it in over its own). One of 9,800
 bytes ran; one of 10,000 ended with "BAD GPL EXIT" (the game's own largest is
 9,792). So the Loader's copy of the game makes the buffer 11,776 bytes where
@@ -1841,7 +1847,7 @@ behind, as the games' own people have it (pictures 246, 563, 980, 1179 and Wake'
 a rim, studs and a boss from the front, its boards from behind (at the picture's left), and from the side a narrow one held out before the
 chest till a good half of it shows, as Wake's skeleton (1753), the only shield bearer among the games' own pictures, holds its own
 (`test_shields_have_a_face_and_an_inside`). A picture that came with a weapon of its own has it taken
-out of every frame first: dots of it were left beside the new one. In Wake of the Ravager a shield's browns are the nearest colors that no area changes.
+out of every frame first: dots of it were left beside the new one. In Wake of the Ravager a shield's browns are the nearest colours that no area changes.
 A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
 screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed
 pixels in frame order. Its index identifies each source by picture, script
@@ -1939,7 +1945,7 @@ the fifth (12 at 5 or more) opens with the default speech ("Once again,
 expectant spectators...", 0AD4h), and its waves come from the random wave maker
 (called at 1581h, since the count is over 4). Both are jumps to parts of ours
 that, while the bout is due (12 at 5 or more, 759 set, 807 clear), say the
-speech, and put the six in (each a group of one: the wave's own subroutine at
+speech, and put the seven in (each a group of one: the wave's own subroutine at
 9301 with its locals 12 and 13, as the game's waves do) and set 807 (FOUGHT);
 else they do what the game did. What a jump leaves of a longer command is
 filled with one-byte commands (`gpl.put_jumps`, with `gpl.FILL`, 61h, as every module's jumps
@@ -2024,7 +2030,7 @@ each) and the stats the Isles' maps give them (`test_arenafoes` compares the two
   but the giant, the second the Wall-Walker or the giant) and takes one pick in five for it, while fewer than
   seven kinds are in. It counts as one kind (local flag 28), so a wave's size and picture memory stay the game's.
 
-The script is 11,335 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 41 left. The
+The script is 11,364 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 12 left. The
 objects' copy is made again when `art/grey-isles` changes (`prepcache.key`). Wake of the Ravager has no such arena.
 Verified: [log](../playtest/logs/2026-12-22-arena-new-creatures.md).
 

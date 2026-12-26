@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -741,6 +741,7 @@ class DiceLog:
         self._loot_seen: Optional[Tuple[int, int]] = None  # (DSCLOG's header, LOOT_SEQ as last acted on)
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
         self._ride = camp.Ride()
+        self._trip: Optional[travel.Trip] = None  # (a trip by the world map under way: travel.py)
         self._quick_dir: Optional[str] = None  # the game's folder, for it (found once)
         self._locks_written: Optional[Tuple[int, bytes]] = None  # (DSCLOG's header and LOCK_BARRED as last written)
         # ... and when, by the game's clock: one tried after the game being played was saved is
@@ -758,6 +759,7 @@ class DiceLog:
         self.rules = game.RULES_ALWAYS  # RULE_HELMS ...: rule changes DSCLOG makes (set_rules; the always-on ones from the start)
         self.stealth_roll: Callable[[], int] = lambda: random.randint(1, 100)  # hiding, moving silently
         self.hay_sneak = haysneak.HaySneak()  # (sneaking past the pens' guard to Merzol's hay: haysneak.py)
+        self.trustee_talk = pensasks.TrusteeTalk()  # (a thief caught at the Trustee's pocket: pensasks.py)
         self._ring_check = 0.0
         self._main_ticks: Optional[int] = None  # DSCLOG's count of the map's main loop, last read
         self._learn_seq: Optional[int] = None  # DSCLOG's count of tries at a scroll's spell, last read
@@ -1807,6 +1809,26 @@ class DiceLog:
         from . import calendarscreen
         return self._open_page(calendarscreen)
 
+    def start_trip(self, areas) -> None:
+        """The world map's TRAVEL."""
+        self._trip = travel.Trip(areas, self.game.sequel)
+
+    def _trip_pass(self, loading: bool, now: float) -> List[str]:
+        trip = self._trip
+        if trip is None:
+            return []
+        load = trip.loads(loading)
+        if trip.settling:
+            return []
+        if load or not trip.over and not trip.tick(self, now):
+            if not trip.over:
+                trip.take_back(self)
+            trip.over = trip.over or now
+        if not trip.over or now - trip.over < 1.0 and not loading:  # (the last road's hours may still be on their way)
+            return []
+        self._trip = None
+        return [camp.travelled(trip.seconds, trip.start, trip.areas[0], self.game.sequel)] if trip.seconds else []
+
     def _open_page(self, screen) -> List[str]:
         """SCREEN's pages opened over the game, and what there is to say of it."""
         try:
@@ -2113,6 +2135,8 @@ class DiceLog:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
         from . import freeze, launch
+        if self._trip is not None and self._trip.asked is not None:
+            return []  # (a road in SAVE_REQ, or its script running: a key pressed now is taken in the next area)
         if self._quick_dir is None:
             # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
             # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
@@ -4140,6 +4164,9 @@ class DiceLog:
             if waited == WAITED_REST:  # (told once its members' healing is)
                 self._rest_says = camp.waited(seconds, asked or 0, True)
                 return []
+            if not waited and self._trip is not None:
+                self._trip.seconds += seconds
+                return []
             return [camp.waited(seconds, asked or 0) if waited else camp.travelled(seconds, left, entered, getattr(self.game, "sequel", False))]
         if e.raw == REST_HEAL:
             self._rest_goes_on = True
@@ -6015,6 +6042,7 @@ DiceLog.PASS = (
     PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("forge", lambda log, now, loading: log._forge_pass(), LOADED, says=False),  # (Elliam's work: leftovers.py)
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
+    PassStep("trip", lambda log, now, loading: log._trip_pass(loading, now), AFTER_CHECK),  # (travel.py)
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
@@ -6027,6 +6055,8 @@ DiceLog.PASS = (
     PassStep("kalzith_sold_out", lambda log, now, loading: log._kalzith_sold_out(), LOADED, says=False),
     PassStep("quest_look", lambda log, now, loading: log._quest_look(), LOADED, says=False),
     PassStep("hay_sneak", lambda log, now, loading: log.hay_sneak.watch(log.game) if log.game else [], LOADED),  # (haysneak.py)
+    PassStep("trustee_talk", lambda log, now, loading: log.trustee_talk.watch(log.game, log.picked, log._remember_pick)
+             if log.game else [], LOADED),  # (pensasks.py)
     PassStep("learn_lines", lambda log, now, loading: log._learn_lines(), LOADED),
     # (not LOADED: dressed the pass a game is loaded or begun, not 3 s on (LOAD_SETTLE). The new game's
     #  opening is drawn once and holds still behind its messages and the show fight, which redraw

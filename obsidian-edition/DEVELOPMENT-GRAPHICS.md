@@ -190,13 +190,13 @@ from the blade or head, with what passes behind the body marked, and `paint_of` 
 material's colours; a magic weapon's light ones shimmer. Bone is as pale as the desert's sand, so `_edged`
 keeps a bone blade light and unbroken from hand to tip, with bone's own dark shade along its lower right side and
 on the handle. The half-giants' and the thri-kreen's swords are drawn solid, two pixels wide and a great sword three,
-with one light edge and one gray: a one-pixel blade of the people's kind made larger breaks up into dashes.
+with one light edge and one grey: a one-pixel blade of the people's kind made larger breaks up into dashes.
 Cahulaks hang low from the fists while walking. Rules a change here must keep:
 
 - A weapon is held walking as well as fighting, in the hand the games' people use: the one to the right of
   the picture (`LEFT_HANDED` lists the poses where that is the figure's left). The other hand has the shield
   (`spriteshields.py`), the torch or a second weapon.
-- **No weapon floats.** The stock swords' handles are a thin gray that goes unseen on the desert's ground, and most
+- **No weapon floats.** The stock swords' handles are a thin grey that goes unseen on the desert's ground, and most
   races' hands are smaller than the human man's (picture 246's body), so a fist placed at the fingertips leaves the
   bright blade in the air. What shows of a weapon has to touch the body in the finished picture, on every figure:
   `test_no_weapon_floats`. Judge a change on tan ground, not on white or black.
@@ -466,7 +466,7 @@ far) neither dying 4, dead 7 nor gone 8, so a creature's death takes its shadow 
 thing is 25h bytes at DS:67BBh (its picture's slot +10h, the frame +12h, SL's +0Fh and +11h; the placed entry's y
 less a word at +8, SL's byte); the picture cache's slot is SL's (+6 the number, +0Ah the picture, +0Eh bit 2 in
 memory) at load + 42A2h:0CA8h. The sequel's figures are runs as SL's (OBJEX.GFF: every picture of 8 frames or
-more; its planar "PLNR" and "PLAN" pictures cast none). **The sequel lets a picture go from memory as soon as it
+more; its planar "PLNR" pictures cast since 2026-11-28, as **Big figures** above has it, its "PLAN" ones none). **The sequel lets a picture go from memory as soon as it
 wants the room** (the slot's +0Eh bit 2 cleared, its memory given to another; in Tyr's street the leader's
 picture was out at nearly every floor drawing), so SL's shadow cache is here from the start and filled where the
 picture is sure to be in memory: as the thing drawer (2A28Fh) calls the picture routine for it (`call far

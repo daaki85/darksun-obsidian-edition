@@ -6,7 +6,7 @@ Collapsed Tunnel (22). The route is reversible. Acts 2 to 4 go on from the
 tunnel's crawlway to the isles (36, 24, 16, 25, 37, 12 and 21):
 [the later maps](#acts-2-to-4-the-later-maps).
 
-The City of Draj, the chapter after the last battle, is beside them: seven
+The City of Draj, the chapter after the last battle, is beside them: eight
 files, `draj-*.json`, with [its own page](DRAJ.md).
 
 Keep the maps, stock doorway and the conversation additions together
@@ -29,7 +29,8 @@ From the mod directory, check a disposable build of the Isles with
 * In the Far Sands take the northern trail by the ruined lookout or
   the southern wash past the camp. Both lead to the ochre crossing
   at the east edge, rows 50–61. On entry there is a 35% chance of five
-  soldier kanks guarding a brood in the south. They come back on
+  soldier kanks guarding a brood in the south (6th level, 51 hit
+  points, a bite that can paralyse). They come back on
   later visits, even after a win.
   Use the crate at (34,70) for the Skimmer Key, a Hooded Lantern
   and Windlash +1. With new items off, expect a torch and a plain
@@ -41,9 +42,9 @@ From the mod directory, check a disposable build of the Isles with
   which the party can take or leave with her; Garr is paid only if she
   keeps it. Then she leaves for the Cliff, and Garr keeps the camp.
   With Toma dead she takes the cord and stays, with no reward.
-  By day silt runners raid the east of the map on half the visits,
-  a leader, three spearmen and four runners. They come back on later
-  days, even after a win. They never come at night. Runners claw twice
+  By day silt runners raid the sands on half the visits, a leader, three
+  spearmen and four runners, at one of [eight places](#the-packs-that-roam-the-isles).
+  They come back on later days, even after a win. They never come at night. Runners claw twice
   and bite (1d3, 1d3, 1d6). Spearmen carry a bone polearm and an obsidian
   javelin, and the leader a bone short sword and a wooden shield; both
   bite as well (1d6). Two
@@ -262,7 +263,7 @@ the actual placements in pixels.
 | 24 | Warehouse | Arrive (88,73), leave (87,76,3,1). Follow the gallery from (71,51) to the east passage (88,54). |
 | 24 | Slave hold | Approach (81,69), door (81,68), inside (81,66), trough (77,66). |
 | 24 | Pens | Steps (93,62,7,3), alarm (92,61,9,1). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). The young who talks (95,71), the other eleven around on rows 68 to 74. |
-| 16 | West shallows | Winding pale silt that a party can walk: rows 55 to 59, with bays up to row 52 and down to row 62. Close (0,52,17,11). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57), the runners at (22,56), (20,54), (25,54), (19,58) and (26,58). |
+| 16 | West shallows | Winding pale silt that a party can walk: rows 55 to 59, with bays up to row 52 and down to row 62. Close (0,52,17,11). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57). |
 | 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
 | 16 | Chief | Seat (64,40), Dirssa (64,41), who carries Pehtucl's Ring of Protection +1 in his true shape. Horn totems (60,40), (67,40), (63,37), (65,37). |
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
@@ -277,17 +278,25 @@ the actual placements in pixels.
 | 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |
 | 37 | Ruined arch | (108,26), on the point north of the cove. |
 
-Each of these has a 35% chance on every visit:
+### The packs that roam the Isles
 
-| Area | When | Foes |
-| --- | --- | --- |
-| 12 | By day | Four silt spawn in the street: (58,60), (66,60), (60,64), (65,64). |
-| 12 | By night, once the street's own floaters have been met | Three floaters: (59,58), (67,58), (61,62). |
-| 12 | At dusk (17 to 20) and dawn (5 to 8) | A wyvern at (61,71), and half the time a second at (66,71) (*Valley of Dust and Fire*, PDF pp. 12 and 91; *Monstrous Manual*, PDF p. 369). |
-| 16 | By day | The silt runners at the landing. |
-| 25 | By night | Four floaters on the south shore: (46,73), (49,71), (78,73), (81,74). |
-| 36 | By night | Four floaters on the east shore: (104,52), (107,56), (104,58), (101,54). |
-| 37 | Any time | Four silt spawn on the shoal: (75,83), (77,82), (75,80), (73,81). |
+Each pack stands together at one of its places, picked anew on every visit, sees the party from 18 squares away and
+runs at it ([wandering foes](../../DEVELOPMENT-AREAS.md#encounters-and-linked-rewards-in-the-act-1-layouts)). The chance is for every visit.
+
+| Area | When | Chance | Foes | One of these places |
+| --- | --- | --- | --- | --- |
+| 19 | By day | 20% | Two dune reapers, and a third a quarter of the time | (34,10), (36,73), (45,33), (70,22), (78,79), (82,56), (95,26), (103,53) |
+| 19 | By day, without the reapers | 50% | The silt runners: a leader, three spearmen, four runners | the same eight |
+| 19 | By night | 35% | Eight sand howlers | the same eight |
+| 12 | By day | 35% | Four silt spawn | (62,62), (50,50), (65,73), (71,45), (25,66), (111,61) |
+| 12 | By night, once the street's own floaters have been met | 35% | Three floaters | the same six |
+| 12 | At dusk (17 to 20) and dawn (5 to 8) | 35% | A wyvern, and half the time a second (*Valley of Dust and Fire*, PDF pp. 12 and 91; *Monstrous Manual*, PDF p. 369) | (26,39), (25,55), (40,23), (93,15), (94,79), (122,63), (117,26) |
+| 16 | By day | 35% | Silt runners | (50,66), (61,69), (51,75), (25,81), (84,69), (88,66) |
+| 25 | By night | 35% | Four floaters | (21,63), (27,83), (17,85), (104,66), (104,79), (109,34) |
+| 36 | By night | 35% | Four floaters | (104,54), (14,56), (22,71), (105,64), (104,39), (104,26) |
+
+One stays where it always was: on area 37, at any time, a 35% chance of four silt spawn on the shoal, at (75,83), (77,82), (75,80) and
+(73,81).
 
 For the lamp hooks use the existing two actor anchors and the new
 `lamp-switch-1`, `lamp-switch-2` and `lamp-switch-3` at pixel positions
@@ -321,7 +330,7 @@ Things to search in the furniture and bones, as few and as plain as the games' o
 | Cliff | skeleton (30, 83): knife, 5 ceramic; bag (107, 39): 10 ceramic; crate (51, 56): arrows, 5 ceramic |
 | Collapsed Tunnel | skeleton (25, 25): pick, 10 ceramic; skeleton (107, 78): helm, gem; bag (78, 32): sling; jars (45, 78): 10 ceramic |
 | Merchants' Isle | jars (34, 48): 5 ceramic; jars (44, 65): 10 ceramic; jars (80, 56): knife; crate (82, 42): cloak; crate (48, 85): belt, boots; crate (55, 78): empty; crate (71, 85): arrows; crate (66, 80): torch |
-| Tsalaxa Outpost | chest (68, 42): ring, cloak; strongbox (67, 42): 50 ceramic; strongbox (70, 43): gem; chest (29, 45): club, belt; chest (37, 45): empty; chest (80, 46): cloak, 20 ceramic; chest (38, 63): boots; cabinet (56, 43): 10 ceramic; cabinet (43, 60): torch; crate (82, 58): empty; crate (94, 58): arrows, arrows; crate (83, 72): chest armor; crate (79, 74): 5 ceramic |
+| Tsalaxa Outpost | chest (68, 42): ring, cloak; strongbox (67, 42): 50 ceramic; strongbox (70, 43): gem; chest (29, 45): club, belt; chest (37, 45): empty; chest (80, 46): cloak, 20 ceramic; chest (38, 63): boots; cabinet (56, 43): 10 ceramic; cabinet (43, 60): torch; crate (82, 58): empty; crate (94, 58): arrows, arrows; crate (83, 72): chest armour; crate (79, 74): 5 ceramic |
 | The Tribe's Village | jars (38, 31): 5 ceramic; jars (29, 54): 10 ceramic; jars (93, 55): knife; jars (42, 58): empty; jars (77, 60): 20 ceramic; jars (64, 74): gem; skeleton (20, 81): polearm, 10 ceramic |
 | Druid's Isle | bag (16, 43): grapes; bag (105, 17): gem, 5 ceramic |
 | Giants' Isle | skeleton (101, 18): shield, 10 ceramic; pile of bones (73, 31): mace, gem; skeleton (38, 48): boots, 5 ceramic |

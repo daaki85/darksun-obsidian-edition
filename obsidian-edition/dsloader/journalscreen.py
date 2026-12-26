@@ -318,18 +318,34 @@ class Book:
         step = font.height + (1 if talk else 2)
         marks, y = self._header(item, talk, False)
         out, fresh = [marks], True
+        who = named = item.name  # who says the words, and the name that stands over them on this page
+
+        def name(y: int) -> int:
+            for line in board.wrap(who, width, font, 2):
+                marks.append(("left", x, y, line, SHADE, font))
+                y += step
+            return y + 3
         for kind, text in self._talk_words(item) if talk else item.words:
-            color = {"chosen": board.CHOSEN, "narration": DARK, "name": SHADE, "progress": DARK}.get(kind, INK)
+            if kind == "name":  # (put with the first words under it)
+                who = text
+                continue
+            color = {"chosen": board.CHOSEN, "narration": DARK, "progress": DARK}.get(kind, INK)
             inset = board.width_of("> ", font) if kind == "chosen" else 0
             lines = board.wrap(text[2:] if inset else text, width - inset, font)
             y += 0 if fresh else 3
-            # (a name goes over to the next page with the words under it)
-            if y + font.height + (step if kind == "name" else 0) > bottom:
-                y = bottom
+            if kind == "text" and who != named:
+                # (a name goes over to the next page with the words under it)
+                if y + step * len(board.wrap(who, width, font, 2)) + 3 + font.height > bottom:
+                    y = bottom
+                else:
+                    y, named = name(y), who
             for n, line in enumerate(lines):
                 if y + font.height > bottom:
                     marks, y = self._header(item, talk, True)
                     out.append(marks)
+                    named = item.name
+                    if kind == "text" and who != named:  # (over words that go on from the page before, too)
+                        y, named = name(y), who
                 if inset and not n:
                     marks.append(("left", x, y, ">", color, font))
                 marks.append(("left", x + inset, y, line, color, font))

@@ -261,6 +261,11 @@ which bugs of its own are mended. First, what differs at more length.
   The temple's crafts take a sixth of the time: Kell's crystal sword and Elovan's gloves 4 hours of game time (a day
   before), Zydeko's scrolls and Xarax's potions 8 to 36 hours; and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
   were on the game clock already and are as they were.
+- **[Old writing](FEATURES.md#reading-old-writing) a thief can read** (spoilers). The Pay Schedule: INT 17 or more
+  read it at once before. Now a thief rolls read languages first, and anyone it fails, or who isn't a thief, rolls INT
+  at each look: a d20 no higher than INT less 16 (5% at INT 17, 10% at 18, 20% at 20, 30% at 22; none below 17). It
+  shows its pages and sets nothing the story checks. Zydeko's scroll shelf: a thief who reads the old records, once a
+  game, earns 500 XP and finds a Stone Skin scroll among them.
 - **The mod's items** work as they did, by the sequel's own rules where those differ: Focus Heat burns for
   2d6+6. The Tome of Understanding and the Manual of Quickness in Action work the other way round from Shattered Lands: they are read **only
   in a fight**, on their reader's turn (right-click the book in the pack, then click its icon). Outside a fight the icon
@@ -351,6 +356,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Spells roll to hit](FEATURES.md#spells-roll-to-hit) | yes | — |
 | [The enemies' strongest spells](FEATURES.md#the-enemies-strongest-spells) | yes, the same switch | the wizards of level 14, the templars of level 15 and the Lord Warrior get theirs, six spells in all |
 | [Travel time and waiting](FEATURES.md#travel-time-and-waiting) | yes | 2 hours between Tyr and the forest, 2 days with the caravan; an inn's paid room gives its night's rest with no question |
+| [Travel by the world map](FEATURES.md#travel-by-the-world-map) | yes | the volcano and the giants' isles are reached by the Veiled Alliance's tapestries alone |
 | [Resting as in AD&D](FEATURES.md#resting-as-in-add) | yes | a night in a room paid for at an inn is the same rest; there is no camping anywhere else |
 | [Weapon specialization](FEATURES.md#weapon-specialization) | yes | [In Wake of the Ravager](WEAPON-SPECS.md#in-wake-of-the-ravager) |
 | [Kits](FEATURES.md#kits) | every kit | [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager) |
@@ -383,7 +389,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table) | yes | the table goes on to 17th ([the guide](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)) |
 | [Hiding in shadows to backstab](FEATURES.md#hiding-in-shadows-to-backstab) | yes, the gear too | its own places under the open sky, and its own Boots and Gloves +3 do more ([above](#the-mod-in-the-sequel)); Merzol's haystack is Shattered Lands' alone |
 | [Picking pockets](FEATURES.md#picking-pockets) | yes | a cleric/thief keeps Turn Undead alone on the USE screen (no purse beside it), a right click on the purse shows no description, and there are no weapons worth XP to lift |
-| [Reading old writing](FEATURES.md#reading-old-writing) | yes | its own two places: the Pay Schedule and Zydeko's scroll shelf |
+| [Reading old writing](FEATURES.md#reading-old-writing) | yes | its own two places ([above](#the-mod-in-the-sequel)) |
 | [Elves and half-elves](FEATURES.md#elves-and-half-elves) | the sequel's own figures | redrawn in Shattered Lands' style ([below](#shattered-lands-look-in-the-sequel)) |
 | [What the party wears](FEATURES.md#what-the-party-wears) | yes | [dressed as in Shattered Lands](#shattered-lands-look-in-the-sequel) |
 | [The people's weapons](FEATURES.md#the-peoples-weapons) | yes | on the sequel's figures as the mod redraws them ([the sequel's figures redrawn](#the-sequels-figures-redrawn)) |
@@ -419,8 +425,7 @@ Started from the Loader, the sequel is drawn as much like Shattered Lands as its
 furniture, screens, icons, portraits and the party's clothes are Shattered Lands' or redrawn in its style. The
 Shattered Lands pictures are taken from your Shattered Lands folder at each start and put into the Loader's
 copies of the sequel's files (nothing in the sequel's own folder changes); without a Shattered Lands folder the
-sequel's own are used. Its colours stay its own ([the sequel's colours](#the-sequels-colours)). What isn't
-drawn yet is on [the gap list](#not-in-the-sequel-yet).
+sequel's own are used. Its colours stay its own ([the sequel's colours](#the-sequels-colours)).
 
 - **The sequel's figures drawn in Shattered Lands' style**: its people, the party's figures, its creatures,
   the Tarrasque and its three drakes, redrawn at Shattered Lands' size and look, and its furniture

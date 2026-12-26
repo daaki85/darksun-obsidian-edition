@@ -26,6 +26,8 @@ the mod. The
   - [Multiclass kits](#multiclass-kits)
 - [Weapon specialization and attacks](#weapon-specialization-and-attacks)
 - [Experience and levels](#experience-and-levels)
+  - [XP stops at the cap](#xp-stops-at-the-cap)
+  - [In Wake of the Ravager](#in-wake-of-the-ravager)
   - [Hit points](#hit-points)
   - [THAC0 by level](#thac0-by-level)
 
@@ -699,8 +701,8 @@ hide or silk) and leather shields.
   daylight. *Without the mod:* backstabs only when the target faces someone
   else. A backstab multiplies the weapon's dice more as the thief rises
   ([backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs)).
-- **Picking pockets** with a thief's Pick Pockets button, from anyone in sight. A thief caught is
-  attacked; at night, away from any light, a thief hides in shadows first for a better chance.
+- **Picking pockets** with a thief's Pick Pockets button, from anyone in sight. A thief caught
+  must talk fast ([fast-talking](PLAYER-GUIDE.md#fast-talking), on CHA) or is attacked; at night, away from any light, a thief hides in shadows first for a better chance.
 - A worn cloak, boots and belt help hiding, moving silently, picking pockets
   and opening locks.
 - AD&D's experience table (1,250 for 2nd level; *without the mod:* 1,200).
@@ -812,7 +814,7 @@ psionicist, ranger or thief. A human who becomes a preserver chooses its first t
 
 *d8 · WIS · any race · XP for 2nd level 1,500, for 10th 450,000*
 
-**How it plays.** A priest following an elemental sphere (air, earth, fire or water), and is able to
+**How it plays.** A priest who follows an elemental sphere (air, earth, fire or water) and is able to
 wear any armour. They have greater access to their elemental sphere and minor access to the Sphere
 of the Cosmos. They receive bonus spell slots based on their WIS score. Each elemental sphere has
 its own limitation for the weapons the priest is able to use.

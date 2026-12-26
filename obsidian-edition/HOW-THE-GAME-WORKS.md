@@ -170,7 +170,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **1** to **4** | out of a fight: that character leads; **5** every party member shown while walking, **6** the leader alone |
 | **Space** | in a fight: computer control off |
 | **Tab** | the game menu (with the Loader, **Esc** opens it, and **Tab** chooses an enemy in a fight) |
-| **Esc** | closes what is open; with nothing open, EXIT: SAVE GAME? (with the Loader, the game menu) |
+| **Esc** | closes what is open. With nothing open it asks EXIT: SAVE GAME?, or EXIT GAME? in a fight, where the game can't save. With the Loader it opens the game menu instead |
 | **Y**, **N** | answer a yes or no question |
 | **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (in the manual: sound effects) |
 | **F9** | breaks the camp of a rest |
@@ -190,8 +190,8 @@ nothing to see.
 The keys a player needs are on one page in the game: **Keys** in the [game
 menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc).
 
-*In Wake of the Ravager:* **Tab** opens the menu, **Esc** with nothing open asks EXIT GAME?
-and **O** opens the overhead map, as here; with the Loader **Esc** opens the menu there too. **F5** is the
+*In Wake of the Ravager:* **Tab** opens the menu, **Esc** with nothing open asks the same
+question and **O** opens the overhead map, as here; with the Loader **Esc** opens the menu there too. **F5** is the
 sound effects' key, and **T** and **S** are the sequel's own in a body's window and a shop. With the
 Loader they do what the mod's keys do in Shattered Lands
 ([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).

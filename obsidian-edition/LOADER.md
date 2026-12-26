@@ -175,14 +175,14 @@ back when you load an older one.
 - **Only entries with:** narrows the list to the quests whose name, place, words or progress ("2 of
   3") hold what you type.
 - The list covers the quests the game rewards with experience and the mod could tell apart for
-  certain (72 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
+  certain (more than 70 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
   errand in the game. A few leave no mark in the game but their reward's message: those are finished when
   the journal holds that message, so they need the journal kept while you play.
 - **Without the game running**, the tab shows the quests as the Loader last read them, and says
   so, if the journal shown is the one it was reading then. Otherwise it can only show the quests
   whose reward the journal itself holds, and says that instead.
 
-An area the Loader has no name for yet is shown by its number ("Area 1Fh"). The game started
+An area with no name of its own is shown by its number ("Area 63h"). The game started
 without the Loader's window (`Play Shattered Lands (no Loader window).bat`) keeps the journal too.
 ([How it works](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).)
 

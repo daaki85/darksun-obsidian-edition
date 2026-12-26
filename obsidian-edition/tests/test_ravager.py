@@ -1019,7 +1019,9 @@ class GameFileTests(unittest.TestCase):
             fixed.update(elvenevenings.script_chunks(own, fixed, True))
             from dsloader import camp  # (the fire ring's menu)
             fixed.update(camp.script_chunks("wotr"))
-            ours = {camp.SCRIPT["wotr"], tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
+            from dsloader import travel  # (the world map's roads)
+            fixed.update(travel.script_chunks(own, fixed, True))
+            ours = {camp.SCRIPT["wotr"], *(travel.number(road, True) for road in travel.WAKE_ROADS), tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
             self.assertEqual(set(gpl), set(own) | {("GPL ", n) for n in ours})
             self.assertEqual({k for k in gpl if own.get(k) != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
             for key, script in fixed.items():

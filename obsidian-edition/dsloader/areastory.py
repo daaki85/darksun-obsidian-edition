@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import (areacasts, arealights, areanumbers, areas, carried, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
-               journal, kalzith, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               journal, kalzith, pensasks, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -25,7 +25,7 @@ POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
 # The scripts' long numbers past the game's own and the Loader's (`place`)
 MESSENGERS_LONG = 19  # (messengers.py)
-LOADER_LONGS = {"sl": {MESSENGERS_LONG}, "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
+LOADER_LONGS = {"sl": {MESSENGERS_LONG, pensasks.TALK}, "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
 LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
 
 
