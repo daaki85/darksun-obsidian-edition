@@ -383,7 +383,7 @@ From *The Complete Druid's Handbook*. It becomes a **jaguar from 2nd level** (AC
 and a bite of 1d8), and from 7th the same beasts as any other druid. It has **six changes a
 day**, and changing costs it nothing: it changes, or changes back, and still acts, once a round.
 
-From the **4th change in a day** on, each asks a save against spells. Failed, it can't change back until
+From the **4th change in a day** on, each asks a save against spells, at -1 for each one failed that day. Failed, it can't change back until
 the fight ends, so it has no spells, powers or items till then. After the fight it has its own shape again.
 **Starts with** the druid's gear.
 

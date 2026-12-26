@@ -615,12 +615,13 @@ THAC0 and saves (`game.py`), the dice log's lines, and tests that hold DSCLOG's 
 
 ## Shapeshift and the druid kits
 
-`shapeshift.py` has the rules, as functions of a sheet's kits that count (`kitpages.kit_ids`), with
-`tests/test_shapeshift.py`: the form by druid level (`form`, `druid_level`), the day's changes (`changes_a_day`,
-`may_change`: asked as a change is made, by the sky over it, so a Wasteland Seer with two made under a roof has
-two more outside), the save from a Shapeshifter's 4th (`needs_save`), the healing (`heal_percent`, `healed`: a
-share of the hit points lost, rounded down), and the to-hit, damage and AC each kit adds to the beast's own
-(`to_hit`, `damage`, `hit_damage`, `ac`).
+`shapekits.py` has what is Shapeshift's own, as functions of a sheet's kits that count (`kitpages.kit_ids`), with
+`tests/test_shapekits.py`: the form by druid level (`form`, `druid_level`), the day's changes (`changes_a_day`, asked
+as a change is made, by the sky over it, so a Wasteland Seer with two made under a roof has two more outside), the
+Grove Warden's roof (`may_change`), the Shapeshifter's free change and its save from the 4th (`free_change`, `sticks`),
+the healing (`heal_percent`, `healed`: a share of the hit points lost, rounded down) and the Lifebinder's -1 damage
+(`LIFEBINDER_DAMAGE`). A Grove Warden's AC, a Wilderness Avenger's +1 and a Wild Fury's Wild Fighting are the kits' own
+code, as for the druid itself.
 
 The Shapeshifter has the Wanderer's number (`KIT_SHAPESHIFTER`, 11: a druid's kit byte 3), since a class's two bits
 have no fourth kit. So a Wanderer in an older save, the roster or a party taken to the sequel is a Shapeshifter once

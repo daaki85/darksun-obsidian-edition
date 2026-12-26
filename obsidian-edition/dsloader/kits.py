@@ -58,7 +58,7 @@ CAUSE_DICE = {CAUSE_LIGHT: 1, CAUSE_SERIOUS: 2, CAUSE_CRITICAL: 3}
 WARRIOR_THAC0 = frozenset((SWASHBUCKLER, CRUSADER, BATTLE_MAGE, MIND_WARRIOR))
 TWIN_BLADE, BRUTE = KIT_IDS["Twin-blade"], KIT_IDS["Brute"]
 GROVE_WARDEN, LIFEBINDER = KIT_IDS["Grove Warden"], KIT_IDS["Lifebinder"]
-SHAPESHIFTER, ARCANIST = KIT_IDS["Shapeshifter"], KIT_IDS["Arcanist"]  # (the Shapeshifter's: shapeshift.py)
+SHAPESHIFTER, ARCANIST = KIT_IDS["Shapeshifter"], KIT_IDS["Arcanist"]  # (the Shapeshifter's: shapekits.py)
 # the item type's +00h flags and +0Fh kind flags, +08h material (restrict.py's)
 MELEE, MISSILE, SHIELD, THROWN, TWO_HANDED, ARMOUR = 0x01, 0x02, 0x04, 0x10, 0x40, 0x80
 METAL, LEATHER, NO_MATERIAL_BIT = 4, 5, 0x40
