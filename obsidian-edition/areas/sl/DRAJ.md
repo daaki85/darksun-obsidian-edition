@@ -102,7 +102,7 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 
 An optional fight, once a game (Daaki, 2026-12-25). The king's victory games were called for when the army came home. It never did, so
 the stands stayed empty, and nobody has told the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
-are the game's own, and only the crowd in the stands is ours.
+are the game's own, and only the crowd in the gallery is ours.
 
 - **The old Announcer** is never put back. Killed in the box or at the oasis he is dead, as the game has it (GPL 62). Spared,
   he has run, and a party that let him go can say so (fact 409). A party that did neither only hears that he never came back.
@@ -114,15 +114,16 @@ are the game's own, and only the crowd in the stands is ours.
   bartender knows that something down there still eats. Without either of them Papan tells it all herself.
 - **The braxat** come out by the east door once the party walks out onto the sand (12-51, 25-44), and talk first (the book gives
   them a human voice and a high intelligence). They can be let go: Papan opens the west door, and the party pays for it ([walking out](#walking-out-of-the-arena)). Else they fight together. Leave in the middle of it and they are still there, and still angry.
-- **Won**, Papan has the stands shout for the party, and has plans for the roofs on their backs.
+- **Won**, Papan has the crowd shout for the party, and has plans for the roofs on their backs.
 - **The money.** The crowd throws coins at the win as it does after a slaves' bout ("The crowd throws money down to you.", the game's own
   words, GPL 2 at 1BCh). There it is one to six handfuls of 5 or 10 ceramic pieces about the party's leader; here ten, of 25 to 100, 500
   in all, once (`Braxat beaten`). They lie on the sand until somebody picks them up. A bargain brings none.
-- **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25) sits in the stands all round and in the gallery
-  beside the box. Nobody is at the bone gate or on the sand.
+- **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25) is in the gallery on both
+  sides of the box, two groups, and nowhere else: people in the seats all round didn't look right ("The ones on the either side of the
+  announcer are probably the only ones that fit.", Daaki, 2026-12-26). The seats stay as the game has them.
   - *The slaves' bouts.* It is there on every way in while the war isn't won (`show` before GPL 2's own arrival, which runs on as it was).
     The game holds its bouts on each of those visits, also when a party comes back after the escape.
-  - *After the war* the stands are empty until the party agrees to fight and Papan calls Draj in from the market (`Crowd in`). People shout as they
+  - *After the war* the gallery is empty until the party agrees to fight and Papan calls Draj in from the market (`Crowd in`). People shout as they
     come, as the braxat come out and at the win (the game's own sounds 36 and 37), and are gone on the first visit after it.
   - A party that agrees and then leaves before the gate finds them gone, the gate's offer open again and Papan cross about it (`Walked off`).
 - **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
@@ -152,10 +153,10 @@ There is a price for leaving the fight once the crowd is in ("There should be re
 2026-12-25). `Walked out` (194, bit 13) is set when the party lets the two go or runs in the middle of the fight, and
 cleared when both are dead, in the arena or in the fields. The market and the road read it.
 
-- **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the stands empty. No experience points and no money.
+- **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the gallery empties. No experience points and no money.
 - **The party runs** by the corridor to the pens with a braxat alive, in the middle of the blows too (the game's own exit there works only
   between fights): it is asked first, then the same boos and stones, and the crowd goes home. The two stay behind the gate. On the next way in
-  Papan calls the city back, the stands fill again and the fight goes on at the gate. The quiet question there ("Do you go on?") is the other half of
+  Papan calls the city back, the gallery fills again and the fight goes on at the gate. The quiet question there ("Do you go on?") is the other half of
   the same hook.
 - **The stones** take 1 to 3 hit points from each member, and miss whoever has 3 or fewer (`graze`): nobody falls to them.
 - **The market** makes fun of the party: the dyer and the potter once each, the fruit seller as it comes by. Each has words for

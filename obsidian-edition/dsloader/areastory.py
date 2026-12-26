@@ -1615,7 +1615,7 @@ class Story:
                 script.say(words(value["text"]))
                 script.page()
                 if "rect" not in node:
-                    # (With no talk on, narration comes next, or a stock scene. "The stands fill again" came under Papan's face.)
+                    # (With no talk on, narration comes next, or a stock scene. "The gallery fills again" came under Papan's face.)
                     command(script, 0x54, self.talk_face or 0)
             elif key in ("hurt", "graze"):
                 self.hurt(script, areas.number(value, 1, 100), spare=key == "graze")

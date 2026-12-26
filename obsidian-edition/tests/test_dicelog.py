@@ -494,6 +494,29 @@ class AttackTests(unittest.TestCase):
 
 
 class SlotsForTheGameTests(unittest.TestCase):
+    def test_a_slot_spent_is_in_the_helper_at_the_next_look(self):
+        """The stats thread writes the lines as soon as the game's own count changes: the USE screen paints its line once,
+        a few ms after the cast in Dark Sun Recompiled, and showed the count before it (2026-12-26)."""
+        log = make_game()
+        m, count = log.guest.mem, DS * 16 + game.SLOTS_LEFT["Priest"] + 1
+        table = 0x7000
+        log._slots_at = lambda: table
+        log.game.spell_slots = lambda member: [("Wizard", [(1, 2, 2)]), ("Priest", [(1, m[count], 12), (2, 3, 3)])] if member == 0 else []
+        m[count] = 10
+        log._write_slots()
+        log._answer_stats()
+        lines = [bytes([dicelog.SLOT_KEY | 1 << 4]) + b"SPELLS LEFT", bytes([dicelog.SLOT_KEY | 1 << 4 | 1]) + b"WIZ 2/2",
+                 bytes([dicelog.SLOT_KEY | 2 << 4]) + b"SPELLS LEFT", b"", bytes([dicelog.SLOT_KEY | 2 << 4 | 2]) + b"PRI 3/3"]
+        log.game.spell_slots = lambda member: self.fail("worked out again")
+        for left in (9, 10):
+            m[count] = left
+            log._answer_stats()
+            lines[3] = bytes([dicelog.SLOT_KEY | 2 << 4 | 1]) + b"PRI %d/12" % left
+            self.assertEqual(bytes(m[table:table + dicelog.SLOTS_SIZE]), b"|".join(lines).ljust(dicelog.SLOTS_SIZE, b"\0"))
+        m[table] = 0  # (no count changed: nothing written)
+        log._answer_stats()
+        self.assertEqual(m[table], 0)
+
     def test_slot_lines(self):
         """For each kind of spells a heading, then each spell level's slots, each line keyed by
         the list and level (DSCLOG shows the ones the USE screen is on)."""

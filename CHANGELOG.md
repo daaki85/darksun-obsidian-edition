@@ -81,6 +81,11 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
   frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
   ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
 
+**SPELLS LEFT goes down with the cast** (both games on Dark Sun Recompiled, branch `claude/spells-left-at-once`)
+
+- After a spell cast in the USE window, its number stayed at the old count until the page was changed. The window paints the line once, about 10
+  ms after the cast; the Loader wrote it at its next quarter second. The Loader's fast thread now writes the new number within a ms or two.
+
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
 - **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
@@ -404,8 +409,8 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
   (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war only the crowd is new there).
-- **New**: a crowd in the arena's stands and gallery: ten strips of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
-  bouts from the first visit on, a save made before this update from its next way in. After the war the stands are empty until Papan calls the fight.
+- **New**: a crowd in the arena's gallery, on both sides of the announcer: two groups of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
+  bouts from the first visit on, a save made before this update from its next way in. After the war the gallery is empty until Papan calls the fight.
 - **New**: the crowd throws money down after the braxat are killed, as it does at the slaves' bouts: 500 ceramic pieces in ten handfuls (`scatter`).
 - **New**: letting the braxat go or running from them brings boos and stones, 1 to 3 hit points from each of the party but never the last ones
   (`graze`), and no experience points. After running, Papan calls the crowd in again for the next try.

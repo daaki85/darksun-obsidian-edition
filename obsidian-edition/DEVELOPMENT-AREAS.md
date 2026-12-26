@@ -1450,18 +1450,18 @@ that way, as the game's own old Announcer does (`areastory.speaking`):
 
 #### A crowd
 
-People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's seats. As creatures each kind would take one of
+People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's gallery. As creatures each kind would take one of
 a map's dozen sheets, and they would join the fight. A placement with a `group` and nothing else is such a picture. It is off
 the map until a script says `show` with the group's name, and `hide` sends the whole group home (`areastory.Story.showing`: 25h sets
 each down on its own square and 5Eh takes it off).
 
 ```json
-{"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"}
+{"at": [568, 88, {"art": "grey-isles/crowd-rail-2"}], "group": "Crowd"}
 ```
 
 - It is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
   the middle of a square, so put it on one (8 past a multiple of 16).
-- They block no square and nobody can speak to them. A shut square, as a seat is, is opened for as long as it takes to set one down.
+- They block no square and nobody can speak to them. A shut square, as the gallery's are, is opened for as long as it takes to set one down.
   Keep them off the ways people walk. **Check area** asks for no path to them.
 - Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
   that was left with them in still has them.

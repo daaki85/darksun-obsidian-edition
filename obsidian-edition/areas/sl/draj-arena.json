@@ -10,28 +10,8 @@
     [null,[488,168,0,14,{"art":"grey-isles/papan-box"}]],
     [null,[632,424,0,14,{"art":"grey-isles/braxat","base":151}]],
     [null,[648,472,0,14,{"art":"grey-isles/braxat","base":151}]],
-    [null,[56,40,0,14,{"art":"grey-isles/crowd-1"}]], [null,[168,40,0,14,{"art":"grey-isles/crowd-2"}]],
-    [null,[280,40,0,14,{"art":"grey-isles/crowd-3"}]], [null,[392,40,0,14,{"art":"grey-isles/crowd-4"}]],
-    [null,[504,40,0,14,{"art":"grey-isles/crowd-2"}]], [null,[616,40,0,14,{"art":"grey-isles/crowd-1"}]],
-    [null,[728,40,0,14,{"art":"grey-isles/crowd-4"}]], [null,[840,40,0,14,{"art":"grey-isles/crowd-3"}]],
-    [null,[952,40,0,14,{"art":"grey-isles/crowd-2"}]], [null,[1064,40,0,14,{"art":"grey-isles/crowd-4"}]],
     [null,[408,88,0,14,{"art":"grey-isles/crowd-rail-1"}]],
-    [null,[568,88,0,14,{"art":"grey-isles/crowd-rail-2"}]],
-    [null,[24,232,0,14,{"art":"grey-isles/crowd-west"}]],
-    [null,[24,344,0,14,{"art":"grey-isles/crowd-west"}]],
-    [null,[24,456,0,14,{"art":"grey-isles/crowd-west"}]],
-    [null,[24,568,0,14,{"art":"grey-isles/crowd-west"}]],
-    [null,[24,680,0,14,{"art":"grey-isles/crowd-west"}]],
-    [null,[1016,232,0,14,{"art":"grey-isles/crowd-east"}]],
-    [null,[1016,344,0,14,{"art":"grey-isles/crowd-east"}]],
-    [null,[1016,456,0,14,{"art":"grey-isles/crowd-east"}]],
-    [null,[1016,568,0,14,{"art":"grey-isles/crowd-east"}]],
-    [null,[1016,680,0,14,{"art":"grey-isles/crowd-east"}]],
-    [null,[296,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
-    [null,[408,744,0,14,{"art":"grey-isles/crowd-south-2"}]],
-    [null,[520,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
-    [null,[632,744,0,14,{"art":"grey-isles/crowd-south-2"}]],
-    [null,[744,744,0,14,{"art":"grey-isles/crowd-south-1"}]]
+    [null,[568,88,0,14,{"art":"grey-isles/crowd-rail-2"}]]
   ],
   "flags": {
     "Met Papan": {"number": 194, "bit": 0},
@@ -119,7 +99,7 @@
               },
               {"show": "Crowd"},
               {"sound": 36},
-              {"message": "The stands fill again. Not everybody left the stones at home."}
+              {"message": "The gallery fills again. Not everybody left the stones at home."}
             ]
           }
         },
@@ -395,7 +375,7 @@
             },
             {"graze": 3},
             {
-              "message": "They do, until they run out of stones. Then the stands empty faster than they filled."
+              "message": "They do, until they run out of stones. Then the gallery empties faster than it filled."
             },
             {"when": {"if": "Crowd in", "actions": [{"clear": "Crowd in"}, {"hide": "Crowd"}]}}
           ]
@@ -439,7 +419,7 @@
           ]
         },
         {
-          "text": "I filled every seat for you, and you let the braxat walk! Now I shout, and nobody comes.",
+          "text": "I filled the gallery for you, and you let the braxat walk! Now I shout, and nobody comes.",
           "if": "Braxat gone",
           "answers": [
             {"text": "  Where did they go?", "next": "where"},
@@ -501,7 +481,7 @@
           ]
         },
         {
-          "text": "You walked off! I had a full arena and nobody on the sand. They threw eggs at me. I used to sell those eggs!",
+          "text": "You walked off! I had a full gallery and nobody on the sand. They threw eggs at me. I used to sell those eggs!",
           "if": ["Met Papan", "Walked off"],
           "answers": [
             {
@@ -806,7 +786,7 @@
             },
             {"when": {"unless": "Crowd in", "actions": [{"set": "Crowd in"}, {"show": "Crowd"}]}},
             {"sound": 36},
-            {"message": "People pour in from the market. They fill the stands and lean over the rails."},
+            {"message": "People pour in from the market. They fill the gallery and lean over the rail."},
             {"anew": 2059},
             {"unblock": [30, 21]},
             {"unblock": [31, 21]},
@@ -889,33 +869,8 @@
         }
       ]
     },
-    {"at": [56, 40, {"art": "grey-isles/crowd-1"}], "group": "Crowd"},
-    {"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
-    {"at": [280, 40, {"art": "grey-isles/crowd-3"}], "group": "Crowd"},
-    {"at": [392, 40, {"art": "grey-isles/crowd-4"}], "group": "Crowd"},
-    {"at": [504, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
-    {"at": [616, 40, {"art": "grey-isles/crowd-1"}], "group": "Crowd"},
-    {"at": [728, 40, {"art": "grey-isles/crowd-4"}], "group": "Crowd"},
-    {"at": [840, 40, {"art": "grey-isles/crowd-3"}], "group": "Crowd"},
-    {"at": [952, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
-    {"at": [1064, 40, {"art": "grey-isles/crowd-4"}], "group": "Crowd"},
     {"at": [408, 88, {"art": "grey-isles/crowd-rail-1"}], "group": "Crowd"},
-    {"at": [568, 88, {"art": "grey-isles/crowd-rail-2"}], "group": "Crowd"},
-    {"at": [24, 232, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
-    {"at": [24, 344, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
-    {"at": [24, 456, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
-    {"at": [24, 568, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
-    {"at": [24, 680, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
-    {"at": [1016, 232, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
-    {"at": [1016, 344, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
-    {"at": [1016, 456, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
-    {"at": [1016, 568, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
-    {"at": [1016, 680, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
-    {"at": [296, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
-    {"at": [408, 744, {"art": "grey-isles/crowd-south-2"}], "group": "Crowd"},
-    {"at": [520, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
-    {"at": [632, 744, {"art": "grey-isles/crowd-south-2"}], "group": "Crowd"},
-    {"at": [744, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"}
+    {"at": [568, 88, {"art": "grey-isles/crowd-rail-2"}], "group": "Crowd"}
   ],
   "encounter": {"visit": "Papan roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Papan"},
   "requires": [
