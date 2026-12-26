@@ -75,7 +75,8 @@ not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOS
 
 From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
 that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
-mod starts, a save that only the game folder has is copied there. The game folder itself is not changed. The mod then
+mod starts, a save that only the game folder has is copied there. For Shattered Lands, so are the saves in the game folder's
+`cloud_saves`. If both have a save in one slot, the newer is copied, and the Loader names the other. The game folder itself is not changed. The mod then
 runs from a copy in `obsidian-edition` in the data folder, with your options, **Named saves** and **Journal**, and an
 update keeps them.
 

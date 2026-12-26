@@ -2825,7 +2825,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     with Shattered Lands' folder for the new items' pictures), the roster's and the saves' sheets the
     copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume).
     Raises LaunchError for a copy or a file that can't be made."""
-    from . import ravager
+    from . import ravager, ravtransfer
     from . import areanumbers, areas
     areanumbers.fetch(game_dir, DOS_DIR, "wotr")
     with unread() as missed:
@@ -2840,7 +2840,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
         ravager.widen_files(saves)
     except OSError as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
-    RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr")]))
+    RECOVERED.extend(filter(None, [areanumbers.leave(game_dir, DOS_DIR, "wotr"), ravtransfer.money_bags(game_dir, DOS_DIR)]))
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
 
 

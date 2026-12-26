@@ -3329,14 +3329,15 @@ def _added_unread(path: str, e: Exception) -> gff.GffError:
 
 def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
     """The party transfer's objects (read_added's file) kept beside the sequel's saves too, whose items need them: a new
-    version of the Loader is a new folder, and has none. DOS_DIR's comes from there when it has none, and goes there
-    when it has all that is there, and more. (Of two mod folders with other transfers each keeps its own.) Where one
-    of the two is damaged the other takes its place, and the damaged one stays beside it (DAMAGED). With the saves' lock
-    held. GffError where neither will do. Where the copy can't be written, no error unless MUST. Saves that have a folder
-    of their own since (ownsaves) were brought there from the game folder: so is this file, where that one has none."""
-    from . import ownsaves, ravitems
-    here = os.path.join(dos_dir, ravitems.ADDED_FILE)
-    there, first = (os.path.join(folder, ravitems.ADDED_FILE) for folder in (ownsaves.folder(game_dir, sure=True) or game_dir, game_dir))
+    version of the Loader is a new folder, and has none. Both places get all that either has (ravitems.joined): two mod
+    folders on one game each take parties across, and either may be started next. Where one of the two is damaged the other
+    takes its place, and the damaged one stays beside it (DAMAGED). With the saves' lock held. GffError where neither will
+    do. Where the copy can't be written, no error unless MUST. Saves that have a folder of their own (ownsaves) are
+    brought there from the game folder at any start: what is beside those is taken in too, and never written."""
+    from . import ownsaves, ravitems, ravtransfer
+    own = ownsaves.folder(game_dir, sure=True)
+    places = [os.path.join(folder, ravitems.ADDED_FILE) for folder in filter(None, (dos_dir, own, game_dir))]
+    here, there = places[:2]
 
     def read(path):
         """(its bytes, its objects, what is wrong with it)"""
@@ -3346,38 +3347,36 @@ def share_added(dos_dir: str, game_dir: str, must: bool = False) -> None:
             return data, {} if data is None else gff.read_gff(data), None
         except (OSError, gff.GffError, struct.error) as e:
             return data, None, e
-    (mine, my_objects, wrong), (kept, kept_objects, kept_wrong) = read(here), read(there)
-    if kept is None and not kept_wrong and there != first:
-        kept, kept_objects, kept_wrong = read(first)
-        there, own = first, there
-        if kept_objects:
-            try:
-                gff.write_new(own, kept)
-                there = own
-            except OSError:
-                if must:
-                    raise
-    if wrong and (mine is None or not kept_objects):
+    found = [read(path) for path in places]
+    (mine, objects, wrong), (kept, kept_objects, kept_wrong) = found[:2]
+    others = any(theirs for _, theirs, _ in found[1:])
+    if wrong and (mine is None or not others):
         raise _added_unread(here, wrong) from wrong
-    if kept_wrong and (mine is None or must):
-        raise _added_unread(there, kept_wrong) from kept_wrong
-    if wrong:
-        _set_damaged_aside(here, mine)
-        gff.write_save(here, kept, mine)
-    elif mine == kept:
+    for path, (_, _, e) in zip(places[1:], found[1:]):
+        if e and (mine is None and not others or must and path == there):
+            raise _added_unread(path, e) from e
+    if kept_objects:
+        objects = ravitems.joined(kept_objects, objects or {})
+    for _, theirs, _ in found[2:]:
+        if theirs and not ravitems.covers(objects or {}, theirs):
+            objects = ravitems.joined(objects or {}, theirs)
+    if not objects:
         return
-    elif mine is None:
-        gff.write_new(here, kept)
-    elif kept_wrong and kept is None:
-        return  # (held open, perhaps: a later start's)
-    elif kept_wrong or set(kept_objects) <= set(my_objects):
-        try:
-            if kept_wrong:
-                _set_damaged_aside(there, kept)
-            gff.write_save(there, mine, kept)
-        except OSError:
-            if must:
-                raise
+    data = next((data for data, theirs, _ in found if theirs is objects), None) or ravtransfer._gff_file(objects)
+    if data != mine:
+        if wrong:
+            _set_damaged_aside(here, mine)
+        gff.write_save(here, data, mine)
+    if data == kept or kept_wrong and kept is None:
+        return  # (... held open, perhaps: a later start's)
+    try:
+        os.makedirs(os.path.dirname(there), exist_ok=True)
+        if kept_wrong:
+            _set_damaged_aside(there, kept)
+        gff.write_save(there, data, kept)
+    except OSError:
+        if must:
+            raise
 
 
 def _set_damaged_aside(path: str, data: bytes) -> None:

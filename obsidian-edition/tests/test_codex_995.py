@@ -113,7 +113,7 @@ class RepeatTransferTests(unittest.TestCase):
                 f.write(rt._gff_file({("OJFF", 21999): b"other"}))
             os.remove(places[1])
             with mock.patch.object(gff, "write_save", full), self.assertRaisesRegex(OSError, "No space"):
-                rt.take_party(SAVE, rav, SL, dos)
+                rt.take_party(SAVE, rav, SL, dos, without=True)
             self.assertEqual(open_bytes(os.path.join(rav, rt.ROSTER)), roster)
             for path in places:
                 with open(path, "wb") as f:
@@ -124,7 +124,7 @@ class RepeatTransferTests(unittest.TestCase):
             self.assertTrue(lost)
             self.assertEqual(set(rt.without_items(rav, SL, dos)), lost)
             before = {name: open_bytes(os.path.join(rav, name)) for name in os.listdir(rav) if name.startswith(rt.ROSTER)}
-            with self.assertRaisesRegex(gff.GffError, "isn't there"):
+            with self.assertRaisesRegex(gff.GffError, "doesn't have the items"):
                 rt.take_party(SAVE, rav, SL, dos)
             self.assertEqual({name: open_bytes(os.path.join(rav, name)) for name in before}, before)
             self.assertFalse(any(map(os.path.exists, places)))
@@ -140,6 +140,17 @@ class RepeatTransferTests(unittest.TestCase):
             with open(os.path.join(rav, "SAVE02.SAV"), "wb") as f:
                 f.write(rt._gff_file({("SAVE", rt.WOTR_ITEMS): own}))
             self.assertEqual(rt.without_items(rav, SL, dos), ["SAVE02.SAV"])
+            with open(places[1], "wb") as f:  # (a file with another party's alone has none of them)
+                f.write(rt._gff_file({("OJFF", 21999): b"other"}))
+            self.assertEqual(rt.without_items(rav, SL, dos), ["SAVE02.SAV"])
+            objects = os.path.join(dos, ravager.OBJECTS_COPY)
+            for added, told in (gff.read_gff(items[0]), False), ({}, True):  # (and a start says so, 9S1)
+                with open(objects, "wb") as f:
+                    f.write(rt._gff_file({("OJFF", 21999): b"other", **added}))
+                said = rt.money_bags(rav, dos) or ""
+                self.assertEqual(("SAVE02.SAV" in said, "money bags" in said), (told, told))
+            os.remove(objects)
+            os.remove(places[1])
             copy = os.path.join(tmp, "OBJEX.GFF")  # (the Loader's own for every game are no transfer's)
             ravager.write_objects(rav, copy, sl_dir=SL)
             stock = {n for kind, n in gff.read_gff(open_bytes(os.path.join(rav, "OBJEX.GFF"))) if kind == "OJFF"}

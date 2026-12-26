@@ -206,6 +206,25 @@ class BesideTheSaves(unittest.TestCase):
         self.assertEqual(list(self.game.iterdir()), [])
 
 
+class SavesOfAnotherFolder(unittest.TestCase):
+    def test_a_save_brought_with_other_numbers_is_named(self):
+        """Two folders of the mod gave one number to two people, and the save's was another now, unsaid (round 9, 9S4)."""
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {ownsaves.SAVES_ENV: str(Path(tmp, "own"))}):
+            game, dos = Path(tmp, "game"), Path(tmp, "dos")
+            game.mkdir(), dos.mkdir()
+            theirs, ours = ({"98": {ENTRY: {"smith": 26000, who: 26001}}} for who in ("guard", "innkeeper"))
+            areanumbers.own_file(game, "sl").write_text(areanumbers.text(whole(theirs)))
+            for numbers, brought, told in ((ours, ["CHARSAVE.GFF", "SAVE02.SAV"], True), (ours, [], False), (theirs, ["SAVE02.SAV"], False)):
+                areanumbers.own_file(dos, "sl").write_text(areanumbers.text(whole(numbers)))
+                with patch.object(ownsaves, "BROUGHT", brought), patch.object(ownsaves, "folder", lambda *a: None):
+                    said = areanumbers.mixed(str(game), str(dos), "sl")
+                self.assertEqual("game's folder: SAVE02.SAV. " in (said or ""), told)
+
+
+def whole(maps):
+    return {area: {kind: kinds.get(kind, {}) for kind in KINDS} for area, kinds in maps.items()}
+
+
 class FromAnOlderLoader(unittest.TestCase):
     """2.21.7 gave the items of a player's maps the slots 0, 1, 2 and on, and kept them in dos/sl-area-items.json."""
     def items(self, dos, area, *names):
