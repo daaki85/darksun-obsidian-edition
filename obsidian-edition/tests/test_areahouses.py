@@ -207,7 +207,7 @@ class Game(unittest.TestCase):
                 self.assertEqual(bool(shut), layout["area"] in CAGES)
                 self.assertLess(len(free - seen - shut), 10)
             found[layout["area"]] = path.name
-        self.assertEqual(found, {46: "draj-market.json", 47: "draj-villa.json", 48: "draj-pyramid.json"})
+        self.assertEqual(found, {46: "draj-market.json", 47: "draj-villa.json", 48: "draj-pyramid.json", 50: "draj-hemp.json"})
 
     def test_every_player_gets_draj(self):
         live = {path.name for path, _ in areas.saved_layouts("sl", staged=False)}
