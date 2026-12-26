@@ -1818,7 +1818,9 @@ class Viewer:
         except Exception:
             pass
         try:
-            self.journal.close()
+            if not self.journal.close():
+                messagebox.showwarning("The journal", "What is new in the Journal couldn't be written, and is lost.\n\n"
+                                       "Look at the disk: is it full, or is the Journal folder read-only?", parent=self.root)
         except Exception:
             pass
         launch.release_game()

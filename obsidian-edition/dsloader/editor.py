@@ -41,6 +41,8 @@ def change(rows, key, *values):
 
 
 class Editor:
+    tried = {}  # {path: the last bytes this editor began to write there}
+
     def __init__(self, root):
         self.root = root
         root.title("Dark Sun  -  Area editor")
@@ -760,7 +762,7 @@ class Editor:
         text = layoutfile.text(self.layout).encode()
         for _ in range(ASKED):
             now = ownfiles.read(path)
-            if now != there and not (path == self.path and self.is_saved(now)):
+            if now != there and now != self.tried.get(path) and not (path == self.path and self.is_saved(now)):
                 if not messagebox.askyesno(
                         "Changed file", f"{path.name} was changed outside the editor since you opened it. "
                         "Save over those changes?"):
@@ -768,6 +770,7 @@ class Editor:
                 there = now
             if now is not None and not path.stat().st_mode & 0o222:
                 raise ValueError(f"{path.name} is read-only. Use Save as, or allow writing to it.")
+            self.tried = {path: text}  # (in its place, and the disk can still say that it failed: this map's all the same)
             try:
                 if now is None and not path.is_symlink():
                     gff.write_new(str(path), text)
@@ -1009,7 +1012,7 @@ class Editor:
 
     def recover(self):
         """Offer what an editor that was cut off had not saved. True if it is on the screen."""
-        for file, held in areaeditrecovery.left(self.stock.game):
+        for file, held in areaeditrecovery.left(self.stock.game, lambda text: messagebox.showwarning("Unsaved map", text)):
             layout, path = held["layout"], held["path"] and Path(held["path"])
             if not messagebox.askyesno(
                     "Unsaved map", f"The area editor closed with unsaved changes to {path.name if path else 'a new map'}, "

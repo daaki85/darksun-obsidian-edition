@@ -417,6 +417,8 @@ leave somebody out of sight until they first move; the mod shows everyone, on an
      (`draj-arena.json`, `draj-fields.json`, `draj-market.json`, `draj-pens.json`, `draj-pyramid.json`, `draj-sewers.json`,
      `draj-teaquetzl.json` and `draj-villa.json`), for areas 11, 38, 40, 41, 42, 46, 47 and 48. The Loader's
      line "Started without ..." names what it left out. Open yours in the new area editor: it offers to give the map free numbers.
+   - `area-recovery-....json`, if any, is a map of yours that was not saved when the area editor was cut off.
+     Open the area editor from the old Loader once more, and it offers it.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
 4. If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder, move it
