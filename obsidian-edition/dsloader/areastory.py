@@ -19,7 +19,7 @@ LOADER_WORDS = {
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
            haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravscripts.TOME_READS, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}

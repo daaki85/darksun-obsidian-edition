@@ -1660,6 +1660,24 @@ class GameFileTests(unittest.TestCase):
         self.assertTrue(any(c == 0x16 and repr(("n", -652)) in repr(a) for c, a in added))
         self.assertIn((0x14, [("n", 491), ("n", 27)]), added)
 
+    def test_tome_reads(self):
+        """Matthias's tome (GPL 184) counts its reads in a number of its own, no longer in 28, which a new area's
+        start (GPL 27) sets to 0; no script of the game uses it."""
+        from dsloader import gpl as gplmod
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        old = scripts["GPL ", 184]
+        new = bytearray(old)
+        for chunk, at, was, now in (f for name, f in ravscripts.SCRIPT_FIXES.items() if name.startswith("tome_")):
+            self.assertEqual((chunk, bytes(new[at:at + len(was)]), len(now)), (184, was, len(was)))
+            new[at:at + len(now)] = now
+        shown = lambda code: repr([(o.at, o.code, o.args) for o in gplmod.decode(bytes(code), types)])
+        number = lambda n: f"('var', 135, {n})"
+        self.assertEqual(shown(old).count(number(28)), 3)
+        self.assertEqual(shown(new), shown(old).replace(number(28), number(ravscripts.TOME_READS)))
+        for key, code in scripts.items():
+            text = shown(code)
+            self.assertFalse(number(ravscripts.TOME_READS) in text or f"('var', 7, {ravscripts.TOME_READS})" in text, key)
+
     def test_portal_view(self):
         """The Templar building's cabinet portal (GPL 300) sets the region's sector and whole-map view limits
         before it moves the party to the meeting room, then goes back to unfreeze the view."""

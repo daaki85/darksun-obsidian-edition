@@ -243,6 +243,13 @@ SCRIPT_FIXES.update({f"craft_clock_{script}_{at:x}": (script, at, bytes.fromhex(
                                                       bytes.fromhex(was.replace(f"87{old:02x}", f"87{new:02x}")))
                      for old, (new, scripts) in CRAFT_CLOCKS.items() for script, *sites in scripts for at, was in sites})
 
+#   tome_*: Matthias's tome (GPL 184) goes blank after seven reads, but it counted them in number 28, which many
+#   areas' scripts share and GPL 27 (at 11Bh) sets to 0 as a new area starts: out and in again, and it was full. Its
+#   reads are number 187 now, its own (the scripts use 0-150; the Loader's others: areastory.LOADER_WORDS).
+TOME_READS = 187
+SCRIPT_FIXES.update({f"tome_{at:x}": (184, at, bytes.fromhex(was), bytes.fromhex(was.replace("871c", f"87{TOME_READS:02x}")))
+                     for at, was in ((0x1FF, "18871cd98f06"), (0x266, "18871cd98f01"), (0x2D2, "06871c"))})
+
 #   race_sex_*: a character's race and sex are its own record's (field 15: `.15.41`, `.15.42`, as the sequel's
 #   scripts read them over 140 times), but 17 places read field 41 or 42 straight off the active member (or the
 #   actor, GPL 46), whose combat record has neither, so they read 0: a thri-kreen never called a "bug" or told of
