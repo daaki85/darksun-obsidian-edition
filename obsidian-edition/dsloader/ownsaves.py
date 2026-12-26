@@ -308,7 +308,7 @@ def bring(game_dir: str) -> str:
     _copied_again(own, game_dir, cloud)
     note = {}
     if cloud is not None and look.is_folder(cloud):
-        note = _noted(own, CLOUD_NOTE)
+        note = _read_note(own, CLOUD_NOTE)
         paths += _uncopied(cloud, note)
     found, lacking = _to_bring(paths, own)
     slots: Dict[str, List[str]] = {}
@@ -388,14 +388,14 @@ def _copied_again(saves: str, *places: Optional[str]) -> None:
                 _left_out(AGAIN, mine)
                 BROUGHT.append(name)
                 if os.path.basename(os.path.dirname(path)).lower() == CLOUD_SAVES:
-                    _note_cloud(saves, _noted(saves, CLOUD_NOTE), name, (data, when))
+                    _note_cloud(saves, _read_note(saves, CLOUD_NOTE), name, (data, when))
         else:
             if name != CHARACTERS and old != data:  # (a roster changes with every game)
                 _left_out(BOTH, path)
             _write_note(saves, COPIED_NOTE, {other: copy for other, copy in _copies(saves).items() if other != name})
 
 
-def _noted(saves: str, file: str) -> Dict[str, list]:
+def _read_note(saves: str, file: str) -> Dict[str, list]:
     """What FILE beside SAVES says of each save, by its name. Not there or damaged: nothing, so with CLOUD_NOTE the saves
     are copied as they were the first time ([size, time] of the cloud_saves file each was copied from)."""
     try:
@@ -409,7 +409,7 @@ def _noted(saves: str, file: str) -> Dict[str, list]:
 def _copies(saves: str) -> Dict[str, List[str]]:
     """COPIED_NOTE beside SAVES: {save's name: [the file it was copied from, that one's SHA-256, its own, and its own after
     each change of the Loader's]}."""
-    return {name: copy for name, copy in _noted(saves, COPIED_NOTE).items()
+    return {name: copy for name, copy in _read_note(saves, COPIED_NOTE).items()
             if isinstance(copy, list) and len(copy) > 2 and all(isinstance(word, str) for word in copy)}
 
 
@@ -445,7 +445,7 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
         return copied
     _copied_again(saves, cloud)
     try:
-        note = _noted(saves, CLOUD_NOTE)
+        note = _read_note(saves, CLOUD_NOTE)
     except OSError:
         return copied  # (which ones the player took out can't be told: a later start's)
     # (one of the game folder's own that bring couldn't take yet comes before GOG's)
