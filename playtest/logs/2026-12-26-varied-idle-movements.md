@@ -38,5 +38,7 @@ a feyr whose walking picture is empty.
 - **Two on one spot** (Daaki saw it in the films): the thri-kreen and a human of the party changed places as they breathed, 27 times in 20
   seconds in Wake's street and 18 times in 12 in Draj's pens; of the 75 and 94 figures there no other pair at rest did. The cause and the mend:
   [Who is in front](../../obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand). After it: none, with three of the
-  party on one spot in Wake's cave too, and none among the people of the Draj market. Look for such a pair before filming: the party spreads
-  out where there is room, and stands on one spot in a gateway.
+  party on one spot in Wake's cave too, and none among the people of the Draj market. In the fight at the fountain (`fountain-user`) no
+  figure at rest changed place; no two shared a spot there. A walker's entry is out of its row for 1 to 2 ms as the game moves it, 54 times
+  in 40 seconds, and is right again before anything is drawn. Look for such a pair before filming, with
+  [`whoinfront.py`](../TOOLS.md): the party spreads out where there is room, and stands on one spot in a gateway.
