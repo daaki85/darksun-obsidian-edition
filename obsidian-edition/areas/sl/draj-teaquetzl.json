@@ -123,6 +123,8 @@
           "answers": [
             {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  Something drained the life out of them.", "next": "drew", "if": {"class": "Druid"}},
+            {"text": "  Did you see any ash, or a wizard?", "next": "ash", "if": {"class": "Preserver"}},
             {"text": "We'll go. Goodbye.", "next": "thanks"}
           ]
         },
@@ -461,7 +463,25 @@
             {"xp": 10000}
           ]
         },
-        {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."}
+        {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."},
+        {
+          "id": "drew",
+          "text": "Out of all of them, in one night? What's big enough to eat a whole field?",
+          "answers": [
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "ash",
+          "text": "No ash! I know what a wizard leaves behind. It's a black patch, as wide as my hut. This was every row at once!",
+          "answers": [
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        }
       ],
       "killed": {"actions": [{"set": "Serf dead"}, {"set": "Folk come"}]},
       "sight": {
