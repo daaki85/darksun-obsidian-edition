@@ -72,7 +72,26 @@ thread's.
 | Saves in 2 and 5: Down three times, Up three times | be374c122 | 2, 5, stays on 5; then 2, 5, 2 |
 | An empty page: Down, Up, a click on LOAD | be374c122 | LOAD stays gray, nothing happens |
 
-Not played: powers and items under Computer Control; the waylaid banner's ambush (another thread's); the animation on Dark Sun Recompiled.
+Not played: powers and items under Computer Control; the waylaid banner's ambush (another thread's).
+
+## On Dark Sun Recompiled
+
+The program at `claude/shapeshift-helper-room` 6395e8f with the mod at 311593176, at 1920x1080 on the Far Sands. `dsun.log` had no "no
+function", "Stack overflow" or "fatal" line in any of it.
+
+| Played | Result |
+| --- | --- |
+| Wyvern, mastyrial and jaguar, there and back by the button, by the same four druids | 1.27 to 1.40 s each; the turn passes once, a Shapeshifter keeps it |
+| Two wyverns at once with the same figure | both change, both come back |
+| A Dune Reaper's hit felling the druid after the change | "falls and is no longer a wyvern" |
+| Every foe killed 0.3 s into the change | the fight ends, the druid is itself |
+| Computer Control set 0.3 s into the change | the wyvern fights by itself, and changes back by the button after |
+| Two long fights, the foes free, all four druids changing and attacking by turns | 51 changes in 19 rounds, none refused, the longest 1.4 s |
+| At 4:3: two rests at a ring, a talk, a shop, a sale, a power | right |
+| At 4:3: Cure Light Wounds on a portrait in the USE window | heals, but **SPELLS LEFT stays 5/5** until the page is changed; DOSBox says 4/5 at once. An older program (ce2da4b) has it too |
+| Walked, then changed in the same turn, back the turn after, three times (mod 31a9c15a3), and the same in DOSBox | the druid stands on the same spot each time, to the pixel |
+
+Not played there: Haste, the view's edge.
 
 ## Learned
 
@@ -99,5 +118,8 @@ Not played: powers and items under Computer Control; the waylaid banner's ambush
 - `np.correlate` made `soundmatch.py` take over a minute for four seconds of sound. An FFT gives the same r at once.
 - **The view moved by hand** (DS:1178h) must be a multiple of 8 across: at x 1642 a change drew slanted streaks over the floor, at 1640 and after a real walk none.
 - **"Can change shape only once a round"** leaves a window that takes the next clicks. A Shapeshifter keeps its turn, so press G before the change back.
+- **The wide program's title comes late**: `click.py` says `pointer (0, 0)` until the menu is up, so press LOAD SAVED GAME until it says anything else, and make
+  the window small (330x273) first: at the big size the clicks miss.
+- `startat.py` crosses to another map only outside a fight, and its script has room for one foe there ("the jump is longer than the script").
 
 **Water.** No new area.
