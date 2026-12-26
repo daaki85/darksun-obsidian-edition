@@ -4,6 +4,7 @@
   "source": 42,
   "area": 42,
   "name": "Arena",
+  "speakers": {"papan": "Papan"},
   "arrivals": [[30, 12]],
   "objects": [
     [null,[488,168,0,14,{"art":"grey-isles/papan-box"}]],

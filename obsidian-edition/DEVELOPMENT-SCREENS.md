@@ -1966,7 +1966,13 @@ the switch off, so they stay the game's). `QS_KEY` (from `OUR_KEY`, the INT 16h 
 and counts it (`QS_SEQ`, +1882, a word each) only if the map's main loop ran within the last two
 BIOS ticks. That loop (`main()`'s, the one caller of the routine `PROBE_SCROLL` is in) doesn't
 run while a window, a talk, a screen or a menu is up (the game's DS:0BC9h is 2 then), nor on an
-enemy's turn.
+enemy's turn. It stands still while the game writes a save too, for up to half a second: there the helper takes the keys all the same
+(`QS_SAVING`, from the call to the loop's next pass), as the sequel's own F5 would switch the sound effects off. With the Loader
+silent for five seconds (`STATS_FRESH`) both are the game's again.
+
+**A key pressed while something is under way** isn't lost (`_held`): during an autosave, while a new save isn't seen in its folder yet, and for the
+three seconds in which a loaded game or a new companion settles, F5 and F9 wait and are done after it. Of a window that opens first the player is
+told (`BUSY`). F5 while a quick save is being written is that save: the game stands still meanwhile. F9 again while its window is on its way does nothing.
 
 **A save.** The Loader writes the file (the game's save path, DS:4B81h, `.\` as the Loader starts
 it, then `SAVQnn.SAV`) and the name into `SAVE_TEXT` (112 bytes in the tail, its offset at +1888)

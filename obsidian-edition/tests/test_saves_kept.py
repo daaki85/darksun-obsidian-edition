@@ -741,6 +741,7 @@ class Brought(Copies):
     def test_a_save_that_is_not_whole_is_left_for_a_later_start(self):
         """#1750: a writer that waits past the two seconds, then goes on."""
         game, whole = self.game(), save("Original")
+        os.truncate(game / "DSUN.EXE", ravager.WOTR_SIZE)
         cloud = game / "cloud_saves"
         cloud.mkdir()
         for part in (b"ori", whole[:20], whole[:-1], b""):
@@ -754,6 +755,62 @@ class Brought(Copies):
         ownsaves.bring(str(game))
         self.assertEqual(ownsaves.bring_cloud(str(game), str(self.own(game))), ["SAVE02.SAV"])
         self.assertEqual([(self.own(game) / f"SAVE0{n}.SAV").read_bytes() for n in (1, 2)], [whole, whole])
+
+    def test_a_save_left_out_of_a_slot_for_a_newer_one(self):
+        """GOG's Shattered Lands: DOSBox shows cloud_saves' save, and the older one beside it was brought unsaid (round 9, 9S3)."""
+        for ours, clouds, taken in (1000, 5000, "cloud"), (5000, 1000, "game"):
+            game = self.game(taken)
+            cloud, own = game / "cloud_saves", Path(ownsaves.folder(str(game)))
+            shutil.rmtree(own, ignore_errors=True)
+            cloud.mkdir()
+            self.put(game, save("game"), ours)
+            self.put(cloud, save("cloud"), clouds)
+            for folder in game, cloud:
+                self.put(folder, save("alike"), name="SAVE02.SAV")
+            self.put(cloud, save("cloud 3"), name="SAVB03.SAV")
+            for slot in (1, 2):
+                self.put(cloud, save(f"Quick {slot}"), name=f"SAVQ0{slot}.SAV")
+            ownsaves.bring(str(game))
+            self.assertEqual({p.name: namedsaves.save_name(p.read_bytes()) for p in own.glob("*.SAV")},
+                             {"SAVE01.SAV": taken, "SAVE02.SAV": "alike", "SAVB03.SAV": "cloud 3",
+                              "SAVQ01.SAV": "Quick 1", "SAVQ02.SAV": "Quick 2"})
+            left = (game if taken == "cloud" else cloud) / "SAVE01.SAV"
+            self.assertIn(f"older ones were left out: {left}. To play one", ownsaves.not_brought())
+            ownsaves.bring(str(game))
+            self.assertIsNone(ownsaves.not_brought())
+            (own / "SAVB03.SAV").unlink()  # (taken out by the player, as #1516)
+            ownsaves.bring(str(game))
+            self.assertFalse((own / "SAVB03.SAV").exists())
+
+    def test_the_newer_save_not_finished_yet(self):
+        """The slot waits for it: the older one would keep it."""
+        game = self.game()
+        cloud = game / "cloud_saves"
+        cloud.mkdir()
+        self.put(game, save("old"), 1000)
+        self.put(cloud, save("new"), 5000)
+        real = ownsaves.settled
+        with mock.patch.object(ownsaves, "settled", lambda paths: {p: v for p, v in real(paths).items() if "cloud" not in p}):
+            ownsaves.bring(str(game))
+        self.assertEqual(list(self.own(game).glob("*.SAV")), [])
+        self.assertIn("Another program was changing", ownsaves.not_brought())
+        ownsaves.bring(str(game))
+        self.assertEqual((self.own(game) / "SAVE01.SAV").read_bytes(), save("new"))
+
+    def test_a_save_put_where_another_copys_test_has_the_games_folder(self):
+        """The test's save was asked about, and kept as the player's (round 9, 9S5)."""
+        game = self.game()
+        self.put(game, save("Mine"))
+        test = areatest.Test.__new__(areatest.Test)
+        test.game, test.kept = "sl", False
+        with mock.patch.object(ownsaves, "folder", lambda *a, **k: None):
+            test.keep_saves(str(game))
+        self.put(game, save("Test"), 3000)
+        copy = self.root / "best.SAV"
+        copy.write_bytes(save("Best"))
+        with self.assertRaises(OSError):
+            namedsaves.restore(str(copy), str(game), 1, 1, self.named, False, False)
+        self.assertNotIn(save("Test"), self.kept())
 
     def test_the_quick_saves_order_is_brought(self):
         """Before the saves, so that a start stopped half way knows it too."""
@@ -892,6 +949,7 @@ class Brought(Copies):
     def test_a_cloud_save_made_again_as_it_was_brought(self):
         """The note is of the one that was copied, so the later one still comes once its slot is empty."""
         game = self.game()
+        os.truncate(game / "DSUN.EXE", ravager.WOTR_SIZE)
         (game / "cloud_saves").mkdir()
         self.put(game / "cloud_saves", save("Early"))
 
@@ -910,6 +968,7 @@ class Brought(Copies):
     def test_a_note_of_the_cloud_saves_that_cannot_be_read(self):
         """A save the player took out isn't brought back for it."""
         game = self.game()
+        os.truncate(game / "DSUN.EXE", ravager.WOTR_SIZE)
         (game / "cloud_saves").mkdir()
         self.put(game / "cloud_saves", save("Taken out"))
         own = ownsaves.bring(str(game))

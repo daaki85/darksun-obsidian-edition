@@ -417,12 +417,13 @@ def _known(path):
 def leave(game_dir, dos, game):
     """After a start has built the maps: its numbers for the player's own copied beside the saves. A folder that
     can't be written to stops no start, as the Loader's folder has them: what to tell the player then, or of an older
-    Loader's list that was put in later and says otherwise (load), else None."""
-    said = None
+    Loader's list that was put in later and says otherwise (load), or of saves made with other numbers (mixed), else None."""
+    said = mixed(game_dir, dos, game)
     try:
         odd = load(dos, game).odd
         if odd:
-            said = (f"dos/{game}-area-items.json has other numbers for {len(odd)} items of your own maps than this version gave "
+            said = (f"{said} " if said else "") + (
+                    f"dos/{game}-area-items.json has other numbers for {len(odd)} items of your own maps than this version gave "
                     f"them. Yours are as this version gave them. If saved items turned into others, close the game and the Loader, "
                     f"delete {own_file(dos, game)} and {beside(game_dir, game)}, and start again: then the list's are used.")
     except (OSError, ValueError):
@@ -435,6 +436,26 @@ def leave(game_dir, dos, game):
         return (f"The numbers of the items and people on your own maps couldn't be copied beside your saves ({e.strerror or e}). "
                 "This game has them, and the next start tries again. Until then a new Loader folder would give others.")
     return said
+
+
+def mixed(game_dir, dos, game):
+    """What to tell the player of saves just copied to a folder of the saves' own (ownsaves.bring) that were made with
+    another mod folder, which gave parts of the player's maps other numbers: one number can be two people's. Else None."""
+    from . import ownsaves
+    saves = [name for name in ownsaves.BROUGHT if name.endswith(".SAV")]
+    if not saves or beside(game_dir, game) == own_file(game_dir, game):
+        return None
+    try:
+        ships = whole(shipped_file(game))
+        theirs, ours = (parted(whole(own_file(folder, game)), ships) for folder in (game_dir, dos))
+    except (OSError, ValueError):
+        return None  # (what couldn't be read is said as the maps are built)
+    if all(ours.get(area, {}).get(kind, {}).get(part) == n
+           for area, kinds in theirs.items() for kind, parts in kinds.items() for part, n in parts.items()):
+        return None
+    return (f"These saves were copied from the game's folder: {', '.join(saves)}. They were made with another folder of the "
+            "mod, which numbered the people and things on your own maps in another way. On those maps somebody can have another's talk "
+            "or goods in them. The saves in the game's folder are as they were: play those with the mod's folder that made them.")
 
 
 def record(game, folder, other=None):

@@ -407,6 +407,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
         there = None
         old = visible_save(game_dir, filename, wotr, overlay, sure=True)
         if old is not None:
+            areatest.leave_alone(old)  # (in the game's folder, perhaps, where another copy's test runs)
             before, when = _finished(old)
             there = before if old == path else None
             if before != data:

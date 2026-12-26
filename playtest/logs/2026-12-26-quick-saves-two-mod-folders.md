@@ -20,9 +20,18 @@ Looked for again on c1af6ff0d's Loader, in Wake:
 - F5 twice in a row: up to half a second apart, the second is dropped while the first is being made (one save, one line). From 0.8 seconds on, two
   saves and two lines.
 
+F5 and F9 pressed while a save is being made, on 514d3fb8d's helpers (Wake) and 0a47d31d7 (Shattered Lands), the second key 0 to 0.5 seconds after F5:
+
+- Wake 21 of 21 and Shattered Lands 12 of 12 right. F5 F5: one save, one line. F5 F9: the save, then the LOAD window with that save chosen. No
+  F5 or F9 of the player's reaches the game any more while the Loader's own save is made. The lost F5 above was one of those.
+- In every F5 F9 of Shattered Lands (6 of 6) a patch of map covers part of the LOAD window, the rows' ends and the page buttons, until it is closed:
+  the words "Quick save" end while the window is up. Seen in the recompiled program too. Left for the version after 2.22.0.
+
 ## Learned
 
-- An F5 pressed while a save is being made is dropped without a line of its own: the save being made is of that same moment.
+- An F5 pressed while a quick save is being made counts as that save, with no line of its own. An F9 then waits for the save and opens the window after.
+- `game.lock`'s engine line needs the folder mounted over the game's as well (`dosbox ""` for none): `notegame.py` writes it so since #1806. With
+  `dosbox` alone, quick saves are off.
 - F5, F9 and the autosaves need the game's folder in the Loader's lock file: `start.sh`, `ravstart.sh` and `start_dosboxx.sh` run `notegame.py` for
   it. A DOSBox started any other way needs it by hand: `python3 notegame.py PIDFILE FOLDER`.
 - With F9 off, Escape right after it opens the game menu, and the keys are the game's until it is closed.

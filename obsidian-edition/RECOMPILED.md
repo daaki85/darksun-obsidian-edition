@@ -75,7 +75,8 @@ not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOS
 
 From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
 that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
-mod starts, a save that only the game folder has is copied there. The game folder itself is not changed. The mod then
+mod starts, a save that only the game folder has is copied there. For Shattered Lands, so are the saves in the game folder's
+`cloud_saves`. If both have a save in one slot, the newer is copied, and the Loader names the other. The game folder itself is not changed. The mod then
 runs from a copy in `obsidian-edition` in the data folder, with your options, **Named saves** and **Journal**, and an
 update keeps them.
 
@@ -182,7 +183,9 @@ places to click:
   gythka in one), its material, its damage against small and large, its bonus to
   hit, and after **INFO**, who can use it. With the Loader running it also gives each item's full
   name (where the game cuts it short), a weapon's kind and what its [trait](PLAYER-GUIDE.md#equipment)
-  does, and a short word on armour and the other things carried.
+  does, and a short word on armour and the other things carried. From Dark Sun Recompiled 0.3.0 it lists what a
+  magic item does, too: what it adds to saving throws and ability scores, the AC of a ring or cloak of protection, the spell it
+  casts on a hit, when used or while worn, an extra Shapeshift or wizard spells, movement and light.
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
 - **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark
