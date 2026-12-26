@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import art, gff, icons, idle, idlebeasts, isles, ravager
 from dsloader.files import find_file
+from dsloader.idlerounds import Rounds
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 SIDES = {"away": idle.AWAY, "east": idle.EAST, "toward": idle.TOWARD}
@@ -24,13 +25,15 @@ class Creature:
     """A creature's picture with its new poses: sides["east"] is its standing frame and those shown after it."""
 
     def __init__(self, move, picture, script):
-        self.picture, self.script = picture, script
+        self.move, self.picture, self.script = move, picture, script
         self.new, self.places, self.loops = move(picture, script)
         self.played = idle.idling(script, self.places, self.loops)
         slots, made = struct.unpack_from(f"<{idle.SLOTS}H", script), idle.steps(script)
         self.sides = {}
         for name, slot in SIDES.items():
-            frames = [made[slots[slot]][0], *sorted({f for f, _ in self.loops[slot]} - {made[slots[slot]][0]})]
+            loop = self.loops[slot]
+            shown = {frame for one in (loop.rounds if isinstance(loop, Rounds) else [loop]) for frame, _ in one}
+            frames = [made[slots[slot]][0], *sorted(shown - {made[slots[slot]][0]})]
             self.sides[name] = [placed(self.new, f, self.places[f]) for f in frames]
 
 

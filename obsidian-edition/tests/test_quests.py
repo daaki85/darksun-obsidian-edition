@@ -220,12 +220,15 @@ class TableTests(unittest.TestCase):
             "draj-braxat": (["Heard of braxat"], [], ["Braxat beaten", "Braxat gone"]),
             "draj-well": (["Caravan told", "Road met"], [], ["Road beaten"]),
             "draj-jaguar": (["Jaguar told"], [], ["Hunt over"]),
+            "draj-green-test": (["Test asked"], [], ["Test over"]),
+            "draj-chimali": (["Test over"], [], ["Secret kept"]),
         })
         # The other endings: whoever the quest hangs on was killed (issue 1489).
         named = self.named_bits("draj-*.json")
         ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.DRAJ and q.ends}
         self.assertEqual(ends, {"draj-ylakez": ["Ylakez dead"], "draj-golem": ["Smith dead"], "draj-home": ["Serf dead"],
                                 "draj-pen": ["Pen hurt"], "draj-old-pens": ["Cell hurt"],
+                                "draj-green-test": ["Alliance gone"], "draj-chimali": ["Alliance gone"],
                                 "draj-jaguar": ["Ular gone"]})
 
     def test_our_quests_use_the_modules_flags(self):

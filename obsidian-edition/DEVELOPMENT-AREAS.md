@@ -659,6 +659,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `else` runs, which it must have: the party keeps its letter and can
   come back (Count Kalkin, issue #1455). It has no tests of its own and
   works only in a talk.
+* The game's `take` reads the word at +2 of an item as its count, where a spell scroll keeps its spell. For one of
+  Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
+  Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
+  scroll a defiler dropped has that number too, whatever its spell.
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a

@@ -390,9 +390,12 @@ class Shape:
             off, seg, count = struct.unpack("<HHH", gd.guest.read(gd.ds * 16 + self.layout.scripts + 9 * script + 3, 6))
             made = gd.guest.read(seg * 16 + off, min(count, 256) * idle.STEP)
             made = [made[at:at + idle.STEP] for at in range(0, len(made), idle.STEP)]
-            looks = idle.facing(made, step)
-            if looks is not None:
-                return looks, idle.stances(made)[looks]
+        else:  # (put out of memory: the copy it comes from, #1716)
+            from . import launch
+            made = idle.steps(beastforms.script_in(launch.DOS_DIR, self.wake, -script))
+        looks = idle.facing(made, step)
+        if looks is not None:
+            return looks, idle.stances(made)[looks]
         looks = sum(step >= first for first in FACES)
         return looks, STANCES[looks]
 

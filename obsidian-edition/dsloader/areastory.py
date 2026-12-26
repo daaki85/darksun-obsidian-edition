@@ -1444,7 +1444,7 @@ class Story:
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
                                     lambda: self.notice(script, "You can't carry any more!"))
                 else:
-                    command(script, 0x5c, 1, self.party_item(value), gpl.PARTY, 9999)
+                    command(script, 0x5c, self.taken_count(value), self.party_item(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
                 price = areas.number(value, 1, 32767)
 
@@ -1790,6 +1790,17 @@ class Story:
     def known_by(self, value):
         """What the games' queries know object VALUE's item by. One of the mod's own goes by its picture's object."""
         return (self.imports.shown if self.imports else {}).get(value, -value)
+
+    def taken_count(self, value):
+        """How much of an item the game's TAKE must ask for to get one. It reads the word at +2 as the item's count,
+        where a spell scroll keeps its spell: 1 taken from Enlarge's 5 left the scroll, of another spell (played, 2026-12-26)."""
+        if self.stock.game != "sl" or not isinstance(value, int):
+            return 1
+        from . import worldgear
+        record = worldgear.game_object_item(self.objects, value)
+        if not record or struct.unpack_from("<H", record, game.ITEM_TYPE)[0] != kalzith.SCROLL_TYPE:
+            return 1
+        return struct.unpack_from("<H", record, kalzith.ITEM_SPELL)[0]
 
     def party_item(self, value):
         """What the queries know an item by that a test asks for or a talk takes: object VALUE's, or one the party brought

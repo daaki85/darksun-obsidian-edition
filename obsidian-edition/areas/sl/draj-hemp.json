@@ -3587,10 +3587,7 @@
     [null,[1808,756,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1866,756,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[2007,756,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,788,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[70,788,0,8,{"art":"grey-isles/hemp-4"}]], [null,[332,788,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[388,788,0,8,{"art":"grey-isles/hemp-1"}]], [null,[446,788,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[503,788,0,8,{"art":"grey-isles/hemp-2"}]], [null,[561,788,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[618,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[673,788,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[729,788,0,8,{"art":"grey-isles/hemp-1"}]], [null,[787,788,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[388,788,0,8,{"art":"grey-isles/hemp-1"}]], [null,[787,788,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[843,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[899,788,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[1132,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1187,788,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[1242,788,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1565,788,0,8,{"art":"grey-isles/hemp-1"}]],
@@ -3599,7 +3596,6 @@
     [null,[1894,788,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1997,788,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[2038,788,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[343,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[400,820,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[449,820,0,8,{"art":"grey-isles/hemp-5"}]], [null,[710,820,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[766,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[823,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[881,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1143,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[1199,820,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1255,820,0,8,{"art":"grey-isles/hemp-1"}]],
@@ -3609,7 +3605,6 @@
     [null,[1808,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1866,820,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[2007,820,0,8,{"art":"grey-isles/hemp-1"}]], [null,[30,852,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[70,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[333,852,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[391,852,0,8,{"art":"grey-isles/hemp-2"}]], [null,[748,852,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[804,852,0,8,{"art":"grey-isles/hemp-2"}]], [null,[862,852,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[902,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1133,852,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[1191,852,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1248,852,0,8,{"art":"grey-isles/hemp-1"}]],
@@ -3619,8 +3614,7 @@
     [null,[1799,852,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1855,852,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[1894,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1997,852,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[2038,852,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,884,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[343,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[399,884,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[759,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[816,884,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[343,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[816,884,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[874,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[914,884,0,8,{"art":"grey-isles/hemp-4"}]],
     [null,[1143,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1200,884,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[1258,884,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1314,884,0,8,{"art":"grey-isles/hemp-3"}]],
@@ -3629,19 +3623,18 @@
     [null,[1750,884,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1806,884,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[1863,884,0,8,{"art":"grey-isles/hemp-2"}]], [null,[2007,884,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[30,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[70,916,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[332,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[388,916,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[797,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[855,916,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[903,916,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1133,916,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[1191,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1247,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1303,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1352,916,0,8,{"art":"grey-isles/hemp-5"}]],
-    [null,[1485,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1543,916,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[1600,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1740,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1796,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1853,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[1892,916,0,8,{"art":"grey-isles/hemp-4"}]], [null,[1996,916,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[2035,916,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,948,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[199,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[256,948,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[313,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[368,948,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[407,948,0,8,{"art":"grey-isles/hemp-4"}]], [null,[807,948,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[332,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[797,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[855,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[903,916,0,8,{"art":"grey-isles/hemp-5"}]],
+    [null,[1133,916,0,8,{"art":"grey-isles/hemp-1"}]], [null,[1191,916,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1247,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1303,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1352,916,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1485,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1543,916,0,8,{"art":"grey-isles/hemp-2"}]], [null,[1600,916,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[1740,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1796,916,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[1853,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1892,916,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[1996,916,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,916,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[39,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[199,948,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[256,948,0,8,{"art":"grey-isles/hemp-2"}]], [null,[313,948,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[368,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[807,948,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[864,948,0,8,{"art":"grey-isles/hemp-1"}]], [null,[905,948,0,8,{"art":"grey-isles/hemp-4"}]],
     [null,[1142,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1197,948,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[1252,948,0,8,{"art":"grey-isles/hemp-3"}]], [null,[1308,948,0,8,{"art":"grey-isles/hemp-2"}]],
@@ -3652,22 +3645,17 @@
     [null,[30,980,0,8,{"art":"grey-isles/hemp-1"}]], [null,[70,980,0,8,{"art":"grey-isles/hemp-4"}]],
     [null,[189,980,0,8,{"art":"grey-isles/hemp-2"}]], [null,[247,980,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[304,980,0,8,{"art":"grey-isles/hemp-1"}]], [null,[362,980,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[410,980,0,8,{"art":"grey-isles/hemp-5"}]], [null,[748,980,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[804,980,0,8,{"art":"grey-isles/hemp-2"}]], [null,[861,980,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[908,980,0,8,{"art":"grey-isles/hemp-5"}]], [null,[1996,980,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[2035,980,0,8,{"art":"grey-isles/hemp-4"}]], [null,[39,1012,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[199,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[256,1012,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[314,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[370,1012,0,8,{"art":"grey-isles/hemp-3"}]],
-    [null,[427,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[484,1012,0,8,{"art":"grey-isles/hemp-2"}]],
-    [null,[631,1012,0,8,{"art":"grey-isles/hemp-1"}]], [null,[687,1012,0,8,{"art":"grey-isles/hemp-3"}]],
     [null,[743,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[801,1012,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[858,1012,0,8,{"art":"grey-isles/hemp-3"}]], [null,[905,1012,0,8,{"art":"grey-isles/hemp-5"}]],
     [null,[2007,1012,0,8,{"art":"grey-isles/hemp-2"}]], [null,[30,1044,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[70,1044,0,8,{"art":"grey-isles/hemp-4"}]], [null,[189,1044,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[246,1044,0,8,{"art":"grey-isles/hemp-3"}]], [null,[302,1044,0,8,{"art":"grey-isles/hemp-1"}]],
     [null,[359,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[417,1044,0,8,{"art":"grey-isles/hemp-1"}]],
-    [null,[474,1044,0,8,{"art":"grey-isles/hemp-3"}]], [null,[513,1044,0,8,{"art":"grey-isles/hemp-4"}]],
-    [null,[621,1044,0,8,{"art":"grey-isles/hemp-1"}]], [null,[679,1044,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[736,1044,0,8,{"art":"grey-isles/hemp-1"}]], [null,[794,1044,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[851,1044,0,8,{"art":"grey-isles/hemp-2"}]], [null,[900,1044,0,8,{"art":"grey-isles/hemp-5"}]],
     [null,[1996,1044,0,8,{"art":"grey-isles/hemp-3"}]], [null,[2035,1044,0,8,{"art":"grey-isles/hemp-4"}]],
@@ -3798,6 +3786,42 @@
     [null,[1963,1556,0,8,{"art":"grey-isles/hemp-2"}]], [null,[2021,1556,0,8,{"art":"grey-isles/hemp-2"}]],
     [null,[668,612,0,11,-9405]], [null,[790,590,0,11,-9404]], [null,[900,618,0,11,-9286]],
     [null,[738,672,0,11,-9175]], [null,[856,694,0,11,-9405]], [null,[948,682,0,11,-9285]],
+    [null,[440,792,0,8,{"art":"grey-isles/hemp-2"}]], [null,[504,792,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[568,792,0,8,{"art":"grey-isles/hemp-2"}]], [null,[616,792,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[680,792,0,8,{"art":"grey-isles/hemp-3"}]], [null,[728,792,0,8,{"art":"grey-isles/hemp-1"}]],
+    [null,[456,824,0,8,{"art":"grey-isles/hemp-5"}]], [null,[712,824,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[392,856,0,8,{"art":"grey-isles/hemp-2"}]], [null,[744,856,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[392,888,0,8,{"art":"grey-isles/hemp-3"}]], [null,[760,888,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[392,920,0,8,{"art":"grey-isles/hemp-1"}]], [null,[408,952,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[408,984,0,8,{"art":"grey-isles/hemp-5"}]], [null,[744,984,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[424,1016,0,8,{"art":"grey-isles/hemp-1"}]], [null,[488,1016,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[632,1016,0,8,{"art":"grey-isles/hemp-1"}]], [null,[680,1016,0,8,{"art":"grey-isles/hemp-3"}]],
+    [null,[472,1048,0,8,{"art":"grey-isles/hemp-3"}]], [null,[520,1048,0,8,{"art":"grey-isles/hemp-4"}]],
+    [null,[616,1048,0,8,{"art":"grey-isles/hemp-1"}]], [null,[680,1048,0,8,{"art":"grey-isles/hemp-2"}]],
+    [null,[440,792,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[504,792,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[568,792,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[616,792,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[680,792,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[728,792,0,8,{"art":"grey-isles/hemp-ash-1"}]],
+    [null,[456,824,0,8,{"art":"grey-isles/hemp-ash-5"}]],
+    [null,[712,824,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[392,856,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[744,856,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[392,888,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[760,888,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[392,920,0,8,{"art":"grey-isles/hemp-ash-1"}]],
+    [null,[408,952,0,8,{"art":"grey-isles/hemp-ash-4"}]],
+    [null,[408,984,0,8,{"art":"grey-isles/hemp-ash-5"}]],
+    [null,[744,984,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[424,1016,0,8,{"art":"grey-isles/hemp-ash-1"}]],
+    [null,[488,1016,0,8,{"art":"grey-isles/hemp-ash-2"}]],
+    [null,[632,1016,0,8,{"art":"grey-isles/hemp-ash-1"}]],
+    [null,[680,1016,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[472,1048,0,8,{"art":"grey-isles/hemp-ash-3"}]],
+    [null,[520,1048,0,8,{"art":"grey-isles/hemp-ash-4"}]],
+    [null,[616,1048,0,8,{"art":"grey-isles/hemp-ash-1"}]],
+    [null,[680,1048,0,8,{"art":"grey-isles/hemp-ash-2"}]],
     [null,[192,1104,0,14,{"art":"grey-isles/ular-lael"}]],
     [null,[224,1152,0,14,{"art":"grey-isles/tochtli"}]], [null,[256,1120,0,14,{"art":"grey-isles/cipac"}]],
     [null,[1376,752,0,14,{"art":"grey-isles/ular-lael"}]],
@@ -3808,7 +3832,14 @@
     [null,[912,1200,0,14,-152]], [null,[928,1216,0,14,-152]], [null,[944,1184,0,14,-152]],
     [null,[960,1168,0,14,-152]], [null,[960,1200,0,14,-152]], [null,[1216,1136,0,14,-152]],
     [null,[1248,1184,0,14,-152]], [null,[1216,1232,0,14,-152]], [null,[1264,1152,0,14,-152]],
-    [null,[1264,1216,0,14,-152]]
+    [null,[1264,1216,0,14,-152]], [null,[544,928,0,14,{"art":"grey-isles/chimali","base":118}]],
+    [null,[496,960,0,14,{"art":"grey-isles/cocoton","base":181}]],
+    [null,[608,944,0,14,{"art":"grey-isles/ohtli","base":87}]],
+    [null,[624,944,0,14,{"art":"grey-isles/ohtli","base":87}]], [null,[656,896,0,14,321]],
+    [null,[688,960,0,14,321]], [null,[480,912,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[448,976,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[704,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[592,976,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]]
   ],
   "triggers": [
     {
@@ -4123,9 +4154,109 @@
           }
         }
       ]
+    },
+    {"rect": [9, 64, 5, 13], "unless": "Field burnt", "actions": [{"show": "Test hemp"}]},
+    {
+      "rect": [27, 50, 18, 11],
+      "unless": ["Test over", "Alliance gone"],
+      "actions": [
+        {
+          "when": {
+            "if": "Field burnt",
+            "actions": [
+              {"when": {"unless": {"gone": "Test hunters"}, "actions": [{"fight": "Test hunters"}]}},
+              {"when": {"unless": {"gone": "Test clerk"}, "actions": [{"fight": "Test clerk"}]}},
+              {
+                "when": {
+                  "if": [{"gone": "Test hunters"}, {"gone": "Test clerk"}, {"gone": "Test cell"}],
+                  "actions": [
+                    {"leave": "Test clerk"},
+                    {"leave": "White jaguar"},
+                    {"spawn": {"group": "Test cell", "at": [[34, 58], [31, 60], [38, 59]], "side": "ally"}},
+                    {
+                      "when": {
+                        "unless": "Fight won",
+                        "actions": [
+                          {
+                            "message": "Cocoton comes back out of the hemp and sets Chimali on her feet. Then he pulls Ohtli up by the collar."
+                          }
+                        ],
+                        "else": [{"message": "Chimali, Cocoton and Ohtli are waiting for you between the rows."}]
+                      }
+                    },
+                    {"set": "Fight won"}
+                  ]
+                }
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "if": ["Test asked", {"hour": [18, 6]}, {"gone": "Test cell"}],
+                  "unless": ["Hunt on"],
+                  "actions": [
+                    {"spawn": {"group": "Test cell", "at": [[34, 58], [31, 60], [38, 59]], "side": "ally"}},
+                    {
+                      "message": "Chimali steps out of the hemp. Cocoton is behind her, with a nervous young man."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "actors": [
+    {"at": [440, 792, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [504, 792, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [568, 792, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [616, 792, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [680, 792, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [728, 792, {"art": "grey-isles/hemp-1"}], "group": "Test hemp"},
+    {"at": [456, 824, {"art": "grey-isles/hemp-5"}], "group": "Test hemp"},
+    {"at": [712, 824, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [392, 856, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [744, 856, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [392, 888, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [760, 888, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [392, 920, {"art": "grey-isles/hemp-1"}], "group": "Test hemp"},
+    {"at": [408, 952, {"art": "grey-isles/hemp-4"}], "group": "Test hemp"},
+    {"at": [408, 984, {"art": "grey-isles/hemp-5"}], "group": "Test hemp"},
+    {"at": [744, 984, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [424, 1016, {"art": "grey-isles/hemp-1"}], "group": "Test hemp"},
+    {"at": [488, 1016, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [632, 1016, {"art": "grey-isles/hemp-1"}], "group": "Test hemp"},
+    {"at": [680, 1016, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [472, 1048, {"art": "grey-isles/hemp-3"}], "group": "Test hemp"},
+    {"at": [520, 1048, {"art": "grey-isles/hemp-4"}], "group": "Test hemp"},
+    {"at": [616, 1048, {"art": "grey-isles/hemp-1"}], "group": "Test hemp"},
+    {"at": [680, 1048, {"art": "grey-isles/hemp-2"}], "group": "Test hemp"},
+    {"at": [440, 792, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [504, 792, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [568, 792, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [616, 792, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [680, 792, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [728, 792, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
+    {"at": [456, 824, {"art": "grey-isles/hemp-ash-5"}], "group": "Test ash"},
+    {"at": [712, 824, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [392, 856, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [744, 856, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [392, 888, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [760, 888, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [392, 920, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
+    {"at": [408, 952, {"art": "grey-isles/hemp-ash-4"}], "group": "Test ash"},
+    {"at": [408, 984, {"art": "grey-isles/hemp-ash-5"}], "group": "Test ash"},
+    {"at": [744, 984, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [424, 1016, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
+    {"at": [488, 1016, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
+    {"at": [632, 1016, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
+    {"at": [680, 1016, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [472, 1048, {"art": "grey-isles/hemp-ash-3"}], "group": "Test ash"},
+    {"at": [520, 1048, {"art": "grey-isles/hemp-ash-4"}], "group": "Test ash"},
+    {"at": [616, 1048, {"art": "grey-isles/hemp-ash-1"}], "group": "Test ash"},
+    {"at": [680, 1048, {"art": "grey-isles/hemp-ash-2"}], "group": "Test ash"},
     {
       "at": [192, 1104, {"art": "grey-isles/ular-lael"}],
       "mood": "talk",
@@ -5759,6 +5890,815 @@
         "base CON": 16
       },
       "gear": {}
+    },
+    {
+      "at": [544, 928, {"art": "grey-isles/chimali", "base": 118}],
+      "mood": "talk",
+      "group": "Test cell",
+      "sheet": {
+        "name": "Chimali",
+        "class 1": 11,
+        "level 1": 4,
+        "hp": 14,
+        "max hp": 14,
+        "rolled hp": 14,
+        "thac0": 17,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 12,
+        "base STR": 12,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 13,
+        "base WIS": 13,
+        "CHA": 21,
+        "base CHA": 21,
+        "sex": 2,
+        "alignment": 1
+      },
+      "face": "chimali",
+      "gear": {},
+      "talk": [
+        {
+          "id": "gt-judge",
+          "text": "The priests won't tell anybody about us now. That leaves Ohtli. You all saw the hemp die.",
+          "if": "Fight won",
+          "answers": [
+            {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
+            {"text": "  He's only a clerk. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
+            {"text": "  What happened to your spell?", "next": "gt-not-here"},
+            {"text": "We need a moment. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-field",
+          "text": "Keep your voices down. Ohtli's going to cast a spell for us.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-knows",
+          "text": "My own people. They know better than to talk.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-do",
+          "text": "Watch the rows while Ohtli casts. If a templar comes, don't let him get home.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-ready",
+          "text": "He should be. I couldn't eat for two days before mine.",
+          "answers": [
+            {"text": "  Who knows that we're out here?", "next": "gt-knows"},
+            {"text": "  What do you want us to do?", "next": "gt-do"},
+            {"text": "  Ohtli looks terrified.", "next": "gt-ready"},
+            {"text": "  We're ready. Start.", "next": "gt-start"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-start",
+          "text": "Ohtli! Any spell you like. Make it a small one.",
+          "actions": [
+            {"set": "Field burnt"},
+            {"message": "Ohtli mumbles and holds out his hands. A small light starts to glow between them."},
+            {"hide": "Test hemp"},
+            {"show": "Test ash"},
+            {"sound": 72},
+            {"message": "All around him, the hemp turns to gray ash!"},
+            {"voice": {"face": "ohtli", "text": "I'm sorry! It always does that!"}},
+            {
+              "spawn": {
+                "group": "Test hunters",
+                "at": [[41, 56], [43, 60], [30, 57], [28, 61], [44, 58], [37, 61]],
+                "side": "foe"
+              }
+            },
+            {"message": "The rows shake. Moon Priests and Jaguar Warriors step out between the plants!"},
+            {
+              "voice": {
+                "face": "moon-priest",
+                "text": "Good work, clerk. Now burn them, or you're on the altar tomorrow!"
+              }
+            },
+            {"say": "On your knees, all of you! You know what I can do!"},
+            {
+              "message": "The priests stare at Chimali's raised hands. One of them starts to kneel. But no fire comes."
+            },
+            {"message": "Cocoton throws Chimali over his shoulder and runs into the hemp!"},
+            {"leave": "Test cell"},
+            {"spawn": {"group": "Test clerk", "at": [[39, 59]], "side": "foe"}},
+            {
+              "when": {
+                "if": "Jaguar free",
+                "actions": [
+                  {"message": "Something white jumps out of the rows and lands on a priest!"},
+                  {"spawn": {"group": "White jaguar", "at": [[40, 58]], "side": "ally"}}
+                ]
+              }
+            },
+            {"fight": ["Test hunters", "Test clerk"]}
+          ]
+        },
+        {
+          "id": "gt-not-here",
+          "text": "I'm not talking about that in a field.",
+          "answers": [
+            {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
+            {"text": "  He's only a clerk. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
+            {"text": "  What happened to your spell?", "next": "gt-not-here"},
+            {"text": "We need a moment. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-ask-him",
+          "text": "The priest knew him. Ask Ohtli who sent him, and then we'll talk.",
+          "answers": [
+            {"text": "  They made him do it. Let him live.", "next": "gt-spare", "if": "Ohtli heard"},
+            {"text": "  He's only a clerk. Let him go.", "next": "gt-ask-him", "unless": "Ohtli heard"},
+            {"text": "  It's your rule. Kill him.", "next": "gt-rule"},
+            {"text": "  What happened to your spell?", "next": "gt-not-here"},
+            {"text": "We need a moment. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-spare",
+          "text": "Who would teach him to cast without killing everything? That takes years.",
+          "answers": [
+            {"text": "  You would. You're the best wizard in Draj.", "next": "gt-best"},
+            {"text": "  Nobody. Let him count your food.", "next": "gt-count"},
+            {"text": "  Then follow your rule. Kill him.", "next": "gt-rule"},
+            {"text": "We need a moment. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-best",
+          "text": "Yes.... Yes, of course I am. Let go of him, Cocoton. He's coming with us.",
+          "actions": [
+            {"set": "Ohtli spared"},
+            {"say": "Come and see me once you've washed the blood off."},
+            {"set": "Test over"},
+            {"leave": "Test cell"},
+            {"message": "They walk away between the rows, and the hemp closes behind them."}
+          ]
+        },
+        {
+          "id": "gt-count",
+          "text": "We do run out of everything. Let go of him, Cocoton. He can start with the beans.",
+          "actions": [
+            {"set": "Ohtli spared"},
+            {"say": "Come and see me once you've washed the blood off."},
+            {"set": "Test over"},
+            {"leave": "Test cell"},
+            {"message": "They walk away between the rows, and the hemp closes behind them."}
+          ]
+        },
+        {
+          "id": "gt-rule",
+          "text": "Cocoton. Please be quick.",
+          "actions": [
+            {"message": "Cocoton puts a hand on Ohtli's neck, and it's over."},
+            {"say": "Come and see me once you've washed the blood off."},
+            {"set": "Test over"},
+            {"leave": "Test cell"},
+            {
+              "message": "Cocoton carries the body to the road, for other defilers to see. Chimali walks behind him."
+            }
+          ]
+        }
+      ],
+      "attacked": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
+          }
+        ]
+      },
+      "killed": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {"message": "Cocoton picks Chimali up, and you hear her groan. Then they're gone between the rows."}
+        ]
+      },
+      "caught": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"say": "I asked you here to guard me, thief!"},
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
+          }
+        ]
+      },
+      "sight": {"range": 5, "unless": "Field burnt", "actions": [{"say": "Over here! Quietly!"}]}
+    },
+    {
+      "at": [496, 960, {"art": "grey-isles/cocoton", "base": 181}],
+      "mood": "talk",
+      "group": "Test cell",
+      "sheet": {
+        "name": "Cocoton",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 45,
+        "max hp": 45,
+        "rolled hp": 45,
+        "thac0": 11,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 20,
+        "base STR": 20,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 20,
+        "base CON": 20,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 15,
+        "base WIS": 15,
+        "CHA": 12,
+        "base CHA": 12,
+        "race": 7,
+        "class 2": 12,
+        "level 2": 7,
+        "class flags": 288,
+        "alignment": 1,
+        "psp": 31,
+        "max psp": 31,
+        "attacks x2": 3,
+        "sides 1": 2,
+        "base ac": 8,
+        "ac": 8
+      },
+      "face": "cocoton",
+      "gear": {},
+      "talk": [
+        {
+          "id": "gt-co-after",
+          "text": "Chimali isn't hurt. Neither am I.",
+          "if": "Fight won",
+          "answers": [{"text": "  What happened to her spell?", "next": "gt-co-spell"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "gt-co-field",
+          "text": "I walked the road twice. It's empty.",
+          "answers": [
+            {"text": "  Are you worried about Ohtli?", "next": "gt-co-boy"},
+            {"text": "  What will you do if there's trouble?", "next": "gt-co-run"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-co-boy",
+          "text": "Not about him. He's too scared to lie well.",
+          "answers": [
+            {"text": "  Are you worried about Ohtli?", "next": "gt-co-boy"},
+            {"text": "  What will you do if there's trouble?", "next": "gt-co-run"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-co-run",
+          "text": "Pick Chimali up and run.",
+          "answers": [
+            {"text": "  Are you worried about Ohtli?", "next": "gt-co-boy"},
+            {"text": "  What will you do if there's trouble?", "next": "gt-co-run"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "gt-co-spell", "text": "Ask Chimali, when we're the only ones around."}
+      ],
+      "attacked": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
+          }
+        ]
+      },
+      "killed": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {"message": "Chimali runs into the hemp, and she's gone before you can turn around."}
+        ]
+      },
+      "caught": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"say": "Wrong pocket. Wrong night."},
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
+          }
+        ]
+      }
+    },
+    {
+      "at": [608, 944, {"art": "grey-isles/ohtli", "base": 87}],
+      "mood": "talk",
+      "group": "Test cell",
+      "sheet": {
+        "name": "Ohtli",
+        "class 1": 11,
+        "level 1": 3,
+        "hp": 12,
+        "max hp": 12,
+        "rolled hp": 12,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 9,
+        "base STR": 9,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 11,
+        "base CON": 11,
+        "INT": 16,
+        "base INT": 16,
+        "WIS": 10,
+        "base WIS": 10,
+        "CHA": 11,
+        "base CHA": 11,
+        "sex": 1,
+        "ac": 10,
+        "base ac": 10,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0,
+        "award": 175
+      },
+      "face": "ohtli",
+      "gear": {},
+      "talk": [
+        {
+          "id": "gt-oh-after",
+          "text": "Is Chimali going to kill me? I'll do anything! I can count!",
+          "if": "Fight won",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-field",
+          "text": "I counted the rows on the way in. I might have to find my way back alone.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-light",
+          "text": "A light, a small one. It's the only spell I can get through without stopping.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-taught",
+          "text": "An old man with a book. He... I don't think he'd want me to talk about him.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-clerk",
+          "text": "I counted grain in a storehouse. I was good at it, too! Sacks don't stare at you while you work.",
+          "answers": [
+            {"text": "  What spell will you cast?", "next": "gt-oh-light"},
+            {"text": "  Who taught you magic?", "next": "gt-oh-taught"},
+            {"text": "  What did you do before this?", "next": "gt-oh-clerk"},
+            {"text": "Good luck. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-sent",
+          "text": "An old templar. He gave me half a burned book, and a month to learn a spell.",
+          "actions": [{"set": "Ohtli heard"}],
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-run",
+          "text": "There were two of us clerks. The other one ran, and they made me watch him die.",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-told",
+          "text": "The old templar knew about it before I did. One of Chimali's people told him!",
+          "actions": [{"set": "Traitor named"}],
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-cough",
+          "text": "They followed me here. I coughed now and then, so they wouldn't lose me.",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        },
+        {
+          "id": "gt-oh-book",
+          "text": "I thought that happened to everybody! Half the pages in my book were burned. Maybe one of those told you how to stop it.",
+          "answers": [
+            {"text": "  Who sent you?", "next": "gt-oh-sent"},
+            {"text": "  Why didn't you run away?", "next": "gt-oh-run", "if": "Ohtli heard"},
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-told",
+              "if": ["Ohtli heard", "Nauhyotl shamed"]
+            },
+            {
+              "text": "  How did the templars find this field?",
+              "next": "gt-oh-cough",
+              "if": "Ohtli heard",
+              "unless": "Nauhyotl shamed"
+            },
+            {"text": "  Why did the hemp die?", "next": "gt-oh-book"},
+            {"text": "Stay there. Goodbye."}
+          ]
+        }
+      ],
+      "attacked": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
+          }
+        ]
+      },
+      "killed": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {"message": "Ohtli falls down dead! Cocoton picks Chimali up, and they're gone between the rows."}
+        ]
+      },
+      "caught": {
+        "unless": "Alliance gone",
+        "actions": [
+          {"say": "There's nothing in there! It's only chalk!"},
+          {"leave": "Test cell"},
+          {"set": "Alliance gone"},
+          {
+            "message": "Cocoton picks Chimali up and drags Ohtli after him. They're gone before you can turn around."
+          }
+        ]
+      }
+    },
+    {
+      "at": [624, 944, {"art": "grey-isles/ohtli", "base": 87}],
+      "mood": "peaceful",
+      "group": "Test clerk",
+      "sheet": {
+        "name": "Ohtli",
+        "class 1": 11,
+        "level 1": 3,
+        "hp": 12,
+        "max hp": 12,
+        "rolled hp": 12,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 9,
+        "base STR": 9,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 11,
+        "base CON": 11,
+        "INT": 16,
+        "base INT": 16,
+        "WIS": 10,
+        "base WIS": 10,
+        "CHA": 11,
+        "base CHA": 11,
+        "sex": 1,
+        "ac": 10,
+        "base ac": 10,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0,
+        "award": 175
+      },
+      "gear": {},
+      "spells": [1, 4, 8],
+      "attacked": {
+        "unless": "Ohtli beaten",
+        "actions": [
+          {"set": "Ohtli beaten"},
+          {"leave": true},
+          {"message": "Ohtli drops flat on his face with his hands on his head."}
+        ]
+      },
+      "killed": {
+        "unless": "Ohtli beaten",
+        "actions": [
+          {"set": "Ohtli beaten"},
+          {"leave": true},
+          {"message": "Ohtli drops flat on his face with his hands on his head."}
+        ]
+      }
+    },
+    {
+      "at": [656, 896, 321],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 16,
+        "base WIS": 16,
+        "spell set": 7,
+        "award": 1400
+      }
+    },
+    {
+      "at": [688, 960, 321],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 16,
+        "base WIS": 16,
+        "spell set": 7,
+        "award": 1400
+      }
+    },
+    {
+      "at": [480, 912, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
+    },
+    {
+      "at": [448, 976, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
+    },
+    {
+      "at": [704, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
+    },
+    {
+      "at": [592, 976, {"art": "grey-isles/jaguar-warrior", "base": 272}],
+      "mood": "peaceful",
+      "group": "Test hunters",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
+        "award": 420
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 1026, 31018]
     }
   ],
   "encounter": [
@@ -5785,9 +6725,40 @@
       "chance": 100,
       "group": "Cipac start",
       "unless": ["Jaguar seen", "Hunt over", "Cipac gone"]
+    },
+    {
+      "visit": "Test roll",
+      "every": true,
+      "if": ["Test asked", {"hour": [18, 6]}],
+      "chance": 100,
+      "group": "Test cell",
+      "unless": ["Field burnt", "Alliance gone", "Hunt on"]
     }
   ],
   "flags": {
+    "Test asked": {"number": 226, "bit": 0},
+    "Field burnt": {"number": 226, "bit": 1},
+    "Fight won": {"number": 226, "bit": 2},
+    "Ohtli heard": {"number": 226, "bit": 3},
+    "Ohtli spared": {"number": 226, "bit": 4},
+    "Test over": {"number": 226, "bit": 5},
+    "Secret known": {"number": 226, "bit": 6},
+    "Secret kept": {"number": 226, "bit": 7},
+    "Chimali taught": {"number": 226, "bit": 8},
+    "Ring given": {"number": 226, "bit": 9},
+    "Traitor named": {"number": 226, "bit": 10},
+    "Favor used": {"number": 226, "bit": 11},
+    "Test roll": {"number": 226, "bit": 12},
+    "Ohtli roll": {"number": 226, "bit": 13},
+    "Ohtli village": {"number": 226, "bit": 14},
+    "Wizard here": {"number": 226, "bit": 15},
+    "First scroll": {"number": 227, "bit": 0},
+    "Two scrolls": {"number": 227, "bit": 1},
+    "Ohtli beaten": {"number": 227, "bit": 2},
+    "Enlarge given": {"number": 227, "bit": 3},
+    "Gaze given": {"number": 227, "bit": 4},
+    "Blur given": {"number": 227, "bit": 5},
+    "Blink given": {"number": 227, "bit": 6},
     "Met Ular": {"number": 230, "bit": 0},
     "Jaguar told": {"number": 230, "bit": 1},
     "Hunt agreed": {"number": 230, "bit": 2},
@@ -5821,6 +6792,8 @@
     "Cipac gone": {"number": 231, "bit": 14},
     "Ular asked": {"number": 231, "bit": 15}
   },
+  "shared": {"Alliance gone": "draj-market.json", "Nauhyotl shamed": "draj-pyramid.json"},
+  "external": ["Test asked", "Ohtli spared", "Traitor named"],
   "items": {
     "ulars-collar": {"base": 1107, "name": "Ular's Collar", "icon": "ulars-collar", "power": 197, "value": 15000},
     "ular-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 20}
