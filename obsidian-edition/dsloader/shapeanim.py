@@ -35,6 +35,7 @@ WAKE_PICTURES = {25: 300, 448: 301, 780: 306, 779: 307, 594: 310, 595: 311, 596:
 # The script: the beast standing, then the change, then the same backwards. A step's wait is about 10.5 ms.
 FRAMES, WAIT = 12, 11
 OUT_STEP, OUT_LAST, BACK_STEP, BACK_LAST = 1, FRAMES, FRAMES + 1, 2 * FRAMES
+WAKE_PALETTE = 1000  # (in its RESOURCE.GFF)
 FACES = 1  # (which of a form's stances the last frame is: sideways)
 END = 2
 
@@ -191,12 +192,12 @@ def trimmed(canvas: Rows, foot: Sequence[int], under: bool) -> Tuple[Rows, int]:
 
 def script(frames: Sequence[Rows], feet: Sequence[int]) -> bytes:
     """The SCMD: every slot the beast standing, then OUT_STEP and BACK_STEP's runs. A change drawn in fewer than FRAMES
-    pictures holds its middle one."""
+    pictures holds its middle one. (Wake reads each step's foot point by WR_PARTY_FLAG; Shattered Lands passes over it.)"""
     middle = len(frames) // 2 + 1
     order = [*range(middle), *(middle - 1,) * (FRAMES - len(frames)), *range(middle, len(frames))]
 
     def step(frame, wait, flags=0):
-        return struct.pack("<BBBbbBBB", frame, wait, flags, 0, 0, len(frames[frame][0]) // 2, feet[frame], 0)
+        return struct.pack("<BBBbbBBB", frame, wait, flags | ravdress.WR_PARTY_FLAG, 0, 0, len(frames[frame][0]) // 2, feet[frame], 0)
 
     def run(frames):
         return b"".join(step(frame, WAIT if 0 < i < FRAMES - 1 else 0, 0 if i < FRAMES - 1 else END)
@@ -224,10 +225,13 @@ def outfit(pictures: sprites.Pictures, figure: int, **how) -> List[List[Rows]]:
     return [rows(pictures.build(figure, combat, {}, (), role=ROLE, **how)) for combat in (False, True)]
 
 
-def change(drawing: dict, figure: int, druid: Look, beast: Look, ink: Callable, wake: bool) -> Tuple[List[Rows], List[int]]:
-    """Every frame of FIGURE's change, and how far down each its foot is."""
+def change(drawing: dict, figure: int, druid: Look, beast: Look, ink: Callable, wake: Optional[ravdress.Colours] = None) \
+        -> Tuple[List[Rows], List[int]]:
+    """Every frame of FIGURE's change, and how far down each its foot is. WAKE: its colours, for Wake of the Ravager."""
     ramps = {"cloth": CHITIN if figure == THRI_KREEN else GREEN, "hair": HAIRS.get(figure, (None,) * 4)}
-    frames, feet = zip(*(trimmed(drawn(drawing, frame, druid, beast, ink, ramps), foot_of(drawing, i, wake), wake)
+    if wake is not None:  # (a druid's 188 is not a wyvern's)
+        ramps = {name: [p and WAKE + wake(p) for p in ramp] for name, ramp in ramps.items()}
+    frames, feet = zip(*(trimmed(drawn(drawing, frame, druid, beast, ink, ramps), foot_of(drawing, i, wake is not None), wake is not None)
                          for i, frame in enumerate(drawing["frames"])))
     return list(frames), list(feet)
 
@@ -242,16 +246,75 @@ def foot_of(drawing: dict, frame: int, wake: bool) -> Tuple[int, int]:
     return tuple(round(a + (b - a) * part) for a, b in zip((x, y), drawing["wake_foot"]))
 
 
-def chunks(objects: gff.Chunks, wake: bool = False) -> gff.Chunks:
-    """For the Loader's copy of the pictures: the change of every figure into every beast OBJECTS has."""
+def _written(made: gff.Chunks, n: int, frames: List[Rows], feet: List[int], wake: bool) -> None:
+    made["BMP ", n], made[("CBMP", n) if wake else ("BMP ", n + 1)] = sprites.encode_frames(frames), icons.encode(frames[-1])
+    made["SCMD", n] = script(frames, feet)
+
+
+def chunks(objects: gff.Chunks, wake: bool = False, sources: Optional[ravdress.Sources] = None,
+           resources: Optional[gff.Chunks] = None) -> gff.Chunks:
+    """For the Loader's copy of the object pictures (OBJECTS, with the mod's own): the change of every figure into every
+    beast. WAKE of the Ravager needs SOURCES and RESOURCES too (wake_chunks, from_files)."""
+    if wake:
+        return wake_chunks(objects, sources, resources) if sources and resources else {}
     made: gff.Chunks = {}
     pictures = party(objects)
     beasts = {name: beast_look(objects, name) for name in beastforms.SL_FORMS if name in drawings()}
     for figure in FIGURES:
         own = outfit(pictures, figure)
+        druid = Look(own, own, light, LEANS.get(figure, 0))
         for name, beast in beasts.items():
-            frames, feet = change(drawings()[name], figure, Look(own, own, light, LEANS.get(figure, 0)), beast, lambda p, x, y: p, wake)
-            n = picture(figure, name)
-            made["BMP ", n], made["BMP ", n + 1] = sprites.encode_frames(frames), icons.encode(frames[-1])
-            made["SCMD", n] = script(frames, feet)
+            _written(made, picture(figure, name), *change(drawings()[name], figure, druid, beast, lambda p, x, y: p), False)
     return made
+
+
+# The jaguar's colours in Wake of the Ravager, as its pictures there have them (the wyvern's and the mastyrial's: beastforms)
+JAGUAR = {128: 222, 129: 223, 168: 195, 169: 194, 170: 193, 179: 207, 180: 199, 201: 206, 205: 200, 208: 252}
+DRAWN = {"wyvern": {**beastforms.WYVERN, 183: (205, 176)}, "mastyrial": beastforms.MASTYRIAL, "jaguar": JAGUAR}  # (yellow speckles, else)
+# And the dust, by hand: the nearest of the colours no region changes are pink, and slate for the darkest
+DUST = {58: 216, 59: 213, 60: 195, 61: 203, 199: 202, 62: 202, 63: 201}
+
+
+def wake_chunks(objects: gff.Chunks, sources: ravdress.Sources, resources: gff.Chunks) -> gff.Chunks:
+    """For the Loader's copy of Wake of the Ravager's OBJEX.GFF (OBJECTS, with the mod's own), in colours no region
+    changes: SOURCES has Shattered Lands' party, RESOURCES (RESOURCE.GFF) the fire drake."""
+    made: gff.Chunks = {}
+    theirs = {**sources.sl, **beastforms.sl_chunks(sources.sl)}
+    colours, pictures = sources.colours, party(theirs)
+    beasts = {}
+    for name in beastforms.WAKE_FORMS:
+        n = beastforms.WAKE_FORMS[name].picture
+        if name not in drawings():
+            continue
+        if name == "fire drake":
+            own = [rows(resources[kind, n], mirrored=True) for kind in ("BMP ", "CBMP")]
+            palette = art.palette_colours(resources["PAL ", WAKE_PALETTE])
+            beasts[name] = Look(own, own, lambda p, palette=palette: .3 * palette[p][0] + .59 * palette[p][1] + .11 * palette[p][2])
+        elif ("BMP ", n) in objects:
+            beasts[name] = beast_look(theirs, name)._replace(shown=[rows(objects[kind, n]) for kind in ("BMP ", "CBMP")])
+    for figure in FIGURES:
+        druid = Look(outfit(pictures, figure, colours=colours, areas="wr"), outfit(pictures, figure), light, LEANS.get(figure, 0))
+        for name, beast in beasts.items():
+            hide = {**DUST, **DRAWN.get(name, {})}
+
+            def ink(p, x, y, hide=hide):
+                if p >= WAKE:
+                    return p - WAKE
+                new = hide[p] if p in hide else colours(p)
+                return new[(x + y) % 2] if isinstance(new, tuple) else new
+            _written(made, picture(figure, name), *change(drawings()[name], figure, druid, beast, ink, colours), True)
+    return made
+
+
+def from_files(objects: gff.Chunks, sl_dir: Optional[str], game_dir: str) -> gff.Chunks:
+    """wake_chunks from the Shattered Lands in SL_DIR and the sequel in GAME_DIR; nothing without either."""
+    from . import ravager
+    from .files import find_file
+    sources = ravdress.Sources.from_files(sl_dir, game_dir)
+    if sources is None:
+        return {}
+    try:
+        with open(find_file(game_dir, ravager.RESOURCE_FILE) or "", "rb") as f:
+            return wake_chunks(objects, sources, gff.read_gff(f.read()))
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+        return {}

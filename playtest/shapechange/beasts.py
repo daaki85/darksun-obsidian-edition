@@ -34,6 +34,29 @@ def gather(seed, phase, puffs=2, middle=FX):
     return [first, second]
 
 
+def scaled(c, src, x, y, k, part=None):
+    """SRC, or the PART of it inside a polygon, at K of its size."""
+    there = {(i, j) for j in range(src.shape[0]) for i in range(src.shape[1])
+             if src[j, i] >= 0 and (part is None or inside(i + .01, j + .01, part))}
+    (x0, x1), (y0, y1) = ((min(v), max(v)) for v in zip(*there))
+    for j in range(int((y1 - y0 + 1) * k)):
+        for i in range(int((x1 - x0 + 1) * k)):
+            at = int(x0 + (i + .5) / k), int(y0 + (j + .5) / k)
+            if at in there:
+                pset(c, x + i, y + j, src[at[1], at[0]])
+
+
+def tilted(c, src, x, y, pivot, degrees, floor):
+    """SRC turned about PIVOT (its nose up), which comes to X, Y; nothing below FLOOR."""
+    cos, sin = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    for v in range(floor):
+        for u in range(c.shape[1]):
+            du, dv = u - x, v - y
+            i, j = round(pivot[0] + du * cos - dv * sin), round(pivot[1] + du * sin + dv * cos)
+            if 0 <= j < src.shape[0] and 0 <= i < src.shape[1] and src[j, i] >= 0:
+                c[v, u] = src[j, i]
+
+
 def in_cloth(c, rags):
     """The beast's pixels of C inside one of RAGS in the druid's cloth."""
     for y in range(c.shape[0]):
@@ -198,15 +221,7 @@ def mastyrial(beast):
         pset(c, x + dx + dy, y + dy + dx, 169)
 
     def small(c, part, x, y, k):
-        """PART of the beast's side view at K of its size."""
-        there = {(i, j) for j in range(side.shape[0]) for i in range(side.shape[1])
-                 if side[j, i] >= 0 and inside(i + .01, j + .01, part)}
-        (x0, x1), (y0, y1) = ((min(v), max(v)) for v in zip(*there))
-        for j in range(int((y1 - y0 + 1) * k)):
-            for i in range(int((x1 - x0 + 1) * k)):
-                at = int(x0 + (i + .5) / k), int(y0 + (j + .5) / k)
-                if at in there:
-                    pset(c, x + i, y + j, side[at[1], at[0]])
+        scaled(c, side, x, y, k, part)
 
     def leg(c, hip, knee, foot, far=0):
         line(c, hip, knee, 209 if far else 211, 2)
@@ -248,7 +263,7 @@ def mastyrial(beast):
     line(f.middle, (60, 64), (62, 59), 211, 2)
     line(f.middle, (62, 64), (64, 59), 209, 2)
     small(f.middle, upper_claw, 62, 48, .78)
-    tube(f.middle, [(49, 62), (50, 70), (49, 77)], lambda t: 4.2, SHELL, seg=5)
+    tube(f.middle, [(50, 69), (50, 73), (49, 77)], lambda t: 4.0, SHELL, seg=5)
     f.stand(*REACHING, 59, FY - 7, drop=[(60, 0, 104, 93), (0, 78, 104, 93)], turned=(SHELL, 68, 150))
     tube(f.middle, [(43, 79), (49, 78), (53, 73)], lambda t: 4.8 - .6 * t, SHELL, seg=5)
     line(f.middle, (55, 71), (61, 73), 211, 3)
@@ -366,3 +381,70 @@ def jaguar(beast):
     f.puffs(51, FY - 3, 46, 40, 7, 1.1, .08, 1)
     f.grains(51, FY - 3, 2, 43, 48, 10, 36, .08)
     return out + [f, last(beast, 0, 2, left, top)]
+
+
+SCALES = [WAKE + p for p in (182, 181, 180, 179, 178, 178, 177, 177, 176)]
+STRIPES = "stripes", WAKE + 250
+DRAKE_WIDE = 144
+
+
+def fire_drake(beast):
+    """Drawn in Wake's own colours, on a wider canvas; its pictures face west, and are turned round here."""
+    middle, side = DRAKE_WIDE // 2, beast(0, 20)
+    left, top = middle - 58, FY - 46  # where it stands
+    haunch = [(-1, 14), (52, 14), (66, 13), (84, 18), (84, 47), (-1, 47)]
+
+    out = gather(41, 2.0, 42, middle)
+
+    f = Frame()  # on one knee, red scales creeping up the druid's legs
+    f.stand(*KNEELING, middle - 4, turned=(SCALES, 77, 170), marks=STRIPES)
+    f.puffs(middle - 6, FY - 4, 16, 45, 9, 2.2)
+    f.dust(middle - 6, FY - 4, 15, 17, 14, 1.4, 1.8, 4.4, 42)
+    f.grains(middle - 6, FY - 4, 20, 16, 13, 12, 43)
+    out.append(f)
+
+    f = Frame()  # a long tail behind it
+    tube(f.back, [(66, 78), (54, 80), (42, 76), (32, 67)], lambda t: 4.2 - 3.4 * t, SCALES, tex=.08)
+    f.stand(*REACHING, middle + 7, turned=(SCALES, 70, 170), marks=STRIPES)
+    f.dust(middle - 5, FY - 4, 19, 21, 18, 1.45, .6, 4.8, 44)
+    f.grains(middle - 5, FY - 4, 32, 19, 16, 16, 45)
+    out.append(f)
+
+    f = Frame()  # half druid, half drake: it stands on the beast's haunches
+    scaled(f.back, side, 20, FY - 24, .72, haunch)
+    f.stand(*REACHING, middle + 10, FY - 11, drop=[(0, 73, 60, 93), (0, 77, 144, 93)], turned=(SCALES, 66, 170), marks=STRIPES)
+    f.dust(middle - 1, FY - 4, 32, 25, 21, 2.0, 2.2, 5, 46)
+    f.grains(middle - 1, FY - 4, 40, 23, 20, 22, 47)
+    out.append(f)
+
+    f = Frame()  # the beast's own head and hide, rags of the cape on it
+    scaled(f.middle, side, middle - 49, FY - 39, .86)
+    in_cloth(f.middle, [[(60, 62), (74, 57), (87, 59), (92, 64), (88, 70), (84, 66), (80, 75), (75, 69), (70, 77), (66, 70), (60, 73)]])
+    hair(f.middle, ((100, 54, 9), (99, 55, 11), (98, 57, 9), (97, 59, 6)))
+    f.dust(middle + 2, FY - 4, 44, 32, 28, 2.3, 2.4, 5, 48, .1)
+    f.grains(middle + 2, FY - 4, 54, 30, 27, 32, 49)
+    out.append(f)
+
+    f = Frame()  # it rears up out of the sand
+    tilted(f.middle, side, middle - 2, FY - 27, (62, 24), 24, FY)
+    f.dust(middle + 3, FY - 4, 54, 36, 34, 2.4, 3.2, 4.6, 50, .45)
+    f.puffs(middle, FY - 4, 28, 46, 14, 2.8)
+    f.grains(middle + 3, FY - 4, 66, 34, 32, 48, 51)
+    out.append(f)
+    f = last(beast, 1, 12, middle - 61, FY - 35)  # and roars
+    f.dust(middle, FY - 4, 26, 42, 46, 1.3, .4, 3.8, 52, .7)
+    f.puffs(middle, FY - 4, 38, 47, 18, 3.4, .2, 3)
+    f.grains(middle, FY - 4, 42, 42, 46, 52, 53, .2)
+    out.append(f)
+    f = last(beast, 1, 13, middle - 62, FY - 36)
+    f.puffs(middle, FY - 5, 48, 48, 20, 3.2, .15, 3)
+    f.grains(middle, FY - 4, 18, 48, 56, 44, 54, .15)
+    out.append(f)
+    f = last(beast, 1, 11, middle - 55, FY - 42)
+    f.puffs(middle, FY - 4, 55, 49, 16, 2.4, .11, 2)
+    f.grains(middle, FY - 4, 7, 54, 62, 32, 55, .11)
+    out.append(f)
+    f = last(beast, 0, 16, left - 2, FY - 46)
+    f.puffs(middle, FY - 3, 60, 50, 9, 1.4, .08, 1)
+    f.grains(middle, FY - 3, 2, 58, 66, 16, 56, .08)
+    return out + [f, last(beast, 0, 20, left, top)]
