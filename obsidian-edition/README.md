@@ -455,8 +455,9 @@ Grey Isles' maps as well: their people, doors and talk keep the same numbers fro
 the save still finds them after an update. The City of Draj opens in an older save too, once its last battle is won.
 A save made in Teaquetzl, the fields, the sewers or the slave pens needs the party to leave the map and come back first.
 
-A save made with a newer version may not load in an older one: one made with 2.18.0 or later doesn't
-load in 2.17 or earlier. Each release that changed what a save holds explains this in [its release
+A save made with a newer version may not load, or may play wrongly, in an older one: one made with
+2.22.0 can hold places and items that 2.21 and earlier don't have. Each release that changed what a
+save holds explains this in [its release
 notes](https://github.com/daaki85/darksun-obsidian-edition/releases), with what follows an older save.
 
 Wake of the Ravager's saves are converted at each start from the Loader, and then load only from the

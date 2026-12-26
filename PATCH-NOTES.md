@@ -372,7 +372,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 **You don't need to start a new game for these fixes.** They're in the patched game and the Loader, not in your saves, so they work from the moment you load. The fixes stop the old bugs from happening, but don't undo what they already did to a save.
 
-**A save isn't for an older version** where a release changed what a save holds: 2.13.0, 2.13.2, 2.14.0, 2.15.0 and 2.18.0 did, so a save made with one of them or later doesn't load in the versions before it. Older saves load in newer versions as they are.
+**A save isn't for an older version** where a release changed what a save holds: 2.13.0, 2.13.2, 2.14.0, 2.15.0, 2.18.0 and 2.22.0 did. A save made with one of them or later may not load, or may play wrongly, in the versions before it. Older saves load in newer versions as they are.
 
 **Wake of the Ravager's saves are converted.** Each start of the sequel from the Loader makes its roster and saves hold the Loader's longer character sheet, in the sequel's folder, keeping each file first as `NAME.42H` (a later conversion of the same file replaces that copy). The sequel started by itself can't read them; to play it without the Loader, or before uninstalling, turn them back with the Loader ([how](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#your-sequel-saves-are-converted)).
 
