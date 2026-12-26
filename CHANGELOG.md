@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The area editor keeps what is half written** (both games, branch `claude/area-editor-lost-drafts`, issues #1652 to #1657)
+
+- **Fixed**: Hours > New works on a map whose people leave for good, such as Draj's slave pens (#1652).
+- **Fixed**: a quest refused for a mistake stays as it was, and a flag put back as the page showed it is saved as such (#1653).
+- **Fixed**: a click on Peaceful, Restore stock or another choice no longer drops a talk with an open `when`; it says what is missing (#1654).
+- **Fixed**: on Items, a click on another item no longer drops what is in the boxes; it asks for Keep item or New first (#1655).
+- **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
+  can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
+  was lost without a word.
+
 **Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.

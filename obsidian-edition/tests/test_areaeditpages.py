@@ -52,6 +52,22 @@ class Text(unittest.TestCase):
         self.assertEqual(areacheck.paths([{"xp": 5}, {"offer": offer}]),
                          [[{"xp": 5}, *offer["actions"]], [{"xp": 5}, *offer["else"]]])
 
+    def test_what_could_not_be_shown_again_is_refused(self):
+        for bad, message in (("when\nmessage Hello\nend", "a test or a question"), ("when\nelse\nmessage Hello\nend", "a test or a question"),
+                             ("when ask Ready?\nif Seen\nend", "not both"), ("if", "after if"), ("unless flag", "after unless"),
+                             ("when\nif\nend", "after if"), ("spawn Guards at 4", "X Y, X Y"), ("spawn Guards at 4 5, 6", "X Y, X Y"),
+                             ("spawn Guards at 4 5 6", "X Y, X Y"), ("spawn Guards", "X Y, X Y"), ("spawn 4 5", "X Y, X Y"),
+                             ("send Guards", "AREA X Y"), ("send Guards to 5 1", "AREA X Y")):
+            for talk in False, True:
+                with self.subTest(bad, talk=talk), self.assertRaisesRegex(ValueError, message):
+                    areaeditstory.parse("Line Hello.\n" * talk + bad, talk)
+        for good in ("when if Seen\n  message Hello\nend", "when ask Ready?\n  message Hello\nend",
+                     "spawn Guards at 4 5, 6 7 as foe", "send Guards to 5 1 2"):
+            with self.subTest(good):
+                self.assertEqual("\n".join(areaeditstory.instructions(areaeditstory.parse(good, False))), good)
+        self.assertEqual(areaeditstory.parse("when\nif Seen\nmessage Hello\nend", False),
+                         areaeditstory.parse("when if Seen\nmessage Hello\nend", False))
+
     def test_one_file_format(self):
         layout = {"version": 1, "tiles": [[n, 0, 2, 2] for n in range(40)], "grid": [],
                   "actors": [{"at": [1, 2, {"art": "a"}], "talk": [{"text": "Hello. " * 20}]}]}
@@ -243,6 +259,47 @@ class Pages(unittest.TestCase):
                 page.switch(lambda: areaeditpages.quests_page(page))
                 page.switch(page.rest)
                 self.assertEqual(page.data["quests"], [quest])
+
+    def test_a_quest_put_back_after_a_refusal_is_the_one_it_was(self):
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
+                          "flags": {"First": 194, "Second": 197}})
+        quest = {"name": "Hunt", "ended": "Done.", "done": ["First"]}
+        page.data["quests"] = [copy.deepcopy(quest)]
+        page.switch(lambda: areaeditpages.quests_page(page))
+        ended, done = (next(w for w in self.widgets(page, "Entry") if w.get() == words) for words in ("Done.", "First"))
+
+        def write(field, words):
+            field.delete(0, "end")
+            field.insert(0, words)
+        write(done, "Second")
+        write(ended, "")
+        with patch.object(areaeditstory.messagebox, "showerror") as refused:
+            page.switch(page.rest)
+        refused.assert_called_once()
+        self.assertEqual(page.data["quests"], [quest])
+        write(done, "First")
+        write(ended, "Done.")
+        page.flush()
+        self.assertEqual(page.data["quests"], [quest])
+        write(done, "Second")  # (read back with the page still open, then put back)
+        page.flush()
+        self.assertEqual(page.data["quests"][0]["done"], ["Second"])
+        write(done, "First")
+        page.switch(page.rest)
+        self.assertEqual(page.data["quests"], [quest])
+
+    def test_a_shift_joins_people_who_leave_for_good(self):
+        path = areas.LAYOUTS / "sl" / "draj-pens.json"
+        layout = json.loads(path.read_text(encoding="utf-8"))
+        gone, = layout["shifts"]
+        self.assertNotIn("flag", gone)
+        page = self.open(layout, path)
+        page.data["flags"] = {"New shift": {"number": 178, "bit": 0}}
+        page.switch(lambda: areaeditpages.hours_page(page))
+        self.press(page, "New")
+        self.assertEqual(page.data["shifts"][0], {**gone, "area": 41})
+        self.assertEqual(page.data["shifts"][1]["hours"], [6, 18])
+        self.assertEqual(page.data["shifts"][1]["flag"], "New shift")
 
     def test_the_map(self):
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": {"Dark": 197}})

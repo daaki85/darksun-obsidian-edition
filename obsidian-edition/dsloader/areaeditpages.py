@@ -1,4 +1,5 @@
 """The story window's pages for a whole map: its sky and neighbours, its visits, people's hours and its quests."""
+import copy
 import tkinter as tk
 from tkinter import ttk
 
@@ -379,7 +380,7 @@ def hours_page(dialog, index=0):
         return data.setdefault("shifts", [])
 
     def new():
-        spent = {row["flag"] for row in rows()}
+        spent = {row["flag"] for row in rows() if "flag" in row}  # (those who leave for good keep none)
         flag = next((name for name in data.get("flags", {}) if name not in spent), None)
         if flag is None:
             raise ValueError("Add a flag on the Quest flags page first. Each needs its own.")
@@ -464,6 +465,7 @@ def quests_page(dialog, index=0):
              ("Once finished, it says", "ended", 60)]
     held = [("Open once any of these is set", "given"), ("Finished once any of these is set", "done"),
             ("Steps to count", "steps")]
+    opened = copy.deepcopy(node)
     shown = {key: quest_words(data, node.get(key, [])) for _, key in held}
     fields = form(dialog, [(label, entry(dialog, node.get(key, ""), width)) for label, key, width in plain] +
                   [(label, entry(dialog, shown[key], 60)) for label, key in held])
@@ -474,12 +476,15 @@ def quests_page(dialog, index=0):
 
     def store():
         words = [field.get().strip() for field in fields]
+        quest = copy.deepcopy(opened)
         for (_, key, _), text in zip(plain, words):
-            put(node, key, text)
+            put(quest, key, text)
         for (_, key), text in zip(held, words[len(plain):]):
-            if text != shown[key].strip():  # (left alone, it stays as it was, whatever its flags are called)
-                put(node, key, quest_tests(data, text))
-        areaquests.compiled({**data, "quests": [node]})
+            if text != shown[key].strip():  # (as the page opened, it stays as it was, whatever its flags are called)
+                put(quest, key, quest_tests(data, text))
+        areaquests.compiled({**data, "quests": [quest]})
+        node.clear()  # (only now: what was refused leaves the quest alone)
+        node.update(quest)
     dialog.flush = store
 
 
