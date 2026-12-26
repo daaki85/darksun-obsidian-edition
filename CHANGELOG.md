@@ -85,10 +85,10 @@ Six lines say it more plainly.
 - **Dev**: `playtest/walkfilm.py` films every walk and blow of a fight's foes side by side with another build's.
 
 **Six more hold their weapons** (both games, Daaki's ask): Cipac, the Silt Runner with a spear, the Runner Leader, the Shaman, the Druid and the
-Tsalaxa Captain, as the House Guard does.
+Tsalaxa Captain.
 
-- **Fixed**: the spear, staff, sword or axe ran behind the arm or beside the hand. From the front and the side it lies in front of the arm, in the
-  same place, and goes through the fist. Only colors changed; from behind only the plain shafts got their grain.
+- **Fixed**: in the frames where the spear, staff, sword or axe ran behind the arm or beside the hand, it lies in front of the arm, in the same
+  place, and goes through the fist. Only colors changed. Where a closed fist lay on it already the older frame stays; the two plain shafts got grain.
 - **Fixed**: their bodies jumped aside in a blow, by up to 8 dots, as the guard's did (`isles.BEARERS`).
 
 **The Wyrm Silk Robe is a robe, and Ular's Collar no longer rolls** (branch `claude/silk-robe-chest`). **New: City of Draj**: the robe is worn on

@@ -16,14 +16,16 @@ the guard as he was, and the guard with his new colors.
 | The body in a blow | Up to 7 dots from where the original's is, 1 to 5 in the walk to the east | Where the original's is, all four ways |
 | The end of each walk and blow | On the spot it began | The same |
 
-Then the six others the same way (Cipac, the Silt Runner with a spear, the Runner Leader, the Shaman, the Druid, the Tsalaxa Captain), all six in
-one scene, as they were and with their new colors: each weapon lies in the fist in every step from the front and the side, their bodies no
-longer jump in a blow, and all end each walk and blow on the spot they began.
+Then six others (Cipac, the Silt Runner with a spear, the Runner Leader, the Shaman, the Druid, the Tsalaxa Captain), all six in one scene, as they
+were and with their new colors. The first round put fingers over every weapon; Daaki found some older frames better, so the older one is back
+wherever a closed fist lay on the weapon already. Their bodies no longer jump in a blow, and all end each walk and blow on the spot they began.
 
 ## Learned
 
 - **Change colors before drawing anything.** Seven redraws of the arms were turned down, as each changed how the body moves. What was
   accepted as the model keeps every dot: the shaft in front of the arm it ran behind, spots along it, and fingers from the dots of the hand.
+- **Leave a good fist alone.** Fingers drawn over a solid fist break it into stripes. Change only the frames where the weapon runs behind the arm
+  or beside the hand, and shade the new fist like the older ones next to it in the walk, or it flickers.
 - **Check new colors through Wake's table too** (`isles.wake_colours`). The spots first put on the Silt Runner's spear and the Shaman's staff were
   brown in Shattered Lands and gray and red in Wake; some of them (89 to 94) even change from map to map in Shattered Lands. The wood now
   uses 128, 129, 132 to 134, 137 to 139, 157, 179, 201, 204, 205 and 207: brown in both games and the same on every map.

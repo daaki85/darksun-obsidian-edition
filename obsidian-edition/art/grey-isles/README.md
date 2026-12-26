@@ -215,10 +215,11 @@ picture to picture, and the dots at the hand that is there are colored as finger
 taken away or moved in any of the 38 pictures. From behind they are as they were but for the shaft's spots: there his arm is nearer to us and
 hides the shaft. In base frame 8 alone the hand had to be colored too, to close on the spear and not stop beside it.
 
-`cipac`, `silt-spearman`, `silt-leader`, `shaman`, `druid` and `captain` got theirs the same way, in their 26 pictures each. The Silt Runner's
-spear and the shaman's staff, each of two plain colors, have grain along the shaft now, from behind as well; the others' weapons had their own. From
-behind and fallen nothing else is changed. In base frames 12 and 13 the Runner Leader's hand closes on the blade over the guard: it swings that
-high in the walk to the side, and the sword was drawn standing still.
+`cipac`, `silt-spearman`, `silt-leader`, `shaman`, `druid` and `captain` got the same, but only where the weapon ran behind the arm or beside the
+hand. **Where a closed fist lay on it already, the older picture stays**, dot for dot (Daaki's word): fingers drawn over a solid fist only break it
+into stripes. So one frame of the captain's is changed (base 6), three of the druid's (6, 11 and 13), nine of Cipac's, eight of the Runner
+Leader's, and nearly all blows are the older ones. The Silt Runner's spear and the shaman's staff, each of two plain colors, have grain along the
+shaft in every frame. In base frames 12 and 13 the Runner Leader's hand is beside the blade, as it was: that walk swings it above the handle.
 
 A weapon held out to one side makes a picture wider on that side, and both games stand a picture on its middle: a bearer's body jumped
 aside in a blow, by up to 7 or 8 dots. The scripts of those in `isles.BEARERS` name the foot point (flag 40h) from `anchors.json`, where
