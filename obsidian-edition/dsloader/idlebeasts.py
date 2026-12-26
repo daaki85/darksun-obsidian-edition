@@ -15,7 +15,7 @@ Part = Callable[[int, int], bool]
 
 class Side(NamedTuple):
     """One side of a creature: its new POSES, and the ROUND they are shown in, (pose, wait) with 0 the standing frame and n
-    the nth pose; a wait is in 96ths of a second, above 99 ten times what is over that."""
+    the nth pose; a wait is in 96ths of a second (seconds)."""
     size: Point  # (its standing frame's, by which the picture is known)
     poses: Callable[[Dots], Sequence[Dots]]
     round: Sequence[Tuple[int, int]]
@@ -114,12 +114,17 @@ def above(row: int) -> Part:
     return lambda x, y: y < row
 
 
+LONGEST = 99
+
+
 def seconds(*steps: Tuple[int, float]) -> List[Tuple[int, int]]:
-    """A round, its waits in seconds, as a script writes them."""
+    """A round, its waits in seconds, as a script has them: 96ths, no more than 99 a step (the games take a higher number
+    for ten times as long), so a longer wait is several steps of the same pose."""
     out = []
     for pose, time in steps:
         ticks = round(96 * time)
-        out.append((pose, ticks if ticks < 100 else 99 + round(ticks / 10)))
+        parts = -(-ticks // LONGEST)
+        out += [(pose, (ticks + n) // parts) for n in range(parts)]
     return out
 
 

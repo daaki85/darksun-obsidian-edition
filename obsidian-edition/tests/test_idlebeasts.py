@@ -53,8 +53,10 @@ class Kit(unittest.TestCase):
         self.assertEqual((len(rows[0]), len(rows), foot), (10, 4, (5, 4)))
         self.assertEqual(rows[0][0], 7)
 
-    def test_a_long_wait_is_written_in_tens(self):
-        self.assertEqual(idlebeasts.seconds((0, .5), (1, 1.6)), [(0, 48), (1, 114)])
+    def test_a_long_wait_is_several_steps(self):
+        """Over 99 a step's wait is ten times its number: 112 for a wait of 1.4 seconds was 11.7 of them."""
+        self.assertEqual(idlebeasts.seconds((0, .5), (1, 1.6)), [(0, 48), (1, 77), (1, 77)])
+        self.assertEqual(idlebeasts.seconds((0, 2.1)), [(0, 67), (0, 67), (0, 68)])
 
 
 class Poses:
@@ -70,7 +72,7 @@ class Poses:
             with self.subTest(creature=name, side=side):
                 loop, frames = creature.loops[slot], creature.sides[side]
                 self.assertLess(loop[0][0], count)  # (begun and ended as it stands)
-                self.assertTrue(all(0 < wait < 256 for _, wait in loop))
+                self.assertTrue(all(0 < wait < 100 for _, wait in loop))
                 self.assertGreater(len(frames), 2)
                 stands = frames[0]
                 for n, pose in enumerate(frames[1:], 1):
