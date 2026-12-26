@@ -2512,7 +2512,7 @@ save_label:
         ret
 
 ; LOAD_PICK (LOAD_SITE, 74ED1h: "mov si,[bp+6]" where the window's routine shows a row as chosen, by a click,
-; Up or Down): LOAD in use or not for that row too. Until 2.22.0 it was set only as the window was drawn, so
+; Up or Down): LOAD in use or not for that row too. Until 3.0.0 it was set only as the window was drawn, so
 ; with the first row empty LOAD stayed out of use on a row with a save.
 load_pick:
         mov si, [bp + 6]        ; (the game's own: the row, SAVE_CHOSEN already)

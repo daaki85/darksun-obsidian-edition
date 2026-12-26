@@ -1,7 +1,7 @@
 # Creatures
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page names every creature in both games,
-those met late in the story too.*
+*Part of Obsidian Edition's documentation. **Spoilers:** this page names every creature in both games, those met late
+in the story too. The mod [needs both games](README.md#requirements).*
 
 Every creature [Shattered Lands](#shattered-lands) and [Wake of the Ravager](#wake-of-the-ravager) define,
 each game's in its own tables, with its figure as the game draws it standing, its size, what it carries, and whether

@@ -348,7 +348,7 @@ square or its slot puts it down; a refusal says CANNOT USE THIS ITEM and leaves 
   (View Character's small icons, as the kits' runs), a test base AC of -10 for the caster (a caster hit in
   the round finds every spell crossed out, "YOU WERE HIT"), then wait for the member's name in the top-right
   panel (a crop compared with `compare -metric AE`); the top-left icon, then the bar's third (97,171), CAST
-  SPELL. Tab then Return brought the game's menu, not an attack: a click on an adjacent foe ends a turn.
+  SPELL. Tab then Return brought the game's menu (Tab's until 2026-12-25), not an attack: a click on an adjacent foe ends a turn.
 
 **The Shinobi's wizard spells** (2026-11-27, logs/2026-11-27-ravager-shinobi-spells.md; branch
 claude/ravager-shinobi-spells): a Shinobi is a thief kit (the sheet's kit byte +3Dh 11h, class 17) that
@@ -484,9 +484,10 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
   `greq_write`), and site 84 (7DA30h, `mov ax,es:[2]`) adds 100 when the page letter is Q, so a quick load gets
   its own limits and not those of the manual save in the same row. `ravquick.py greq FOLDER` lists them.
 - **Its keys** (the main loop's table at cs:1F44h, code base 78340h): F1 the save window, F2 the load window
-  (`lcall 600:20` at 79B74h), F3 like Esc, F4 the music, **F5 the sound effects**, F6 the animations; F9 isn't
-  taken. DSCLOG2 takes F5 and F9 only while the Loader is there (`loader_fresh`) with the quick save on; with
-  the Loader gone F5 is the game's again. No camp: rests are at fire rings and inns, so the camp autosave has no
+  (`lcall 600:20` at 79B74h), F3 the exit question (Esc's too until 2026-12-25; Esc opens the menu now), F4 the
+  music, **F5 the sound effects**, F6 the animations; F9 isn't taken. DSCLOG2 takes F5 and F9 only on the bare map
+  while the Loader is there (`loader_fresh`) with the quick save on; with the Loader gone, or the game menu up (seen
+  2026-12-25), F5 is the game's. No camp: rests are at fire rings and inns, so the camp autosave has no
   sequel side.
 - **The roster holds 40 already** (28h at 58380h, 58A34h, 585C0h, 591F5h, 6E541h, 6EDFAh, 6EE05h, 6FB08h; SL
   14h), and the roster window scrolls with 2F8:0/2 (58742h sets the first row).
@@ -579,8 +580,9 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
   returns (400h): changed, "Thank you, your business is appreciated."; not, "Sometimes the wisest purchase is
   none at all, yes?". Other sequel scripts test 85h 0 too (28, 91, 129, 140, 157-159, 165, 174, 322, 325;
   SL's 2, 24, 65, 88, 135, 149, 152, 206). So the Loader's S must pay before the shop returns to the
-  script. DSCLOG2's SHOP_LOOP holds the loop's way out after S until the Loader's SELL_DONE (+1884) is
-  SELL_SEQ, at most 3 s (logs/2026-11-25-ravager-loot-keys.md). A memory diff around a sale didn't find this,
+  script. Until 2026-12-06 S shut the shop, and DSCLOG2 held its way out until the Loader had paid
+  (logs/2026-11-25-ravager-loot-keys.md). Since then the shop stays open: SELL_ASK holds the game until the Loader
+  has sold, two seconds at most (`sb_done`, SELL_DONE_WAIT; the header's old word at +1884 is unused). A memory diff around a sale didn't find this,
   but the script's decode did (`dec.py` with `GPLDATA` the sequel's, from 0 to the line).
 - **The pointer's mode before a click on someone**: right-clicks cycle 1 arrow, 4 sword, 2 eye (DS:1440h).
   After the inventory is closed the mode isn't always the arrow, so read it: a sword's click on Notaku

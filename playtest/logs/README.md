@@ -4,7 +4,7 @@ Every play's test log, oldest first: what was under test, each step and what was
 procedure's rule 1 in [PLAYTESTING.md](../PLAYTESTING.md#startup-procedure)). The stories they hold,
 by topic, are in [HISTORY.md](../HISTORY.md), whose [date index](../HISTORY.md#when-things-were-learned)
 says what each day found. `img/` holds the pictures the logs name; `files/` the scripts, timing
-schedules and diffs a log made or used.
+schedules and diffs a log made or used. The 2.22.0 of the December logs was released as 3.0.0.
 
 | Date | Log |
 |---|---|
@@ -795,6 +795,9 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-magic-gear-lights.md) | Magic gear that gives light: fire weapons, the Fire Ruby, the Light of Dawn, the Crystal Sword, both games and Recompiled |
 | [2026-12-24](2026-12-24-isles-draj-songs.md) | Thirteen maps' new songs, their fight music, and the music calm again after a fight |
 | [2026-12-24](2026-12-24-eleven-talks.md) | The eleven rebuilt talks of the Isles and Draj, played line by line against the layouts; three faults of order found and mended (issue #1580) |
+| [2026-12-24](2026-12-24-items-changed-in-wake.md) | Items that became something else in Wake of the Ravager: the ring that was a rod, the wand that was a chatchka, the Drake Shield, stock items renamed in the area editor; before and after, also on Dark Sun Recompiled |
+| [2026-12-24](2026-12-24-travel-time.md) | Hours for a trip between areas and the wait at a fire ring, both games: a wait that heals as a rest, the skimmer's and the caravan's hours, a birthday on the way (issues #1561, #1562) |
+| [2026-12-24](2026-12-24-no-starting-ages.md) | No age rolls for the games' own parties in the combat log, both games |
 | [2026-12-25](2026-12-25-merchant-talks-wake.md) | A merchant who talks before the shop and a watchman who comes at night, made in the area editor and played in both games |
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
@@ -810,8 +813,10 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-draj-braxat.md) | The two braxat in Draj's arena: won, lost, let go and run from, Papan's talk, the shield worn, the arena before the war |
 | [2026-12-25](2026-12-25-ravager-shots-and-slips.md) | Wake of the Ravager: arrows drawn across their path, a new druid and preserver, SPLIT and buying with a full pack |
 | [2026-12-25](2026-12-25-fast-talk.md) | A caught thief talks the way out of the fight, both games; the Trustee talked round in his own talk |
+| [2026-12-25](2026-12-25-docs-review-pictures.md) | Five of the docs' pictures taken again: Degula's Tear in Cedrilte's well, the weapon window, three of the area editor's pages; the game menu's places, tried in both games |
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
+| [2026-12-25](2026-12-25-world-map-travel.md) | Travel by the world map, both games: every refusal with its reason, foes near the way in, the hours in the log, the waylaid banner |
 | [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
@@ -820,7 +825,7 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-shapeshift-balance.md) | The druid's Shapeshift, its balance: 442 fights as itself and as the beast at levels 2, 7 and 12, and what the stings did; 133 more in Wake of the Ravager at 7, 12 and 17 |
 | [2026-12-26](2026-12-26-shapeshift-wake-plays.md) | The druid's Shapeshift in Wake of the Ravager, play by play: beasts, kits, gear, ways out of a fight, the last helpers, the waylaid banner, the animation, LOAD with an empty first slot, Dark Sun Recompiled at 1920x1080, a save made without the mod's figures |
 | [2026-12-26](2026-12-26-shapeshift-animation.md) | The druid's change drawn as an animation, both games: eleven faults found on sheets and in films, each fixed and filmed again; the last three with the figures that move while they stand |
-| [2026-12-26](2026-12-26-weapon-bearers.md) | The House Guard's spear in his hand by colors alone, and the weapons of six more the same way, in both games: why a long weapon pushed them aside, how three builds are filmed in step, and why new colors are checked through Wake's table |
+| [2026-12-26](2026-12-26-weapon-bearers.md) | The House Guard's spear in his hand by colours alone, and the weapons of six more the same way, in both games: why a long weapon pushed them aside, how three builds are filmed in step, and why new colours are checked through Wake's table |
 | [2026-12-26](2026-12-26-wyverns-at-24.md) | Wyverns at 24 against wyverns at 6: 66 fights at levels 5 and 7 in the Curse Ruins, the Lower Castle and Cedrilte, and an old save |
 | [2026-12-26](2026-12-26-wake-final-rehearsal.md) | The last rehearsal of Wake on Dark Sun Recompiled, wide and at 4:3, and two copies of the game on one computer |
 | [2026-12-26](2026-12-26-wake-alone.md) | Wake of the Ravager with no Shattered Lands on the computer: the combat log's words, the names over the map, eight weapons' pictures, Bakula in the Journal |
@@ -846,6 +851,8 @@ schedules and diffs a log made or used.
 | [2026-12-26](2026-12-26-quick-saves-in-order.md) | Quick saves in both games: the order kept, a wrong clock, a slot that cannot be written, F2, F1 and loads right behind F5 |
 | [2026-12-26](2026-12-26-quick-saves-two-mod-folders.md) | Quick saves with two mod folders on one game, and off where nobody names the game's folder |
 | [2026-12-26](2026-12-26-recompiled-own-saves.md) | Dark Sun Recompiled 0.3.0's own way of saving, both games: autosave, quick save, slots, save and exit, a party taken over, a drive that fails, against 0.2.7 |
+| [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
+| [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
 
 ## files/
 
@@ -1038,6 +1045,7 @@ schedules and diffs a log made or used.
 | [2026-12-24-eleven-talks-killname.py](files/2026-12-24-eleven-talks-killname.py) | [The same](2026-12-24-eleven-talks.md): someone on the map killed by name (memory only) |
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
+| [2026-12-25-docs-review-editor-pictures.py](files/2026-12-25-docs-review-editor-pictures.py) | [The docs' pictures taken again](2026-12-25-docs-review-pictures.md): opens the area editor, fills in its pages and takes `talk.png`, `lights.png` and `nightfall.png` |
 | [2026-12-26-draj-race-class-play.py](files/2026-12-26-draj-race-class-play.py) | [Draj's race and class](2026-12-26-draj-race-class.md): the side talks' player with a race and a class for the leader |
 | [2026-12-26-draj-race-class-scenes.json](files/2026-12-26-draj-race-class-scenes.json) | [Draj's race and class](2026-12-26-draj-race-class.md): its scenes |
 | [2026-12-26-draj-race-class-bye.py](files/2026-12-26-draj-race-class-bye.py) | [Draj's race and class](2026-12-26-draj-race-class.md): a hook that says Goodbye to the first captive and can make the leader a thief |
