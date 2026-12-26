@@ -1200,7 +1200,7 @@ class Window(unittest.TestCase):
             window = self.open("sl", Path(tmp, "mine.json"))
             window.recovery.stop()
             good = copy.deepcopy(window.layout)
-            bad = {**good, "actors": [{"at": [1, 1], "object": 47110}]}
+            bad = {**good, "source": 200}
             files = [Path(tmp, f"area-recovery-999999999-{n}.json") for n in (1, 2)]
             for when, (file, layout) in enumerate(zip(files, (good, bad))):
                 file.write_text(json.dumps({"path": None, "layout": layout, "saved": None}))
