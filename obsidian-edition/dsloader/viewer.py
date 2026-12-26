@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, combatlog, dicelog, dosboxx, enemyspells, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, bothgames, combatlog, dicelog, dosboxx, enemyspells, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -713,8 +713,8 @@ class Viewer:
         part.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20)) for label in
                                             (on_found, about_zoom, about_rim, about_mt32, about_gus)], add="+")
         self._wide_controls_state()
-        # Wake of the Ravager, for the 6th-level priest spells' icons and pictures (wotrart.py)
-        ravager = section("ravager", "Wake of the Ravager (optional)")
+        # Wake of the Ravager, which the mod needs whichever game is played (bothgames.py)
+        ravager = section("ravager", "Wake of the Ravager")
         self.wotr_status = tk.StringVar(value=self._wotr_status())
         found = ttk.Label(ravager, textvariable=self.wotr_status, style="Status.TLabel", wraplength=460,
                           justify="left")
@@ -780,9 +780,8 @@ class Viewer:
             return (f"Its pictures found in {os.path.dirname(found)}: the 6th-level priest spells and its weapons "
                     f"use its icons and pictures, but Play Wake of the Ravager can't start it (no DSUN.EXE of "
                     f"GOG's release, {ravager.WOTR_SIZE:,} bytes, there).")
-        return ("Not found (looked beside the game's folder and in GOG's usual folders): Play Wake of the "
-                "Ravager can't start it, and the 6th-level priest spells use the Loader's own icons. If it is "
-                "installed, choose its folder.")
+        return ("Not found (looked beside the game's folder and in GOG's usual folders). Obsidian Edition needs "
+                "both games, whichever you play: if this one is installed, choose its folder.")
 
     @staticmethod
     def _engine_shown(settings: dict) -> str:
@@ -1358,17 +1357,23 @@ class Viewer:
 
     def start_ravager(self) -> None:
         """Start Wake of the Ravager, as `launch --ravager` does: its folder the one chosen on the
-        Options tab or found (ravager.find_dir); not found, the player is told where to choose it."""
+        Options tab or found (ravager.find_dir); not found, the player is asked for it."""
         if self.guest or (self.dosbox and self.dosbox.poll() is None):
             return
         from . import ravager
-        folder = ravager.find_dir(launch.find_game_dir())
-        if folder is None:
+        sl_dir = launch.sl_files_dir()
+        folder = ravager.find_dir(sl_dir)
+        if folder is None and bothgames.find(bothgames.WOTR, sl_dir) is None:
+            if not bothgames.ask(bothgames.WOTR, self.root):
+                return
+            self.wotr_status.set(self._wotr_status())
+            folder = ravager.find_dir(sl_dir)
+        if folder is None:  # (its files, but another version's program)
             messagebox.showinfo(
                 "Play Wake of the Ravager",
-                f"Wake of the Ravager (GOG's install, DSUN.EXE {ravager.WOTR_SIZE:,} bytes) isn't found beside "
-                "the game's folder or in GOG's usual folders. If it is installed, choose its folder on the "
-                "Options tab: Wake of the Ravager (optional), Choose its folder...", parent=self.root)
+                f"The Loader can start only GOG's version of Wake of the Ravager (DSUN.EXE {ravager.WOTR_SIZE:,} "
+                "bytes), and the one it finds is another. If you have GOG's too, choose its folder on the Options "
+                "tab: Wake of the Ravager, Choose its folder...", parent=self.root)
             return
         self._start(folder, "Play Wake of the Ravager")
         if self.dosbox is not None:
@@ -1376,9 +1381,11 @@ class Viewer:
 
     def _start(self, game_dir: str, title: str) -> None:
         """Start the game in GAME_DIR (Shattered Lands, or the sequel: launch._launch tells them apart);
-        a failure in a message box headed TITLE. Too old a Dark Sun Recompiled is told first (oldrecompiled)."""
-        if not oldrecompiled.go_on(game_dir, self.root):
+        a failure in a message box headed TITLE. The other game missing is asked for first (bothgames), and too
+        old a Dark Sun Recompiled told (oldrecompiled)."""
+        if not (bothgames.go_on(game_dir, self.root) and oldrecompiled.go_on(game_dir, self.root)):
             return
+        self.wotr_status.set(self._wotr_status())  # (its folder may have been chosen just now)
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
