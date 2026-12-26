@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Beasts and people move while they stand** (both games on Dark Sun Recompiled, branch `claude/idle-animations`, Daaki's ask)
+
+- **New**: on Dark Sun Recompiled a wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail and
+  looks about, and most people breathe, the party with them, whatever they wear and hold. Skeletons, golems and the like stand still.
+  **A** stops and starts it with the rest of the game's animations. DOSBox and DOSBox-X show the figures as they were, and a game saved
+  on one program can be played on in the other.
+- **Fixed** (every program): a game could stop for good when the Loader dressed a member of the party just as the game loaded that picture,
+  most likely as a save loaded: the picture came without its end (`gff.CopyIndex.write` gives the longer length first).
+- **Dev**: `idle.py` (the scripts and the new frames), the step routine written anew in its own place (`playtest/idle`), the party's
+  frames in `sprites.py`, and the druid's beasts in the scripts the copy gives them (`beastforms.shown`)
+  ([how it works](obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)).
+
 **An archer under Computer Control no longer stops the fight** (both games, branch `claude/archer-keeps-turn`)
 
 - **Fixed: DSCLOG**: with fewer arrows left than shots due, some of them made already, a party member under Computer Control kept its
@@ -109,6 +121,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a closed game could leave neither its line in the dice log nor, after an error, a crash report; and for a minute
   after its first build on Dark Sun Recompiled the Loader still said that the closed game was starting; and a game's lettering
   that couldn't be read made the Loader say that the running game wasn't started (#1699).
+- **Fixed**: the Loader's window closed while it gets a start ready no longer lets the game come up without it, and
+  one closed under a message of its start no longer leaves an error in `loader.log`.
 - **Dev**: `startpanel.py`; `docs/options.png` retaken.
 
 **The Loader's window comes up before the game is made ready** (both games, branch `claude/loader-review`, a review of the Loader for 2.22.0)
@@ -140,7 +154,9 @@ Releases, newest first (2.20.0 and older in the archive):
   games' own folders, and finds a game moved since the test. A bad date no longer stops it half way.
 - **Fixed**: that recovery never writes to another copy of the game that shares a save with the tested one (#1696), or to
   one another Loader is playing, wherever the saves go now (#1694). A test in RecompLauncher's folder leaves the game folder's saves alone.
-- **Fixed**: the lock counts when its file alone is read-only (#1695).
+  Another copy at the tested game's old place is left alone too (#1703): the message says where your saves are.
+- **Fixed**: the lock counts when its file alone is read-only (#1695). One that can't be read at all stops the start and
+  names the file to delete if no other Loader is open (#1704).
 - **Fixed**: a save's permissions are kept when the Loader writes it, a slot that is a link stays one, and the folder is
   flushed to the disk too (`gff.write_atomic`, `write_save`).
 - **Fixed**: a save is copied to Named saves only once the game has finished it, and one with a very long name is no longer left out.
@@ -238,6 +254,22 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: `when` with no test, `spawn` with half a square, `send` without all three numbers and an empty `if` are refused while they
   can still be corrected. Before, their page could not be opened again (#1656, #1657). So is a test in a `when ask` block, whose test
   was lost without a word.
+
+**The area editor asks before it drops what you typed** (both games, branch `claude/editor-drafts-guarded`)
+
+- **Fixed**: New on the Items page cleared an item that wasn't kept yet, without a question (#1698).
+- **Fixed**: Apply closed the window over a talk written for a person who had since been made Peaceful, or given another choice, and the talk
+  was gone (#1700). It asks now, unless the map has that talk already.
+- **Fixed**: Remove, on every page of the Scripts window, and the choices on the Placement page took what was typed since the page opened out of
+  Undo's reach. Undo brings it back now as it was typed, and words that can't be read yet are asked about first.
+- **Fixed**: Escape and the title bar's X dropped changes in Character sheet, Spells of its own, Creature stats and Two-way doorway without a
+  question.
+
+**The area editor's pages stay until every box is used** (both games, branch `claude/editor-names-kept`)
+
+- **Fixed**: a name typed on Quest flags and not added yet went without a word at the next tab (#1705). The page stays now and says which
+  button to press. So do Rest (a group with no chance), Visits (a flag for once in the game on people who come every visit),
+  Nightfall (a flag or an hour with no lane), First sight (a distance with nothing to do) and This map (another map's flag picked and not used).
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
@@ -1880,6 +1912,12 @@ and the well apart.
 **A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
 `test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
 and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
+
+**The checks share the tests out** (both games, branch `claude/faster-checks`)
+
+- **Dev**: a pull request's tests ran one after another, 34 minutes with both games' files. Three machines now share the test
+  files, each a file a core (`.github/scripts/run_tests.py`), and `game-files` adds them up: it fails when a file ran in none of
+  them, or when more than two tests were skipped. The Windows tests run a file a core too.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

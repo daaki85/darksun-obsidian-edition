@@ -417,7 +417,8 @@ class RavDresser:
     the Loader's OBJEX2.GFF (COPY_FILE), and the game made to load them from there."""
 
     def __init__(self, gd, sources: Sources, copy_file: str):
-        from . import areaitems
+        from . import areaitems, idle
+        self.waker = idle.Waker(gd, True)
         self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
         self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"))  # (the party pictures' places and room)
@@ -447,6 +448,8 @@ class RavDresser:
             except (ValueError, IndexError, KeyError, struct.error):
                 self.types = {}
             self.shown, self._built, self._reloads = {}, {}, set()
+            self.sources.pics.breathe(self.copy_objects)
+            self.waker.learn(self.copy_objects)
         return ok
 
     def wanted(self) -> Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]]:
@@ -520,8 +523,7 @@ class RavDresser:
     def writable(self) -> List[Tuple[int, int]]:
         """What update writes in the game's memory (ravlog's _writable)."""
         gd = self.gd
-        return [((gd.load_seg + CACHE_SEG) * 16 + CACHE_OFF, CACHE_MOST * CACHE_ENTRY),
-                (gd.ds * 16 + THINGS, PARTY_SIZE * THING_SIZE)]
+        return [((gd.load_seg + CACHE_SEG) * 16 + CACHE_OFF, CACHE_MOST * CACHE_ENTRY), *self.waker.writable()]
 
     def update(self, beasts: Collection[int] = ()) -> List[int]:
         """Each party member's figure in their outfit, where it has changed, and their things drawn from the picture
@@ -529,6 +531,7 @@ class RavDresser:
         from . import shapeanim
         if not self._check_copy():
             return []
+        self.waker.update()
         changed = []
         for picture in sorted(self._reloads):  # (a reload a short read stopped: the copy already has the picture)
             self._reload(picture)

@@ -292,6 +292,10 @@ DSUN_SL=$G DSUN_EXE=$G/DSUN.EXE DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGO
     DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$W python -m unittest discover -s tests
 ```
 
+`python ../.github/scripts/run_tests.py`, with the same variables, runs the same tests faster: each file in a
+process of its own, one a core. Read its last line: without the games' files over a thousand tests are skipped,
+and the run still passes.
+
 Some tests need more, and are skipped without it (each skip says what it needs, which is the list
 to trust when a test file is added):
 
@@ -327,7 +331,7 @@ to trust when a test file is added):
 The **Obsidian Edition tests** workflow (`.github/workflows/tests.yml`) runs them on Windows, with
 unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request,
 whatever it touches (the tests read the playtest kit, the reports and the root's pages too). Where the secret below is set, the same
-job also opens `Area Editor.bat` on Windows and builds an area in each game (`.github/scripts/windows_editor.py`). Its `game-files` job runs them again on Linux with both games'
+job also opens `Area Editor.bat` on Windows and builds an area in each game (`.github/scripts/windows_editor.py`). Its `game-files-part` jobs run them again on Linux, shared between three machines, with both games'
 files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
 GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
 which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
@@ -335,6 +339,8 @@ that repository). The job's green tick means the tests ran, but
 for a pull request from a fork, which gets no secret: the job then skips its steps, passing, and its
 log says "the tests with the games' files are skipped". A push or a run by hand with no secret
 fails, so a secret gone or expired can't leave `obsidian-edition` green with these tests unrun.
+The `game-files` job adds the three up: it fails when a test file ran in none of them, or when more than two
+tests were skipped. `.github/scripts/test-times.txt` keeps the three about as long as each other.
 Nothing made from a game goes into an artifact.
 
 `python -m unittest discover -s tests` is the command that counts the tests (more than 5,000). pytest counts more, because it also runs the tests a class inherits from another

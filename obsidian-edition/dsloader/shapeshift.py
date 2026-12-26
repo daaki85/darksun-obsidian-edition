@@ -22,7 +22,7 @@ import struct
 import time
 from typing import Callable, Collection, Dict, List, NamedTuple, Optional, Tuple
 
-from . import (beastforms, game, itemgate, journal, kits, pickpocket, ravager, ravdress, shapeanim, shapekits, sprites,
+from . import (beastforms, game, idle, itemgate, journal, kits, pickpocket, ravager, ravdress, shapeanim, shapekits, sprites,
                stuckwalk)
 
 SHAPE_BY = 0xFD00  # USE_ITEM for the button's click (DSCLOG's SHAPE_BY): the member its low byte; USE_WHO 1 to change back
@@ -158,7 +158,7 @@ class Shape:
     def __init__(self, wake: bool = False, roll: Callable[[int, int], int] = random.randint):
         self.layout, self.wake, self.roll = WAKE if wake else SL, wake, roll
         self.live: Dict[int, str] = {}  # each changed member's beast, as the helper has it
-        self.shown: Optional[Collection[str]] = None  # (the beasts this copy of the game has pictures of: beast)
+        self.shown: Optional[Dict[str, beastforms.Form]] = None  # (the beasts this copy of the game has pictures of: beast)
         self.seen: Optional[Collection[int]] = None  # (the changes this copy has pictures of: _animation)
         self.healing: Dict[int, int] = {}  # (by member, for the dice log: what a change healed, till it is seen)
         self.mended: Dict[int, int] = {}  # (the same of a mastyrial's healing each round)
@@ -382,10 +382,23 @@ class Shape:
         lay = self.layout
         return game.far_pointer(gd.guest, gd.ds, lay.creatures) + member * lay.creature_size
 
-    def _faces(self, gd, thing: int) -> int:
-        """Which way THING's figure faces: the place in STANCES."""
-        step = gd.guest.read(thing + self.layout.script + 2, 1)[0]
-        return sum(step >= first for first in FACES)
+    def _stance(self, gd, thing: int) -> Tuple[int, int]:
+        """Which way the figure at THING looks, as its script's step says (the place in STANCES: the beast faces the same
+        way), and the step it stands at so."""
+        script, step = struct.unpack("<hB", gd.guest.read(thing + self.layout.script, 3))
+        if script > 0:  # (loaded: where its steps are, and how many)
+            off, seg, count = struct.unpack("<HHH", gd.guest.read(gd.ds * 16 + self.layout.scripts + 9 * script + 3, 6))
+            made = gd.guest.read(seg * 16 + off, min(count, 256) * idle.STEP)
+            made = [made[at:at + idle.STEP] for at in range(0, len(made), idle.STEP)]
+            looks = idle.facing(made, step)
+            if looks is not None:
+                return looks, idle.stances(made)[looks]
+        looks = sum(step >= first for first in FACES)
+        return looks, STANCES[looks]
+
+    def _drawn(self, name: str) -> beastforms.Form:
+        """The beast NAME as this copy of the game draws it."""
+        return (self.shown or {}).get(name) or (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
 
     def _written(self, gd, member: int, name: str) -> List[Tuple[int, bytes]]:
         """(address, bytes) of all the beast puts over the druid's numbers, its picture first."""
@@ -394,9 +407,9 @@ class Shape:
         number, = struct.unpack("<H", gd.guest.read(creature + game.CREATURE_SHEET_INDEX, 2))
         sheet = game.far_pointer(gd.guest, gd.ds, lay.sheets) + number * lay.sheet_size
         thing = gd.ds * 16 + lay.things + member * lay.thing_size
-        form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[name]
-        step = form.stances[self._faces(gd, thing)]
+        form = self._drawn(name)
         picture, script, moving = form.picture, form.script, self._animation(gd, member, name)
+        step = form.stances[self._stance(gd, thing)[0]]
         if moving:
             picture, script, step = moving, moving, shapeanim.OUT_STEP
         scores = bytes(score(SCORE + now - own) for now, own in  # (what the druid's spells give it, the beast has too)
@@ -438,7 +451,7 @@ class Shape:
         for at, data in written:
             old = b"\xff\xff" if at == slot else gd.guest.read(at, len(data))
             if at == slot - lay.slot + lay.script:  # (standing: a walk's last step, run again, would walk once more)
-                old = old[:2] + bytes((STANCES[self._faces(gd, slot - lay.slot)],))
+                old = old[:2] + bytes((self._stance(gd, slot - lay.slot)[1],))
             body += far(at) + struct.pack("<H", len(data)) + old
         body = bytes((ORDER.index(name), len(written))) + far(written[0][0]) + written[0][1] + body
         if FORM + len(body) > TIME:
@@ -465,8 +478,7 @@ class Shape:
         """The picture that shows MEMBER become a NAME: None if this copy of the game has none, or the store no room."""
         if self.seen is None:
             from . import launch
-            copy = beastforms.in_copy(launch.DOS_DIR, self.wake) or ()
-            self.seen = {number for kind, number in copy if kind == "SCMD" and number in shapeanim.OWN}
+            self.seen = beastforms.scripts(launch.DOS_DIR, self.wake) & set(shapeanim.OWN)
         lay = self.layout
         figure = sprites.PARTY_OBJECTS[0] + struct.unpack_from("<H", gd.creature(member), lay.figure)[0]
         picture = shapeanim.picture(figure, name) if figure in shapeanim.FIGURES else None
@@ -523,7 +535,7 @@ class Shape:
                 self._stand(gd, member, self._stood[member])
         else:
             self._moving.pop(member, None)
-            form = (beastforms.WAKE_FORMS if self.wake else beastforms.SL_FORMS)[self.live[member]]
+            form = self._drawn(self.live[member])
             self._show(gd, rows, member, form.picture, form.script, form.stances[shapeanim.FACES])
             self._stand(gd, member, form.stood)
 

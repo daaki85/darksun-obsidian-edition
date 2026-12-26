@@ -14,6 +14,7 @@ python3 -c "
 import os
 from dsloader import launch
 s = launch.load_settings(); s['game_dir'] = os.environ['GAME']; launch.save_settings(s)
+launch.RECOMPILED_NOW = os.environ['DSUN']   # (the figures that move while they stand are its alone: idle.held)
 problem = launch.prepare_patched_game(os.environ['GAME'])
 if problem: raise SystemExit(problem)"
 python3 "$PT/startat.py" --prepare   # (its jump scripts in the copy, as start.sh)

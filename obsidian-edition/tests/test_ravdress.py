@@ -8,6 +8,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -132,6 +133,7 @@ class _Game:
 
 class _Sources:
     sl, sl_table, pairs = {}, b"", {}
+    pics = SimpleNamespace(breathe=lambda objects: None)
 
     def __init__(self):
         self.asked = []
