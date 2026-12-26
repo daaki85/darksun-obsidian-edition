@@ -18,19 +18,19 @@ and follows the game through DOSBox-X's memory file.
 import glob
 import json
 import os
+import re
 import string
 import struct
 import subprocess
 from . import widesheet
 
-import tempfile
 import threading
 import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, gamepatch, gff, gpl, icons, itemtables,
-               kalzith, messengers, midiout, ownsaves, scenepointer, sfxvolume, tome, worldgear)
-from .files import find_file
+from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons,
+               itemtables, kalzith, messengers, midiout, ownsaves, scenepointer, sfxvolume, tome, worldgear)
+from .files import find_file, temporary_beside
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOS_DIR = os.path.join(HERE, "dos")
@@ -53,6 +53,16 @@ GOG_SUBDIRS = (
     r"Program Files\GOG Galaxy\Games\Dark Sun",
     r"GOG Galaxy\Games\Dark Sun",
 )
+# Steam's: both games in one product's folder, each three folders down (Dark Sun Recompiled's recomplauncher.json
+# has the same places), under Steam's own library or another drive's
+STEAM_LIBRARIES = (r"Program Files (x86)\Steam\steamapps\common", r"SteamLibrary\steamapps\common")
+STEAM_SERIES = r"Dungeons & Dragons Dark Sun Series\games"
+STEAM_SL, STEAM_WOTR = r"Dark Sun-ENG\GAME\DARKSUN", r"Dark Sun 2\GAME\RAVAGER"
+
+
+def steam_subdirs(game: str) -> Tuple[str, ...]:
+    """Where Steam's libraries have GAME (STEAM_SL or STEAM_WOTR) on a drive."""
+    return tuple("\\".join((library, STEAM_SERIES, game)) for library in STEAM_LIBRARIES)
 
 
 class LaunchError(Exception):
@@ -351,7 +361,7 @@ def drives() -> Iterator[str]:
 
 def candidate_dirs() -> Iterator[str]:
     for drive in drives():
-        for sub in GOG_SUBDIRS:
+        for sub in GOG_SUBDIRS + steam_subdirs(STEAM_SL):
             yield os.path.join(drive, sub)
 
 
@@ -474,8 +484,7 @@ def save_settings(settings: dict) -> None:
     game.drop_always_on(settings)  # (a switch now always on isn't kept: game.ALWAYS_ON)
     settings["settings_version"] = SETTINGS_VERSION
     with SETTINGS_LOCK:
-        fd, tmp = tempfile.mkstemp(prefix=os.path.basename(SETTINGS) + ".", suffix=".tmp",
-                                   dir=os.path.dirname(SETTINGS) or ".")
+        fd, tmp = temporary_beside(SETTINGS)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(settings, f, indent=2)
@@ -643,6 +652,12 @@ def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False)
 
 
 _SEARCHED: Dict[str, Optional[str]] = {}  # (find_game_dir's search of the drives, kept for the run)
+
+
+def sl_files_dir() -> Optional[str]:
+    """Shattered Lands' folder for its files, which Wake of the Ravager takes pictures from: any copy of it, one
+    with no DOSBOX folder too (Steam's, the original disc's), so not only one that DOSBox can start here."""
+    return find_game_dir(None, True)
 
 
 SCALERS = {2: "normal2x", 3: "normal3x"}
@@ -834,6 +849,11 @@ def write_conf(game_dir: str, path: Optional[str] = None, dice_log: bool = True,
 
 def _write_conf_file(path: str, lines: List[str], name: str) -> str:
     """LINES written as the configuration file PATH, in the encoding NAME (DOSBox, DOSBox-X) reads."""
+    for line in lines:  # (a folder's name would end its line, or its quotes, and add to the settings)
+        mount = line.startswith(("mount ", "imgmount "))
+        if any(c < " " and c != "\t" for c in line) or mount and line.count('"') > 2:
+            raise LaunchError(f"{name} can't be given a folder or file whose name has a quote mark or a line break in it "
+                              f"({line!r}). Rename that folder or file, then start the game again.")
     encoding = conf_encoding()
     try:
         data = "\n".join(lines).replace("\n", "\r\n").encode(encoding)
@@ -913,7 +933,13 @@ def left_out_line() -> Optional[str]:
     """A line for the player on what LEFT_OUT holds, or None if nothing was left out."""
     if not LEFT_OUT:
         return None
-    return ("Started without " + "; ".join(LEFT_OUT) + ". The game runs on its own files there, and a save "
+    # (one damaged file of the game's leaves out every map that needs it, 19 with a reason each: more than a box can show)
+    maps = [m.groups() for m in (re.fullmatch(r"the area in (\S+)\.json \((.*)\)", part, re.S) for part in LEFT_OUT) if m]
+    parts = LEFT_OUT
+    if len(maps) > 2:
+        parts = [part for part in LEFT_OUT if not part.startswith("the area in ")]
+        parts.append(f"{len(maps)} of the new maps ({maps[0][0]}: {maps[0][1]}; also {', '.join(name for name, _ in maps[1:])})")
+    return ("Started without " + "; ".join(parts) + ". The game runs on its own files there, and a save "
             "made with them may not load: start the game again once the cause is put right.")
 
 
@@ -1203,8 +1229,8 @@ def _kernel32():
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     k32.OpenProcess.restype = wintypes.HANDLE
     k32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
-    k32.GetExitCodeProcess.restype = wintypes.BOOL
-    k32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    k32.GetProcessTimes.restype = wintypes.BOOL
+    k32.GetProcessTimes.argtypes = (wintypes.HANDLE,) + (ctypes.POINTER(wintypes.FILETIME),) * 4
     k32.CloseHandle.restype = wintypes.BOOL
     k32.CloseHandle.argtypes = (wintypes.HANDLE,)
     k32.QueryFullProcessImageNameW.restype = wintypes.BOOL
@@ -1214,30 +1240,10 @@ def _kernel32():
 
 
 def pid_alive(pid: int) -> bool:
-    """Whether a process PID runs (for a lock file the system couldn't lock)."""
-    if pid <= 0:
-        return False
-    if os.name == "nt":
-        import ctypes
-        from ctypes import wintypes
-        k32 = _kernel32()
-        handle = k32.OpenProcess(0x1000, False, pid)  # (PROCESS_QUERY_LIMITED_INFORMATION)
-        if not handle:
-            return ctypes.get_last_error() == 5  # (access denied: there, someone else's)
-        try:
-            code = wintypes.DWORD()
-            return bool(k32.GetExitCodeProcess(handle, ctypes.byref(code))) and code.value == 259  # STILL_ACTIVE
-        finally:
-            k32.CloseHandle(handle)
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    except OSError:
-        return False
-    return True
+    """Whether a process PID runs (for a lock file the system couldn't lock). One that has ended is not running even
+    while nobody has collected it: such a game kept the player from starting another."""
+    from .process import process_running
+    return process_running(pid)
 
 
 def process_name(pid: int) -> Optional[str]:
@@ -1264,6 +1270,23 @@ def process_name(pid: int) -> Optional[str]:
         return os.path.basename(os.readlink(f"/proc/{pid}/exe")).lower() or None
     except OSError:
         return None
+
+
+def process_began(pid: int) -> str:
+    """When process PID began, as Windows counts it ("" if it can't be told)."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = _kernel32()
+    handle = k32.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return ""
+    try:
+        times = [wintypes.FILETIME() for _ in range(4)]
+        if not k32.GetProcessTimes(handle, *map(ctypes.byref, times)):
+            return ""
+        return str(times[0].dwHighDateTime << 32 | times[0].dwLowDateTime)
+    finally:
+        k32.CloseHandle(handle)
 
 
 def game_alive(pid: int, name: str) -> bool:
@@ -1293,6 +1316,96 @@ def _lock_file(fd: int) -> Optional[bool]:
         if e.errno in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK, getattr(errno, "EDEADLOCK", errno.EDEADLK)):
             return False
         return None
+
+
+def take_lock(path: str, busy: Callable[[], Exception], holder_runs: Callable[[], bool]) -> Optional[int]:
+    """The lock file PATH held by this process: its descriptor, or None in a folder that can't be written (no lock
+    to be had, and none kept from the player). Raises BUSY() if another process holds it; where the system can't
+    lock the file, HOLDER_RUNS says whether the one it names still does. A file that is only read-only (another
+    account's, or made so) is locked all the same (#1695), and made one that can be written, with what it said."""
+    renewed = False
+    while True:
+        only_read = False
+        try:
+            fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+        except OSError:
+            try:
+                fd, only_read = os.open(path, os.O_RDONLY), True
+            except OSError:
+                return None
+        taken = _lock_file(fd)
+        if taken is False or taken is None and holder_runs():
+            os.close(fd)
+            raise busy()
+        if os.name != "nt":  # (taken from a file another took away and made anew since: try again)
+            try:
+                if os.stat(path).st_ino != os.fstat(fd).st_ino:
+                    os.close(fd)
+                    continue
+            except FileNotFoundError:
+                os.close(fd)
+                continue
+        if only_read and not renewed:
+            renewed = True
+            _writable_lock(fd, path)
+            continue  # (as any other now, or held as it is; whoever takes it first has it)
+        return fd
+
+
+def _writable_lock(fd: int, path: str) -> None:
+    """The read-only lock file PATH, held as FD, made one this process can write, if it can; FD let go. Another's
+    file is replaced by one that says the same: it may name a game that still runs."""
+    try:
+        os.chmod(path, 0o644)
+        os.close(fd)
+        return
+    except OSError:
+        pass
+    new = None
+    try:
+        os.lseek(fd, 0, os.SEEK_SET)
+        said = os.read(fd, 1 << 16)
+        made, new = temporary_beside(path)
+        with os.fdopen(made, "wb") as f:
+            f.write(said)
+        os.chmod(new, 0o644)
+        if os.name == "nt":  # (it replaces no open file)
+            os.close(fd)
+            fd = -1
+        os.replace(new, path)
+    except OSError:
+        if new:
+            try:
+                os.remove(new)
+            except OSError:
+                pass
+    if fd >= 0:
+        os.close(fd)
+
+
+def drop_lock(fd: int, path: str, keep: bool) -> None:
+    """take_lock's FD let go, and its file taken away unless KEEP."""
+    try:
+        if os.name != "nt" and not keep:
+            os.remove(path)  # (while still locked: no one takes the file being removed)
+    except OSError:
+        pass
+    try:
+        if os.name == "nt":
+            import msvcrt
+            try:
+                os.lseek(fd, _LOCK_AT, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass
+        os.close(fd)
+    except OSError:
+        pass
+    if os.name == "nt" and not keep:
+        try:
+            os.remove(path)  # (fails while another has it open: it is theirs then)
+        except OSError:
+            pass
 
 
 def lock_holder(path: Optional[str] = None) -> Tuple[int, str]:
@@ -1407,29 +1520,13 @@ def hold_game(what: str, path: Optional[str] = None) -> None:
     path = path or GAME_LOCK
     if _HELD.get("path") == path:
         return
-    while True:
-        try:
-            fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
-        except OSError:  # (a folder that can't be written: no lock to be had, and none kept from the player)
-            return
-        taken = _lock_file(fd)
-        if taken is False:
-            os.close(fd)
-            raise GameBusy(busy_line(*lock_holder(path)))
-        if taken is None:  # (no system lock here: the pid in the file says)
-            pid, holder = lock_holder(path)
-            if pid and pid != os.getpid() and pid_alive(pid):
-                os.close(fd)
-                raise GameBusy(busy_line(pid, holder))
-        if os.name != "nt":  # (taken from a file another took away and made anew since: try again)
-            try:
-                if os.stat(path).st_ino != os.fstat(fd).st_ino:
-                    os.close(fd)
-                    continue
-            except FileNotFoundError:
-                os.close(fd)
-                continue
-        break
+
+    def holder_runs() -> bool:
+        pid = lock_holder(path)[0]
+        return bool(pid) and pid != os.getpid() and pid_alive(pid)
+    fd = take_lock(path, lambda: GameBusy(busy_line(*lock_holder(path))), holder_runs)
+    if fd is None:
+        return
     game = lock_game(path)  # (a game a closed Loader started, still running: its line kept)
     alive = bool(game[0]) and game_alive(*game)
     memory = lock_memory(path)
@@ -1471,7 +1568,8 @@ def note_game(pid: int, program: str, memory: str = "", folder: str = "") -> Non
 
 
 def release_game() -> None:
-    """Let the game's lock go (nothing if this process doesn't hold it); its file taken away."""
+    """Let the game's lock and its folder's go (nothing if this process doesn't hold them); their files taken away."""
+    folderlock.release()
     fd, path = _HELD.pop("fd", None), _HELD.pop("path", None)
     _HELD.pop("what", None)
     game = _HELD.pop("game", (0, ""))
@@ -1482,27 +1580,7 @@ def release_game() -> None:
     keep = bool(game[0]) and game_alive(*game)  # (the game still runs: its line stays for the next Loader)
     if memory and not keep:  # (the game in DOSBox-X has ended: its memory file goes)
         dosboxx.remove_memory_file(str(memory))
-    try:
-        if os.name != "nt" and not keep:
-            os.remove(path)  # (while still locked: no one takes the file being removed)
-    except OSError:
-        pass
-    try:
-        if os.name == "nt":
-            import msvcrt
-            try:
-                os.lseek(fd, _LOCK_AT, os.SEEK_SET)
-                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
-            except OSError:
-                pass
-        os.close(fd)
-    except OSError:
-        pass
-    if os.name == "nt" and not keep:
-        try:
-            os.remove(path)  # (fails while another has it open: it is theirs then)
-        except OSError:
-            pass
+    drop_lock(fd, path, keep)
 
 
 def holds_game() -> bool:
@@ -1900,6 +1978,7 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
             raise GameBusy(game_running_line(running))
+        folderlock.hold(game_dir, what)
         from . import areatest
         RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
         if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
@@ -1907,11 +1986,13 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
                               f"delete {areatest.KEPT}.")
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
+        folderlock.release()
         if not held:
             release_game()  # (nothing started: nothing held)
         raise
     args = proc.args if isinstance(proc.args, (list, tuple)) else [proc.args]
     note_game(proc.pid, str(args[0]) if args else "", MEMORY_FILE or "", game_dir)
+    folderlock.note(proc.pid, str(args[0]) if args else "")
     LAST_SETTINGS = settings
     global STARTED_DIR
     STARTED_DIR = game_dir
@@ -1936,7 +2017,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     from . import ravager
     from . import areanumbers, areas
     areanumbers.fetch(game_dir, DOS_DIR, "wotr")
-    problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())
+    problem = ravager.prepare(game_dir, DOS_DIR, settings, sl_files_dir())
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
@@ -2006,8 +2087,9 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     from game.gog), the Options tab's switches and Build both's offer in its environment."""
     global STARTED
     _clear_end_files()
-    from . import pagescreen
+    from . import bothgames, pagescreen
     env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
+    env.update(bothgames.environment(game_dir))
     proc = subprocess.Popen(recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
                             env=pagescreen.environment(widesheet.environment(env)))
     pagescreen.started(proc.pid)

@@ -136,7 +136,9 @@ them (`launch --ravager`).
 - **NASM 2.16.01** to rebuild DSCLOG and the other DOS programs: the committed files are built with
   it and the workflows install it (NASM 3 encodes DSCLOG otherwise, so the rebuild checks fail and
   the emulated tests read the wrong symbols). `DSUN_REQUIRE_NASM=1` makes its absence a failure
-  rather than a skip.
+  rather than a skip. The sources must also assemble, to the same bytes, with NASM 2.15.05, which Dark Sun
+  Recompiled's Linux download carries: no `%strlen()` and the like (2.16's), only the directives. The `older-nasm`
+  job checks it.
 - **unicorn 2.1.4** (`pip install unicorn==2.1.4`) for the tests that run DSCLOG's code in a CPU
   emulator.
 - **Pillow and numpy** (`pip install pillow numpy`) for the area editor (Pillow alone, with its `ImageTk`: on Debian
@@ -300,7 +302,7 @@ to trust when a test file is added):
 - **NASM**: the rebuild checks (`test_audit_builds`, `test_header_offsets`, `test_least_scores`,
   `test_dsclog_drawing`, `test_squares_drawing`, `test_scroll_interrupts`, `test_interrupt_hygiene`).
 - **tkinter**: the window's tests (`test_theme`, `test_partyview`, `test_find`,
-  `test_viewer_options` (the Engine section among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
+  `test_viewer_options` (What runs the game among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
   display, so run it under `xvfb-run` on a machine without one). Linux's Python often lacks it.
 - **Pillow** (`test_celgor_figure`, `test_ravportraits`, `test_codex_967`; with its `ImageTk`, `test_areaeditpages`,
   `test_areahours` and `test_areaways`) and **numpy** with it (`test_regionmap`). `test_areaeditpages`,

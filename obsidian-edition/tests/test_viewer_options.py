@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -40,7 +41,10 @@ class OptionsTests(unittest.TestCase):
         saved = launch.SETTINGS, launch.find_game_dir
         self.addCleanup(lambda: (setattr(launch, "SETTINGS", saved[0]), setattr(launch, "find_game_dir", saved[1])))
         launch.SETTINGS = os.path.join(d, "settings.json")
-        launch.find_game_dir = lambda *_: None
+        launch.find_game_dir = lambda *given: None
+        both = unittest.mock.patch.object(viewer.bothgames, "missing", return_value=None)  # (its question: test_bothgames)
+        both.start()
+        self.addCleanup(both.stop)
         # (the music devices as where they can't be read, a field to type in, whatever this
         # computer has: on Windows the real list has "Microsoft GS Wavetable Synth")
         devices = viewer.midiout.devices
@@ -118,14 +122,14 @@ class OptionsTests(unittest.TestCase):
         self.assertIs(launch.effective_switches({"night_tint": False})["night_tint"], False)
 
     def test_engine(self):
-        """The engine (Engine, from the next start): GOG's DOSBox with no DOSBox-X found and none
+        """The engine (What runs the game, from the next start): GOG's DOSBox with no DOSBox-X found and none
         chosen; the DOSBox-X program asked for, its version said, one too old for the memory file
         refused and not kept; the soundfont file; Restore defaults back to no engine chosen (so
         DOSBox-X, one being remembered) with the program remembered; the mod's own DOSBox-X."""
         v = self.viewer
         dosboxx = viewer.dosboxx
         self.assertEqual(v.engine.get(), "gog")
-        self.assertIn("engine", v.sections)
+        self.assertEqual(list(v.sections)[0], "runs")  # (the choice comes first)
         d = os.path.dirname(launch.SETTINGS)
         old, new = os.path.join(d, "old-dosbox-x"), os.path.join(d, "dosbox-x")
         with open(old, "wb") as f:
@@ -293,7 +297,7 @@ class OptionsTests(unittest.TestCase):
             return out
 
         def engine_part(v):
-            body = widgets(v.sections["engine"].body)  # (not its header, which opens it)
+            body = [w for key in ("runs", "engine") for w in widgets(v.sections[key].body)]  # (not a header, which opens it)
             return ([w for w in body if isinstance(w, (tk.ttk.Radiobutton, tk.ttk.Button, tk.ttk.Entry))],
                     [w.cget("text") for w in body if isinstance(w, tk.ttk.Label)])
         controls, texts = engine_part(self.viewer)
@@ -731,8 +735,15 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(int(top.grid_info()["row"]), 1)
 
     def test_ravager_button_not_found(self):
-        """Without the sequel found, the button starts nothing and points to Options' Choose its folder..."""
-        started, shown, _ = self._ravager_button(None)
+        """Without the sequel found, the button asks for its folder and starts nothing until it has one; with
+        another version of it than the Loader can start, it says so."""
+        with unittest.mock.patch.object(viewer.bothgames, "find", return_value=None), \
+                unittest.mock.patch.object(viewer.bothgames, "ask", return_value=False) as asked:
+            started, shown, _ = self._ravager_button(None)
+        asked.assert_called_once_with(viewer.bothgames.WOTR, self.root)
+        self.assertEqual((started, shown), ([], []))
+        with unittest.mock.patch.object(viewer.bothgames, "find", return_value="/disc/RAVAGER"):
+            started, shown, _ = self._ravager_button(None)
         self.assertEqual(started, [])
         self.assertEqual(len(shown), 1)
         self.assertIn("Choose its folder...", shown[0][1])

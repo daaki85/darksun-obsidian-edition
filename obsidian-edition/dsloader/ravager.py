@@ -1518,6 +1518,11 @@ PATCHES: Tuple[Patch, ...] = (
                               bytes.fromhex("a27c62")),
     Patch("save_page_open", 0x7D691, bytes.fromhex("83c404"), _site(216, 3)),
     Patch("load_pick", 0x7E0F8, bytes.fromhex("8b7606"), _site(216, 3)),  # (a row shown as chosen: LOAD in use or not)
+    # Down from the last row with the first one empty (SL's load_down): on at 7DC7Fh, where Up looks for a save. "cmp byte
+    # [es:4],0" for "mov al / mov ah,0 / or", BX 0 for the row's address and a needless "mov es,dx" gone make the room.
+    Patch("load_down_room", 0x7DB74, bytes.fromhex("26a00400b4000bc0"), bytes.fromhex("31db26803e040000")),
+    Patch("load_down", 0x7DB8A, bytes.fromhex("8ec226030600006bc07dc41e786203d826803f007437"),
+          bytes.fromhex("2603076bc07dc41e786203d826803f007504e9e00090")),
     Patch("greq_save", 0x7D8A1, bytes.fromhex("8bc640"), _site(239, 3)),
     Patch("greq_save_2", 0x7D8BA, bytes.fromhex("8bc640"), _site(239, 3)),
     # S on a shop's screen sells the member's plain gear (DSCLOG's SELL_KEY, SHOP_LOOP; sell.py): the test of
@@ -1765,6 +1770,24 @@ PATCHES: Tuple[Patch, ...] = (
     # DSCLOG2's BERSERK_ADD (site 245: the side kept) and BERSERK_END (site 246: Controlled's case, the side back)
     Patch("berserk_add", 0x822A1, bytes.fromhex("e9ea03"), _site(245, 3)),
     Patch("berserk_end", 0x827D6, bytes.fromhex("e98002"), _site(246, 3)),
+    # A fight whose only foe left is one of the party, charmed (SL's fight_over_charmed): the sequel's test for whether
+    # a fight goes on (5DC24h) goes through everybody whose side has a foe standing (5B278h) and lists the living
+    # creatures of the sides hostile to it, near and in sight (5A920h). A member under Controlled has its caster's
+    # side, one of 7-11, so the fight went on against it. Now a member on another side than the party's (0) looks
+    # for nobody, nor does a dead foe or ally, and one of those listed must be no member (4 or more) or a member on
+    # the party's side. The middle of the loop written again, shorter: the same table of hostile sides, the search
+    # after it; the NOPs are never reached
+    Patch("fight_over_charmed", 0x5DCD5, bytes.fromhex(
+              "ff46fc8a46fbb4000bc07403e9d1006a018d86f8fe506a188bc76bc0318b1ec91903d8b80100d3e0a9800f7405b87100eb02"
+              "33c0508bc76bc031c41ec91903d8268a4f15b80100d3e0a9580c7405b88401eb0233c05a0bd0528bc76bc031c41ec91903d8"
+              "268a4f15b80100d3e0a964097405b80806eb0233c05a0bd0528bc76bc031c41ec91903d826807f15007505b8800feb0233c0"
+              "5a0bd0528bc76bc031c41ec91903d826807f150b750433c0eb03b800085a0bd0528bde6bdb258b87c767c1e804508bde6bdb"
+              "258b87c567c1e804500ee876cb83c40c0bc07e04c646fb01"),
+          bytes.fromhex(
+              "ff46fc83fe047d0408c9eb0926807f140318c0fec00f85c700807efb000f85bf006a018d86f8fe506a18bb0100d3e331d2f7c3"
+              "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
+              "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
+              "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
     # The Effects screen's line under the pointer named with the effect's charges (SL's EF_CHARGES, its fix with
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
@@ -3213,7 +3236,7 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
             continue
         stamp = os.stat(path).st_mtime
         gff.write_atomic(path + BACKUP[size], data)
-        gff.write_atomic(path, icons.with_chunks(data, new))
+        gff.write_save(path, icons.with_chunks(data, new))
         os.utime(path, (stamp, stamp))
         done.append(os.path.basename(path))
     return done

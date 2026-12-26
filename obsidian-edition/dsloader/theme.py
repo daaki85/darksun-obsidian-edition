@@ -181,6 +181,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("Panel.TFrame", background=PANEL)
     style.configure("TLabel", background=DARK, foreground=PALE)
     style.configure("Status.TLabel", background=DARK, foreground=YELLOW)
+    style.configure("StartHead.TLabel", background=DARK, foreground=AMBER, font=heading)
     style.configure("TButton", padding=(5, 2), width=-1, font="TkDefaultFont", **bevel)
     style.configure("Play.TButton", font=heading, padding=(10, 4), foreground="#FFF2CD")
     style.map("TButton", background=[("pressed", DEEP), ("active", STONE)],
@@ -206,7 +207,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("Section.TButton", anchor="w", padding=(8, 4), font=heading, **dict(bevel, foreground=YELLOW))
     style.map("Section.TButton", background=[("pressed", DEEP), ("active", STONE)],
               lightcolor=[("pressed", SHADOW)], darkcolor=[("pressed", EDGE_LIT)])
-    style.configure("SectionBody.TFrame", background=STONE, relief="groove", borderwidth=2)
+    style.configure("SectionBody.TFrame", background=DARK, relief="groove", borderwidth=2)
     style.configure("TNotebook", background=SHADOW, bordercolor=SHADOW, tabmargins=(2, 4, 2, 0))
     style.configure("TNotebook.Tab", padding=TAB_PADDING, font=heading, **bevel)
     # the open tab sinks into the dark panel below it, its name in the game's amber
@@ -258,8 +259,8 @@ class ScrollArea(ttk.Frame):
 
     def __init__(self, parent, padding=4):
         super().__init__(parent)
-        self.canvas = tk.Canvas(self, background=STONE, takefocus=1, highlightthickness=2,
-                                highlightbackground=STONE, highlightcolor=FOCUS)
+        self.canvas = tk.Canvas(self, background=DARK, takefocus=1, highlightthickness=2,
+                                highlightbackground=DARK, highlightcolor=FOCUS)
         scroll = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")

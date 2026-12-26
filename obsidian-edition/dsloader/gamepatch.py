@@ -962,6 +962,19 @@ PATCHES = (
     # give the driver): the music is back at its setting. The segment word before it (a fixup) stays put
     # (found by the Preserver Engine)
     Patch("fight_music_volume", 0x5729D, bytes.fromhex("26a0ae02b40005f1ff"), bytes.fromhex("a02e23b400909090" "90")),
+    # ... and a fight whose only foe left is one of the party, charmed: the game's test for whether a fight goes on
+    # (594DFh, at each turn's end and each round's start) looks round everybody on the party's side for a living
+    # creature on the foes' within 24 squares and in sight (56CC0h, which lists them: distance, thing), and a member
+    # under Domination or a charm stands on the foes'. So with the judge and his guards dead the party fought its
+    # own thief until the power ran out (a charm with no end: until one of them fell), and Computer Control killed
+    # her (seen in DOSBox, 2026-12-26). Now one of the things listed must be no member (4 or more), else the fight
+    # is over, and its end takes the charm off. The loop's middle written again, shorter, to make room for the search
+    Patch("fight_over_charmed", 0x59537, bytes.fromhex(
+              "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
+              "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
+          bytes.fromhex(
+              "83fe047d0826807f1c037d0147837efc0075436a018d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
@@ -1620,6 +1633,10 @@ PATCHES = (
     # The routine that shows a row as chosen ("mov si,[bp+6]"; a click, Up and Down call it): LOAD in use or not
     # for that row, as when the window is drawn (an empty first row left LOAD out of use on every other)
     Patch("load_pick", 0x74ED1, bytes.fromhex("8b7606"), _site(LOAD_SITE, 3)),
+    # The game's own bug there: Down goes on from the last row to the first, and stopped on it even with no save there,
+    # no row shown as chosen and LOAD left in use (it started a broken game). It goes on now as Up does from the last row,
+    # which looks upwards for a save, once ("mov es,dx" was needless; "jz 74A21h" is "jnz 749EAh / jmp 74ACDh")
+    Patch("load_down", 0x749E0, bytes.fromhex("8ec22680bf0200007437"), bytes.fromhex("26807f02007503e9e300")),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),

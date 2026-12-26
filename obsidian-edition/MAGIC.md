@@ -693,7 +693,7 @@ the **New spells** switch on), after AD&D's and Wake of the Ravager's. A cleric 
 at 11th level, with AD&D's class tables: one 6th-level slot at 11th, two at 12th (only a druid
 reaches it). Each is built on a spell the game has, so the game's own code casts it. Their icons,
 and the walls' pictures, are Wake of the Ravager's, read from your copy; Restore Youth, which the
-sequel hasn't, has the mod's own ([without the sequel](README.md#requirements)). The spells that
+sequel hasn't, has the mod's own. The spells that
 stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-looks).
 
 ![The ten 6th-level priest spells' description boxes from the USE screen, cut from the screen so they read at full size: Heal, Harm, Blade Barrier, Whirlwind, Wall of Thorns, Heartseeker, Sunstroke, Fire Seeds, Water of Life and Restore Youth with its fountain icon](docs/new-priest-spells.png)
