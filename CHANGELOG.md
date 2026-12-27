@@ -68,6 +68,22 @@ Releases, newest first (2.20.0 and older in the archive):
   script 187 were only laid at the party's feet. All of them go into a pack.
 - **Dev**: `gifts.py`, over each script as the Loader's copy has it; no helper changed. `tests/test_gifts.py`.
 
+**Smaller faults from the playtests** (branch `claude/sl-playtest-faults`)
+
+- **Fixed** (both games): after a load from the title menu, as after a lost fight, the dice log took the change of game for play. It told the
+  difference in experience as XP lost and wrote a new autosave over an older one. A load from there is a load now. Autosave names keep their
+  hour and end after a whole word.
+- **Fixed** (both games): a member at 0 HP or below, and one that dies, has a line in the log. The log no longer says that somebody "walks on"
+  after a rest, or tells of objects the scripts place. The archery target has a name in place of "?".
+- **Fixed** (Shattered Lands): the coins and the ceramic pieces of armor that had no name, or only "LEATHER", have one.
+- **Changed** (Shattered Lands): Llod's Rod, Swiftbite, Hornblade, Draketooth, El's Drinker and Dark Flame have notes of their own, where the
+  plain rod's and the plain sword's stood. Father Garyn's words fit their box.
+- **Fixed** (Shattered Lands): Laussa and the Red Sands Sage could be asked about the tunnel to the Grey Isles before anybody had named it. Both
+  answer once Laussa has told of it (the flag is the tunnel map's, `collapsed-tunnel.json`: `far-sands.json` has none left).
+- **New** (both games): more fires shine at night: burning hearths and fire rings, wall flames, ovens and braziers that threw no light, among them
+  the party's house in Teaquetzl. **Dev**: `worldlights.py`.
+- **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
+
 **A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
 
 - **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
