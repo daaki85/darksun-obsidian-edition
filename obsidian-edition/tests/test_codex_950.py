@@ -36,8 +36,10 @@ class CelgorAskedOnceTests(unittest.TestCase):
                                     and any(r["text"] == ("str", ask.text) for r in o.args[0]["replies"]))
                         reply = next(r for r in menu.args[0]["replies"] if r["text"] == ("str", ask.text))
                         self.assertEqual(reply["if"], ("var", FLAG, ask.flag))  # (shown by its flag)
-                        at = reply["goto"][1] - start
-                        body = gpl.decode(script[start + at:], field_types)
+                        # (an answer may be where the game's menu was: pensasks._in_old_menu; decoded from there
+                        # to the end of the game's part, else from the Loader's)
+                        at = reply["goto"][1]
+                        body = gpl.decode(script[at:start] if at < start else script[at:], field_types)
                         body = body[:next(i for i, o in enumerate(body) if o.code == 0x15) + 1]
                         self.assertIn((SET, [("n", 0), ("var", SET_FLAG, ask.flag)]),
                                       [(o.code, o.args) for o in body])  # (answered: gone for this talk)

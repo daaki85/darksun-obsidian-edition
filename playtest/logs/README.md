@@ -1095,3 +1095,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-slip-away.md) | A failed pick slipped away from unnoticed, both games and the Trustee |
 | [2026-12-27](2026-12-27-journal-speakers.md) | People who share a portrait told apart in the Journal, both games; the arena's other bound prisoner |
 | [2026-12-27](2026-12-27-zombie-door.md) | The secret door of the pens' zombie, shut for good by a way back in, and the repair |
+| [2026-12-27](2026-12-27-ask-about-lost-celgor.md) | The Trustee and Dinos asked about a Celgor who died in the arena's opening show, and about one who won it |
