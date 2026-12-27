@@ -1,7 +1,8 @@
 # Features and changes
 
-Find a change below. Follow its link for the rules or check the [Loader options](LOADER.md#the-options-tab-at-a-glance)
-to see what you can turn off. [Wake of the Ravager](RAVAGER.md#every-feature-in-the-sequel) lists differences between the games.
+This is the list of everything that the mod adds or changes. Each entry links to the page with its rules, and tells you
+which game it is in. [The Loader's options](LOADER.md#the-options-tab-at-a-glance) are the changes that you can turn off, and
+[every feature in the sequel](RAVAGER.md#every-feature-in-the-sequel) has what differs in Wake of the Ravager.
 [New content](#new-content) includes story spoilers.
 
 ## Contents
@@ -259,7 +260,7 @@ to see what you can turn off. [Wake of the Ravager](RAVAGER.md#every-feature-in-
 
 ## New content
 
-- **Story spoilers ahead.** You can meet returning visitors and hear more conversations. **Both games.**
+**Story spoilers ahead.** There are also returning visitors and many new conversations. **Both games.**
 
 ### New wizard spells
 
@@ -271,7 +272,7 @@ to see what you can turn off. [Wake of the Ravager](RAVAGER.md#every-feature-in-
 
 ### 6th-level priest spells
 
-[Clerics and druids can learn Heal, Harm and other spells from level 11](MAGIC.md#spell-lists). **Both games.**
+[Clerics and druids can cast Heal, Harm and other 6th-level spells from level 11](MAGIC.md#spell-lists). **Both games.**
 
 ### Celgor
 
@@ -396,7 +397,7 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 - Learn the new wizard spells from spellbooks. **Wake of the Ravager only.**
 - Find Bracers of Defense with different armour ratings. **Wake of the Ravager only.**
 - Rescue Helmine for a Net +1. **Wake of the Ravager only.**
-- Look for 19 more items, including gear on merchants and enemies. **Wake of the Ravager only.**
+- Find nineteen of the sequel's own items and seven psionic bracelets that nobody had in the original game. They are on enemies, in shops and on bodies ([what they are and where](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)). **Wake of the Ravager only.**
 - Collect all four pieces of the Warden's Plate. **Wake of the Ravager only.**
 - Look for a Ring of Protection +3, Cloak of Protection +2 and Robe +3. **Wake of the Ravager only.**
 - Identify special items by names such as Sandstrider and Drakeclaw. **Wake of the Ravager only.**
@@ -440,7 +441,6 @@ Run `Area Editor.bat` to build a map and connect it to the game. **Both games.**
 [Choose a leader with high Charisma to pay less in shops](PLAYING-WITH-THE-MOD.md#shops). **Both games.**
 
 - Shops pay 60% of an item's price. **Both games.**
-
 - Plain stone, bone and obsidian weapons sell for more. **Both games.**
 
 ### Buying back magical items
