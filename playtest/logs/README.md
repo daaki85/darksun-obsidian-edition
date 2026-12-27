@@ -866,6 +866,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
 | [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
 | [2026-12-27](2026-12-27-quick-saves-and-old-map-names.md) | Quick saves with the older ones only in the cloud, with their folder gone, in turns with RecompLauncher and after a second start, and a friend's map under your map's old name: both games beside 3.0.0, two faults found |
+| [2026-12-27](2026-12-27-wards-wake-faults.md) | ElWardoLoco's findings in Wake: the shell, breaking free, the quiet tunes, a save made in a web, before and after |
 
 ## files/
 

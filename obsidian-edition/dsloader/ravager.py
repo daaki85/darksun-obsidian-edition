@@ -1718,7 +1718,7 @@ PATCHES: Tuple[Patch, ...] = (
     # (REQUEST 19 and 35)
     Patch("greq_whole", 0x7D8C9, bytes.fromhex("666a09"), bytes.fromhex("666a0a")),
     # Who stands in which laid area (a web, a cloud) is SAVE 25, but how many such pairs there are (DS:2102h) was in no
-    # chunk: after a load a creature in one was in none, so walking out of it, or its end, left the area's effect on. The
+    # chunk: after a load a creature in one was in none, so its end left the web's effect on (played). The
     # word beside it, the count of the effects, is SAVE 26: four bytes of it now for two. A chunk is read whole, so a save
     # of either kind loads in either game, the mod's or the plain one
     Patch("area_pairs", 0x445E4, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
