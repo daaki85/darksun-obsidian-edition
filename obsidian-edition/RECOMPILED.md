@@ -286,7 +286,8 @@ any. A variable you set by hand for the program counts too.
 - **Show FPS**: two numbers in the picture's upper left corner, off by default. **FPS** is how many
   pictures the window shows a second, up to your screen's own rate. **Game** is how many new ones the game finished in
   that second: up to about 70 while the party walks, and few when little moves. **F12** switches them on and off
-  while playing. The last one counts: what you choose with F12 stays until you click this box again.
+  while playing, and so does a controller's left stick pressed with RT held (from 0.3.1). The last one counts: what you
+  choose there stays until you click this box again.
 - **MT-32 ROMs**: **Choose a folder...** for the folder holding a Roland MT-32's ROMs of yours; the
   program then plays the music as on an MT-32. Neither program comes with them. **No ROMs** forgets
   the folder.
