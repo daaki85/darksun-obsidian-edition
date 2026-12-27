@@ -2707,8 +2707,8 @@ PATCHES = (
     Patch("power_words_1", 0x860D1, bytes.fromhex("d300"), bytes.fromhex("d900")),
     Patch("power_words_2", 0x864C3, bytes.fromhex("d300"), bytes.fromhex("d900")),
     Patch("power_words_3", 0x865CA, bytes.fromhex("d300"), bytes.fromhex("d900")),
-    # View Character's DAM line starts six dots further left (DS:0FAAh, 122): "1.5x1D10+15" ran over the frame
-    Patch("view_dam_place", 0x4990A, bytes.fromhex("7a00"), bytes.fromhex("7400")),
+    # View Character's DAM line starts six dots further left (at 193, not 199): "1.5x1D10+15" ran over the frame
+    Patch("view_dam_place", 0x8A3C3, bytes.fromhex("c700"), bytes.fromhex("c100")),
     # Somebody sent off the map's edge (column -1) with no way there stopped the game: after a search that found none the
     # routine marks the column it looks for with -1, its "none", and goes round again, and the test of that column
     # before its way out (20336h) took the mark for the one wanted. It goes straight to the way out (20348h) now
