@@ -352,7 +352,7 @@ Tests that guard the whole project rather than one module:
 
 | Test | What it checks |
 |---|---|
-| `test_doclinks` | every relative link and anchor in the Markdown pages goes somewhere; what the release zip leaves out; and each section of the player's pages that a DEVELOPMENT page explains links to its explanation |
+| `test_doclinks` | every relative link and anchor in the Markdown pages goes somewhere; what the release zip leaves out; and each section of the player's pages that a DEVELOPMENT page explains links to its explanation; every module of `dsloader/` has a row in the [module map](DEVELOPMENT-MODULES.md) |
 | `test_compiles` | every module of the Loader compiles, the window's too |
 | `test_flagrange` | the Loader's game flags are in 756-807 and no two share one ([the table](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)) |
 | `test_audit_flags` | every module constant from 756 up, Alagorn's overflow flags and aging's count among them, found by itself: no two share a number, and (with `DSUN_GPLDATA`) the scripts copy uses no flag the modules don't have |
@@ -415,6 +415,8 @@ Before it:
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
    log](../playtest/logs/2026-11-29-release-pictures.md) is an example).
+   **Due now** (27 December 2026): `docs/wide-creation-sl.png`, whose Battle Mage's box has the longer text of 3.0.0
+   ([how](../playtest/RESEARCH-PICTURES.md)).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.

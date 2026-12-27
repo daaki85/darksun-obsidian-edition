@@ -730,7 +730,7 @@ click, turns him on the party (22h 18 and 08h, as his own attacked part), starts
 play: [log](../playtest/logs/2026-12-23-caught-thief.md). Tests: `PickCaughtTests`.
 
 First the thief may slip away unnoticed, then talk the way out ([picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The script
-has 21 bytes of room left, so it rolls neither: the Loader (`TrusteeTalk`, each pass in the pens) throws both dice ahead and keeps what the
+had 21 bytes of room left, so it rolls neither: the Loader (`TrusteeTalk`, each pass in the pens) throws both dice ahead and keeps what the
 leader's next failed pick comes to in long number 18 (`TALK`: 1 unnoticed, 2 talked away, 3 a fight). The script goes by it and
 puts 100 (`USED`) there; the Loader then tells the dice in the dice log and throws the next. Unnoticed, "He doesn't notice." is said and his menu
 goes on with the pick in it. Talked away, the excuse and his answer are said and his menu goes on without it. The
@@ -1831,7 +1831,7 @@ The Trustee's script is nearly full, so his answers go where the game's own menu
 doesn't fit there goes after the script's end like the rest.
 
 That (with [his busy line](DEVELOPMENT-CHARACTERS.md#picking-pockets)) makes the Trustee's script
-11,210 bytes, and the game reads every script into one buffer of 10,000 bytes
+11,237 bytes of the 11,376 it may have (`pensasks.LONGEST`), and the game reads every script into one buffer of 10,000 bytes
 (a script that calls into another reads it in over its own). One of 9,800
 bytes ran; one of 10,000 ended with "BAD GPL EXIT" (the game's own largest is
 9,792). So the Loader's copy of the game makes the buffer 11,776 bytes where
@@ -2074,7 +2074,7 @@ each) and the stats the Isles' maps give them (`test_arenafoes` compares the two
   but the giant, the second the Wall-Walker or the giant) and takes one pick in five for it, while fewer than
   seven kinds are in. It counts as one kind (local flag 28), so a wave's size and picture memory stay the game's.
 
-The script is 11,364 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 12 left. The
+The script is 11,349 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 27 left. The
 objects' copy is made again when `art/grey-isles` changes (`prepcache.key`). Wake of the Ravager has no such arena.
 Verified: [log](../playtest/logs/2026-12-22-arena-new-creatures.md).
 

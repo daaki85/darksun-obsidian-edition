@@ -310,9 +310,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and
     `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`, and
     with `recompiled` after it for Dark Sun Recompiled (`start_recomp.sh` and `ravload_recomp.sh` do).
-  - F5 and F9 within one pass of the dice log (0.25 s): the F9 is dropped, so wait a second between them. In Shattered
-    Lands F9 up to 1.5 s after F5 draws a patch of map tiles over the LOAD window (Recompiled, 2026-12-26; left for
-    after 2.22.0).
+  - F5 and F9 within one pass of the dice log (0.25 s): the F9 is dropped, so wait a second between them.
   - `qsave.py SLOT [NAME]` asks DSCLOG for a save as the Loader does and times it; `qsave.py load`
     opens the LOAD window; `qsave.py state` prints the keys, the counts, `SAVE_REQ`, the main
     loop's count, DS:0BC9h (1 on the map, 2 with a window, a talk or a screen up) and the game's

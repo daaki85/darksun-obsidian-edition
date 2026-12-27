@@ -98,7 +98,7 @@ trait does, and a short word on armour and other things.
 
 **With a game controller.** From 0.3.0 both games can be played with one, with the mod or without: [what each button
 does](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller). With the mod, the game menu's
-**Keys** page [lists the buttons](PLAYING-WITH-THE-MOD.md#the-controllers-buttons) while one is connected. In DOSBox they need
+**Keys** page [lists the buttons](PLAYING-WITH-THE-MOD.md#the-controllers-buttons) while one is connected (from 0.3.1). In DOSBox they need
 the mouse and keyboard.
 
 **Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when

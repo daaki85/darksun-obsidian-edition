@@ -45,8 +45,8 @@ other.
 **Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.1`, say,
 with your old mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
 about the old folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't
-ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). The mod's 3.0.0 needs Dark Sun
-Recompiled 0.3.0 or newer. The Loader's title bar shows which version you are playing.
+ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). From 3.0.0 the mod needs Dark
+Sun Recompiled 0.3.0 or newer. The Loader's title bar shows which version you are playing.
 
 ![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
 
