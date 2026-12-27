@@ -50,7 +50,7 @@ def picture():
 
 class Engines(unittest.TestCase):
     def test_only_the_recompiled_program_has_them(self):
-        names = {idle.SKIP, *idle.PATCH_NAMES, *ravager.RECOMPILED_ONLY}
+        names = {idle.SKIP, *idle.PATCH_NAMES}
         with mock.patch.object(launch, "RECOMPILED_NOW", None), mock.patch.object(launch, "recompiled_program", lambda s: None):
             self.assertTrue(idle.held({}))
             self.assertLessEqual(names, set(ravager.skipped({})))

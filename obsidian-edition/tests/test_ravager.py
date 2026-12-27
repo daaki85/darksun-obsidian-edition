@@ -1135,7 +1135,7 @@ class GameFileTests(unittest.TestCase):
             exe = open(os.path.join(d, ravager.PATCHED_EXE), "rb").read()
             orig = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
             for p in ravager.PATCHES:
-                if p.name not in idle.PATCH_NAMES | ravager.RECOMPILED_ONLY:  # (Dark Sun Recompiled's alone)
+                if p.name not in idle.PATCH_NAMES:  # (Dark Sun Recompiled's alone)
                     self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
             changed = sum(len(p.original) for p in ravager.PATCHES)
             self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)

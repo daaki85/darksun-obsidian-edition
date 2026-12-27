@@ -24164,14 +24164,22 @@ POINTER_FILE db "D:\POINTER.BIN", 0 ; (CP_DATA's file, read as the helper loads)
 
 ; SPEECH_WAIT (site 172): "or al,al / jnz 69BDDh" (69BE2h; 4 bytes) in the wait while a narration plays
 ; (AL 1: still playing): the arrow drawn, and a click stops the speech and ends the wait; else the "jnz".
+; Also in the wait for a map scene's voice (22414h, the way back VOICE_IP), where the game's own arrow is
+; on the screen: none drawn there, and the driver's ranges left alone.
+VOICE_IP     equ 0x22417 - 0x217F0
 speech_wait:
         sti
         or al, al
         jz .done
+        push bp
+        mov bp, sp
+        cmp word [bp + 2], VOICE_IP
+        pop bp
+        je .voice
         mov byte [cs:cp_always], 0
         call cine_check
         jc .skip
-        push bp
+.wait:  push bp
         mov bp, sp
         sub word [bp + 2], SW_BACK
         pop bp
@@ -24187,6 +24195,14 @@ speech_wait:
         popa
 .done:  call cine_hide
         iret
+.voice: pusha
+        call cine_presses               ; (ZF: none)
+        popa
+        jz .on
+        cmp byte [cs:cine_shown], 0     ; (the presses before the voice let go)
+        jne .skip
+.on:    mov byte [cs:cine_shown], 1
+        jmp .wait
 
 ; FLI_KEY (site 173): "test ax,3" (8335Ch; 3 bytes) after a FLI's frame, AX the shift flags (bits 0 and 1
 ; the Shift keys: the "jnz" after it ends the film): the arrow drawn, and a click since the last frame
