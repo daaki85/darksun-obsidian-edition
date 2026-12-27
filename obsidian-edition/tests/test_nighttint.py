@@ -512,6 +512,18 @@ class LoaderTests(unittest.TestCase):
         dusk = nighttint.night_table(bytes(dac), (0.36, 0.44, 0.36))
         self.assertEqual([dusk[i] for i in (40, 41)], [60, 61])
 
+    def test_yellow_green_grass_turns_as_the_trees_do(self):
+        """The sequel's grass, red and green nearly alike, goes to the trees' blue-green and not to gray; yellow doesn't."""
+        dac = bytearray(768)
+        colours = {40: (18, 20, 0), 41: (29, 35, 0), 42: (50, 50, 0),            # grass, bushes, gold
+                   60: (8, 8, 8), 61: (13, 13, 13), 62: (0, 11, 11), 63: (0, 16, 16), 64: (22, 22, 27)}
+        for i, c in colours.items():
+            dac[i * 3:i * 3 + 3] = bytes(c)
+        midnight = nighttint.night_table(bytes(dac), nighttint.light(0))
+        self.assertEqual([midnight[i] for i in (40, 41, 42)], [62, 63, 64])
+        by_day = nighttint.night_table(bytes(dac), (1.0, 1.0, 1.0))
+        self.assertEqual([by_day[i] for i in (40, 41)], [40, 41])
+
     def test_still_ground_stays_still_and_a_ripple_whole(self):
         """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse, and a run
         with some of its colours moved together or stopped would flicker."""
