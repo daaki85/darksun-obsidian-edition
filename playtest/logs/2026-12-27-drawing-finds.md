@@ -18,6 +18,19 @@ the mends; the blink in DOSBox. The finds: spells.md 2, grey-isles.md 7 and 8, d
 F1 (foes left of the opened log can't be clicked) wasn't seen again: in Shattered Lands the game's pointer was where it should be at every spot tried
 with the log opened (x 500 to 925, y 540 to 890), and in Wake a click on a foe there attacked it (1 of 1).
 
+## The mine car and the Ringing Mountains' map (18:40 UTC, on claude/second-patch 8bd4fbf55)
+
+| Where, Wake of the Ravager | What was done | Without the mend | With it |
+|---|---|---|---|
+| Lower Mines (39h), the playtest's save in Rattlenook | whistle, the car, Black Furrow | a flat orange map for a second, 2 of 2 | the new cave fades straight in, 2 of 2 |
+| Ringing Mountains (3Eh), first arrival (22, 20) | M | the temple's map | the mountains, the party's blue dot in its place |
+| The same area, second arrival, the temple's hall | M | bare stone | the temple, the dot in the hall |
+| Shattered Lands, a move inside one area (10h, `startat.py --run 5e...`) | filmed | no fade there, so no flash | (the same code, no change) |
+
+The orange: the game fades to black and in again inside one area, the helper read the black palette, and the night table made from it sent every
+colour to the first one it may use (32, orange). The map: MAS 62 asks for view 1 (844) and 2 (876) where the pictures are 0 and 1; read in the
+original's own GPLDATA.GFF, the unmodded game itself not played.
+
 ## Learned
 
 - **The figure of one flat color is the game's own blink** of whoever is under the eye or the purse (DSUN.EXE 1E126h, Wake's 21062h; state DS:0BCDh in
@@ -29,3 +42,7 @@ with the log opened (x 500 to 925, y 540 to 890), and in Wake a click on a foe t
   are. Without `ravdice.py` running the map has no night at all.
 - El's temple (37h) and the cosmos (44h) are green inside, but count as under a roof: no blue night there.
 - `fightout.sh` stands still on "NO PATH FROM HERE": end that turn by a click on the member and E.
+- **A ride by mine car**: right-click to the eye, click the big whistle on the wall, the green button; back to the walking pointer, a click on the
+  floor right of the car.
+- **The party on an area map is one blue dot** (one of the map's own dots in size): look closely before saying there is none.
+- Region 3Eh: flag 478 clear is the first arrival (the mountains, columns 0 to 45), set is any later one (put in the temple's hall).

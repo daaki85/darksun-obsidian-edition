@@ -175,12 +175,18 @@ class TableTests(unittest.TestCase):
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_area_maps_fit_their_frame(self):
-        from dsloader import ravmaps
+        from dsloader import ravmaps, sequelicons
         with open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb") as f:
             made = ravmaps.chunks(gff.read_gff(f.read()), WOTR)
         self.assertEqual({n: ravmaps.size(chunk) for (_, n), chunk in made.items()},
                          {20128: (139, 139), 20134: (186, 77), 21450: (91, 139), 21528: (186, 27),
-                          21751: (149, 139), 21752: (53, 139)})  # (Cloud Tops: the last two)
+                          21751: (149, 139), 21752: (53, 139),  # (Cloud Tops: the last two)
+                          21625: (186, 111), 21626: (186, 109), 21650: (74, 139), 21651: (148, 139)})  # (recoloured)
+        for region in (61, 62):  # (no dot left in the magenta of a colour the region's palette leaves unset)
+            colours = ravmaps._colours(WOTR, region)
+            for view in (0, 1):
+                rows = sequelicons.decode(made["BMP ", ravmaps.FIRST + ravmaps.VIEWS * region + view])
+                self.assertNotIn(ravmaps.UNSET, {tuple(colours[p]) for row in rows for p in row if p})
 
     def test_area_map_made_smaller(self):
         from dsloader import ravmaps
@@ -189,6 +195,13 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ravmaps.smaller([[10, 20, 30], [10, 20, 30]], 1, 1, colours), [[20]])
         self.assertEqual(ravmaps.smaller([[None, None, 9]], 1, 1, colours), [[None]])
         self.assertEqual(ravmaps.fitted(243, 36), (186, 27))
+
+    def test_unset_colours_of_an_area_map(self):
+        from dsloader import ravmaps
+        colours = [(n, n, n) for n in range(256)]
+        core = list(colours)
+        colours[48], core[48] = ravmaps.UNSET, (100, 101, 100)
+        self.assertEqual(ravmaps.recoloured([[48, None, 10, 60]], colours, core), [[100, None, 10, 60]])
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_mind_bar_bracelet(self):

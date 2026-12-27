@@ -69,6 +69,9 @@ Releases, newest first (2.20.0 and older in the archive):
   (`charm_end_foe`). They stood by for the rest of the fight.
 - **Fixed: the game**: a right-click with the page of the Staff of Parting, the Elder's Bowl or another thing that works by a script open
   opened an empty page, UNKNOWN. It closes the page (`script_item_page`).
+- **Fixed: the game** (the mod's own `held_pointer`): a walk that is refused (NO PATH FROM HERE) no longer brings a held thing back on the
+  pointer of somebody who had chosen the walk arrow; the next quick click laid it on the ground. A window now gives the thing's pointer
+  only to a thing taken while it was open (`held_notes`).
 - **Fixed: the game** (Shattered Lands): "You have escaped from the slavepens" waits to be read; the experience box covered it at once. The lines
   of the pens' two secret buttons come in the narrator's box, not under the face of whoever was last talked to.
 - **Fixed: the combat log**: "Enter attacks it" stands for a Stuck member too when the chosen enemy is next to them.
@@ -82,6 +85,9 @@ Releases, newest first (2.20.0 and older in the archive):
   locked door.
 - **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
   and Druid's Isle, Wake of the Ravager's forest, and yellow-green grass and crops turn dark blue-green like the trees, in both games).
+- **Fixed: Wake of the Ravager's mine cars**: a ride no longer ends in a second of flat orange before the new cave shows.
+- **Fixed: Wake of the Ravager's area maps**: in the Ringing Mountains M shows the mountains, not the temple, and back in the temple it shows
+  the temple, not an empty slab. These maps and the volcano temple's lost their bright magenta dots.
 - **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
 
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
@@ -110,6 +116,9 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 
 **Saved games** (both games)
 
+- **Fixed** an unwanted autosave after defeat when a banner was still up at the title screen and the party reloaded.
+- **Fixed** a retry that could overwrite a player save if the quick save or autosave file had been linked to it
+  since the last attempt.
 - **Fixed** an extra autosave when a loaded map resumed in a different area after the load signal ended.
   Autosave names now leave out any word that won't fit, even the first word of a place name.
 - **Docs** explain which work the GPL covers and why players need their own copies of the games.
