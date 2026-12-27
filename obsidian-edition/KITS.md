@@ -181,8 +181,8 @@ A thief starts with a bone long sword, sling, leather chest armour.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Swashbuckler](#swashbuckler) | a [warrior's THAC0](#a-warriors-thac0) with its weapon of choice; +2 fast-talking | bad luck: each thief skill roll 0 to 25 worse |
-| [Assassin](#assassin) | hiding not halved in daylight; a backstab one step deadlier | −15 pick pockets and open locks; light armour only, even with an earlier warrior or cleric class |
-| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level | only spells of its own list, even from a scroll; few weapons; no shield; light armour only, even with an earlier warrior or cleric class |
+| [Assassin](#assassin) | hiding not halved in daylight; a backstab one step deadlier | −15 pick pockets and open locks; light armour only |
+| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level | no other spells, even from a scroll; few weapons; no shield; light armour only |
 
 #### Swashbuckler
 
@@ -204,7 +204,7 @@ weapon of its weapon of choice in place of the long sword. Can't dual to fighter
 #### Assassin
 
 A backstab one step deadlier: **×3 at 1st-4th level, ×4 at 5th-8th, ×5 at
-9th-12th, ×6 from 13th** (a thief's ×2 to ×5). Its light armour limit sleeps with
+9th-12th, ×6 from 13th** (a thief's ×2 to ×5). Light armour only, even with an earlier warrior or cleric class; the limit sleeps with
 the kit after a change of class. **Starts with** the thief's gear; with fuller
 starting gear, a cloak.
 
@@ -227,7 +227,7 @@ its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-pi
 chance](MAGIC.md#learning-preserver-spells)): a failed roll uses the scroll up. No spell but its own from a scroll.
 
 Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling,
-bow and darts only; light armour only (the limit sleeps with the kit after a change of
+bow and darts only; light armour only, even with an earlier warrior or cleric class (the limit sleeps with the kit after a change of
 class); no shield. **Starts with** a bone short sword in place of the long sword;
 with fuller starting gear, a cloak. Can't dual to preserver.
 
@@ -238,7 +238,7 @@ picks](CHARACTERS.md#preserver).
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Scholar](#scholar) | more spells learnt | −1 to hit, every spell that rolls to hit too |
+| [Scholar](#scholar) | learns two spells a level instead of one | −1 to hit, with spells too |
 | [Battle Mage](#battle-mage) | a [warrior's THAC0](#a-warriors-thac0) and expertise with its chosen weapon spec; casts after being hit; a d6 hit die; light armour | one fewer spell slot at each spell level; nothing in the off hand |
 | [Arcanist](#arcanist) | its spells cast a level higher | a d3 hit die |
 
@@ -288,7 +288,7 @@ backpack.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Elementalist](#elementalist) | a second sphere's spells and weapons | spell slots a level behind |
-| [Healer](#healer) | the sphere of the cosmos; cures heal 1 more a die | the water sphere only; never a harming spell (Cause Wounds, Cause Disease, Poison, Slay Living, Harm); no weapon in the off hand |
+| [Healer](#healer) | the sphere of the cosmos; cures heal 1 more a die | the water sphere only; no harming spells, such as Cause Wounds; no weapon in the off hand |
 | [Crusader](#crusader) | a [warrior's THAC0](#a-warriors-thac0) and expertise with its chosen weapon spec; a warrior's extra attacks | one fewer spell slot at each spell level |
 
 #### Elementalist
@@ -351,7 +351,7 @@ A druid starts with a club and sling.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Grove Warden](#grove-warden) | AC 1 better for every 3 druid levels, in beast shape too | its sphere's weapon limits; two changes a day, and only under the open sky |
-| [Lifebinder](#lifebinder) | cures heal a die more; changing shape heals 20 to 70% of its wounds | blunt weapons only; do not have access to any harming spells; −1 damage in beast shape |
+| [Lifebinder](#lifebinder) | cures heal a die more; changing shape heals 20 to 70% of its wounds | blunt weapons only; no harming spells; −1 damage in beast shape |
 | [Shapeshifter](#shapeshifter) | jaguar shape from 2nd level; six changes a day; can change and act in the same turn | from the 4th change each day, save or stay a beast until the fight ends |
 
 A druid without a kit changes shape three times a day from 7th level. Each change takes its whole turn. The druid
@@ -448,7 +448,7 @@ roofless slave pens, the Gemfields and the serfs' trading field count as under a
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently; Path-finder: the party +1 initiative, itself +3 | −10 pick pockets; −2 fast-talking with other dwarves |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | spell arrows: a touch spell cast onto an arrow | its weapon spec the bow alone; never a second weapon spec (in Wake of the Ravager none at 13th, as a fighter would have); no armour, helm or shield |
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | psychometabolism powers cost 2 PSP less | telepathy powers (the defence modes too) cost 2 PSP more |
-| [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only, even with its fighter class; −2 fast-talking, but not with halflings |
+| [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | a weapon spec in the dagger or short sword only; light armour only, even as a fighter; −2 fast-talking, but not with halflings |
 | [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | under the open sky, cleric spells cast 2 levels higher | under a roof, 1 level lower |
 | [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells cast 2 levels higher and powers 2 PSP less; four changes of shape a day | under a roof, spells 1 level lower and powers 1 PSP more; only two changes |
 | [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting, in beast shape too: at best one more attack a round in melee and +3 damage | in every fight, its check passed or not, −3 to hit and AC 3 worse |

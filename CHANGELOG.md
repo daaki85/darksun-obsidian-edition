@@ -59,10 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**The Shapeshifter's box is shorter** (both games, branch `claude/shapeshifter-info-box`, Daaki's ask)
+**The long kit boxes are shorter** (both games, branch `claude/shapeshifter-info-box`, Daaki's ask)
 
-- **Changed**: the wide creation screen's panel for the druid's Shapeshifter kit, from KITS.md's row and CHARACTERS.md's
-  paragraph: the same rules in fewer words. The save's kind (against spells) is told on the Kits page.
+- **Changed**: the wide creation screen's text for the Shapeshifter, Battle Mage, Shinobi, Scholar, Assassin, Healer, Poisoner,
+  Myrmidon and Lifebinder, from KITS.md's rows and CHARACTERS.md's paragraphs: what stood there twice is told once, and the
+  finer points (the harming spells by name, the armour limit after a change of class) are in each kit's section on the Kits page.
 
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
