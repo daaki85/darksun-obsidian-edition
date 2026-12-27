@@ -15,6 +15,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `gamereports.py` | how a started game ended and what is told and kept of it: the log's lines, a first-start build's progress, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
 | `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
+| `earlystart.py` | Dark Sun Recompiled started before the slow copies are made, so that it asks and builds beside their making; it starts the game on the Loader's word | [INTERNALS: Build both](DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings) |
 | `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
 | `releasecheck.py` | asks GitHub for the newest release's number, with nothing about the player; the same file as Dark Sun Recompiled's `tools/release_check.py`, to be changed in both | [LOADER: new versions](LOADER.md#new-versions) |
 | `newrelease.py` | the line in the Loader's window that a new version is out, its two buttons, and which download it names | [LOADER: new versions](LOADER.md#new-versions) |

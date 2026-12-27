@@ -1081,6 +1081,15 @@ builds the game it was started with and ends with code 75; only the Loader makes
 makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
 neither game started. Tests: `tests/test_launch.py`.
 
+*The build question first* (`earlystart.py`): a build reads only the patched program and the helper of what a start makes,
+so when slow copies are to be made (`begin` in `launch.prepare_patched_game` and `ravager.prepare`), Dark Sun Recompiled is
+started as soon as its program is written, and asks and builds beside their making. It starts no game until `launch._run`
+says that the files are ready. `DS_LOADER_FILES` in its environment is `<the Loader's process>:<a file>`, whose one byte
+is `?`, then `R` (ready) or `F` (they can't be made, or the window was closed: the question closes, a build is let
+finish, no game starts). The program notices the Loader's end by itself. To the locks and the saves no game runs before
+`R`. A program without that variable's name in it (0.3.0 and older) is started after the files, as is every program when
+all copies are kept. Tests: `tests/test_early_start.py`.
+
 ### Both games needed
 
 The mod starts only with both games on the computer, whichever is started (Daaki, 2026-12-26). `bothgames.go_on` is

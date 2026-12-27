@@ -18,8 +18,8 @@ class KitEffectTests(unittest.TestCase):
             with self.subTest(guide=guide.name):
                 heading = 'id="shinobi"' if guide.suffix == ".html" else "#### Shinobi"
                 text = " ".join(guide.read_text(encoding="utf-8").split(heading, 1)[1].split())
-                weapons = text.split("Its weapons:", 1)[1].split(";", 1)[0]
-                listed = weapons.strip().removesuffix(" only").replace(" and ", ", ").split(", ")
+                weapons = text.split("You can use only the ", 1)[1].split(".", 1)[0]
+                listed = weapons.replace(" and ", ", ").split(", ")
                 self.assertCountEqual(listed, [specialize.KINDS[k] for k in kits.SHINOBI_KINDS])
 
     def test_ravager(self):

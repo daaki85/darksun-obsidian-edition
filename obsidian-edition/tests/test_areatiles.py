@@ -96,7 +96,7 @@ class OurMaps(unittest.TestCase):
             with self.subTest(Path(path).stem):
                 self.assertLessEqual(len(shown), areatiles.ROOM)
             folded[Path(path).stem] = len(borrowed.folded)
-        self.assertGreater(folded["tribe-village"], 0)
+        self.assertGreater(folded["merchants-isle"], 0)
 
 
 if __name__ == "__main__":
