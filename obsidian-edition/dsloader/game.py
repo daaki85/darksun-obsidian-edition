@@ -870,7 +870,7 @@ EFFECT_RULES = {
     29: "can't be Paralyzed or Slowed",
     33: "can't attack or cast harmful spells",
     34: "loses its turns, can't move, fails every saving throw",
-    35: "fatal (1000 damage) if time passes out of combat, such as resting, before it ends or is cured",
+    35: "fatal: 1000 damage at once, in a fight too",
     44: "turns spells cast at it back on their caster, one per charge",
     48: "no damage from weapons; any damage uses up one charge",
     50: "can't cast spells",

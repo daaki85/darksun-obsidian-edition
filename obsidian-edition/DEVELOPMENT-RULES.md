@@ -1775,9 +1775,11 @@ properties a kind, its resistance class at +A8h, a class's four masks at +D2h an
 12 bytes a class; `monsters.MonsterTables` reads the running game's). A creature's kind is its
 record's +16h (0 people: no hit powers, 7A6BAh, and no special actions, 5A954h/57BACh).
 
-- Data: `babau_poison` (kind 3: bit 24, the corroding touch 186/187, for bit 15: the last natural
-  attack set casts 119, the priests' Poison), `blue_slaad_poison` (17: bit 25, disease, for 15);
-  `styr_kind` (38, unused: bit 31, 185 one turn in four, and bit 10; class 11 already), `djinn_kind`
+- The Babau (kind 3: bit 24, the corroding touch 186/187) and the Blue Slaad (17: bit 25, disease 184, 1 in 10) are
+  the game's. Up to 3.0.1 the mod gave both the manual's "deadly poison" (bit 15: the last natural attack set casts 119,
+  the priests' Poison), and one failed save killed at once (Daaki's choice, 2026-12-27; the *Monstrous Manual*'s Blue
+  Slaad has the disease too).
+- Data: `styr_kind` (38, unused: bit 31, 185 one turn in four, and bit 10; class 11 already), `djinn_kind`
   (39: nothing), `tari_kind` (40: bit 25); `shadow_cold` (class 4's first mask 0139h to 013Dh: cold
   0%) and `greater_shadow_class` (kind 13 class 11, whose 100% rule held the spells' MAGIC bit, to 4).
 - `SHADOW_DRAIN` (`shadow_drain`, 7A9ABh in 7A9A7h(target, attacker, bit dword, power), `mov

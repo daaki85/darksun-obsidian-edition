@@ -447,7 +447,18 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   list of enemies at 1 square first, and stays shut if there is one and a strike is left (the turn flags' bit 1). The second call
   into the list's overlay is kept where it was: DOS relocates its segment word.
 
-What a fight's end takes off the party (59D20h, 789D4h; the sequel's Paralyzed at 5E5FAh): Paralyzed, Stuck and Charmed. Whoever is Out
+- **`charmed_defeat`**, with **`charm_kept`**, **`charm_asked`** and **`charm_noted`** (59D89h, 78A04h, 59D44h, 59D4Fh; 5E662h,
+  85FAFh, 5E61Dh, 5E628h). A fight's end cleans everybody first (789D4h; 85DE0h), then gets the members up and asks whether one of
+  them stood, Okay or Stunned with a hit point left (59D20h; 5E5FAh). If none did, the party has lost (DS:116Ah; 13FBh). The
+  cleaning took the charm off, so a member who had just fought for the foes counted. The charm is now left to the second routine,
+  which notes it and doesn't count its owner while a foe on the area has hit points. The Loader's autosave waits for the map, which
+  a defeat never brings back. Source: `dos/charmed_defeat.asm`. Test: `test_charmed_defeat.py`.
+- **`web_time`**, **`web_time_entry`** (764BCh, 7652Dh; 7FA3Dh, 7FAAEh). Where a creature is given an effect, a Web's (spell 24)
+  gets a time by the creature's STR of the moment: 180 seconds for 18 and more, 300 for 13 to 17, none below. Source:
+  `dos/web_time.asm`. **`area_holds_*`** (760C4h to 76166h; 7F5DBh to 7F6C9h): the four areas that hold (Grease, Web, Solid Fog,
+  Entangle) do nothing while no fight is on. Test: `test_web_time.py`.
+
+What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed. Whoever is Out
 Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
 
 A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.

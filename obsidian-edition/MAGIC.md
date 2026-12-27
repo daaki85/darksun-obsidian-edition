@@ -495,8 +495,6 @@ it doesn't. **The game** is how the original plays. **As the manual** is how the
 |---|---|---|
 | Shadow | 1d4+1, and 2d6 cold, each hit; cold hurts it | its chilling grasp's light 1d4+1, and **1 STR drained** each hit, no save (Weakened for 2d4 turns; each hit its own, so they add up, STR never below 3); unaffected by cold, +1 weapons to hurt it (as before) |
 | Greater Shadow (the 6-HD Shadow, Shadow Guard, King, Prince and Worker, Cragg, Tanelyv, Tristram, Tynan) | 2 attacks of 2d6, each paralysing for 2d6 rounds (a save); any spell hurts it in full | 2 attacks of 2d6 and **1 STR drained** each hit, as the shadow's; "unaffected by cold-based attacks"; +1 weapons, AC 4, HD 6 and THAC0 15 as before |
-| Babau | its claws a corroding touch (worn armour and the weapon held may be eaten) | its horn's **deadly poison** (the priests' Poison, AD&D's: a save against poison, else death, in a fight too) |
-| Blue Slaad | disease, 1 rake in 10 | its bite's **deadly poison**, as the babau's |
 | Tari | no disease; HD 2, THAC0 18, AC 10, a 1d2 bite | a bite of **1d3** that brings **disease 1 in 20** (a save against poison), HD 3, THAC0 17, AC 6 (better with the leather some wear) |
 | Styr | no breath; any weapon hurts it; HD 10, THAC0 11 | **breathes fire for 3d6** one turn in four (a save halves), **+1 weapons** to hurt it, HD 14, THAC0 7; MR 30%, AC 0, 4 attacks of 2d10 as before |
 | Djinn | a fighter | at its first turn of a fight it **turns invisible** (Improved Invisibility, 14 rounds) and makes **1d4+3 mirror images** of itself ("their ability to use illusions and become invisible") |
@@ -746,7 +744,7 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 | Hasted / Slowed | Hasted: double movement and attacks, +2 initiative; a system shock roll and a year older. Slowed: half, loses every other turn, −4 to hit, AC 4 worse, −2 initiative |
 | Paralyzed | no turns; fails every save; every blow hits it |
 | Petrified (in Wake of the Ravager) | turned to stone: loses every turn; [what frees it](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) |
-| Stuck (Grease, Web, Entangle and the like) | can't move; Free Action stops it |
+| Stuck (Grease, Web, Entangle and the like) | can't move until the fight is over; Free Action stops it, and STR 18 breaks out of a Web in 3 rounds, STR 13 to 17 in 5 |
 | Tangled ([cahulaks](PLAYER-GUIDE.md#cahulaks)) | loses its next turn: no movement, no attack |
 | Nauseated ([a stinkpot](PLAYER-GUIDE.md#stinkpots)) | −2 to hit |
 | Afraid | runs; can't attack or cast |
@@ -756,7 +754,7 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 | Can't attack | can't attack or cast harmful spells |
 | Blind | AC 4 worse, −2 initiative; can't cast spells that need sight |
 | Acid | 2d4 a round |
-| Poisoned | fatal if time passes out of a fight (resting, for one) before it wears off or is cured |
+| Poisoned | fatal: a failed save against a deadly poison kills at once |
 | Stoneskin, Mirror Image | each blow stopped, or image struck, uses a charge (an image takes a hit, or a foe's spell for one creature, three times in four); a blow and the power it carries use one |
 | Invisible | ends with an attack or a harmful spell (Improved Invisibility doesn't) |
 

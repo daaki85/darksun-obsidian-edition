@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**For the release after 3.0.1** (the leftover finds of the 12-27 playtests; both games but where one is named)
+
+- **Changed: the game.** The Blue Slaad has its disease and the Babau its corroding touch again. The deadly poison the
+  mod gave them from the game's manual killed on one failed save (Shattered Lands).
+- **Changed: the game.** Strength breaks through a Web: 3 rounds for STR 18 and more, 5 for 13 to 17 (`web_time`).
+- **Changed: the game.** A party with only a charmed member still standing has lost (`charmed_defeat`).
+- **Fixed: the game.** Webs, grease, vines and solid fog hold nobody once a fight is over (`area_holds_*`).
+
 **Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got

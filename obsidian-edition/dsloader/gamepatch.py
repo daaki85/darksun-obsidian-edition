@@ -1178,6 +1178,19 @@ PATCHES = (
           bytes.fromhex(
               "26807f1c037d4f83fe047d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # The party had lost with one member left who fought for its foes (a charm, Domination): the fight ended as if nothing
+    # had happened, the charm broke, and that member stood alone before the foes, or everybody got up with 1 hit point. It
+    # is a defeat now (Daaki's choice, 2026-12-27). A fight's end takes Charmed (10) off, then asks whether any member
+    # stood (59D20h). So Charmed goes there, where Paralyzed (34) went, and Paralyzed to the first place (78A04h); whoever
+    # was charmed doesn't count as standing while a foe lives (dos/charmed_defeat.asm)
+    Patch("charm_kept", 0x78A04, bytes.fromhex("6a0a"), bytes.fromhex("6a22")),
+    Patch("charm_asked", 0x59D44, bytes.fromhex("6a22"), bytes.fromhex("6a0a")),
+    Patch("charm_noted", 0x59D4F, bytes.fromhex("0bc0740b6a22"), bytes.fromhex("8946fe906a0a")),
+    Patch("charmed_defeat", 0x59D89, bytes.fromhex(
+        "268b87370c6bc03a8b1667168b1e651603d88956fe895efc8e46fe268a471c983d0100740a3d020074053d0300752ac4"
+        "5efc26833f017d0726c7070100eb10c45efc26807f1c037406c7066a110000c45efc26c6471c01eb17"), bytes.fromhex(
+        "268b87370c6bc03ac41e651601c3268a471c483c02774226c6471c0126833f017d0726c7070100eb473c027443807efe"
+        "00741d8b1e651681c3e800b92c0026807f1d02750626833f007f2583c33ae2eec7066a110000eb1890")),
     # A script's harm to the whole party or to all of a kind (command 2Dh, so many points, and its twin, so much of a
     # hundred; the routine at A45Ah): how much was read again for each of them from where the scripts' commands put their
     # numbers (3781h:B8h, whom at B4h), and a death runs scripts of its own, which write there. So once one member died
@@ -1469,12 +1482,10 @@ PATCHES = (
     # The monsters as the manual describes them (in the same switch; reports/group 4's research,
     # playtest/logs/2026-11-09-group-4-research.md). The kinds' properties: bit 15 a hit (the last
     # natural attack's) casting the priests' Poison (119), bit 24 the corroding touch, bit 25 disease
-    # (184, 1 in 10), bit 31 a fire breath one turn in four (185, 3d6, a save halves). The Babau's and
-    # the Blue Slaad's "deadly poison" in place of the corroding touch and the disease, which the
-    # manual hasn't ...
-    Patch("babau_poison", _kind(3), struct.pack("<I", 0x01400400), struct.pack("<I", 0x00408400)),
-    Patch("blue_slaad_poison", _kind(17), struct.pack("<I", 0x12000400), struct.pack("<I", 0x10008400)),
-    # ... kinds no creature of the game's has, for the Loader's copy of SEGOBJEX
+    # (184, 1 in 10), bit 31 a fire breath one turn in four (185, 3d6, a save halves). The Babau and the
+    # Blue Slaad keep the game's corroding touch and disease, which AD&D's Blue Slaad has too: the manual's "deadly
+    # poison" was theirs up to 3.0.1, and one failed save killed (Daaki's choice, 2026-12-27).
+    # Kinds no creature of the game's has, for the Loader's copy of SEGOBJEX
     # (monsters.MANUAL_MONSTERS): the Styr's (38: its 3d6 fire breath; class 11 already, +1 weapons),
     # the Djinn's (39: nothing of its own; DSCLOG's DJINN_TURN its invisibility and images) and the
     # Tari's (40: disease, DSCLOG's TARI_BITE making it 1 in 20) ...
@@ -1603,6 +1614,35 @@ PATCHES = (
     Patch("free_action_word", 0x799A8, bytes.fromhex("6608"), bytes.fromhex("8208")),
     Patch("remove_paralysis_word", 0x799A0, bytes.fromhex("6608"), bytes.fromhex("8c08")),
     Patch("protection_paralysis_word", 0x79984, bytes.fromhex("6608"), bytes.fromhex("8c08")),
+    # Webs, grease, vines and solid fog left on the map once a fight is over: its end frees the party (Stuck, 51), but
+    # whoever took a step in one was Stuck again, for hours in a Web, with nobody to fight and no rest. A spell's area
+    # (7607Dh: [BP+0Eh] 0 a creature walks in, 1 its turn comes, 2 it leaves) does nothing now out of a fight (the word at
+    # 2B8h:19h, 0) when it is one of the four that hold (Grease, Web, Solid Fog and Entangle: 1, 9, 21 and 31 of the
+    # areas' table). Made in the routine's own room: it asked for the area's kind
+    # three times over. The words the overlay manager fills in (76111h, 76129h, 76151h) stay as they were
+    Patch("area_holds_ask", 0x760C4, bytes.fromhex("8a460e98"), bytes.fromhex("e84c0090")),
+    Patch("area_holds_kind_2", 0x7610B, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c027462eb28")),
+    Patch("area_holds_which", 0x76113, bytes.fromhex("8ec0268a870200250f003c027518eb4e"),
+          bytes.fromhex("8a460e983c02734866bb02022080eb30")),
+    Patch("area_holds_kind_3", 0x76123, bytes.fromhex("8bde6bdb12b8"), bytes.fromhex("3c03744aeb10")),
+    Patch("area_holds_fight", 0x7612B, bytes.fromhex("8ec0268a870200250f003c037438"),
+          bytes.fromhex("26833e1900007502b003c3909090")),
+    Patch("area_holds_done", 0x7614B, bytes.fromhex("8bde"), bytes.fromhex("eb24")),
+    Patch("area_holds_state", 0x76153, bytes.fromhex("8ec0268a870200250f003c0275100bff750ceb0a"),
+          bytes.fromhex("660fa3f3730a8cdb81ebd80b8ec3ebc8c3909090")),
+    # Strength breaks through a Web (24), as the Player's Handbook has it: 3 rounds for 18 and more, 5 for 13 to 17, held
+    # as before below that (Daaki's choice, 2026-12-27). Where a creature is given an effect (76442h) its entry was found
+    # anew for each field; dos/web_time.asm finds it once and has the room to set the web's time by the creature's STR
+    Patch("web_time", 0x764BC, bytes.fromhex(
+        "8bde6bdb0ab890038a560c8ec02688970c018bde6bdb0ab890038ec02689bf06018bde6bdb0ab890038b56088ec02689"
+        "9708018bde6bdb0ab890038b560a8ec02689970a018bde6bdb0ab890038a56ff8ec02688970d018bde6bdb0ab890038a"
+        "56128ec02688970f01"), bytes.fromhex(
+        "837e0a1890b8900375402d84028ec06bdf03268b9f370cb890036bdb3a031e65168e06671690b89003268a572280ea0d"
+        "721880fa05909090b89003b8b4007303b82c0189460e83661000b890038ec06bde0a8a56122688970f019090b8900366"
+        "8b4608266689870801")),
+    Patch("web_time_entry", 0x7652D, bytes.fromhex(
+        "745a66837e0e007c538bde6bdb0ab890038ec026c6870e0100897ef28bde6bdb0ab890038ec0268a870d018846f4"), bytes.fromhex(
+        "2689bf06018a560c8a76ff8876f4b890032689970c0166837e0e007c3f897ef290b8900326c6870e010090909090")),
     # The least each score may be at creation (67399h, overlay code: for an ability, the highest
     # of the character's classes' least): the game raised each class's one prime requisite to 17
     # and every other score to one number a class (9 to 14), not the manual's requirements (a
@@ -2749,7 +2789,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "flame_arrow_count", "turn_undead_manual", "chill_touch_time", "blur_save", "fire_shield_save", "cloudkill_save",
                  "cloudkill_kills", "lower_resistance_manual", "strength_dice", "rainbow_pattern_time",
                  "rainbow_pattern_damage", "feeblemind_psionics", "biofeedback_least",
-                 "cell_adjustment_heal", "babau_poison", "blue_slaad_poison", "styr_kind", "djinn_kind",
+                 "cell_adjustment_heal", "styr_kind", "djinn_kind",
                  "tari_kind", "tari_bite", "shadow_cold", "greater_shadow_class",
                  "shadow_drain")  # the spells and psionics as the manual has them (spells_manual)
 SPELL_TO_HIT = ("spell_hit", "spell_hit_stub")  # missile and hostile touch spells roll to hit (spell_to_hit)
