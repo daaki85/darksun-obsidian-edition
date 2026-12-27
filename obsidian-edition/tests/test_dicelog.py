@@ -2016,6 +2016,15 @@ class SaveTests(unittest.TestCase):
         log._hit(STALKER, 8, 2.0)
         self.assertFalse(log._stoneskin_stopped(5, 2.0 + dicelog.HIT_WAIT))
 
+    def test_reduced_hits_with_the_smaller_roll_first(self):
+        log = make_game()
+        log._weapon_reason = lambda index: "non-magical weapons do half"
+        log._hit(STALKER, 6, 1.0)
+        log._hit(STALKER, 8, 1.1)
+        self.assertEqual(log._hits_seen(STALKER, 7, 4),
+                         (7, ": 7 of the 14 rolled, non-magical weapons do half", []))
+        self.assertNotIn(STALKER, log._hits)
+
     def test_reduced_hits_seen_together(self):
         """Two hits on a creature that halves weapons, seen as one fall of HP: both of them, and
         no "takes none" later for the second."""

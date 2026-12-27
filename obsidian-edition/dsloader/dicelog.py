@@ -3261,6 +3261,12 @@ class DiceLog:
             del self._hits[index]
             return min(sum(hits), lost), "", []
         unhurt = []
+        # Two halved blows can take more than the smaller roll alone. Match
+        # the whole loss before consuming that roll as an unreduced hit.
+        if lost and len(hits) > 1 and sum(n // 2 for n in hits) == lost \
+                and self._weapon_reason(index) == monsters.HALF_REASON:
+            del self._hits[index]
+            return lost, f": {lost} of the {sum(hits)} rolled, {monsters.HALF_REASON}", []
         if lost and len(hits) <= HITS_MATCHED and not self._hits_prefix(hits, lost) \
                 and self._weapon_reason(index) != monsters.HALF_REASON:  # (halved hits match nothing whole)
             match = self._hits_matching(hits, lost)
