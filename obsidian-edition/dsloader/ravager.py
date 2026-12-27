@@ -1605,6 +1605,15 @@ PATCHES: Tuple[Patch, ...] = (
               "f7d826894706463b364e26"  # neg ax; mov [es:bx+6],ax; more: inc si; next: cmp si,[264Eh]
               "0f8216ff"  # jb again
               "9090909090")),  # 5 nops
+    # Healing someone above their maximum (Aid and Vampiric Touch leave them so): what is missing is then under 0,
+    # and the healing routine (86105h) read it without its sign, as a great deal, so every cure added its whole
+    # amount on top. "jbe" made "jle", as Shattered Lands has it (7BC6Dh)
+    Patch("heal_over_most", 0x86177, bytes.fromhex("76"), bytes.fromhex("7e")),
+    # Lend Health, Altruism and Waters of Life (664CAh, SL's 795A6h) read it so twice: the giver gave all but 5 of
+    # their hit points, on top of the target's. "jbe" made "jle", "ja" made "jg": nothing missing, nothing done
+    # (SL's half: gamepatch "lend_over_most")
+    Patch("lend_over_most", 0x664EC, bytes.fromhex("76"), bytes.fromhex("7e")),
+    Patch("lend_nothing", 0x6650D, bytes.fromhex("77"), bytes.fromhex("7f")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)

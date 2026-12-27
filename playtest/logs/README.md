@@ -856,6 +856,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
 | [2026-12-26](2026-12-26-chests-left-behind.md) | Chests left on the ground kept through a full area, both games: the cause, before and after |
 | [2026-12-26](2026-12-26-import-difficulty.md) | Wake of the Ravager: the difficulty that jumps to Hideous with a character the player made in Shattered Lands, before and after |
+| [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
 
 ## files/
 

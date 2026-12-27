@@ -1244,6 +1244,10 @@ PATCHES = (
     # pointed damage) already, in its damage adjustments (79BF9h), but left none of a blow of 2 or
     # less: at least 1, as the manual's, at its "sub si,2" (79C83h: DSCLOG's BIO_SITE)
     Patch("biofeedback_least", 0x79C83, bytes.fromhex("83ee02"), _site(BIO_SITE, 3)),
+    # Lend Health, Altruism and Water of Life (the giver's hit points for the target's wounds, 795A6h) on someone
+    # above the maximum, as Aid and Vampiric Touch leave them: under 0 was missing, read without its sign, so
+    # nothing was healed and the GIVER gained the difference. "ja" made "jg": nothing missing, nothing done
+    Patch("lend_over_most", 0x795DF, bytes.fromhex("77"), bytes.fromhex("7f")),
     # Cell Adjustment (psionic 151): 1d4 HP, not 2 ("push 2 / jmp", 795A2h: DSCLOG's CELL_SITE); its
     # record already cures disease (effect -13)
     Patch("cell_adjustment_heal", 0x795A2, bytes.fromhex("6a02eb72"), _site(CELL_SITE, 4)),
