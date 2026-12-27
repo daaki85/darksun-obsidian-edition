@@ -423,6 +423,7 @@ NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without r
 SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
 FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
 FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
+ROAD_HOUR, READ_LEAST = 3600, 120  # (_other_clock: a road's hours are whole ones; what else a map's reading may put on the clock)
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
@@ -832,6 +833,7 @@ class DiceLog:
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
+        self._clock_seen: Optional[int] = None  # (... and the game's clock then)
         self._map_read = False  # (a map was being read at _party_check's last look)
         self._map_save = False  # (... and it is known to be a saved game's)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
@@ -2475,7 +2477,7 @@ class DiceLog:
             out += self._natural_aging()  # (a year of the game's clock: each a year older)
             if not self.game.in_combat():  # (items an earlier version put in the wrong list)
                 out += pickpocket.mend_lists(self.game)
-                out += pickpocket.mend_npc_lists(self.game, kalzith.named)  # (his gear, worn again)
+                pickpocket.mend_npc_lists(self.game, kalzith.named)  # (his gear, worn again: no line, no player knows him)
             itemgate.release(self.game)
         return still
 
@@ -3656,7 +3658,11 @@ class DiceLog:
             back = True
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
-        if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
+        joined = party != self._party and not self._map_loads() and not self._map_read  # (someone who came or left on the map)
+        if self._save_read(party != self._party or back, clock):  # (the same party loaded again: its clock goes back)
+            if back or not joined:
+                self._panel.log.clear()  # (the last game's lines are none of this one's)
+                self._panel.first = self._fight_at = None
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
@@ -3674,14 +3680,26 @@ class DiceLog:
             return True
         return False
 
+    def _items_pass(self, now: float) -> List[str]:
+        """The party's items looked at (itemwatch.py), but while a map is read: whether it is another saved game's, with
+        other gear, is known once it is there (_party_check)."""
+        return [] if self.game is not None and self._map_loads() else self.itemwatch.check(self.game, now, self._settings)
+
     def _map_loads(self) -> bool:
         """The game is reading a map in, for a way out or a saved game: the party's records hold an older
         copy of it for a while, which is no news."""
         return self.game._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS
 
-    def _save_read(self, known: bool) -> bool:
-        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the
-        party's XP changed over a map read straight from a window (LOAD): the same party's save with a
+    def _other_clock(self, clock: Optional[int]) -> bool:
+        """Whether CLOCK is another saved game's: moved on since the window before the map was read, by other than whole
+        hours, which a road puts on it (ROADS; its question is a window too)."""
+        if clock is None or self._clock_seen is None:
+            return False
+        return (clock - self._clock_seen) % ROAD_HOUR > READ_LEAST
+
+    def _save_read(self, known: bool, clock: Optional[int] = None) -> bool:
+        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the CLOCK (_other_clock)
+        or the party's XP changed over a map read straight from a window (LOAD): the same party's save with a
         later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
         map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
@@ -3689,10 +3707,11 @@ class DiceLog:
             self._map_read, self._map_save = True, self._map_save or known
             return known
         window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
+        other, self._clock_seen = self._other_clock(clock), clock
         if not self._map_read:
             return known
         known, self._map_read, self._map_save = known or self._map_save, False, False
-        return known or (window and self.tracker is not None and self.tracker.another_save())
+        return known or window and (other or self.tracker is not None and self.tracker.another_save())
 
     # ---- effects (spells and powers on creatures) ------------------------------
 
@@ -6410,7 +6429,7 @@ DiceLog.PASS = (
     #  nothing at the gate: dressed late, Gerakis stood there stock till "Step forward". The sequel's
     #  dressing never waited: ravlog's "dress")
     PassStep("dress", lambda log, now, loading: log._dress_now(now), says=False),
-    PassStep("itemwatch", lambda log, now, loading: log.itemwatch.check(log.game, now, log._settings), LOADED),
+    PassStep("itemwatch", lambda log, now, loading: log._items_pass(now), LOADED),
     PassStep("scroll", lambda log, now, loading: log._scroll(), says=False),
     PassStep("usable_key", lambda log, now, loading: log._usable_key(now), says=False, quiet=True),
     PassStep("hover", lambda log, now, loading: log._hover_pass(now), says=False, quiet=True),

@@ -4518,6 +4518,34 @@ class LoadSeenTests(unittest.TestCase):
             self._xp(log, xp + 500, level, 120)
             self.assertEqual(look(2, 1), ["XP: Dag +550 (+50 for Gladiator, STR 18)"])
 
+    def test_another_save_with_the_same_xp(self):
+        """The same party's save with the same XP and a later clock is a load all the same: its other gear was "gone"
+        and the last game's lines stayed on the panel (2026-12-27). A road's whole hours, asked for in a window too,
+        are none, and what is gone there is still told."""
+        for later, load in ((9000, True), (4 * 3600 + 5, False), (30, False)):
+            log, clock = make_game(), [5000]
+            look = self._watched(log, clock)
+            log._items_pass(100.0)
+            look(5, 1), look(2, dicelog.quicksave.WINDOW_UP)
+            log._panel.log.add(["Ulf now 4/35 HP (-3)"])
+            at = log._party_changed_at
+            log.itemwatch._started = True
+            look(3, 4)
+            clock[0] = 5000 + later
+            look(1, 4), look(2, 1)
+            self.assertEqual(log._party_changed_at > at, load, later)
+            self.assertEqual(not log._panel.log.lines, load, later)
+            self.assertEqual(not log.itemwatch._started, load, later)
+
+    def test_someone_who_joins_keeps_the_panels_lines(self):
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        look(5, 1)
+        log._panel.log.add(["Ulf now 4/35 HP (-3)"])
+        log._party = b"others"
+        look(1, 1)
+        self.assertEqual(len(log._panel.log.lines), 1)
+
     def test_an_earlier_save_loads_longer_than_it_settles(self):
         """An earlier save, known by its clock as its map begins to be read: still a load once the map is
         there, LOAD_SETTLE past."""

@@ -3257,6 +3257,14 @@ class RavDiceLog(dicelog.DiceLog):
             self._step(lambda: self.walkers.check(gd))
         return []
 
+    def _hp_pass(self, now: float) -> List[str]:
+        """The hit points' lines, as SL's _changes: none while a map is read or a game loads (another save's hit points
+        read as wounds and healing, 2026-12-27)."""
+        if self.game is not None and self._map_loads():
+            return []
+        changes = self.hp_changes(now)
+        return [] if self.game is not None and self._party_check(now) else changes
+
     def _psp_ability_changes(self, now: float) -> List[str]:
         """Shattered Lands' PSP and ability score lines (psp_changes, ability_changes: always read, to keep
         up), said unless a game is loading (its records half-filled), as SL's _changes."""
@@ -3415,7 +3423,7 @@ RavDiceLog.PASS = (
     _own("answer_pick", lambda log, now, loading: log._answer_pick()),  # (Pick Pockets: DSCLOG2's PICK POCKETS)
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
-    _own("hp_changes", lambda log, now, loading: log.hp_changes(now)),
+    _own("hp_changes", lambda log, now, loading: log._hp_pass(now)),
     _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
     _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)
     _take("initiative"),  # (the round's order once its rolls are still: INITIATIVE_WAIT)

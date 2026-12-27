@@ -1830,6 +1830,21 @@ class ChangeLineTests(unittest.TestCase):
         struct.pack_into("<h", g.mem, self.CREATURES, 55)
         self.assertEqual(log.hp_changes(after), ["  Gerakis now 55 HP (+5)"])
 
+    def test_another_saves_hit_points_are_no_wounds(self):
+        """A game loaded: the difference between the two saves' hit points isn't told ("Terrannus now 1/64 HP (-39)",
+        2026-12-27), and the next wound is."""
+        g, log = self.make()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log.game.combatants = lambda: {0: 0, 1: 1}
+        log._hp_pass(100.0)
+        log._hp_pass(110.0)
+        clock[0] = 300
+        struct.pack_into("<h", g.mem, self.CREATURES, 9)
+        self.assertEqual(log._hp_pass(111.0), [])
+        struct.pack_into("<h", g.mem, self.CREATURES, 4)
+        self.assertEqual(log._hp_pass(120.0), ["  Gerakis now 4 HP (-5)"])
+
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()
         names = {9: "Blessed", 13: "Blur", 42: "Hasted", 120: "Own Effect"}

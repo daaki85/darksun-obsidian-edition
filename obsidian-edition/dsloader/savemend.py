@@ -27,6 +27,7 @@ from typing import List, Optional, Sequence, Tuple
 from . import game, kitpages, tables
 
 SAVE_NAMES = ("PPD", "RSW", "PP", "BW", "SP")
+BONUS_RACES = (game.DWARF, game.HALFLING)
 HUMAN = game.HUMAN  # (alone can DUAL)
 START = 99  # (the routine's first value of each save: 63h)
 LEAST = 2  # (SAVE_BASE's SAVE_LEAST: no save under it)
@@ -96,7 +97,12 @@ def mend(gd: "game.GameData") -> List[str]:
             continue
         gd.guest.write(aging.sheet_address(gd, member) + game.SHEET_SAVES, want)
         said = ", ".join(f"{name} {a} to {b}" for name, a, b in zip(SAVE_NAMES, have, want) if a != b)
-        out.append(f"{gd.creature_name(member)}'s saving throws worked out again: {said}.")
+        race = sheet[game.SHEET_RACE]
+        # (numbers that look worse, with nothing said of why: an old halfling's PPD 6 to 11, 2026-12-27)
+        why = (f" A {game.RACE_NAMES[race]}'s bonus is no longer in them: it is added as a save is rolled, against poison, "
+               "rods, staves, wands and wizard spells.") \
+            if race in BONUS_RACES and any(a < b for a, b in zip(have, want)) else ""
+        out.append(f"{gd.creature_name(member)}'s saving throws worked out again: {said}.{why}")
     return out
 
 
