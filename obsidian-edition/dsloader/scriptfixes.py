@@ -523,6 +523,11 @@ RESTORATIONS = (
     _answers(147, 0x4B5, (2, 1), "Freed Trustee: other prisoners", 7),
     _answers(147, 0x883, (8, 1), "Freed Trustee: the Alliance and Draj", 9, 10),
     _answers(1, 0xD5, (1, 1), "A'poss: introduce the speaker", 0),
+    # "How can I free you?" and "What do I have to do to free you?" stood in one menu, with one answer. The second,
+    # which leads on to the scroll, follows once he has told what the crystal is, or at once with it in hand.
+    Repair(1, 0xE4, _flag(4), _flag(4, 0), "A'poss: one way to ask how"),
+    _answers(1, 0xFF, (6, 1), "A'poss: the crystal in hand", 4),
+    _answers(1, 0x32D, (9, 0), "A'poss: where the crystal went", 4),
     _answers(1, 0x53C, (3, 0), "A'poss: heard his account of betrayal", remember=287),
     _answers(1, 0x120D, (24, 0), "A'poss: the princess's wishes", 25),
     _answers(64, 0x8F1, (8, 0), "Zeefram: the three people in the temple", 15, 16, 17),

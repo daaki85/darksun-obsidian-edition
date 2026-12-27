@@ -22,7 +22,7 @@ script_fixed applies them all to GPLDATA.GFF's bytes, with the talk portraits ma
 and reports/ravager-walkthrough-bugs-2026-11-28.md.
 """
 
-from typing import Dict, List, Tuple
+from typing import Dict, Iterator, List, Tuple
 
 from . import gff, gpl, pensasks, ravportraits, scriptfixes
 from .ravager import SCRIPT_FILE, RavagerError
@@ -456,6 +456,7 @@ TEXT_FIXES = (
     (79, 0x11B9, "an orecar as large as this one", "an ore car this large"),
     (79, 0x16A2, "The orecar begins to roll", "The ore car rolls"),
     (81, 0x5FD, "mine car", "ore car"),
+    (85, 0x286, "all said how", "said how"),  # (some of the three may have died)
     (85, 0x513, "Melody said you knew about the orecar problem.", "Melody said you knew why the ore car stopped."),
     (85, 0x513, "I'll fix the orecar.", "I'll fix Behemoth."),
     (85, 0x513, "Why do you call the orecar 'Behemoth?'", "Why is the ore car called 'Behemoth'?"),
@@ -475,6 +476,7 @@ TEXT_FIXES = (
     (164, 0x604, "You're prophecies", "Your prophecies"),
     (173, 0x11EA, "suppose to find", "supposed to find"),
     (174, 0xA1F, "in the mines who's digs like", "in the mines who digs just like"),
+    (182, 0x1638, "Matthias is certain", "Matthias was certain"),  # (he may be dead by then)
     (182, 0x1844, "It would be disaster", "It would be a disaster"),
     (184, 0x36C, "struck by jolt", "struck by a jolt"),
     (248, 0x3C3, "Its a pleasure", "It's a pleasure"),
@@ -1114,6 +1116,48 @@ _GUARD_FACE, _GUARD_IF = _code(
     gpl.encode_op((FACE, [("n", 156)])), _test(("field", 32806, [0]), "==", ("n", -476)), "if",
     gpl.encode_op((FACE, [("n", 155)])), "endif", _THEIR_LINE)
 SCRIPT_DETOURS += (scriptfixes.Repair(59, 0x311, _THEIR_LINE, _GUARD_FACE, "tent_guards_faces", _GUARD_IF),)
+
+
+PICK_GIVEN, HIRED = 1024, 2048  # (number 136's)
+BACK_ALREADY = "Back already? There's still plenty of ground to grub."
+
+
+def _remember() -> Iterator[scriptfixes.Repair]:
+    """People who forget what the party did or was told."""
+    local = scriptfixes._flag  # (a talk's own flag set)
+    # Ptar: "Who is the girl?" leads to buying her, and to her key, with her already free (his flag 1). And the offer he
+    # turns down as a weakling's left the same menu up, for the same answer each time: he has said his last word, as
+    # when the same offer is made in his other menu.
+    yield scriptfixes.Repair(46, 0x6A7, local(8), gpl.encode_op((0x16, [
+        ("expr", [("var", 142, 1), "==", ("n", 0)]), ("var", 14, 8)])), "ptar_sold_her_free")
+    sold = bytes.fromhex("168f04872d")
+    yield scriptfixes.Repair(46, 0x143A, sold, local(3) + sold, "ptar_repeats_himself")
+    # Masina: "That's all I need about Magnolia." (flag 12) was never taken back, so that asking again gave no
+    # questions; and the one about enemies (19), which has its answer, was never offered.
+    yield scriptfixes.Repair(65, 0x10C9, local(14), local(14) + local(12, 0) + local(19), "masina_asked_again")
+    # Kimindi: with the pick hers, money still made her ask for one, and on the next visit she dug with her hands
+    # again. The talks here keep who has been met in the bits of number 136, 1 to 512; the next one is hers.
+    paid, met = bytes.fromhex("217ffe1388"), ("var", 135, 136)
+    yield scriptfixes.Repair(274, 0x730, paid, paid + local(10, 0) + gpl.encode_op((0x16, [
+        ("expr", ["(", met, "|", ("n", PICK_GIVEN), ")"]), ("var", 7, 136)])), "kimindi_has_her_pick")
+    asks = gpl.encode_op((0x16, [("expr", ["(", met, "&", ("n", PICK_GIVEN), ")", "==", ("n", 0)]), ("var", 14, 6)]))
+    for at in (0x48B, 0x605):
+        yield scriptfixes.Repair(274, at, local(6), asks, f"kimindi_hands_{at:x}")
+    # The Pickmen's man in Stumbledowns took the party on, then met it as strangers and hired it again. He opens with
+    # the work now, and the question that follows his offer is there at once.
+    new, hired = (["(", met, "&", ("n", HIRED), ")", sign, ("n", 0)] for sign in ("==", ">"))
+    ends = scriptfixes.WAITS
+    yield scriptfixes.Repair(282, 0x4D3, ends, ends + gpl.encode_op((0x16, [
+        ("expr", ["(", met, "|", ("n", HIRED), ")"]), ("var", 7, 136)])), "pickmen_hire")
+    first = local(0)
+    now, places = _code(first, _test(*hired), "if", local(8), gpl.encode_op((scriptfixes.PRINT, [
+        ("n", 98), ("str", BACK_ALREADY)])), bytes((scriptfixes.ENDIF, scriptfixes.JUMP, 0, 0x9E)), "endif")  # (past his question, to its ENDIF)
+    yield scriptfixes.Repair(282, 0x22, first, now, "pickmen_know_their_own", places)
+    yield scriptfixes.Repair(282, 0xA4, local(2), gpl.encode_op((0x16, [("expr", new), ("var", 14, 2)])),
+                             "pickmen_offer_once")
+
+
+SCRIPT_DETOURS += tuple(_remember())
 
 
 # The farmer sets 301 only after mentioning his wife. The shadow haunts the
