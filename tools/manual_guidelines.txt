@@ -396,7 +396,7 @@ weapon-specs.html#starting-weapons 267
 weapon-specs.html#at-a-level-gained 131
 weapon-specs.html#changing-class 130
 weapon-specs.html#where-it-shows 149
-weapon-specs.html#in-wake-of-the-ravager 584
+weapon-specs.html#in-wake-of-the-ravager 591
 weapon-specs.html#past-13th-level 144
 items.html 29
 items.html#every-magic-item 110

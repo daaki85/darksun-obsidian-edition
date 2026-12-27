@@ -308,9 +308,9 @@ the next level.
   is of bone, a fire cleric's weapons are of obsidian, and a water cleric's of bone or wood. A Seeker of fire gets
   obsidian, and so does one of earth if the weapon comes in it. A water Seeker's long sword is of wood.
 
-**Two of these need [New items](FEATURES.md#new-items) on**: any short sword, and a weapon in a material that Wake
-hasn't got, such as a water Crusader's bone axe. With **New items** off, that character keeps the weapon the game
-gave them.
+**Two of these need [New items](FEATURES.md#new-items) on**: any short sword, such as a Mind Warrior's, and a weapon in
+a material that Wake hasn't got, such as a water Crusader's bone axe. With **New items** switched off, that character
+keeps the starting weapon of the original game.
 
 All twenty-two weapon specs work with Wake's own weapons:
 
