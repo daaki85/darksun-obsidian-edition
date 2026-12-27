@@ -761,7 +761,7 @@ class TabTests(unittest.TestCase):
     def game(self, reading):
         """A game attached, its flags read as READING."""
         self.viewer.dice = SimpleNamespace(attached=True, quest_state=reading, journal=None,
-                                           speaker=lambda portrait, area=None: f"Portrait {portrait}",
+                                           speaker=lambda portrait, area=None, said=None: f"Portrait {portrait}",
                                            detach=lambda: None, close=lambda: None)
 
     def test_the_show_box_offers_them(self):
