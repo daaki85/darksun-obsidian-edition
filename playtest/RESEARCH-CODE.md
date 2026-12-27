@@ -145,6 +145,13 @@ layout's `hooks`, `"instead":true`, before the exit's move or its question's yes
 square: the arrow keys do the rest. A loaded save keeps the triggers its map had, so a trigger added to that map shows only
 after the party has left and come back. After `ravload.sh`, kill `$WORK/rav.pid` before the next one: it leaves the last DOSBox running.
 
+**Who holds a square** (2026-12-27, [log](logs/2026-12-27-followers-let-pass.md)): the walk map (far pointer DS:0556h, the sequel's DS:0538h;
+128 x 98, a byte a square) has 80h for a wall and 40h for a taken square. Routines (Shattered Lands, segment 142Fh): 0DCh asks for the 40h,
+52h marks, 83h clears, 26Dh takes the party's own marks off and 2B9h puts the living members' back, by the places at DS:0546h (4 bytes a
+member; 129, 99 is "nowhere"). The sequel's (15AFh): 0E1h, 5AAh, 5FBh, 648h, 692h, DS:0528h. An order is 13h bytes at 3972h:08A6h (3F49h:08A3h):
+whom or where, and the order at +4 (11 follows, 10 walks up to talk, 18 goes for the party). The source of the code that lets people
+past followers is `followers/`; `python3 followers/build.py check` holds it against the patches.
+
 ## The unchanged game
 
 For a comparison with the game as it shipped (no DSCLOG, no Loader, no dice log;
