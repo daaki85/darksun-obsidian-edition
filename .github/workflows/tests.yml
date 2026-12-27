@@ -169,7 +169,7 @@ jobs:
         run: rm -rf "$RUNNER_TEMP/games" install
 
   # The three parts together: every test file ran in one of them, and no test skipped for want of a game
-  # (twelve skip for other reasons, 2026-12-26: seven are for the root account, three for Windows, two for Playwright).
+  # (thirteen skip for other reasons, 2026-12-27: one needs a built Recompiled, seven are for the root account, three for Windows, two for Playwright).
   game-files:
     needs: game-files-part
     if: always()
