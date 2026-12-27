@@ -67,6 +67,7 @@ Releases, newest first (2.20.0 and older in the archive):
   locked door.
 - **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
   and Druid's Isle, Wake of the Ravager's forest).
+- **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
