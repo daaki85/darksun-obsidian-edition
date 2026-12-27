@@ -690,6 +690,9 @@ class DiceLog:
         self._round_rows: List[tuple] = []  # ... and what it is made of, for the round's later rolls (initiative_lines)
         self.round_number = 0
         self._acted: set = set()  # combatants whose turn has come this round
+        self._hide_tried: set = set()  # party members who rolled to hide this round (one try each)
+        self._waiting_hidden: Dict[int, int] = {}  # ... still hidden, their turn put off with WAIT: their HP
+        self._hiding_found: List[str] = []  # (log lines: a waiting one attacked, so found)
         self._reply: Optional[Tuple[int, str]] = None  # the reply being flashed when last looked at
         self._replies: List[Tuple[int, str]] = []  # replies seen flashed since _reply_choice took them
         self.speaker_names: Dict[int, str] = {}  # portrait -> the name the player gave it
@@ -3781,32 +3784,87 @@ class DiceLog:
     def turn_lines(self) -> List[str]:
         """'Gerakis's turn' whenever the turn passes during a fight."""
         self._end_hiding_after_fight()
+        found = self._found_waiting()
         if self._initiative or self._initiative_roll is not None:
-            return []  # a round is starting: its order comes first
+            return found  # a round is starting: its order comes first
         turn = self.game.whose_turn()
         if turn is None or turn == self._turn:
-            return []
+            return found
         first = self._first_able()
         if self._turn is None and turn == self._stale_turn and first is not None and first != turn:
-            return []  # (the last round's last turn, still shown before the new round's first)
+            return found  # (the last round's last turn, still shown before the new round's first)
         self._turn, self._stale_turn = turn, None
         self._acted.add(turn)
-        self._set_stealth(False)  # the last turn's hiding is over
+        kept = self._keep_waiting(turn)
+        self._set_stealth(False, keep=kept)  # the last turn's hiding is over, unless it was put off
         now = self.game.game_time()
         if self._round_time is None or now is None or now - self._round_time > FIGHT_GAP \
                 or not self._fighting():
-            return []  # not in a fight (game time barely moves out of one: the leader changed
+            return found  # not in a fight (game time barely moves out of one: the leader changed
             #             just after a fight looked like a new turn, and a thief rolled its hiding)
         name = self.game.combatant_name(turn)
-        out = [f"{name}'s turn"] if name != "?" else []
-        if turn < game.PARTY_SIZE:
+        out = found + ([f"{name}'s turn"] if name != "?" else [])
+        if turn < game.PARTY_SIZE and turn in self._hide_tried:  # (back after WAIT: no second try)
+            out += stealth.turn_again(self.game, turn, bool(kept >> turn & 1))
+        elif turn < game.PARTY_SIZE:
+            def roll() -> int:
+                self._hide_tried.add(turn)
+                return self.stealth_roll()
             try:
-                lines, hidden = stealth.turn(self.game, turn, self.stealth_roll, True)
+                lines, hidden = stealth.turn(self.game, turn, roll, True)
             except (struct.error, IndexError, ValueError):
                 lines, hidden = [], False
             out += lines
-            self._set_stealth(hidden, turn)
+            self._set_stealth(hidden, turn, keep=kept)
         return out
+
+    def _hidden_bits(self) -> int:
+        """The helper's STEALTH word: bit N while party member N is hidden and unheard."""
+        if self.tsr_hdr is None:
+            return 0
+        data = self.guest.read(self.tsr_hdr + stealth.TSR_STEALTH, 2)
+        return struct.unpack("<H", data)[0] if len(data) == 2 else 0
+
+    def _member_hp(self, member: int) -> int:
+        index = self.game.combatant_creature(member)
+        return struct.unpack_from("<h", self.game.creature(index), 0)[0] if index is not None else 0
+
+    def _keep_waiting(self, turn: int) -> int:
+        """As the turn passes to TURN: the bits of the members still hidden whose turn this round isn't over
+        (put off with WAIT, or come round again now), the others' HP noted to see if one is hurt meanwhile."""
+        self._waiting_hidden, kept = {}, 0
+        try:
+            bits = self._hidden_bits()
+            for member in self._hide_tried:
+                if bits >> member & 1 and stealth.still_to_come(self.game, member):
+                    kept |= 1 << member
+                    if member != turn:
+                        self._waiting_hidden[member] = self._member_hp(member)
+        except (struct.error, IndexError, ValueError):
+            self._waiting_hidden, kept = {}, 0
+        return kept
+
+    def _found_waiting(self) -> List[str]:
+        """The log's lines for members hidden while they wait whom a foe attacked (_attack) or anything hurt
+        since the last look: hidden no longer."""
+        out, self._hiding_found = self._hiding_found, []
+        for member, before in list(self._waiting_hidden.items()):
+            try:
+                hp = self._member_hp(member)
+            except (struct.error, IndexError, ValueError):
+                continue
+            self._waiting_hidden[member] = hp
+            if hp < before and self._found_hiding(member):
+                out.append(f"{self.game.combatant_name(member)} is hurt, and hidden no longer")
+        return out
+
+    def _found_hiding(self, member: int) -> bool:
+        """MEMBER, hidden while they wait, comes out of hiding; False if they weren't hidden any more (an attack
+        of opportunity of their own gave them away)."""
+        if self._waiting_hidden.pop(member, None) is None or not self._hidden_bits() >> member & 1:
+            return False
+        self._set_stealth(False, keep=0xFFFF & ~(1 << member))
+        return True
 
     def _end_hiding_after_fight(self) -> None:
         """A member still hidden when the fight ends comes out of hiding: the turn that would end it
@@ -3848,12 +3906,13 @@ class DiceLog:
         if self.tsr_hdr is not None and 0 < number <= 130:
             self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", number))
 
-    def _set_stealth(self, hidden: bool, member: int = 0) -> None:
+    def _set_stealth(self, hidden: bool, member: int = 0, keep: int = 0) -> None:
         """Have DSCLOG make this party member's next attack one from behind (or no one's); hidden,
-        with the hiding's sound (sounds.HIDE_SOUND, played from the map's main loop)."""
+        with the hiding's sound (sounds.HIDE_SOUND, played from the map's main loop). KEEP: the bits
+        of members hidden already who stay so (waiting: _keep_waiting)."""
         if self.tsr_hdr is not None:
             was = self.guest.read(self.tsr_hdr + stealth.TSR_STEALTH, 2)
-            now = struct.pack("<H", 1 << member if hidden else 0)
+            now = struct.pack("<H", struct.unpack("<H", was)[0] & keep | (1 << member if hidden else 0))
             self.guest.write(self.tsr_hdr + stealth.TSR_STEALTH, now)
             if hidden:
                 self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", sounds.HIDE_SOUND))
@@ -4026,6 +4085,7 @@ class DiceLog:
         # last in one round and first in the next still hides), so that one is forgotten
         if first <= number:
             self._acted = set()
+            self._hide_tried, self._waiting_hidden = set(), {}
             self._stale_turn, self._turn = self._turn, None
         order = ", ".join(r[2] for r in rows)
         out = [] if late else [f"Round {number}" + (f": {order}" if order else "") if number else f"Initiative: {order}"]
@@ -4472,6 +4532,8 @@ class DiceLog:
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
             f" with {natural[0]} ({natural[1]})" if natural else ""
         target = g.combatant_name(target_combatant)
+        if target_combatant in self._waiting_hidden and self._found_hiding(target_combatant):  # (hit or miss)
+            self._hiding_found.append(f"{target} is found, and hidden no longer")
         # the attack's own arguments: [BP+1Eh] a backstab, [BP+20h] from behind (a missile only as a
         # hidden archer's shot, DSCLOG's MISSILE_REAR: unseen)
         rear = "unseen" if mode is not None and mode > 1 else "from behind"

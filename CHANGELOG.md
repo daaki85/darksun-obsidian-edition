@@ -265,6 +265,10 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   controller, and in DOSBox, the page is as it was. It needs a Dark Sun Recompiled after 0.3.0.
 - **Dev**: `keysscreen.CONTROLLER`, `pagescreen.controller` (the third letter of the mailbox's word). Recompiled's
   `tests/unit/test_pad_words.py` fails when this list, its manual and what its buttons send differ. No helper change.
+**A hidden thief stays hidden while they wait** (both games, branch `claude/hidden-thief-waits`, Daaki's report)
+- **Fixed**: WAIT in a fight ended a thief's or ranger's hiding, though it only moves the turn later in the round. They stay
+  hidden until it comes round again, and the attack from behind with it, unless a foe attacks them or they are hurt meanwhile.
+- **Changed**: one try to hide a round. Waiting gave a new roll to one who had been seen, or had attacked.
 
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
