@@ -71,7 +71,3 @@ class StuckWalkers:
                 del self._still[thing]
                 out.append(gd.creature_name(who) or f"object {thing}")
         return out
-
-
-def stopped_line(name: str) -> str:
-    return f"{name} walks on (a walk saved halfway had left them standing)"

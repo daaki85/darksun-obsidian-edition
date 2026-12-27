@@ -57,7 +57,8 @@ class PlaceTests(unittest.TestCase):
     @unittest.skipUnless(WOTR, "needs the sequel's files (DSUN_WOTR)")
     def test_no_other_patch_runs_into_the_next_table(self):
         """No other patch writes on both sides of a segment's start in the program's data: the effects' names, which
-        FX_SETUP takes away before the game runs, are the only ones."""
+        FX_SETUP takes away before the game runs, are the only ones. (fight_in_cloud_trace is code: its routine ends in
+        the paragraph where the next segment of code starts, at 5 of it, and it writes nothing past its own end.)"""
         exe = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
         count, paragraphs = struct.unpack_from("<HH", exe, 6)
         start, = struct.unpack_from("<H", exe, 0x18)
@@ -68,7 +69,7 @@ class PlaceTests(unittest.TestCase):
             starts.add((struct.unpack_from("<H", exe, (paragraphs + seg) * 16 + off)[0] + paragraphs) * 16)
         across = {patch.name for patch in ravager.PATCHES if patch.offset < resident
                   and any(patch.offset < at < patch.offset + len(patch.replacement) for at in starts)}
-        self.assertEqual(across, {"ns_effects"})
+        self.assertEqual(across, {"ns_effects", "fight_in_cloud_trace"})
 
 
 @unittest.skipUnless(Uc and shutil.which("nasm"), "needs unicorn and nasm")

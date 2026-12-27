@@ -315,8 +315,9 @@ def finish_new(gd) -> List[str]:
                     new = plain_weapon(gd.guest.read(items + item_index * game.ITEM_SIZE, game.ITEM_SIZE),
                                        kind, weapon)[0]
                 gd.guest.write(items + item_index * game.ITEM_SIZE, new)
-                if packed and slot is None:
-                    pickpocket.place(gd, member, item_index, RIGHT_HAND)
+                if packed:  # (out of the backpack's list too: darts left in it couldn't be thrown, and a turn
+                    # the computer played with them never ended)
+                    pickpocket.place(gd, member, item_index, RIGHT_HAND if slot is None else slot)
                 if kind == BOW:
                     npcitems.add_to(gd, member, arrows(new), AMMO_SLOT)
                     bow_ahead(gd, member)

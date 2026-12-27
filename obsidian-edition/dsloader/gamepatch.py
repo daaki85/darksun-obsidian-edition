@@ -444,6 +444,62 @@ def lone_leader(made: int, added: int, step: bytes, figures: int, places: int,
     return Patch("lone_leader", made, was, now), takes, Patch("lone_leader_add", added, add_was, add_now)
 
 
+def dead_lead() -> "Patch":
+    """The keys 1 to 4 on the map give the lead to nobody who can't walk (out cold, dying, dead: +1Ch over 1), as to
+    nobody in an empty place. The game gave it to a dead member too: the view slid off the party, clicks scrolled it
+    and nobody walked (the original game's own fault, the playtest's, 2026-12-27; its own leader after a fight is asked
+    the same, 1C97Fh). Each key's handler kept its number in the word of who is walking (DS:4979h) before it asked
+    whether a fight is on; now it is kept after.
+
+    The four handlers (1B8C9h, 22 bytes each) share their tests, in the room of the first two."""
+    at, end, out = 0x1B8C9, 0x1B93A, 0x1BC55
+    was = bytes.fromhex(
+        "c41e651626837f06007503e97e03c70679490000eb41" "c41e651626837f40007503e96803c70679490100eb2b"
+        "c41e651626837f7a007503e95203c70679490200eb15" "c41e65162683bfb400007503e93b03c70679490300"
+        "b87e378ec026833e1900007403e925036a01ff36794990")
+    tests = at + 3
+    second, third, fourth, walk = at + 22, at + 44, at + 66, 0x1B920
+    leave = second + 5 + 11
+    def short(op: int, here: int, to: int) -> bytes:
+        return bytes((op, to - here - 2 & 0xFF))
+    first = (bytes.fromhex("b80000" "6bd83a" "8e066716" "031e6516" "26807f1c01")  # mov ax,0 / tests: imul bx,ax,3Ah /
+             + short(0xEB, at + 19, second + 5) + b"\x90")      # les bx,[1665h] + bx / cmp byte es:[bx+1Ch],1 / jmp
+    rest = (bytes.fromhex("b80100") + short(0xEB, second + 3, tests)
+            + short(0x77, second + 5, leave) + bytes.fromhex("26837f0600")  # ja leave / cmp word es:[bx+6],0
+            + short(0x74, second + 12, leave) + short(0xEB, second + 14, walk)
+            + b"\xe9" + struct.pack("<h", out - leave - 3) + b"\x90" * 3)
+    now = first + rest
+    for number, key in ((2, third), (3, fourth)):
+        now += bytes((0xB8, number, 0)) + short(0xEB, key + 3, tests)
+        now = now.ljust((fourth if number == 2 else walk) - at, b"\x90")
+    # mov bx,377Eh / mov es,bx / a fight on? / push 1 / mov [4979h],ax / push ax
+    now += bytes.fromhex("bb7e37" "8ec3" "26833e190000" "7403" "e92503" "6a01" "a37949" "50" "90")
+    assert len(was) == len(now) + 0 and at + len(now) == 0x1B937
+    return Patch("dead_lead", at, was, now)
+
+
+def guard_not_aiming(guard: int, wait: int, leaves: Tuple[int, int], fight: int, turn: int, mode: int,
+                     out: int) -> "Tuple[Patch, Patch]":
+    """G (GUARD) and WAIT do nothing while a spell or a power is aimed. The game wrote "Jenna GUARDS" at each press, but the
+    aim kept the turn, so it was still hers (the original game's own fault, the playtest's, 2026-12-27).
+
+    GUARD and WAIT, the END MOVE window's two, start alike: a fight on? (FIGHT's segment :19h), a member's TURN (DS)?, each
+    with a jump to OUT of its own. Now each jumps to one of the LEAVES before it ("jmp OUT"), and the room asks the
+    pointer's MODE (DS; 5 the aim). The turn's word is in AX after it, as the code goes on to take it."""
+    es = b"\xb8" + struct.pack("<H", fight) + bytes.fromhex("8ec0" "26833e190000")
+    load = b"\xa1" + struct.pack("<H", turn)
+    out_word = lambda at: struct.pack("<h", out - at - 2)
+    def one(name: str, at: int, leave: int) -> "Patch":
+        assert -128 <= leave - (at + 28) < 0
+        was = (es + b"\x75\x03\xe9" + out_word(at + 14) + b"\x83\x3e" + struct.pack("<H", turn) + b"\x04\x7c\x03\xe9"
+               + out_word(at + 24) + load)
+        back = lambda op, end: bytes((op, leave - (at + end) & 0xFF))
+        now = (es + back(0x74, 13) + load + b"\x3d\x04\x00" + back(0x7D, 21) + b"\x80\x3e" + struct.pack("<H", mode) + b"\x05"
+               + back(0x74, 28)).ljust(len(was), b"\x90")
+        return Patch(name, at, was, now)
+    return one("guard_not_aiming", guard, leaves[0]), one("wait_not_aiming", wait, leaves[1])
+
+
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
                    store: bytes) -> Tuple["Patch", ...]:
     """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
@@ -1086,6 +1142,17 @@ PATCHES = (
           bytes.fromhex(
               "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # A script's harm to the whole party or to all of a kind (command 2Dh, so many points, and its twin, so much of a
+    # hundred; the routine at A45Ah): how much was read again for each of them from where the scripts' commands put their
+    # numbers (3781h:B8h, whom at B4h), and a death runs scripts of its own, which write there. So once one member died
+    # of it, all after them took another number: in Wake's Upper Mines a gas of 50 points took 223 from each and killed
+    # the party. Both are kept in the routine's own two words now (its test of the party's two numbers, two entries of
+    # a table, is two compares, which makes the room)
+    Patch("script_harm_kept", 0xA484, bytes.fromhex(
+        "668946fcb90200bb5a0d662e8b07663b46fc740783c304e2f1eb2e03c903d92eff6704eb7c6a00b881378ec026ff36b800"), bytes.fromhex(
+        "8946fc268b16b8008956fe663dfe7f00007426663dff7f00000f848400eb2a9090909090906a00b881379090ff76fe9090")),
+    Patch("script_harm_kept_each", 0xA4FB, bytes.fromhex("26ff36b800"), bytes.fromhex("ff76fe9090")),
+    Patch("script_harm_kept_whom", 0xA510, bytes.fromhex("26ff36b400"), bytes.fromhex("ff76fc9090")),
     # ... and a foe hidden only by a cloud: the same test asked for a foe in sight (the trace of tiles 0DE24h; bit 80h of a
     # tile blocks), and flames or fog laid over the foe block sight as a wall does. So a Produce Fire on a great feyr
     # ended the fight at once, the feyr alive inside, standing there idle after the flames went out. The two tell apart:
@@ -1809,6 +1876,20 @@ PATCHES = (
     # the routine drawing the item box's INFO (USEABLE BY: and the members allowed), its heading's
     # far pointer pushed: push ds / push 3493h (DSCLOG's SPELLARCHERS: for spell arrows: INFO_HEAD)
     Patch("info_head", 0x8C1E0, bytes.fromhex("1e689334"), _site(INFO_HEAD_SITE, 4)),
+    # ... and that INFO named only the preservers for the Tome of Understanding and the Manual of Quickness in Action
+    # (tome.py), scrolls to the game, though anyone may read them (DSCLOG's PROBE_CAN_USE lets anyone click their icon).
+    # The routine's loop over the members written shorter, with room for a test of the item's spell byte (+0Fh, one past
+    # TOME_SPELL or MANUAL_SPELL: B1h, B2h): for those two every member there is named.
+    Patch("info_books", 0x8C1F3, bytes.fromhex(
+              "33ff8bc78946feeb628bc76bc047c41e611603d826837f1000744f8bc76bc0478b16611603d0ff366316526a00ff7606"),
+          bytes.fromhex(
+              "31ff897efec41e61166bc74701c3268b4f10e35606536a00ff7606c41e5d166b46061501c3268a470f2cb33cfe730690")),
+    Patch("info_books_next", 0x8C261, bytes.fromhex("7c99"), bytes.fromhex("7c95")),
+    # an item box's value line, left out of a thing worth 1 (the game's price for what has none: a door, a key), a
+    # torch's too though shops sell it for 1: the second read of the item's place in the table, still in ES:BX, gives way
+    # to a test of its name (+12h, 44: the game's torches, type 43h, and the mod's), and a torch's line is drawn.
+    Patch("box_torch_value", 0x8C018, bytes.fromhex("26837f060174618b46066bc0158b1e5d1603d8"),
+          bytes.fromhex("26837f0601750726837f122c755a9090909090")),
     # the end of the game's thief skill routine: mov ax,si (DSCLOG adds a worn belt's bonus to
     # picking pockets and opening locks)
     Patch("belt", 0x803B2, bytes.fromhex("8bc6"), _interrupt(VEC_BELT, 2)),
@@ -1833,6 +1914,10 @@ PATCHES = (
     # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
     title_leader(0x77F98, 0x398, 0x2C0),
     # A new party's first member leads it, whichever place they were made in
+    # G and WAIT while a spell is aimed (the pointer's mode, DS:11B8h, 5)
+    *guard_not_aiming(0x713EF, 0x7148B, (0x713EC, 0x71454), 0x2B8, 0x4979, 0x11B8, 0x71BA0),
+    # A dead member's number key gives them the lead no more
+    dead_lead(),
     *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it

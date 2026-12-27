@@ -1641,6 +1641,13 @@ isn't 0, whatever the thing is and however many) and the four floating labels
   `LBL_CLICK` is on that label's thing. The Loader sets the bit (the byte after the four slots,
   `labels.CLICK`) for the names of what can be used only, and clears it before a slot is written
   again. What a click then does, how far it reaches and who minds is the game's as before.
+- **The wide picture of Dark Sun Recompiled** (2026-12-27). It shows the map far beyond the game's 320x200 screen, and the game's
+  pointer only stands in for the hand out there. The program says what it shows in four words at 0040:00F4h (`usable.seen_view`)
+  and where the hand is, in fours of dots from the picture's corner, in the two bytes at 0040:00FEh, given with bit 4 of the word
+  before them (`usable.hand`). The names go to what is nearest the hand anywhere in that picture. The table then marks all that can
+  be used in the region: it stays the same while the map scrolls, and each change of it draws the whole picture again. A name
+  beyond the game's screen is placed, and a click on it taken, by the program (`named_at` in its `runtime/wide.c`): it scrolls or
+  walks there and then clicks the thing. In DOSBox those words are 0 and nothing changes.
 - **Names of our own** (`usable.NAMELESS`): the sack in Merzol's hay (object 1387) has none in the game.
 - **Measured** in DOSBox (the slave pens' hall, the party walking, 20 s runs
   alternated): nothing marked 19.5 frames a second and 155 map units a second

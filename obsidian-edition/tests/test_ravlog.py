@@ -1655,12 +1655,12 @@ class LookTests(unittest.TestCase):
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x202), 0)
         self.assertEqual(ravlog.resist_percent(0x7FF, 0x14, 0x10), 50)  # (weapons: no magic needed)
 
-    def _lines(self, resist, immune, half):
+    def _lines(self, resist, immune, half, hp=25):
         ravlog.apply_layout()
         try:
             from dsloader import ravager
             rec = bytearray(ravager.CREATURE_SIZE)
-            rec[0:2] = (25).to_bytes(2, "little")
+            rec[0:2] = hp.to_bytes(2, "little")
             rec[ravager.creature_field(0x1F)] = 15
             rec[ravlog.CREATURE_RESIST] = resist
             rec[0x21:0x2F] = b"Giant Skeleton"
@@ -1676,6 +1676,10 @@ class LookTests(unittest.TestCase):
                 ravlog.resist_masks = real
         finally:
             ravlog.restore_layout()
+
+    def test_more_hit_points_than_the_sheets(self):
+        """One the game made with more than its sheet's most: "HP 53/50" (a psurlon, 2026-12-27)."""
+        self.assertEqual(self._lines(2, 0x7FF, 0x14, 28)[0][0], "HP 28/28 AC 6")
 
     def test_spells_immune(self):
         short, full = self._lines(2, 0x7FF, 0x14)
@@ -1826,6 +1830,31 @@ class ChangeLineTests(unittest.TestCase):
         struct.pack_into("<h", g.mem, self.CREATURES, 55)
         self.assertEqual(log.hp_changes(after), ["  Gerakis now 55 HP (+5)"])
 
+    def test_another_saves_hit_points_are_no_wounds(self):
+        """A game loaded: the difference between the two saves' hit points isn't told ("Terrannus now 1/64 HP (-39)",
+        2026-12-27), and the next wound is."""
+        g, log = self.make()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log.game.combatants = lambda: {0: 0, 1: 1}
+        log._hp_pass(100.0)
+        log._hp_pass(110.0)
+        clock[0] = 300
+        struct.pack_into("<h", g.mem, self.CREATURES, 9)
+        self.assertEqual(log._hp_pass(111.0), [])
+        struct.pack_into("<h", g.mem, self.CREATURES, 4)
+        self.assertEqual(log._hp_pass(120.0), ["  Gerakis now 4 HP (-5)"])
+
+        def read_in():  # (the map begins to be read in the middle of the look)
+            struct.pack_into("<h", g.mem, self.CREATURES, 50)
+            screen[0] = dicelog.quicksave.MAP_LOADS
+            return changes(121.0)
+        changes, screen = log.hp_changes, [dicelog.quicksave.ON_MAP]
+        log._map_loads = lambda: screen[0] == dicelog.quicksave.MAP_LOADS
+        log.hp_changes = lambda now: read_in()
+        self.assertEqual(log._hp_pass(121.0), [])
+        self.assertEqual(log._hp[0], 4)
+
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()
         names = {9: "Blessed", 13: "Blur", 42: "Hasted", 120: "Own Effect"}
@@ -1875,14 +1904,15 @@ class PowerNameTests(unittest.TestCase):
         by its name (the sequel's Paralyzed is 69, SL's 34), as a thri-kreen's bite is in Shattered Lands."""
         from unittest import mock
         gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
-        names = dict(game.EFFECT_NAMES)
-        names[69] = "Paralyzed"
-        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306", "Mons307"]), \
-                mock.patch.object(game, "EFFECT_NAMES", names), \
-                mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 69 if s == 305 else 0), \
+        ravlog.apply_layout()  # (its own numbers for the effects, POWER_EFFECT_NAMES among them: taken for Shattered
+        self.addCleanup(ravlog.restore_layout)  #  Lands', a feyr's fear was "special attack 294", 2026-12-27)
+        effects = {305: 69, 294: 35, 272: 66}
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 270 + [f"Mons{n}" for n in range(270, 308)]), \
+                mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: effects.get(s, 0)), \
                 mock.patch.object(ravlog.RavGameData, "_power_dice", lambda self, s: ""):
-            self.assertEqual(gd.spell_name(305), "Paralysing attack")
-            self.assertEqual(gd.spell_name(307), "special attack 307")
+            self.assertEqual([gd.spell_name(n) for n in (305, 294, 272, 307, 275, 283)],
+                             ["Paralyzing attack", "Fear attack", "Entangling attack", "special attack",
+                              "Corroding touch", "Corroding touch"])
 
     def test_turn_undead_is_the_sequels_spell(self):
         """Turn Undead is the sequel's spell 306 (the table's "Mons306"); SL's 190 is its Conjure Fire
@@ -1909,7 +1939,7 @@ class PowerNameTests(unittest.TestCase):
 
     def test_power_past_255_keeps_its_dice(self):
         """Issue #550: the damage dice come from the sequel's own record (its powers go past 255), so power 278,
-        6d6 fire, is "Fire attack (6d6 fire)" as SL's record 181 is, not "special attack 278"."""
+        6d6 fire, is "Fire attack (6d6)" as SL's record 181 is, not a "special attack"."""
         from unittest import mock
         gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
         rec = bytearray(game.SPELL_SIZE)
@@ -1920,7 +1950,7 @@ class PowerNameTests(unittest.TestCase):
                 mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 0):
             rule = gd.spell_damage(278)
             self.assertEqual((rule.base_dice, rule.sides), (6, 6))
-            self.assertEqual(gd.spell_name(278), "Fire attack (6d6 fire)")
+            self.assertEqual(gd.spell_name(278), "Fire attack (6d6)")
 
 
 class LayoutHolderTests(unittest.TestCase):

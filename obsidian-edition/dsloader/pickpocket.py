@@ -369,6 +369,33 @@ def weapons_off_armour(gd: GameData) -> List[str]:
     return out
 
 
+def weapons_out_of_the_pack(gd: GameData) -> List[str]:
+    """The party's weapons in a hand or the missile place but in the backpack's list put in the held one,
+    lines for the log: an earlier version made a new character's darts of a long sword in the backpack and
+    left them there (weaponchoice.finish_new). The game wouldn't throw them, but its computer control chose
+    them again and again, and the turn never ended. One whose place another weapon has goes to a free cell."""
+    out: List[str] = []
+    places = game.WEAPON_HANDS + (game.MISSILE_SLOT,)
+    for member in filter(gd.in_party, range(game.PARTY_SIZE)):
+        rec = gd.creature(member)
+        first = lambda offset: struct.unpack_from("<h", rec, offset)[0]
+        taken = {data[game.ITEM_SLOT] for offset in (HOLD_LIST, WEAR_LIST)
+                 for _, data in _chain(ring.Items(gd), first(offset))}
+        misplaced = [(item, data) for item, data in _chain(ring.Items(gd), first(PACK_LIST))
+                     if data[game.ITEM_SLOT] in places and _hand_weapon(_typ(gd, data))]
+        for item, data in misplaced:
+            slot = data[game.ITEM_SLOT]
+            put = free_cell(gd, ring.Items(gd), member) if slot in taken else slot
+            if put is None or not place(gd, member, item, put):
+                continue
+            taken.add(put)
+            name = gd.item_name(struct.unpack_from("<H", data, game.ITEM_NAME)[0])
+            out.append(f"{gd.creature_name(member)}'s {name} is " + (
+                "now held, ready to use (it had been counted as in the backpack)" if put == slot else
+                "put away in the backpack (another weapon has its place)"))
+    return out
+
+
 def mend_lists(gd: GameData) -> List[str]:
     """What earlier versions left in the held list put where the inventory screen keeps it:
     lines for the log. A backpack item goes to the backpack's list (they gave the backpack's
@@ -377,9 +404,10 @@ def mend_lists(gd: GameData) -> List[str]:
     ring to the held list, where it counted for no AC; arrows given with a bow, swapped into the
     held list by an earlier bow_ahead); a weapon in the worn list to the held one (that swap's bow,
     which the game didn't shoot with until it was put on again). A weapon in armour's place goes to the
-    backpack (weapons_off_armour). Nothing else: a worn item in the
-    backpack's list is left as the game has it."""
-    out = weapons_off_armour(gd)
+    backpack (weapons_off_armour), and a weapon in
+    a weapon's place but the backpack's list to the held one (weapons_out_of_the_pack). Nothing else: a
+    worn item in the backpack's list is left as the game has it."""
+    out = weapons_off_armour(gd) + weapons_out_of_the_pack(gd)
     for member in range(game.PARTY_SIZE):
         rec = gd.creature(member)
         if not gd.in_party(member):
@@ -437,7 +465,8 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
         for list_no, offset in enumerate(game.CREATURE_ITEM_LISTS):
             it = ring.held(gd)
             thing, = struct.unpack_from("<h", gd.creature(creature), offset)
-            wrong = [item for item, data in _chain(it, thing) if data[game.ITEM_SLOT] not in BACKPACK
+            wrong = [item for item, data in _chain(it, thing) if data[game.ITEM_SLOT] < BACKPACK.start  # (on the body: his
+                     #  shop's scrolls are in no slot, 0FFh, and were "now counted as worn", 2026-12-27)
                      and npc_list_for(data[game.ITEM_SLOT], _typ(gd, data)) != offset]
             for item in wrong:
                 it = ring.held(gd)

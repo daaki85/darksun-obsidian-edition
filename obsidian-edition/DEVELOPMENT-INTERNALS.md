@@ -1634,7 +1634,10 @@ lists swapped in memory, -2). So the Loader gives and moves the party's items
 through `pickpocket.list_for`, `party_list` and `place`, and `mend_lists`
 moves what is left in the held list: backpack items to the
 backpack's list, and worn things that aren't weapons (starting armour, a
-cloak) to the worn list. Worn items found in `+0x0c` are left alone (the
+cloak) to the worn list. A weapon in a hand's or the missile place found in `+0x0c`
+goes to `+0x0a` (`weapons_out_of_the_pack`): the computer's turn picks a missile weapon by its slot from
+any list (5AE08h), but the attack (58019h) wants it in `+0x0a` and refuses without a word, so the AI
+(5786Dh) picks it again for ever. Other worn items found in `+0x0c` are left alone (the
 game's own party starts with its armour in `+0x08`, where the screen puts it:
 Gerakis's arm armour in a new game).
 

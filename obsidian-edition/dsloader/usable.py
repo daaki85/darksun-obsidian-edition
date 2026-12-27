@@ -30,7 +30,7 @@ import math
 import struct
 from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
-from . import game, labels, targeting
+from . import combatlog, game, labels, targeting
 
 KEY_FLAGS, ALT = 0x417, 0x08  # the BIOS's shift flags (0:0417h), and either Alt held
 STUCK_AFTER = 30.0  # seconds Alt may read as held before it is taken for stuck (Alt+Tab away)
@@ -65,6 +65,12 @@ NEAR = 16  # rings go under what is in the view or this near it (a ring reaches 
 # feet): DSCLOG goes round every marked thing's ring at each of the game's floor passes, on the
 # screen or not (10 marked cost a walking party 13% of its pace, measured), so none are marked
 # that can't show; the view moved is seen at the next pass (Usable.changed)
+# Recompiled's wide picture (its runtime/wide_view.h, free words of the BIOS's; 0 in DOSBox): how far left of the game's
+# view a figure's corner can be and be seen, how wide that is altogether, how far above, how high; and, with HAND in the
+# word at combatlog.POINTER_PLACE, the hand's own place in that picture, two bytes of fours of dots from its corner.
+SEEN_VIEW = 0x4F4
+SEEN_SIDES = (72, 80, 80, 88)  # (what the largest figure adds to the four)
+HAND, HAND_AT, HAND_DOTS = 4, combatlog.POINTER_PLACE + 2, 4
 UP_LEAST, UP_MOST, UP_OVER = 12, labels.UP, 3  # a name's bottom row above the thing's feet
 UPS_MOST = 90  # ... and the farthest one goes to be clear of the others
 
@@ -185,11 +191,37 @@ def marks(gd) -> List[Mark]:
     return out
 
 
-def ring_table(found: List[Mark], camera: Tuple[int, int]) -> bytes:
-    """DSCLOG's table of rings: one under each mark in the view or NEAR it."""
+class View(NamedTuple):
+    """What the player sees of the map, from the camera's corner: the game's screen, or Recompiled's wide picture."""
+    left: int = 0
+    top: int = 0
+    width: int = VIEW_W
+    height: int = VIEW_H
+
+    @property
+    def wide(self) -> bool:
+        return self.width > VIEW_W or self.height > VIEW_H
+
+
+def seen_view(guest) -> View:
+    left, width, above, height = (v - s for v, s in zip(struct.unpack("<4H", guest.read(SEEN_VIEW, 8)), SEEN_SIDES))
+    return View(-left, -above, width, height) if width > VIEW_W or height > VIEW_H else View()
+
+
+def hand(gd, view: View) -> Tuple[int, int]:
+    """Where the player's hand is, from the camera's corner: the game's pointer, or its own place in the wide picture."""
+    if view.wide and combatlog.pointer_place(gd.guest) & HAND:
+        x, y = gd.guest.read(HAND_AT, 2)
+        return view.left + x * HAND_DOTS, view.top + y * HAND_DOTS
+    return struct.unpack("<hh", gd.guest.read(gd.ds * 16 + POINTER, 4))
+
+
+def ring_table(found: List[Mark], camera: Tuple[int, int], view: View = View()) -> bytes:
+    """DSCLOG's table of rings: one under each mark in the view or NEAR it. In the wide picture under every mark, so
+    that the table, and with it all that is drawn, stays the same while the map scrolls."""
     out = bytearray(game.THINGS)
     for m in found:
-        if -NEAR <= m.x - camera[0] < VIEW_W + NEAR and -NEAR <= m.y - camera[1] < VIEW_H + NEAR:
+        if view.wide or -NEAR <= m.x - camera[0] < VIEW_W + NEAR and -NEAR <= m.y - camera[1] < VIEW_H + NEAR:
             out[m.thing] = RING
     return bytes(out)
 
@@ -198,12 +230,13 @@ Box = Tuple[int, int, int, int]  # x, y, width, height on the screen
 
 
 def nearest(found: List[Mark], camera: Tuple[int, int], pointer: Tuple[int, int], most: int = NAMED,
-            boxes: Optional[Dict[int, Box]] = None) -> List[Mark]:
+            boxes: Optional[Dict[int, Box]] = None, view: View = View()) -> List[Mark]:
     """The named marks in the view, the nearest to the pointer first, MOST of them. BOXES: where the names now up
     are, {thing: box}. The pointer near a name is as near its thing: the name stays as the pointer goes to it."""
     def on_screen(m: Mark) -> Tuple[int, int]:
         return m.x - camera[0], m.y - camera[1]
-    seen = [m for m in found if m.name and 0 <= on_screen(m)[0] < VIEW_W and 0 <= on_screen(m)[1] < VIEW_H]
+    seen = [m for m in found if m.name and 0 <= on_screen(m)[0] - view.left < view.width
+            and 0 <= on_screen(m)[1] - view.top < view.height]
     # (a thing's middle, not its feet: the pointer rests on the thing)
     def far(m: Mark) -> float:
         thing = math.hypot(on_screen(m)[0] - pointer[0], on_screen(m)[1] - m.up // 2 - pointer[1])
@@ -224,9 +257,13 @@ def name_box(m: Mark, camera: Tuple[int, int], font, up: int) -> Optional[Box]:
 
 def spread(wanted: List[Mark], camera: Tuple[int, int], font, ups: Dict[int, int]) -> List[Tuple[Mark, int]]:
     """WANTED's marks, each with how far above its feet its name goes so that no two names lie over each other:
-    where it is now (UPS) while that is free, else the free place nearest its own. One with no place is left out."""
+    where it is now (UPS) while that is free, else the free place nearest its own. One with no place is left out. One
+    beyond the game's own screen, in Recompiled's wide picture, keeps its own height: the program finds it its place."""
     out, taken = [], []
     for m in wanted:
+        if not (0 <= m.x - camera[0] < VIEW_W and 0 <= m.y - camera[1] < VIEW_H):
+            out.append((m, m.up))
+            continue
         own = sorted(range(UPS_MOST + 1), key=lambda up: (abs(up - m.up), -up))
         for up in ([ups[m.thing]] if m.thing in ups else []) + own:
             b = name_box(m, camera, font, up)
@@ -280,15 +317,16 @@ class Usable:
             return None
         found = marks(gd)
         camera = self._camera = _camera(gd)
+        view = seen_view(gd.guest)
         if names is not None:
-            pointer = struct.unpack("<hh", gd.guest.read(gd.ds * 16 + POINTER, 4))
+            pointer = hand(gd, view)
             wanted = []
             if names.font is not None:
                 ups = names.named()
                 boxes = {m.thing: name_box(m, camera, names.font, ups[m.thing]) for m in found if m.thing in ups}
-                wanted = spread(nearest(found, camera, pointer, boxes={t: b for t, b in boxes.items() if b}),
+                wanted = spread(nearest(found, camera, pointer, boxes={t: b for t, b in boxes.items() if b}, view=view),
                                 camera, names.font, ups)
             names.names(gd.guest, tsr_hdr, [(m.thing, m.name, FOE_INK if m.kind == FOE else NAME_INK, up)
                                             for m, up in wanted], now)
-        self._table = ring_table(found, camera)
+        self._table = ring_table(found, camera, view)
         return self._table

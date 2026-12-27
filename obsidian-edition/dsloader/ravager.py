@@ -555,6 +555,41 @@ def _condition_run() -> Tuple[bytes, bytes]:
 
 CONDITION_JUMPS, CONDITION_RUN = _condition_run()
 
+def dead_lead() -> Patch:
+    """SL's dead_lead: the keys 1 to 4 on the map (their handlers at 1EC9Ch, 27h bytes each) give the lead to nobody
+    who can't walk (status, +14h, over 1). They ask first that whoever has it stands still (1F3FCh)."""
+    at, out, still, walk = 0x1EC9C, 0x1F08C, 0x1F3FC, 0x1ED37
+    was = bytes.fromhex(
+        "c41ec91926837f06007503e9e203ff366d42900ee84907590ac07403e9d103c7066d420000eb74"
+        "c41ec91926837f37007503e9bb03ff366d42900ee82207590ac07403e9aa03c7066d420100eb4d"
+        "c41ec91926837f68007503e99403ff366d42900ee8fb06590ac07403e98303c7066d420200eb26"
+        "c41ec9192683bf9900007503e96c03ff366d42900ee8d306590ac07403e95b03c7066d420300"
+        "b8103c8ec026833e1900007403e945036a01ff366d42"
+    )
+    keys = [at + 0x27 * i for i in range(4)]
+    tests, more = at + 3, keys[1] + 5
+    leave = more + 16
+    def short(op: int, here: int, to: int) -> bytes:
+        return bytes((op, to - here - 2 & 0xFF))
+    first = (bytes.fromhex("b80000" "50" "ff366d42" "0e") + b"\xe8" + struct.pack("<h", still - (at + 12))
+             + bytes.fromhex("59" "0ac0" "58" "7402")    # pop cx / or al,al / pop ax / jz on
+             + short(0xEB, at + 18, leave)
+             + bytes.fromhex("6bd831" "8e06cb19" "031ec919")  # imul bx,ax,31h / les bx,[19C9h] + bx
+             + short(0xEB, at + 31, more)).ljust(0x27, b"\x90")
+    second = (bytes.fromhex("b80100") + short(0xEB, keys[1] + 3, tests)
+              + bytes.fromhex("26807f1401") + short(0x77, more + 5, leave)  # cmp byte es:[bx+14h],1 / ja
+              + bytes.fromhex("26837f0600") + short(0x74, more + 12, leave) + short(0xEB, more + 14, walk)
+              + b"\xe9" + struct.pack("<h", out - leave - 3)).ljust(0x27, b"\x90")
+    now = first + second
+    for number in (2, 3):
+        now += bytes((0xB8, number, 0)) + short(0xEB, keys[number] + 3, tests)
+        now = now.ljust((keys + [walk])[number + 1] - at, b"\x90")
+    # mov bx,3C10h / mov es,bx / a fight on? / push 1 / mov [426Dh],ax / push ax
+    now += bytes.fromhex("bb103c" "8ec3" "26833e190000" "7403" "e94503" "6a01" "a36d42" "50")
+    assert len(was) == len(now)
+    return Patch("dead_lead", at, was, now)
+
+
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -788,6 +823,9 @@ PATCHES: Tuple[Patch, ...] = (
     # "pop si / leave / retf" at 2B4F0h in the same segment (window_fail; SL's gamepatch has the same
     # jump into its window patch, 264FCh to 267ABh in SL's image)
     Patch("window_fail", 0x30111, bytes.fromhex("e9ac02"), bytes.fromhex("e9dc05")),
+    # (a torch worth 1 has its value line: SL's box_torch_value; its type here is TORCH_TYPE)
+    Patch("box_torch_value", 0x9A36D, bytes.fromhex("26837f060174648b46066bc0178b1ec11903d8"),
+          bytes.fromhex("26837f0601750826817f0a9700755c90909090")),
     # Charges in item boxes (SL's item_box): DSCLOG2's PROBE_ITEM_BOX at the end of the routine filling an
     # item's box (9A4FEh, SL's 8C1A1h: "push 0"), the item's charges, or a plain weapon's material's to-hit.
     Patch("item_box", 0x9A4FE, bytes.fromhex("6a00"), gamepatch._interrupt(VEC_ITEM_BOX, 2)),
@@ -1656,6 +1694,10 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # RESTART's title menu: the leader is the first member again (SL's title_leader)
     title_leader(0x815D3, 0x3B8, 0x2E8),
+    # G and WAIT while a spell is aimed (SL's; the pointer's mode here DS:1440h)
+    *gamepatch.guard_not_aiming(0x79A07, 0x79AA3, (0x79A04, 0x79A6C), 0x2E0, 0x426D, 0x1440, 0x7A209),
+    # A dead member's number key gives them the lead no more (SL's)
+    dead_lead(),
     # A new party's first member leads it, whichever place they were made in (SL's)
     *gamepatch.lone_leader(0x58D96, 0x6E315, bytes.fromhex("6bdb25"), 0x67BC, 0x67C5, 0x2E8),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
@@ -2082,6 +2124,13 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # A script's harm to the whole party, taken again for each of them (D01Eh, SL's A45Ah: gamepatch "script_harm_kept"):
+    # once a member died of the gas in the Upper Mines, the next lost 223 points for its 50
+    Patch("script_harm_kept", 0xD039, bytes.fromhex(
+        "668946fcb90200bb280c662e8b07663b46fc740783c304e2f1eb3203c903d92eff6704e985006a00b8133c8ec026ff36b800"), bytes.fromhex(
+        "8946fc268b16b8008956fe663dfe7f0000742a663dff7f00000f848e00eb2e909090909090906a00b8133c9090ff76fe9090")),
+    Patch("script_harm_kept_each", 0xD0B7, bytes.fromhex("26ff36b800"), bytes.fromhex("ff76fe9090")),
+    Patch("script_harm_kept_whom", 0xD0CF, bytes.fromhex("26ff36b400"), bytes.fromhex("ff76fc9090")),
     # ... and a foe hidden only by a cloud, flames or fog (SL's fight_in_cloud_*: the trace is 10354h, the list's routine
     # 5A920h; the test itself asks with 2 in fight_over_charmed above)
     Patch("fight_in_cloud_trace", 0x1c993, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
