@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Journal names the right person** (both games, branch `claude/journal-speaker-names`)
+- **Fix**: the arena's dying prisoner, with the ring sewn in his loincloth, was `Semyon` in the Journal. Semyon is the
+  other bound prisoner; the game gives both one portrait. The words of a line now tell who says it, for 47 portraits
+  that several people share (Alhena and Azami, Kel and Notaku, Hototo and Dagger; Rhone, Talo and Silvan in the
+  sequel). Journals of older saves are named right too.
+- **Fix**: a name learned from a talk went to everyone with that portrait, in old talks as well. It no longer does.
+- **Fix**: narration from another place in the game ("knocks its feathers off!", the arena's vulture) stood at the end of
+  the last talk in the game's Journal. It stands by itself.
+- **Fix**: the pages on Semyon and the ring took the two prisoners for one.
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be

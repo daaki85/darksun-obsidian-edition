@@ -486,7 +486,11 @@ the game has them: Alhena (flag 123 is the wagon train's alarm), Keldar (script 
 disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
 away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17) has the evidence, and what else is left undone.
 
-The arena's tied-up prisoner (Semyon, script 5): before he has had water,
+The arena has two bound prisoners, both with portrait 118 and script 5. Object 318, the "Tied-up Prisoner", is Semyon
+(freed: 280, or the "Delirious Man", 319, without water). Object 1202, by the vulture's post, has no name: he dies when
+watered or untied, and his body (1258) has the ring (`ring.py`).
+
+Semyon: before he has had water,
 his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
 (the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
 replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off

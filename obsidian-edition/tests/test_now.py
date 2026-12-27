@@ -417,7 +417,7 @@ class SpeakerTests(unittest.TestCase):
         log.learned_speakers = {119: "Slig"}
         self.assertEqual(log.speaker(119), "The Announcer")
 
-    def _talk(self, log, target, replies, far=None, face=6):
+    def _talk(self, log, target, replies, far=None, face=190):
         from types import SimpleNamespace as R
         from unittest import mock
         from dsloader import textlog
@@ -432,20 +432,22 @@ class SpeakerTests(unittest.TestCase):
     def test_a_scripts_speech_teaches_no_name(self):
         """One face but no replies (Kurzak's call, while the Trustee's rounds script is the one
         running, far from the party): not learned; beside the party (Legcrusher fetching it),
-        learned; a talk with replies teaches its speaker's name, and puts a wrong one right. (Face 6, a guard's
-        the game gives several people: Kurzak's own, 5, is his alone, speakers.SL_NAMED, and learns nothing.)"""
+        learned; a talk with replies teaches its speaker's name, and puts a wrong one right. (Face 190, one of ours
+        that two people share: Kurzak's own, 5, is his alone, speakers.SL_NAMED, and learns nothing, nor does 6,
+        a guard's that the game gives several people.)"""
         log = dag()
         self._talk(log, "Trustee", replies=False, far=400)
-        self.assertNotIn(6, log.learned_speakers)
+        self.assertNotIn(190, log.learned_speakers)
         self._talk(log, "Trustee", replies=False)  # (not on the map at all)
-        self.assertNotIn(6, log.learned_speakers)
+        self.assertNotIn(190, log.learned_speakers)
         self._talk(log, "Legcrusher", replies=False, far=32)
-        self.assertEqual(log.learned_speakers[6], "Legcrusher")
-        log.learned_speakers = {6: "Trustee"}  # (learned so by an earlier version)
+        self.assertEqual(log.learned_speakers[190], "Legcrusher")
+        log.learned_speakers = {190: "Trustee"}  # (learned so by an earlier version)
         self._talk(log, "Kurzak", replies=True)
-        self.assertEqual(log.learned_speakers[6], "Kurzak")
+        self.assertEqual(log.learned_speakers[190], "Kurzak")
         self._talk(log, "Trustee", replies=True, face=5)  # (a named face: nothing learned over it)
-        self.assertNotIn(5, log.learned_speakers)
+        self._talk(log, "Lazy guard", replies=True, face=6)
+        self.assertEqual(set(log.learned_speakers), {190})
         self.assertEqual(log.speaker(5), "Kurzak")
 
 

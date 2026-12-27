@@ -2349,7 +2349,11 @@ class Viewer:
             messagebox.showerror("The journal", f"Its folder could not be opened:\n{e}", parent=self.root)
 
     def _journal_speaker(self, entry) -> str:
-        return journal.speaker_of(entry, self.dice)
+        return self._journal_named(entry)
+
+    def _journal_names(self, entries) -> None:
+        """Who says each of ENTRIES, the journal's (a line can need the ones round it to tell)."""
+        self._journal_named = journal.names(entries, self.dice)
 
     def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's
@@ -2384,6 +2388,7 @@ class Viewer:
             self.journal.take_added()
             # (not kept: what was said since the Loader started, as the Dialogue tab showed it before #1002)
             entries = self.journal.shown() if kept else list(self._session_talk)
+            self._journal_names(entries)
             shown = journal.chosen(entries, kinds, wanted, self._journal_speaker)
             top = text.index("@0,0") if keep_place else None
             text.delete("1.0", "end")
@@ -2407,6 +2412,7 @@ class Viewer:
             self._journal_drawn = (-1, None, None)
             self._journal_tick(keep_place=not self._following.get(text, True))
             return
+        self._journal_names(self.journal.shown())
         self._journal_insert(added)
         total = sum(1 for e in self.journal.shown() if e.kind != journal.CHOSEN)
         self.journal_count.set(f"{total} entr{'y' if total == 1 else 'ies'}")
@@ -2520,11 +2526,11 @@ class Viewer:
                 kind=journal.TALK, portrait=entry.portrait, text=entry.text, replies=entry.replies,
                 title=entry.title, game=quests.GAME,
                 region=self.dice.area(),
-                speaker=self.dice.speaker(entry.portrait, self.dice.area()) if entry.portrait is not None else ""))
+                speaker=self.dice.speaker(entry.portrait, self.dice.area(), entry) if entry.portrait is not None else ""))
 
     def _dialogue_text(self) -> str:
         """What was said since the Loader started, as text, for the freeze and crash reports."""
-        return journal.text_of(self._session_talk, self._journal_speaker) if self._session_talk else ""
+        return journal.text_of(self._session_talk, journal.names(self._session_talk, self.dice)) if self._session_talk else ""
 
     def _find_bar(self, row: ttk.Frame, text: tk.Text, tab: ttk.Frame) -> None:
         """A find box over a log: every match (any case) marked, Enter or Next to the next one,

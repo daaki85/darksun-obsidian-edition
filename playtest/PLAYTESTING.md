@@ -1519,6 +1519,15 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   walk click there starts the first bout. His Look box's talk button: the box's left + 12, his figure's y + 24
   (logs/2026-12-06-arena-prisoner-name.md). Script tests that loop on menu lines: pass `xdotool key` a digit
   only, never text parsed from the dice log (letters are the game's keys: U opens USE).
+- **The arena's other bound prisoner**, who dies and has the ring (object 1202, no creature, so `whereis.py` hasn't him):
+  map (347, 579), under the vulture. From `arena-celgor-user`, `arenawaves.sh` first (seven waves), then the leader to
+  (300, 600) with `teleport.py`. **After a teleport the eye is crossed out on everything until the party has walked a
+  step.** A look at him starts his talk at once (no Look box); the body lies where the post's rope was, and a look at
+  it finds the ring. The game's clock stood still through the talk, the search and the vulture's line, all at 938
+  seconds (logs/2026-12-27-journal-speakers.md): lines can't be told apart by the clock.
+- **A Journal of your own making, to see one page**: lines of `journal.jsonl` with ids from 1 up, then
+  `gameflags.py n198=ID n199=0` (the last line's id) with the dice log stopped, the dice log again, and never a save.
+  In either game: `echo "head ID" > $WORK/page` with `pagedice.py`, then `echo journal`.
 - **The Trustee's pocket** (his talk's "(PICK THE TRUSTEE'S POCKETS)"): offered only if the one
   talking is a thief, within 4 squares of him as the talk opens, and the key isn't stolen (flag 55;
   script 146 at 884h-8ABh): a talk opened from the Look box across a room has no such line. "You

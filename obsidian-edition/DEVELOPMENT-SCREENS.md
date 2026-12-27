@@ -64,12 +64,13 @@ When the game runs a script on someone (clicked, or coming up to the party) it
 notes who; the log reads that as a conversation opens. A conversation showing
 one face, started on a named creature outside the party, is that creature
 talking, and the portrait takes its name (`settings.json`'s
-`speakers_learned`): portrait 57 (`Alhena / Lukyan`) takes the name of
-whichever of the two the talk was started on. A speech with no replies teaches a
+`speakers_learned`). Only a face with no word of its own below is learned: a face of ours that two
+people share. A speech with no replies teaches a
 name only when its speaker stands within 4 squares of the party
 (`GameData.talk_target_distance`: Kurzak's call to the arena is started on no
 one, and once taught "Trustee"). Several faces taking turns teach nothing.
-A face the game gives one person alone (below) learns nothing: its name stands.
+A face the game gives one person or several (below) learns nothing: until 3.0.0 a shared face took the last
+name learned, in every talk already in the journal too, so Alhena became Azami once he had talked.
 
 **Who each portrait is** (`dsloader/speakers.py`, Daaki's ask, 2026-12-11).
 Every script of both games was read in order, each spoken line (command 4Fh)
@@ -90,12 +91,25 @@ comes from, first to last:
    the Announcer's 119, Matthias Morthen's 8 in the sequel). Nothing is
    learned over it, so the Announcer calling out mid-fight, or Kurzak's call
    run on no one, can't give it a wrong name;
-4. the learned name, above;
-5. `SL_SHARED` / `RAV_SHARED`: a face the game gives to several people, a
+4. `SL_SHARED` / `RAV_SHARED`: a face the game gives to several people, a
    role (`Guard`, `Miner`, `Mind flayer`) or the two it is used for
-   (`Alhena / Lukyan`, `Rhone / Talo`): a talk started on its speaker puts
-   the right one in its place;
+   (`Alhena / Azami`, `Kel / Notaku`);
+5. the learned name, above;
 6. `Portrait N`, the game's number (none is left with a line under it).
+
+**Which of them it is** (`SL_PEOPLE` / `RAV_PEOPLE`, `speakers.told`; Daaki's find, 2026-12-27: the arena's
+prisoner with the ring was "Semyon", who is the other one). Before a shared face's role, the line's own words
+decide. The people under one face talk from different scripts, so the tables give each person's scripts, and
+`dsloader/saidin.py` finds the script of a line: it reads the text pieces of every script the game runs (the
+Loader's copy, else the game's file; about a second, once a run), and looks for them in the line and the replies
+offered. A piece that other scripts have too tells nothing, nor one under 12 letters, nor one that is part of a
+longer piece found. No game text is kept here, and nothing new is written in the journal, so **a journal from an
+older save is named right too**. Two people in one script need `SL_MARKS`, a line or reply that is only theirs: the
+arena's prisoners (portrait 118, script 5) are the only pair. About nine lines in ten tell; the others ("What can I do
+for you?") take the name of the nearest line that does, under the same face and in the same talk
+(`journal.names`), or keep the role. `test_speakers.test_the_words_tell_*` tries every line of both games.
+Known gaps: the ghosts of Korbnor's palace (portrait 120, script 101: a guard, a smith and a prince) are `Ghost`,
+and script 24's and 156's rumors, which many people tell, are under the face's role.
 
 The sequel's tables are keyed by its own numbers (`RavDiceLog` keeps a sequel
 face as `RAV_PORTRAITS` + its number), so neither game's names stand for the
@@ -675,7 +689,10 @@ right, bottom, target, key), and a target of 8000h + n asks for the view `ask(n)
 - **Talks** (`journalscreen.talks`): the journal doesn't say where a talk ends, so one is what a person
   says and is told, with the narration round it, in one place, no more than `TALK_GAP` (120) game
   seconds from line to line. Someone who speaks again within `SCENE_GAP` (5) of another makes the
-  scene one talk, each speaker named in it. Rewards and message boxes stay in the Loader's Journal tab.
+  scene one talk, each speaker named in it. Narration joins the talk before it unless the scripts say it is another
+  place's (`saidin.Scripts.apart`: both found, and neither's scripts call the other's). The arena's vulture (script 3)
+  hangs over the dying prisoner (script 5), and the game's clock stood at the same second for both when
+  played, so "knocks its feathers off!" stood at the end of his talk. Rewards and message boxes stay in the Loader's Journal tab.
 - The entries are `Journal.own`: until the game's id is known no other game's chain is shown.
 - A face with no name is "Someone"; one with no picture says "No portrait."
 - Only the rows and the page shown are laid out, so 8,000 entries open in about a tenth of a second.

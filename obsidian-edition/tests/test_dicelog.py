@@ -3146,7 +3146,7 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual((log.speaker(said.portrait), said.text), ("The Announcer", "Watch and enjoy!"))
         self.assertEqual(log.speaker(0), "Narration")
         self.assertEqual(log.speaker(34), "Portrait 34")  # (a face no script shows: no name for it)
-        self.assertEqual((log.speaker(5), log.speaker(57)), ("Kurzak", "Alhena / Lukyan"))  # (speakers' tables)
+        self.assertEqual((log.speaker(5), log.speaker(57)), ("Kurzak", "Alhena / Azami"))  # (speakers' tables)
         log.speaker_names = {34: "Tithian", 119: "Herald"}  # names the player gave
         self.assertEqual((log.speaker(34), log.speaker(119)), ("Tithian", "Herald"))
 
@@ -3280,13 +3280,18 @@ class NewLinesTests(unittest.TestCase):
 
     def test_speakers_learned_from_conversations(self):
         log, talking_to, conversation = self.talks()
-        talking_to[0] = "Dominy"
-        self.assertEqual(log.speaker(26), "Serf / Dominy")  # (a face the game gives several people)
-        conversation(5, 26)  # two faces: a scene, can't tell who is who
+        talking_to[0] = "Heir"
+        self.assertEqual(log.speaker(190), "Portrait 190")  # (a face of ours that two people share)
+        conversation(5, 190)  # two faces: a scene, can't tell who is who
         self.assertEqual(log.take_speakers(), {})
-        conversation(0, 26)  # one face (and narration): that's Dominy talking
-        self.assertEqual(log.take_speakers(), {26: "Dominy"})
-        self.assertEqual(log.speaker(26), "Dominy")
+        conversation(0, 190)  # one face (and narration): that's the heir talking
+        self.assertEqual(log.take_speakers(), {190: "Heir"})
+        self.assertEqual(log.speaker(190), "Heir")
+        talking_to[0] = "Dominy"
+        conversation(26)  # a face the game gives several people: his name would be every serf's
+        self.assertEqual(log.take_speakers(), {})
+        log.learned_speakers[26] = "Dominy"  # (as an older Loader kept it)
+        self.assertEqual(log.speaker(26), "Serf / Dominy")
         talking_to[0] = "Monster Trainer"
         conversation(100)  # Legcrusher's face is his alone: no name learned over it
         self.assertEqual(log.take_speakers(), {})

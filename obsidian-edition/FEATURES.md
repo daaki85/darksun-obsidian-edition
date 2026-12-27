@@ -549,7 +549,7 @@ How it works:
 
 ### Semyon
 
-The arena's tied-up prisoner, once freed, is in a pen of his own in the slave pens, and a party that
+Semyon, the one of the arena's two tied-up prisoners who lives, is, once freed, in a pen of his own in the slave pens, and a party that
 breaks out with Scar takes him along. **Switch:** *Semyon*. The story: [People:
 Semyon](PEOPLE.md#semyon), [what Dinos and the Trustee say](PEOPLE.md#what-dinos-and-the-trustee-say-about-them)
 (spoilers). How it works:
