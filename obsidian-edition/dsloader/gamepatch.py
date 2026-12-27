@@ -1135,12 +1135,14 @@ PATCHES = (
     # under Domination or a charm stands on the foes'. So with the judge and his guards dead the party fought its
     # own thief until the power ran out (a charm with no end: until one of them fell), and Computer Control killed
     # her (seen in DOSBox, 2026-12-26). Now one of the things listed must be no member (4 or more), else the fight
-    # is over, and its end takes the charm off. The loop's middle written again, shorter, to make room for the search
+    # is over, and its end takes the charm off. The loop's middle written again, shorter, to make room for the search.
+    # Nor does anybody who is down (status 3 or more) look any more: three members lying by the guards kept a fight
+    # going in which the fourth, far away with nobody near, had every turn alone, with no save, no rest and no end
     Patch("fight_over_charmed", 0x59537, bytes.fromhex(
               "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
               "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
           bytes.fromhex(
-              "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "26807f1c037d4f83fe047d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
     # A script's harm to the whole party or to all of a kind (command 2Dh, so many points, and its twin, so much of a
     # hundred; the routine at A45Ah): how much was read again for each of them from where the scripts' commands put their
@@ -1254,6 +1256,10 @@ PATCHES = (
     Patch("bless_keeps_curse", 0x7871B, bytes.fromhex("fb03"), bytes.fromhex("8c05")),
     # Flaming Sphere (14): a save negates its 2d4, not halves it
     Patch("flaming_sphere_negates", 0x42142, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # Grease (7): whoever slips is Stuck for the round (0d0 of 0 seconds, as the record had it, ended at the clock's next
+    # step for everybody it held, so it stopped nobody); its text: "slips and cannot move for the round"
+    Patch("grease_time", 0x42054, bytes.fromhex("00"), bytes.fromhex("11")),
+    Patch("grease_rounds", 0x42057, bytes.fromhex("0000"), bytes.fromhex("3c00")),
     # Solid Fog (51): 1d3 rounds + 1 a caster level, not stuck until removed
     Patch("solid_fog_time", 0x425D4, bytes.fromhex("1000"), bytes.fromhex("3101")),
     Patch("solid_fog_rounds", 0x425D7, bytes.fromhex("f1d8"), bytes.fromhex("3c00")),
@@ -1916,6 +1922,20 @@ PATCHES = (
     # A new party's first member leads it, whichever place they were made in
     # G and WAIT while a spell is aimed (the pointer's mode, DS:11B8h, 5)
     *guard_not_aiming(0x713EF, 0x7148B, (0x713EC, 0x71454), 0x2B8, 0x4979, 0x11B8, 0x71BA0),
+    # The END MOVE window opens by itself once a turn, as soon as a member who can still strike can walk no further. A
+    # member Stuck in a web had it over the map at the start of every turn, and Tab and Enter did nothing until it was
+    # closed: so it looked as if the enemy beside them couldn't be struck (the playtest's, 2026-12-27). The game left it
+    # out only for a member who walked up to a target (order 13h) and stands beside it. Now it stays shut while any enemy
+    # stands beside them, that case too: the overlay's list of the living creatures near a thing (56DA2h: the thing, the
+    # sides, the squares, where to write) is asked for one square. The call is the second of two alike before it (590B2h,
+    # what the member can still do), so its segment word stays in its place; the tests between come first, and what is
+    # left of the old one is never reached. With nobody beside them it opens as before, and Q opens it at any time
+    Patch("end_move_waits", 0x1C84E, bytes.fromhex(
+              "0bc07503e98f00ff3679499a8e00be41592501000bc0757e833ec30b017577833e7949047f700bff756c8b1e79496bdb13b8"
+              "72398ec02683bfaa081375228b1e79496bdb13"),
+          bytes.fromhex(
+              "eb189090909090ff3679499a2500be4181c4c8000bc0757eeb460bc07478a8017574833ec30b01756d833e7949047f66eb02"
+              "72390bff755e81ecc00089e0506a016a02ebc2")),
     # A dead member's number key gives them the lead no more
     dead_lead(),
     *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
@@ -2611,7 +2631,7 @@ STEADY_PACE = ("pace_pass", "pace_draw")  # walking at full speed on the map, a 
 SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curse_ends_curse", "blood_flow_save",
                  "dispel_skips_curse_count", "dispel_skips_curse_jump", "dispel_skips_curse_key",
                  "bless_keeps_curse",
-                 "flaming_sphere_negates", "solid_fog_time",
+                 "flaming_sphere_negates", "grease_time", "grease_rounds", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
                  "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",

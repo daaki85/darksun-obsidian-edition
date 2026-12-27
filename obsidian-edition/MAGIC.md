@@ -354,6 +354,7 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Dispel Magic, Bless | end a curse | leave it |
 | Blood Flow | Paralyzed 1d4 rounds, no save | a save negates it |
 | Flaming Sphere | 2d4 fire, a save halves it | a save negates it |
+| Grease | whoever slipped was Stuck for no time at all, so it stopped nobody | whoever slips is Stuck for the round, and saves again each round in it |
 | Solid Fog | Stuck until removed | Stuck 1d3 rounds + 1 a caster level |
 | Minor Spell Turning | turns one spell, then never ends | turns 1st- to 3rd-level spells for 3 rounds a caster level |
 | Cause Fear | Afraid 1 round a caster level | Afraid 1d4 rounds |

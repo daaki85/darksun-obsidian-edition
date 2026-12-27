@@ -32,15 +32,19 @@ def by_distance(gd, me: int, enemies: List[int]) -> List[int]:
     return sorted(enemies, key=lambda e: (math.hypot(feet(gd, e)[0] - mx, feet(gd, e)[1] - my), e))
 
 
-def strikes(gd) -> bool:
-    """Enter strikes the chosen enemy: with the walk or the attack pointer up (the eye looks at it, a spell is
-    cast at it), and the one whose turn it is not held in place (Stuck: the game turns the attack down)."""
-    from . import hover
+def strikes(gd, foe: int) -> bool:
+    """Enter strikes the enemy FOE: with the walk or the attack pointer up (the eye looks at it, a spell is
+    cast at it), and FOE next to the one whose turn it is when that one is held in place (Stuck)."""
+    from . import hover, stealth
     if hover.look(gd).mode not in (hover.WALK, hover.ATTACK):
         return False
     turn = gd.whose_turn()
     held = {n for n, name in game.EFFECT_NAMES.items() if name in HELD}
-    return not any(e.owner == turn and e.id in held for e in gd.effects())
+    if not any(e.owner == turn and e.id in held for e in gd.effects()):
+        return True
+    me, it = gd.combatant_creature(turn), gd.combatant_creature(foe)
+    return me is not None and it is not None and stealth.touching(
+        stealth.footprint(gd, turn, me), stealth.footprint(gd, foe, it))
 
 
 class Targeting:
@@ -101,7 +105,7 @@ class Targeting:
                 hp = struct.unpack_from("<h", rec, 0)[0] if len(rec) >= 2 else None
                 needs = chance(turn, self.chosen) if chance is not None else ""
                 out.append(f"Chosen with Tab: {gd.creature_name(index)}" + (f" ({hp} HP)" if hp is not None else "")
-                           + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd) else ""))
+                           + (f", {needs}" if needs else "") + (" - Enter attacks it" if strikes(gd, self.chosen) else ""))
         if self.chosen is not None and self.chosen not in enemies:
             self.chosen = None
         guest.write(tsr_hdr + TSR_TARGET, struct.pack("<H", NONE if self.chosen is None else self.chosen))

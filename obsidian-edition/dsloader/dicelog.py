@@ -1399,7 +1399,7 @@ class DiceLog:
         except (struct.error, IndexError, ValueError):
             return ""
         if chosen is None or turn is None or turn >= game.PARTY_SIZE or not self.hit_chance \
-                or not targeting.strikes(self.game):  # (a spell being aimed, the eye: no weapon's chance)
+                or not targeting.strikes(self.game, chosen):  # (a spell being aimed, the eye: no weapon's chance)
             return ""
         key, at, text = self._chance_seen
         if key != (turn, chosen) or not 0 <= now - at < CHANCE_EVERY:
