@@ -74,6 +74,22 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the combat log**: "Enter attacks it" stands for a Stuck member too when the chosen enemy is next to them.
 - **Dev**: `tests/test_end_move_waits.py`; the play log `playtest/logs/2026-12-27-sl-faults-third.md`.
 
+**The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
+
+- **New page: Your first evening.** From the title menu to the first fight, the first rest and the first save, click by click. It has a party of
+  four to make yourself, and how to win the first fight of *Wake of the Ravager*.
+- **Every page is shorter and in plain words**: about 88,000 words in place of 196,000. Features and changes share one list, the player's guide has the keys,
+  and the area editor, the games' rules and the games' bugs have moved out of the manual to guides of their own.
+- **New on the pages**: making a party, casting, learning a spell and resting step by step; what each cleric spell and psionic power does; which save
+  file is which when you take a party into *Wake of the Ravager*; what a crossed-out spell means.
+- **Every main step was played** in both games on Dark Sun Recompiled, and the pages mended where the games did something else
+  ([play log](playtest/logs/2026-12-27-first-evening.md)).
+- The manual on scrolls above the caster's level: a preserver may learn a spell of any level, and it waits until that level is
+  reached ([play log](playtest/logs/2026-12-27-creation-leftovers.md)).
+- **Dev**: `tools/manual_length.py` lists the sections over their word guideline (`tools/manual_guidelines.txt`) and the long sentences. It only reports.
+
+**Fixed** F1 in the area editor opens a local guide even when offline.
+
 **Things drawn wrong, round five** (both games, branch `claude/window-pictures`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Shattered Lands): in a long fight with many spells every figure left the map and only the shadows stayed. The room the
@@ -83,10 +99,6 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
   and Druid's Isle, Wake of the Ravager's forest, and yellow-green grass and crops turn dark blue-green like the trees, in both games).
 - **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
-
-- **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
-  lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
-  [play log](playtest/logs/2026-12-27-creation-leftovers.md).
 
 **A turn that took no orders, and the Animated dead** (branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 

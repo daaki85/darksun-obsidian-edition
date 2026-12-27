@@ -424,6 +424,9 @@ improves. At its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus th
 so the game's `sub` leaves the Handbook's save (a dwarf's or halfling's bonus counts at the roll, `RACE_SAVE`:
 [CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)).
 
+Without the Loader's check, Shattered Lands can store up to 2,000,000,000 XP
+(`tracker.XP_MOST`). This limit on the stored value is separate from the level check.
+
 XP stops at the share too (the user's, 2026-11-25: XP banked past the top
 level would carry over to Wake of the Ravager). That is the Loader's, so it
 costs DSCLOG no memory: the dice log's party tracker (`tracker.py`,

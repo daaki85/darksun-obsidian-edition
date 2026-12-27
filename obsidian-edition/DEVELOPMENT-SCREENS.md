@@ -2271,6 +2271,10 @@ A New character counts as Okay wherever the game tests for Okay: a jump each
 
 ## Game speed
 
+The [speed presets](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine) give cycles per millisecond.
+DOSBox-X uses the normal core at 8,000 and a dynamic core for Faster and Fastest.
+The higher settings compensate for less work per cycle than GOG's DOSBox 0.74 (see `dosboxx.SPEEDS`).
+
 ([In the features page](FEATURES.md#game-speed).)
 
 Measured in the slave pens with the whole party walking and everything on
@@ -2452,3 +2456,28 @@ Tests: `tests/test_launch.py` (the picture's lines for every window), `tests/tes
 stored choice read, anything unknown the default; DOSBox's `[midi]` lines; Windows' device names
 read through a stand-in for winmm; the Loader's list) and `tests/test_viewer_options.py` (the
 window's two choices).
+
+## Loader contrast, fonts and installed portraits
+
+Portraits and the title's lettering are read from your installed game at
+run time (GPLDATA.GFF and RESOURCE.GFF in the install folder the Loader
+remembers); nothing from the game is copied into the Loader. Without the game
+installed the window uses its own lettering and no portraits.
+
+The Loader aims at Ontario's accessibility standard (the AODA's) for software people read, WCAG 2.0
+level AA:
+
+- **Contrast:** every colour used for text has at least 4.5:1 contrast with
+  its background (the game's lighter stone is kept for bevels, not behind
+  text). The combat log in the game draws in the game's own palette: each
+  line takes the nearest of its colours that reads at 4.5:1 on the panel (5:1
+  in Wake of the Ravager).
+- **Colour is never the only signal:** log lines say `HIT`, `miss`, `saves`
+  and so on in words, and changed bytes in the record view are underlined as
+  well as highlighted.
+
+- **The game's font** is used only for the window's title and, where they fit, the names and short
+  readings on the character cards: it's a 9-pixel bitmap font, fine enlarged as a heading but harder
+  to read than ordinary text, so everything else is in the system's fonts. The combat log in the
+  game uses a small font of the Loader's (8 pixels a line; its header, buttons and filters in the game's); the
+  same lines are in the Dice log tab at any text size.
