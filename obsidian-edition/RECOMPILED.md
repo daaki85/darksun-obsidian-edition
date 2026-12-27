@@ -30,8 +30,7 @@ your DOSBox installation and [back up your saves](README.md#files-backups-and-re
 **Installing it.** From 0.3.0 its download brings the mod too, in an `obsidian-edition` folder of its own, with a Python
 that runs the Loader. So that one download is enough, and there is no Python to install: [Start
 here](https://github.com/daaki85/darksun-obsidian-edition#start-here) has the steps. The `obsidian-edition` folder is
-then the Loader's own: your options, **Named saves** and **Journal** are in it. Before you delete an old Dark Sun
-Recompiled folder, copy them into the new one ([Updating](README.md#updating), step 3). This copy comes without DOSBox-X.
+then the Loader's own: your options, **Named saves** and **Journal** are in it. This copy comes without DOSBox-X.
 RecompLauncher, a launcher for programs like this one, can install it as well, and shows each game twice: with the mod
 and without.
 
@@ -39,15 +38,16 @@ and without.
 program's window says the other game isn't found yet, click it and choose that game's folder. The games **Without the
 mod** need only themselves.
 
-**With two copies of the mod**, Dark Sun Recompiled starts the one you played last, and asks before another takes its
-place. At the first start it asks about an older one, whatever its name: **New version** first copies your options, **Named
-saves**, **Journal** and own maps from it ([where it looks](README.md#updating), step 2). [Its own
+**Updating it.** Keep your old folder until you have checked the update. With two copies of the mod there, Dark Sun
+Recompiled starts the one you played last, and asks before another takes its place. At the first start it asks about an
+older one, whatever its name: **New version** first copies your options, **Named saves**, **Journal** and own maps from it
+([where it looks](README.md#updating), step 2). If it doesn't ask, copy them yourself (step 3 there). [Its own
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
 **With the mod's own download.** To play on it from this folder, with the options, named saves and Journal you have here,
-unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
-folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
-`darksun-recompiled...` folder beside this one works too. From
+unpack its download into this folder, the one with `Start Obsidian Edition.bat`. On Windows that is
+`darksun-recompiled-windows-x64.zip`, and the program is then `darksun-recompiled\dsun.exe` here. On Linux it is the
+`.tar.gz`, and the program is `darksun-recompiled/dsun`. A `darksun-recompiled...` folder beside this one works too. From
 then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless another is chosen in the Options tab's **What runs the game** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](ENGINES.md#which-engine-starts)). The dice log says
@@ -61,8 +61,8 @@ py -3-64 -m dsloader launch --dosbox
 ```
 
 (`py -3-64` runs the 64-bit Python, as the `.bat` files do; a plain `python` can be a 32-bit one
-installed beside it and first on the path, which can't follow the game. These pages' other
-commands are typed the same way.)
+installed beside it and first on the path, which can't follow the game. On Linux, type `python3` in its place. These
+pages' other commands are typed the same way.)
 
 **Update both together.** From 3.0.0 the mod needs Dark Sun Recompiled 0.3.0 or newer. With an older one the Loader
 says so before the game starts, and asks whether to start it anyway: **No** opens the download page. On the older
@@ -78,16 +78,16 @@ anywhere; the Loader attaches once the game appears. The program reads the game'
 folder and the mod's `dos` folder, and keeps what it builds (`build\ds1o` and the like: the memory
 images and the translated code) next to itself.
 
-**Its saves.** Dark Sun Recompiled reads and writes Shattered Lands' saves in the game folder only,
-not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOSBox may be in
-`cloud_saves`, so it doesn't show here until you copy it: [where your saves are](README.md#where-your-saves-are).
+**Its saves.** Where they are depends on how you start the game:
 
-From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves
-in that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel.
-When the mod starts, a save that only the game folder has, or its `cloud_saves`, is copied there ([which one, if
-both have it, and when it is copied again](README.md#where-your-saves-are)). The game folder itself is not
-changed. The mod then runs from a copy in `obsidian-edition` in the data folder, with your options, **Named
-saves** and **Journal**, and an update keeps them.
+- **By RecompLauncher, or with `--data`**, which names a data folder. From 0.3.0 the mod's saves are in that folder, in
+  `saves/shatteredlands-obsidian`, or `saves/wakeofravager-obsidian` for the sequel. A save that only the game folder
+  has, or its `cloud_saves`, is copied there when the mod starts ([which one, if both have
+  it](README.md#where-your-saves-are)). The game folder itself is not changed. The mod then runs from a copy in
+  `obsidian-edition` in the data folder, with your options, **Named saves** and **Journal**, and an update keeps them.
+- **Any other way.** Shattered Lands' saves are in the game folder only, not in GOG's `cloud_saves` folder, which
+  DOSBox reads first. A game saved in DOSBox may be in `cloud_saves`, so it doesn't show here until you copy it: [where
+  your saves are](README.md#where-your-saves-are).
 
 **What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
 window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own

@@ -6,7 +6,9 @@ from dsloader import game
 n, X, Y = map(int, sys.argv[1:4])
 out = sys.argv[4] if len(sys.argv) > 4 else None
 def pos(): return struct.unpack('<HH', g.read(ds * 16 + game.POSITIONS + n * 32, 4))
-wid = subprocess.run(['xdotool', 'search', '--class', 'dosbox'], capture_output=True, text=True).stdout.split()[0]
+# the window is only for the grabs of DIR (on Dark Sun Recompiled too: PT_TARGET=recomp)
+wid = out and subprocess.run(['xdotool', 'search', *(['--name', 'Recompiled'] if os.environ.get('PT_TARGET') == 'recomp' else ['--class', 'dosbox'])],
+                            capture_output=True, text=True).stdout.split()[0]
 p0 = pos(); subprocess.run(['python3', os.path.join(PT, 'click.py'), str(X), str(Y), 'left'], capture_output=True)
 t0 = time.time(); last, still, first, k = p0, t0, None, 0
 trail = []

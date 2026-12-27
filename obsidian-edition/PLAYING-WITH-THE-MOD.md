@@ -434,19 +434,19 @@ are the same.
 
 ## Saving and loading
 
-- **40 saves.** The save and load window holds 40, on four pages of ten, and a fifth page,
-  **QUICK**, that fills itself. The **PAGE 1** to **PAGE 4** and **QUICK** buttons under EXIT, or
-  **PgDn** and **PgUp**, show a page. The window opens on the page of 1 to 4 last used (never on QUICK by
-  itself: closed on QUICK, it opens next on the page it opened on this time). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
+- **40 saves of your own.** The save and load window holds them on four pages of ten. A fifth page, **QUICK**, fills
+  itself: it keeps the last five quick saves and the last five autosaves. The **PAGE 1** to **PAGE 4** and
+  **QUICK** buttons under EXIT, or **PgDn** and **PgUp**, show a page. The window opens on the page of 1 to 4 last used,
+  never on QUICK by itself. In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
   `SAVE01.SAV` to `SAVE10.SAV` (in the game folder or GOG's `cloud_saves`). Pages 2 to 4 are
   `SAVB..`, `SAVC..` and `SAVD..`, and the QUICK page `SAVQ..`, beside them; the game started
   without the Loader doesn't see those. *Without the mod:* 10 saves.
-- **Quick save: F5.** On the map, **F5** saves the game at once: no window, no name to type. The
+- **Quick save: F5.** On the map, out of a fight, **F5** saves the game at once: no window, no name to type. The
   game stands still for a third of a second, **Quick save** floats over the leader, and the dice log
   says which (`Quick save: "Quick - 3 Dominary, 14:20" (the QUICK page, slot 2)`).
-- **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
-  (or LOAD) loads it. While the game is still saving or has just loaded, **F5** and **F9** wait
-  until it is ready.
+- **Quick load: F9** opens the game's own LOAD window on the QUICK page, with the newest save there chosen.
+  **Enter** (or LOAD) loads it. It can be an autosave, so read its name first (`Quick - ...` or `Auto ...`).
+- **F5 and F9 wait** while the game is still saving or has just loaded, and do their work as soon as it is ready.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
   (`Auto 15 Macro, 16:31 Arena`) and after a fight ends (`Auto 15 Macro, 08:56 fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees

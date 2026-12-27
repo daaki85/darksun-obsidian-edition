@@ -277,6 +277,16 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Fixed**: a cleric or druid who gave up the psionicist class kept all three disciplines. One is picked now. The fault is the original game's.
 - **Dev**: `cr_blank_psi_disc` replaces the game's code there; no helper change, no new entry lists.
 
+**The manual, proofread** (branch `claude/manual-proofreading`, issues #1837 to #1847)
+
+- **Docs**: *One-time setup* has the backup before the first double-click, and *Updating* what to do about maps of your own before the new
+  version starts. *Where your saves are* says which rows hold with a data folder. RECOMPILED names the program on Linux too, and the area
+  editor's first map asks for a save of the game it is for. RAVAGER tells the party transfer in the order it happens, with the choice when the
+  roster has characters of the same names. F9 chooses the newest save, a quick save or an autosave. Shapeshift's rules open with whom they
+  are for. Spoiler lines stand before the Loader's pictures and the arena's table.
+- **Docs**: the Loader's page still said that a game started with no Loader window has no named saves. Its table had *Travel time* in the
+  wrong section, and its picture of the Options tab had no *Show FPS* (`docs/options.png` retaken).
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs

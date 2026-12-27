@@ -42,6 +42,8 @@ a glance](#the-options-tab-at-a-glance), below, lists every switch with its defa
 takes effect. **Restore defaults**, at the bottom of the tab, asks first, then sets every switch back
 but those under **For developers**.
 
+*Mild spoilers: the picture's **New content** section names people and events of Shattered Lands.*
+
 ![The Options tab with every section open: What runs the game (DOSBox-X found and chosen), In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, travel time, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
 *An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
@@ -125,7 +127,9 @@ showed, each under the game's day and the area it happened in. It is written to 
 talks of the game you are playing also open in the game itself: **Journal** in the [game
 menu](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game).
 
-![The Journal tab after the arena's opening show: the heading 15 Macro, Priest's Defiance - The arena, then the Announcer with his portrait introducing Celgor's battle with a rampager and telling Gerakis to stand back, the Announcer again as the rampager falls, Celgor with his portrait still breathing, and the Announcer calling the gladiators into the arena; the Characters tab beside it with the party's cards](docs/journal.png)
+*Mild spoilers: the picture shows how the arena's opening show can end.*
+
+![The Journal tab after the arena's opening show: a heading with the day and the area, then four entries, each with its speaker's portrait and name. The filter and the search box are above them, and the party's cards are on the left](docs/journal.png)
 
 **Who's speaking.** The game's dialogue window has only a portrait, never a
 name. Each talk in the journal shows the speaker's portrait, as the game's own dialogue window
@@ -226,9 +230,8 @@ ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for 
 When you save over a slot, its old copy moves to **Earlier saves** in the same folder, with the date it was saved in its
 name (`Page 2 slot 05 - Before Scar's battle - 2026-12-26 21.40.SAV`). The Loader never deletes a save there, so delete
 the ones you don't need yourself: each is about a tenth of a megabyte. If you delete a save file, its named copy stays until that slot is saved again. If a save can't be copied, because the drive is full perhaps, the
-Loader's status line says so. The QUICK page's quick saves and autosaves are not copied ([saving and
-loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
-the `.bat` files that run it without the Loader's window. Wake of the Ravager's copies go into a
+Loader tells you in its status line, or in `play.log` with no Loader window. The QUICK page's quick saves and autosaves are not
+copied ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). Wake of the Ravager's copies go into a
 folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).
 
 - **Open the folder**, in the Options tab's **Saves** section, opens the Named saves folder.
@@ -300,6 +303,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 | Half-giants' two-handed weapons: a half-giant wields one in one hand, a shield or a light weapon in the other | on | at once | [Half-giants](FEATURES.md#half-giants-two-handed-weapons) |
 | Helms give AC 1 (the game's helms give none) | on | at once | [Helms](FEATURES.md#helms-give-ac-1) |
 | Kits: three for each class and some for multiclass characters, one a character, each giving something and costing something (chosen on the creation panel's KIT page, or after DUAL by a human with none) | on | new characters, and a human's DUAL | [Kits](FEATURES.md#kits); [every kit](KITS.md) |
+| Travel time: the way from one region to another takes hours of the game's day (two to six across the desert, two days with the caravan to the Jann) | on | at once | [Travel time and waiting](FEATURES.md#travel-time-and-waiting) |
 | Fuller starting gear: new characters (and the game's own party) also get a weapon they can use, a sling, and leather armour where they may wear it | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
 | Enemies cast their strongest spells, which the game never let them: in Shattered Lands druids cast Flame Strike; in Wake of the Ravager strong wizards cast Chain Lightning, high templars Blade Barrier and Firestorm, and the Lord Warrior spells up to Meteor Swarm | on | at once in Wake of the Ravager, from the next spell a caster picks; in Shattered Lands a caster that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
 
@@ -308,9 +312,10 @@ from the next start, in places not yet visited. What a saved game already has
 (people met, items given) stays in it. The new spells and defilers' scrolls: at
 once; in Wake of the Ravager the new spells from its next start.")
 
+*Mild spoilers: these rows name people and events of Shattered Lands.*
+
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Travel time: the way from one region to another takes hours of the game's day (two to six across the desert, two days with the caravan to the Jann) | on | at once | [Travel time and waiting](FEATURES.md#travel-time-and-waiting) |
 | New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once (Wake of the Ravager: next start) | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) spells |
 | Celgor, the defiler of the arena's opening show: a fairer match for the rampager, and the slave pens' scroll seller if he wins | on | first visit (the arena's opening show in a new game; the slave pens) | [Celgor](FEATURES.md#celgor) (spoilers) |
 | Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
