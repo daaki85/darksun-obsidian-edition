@@ -81,7 +81,7 @@ class TableTests(unittest.TestCase):
                                "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
                                "keys_once", "cr_ready", "cr_ready_done", "cr_done_begun", "cr_done_clicks", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
                             "kit_initiative", "kit_ranger_cast", "kp_disc_win", "kp_sphere_win", "kp_disc_click",
-                            "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere",
+                            "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere", "dual_gear", "dual_gear_member",
                             "el_sphere_know", "el_sphere_level", "el_sphere_cast",
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",

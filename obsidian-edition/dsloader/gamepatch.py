@@ -309,6 +309,7 @@ DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE +
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
 SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_SITE = NS_IMAGE + 162, NS_IMAGE + 163, NS_IMAGE + 164, NS_IMAGE + 165, NS_IMAGE + 166  # (a druid changed into a beast casts, uses and takes nothing, DSCLOG's SHAPESHIFT ...
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
+DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
@@ -591,6 +592,27 @@ def main_hand_first(at: int, item_size: int, items: int, slot: int, type_size: i
             + bytes.fromhex("46e976ff"))       # .skip: inc si / jmp .test
     assert len(code) == 0xA5 <= length
     return code + b"\x90" * (length - len(code))
+
+
+# A new character's XP: the least its 3rd level needs (two or three classes: 2nd, or 3rd where the XP reach it), from
+# the game's own table (340h:27Ch; class rows 1-8 of 20 words, 2nd level first, in hundreds). That is not AD&D's for the
+# gladiator, the ranger and the thief (4,000 for 4,500; 2,200 for 2,250), and hundreds can't hold 2,250. The level up
+# and View Character take AD&D's from DSCLOG (XP_NEED), so only creation reads these two words of a row.
+XP_TABLE, XP_ROW, STARTING_XP_UNIT = 0x3E5A6, 40, 50
+STARTING_XP_READS = (0x64608, 0x64634, 0x64658, 0x646A6, 0x646C7, 0x646F2, 0x64716, 0x64744,
+                     0x64768, 0x6478C, 0x647E5, 0x64806, 0x64831, 0x64852, 0x6487D, 0x6489E)
+STARTING_XP = ((15, 30), (20, 40), (20, 40), (20, 40), (25, 50), (22, 44), (22, 45), (12, 25))
+
+
+def starting_xp() -> Tuple[Patch, ...]:
+    """AD&D's XP for 2nd and 3rd level (tables.XP) in the table, in fifties, and creation's reads of them."""
+    from . import tables
+    words = tuple(Patch(f"xp_start_{row}", XP_TABLE + n * XP_ROW, struct.pack("<2H", *old),
+                        struct.pack("<2H", *(xp // STARTING_XP_UNIT for xp in tables.XP[row][1:3])))
+                  for n, (row, old) in enumerate(zip(tables.ROWS, STARTING_XP)))
+    reads = tuple(Patch(f"xp_start_read_{n}", at, bytes.fromhex("666bc064"), bytes((0x66, 0x6B, 0xC0, STARTING_XP_UNIT)))
+                  for n, at in enumerate(STARTING_XP_READS))
+    return words + reads
 
 
 # A bar's length in pixels (cx: the number x 164 / the most / 2, the same bytes in both games' programs: the number
@@ -1864,6 +1886,10 @@ PATCHES = (
     Patch("psp_failed", 0x5CCA2, bytes.fromhex("268a870100"), _interrupt(VEC_PSP_TABLE, 5)),
     # ... and shown under the pointer on the USE screen (its line's PSP: the kit's for the character on show)
     Patch("psp_hover", 0x890A1, bytes.fromhex("268a870100"), _site(PSP_HOVER_SITE, 5)),
+    # Domination and Mass Domination cost 3, 8, 13 or 18 by their target's level, worked out as they are used, and
+    # the powers' table had 0 for them: the USE screen said so, and they could be tried with no PSP. The least, 3.
+    Patch("domination_least", 0x45031, b"\x00", b"\x03"),
+    Patch("mass_domination_least", 0x45039, b"\x00", b"\x03"),
     Patch("psp_defence", 0x5D820, bytes.fromhex("26294702"), _interrupt(VEC_PSP_DEFENCE, 4)),
     # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a
     # member a square away), at the manual's power score, picked by the game and paid for (DSCLOG's
@@ -1930,6 +1956,13 @@ PATCHES = (
     Patch("xp_level_up", 0x87BBB, bytes.fromhex("666bc064"), _interrupt(VEC_XP, 4)),
     Patch("xp_view", 0x67D41, bytes.fromhex("666bc064"), _interrupt(VEC_XP, 4)),
     Patch("priest_thac0", 0x876AB, bytes.fromhex("8946fe"), _interrupt(VEC_PRIEST_THAC0, 3)),
+    *starting_xp(),
+    # A sheet's saving throws, worked out anew (after a DUAL too), counted the old class's while its THAC0 slept: the
+    # routine that lists the classes was asked for all of them. Now, as for the THAC0, for those awake.
+    # DUAL of a character not yet played gives it the new class's gear: the Loader's part of that waited for, as at
+    # DONE (VIEW CHARACTER, drawn next, showed the armor class without it)
+    Patch("dual_gear", 0x86E8A, bytes.fromhex("8b46fe"), _site(DUAL_GEAR_SITE, 3)),
+    Patch("dual_saves_sleep", 0x877F6, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     Patch("adnd_slots", 0x5E240, bytes.fromhex("900ee87d02"), _interrupt(VEC_ADND_SLOTS, 5)),
     # the leader's CHA lowers what a shop asks (game.RULE_CHA_PRICES, prices.py): the price charged,
     # the one shown under an item, and the one the list greys an item it can't afford by

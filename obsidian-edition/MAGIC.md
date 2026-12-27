@@ -785,11 +785,11 @@ AD&D's does:
    Justifier's less 9), so from 8th level its Cure Light Wounds count too; it
    never casts the free cures above. So a 4th-level slot kept back
    keeps a poisoned friend alive.
-2. **Then psionicists' Cell Adjustment** (5 PSP each: 1d4 HP and a disease
-   cured), on the Diseased, then the wounded, while their PSP last.
+2. **Then psionicists' Cell Adjustment** (5 PSP each, or what the kit makes it cost: 1d4 HP and a
+   disease cured), on the Diseased, then the wounded, while their PSP last.
 3. **A night's natural healing:** each member heals **3 hit points plus CON's
    hit point bonus** (its bonus a level, [hit points](CHARACTERS.md#hit-points): a warrior's
-   in full, +1 at CON 15 up to +7, anyone else's at most +2), up to its most. CON 20 or more also regenerates through the
+   in full, +1 at CON 15 up to +7, anyone else's at most +2), up to its most. Hit points above the most (Aid's, Vampiric Touch's) are gone after a rest. CON 20 or more also regenerates through the
    8 hours.
 
 Slots and PSP still fill to the most, STR still comes back, the 8 hours pass,

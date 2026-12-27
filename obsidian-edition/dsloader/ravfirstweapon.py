@@ -231,6 +231,8 @@ def weapon_first(gd) -> None:
     in the list), as the inventory screen leaves a weapon put in a hand. The sequel's weapon lines (View
     Character's DAM, the inventory's) take a double spear behind another item of the list (a sling given after
     it: startgear's) for no weapon at all, the bare hand's 2x1D1 shown (2026-11-26); a lotulis there was taken.
+    Before it, a bow goes ahead of its arrows (weaponchoice.bow_ahead): the game's own gear for a ranger and a
+    psionicist has them the other way round, and the lines gave the arrows' numbers ("+1 Arrow 0.5x1D6+1", 2026-12-27).
     Run after the gear's other items are given (startgear.fill), as they go first in the list."""
     items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
     link = slice(game.ITEM_NEXT, game.ITEM_NEXT + 2)
@@ -238,6 +240,7 @@ def weapon_first(gd) -> None:
         rec = gd.creature(member)
         if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME] or not game.being_new(gd, rec):
             continue
+        weaponchoice.bow_ahead(gd, member)
         for hand in game.WEAPON_HANDS:
             done = False
             for field in game.CREATURE_ITEM_LISTS:

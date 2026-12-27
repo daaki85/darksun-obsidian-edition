@@ -1141,6 +1141,12 @@ PATCHES: Tuple[Patch, ...] = (
     # RAV_XP's past the game's 20 entries)
     *(Patch("xp_need_%x" % at, at - 3, bytes.fromhex("83c406666bc064"), _site(32, 7))
       for at in XP_READS),
+    # SL's dual_gear, by GEAR_DONE (site 85, whose place no other number is left for): DUAL's routine keeps the
+    # number of the character on show, [112Eh], in SI over its call that gives the new gear, not in its frame, and
+    # the POP after the site takes it back from where GEAR_DONE puts SI
+    Patch("dual_gear_member", 0x94AED, bytes.fromhex("a12e118946fc89362e1156"), bytes.fromhex("5687362e11") + b"\x90" * 6),
+    Patch("dual_gear", 0x94AFD, bytes.fromhex("598b46fca32e11"), _site(85, 3) + bytes.fromhex("8f062e11")),
+    Patch("dual_saves_sleep", 0x954DD, bytes.fromhex("6a01"), bytes.fromhex("6a00")),  # (SL's)
     Patch("priest_thac0", 0x95391, bytes.fromhex("8946fe"), _site(33, 3)),
     # A kit's THAC0 (SL's PROBE_THAC0, kits.thac0): the THAC0 routine's end, "mov ax,14h / sub ax,si" (953A1h,
     # SL's 876BBh): DSCLOG2's SCHOLAR_THAC0 (site 248), a Scholar's 1 worse.
@@ -1344,6 +1350,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_failed", 0x6183D, bytes.fromhex("268a87e107"), _site(192, 5)),
     # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
     Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
+    Patch("domination_least", 0x4792D, b"\x00", b"\x03"),  # (SL's)
+    Patch("mass_domination_least", 0x47930, b"\x00", b"\x03"),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
     # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a member
     # a square away), at the manual's power score, picked by the game and paid for (DSCLOG2's PSI_DEFEND,

@@ -72,6 +72,10 @@ TRACK = (WELL[2] - 6, WELL[1] + 1, WELL[2] - 1, WELL[3] - 1)  # the scrollbar: x
 TRACK_H = TRACK[3] - TRACK[1] - 1  # (the handle's room, a pixel in from each end)
 HANDLE_MIN = 8
 WHEEL_ROWS = 3  # rows a notch of the mouse wheel scrolls
+# Recompiled's word (its runtime/wide_view.h, a free one of the BIOS's; 0 in DOSBox): what the game's pointer is in
+# the wide picture, where the panel is drawn at the corner and the hand may be on ground the game can't be given.
+POINTER_PLACE = 0x4FC
+OFF_LOG, STANDS_IN = 1, 2  # on the map, though the panel is there in the game's screen; standing in for the hand's point
 TSR_PANEL_TOP = 344  # DSCLOG's header: the panel's top on the screen and its height (two words)
 TSR_KEYS = 348  # ... L pressed on the map with the panel shown, counted
 
@@ -82,6 +86,11 @@ class Line(NamedTuple):
     text: str
     depth: int = 0  # a detail line's indent (the log's leading spaces, in twos)
 
+
+
+def pointer_place(guest) -> int:
+    """What the game's pointer is in Recompiled's wide picture: OFF_LOG and STANDS_IN, or 0."""
+    return struct.unpack("<H", guest.read(POINTER_PLACE, 2))[0]
 
 
 def far_block(guest, tsr_hdr: int) -> int:
@@ -913,7 +922,7 @@ class Panel:
         that filter. L
         (TSR_KEYS), or a click on the header's L, hides the panel."""
         mx, my, held, hits, hx, hy = struct.unpack("<hhHHhh", gd.guest.read(tsr_hdr + TSR_MOUSE, 12))
-        self.pointer = (mx, my)
+        self.pointer = (-1, -1) if pointer_place(gd.guest) & OFF_LOG else (mx, my)  # (the map under it is not the log's)
         if self.keys(gd, tsr_hdr):
             self._key_l()
         if self._hits is None:

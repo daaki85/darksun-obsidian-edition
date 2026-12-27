@@ -724,6 +724,7 @@ SPELL_FIRST = 0  # Armor, the first wizard spell: spells are 0 to SPELL_COUNT (O
 # Psionic powers are numbered after the spells (Detonate 138 ... Thought Shield 171) and share
 # the spells' records and casting code; higher numbers are monsters' own powers
 PSIONIC_FIRST, PSIONIC_COUNT = 138, 34
+PROJECT_FORCE_POWER = 2  # (its number from PSIONIC_FIRST: 1d6 and the target's AC)
 # The spells' rules, 32 bytes each; the saving throw reads a flags word at +0Ah
 # (0x86: the d20 is doubled) and a byte at +0Fh (bits 1-4: a save modifier,
 # bits 5-7: the kind of save)
