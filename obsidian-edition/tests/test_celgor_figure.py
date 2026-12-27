@@ -3,6 +3,7 @@
 import os
 import struct
 import unittest
+from unittest import mock
 
 from dsloader import celgor, celgorart, game, icons, rings, speakers, sprites
 
@@ -189,6 +190,9 @@ class OwnFigureTests(unittest.TestCase):
         gd.in_combat = lambda: False
         gd.creatures = lambda seen: b""
         gd.thing(30, celgor.STOCK, celgor.KALZITH_OBJECT)
+        sheets = mock.patch.object(celgor, "mend_slaves", return_value=False)  # (no sheets here: test_ownsheet.py)
+        sheets.start()
+        self.addCleanup(sheets.stop)
         show = celgor.Show()
         asked = []
         show.request_redraw = lambda: asked.append(1)
