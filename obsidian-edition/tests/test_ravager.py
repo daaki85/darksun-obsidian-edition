@@ -1887,6 +1887,32 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(rest[0].code == scriptfixes.EXIT, number == 232)
             self.assertIn(branch.args[0][1], [o.at for o in rest])
 
+    def test_last_shots(self):
+        """The Cosmos (GPL 123) notes the Lord Warrior's or the Tarrasque's death and only then sets the watch that asks for
+        both, as the watch can end the script; the keep's death script (GPL 5) sets its own after its switch."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        leader = [("var", 137, 37), ("n", 10)]
+        for number, over in ((123, 0xE4), (5, 0x1F8)):
+            old = scripts["GPL ", number]
+            fixed = scriptfixes.repaired(number, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == number],
+                                         ravscripts.SEQUEL_LONGEST)
+            ops = sorted(gplmod.decode(fixed, types), key=lambda o: o.at)
+            places = {o.at for o in ops}
+            added = [o for o in ops if o.at >= len(old)]
+            watch = [("n", over), ("n", number)] + leader
+            watches = [i for i, o in enumerate(added) if (o.code, o.args) == (scriptfixes.SIGHT, watch)]
+            before = [(added[i - 1].code, added[i - 1].args) for i in watches]
+            if number == 123:
+                self.assertEqual(before, [(0x16, [("n", 1), ("var", 13, flag)]) for flag in (317, 318)])
+            else:
+                self.assertEqual([code for code, _ in before], [scriptfixes.IF])
+                case = next(o for o in added if o.code == 0x27)
+                self.assertEqual(next(o for o in added if o.at == case.args[1][1]).code, 0x61)  # (its way out: the switch's end)
+            for o in added:
+                if o.code == scriptfixes.IF:
+                    self.assertIn(o.args[0][1], places)
+
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
         over by GPL 27 at 491 as the cloak is, then back to her script."""
