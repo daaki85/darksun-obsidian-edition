@@ -23,7 +23,7 @@ Each release also has these notes as a web page, [`patch-notes.html`](https://gi
 - **Wake of the Ravager too.** The sequel starts from the Loader with most of the mod, and your party can go on into it ([Wake of the Ravager](#wake-of-the-ravager)).
 - **Your choice.** The new content, and a few rules, have a switch in the Loader's Options; the rest is always on. Shattered Lands runs from patched copies, and saves made with the original game load; Wake of the Ravager's saves are converted for the mod, a copy of each kept (see [Your Saved Games](#your-saved-games)).
 
-Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wrong against its own manual or AD&D: these are always on, with no switch. **[Changed]** and **[New]** are the mod's own choices. Every change is told in full in [Features and rules](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html), which the links below go to.
+Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wrong against its own manual or AD&D: these are always on, with no switch. **[Changed]** and **[New]** are the mod's own choices. The links below go to the manual. Most go to [Features and rules](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html), which has a short entry for each change and links to the page that tells it in full.
 
 ## In the Game's Screens
 

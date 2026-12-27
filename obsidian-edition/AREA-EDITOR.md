@@ -28,20 +28,20 @@ In step 3 pick a person you like, and in step 6 load a Wake save.
    open sand between the tents.
 4. Press **Scripts**, then **Talk**. Replace the sample with this:
 
-```
-Line Good, a new face. What do you want?
-Answer 2 Who are you?
-Answer 3 Is it safe here?
-Answer end Goodbye.
+   ```
+   Line Good, a new face. What do you want?
+   Answer 2 Who are you?
+   Answer 3 Is it safe here?
+   Answer end Goodbye.
 
-Line I am the druid of this place.
-Answer 3 Is it safe here?
-Answer end Goodbye.
+   Line I am the druid of this place.
+   Answer 3 Is it safe here?
+   Answer end Goodbye.
 
-Line By day it is. Stay by the fire at night.
-Answer 2 Who are you?
-Answer end Goodbye.
-```
+   Line By day it is. Stay by the fire at night.
+   Answer 2 Who are you?
+   Answer end Goodbye.
+   ```
 
    The lines are numbered from the top. **Answer 2** goes on to the second
    one, and **Answer end** closes the talk. Press **Apply**.
@@ -87,8 +87,8 @@ of them use areas 46, 47, 48 and 50, and five change the game's own areas 11, 38
 
 ![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and four by the City of Draj's, each with Open, and 17, 23, 32 and 51 to 98 free](docs/area-editor/modal-sl-free.png)
 
-And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
-22 more maps at **64, 70 to 73 and 75 to 91**.
+Wake of the Ravager has 23 free numbers: **53, 64, 70 to 73 and 75 to 91**. In
+this picture a map called Tyr Gardens uses 53, so 22 are left.
 
 ![Wake of the Ravager with 64, 70 to 73 and 75 to 91 still free](docs/area-editor/modal-wotr-free.png)
 

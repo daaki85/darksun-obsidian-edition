@@ -707,7 +707,7 @@ hide or silk) and leather shields.
 - A d6 at 10th too; hit dice rolled twice; levels up to the
   [XP cap](#experience-and-levels).
 
-**In Wake of the Ravager** (to 30th alone; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): the [skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)
+**In Wake of the Ravager** (to 28th alone; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): the [skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)
 go on to 17th (the table's open locks and find/remove traps reach 99 at 17th, hide in shadows from 15th;
 still no chance above 95), the same past it; a backstab
 multiplies the weapon's dice ×5 from 13th (an Assassin's ×6).

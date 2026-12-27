@@ -31,8 +31,7 @@
 <h2 id="your-first-map-in-ten-minutes">Your first map in ten minutes</h2>
 <p>You'll copy a map, put a druid on it who answers two questions, and meet them in the game. You need the mod, with both games installed, and any saved game of the one your map is for. The steps are for Shattered Lands.</p>
 <p><em>In Wake of the Ravager</em> they are the same, but choose that game's folder in step 1. In step 2 the first map is <strong>Forest</strong>, and the last free number is 91. In step 3 pick a person you like, and in step 6 load a Wake save.</p>
-<ol><li>Double-click <strong>Area Editor.bat</strong> beside the Loader and choose the original game folder. Close the <strong>Map numbers</strong> list.</li><li>Choose <strong>File → New map</strong>. Leave <strong>Silt Sea north</strong> selected and press <strong>Choose</strong>, then <strong>Create</strong>. Your copy gets the last free number: 98, or a lower one if you have maps of your own already.</li><li>Click <strong>Objects</strong> above the pictures. Click the <strong>Wind Druid</strong>, then click open sand between the tents.</li><li>Press <strong>Scripts</strong>, then <strong>Talk</strong>. Replace the sample with this:</li></ol>
-<pre><code>Line Good, a new face. What do you want?
+<ol><li>Double-click <strong>Area Editor.bat</strong> beside the Loader and choose the original game folder. Close the <strong>Map numbers</strong> list.</li><li>Choose <strong>File → New map</strong>. Leave <strong>Silt Sea north</strong> selected and press <strong>Choose</strong>, then <strong>Create</strong>. Your copy gets the last free number: 98, or a lower one if you have maps of your own already.</li><li>Click <strong>Objects</strong> above the pictures. Click the <strong>Wind Druid</strong>, then click open sand between the tents.</li><li><p>Press <strong>Scripts</strong>, then <strong>Talk</strong>. Replace the sample with this:</p><pre><code>Line Good, a new face. What do you want?
 Answer 2 Who are you?
 Answer 3 Is it safe here?
 Answer end Goodbye.
@@ -43,8 +42,7 @@ Answer end Goodbye.
 
 Line By day it is. Stay by the fire at night.
 Answer 2 Who are you?
-Answer end Goodbye.</code></pre>
-<p>The lines are numbered from the top. <strong>Answer 2</strong> goes on to the second one, and <strong>Answer end</strong> closes the talk. Press <strong>Apply</strong>. 5. Press <strong>Save</strong> and keep the name and the folder it offers. 6. Press <strong>Test from here</strong>, click the sand beside the druid, and press <strong>Start the game</strong>. Load any save and take one step. The party arrives on your map. Click the druid with the eye, then press the lips.</p>
+Answer end Goodbye.</code></pre><p>The lines are numbered from the top. <strong>Answer 2</strong> goes on to the second one, and <strong>Answer end</strong> closes the talk. Press <strong>Apply</strong>.</p></li><li>Press <strong>Save</strong> and keep the name and the folder it offers.</li><li>Press <strong>Test from here</strong>, click the sand beside the druid, and press <strong>Start the game</strong>. Load any save and take one step. The party arrives on your map. Click the druid with the eye, then press the lips.</li></ol>
 <p><img src="../docs/area-editor/first-map.png" alt="The druid of the first map in the game, with both questions and Goodbye to choose from"></p>
 <p>That's a map with somebody on it. Next, draw <a href="#connect-the-two-maps">a door</a> so that the party can walk there in a real game. <strong>Check area</strong> will ask you for one. Then give the druid <a href="#bring-the-area-to-life">a quest</a>. The rest of this page has every tool, and you can read it as you need it.</p>
 </section>
@@ -54,7 +52,7 @@ Answer end Goodbye.</code></pre>
 <p><img src="../docs/area-editor/new-map.png" alt="New map: the list of Shattered Lands&#x27; maps by name, and a picture of Gedron"></p>
 <p>The Grey Isles come with the Loader and have twelve layouts. In Shattered Lands eleven of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49, and the last changes the game's own area 20. The City of Draj has nine more. Four of them use areas 46, 47, 48 and 50, and five change the game's own areas 11, 38, 40, 41 and 42. That leaves you <strong>17, 23, 32 and 51 to 98</strong>.</p>
 <p><img src="../docs/area-editor/modal-sl-free.png" alt="Map numbers in Shattered Lands: eleven used by the Grey Isles&#x27; maps and four by the City of Draj&#x27;s, each with Open, and 17, 23, 32 and 51 to 98 free"></p>
-<p>And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for 22 more maps at <strong>64, 70 to 73 and 75 to 91</strong>.</p>
+<p>Wake of the Ravager has 23 free numbers: <strong>53, 64, 70 to 73 and 75 to 91</strong>. In this picture a map called Tyr Gardens uses 53, so 22 are left.</p>
 <p><img src="../docs/area-editor/modal-wotr-free.png" alt="Wake of the Ravager with 64, 70 to 73 and 75 to 91 still free"></p>
 <p>Number your maps from the top down: 98, 97 and so on in Shattered Lands, 91 and down in Wake of the Ravager. A later version of the mod may bring maps of its own from 46 up (70 in Wake), and where two maps want one number, the mod's is played and yours is left out. Don't renumber a map you have already played: a save keeps what happened on a map under its number.</p>
 </section>

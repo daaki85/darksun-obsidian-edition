@@ -52,8 +52,10 @@ was taken on, and differ on yours. The defaults are in the table below.*
 Two more tabs, **All fields** (beside Characters) and **Memory tools** (before Options), are for mapping the
 game's memory
 ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)),
-and are hidden unless **For developers** on the Options tab shows them. What each spell does is in
-[the manual's magic page](MAGIC.md#spells-and-psionics-as-the-manual-describes-them).
+and are hidden unless **For developers** on the Options tab shows them.
+
+To see what a spell does, open the game's USE screen (**U**) and right-click the spell. The
+[Magic](MAGIC.md#spell-lists) page lists the spells.
 
 ### The Characters tab
 
