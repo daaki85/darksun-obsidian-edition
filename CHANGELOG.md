@@ -177,6 +177,8 @@ manual's new page)
   the party's house in Teaquetzl. **Dev**: `worldlights.py`.
 - **Fixed** (both games): Aid's and Vampiric Touch's hit points ran out and took other spells on the party with them, Blur, Bless or a worn
   item's power, then began again. In Shattered Lands this came with an earlier mend of ours. `extra_hp_ends`.
+- **Fixed** (both games): G and WAIT do nothing while a spell or power is aimed. The game said "GUARDS" at each press and the turn went on.
+  `guard_not_aiming`, `wait_not_aiming`, in both games' DSUN.EXE: needs a new Recompiled lift.
 - **Fixed** (both games): the number key of a dead member no longer gives them the lead, which left the party standing with a sliding view.
   `dead_lead`, in both games' DSUN.EXE: needs a new Recompiled lift.
 - **Fixed** (Shattered Lands): Toonuu of the Salt Oasis takes the price agreed on for his salt. He gave it away. `scriptfixes.py`.

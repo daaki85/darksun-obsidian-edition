@@ -1691,6 +1691,8 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # RESTART's title menu: the leader is the first member again (SL's title_leader)
     title_leader(0x815D3, 0x3B8, 0x2E8),
+    # G and WAIT while a spell is aimed (SL's; the pointer's mode here DS:1440h)
+    *gamepatch.guard_not_aiming(0x79A07, 0x79AA3, (0x79A04, 0x79A6C), 0x2E0, 0x426D, 0x1440, 0x7A209),
     # A dead member's number key gives them the lead no more (SL's)
     dead_lead(),
     # A new party's first member leads it, whichever place they were made in (SL's)

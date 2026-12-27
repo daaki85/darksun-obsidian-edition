@@ -478,6 +478,28 @@ def dead_lead() -> "Patch":
     return Patch("dead_lead", at, was, now)
 
 
+def guard_not_aiming(guard: int, wait: int, leaves: Tuple[int, int], fight: int, turn: int, mode: int,
+                     out: int) -> "Tuple[Patch, Patch]":
+    """G (GUARD) and WAIT do nothing while a spell or a power is aimed. The game wrote "Jenna GUARDS" at each press, but the
+    aim kept the turn, so it was still hers (the original game's own fault, the playtest's, 2026-12-27).
+
+    GUARD and WAIT, the END MOVE window's two, start alike: a fight on? (FIGHT's segment :19h), a member's TURN (DS)?, each
+    with a jump to OUT of its own. Now each jumps to one of the LEAVES before it ("jmp OUT"), and the room asks the
+    pointer's MODE (DS; 5 the aim). The turn's word is in AX after it, as the code goes on to take it."""
+    es = b"\xb8" + struct.pack("<H", fight) + bytes.fromhex("8ec0" "26833e190000")
+    load = b"\xa1" + struct.pack("<H", turn)
+    out_word = lambda at: struct.pack("<h", out - at - 2)
+    def one(name: str, at: int, leave: int) -> "Patch":
+        assert -128 <= leave - (at + 28) < 0
+        was = (es + b"\x75\x03\xe9" + out_word(at + 14) + b"\x83\x3e" + struct.pack("<H", turn) + b"\x04\x7c\x03\xe9"
+               + out_word(at + 24) + load)
+        back = lambda op, end: bytes((op, leave - (at + end) & 0xFF))
+        now = (es + back(0x74, 13) + load + b"\x3d\x04\x00" + back(0x7D, 21) + b"\x80\x3e" + struct.pack("<H", mode) + b"\x05"
+               + back(0x74, 28)).ljust(len(was), b"\x90")
+        return Patch(name, at, was, now)
+    return one("guard_not_aiming", guard, leaves[0]), one("wait_not_aiming", wait, leaves[1])
+
+
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
                    store: bytes) -> Tuple["Patch", ...]:
     """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
@@ -1867,6 +1889,8 @@ PATCHES = (
     # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
     title_leader(0x77F98, 0x398, 0x2C0),
     # A new party's first member leads it, whichever place they were made in
+    # G and WAIT while a spell is aimed (the pointer's mode, DS:11B8h, 5)
+    *guard_not_aiming(0x713EF, 0x7148B, (0x713EC, 0x71454), 0x2B8, 0x4979, 0x11B8, 0x71BA0),
     # A dead member's number key gives them the lead no more
     dead_lead(),
     *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
