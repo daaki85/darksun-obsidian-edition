@@ -59,23 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Docs** Shorter player manual
+**The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
 
-- Added first-game directions, a four-person party and clearer instructions for healing, taking loot and protecting Wake saves.
-
-- Shortened the player's manual. Features and changes share one list, the player's guide has the keys, and technical guides sit outside the manual.
-- Put installation, first launch and safe updates on the start page
-- Explain Wake save conversion, party transfer and sequel rules
-- Show how to read the dice log with examples for both games
-- Keep the kit choice tables and explain costs, starting gear and class changes
-- Put Shattered Lands item locations, light and armour rules beside the lookup tables
-- Explain Wake item powers, material limits and imported equipment
-- Lead with choices, routes and consequences in the Shattered Lands quest guide
-- Make Loader controls, journal history and save recovery easier to find
-
-**Docs** Shorter Characters and Magic drafts explain party creation and casting in both games and link to spell and power effects.
-- Shortened the Player's Guide and Playing with the Mod. Moved beginner help up and developer links out of Features.
-- Added cleric and psionic effects, the final hit point roll at creation, Stoneskin charges and attacking while invisible.
+- **New page: Your first evening.** From the title menu to the first fight, the first rest and the first save, click by click. It has a party of
+  four to make yourself, and how to win the first fight of *Wake of the Ravager*.
+- **Every page is shorter and in plain words**: about 88,000 words in place of 196,000. Features and changes share one list, the player's guide has the keys,
+  and the area editor, the games' rules and the games' bugs have moved out of the manual to guides of their own.
+- **New on the pages**: making a party, casting, learning a spell and resting step by step; what each cleric spell and psionic power does; which save
+  file is which when you take a party into *Wake of the Ravager*; what a crossed-out spell means.
+- **Every main step was played** in both games on Dark Sun Recompiled, and the pages mended where the games did something else
+  ([play log](playtest/logs/2026-12-27-first-evening.md)).
+- The manual on scrolls above the caster's level: a preserver may learn a spell of any level, and it waits until that level is
+  reached ([play log](playtest/logs/2026-12-27-creation-leftovers.md)).
+- **Dev**: `tools/manual_length.py` lists the sections over their word guideline (`tools/manual_guidelines.txt`) and the long sentences. It only reports.
 
 **Fixed** F1 in the area editor opens a local guide even when offline.
 

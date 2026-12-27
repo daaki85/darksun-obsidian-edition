@@ -787,6 +787,11 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   key closes it at once and is used up by it (2026-11-27, [the sequel's scenes, pointer and message
   box](#wake-of-the-ravager)); its films and narrated opening show the arrow and skip on a click.
 - **The combat log panel**: in the sequel, `L` shows the panel out of a fight.
+- **A party brought over, as a player does it** (2026-12-27, [the first evening](logs/2026-12-27-first-evening.md)): `python3 -m dsloader
+  transfer` in `obsidian-edition/` opens the file window; it needs a Python with tkinter, and a display of its own while a game runs on another.
+  A question comes, then about 14 seconds, then the list of what came. In the sequel: CREATE CHARACTERS, a right click on an empty
+  place, ADD. In the wide view (1920x1080) the names stand at y 268, 324, 378 and 432, and the ADD button is at (490, 858).
+  After U wait 1.5 seconds before a click in the USE window; LEVEL is at (1143, 900).
 
 ### Its creation screen
 

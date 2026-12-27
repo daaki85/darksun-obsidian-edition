@@ -4,6 +4,8 @@ Under test: nothing changed in the game. Every step a beginner does in the first
 for the new manual page "Your first evening": each click and key, and what the screen says. Both games.
 Builds: mod claude/second-patch 5528edc5e, then 7acc1f22f (3.0.1 before its release); Dark Sun Recompiled claude/second-patch
 4973ac9, then 33a760b (claude/squares-key). Wide view 1920x1080. No memory edits, but for the fight lost on purpose (1 HP each).
+**Second round, 17:20 to 18:35Z**, along the shortened manual (codex/manual-fresh-read 561bbe38b): mod claude/first-evening, Dark Sun
+Recompiled claude/second-patch c335725 with claude/ground-layer-trial ff26841 (the far clicks). What it showed is below, game by game.
 
 ## Shattered Lands
 - The game's title menu comes after one click: START GAME, CREATE CHARACTERS, LOAD SAVED GAME, EXIT TO DOS. START GAME
@@ -56,5 +58,33 @@ Builds: mod claude/second-patch 5528edc5e, then 7acc1f22f (3.0.1 before its rele
   Reyhan rents a room (25 coins a night); east along the corridor, the second doorway, the eye on the fire: the party rests at once.
 - Water: none noted in either place.
 
-## Left to do
-- Shattered Lands' way out and the pens once more on a build with the far clicks, the creation board's picture and the fire's.
+## Shattered Lands, second round (with the far clicks)
+- **A party made on the wide board**, step by step as CHARACTERS.md now has it: painting (left next, right before), class (a second click takes it
+  back), the list below the classes (its last line turns the page: KITS, spheres, disciplines), the die, the name, DONE. DONE is dim until class,
+  discipline and sphere are picked. After it: CHOOSE A SPELL, PICK A PSIONIC POWER, the weapon window. Every new character is TRUE NEUTRAL.
+- A click skips the opening. First fight: 6 rounds, "The crowd yawns", so no coins on the ground.
+- **The way out worked the first time**: gap, H, doorway, Yes, from clock 1184 to 1213 of the 60 units. No NO PATH FROM HERE.
+- Cure Light Wounds from the USE window; armour put on (I, the piece, the face, a place that lights up); Kurzak at the gate, the hall, the door,
+  the ring of stones. At the rest Shandra cast Cure Light Wounds (3) and Cell Adjustment (4), "The party rested 8 hours."
+- F5 "Quick - 15 Macro, 16:22" on QUICK, F9 and LOAD bring it back. Gilal talks after a click on the lips; the arrow under MORE shows more replies.
+- **After a hit, everything in the USE window is crossed out for that round**, spells and psionic powers alike (Pethius, hit for 3 before the turn: four
+  powers crossed; the same member in a round without a hit: one). The manual said it of spells only.
+- **Lingering in the arena**: after some 40 seconds "These gladiators wish to fight again!", with two Tohr-kreens, two Silt Runners and a Sand Howler. A
+  party that only ended its turns was down in a few rounds.
+- While a save, the pens or the title loads, the wide window is one flat violet colour with the hourglass, for up to 7 seconds with software drawing.
+- Once **I** didn't close the inventory right after a piece of armour was put on; not seen again in five tries.
+
+## Wake of the Ravager, second round
+- The first fight with Fireball once: 20 damage with two saves, won in 3 rounds, 115 damage taken. Terrannus, hit before the turn, had every
+  spell crossed out.
+- Right-click order on the map: walk arrow, weapon, eye. The eye on a body opens a bone frame with its things, **T** takes all ("Ar'Anda takes Torch,
+  Wooden Bow, Stone Lotulis, Bone Brigandine Armor (3), Wooden Arrow"). Armour on Gerakis: AC 5 to 4. Esc closes.
+- The arch at the top left opens the last party window; the plate beside that window's arch opens the GAME MENU; Saves has LOAD, SAVE, RESTART.
+- **A party brought over** (the Loader's button; from the program's own window it is Obsidian Loader): the file window shows only file names, so a beginner
+  can't tell which save is theirs; then a question, about 14 seconds, and the list of what came. In Wake: CREATE CHARACTERS, a right-click on
+  an empty place, ADD, a name, the ADD button, four times, the arch at the lower right, START GAME. All four stood in Tyr with their levels and gear.
+- Water: none noted.
+
+## For the next one
+- Fireball's click must wait until the USE window is open (1.5 s after U); a click before that lands on the map.
+- The transfer's steps and places are in the guide's recipes for [the sequel's controls](../RESEARCH-RAVAGER.md#its-controls).

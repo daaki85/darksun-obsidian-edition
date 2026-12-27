@@ -145,7 +145,7 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 Initiative decides who acts first in a round. The highest number goes first.
 It is 20, plus a roll from 0 to 9, plus the Dexterity (DEX) adjustment below. Haste adds 2. Slow and blindness each take 2 away.
 
-If something hits you before your turn, you can't cast a spell until the next round. Only a Battle Mage still can.
+If something hits you before your turn, you can't cast a spell or use a psionic power until the next round. Only a Battle Mage still can.
 
 | DEX | 1 | 2 | 3 | 4 | 5 | 6-15 | 16 | 17-18 | 19-20 | 21-23 | 24-25 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
