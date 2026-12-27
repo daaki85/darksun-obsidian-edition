@@ -26,7 +26,7 @@ Fine Bow and arrows (spellarrows.starting_gear).
 import struct
 from typing import List, Optional, Tuple
 
-from . import game, restrict, specialize
+from . import game, kits, restrict, specialize
 
 FIGHTER, GLADIATOR = 9, 10
 RANGERS = range(13, 17)
@@ -151,7 +151,7 @@ def start_weapon(sheet: bytes, kinds: List[int], type_record) -> Optional[Tuple[
     from . import restrict
     order = [k - 1 for k in kinds if k] + restrict.allowed_kinds(sheet, type_record)
     for kind in order:
-        for weapon in (PLAIN[kind],) + OTHERS.get(kind, ()):
+        for weapon in restrict.fitting_first(sheet, (PLAIN[kind],) + OTHERS.get(kind, ()), lambda w: w[0], type_record):
             if restrict.usable(sheet, weapon[0], type_record(weapon[0])):
                 return kind, weapon
     return None
@@ -410,6 +410,10 @@ REPLACE_ORDER = tuple(specialize.KINDS.index(k) for k in ("long sword", "short s
                                                           "gythka", "polearm"))
 
 
+# The kits with a weapon spec of their own whose class starts with another weapon (_spec_in_hand)
+SPEC_IN_HAND = frozenset((kits.BATTLE_MAGE, kits.CRUSADER, kits.MIND_WARRIOR))
+
+
 def _replacement(sheet: bytes, kinds: List[int], read) -> Optional[Tuple[int, Tuple[int, int, int, int]]]:
     """(kind, plain weapon) for a hand's weapon its kit forbids: of the first of KINDS (else any
     kind its classes allow) with a melee weapon, in a material it may use, that the kit allows."""
@@ -424,6 +428,34 @@ def _replacement(sheet: bytes, kinds: List[int], read) -> Optional[Tuple[int, Tu
                     and not restrict.kit_forbids(sheet, weapon[0], typ):
                 return kind, weapon
     return None
+
+
+def _spec_in_hand(gd, member: int, sheet: bytes, kit: str, kind: int, read) -> List[str]:
+    """The plain weapon of a SPEC_IN_HAND kit's weapon spec (KIND) in the weapon hand, in place of the class's (a
+    preserver's or psionicist's quarterstaff or club, a cleric's club): lines for the log. Made once: not while it
+    has one of that kind."""
+    from . import npcitems
+    kind_of = lambda item: specialize.kind_of(struct.unpack_from("<H", item, game.ITEM_TYPE)[0])
+    owned = list(gd._worn(member))
+    new = start_weapon(sheet, [kind + 1], read)
+    if not owned or any(kind_of(item) == kind for _, item, _ in owned) or new is None or new[0] != kind:
+        return []
+    items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
+    held = next(((i, item) for i, item, _ in owned if item[game.ITEM_SLOT] == RIGHT_HAND), None)
+    moved: Optional[List[str]] = []
+    if two_handed(gd, sheet, new[1][0]):  # (the shield off first: else the weapon left as it is, #852)
+        moved = _shield_off(gd, member, owned, items)
+        if moved is None:
+            return []
+    who = f"{gd.creature_name(member)} starts with a plain {MATERIALS.get(read(new[1][0])[8] & 0x4F, '')}" \
+          f"{specialize.KINDS[kind]} for the {kit}'s weapon spec"
+    if held is None:  # (its classes left the game's weapon behind)
+        return [who] + moved if npcitems.add_to(gd, member, plain_weapon(owned[0][1], *new)[0], RIGHT_HAND) else moved
+    at = items + held[0] * game.ITEM_SIZE
+    # (the record as it is now: taking the shield out of the list may have changed its link)
+    gd.guest.write(at, plain_weapon(gd.guest.read(at, game.ITEM_SIZE), *new)[0])
+    was = gd.item_name(struct.unpack_from("<H", held[1], game.ITEM_NAME)[0])
+    return [f"{who}, in place of the {was}"] + moved
 
 
 def kit_gear(gd) -> List[str]:
@@ -520,19 +552,8 @@ def kit_gear(gd) -> List[str]:
             out += _poisoner_daggers(gd, member, sheet, read, chosen)
         if kid == kits.GHETTO:
             out += _ghetto_dagger(gd, member, sheet, read)
-        if kid == kits.BATTLE_MAGE and chosen \
-                and not any(specialize.kind_of(struct.unpack_from("<H", i, game.ITEM_TYPE)[0]) == chosen[0]
-                            for _, i, _ in owned):
-            for item_index, item, _ in owned:
-                if item[game.ITEM_SLOT] == right:  # (the preserver's quarterstaff)
-                    new = start_weapon(sheet, [chosen[0] + 1], read)
-                    if new is None or new[0] != chosen[0]:
-                        break
-                    gd.guest.write(items + item_index * game.ITEM_SIZE, plain_weapon(item, *new)[0])
-                    material = MATERIALS.get(read(new[1][0])[8] & 0x4F, "")
-                    out.append(f"{who} starts with a plain {material}{specialize.KINDS[chosen[0]]} for the Battle "
-                               f"Mage's weapon spec, in place of the {name(item)}")
-                    break
+        if kid in SPEC_IN_HAND and chosen:
+            out += _spec_in_hand(gd, member, sheet, kit, chosen[0], read)
     return out
 
 

@@ -172,7 +172,7 @@ offers it only its sphere's weapons, the bow among them where the sphere allows
 one (another ranger isn't offered the bow: it has expertise with it already).
 
 **Starts with** the ranger's gear, its long sword of a material its sphere
-allows (any, if the long sword is its weapon spec), a bow its sphere forbids
+allows (obsidian for fire and earth), a bow its sphere forbids
 in the backpack. Can't dual to cleric.
 
 ## Thief kits
@@ -342,8 +342,8 @@ attacks a round**, the extra ones with that weapon alone (the numbers: [Weapon
 specs](WEAPON-SPECS.md#attacks-a-round)).
 Its weapon spec is chosen on the weapon window after DONE (the long sword, or its
 sphere's first, for an EXIT). One fewer spell slot at each spell level (none at
-1st level). **Starts with** the cleric's gear. Can't dual to fighter, gladiator
-or ranger.
+1st level). **Starts with** the cleric's gear, its club a plain weapon of its chosen
+weapon spec. Can't dual to fighter, gladiator or ranger.
 
 ## Druid kits
 
@@ -424,7 +424,8 @@ the weapon window after DONE (the club for an EXIT; a thri-kreen's the chatkcha)
 
 Its PSP are a fifth fewer, the fifth rounded down (25 becomes 20), and stay so
 even with the kit asleep after a change of class. **Starts with** the
-psionicist's gear. Can't dual to fighter, gladiator or ranger.
+psionicist's gear, its weapon a plain one of its chosen weapon spec. Can't dual to
+fighter, gladiator or ranger.
 
 #### Kineticist
 
