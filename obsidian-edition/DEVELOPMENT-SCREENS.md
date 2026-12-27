@@ -38,6 +38,7 @@
 - [Showing what can be used: Alt](#showing-what-can-be-used-alt)
 - [Scrolling the map](#scrolling-the-map)
 - [M, U and I: open a screen, close it again](#m-u-and-i-open-a-screen-close-it-again)
+- [Keys that close a box, and replies by number](#keys-that-close-a-box-and-replies-by-number)
 - [The whole party in view](#the-whole-party-in-view)
 - [The view in fights](#the-view-in-fights)
 - [Looking round in the enemies' turns](#looking-round-in-the-enemies-turns)
@@ -1719,6 +1720,21 @@ second key's interrupt between the two took the key and the read waited for ever
 (`MK_READ`), and both give the same key. `PANEL_TICK` clears `OVERHEAD` when the
 map runs again.
 
+## Keys that close a box, and replies by number
+
+Playtest, 2026-12-27; both games, and all in DSUN.EXE (`gamepatch`, the comments beside the patches have the addresses). A window's routine
+gets a key as its kind 6. The talk's window looked keys up in a table of its own and dropped the rest: with one reply to choose, Escape,
+Space and Enter choose it now, and 6 to 9 (the row's or the number pad's) choose the replies under MORE by the number the log and the Journal give
+them. The Look box took no key: its routine for keys is put at DS:A11Bh as it opens. The defeat window waits for any event, not a click
+alone. Escape ends a name being typed, but for the creation screen's, where Escape would leave without the character.
+
+**Clicks and Enters that do nothing** have a line in the log (`targeting.py`): `QUIET` seconds after Enter, or after the attack pointer became the
+walk arrow, with no step, blow or window since.
+
+**Lines for spells that reached nobody** (Aid, Bless, a cone): `unreached.py`.
+
+**LOAD at the title** opens on the page of the save made last (`quicksave.py`, `_page_at_title`), and the page used last is put back after.
+
 ## The whole party in view
 
 ([In the features page](FEATURES.md#the-whole-party-in-view).)
@@ -2030,6 +2046,10 @@ sat right of centre: the game's 4th level has 16 wizard spells, and with the new
 Loader's copy of RESOURCE.GFF (`icons.py`'s chunks) has the first 18 places six to a row, 19 apart,
 filled row by row and centred where the seven columns were (x 38 to 133): room for 18, one more than any level offers, and
 the last three stay as they are. The routine and its clicks are the game's: only the places move.
+
+**Its words stay.** The opening routine writes "CHOOSE A SPELL," and the chooser's name after the window is drawn; LEVEL and CANCEL drew the
+window anew without them. `spell_words_stay` ends both in the opening's last part (858B4h; the sequel's 934D1h), called as a routine whose
+frame `spell_words_frame` makes where a closed page's drawing was.
 
 ## More saves
 

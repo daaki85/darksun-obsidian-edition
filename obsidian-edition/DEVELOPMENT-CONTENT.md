@@ -2111,6 +2111,12 @@ the figure fell. Its name stays the game's Dead Body. A new kind of body takes t
 (E3h) in `bodies_cleared`, a kind and INT that no one else has in `body_of_far`, its picture in `champions.body_chunks` and its number in
 `usable.BODIES`.
 
+**Bodies the party put something in stay** (both games, Daaki's choice of 2026-12-27). A body and what it holds go when the party leaves
+the area, which is the games' own way; what the player had put in one went too. The routine that puts what is held into the open
+container marks the container's map thing (DS:05E6h) with 40h in the first byte of its map record, a bit neither game reads or sets and a save
+keeps, and the clearing passes over a thing so marked. Tested in `tests/test_bodies_cleared.py` and in play
+([log](../playtest/logs/2026-12-27-keys-windows-words.md)).
+
 ## Our creatures in the arena
 
 ([In the features page](FEATURES.md#new-creatures-in-the-arena).)

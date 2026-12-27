@@ -59,6 +59,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Keys, windows, the log and words** (both games, branch `claude/keys-windows-words`; what the playtests of 2026-12-27 found)
+
+- **Changed**: a body the party has put something in stays where it is, with its things, when the party comes back (Daaki's choice).
+  Every other body goes as before.
+- **New: keys**: Escape, Space and Enter close a talk with one reply left, the Look box and the defeat window; Escape leaves a name
+  being typed; 6 to 9 choose the replies under MORE; LOAD at the title opens on the newest save's page.
+- **Fixed: the game**: CHOOSE A SPELL keeps its words after LEVEL and CANCEL; END MOVE opens at the screen's edge when its member is far
+  off the view (it opened nowhere, and the game waited for it); Aid's hit points last as long as the spell, not 10 rounds.
+- **Fixed: people who forgot**: Ptar, Masina, Kimindi and the Pickmen's man in Wake, A'Poss in Shattered Lands. Wake's tent guards
+  have faces of their own, and about 60 slips of the pen are mended.
+- **Fixed: the Journal**: it names whoever the talk's window shows, and lists Wake's main task and the torn tapestry.
+- **Fixed: the dice log**: it says why Enter or an attack click did nothing, and when Aid, Bless or a cone of fire reached nobody. Wake's
+  creation screen no longer gives a party member's level and CON.
+- **Fixed: the Loader**: `play --ravager WAKE --game-dir SL` remembers Shattered Lands' folder. Alt's rings go round a thing lying down.
+- **Dev**: room made in both helpers; `playtest/logs/2026-12-27-keys-windows-words.md`.
+
 **The caravan to the Jann takes ten days** (Wake of the Ravager, branch `claude/jann-caravan-ten-days`, Daaki's choice)
 
 - **Changed: travel time**: ten days between Tyr and the Jann's oasis, not two: the oasis is 260 to 320 miles off by road and desert, and a
