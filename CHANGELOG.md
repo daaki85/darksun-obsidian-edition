@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+- **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
+  lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
+  [play log](playtest/logs/2026-12-27-creation-leftovers.md).
+
 **Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
 
 **Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.

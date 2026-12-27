@@ -187,7 +187,9 @@ class ItemWatch:
         # Count a returning item or a hand-over against its earlier copy even
         # under a new number. Leave the loss watch's arrival records alone.
         missing = collections.Counter(_same(i.record) for i, _ in self._missing.values())
-        missing.update(_same(i.record) for n, i in self._seen.items() if n not in current)
+        # (gone also when another item has its number already)
+        missing.update(_same(i.record) for n, i in self._seen.items()
+                       if n not in current or _same(current[n].record) != _same(i.record))
         # (someone who joins during a talk brings their own things)
         known = {(i.member, i.owner) for i in self._seen.values()}
         joined = {who for who, n in collections.Counter((i.member, i.owner) for i in arrivals).items()
@@ -236,6 +238,7 @@ class ItemWatch:
         before = {index: was for index, was in before.items() if not left_party(data, was)}
         unmatched = renumbered(before, current)
         if len(before) - len(unmatched) < BULK_MATCH * len(before):
+            self._put_down.clear()
             return []                     # (another set of items: a game loaded)
         out: List[str] = []
         for was in unmatched:
