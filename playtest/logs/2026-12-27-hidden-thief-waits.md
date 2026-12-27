@@ -13,6 +13,7 @@ and GUARD make it -1 (59288h, 5D9BDh). So "is the turn over" is the sign of the 
 | SL, Recompiled, 1920x1080, midday | Seneca hid (26 against 47), waited, attacked the Templar | hidden through four turns, "still hidden", BACKSTAB for 27 |
 | Wake, Recompiled, 1920x1080 | Ar'Anda hid (the roll made 1), waited, attacked a Tyrian Soldier | hidden through five turns, "still hidden", BACKSTAB for 23; the next swing, no longer hidden, an ordinary one |
 | Wake, the same fight | Ar'Anda waited as the last in the round | the turn comes straight back, still hidden, with no line of its own; BACKSTAB for 11 |
+| Wake again, after #1856's fix (the attack read before the turn change) | Ar'Anda waited with a Draxan next, then waited in round 2 with nobody attacking | round 1: "is found, and hidden no longer" at the first blow, no second try; round 2: still hidden when the turn came back |
 
 HP were raised and other foes killed in memory, so nothing was saved.
 
