@@ -444,6 +444,24 @@ def lone_leader(made: int, added: int, step: bytes, figures: int, places: int,
     return Patch("lone_leader", made, was, now), takes, Patch("lone_leader_add", added, add_was, add_now)
 
 
+def near_call(at: int, to: int) -> bytes:
+    """A near call at the file's place AT to TO, in the same segment."""
+    return b"\xe8" + struct.pack("<h", to - at - 3)
+
+
+HELD_NOTES = (0x1B8FA, 0x1B910)  # (in the room that dead_lead leaves)
+
+
+def held_notes(held: int, kept: int) -> Tuple[bytes, bytes]:
+    """Two routines for held_pointer and pointer_kept, each called near. As a window opens: AX, the pointer's mode, goes to KEPT with
+    its high byte 1 when a thing was HELD already. As it shuts, KEPT in AX: a thing taken in the window gives the thing's pointer,
+    3; whoever held one before gets back the pointer they had chosen. A mode of 5 (an aim) is compared elsewhere: it stays bare."""
+    held_word, kept_word = held.to_bytes(2, "little"), kept.to_bytes(2, "little")
+    test = b"\x83\x3e" + held_word + b"\xff"  # cmp word [HELD],-1: carry when a thing is held
+    return (bytes.fromhex("3c05" "7408") + test + bytes.fromhex("80d400") + b"\xa3" + kept_word + b"\xc3",
+            test + bytes.fromhex("80dc00" "7902" "b003" "98" "c3"))  # sbb ah,0 / jns / mov al,3 / cbw / ret
+
+
 def dead_lead() -> "Patch":
     """The keys 1 to 4 on the map give the lead to nobody who can't walk (out cold, dying, dead: +1Ch over 1), as to
     nobody in an empty place. The game gave it to a dead member too: the view slid off the party, clicks scrolled it
@@ -471,7 +489,9 @@ def dead_lead() -> "Patch":
     now = first + rest
     for number, key in ((2, third), (3, fourth)):
         now += bytes((0xB8, number, 0)) + short(0xEB, key + 3, tests)
-        now = now.ljust((fourth if number == 2 else walk) - at, b"\x90")
+        note = held_notes(0x17A0, 0x4C25)[number - 2]  # (held_pointer's and pointer_kept's, HELD_NOTES, where nothing else runs)
+        assert at + len(now) == HELD_NOTES[number - 2]
+        now = (now + note).ljust((fourth if number == 2 else walk) - at, b"\x90")
     # mov bx,377Eh / mov es,bx / a fight on? / push 1 / mov [4979h],ax / push ax
     now += bytes.fromhex("bb7e37" "8ec3" "26833e190000" "7403" "e92503" "6a01" "a37949" "50" "90")
     assert len(was) == len(now) + 0 and at + len(now) == 0x1B937
@@ -1312,6 +1332,8 @@ PATCHES = (
     # level: +0's count (bits 2-7, Magical Stone's 3) made 5, the damage 1d4 whatever the level
     Patch("meteors_count", 0x42390, bytes.fromhex("06"), bytes.fromhex("16")),
     Patch("meteors_damage", 0x423AC, bytes.fromhex("200104"), bytes.fromhex("000904")),
+    # Hold Undead (31): up to three undead, as its text and the sequel's manual have it, not two (+0's count; Daaki's choice)
+    Patch("hold_undead_three", 0x42350, bytes.fromhex("08"), bytes.fromhex("0c")),
     # Flame Arrow (28): a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, each its own
     # cast and landing (AD&D's), not one of 5d6 for every five levels: the damage 5d6 whatever the
     # level, the count the cast's tail reads (7567Fh, "mov dl,[es:bx]", the record's +0) one for
@@ -1371,15 +1393,18 @@ PATCHES = (
     # A thing carried out of the inventory (held on the pointer, DS:17A0h) as the screen shut: the map's pointer came back as
     # it was before (the eye, the sword, the arrow) and the first click was that pointer's, not the thing's. The routine
     # that puts the pointer back (4C25h to 11B8h) now gives the held thing's, 3, as a chest's window does when it shuts.
+    # A window that opens and shuts by itself, as the line NO PATH FROM HERE, did the same to somebody who held a thing and had chosen the
+    # arrow to walk with: the thing was back on the pointer, and the next quick click laid it down. So the note (4C25h) says too whether
+    # a thing was held already (held_notes).
     Patch("held_pointer", 0x1D56C, bytes.fromhex("558beca1254c3b06b811740aa3b81150"),
-          bytes.fromhex("a1254c833ea017ff7402b003a3b81150")),
+          bytes.fromhex("a1254c") + near_call(0x1D56F, HELD_NOTES[1]) + bytes.fromhex("909090909090" "a3b81150")),
     Patch("held_pointer_end", 0x1D581, bytes.fromhex("595dcb"), bytes.fromhex("5990cb")),
     # A window opened with a thing held on the pointer (a chest, the box of a thing looked at) puts the map's pointer away
     # twice, and the second time the mode to come back to was read again, 0 by then. With the thing left in the chest, or
     # the box shut, the mode stayed 0, "a window is up": the left button did nothing on the map until a right-click. The
     # routine that puts it away now notes the mode only while there is one.
     Patch("pointer_kept", 0x1D552, bytes.fromhex("a1b811a3254c833eb8110074048916b811"),
-          bytes.fromhex("a1b8110bc07407a3254c8916b811909090")),
+          bytes.fromhex("a1b8110bc07407") + near_call(0x1D559, HELD_NOTES[0]) + bytes.fromhex("8916b811909090")),
     # A right-click on the page of a spell closed it and then opened another, a spell called UNKNOWN: that click turns
     # an item's page to the item's power, and a spell's page has no item (33BCh is -1), so it read the record before
     # the first one. With no item the click now closes the page, as a left-click does. Rewritten in the same bytes:
@@ -2668,7 +2693,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
                  "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
-                 "classless_save_level", "color_spray_level", "hold_undead_level",
+                 "classless_save_level", "color_spray_level", "hold_undead_level", "hold_undead_three",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",
                  "protection_paralysis_word", "meteors_count", "meteors_damage", "flame_arrow_damage",
                  "flame_arrow_count", "turn_undead_manual", "chill_touch_time", "blur_save", "fire_shield_save", "cloudkill_save",

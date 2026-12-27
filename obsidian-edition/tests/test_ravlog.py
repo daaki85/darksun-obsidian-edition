@@ -954,6 +954,7 @@ class PassTests(unittest.TestCase):
         log.game = mock.Mock()
         log.game.game_time.return_value = 600
         log.game.money.return_value = 10
+        log.game.creature_name.side_effect = ("Garyn", "Nira", "Dinos", "Ester").__getitem__
         log.game.party_items.return_value = []
         self.assertEqual(log._items_pass(10), [])
         log.dialogue.add(ravlog.textlog.TextRecord(dicelog.KIND_TEXT, 0, 98, "Here is the key."), 11)

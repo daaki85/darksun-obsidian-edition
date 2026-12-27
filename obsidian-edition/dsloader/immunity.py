@@ -27,7 +27,7 @@ through 5C0:20h, effect 5 Blink with the spells marked 4 among them, are not wha
 blinking Templar was held, after a failed save, so they are left out.)
 
 Wake of the Ravager: its own routine (8451Ah, DSCLOG2's HOLD_HD site 14 at its end) asks the same
-in its numbers: Absorbing Spells (92), Spell Invulnerability (55) against spells of a lower level than
+in its numbers (the undead against damage as Shattered Lands does since the mod's undead_hurt): Absorbing Spells (92), Spell Invulnerability (55) against spells of a lower level than
 the effect's amount (+9), Free Action (41) or Immune to Paralysis (48) against Paralyzed (69) or
 Slowed (91), WIS and INT as Shattered Lands, the undead against mind-affecting spells, poison and
 draining, and the spells marked 4 against the undead.
@@ -64,6 +64,7 @@ RAV = Rules(free_action=(41, 48), held=(69, 91), hold_undead=31, globe=None, glo
 RULES = SL  # (the sequel's while it is attached: ravlog.apply_layout)
 
 MIND, ILLUSION, MARKED = 0x26, 0x08, 0x04  # the spell record's +11h word
+UNDEAD_ONLY = 0x400  # ... and the mod's bit in it (the sequel's Control Undead and Return to the Earth: ravager's undead_only)
 POISON, FIRE, DRAINING = 0x01, 0x02, 0x100  # its kinds, +1Ah
 HIGH_SCORE = 18  # WIS (INT) above this: immune to mind spells (illusions) up to the excess's level
 FIRE_LEVEL = 5
@@ -88,7 +89,7 @@ def reason(gd, spell: int, target: int) -> Optional[str]:
     kinds = rec[0x1A] | rec[0x1B] << 8
     undead = sheet[game.SHEET_RACE] == game.UNDEAD
     name = gd.spell_name(spell)
-    if spell == r.hold_undead and not undead:
+    if (spell == r.hold_undead or r.blink_undead and flags & UNDEAD_ONLY) and not undead:
         return "is not undead"
     mine = {x.id for x in gd.effects() if x.owner == target}
     level = gd.spell_level(spell)

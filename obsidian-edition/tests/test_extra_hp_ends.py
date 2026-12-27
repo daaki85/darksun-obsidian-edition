@@ -1,5 +1,6 @@
-"""Extra Hit Points (Aid, Vampiric Touch) that end don't put themselves on again (gamepatch's and ravager's extra_hp_ends).
-The game's own lines run in an emulated CPU (needs unicorn); the bytes come from DSUN_SL and DSUN_WOTR."""
+"""Extra Hit Points (Aid, Vampiric Touch) that end don't put themselves on again (gamepatch's extra_hp_ends; in the sequel
+their case is Return to the Earth's: ravager's dust_case, dust_ends, tests/test_return_to_earth.py).
+The game's own lines run in an emulated CPU (needs unicorn); the bytes come from DSUN_SL."""
 
 import os
 import struct
@@ -8,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from dsloader import gamepatch, ravager  # noqa: E402
+from dsloader import gamepatch  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16
@@ -18,8 +19,7 @@ except ImportError:  # pragma: no cover
 
 CODE, STACK, FRAME = 0x1000, 0x3000, 0x800
 # the renewal's lines, where they go on, the records' segment and the count's place in it, the record read
-GAMES = {"DSUN_SL": (gamepatch.PATCHES, 0x7878C, 0x788BB, 0x390, 0x10F, 0x45),
-         "DSUN_WOTR": (ravager.PATCHES, 0x82924, 0x82A59, 0x370, 0x256, 3)}
+GAMES = {"DSUN_SL": (gamepatch.PATCHES, 0x7878C, 0x788BB, 0x390, 0x10F, 0x45)}
 
 
 @unittest.skipIf(Uc is None, "needs unicorn")
