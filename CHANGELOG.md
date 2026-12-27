@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A quicker first start** (both games, branch `claude/quicker-first-start`)
+
+- **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
+  quarters of it for Wake of the Ravager (16 to 12). Every file comes out the same. `loader.log` says when the window was up and when the files were ready.
+- **Dev**: `test_quick_start.py` holds the quicker parts to plain readings of their rules.
+
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass
