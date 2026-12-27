@@ -172,7 +172,8 @@ offers it only its sphere's weapons, the bow among them where the sphere allows
 one (another ranger isn't offered the bow: it has expertise with it already).
 
 **Starts with** the ranger's gear, its long sword of a material its sphere
-allows, a bow its sphere forbids in the backpack. Can't dual to cleric.
+allows (any, if the long sword is its weapon spec), a bow its sphere forbids
+in the backpack. Can't dual to cleric.
 
 ## Thief kits
 
@@ -722,9 +723,9 @@ The Swashbuckler, Battle Mage, Crusader and Mind Warrior have a warrior's THAC0,
 21 less its level (20 at 1st, 11 at 10th, 8 at 13th): the game's own for a
 fighter, where it is better than the class's. It counts only with the kit's
 chosen weapon spec (the Swashbuckler's weapon of choice). It is added on the attack, so the character sheet's
-THAC0 (the creation screen's, and the game's own without the Loader) is the
-class's; the inventory's and View Character's THAC0 with the chosen weapon, the
-Loader's THAC0 for each weapon and the dice log count it ("Swashbuckler (a
+THAC0 (the creation screen's, View Character's and the one at the top of the inventory's panel) is the
+class's; the THAC0 at the end of the chosen weapon's damage line in the inventory,
+the Loader's THAC0 for each weapon and the dice log count it ("Swashbuckler (a
 warrior's THAC0)"). None of the four can dual to fighter, gladiator or ranger:
 a warrior's THAC0 is already their kit's.
 
@@ -869,7 +870,8 @@ says, from the sequel's own items (its gear is mostly +1 where Shattered Lands' 
 - an Arena Champion's second long sword +1 becomes a Shield +1; a Ravager's shield is left behind and it
   has a second long sword +1 in the left hand, as a Battle Dancer has a second of its weapon;
 - armour a kit forbids becomes the sequel's leather (a Ravager's ring armour: a Shattered Lands fighter
-  starts in leather), or is left behind where it may wear none (a Spellarcher's);
+  starts in leather), or is left behind where it may wear none (a Spellarcher's); a Twin-blade and a
+  Battle Dancer start in leather too, so that their weapons in two hands have no penalty;
 - a Brute's one-handed weapons are left behind (its weapon is the +1 two-handed one of its first weapon
   spec), and anything else a kit or the classes can't use goes as in Shattered Lands.
 

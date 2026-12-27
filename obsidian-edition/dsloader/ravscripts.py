@@ -80,6 +80,12 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   Lands' disarm (GPL 164 at 5BFh) and the sequel's grate (GPL 9) with find/remove traps. Skill 2 (found by
     #   the Sorrows' walkthrough pages, reports/script-bugs-round-two-2026-11-29.md).
     "chest_disarm": (325, 0x58B, bytes.fromhex("18e28c228f0389258f00"), bytes.fromhex("18e28c228f0389258f02")),
+    #   healer_waits: Silvain, the Alliance's healer, says "Come with me", runs to her font (5, 70) and waits there for the
+    #   party while her handler (GPL 182 at 1h) counts global number 30 past 300, then goes back. It counts passes of the
+    #   game's loop, 240 a second in DOSBox and several times that on Recompiled: she was back within a second, and nobody
+    #   was healed. No count holds on every machine, and number 30 is other scripts' too, so the count and the way
+    #   back are jumped over (as debug_sight's prints): she waits until the party comes.
+    "healer_waits": (182, 0x75, bytes.fromhex("06871e18871ed9012c3e008413020f67"), bytes.fromhex("640085") + b"\x61" * 13),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.
@@ -161,6 +167,11 @@ SLIPS = {
     "stop_following": (107, 0x1140, "16e28712dd8f04e18712", "16e28712de8f04e18712"),
     # Extract bits 5..7 as the same script does at F9Dh.
     "read_state": (40, 0x451, "16e28203d48f24e18203", "16e28203d48f20e18203"),
+    # El's Drinker (681) handed over: these three take 1 of it, and a TAKE counts an item's +02h, a weapon's power, so
+    # the sword stayed in the pack with the power one before its own. GPL 246 at 128Bh takes the same sword whole.
+    "drinker_93": (93, 0x708, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
+    "drinker_236": (236, 0x786, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
+    "drinker_252": (252, 0xC27, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
 }
 
 
@@ -1019,19 +1030,26 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
 #   does with every charmed foe when its fight ends, with what she carries: the sequel's only Spellbook of Pebble to
 #   Boulder (object 31033) and her Toothed Club +2 (30014). Her handler for leaving the fight (GPL 133 at 2C0h, run
 #   at her death and at her charm's end alike) drops the note there unless storming the offices dropped it (flag
-#   350); now, first, each of the things below she still holds is taken from her (5Ch) and left on the ground where she
-#   stood (25h), as the note is (the user's choice, 2026-11-30). The game's test of 350 and its IF come after (the
-#   jump back keeps no test), the IF's ENDIF the game's own.
+#   350); now, first, if she lives (her status 2 or less, as GPL 29 at 59Eh tells who is still up), each of the things below
+#   she still holds is taken from her (5Ch) and left on the ground where she stood (25h), as the note is (the user's
+#   choice, 2026-11-30). Killed, she keeps them for her body, as the game has it: until 2026-12-27 they came twice.
+#   All of a thing is taken (32767, as the game's own scripts take a weapon): an item's word at +02h is how many only
+#   for a stack, and its power for the rest, so a TAKE of 1 left her the thing with the power one before its own
+#   (Stoneskin's picture on the book). The game's test of 350 and its IF come after (the jump back keeps no test),
+#   the IF's ENDIF the game's own.
 KALAOBUTA_DROPS = (-31033, -30014, -31411)  # (the book, the club, the mod's bracelet of Life Drain: ravgear.WHERE)
+TAKE_ALL = 32767
 _HER = ("var", 137, 38)  # (the one leaving: the game's command 09h at 2FAh gives her square from it)
+_HER_STATUS = ("field", 0x8026, [22])
 _NOTE_TEST = bytes.fromhex("18cd015ed78f00" "3e0354")  # (flag 350 clear, and its IF)
 _SQUARE = (("var", 137, 33), ("var", 137, 34))
 _DROPS_NOW, _DROPS_PLACES = _code(
+    _test(_HER_STATUS, "<", ("n", 3)), "if",
     gpl.encode_op((0x09, [_HER])),
     *[part for item in KALAOBUTA_DROPS for part in (
-        _test("(", ("op", gpl.Op(0, 0x5C, [("n", 1), ("n", item), _HER, ("n", 9999)])), ")", ">", ("n", 0)), "if",
+        _test("(", ("op", gpl.Op(0, 0x5C, [("n", TAKE_ALL), ("n", item), _HER, ("n", 9999)])), ")", ">", ("n", 0)), "if",
         gpl.encode_op((0x25, [("n", item), ("n", 1), *_SQUARE, ("n", 6), ("n", 0)])), "endif")],
-    _NOTE_TEST)
+    "endif", _NOTE_TEST)
 SCRIPT_DETOURS += (
     scriptfixes.Repair(133, 0x2EA, _NOTE_TEST, _DROPS_NOW, "charm_drops", relocate=_DROPS_PLACES),
 )

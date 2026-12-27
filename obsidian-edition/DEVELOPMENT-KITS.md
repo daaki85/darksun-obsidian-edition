@@ -196,7 +196,8 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   `KIT_EXTRA`, the dance's `KIT_DANCE` byte, or the Avenger's 1 against anything), Arena Champion
   (melee, a shield in a hand: `KIT_CHAMPION`, by `PROT_SCAN` of the attacker's thing, `[BP+18h]`),
   Wild Fury (Wild Fighting passed: +3, melee or missile, `WILD_PASSED`). Where: `PROBE_SPEC_DAMAGE`
-  (`KIT_ATTACK_DAMAGE`), and the DAM lines (`PROBE_DAM_LINE`, `PROBE_VIEW_DAM`: `KIT_MELEE` only).
+  (`KIT_ATTACK_DAMAGE`), and the DAM lines (`PROBE_DAM_LINE`, `PROBE_MISSILE_LINE`, `PROBE_VIEW_DAM`), where
+  `LINE_KITS` adds the same parts and `LINE_HALVES` the extra attack, for the character on show.
 - **To hit.** Ravager, Brute, Ghetto Fighter (and 1 worse with anything but a dagger), Arena
   Champion, Sentinel (melee without a shield in a hand: −1, `KIT_CHAMPION`), Battle Dancer, Wilderness Avenger, Wild Fury (fighting wild, passed or failed: −3, `WILD_TO_HIT` by
   `KIT_WILD`'s bit N). Where: `PROBE_ATTACKS` (`KIT_TO_HIT`: `KIT_CHAMPION`, `KIT_EXTRA`, and `KIT_MELEE` in

@@ -79,17 +79,17 @@ class TableTests(unittest.TestCase):
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
                                "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "unseen_target", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
                                "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
-                               "keys_once", "cr_ready", "cr_ready_done", "cr_done_begun", "cr_done_clicks", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
+                               "keys_once", "cr_ready", "cr_ready_done", "cr_done_begun", "cr_done_clicks", "cr_done_over", "cr_done_board", "cr_done_ranger", "cr_blank_new_spells", "cr_new_alive", "cr_marked_first", "cr_marked_second", "psi_table", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
                             "kit_initiative", "kit_ranger_cast", "kp_disc_win", "kp_sphere_win", "kp_disc_click",
-                            "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere",
+                            "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere", "dual_gear", "dual_gear_member",
                             "el_sphere_know", "el_sphere_level", "el_sphere_cast",
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "narration_once_seg", "narration_once", "narration_once_push", "narration_once_stack", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
-                            "follower_pace", "follower_far", "follower_next", "follower_after", "far_search", "far_search_time",
+                            "follower_pace", "follower_far", "follower_next", "follower_after", "far_search", "far_search_time", "no_way_ends",
                             "evil_radius_side", "word_stun_over", "word_stun_time", "shell_stands", "condition_weights", "bar_box_signed", "bar_most_signed", "bend_bars", "quiet_tunes",
                             "effects_click_low", "effects_click_high", "effects_click_spell", "effects_click_shell",
                             "greq_whole", "join_cut", "synth_one_record", "fight_track_step", "second_cd", "help_last_switch", "help_last_switch_back",
@@ -136,6 +136,36 @@ class TableTests(unittest.TestCase):
         self.assertEqual(after[0x16], (842, 10))  # (the fighter's +1 shield)
         self.assertEqual(after[0x17], (633, 3))   # (its +1 long sword)
         self.assertEqual(after[0x13], (633, 10))  # (the gladiator's second)
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
+    def test_coin_heap_name(self):
+        """The heap of 350 coins, on the ground and in two people's things, is named Coins; the fountain keeps its name."""
+        with open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            own = gff.read_gff(f.read())
+        made = ravobjects.coin_heap_name(own)
+        self.assertEqual({n for _, n in made}, {365, 516, 908})
+        for key, chunk in made.items():
+            changed = [(a, b) for a, b in zip(own[key], chunk) if a != b]
+            self.assertEqual(changed, [(9, 8)] * len(changed))
+            self.assertEqual(len(own[key]), len(chunk))
+        self.assertEqual(ravobjects.coin_heap_name(made), {})
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
+    def test_area_maps_fit_their_frame(self):
+        from dsloader import ravmaps
+        with open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb") as f:
+            made = ravmaps.chunks(gff.read_gff(f.read()), WOTR)
+        self.assertEqual({n: ravmaps.size(chunk) for (_, n), chunk in made.items()},
+                         {20128: (139, 139), 20134: (186, 77), 21450: (91, 139), 21528: (186, 27),
+                          21751: (149, 139), 21752: (53, 139)})  # (Cloud Tops: the last two)
+
+    def test_area_map_made_smaller(self):
+        from dsloader import ravmaps
+        colours = [(n, n, n) for n in range(256)]
+        self.assertEqual(ravmaps.smaller([[10, 30], [None, None]], 1, 1, colours), [[10]])
+        self.assertEqual(ravmaps.smaller([[10, 20, 30], [10, 20, 30]], 1, 1, colours), [[20]])
+        self.assertEqual(ravmaps.smaller([[None, None, 9]], 1, 1, colours), [[None]])
+        self.assertEqual(ravmaps.fitted(243, 36), (186, 27))
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_mind_bar_bracelet(self):
@@ -1169,7 +1199,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
                              | set(ravobjects.item_names(own))  # (the named items' names)
                              | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
-
+                             | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
                 with open(os.path.join(d, copy), "rb") as f:
@@ -1197,6 +1227,7 @@ class GameFileTests(unittest.TestCase):
                         self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
             for k in sheets:
                 old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
+                old = [ravobjects._coins_named(r) if r.kind == dataitems.ITEM else r for r in old]
                 if k in {("RDFF", 231), ("RDFF", 232), ("RDFF", 233)}:
                     # The zero-XP copies have their own sheet numbers.
                     number = 107 if k[1] == 233 else 106
@@ -1458,6 +1489,21 @@ class GameFileTests(unittest.TestCase):
             return sorted(c.what for c in gpl.checks({k: v for k, v in scripts.items() if k == ("GPL ", 325)}, types))
         self.assertEqual(rolls(data), ["find/remove traps", "pick pockets"])
         self.assertEqual(rolls(ravscripts.script_fixed(data)[0]), ["find/remove traps"] * 2)
+
+    def test_healer_waits(self):
+        """The Alliance's healer (GPL 182) waits at her font until the party comes: her count of the game's loop, which sent her
+        back within a second, is jumped over, to the ELSE its IF goes on to."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        def wait(blob):
+            scripts, types = gpl.load_scripts(blob)
+            code = scripts[("GPL ", 182)]
+            self.assertEqual(gpl.op_at(code, 0x72, types).args, [("n", 0x85)])
+            self.assertEqual(gpl.op_at(code, 0x85, types).code, 63)
+            return gpl.op_at(code, 0x75, types)
+        was, now = wait(data), wait(ravscripts.script_fixed(data)[0])
+        self.assertEqual((was.code, was.args), (6, [("var", 135, 30)]))
+        self.assertEqual((now.code, now.args), (100, [("n", 0x85)]))
 
     def test_craft_clocks(self):
         """Kell's and Elovan's crafts count their hours in numbers 161 and 162, which no game script used; the
@@ -1762,8 +1808,8 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual(ops[-1].args, [("n", repair.at + len(repair.was))])
 
     def test_charm_drops(self):
-        """Kalaobuta's leaving handler (GPL 133) takes her Pebble to Boulder book and Toothed Club +2 from her and
-        leaves each where she stood, before the game's own test of the note's flag (350) and its IF."""
+        """Kalaobuta's leaving handler (GPL 133) takes her Pebble to Boulder book and Toothed Club +2 whole from her, if
+        she lives, and leaves each where she stood, before the game's own test of the note's flag (350) and its IF."""
         own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         from dsloader import gpl as gplmod, scriptfixes
         _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
@@ -1774,10 +1820,15 @@ class GameFileTests(unittest.TestCase):
         ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
         her, square = ("var", 137, 38), [("var", 137, 33), ("var", 137, 34)]
         for item in ravscripts.KALAOBUTA_DROPS:
-            take = f"code=92, args={[('n', 1), ('n', item), her, ('n', 9999)]!r}"
+            take = f"code=92, args={[('n', 32767), ('n', item), her, ('n', 9999)]!r}"
             self.assertTrue(any(c == 0x18 and take in repr(args) for c, args in ops))
             self.assertIn((0x25, [("n", item), ("n", 1), *square, ("n", 6), ("n", 0)]), ops)
         self.assertEqual(ops[-3:-1], [(0x18, [("expr", [("var", 141, 350), "==", ("n", 0)])]), (0x3E, [("n", 0x354)])])
+        first = next(o.at for o in gplmod.decode(fixed, types) if o.at > len(code))
+        alive, (past, [(_, end)]) = ops[0], ops[1]
+        self.assertEqual((alive, past), ((0x18, [("expr", [("field", 0x8026, [22]), "<", ("n", 3)])]), 0x3E))
+        self.assertEqual([o.code for o in gplmod.decode(fixed, types) if o.at >= end][:2], [0x67, 0x18])  # (dead: to the note)
+        self.assertLess(first, end)
         self.assertEqual(ops[-1], (0x64, [("n", 0x2F4)]))
         self.assertEqual(fixed[0x2EA], 0x64)
 

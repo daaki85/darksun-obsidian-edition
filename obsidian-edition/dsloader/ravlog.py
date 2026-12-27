@@ -374,6 +374,7 @@ RED_FIRST, RED_LAST = 32, 255
 # (the allocation of 23F0h bytes, 72FF7h); its things 0-519, the backpack's cells 14-25 (DSCLOG2's
 # THING_COUNT, PACK_FIRST). No icons of the Loader's own (icons.fit: Shattered Lands' pictures).
 RAV_FREE_THINGS, RAV_THINGS_USED, RAV_FREE_ITEMS, RAV_LOOT_OPEN = 0x56EF, 0x55C6, 0x5AF3, 0x05D6
+RAV_COINS = range(0x384, 0x38F)  # (the objects its click counts as money, 76F31h and 76F97h: SL's 56Dh-577h)
 RAV_THING_OBJECT = 0x67D6  # (each map thing's object number: the 25h-byte records' +1Bh, SL's +1Ah)
 # A lock failed (locks.py; DSCLOG2's LOCK_SITE, site 241): LOCK_BARRED's offset in the tail, the header's +2114,
 # and the checks it put out of reach, +2116
@@ -549,7 +550,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             # sequel's others)
             pickpocket: {"LIFTABLE_TYPES": (), "LIFTABLE_NAMES": {}, "OWN_POCKETS": (),
                          "pocket_sized": rav_pocket_sized},
-            loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS},
+            loot: {"OPEN": RAV_LOOT_OPEN, "STATUS_GONE": RAV_DEAD_STATUS, "COINS": RAV_COINS},
             icons: {"fit": lambda gd, item: None},
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
                         "HANDS": game.WEAPON_HANDS},
@@ -744,16 +745,16 @@ RW_BITS, RW_TO_HIT = 512 // 8, 5  # (Reverse Winds' marks, a bit a combatant; DS
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
 # are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
 # tiles, so their bounds determine whether the party is under a roof.
-# Inclusive tile rectangles traced from RGN032's town plan. Split the stepped
-# outlines at their changes of width so alleys and the open market keep the sky.
+# Inclusive tile rectangles, each building's walls from its back wall's top to its front wall's foot, traced from
+# RGN032's map drawn with its blocked squares (GMAP's 80h) on 2026-12-27: every room is in one, the alleys, the
+# yard at 89-97 x 80-83 and the market's stalls and tent are not.
 TYR_BUILDINGS = {0x32: (
-    (1, 0, 21, 23), (23, 0, 44, 25), (24, 26, 43, 29),
-    (46, 0, 55, 19), (57, 0, 78, 18),
-    (83, 0, 91, 26), (92, 0, 107, 17), (108, 0, 117, 15), (118, 0, 125, 10),
-    (1, 31, 12, 44), (51, 27, 62, 73), (63, 27, 71, 36),
-    (63, 38, 68, 73), (70, 24, 78, 31),
-    (86, 46, 95, 74), (96, 38, 107, 75), (108, 43, 116, 73), (117, 51, 121, 69),
-    (61, 81, 69, 95), (81, 81, 126, 95),
+    (1, 0, 21, 23), (23, 0, 45, 29), (46, 0, 55, 19), (56, 0, 78, 19),
+    (82, 0, 97, 32), (98, 0, 107, 24), (108, 0, 117, 19), (118, 0, 125, 11),  # (the templars' offices)
+    (1, 31, 13, 45), (50, 27, 70, 74), (62, 24, 78, 36),
+    (85, 37, 96, 45), (96, 40, 107, 45), (80, 46, 116, 76), (117, 55, 120, 72),
+    (60, 80, 69, 96), (81, 80, 88, 96), (89, 84, 97, 96), (98, 80, 126, 96),
+    (1, 70, 14, 96), (15, 75, 21, 92),  # (the bath house)
 )}
 RAV_NIGHT_OUTDOORS = RAV_OUTDOORS - {0x01}
 RAV_NIGHT_INDOOR = {0x01: frozenset(range(132, 178))}
@@ -2793,12 +2794,16 @@ class RavDiceLog(dicelog.DiceLog):
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
         (ravarrows.return_strays: Shattered Lands' return_strays, with the kits; out of a fight, the map up), the
-        item moves writable while it runs; the game's item lists moving: a later pass."""
-        if self.tsr_hdr is None or self.game is None or not self.game.rules & game.RULE_KITS:
+        item moves writable while it runs, and a bow put ahead of its arrows (weaponchoice.bows_ahead); the
+        game's item lists moving: a later pass."""
+        if self.tsr_hdr is None or self.game is None:
             return []
-        from . import ravarrows
+        from . import ravarrows, weaponchoice
         try:
             with self._items_writable():
+                weaponchoice.bows_ahead(self.game, ravarrows.map_screen_off)
+                if not self.game.rules & game.RULE_KITS:
+                    return []
                 return ravarrows.return_strays(self.game)
         except itemgate.ItemsBusy:
             return []
@@ -3004,7 +3009,7 @@ class RavDiceLog(dicelog.DiceLog):
             names.append(rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0])
         return names
 
-    def _loot_pass(self) -> List[str]:
+    def _loot_pass(self, now: float) -> List[str]:
         """Shattered Lands' (T or Shift+T with a container's window open: what is in it into the party's
         backpacks once the window is shut, loot.py), on DSCLOG2's LOOT_KEY (its header's +1846 to +1851,
         DSCLOG's), the item moves writable while it runs (_items_writable), and SOUND_REQ (+1822) for the
@@ -3012,7 +3017,7 @@ class RavDiceLog(dicelog.DiceLog):
         if self.tsr_hdr is None or self.game is None:
             return []
         with self._items_writable((loot.TSR_LOOT_THING, dicelog.TSR_SOUND_REQ)):
-            return super()._loot_pass()
+            return super()._loot_pass(now)
 
     def _sell_box(self) -> int:
         """SELL_BOX in DSCLOG2's tail, right after SAVE_TEXT (its offset at the header's +1914, DSCLOG's +1888)."""

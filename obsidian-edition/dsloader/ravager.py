@@ -757,6 +757,19 @@ PATCHES: Tuple[Patch, ...] = (
     # A thing picked up with another on the pointer: the held one goes where the new one was (SL's swap_place)
     Patch("swap_place", 0x6338D, bytes.fromhex("ffb7c0678bde6bdb25ffb7c067"), bytes.fromhex("ffb7c7678bde6bdb25ffb7c567")),
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
+    # SL's: a thing carried out of the inventory is on the map's pointer at once
+    Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
+          bytes.fromhex("a19645833e341aff7402b003a3401450")),
+    _sl("held_pointer_end", 0x203AF),
+    # SL's: a right-click on a spell's page closes it, no more
+    Patch("spell_page_again", 0x995F6,
+          bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"
+                        "1ec11903d8268b07"),
+          bytes.fromhex("8b36622e4674f24e6bc617c41ec11903d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
+                        "9090909090909090")),
+    # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
+    Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
+          bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
     _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
     # DSCLOG2's PROBE_USE after the LEVEL button is labelled (79543h, SL's 70FBBh: "add sp,0Ch"), and
@@ -1107,12 +1120,43 @@ PATCHES: Tuple[Patch, ...] = (
         "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
         "9abb00b805833e2e11ff7505a3c24230c9880eee42e92519")),
     Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
+    # ... out of use for a ranger without a sphere too (SL's cr_done_ranger)
+    Patch("cr_done_ranger", 0x6E042, bytes.fromhex(
+        "c41e291403d826807f1b01740d8b1e291403d826807f1b02750bb201833ec242007502b100"), bytes.fromhex(
+        "c41e291403d8268a5f1b80fb077407fecb80fb02730fb201833ec242007502b10090909090")),
     # ... and once DONE has begun, a click is no button's of the screen under its windows (SL's cr_done_*: over the die it rolled
     # the finished character again). DONE's start (6E0B8h) marks it in DS:0046h in place of its FFh to DS:1C96h (the colour
     # behind the hit points' letters, FFh from the start), and the screen's own handler (6DE37h) takes no click and no key then.
+    # DONE's end takes the mark back (SL's cr_done_over).
     Patch("cr_done_begun", 0x6E0C8, bytes.fromhex("c606961cff"), bytes.fromhex("c6064600fe")),
     Patch("cr_done_clicks", 0x6DE3D, bytes.fromhex("8b46063d0100740d3d020074353d0600740ee94501c606621400b8ffffe95a01"),
           bytes.fromhex("8b4606487509a2621448a24600c9cb803e4600fe0f8460014874272c04750990")),
+    Patch("cr_done_over", 0x6E1F1, bytes.fromhex("83c40666c706341100000000"), bytes.fromhex("6633c066a33411a246009090")),
+    Patch("cr_done_over_stack", 0x6E209, bytes.fromhex("83c406"), bytes.fromhex("83c40c")),
+    # ... and closes the board itself, the first of the list of windows (far DS:A105h), not DS:1431h's (SL's cr_done_board)
+    Patch("cr_done_board", 0x6E217, bytes.fromhex("66ff363114"), bytes.fromhex("66ff3605a1")),
+    # The next new character's sheet without the last one's new spells (SL's cr_blank_new_spells; +3Fh here), and an
+    # Elementalist's second sphere not counted as its first (SL's cr_marked_*; 6BC81h, the sheet at DS:1429h).
+    Patch("cr_blank_new_spells", 0x6D8AE, bytes.fromhex(
+        "26c647120126c647130126c74708000026c64714056626c7070000000026c6471b0026c6471c0026c6471d00"), bytes.fromhex(
+        "26c74712010126c74708000026c64714056626c7070000000026c7471b000026c6471d0026c6473f00909090")),
+    # The new character's creature without its slot's last status (SL's cr_new_alive; +14h here, CHOOSE A SPELL none from 7 up).
+    Patch("cr_new_alive", 0x6D91A, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
+          bytes.fromhex("578d7f08b80f27ababab5f26c64714009090")),
+    Patch("cr_marked_first", 0x6BC94, bytes.fromhex(
+        "c706ee428000c706ec4200008b760aeb30168d46fe50660fb7c6665066ff7606"), bytes.fromhex(
+        "6a006800018b760a4e9090909046d17ef8168d46fe50660fb7c6665066ff7606")),
+    Patch("cr_marked_second", 0x6BCB9, bytes.fromhex(
+        "83c40c837efe02750aa1ec420b06ee42a3ec42a1ee42d1f8a3ee42468b460c403bc677c8a1ec42"), bytes.fromhex(
+        "83c40c837efe027516c41e29148bc62cf92632473fa80774068b46f80946fa3b760c72c4585890")),
+    # The powers a new character is given (selector 360h's table: five for each discipline, twenty for a psionicist; 30, Mind Blank,
+    # everyone's): the game gives psychokinesis Detonate (0) unasked and one pick fewer, psychometabolism Detonate in Mind
+    # Blank's place, and a psionicist Detonate three times over (2026-12-27). Project Force (2) is one of the picks for the first and the
+    # last, Mind Blank stands in the second's row, and the psionicist's two repeats are none: 4, 4 and 17 picks, Detonate among
+    # those on offer to whoever has psychokinesis (detonate_listed).
+    Patch("psi_table", 0x436F6, bytes.fromhex(
+        "000103051e" "080a0b1200" "171619" "1f1e" "0001040507080b0d0e101718191b1f1e20210000"), bytes.fromhex(
+        "020103051e" "080a0b121e" "171619" "1f1e" "0201040507080b0d0e101718191b1f1e2021ffff")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
     # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
@@ -1143,6 +1187,12 @@ PATCHES: Tuple[Patch, ...] = (
     # RAV_XP's past the game's 20 entries)
     *(Patch("xp_need_%x" % at, at - 3, bytes.fromhex("83c406666bc064"), _site(32, 7))
       for at in XP_READS),
+    # SL's dual_gear, by GEAR_DONE (site 85, whose place no other number is left for): DUAL's routine keeps the
+    # number of the character on show, [112Eh], in SI over its call that gives the new gear, not in its frame, and
+    # the POP after the site takes it back from where GEAR_DONE puts SI
+    Patch("dual_gear_member", 0x94AED, bytes.fromhex("a12e118946fc89362e1156"), bytes.fromhex("5687362e11") + b"\x90" * 6),
+    Patch("dual_gear", 0x94AFD, bytes.fromhex("598b46fca32e11"), _site(85, 3) + bytes.fromhex("8f062e11")),
+    Patch("dual_saves_sleep", 0x954DD, bytes.fromhex("6a01"), bytes.fromhex("6a00")),  # (SL's)
     Patch("priest_thac0", 0x95391, bytes.fromhex("8946fe"), _site(33, 3)),
     # A kit's THAC0 (SL's PROBE_THAC0, kits.thac0): the THAC0 routine's end, "mov ax,14h / sub ax,si" (953A1h,
     # SL's 876BBh): DSCLOG2's SCHOLAR_THAC0 (site 248), a Scholar's 1 worse.
@@ -1346,6 +1396,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_failed", 0x6183D, bytes.fromhex("268a87e107"), _site(192, 5)),
     # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
     Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
+    Patch("domination_least", 0x4792D, b"\x00", b"\x03"),  # (SL's)
+    Patch("mass_domination_least", 0x47930, b"\x00", b"\x03"),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
     # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a member
     # a square away), at the manual's power score, picked by the game and paid for (DSCLOG2's PSI_DEFEND,
@@ -1701,6 +1753,8 @@ PATCHES: Tuple[Patch, ...] = (
               "8b3e5e142b3eae19c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c39"
               "36b01990b8493f8ec083d70078118936b0199090b8493fa15e14a3ae19eb0c6bde1326f79fa708e945ff90")),
     Patch("far_search_time", 0x23E9A, bytes.fromhex("66a15e1466a3ae19"), bytes.fromhex("9090909090909090")),
+    # Somebody sent off the map's edge with no way there stopped the game (Shattered Lands' 205ACh, gamepatch.py)
+    Patch("no_way_ends", 0x23E5C, bytes.fromhex("c646eb01c646e901"), bytes.fromhex("c646e901e958fd90")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
@@ -1802,6 +1856,8 @@ PATCHES: Tuple[Patch, ...] = (
     # The keyboard interrupt's guard against a second one (39E15h), which never held: a key pressed as another was
     # being read stopped every key and click for good (gamepatch "keys_once", the same code)
     Patch("keys_once", 0x39E1E, bytes.fromhex("2ef606100000"), bytes.fromhex("2ef606100001")),
+    # The powers left to pick, beside EXIT, drawn as a button in use (SL's pk_left_seen)
+    Patch("pk_left_seen", 0x93CFB, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     # Detonate never offered at a level up (the walkthrough's bugs): the psionicists' pop-up lists a
     # discipline's powers through 93DA6h (a power's discipline, the power 0-33 its record 235 on), whose
     # "or ax,ax / jle" (93DB1h) skips the 235 for power 0, Detonate, so its discipline was -1 and it never
@@ -2543,7 +2599,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravmaps, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2622,6 +2678,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the ADD list with a card of the chosen character: DSCLOG2's LIST_CARD, site 133; none: the game's own list)
         (addlist.SKIP, addlist.rav_chunks, plain),
 
+        # (the area maps too large for their frame, which never showed: ravmaps)
+        (ravmaps.SKIP, lambda c: ravmaps.chunks(c, game_dir), (OSError,) + plain),
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
         # site 127, shows it; none: prepare leaves that site out, the face as before)
         (PICK_POINTER, pick_pointer, plain),

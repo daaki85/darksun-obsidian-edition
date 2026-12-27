@@ -59,6 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
+
+- **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass
+  ranger 50); after **DUAL** the old class's saves sleep with its THAC0, and a character fresh from the creation screen keeps the right AC when its
+  gear is changed; Domination and Mass Domination show the least they cost (3 PSP) on the USE screen, where it was 0.
+- **Fixed**: an Elementalist's least slot and WIS's bonus both count (a 1st-level one with WIS 19 had 3, not 4); the inventory's and View Character's
+  damage lines count an Arena Champion's, a Battle Dancer's, a Wilderness Avenger's and Wild Fighting's damage and extra attack; Cell Adjustment at a
+  rest costs what the psionicist's kit makes it cost; a Twin-blade and a Battle Dancer start the sequel in leather, since ring armour took away their
+  way with two weapons; a new ranger's or psionicist's bow in the sequel is listed as the bow, not as its arrows
+  (a bow in a save too, and one whose arrows are readied after it); a rest takes away hit points above the most (Aid's, Vampiric Touch's stayed for
+  good); the log's rows don't go wrong for one picture as the view moves (Wake of the Ravager).
+- **Fixed: the expanded combat log**: the foes under it can be pointed at and attacked (Recompiled), and the chance to hit is never another foe's.
+- **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once.
+- **Docs**: what a DUAL puts to sleep (not the hit points), a thief's alignments, a 2nd-level psionicist's six powers, a pick that raises a known
+  power, which THAC0 is where. **Dev**: both helpers change; `tests/test_line_kits.py`.
 **Gifts go into a pack** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a gift fell to the ground when the member talking had a full pack, mostly without a word. It goes to another
@@ -85,10 +100,34 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
 
 **A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+**The creation screen, from the playtests of 3.0.1** (both games, branch `claude/playtest-finds`)
 
+- **Fixed**: a preserver made after another was not offered the mod's new spells that one had learned (Friends, Fogbolt and the others).
+- **Fixed**: once a preserver had been made with NEW in the middle of a game, clicks on the ground no longer walked the party until the game was
+  started again: the creation screen stayed open, unseen, and took them.
+- **Fixed**: a preserver made in a dead member's place is asked for its spells.
+- **Fixed**: an Elementalist's first sphere could be lost and the second one count twice, if the page was turned after the second was marked.
+- **Fixed**: in *Wake of the Ravager* Detonate was given unasked. A character with P-KINESIS picks four powers now, one with P-METAB has Mind
+  Blank as everyone does, and a psionicist picks 17, Detonate among those on offer.
+- **Fixed**: DONE isn't lit for a ranger who has no sphere yet, and the number of powers left to pick, beside EXIT, can be read.
+- **Dev**: `cr_done_board`, `cr_blank_new_spells`, `cr_new_alive`, `cr_marked_first`, `cr_marked_second`, `psi_table`, `cr_done_ranger`,
+  `pk_left_seen`; no helper changes, a new lift; `tests/test_creation_done.py`.
 - **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
   character again: the new hit points were added to the old (81 of 37) and the kit was lost. The screen takes no click and no key now from DONE until
-  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`, `cr_done_over`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+
+**Wake's faults from the playtests** (branch `claude/wake-playtest-faults`, from the playtests of 3.0.1)
+
+- **Fixed, both games**: T and Shift+T put coins in the purse, not in a backpack, and say over the leader what found no room or how
+  much money it was. F5 in a fight says "No saving in a fight" there too. A right-click on a spell's page shuts it (it opened one called
+  UNKNOWN), and LEVEL and EXIT keep their colour under it. A thing carried out of the inventory is on the pointer at once, not after a
+  first click. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
+- **Fixed: Wake of the Ravager**: Kalaobuta killed left her club and book twice, one set spoiled: what she leaves when charmed came as
+  well. Tyr's bath house and the south half of the templars' hall have their warm light at night. The area maps too large for their
+  frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits at her font until the party
+  comes, and heals it; she left after a second.
+- **Docs**: only Shattered Lands' cleric/thief has both buttons, Turn Undead and picking pockets.
+- **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours` and `held_pointer` in both programs, so Recompiled needs a new lift; no helper changes.
 
 **The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
 
@@ -336,6 +375,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
+
+**Somebody sent off the edge of the map** (both games, a playtest's find)
+
+- **Fixed: the game**: when a script sent somebody to the column left of the map and no way led there, the game looked for a way for ever
+  and stood still (a miner in Wake of the Ravager's Upper Mines). They give up now, as with any place out of reach
+  (`no_way_ends`; [the play](playtest/logs/2026-12-27-no-way-ends.md)).
 
 **"Do you plant the seed?"** (Shattered Lands, a playtest's find)
 

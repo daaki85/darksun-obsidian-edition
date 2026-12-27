@@ -366,11 +366,13 @@ class PolicyTests(unittest.TestCase):
         self.press(0)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (not asked)
+        self.assertEqual(self.qs.label, q.NOT_IN_A_FIGHT)  # (over the leader: the log may be shut)
         self.gd.fight = False
         self.press(0)
         self.tick()
         self.answer(q.IN_FIGHT)  # (a fight begun before DSCLOG came to it)
         self.assertEqual(self.tick(), ["Quick save: not in a fight (the game saves none there)"])
+        self.qs.label = None  # (shown: the dice log's _quick_pass)
         self.press(0)
         self.tick()
         self.answer(q.FAILED)

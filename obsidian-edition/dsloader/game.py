@@ -12,7 +12,7 @@ numbers; the real ones are given here.
 import re
 import string
 import struct
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import acidbreath
 from .guestmem import GuestMemory
@@ -724,6 +724,7 @@ SPELL_FIRST = 0  # Armor, the first wizard spell: spells are 0 to SPELL_COUNT (O
 # Psionic powers are numbered after the spells (Detonate 138 ... Thought Shield 171) and share
 # the spells' records and casting code; higher numbers are monsters' own powers
 PSIONIC_FIRST, PSIONIC_COUNT = 138, 34
+PROJECT_FORCE_POWER = 2  # (its number from PSIONIC_FIRST: 1d6 and the target's AC)
 # The spells' rules, 32 bytes each; the saving throw reads a flags word at +0Ah
 # (0x86: the d20 is doubled) and a byte at +0Fh (bits 1-4: a save modifier,
 # bits 5-7: the kind of save)
@@ -1604,9 +1605,10 @@ class GameData:
     def money(self) -> int:
         return struct.unpack("<I", self.guest.read((self.load_seg + MONEY_SEG) * 16 + MONEY, 4))[0]
 
-    def add_money(self, amount: int) -> None:
-        self.guest.write((self.load_seg + MONEY_SEG) * 16 + MONEY,
-                         struct.pack("<I", max(0, self.money() + amount) & 0xFFFFFFFF))
+    def add_money(self, amount: int, write: Optional[Callable[[int, bytes], None]] = None) -> None:
+        """AMOUNT more (or less) in the purse, by WRITE (one that can take it back) or straight into the game."""
+        (write or self.guest.write)((self.load_seg + MONEY_SEG) * 16 + MONEY,
+                                    struct.pack("<I", max(0, self.money() + amount) & 0xFFFFFFFF))
 
     def flags_ready(self) -> bool:
         """The flags have a place in memory now (flag, set_flag)."""

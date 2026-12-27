@@ -253,6 +253,38 @@ def item_names(chunks: gff.Chunks) -> gff.Chunks:
     return out
 
 
+# The heap of 350 coins (object 908, one of the coins' 900-910) has the name number after theirs, a fountain's, so a
+# look at it said "Fountain" (the playtest's, 2026-12-27). It lies in two people's things as well (365, 516).
+COIN_HEAP, FOUNTAIN_NAME, COINS_NAME = 908, 9, 8
+COIN_NAME_FIX = "coin_heap_name"
+
+
+def coin_heap_name(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) RDFF chunks with an item of the coin heap's object (COIN_HEAP), named Coins as the
+    others are; none where it isn't named Fountain."""
+    from . import dataitems
+    out: gff.Chunks = {}
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF":
+            continue
+        try:
+            recs, end = dataitems.records(data)
+        except (ValueError, struct.error):
+            continue
+        fixed = [_coins_named(r) if r.kind == dataitems.ITEM else r for r in recs]
+        if fixed != list(recs):
+            out[(kind, obj)] = dataitems.chunk(fixed, end)
+    return out
+
+
+def _coins_named(rec):
+    item = rec.data
+    if len(item) < ITEM_NAME + 2 or struct.unpack_from("<h", item, 0)[0] != -COIN_HEAP \
+            or struct.unpack_from("<H", item, ITEM_NAME)[0] != FOUNTAIN_NAME:
+        return rec
+    return rec._replace(data=item[:ITEM_NAME] + struct.pack("<H", COINS_NAME) + item[ITEM_NAME + 2:])
+
+
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
 REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
@@ -260,8 +292,9 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
 # rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names,
-# the crypt's bracelet of Mind Bar
+# the crypt's bracelet of Mind Bar, the coins named Fountain
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
-    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet))
+    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names), (MIND_BAR_FIX, mind_bar_bracelet),
+    (COIN_NAME_FIX, coin_heap_name))

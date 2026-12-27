@@ -906,10 +906,32 @@ DONE's copy (return address 6E162h).
 **No click and no key while DONE runs** (`cr_done_begun`, `cr_done_clicks`, both games). DONE (6649Ch; the sequel's 6E0B8h) opens the pick
 windows from inside the creation screen's own handler, and a click or key left waiting as one of them closes goes to that handler
 again: over the die it rolled the finished character once more, and Escape would drop it. DONE marks its start with FEh in DS:0046h, the
-CR of the C library's "Null pointer assignment" (a byte nothing reads in play), the handler answers clicks and keys with 0 while it stands,
-and the screen's opening puts FFh there. The five bytes come from a write that changed nothing: FFh to DS:1A58h (1C96h), the
+CR of the C library's "Null pointer assignment" (a byte nothing reads in play), and the handler answers clicks and keys with 0 while it stands.
+DONE's end puts 0 there as the screen's windows go (`cr_done_over`): the opening's FFh (message 1) isn't sent for every board, and
+with the mark left standing the next new character's board took no click. Recompiled sets the same mark while its board's own pick windows
+are up. The five bytes come from a write that changed nothing: FFh to DS:1A58h (1C96h), the
 colour behind the hit points, which is FFh from the start. That byte itself can't be the mark: VIEW CHARACTER then draws
 the hit points on black.
+
+**The board closed at DONE** (`cr_done_board`, 66604h; 6E217h). DONE closes its two panels and then the window DS:11A4h (1431h) points to, the
+window on show. A preserver's CHOOSE A SPELL opens inside DONE, puts itself there and leaves 0, so the board (3011 in Shattered Lands, 19503 in Wake) stayed
+in the list of windows with the map drawn over it. Made with NEW in the middle of a game, no click reached the map again, and one where DONE had
+stood began DONE anew. DONE closes the list's first window now (far DS:A12Fh; A105h), which is the board once the panels are gone.
+
+**Five more of creation's faults** (2026-12-27, both games; all in DSUN.EXE):
+
+- `cr_blank_new_spells` (65C85h; 6D8AEh). The template a new character starts from is the last one's sheet, left there by DONE; the
+  opening sets it back field by field, but not the byte with the mod's new spells known (+45h; +3Fh), so a second preserver wasn't offered
+  those the first had learned.
+- `cr_new_alive` (65CF1h; 6D91Ah). The new character's creature record kept the status of the one before it in that place (+1Ch; +14h), and a
+  dead one is offered no spells: a preserver made in a dead member's place got no CHOOSE A SPELL.
+- `cr_marked_first`, `cr_marked_second` (63EFAh; 6BC81h, the rows marked on a page, as a mask). Leaving the spheres' page with an
+  Elementalist's two marks put both in DS:4982h (42C2h), and DONE took the higher for the cleric's own. The row of the sheet's second
+  sphere is left out now.
+- `cr_done_ranger` (66423h; 6E042h). DONE out of use for a ranger without a sphere, as for a cleric or druid.
+- `psi_table` (Wake of the Ravager, file 436F6h: selector 360h's table of the powers given). Power 0, Detonate, filled
+  places meant for others: P-KINESIS had it given and one pick fewer, P-METAB in place of Mind Blank, a psionicist three times. Now 4, 4
+  and 17 picks, Mind Blank everyone's.
 
 ## Spell slots on the USE screen
 
@@ -1159,7 +1181,9 @@ When the game reads the key (not a peek: `MK_READ`), DSCLOG counts it in
 dice log's `_loot_pass` sees the count change and, once the window is shut,
 `dsloader/loot.py` moves each item into the backpack of the first member up and
 about with room, keeps what doesn't fit in the container, and writes a line of what
-each took. The Loader pauses the game and prepares the destination backpacks before
+each took. Coins (`loot.COINS`, SL's 56Dh-577h, the sequel's 384h-38Eh) go into the purse as the game's own click on
+them does, each worth its value times its count, and their records back on the free list. What was left behind, or
+the money, stands over the leader for a moment (`dicelog._float_over_leader`). The Loader pauses the game and prepares the destination backpacks before
 relinking the container. If a write fails, it restores the saved bytes in reverse
 order before the game resumes. Other keys, and T with no window open, pass as they were.
 

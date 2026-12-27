@@ -182,7 +182,8 @@ def _arrive(place: Place, night: bool) -> bytes:
             _op(s, 0x6E, 1, first + TRADE, -TRADER)
         for obj in _objects(place)[1:]:
             _op(s, 0x65, 1, first + FLEE, -obj)
-        _op(s, 0x1B, 1, first + NEAR, -DANCERS[0], NEAR_BY)
+        # (on the gambler, who is one: a dancer of whom there are two told it twice, 2026-12-27)
+        _op(s, 0x1B, 1, first + NEAR, -GAMBLER, NEAR_BY)
     return _script(lambda s: s.when(("expr", _evening(place, night)), lambda: on(s), lambda: _off(s, _objects(place))),
                    called=True)  # (the sequel's master scripts end by lighting the screen again)
 
