@@ -861,6 +861,28 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   ([how](logs/2026-12-26-feature-shorts.md#the-fourth-short-figures-that-move-2026-12-27)). `crop=960:600:480:180` from 0.3 seconds of the first
   film, `crop=960:690:480:180` from 5 seconds of the second. Colours as for `shapeshift-change.gif`.
 
+### Retakes of 2026-12-27
+
+[The log](logs/2026-12-27-manual-pictures.md), with what every picture of the manual was compared with. All on Dark Sun Recompiled at 1920x1080, the
+software renderer (`SDL_RENDER_DRIVER=software`), no autosave or quick save, never saved, both games' files beside the test copy (without
+Wake's the Loader draws stand-ins for the great axe, two-handed sword, lotulis, double spear, trikal and darts).
+
+- **Places in the wide view** (picture positions; the window at 0, 0 puts the picture at 5, 28): the title menu's CREATE CHARACTERS (960,503) and LOAD SAVED
+  GAME (1005,589); the game menu's Character (483,287), Journal (960,287), Saves (1216,287); View Character's four members (509,322), (766,322), (509,622),
+  (766,622), a right-click on an empty one, then NEW at (755,330), (995,330), (870,627), (1127,627); on the wide creation screen the classes at x 1000, y 195 and 31
+  a row, the lower parchment at x 990, y 565 and 31 a row, KITS (945,692), DONE (1112,868), EXIT (1140,780). The wide creation screen for a
+  title-menu character needs a dice log with the wide sheets on (`PT_WIDE_SHEETS=1`, `widedice.py`).
+- `wide-inventory-sl.png`, `wide-inventory-ravager.png`, `wide-inventory-thief.png`, `wide-creation-sl.png`: only the wide halves are new (a whole grab box-scaled to
+  959x541, at (733,33), the second row's at (733,619)); the game's own halves are as they were. The Battle Mage: a human, PRESERVER, KITS, BATTLMAGE.
+- `wide-creation-panels.png`: the four whole grabs box-scaled to 960x540, at (0,34), (972,34), (0,620) and (972,620).
+- `show-usable.png`, `creation-weapons.png`, `game-journal-talks.png`: whole grabs, 1920x1080. The Alt picture is `pens-after-arena` with the key held; the
+  gladiator's window opens on WEAPONS; the talk is Wake's Beggar in Tyr, "Why must you beg on the streets?", then the Journal's TALKS.
+- `weapon-of-choice.png` (a Swashbuckler, the pointer on the long sword) and `weapon-picker-options.png` (a fighter, a fighter/air cleric, the pointer on the
+  bow, 12 apart): the window cut out at 1080x921 from (420,81), three screen dots made two.
+- `xp-next.png`: View Character's lower panel, 690x246 from (888,600), Cilla of `pens-after-arena` picked.
+- `celgor-shop.png`, 1932x540: two whole grabs box-scaled to 960x540, 12 apart. `selling-junk-celgor`, `gameflags.py 760=0 761=0 762=0` in memory (he
+  hasn't met the party then), a look at Celgor, Talk, the first answer twice, "Show us what you have".
+
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are

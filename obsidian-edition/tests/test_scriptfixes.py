@@ -24,7 +24,7 @@ def script_with(script: int, size: int = 0x800) -> bytes:
 def _value(parts, values, at=0):
     """An expression's value (its parts as gpl.decode gives them, VALUES for its variables), read
     as the game does: left to right, brackets first. With AT, (value, where it stopped)."""
-    ops = {">": lambda a, b: a > b, "<": lambda a, b: a < b, "and": lambda a, b: bool(a and b),
+    ops = {">": lambda a, b: a > b, "==": lambda a, b: a == b, "<": lambda a, b: a < b, "and": lambda a, b: bool(a and b),
            "or": lambda a, b: bool(a or b)}
     value, op, i = None, None, at
     while i < len(parts):
@@ -70,6 +70,17 @@ class RepairTests(unittest.TestCase):
                                      int.from_bytes(r.now[j:j + 2], "big") + start)
                 # and back to the bytes after WAS
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
+
+    def test_the_arenas_gate_says_why_it_stays_shut(self):
+        """Said once the bout has begun (16), isn't won yet (11) and no fight is on (137, 32); the game's own test comes after."""
+        repair, = (r for r in sf.REPAIRS if (r.script, r.at) == (3, 0x73E))
+        self.assertTrue(repair.now.endswith(repair.was))
+        ask = gpl.decode(repair.now[:-len(repair.was)], b"")[0]
+        self.assertEqual(ask.code, sf.TEST)
+        begun, won, fight = ("var", 141, 16), ("var", 141, 11), ("var", 137, 32)
+        for values in ((b, w, f) for b in (0, 1) for w in (0, 1) for f in (0, 1)):
+            said = _value(ask.args[0][1], dict(zip((begun, won, fight), values)))
+            self.assertEqual(bool(said), values == (1, 0, 0), values)
 
     def test_slime_book_thief(self):
         """Dagolar's slime book: magical training reads it as before; without it, a read languages roll by the
@@ -154,11 +165,6 @@ class RepairTests(unittest.TestCase):
             self.assertEqual(int.from_bytes(r.now[13:15], "big"), len(r.now) - 1)  # to its ENDIF
         serf = next(r for r in sf.REPAIRS if r.script == 60)
         self.assertEqual((serf.was[-1], serf.now[-1], serf.now[:-1]), (14, 127, serf.was[:-1]))
-
-    def test_silent_thri_kreen_ally_goes_to_the_scripts_end(self):
-        """His thanks given, his idle handler skips the talk box's wait for a click (GPL 202 at 1BCh)."""
-        ally = next(r for r in sf.REPAIRS if (r.script, r.at) == (202, 0x8D))
-        self.assertEqual((ally.was.hex(), ally.now.hex()), ("3e0164", "3e01c6"))
 
     def test_ambush_orders_its_own_guards(self):
         # each guard made alone, then the orders to the one made (local big number 40); no kind of

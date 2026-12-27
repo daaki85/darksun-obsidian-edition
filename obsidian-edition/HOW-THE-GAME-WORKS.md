@@ -393,7 +393,7 @@ Class, race and abilities:
 
 Spells with rules of their own: creatures of 6th level or lower can't save
 against Cloudkill; against Chaos only warriors (fighters, gladiators and
-rangers) can (the mod: [both as the manual has them](MAGIC.md#the-spells-and-powers-it-changes)); against Dismissal the target adds its level and takes away the
+rangers) can (the mod: [both as the manual has them](MAGIC.md#spell-effects)); against Dismissal the target adds its level and takes away the
 caster's. But "can't save" is −100 on the save, and the game compares the total
 wrongly ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
 and the creature **always saves** (seen in DOSBox: Arena Guards "unable to
@@ -454,7 +454,7 @@ From the game's damage and fighting code; none of this is in the manual:
   deadly Poison, disease on 1 hit in 10. The 20 acid (the Rampager's) and a
   corroding touch (the Babau's) can also destroy a worn item (see [Items saving
   against acid](FEATURES.md#items-saving-against-acid)). With the mod's monsters as the
-  manual describes them, some of these differ ([which](MAGIC.md#the-monsters-as-the-manual-describes-them)):
+  manual describes them, some of these differ ([which](PLAYER-GUIDE.md#monster-attacks-in-shattered-lands)):
   the shadows drain STR in place of cold and paralysis.
 - Undead (race 9 on the character sheet) take nothing from poison and
   draining, and mind-affecting spells, charms and holds don't work on them.
@@ -587,10 +587,7 @@ rounds (a turn is ten). The dice log shows each as it works: its dice (damage or
 and the effect it puts on or ends, every effect line saying what the effect does; where it shows
 more, the row describes it ("the log: ...").
 
-(The rows below are the game's own spells. Seven of them, Bestow Curse, Remove Curse, Blood Flow, Cause Fear,
-Quicksand's save, Ironskin and Free Action, are set as the manual has them by the rule change [Spells
-and psionics as the manual describes them](MAGIC.md#spells-and-psionics-as-the-manual-describes-them),
-always on, which changes wizard spells and psionic powers too: its table lists them all.)
+For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic powers](PLAYER-GUIDE.md#psionics).
 
 | Spell | The manual | The game |
 |---|---|---|
@@ -614,7 +611,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; only the peoples human to mul: never a thri-kreen or a monster (no save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; 3 + 1 a level rounds (with the Loader +1 at caster levels 1-6, +2 at 7-12, +3 from 13th, as the Player's Handbook) |
-| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](MAGIC.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
+| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](MAGIC.md#cleric-spells); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |

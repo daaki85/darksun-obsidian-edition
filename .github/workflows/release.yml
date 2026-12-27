@@ -2,7 +2,7 @@
 # release-notes/<tag>.md, and the patch notes' web page (patch-notes.html, made at the repository's
 # root) beside the zip as an asset of its own. The zip is that folder as git archive makes it: what
 # obsidian-edition/.gitattributes marks export-ignore (the developer pages DEVELOPMENT*.md, tests/,
-# docs/viewer.png) stays out, and its copy of the patch notes is the manual's changes.html. Either a
+# docs/viewer.png) stays out. The manual has a short list of features and changes. Either a
 # version tag (v1.0.0, ...) is pushed, or the workflow is run by hand (Actions -> Release -> Run
 # workflow) on main: then the tag is "v" and dsloader's __version__, made on the commit it runs on.
 #
