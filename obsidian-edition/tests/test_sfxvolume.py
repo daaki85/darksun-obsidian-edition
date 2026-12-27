@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from dsloader import gamepatch, gff, ravager, sfxvolume
+from dsloader import earlystart, gamepatch, gff, ravager, sfxvolume
 from test_core import build_gff
 
 SL_PREF = bytes.fromhex("0100643f64010001000100")  # (Shattered Lands' roster as the game saves it)
@@ -20,6 +20,13 @@ def sl_pref(music: int, effects: int, top: int) -> bytes:
     """Shattered Lands' PREF with this music volume, sound effect volume and music bar's top (its +2, +3
     and +4), the rest as the game saves it."""
     return SL_PREF[:2] + bytes((music, effects, top)) + SL_PREF[5:]
+
+
+class NotNow(earlystart.Alone):
+    """A start whose build question was answered Not now."""
+
+    def wanted(self):
+        return False
 
 
 class SfxVolumeTests(unittest.TestCase):
@@ -196,6 +203,9 @@ class SfxVolumeTests(unittest.TestCase):
         # (the copies in a folder of the test's, never the mod's own dos folder; no look beside for the sequel)
         with mock.patch.object(gamepatch, "write_patched", lambda *a, **k: None), \
                 mock.patch.object(launch, "DOS_DIR", dos), mock.patch.object(wotrart, "find_resources", lambda *a: None):
+            before = open(path, "rb").read()
+            self.assertIsNone(launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.DOSBOX_X}, NotNow()))
+            self.assertEqual((open(path, "rb").read(), sorted(os.listdir(d))), (before, ["CHARSAVE.GFF", "DSUN.EXE"]))
             self.assertIsNone(launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.DOSBOX_X}))
             self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.SL_DOSBOX_X)
             self.assertIsNone(launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.GOG}))
