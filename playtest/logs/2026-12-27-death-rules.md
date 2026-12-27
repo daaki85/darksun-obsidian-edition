@@ -50,3 +50,9 @@ The fight was won by Thy'rokh alone: Gerakis woke with 1 hit point, the two dead
   find them by side 7.
 - Filmed on Dark Sun Recompiled's wide view, both games: a fall, the bleeding, a death, wounds bound, the waking, Raise Dead working and
   failing.
+
+## Damage past 0 (branch `claude/death-rules-past-zero`)
+
+With the helpers of `claude/keys-windows-words` 0b66ea03d (`OVER`), in DOSBox. Shattered Lands: a 6 on Ester's last 2 started her
+at -4, then -5 and -6. The sequel, each at 12: a 15 started Thy'rokh at -3, a 13 Ar'Anda at -1, an 18 Gerakis at -6, a 12 Terrannus at 0.
+This branch must not go in before those helpers do: older ones have other data at those places.

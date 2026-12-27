@@ -930,7 +930,9 @@ the games' own rules hold. From the Dungeon Master's Guide's "Hovering on Death'
 Handbook's Raise Dead (p. 224) and table 3 (p. 15).
 
 **Bleeding.** Both games set a fallen creature's hit points to 0 (SL 5859Ah, Wake 5CBE4h), so how far below 0 a member is
-lives in the Loader (`Bleeding.below`), and only while the fight lasts. `Bleeding.tick`, on every pass in a fight, sees who is
+lives in the Loader (`Bleeding.below`), and only while the fight lasts. The helpers' `OVER_COUNT` adds what each blow took past the last hit point
+to a word for each party member (`OVER`, header +1914 in DSCLOG, +2166 in DSCLOG2), and the Loader reads what it has grown by, so a 6 on
+somebody with 2 left starts them at -4. `Bleeding.tick`, on every pass in a fight, sees who is
 newly Out Cold; `Bleeding.round`, called with the round's initiative lines, takes a point from each, or binds the wounds when a
 companion had a turn beside them since the last round and neither attacked nor cast (`acted`). At -10 the status becomes the
 game's own Dead, so the raising, the defeat and the sharing of XP are the games' own. A cure or the fight's end wakes the
