@@ -34,3 +34,17 @@ half-elves). 16 more were looked at one by one, and what they show is still so: 
   its numbers with nobody. Open; a mend would give Wake's four those numbers.
 - Not a fault: the foe under the pointer blinks black in a fight at 4:3, in DOSBox too (58 of 120 pictures).
 - A test copy of one game needs the other's files beside it, or the Loader draws stand-ins for six kinds of item.
+
+## The page on the wide map, played (evening, Recompiled 4134a0d, both games at 3x)
+
+- **The map stays**: Tab to a foe out of the game's small view, a far shot and a foe's turn leave the picture where it is, and **H** brings it back to the
+  leader. Seen in `fountain-user`'s fight and in Wake's first fight.
+- **The chance to hit** floats only over a foe within the game's small view: the Templar 5 squares off, not the guards 15 off; in Wake the Draxan in the
+  street, not those in the house. Tab to the far one moves the small view there, and then it shows over them. The page tells it so now. Letting it show over
+  every foe in the picture would be better: open.
+- **Enter attacks as the pointer would**: with Walk the member walks up and strikes, with Attack a bow or sling that can shoot is shot (Lex's bow, Ar'Anda's
+  sling; Ester and Ar'Anda with Walk used their swords). The top line of the combat log shows the first melee weapon's number in both cases
+  (`hitchance.brief`): with Attack up it said "Backstab: 2+ 95%" before a sling's shot at 4+ (85%). The guide's page tells it so; a mend would pick the
+  weapon as `hover.py` does. Open.
+- **Fault found, with the thread on the still map**: with the party near the map's edge, H (or a load, or coming into an area) puts the picture's camera
+  beyond the last place the picture goes to, and scrolling back from the window's edge did nothing. `fountain-user`, talk closed, H, pointer to (960,1).

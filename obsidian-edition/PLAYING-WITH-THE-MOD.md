@@ -111,11 +111,11 @@ Up to four messages appear together. Near the top edge they appear below the fig
 ## Choosing an enemy: Tab and Enter
 
 On your turn **Tab** chooses the nearest enemy. Press it again for the next one. **Shift+Tab** goes back.
-A red ring marks your choice and the view moves to it. You can turn the ring off in Options.
+A red ring marks your choice. If the enemy is out of sight, the view moves there. You can turn the ring off in Options.
 
 Check [your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-swing), then press **Enter** to attack.
-If the enemy is out of reach, you walk up to it first.
-This works even when another figure stands in front, and with the keypad's Enter too.
+With the Attack pointer you shoot, if your bow or sling can. Otherwise you walk up to the enemy and strike.
+This works even when another figure stands in front.
 
 ![Selected enemy in a red ring](docs/rings.png)
 
@@ -146,7 +146,7 @@ In Recompiled the marks cover the whole picture. To move its window, drag the ti
 - After combat the view returns to the leader if the party is off the screen.
 - The whole party shows on the map. **6** gathers everyone into the leader until the next fight or load, and **5** spreads them out again.
 - When the computer plays a turn, the pointer changes to Walk by itself. If it holds an item, put the item down first.
-- The pointer starts in the middle and stays where you leave it from one screen to the next. A click skips a scene, even at the logos.
+- The pointer starts in the middle and stays where you leave it from one screen to the next. A click skips a scene, even at the logos. On Dark Sun Recompiled a click also ends a voice in *Wake of the Ravager*'s spoken scenes, and the text comes at once.
 
 ## Keys on the screens: T, S, M, U and I
 
@@ -221,9 +221,12 @@ In Wake you can end Anti-Magic Shell this way, because nobody can cast inside it
 1. Outside combat, press **F1**. Choose a numbered page and an empty slot. Give the save a name you'll recognise.
 2. To return to it, press **F2**, select the save and click **LOAD**.
 
-Change pages with the page buttons, or with PgUp and PgDn. The window opens at the numbered page you used last.
+Change pages with the page buttons, or with PgUp and PgDn.
 **Saves** in the game menu offers the same LOAD and SAVE, and **RESTART**, which goes back to the title menu for a new game.
 If you play without the mod, only page 1 shows. For Wake, [read this first](RAVAGER.md#your-sequel-saves-are-converted).
+
+**In Recompiled** a box opens when a save goes wrong. If it can't be written, make room on the disk and choose **Try again**.
+If it came out damaged, choose **Keep older** and save once more. If that one is damaged too, restart and load your last save.
 
 **Quick saves and autosaves**
 
@@ -234,11 +237,9 @@ If you play without the mod, only page 1 shows. For Wake, [read this first](RAVA
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
 - Both keys work on the map, outside combat. Close menus, windows and conversations first.
-  While the game is still saving or has just loaded, F5 and F9 wait, and then do their work.
-  Loading a game cancels an autosave that was waiting.
 - The dice log tells you when a save couldn't be made. Keep at least 4 MB free on the disk.
   If the Loader doesn't know the save folder, use F1 and F2, and start with a Play button next time.
-- You can turn quick saves and autosaves off separately under **Options → Saves**. This works at once.
+- You can turn quick saves and autosaves off separately under **Options → Saves**.
   With quick saves off or the Loader closed, the games' own F5 and F9 come back. F5 redraws the view in Shattered Lands
   and turns the sound effects on or off in Wake. F9 breaks camp.
 
