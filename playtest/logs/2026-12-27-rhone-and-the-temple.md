@@ -16,3 +16,20 @@
 - **The Draxan camp can't hang**: played twice on the hardest difficulty, its flag 469 is set as the first fight ends, a Draxan sixty squares off still alive.
 - **The Elder Brain can't either**, from the scripts: every death on its map asks again (GPL 93 at 4F7h).
 - **Harmless, from the scripts**: GPL 30, 35, 45, 49, 56, 58, 74, 133, 187, 188, 246, 272, 324 say a line, or start the fight again while anybody is near.
+
+## The Cosmos and the keep (for the release after 3.0.1)
+
+The same set-up by tool, and the leader's THAC0 lowered so that the shot hits.
+
+| What was done | Before | After |
+| --- | --- | --- |
+| Area 44h: the Tarrasque's death noted (flag 317), a sling stone kills the Lord Warrior (-3, 1 HP) | Flags 317 and 318 set, nothing follows | "A cool breeze plays against Ar'Anda's cheek", Aravinda's voice, and a Bit o'Tarrasque at 108,32 |
+| Area 43h, level 6 (number 13): a sling stone kills the last Giant Skeleton (-418) | Nothing | "Each party member receives 100000!", flag 20 |
+
+- **In the real scene it's rarer**: the Tarrasque (-430) and the Lord Warrior stand in the same fight with skeleton warriors and elementals about. Foes near the
+  shot start a new fight, and that fight's end goes on with the scene by the scripts. In the forest by 14,88 the shambling mounds did so.
+- **Not played**: the Tarrasque as the last to fall. Its size put scenery in the way of the shots.
+- For a play at 14,88 take Aravinda (-2) off the map by script at once, or her talk opens. In area 43h the view stays with the first level: `cam.py`-like limits
+  (DS:14D7h) must be set by hand.
+
+Learned: **a watch (1Bh) can end the script that sets it.** Set first in the Cosmos' death script, it lost the flag that script sets after it, so set it last.
