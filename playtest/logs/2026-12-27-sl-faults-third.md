@@ -39,3 +39,8 @@ Each run with `startat.py 0x29 104 21 --run HEX`: a face set (54h), then a call 
 An Arena Guard of the ambush (side 2, on his sheet 4) given a timed Charmed effect in memory (effect 10, a record in the effects and an end in
 the event queue, `fillevents.py`'s way; his side set to 1). When it ran out his side was 2 and he had his turns. Before `charm_end_foe` the
 same code wrote the sheet's 4.
+
+## The UNKNOWN page (SL, `pens-after-arena`, `giveobj.py 0 30044 30107`)
+
+INVENTORY, a right-click on the Parting Staff: its page, the hood at its right. A second right-click, on the bowl under it: the page closes
+(before `script_item_page`: a page with the hood and UNKNOWN). The same bytes are patched in Wake, not played there.

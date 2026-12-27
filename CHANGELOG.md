@@ -67,6 +67,8 @@ Releases, newest first (2.20.0 and older in the archive):
   `grease_rounds`).
 - **Fixed: the game** (Shattered Lands): a charmed or dominated guard of the fountain's ambush is an enemy again when the spell ends
   (`charm_end_foe`). They stood by for the rest of the fight.
+- **Fixed: the game**: a right-click with the page of the Staff of Parting, the Elder's Bowl or another thing that works by a script open
+  opened an empty page, UNKNOWN. It closes the page (`script_item_page`).
 - **Fixed: the game** (Shattered Lands): "You have escaped from the slavepens" waits to be read; the experience box covered it at once. The lines
   of the pens' two secret buttons come in the narrator's box, not under the face of whoever was last talked to.
 - **Fixed: the combat log**: "Enter attacks it" stands for a Stuck member too when the chosen enemy is next to them.

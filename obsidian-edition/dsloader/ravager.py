@@ -809,6 +809,8 @@ PATCHES: Tuple[Patch, ...] = (
                         "1ec11903d8268b07"),
           bytes.fromhex("8b36622e4674f24e6bc617c41ec11903d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
+    # SL's: a thing that only a script uses has no spell to show either
+    Patch("script_item_page", 0x996B4, bytes.fromhex("81ff17797e03e99307"), bytes.fromhex("81ff17797e00e99307")),
     # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
     Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
           bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
