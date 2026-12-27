@@ -51,6 +51,55 @@ class SaveNames(unittest.TestCase):
             self.assertEqual(q.auto_name("Buried temple", None, 17, sequel=sequel), "Auto Buried")
 
     @patch.object(q, "TAKE_WATCH", 0)
+    def test_round_one_around_a_load(self):
+        for game, layout, sequel in ((sl, q.SL_LAYOUT, False), (rav, rav.LAY, True)):
+            for when in ("before check", "after check", "short fight", "lost fight", "lost at once", "no fight"):
+                with self.subTest(sequel=sequel, when=when), tempfile.TemporaryDirectory() as folder:
+                    gd, qs = game.Game(), q.QuickSave(layout, sequel)
+                    make = rav.save_file if sequel else save
+                    old = {Path(folder, name): make("Keep") for name in
+                           (namedsaves.slot_file(1, 1), q.slot_file(1), q.slot_file(6))}
+                    for path, data in old.items():
+                        path.write_bytes(data)
+
+                    def tick(loading=False, running=True):
+                        if running:
+                            gd.hdr(layout.main_ticks, gd.hdr(layout.main_ticks) + 1)
+                        qs.tick(gd, game.HDR, folder, loading, tick.now)
+                        tick.now += 1
+                        return gd.hdr(layout.req)
+
+                    tick.now = 100
+                    tick()
+                    gd.fight = when != "no fight"
+                    if when in ("lost fight", "before check"):
+                        qs.fight_begins()
+                    if when == "lost fight":
+                        tick()  # round one already seen in the abandoned game
+                    tick(loading=True)
+                    if when in ("after check", "short fight", "lost at once"):
+                        qs.fight_begins()
+                    tick(loading=True)
+                    if when == "lost at once":
+                        screen = gd.ds * 16 + layout.screen_is
+                        gd.guest.m[screen] = q.AT_TITLE
+                        tick(loading=True)
+                        gd.guest.m[screen] = q.ON_MAP
+                        tick(loading=True)
+                    if when == "short fight":
+                        gd.fight = False
+                    self.assertEqual(tick(running=False), 0)
+                    self.assertEqual(tick(), 0)
+                    gd.fight = False
+                    tick()
+                    tick.now += q.FIGHT_WAIT + 1
+                    expected = when in ("before check", "after check", "short fight")
+                    self.assertEqual(tick(), q.REQ_SAVE if expected else 0)
+                    if expected:
+                        self.assertEqual(qs._asked[3], 7)
+                    self.assertEqual({path: path.read_bytes() for path in old}, old)
+
+    @patch.object(q, "TAKE_WATCH", 0)
     def test_loaded_area_arrives_late(self):
         for game, layout, sequel in ((sl, q.SL_LAYOUT, False), (rav, rav.LAY, True)):
             with self.subTest(sequel=sequel), tempfile.TemporaryDirectory() as folder:

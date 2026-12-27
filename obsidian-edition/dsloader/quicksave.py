@@ -422,7 +422,7 @@ class QuickSave:
         self._arrival: Optional[Tuple[int, float]] = None  # (the new area, when its wait began)
         self._fought = False
         self._left_fight = False  # (the fight flag still up from a fight left by a load)
-        self._loading = self._begun = False  # (waiting for the loaded map to run, a first round rolled since the load)
+        self._loading = self._begun = False  # waiting for the map, round one since the last running map
         self._fight_over_at: Optional[float] = None
         self._auto_at: Optional[float] = None
         self._said_disk = False
@@ -802,12 +802,22 @@ class QuickSave:
             self.loaded()
         # The load signal can end before the map runs with the saved region. Take that
         # first running map as our starting point, even if a different region was visible.
-        if self._loading or self._region is None:
+        if self._loading:
             self._region, self._arrival = region, None
-            self._left_fight = self._loading and fighting and not self._begun
-            self._fought, self._fight_over_at = fighting and not self._left_fight, None
-            if not loading and self._running and gd._word(self.layout.screen_is) == ON_MAP:
-                self._loading = False
+            screen = gd._word(self.layout.screen_is)
+            if screen == AT_TITLE:  # a defeat before the loaded map ever ran
+                self._begun = False
+            # Initiative can arrive before the first loading check. Keep that round
+            # even if the fight ends before the map runs. A flag alone may be stale.
+            self._left_fight = fighting and not self._begun
+            self._fought, self._fight_over_at = self._begun, None
+            if not loading and self._running and screen == ON_MAP:
+                self._loading = self._begun = False
+            return None
+        self._begun = False  # a later load must not inherit this fight's round one
+        if self._region is None:
+            self._region, self._arrival = region, None
+            self._fought, self._fight_over_at = fighting, None
             return None
         if not fighting:
             self._left_fight = False
@@ -860,8 +870,6 @@ class QuickSave:
 
     def loaded(self) -> None:
         """A game is being loaded: where its party is, there is nothing to save."""
-        if not self._loading:
-            self._begun = False
         self._loading = True
         self._region = None
 

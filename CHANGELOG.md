@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (both games, #1868). A fight that starts as a saved game loads gets its autosave even when the
+first round comes before the Loader sees the load or the fight ends before the map runs again.
+
 **Saved games** (both games)
 
 - **Fixed** an extra autosave when a loaded map resumed in a different area after the load signal ended.
