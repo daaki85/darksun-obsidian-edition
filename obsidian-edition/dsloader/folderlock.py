@@ -14,7 +14,7 @@ before the game's program runs (may_run) and names it right after (note): one st
 Loader's (_ours), may stand for a running game or be a save, and is refused and not touched. A folder where nothing can be
 changed has none; one where the saves can be, and no lock made, is refused (launch.take_lock). Which folders need one
 is asked as the start begins (hold) and once more just before the program runs (ready). A Loader from before
-2.22.0 doesn't know this file, and nor does the game's own shortcut.
+3.0.0 doesn't know this file, and nor does the game's own shortcut.
 """
 
 import contextlib

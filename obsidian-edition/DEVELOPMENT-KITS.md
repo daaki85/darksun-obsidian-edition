@@ -697,7 +697,7 @@ game's store of pictures (`_animation`), the figure changes at once, as before. 
 helper's word stands. A picture still loaded from the last change always plays.
 
 - **The weapon in hand**: the first frames show the druid as it stands, so the Loader's outfits (`sprites.Dresser`, `ravdress.RavDresser`)
-  write those frames with the outfit's colors and the weapon held (`shapeanim.dress`). They leave a druid in a beast's shape alone.
+  write those frames with the outfit's colours and the weapon held (`shapeanim.dress`). They leave a druid in a beast's shape alone.
 - **The beast stands right at once**: the game runs the figure's new script up to 2.4 seconds later and until then draws the new picture with
   the old frame number and place, so `_stand` writes the frame, foot point and size the beast's script begins with (`beastforms.Form.stood`).
   It does so once the change's last picture is drawn (`shapeanim.last_frame`): the game clears what a figure covered as its record says, so a
@@ -714,14 +714,14 @@ the stings' own powers (119 and 177; Wake 179 and 274) from a member who is a be
 
 **The figure.** The game skips the script of a figure at rest, so its flags' bit 0 is set with each change, or the new picture is not loaded and nothing is drawn (`_run_figure`, `SHAPE_UNDO`).
 Two more things matter once the druid has walked in the same turn. Its script still stands at the walk's last step, which moves the figure 4 pixels when it
-runs again, so the step saved with the druid's own numbers is the one it stands at, facing the same way (`_faces`, `STANCES`). And in Wake the walk's order
+runs again, so the step saved with the druid's own numbers is the one it stands at, facing the same way (`_stance`, `STANCES`). And in Wake the walk's order
 stays up for the turn and stops any script the figure runs on that square, so `_run_figure` takes the order back (`WAKE_ORDERS`).
 
 **What is kept.** The changes used today and the failed saves are packed in the saved number `LONG`
 (`areastory.LOADER_LONGS`), with the day. Whether a Shapeshifter is stuck, and when it last changed, stand in its row.
 
 **The pictures** (`beastforms.py`). Shattered Lands has the wyvern and the mastyrial; the Loader's copy of Wake's objects gets
-them from the player's Shattered Lands, in colors Wake keeps. Without it (`beastforms.shown`) the jaguar takes their place. The fire drake is Wake's own.
+them from the player's Shattered Lands, in colours Wake keeps. Without it (`beastforms.shown`) the jaguar takes their place. The fire drake is Wake's own.
 
 ## Spell arrows
 

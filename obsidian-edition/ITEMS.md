@@ -1,8 +1,8 @@
 # Items
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page says where
-every item is. The [player's guide](PLAYER-GUIDE.md#new-items) lists what the
-mod adds and who can use it, without saying where.*
+*Part of Obsidian Edition's documentation. **Spoilers:** this page says where every item is. The [player's
+guide](PLAYER-GUIDE.md#new-items) lists what the mod adds and who can use it, without saying where. The mod [needs
+both games](README.md#requirements).*
 
 Every magic item, mundane weapon and mundane armour piece in a game with the mod's [new
 items](FEATURES.md#new-items), the game's and the mod's, with their icons and where each is;
@@ -190,7 +190,7 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | ![](docs/items/tanelyvs-chest-armor.png) | Metal | Tanelyv's Armor | no plus (AC 4 better: the chain chest's is 2) | the spirit Tanelyv's gift in the Wyrm Temple (with the arm and leg pieces), once Balkazar is dead |
 | ![](docs/items/chitinward.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone: chest armour, no plus, 1 better than none; [the Chitinward](#the-chitinward) | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/silk-armor.png) | none | Silk Armor | +2 | the Outcast's gift in Undermountain, once the party has ended the curse, unless it has killed the dark spiders of Darkhold |
-|  | Metal | ***Grey's Scale*** (the chest) | scale's chest armour, AC 3, +2: 5 better; Resist Fire on its wearer while worn | the **Druid**'s gift on his isle in the Grey Isles, once the party brings him his son |
+| ![](docs/items/greys-scale-chest.png) | Metal | ***Grey's Scale*** (the chest) | scale's chest armour, AC 3, +2: 5 better; Resist Fire on its wearer while worn | the **Druid**'s gift on his isle in the Grey Isles, once the party brings him his son |
 | ![](docs/items/moonscale-chest.png) | Bone | ***Moonscale*** (the chest) | scale's chest armour, AC 2, +1: 3 better | worn by **Maxtlixoco**, the high templar in Draj's great pyramid |
 
 ### Arm and leg armour
@@ -213,7 +213,7 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | ![](docs/items/helm-of-might.png) | Leather | Helm of Might | STR +1 | a reward in the party's hut in Teaquetzl, once Cedrilte joins the alliance (with Arrows +3, a bracelet and a pear) |
 | ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection on its wearer while worn | the Warren Chief |
-|  | Metal | ***Grey's Scale*** (the helm) | a metal helm, AC 1, +2: 3 better | found plain in the tomb in the Grey Isles' ruins of the curse; the **Druid** enchants it with earth, water, wind and fire |
+| ![](docs/items/greys-scale-helm.png) | Metal | ***Grey's Scale*** (the helm) | a metal helm, AC 1, +2: 3 better | found plain in the tomb in the Grey Isles' ruins of the curse; the **Druid** enchants it with earth, water, wind and fire |
 | ![](docs/items/jaguar-helm.png) | Bone | ***Jaguar Helm*** | a bone helm, AC 1, +2: 3 better; Blur on its wearer while worn | worn by **Maxtlixoco**, the high templar in Draj's great pyramid |
 | ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | in the locked locker by the wreck on the Grey Isles' **Cliff** (the Skimmer Key opens it, or a thief) |
 | ![](docs/items/sunking-crown.png) | none (not armour) | ***Sunking Crown*** | a gold crown: Protection from Evil on its wearer while worn; worn on the head, not armour | worn by **Keldar**, the templar of Dagolar's tunnels |
@@ -239,7 +239,7 @@ Worn in a hand, in this game.
 | ![](docs/items/ring-of-fire-resistance.png) | Finger | ***Ring of Fire Resistance*** | Resist Fire on its wearer while worn: +3 on saves against fire spells, and half damage from them | sold by the **relic trader** in the market of the Grey Isles' merchants' isle |
 | ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Dagolar** (AC 5, the one carrying Dag's Dagger), **Balkazar** and **Wyrmias** (AC 4 each); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **[Celgor](PEOPLE.md#celgor)**, in the arena's opening show and in the slave pens, where he sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
-| ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at spell levels 1-3 | sold by the **relic trader** in the market of the Grey Isles' merchants' isle ([Robes](#robes)) |
+| ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at each of spell levels 1-3 you can cast | sold by the **relic trader** in the market of the Grey Isles' merchants' isle ([Robes](#robes)) |
 | ![](docs/items/belt-of-might.png) | Waist | Belt of Might | STR at least 24 | on the ground in the Wyrm School |
 | ![](docs/items/girdle-of-back-defense.png) | Waist | ***Girdle of Back Defense*** | no enemy gets the +2 to hit for attacking its wearer from behind, nor a thief's backstab | carried by the **Troop Leader** |
 | ![](docs/items/golden-girdle-of-urnst.png) | Waist | ***Golden Girdle of Urnst*** | AC 3 better against swords (long and short), in melee | carried by **Wyrmias**, with his bracers |
@@ -263,6 +263,7 @@ Worn in a hand, in this game.
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
 | ![](docs/items/golden-torque.png) | Neck | ***Judge's Collar*** | no magic: a broad gold collar, worth 18,000 ceramic pieces. It is metal, so the Wand of Metal Detection points to whoever carries it | carried by the **Meorty** with Last Word |
+| ![](docs/items/ulars-collar.png) | Neck | ***Ular's Collar*** | DEX +3 while worn; leather and bone claws, no metal | **Ular Lael**'s, in Draj: for the white jaguar in a cage, or for talking or beating her out of it ([the white jaguar](PEOPLE.md#the-way-through-draj)) |
 | ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal, cast from the USE screen (no charges in its data); on a finger it shines blue-white, as far as a lantern ([carried lights](#carried-lights)) | on the ground, in Balkazar's region |
 | ![](docs/items/steadfast-ring.png) | Finger | Steadfast Ring | CON +3 | Laussa's gift, once the party has found her a new tribe (Ssovan's) and isn't greedy: she gives it in the Nazca Lines, after moving there |
 | ![](docs/items/ring-of-insight.png) | Finger | Ring of Insight | WIS +2 | the spirit Tanelyv's gift in the Wyrm Temple, once the Blind One and the slaves he offered to heal are healed (or with his armour, if Balkazar dies first) |
@@ -270,6 +271,7 @@ Worn in a hand, in this game.
 | ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm, cast from the USE screen (50 charges) | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
 | ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | the Wyvern Master |
 | ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Dirssa**, the false chief of the tribe's village in the Grey Isles, once he shows his true shape: beat him and look at his body. Without the Isles, **Pehtucl**, the slave pens' head templar, wears it, and a thief can lift it from his finger |
+| ![](docs/items/ring-of-protection-plus2.png) | Finger | ***Ring of Protection +2*** | +2 AC and +2 on every saving throw ([protection](PLAYER-GUIDE.md#protection)) | **Chimali**'s own, in Draj: her thanks to a party that keeps her secret, or helps her learn a spell ([the Green Test](PEOPLE.md#the-way-through-draj)) |
 
 ### Held, or used from the pack
 
@@ -309,15 +311,15 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 |---|---|---|---|---|---|
 | ![](docs/items/bone-long-sword.png) | long sword | bone | Jark, Weapon Merchant | Ranger, Templar, Chaero, Castle Guard, Arant's Guard, Warrior, Dagolar Guard, Caravan Guard, Guard, Lt. Kwerin, Slaver Guard, Messenger, Visitor, Renegade, Silt Runner, the White Sand Outlaws (Slave Hunters) and Arant's lazy guard (the mod's), House Guard, Hired Knife and Ylakez (Draj) | — |
 | ![](docs/items/metal-long-sword.png) | long sword | metal | Weapon Merchant | Uskuye, Elven Leader, Elite Guard (Draj's too), Village Hero, a chest in the warrens | — |
-| ![](docs/items/obsidian-long-sword.png) | long sword | obsidian | Jark, Weapon Merchant | Wyvern Master, Arant, Keldar, Kurzak, Guard, Chaya, Uskuye, Arena Guard, Caravan Master, Chahl, Mayor of Gedron, Merzol, Council Member, the arena's champions (the elf), the Obsidian Smith, Jaguar Warrior, Count's Guard, Kurzak, Pehtucl, Balint and House Giant (Draj) | — |
-| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee, the warren chief's daughter and Mow (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle, a chest in House Tsalaxa's villa (Draj) | — |
+| ![](docs/items/obsidian-long-sword.png) | long sword | obsidian | Jark, Weapon Merchant | Wyvern Master, Arant, Keldar, Kurzak, Guard, Chaya, Uskuye, Arena Guard, Caravan Master, Chahl, Mayor of Gedron, Merzol, Council Member, the arena's champions (the elf), the Obsidian Smith, Jaguar Warrior, Count's Guard, Kurzak, Pehtucl, Balint and House Giant (Draj), Court Guard (the Grey Isles) | — |
+| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee, the warren chief's daughter and Mow (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle, a chest in House Tsalaxa's villa (Draj) | the two braxat in Draj's arena each swing a **Spiked Club**, a club of 2d4 |
 | ![](docs/items/bone-dagger.png) | dagger | bone | Jark, Weapon Merchant | Defiler, Dinos, Jasmine, the Sage, the arena's Announcer, the arena's champions (the defiler) | **new**: 1d4: the only dagger a water cleric can use; a water cleric's starting dagger |
 | ![](docs/items/metal-dagger.png) | dagger | metal | — | Tobrian | **new**: the game's dagger, in metal |
-| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle, the Obsidian Smith, Ydris and Count Kalkin (Draj) | — |
-| ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's), a chest in House Tsalaxa's villa (Draj) | — |
+| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle, the Obsidian Smith, Ydris, Count Kalkin and the Hired Defiler (Draj) | — |
+| ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's), a chest in House Tsalaxa's villa and a Hired Knife (Draj) | — |
 | ![](docs/items/bone-short-sword.png) | short sword | bone | Jark, Weapon Merchant | Renegade, Mirlon, Demothi, the arena's champions (the halfling), Runner Leader (the Grey Isles) | **new**: 1d6 |
 | ![](docs/items/metal-short-sword.png) | short sword | metal | Weapon Merchant | — | **new**: 1d6: Shadowseeker without the plus |
-| ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero, House Tsalaxa's agent (the Grey Isles) | **new**: 1d6 |
+| ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero, House Tsalaxa's agent (the Grey Isles), Ular Lael (Draj) | **new**: 1d6 |
 | ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
 | ![](docs/items/metal-mace.png) | mace | metal | — | Templar | **new**: the game's mace, in metal |
 | ![](docs/items/obsidian-mace.png) | mace | obsidian | Jark, Weapon Merchant | Tari | **new**: the game's Mace (1d6+1), in obsidian (its only obsidian mace is Blackmace) |
@@ -379,7 +381,7 @@ off AC 10 (the game's own numbers; a character's AC adds up its pieces).
 | Legs | metal | Chain Leg Armor | 1 | Armor Merchant | Army Commander, a skeleton in the Upper Castle | — |
 | Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's), Count's Guard, a chest in House Tsalaxa's villa and one in the great pyramid (Draj) | **new** placement |
 | Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the bone scale set's helm, worn by those who can wear the armour (not thieves) |
-| Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
+| Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader and Court Guard (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
 | Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
 
 The game has the bone scale set but places only its chest piece. The mod puts
@@ -533,13 +535,13 @@ dearest, the Wand of Missiles, is 65,000):
 | Bracers of Defense | 3,000 a point of AC, as the *Dungeon Master's Guide* has them (AC 9 3,000, AC 8 6,000, AC 2 24,000) |
 | Ring of Protection +1 | 15,000 |
 | Cloak of Protection +1 | 15,000 |
-| Cloak of Protection +2, Ring of Protection +3 (the sequel's) | 15,000 a plus: 30,000 and 45,000 |
+| Cloak and Ring of Protection +2, Ring of Protection +3 (the sequel's) | 15,000 a plus: 30,000 and 45,000 |
 | Robe +3 (the sequel's) | 60,000 (the Veiled Robe's and 20,000 for the plus more) |
 | Inixhide | 6,000 |
 | Ashen Robe | 6,000 |
 | Veiled Robe | 40,000 |
 | Cloak of Displacement | 17,500 |
-| Cloak of Elvenkind, Cloak of Arachnida | 25,000 |
+| Cloak of Elvenkind, Cloak of Arachnida, Wyrm Silk Robe | 25,000 |
 | Boots of Elvenkind | 20,000 |
 | Boots of Speed | 20,000 (as the game's Serpent Boots) |
 | Warden's Chest (the sequel's) | 36,000 |
@@ -564,6 +566,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Ring of Fire Resistance | 15,000 |
 | Kalkin's Necklace | 30,000 |
 | Judge's Collar | 18,000 (its gold: it has no magic) |
+| Ular's Collar | 15,000 |
 
 ![The Tome of Understanding's box in the game: a night-steel book with a fiery emblem, 43500, Tome/Understand, and the icon to click](docs/tome.png)
 
@@ -707,8 +710,8 @@ other items), before "Nothing". Under "Weapons or Armor" he has two menus of the
 **Arena weapons** (cahulaks, lotulis, double spears and trikals) and **Missile weapons** (Windlash,
 Dunesong, Skycutter, javelin, darts and the spell arrows). As with the
 game's own, one story for each kind: the five pairs of bracers share one, and
-so do both rings of protection. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
-before 2.22.0 may hold each tell a part of Haldren's, the last of the Wardens.
+so do the rings of protection, and the cloaks. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
+before 3.0.0 may hold each tell a part of Haldren's, the last of the Wardens.
 
 Two of the game's own stories now say what the item does (always, a fix of the
 game's text): the **Quicksilver Glove** (his menus called it "Quicksilver
@@ -718,9 +721,9 @@ it casts Detonate on every hit; the **Helm of Contemplation** (a "shield of
 thought against all psionic attacks") "turns a creature's gaze back on itself":
 Gaze Reflection.
 
-In [the wide item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) of Dark Sun Recompiled, an item with a name of its own says in a line or
-two what it is and where it comes from, in both games, under a list of what it does (saving throws, ability scores, spells). Emberlash and Ironwhirl show the cahulaks' rule alone,
-which fills the box.
+In [the wide item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) of Dark Sun Recompiled, a magic item lists what it does (saving
+throws, ability scores, spells), in both games. Under that, an item with a name of its own says in a line or two what it is and where it
+comes from. Emberlash and Ironwhirl show the cahulaks' rule alone, which fills the box.
 
 ### Pehtucl's chest
 
@@ -740,23 +743,24 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ## Items against acid
 
-What each item's chance is against the Rampager's acid and the Babau's
-corroding touch, in the game and with
+What each item's chance is, in the game and with
 [Items saving against acid as in AD&D](PLAYER-GUIDE.md#acid)
-(the easier of the game's number and AD&D's by material). Only what is worn on
+(the easier of the game's number and AD&D's by material). Only armour worn on
 the arms, legs or chest can be lost, and the melee weapon held (the first in
 the character's list of held items with a melee reach: bows, slings and
 chatkchas never): helms, shields, cloaks, boots, belts, rings and amulets never
-are. The game checks on every such hit, whether or not the target's save
-against the attack succeeds, and at most one piece of armour is lost to a hit:
-the first that fails, in the character's list. With [the manual's
-monsters](MAGIC.md#the-monsters-as-the-manual-describes-them) the
-Babau has its deadly poison instead of the corroding touch. A worn piece with
-no magical power is lost at once in the game (0%); one with a power never is
-(100%).
+are.
 
-*In Wake of the Ravager* the rule is the same (always on there too): an item of the sequel saves as the
-item of the same material and plus in these tables.
+- **In Shattered Lands** the danger is the Rampager's acid, to armour alone. The game checks on
+  every such hit, whether or not the target's save against the attack succeeds. The Babau's corroding
+  touch, which took weapons too, is [a deadly poison with the
+  mod](MAGIC.md#the-monsters-as-the-manual-describes-them).
+- **In Wake of the Ravager** it is the spell Crystal Brittle: the weapon first, then armour if the
+  weapon came through. An item of the sequel saves as the item of the same material and plus in these
+  tables.
+
+At most one piece of armour is lost to a hit: the first that fails, in the character's list. A worn
+piece with no magical power is lost at once in the game (0%); one with a power never is (100%).
 
 ### Chest
 
@@ -770,9 +774,10 @@ item of the same material and plus in these tables.
 | Tanelyv's Armor (metal, no plus) | 0% | 40% (needs 13) |
 | Silk Armor +2 (no material: cloth's) | 0% | 55% (needs 10) |
 | ***Chitinward*** (none, chitin: cloth's) | 0% | 45% (needs 12) |
-| Drake Armor +1, Shimmer Armor +3, ***Grey's Scale*** +2 (the chest), the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% (the game's) |
+| Drake Armor +1, Shimmer Armor +3, ***Grey's Scale*** +2 (the chest), ***Wyrm Silk Robe*** +2, the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% (the game's) |
 | ***Ashen Robe*** (cloth, +1) | 0% | 50% (needs 11) |
 | ***Veiled Robe*** (cloth, +2) | 0% | 55% (needs 10) |
+| The sequel's ***Dusk Robe*** (cloth, +3) | 0% | 60% (needs 9) |
 
 ### Arms and legs
 
@@ -798,7 +803,7 @@ Each piece on its own, as the chest.
 ### Weapons held
 
 The first melee weapon held, by material, the game's and the
-mod's. A weapon's spell (Dark Flame's Burning Hands) is a magical power. Only a
+mod's. With the mod only the sequel's Crystal Brittle puts one at risk. A weapon's spell (Dark Flame's Burning Hands) is a magical power. Only a
 melee weapon is ever taken: chatkchas (the Chatkcha +1, ***Skycutter***),
 slings and bows never are:
 
