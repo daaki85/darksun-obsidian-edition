@@ -8,6 +8,7 @@ import sys
 import types
 import unittest
 from unittest import mock
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -481,11 +482,13 @@ class ShownTests(unittest.TestCase):
         self.assertTrue(lines[0].endswith(f", needs {FOE}+ (5%) - Enter attacks it"), lines)
         mode = lambda n: log.guest.write(DS * 16 + hover.MODE, struct.pack("<H", n))
         for n, (mode_now, held, strikes) in enumerate(((hover.LOOK, False, False), (3, False, False), (hover.ATTACK, False, True),
-                                                       (hover.WALK, True, False)), 1):
-            mode(mode_now)  # (the eye looks, a spell is cast; one Stuck can't strike: 2026-12-27)
+                                                       (hover.WALK, True, False), (hover.WALK, "beside", True)), 1):
+            mode(mode_now)  # (the eye looks, a spell is cast; one Stuck strikes only whoever is next to them: 2026-12-27)
             log.game.effects = lambda held=held: [game.Effect(0, 5, 51)] if held else []
             log.guest.write(HDR + targeting.TSR_TAB, struct.pack("<HH", 2 + n, 0))
-            line, = t2.update(log.game, HDR, True, [FOE], lambda turn, chosen: "")
+            foe_at = (6, 5) if held == "beside" else (9, 5)
+            with mock.patch.object(stealth, "square", lambda gd, thing, foe_at=foe_at: foe_at if thing == FOE else (5, 5)):
+                line, = t2.update(log.game, HDR, True, [FOE], lambda turn, chosen: "")
             self.assertEqual(line.endswith(" - Enter attacks it"), strikes, line)
         del log.game.effects
         mode(hover.WALK)

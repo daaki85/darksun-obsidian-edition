@@ -2016,6 +2016,15 @@ class SaveTests(unittest.TestCase):
         log._hit(STALKER, 8, 2.0)
         self.assertFalse(log._stoneskin_stopped(5, 2.0 + dicelog.HIT_WAIT))
 
+    def test_reduced_hits_with_the_smaller_roll_first(self):
+        log = make_game()
+        log._weapon_reason = lambda index: "non-magical weapons do half"
+        log._hit(STALKER, 6, 1.0)
+        log._hit(STALKER, 8, 1.1)
+        self.assertEqual(log._hits_seen(STALKER, 7, 4),
+                         (7, ": 7 of the 14 rolled, non-magical weapons do half", []))
+        self.assertNotIn(STALKER, log._hits)
+
     def test_reduced_hits_seen_together(self):
         """Two hits on a creature that halves weapons, seen as one fall of HP: both of them, and
         no "takes none" later for the second."""
@@ -3299,10 +3308,13 @@ class NewLinesTests(unittest.TestCase):
         m[SHEETS + game.SHEET_RACE] = game.HUMAN
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((10, 0, 0))
         m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((7, 0, 0))
+        struct.pack_into("<I", m, SHEETS + game.SHEET_XP, 14937)
         tracker.check(1.0)
+        struct.pack_into("<I", m, SHEETS + game.SHEET_XP, 0)
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((11, 10, 0))
         m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((1, 7, 0))
         self.assertEqual(tracker.check(2.0), ["Dag changes class from Gladiator to Preserver (1st level)"])
+        self.assertEqual([line for t in (3.0, 63.0, 64.0, 65.0) for line in tracker.check(t)], [])  # (no "XP: Dag -14937")
 
     def test_dual_change_at_third_level_then_a_real_gain(self):
         log = make_game()
@@ -3598,6 +3610,19 @@ class NewLinesTests(unittest.TestCase):
         ask("Yes", "No")
         answer(1)  # a key pressed ahead: the list and its answer in one look (the sum past 255 here)
         self.assertEqual(told(1.6), [["Yes", "No"], "No"])
+
+        # The Sage's item list and Notaku's question, both picked between
+        # passes. The answer belongs to the old list even as the next opens.
+        fruit = ["Guava", "Blue Pear", "Banana", "Apple", "Lemon", "Purple Grapes"]
+        ask(*fruit)
+        self.assertEqual(told(1.7), [fruit])
+        answer(4)
+        text("The sour taste of a lemon clears the mind.")
+        ask("Where is Cedrilte?", "Goodbye.")
+        self.assertEqual(told(1.8), ["Lemon", "The sour taste of a lemon clears the mind."])
+        answer(0)
+        self.assertEqual(told(1.9), ["Where is Cedrilte?"])
+        self.assertEqual(told(2.0), [])
 
     def test_a_reply_flashed_between_two_passes(self):
         # Dark Sun Recompiled flashes a reply for about 7 ms: only the stats thread's millisecond

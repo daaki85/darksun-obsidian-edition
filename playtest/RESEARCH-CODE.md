@@ -6,6 +6,15 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
 
 ## Scripts and the game's code
 
+**A script's IF and ELSE** (both games, Wake's DSUN.EXE DA47h, DAA2h and E02Eh; 2026-12-27,
+[log](logs/2026-12-27-wake-quest-repeats.md)). An IF jumps on the whole test, but keeps only its low byte for the ELSE. Coming back
+from another script clears every local flag, number and text ([log](logs/2026-12-27-talks-keep-place.md)): set what the talk still reads again
+after an award.
+After a true test of 256, 512 and so on, both halves run, so write `(n & 512) != 0`. A true test from a plain `& 128` is
+safe. An ENDIF with no IF drops the nesting below 0 and the game ends the script: a repair that takes a TEST and its IF
+takes the ENDIF too. A call keeps the nesting, so a return inside an IF is fine. `tests/test_quest_repairs.py` runs talks
+by these rules.
+
 - **What is under the pointer** (logs/2026-11-18-hit-chance-hover.md): **DS:0BCBh** is the thing
   the game last found under its pointer on the map (FFFFh: none), from the finder a click uses
   (25B52h: the front figure with a pixel there); the routine that keeps it (1E126h) lights the

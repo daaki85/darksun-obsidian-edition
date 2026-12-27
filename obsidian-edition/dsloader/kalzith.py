@@ -481,8 +481,21 @@ def conversation() -> bytes:
     def shop():
         s.say("Quietly, now. One of each, and they're not cheap.")
         s.page()
-        s.op(0x24, SPEAKER)  # (his own place in the game's object table: where its shops are)
-        s.say("Learn them well, and burn the hide when you're done.")
+        # GPL 25 counts the seller's stock around 24h. Count only his six
+        # scroll objects (the robe, staff and cloak are for sale too).
+        def count(slot):
+            s.op(0x16, ("n", 0), ("var", 2, slot))
+            for k in range(len(SCROLLS)):
+                tests = [(72, 4, ("n", -SCROLL_OBJECT - k)), (72, 3, None)]
+                query = gpl.Op(0, 0x33, [SPEAKER, 77, 80, tests])
+                s.op(0x16, ("expr", [("var", 0x82, slot), "+", "(", ("op", query), ")"]), ("var", 2, slot))
+            return ("var", 0x82, slot)
+
+        before = count(0)
+        s.op(0x24, SPEAKER)
+        after = count(1)
+        s.when(("expr", [before, ">", after]),
+               lambda: s.say("Learn them well, and burn the hide when you're done."))
 
     def nothing_left():
         s.say("Nothing. You've bought every scrap of hide I had, and the robe off my back. More "

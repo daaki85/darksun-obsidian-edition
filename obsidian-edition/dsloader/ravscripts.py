@@ -49,6 +49,9 @@ from .ravager import SCRIPT_FILE, RavagerError
 #   caller doesn't go on. 137 asks only of somebody outside the party (22h's action 50 gives 0, and
 #   gave 1 for the leader at Tyr's west gate), so no party has been seen to reach 331 yet.
 SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
+    # Kiril's two exits both call 06EF. Local 1 ("your troubles") starts
+    # set at 327h and is cleared as 18 is set at 15A0h, after his story.
+    "kiril_goodbye": (116, 0x533, bytes.fromhex("06ef0001"), bytes.fromhex("06ef8e01")),
     "inn_rest": (142, 1499, bytes.fromhex("1b002f00179105258f0f"), bytes.fromhex("6405e561616161616161")),
     "no_manual_check": (331, 1, bytes.fromhex(
         "2a4f00629205a9a32a0c3a7920c38b7f5e883cefea831f2c38f5eccbcd077d3d3420db873e9c787620c9a79e3d187967cbcd06141c37f7cbcb375d880180"),
@@ -389,6 +392,45 @@ SCRIPT_DETOURS += (scriptfixes.Repair(38, 0x5A4, _PAY_WAS, _PAY_NOW[0], "thief_r
 #   TEXT_FIXES). A mended string a different length is the whole command again from after the script's end
 #   (scriptfixes.text_repairs), a shorter one padded with spaces unless another print follows.
 TEXT_FIXES = (
+    (76, 0x1B1, "I fixed the broken orecar.", "I fixed the ore car."),
+    (77, 0x13B7, "Normally, all you'd need to do to get to the lower level is ride the large ",
+                  "Normally, you'd ride the large "),
+    (77, 0x13FF, "orecar to the elevator and use it.", "ore car to the elevator and take it down."),
+    (77, 0x14A5, "The main orecar is not working --", "The main ore car isn't working --"),
+    (78, 0xCC7, "use the orecar or follow the small tracks -- it'll take you right there.",
+                 "take the ore car or follow the small tracks. They'll lead you there."),
+    (78, 0xE07, "use the large orecar.", "use the big ore car."),
+    (78, 0xF4F, "use the orecar, or just follow the track", "by ore car, or just follow the track"),
+    (78, 0x1BEF, "Is this where the orecar is locked?", "Is the ore car locked at this end?"),
+    (78, 0x1BEF, "Do you mind if I release the orecar?", "Mind if I release the ore car here?"),
+    (79, 0x81F, "You touch the eerily glowing panel, and are bathed in an emission of sickly ",
+                 "You touch the glowing panel. A sickly "),
+    (79, 0x868, "green light. No orecar appears from the tunnel.",
+                 "green light bathes you. No ore car comes from the tunnel."),
+    (79, 0x8B0, "The orecar got off track somewhere, so it's not coming. I ",
+                 "The ore car ran off the track. I "),
+    (79, 0x8FA, "haven't had time to find where it derailed, but if you find it, do me a favor ",
+                 "haven't had time to look for it. If you find it, do me a favor "),
+    (79, 0x984, "The panel glows white, and a large orecar rumbles out of the tunnel, coming to ",
+                 "The panel glows white. A large ore car rumbles out and comes to "),
+    (79, 0xA3C, "mine car", "ore car"),
+    (79, 0xB34, "mine car", "ore car"),
+    (79, 0xBA4, "You touch the eerily glowing panel, and are bathed in an emission of sickly ",
+                 "You touch the glowing panel. A sickly "),
+    (79, 0xBED, "red light. Other than that, nothing happens.", "red light bathes you. Nothing else happens."),
+    (79, 0xCDC, "A small orecar rolls out of the tunnel, stopping before you.",
+                 "A small ore car rolls out of the tunnel and stops by you."),
+    (79, 0xE11, "mine car", "ore car"),
+    (79, 0xE5D, "mine car", "ore car"),
+    (79, 0x11B9, "an orecar as large as this one", "an ore car this large"),
+    (79, 0x16A2, "The orecar begins to roll", "The ore car rolls"),
+    (81, 0x5FD, "mine car", "ore car"),
+    (85, 0x513, "Melody said you knew about the orecar problem.", "Melody said you knew why the ore car stopped."),
+    (85, 0x513, "I'll fix the orecar.", "I'll fix Behemoth."),
+    (85, 0x513, "Why do you call the orecar 'Behemoth?'", "Why is the ore car called 'Behemoth'?"),
+    (116, 0xC60, "If you are honorable, why do you eagerly ask after our treasure? When our ",
+                  "Help us? Our village is dying, "),
+    (116, 0xCA7, "village is dying before your greedy eyes?", "and you come here to boast of your honor!"),
     (50, 0x17F1, "Its a long", "It's a long"),
     (51, 0x8BC, "Its too bad", "It's too bad"),
     (75, 0xBF3, "I makin' the stew", "I'm makin' the stew"),
@@ -671,6 +713,98 @@ def _test(*expr) -> bytes:
     return gpl.encode_op((scriptfixes.TEST, [("expr", list(expr))]))
 
 
+# Stage 4's menu used to promise the treasury on every exit. Only the note
+# advances the Sultan to stage 5. Leave the earlier allowance and later visits alone.
+_TREASURY = bytes.fromhex("1404460046")
+_THANKS, _THANKS_PLACES = _code(_test(("var", 135, 46), "==", ("n", 5)), "if", _TREASURY, "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(70, 286, _TREASURY, _THANKS, "sultan_treasury", _THANKS_PLACES),)
+
+
+def _hide_sales():
+    # Recount on return even after a refusal. L17 belongs to the whole talk,
+    # so it can also describe a previous sale of the other kind.
+    def count(item):
+        return ("op", gpl.Op(0, 51, [("n", 32766), 16, 18, [(0, 4, item), (1, 2, None)]]))
+
+    # (The old test's ENDIF goes with it: one with no IF drops the talk's nesting below 0, and the game
+    # ends the script. Played 2026-12-27: the talk closed after every offer.)
+    for at, item, slot, was in ((4247, -3019, 3, "188e113e10a2168f00820367"),
+                                (4332, -3335, 4, "188e113e10f7168f00820467")):
+        now = gpl.encode_op((22, [count(("n", item)), ("var", 2, slot)]))
+        yield scriptfixes.Repair(150, at, bytes.fromhex(was), now, f"hide_count_{slot}")
+
+    # TAKE removes a batch. Use the difference in party counts, even for a
+    # partial transfer. Keep the first deal's full price for two or more.
+    take = bytes.fromhex("5c7fffe28c1f820ae17ffe270f")
+    held = count(("op", gpl.Op(0, 31, [("var", 130, 10)])))
+    sold = ("var", 130, 9)
+    for at in (4693, 5093):
+        price = []
+        if at == 4693:  # The repeat path already multiplies after TAKE.
+            price = [gpl.encode_op((22, [("n", 0), ("var", 5, 0)])),
+                     _test(sold, ">", ("n", 1)), "if",
+                     gpl.encode_op((22, [("expr", [("n", 1000), "*", sold]), ("var", 5, 0)])), "endif"]
+        now, places = _code(
+            gpl.encode_op((22, [held, ("var", 2, 9)])), take,
+            gpl.encode_op((22, [("expr", [sold, "-", "(", held, ")"]), ("var", 2, 9)])),
+            _test(sold, "<=", ("n", 0)), "if", b"\x15", "endif", *price)
+        yield scriptfixes.Repair(150, at, take, now, f"hide_payment_{at}", places)
+
+    # The first deal's gift (27 from 491) and its award (27 from 112) are another script's, and coming back from
+    # one clears every local (F6ADh; measured 2026-12-27): the price, so he paid nothing, and the bits that say
+    # this deal is done, so he made it again. Note the deal and pay first, then give the gift, and set again what
+    # the rest of the talk reads (number 86's 128 a fire drake's hide, 512 an air drake's).
+    number, both = ("var", 135, 86), ("n", 640)
+    gift = bytes.fromhex("228f1d89288f008f00 1401eb001b 228f1e89288f008f00")
+    paid = b"\x13" + (7429).to_bytes(2, "big")
+    yield scriptfixes.Repair(150, 4711, gift + paid, b"".join((
+        gpl.encode_op((22, [("expr", [number, "|", ("var", 130, 11)]), ("var", 7, 86)])), paid, gift,
+        gpl.encode_op((22, [("expr", ["(", "(", number, "&", both, ")", "==", both, ")", "*", ("n", 128)]),
+                            ("var", 2, 12)])),
+        gpl.encode_op((22, [count(("n", -3019)), ("var", 2, 3)])),
+        gpl.encode_op((22, [count(("n", -3335)), ("var", 2, 4)])),
+        scriptfixes._flag(4), scriptfixes._flag(10))), "hide_deal_kept")
+
+
+SCRIPT_DETOURS += tuple(_hide_sales())
+
+# An ELSE goes by the low byte alone of its IF's test (DA78h; Shattered Lands' the same), so after "number 86 &
+# 512", an air drake's hide paid for before, both halves ran: he bought the new hides, or was told no, and made his
+# first deal again, gem, 30,000 XP and all. The one such test in either game's scripts (tests/test_quest_repairs.py).
+_AIR_PAID = "(", ("var", 135, 86), "&", ("n", 512), ")"
+SCRIPT_DETOURS += (scriptfixes.Repair(150, 4275, _test(*_AIR_PAID), _test(*_AIR_PAID, "!=", ("n", 0)), "notaku_second_air_hide"),)
+
+# Generoe's treasure paid its 5,000 XP at every dig: flag 598 is set there and never read. The words for a second
+# dig are Shattered Lands' own (GPL 89).
+_DIG = bytes.fromhex("2a") + gpl.encode_op((scriptfixes.PRINT, [("n", 98), ("field", 32805, [34])]))
+_DUG, _DUG_PLACES = scriptfixes.flow(
+    _test(("var", 141, 598)), (scriptfixes.IF, "first"), b"\x2a", scriptfixes.say(
+        "You dig and dig, but find nothing. ", ("var", 134, 2), ("var", 134, 3)),
+    bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
+SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
+
+
+# Asquir's "Where am I?" already sets topic bit 2. Wake never writes
+# flag 286 and its only stock read (286 & 16) is gone in quelles_remembers.
+# Suppress only the repeated award, still rolling Charisma and using the
+# original answers. Clear the local before any further check in this talk.
+_ASQUIR_PAID = ("var", 141, 286)
+_CALM = bytes.fromhex("131bf4")
+_GRAY, _GRAY_PLACES = _code(
+    gpl.encode_op((22, [_ASQUIR_PAID, ("var", 14, 34)])), _CALM, scriptfixes._flag(34, 0),
+    _test(("var", 142, 33)), "if", scriptfixes._flag(286, local=False), "endif")
+_CALM_XP = bytes.fromhex("1600fa8703")
+_AWARD, _AWARD_PLACES = _code(_test(("var", 142, 34), "==", ("n", 0)), "if", _CALM_XP, "endif")
+# The award's call to 27 clears the local flags as it returns, 33 (he is calm) among them, so whoever calmed him
+# the first time heard what he tells those who failed.
+_CALM_PAID = bytes.fromhex("140094001b")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(104, 3004, _CALM, _GRAY, "asquir_gray", _GRAY_PLACES),
+    scriptfixes.Repair(104, 7220, _CALM_XP, _AWARD, "asquir_award", _AWARD_PLACES),
+    scriptfixes.Repair(104, 7328, _CALM_PAID, _CALM_PAID + scriptfixes._flag(33), "asquir_calmed"),
+)
+
+
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
     _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",
@@ -802,6 +936,7 @@ for _name, (_script, _at, _was, _now) in list(SCRIPT_FIXES.items()):
             raise RavagerError(f"{_name}: no {_old} to retime")
         SCRIPT_FIXES[_name] = (_script, _at, _was, bytes.fromhex(_now.hex().replace(_old, _new)))
 TEXT_FIXES += (
+    (264, 206, "must be the Generoe's", "must be Generoe's"),
     (225, 0x603, "at least 24 hours", "at least 4 hours"),
     (225, 0x760, "in a day or so", "in a few hours"),
     (221, 0x115E, "in a day or so", "in a few hours"),

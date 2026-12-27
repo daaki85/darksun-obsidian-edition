@@ -64,7 +64,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "script_harm_kept", "save_always_closed", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "script_harm_kept", "save_always_closed", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -1379,6 +1379,22 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(before["own"], len(ravscripts.RACE_SEX))
         self.assertEqual(after, {"own": 0, "through": before["through"] + len(ravscripts.RACE_SEX)})
 
+    def test_kiril_and_the_ore_cars(self):
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        code = scripts["GPL ", 116]
+        replies = gpl.op_at(code, 0x33A, types).args[0]["replies"]
+        exits = [r for r in replies if r["goto"] == ("n", 0x6EF)]
+        self.assertEqual([r["if"] for r in exits], [("var", 142, 1), ("var", 142, 18)])
+        for at, flag, value in ((0x327, 1, 1), (0x15A0, 1, 0), (0x15A5, 18, 1)):
+            self.assertEqual(gpl.op_at(code, at, types).args, [("n", value), ("var", 14, flag)])
+        for number in (76, 77, 78, 79, 81, 85):
+            lines = list(gpl.strings(gpl.decode(scripts["GPL ", number], types)))
+            self.assertNotRegex(" ".join(lines), r"(?i)\b(orecar|mine car)\b")
+            self.assertIn("ore car", " ".join(lines))
+            self.assertTrue(all(len(t.rstrip()) <= 48 for t in lines if t.startswith("  ") and "ore car" in t))
+
     def test_text_mended(self):
         """Each typo's command prints the mended words, and the typo is nowhere in it."""
         from dsloader import gpl
@@ -1759,7 +1775,7 @@ class GameFileTests(unittest.TestCase):
         new = gff.read_gff(copy)["TEXT", 1000]
         self.assertEqual(len(new), len(old))
         self.assertEqual({(a, b) for a, b in zip(old.splitlines(), new.splitlines(), strict=True) if a != b},
-                         {(b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
+                         {(b"Mine car", b"Ore car "), (b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
         copy, done = ravager.resources_fixed(data, {ravager.ITEM_SLIPS})
         self.assertNotIn(ravager.ITEM_SLIPS, done)
         self.assertEqual(gff.read_gff(copy)["TEXT", 1000], old)
