@@ -2134,6 +2134,16 @@ PATCHES = (
     # by STOSW for the room.
     Patch("cr_new_alive", 0x65CF1, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
           bytes.fromhex("578d7f08b80f27ababab5f26c6471c009090")),
+    # The rows marked on a page of the creation screen (63EFAh: the window, its first and last row), as a mask: the spheres' page
+    # left with an Elementalist's two marks gave both, and DONE took the first of them for the cleric's own, so the
+    # character could have one sphere twice and lose the other (2026-12-27). The row of the second sphere (the sheet's +45h, 1 to 4 for
+    # 7FAh to 7FDh; the disciplines' 7F6h to 7F8h are never it) isn't counted. The mask is kept on the stack, not in DS:49ACh/49AEh.
+    Patch("cr_marked_first", 0x63F0D, bytes.fromhex(
+        "c706ae498000c706ac4900008b760aeb30168d46fe50660fb7c6665066ff7606"), bytes.fromhex(
+        "6a006800018b760a4e9090909046d17ef8168d46fe50660fb7c6665066ff7606")),
+    Patch("cr_marked_second", 0x63F32, bytes.fromhex(
+        "83c40c837efe02750aa1ac490b06ae49a3ac49a1ae49d1f8a3ae49468b460c403bc677c8a1ac49"), bytes.fromhex(
+        "83c40c837efe027516c41e9c118bc62cf926324745a80774068b46f80946fa3b760c72c4585890")),
     # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
     # load a member too) worked the sphere chosen out again from the class there: none chosen came back
     # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word

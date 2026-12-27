@@ -1124,6 +1124,12 @@ PATCHES: Tuple[Patch, ...] = (
     # The new character's creature without its slot's last status (SL's cr_new_alive; +14h here, CHOOSE A SPELL none from 7 up).
     Patch("cr_new_alive", 0x6D91A, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
           bytes.fromhex("578d7f08b80f27ababab5f26c64714009090")),
+    Patch("cr_marked_first", 0x6BC94, bytes.fromhex(
+        "c706ee428000c706ec4200008b760aeb30168d46fe50660fb7c6665066ff7606"), bytes.fromhex(
+        "6a006800018b760a4e9090909046d17ef8168d46fe50660fb7c6665066ff7606")),
+    Patch("cr_marked_second", 0x6BCB9, bytes.fromhex(
+        "83c40c837efe02750aa1ec420b06ee42a3ec42a1ee42d1f8a3ee42468b460c403bc677c8a1ec42"), bytes.fromhex(
+        "83c40c837efe027516c41e29148bc62cf92632473fa80774068b46f80946fa3b760c72c4585890")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
     # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
