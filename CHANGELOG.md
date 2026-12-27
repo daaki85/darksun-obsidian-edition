@@ -66,6 +66,17 @@ Releases, newest first (2.20.0 and older in the archive):
   under **What runs the game**, turns it off. Recompiled's picker has the same line, and then the Loader shows none.
 - **Dev**: `newrelease.py`, and `releasecheck.py`, the same file as Recompiled's `tools/release_check.py`; `tests/test_new_release.py`.
 
+**Draj and the Grey Isles** (branch `claude/draj-isles-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Shattered Lands): somebody a map of ours puts down hurt is hurt: turning the bowl on Draj's high templar leaves him 24
+  hit points of 100 (he had them all), and the sick wizards, Ular Lael and the market's hungry women have fewer too. His fight no longer
+  breaks off while he stands (the cure for a fight in a cloud: Insect Plague lay between him and the party).
+- **Fixed: the game** (Shattered Lands): the standing stones of the Far Sands and the cliff did nothing for anybody but a ranger or a druid;
+  they answer everyone. INFO names every member for the Tome of Understanding and the Manual of Quickness, which anyone may read. The
+  Manual's note is its own, not a scroll's (both games).
+- **Fixed** (both games): a torch's box shows its value. The game leaves the line out of anything worth 1.
+- **Fixed: the dice log**: a fight that stops with no foe in sight and goes on at once from round 1 (the game's own rule) is summed up as one.
+- **Dev**: layout sheets with `hp` under `max hp`. `tests/test_wounded_people.py`, `test_item_box_lines.py`.
 **The mine car's ride to the Hourglass** (Wake of the Ravager, a playtest's find)
 
 - **Fixed: the game**: it stood still as the party landed in the Lower Mines' Hourglass. A thing there has an animation (3626) with no step

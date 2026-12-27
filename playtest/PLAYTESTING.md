@@ -1486,6 +1486,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 - **Isles talk with flags set by hand**: set the flags (`gameflags.py nN=V`) before `startat.py`, since a sight trigger
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
+- **`click.py` counts in the 320x200 picture**, as `shot.sh` draws it: click a button just where the shot has it, not times 1.2 for the 320x240
+  window. Remove an old picture before `shot.sh`: a capture that fails leaves it there. [Seen](logs/2026-12-27-draj-isles-faults.md)
 - **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
   instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
   left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over

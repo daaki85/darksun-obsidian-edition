@@ -213,6 +213,7 @@ class PackAndWorn(unittest.TestCase):
                                            (60, "Golden Torque", widesheet.NECK, "necklace"),
                                            (60, "Arrowbane", widesheet.HEAD, "circlet"),
                                            (96, "Tome/Understand", 0, "tome"),
+                                           (96, "Manual/Quicknss", 0, "manual"),
                                            (60, "Feather", 0, "feather")):
             typ = bytearray(game.ITEM_TYPE_SIZE)
             typ[9] = slot
