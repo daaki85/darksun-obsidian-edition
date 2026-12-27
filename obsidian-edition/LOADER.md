@@ -337,7 +337,7 @@ once; in Wake of the Ravager the new spells from its next start.")
 | Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
 | The cooked vulture: Dinos cooks it for the party (XP and a full rest) | on | next start | [Vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
 | Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
-| New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers); [player guide](PLAYER-GUIDE.md#new-items) |
+| New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers), [player guide](PLAYER-GUIDE.md#new-items) and [Wake's starting weapons](WEAPON-SPECS.md#in-wake-of-the-ravager) |
 
 **DOSBox: speed, picture and music (from the next start)**. Dark Sun Recompiled uses none of these, so in a
 Loader window opened from it they are greyed out.

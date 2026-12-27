@@ -1490,6 +1490,17 @@ def _palette(source: str) -> None:
         without(e)
 
 
+def old_one_eye(chunks: gff.Chunks) -> gff.Chunks:
+    """Use the name from GPL 93 in the look box and creature guide."""
+    from . import game, monsters
+    key = ("RDFF", 11)
+    old = chunks.get(key, b"")
+    at = monsters.RDFF_CREATURE + game.CREATURE_NAME
+    if old.startswith(b"Old One Eye\0", at):
+        return {key: old[:at] + b"Old One-Eye" + old[at + len(b"Old One Eye"):]}
+    return {}
+
+
 def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
                   commander: Optional[bytes] = None) -> Tuple[bool, Tuple[int, ...], bool]:
     """The game's SEGOBJEX.GFF (SOURCE, only read) with the Loader's icons, and its new items
@@ -1557,6 +1568,7 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(defaultparty.figure_chunks(chunks, {**chunks, **added}))  # (Cilla, an elf, drawn as one)
     from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them, the wyvern's movement)
     added.update(monsters.object_chunks({**chunks, **added}))
+    added.update(old_one_eye({**chunks, **added}))
     if commander is not None:
         from . import kraxis
         added["RDFF", kraxis.OBJECT] = commander
