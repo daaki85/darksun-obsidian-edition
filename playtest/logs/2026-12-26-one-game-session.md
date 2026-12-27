@@ -14,3 +14,16 @@ from `claude/joined-0-3-0`. Started as a player starts them ([how](../PLAYTESTIN
 
 - With the CPU full (a build beside it) a mouse click on the title menu in DOSBox did nothing though the entry lit up; L
   opens the load list and Return loads the first save.
+
+## Again on 3.0.0 (2026-12-27)
+
+`claude/split-launch-reports` with 3.0.0 joined in, DOSBox 0.74-3 and the released Dark Sun Recompiled 0.3.0 for Linux.
+
+| What | Seen |
+|---|---|
+| `play`, DOSBox, Shattered Lands | attached, two saves copied; saved in a third slot and DOSBox closed at once: told, crash report written, that save copied once the box was closed |
+| A second `play` while that box waited | refused: the first one still has the game |
+| `play`, DOSBox, Wake of the Ravager; its Loader killed, then `dicelog` | both attached and copied the save |
+| The window, Recompiled: Build both | Shattered Lands built, then Wake of the Ravager, each with its progress line; the window's Play buttons ready |
+| Play Shattered Lands there | the party's cards, F5; closed by its window: "Dark Sun Recompiled closed.", no report |
+| Play Wake of the Ravager in the same window | its own dice log attached; killed: exit code 139 told, crash report written |
