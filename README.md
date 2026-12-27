@@ -42,7 +42,7 @@ Recompiled may read different copies of the same save slot** ([which copy each
 reads](obsidian-edition/README.md#where-your-saves-are)). Back up both games again before you change from one to the
 other.
 
-**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.0`, say,
+**Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.1`, say,
 with your old mod folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
 about the old folder. **New version** first copies your options, Journal, named saves and own maps over. If it doesn't
 ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating). The mod's 3.0.0 needs Dark Sun
@@ -71,10 +71,13 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.0** is out, and **the mod now needs both games installed**, whichever one you play. Shattered
-Lands gets two new journeys: the Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In
-both games druids can fight in a beast's shape, and Esc opens a bigger game menu, with the Journal and a world map to
-travel by. On Dark Sun Recompiled 0.3.0 a game controller works too, and creatures and people move while they stand
+**Obsidian Edition 3.0.1** is out, a quick patch: on Dark Sun Recompiled the party walks at its old pace again, and many
+faults in both games are put right ([release notes](release-notes/v3.0.1.md)).
+
+With 3.0.0 **the mod needs both games installed**, whichever one you play. Shattered Lands got two new journeys: the
+Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In both games druids can fight in
+a beast's shape, and Esc opens a bigger game menu, with the Journal and a world map to travel by. On Dark Sun
+Recompiled 0.3.0 a game controller works too, and creatures and people move while they stand
 ([release notes](release-notes/v3.0.0.md)).
 
 [Every earlier release](release-notes) has its notes too, also on the [Releases

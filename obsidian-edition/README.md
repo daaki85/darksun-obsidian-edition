@@ -415,7 +415,7 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
    so that download is the whole update, and its `obsidian-edition` folder is the new Loader folder. When you click a game
    marked OBSIDIAN EDITION, the program asks about your old Loader folder, and **New version** does step 3 for you. It
    finds that folder, whatever its name, inside its own, beside it, or beside the folder that holds it. With the old one in
-   `C:\Games`, both `C:\Games\darksun-recompiled` and `C:\Games\Recompiled-0.3.0\darksun-recompiled` will do. **If it
+   `C:\Games`, both `C:\Games\darksun-recompiled` and `C:\Games\Recompiled-0.3.1\darksun-recompiled` will do. **If it
    doesn't ask**, it didn't find the old folder: do step 3 yourself.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
