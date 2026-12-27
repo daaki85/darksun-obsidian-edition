@@ -1552,20 +1552,31 @@ rec_frame:
 %%none: pop dx
 %endmacro
 
-; NAME_STOP: (TEXT_LEAVE, a text of AX characters at DS:SI, CL its kind) a reply of the party's name, "I'm <name>", the
-; one the game makes itself (in its own buffer, at %1): a full stop put after it. AX the length. BP lost.
+; NAME_STOP: (TEXT_LEAVE, a text of AX characters at DS:SI, CL its kind, the game's DS in [BP]) a reply of the party's name,
+; "I'm <name>", as the game has just made it itself (in its own buffer, at %1; what is shown is a copy of that): a full stop
+; put after it, in the copy. AX the length.
 %macro SHARED_name_stop 1
         or cl, cl
         jnz %%no
-        cmp si, %1
-        jne %%no
         cmp dword [si], "I'm "
         jne %%no
-        mov bp, ax
-        cmp byte [ds:si + bp - 1], '.'
-        je %%no
-        mov word [ds:si + bp], '.'
+        push es
+        push di
+        push si
+        mov es, [bp]
+        mov di, %1
+        mov cx, ax
+        inc cx                  ; (with the NUL)
+        cld
+        repe cmpsb
+        mov cl, 0               ; (the flags kept)
+        jne %%other
+        mov word [si - 1], '.'
         inc ax
+%%other:
+        pop si
+        pop di
+        pop es
 %%no:
 %endmacro
 

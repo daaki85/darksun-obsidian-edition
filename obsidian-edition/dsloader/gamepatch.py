@@ -2297,9 +2297,10 @@ PATCHES = (
     #   and goes on to the window as if nothing had been typed: the inventory, or the SAVE window, closes, and the name stays as
     #   it was (it is written at Enter alone). The field's routine (320E3h; Enter's part 321DDh, written shorter to make room;
     #   its table of keys at 3233Dh) answers 2 for it, and the reader of keys that called it (2B13Ah) then goes on at 2B181h.
+    #   Not at the creation screen's name (the field at y 7Dh), whose Escape leaves without the character: there it does nothing.
     Patch("field_escape", 0x321DD, bytes.fromhex("c45e0626f78796000800742026837f18007419ff760853900ee8460483c404c45e06268b4718a32ba1e92e01c45e0626f78796000400752ee91f01"),
-          bytes.fromhex("c45e0626f6879600087421268b471809c07419a32ba131f666ff76060ee8420483c40496e93501be0200ebec26f6879600040f853000e921019090")),
-    Patch("field_escape_key", 0x32385, bytes.fromhex("b00e"), bytes.fromhex("740e")),
+          bytes.fromhex("c45e06268a879600a8087427268b4f18e321890e2ba1eb0ac45e0626807f207d741506530ee83a0483c40489f883e002e92901a804752fe9200190")),
+    Patch("field_escape_key", 0x32385, bytes.fromhex("b00e"), bytes.fromhex("650e")),
     Patch("field_escape_on", 0x2B14A, bytes.fromhex("3dffff7503e93bff833e2ba1007503e954ffc45e0aa12ba126894702"),
           bytes.fromhex("407503e93dff3c03742da12ba109c07503e952ffc45e0a2689470290")),
     # A talk's answer: its row was kept only while it flashed, about 7 ms on Dark Sun Recompiled, and the Loader's Journal
