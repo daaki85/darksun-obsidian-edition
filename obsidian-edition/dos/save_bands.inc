@@ -22,7 +22,8 @@ SAVE_PSIONICIST equ 12
 ; RACE_SAVE; the game's own on all five saves of a warrior was found by the Preserver Engine). Till
 ; 2026-12-15 the sum was the Handbook's less that bonus, SAVE_LEAST at least; for the rogues, the better of a thief's save at its thief level and
 ; a psionicist's (Dark Sun's table) at its psionicist level, from the sheet (the game lumps the two at
-; the best level of either). The best of the groups is the game's (its "jle" keeps the lowest). The
+; the best level of either; one whose level is above the group's sleeps, a human's class before a
+; DUAL to the other, and isn't counted: 2026-12-27). The best of the groups is the game's (its "jle" keeps the lowest). The
 ; rule off, the game's byte. Others kept.
 ; %1 the sheets' far pointer (in the game's DS), %2 a sheet's size, %3 its classes, %4 its levels.
 %macro SAVE_BASE_CODE 4
@@ -50,17 +51,20 @@ save_base:
         add bx, ax
         xor ax, ax                      ; (AL the thief's, AH the psionicist's)
         mov cx, 3
-.cls:   cmp byte [es:bx + %3], SAVE_THIEF
+.cls:   movsx dx, byte [es:bx + %4]
+        cmp dx, di                      ; (above the group's: a human's old class, asleep)
+        jg .next
+        cmp byte [es:bx + %3], SAVE_THIEF
         jne .psi
-        cmp al, [es:bx + %4]
+        cmp al, dl
         jae .next
-        mov al, [es:bx + %4]
+        mov al, dl
         jmp .next
 .psi:   cmp byte [es:bx + %3], SAVE_PSIONICIST
         jne .next
-        cmp ah, [es:bx + %4]
+        cmp ah, dl
         jae .next
-        mov ah, [es:bx + %4]
+        mov ah, dl
 .next:  inc bx
         loop .cls
         or ax, ax

@@ -409,6 +409,41 @@ def title_leader(at: int, window: int, leader: int) -> "Patch":
                  b"\x68" + struct.pack("<H", leader) + bytes.fromhex("07" "4e" "2621366903" "0bc2"))
 
 
+def lone_leader(made: int, added: int, step: bytes, figures: int, places: int,
+                leader: int) -> "Tuple[Patch, ...]":
+    """The first member of a new party leads it, whichever place they were made in.
+
+    A character made (MADE) or taken from the list (ADDED) is set down where the party starts if they are the leader,
+    else off the map at (840h, 660h), as the party walks gathered. The leader is the first place until the player picks
+    another member: with nobody there, everyone was off the map, and START GAME showed the arena's corner with nobody
+    in it, answering nothing (the original game's own fault, seen in review 2026-12-27). Here a leader who has no figure
+    gives way to the member who comes in.
+
+    The room is the leader's place read over again for each of its two halves. STEP turns BX, a member's number, into
+    their figure's place in the list, FIGURES is DS's address of the first one's number in the draw list (-1: none),
+    PLACES of where the first one stands, LEADER the leader's segment's number: its words stay where they were."""
+    seg = struct.pack("<H", leader)
+    es_leader = b"\xb8" + seg + b"\x8e\xc0"  # mov ax,LEADER / mov es,ax
+    lead = bytes.fromhex("268b1e6903") + step  # mov bx,es:[369h] / STEP
+    figure = b"\x83\xbf" + struct.pack("<H", figures) + b"\xff"  # cmp word [bx+FIGURES],-1
+    x, y = struct.pack("<H", places), struct.pack("<H", places + 2)
+    was = (bytes.fromhex("263b066903") + b"\x75\x5f" + es_leader + lead + figure + b"\x7e\x3d" + b"\x8e\xc0" + lead
+           + b"\x8b\x87" + x + bytes.fromhex("8946fe") + es_leader + lead + b"\x8b\x87" + y + bytes.fromhex("8946fc"))
+    now = (bytes.fromhex("263b066903") + b"\x75\x25" + es_leader + lead + figure + b"\x7e\x3d"  # (jne lone)
+           + b"\x8b\x87" + x + bytes.fromhex("8946fe") + b"\x8b\x87" + y + bytes.fromhex("8946fc") + b"\xeb\x15\x90"
+           # lone: mov dx,LEADER (it has that) / ... / jg off the map / jmp takes
+           + b"\xba" + seg + lead + figure + b"\x7f\x28" + b"\xeb\x12")
+    takes = Patch("lone_leader_takes", made + 0x50, bytes.fromhex("b400" "0bc0" "751a" "eb18"),
+                  # jmp on / takes: mov es:[369h],ax, then the start's place, as for a leader
+                  bytes.fromhex("eb1e" "26a36903" "9090"))
+    add_was = (b"\x75\x3c" + es_leader + lead + figure + b"\x7e\x1e" + b"\x8e\xc0" + lead + b"\x8b\x97" + x
+               + b"\x8e\xc0" + lead + b"\x8b\x9f" + y + b"\xeb\x10")
+    add_now = (b"\x75\x1e" + es_leader + lead + figure + b"\x7e\x1e" + b"\x8b\x97" + x + b"\x8b\x9f" + y + b"\xeb\x24"
+               + lead + figure + b"\x7f\x0f" + bytes.fromhex("2689366903"))  # jg off the map / mov es:[369h],si
+    assert len(was) == len(now) and len(add_was) == len(add_now)
+    return Patch("lone_leader", made, was, now), takes, Patch("lone_leader_add", added, add_was, add_now)
+
+
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
                    store: bytes) -> Tuple["Patch", ...]:
     """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
@@ -516,6 +551,22 @@ def menu_map(at: int, close: bytes, target: int, answer: int) -> Tuple["Patch", 
                             "807e08417505")),  # cmp byte [bp+8],41h (10305's) / jne that jump out; else the call
         Patch("menu_map_answer", target, word(answer), word(answer + 0x1D)),
         Patch("menu_map_drawn", at + 0x37, bytes.fromhex("e97401"), bytes.fromhex("e9c8ff")),  # jmp the test
+    )
+
+
+def view_dam_sign(at: int, plus: int, call: bytes) -> Tuple["Patch", ...]:
+    """View Character's "DAM: 1.5x1D8+4" put a "+" before any damage bonus, so a penalty read "1D8+-1" (2026-12-27). AT
+    its routine's "push 14h" where it adds a "+" (DS:PLUS, by the far routine at offset CALL) to the dice's sides in its
+    buffer ([BP-5Eh], 50h bytes) before it adds that to the line. Now the "+" is put at [BP-50h] and the bonus written
+    after it ([BP-4Fh]), and the line is given that from the "+" on, or from the bonus's own "-". The far call jumped
+    over keeps its segment word: the overlay manager fills it in."""
+    return (
+        Patch("view_dam_plus", at, bytes.fromhex("6a141e68") + struct.pack("<H", plus) + bytes.fromhex("168d46a2509a") + call,
+              bytes.fromhex("c646b02beb0d"  # mov byte [bp-50h],'+' / jmp (the line given the sides)
+                            # (called, AX the bonus's text) cmp byte [bp-4Fh],'-' / je / dec ax / ret
+                            "807eb12d740148c3")),
+        Patch("view_dam_bonus", at + 0x2A, bytes.fromhex("8d46a2"), bytes.fromhex("8d46b1")),
+        Patch("view_dam_text", at + 0x4D, bytes.fromhex("8d46a2"), b"\xe8" + struct.pack("<h", 0x06 - 0x50)),
     )
 
 
@@ -1765,6 +1816,8 @@ PATCHES = (
     Patch("load_down", 0x749E0, bytes.fromhex("8ec22680bf0200007437"), bytes.fromhex("26807f02007503e9e300")),
     # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
     title_leader(0x77F98, 0x398, 0x2C0),
+    # A new party's first member leads it, whichever place they were made in
+    *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),
@@ -1872,6 +1925,7 @@ PATCHES = (
     Patch("missile_line", 0x729FF, bytes.fromhex("268a470b"), _interrupt(VEC_MISSILE_LINE, 4)),
     # ... and on View Character's: "mov [bp-0Eh],dx", the damage bonus it stores
     Patch("view_dam", 0x64EB6, bytes.fromhex("8956f2"), _interrupt(VEC_VIEW_DAM, 3)),
+    *view_dam_sign(0x64F60, 0x0E75, b"\x4b\x32"),
     # ... and the inventory's line written with its count for one attack every other round (a
     # slowed character's 1 half: "0.5x1D8"), not as if one a round: its formatter's "cmp dx,2 /
     # jng" (no count for 2 halves or fewer) made "je" (no count for 2 alone; View Character's has one

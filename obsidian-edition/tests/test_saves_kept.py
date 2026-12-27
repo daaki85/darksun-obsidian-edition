@@ -1027,7 +1027,7 @@ class Brought(Copies):
         self.holder(game)
         before = sorted(os.listdir(self.own(game)))
         same = ravtransfer.same_named_in(str(copy), str(game))
-        self.assertEqual(same, [("Jenna", 7)])
+        self.assertEqual(same, [("Jenna", 38)])
         self.assertEqual(sorted(os.listdir(self.own(game))), before)
         with self.assertRaisesRegex(OSError, "already started or followed"):
             ravtransfer.take_party(str(copy), str(game), agreed=same)

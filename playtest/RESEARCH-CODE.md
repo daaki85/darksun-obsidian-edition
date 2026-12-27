@@ -77,7 +77,7 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   DS:42CCh (+0 the place in the script, +2 the script, +4 the object's id, the number negated as
   the scripts write it, +6 a use-with's other id, +0Bh the next record's index, FFFFh the last),
   the lists' heads words in segment 377Eh plus the load segment (+0Fh talk, +11h attack, +13h
-  look, +15h use, +17h use with; +09h the tile and box triggers). DSUN.EXE 967Ah is the game's own
+  look, +15h use, +17h use with; +05h the one-square triggers, +09h the boxes). DSUN.EXE 967Ah is the game's own
   "what can be done with this thing" (bits 4 talk, 2 attack, 8 look, 10h use, 20h use with). A
   thing's id: an item record's first word, a creature record's +6. `dsloader.usable.triggers(gd)`
   reads the lists; `usable.py` prints what the Loader would mark.

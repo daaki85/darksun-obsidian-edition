@@ -104,6 +104,19 @@ class RoutineTests(unittest.TestCase):
             self.assertIsNone(savemend.routine_saves(sheet(HUMAN, (), ()), 15))
         self.each_layout(check)
 
+    def test_a_class_asleep(self):
+        """A human's class from before a DUAL gives no save until the new one's level passes it, so a load doesn't
+        wake it (Terrannus, a 7th-level cleric made preserver, had the cleric's back, 2026-12-27); an elf's classes all count."""
+        def check():
+            for race, classes, levels, want in (
+                    (HUMAN, (PRESERVER, CLERIC), (1, 7), [14, 11, 13, 15, 12]),
+                    (HUMAN, (PRESERVER, CLERIC), (7, 7), [13, 9, 11, 13, 10]),
+                    (HUMAN, (PRESERVER, CLERIC), (8, 7), [7, 9, 10, 13, 10]),
+                    (HUMAN, (THIEF, PSIONICIST), (1, 7), [13, 14, 12, 16, 15]),
+                    (ELF, (PRESERVER, CLERIC), (1, 7), [7, 11, 10, 13, 12])):
+                self.assertEqual(list(savemend.routine_saves(sheet(race, classes, levels), 15)), want)
+        self.each_layout(check)
+
 
 class MendTests(unittest.TestCase):
     def test_a_loaded_party(self):
