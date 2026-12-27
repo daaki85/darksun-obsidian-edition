@@ -108,6 +108,31 @@ class WhichEnemy(unittest.TestCase):
             self.assertEqual(hover.target(gd, hover.look(gd), [FOE]) == FOE, shown, mode)
 
 
+class WidePicture(unittest.TestCase):
+    """Recompiled's wide picture: the hand is not always where the game's pointer is (combatlog.pointer_place)."""
+
+    def label(self, place, panel=False):
+        log = scene()
+        m = log.guest.mem
+        struct.pack_into("<H", m, combatlog.POINTER_PLACE, place)
+        if panel:  # (the pointer's place under the expanded log's rectangle in the game's own screen)
+            struct.pack_into("<H", m, HDR + combatlog.TSR_PANEL_ON, 1)
+            struct.pack_into("<HH", m, HDR + combatlog.TSR_PANEL_TOP, 68, 130)
+        for now in (10.0, 10.05):
+            log._hover.update(log.game, HDR, True, now, log._labels, lambda: [FOE], log._predict)
+        return bool(texts(log))
+
+    def test_a_foe_beside_the_drawn_log(self):
+        self.assertFalse(self.label(0, panel=True))  # (on the log itself)
+        self.assertTrue(self.label(combatlog.OFF_LOG, panel=True))
+
+    def test_no_other_foes_chance(self):
+        """Ground outside the game's view: its pointer rests on a stand-in, whose foe isn't the one pointed at."""
+        self.assertTrue(self.label(0))
+        self.assertFalse(self.label(combatlog.STANDS_IN))
+        self.assertFalse(self.label(combatlog.STANDS_IN | combatlog.OFF_LOG, panel=True))
+
+
 class WhichSwing(unittest.TestCase):
     def test_by_the_pointer(self):
         sword = hitchance.Swing("Long Sword", False, 12)

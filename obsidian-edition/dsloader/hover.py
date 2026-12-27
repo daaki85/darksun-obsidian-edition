@@ -148,8 +148,10 @@ class Hover:
             return None
         seen = look(gd)
         found = target(gd, seen, enemies()) if seen.under != NONE else None
-        if found is not None and on_panel(guest, tsr_hdr, seen.pointer):
-            found = None
+        if found is not None:
+            place = combatlog.pointer_place(guest)
+            if place & combatlog.STANDS_IN or not place & combatlog.OFF_LOG and on_panel(guest, tsr_hdr, seen.pointer):
+                found = None
         before, self._last = self._last, found
         if found is None or found not in (before, self.thing):
             # (nothing there, or an enemy at its first look: the label that is up stays LINGER
