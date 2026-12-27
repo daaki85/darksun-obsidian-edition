@@ -256,7 +256,7 @@ clicked and hers again** (game 30,75 then 30,25). The worn slots on the screen (
 item at game 174,50, the feet's at 174,147, the right hand's at 65,91; a right click opens its box, Escape shuts it.
 An item type's +05h is where it is worn (8 a cloak, 4 the feet, 2 a belt, 5 a hand: the Gloves +3's type 42 is a
 weapon held in a hand); the sequel's own belts are types 0, 12, 15, boots 17 and 44 (its Boots: 44 with power
-147h), cloaks 28 (the Stalkercloak 28 too).
+147h), cloaks 28 (the Stalker Cloak 28 too).
 
 **An item's picture seen in the game, and its shimmer counted** (2026-11-30, logs/2026-11-30-ravager-darts-plus1.md):
 (What a party brings from Shattered Lands is in the copy only after a transfer: `ravtransfer.with_added` with `lacking` giving the

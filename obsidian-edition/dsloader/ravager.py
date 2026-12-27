@@ -1823,6 +1823,12 @@ PATCHES: Tuple[Patch, ...] = (
     # A talk's answer added up in a byte that stays, for the Journal (Shattered Lands' 7D9A2h, gamepatch.py; ravlog's REPLY_SUM)
     Patch("reply_kept", 0x88914, bytes.fromhex("c606226300a0ba25020621638846ffc606ba25fffec0"),
           bytes.fromhex("a0ba25020621634000065365c606226300c606ba25ff")),
+    # "Feebleminded" under a portrait shown as its first six letters, "Feeble", so that two side by side don't run
+    # together (Shattered Lands' 71DBBh, gamepatch.py): "status_feeble_word" picks how many letters are copied, in the room
+    # the status's record looked up twice took
+    Patch("status_feeble", 0x7A457, bytes.fromhex("6a508bc26bc01f"), bytes.fromhex("ebcd6a506bc21f")),
+    Patch("status_feeble_word", 0x7A422, bytes.fromhex("6a508bc76bc0318b1ec91903d8"),
+          bytes.fromhex("6a50eb0980fa25752e6a07eb2c")),
     # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
     # length still free): the end of what strncat's kin wrote, in DX:AX
     Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),
@@ -2559,6 +2565,10 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
 # saves, as Shattered Lands' did: the sequel's record has Shattered Lands' damage bytes (+0Ch-0Eh: 04 4C 1F, the
 # game's half of 4d8), so Shattered Lands' words put right (spelltexts.TEXTS[137]) are the sequel's too
 RAV_SLAY_LIVING = 204
+ITEM_SLIPS = "item_name_slips"  # (resources_fixed's name for them)
+# The item names' slips in RESOURCE.GFF's TEXT 1000 (playtest 2026-12-27): Helmine's cloak in one word, and Xarax's blossom,
+# which his talk calls Gavinalia. Together they leave the list as long as it was.
+ITEM_NAME_SLIPS = ((b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
 SLAY_TEXT = "slay_text"  # (resources_fixed's name for it, a SKIP's to leave it out)
 # CHOOSE A SPELL's window (WIND 17500) is Shattered Lands' to the byte: its 16th and 17th spells (the 4th level's
 # 16, the 1st's 17 with the new spells) in a seventh column right of the grid, as there; spellgrid's fix
@@ -2606,6 +2616,14 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         out = icons.with_chunks(out, ravtexts.chunks())
         done.append(ravtexts.SKIP)
 
+    def item_slips(chunks):
+        names = chunks[("TEXT", 1000)]
+        for slip, mended in ITEM_NAME_SLIPS:
+            if names.count(slip) != 1:  # (not the GOG release's list: left alone, whole)
+                return {}
+            names = names.replace(slip, mended)
+        return {("TEXT", 1000): names}
+
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
@@ -2632,6 +2650,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     # errors that mean a file not as the GOG release's, which leave it out). In this order: each sees the chunks
     # of those before it, and ravui last, so the mod's own chunks above stay.
     makers = (
+        (ITEM_SLIPS, item_slips, plain),
         # (CHOOSE A SPELL's icons six to a row: SL's spellgrid, the same window)
         (SPELL_GRID, spellgrid.chunks, plain),
         ("spell_immunity_icon", ravspells.immunity_icon, plain),

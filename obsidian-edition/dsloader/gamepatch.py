@@ -2015,6 +2015,15 @@ PATCHES = (
     # add [sum],al / mov byte [count],0 / mov byte [row],FFh"
     Patch("reply_kept", 0x7D9A2, bytes.fromhex("c606035500a00a1f020602558846ffc6060a1ffffec0"),
           bytes.fromhex("a00a1f020602554000063457c606035500c6060a1fff")),
+    # The status under a portrait: "Feeblemind" is as wide as the place between two portraits, so two of them side by side
+    # ran together (playtest 2026-12-27, the sequel's "FeeblemindFeebleminded"). Now its first six letters are copied there,
+    # "Feeble" (7 with the end, 80 for any other word), the room made by not looking the creature's record up twice; the
+    # Effects screen's own lines keep the whole word. DX and BX are the effect's number, as ns_entry_status has them
+    Patch("status_feeble", 0x71DBB,
+          bytes.fromhex("741e6a508bc76bc03a8b1e651603d8268a471c98c1e0028bd866ffb7dc11eb28"
+                        "57900ee87900598bd00bd275096a5066ff36e011eb126a508bda"),
+          bytes.fromhex("74136a50268a471c98c1e00289c366ffb7dc11eb33570ee885005989c289c309"
+                        "db75096a5066ff36e011eb1c80fb1375046a07eb056a50909090")),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past

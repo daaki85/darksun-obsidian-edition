@@ -1,13 +1,14 @@
 """Tests for gifts.py: gifts tried on every pack before they fall to the ground."""
 
 import os
+import re
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import gifts, gpl
-from dsloader.scriptfixes import ACTOR, ENDIF, IF, TEST
+from dsloader.scriptfixes import ACTOR, ELSE, ENDIF, IF, TEST
 
 GEM, GIVER = ("n", -1348), ("n", -78)
 DROP = gpl.encode_op((gifts.DROP, [GEM, ("n", 1), ("var", 130, 0), ("var", 130, 1), ("n", 6), ("n", 0)]))
@@ -45,6 +46,56 @@ def run(code: bytes, room=()):
             return asked, did
         at = following
     raise AssertionError("the script never ends")
+
+
+def block(code: bytes, fields: bytes, at: int, room, others: bool):
+    """What the script does from AT to the end of the IF there, as the game reads it (B0DBh, B141h: each IF keeps its
+    result, and an ELSE runs only after one that was false): the items given to a pack in ROOM, and every other command.
+    Tests of anything but a gift come out as OTHERS."""
+    ops = gpl.decode(code, fields)
+    place = {o.at: i for i, o in enumerate(ops)}
+    did, depth, true = [], [], False
+    i = place[at]
+    for _ in range(3000):
+        op = ops[i]
+        i += 1
+        if op.code == TEST:
+            give = gifts._asked(op) or members(op)
+            true = others
+            if give:
+                true = give[2] not in room
+                if not true:
+                    did.append(("given", plain(give[1])))
+        elif op.code == IF:
+            depth.append(true)
+            if not true:
+                i = place[op.args[0][1]]
+        elif op.code == ELSE:
+            if depth[-1]:
+                i = place[op.args[0][1]]
+        elif op.code == ENDIF:
+            depth.pop()
+            if not depth:
+                return did
+        elif op.code == gifts.JUMP:
+            i = place[op.args[0][1]]
+        elif op.code == 0x31:
+            return did + ["the end"]
+        else:
+            did.append((op.code, plain(op.args)))
+    raise AssertionError("the script never ends")
+
+
+def plain(args) -> str:
+    """A command's values without the places of the commands inside them."""
+    return re.sub(r"at=\d+", "", str(args))
+
+
+def members(op):
+    """The mend's own tests, of the packs asked after the first."""
+    e = op.args[0][1] if len(op.args) == 1 and op.args[0][0] == "expr" else []
+    give = e[1][1] if len(e) == 5 and isinstance(e[1], tuple) and e[1][0] == "op" else None
+    return give.args if give and give.code == gifts.GIVE else None
 
 
 class Gifts(unittest.TestCase):
@@ -99,7 +150,26 @@ class RealScripts(unittest.TestCase):
         self.assertGreaterEqual(len(changed), fewest)
         for code in changed.values():
             gpl.decode(code, fields)
+        self.goes_on(gff.read_gff(data), changed, fields, sequel)
         return changed, fields
+
+    def goes_on(self, chunks, changed, fields, sequel):
+        """With the talker's pack full and another's not, each script does all it does with room in the talker's: the next
+        gift or the talk's end stood in an ELSE that was passed over (13 places)."""
+        chained = 0
+        for key in changed:
+            code = chunks[key]
+            sites = {r.at for r in gifts._sites(key[1], code, gpl.decode(code, fields), sequel)}
+            for at in sorted(sites):
+                if code[at] != TEST or (not sequel and (key[1], at) in gifts.NOT_HIS[False]):
+                    continue
+                for others in (False, True):
+                    with self.subTest(script=key[1], at=hex(at), others=others):
+                        own = block(code, fields, at, (ACTOR, gifts.PARTY), others)
+                        self.assertEqual(block(changed[key], fields, at, (("n", 2),), others), own)
+                        self.assertEqual(block(changed[key], fields, at, (ACTOR, gifts.PARTY), others), own)
+                chained += sum(1 for d in own if d[0] == "given") > 1
+        self.assertGreaterEqual(chained, 5)
 
     def test_shattered_lands(self):
         changed, fields = self.check(game("DSUN_SL"), False, 20)
