@@ -2290,6 +2290,15 @@ PATCHES = (
     # (the walkthrough's bug in the sequel, which has the same code; ravager.py's "energy_kinds")
     Patch("energy_kinds", 0x7B589, bytes.fromhex("f7460c79fd750cc45e0826f6470420740233f6"),
           bytes.fromhex("8b460ca979fd750b85c0740726f647042075" + "19")),
+    # In a fight any click on the map with a spell, power or item on the pointer took the member's move and blows (59256h
+    # given 0, 1B7C5h), one the aim check refused too ("no line of sight", "too far away"), and a wall's first end: the pointer stayed,
+    # but a right-click to put the spell away then ended the turn. The click's routine (83FA0h) now says whether
+    # the cast was tried (carry: "test al,3" clears it, STC after 845C7h), and only that takes them; a power that failed still does.
+    # The stack is put right at the end (LEAVE for "pop bp"). The sequel asks its aim check (DS:43FAh, 1EB1Dh)
+    Patch("aim_try", 0x84027, bytes.fromhex("750a" "9a0b00c001" "a90300" "7405" "900ee88f05" "5e5dcb"),
+          bytes.fromhex("7509" "9a0b00c001" "a803" "7405" "0ee89105" "f9" "5e5dcb" "90")),
+    Patch("aim_keeps_turn", 0x1B7AF, bytes.fromhex("83c404"), bytes.fromhex("732190")),
+    Patch("aim_keeps_turn_end", 0x1B7D2, bytes.fromhex("5dcb"), bytes.fromhex("c9cb")),
     # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead: its record's +0 bits 2-7)
     # is spent after its last shot (580h:B1h given 1, 720F4h); a right-click cancel gave 0 (1AECAh), so a
     # cast cancelled after a shot kept the slot, the scroll or the charge. DSCLOG's MS_SPEND (the
