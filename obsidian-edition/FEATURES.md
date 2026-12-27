@@ -428,9 +428,8 @@ Twenty-four spells and two psionic powers are set as the manual has them, a prie
 goes by AD&D's turning table, a classless monster saves by its hit dice, and seven monsters get the
 powers the manual gives them.
 
-**Always on** (no switch). Rules: [spells and psionics as the manual describes
-them](MAGIC.md#spells-and-psionics-as-the-manual-describes-them) (every spell and monster it
-changes, and what is left as it is), [AD&D's turning table](MAGIC.md#adds-turning-table).
+**Always on** (no switch). See [spell effects](MAGIC.md#spell-effects), [psionic powers](PLAYER-GUIDE.md#psionics),
+[monster attacks in Shattered Lands](PLAYER-GUIDE.md#monster-attacks-in-shattered-lands) and [AD&D's turning table](MAGIC.md#adds-turning-table).
 How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them). **Both games.**
 
 #### Spells roll to hit

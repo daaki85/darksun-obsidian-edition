@@ -153,6 +153,10 @@ use is left behind as SL's is (`weaponchoice.class_gear`, from `RavDiceLog._gear
 kit's own step, `ravkitstart.kit_gear`). [Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md):
 the equip test, the thief skills, casting in armour and the backstab in a fight.
 
+The sequel marked clubs, bows and slings as having no material. That caused
+`SPHERE_ALLOWS` to reject them before the material test could match.
+`ravager.RAV_MATERIALS` gives clubs and bows wood and slings leather, as in Shattered Lands.
+
 ## Multiclass hit points
 
 ([In the features page](FEATURES.md#multiclass-hit-points).)

@@ -757,7 +757,7 @@ are.
 - **In Shattered Lands** the danger is the Rampager's acid, to armour alone. The game checks on
   every such hit, whether or not the target's save against the attack succeeds. The Babau's corroding
   touch, which took weapons too, is [a deadly poison with the
-  mod](MAGIC.md#the-monsters-as-the-manual-describes-them).
+  mod](PLAYER-GUIDE.md#monster-attacks-in-shattered-lands).
 - **In Wake of the Ravager** it is the spell Crystal Brittle: the weapon first, then armour if the
   weapon came through. An item of the sequel saves as the item of the same material and plus in these
   tables.

@@ -513,6 +513,19 @@ nothing from poison or draining, and mind-affecting spells don't work on them.
 A few enemy casters know spells that the games kept them from casting. With the mod they [cast
 them](FEATURES.md#the-enemies-strongest-spells), unless you untick *Enemies cast their strongest spells*.
 
+#### Monster attacks in Shattered Lands
+
+These creatures have special attacks. HD means [hit dice](CHARACTERS.md#hit-points), a measure of a monster's level.
+
+- Shadows ignore cold and require +1 weapons or better. Each hit drains 1 STR for 2d4 turns without a save.
+  Losses add up down to STR 3. A Shadow deals 1d4+1. Greater Shadows (6 HD, AC 4, THAC0 15) attack twice for 2d6 each.
+- Save against poison or die if a Babau's horn or Blue Slaad's bite hits you.
+- A Tari bites for 1d3. One bite in 20 risks disease. Save against poison to avoid it.
+  Tari have 3 HD, THAC0 17 and AC 6 before armour.
+- A Styr breathes fire one turn in four for 3d6. A save halves it. Bring +1 weapons or better.
+  It has 14 HD, THAC0 7, AC 0, 30% magic resistance and four attacks of 2d10.
+- A Djinn starts its first turn with Improved Invisibility for 14 rounds and 1d4+3 mirror images.
+
 ## Thieves' skills and picking pockets
 
 A thief's skills come from the table by thief level, plus the race's and
@@ -740,6 +753,15 @@ the 30 lost (2 left today)`.
 Athas's own beasts. The mastyrial heals and shrugs off crushing weapons in *Terrors Beyond Tyr*. *Without the mod:* druids don't change shape.
 
 ## Psionics
+
+See [how to use a power](MAGIC.md#magic) and [what each power does](HOW-THE-GAME-WORKS.md#each-power-against-the-manual).
+With the mod, these rules apply in both games.
+
+- Cell Adjustment heals 1d4 HP and cures disease. Absorb Disease takes only the disease.
+- Biofeedback improves AC by 1. It reduces physical damage by 2, leaving at least 1. It offers no protection against fire.
+- Psychic Crush deals 1d8. A save prevents all damage.
+- Animal Affinity makes claws cut.
+- The recipient loses Share Strength's bonus when the power ends.
 
 A power costs PSP to use, and one kept up costs more at the start of each
 round; when the PSP run short, it drops.
@@ -997,7 +1019,7 @@ cloth 12, less its plus and 1 more for a magical power; any item uses the game's
 easier, so no item is worse off (leather armour goes from 0% to 55%). At most one piece of armour is lost
 to a hit. The dice log shows every check. *Without the mod:* armour without a magical power is destroyed
 outright, plus or no plus, and the Babau's touch can destroy armour and weapons too (with the mod it
-[poisons instead](MAGIC.md#the-monsters-as-the-manual-describes-them)).
+[poisons instead](#monster-attacks-in-shattered-lands)).
 
 ### New items
 
