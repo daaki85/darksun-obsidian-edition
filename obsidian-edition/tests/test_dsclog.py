@@ -7884,6 +7884,7 @@ class KitTests(unittest.TestCase):
         self.assertEqual(self.image[at], 0xE8)
         self.mu.mem_write(VEC_CURE * 4, struct.pack("<HH", at, TSR))
         self.mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
+        ring = RING_SEG * 16 + struct.unpack_from("<H", self.image, 16)[0]
         site = 0x480
         for rules in (game.RULE_KITS, 0):
             self.rules(rules)
@@ -7896,6 +7897,7 @@ class KitTests(unittest.TestCase):
                         self.mu.mem_write(SS * 16 + BP + 0x0E, struct.pack("<H", spell))
                         seed = 0x12345678
                         self.mu.mem_write(self.DS * 16 + self.SEED, struct.pack("<I", seed))
+                        before = struct.unpack("<H", self.mu.mem_read(self.hdr + 8, 2))[0]
                         site += 0x10  # (code the emulator hasn't seen)
                         self.mu.mem_write(CALLER * 16 + site, bytes((0x50, 0x57, 0xCD, VEC_CURE, 0x90)))
                         for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=IF | 2,
@@ -7911,6 +7913,13 @@ class KitTests(unittest.TestCase):
                             nxt = (seed * 0x015A4E35 + 1) & 0xFFFFFFFF
                             die = ((nxt >> 16) & 0x7FFF) * sides // 32768 + 1
                             self.assertEqual(struct.unpack("<I", self.mu.mem_read(self.DS * 16 + self.SEED, 4))[0], nxt)
+                        seq, slot, count = struct.unpack("<3H", self.mu.mem_read(self.hdr + 8, 6))
+                        self.assertEqual(seq, before + bool(sides))
+                        if sides:
+                            addr = ring + (slot - 1) % count * Entry.SIZE
+                            e = Entry.parse(bytes(self.mu.mem_read(addr, Entry.SIZE)))
+                            self.assertEqual((e.kind, e.raw, e.ss, e.bp, e.arg(8), e.arg(14)),
+                                             (16, die, SS, BP, 7, spell))
                         want = 10 + (kits.cure_bonus(kid, spell) if spell < 256 else 0) + die
                         self.assertEqual((pushed_cs, pushed_di, healing), (CALLER, 0x0505, want))
                         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_BX,

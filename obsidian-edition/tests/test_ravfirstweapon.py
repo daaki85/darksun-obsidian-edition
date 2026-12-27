@@ -127,8 +127,17 @@ class ChoiceTests(unittest.TestCase):
                     for kind in restrict.allowed_kinds(bytes(sheet), read):
                         picked = game.with_specs(bytes(sheet), (kind + 1, 0, 0, 0))
                         self.assertEqual(game.spec_kinds(picked)[0], kind + 1)
-                        self.assertIsNotNone(W.choice(None, picked, kind, read),
-                                             (classes, ids, specialize.KINDS[kind]))
+                        weapon = W.choice(None, picked, kind, read)
+                        self.assertIsNotNone(weapon, (classes, ids, specialize.KINDS[kind]))
+                        self.assertTrue(restrict.usable(picked, weapon.type, read(weapon.type)))
+                        if kits.SEEKER in ids and classes == (14,):
+                            if any(restrict.material(read(w.type)) == restrict.OBSIDIAN
+                                   and restrict.usable(picked, w.type, read(w.type)) for w in W.PLUS_ONE[kind]):
+                                self.assertEqual(restrict.material(read(weapon.type)), restrict.OBSIDIAN, specialize.KINDS[kind])
+                        if (kits.MIND_WARRIOR in ids and kind == KIND("short sword")
+                                or kits.CRUSADER in ids and classes == (4,) and kind == KIND("axe")):
+                            self.assertEqual(restrict.material(read(weapon.type)), restrict.BONE)
+                            self.assertIsNone(W.choice(None, picked, kind, read, new_items=False))
                         checked += 1
         self.assertGreater(checked, 200)
 
@@ -348,6 +357,7 @@ class FillTests(FinishNewTests):
         self.fighter(["short sword"])
         out = W.fill(self.gd, new_items=False)
         self.assertIn("keeps the starting weapon", out[0])
+        self.assertNotIn("can use", out[0])
         self.assertEqual(self.item(0)[0], LONG_SWORD)
         W.fill(self.gd)
         self.assertEqual(self.item(0)[0], self.the("short sword").type)
@@ -379,13 +389,12 @@ class FillTests(FinishNewTests):
 
 
     def test_a_seekers_sphere(self):
-        """A fire Seeker's long sword is the obsidian one made +1, though its weapon spec would let it use the metal
-        one; an earth Seeker, whose sphere allows metal, keeps that."""
+        """Earth and fire prefer obsidian. An earth Seeker can still start with metal if no obsidian is available."""
         from dsloader import restrict
         rules = game.RULES_IN_FORCE
         self.addCleanup(setattr, game, "RULES_IN_FORCE", rules)
-        for cls, obsidian in ((15, True), (14, False)):
-            with self.subTest(cls=cls):
+        for cls, obsidian in ((15, True), (14, True), (14, False)):
+            with self.subTest(cls=cls, obsidian=obsidian):
                 self.setUp()
                 self.gd.rules = game.RULES_IN_FORCE = game.RULE_KITS
                 self.character((cls, 0, 0), ["long sword"])
@@ -397,8 +406,11 @@ class FillTests(FinishNewTests):
                 plain = bytearray(self.the("long sword").record)
                 plain[game.ITEM_PLUS] = 0
                 self.put(bytes(plain), right)
-                W.fill(self.gd)
+                choices = W.PLUS_ONE[KIND("long sword")]
+                with mock.patch.dict(W.PLUS_ONE, {KIND("long sword"): choices if obsidian else choices[:1]}):
+                    out = W.fill(self.gd)
                 self.assertEqual((self.item(0), self.plus(0)), ((73 if obsidian else 97, right), 1))
+                self.assertNotIn("can't use", out[0])
 
 
 class WeaponFirstTests(unittest.TestCase):

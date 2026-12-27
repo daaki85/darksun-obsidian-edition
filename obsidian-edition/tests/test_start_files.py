@@ -20,7 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
+from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, gpl, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 SL = os.environ.get("DSUN_SL")
@@ -115,6 +115,15 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertIsNone(launch.left_out_line())
             self.assertTrue(os.path.isfile(os.path.join(dos, launch.PATCHED_EXE)))
             copy = gff.read_gff(Path(dos, "RESOURCE.GFF").read_bytes())
+            objects = gff.read_gff(Path(dos, icons.OBJECTS_FILE).read_bytes())
+            eye = dataitems.records(objects["RDFF", 11])[0][0].data
+            self.assertEqual(eye[game.CREATURE_NAME:].split(b"\0", 1)[0], b"Old One-Eye")
+            # The dice ring identifies Gedron's safe only by script position and range.
+            scripts, fields = gpl.load_scripts(Path(dos, "GPLDATA.GFF").read_bytes())
+            rolls = [key for key, data in scripts.items()
+                     for op in gpl.walk(gpl.decode(data, fields))
+                     if op.at + 3 == 6165 and op.code == 0x52 and op.args == [("n", 99)]]
+            self.assertEqual(rolls, [("GPL ", 71)])
             gaze = icons.decode(copy["ICON", 21006])
             turning = icons.decode(copy["ICON", 21048])
             self.assertEqual([len(row) for row in gaze], [16] * 16)
@@ -205,6 +214,13 @@ class RavagerStartTests(unittest.TestCase):
             self.assertIsNone(problem)
             for name in (ravager.PATCHED_EXE, ravager.RESOURCE_COPY, ravager.SCRIPT_COPY, ravager.OBJECTS_COPY):
                 self.assertTrue(os.path.getsize(os.path.join(dos, name)) > 0, name)
+            objects = gff.read_gff(Path(dos, ravager.OBJECTS_COPY).read_bytes())
+            at = ravager.creature_field(game.CREATURE_NAME)
+            for number in (401, 494, 545):
+                feyr = dataitems.records(objects["RDFF", number])[0][0].data
+                self.assertEqual(feyr[at:].split(b"\0", 1)[0], b"Great Feyr")
+            row = 112 * ravager.CREATURE_SIZE + at
+            self.assertEqual(objects["ALL ", 2][row:row + 11], b"\x0aGreat Feyr")
 
 
 if __name__ == "__main__":

@@ -107,7 +107,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/mow-human.png) | Mow | human | M | yes | Club |
 | ![](docs/creatures/nnamdi-human.png) | Nnamdi | human | M | yes | nothing |
 | ![](docs/creatures/notaku-human.png) | Notaku | human | M | yes | Quarterstaff, Obsidian Dagger, Leather Armor (chest, arms, legs), Ring, Orange, Lemon |
-| ![](docs/creatures/old-one-eye-human.png) | Old One Eye | human | M | yes | nothing |
+| ![](docs/creatures/old-one-eye-human.png) | Old One-Eye | human | M | yes | nothing |
 | ![](docs/creatures/prisoner-human.png) | Prisoner | human | M | yes | nothing |
 | ![](docs/creatures/psionicist-human.png) | Psionicist | human | M | yes | Stone Dagger |
 | ![](docs/creatures/ranger-human.png) | Ranger | human | M | yes | Bone Long Sword, Arrows ×24, Bow, Leather Armor (chest, arms, legs) |
@@ -530,7 +530,6 @@ Some of them turn up late, or only for a while:
 | ![](docs/creatures/ravager/gilad-monster.png) | Gilad | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/gr-fire-elem-elemental.png) | Gr. Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/great-feyr-monster.png) | Great Feyr | L ? | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/greater-feyr-monster.png) | Greater Feyr | L ? | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-air-elem-elemental.png) | Grt Air Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-earth-elem-elemental.png) | Grt Earth Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-fire-elem-elemental.png) | Grt Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |

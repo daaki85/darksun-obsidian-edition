@@ -949,6 +949,35 @@ class PassTests(unittest.TestCase):
     def tearDown(self):
         ravlog.restore_layout()
 
+    def test_wake_talk_receipt(self):
+        log = ravlog.RavDiceLog(FakeGuest())
+        log.game = mock.Mock()
+        log.game.game_time.return_value = 600
+        log.game.money.return_value = 10
+        log.game.party_items.return_value = []
+        self.assertEqual(log._items_pass(10), [])
+        log.dialogue.add(ravlog.textlog.TextRecord(dicelog.KIND_TEXT, 0, 98, "Here is the key."), 11)
+        log.game.party_items.return_value = [
+            game.ItemSeen(7, 1, "Nira", None, "Triangular Key", 9, bytes(game.ITEM_SIZE), b"")]
+        self.assertEqual(log._items_pass(12), ["Nira receives Triangular Key"])
+        self.assertEqual(log._items_pass(13), [])
+
+    def test_safe_attempts_have_no_roll(self):
+        log = ravlog.RavDiceLog(FakeGuest())
+        log.game = mock.Mock()
+        log._reply_choice = lambda: []
+        log.text = mock.Mock()
+        for ending, expected in (
+                (" strains against the safe, pulling and yanking, but is unable to open it. ",
+                 ["Dag pulls at the safe, but it holds"]),
+                (" hacks on the safe, but does not even chip the stone. ",
+                 ["Dag hacks at the safe, but it holds"]),
+                (" inserts in the key into the lock, and turns it. Immediately, the safe opens. ", [])):
+            log.text.poll.return_value = [ravlog.textlog.TextRecord(dicelog.KIND_TEXT, 0, 98, piece)
+                                          for piece in ("Dag", ending, "END")]
+            self.assertEqual(log._take_text(10), expected)
+            self.assertEqual(log.take_dialogue()[0].text, "Dag" + ending.rstrip())
+
     def test_attach_makes_the_lights_and_dresser_again(self):
         """A restart reattaches the same log: the tint, the ghosts and the Dresser are made again from the new
         game (the tint had kept the old helper's address), as Shattered Lands' attach makes its own."""

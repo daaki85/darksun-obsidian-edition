@@ -557,7 +557,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
                         "HANDS": game.WEAPON_HANDS},
             weaponchoice: {"arrows": rav_arrows},
-            itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN},
+            itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN, "HAY_GEM": None},
             defilerscrolls: {"DEFILER_OBJECTS": RAV_DEFILER_OBJECTS, "SCROLL_OBJECT": RAV_BOOK_OBJECT,
                              "WIZARD_SPELLS": range(0, ravager.RAV_WIZARD_LAST + 1), "MOST_LEVEL": 9,
                              "NEW": tuple(ravspells.SPELLS), "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
@@ -1739,6 +1739,19 @@ class RavDiceLog(dicelog.DiceLog):
         mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
         return mine == theirs
 
+    def _take_text(self, now: float) -> List[str]:
+        # GPL 87 names the acting character and always fails both attempts, without
+        # rolling. Keep the full narration in the dialogue tab, including the name.
+        start = len(self._dialogue)
+        out = super()._take_text(now)
+        for entry in self._dialogue[start:]:
+            for ending, verb in (
+                    (" strains against the safe, pulling and yanking, but is unable to open it.", "pulls"),
+                    (" hacks on the safe, but does not even chip the stone.", "hacks")):
+                if entry.text.endswith(ending):
+                    out.append(f"{entry.text[:-len(ending)]} {verb} at the safe, but it holds")
+        return out
+
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
         super().__init__(ReadOnlyGuest(guest), *args, **kwargs)
@@ -2790,6 +2803,13 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         return self._shape.update(self.game, self.tsr_hdr)
 
+    def _dead_again_pass(self) -> List[str]:
+        """A member who crossed from Shattered Lands Animated made Dead (ravtransfer.dead_again), out of a fight."""
+        if self.game is None or self.game.in_combat():
+            return []
+        from . import ravtransfer
+        return ravtransfer.dead_again(self.game)
+
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
         (ravarrows.return_strays: Shattered Lands' return_strays, with the kits; out of a fight, the map up), the
@@ -3423,6 +3443,7 @@ RavDiceLog.PASS = (
     _own("answer_pick", lambda log, now, loading: log._answer_pick()),  # (Pick Pockets: DSCLOG2's PICK POCKETS)
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
+    _own("dead_again", lambda log, now, loading: log._dead_again_pass()),  # (crossed Animated: Dead)
     _own("hp_changes", lambda log, now, loading: log._hp_pass(now)),
     _own("shapeshift", lambda log, now, loading: log._shape_pass()),  # (its healing: the next pass's HP)
     _own("tracker", lambda log, now, loading: log._tracker_pass(now)),  # (kills, XP, level-ups)

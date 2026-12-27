@@ -5594,20 +5594,13 @@ kit_cast_level:
 ; Counted (KC_CURES).
 CURE_BACK  equ 0x65811 - (0x66545 + 3)
 BLOOD_FLOW equ 166
+KIND_CURE equ 16                ; AX the Lifebinder die, frame the spell handler's (caster +8, spell +0Eh)
 cure_dice db 117, 1, 8,  170, 2, 8,  194, 3, 8,  BLOOD_FLOW, 2, 6    ; spell, dice, sides (kits.CURE_DICE)
 CURE_DICE_END:
 kit_cure:
-        sub sp, 2
+        call frame_down         ; the INT's frame a word down: [BP+8] the game's push
         push bp
-        mov bp, sp                      ; ([BP+2] the room, +4 the INT's IP, CS, FLAGS)
-        push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax                ; (the INT's frame a word down: [BP+8] the game's push)
-        pop ax
+        mov bp, sp
         add word [bp + 2], CURE_BACK
         push ax
         call cure_more
@@ -5651,6 +5644,13 @@ cure_more:
         movzx ax, byte [cs:bx + 2]
         call game_die
         add cx, ax
+        push bp
+        xchg bp, si             ; BP the game's, SI the interrupt frame's BP
+        sub si, 4               ; SS:SI+6 points at the way back
+        cld
+        mov word [cs:kind], KIND_CURE
+        call record
+        pop bp
         jmp .count
 .plus:  cmp dl, BLOOD_FLOW              ; (a Healer's and a Rescuer's: the cures alone)
         je .done
@@ -22084,16 +22084,10 @@ kp_open:
 ; back to the member's own: its kit (and an Elementalist's second sphere) given back, a Healer's only with
 ; the water sphere marked, as DSCLOG's PROBE_WP_DISC_WIN.
 kp_disc_win:
-        sub sp, 2               ; push the window's id: the frame down a word
+        call frame_down         ; the INT's frame a word down: [BP+8] the game's push
         push bp
         mov bp, sp
         push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax
         push dx
         call wp_ids
         mov [bp + 8], ax
@@ -22151,16 +22145,10 @@ kp_disc_win:
         pop bp
         iret
 kp_sphere_win:
-        sub sp, 2
+        call frame_down         ; the INT's frame a word down: [BP+8] the game's push
         push bp
         mov bp, sp
         push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax
         push dx
         call wp_ids
         mov [bp + 8], dx

@@ -343,6 +343,7 @@ STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
 # slots of that level left (a power: the PSP left); a night's natural healing (REST_HEAL): +6 the member,
 # +8 its HP before, +0Ah CON's part, +0Ch its HP after, +0Eh the most, +10h its CON
 KIND_REST = 15
+KIND_CURE = 16  # raw is the Lifebinder die itself, already scaled
 REST_CAST, REST_HEAL, REST_TIME = 1, 2, 3
 WAITED_REST = 2
 # (REST_TIME: hours gone by: +6 0 for a trip, 1 for a wait (camp.py), WAITED_REST for one long enough to be a rest, +8 the seconds, a dword, +0Ch the
@@ -621,6 +622,13 @@ class PendingDice:
     resistance: Optional[Tuple[int, int, int]] = None  # target, spell, roll
 
 
+class PendingCure(NamedTuple):
+    roll: Entry  # the spell's last die
+    line: str
+    sides: int
+    at: float
+
+
 class AcDetail(NamedTuple):
     base: int  # from the character sheet
     armour: int  # armour and shields (and spells that stand in for armour)
@@ -669,6 +677,7 @@ class DiceLog:
         self.ac_detail: Dict[int, AcDetail] = {}  # creature index -> how that AC was made up
         self._dice: Dict[Tuple[int, int, int, int], List[int]] = {}
         self._pending: List[PendingDice] = []
+        self._held_cure: Optional[PendingCure] = None
         self._out_cold: Dict[int, bool] = {}  # creature index -> Out Cold when last looked at
         self._psp: Dict[int, int] = {}  # party member -> PSP when last looked at
         # party member -> (name, scores) last reported, and a change seen once (reported when it holds)
@@ -992,6 +1001,7 @@ class DiceLog:
 
     def _forget_partial_rolls(self) -> None:
         """Drop partial dice, saves and initiative when attaching or losing entries from the ring."""
+        self._held_cure = None
         self._dice.clear()
         self._save_rolls.clear()
         self._static_rolls.clear()
@@ -1970,6 +1980,7 @@ class DiceLog:
             out += self._error_once(e)
             entries = []
         if self.missed > missed:  # (rolls lost from the ring: none half seen may be finished by others)
+            out += self._finish_cure()
             self._forget_partial_rolls()
         try:  # (the charges: a failure leaves the rolls' lines without them, not lost)
             self.count_charges(entries)
@@ -3704,7 +3715,12 @@ class DiceLog:
     def _items_pass(self, now: float) -> List[str]:
         """The party's items looked at (itemwatch.py), but while a map is read: whether it is another saved game's, with
         other gear, is known once it is there (_party_check)."""
-        return [] if self.game is not None and self._map_loads() else self.itemwatch.check(self.game, now, self._settings)
+        if self.game is not None and self._map_loads():
+            return []
+        # Allow another look if a gift followed the dialogue window closing.
+        last = self.dialogue.last_at
+        talking = self._talk is not None or (last > 0 and now - last <= 2.0)
+        return self.itemwatch.check(self.game, now, self._settings, talking=talking)
 
     def _map_loads(self) -> bool:
         """The game is reading a map in, for a way out or a saved game: the party's records hold an older
@@ -3874,14 +3890,30 @@ class DiceLog:
 
     # ---- describing -----------------------------------------------------------
 
+    def _finish_cure(self, e: Optional[Entry] = None) -> List[str]:
+        """Only the very next record can be the extra die, in the dice caller's spell frame."""
+        p, self._held_cure = self._held_cure, None
+        if p is None:
+            return []
+        roll = p.roll
+        if (e is not None and e.kind == KIND_CURE and e.seq == (roll.seq + 1) & 0xffff
+                and (e.ss, e.bp) == (roll.ss, roll.parent_bp)
+                and e.arg(8) == roll.parent_arg(8) and e.arg(0x0E) == roll.parent_arg(0x0E)
+                and 1 <= e.raw <= p.sides):
+            return [f"{p.line} = [{e.raw}]"]
+        return [p.line + " (the kit's die)"]
+
     def describe(self, e: Entry, show_all: bool = False, now: float = 0.0) -> List[str]:
         """Log lines for `e` (none if it isn't worth showing, or completes later)."""
+        out = self._finish_cure(e)
+        if e.kind == KIND_CURE:
+            return out
         try:
-            return self._describe(e, show_all, now)
+            return out + self._describe(e, show_all, now)
         except Exception as err:  # an unexpected entry must never stop the log
             if show_all:
-                return [f"rand() = {e.raw}  (at {e.cs:04x}:{e.ip:04x}; could not decode: {err})"]
-            return []
+                out.append(f"rand() = {e.raw}  (at {e.cs:04x}:{e.ip:04x}; could not decode: {err})")
+            return out
 
     def flush(self, now: float, force: bool = False) -> List[str]:
         """Dice that waited long enough without a spell turning up."""
@@ -3892,6 +3924,8 @@ class DiceLog:
                 out += self._magic_resistance(*p.resistance)
             else:
                 out.append(f"Dice: {p.text}")
+        if self._held_cure and (force or now - self._held_cure.at >= PENDING_SECONDS):
+            out += self._finish_cure()
         return out
 
     def _describe(self, e: Entry, show_all: bool, now: float) -> List[str]:
@@ -5043,20 +5077,22 @@ class DiceLog:
             if handler is not None and e.parent_arg(0x0E) is not None:
                 spell = e.parent_arg(0x0E)
                 self._spell_cast(spell, now)
-                total = sum(faces) + handler
-                kit = ""
+                line = f"{self.game.spell_name(spell)}: {count}d{sides} = {faces_text}"
+                if handler:
+                    line += f" {signed(handler)}"
                 caster = self.game.combatant_creature(e.parent_arg(8)) if e.parent_arg(8) is not None else None
                 outdoors = caster is not None and self.game.outdoors(caster)
                 kid = next((k for k in self.game.kit_ids(caster) if kits.cure_bonus(k, spell, outdoors)
                             or kits.cure_die(k, spell)), 0) if caster is not None else 0
-                if kits.cure_bonus(kid, spell, outdoors):  # (DSCLOG's PROBE_CURE)
-                    total += kits.cure_bonus(kid, spell, outdoors)
-                    kit = f" {signed(kits.cure_bonus(kid, spell, outdoors))} {kits.name(kid)}"
-                elif kits.cure_die(kid, spell):
-                    kit = f" + 1d{kits.cure_die(kid, spell)} {kits.name(kid)} (the kit's die)"
-                return self.flush(now, force=True) + [
-                    f"{self.game.spell_name(spell)}: {count}d{sides} = [" + " + ".join(map(str, faces)) + "]"
-                    + (f" {signed(handler)}" if handler else "") + kit + (f" = {total}" if "1d" not in kit else "")]
+                out = self.flush(now, force=True)
+                extra = kits.cure_die(kid, spell)
+                if extra:
+                    self._held_cure = PendingCure(e, f"{line} + 1d{extra} {kits.name(kid)}", extra, now)
+                    return out
+                bonus = kits.cure_bonus(kid, spell, outdoors)
+                if bonus:
+                    line += f" {signed(bonus)} {kits.name(kid)}"
+                return out + [f"{line} = {sum(faces) + handler + bonus}"]
             if e.parent_code.startswith(SPELL_DURATION_RETURN) or self._overlay_duration(e, count, sides):
                 return self._spell_duration(e, count, sides, faces)
             if e.parent_code.startswith(SPELL_DAMAGE_RETURN):
@@ -5385,12 +5421,33 @@ class DiceLog:
 
     # weapons breaking and levels ------------------------------------------------------
 
+    def _script_actor(self) -> Optional[int]:
+        """The creature acting in the script, normally the party leader outside a fight."""
+        turn = self.game.whose_turn()
+        return self.game.combatant_creature(turn) if turn is not None else None
+
     def _script_roll(self, e: Entry, show_all: bool) -> List[str]:
-        """A script's random command: a junk, haystack or wardrobe search or its damage
-        (searches.py); any other only with "Show unlabelled rolls"."""
+        """A search or a scripted check. Only show unrecognised rolls on request."""
         result, most = e.raw & 0xFF, e.raw >> 8 & 0xFF
         counts = tuple(e.arg(at) for at in searches.COUNTS_AT)
-        lines = searches.describe(result, most, e.extra, counts)
+        # Gedron's safe (GPL 71, random(99) at 6162, plus one). The same STR steps
+        # as Pehtucl's chest. The entry holds the position past the random command.
+        if e.extra == 6165 and most == 99 and result <= most:
+            index = self._script_actor()
+            if index is not None:
+                strength = self.game.creature(index)[game.CREATURE_ABILITIES]
+                base, steps = pehtuclchest.BASH_CHANCE
+                chance = base + 5 * sum(strength > step for step in steps)
+                roll = result + 1
+                outcome = "opens" if roll <= chance else "holds"
+                return [f"{self.game.creature_name(index)} bashes the safe: d100 = {roll}, "
+                        f"needs {chance} or less -> {outcome}"]
+        searcher = None
+        if searches.SEARCHES.get(e.extra) is searches.HAY:
+            index = self._script_actor()
+            if index is not None:
+                searcher = self.game.creature_name(index)
+        lines = searches.describe(result, most, e.extra, counts, searcher)
         if not lines and e.extra == bowyer.POSITION and most == bowyer.MOST:
             lines = self._archery(result)
         if not lines:
@@ -5425,8 +5482,7 @@ class DiceLog:
         check = scriptchecks.load(self.script_file).get(position)
         if check is None or check.most != most:
             return []
-        turn = self.game.whose_turn()
-        index = self.game.combatant_creature(turn) if turn is not None else None
+        index = self._script_actor()
         if index is None:
             return []
         score = self.game.creature(index)[game.CREATURE_ABILITIES + check.ability]

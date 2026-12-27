@@ -3302,7 +3302,62 @@ class NewLinesTests(unittest.TestCase):
         tracker.check(1.0)
         m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((11, 10, 0))
         m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((1, 7, 0))
-        self.assertEqual(tracker.check(2.0), ["Dag is now a 1st level Preserver"])
+        self.assertEqual(tracker.check(2.0), ["Dag changes class from Gladiator to Preserver (1st level)"])
+
+    def test_dual_change_at_third_level_then_a_real_gain(self):
+        log = make_game()
+        before = tracker_module.Member("Dag", 0, 30, (7, 0, 0), (17, 0, 0), game.HUMAN)
+        after = before._replace(levels=(3, 7, 0), classes=(9, 17, 0))
+        self.assertEqual(log.tracker._level_changes(before, after),
+                         ["Dag changes class from Thief to Fighter (3rd level)"])
+        later = after._replace(levels=(4, 7, 0))
+        self.assertEqual(log.tracker._level_changes(after, later)[0], "Dag is now a 4th level Fighter")
+
+    def test_safe_bash(self):
+        log = make_game()
+        log.game.whose_turn = lambda: 1  # Daaki, STR 20
+        roll = entry(kind=dicelog.KIND_SCRIPT, raw=(99 << 8) + 14)
+        roll.extra = 6165
+        self.assertEqual(log.describe(roll), ["Daaki bashes the safe: d100 = 15, needs 15 or less -> opens"])
+        roll.raw += 1
+        self.assertEqual(log.describe(roll, True), ["Daaki bashes the safe: d100 = 16, needs 15 or less -> holds"])
+        roll.extra += 1
+        self.assertEqual(log.describe(roll), [])
+        roll.extra = 6165
+        roll.raw = (98 << 8) + 14
+        self.assertEqual(log.describe(roll), [])
+
+    def test_talk_receipt_after_close(self):
+        log = make_game()
+        items = []
+        log.game.party_items = lambda: list(items)
+        self.assertEqual(log._items_pass(10), [])
+        log.text = mock.Mock()
+        log.text.poll.return_value = [textlog.TextRecord(KIND_TEXT, 0, 98, piece)
+                                      for piece in ("Here is the key.", "END", "CLOSE")]
+        self.assertEqual(log._take_text(11), [])
+        self.assertEqual(log._items_pass(11), [])  # nothing in the pack yet
+        items.append(game.ItemSeen(7, 1, "Daaki", None, "Iron Key", 61, bytes(game.ITEM_SIZE), b""))
+        self.assertEqual(log._items_pass(12), ["Daaki receives Iron Key"])
+        self.assertEqual(log._items_pass(13), [])
+
+    def test_haystack_finder_and_later_pickup(self):
+        log = make_game()
+        log.game.whose_turn = lambda: 0
+        items = []
+        log.game.party_items = lambda: list(items)
+        self.assertEqual(log._items_pass(10), [])
+        roll = entry(kind=dicelog.KIND_SCRIPT, raw=(10 << 8) + 10)
+        roll.extra = 2116
+        self.assertEqual(log.describe(roll),
+                         ["Dag searches the haystack: 0-10 = 10, a small gem (the party's 1st find of 6 in hay)"])
+        self.assertEqual(log._items_pass(11), [])
+        gem = struct.pack("<h", -1500) + bytes(game.ITEM_SIZE - 2)
+        items.append(game.ItemSeen(7, 1, "Daaki", None, "Gem", 60, gem, b""))
+        self.assertEqual(log._items_pass(30), ["Daaki receives Gem"])
+        self.assertEqual(log._items_pass(31), [])
+        roll.frame = struct.pack("<3H", 0, 6, 0)
+        self.assertIn("nothing", log.describe(roll)[0])
 
     def test_messages_and_dialogue_from_the_text_buffer(self):
         log = make_game()

@@ -40,6 +40,12 @@ class ManualPagesTests(unittest.TestCase):
         cls.made = manual.outputs()
         cls.pages = {os.path.basename(p): t for p, t in cls.made.items() if p.endswith(".html")}
 
+    def test_wake_starting_weapons_explain_new_items(self):
+        with open(os.path.join(HERE, "WEAPON-SPECS.md"), encoding="utf-8") as f:
+            wake = f.read().split("## In Wake of the Ravager", 1)[1]
+        for phrase in ("New items", "switched off", "keeps the starting weapon", "Mind Warrior", "water Crusader"):
+            self.assertIn(phrase, wake, phrase)
+
     def test_up_to_date(self):
         """Each page (and the style they share) is what its Markdown makes now."""
         for path, text in self.made.items():

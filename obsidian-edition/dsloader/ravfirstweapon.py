@@ -38,7 +38,7 @@ Every kind the weapon window offers has one its chooser can use (test_every_choi
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import game, restrict, specialize, weaponchoice
+from . import game, kitpages, kits, restrict, specialize, weaponchoice
 
 KIND = specialize.KINDS.index
 MADE_VALUE = 20800  # (a plain weapon made +1: the mod's price of a magic melee weapon's plus, ravgear.MELEE_PLUS)
@@ -128,8 +128,13 @@ NEW_PLUS_ONE = frozenset(w.type for ws in PLUS_ONE.values() for w in ws if w.new
 
 
 def choice(gd, sheet: bytes, kind: int, read: Callable[[int], bytes], new_items: bool = True) -> Optional[Weapon]:
-    """The +1 weapon of KIND the character can use (PLUS_ONE's first; the mod's only with NEW_ITEMS), or None."""
+    """The +1 weapon of KIND the character can use (prefer the sphere's material; mod items only with NEW_ITEMS), or None."""
     known = [w for w in PLUS_ONE.get(kind, ()) if (new_items or not w.new) and len(read(w.type)) >= game.ITEM_TYPE_SIZE]
+    # Earth also allows metal. Prefer obsidian within this pick, keeping the usual
+    # order for kinds without an obsidian weapon and for every other kit.
+    if game.RULES_IN_FORCE & game.RULE_KITS and kits.SEEKER in kitpages.kit_ids(sheet) \
+            and kitpages.kit_class_of(sheet, kits.SEEKER) == game.RANGER_CLASSES[restrict.EARTH]:
+        known.sort(key=lambda w: restrict.material(read(w.type)) != restrict.OBSIDIAN)
     for weapon in restrict.fitting_first(sheet, known, lambda w: w.type, read):
         if restrict.usable(sheet, weapon.type, read(weapon.type)):
             return weapon
@@ -185,7 +190,7 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
     who, what = gd.creature_name(member), specialize.KINDS[kind]
     weapon = choice(gd, sheet, kind, read, new_items)
     if weapon is None:
-        return [f"{who} keeps the starting weapon: no {what} +1 it can use"]
+        return [f"{who} keeps the starting weapon: no matching {what} available"]
     type_of = lambda item: struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
     at = lambda slot: next(((i, item) for i, item, _ in owned if item[game.ITEM_SLOT] == slot), None)
     right, left = game.WEAPON_HANDS
@@ -230,9 +235,7 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
     else:
         return [f"{who} keeps the starting weapon: no room for {_a(what)} +1"]
     if weapon.made:
-        line += f" (a plain one made +1: {who} can't use the game's {what} +1)" \
-            if any(not w.made and (new_items or not w.new) for w in PLUS_ONE[kind]) \
-            else f" (a plain one made +1: the game has no {what} +1)"
+        line += " (a plain one made +1)"
     out.insert(0, line)
     if kind == weaponchoice.BOW:
         if at(weaponchoice.AMMO_SLOT) is None and npcitems.add_to(gd, member, ARROWS_PLUS_ONE, weaponchoice.AMMO_SLOT):

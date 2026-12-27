@@ -396,7 +396,7 @@ weapon-specs.html#starting-weapons 267
 weapon-specs.html#at-a-level-gained 131
 weapon-specs.html#changing-class 130
 weapon-specs.html#where-it-shows 149
-weapon-specs.html#in-wake-of-the-ravager 591
+weapon-specs.html#in-wake-of-the-ravager 598
 weapon-specs.html#past-13th-level 144
 items.html 29
 items.html#every-magic-item 110
@@ -443,7 +443,7 @@ items-ravager.html#plain-weapons-and-armour-in-the-sequel 577
 items-ravager.html#shattered-lands-items-in-the-sequel 311
 creatures.html 338
 creatures.html#shattered-lands 68
-creatures.html#people-in-shattered-lands 1528
+creatures.html#people-in-shattered-lands 1527
 creatures.html#monsters-in-shattered-lands 537
 creatures.html#the-grey-isles 80
 creatures.html#people-of-the-grey-isles 194
@@ -453,7 +453,7 @@ creatures.html#people-of-the-city-of-draj 534
 creatures.html#monsters-of-the-city-of-draj 54
 creatures.html#wake-of-the-ravager 215
 creatures.html#people-in-wake-of-the-ravager 1665
-creatures.html#monsters-in-wake-of-the-ravager 714
+creatures.html#monsters-in-wake-of-the-ravager 706
 people.html 160
 people.html#celgor 149
 people.html#celgor-in-the-slave-pens 220

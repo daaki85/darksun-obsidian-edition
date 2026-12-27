@@ -478,6 +478,19 @@ def dead_lead() -> "Patch":
     return Patch("dead_lead", at, was, now)
 
 
+def walk_goes_on(at: int, mode: int) -> Patch:
+    """The game's bug: the map's main loop moves the figures' steps on (its tick's argument, 1) only with the walk
+    arrow up (the pointer's MODE 1), while in a fight it starts a walk's next step whatever the pointer is. So a
+    right-click as a member walked in a fight stopped them in the middle of a step, and a member in a step takes no
+    order (a click, Enter, GUARD and END TURN did nothing) until the walk arrow was back (found in the sequel,
+    2026-12-27). "cmp word [MODE],1 / jne / mov ax,1 / jmp / xor ax,ax", 14 bytes, made "mov ax,[MODE]": a step under
+    way is finished with any pointer but the hourglass (0). Out of a fight no new step starts with the eye or the
+    sword up, as before."""
+    word = mode.to_bytes(2, "little")
+    return Patch("walk_goes_on", at, b"\x83\x3e" + word + bytes.fromhex("017505b80100eb0233c0"),
+                 (b"\xa1" + word).ljust(14, b"\x90"))
+
+
 def guard_not_aiming(guard: int, wait: int, leaves: Tuple[int, int], fight: int, turn: int, mode: int,
                      out: int) -> "Tuple[Patch, Patch]":
     """G (GUARD) and WAIT do nothing while a spell or a power is aimed. The game wrote "Jenna GUARDS" at each press, but the
@@ -976,6 +989,7 @@ PATCHES = (
     # Shattered Lands Enhanced's kept bugs, 2026-11-29; read here in DSUN.EXE)
     Patch("free_attack_striker", 0x20178, bytes.fromhex("ff76f4"), bytes.fromhex("579090")),
     Patch("free_attack_mover", 0x20193, bytes.fromhex("ff76f2"), bytes.fromhex("569090")),
+    walk_goes_on(0x1CBC4, 0x11B8),  # a walk's step stopped half way while another pointer was up
     # attacks of opportunity (DSCLOG's ATTACKS OF OPPORTUNITY): that free attack made the rule's. The walk
     # loop's tests of a slot (the may-react byte and on; 1AD04h, past "mov ax,3931h", whose word DOS
     # relocates), the blow's end (1AD81h: the striker's turn put back) and the byte no longer cleared
@@ -1332,6 +1346,12 @@ PATCHES = (
     Patch("pic_restart", 0x1CD61, bytes.fromhex("9a1313"), bytes.fromhex("9ab503")),
     Patch("pic_restart_skip", 0x236CD, bytes.fromhex("7e16"), bytes.fromhex("7e1e")),
     Patch("pic_restart_flush", 0x236E5, bytes.fromhex("c45efc26837f1500"), bytes.fromhex("0ee8a5ffe9570f90")),
+    # The store those pictures are kept in while out of memory has 1 MB more (sprites.STORE_SIZE), and so has the paged
+    # memory it is part of. A picture past its end could not be read back, and each try kept the memory it took: over a
+    # long fight with many spells every figure went from the map, and only the shadows stayed (2026-12-27). The sequel needs
+    # none of it: it empties its store when a picture can't be read, and loads what is on the map again.
+    Patch("picture_store_all", 0x60D8C, bytes.fromhex("00001000"), bytes.fromhex("00002000")),
+    Patch("picture_store", 0x60D9D, bytes.fromhex("00500b00"), bytes.fromhex("00501b00")),
     # A thing carried out of the inventory (held on the pointer, DS:17A0h) as the screen shut: the map's pointer came back as
     # it was before (the eye, the sword, the arrow) and the first click was that pointer's, not the thing's. The routine
     # that puts the pointer back (4C25h to 11B8h) now gives the held thing's, 3, as a chest's window does when it shuts.

@@ -285,7 +285,7 @@ wider image. To see one picture of an outfit in the running game, use `playtest/
 ([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
 
 The game keeps every picture it loads in a table of 300 slots and a store of
-a fixed 741,376 bytes, appends a slot (and the room after the last) for each
+a fixed 741,376 bytes (1,789,952 with the mod), appends a slot (and the room after the last) for each
 picture number it hasn't got, and gives neither back until an area loads. So
 the Loader puts each new picture where the game already keeps one
 (`Dresser._in_store`), finding a picture by its number as the game does: a
@@ -787,7 +787,9 @@ hour's rules: [DEVELOPMENT-CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-r
 **The hour's colours** (`nighttint.py`). The game's clock has no time of day; the Loader reads it
 (`game_time`, 0 is 08:00 of the game's opening day, `game.CLOCK_START`, as the combat log's header and the save names count it too) and, every quarter of an hour of it (`STEP`), makes a table
 of 256 colours: each palette colour's nearest among the palette's own to itself in the hour's light (`night_table`,
-`WEIGHTS` and `HUE`, which keeps grey streets from going violet). The palette itself is never changed, so the
+`WEIGHTS` and `HUE`, which keeps grey streets from going violet). A colour
+with next to no blue of its own gets some first, by its brightness and by how blue the hour's light is (`MOONLIT`): the light only takes
+colours down, so orange sand and pure green leaves stayed orange and green all night among blue ground (2026-12-27). The palette itself is never changed, so the
 interface, portraits and screens keep their colours. DSCLOG's `NIGHT_PASS` (SL: `NIGHT_SITE`, `NS_IMAGE` + 147, at
 six `add sp,8` after the game's map drawing calls, `gamepatch.NIGHT_SITES`; the sequel's site 128) puts each pixel
 of the map the game has just drawn through the table, before its boxes and the pointer go on. The cycled colours
