@@ -32,7 +32,8 @@ These are placed in Acts 2 to 4 with numbers of their own. **Ours** marks what n
 | Wood golem (25) | *Dragon's Crown* p. 43, its 1d6 for thorns averaged down to 3 | 8/47/6/13 · 2×2d8+3 · 3000 | 9 (the book's 6) | 8/10/9/9/11 |
 | House captain (24) | Ours | 7/45/10/14 · 1×1d1 · 650. AC 2 in his armour | 12 | 13/15/14/16/16 |
 | Raiders' leader (36) and champion (16) | TBT 103, one with maximum hit points | 3/27 and 3/30/4/17 · 2×1d8+4 · 270 | 12 | 13/15/14/16/16 |
-| Shaman (16, 24) and the young | SL's own ssurran | 6/30/4/15 · 1×1d8+4 · 420 | 12 | 11/13/12/13/14 |
+| Ssurran Young (24) | TBT 103, DMG pp. 47, 53 (tables 31–32, 39) | 2/9/4/19 · 1×1d4 · 65 | 12 | 14/16/15/17/17 |
+| Shaman (16, 24) and the village hatchling (16) | SL's own ssurran | 6/30/4/15 · 1×1d8+4 · 420 | 12 | 11/13/12/13/14 |
 | The war band, allies (16) | Ours | 9/46/4/12 · 1.5×1d8+4 · 1400 | 12 | 8/10/9/9/11 |
 | The false patriarch and false Dirssa, unmasked | Ours | 9/65/0/11 · 3000 | | |
 | The ruler, unmasked (21) | Ours | 12/90/-6/9, AC 2 when bound · 2d4+6 · 6000 | | |
@@ -46,6 +47,7 @@ These are placed in Acts 2 to 4 with numbers of their own. **Ours** marks what n
 * The *Dungeon Master's Guide* (TSR 2100), pp. 47, 53 and 65, tables 31–32, 37–39 and 46, supplies the XP, attack and saving throw rules. Keep printed HP. Otherwise average all d8s, dropping a final half point. Use HD as level for monsters. Use printed THAC0 where available, including the NPCs' class values. The chief uses the 8 HD monster row. Saves run in death, wand, petrification, breath and spell order. Use warrior saves at HD unless the entry specifies a different level, priest saves for the druid. No MR or PSP except Kivssan's 50% and the floater's 90 PSP.
 * For NPCs without XP, use the DMG table at HD 1 and 3 for the merchants, level 5 for the spear guard, 6 for the crossbow guard (+1 for missiles) and 12 for the druid (9, +2 for higher spells and +1 for high intelligence). These are the values of the printed models. The game does not yet give the agent ranged AI or the druid a spell selection.
 * The house's real soldiers (outpost guards and captain, the isle's gate watch and agent, the maze's real guard) are people, not monsters: they carry the Arena Guard's abilities (17/18/18/12/16/12, the user's pick, 2026-12-22) and sheet AC 10, so their AC is the leather they wear less 4 for DEX. Doppelgangers in their shapes stay at 12s. The giants' chief is set to 12s too: the book's +8 is its strength already.
+* TBT describes the captive young without separate statistics. For the pens only, use one fewer HD than an adult (2d8 averages 9, CON 12 adds nothing), a smaller claw without the adult damage bonus and the adult hide and half fire damage. As for adults, the desperate bite is absent. The DMG supplies monster THAC0 and XP (one extra category for fire resistance).
 * A stock object supplies record structure. The normal monster abilities of 12 in SL's ssurran template serve as unmodified rolls where the book already includes bonuses. Adding giant strength to the listed damage a second time would double count it. Size is the Loader's lookup by race and name. A custom name can lose that lookup. The editor counts half attacks. At the printed rate the last attack of the erdlu and both masks has its own damage set. Changing the rate explicitly switches to a single damage set.
 
 ### Models, encounters and remaining work

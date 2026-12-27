@@ -105,7 +105,9 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
 # into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
 GATE, BOWL, STAND, LAMP, BELL = 396, 397, 398, 399, 394  # (395: messengers.UNSENT_NAME)
-NAMES = {BELL: b"Bell", GATE: b"Gate", BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
+CRATE, WATER_JARS = 392, 393
+NAMES = {CRATE: b"Crate", WATER_JARS: b"Water Jars", BELL: b"Bell", GATE: b"Gate",
+         BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
 # by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {

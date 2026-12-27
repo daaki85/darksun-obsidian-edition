@@ -7193,7 +7193,7 @@
           ]
         },
         {
-          "text": "I can, but it takes a night. Sleep by the fire. Nothing will hurt you here.",
+          "text": "I can. Rest by the fire while I brew it. Nothing will hurt you here.",
           "answers": [
             {
               "text": "  We'll wait.",
@@ -7201,7 +7201,7 @@
               "unless": "Told the boy died",
               "actions": [
                 {"take": {"item": "bloom"}},
-                {"message": "All night a pot hisses over the fire. The whole grove smells of wet leaves."},
+                {"message": "A pot hisses over the fire as you settle down to sleep. The whole grove smells of wet leaves."},
                 {"rest": true},
                 {"set": "Cure brewed"},
                 {"give": {"item": "cure"}}
@@ -7213,7 +7213,7 @@
               "if": "Told the boy died",
               "actions": [
                 {"take": {"item": "bloom"}},
-                {"message": "All night a pot hisses over the fire. The whole grove smells of wet leaves."},
+                {"message": "A pot hisses over the fire as you settle down to sleep. The whole grove smells of wet leaves."},
                 {"rest": true},
                 {"set": "Cure brewed"},
                 {"give": {"item": "cure"}}
@@ -7232,7 +7232,7 @@
               "unless": "Told the boy died",
               "actions": [
                 {"take": {"item": "bloom"}},
-                {"message": "All night a pot hisses over the fire. The whole grove smells of wet leaves."},
+                {"message": "A pot hisses over the fire as you settle down to sleep. The whole grove smells of wet leaves."},
                 {"rest": true},
                 {"set": "Cure brewed"},
                 {"give": {"item": "cure"}}
@@ -7244,7 +7244,7 @@
               "if": "Told the boy died",
               "actions": [
                 {"take": {"item": "bloom"}},
-                {"message": "All night a pot hisses over the fire. The whole grove smells of wet leaves."},
+                {"message": "A pot hisses over the fire as you settle down to sleep. The whole grove smells of wet leaves."},
                 {"rest": true},
                 {"set": "Cure brewed"},
                 {"give": {"item": "cure"}}
