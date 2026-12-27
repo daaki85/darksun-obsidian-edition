@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
+
+- **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
+  it back until the voice is over, up to 2 minutes 25 seconds at the Verini Temple's meeting, and nothing could end it
+  (`voice_wait`, the opening's `SPEECH_WAIT` at 22414h; no helper change, Dark Sun Recompiled needs a new lift). DOSBox and DOSBox-X
+  play the voices as before: a second arrow showed there. Log:
+  2026-12-27-click-ends-a-voice.md.
+
 **The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
 
 - **New page: Your first evening.** From the title menu to the first fight, the first rest and the first save, click by click. It has a party of
