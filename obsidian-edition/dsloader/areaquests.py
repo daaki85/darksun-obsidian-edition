@@ -7,7 +7,7 @@ from . import areas, areastory, quests
 CONDITIONS = ("given", "done", "steps")
 PLAIN = {"name", "place", "told", "ended"}
 LOOK = 2
-_read = {}  # {a layout's path: (its time and size, (area, name, quests))}
+_read = {}  # {a layout's path: ({it and each map whose flags it shares: time and size}, (area, name, quests))}
 _maps = {}  # {game: (when, the folder, what maps gave)}
 
 
@@ -63,6 +63,22 @@ def compiled(layout, file=""):
     return tuple(found)
 
 
+def _stamp(path):
+    """A file's time and size, or None for one that isn't there."""
+    try:
+        info = path.stat()
+    except OSError:
+        return None
+    return info.st_mtime_ns, info.st_size
+
+
+def _owners(game, layout):
+    """Where the maps whose flags LAYOUT shares are looked for (areastory.shared_flags)."""
+    shared = layout.get("shared")
+    return {folder / game / owner for owner in (shared.values() if isinstance(shared, dict) else ()) if isinstance(owner, str)
+            for folder in (areas.LAYOUTS, *areastory.STAGED)}
+
+
 def maps(game):
     """[(area, its name, its quests)] of every map in the Loader's areas folder, looked at again after LOOK
     seconds. A map with a quest that can't be shown has none."""
@@ -72,18 +88,19 @@ def maps(game):
     found = []
     for path in sorted((areas.LAYOUTS / game).glob("*.json")):
         try:
-            info = path.stat()
-            stamp = info.st_mtime_ns, info.st_size
-            if _read.get(path, (None,))[0] != stamp:
+            stamps = _read[path][0] if path in _read else {path: None}
+            if stamps[path] is None or any(_stamp(file) != stamp for file, stamp in stamps.items()):
+                stamps = {path: _stamp(path)}
                 layout = json.loads(path.read_text(encoding="utf-8"))
                 if not isinstance(layout, dict) or type(layout.get("area")) is not int or layout.get("game", game) != game:
                     continue
+                stamps.update((owner, _stamp(owner)) for owner in _owners(game, layout))  # (before they are read)
                 try:
                     made = compiled({"game": game, **layout}, path.stem)
                 except (ValueError, TypeError, AttributeError, KeyError):
                     made = ()
                 name = layout.get("name")
-                _read[path] = stamp, (layout["area"], name if isinstance(name, str) else "", made)
+                _read[path] = stamps, (layout["area"], name if isinstance(name, str) else "", made)
         except (OSError, ValueError):
             continue
         found.append(_read[path][1])
