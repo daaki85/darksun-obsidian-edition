@@ -805,6 +805,12 @@ payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is g
 spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
 That ending now preserves the other bits of number 52.
 
+**The Gem Fields' false domes.** Region 6 has two (kind -2028, at (17, 52) and (65, 72)): a cord, and 500 XP to whoever
+disarms it. In the game as sold a dome kept its trap after that, or after the cord went. Every touch of one starts at 1271
+in GPL 164. The disarmed or sprung one is marked there (8192 for the west one, 16384 for the east one, in number 51) and its
+kind becomes -2025, the ordinary dome's, at the next touch. It can't be changed as the ambush is made: command 25h loads
+the area's things again once the script ends, and the dome comes back as it was.
+
 ## New spells (wizard and 6th-level priest)
 
 ([In the features page](FEATURES.md#new-wizard-spells), and

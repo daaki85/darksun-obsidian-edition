@@ -1126,3 +1126,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-creation-leftovers.md) | The creation playtest's last finds played again, both games: memory after each preserver, STORE and RECALL under ADD, spells passed on, a click on the ground after NEW, the earth Crusader's sword, the unmodded games' armor class |
 | [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |
 | [2026-12-27](2026-12-27-talks-keep-place.md) | Coming back from another script clears a talk's locals (measured); Notaku pays for his first deal and remembers it |
+| [2026-12-27](2026-12-27-sprung-domes.md) | The Gem Fields' false domes once sprung: why a changed thing gets its old kind back after an ambush; Wake's trapped grates pay once |

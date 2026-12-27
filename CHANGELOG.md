@@ -110,6 +110,9 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Asquir** answers whoever calms him on the first try as calmed. The same loss gave the words for a failed check.
 - The Hot Springs workers' talk ends once they are told where to go. With the repair above, the same loss brought the
   question back with no replies, and the game stopped.
+- **A sprung dome** in the Gem Fields (Shattered Lands, branch `claude/sprung-domes`) is an ordinary dome once its cord goes,
+  pulled or snapped. It kept its trap, in the game as sold too: touched during the ambush or after it, it could still be
+  disarmed for 500 XP, or bring a second ambush. The other dome keeps its trap until it's touched itself.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
