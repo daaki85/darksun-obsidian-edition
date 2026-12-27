@@ -1,7 +1,8 @@
 # The combat log's faults from the playtests, both games
 
 Branch `claude/combat-log-faults`, on `claude/second-patch`. Loader's Python only: no helper and no game file changed. DOSBox, the
-Loader's dice log (`python3 -m dsloader dicelog`, `ravdice.py`), against the old code (7acc1f22) in a worktree beside it.
+Loader's dice log (`python3 -m dsloader dicelog`, `ravdice.py`), against the old code (7acc1f22) in a worktree beside it. A "before"
+not played here is from the playtests' own logs of the same day (the save loaded in a fight, the ranger, the panel after a load).
 
 ## Shattered Lands
 
@@ -9,7 +10,7 @@ Loader's dice log (`python3 -m dsloader dicelog`, `ravdice.py`), against the old
 |---|---|---|
 | `fountain-user`, a save loaded in the middle of round 3 | "Fight over ..." and a loss of XP told, an autosave named "fight" | nothing told, no autosave |
 | The next fight there, foes at 1 HP, won | "the party dealt 92 damage" (the dice) | "Fight over: 3 rounds, 6 kills; the party dealt 6 damage and took 33"; autosave "Auto 15 Macro, 08:55 fight" |
-| A ranger (Stalker) hiding in the pens | "halved indoors" | "not halved away from the wilds" |
+| A ranger (Stalker) hiding in the pens | "not halved indoors" | "not halved away from the wilds" |
 | `temple-saved`: old halfling | "Cenna's saving throws worked out again: PPD 6 to 11 ..." | the same, with the reason |
 | `temple-saved`, then the same party with another weapon by F9 | no line | no line |
 
