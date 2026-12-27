@@ -67,6 +67,9 @@ Releases, newest first (2.20.0 and older in the archive):
   locked door.
 - **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
   and Druid's Isle, Wake of the Ravager's forest, and yellow-green grass and crops turn dark blue-green like the trees, in both games).
+- **Fixed: Wake of the Ravager's mine cars**: a ride no longer ends in a second of flat orange before the new cave shows.
+- **Fixed: Wake of the Ravager's area maps**: in the Ringing Mountains M shows the mountains, not the temple, and back in the temple it shows
+  the temple, not an empty slab. These maps and the volcano temple's lost their bright magenta dots.
 - **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
 
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game

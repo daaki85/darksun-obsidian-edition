@@ -269,6 +269,14 @@ SCRIPT_FIXES.update({f"craft_clock_{script}_{at:x}": (script, at, bytes.fromhex(
 TOME_READS, TOME_HOUR, TOME_WAIT = 187, 186, 7 * 24
 SCRIPT_FIXES["tome_266"] = (184, 0x266, bytes.fromhex("18871cd98f01"), bytes.fromhex("1887bbd98f01"))
 
+#   mountains_map, temple_map: the Ringing Mountains and the Verini temple are one region (62) with an area map each,
+#   view 0 and view 1. GPL 210 asks for the right one as the party walks between them, but the region's own script, run
+#   as the party comes into it, asked for 1 in the mountains (M showed the temple, and no mark, the party being nowhere
+#   on it) and for 2, which there is none of, in the temple.
+SCRIPT_FIXES.update({
+    "mountains_map": (("MAS ", 62), 0x34C, bytes.fromhex("228f2289278f018f00"), bytes.fromhex("228f2289278f008f00")),
+    "temple_map": (("MAS ", 62), 0x36C, bytes.fromhex("228f2289278f028f00"), bytes.fromhex("228f2289278f018f00"))})
+
 #   race_sex_*: a character's race and sex are its own record's (field 15: `.15.41`, `.15.42`, as the sequel's
 #   scripts read them over 140 times), but 17 places read field 41 or 42 straight off the active member (or the
 #   actor, GPL 46), whose combat record has neither, so they read 0: a thri-kreen never called a "bug" or told of
