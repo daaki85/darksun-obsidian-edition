@@ -89,6 +89,11 @@ Releases, newest first (2.20.0 and older in the archive):
   creation. The menu's own song plays.
 - **Dev**: `SAVE_REQ` 8001h (`stand_still`) in both helpers, `quicksave.hold`, `pagescreen.held`; the patch `music_playing`. Dark Sun Recompiled needs new entry
   lists for both helpers. `pagedice.py` opens the Journal and the Keys page too.
+**The arena's crowd** (Shattered Lands; `claude/arena-crowd-coins`)
+
+- **Fixed**: after a win over one wave the game said "The crowd throws money down to you." and no money fell. Only a win over a second wave
+  paid. The festivals' words, since 2.21.6, wiped the count of purses before they were thrown; they are counted after the words now.
+- **Dev**: script 2 only; no helper changed, so Dark Sun Recompiled needs no new entry list.
 
 **Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
 
@@ -262,6 +267,16 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   stayed out of use until the race or class was changed. They are free to pick again. The mod's own fault, since the screen starts with nothing chosen.
 - **Fixed**: a cleric or druid who gave up the psionicist class kept all three disciplines. One is picked now. The fault is the original game's.
 - **Dev**: `cr_blank_psi_disc` replaces the game's code there; no helper change, no new entry lists.
+
+**The manual, proofread** (branch `claude/manual-proofreading`, issues #1837 to #1847)
+
+- **Docs**: *One-time setup* has the backup before the first double-click, and *Updating* what to do about maps of your own before the new
+  version starts. *Where your saves are* says which rows hold with a data folder. RECOMPILED names the program on Linux too, and the area
+  editor's first map asks for a save of the game it is for. RAVAGER tells the party transfer in the order it happens, with the choice when the
+  roster has characters of the same names. F9 chooses the newest save, a quick save or an autosave. Shapeshift's rules open with whom they
+  are for. Spoiler lines stand before the Loader's pictures and the arena's table.
+- **Docs**: the Loader's page still said that a game started with no Loader window has no named saves. Its table had *Travel time* in the
+  wrong section, and its picture of the Options tab had no *Show FPS* (`docs/options.png` retaken).
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 

@@ -2008,9 +2008,12 @@ tools, and where each is described:
   `pagescreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
   FILE begins with `PAG1` while the calendar is up and reads `WP` again after Done. The window made 960x540, the date is window
   (560, 361); NEXT (588, 495), DONE (805, 495).
-- **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
-  with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
-  makes the second sure to run.
+- **The arena's crowd money** has one count (script 2 at 0x192) and two messages: "The crowd throws money down to you."
+  after a win over a single wave, and "The crowd is awed..." with flag 13 set (a second wave was sent; `gameflags.py 13=1`),
+  which throws two purses more. Test both. The end of a won bout runs from any arena save, no fight needed:
+  `startat.py 0x2A 30 12 --run 140b69000231` ([log](logs/2026-12-27-arena-coins.md)).
+- **A 14h call clears the calling script's locals, and a 61h run with no switch open ends the script** ("BAD GPL EXIT"):
+  count after a call, and end code put over the game's with a jump past the filler (the same log).
 - **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `startat.py 0x0B 62 37`
   puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him

@@ -877,6 +877,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-names-to-click.md) | A click on a name Alt shows, for things behind people and walls: both games, DOSBox and Recompiled, mouse and controller |
 | [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
 | [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |
+| [2026-12-27](2026-12-27-arena-coins.md) | The arena's crowd money: said, not thrown, after a win over one wave; counted after the words now |
 
 ## files/
 

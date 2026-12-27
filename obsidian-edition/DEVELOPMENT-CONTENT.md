@@ -2142,9 +2142,12 @@ body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
   welcome to code after the script's end (`greeting_chunks`; the sequel's through `ravscripts`).
 - **The arena, Shattered Lands only** (script 2, `arena_script`, made in `kalzith`'s script pass): on a
   festival day the Announcer opens the visit with the festival (`OPENING`), a won wave's crowd throws
-  twice the purses (`CROWD`, and the quick win's awed crowd, `AWED_AT`), and the 1,000th visit promises
-  King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The words are in
-  the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`).
+  twice the purses (`CROWD_AT`, and `AWED_AT` for the crowd awed by a win over a second wave, flag 13), and the
+  1,000th visit promises King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The
+  words are in the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`). The
+  purses are counted after that call, in a part of ours ("count"): a call to another script (14h) clears the caller's
+  locals, the count too, so from 2.21.6 to 3.0.0 "The crowd throws money down to you." threw none
+  ([the log](../playtest/logs/2026-12-27-arena-coins.md)).
 - **The prizes, Shattered Lands only** (the sequel has none): the first arena visit on each festival of
   the game's first year gives two items (`PRIZES`, `PRIZE_WORDS`; numbers 141-145, `GIVEN`); in Teaquetzl
   (script 184, `village_script`) Chahl names a festival day, and prizes no visit gave are left in the

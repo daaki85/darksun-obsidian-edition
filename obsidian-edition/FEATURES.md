@@ -124,8 +124,9 @@ The game's rules brought closer to AD&D's, in three groups: [characters](#charac
 armour](#weapons-and-armour) and [magic](#magic). **Most are always on**, with no switch; four have
 one in the Options tab's **Rules and characters** section: [hit dice](#hit-dice-the-better-of-two),
 [half-giants' two-handed weapons](#half-giants-two-handed-weapons), [helms give AC
-1](#helms-give-ac-1) and [the enemies' strongest spells](#the-enemies-strongest-spells). (The section's other two, kits and fuller starting gear, are under [More character
-customization](#more-character-customization).) Untick one and the game's own rule is back at once. [How the game
+1](#helms-give-ac-1) and [the enemies' strongest spells](#the-enemies-strongest-spells). Untick one and the game's own
+rule is back at once. (The section has three more switches: kits and fuller starting gear, under [More character
+customization](#more-character-customization), and [travel time](#travel-time-and-waiting).) [How the game
 works](HOW-THE-GAME-WORKS.md) has what the game does without them, and the player's guide the rules
 with them.
 
@@ -769,8 +770,8 @@ loading](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 ### Quick save, quick load and autosave
 
-On the map, **F5** saves at once, on the QUICK page. **F9** opens QUICK with the newest save
-selected: press **Enter** or **LOAD** to load it. The game saves by itself on coming into
+On the map, **F5** saves at once, on the QUICK page. **F9** opens QUICK with the newest save there
+selected, a quick save or an autosave: press **Enter** or **LOAD** to load it. The game saves by itself on coming into
 another area and after a fight. **Switches** (at once): *Quick save and quick load* and *Autosave*.
 More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave). **Both games.**
