@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import aoo, deathrules, game, psiblast
+from dsloader import aoo, combatlog, deathrules, game, psiblast
 from test_dicelog import CREATURES, HDR, SHEETS, make_game
 
 OVER = 1900  # (a free place in the stand-in's header)
@@ -142,6 +142,12 @@ class BleedingTests(Case):
         self.assertEqual(self.tick(), ["Dag takes 1 more, bleeding at -3"])
         self.assertEqual(self.round(), ["Dag bleeds, now at -4"])
 
+    def test_bound_from_the_fallen_ones_own_square(self):
+        """A walk can end on it."""
+        self.bind()
+        self.stand(1, *(v >> 4 for v in struct.unpack_from("<HH", self.m, self.gd.ds * 16 + aoo.POSITIONS)))
+        self.assertEqual(self.round(), ["Daaki binds Dag's wounds: Dag stays at -2"])
+
     def test_not_bound_by_one_who_fought_or_stood_off_or_had_no_turn(self):
         self.bind()
         self.rules.bleeding.acted(1)
@@ -249,9 +255,18 @@ class RaisingTests(Case):
         self.assertEqual(self.weak, [(0, effect, RAISE) for effect in deathrules.WEAK])
         self.assertEqual(self.tick(), [])  # (once)
 
+    def test_what_came_of_it_is_in_the_combat_log_out_of_a_fight(self):
+        for roll, last in ((96, "Dag is raised"), (97, "Dag is gone for good")):
+            with self.subTest(roll=roll):
+                self.setUp()
+                panel = combatlog.Log()
+                panel.add(self.raise_up(roll), rolls_only=True)
+                self.assertEqual(len(panel.lines), 2)
+                self.assertTrue(panel.lines[-1][1].startswith(last))
+
     def test_fails(self):
         self.assertEqual(self.raise_up(97), [
-            "Dag's resurrection survival: d100 = 97, needs 96 or less (CON 16) -> fails: Dag is gone for good"])
+            "Dag's resurrection survival: d100 = 97, needs 96 or less (CON 16) -> fails", "Dag is gone for good"])
         self.assertEqual((self.state(0), self.most(0), self.weak), ((0, deathrules.GONE), 40, []))
         self.assertEqual(self.tick(), [])
 
@@ -282,7 +297,7 @@ class RaisingTests(Case):
         """Its d100 is the one that counts: kinder than the book from CON 14 up, so made a failure here."""
         with mock.patch.object(type(self.gd), "sequel", True):
             self.rules.raising.rolled = 97
-            self.assertIn("fails: Dag is gone for good", self.raise_up()[0])
+            self.assertEqual("Dag is gone for good", self.raise_up()[1])
             self.assertEqual(self.state(0), (0, deathrules.GONE))
 
     def test_the_sequels_own_failure(self):
@@ -290,21 +305,21 @@ class RaisingTests(Case):
             self.rules.raising.rolled = 100
             self.put(0, status=deathrules.GONE)
             self.assertEqual(self.tick(), ["Dag's resurrection survival: d100 = 100, needs 96 or less (CON 16) "
-                                           "-> fails: Dag is gone for good"])
+                                           "-> fails", "Dag is gone for good"])
 
     def test_the_sequels_roll_read_a_pass_late(self):
         with mock.patch.object(type(self.gd), "sequel", True):
             self.put(0, status=deathrules.GONE)
             self.assertEqual((self.tick(), self.tick()), ([], []))
             self.rules.raising.rolled = 100
-            self.assertIn("fails: Dag is gone for good", self.tick()[0])
+            self.assertEqual("Dag is gone for good", self.tick()[1])
             self.assertEqual(self.tick(), [])
 
     def test_the_sequels_roll_read_a_pass_early(self):
         with mock.patch.object(type(self.gd), "sequel", True):
             self.rules.raising.rolled = 97
             self.assertEqual((self.tick(), self.tick()), ([], []))
-            self.assertIn("fails: Dag is gone for good", self.raise_up()[0])
+            self.assertEqual("Dag is gone for good", self.raise_up()[1])
 
     def test_a_raising_with_no_roll_in_the_sequel(self):
         """A script's: told once no roll has come."""

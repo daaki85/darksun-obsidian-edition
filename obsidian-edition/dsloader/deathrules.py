@@ -212,7 +212,7 @@ class Bleeding:
             held = {e.id for e in gd.effects() if e.owner == member}
             if held & {game.PARALYZED_EFFECT, game.AFRAID_EFFECT, game.PETRIFIED_EFFECT} or weak(gd, member):
                 continue
-            if aoo.apart(square(member), square(fallen)) == 1:
+            if aoo.apart(square(member), square(fallen)) <= 1:  # (a walk can end on the fallen one's own square)
                 return member
         return None
 
@@ -325,7 +325,7 @@ class Raising:
             if not failed:
                 out += self._raised(gd, member, was, spell)
             elif self.rolled is not None:
-                out.append(f"{self._roll_line(was, self.rolled)} -> fails: {was.name} is gone for good")
+                out += self._gone(was, self.rolled)
             self.rolled = None
         self._waited = {member: self._waited.get(member, 0) + 1 for member in waiting}
         self._last = {**(members(gd) if out else party), **waiting}
@@ -339,6 +339,9 @@ class Raising:
         return (f"{was.name}'s resurrection survival: d100 = {roll}, needs {survival(was.con)} or less "
                 f"(CON {was.con})")
 
+    def _gone(self, was: Member, roll: int) -> List[str]:
+        return [f"{self._roll_line(was, roll)} -> fails", f"{was.name} is gone for good"]
+
     def _raised(self, gd, member: int, was: Member, spell: Optional[int]) -> List[str]:
         chance = survival(was.con)
         roll = self.rolled if gd.sequel else self.rng.randint(1, 100)
@@ -347,7 +350,7 @@ class Raising:
             _set_down(gd, member, GONE)
             if not gd.sequel:
                 recover(gd, member)
-            return [f"{said[0]} -> fails: {was.name} is gone for good"]
+            return self._gone(was, roll)
         if said:
             said[0] += " -> survives"
         if not gd.sequel and spell is not None:

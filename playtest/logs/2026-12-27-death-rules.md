@@ -41,3 +41,5 @@ The fight was won by Thy'rokh alone: Gerakis woke with 1 hit point, the two dead
   text under the pointer before a click.
 - The pens' fire ring answers the eye at (200, 54) with the camera at (1728, 800); a few pixels off gives the barred eye.
 - Raise Dead on an elf spends the slot and says nothing in the log.
+- A walk can end on the fallen one's own square, and a turn spent there didn't bind the wounds: it does now.
+- Out of a fight the combat log's panel showed the survival roll alone. It now has "is raised with 1 less CON" or "is gone for good" too.
