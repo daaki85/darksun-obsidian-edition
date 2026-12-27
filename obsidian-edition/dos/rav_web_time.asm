@@ -3,7 +3,7 @@
 %define EFFECTS 0x370
 %define ENTRY 0x24D
 %define ORDER_BEFORE -0xD8
-%define ORDER 0xC33
+%define ORDER 0xC34
 %define CREATURES 0x19C9
 %define CREATURE_SIZE 0x31
 %define STR_NOW 0x19

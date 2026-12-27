@@ -33,7 +33,7 @@ class Sl:
 
 class Wake:
     patches, source, at, selector = ravager.PATCHES, "rav_web_time.asm", 0x7FA3D, 0x370
-    dgroup, effects, order, first = ravager.DGROUP, 0x3E71, (0x3F49, 0xC33), 0x24D
+    dgroup, effects, order, first = ravager.DGROUP, 0x3E71, (0x3F49, 0xC34), 0x24D
     creatures, size = ravager.CREATURES_PTR, ravager.CREATURE_SIZE
     strength = ravager.creature_field(game.CREATURE_ABILITIES)
     asks, fight = 0x7F5DB, 0x3C10
@@ -58,6 +58,18 @@ class SourceTests(unittest.TestCase):
                 subprocess.run(["nasm", "-f", "bin", "-o", out, which.source], check=True, cwd=os.path.join(HERE, "dos"))
                 with open(out, "rb") as f:
                     self.assertEqual(f.read(), middle(which, "replacement"))
+
+    def test_the_fights_list_is_read_as_the_game_reads_it(self):
+        """A creature's record there is a word behind a byte: read a byte early, half the webs in Wake had no time (seen in play)."""
+        for which, variable in ((Sl, "DSUN_SL"), (Wake, "DSUN_WOTR")):
+            exe = os.path.join(os.environ.get(variable, ""), "DSUN.EXE")
+            if not os.path.isfile(exe):
+                continue
+            with open(exe, "rb") as f:
+                code = f.read()
+            word = struct.pack("<H", which.order[1])
+            self.assertGreater(code.count(b"\x26\x8b\x87" + word), 10)  # (mov ax,[es:bx+...], where a byte's is 26 8A 87)
+            self.assertIn(b"\x26\x8b\x9f" + word, middle(which, "replacement"))
 
     def test_the_overlay_managers_words_stay(self):
         for which in (Sl, Wake):
