@@ -9,7 +9,7 @@ from dsloader import gpl, ravager, ravscripts, ravview, scriptfixes, targeting
 
 WOTR = os.environ.get("DSUN_WOTR", "")
 HDR = 0x20000
-NAMES = ("order_asks_again", "order_glad_once", "thugs_leave_alone", "thugs_talked")
+NAMES = ("order_asks_again", "order_glad_once", "thugs_leave_alone", "thugs_talked", "alhena_guards_watch")
 class Guest:
     def __init__(self):
         self.mem = bytearray(0x40000)
@@ -91,6 +91,11 @@ class TalkTests(unittest.TestCase):
             repair = next(r for r in ravscripts.SCRIPT_DETOURS if r.what == name)
             code = self.scripts["GPL ", repair.script]
             self.assertEqual(repair.was, code[repair.at:repair.at + len(repair.was)], name)
+
+    def test_alhenas_guards_go_to_the_side_that_fights_nobody(self):
+        moved = [tuple(value for _, value in o.args) for o in self.added("alhena_guards_watch")
+                 if o.code == 0x22 and o.args[3] == ("n", 1)]
+        self.assertEqual([(18, -kind, 1, 1) for kind in ravscripts._JANN_GUARDS], moved)
 
     def test_every_jump_lands_on_a_command(self):
         for name in NAMES:

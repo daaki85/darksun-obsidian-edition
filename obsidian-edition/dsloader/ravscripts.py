@@ -814,6 +814,16 @@ _DUG, _DUG_PLACES = scriptfixes.flow(
     bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
 SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
 
+# Alhena's challenge at the jann oasis (GPL 54), one against the party in the combat circle, makes her a foe (side 7).
+# Her own guards stay on side 4, whose foes are 2, 7 and 8 (the fight's masks, 5B649h), so they killed her for the party,
+# and nobody said a word (playtest 2026-12-27, the original's own). They go to side 1, which fights nobody, as the
+# duel begins: the kinds that turn on the party with her (GPL 58 at 282h) but her. Struck, they still do.
+_JANN_GUARDS = (281, 472, 473, 474, 475, 235, 476, 477, 372, 373, 374, 375, 478, 468)
+_DUEL = bytes.fromhex("228f12892c8f078f00")
+SCRIPT_DETOURS += (scriptfixes.Repair(54, 0x7A5, _DUEL, b"".join(
+    gpl.encode_op((34, [("n", 18), ("n", -kind), ("n", 1), ("n", 1)])) for kind in _JANN_GUARDS) + _DUEL,
+    "alhena_guards_watch"),)
+
 # The bands of thugs on the forest's road (GPL 42) come up to a party within 6 squares, and each new band the road's
 # script makes (GPL 45 at C49h) sets that watch for all of them again: one that had its twenty, said goodbye and was
 # left in peace stopped the party anew seconds later (playtest 2026-12-27). The one who has talked keeps 8 in his
