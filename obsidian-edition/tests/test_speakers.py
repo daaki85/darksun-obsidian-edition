@@ -16,6 +16,24 @@ SILENT = {False: set(), True: {123, 155}}
 # Faces only the Loader's copy of GPLDATA has (named for the Journal, shown by no stock script): Celgor's own
 # (celgor.FACE)
 LOADER_FACES = {False: {121}, True: set()}
+# Faces a script gives only by a number it keeps (the sequel's number 15, in GPL 148, 155 and 175: Tyr's traders and
+# passers-by, the Veiled Alliance's members)
+GIVEN_FACES = {False: set(), True: {9, 14, 26, 130, 135, 136, 169}}
+
+
+def places_spoken(folder: str) -> dict:
+    """{portrait: the scripts it has a line in}, as faces_spoken reads them."""
+    with open(os.path.join(folder, "GPLDATA.GFF"), "rb") as f:
+        scripts, field_types = gpl.load_scripts(f.read())
+    seen: dict = {}
+    for (kind, number), data in scripts.items():
+        face = None
+        for op in gpl.walk(gpl.decode(data, field_types)):
+            if op.code == 0x54:
+                face = op.args[0][1] if op.args[0][0] == "n" else None
+            elif op.code == 0x4F and face and any(s not in ("MORE", "CLEAR", "END") for s in gpl.strings(op.args[1:])):
+                seen.setdefault(face, set()).add(number)
+    return seen
 
 
 def faces_spoken(folder: str) -> dict:
@@ -179,7 +197,7 @@ class GameFilesTests(unittest.TestCase):
         # (the silent ones stay silent: a script that gives one a line needs its name)
         self.assertEqual({face: spoken.get(face) for face in SILENT[sequel]},
                          {face: 0 for face in SILENT[sequel]}, "a silent face has lines now: name it")
-        self.assertEqual((named | shared) - set(spoken) - LOADER_FACES[sequel], set(), "names for faces no script shows")
+        self.assertEqual((named | shared) - set(spoken) - LOADER_FACES[sequel] - GIVEN_FACES[sequel], set(), "names for faces no script shows")
 
     def tell(self, folder, sequel):
         """Every line of a script that is one person's has that person's name, or none; and each has a line that does."""
@@ -201,6 +219,12 @@ class GameFilesTests(unittest.TestCase):
                                 elif who and face not in speakers.SL_MARKS:
                                     wrong.append((face, number, who, said))
         self.assertEqual(wrong, [])
+        people, shared = ((speakers.RAV_PEOPLE, speakers.RAV_SHARED) if sequel else (speakers.SL_PEOPLE, speakers.SL_SHARED))
+        # (Sirah was "Sirah / miner" in her own talk: a playtest, 2026-12-27. The rest are single narrated lines)
+        spoken = places_spoken(folder)
+        self.assertEqual({(face, number) for face, name in shared.items() if " / " in name
+                          for number in spoken.get(face, ()) if number not in {n for who in people[face].values() for n in who}},
+                         set(), "talk under a face of two names that no one is given")
         self.assertEqual({(face, name) for face, people in (speakers.RAV_PEOPLE if sequel else speakers.SL_PEOPLE).items()
                           for name in people} - found, set(), "people no line tells")
 
@@ -211,6 +235,18 @@ class GameFilesTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "needs DSUN_WOTR, the Wake of the Ravager folder")
     def test_the_words_tell_the_sequels_people_apart(self):
         self.tell(os.environ["DSUN_WOTR"], True)
+
+    @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "needs DSUN_WOTR, the Wake of the Ravager folder")
+    def test_those_the_playtest_met(self):
+        from unittest import mock
+        path = os.path.join(os.environ["DSUN_WOTR"], "GPLDATA.GFF")
+        with mock.patch.object(saidin, "_path", lambda sequel: path), mock.patch.dict(saidin._kept, clear=True):
+            for face, said, who in ((34, "Greetings, Meggyn. My name is Sirah.", "Sirah"),
+                                    (34, "Welcome once again to the Mothersmilk Mine", "Miner"),
+                                    (51, "Kill them yourself, Kalaobuta! If your security is so lax as to allow this", "Gripnens"),
+                                    (52, "We must be convincing, Gripnens. The Tyrians hunger for defilers' power.", "Kalaobuta")):
+                self.assertEqual(speakers.told(speakers.RAV_PORTRAITS + face, said), who, said)
+        self.assertEqual(speakers.RAV_SHARED[9], speakers.CITIZEN)  # (Zytka, who was "Someone")
 
     @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs DSUN_SL, the Shattered Lands folder")
     def test_shattered_lands(self):

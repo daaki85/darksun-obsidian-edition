@@ -87,7 +87,7 @@ said under it ("I'm Kurzak, leader of the guards"), the replies offered ("You
 must be Magnolia"), the narration around it and the pictures themselves.
 Shattered Lands' scripts show 107 faces, every one named (103 with a 4Fh
 line under them; 8, 22, 23 and 109 only with replies or narration); Wake of
-the Ravager's show 161, 159 named. A name
+the Ravager's show 161 by number, 159 named, and seven more kept in a number (below). A name
 comes from, first to last:
 
 1. the player's own (`settings.json`'s `speakers`);
@@ -117,7 +117,10 @@ arena's prisoners (portrait 118, script 5) are the only pair. About nine lines i
 for you?") take the name of the nearest line that does, under the same face and in the same talk
 (`journal.names`), or keep the role. `test_speakers.test_the_words_tell_*` tries every line of both games.
 Known gaps: the ghosts of Korbnor's palace (portrait 120, script 101: a guard, a smith and a prince) are `Ghost`,
-and script 24's and 156's rumors, which many people tell, are under the face's role.
+and script 24's and 156's rumors, which many people tell, are under the face's role. Seven of the sequel's faces
+(`GIVEN_FACES` in the test) are set only by a number the script keeps (GPL 148, 155, 175), so a search for command
+54h with a number misses them: Tyr's passers-by (`CITIZEN`: script 155 draws their name from twenty), traders and
+the Veiled Alliance's members. The test also fails on a script where a face of two names speaks and no one is given.
 
 The sequel's tables are keyed by its own numbers (`RavDiceLog` keeps a sequel
 face as `RAV_PORTRAITS` + its number), so neither game's names stand for the
@@ -899,6 +902,14 @@ from the class: on NEW (`[0E9Ch]` -1, the sequel's `[112Eh]`) they keep the sphe
 0 while none is. The lcalls in that room keep their five bytes (overlay fix-ups write the segment
 words). The kit byte stays `KIT_OPEN` through the dice: DSCLOG2's `NEW_SHEET` makes it 0 only at
 DONE's copy (return address 6E162h).
+
+**No click and no key while DONE runs** (`cr_done_begun`, `cr_done_clicks`, both games). DONE (6649Ch; the sequel's 6E0B8h) opens the pick
+windows from inside the creation screen's own handler, and a click or key left waiting as one of them closes goes to that handler
+again: over the die it rolled the finished character once more, and Escape would drop it. DONE marks its start with FEh in DS:0046h, the
+CR of the C library's "Null pointer assignment" (a byte nothing reads in play), the handler answers clicks and keys with 0 while it stands,
+and the screen's opening puts FFh there. The five bytes come from a write that changed nothing: FFh to DS:1A58h (1C96h), the
+colour behind the hit points, which is FFh from the start. That byte itself can't be the mark: VIEW CHARACTER then draws
+the hit points on black.
 
 ## Spell slots on the USE screen
 

@@ -68,6 +68,12 @@ Releases, newest first (2.20.0 and older in the archive):
   script 187 were only laid at the party's feet. All of them go into a pack.
 - **Dev**: `gifts.py`, over each script as the Loader's copy has it; no helper changed. `tests/test_gifts.py`.
 
+**A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+
+- **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
+  character again: the new hit points were added to the old (81 of 37) and the kit was lost. The screen takes no click and no key now from DONE until
+  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+
 **The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
 
 - **Fixed: the game**: the window could open past the left edge, its first letters cut off, beside a wide figure a little left of the
@@ -315,6 +321,16 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
 
+**"Do you plant the seed?"** (Shattered Lands, a playtest's find)
+
+- **Fixed: the game**: No to this question in the Sand Oasis stopped the game: the question stayed and nothing answered it. No keeps the
+  seed now and closes the talk (GPL 109 at 801h; [the play](playtest/logs/2026-12-27-seed-question.md)). Every other yes or no question of both
+  games was read for the same fault, and none has it (`QuestionsClosedTests`).
+
+**An item swapped for one on the ground** (both games, a playtest's find)
+- **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
+  ground. It is put down where that one lay (`swap_place`: its feet, not the top of its picture; [the play](playtest/logs/2026-12-27-swapped-item.md)).
+
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
   party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.
@@ -414,6 +430,16 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   first map is one list of six steps again, and Pehtucl's ring has one place, since the Isles have no switch.
 - **Docs**: Characters names two rules where a party is made: only a druid or a Healer cures poison or casts Raise Dead, and the spell never
   works on an elf (Shattered Lands 0x7AEDC, Wake 0x66F26). They stood only in the player's guide.
+
+**Names, slips and the log's words** (branch `claude/playtest-names-and-words`, the playtests' finds, both games)
+
+- **Fixed**: Wake's Journal gave some people two names or another's: Sirah was "Sirah / miner", Gripnens and Kalaobuta were someone else.
+  Each is named now, and Tyr's passers-by are `Citizen of Tyr`. All shared portraits of both games were gone through.
+- **Fixed: the game's text**: 101 slips more, 87 in Wake and 14 in Shattered Lands: misspellings, names spelled two ways, small letters after
+  a full stop, doubled words, and sentences printed with no space between them. Dialects and the psurlons' hiss stay.
+- **Changed**: the dice log says "already at full health" for a rest that heals nothing and "was 8/26" when the most hit points change,
+  and a name the game made with a space at its end is written without it.
+- **Dev**: `text_repairs` takes two fixes in one command. The names' test fails when a face of two names speaks and no one is given.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 

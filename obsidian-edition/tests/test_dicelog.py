@@ -2444,7 +2444,9 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 30, 2, 35, 40, 16),
                          ["Dag rests 8 hours: +3, +2 (CON 16) = +5, now 35/40 HP"])
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 38, 2, 40, 40, 16),
-                         ["Dag rests 8 hours: +3, +2 (CON 16) = +5 (+2: no more than the most), now 40/40 HP"])
+                         ["Dag rests 8 hours: +3, +2 (CON 16) = +5 (+2 was enough for full health), now 40/40 HP"])
+        self.assertEqual(rest(dicelog.REST_HEAL, 0, 40, 2, 40, 40, 16),
+                         ["Dag rests 8 hours: already at full health, now 40/40 HP"])
 
     def test_ravager_weapon_lines(self):
         """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""
