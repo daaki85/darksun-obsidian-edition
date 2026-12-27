@@ -1130,3 +1130,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-volcano-arrival.md) | Wake's seal scene and the arrival in the Volcano Core, its clock over a save and load, lava drawn in patches |
 | [2026-12-27](2026-12-27-wake-quest-repeats.md) | Wake: Notaku's later hides, his talk staying open, and Generoe's patch dug twice |
 | [2026-12-27](2026-12-27-talks-keep-place.md) | Coming back from another script clears a talk's locals (measured); Notaku pays for his first deal and remembers it |
+| [2026-12-27](2026-12-27-runner-eggs-and-asquir.md) | Wake: the red egg taken, Asquir's fifteen questions, and the calls that keep a talk's locals |

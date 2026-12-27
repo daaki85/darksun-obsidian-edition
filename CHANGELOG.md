@@ -149,20 +149,19 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 - **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
 - **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
   behaves like an ordinary dome, and the other trap remains independent.
-- **Asquir** in Wake of the Ravager awards 250 XP once for calming him about the gray things. A failed check
-  leaves the reward available.
+- **Asquir** in Wake of the Ravager pays 250 XP once for each of his fifteen questions (branch
+  `claude/runner-eggs-and-asquir`). Several paid at every talk. A failed check leaves the question's reward available,
+  and he is still rolled for and still answers.
+- **The red egg** in Traxiss's pit (Wake of the Ravager) can be taken, and becomes one of the eggs Notaku buys, as its
+  script meant. It was always "too far away": the hand had lifted it before the script measured how far off it lay.
 - **Notaku's later hides** (Wake of the Ravager, branch `claude/wake-quest-repeats`). Once an air drake's hide was paid
   for, he made his first deal again after every Yes or No for more, psionic gem and 30,000 XP included. The game's
   scripts run an ELSE when the low byte of the test is 0, and 512 has a low byte of 0. No other script of either game
   is affected. The talk also comes back to his replies after an offer; the hide repair above had closed it.
 - **Generoe's treasure** (Wake of the Ravager). The patch of ground pays its 5,000 XP once. It paid at every dig. A later
   dig finds nothing, in Shattered Lands' own words. The line about the find no longer says "the Generoe's".
-- **Notaku's first deal** (Wake of the Ravager) for a fire or air drake's hide pays his 1,000$ a hide, and he
-  remembers it. Coming back from another script, as an award does, clears a talk's local flags and numbers in both
-  games: the price and the note of the deal were lost, so he paid nothing and made it again.
-- **Asquir** answers whoever calms him on the first try as calmed. The same loss gave the words for a failed check.
-- The Hot Springs workers' talk ends once they are told where to go. With the repair above, the same loss brought the
-  question back with no replies, and the game stopped.
+- The Hot Springs workers' talk ends once they are told where to go. With the repair above, the question
+  came back with no replies and the game stopped: Shattered Lands clears a talk's local flags after an award.
 
 **Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
 
