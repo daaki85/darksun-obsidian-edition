@@ -81,6 +81,7 @@ Releases, newest first (2.20.0 and older in the archive):
   door shut and lock."). It was still drawn open, and the button did nothing. It stays open now, and opens again in a save where
   it had shut. The button says that nothing happens when the door is open already.
 - **Dev**: three repairs of script 137 (`scriptfixes._zombie_door`); no helper changed.
+
 **Things behind people** (both games)
 
 - **New**: while Alt is held, a click on a name acts on that name's thing, whoever stands in front of it. Hayneedle fell behind a gladiator
@@ -89,6 +90,7 @@ Releases, newest first (2.20.0 and older in the archive):
   nameless in the game, is named "Ceramic pieces".
 - **Dev**: `NAME_HIT` in both helpers, asked by `PROBE_HIT`; `LBL_CLICK` after the label slots; `labels.place`, `usable.spread`. New helpers
   (DSCLOG 0c161e3c, DSCLOG2 f45a1c08), so Recompiled needs its lists for them.
+
 **The kits count for claws, bites and fists** (both games, branch `claude/kits-natural-attacks`)
 
 - **Fixed**: an attack with no weapon went past the kits' to hit and damage too. Wild Fighting's -3 to hit and, when its check passes,
@@ -126,6 +128,7 @@ Releases, newest first (2.20.0 and older in the archive):
   creation. The menu's own song plays.
 - **Dev**: `SAVE_REQ` 8001h (`stand_still`) in both helpers, `quicksave.hold`, `pagescreen.held`; the patch `music_playing`. Dark Sun Recompiled needs new entry
   lists for both helpers. `pagedice.py` opens the Journal and the Keys page too.
+
 **The arena's crowd** (Shattered Lands; `claude/arena-crowd-coins`)
 
 - **Fixed**: after a win over one wave the game said "The crowd throws money down to you." and no money fell. Only a win over a second wave
@@ -269,11 +272,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.
   Wake of the Ravager began with the new character missing from the map. The first member leads again at the title menu
   (`title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
+
 **Asking about a Celgor who died in the opening show** (Shattered Lands, branch `claude/ask-about-lost-celgor`, the user's report)
 - **Fixed**: Dinos and the Trustee can be asked about Celgor when he lost to the rampager, with an answer of their own each; until
   now only when he had won and stood in the pens. A saved game in which he died has the questions at once ([what they
   say](obsidian-edition/PEOPLE.md#what-dinos-and-the-trustee-say-about-them)).
-- **Dev**: the Trustee's answers go in the dead bytes of the menu his script no longer runs (`pensasks._in_old_menu`): 166 bytes left
+- **Dev**: the Trustee's answers go in the dead bytes of the menu his script no longer runs (`pensasks._in_old_menu`): 139 bytes left
   of the 11,376, from 21. [Played](playtest/logs/2026-12-27-ask-about-lost-celgor.md).
 
 **A thief who fails a pick can slip away again** (both games, branch `claude/slip-away-unnoticed`, the user's ask)
@@ -291,10 +295,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   controller, and in DOSBox, the page is as it was. It needs a Dark Sun Recompiled after 0.3.0.
 - **Dev**: `keysscreen.CONTROLLER`, `pagescreen.controller` (the third letter of the mailbox's word). Recompiled's
   `tests/unit/test_pad_words.py` fails when this list, its manual and what its buttons send differ. No helper change.
+
 **A hidden thief stays hidden while they wait** (both games, branch `claude/hidden-thief-waits`, Daaki's report)
 - **Fixed**: WAIT in a fight ended a thief's or ranger's hiding, though it only moves the turn later in the round. They stay
   hidden until it comes round again, and the attack from behind with it, unless a foe attacks them or they are hurt meanwhile.
 - **Changed**: one try to hide a round. Waiting gave a new roll to one who had been seen, or had attacked.
+
 **Celgor's strength is his own** (Shattered Lands, branch `claude/celgor-own-sheet`)
 - **Fix**: once Celgor had won the opening show, the Trustee, Gilal, Mirlon, Dinos and Scar's three henchmen in the slave pens
   were as strong as he was (10th level, 3/2 attacks, 2,000 XP each), and in any game with a defiler in the pens they were
@@ -302,11 +308,13 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   whose records have one word one character sheet, and the pens' defiler had Dinos's; he has a word of his own now. In a save with no sheet free, nobody is changed until one is (#1857).
 - **Fix**: the Low Warrens' thugs had the Tari's numbers from the Monstrous Manual (HD 3, AC 6) by the same fault.
 - **Dev**: `ownsheet.py`, held by `test_ownsheet.py`. [Played](playtest/logs/2026-12-27-celgor-own-sheet.md).
+
 **The long kit boxes are shorter** (both games, branch `claude/shapeshifter-info-box`, Daaki's ask)
 
 - **Changed**: the wide creation screen's text for the Shapeshifter, Battle Mage, Shinobi, Scholar, Assassin, Healer, Poisoner,
   Myrmidon and Lifebinder, from KITS.md's rows and CHARACTERS.md's paragraphs: what stood there twice is told once, and the
   finer points (the harming spells by name, the armour limit after a change of class) are in each kit's section on the Kits page.
+
 **No strip of old map beside the name box** (*Shattered Lands*, branch `claude/scroll-strip`)
 - **Fixed: DSCLOG**: in a fight, with the combat log on screen, a strip of the map as it was a moment before stayed beside the
   name box at the top after the view moved. It came with the figures that move while they stand (3.0.0): something is then
@@ -342,6 +350,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   are for. Spoiler lines stand before the Loader's pictures and the arena's table.
 - **Docs**: the Loader's page still said that a game started with no Loader window has no named saves. Its table had *Travel time* in the
   wrong section, and its picture of the Options tab had no *Show FPS* (`docs/options.png` retaken).
+
+**The weekly docs review** (branch `claude/docs-review-2026-12-27`, [report](reports/docs-review-2026-12-27.md))
+
+- **Docs**: the patch notes have the main bugs of the games that 3.0.1 mends. The Trustee's and the arena's script sizes are measured again, and
+  `idlewhole.py` has its row in the module map. `docs/wide-creation-sl.png` is on the list of pictures to retake.
+- **Dev**: `test_doclinks` fails when a module has no row in the map.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 

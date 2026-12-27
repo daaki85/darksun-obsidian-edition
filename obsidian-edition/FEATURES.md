@@ -551,8 +551,8 @@ How it works:
 
 ### Semyon
 
-Semyon, the one of the arena's two tied-up prisoners who lives, is, once freed, in a pen of his own in the slave pens, and a party that
-breaks out with Scar takes him along. **Switch:** *Semyon*. The story: [People:
+Two prisoners are tied up in the arena, and Semyon is the one who can be saved. Once freed, he has a pen of his own in the
+slave pens, and a party that breaks out with Scar takes him along. **Switch:** *Semyon*. The story: [People:
 Semyon](PEOPLE.md#semyon), [what Dinos and the Trustee say](PEOPLE.md#what-dinos-and-the-trustee-say-about-them)
 (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon). **Shattered Lands only.**

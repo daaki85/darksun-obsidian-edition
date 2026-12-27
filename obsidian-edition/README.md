@@ -418,7 +418,7 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
    Then close the old version again.
 2. Unzip the new release into a new, empty folder. The Loader's title bar shows which version you are playing.
 
-   Do you play on [Dark Sun Recompiled](#dark-sun-recompiled)? Update it too: the mod's 3.0.0 needs Dark Sun Recompiled
+   Do you play on [Dark Sun Recompiled](#dark-sun-recompiled)? Update it too: from 3.0.0 the mod needs Dark Sun Recompiled
    0.3.0 or newer, and the program's 0.2.7 and older can't play it. From 0.3.0 the program's download has the mod in it,
    so that download is the whole update, and its `obsidian-edition` folder is the new Loader folder. When you click a game
    marked OBSIDIAN EDITION, the program asks about your old Loader folder, and **New version** does step 3 for you. It
