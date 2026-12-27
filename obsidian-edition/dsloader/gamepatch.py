@@ -1176,6 +1176,10 @@ PATCHES = (
     # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
     Patch("menu_left", 0x62746, bytes.fromhex("558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb"),
           bytes.fromhex("558bec8b56068b460803c28b4e0a8bd803d981fb40017e07922bc17d0233c05dcb")),
+    # A look click that picks a thing up with another on the pointer lays the held one where the new one was (73F90h). For a
+    # plain item the click's code gave its top edge (6699h) for both numbers, so the held one went to the square (y, y), often
+    # past a wall or off the map: lost. Now its feet's x and y (669Dh, 669Fh), as the Look box's own Take gives them (5F6E0h).
+    Patch("swap_place", 0x5EEC6, bytes.fromhex("ffb799668bdec1e305ffb79966"), bytes.fromhex("ffb79f668bdec1e305ffb79d66")),
     # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
     # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
     # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to

@@ -1675,7 +1675,20 @@ class GameData:
 
     def combatant_name(self, combatant: int) -> str:
         index = self.combatant_creature(combatant)
-        return self.creature_name(index) if index is not None else "?"
+        return self.creature_name(index) if index is not None else self.thing_name(combatant) or "?"
+
+    def thing_name(self, thing: int) -> str:
+        """The name of an item among the things on the map (the Bowyer's archery target, shot at as a foe is); "" for none."""
+        from .itemgate import ITEM_RECORDS
+        if not 0 <= thing < THINGS:
+            return ""
+        kind, index = struct.unpack("<Bh", self.guest.read(
+            (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + thing * 3, 3))
+        if kind != 1 or not 0 <= index < ITEM_RECORDS:
+            return ""
+        name, = struct.unpack("<H", self.guest.read(far_pointer(self.guest, self.ds, ITEMS_PTR) + index * ITEM_SIZE + ITEM_NAME, 2))
+        text = self.item_name(name)
+        return "" if text == f"item {name}" else text
 
     def difficulty(self) -> int:
         return self._word(DIFFICULTY)

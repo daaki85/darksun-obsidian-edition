@@ -402,14 +402,29 @@ def plain_chitinward(rec: bytes) -> bytes:
     return bytes(out)
 
 
+# Shattered Lands' items that name no entry of the game's names, so their boxes had no title: {object: (item type, entry)}.
+# The leather helm +1 in the chest below the well (object 1205), and the heaps of coins ("Ceramic Piece").
+NO_NAME = 9999
+COINS_TYPE, COINS_NAME, HELM_NAME = 60, 137, 6
+NAMELESS = {2643: (109, HELM_NAME), **{obj: (COINS_TYPE, COINS_NAME) for obj in (1386, 1387, 1388, 1389, 1399, 1505)}}
+
+
+def name_missing(rec: bytes) -> int:
+    """The name entry item record REC should have where the game gave it none; 0 for every other item."""
+    if len(rec) < game.ITEM_SIZE or struct.unpack_from("<H", rec, game.ITEM_NAME)[0] != NO_NAME:
+        return 0
+    kind, name = NAMELESS.get(-struct.unpack_from("<h", rec)[0], (None, 0))
+    return name if struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == kind else 0
+
+
 def mend_items(gd) -> int:
     """A saved game's items as they are now, wherever they are in the region (carried, in a container,
     on the ground: each pass, as kalzith.mend), in one walk of its lists: the Flame Blade (an obsidian
     long sword +1, up to 2.18.0) made the Searing Blade, its type the obsidian short sword, +2, at its
     price now (its name, picture and Focus Heat are already the Searing Blade's); a piece of
-    Grey's Scale with no plus (before 3.0.0) made +2 (greyscale.py: its type is scale's AC 1 now); and
-    a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now. How many
-    were."""
+    Grey's Scale with no plus (before 3.0.0) made +2 (greyscale.py: its type is scale's AC 1 now);
+    a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now; and an item
+    with no name given one (NAMELESS). How many were."""
     from . import greyscale, ring
     it = ring.Items(gd)
     done = set()
@@ -428,6 +443,8 @@ def mend_items(gd) -> int:
                 new = plain_chitinward(rec)
                 gd.guest.write(at + weaponchoice.ITEM_VALUE, new[weaponchoice.ITEM_VALUE:weaponchoice.ITEM_VALUE + 2])
                 gd.guest.write(at + game.ITEM_PLUS, new[game.ITEM_PLUS:game.ITEM_PLUS + 1])
+            elif name_missing(rec):
+                gd.guest.write(at + game.ITEM_NAME, struct.pack("<H", name_missing(rec)))
             else:
                 continue
             done.add(index)

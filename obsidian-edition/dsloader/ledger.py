@@ -74,6 +74,7 @@ CHECK = re.compile(r"(?P<ind>\s*)(?P<what>[^:]+?): (?P<die>d\d+|\d+-\d+) = (?P<r
 ROUND_LINE = re.compile(r"Round (?P<n>\d+)(?::\s*(?P<order>.*))?$")
 TURN_LINE = re.compile(r"(?P<who>.+)'s turn$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
+FALLEN = re.compile(r"(?P<who>[^:]+)(?P<how> is dying| has died)$")  # (a party member: tracker.FALLEN)
 GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works",
               "talks the way out")
 BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED", "not believed")
@@ -234,6 +235,9 @@ class Ledger:
         m = KILLED.match(line)
         if m and not line.startswith(" "):
             return [Row(EVENT, (Piece(NO_PIP), Piece(m.group("who"), BODY), Piece(" is killed", NOTE)))]
+        m = FALLEN.match(line)
+        if m and not line.startswith(" "):
+            return [Row(EVENT, (Piece(NO_PIP), Piece(m.group("who"), BODY), Piece(m.group("how"), NOTE)))]
         m = CHECK.match(line)
         if m and "attacks" not in line:
             return self._check(m)

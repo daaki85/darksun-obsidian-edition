@@ -754,6 +754,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pic_place", 0x2A6FD, bytes.fromhex("c45efc"), gamepatch._interrupt(VEC_PIC_PLACE, 3)),
     Patch("pic_count", 0x2A75C, bytes.fromhex("8b365d26ff065d26"), gamepatch._interrupt(VEC_PIC_COUNT, 8)),
     Patch("pic_fail", 0x2A58E, bytes.fromhex("b8ffff"), gamepatch._interrupt(VEC_PIC_FAIL, 3)),
+    # A thing picked up with another on the pointer: the held one goes where the new one was (SL's swap_place)
+    Patch("swap_place", 0x6338D, bytes.fromhex("ffb7c0678bde6bdb25ffb7c067"), bytes.fromhex("ffb7c7678bde6bdb25ffb7c567")),
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
     _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
