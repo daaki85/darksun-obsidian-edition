@@ -855,6 +855,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
 | [2026-12-26](2026-12-26-wake-panel-and-opening.md) | Wake's second log panel, the opening's narration told again after F9, F9 soon after F5, and a false alarm from writing past the creatures' table |
+| [2026-12-27](2026-12-27-f9-while-walking.md) | F9 while the party walks: the map drawn over the LOAD window, both games, the cause, before and after |
 
 ## files/
 

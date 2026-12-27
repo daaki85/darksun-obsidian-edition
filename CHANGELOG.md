@@ -69,10 +69,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: a druid turned back from a mastyrial as the fight ended could get the beast's 3 hit points of the round itself, if the end fell in the
   Loader's short wait for the game (#1824). The Loader looks again after the wait, and a blow that lands in it now counts too.
 
-**The save window** (both games' Loader; the faults were Shattered Lands')
+**The save window** (both games)
 
 - **Fixed**: F9 within two seconds of F5 opened the LOAD window with a piece of the map over it, or the whole map. "Quick save" over the leader
   is now taken off first, and nothing on the map is drawn while that window is up.
+- **Fixed**: F9 while the party walked could open the LOAD window with floor, strange tiles or shadows drawn over it: nearly every time in Wake of
+  the Ravager, now and then in Shattered Lands, and in Wake sometimes with the party standing too. The map's drawing stops where the window opens now.
+- **Dev**: DSCLOG and DSCLOG2's `PROBE_SCROLL` (32 and 16 bytes). Dark Sun Recompiled needs new entry lists for both.
 - **Fixed**: an autosave's name could run over the edge of its row. It is shorter now: "Auto 15 Macro, 08:06 fight", "Auto 15 Macro, 16:31 Arena".
 - **Docs**: the README's updating steps say that a save made beside a door to a map of your own needs one change of area too.
 

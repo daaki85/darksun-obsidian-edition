@@ -294,6 +294,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   F9's window opens about half a second after the key in SL, the combat log first taken off; look at it with the log shown
   (`panel.sh show`), as DS:0BC9h stays 1 under it. End a test with the window shut (Escape): a dice log started with it still up
   puts the log and the map's tiles over it (2026-12-25).
+  Try F9 with the party walking too, a far walk: that is when the map was drawn over the window (2026-12-27).
   With `quick_save` off, F9's window opens on the ordinary saves and Return loads `SAVE01`: copy the wanted save there.
   A game saved on the skimmer lands by itself some 8 seconds after it is loaded (2026-12-24).
   An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to

@@ -23772,6 +23772,9 @@ section image
 ; loop asking where the pointer is (far pointers to x and y on the stack). The labels' pass done with
 ; interrupts off, then the call made as the game would (its segment read from the code, relocated),
 ; interrupts on again first if the caller had them on.
+LOOP_ON    equ 0x0D9C           ; DS: 0 while a window or a screen is up: the map's main loop does nothing then
+LOOP_ASKED equ 0x20235          ; (DSUN.EXE: after the loop's call that PROBE_SCROLL replaces ...
+LOOP_OUT   equ 0x20376          ;   ... and its end, where it goes with LOOP_ON 0)
 probe_scroll:
         pop word [cs:s_ip]
         pop word [cs:s_cs]
@@ -23820,7 +23823,10 @@ probe_scroll:
         call edge_mouse                 ; (the panel off while the game scrolls at the edge: EDGE_HOLD)
         call panel_mouse                ; (AX the buttons: a press on the panel kept from the game)
         call target_mouse               ; (... Enter's click on the chosen enemy: TARGETING)
-        push word [cs:s_fl]
+        cmp word [LOOP_ON], 0           ; (F9's window opened in this pass, or a script's: the rest of the pass
+        jne .on                         ;   drew the map and its figures over it. The game's own way out, as
+        add word [cs:s_ip], LOOP_OUT - LOOP_ASKED   ; where it asks this at the pass's start)
+.on:    push word [cs:s_fl]
         push word [cs:s_cs]
         push word [cs:s_ip]
         iret

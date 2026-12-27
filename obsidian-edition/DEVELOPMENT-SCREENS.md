@@ -1990,6 +1990,11 @@ silent for five seconds (`STATS_FRESH`) both are the game's again.
 three seconds in which a loaded game or a new companion settles, F5 and F9 wait and are done after it. Of a window that opens first the player is
 told (`BUSY`). F5 while a quick save is being written is that save: the game stands still meanwhile. F9 again while its window is on its way does nothing.
 
+**The pass F9's window opens in.** `SAVE_TICK` opens it in the middle of a pass of the map's main loop, where the game itself never does. The loop
+asks only at its start whether the map is up (DS:0BB6h, the sequel's 0D9Ch, 0 under a window), so the rest of the pass went on: when somebody had
+moved, their piece of floor, their shadows and the corner button were drawn over the window. It draws through the memory that then holds the
+window's art, hence the strange tiles. `PROBE_SCROLL` now asks the same after `SAVE_TICK` and goes where the loop goes (`LOOP_OUT`).
+
 **A save.** The Loader writes the file (the game's save path, DS:4B81h, `.\` as the Loader starts
 it, then `SAVQnn.SAV`) and the name into `SAVE_TEXT` (112 bytes in the tail, its offset at +1888)
 and sets `SAVE_REQ` (+1886) to 1. `SAVE_TICK`, called from `PROBE_SCROLL` (its work is `SAVE_FAR`'s,
