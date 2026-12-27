@@ -2266,6 +2266,11 @@ PATCHES = (
               "8b3ed6112b3e4c16c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c39"
               "364e1690b872398ec083d700781189364e169090b87239a1d611a34c16eb0c6bde1326f79faa08e9b7fd90")),
     Patch("far_search_time", 0x205E9, bytes.fromhex("66a1d61166a34c16"), bytes.fromhex("9090909090909090")),
+    # Somebody sent off the map's edge (column -1) with no way there stopped the game: after a search that found none the
+    # routine marks the column it looks for with -1, its "none", and goes round again, and the test of that column
+    # before its way out (20336h) took the mark for the one wanted. It goes straight to the way out (20348h) now
+    # (a miner in Wake's Upper Mines, playtest 2026-12-27; the sequel's 23E5Ch)
+    Patch("no_way_ends", 0x205AC, bytes.fromhex("c746ea0100c746e60100"), bytes.fromhex("c746e60100e994fd9090")),
     # (not changed: DSCLOG reads the segment this "mov dx,<segment>" loads, the pointer's items')
     Patch("use_item_seg", 0x73A14, bytes.fromhex("ba8003"), bytes.fromhex("ba8003")),
     # The data path is argv[0] cut after its last \ or :, kept at DS:4B81h. The

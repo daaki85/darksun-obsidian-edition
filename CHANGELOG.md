@@ -312,6 +312,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
 
+**Somebody sent off the edge of the map** (both games, a playtest's find)
+
+- **Fixed: the game**: when a script sent somebody to the column left of the map and no way led there, the game looked for a way for ever
+  and stood still (a miner in Wake of the Ravager's Upper Mines). They give up now, as with any place out of reach
+  (`no_way_ends`; [the play](playtest/logs/2026-12-27-no-way-ends.md)).
+
 **"Do you plant the seed?"** (Shattered Lands, a playtest's find)
 
 - **Fixed: the game**: No to this question in the Sand Oasis stopped the game: the question stayed and nothing answered it. No keeps the
