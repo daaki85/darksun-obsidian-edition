@@ -1770,9 +1770,9 @@ PATCHES = (
     Patch("info_books_next", 0x8C261, bytes.fromhex("7c99"), bytes.fromhex("7c95")),
     # an item box's value line, left out of a thing worth 1 (the game's price for what has none: a door, a key), a
     # torch's too though shops sell it for 1: the second read of the item's place in the table, still in ES:BX, gives way
-    # to a test of its type (+0Ah, TORCH_TYPE), and a torch's line is drawn.
+    # to a test of its name (+12h, 44: the game's torches, type 43h, and the mod's), and a torch's line is drawn.
     Patch("box_torch_value", 0x8C018, bytes.fromhex("26837f060174618b46066bc0158b1e5d1603d8"),
-          bytes.fromhex("26837f0601750826817f0aa200755990909090")),
+          bytes.fromhex("26837f0601750726837f122c755a9090909090")),
     # the end of the game's thief skill routine: mov ax,si (DSCLOG adds a worn belt's bonus to
     # picking pockets and opening locks)
     Patch("belt", 0x803B2, bytes.fromhex("8bc6"), _interrupt(VEC_BELT, 2)),

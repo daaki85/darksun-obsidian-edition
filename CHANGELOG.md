@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Draj and the Grey Isles** (branch `claude/draj-isles-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Shattered Lands): somebody a map of ours puts down hurt is hurt: turning the bowl on Draj's high templar leaves him 24
+  hit points of 100 (he had them all), and the sick wizards, Ular Lael and the market's hungry women have fewer too. His fight no longer
+  breaks off while he stands (the cure for a fight in a cloud: Insect Plague lay between him and the party).
+- **Fixed: the game** (Shattered Lands): the standing stones of the Far Sands and the cliff did nothing for anybody but a ranger or a druid;
+  they answer everyone. INFO names every member for the Tome of Understanding and the Manual of Quickness, which anyone may read. The
+  Manual's note is its own, not a scroll's (both games).
+- **Fixed** (both games): a torch's box shows its value. The game leaves the line out of anything worth 1.
+- **Fixed: the dice log**: a fight that stops with no foe in sight and goes on at once from round 1 (the game's own rule) is summed up as one.
+- **Dev**: layout sheets with `hp` under `max hp`. `tests/test_wounded_people.py`, `test_item_box_lines.py`.
+
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass

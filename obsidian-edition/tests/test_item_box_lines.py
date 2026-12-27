@@ -12,7 +12,7 @@ except ImportError:
     unicorn = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import game, gamepatch, ravager, tome  # noqa: E402
+from dsloader import gamepatch, ravager, tome, worldgear  # noqa: E402
 
 SEG, DS, SS, TABLE = 0x1000, 0x4000, 0x5000, 0x6000
 
@@ -38,13 +38,15 @@ class Boxes(unittest.TestCase):
         return mu
 
     def test_a_torch_worth_one_has_a_value_line(self):
-        for patches, torch in ((gamepatch.PATCHES, game.TORCH_TYPE), (ravager.PATCHES, ravager.TORCH_TYPE)):
+        for patches, field, torch in ((gamepatch.PATCHES, 0x12, struct.unpack_from("<H", worldgear.TORCH_ITEM, 0x12)[0]),
+                                      (ravager.PATCHES, 0x0A, ravager.TORCH_TYPE)):
             patch = next(p for p in patches if p[0] == "box_torch_value")
             self.assertEqual(len(patch[2]), len(patch[3]))
             none = 7 + patch[2][6]  # (where the program goes with no line to draw)
             for value, kind, drawn in ((1, torch, True), (1, 60, False), (2, 60, True), (0, torch, True)):
                 mu = self.machine(patch[3], BX=0x40)
-                mu.mem_write(TABLE * 16 + 0x40 + 6, struct.pack("<HHH", value, 0, kind))
+                mu.mem_write(TABLE * 16 + 0x40 + 6, struct.pack("<H", value))
+                mu.mem_write(TABLE * 16 + 0x40 + field, struct.pack("<H", kind))
                 ends = []
                 mu.hook_add(unicorn.UC_HOOK_CODE, lambda m, at, size, _: at - SEG * 16 in (none, len(patch[3]))
                             and (ends.append(at - SEG * 16), m.emu_stop()))
