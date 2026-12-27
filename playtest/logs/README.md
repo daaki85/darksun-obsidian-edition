@@ -817,6 +817,10 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 | [2026-12-25](2026-12-25-stronger-animals.md) | The Far Sands' soldier kanks and the jaguars under Draj's pyramid made stronger: twenty-one fights at levels 7 to 12, the paralyzing bite, the rake, an old save |
 | [2026-12-25](2026-12-25-world-map-travel.md) | Travel by the world map, both games: every refusal with its reason, foes near the way in, the hours in the log, the waylaid banner |
+| [2026-12-26](2026-12-26-tome.md) | Matthias's tome: a count of its own, blank after seven reads, full again seven days later |
+| [2026-12-26](2026-12-26-quelles.md) | Hiuwar and Quelles: her weapon handed over, the peace no longer lost |
+| [2026-12-26](2026-12-26-bracelets.md) | The psionic bracelets: Mind Bar's power, and which seven nobody has |
+| [2026-12-26](2026-12-26-volcano-tapestry.md) | Wake's volcano tapestries: the way to the lava slab, and the two questions that warn of it; the monsters that stop fighting |
 | [2026-12-26](2026-12-26-shapeshift-helper-room.md) | Room for the druid's Shapeshift in both helpers: four routines to the tails, old against new |
 | [2026-12-26](2026-12-26-shapeshifter-kit.md) | The Shapeshifter on both games' kit page, and an older roster's Wanderer opened in the new build |
 | [2026-12-26](2026-12-26-beast-figures.md) | The druid's beasts as figures: every pose on a druid in both games, the animation script that goes with a picture, falling in time |
@@ -856,6 +860,10 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
 | [2026-12-26](2026-12-26-wake-panel-and-opening.md) | Wake's second log panel, the opening's narration told again after F9, F9 soon after F5, and a false alarm from writing past the creatures' table |
 | [2026-12-27](2026-12-27-f9-while-walking.md) | F9 while the party walks: the map drawn over the LOAD window, both games, the cause, before and after |
+| [2026-12-26](2026-12-26-chests-left-behind.md) | Chests left on the ground kept through a full area, both games: the cause, before and after |
+| [2026-12-26](2026-12-26-import-difficulty.md) | Wake of the Ravager: the difficulty that jumps to Hideous with a character the player made in Shattered Lands, before and after |
+| [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
+| [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
 
 ## files/
 

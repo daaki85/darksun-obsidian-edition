@@ -539,7 +539,7 @@ ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DR
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
 `IMAGE_END` 63,280, so 2,256 bytes of the segment free, 208 past `MARGIN`; `UMB_NEED` 7,728 and
-`UMB_KEPT` 8,010 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
+`UMB_KEPT` 8,011 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):

@@ -1244,6 +1244,10 @@ PATCHES = (
     # pointed damage) already, in its damage adjustments (79BF9h), but left none of a blow of 2 or
     # less: at least 1, as the manual's, at its "sub si,2" (79C83h: DSCLOG's BIO_SITE)
     Patch("biofeedback_least", 0x79C83, bytes.fromhex("83ee02"), _site(BIO_SITE, 3)),
+    # Lend Health, Altruism and Water of Life (the giver's hit points for the target's wounds, 795A6h) on someone
+    # above the maximum, as Aid and Vampiric Touch leave them: under 0 was missing, read without its sign, so
+    # nothing was healed and the GIVER gained the difference. "ja" made "jg": nothing missing, nothing done
+    Patch("lend_over_most", 0x795DF, bytes.fromhex("77"), bytes.fromhex("7f")),
     # Cell Adjustment (psionic 151): 1d4 HP, not 2 ("push 2 / jmp", 795A2h: DSCLOG's CELL_SITE); its
     # record already cures disease (effect -13)
     Patch("cell_adjustment_heal", 0x795A2, bytes.fromhex("6a02eb72"), _site(CELL_SITE, 4)),
@@ -2085,6 +2089,65 @@ PATCHES = (
     *(Patch(f"records_table_{at:x}", at, bytes.fromhex(f"8d{reg:02x}08fe"), bytes.fromhex(f"8d{reg:02x}18fd"))
       for at, reg in RECORDS_TABLE),
     Patch("records_most", 0x68294, bytes.fromhex("837eee50"), bytes.fromhex(f"837eee{RECORDS_MOST:02x}")),
+    # A chest left on the ground lost what the player had put in it. An area makes its things as the party comes near
+    # and has room for 272 (numbers 48 to 319); when it runs out, this loop (242ACh) drops every one out of sight that
+    # matters no more than the one wanted, and each is made again from its object's own records: a chest with what it
+    # held at first, a slain foe's body with none of his things. The same loop, written shorter, passes over an item
+    # that holds something (its record's +8 a list's number, not 9999: logs/2026-12-26-chests-left-behind.md)
+    Patch("chest_kept", 0x242C7, bytes.fromhex(
+              "33f6e9b600c45efc268a4f0580e10726837f06047d03e9a100268b073b064a577c2e3b0646577f28268a4704"
+              "98268b57022bd03b1648577c17268a470498268b57022bd03b1644577f06837e0800746ac45efc26837f0630"
+              "7c603a4e06775b268b5f06c1e3058b87ae668946fa80f9067305b80100eb0233c085460a741b666a006a0156"
+              "0ee8eaf883c408b8e2042b06721f3d64007623eb40666a00c45efc26ff77060ee8a9fd83c4060bc0740cc45e"
+              "fc8b46faf7d826894706468bc6c1e0038b1692668b1e906603d88956fe895efc3b36721f7303e92cff"),
+          bytes.fromhex(
+              "31f6e9ca00c41e906689f0"  # xor si,si; jmp next; again: les bx,[6690h]; mov ax,si
+              "c1e00301c3895efc8c46fe"  # shl ax,3; add bx,ax; mov [bp-4],bx; mov [bp-2],es
+              "26837f06300f8caf00268a4f05"  # cmp word [es:bx+6],byte 30h; jl more; mov cl,[es:bx+5]
+              "80e1073a4e060f87a100837e0800"  # and cl,7; cmp cl,[bp+6]; ja more; cmp word [bp+8],byte 0
+              "7526268b073b064a577c1d"  # jne away; mov ax,[es:bx]; cmp ax,[574Ah]; jl away
+              "3b0646577f17268a470498"  # cmp ax,[5746h]; jg away; mov al,[es:bx+4]; cbw
+              "268b570229c23b1648577c06"  # mov dx,[es:bx+2]; sub dx,ax; cmp dx,[5748h]; jl away
+              "3b1644577e75268b570689d3"  # cmp dx,[5744h]; jle more; away: mov dx,[es:bx+6]; mov bx,dx
+              "c1e3058b87ae668946fa6bda03"  # shl bx,5; mov ax,[bx+66AEh]; mov [bp-6],ax; imul bx,dx,byte 3
+              "8cd82de4098ec0"  # mov ax,ds; sub ax,4356h-3972h; mov es,ax
+              "2680bf360c017514"  # cmp byte [es:bx+0C36h],1; jne free
+              "266b9f370c15c4065d1601c3"  # imul bx,[es:bx+0C37h],byte 15h; les ax,[165Dh]; add bx,ax
+              "26817f080f27723f80f906731e"  # cmp word [es:bx+8],270Fh; jb more; free: cmp cl,6; jae drop
+              "f6460a0174186a006a00"  # test byte [bp+0Ah],1; jz drop; push byte 0; push byte 0
+              "6a01560ee8cdf883c408"  # push byte 1; push si; push cs; call 0x3c39; add sp,byte 8
+              "813e721f7e047227eb1c"  # cmp word [1F72h],4E2h-64h; jb done; jmp short more
+              "6a006a00520ee895fd"  # drop: push byte 0; push byte 0; push dx; push cs; call 0x4117
+              "83c40609c0740cc45efc8b46fa"  # add sp,byte 6; or ax,ax; jz more; les bx,[bp-4]; mov ax,[bp-6]
+              "f7d826894706463b36721f"  # neg ax; mov [es:bx+6],ax; more: inc si; next: cmp si,[1F72h]
+              "0f822eff"  # jb again
+              "9090")),  # 2 nops
+    # Someone who follows the party (order 11: "Yes, follow us") couldn't keep up. A figure waits a few ticks between
+    # two pictures of its walk; the party's walk waits none, so on a computer faster than the game's own days the party
+    # leaves a dark spider far behind. The game means its followers to hurry: 25572h spares them the wait
+    # other people have at each square. The step of order 11, which each pass of the map runs, takes the wait off its
+    # figure too (the picture record's +14h, DS:66A8h). It takes 4 bytes of the next order's step (10, walk up and
+    # talk), written shorter and starting 4 later: its place in the jump table is moved (2026-12-26-followers.md)
+    Patch("follower_pace", 0x209AA, bytes.fromhex(
+              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60ff76fe56"),
+          bytes.fromhex(
+              "ff76fe560ee893166bde20c687a866005b5b83f8027f70e9f1feff76fe560ee879165b5b487f60ff76fe56")),
+    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2415")),
+    # The game means to look for only one way of over 24 squares in 32 ticks (a third of a second), as each takes 3 or
+    # 4 of them: 203C8h skips one sooner than that after the last. But the time is noted only when a way was found,
+    # and by a distance nobody measured (it is worked out in the skip's own branch). So whoever can't reach the
+    # party (a spider beyond a wall that goes for it) looked again at every turn, and with six of them everybody
+    # else on the map, the followers too, took one step in the time of six searches. The distance is measured first
+    # now, and every far search notes its time and who made it (DS:164Ch and 164Eh, a dword before): the next one is
+    # 16 ticks later for those after them in the list, 24 for the others, so that all get their turn
+    # (2026-12-26-followers.md)
+    Patch("far_search", 0x203C8, bytes.fromhex(
+              "66a1d611662b064c166683f8207348ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c8b"
+              "de6bdb1cb872398ec026c6877703ff8bde6bdb13b87239baffff8ec0268b87aa08f7ea268987aa08e9d201"),
+          bytes.fromhex(
+              "8b3ed6112b3e4c16c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c39"
+              "364e1690b872398ec083d700781189364e169090b87239a1d611a34c16eb0c6bde1326f79faa08e9b7fd90")),
+    Patch("far_search_time", 0x205E9, bytes.fromhex("66a1d61166a34c16"), bytes.fromhex("9090909090909090")),
     # (not changed: DSCLOG reads the segment this "mov dx,<segment>" loads, the pointer's items')
     Patch("use_item_seg", 0x73A14, bytes.fromhex("ba8003"), bytes.fromhex("ba8003")),
     # The data path is argv[0] cut after its last \ or :, kept at DS:4B81h. The

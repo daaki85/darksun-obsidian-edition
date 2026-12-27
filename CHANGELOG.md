@@ -113,6 +113,53 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Docs**: the known chest problem is in both games, not in Shattered Lands alone. Two links to the notes' own headings are plain words now:
   GitHub's release page has no anchors to jump to, and `test_version` keeps such links out of the next release's notes.
+**Chests left on the ground** (both games, branch `claude/chests-keep-contents`)
+
+- **Fixed: the game**: the known problem in 3.0.0's notes. When an area ran out of room for its things (272), it dropped the ones
+  out of sight, and a chest came back with what it first held: anything the player had put in it was lost. A container that holds
+  something is kept now.
+
+**The difficulty of a party brought over** (Wake of the Ravager, branch `claude/import-keeps-difficulty`)
+
+- **Fixed: the game**: a character the player had made in Shattered Lands turned GAME DIFFICULTY to Hideous without a word when
+  added to the party (58F16h). It stays as the player set it. A save made before keeps its setting.
+
+**Healing past the maximum** (both games, branch `claude/healing-stops-at-maximum`)
+
+- **Fixed: the game** (Wake of the Ravager): a cure on someone already above their maximum added its whole amount, every time. It adds
+  nothing now.
+- **Fixed: the game** (both): Lend Health, Altruism and Water of Life on such a one cost the giver all but 5 hit points in Wake and
+  gave the giver some in Shattered Lands. Now they do nothing.
+
+**Matthias's tome fills again in a week** (Wake of the Ravager, branch `claude/tome-keeps-count`)
+
+- **Fixed: the game**: the tome's pages go blank after seven reads, as it says, and are full again seven days of game time after the
+  last. Its count was shared with other areas' scripts, so leaving and coming back filled it at once, without end.
+
+**Quelles keeps her word** (Wake of the Ravager, branch `claude/quelles-keeps-her-word`)
+
+- **Fixed: the game**: the weapon Quelles promises for making peace (a Stone Lotulis +2) is handed over; it never came.
+- **Fixed: the game**: asking her too often no longer makes the peace, and its 75,000 experience, impossible.
+
+**The bracelet of Mind Bar** (Wake of the Ravager, branch `claude/psionic-bracelets`)
+
+- **Fixed: the game**: the bracelet in the crypt's niche teaches Mind Bar, as the clue book has it. It held Mental Barrier, a
+  defence every psionicist has.
+- **Added**: the seven psionic bracelets that were in the game's data but nowhere to be found, one each: Life Drain with
+  Kalaobuta, Animal Affinity with Ptar, Flesh Armor with Senturnis, Energy Containment on a body in the crypt, and Intellect
+  Fortress, Psionic Blast and Synaptic Static with three mind flayers of the Underdark.
+
+**Allies keep up with the party** (both games, branch `claude/followers-keep-up`)
+
+- **Fixed: the game**: those who follow the party walk without the wait the game put between their steps.
+- **Fixed: the game**: a creature that can't reach the party no longer searches the whole map for a way at every turn, which
+  slowed everyone else.
+- **Fixed: the game**: a freed dark spider left more than 30 squares behind waits. It was taken off the map for good.
+
+**The volcano's tapestries warn** (Wake of the Ravager, branch `claude/volcano-tapestry-warning`)
+
+- **Fixed**: leaving the erupting temple by its tapestry lost the volcano for good, and going back through Tyr's archives killed the
+  party on a slab in the lava, with no warning of either. Each tapestry asks first now (GPL 218, GPL 163; scripts only, no helper change).
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 **Quests of your own maps** (both games)

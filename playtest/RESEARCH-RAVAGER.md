@@ -1112,6 +1112,12 @@ From logs/2026-12-23-enemy-strong-spells.md:
   between two, the second game's Loader makes the shared copies of the game's files again under the first, and the first one's
   jumps then do nothing. Four at 35,000 cycles run at full speed on four processors, with little else beside them.
 
+### Looking at a thing on the map after a jump
+
+From logs/2026-12-26-volcano-tapestry.md: right-click at (160, 170), not near an edge (the view scrolls while the pointer is there), until the
+eye is up; click the thing, take a picture (the box opens left or right of it), then its green hand. A wall hanging answers only a leader who
+faces it. Set flags with `startat.py --rav ... --run` (gameflags.py reads Shattered Lands' alone; the tool then says NOT MOVED).
+
 ### Loot checks across the story
 
 From logs/2026-12-21-ravager-wardens-plate.md:
