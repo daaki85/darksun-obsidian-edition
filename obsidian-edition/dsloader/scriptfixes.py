@@ -581,7 +581,22 @@ def _quest_talks():
     yield Repair(125, 1438, was, now, "Warren Chief: recover an unanswered offer", places)
 
 
-REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + (
+def _spent_domes():
+    # MAS 6 routes look and attack through N39, and both picks through
+    # N40. Change only the struck instance to the matching ordinary dome,
+    # as GPL 164 at 46 changes that dome to its open form. Rebinding events
+    # by kind would affect its neighbour and leave the pick handlers live.
+    was = bytes.fromhex("6603ea00a49107ec 6d029500a49107ec")
+    now, places = flow(
+        gpl.encode_op((TEST, [("expr", [("field", 32807, [72]), "==", ("n", -2028)])])),
+        (IF, "tool"), bytes.fromhex("169107e9b280270148"),
+        ("label", "tool"), (ELSE, "done"), bytes.fromhex("169107e9b280280148"),
+        ("label", "done"), bytes((ENDIF,)))
+    for at in (1526, 1899):
+        yield Repair(164, at, was, now, "Gem Fields: spend only this false dome", places)
+
+
+REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),

@@ -67,6 +67,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed in Wake of the Ravager**. The Sultan waits for proof against Asim Drac before offering the whole treasury.
   The earlier choice of treasure and the 75,000 XP for showing the note are unchanged.
 - **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
+- **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
+  behaves like an ordinary dome, and the other trap remains independent.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 

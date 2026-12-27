@@ -24,6 +24,7 @@ class Talk:
         self.numbers, self.inventory, self.distances = {}, Counter(), {}
         self.xp, self.visits, self.moves = [], [], []
         self.fields = {}
+        self.disarm = True
         self.money, self.take_limit = 0, 32767
 
     def value(self, t):
@@ -59,6 +60,8 @@ class Talk:
             return 1
         if op.code == 57:
             return 1
+        if op.code == 34 and self.value(a[0]) == 3:
+            return self.disarm
         if op.code == 128:
             return self.distances.get(self.value(a[1]), 999)
         if op.code == 51:
@@ -91,8 +94,12 @@ class Talk:
                 at = self.scripts[script][a[0][1]][1]
             elif code in (63, 100) or (code == 99 and not test):
                 at = a[0][1]
+            elif code == 22 and a[1][0] == "field":
+                self.fields[a[1][1], *a[1][2]] = self.value(a[0])
             elif code == 22:
                 self.bank[a[1][1] & 127][a[1][2]] = self.value(a[0])
+            elif code == 123:
+                self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) - self.value(a[1])
             elif code == 122:
                 self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + self.value(a[1])
             elif code == 23:
@@ -113,7 +120,7 @@ class Talk:
                     at = a[0][1]
                     if code == 20:
                         script = a[1][1]
-            elif code == 49 or (code == 25 and not stack):
+            elif code in (49, 53) or (code == 25 and not stack):
                 assert not replies and not self.answers, (replies, self.answers)
                 return
             elif code in (21, 25):
@@ -126,7 +133,7 @@ class Talk:
                 self.moves.append(tuple(map(self.value, a)))
             elif code in (65, 92):
                 self.action(op)
-            elif code not in (8, 9, 10, 41, 27, 28, 29, 34, 42, 62, 79, 80, 81, 84, 93, 94, 99, 103, 111):
+            elif code not in (8, 9, 10, 27, 28, 29, 34, 37, 41, 42, 64, 62, 79, 80, 81, 84, 93, 94, 99, 103, 111):
                 raise AssertionError((script, op))
         raise AssertionError(self.visits[-15:])
 
@@ -149,7 +156,58 @@ def scripts(folder, numbers, wake=False):
 class SpringsAndWarrens(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.code = scripts(os.environ["DSUN_SL"], (74, 120, 125, 128, 148, 153))
+        cls.code = scripts(os.environ["DSUN_SL"], (74, 120, 125, 128, 148, 153, 164))
+        data = (Path(os.environ["DSUN_SL"]) / "GPLDATA.GFF").read_bytes()
+        chunks, types = gpl.load_scripts(data)
+        cls.handlers = {}
+        for op in gpl.decode(chunks["MAS ", 6], types):
+            if op.code in (101, 102):
+                at, script, kind = (t[1] for t in op.args)
+                cls.handlers[op.code, kind] = script, at
+            if op.code == 112:
+                tool, kind, at, script = (t[1] for t in op.args)
+                cls.handlers[tool, kind] = script, at
+
+    def dome(self, game, domes, index, event, *choices):
+        # Dispatch using the actual region bindings, retaining each object's
+        # kind across visits. Picks use the second object as their target.
+        target = 32808 if event < 0 else 32807
+        game.fields[32807, 72] = event
+        game.fields[target, 72] = domes[index]
+        script, at = self.handlers[event, domes[index]]
+        game.run(script, at, *choices)
+        domes[index] = game.fields[target, 72]
+
+    def test_domes(self):
+        for event in (102, 101, -1381, -1382):
+            game = Talk(self.code)
+            domes = [-2028, -2028]
+            self.dome(game, domes, 0, event)  # missed the cord
+            game.fields[32805, 26] = 18
+            self.dome(game, domes, 0, event, 1916)  # leave
+            self.assertEqual(domes, [-2028, -2028])
+            self.dome(game, domes, 0, event, 1471)
+            self.assertEqual(domes, [-2025, -2028])
+            self.dome(game, domes, 0, 102)
+            self.dome(game, domes, 0, 101)
+            self.dome(game, domes, 0, -1381 if event > 0 else -1382)
+            self.assertEqual(domes, [-2027, -2028])
+            self.assertEqual(game.xp, [(1, 500)])
+            self.dome(game, domes, 1, 102, 1471)
+            self.assertEqual(game.xp, [(1, 500)] * 2)
+
+    def test_sprung_domes(self):
+        for choice in (1471, 1636):
+            game = Talk(self.code)
+            domes = [-2028, -2028]
+            game.fields[32805, 26] = 18
+            game.disarm = False
+            self.dome(game, domes, 1, -1382, choice)
+            self.assertIn((164, 1807), game.visits)
+            self.assertEqual(domes, [-2028, -2025])
+            self.dome(game, domes, 1, 101)
+            self.dome(game, domes, 1, -1381)
+            self.assertEqual(game.xp, [])
 
     def test_both_clearances(self):
         for wand in (False, True):
