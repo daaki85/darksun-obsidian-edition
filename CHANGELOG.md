@@ -63,6 +63,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed**: an object made to stand still, drawn with a person's picture, breathed and struck as that person does (#1822).
 - **Dev**: `idle.alike` compares the slots and all that a changed step keeps, not only that it is a jump.
+**Shapeshift** (both games)
+
+- **Fixed**: a druid turned back from a mastyrial as the fight ended could get the beast's 3 hit points of the round itself, if the end fell in the
+  Loader's short wait for the game (#1824). The Loader looks again after the wait, and a blow that lands in it now counts too.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
