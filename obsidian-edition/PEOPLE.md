@@ -1,12 +1,12 @@
 # People
 
-**Spoilers throughout.** These people and quests are in **Shattered Lands**. For Wake of the Ravager see [the sequel guide](RAVAGER.md).
+**Spoilers throughout.** This page tells who the mod's new people are, where to find them and how their quests go. They are all in **Shattered Lands**. For the second game, see [Wake of the Ravager](RAVAGER.md).
 
-[Use the eye to talk](PLAYER-GUIDE.md#playing). If a conversation stalls, try another party member as the speaker.
+To talk to someone, [use the eye](PLAYER-GUIDE.md#playing). Some answers depend on who is talking. If a talk leads nowhere, put another member in the lead and try again.
 
-Each member gets the experience points (XP) shown. A character with several classes [splits the points between them](CHARACTERS.md#experience-and-levels).
+The experience points (XP) on this page go to every member. [A character with several classes](CHARACTERS.md#experience-and-levels) splits them between those classes. A check, such as a Charisma check, is a roll of a twenty-sided die (d20). You pass if it comes up no higher than the speaker's score.
 
-Under **Options → New content** you can turn off Celgor, Semyon or the cooked vulture. **New items, magical and mundane** includes the champions' bout. All start on. Restart after changes. A save keeps the people in places you've visited.
+Celgor, Semyon and the cooked vulture can each be turned off under **Options → New content**. The champions' bout goes with **New items, magical and mundane**. All of them start on. Restart the game after a change. A saved game keeps the people in the places you have already visited.
 
 ## Contents
 
@@ -35,15 +35,20 @@ Under **Options → New content** you can turn off Celgor, Semyon or the cooked 
 
 ## Celgor
 
-Watch the opening fight. If Celgor beats the rampager, he meets you at the gate and opens a scroll shop in the pens. If he dies, or your game began before 2.21.5, there's no shop.
+Celgor is the defiler whom you watch fighting a rampager as a new game opens. In the original game the first claw kills him. With the mod he wins about four times in five. He then has a word for you at the arena's gate, and later he sells scrolls in the slave pens. If he dies, there is no scroll shop. There is none in a game begun before 2.21.5 either.
 
-Celgor went from level 7 fighter to level 10 defiler. He has Strength 18 and 45 HP. He fights with Erdlu Claw and an Ashen Robe. His base AC is 10 before Dexterity and clothing. He enters with Spirit Armor, Stoneskin (6–9 blows), Mirror Image (4–7 images) and Blur (−2 to hit him, +1 to his saves).
+He was a gladiator before he turned to defiling: a level 7 fighter who became a level 10 defiler, with Strength 18 and 45 hit points. He fights with an Erdlu Claw and wears an Ashen Robe. Four spells protect him in the arena:
+
+- Spirit Armor.
+- Stoneskin, which stops 6 to 9 blows.
+- Mirror Image, with 4 to 7 images.
+- Blur, which makes him harder to hit by 2 and betters his saves by 1.
 
 ![Celgor's own figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
 
 ### Celgor in the slave pens
 
-Look in the middle column of pens. Ask how he beat the rampager. Say **“We mean no harm. We're slaves too.”** Then choose **Show us what you have**.
+His pen is in the middle column. Ask him how he beat the rampager, and tell him **“We mean no harm. We're slaves too.”** Then **Show us what you have** opens his shop:
 
 | Scrolls | Ceramic pieces each before Charisma discounts |
 |---|---:|
@@ -51,51 +56,47 @@ Look in the middle column of pens. Ask how he beat the rampager. Say **“We mea
 | Blur, Cat's Grace (with New spells) | 6,000 |
 | Lightning Bolt, Haste | 9,000 |
 
-He has one of each. See [learning spells](FEATURES.md#preservers-int). He also sells his Ashen Robe, cloak, quarterstaff and AC 8 bracers (6,000). He never restocks. An empty shop may mean the game lacks space for all his items.
+He has one of each scroll. A [preserver](FEATURES.md#preservers-int) learns from them as from any other. He also sells what he wears and carries: the Ashen Robe, a cloak, a quarterstaff and Bracers of Defense AC 8 (6,000). He never restocks. If the shop is empty, your game has no room for all of it yet. Come back later.
 
-Take back an insult to stay friends. Threaten to tell the templars and you must pay 50 or pass a Charisma check to make peace. When the alarm sounds he only speaks briefly.
+If you insult him, take it back and he is friendly again. If you threaten to tell the templars, he won't talk to you until you make amends. Pay him 50 ceramic, or win him over with a Charisma check. During the escape he has only a few words for you.
 
-Attacking brings nearby guards. In his pen he has AC 1, fighter accuracy, both classes' saves and no active spells. Kill him for 2,000 XP, remaining gear and one random unsold scroll. Check the dice log.
+If you attack him, the guards near him join in. He has no spells up there, but he has AC 1, a fighter's accuracy and the saves of both his classes. Killing him gives **2,000 XP**. On his body you find what he still wears and one of his unsold scrolls.
 
 ![Celgor's talk with "Show us what you have", and his shop: his face over his Cloak, Ashen Robe (6,000 ceramic) and Quarterstaff and the first three of his scrolls (9,000, 9,000 and 6,000), MORE for the rest](docs/celgor-shop.png)
 
 ## Semyon
 
-The prisoner beside the vulture dies even if you help. Give the **other** prisoner water, then untie him. Find Semyon among the arena bones. Let him join the Veiled Alliance and ask him to fight beside you.
+Two prisoners are tied up in the arena. The one beside the vulture dies whatever you do. Give the other one water, then untie him. He is **Semyon**, a scout whom the templars tied up for asking about the Veiled Alliance. You meet him again among the arena's bones, where he takes you for the Alliance. Let him join, and ask him to fight beside you.
 
-If he survives that fight and leaves to recruit, find him above Celgor's pen on your next visit. Sending him away early misses this meeting. Ask about the keys, the gem in the grain pots and the Alliance. Attack him and he fights back.
+If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen of his own, above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
-With **New items**, ask about the shipment. Then take Thornwall, a bone polearm +1, from the pens' weapon rack. Show him what you found.
+In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Talk to him again once you carry it.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
 
 ### Breaking out with Scar
 
-Recruit Semyon just before Scar's fight. Accept Scar's offer and head west. If Semyon is alive and allied in the arena when the alarm sounds, he follows Scar's men into the pens and fights the guards. He leaves when you escape through the grate.
+Recruit Semyon just before the fight with Scar, then take Scar's offer to break out together. Head for the west exit. If Semyon is alive and on your side when the alarm sounds, he comes along and fights the guards beside Scar's men. Once you are through the grate he is gone.
 
 ![The slave pens during the escape: Semyon, with his portrait, telling the party to stay close to Scar](docs/semyon-escape.png)
 
 ## What Dinos and the Trustee say about them
 
-Ask Dinos **“Who else is in here?”** or the Trustee **“Who else is in the slavepens?”** Ask again in a new conversation to repeat a question.
+Both can tell you about Celgor and Semyon. Ask Dinos **“Who else is in here?”** or the Trustee **“Who else is in the slavepens?”** You can ask each question once in a talk, and again in the next one.
 
-They discuss each man once he reaches his pen. Their answers change if he dies. They remember Celgor even if he fell in the opening fight, except in games begun before 2.21.5. After the escape both men disappear.
+The questions come up once the man is in his pen. The answers change if he is dead. You can ask about Celgor even if he fell in the opening fight, but not in a game begun before 2.21.5. After the escape both men are gone.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
 
 ## Arena trips
 
-Kurzak calls you back about eight hours and five minutes after your last visit.
-Switch from Look to Walk so time can pass. The count rises once when you leave the arena.
-Extra waves in the same visit don't count.
+Kurzak calls you to the arena a little over eight hours after your last trip. Time stands still while the eye is out, so change back to the walk arrow while you wait. The count goes up by one when you walk out of the arena, however many waves you fought.
 
-Scar can challenge you after four visits. From 1,000 visits on, return on a festival day for the
-[king's gifts](ITEMS.md#every-magic-item). At 5,000 the announcer declares victory.
-Visit the final battlefield to see the ending.
+After four trips Scar may challenge you. From the 1,000th on, your next trip on a festival day brings the [king's gifts](ITEMS.md#every-magic-item). On the 5,000th the Announcer declares that you have won. Go to the final battlefield to see the ending.
 
 ## The champions' bout
 
-Have a party member kill Scar **in the arena**. Return on your next trip for one special opening wave. Killing him in the pens or escaping misses the bout.
+Kill Scar **in the arena**, and champions from a distant arena come to test the new king of the pens. They are the first wave of your next trip, and they come only once. You miss them if you kill Scar in the pens, break out with him or leave the pens another way.
 
 | Champion | Weapons | Armour |
 |---|---|---|
@@ -107,17 +108,17 @@ Have a party member kill Scar **in the arena**. Return on your next trip for one
 | Dwarf | a metal great axe | full bone scale, a bone helm |
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
-The two shooters have Dexterity 22 (+5 defence, +4 missiles and initiative). The half-giant has 15 and the others 18 (+4 defence, +2 missiles and initiative). The staff sling needs no ammunition and leaves sword and shield ready. The Tohr-kreen throws twice per round. Its chatkcha and the defiler's darts use the missile slot.
+The halfling and the elf have Dexterity 22. That gives them 5 better AC, and +4 with missiles and to initiative. The half-giant has 15 and the others have 18, which gives 4 better AC and +2. The halfling's staff sling needs no ammunition and leaves both hands free for sword and shield. The Tohr-kreen throws its chatkcha twice a round.
 
-**Loot before leaving.** Bodies disappear. Only a [Spellarcher](KITS.md#spellarcher) can use leftover Chill Arrows. Check the Tohr-kreen for the chest piece.
+**Loot the bodies before you leave the arena**, because they don't wait for you. The leftover Chill Arrows are only for a [Spellarcher](KITS.md#spellarcher), and the Tohr-kreen's chest piece only for a thri-kreen.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 
 ## The arena's new creatures
 
-On trip two, two muls and two halflings have two silt runners with them. One runner carries a bone polearm and obsidian javelin. Later random fights can include one kind from the table. The level 6 kanks in the Far Sands can paralyse you. The arena's weaker ones can't.
+The creatures of the Grey Isles fight in the arena too. On your second trip a pair of silt runners joins the two muls and the two halflings. One has only claws and teeth, the other a bone polearm and an obsidian javelin. The rest come in the random fights, with no more than one kind of them in a fight.
 
-Stay for a fifth fight to reach random fights sooner. Insult the Announcer until he calls for big monsters to jump to late fights, including giants.
+You reach the random fights sooner if you stay for a fifth fight in one trip. If you insult the Announcer until he calls for the big monsters, you get the late fights at once, the giant's too.
 
 | Creature | Level | HP | AC | THAC0 | Attacks | XP | Random fights |
 |---|---|---|---|---|---|---|---|
@@ -130,19 +131,23 @@ Stay for a fifth fight to reach random fights sooner. Insult the Announcer until
 | Wall-Walker | 6 | 27 | 3 | 14 | two of 2d6 and one of 2d4 | 1,500 | from the sixth trip |
 | Giant | 14 | 63 | 4 | 7 | 2d8+8 | 6,000 | from the seventeenth trip |
 
+The Soldier Kanks here are weaker than the level 6 ones in the Far Sands, whose bite can paralyse you.
+
 ## The cooked vulture
 
-Hit the vulture to pluck it. Cook it at the pens' fire. With the Loader running, carry it to Dinos and say **“We cooked the vulture from the arena.”** Eating alone does nothing. Dinos takes it and gives everyone **100 XP** and a full rest without spending time. HP, psionic points and spell slots refill. Unconscious members wake.
+Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and is as well as after a full rest, and the unconscious wake up. No time passes. Eating it without him does nothing.
 
 [Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
 
 ## Legcrusher at the fountain
 
-Delay after Kurzak calls and he sends Legcrusher. Wait in the fountain room or its approach. The water covers his shout. He attacks alone without raising the alarm. With **New items** he uses a bone polearm. Elsewhere he gives a warning. Kill him and Kurzak notices his absence. Ask Dinos who comes next.
+If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait for him in the fountain's room or in the passage before it. He yells for the guards, but the water drowns him out, and he attacks you alone with no alarm. Anywhere else he only warns you. With **New items** on he fights with a bone polearm. Once he is dead, Kurzak misses him, and Dinos can tell you who comes down instead.
 
 ## Kurzak sells weapons
 
-Bribe Kurzak. Carry a Broken Weapon and say **“My weapon broke. I need a new one.”** Choose any listed replacement and material. He takes the broken one. His price is twice the usual cost with a minimum of 40. Roll a twenty-sided die **below** the speaker's Charisma to pay half. On failure start a new conversation.
+Weapons of bone, stone and obsidian can break, and the pens have no merchant. Once Kurzak has taken a bribe from you, let somebody with a Broken Weapon tell him **“My weapon broke. I need a new one.”** Choose the weapon you want and what it is made of. He takes the broken one.
+
+He asks twice the usual price, and never less than 40. You can haggle. If a d20 comes up lower than the speaker's Charisma, you pay half. If it doesn't, he sells you nothing until you talk to him again.
 
 | Weapon | Price, in ceramic pieces |
 |---|---|
@@ -154,7 +159,7 @@ Bribe Kurzak. Carry a Broken Weapon and say **“My weapon broke. I need a new o
 
 ## Uses for leftover items
 
-Only the Sword Blank requires **New items**.
+In the original game nobody wants these four things. In the mod somebody does. The Sword Blank's use needs **New items** on.
 
 | Item | Where it is | Who wants it | What comes of it |
 |---|---|---|---|
@@ -165,41 +170,43 @@ Only the Sword Blank requires **New items**.
 
 ## The Grey Isles road
 
-From the Elven Slavers' camp go east through the Far Sands and the Cliff to the Collapsed Tunnel. The Journal tracks the road up to the rockfall. Watch for silt runners by day and floaters by night.
+From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the Collapsed Tunnel. Silt runners hunt there by day and floaters by night. The Journal follows the road as far as the fall of rock in the tunnel.
 
 ### Hadra, Garr and Toma
 
-1. Find Hadra and Garr beside the salt sledge in the Far Sands. Ask after Toma. Offering to search or finding him starts **Hadra's brother**. Rudeness ends other questions but you can still accept later.
-2. Find Toma beside his wrecked skimmer on the Cliff. A cleric or druid can examine his bite. Hear him out. Promise to tell his people he's alive for **1,000 XP** once and his tally cord. If your pack is full, clear space and ask again. There's only one cord.
-3. Bring Hadra the cord as proof and tell her where he is for **1,500 XP**. Take 300 ceramic or leave it for Garr's wages. Garr stays in camp. Join Hadra at the Cliff. Her request for a cure closes this quest.
-4. Ask the lamp keeper about a cure. Bring [the Druid's drink](#the-way-through-the-isles) to Toma to finish **Toma's arm** for **3,000 XP** and Linebreaker, a metal polearm +2.
+1. **Hadra** and her guard **Garr** camp beside a salt sledge in the Far Sands. Ask her about her brother **Toma** and offer to look for him. If you are rude, she answers nothing more, but you can still take the job later.
+2. **Toma** lies beside his wrecked skimmer on the Cliff. A cleric or druid can look at his bite. Hear him out and promise to tell his people that he is alive. That gives **1,000 XP**, once, and his tally cord. If your pack is full, make room and ask him again.
+3. Show Hadra the cord and tell her where he is, for **1,500 XP**. She offers you 300 ceramic. If you leave it with her, she can pay Garr his wages. She goes to the Cliff, and Garr keeps the camp. Follow her. She asks you to find a cure from the tunnel's lamp keeper, and that ends **Hadra's brother** in the Journal.
+4. The cure comes from [the Druid](#the-way-through-the-isles). Take it to Toma for **3,000 XP** and Linebreaker, a metal polearm +2.
 
-If Toma dies, Hadra gives no pay or XP. She needs the cord to believe you and stays in camp. If she's already at the Cliff, she asks what happened.
+If Toma dies, Hadra has no pay and no XP for you. With his cord you can tell her that he is dead. Without it she won't believe you.
 
 ### The Old Watcher
 
-Face the greater earth elemental at the bend. Talk to the ghost by the tunnel fire and water jars. Hear about the islanders, Druid and Grey Scale for **2,000 XP** once. Ask about the floor carving after seeing the boat. A cleric can pass a Wisdom check to ask about his oath. Watch for pairs of wall-walkers in the east fork.
+The lamps of the Collapsed Tunnel have a keeper, a halfling's ghost by a fire and some water jars. He talks to you once you have fought the greater earth elemental at the bend. His tale of the islanders, the Druid and the Grey Scale gives **2,000 XP**, once. When you have seen the boat carved in the floor, you can ask about that too. A cleric who passes a Wisdom check can ask what he swore to do. In the east fork, watch for wall-walkers, which hunt in pairs.
 
-Promise to tell his twin that his lamp never went out. See [Dreaming Eye](#uses-for-leftover-items) for a clue. Take the message to the Old Gardener on the giants' isle. Return with his answer for **2,000 XP**.
+He knows a way to the isles, and he tells you for a promise. His twin is the Old Gardener on the giants' isle, and you are to tell him that the Watcher's lamp never went out. Bring back the Gardener's answer for **2,000 XP**. If you can't work out the lamps, the [Dreaming Eye](#uses-for-leftover-items) helps.
 
 ## On the Grey Isles
 
-The Journal groups these quests under **The Grey Isles**. Use [Items](ITEMS.md#the-mods-new-items) to check loot.
+These are the people beyond the tunnel. The Journal keeps their quests under **The Grey Isles**. Several of them have a secret that comes out later in the story.
 
-- **Merchants' isle.** By day the house agent sends fighters to House Tsalaxa. The relic trader sells four plain weapons, Veiled Robe, Ring of Fire Resistance, Manual of Quickness in Action, lantern, torches and a buried relic. Guards watch the warehouse cellar by day and the gate after dark.
-- **Dock.** Pay the skimmer pilot 20 ceramic one way to the ssurran village. Walk back over the shallows. Once the matriarch trusts you, her old pilot takes you between the outer isles for free. Ask new questions at each shore. Apologize if you insult him.
-- **Village.** Attacking a villager brings hunters. Attacking or robbing the tribe costs you the eight-hour rest at the shaman's fire. Otherwise unlock it by admitting you freed the young, giving her the black relic after Dirssa changes or making peace.
-- **Giants' isle.** The herder needs four erdlus. Find the Old Gardener in the halflings' garden.
-- **Ruins.** Send the three living people in the hall of pillars upstairs for 1,000 XP, or 700 with two survivors and 350 with one.
-- **Laussa.** Tell her about freeing the young or exposing Dirssa. Admit you took hush money and she never speaks to you again.
+- **House Tsalaxa's outpost**, on the merchants' isle. The patriarch hires fighters against the ssurran raiders. His house agent in the market sends you to him by day. His wife, the matriarch, is cold to strangers. They have a daughter, and a sick son whom they keep out of sight. House guards watch the gate after dark and the warehouse's cellar by day.
+- **The relic trader**, in the same market by day. The trader sells four plain weapons, the Veiled Robe, a Ring of Fire Resistance, a Manual of Quickness in Action, a lantern, torches and a relic dug from under the isle.
+- **The skimmer pilot**, on the dock. A ride to the ssurran village costs 20 ceramic, one way. You can walk back over the shallows.
+- **The old pilot**, at the same pier. He sails for the matriarch. Once she trusts you, he takes you to the outer isles for nothing and waits for you there. Each shore gives you new things to ask him. If you insult him, say sorry.
+- **The ssurran village.** Dirssa is the chief now, after killing the old chief, Kivssan. The shaman is loyal to Kivssan's memory. Attack a villager and the hunters join in. The fire by the shaman's hut gives eight hours' rest, but only to friends. Telling her that you freed the caged young makes you one. So does getting the black relic from her, or making peace between the tribe and the house. If you have attacked or robbed the tribe, you can't sleep there.
+- **The giants' isle.** The giants' chief welcomes guests who signal to him first. His herder has lost four erdlus. The Old Gardener, the Old Watcher's twin, lives in the halflings' garden.
+- **The ruins.** Three living people stand among the still figures in the hall of pillars. Send them up the stairs for **1,000 XP**, or 700 if one has died and 350 if two have.
+- **Laussa**, back on the mainland, once belonged to this tribe. Tell her when the young are free, and when you know what Dirssa is. If you admit that you were paid to keep quiet about the young, she never speaks to you again.
 
 ### The judge in the tomb
 
-Take the plain helm from the tomb west of the ruins' square. You can leave safely. Search again to start **The judge in the tomb**. Beneath the small man lies a meorty, an undead judge. Refuse the staff to leave him asleep.
+No quest asks for this fight. The plain helm that the Druid needs lies with a small dead man in the tomb west of the ruins' square. Take the helm and go, and nothing happens. Search the tomb again, and you find somebody tall under the small man, with a staff in both hands. He is a **meorty**, a dead judge who still guards the laws of his city. Leave the staff alone and he sleeps on.
 
-Try taking it and he talks first. Ask about his city, the small man, an open grave or a coal you carried. Give it back and accept ten blows each to leave. Heal first. Each member loses **3d10 HP**, up to 30. Try again and he attacks immediately.
+If you take the staff, he gets up and talks. You can ask him about himself, his city and the small man. He also knows of a grave you left open or a coal you carried through his streets. You can still walk away. Give back the staff and accept ten blows each. They cost every member **3d10 hit points**, 30 at most, so heal first. If you try for the staff again after that, he attacks at once.
 
-Keep the staff or attack and eight Court Guards rise.
+If you keep the staff or attack him, eight Court Guards climb out from under the floor:
 
 | Who | Level | Hit points | AC | THAC0 | Attacks a round | XP |
 |---|---|---|---|---|---|---|
@@ -213,25 +220,28 @@ Keep the staff or attack and eight Court Guards rise.
 - They are all undead. Poison, charms, holds and spells on the mind don't work on them.
 - A party that runs from the fight finds the judge up and waiting when it comes back.
 
-Take Last Word and the Judge's Collar (18,000 ceramic). See [guard loot](ITEMS.md#the-mods-new-items).
+His body holds **Last Word**, which is his staff, and the Judge's Collar, worth 18,000 ceramic. Each guard drops an old obsidian long sword and a wooden shield.
 
 ### The way through the Isles
 
-**Full story spoilers.** These steps give a route to peace. Quest XP is extra.
+**These steps tell the whole story in order**, for a party that is stuck. The XP comes on top of what the fights give.
 
-1. **Lamps.** Ask the Watcher for a route, then another crossing. Make the promise. Even if you killed him first, touch the northern hall lamps west then east, the lamp before the bend, then those southwest and northeast of him, in that order. A mistake resets all five. Crawl past the rockfall.
-2. **Raid.** Enter the outpost by day. Accept the patriarch's job. Wait at the tunnel fire and step onto the pier after dark. Collect 500 by day. Mention a lost skimmer's cost for 650. Ask for more and it drops to 500.
-3. **Warehouse.** Go east along the family gallery and south. By day pay the guard 100 for the password and open lock. Or get the word from the shaman and pick the lock or kill the guard for his key.
-4. **Cages.** Free the young for 1,000 XP when the shaman thanks you. Fight the guards on the stairs. The patriarch stops paying and the gate shuts. Meet the daughter at the halfling stair for her mother's plea to reopen it. Alternatively tell the patriarch and visit the matriarch in her rooms. Refuse his 1,000 and you can collect later. Take it and the tribe turns cold until you free the young. Only a cleric praying at the stone can then reach Kivssan early.
-5. **Druid.** Sail with the old pilot. Head north through thorns to the grove (3,000 XP). The golem bows to a druid (3,000 XP), otherwise it attacks. You can hide news of the heir or ask a price. Tell the Druid his son is sick and ask for a cure.
-6. **Flower.** Light the shoal pyre and wait for an invitation. Clear the chief's cove (4,000 XP and 800 ceramic). Ask the Gardener for the flower (2,000 XP). Climb uninvited twice and four giants attack. You lose the job but can get the flower. Attack the chief and seven others join him. He drops any unpaid 800.
-7. **Cure.** Allow one night for three drinks. Cure the heir (6,000 XP) and choose the slaves' freedom, 2,000 ceramic or nothing. Take him to his father for 4,000 XP and Grey's Scale chest. Cure [Toma](#hadra-garr-and-toma) and the bitten hunter (2,000 XP). Ask the shaman about the hunter after freeing the young or killing Dirssa.
-8. **Helm.** Ask what else the Druid made. Bring the [plain helm](#the-judge-in-the-tomb) for enchanting. Only after he asks, collect earth from his grove jars, water from the thorn spring, wind from the giants' highest ledge and coal east of the ruins' square in a crack.
-9. **Dirssa.** After meeting the Druid, visit the horned stone north of the huts at night. Hear the dead chief Kivssan (3,000 XP). Tell the shaman and confront Dirssa. Collect her black relic (4,000 XP).
-10. **Patriarch.** Tell the matriarch about stolen faces. Use Kivssan's story or speak twice to the night guard, at the gate then on the pier. Meet her in the hall by day for the signet ring (4,000 XP).
-11. **Black door.** Bring ring and relic to the northern ruins from midnight to 03:00 (3,000 XP). Waiting with the pilot advances two hours and gives a full rest.
-12. **Maze.** Follow the carved eye west, north, east, north. Examine the richly dressed corpse in the cells and question the prisoner to remove two enemies. Show the ruler the Face-Binder from its stand to change AC −6 to 2. Kill him for 15,000 XP and the Cloak of Displacement. A trapped chest holds Boots of Speed.
-13. **Peace.** Return to the matriarch and shaman for 10,000 XP and Ironbulwark. Two level 9 ssurran warriors with 46 HP each join the final battle.
+1. **The lamps.** Once the earth elemental is beaten, ask the Old Watcher for a way to the isles, and then for another way across. Make him the promise. Touch the five lamps in the order the road passes them. In the northern hall, take the west one and then the east one. Go on to the lamp before the elemental's bend, then the one southwest of the Watcher, and last the one northeast of him. A wrong one puts them all out, and you start again. When all five burn, a crawlway opens beside the fall of rock. If you killed the Watcher before the promise, the lamps still work.
+2. **The raid.** Go through the outpost's gate by day and take the patriarch's work. Wait for night at the tunnel's fire, then walk onto the pier. He pays you by day: 500 ceramic, or 650 if you tell him what a lost skimmer costs him. Ask for more than that and he goes back to 500.
+3. **The cages.** They are under the warehouse. Its own doors are barred, so go through the house: east along the family's gallery, then south. By day a guard sells you the password and an open lock for 100 ceramic. You can also get the password from the shaman. Then have a thief pick the lock, or kill the guard for the key.
+4. **The caged young.** The matriarch asks for your help whatever you choose:
+   - *Free them.* The shaman's thanks give **1,000 XP**. The guards attack you on the steps, the patriarch stops paying and the gate shuts. Go to the halfling stair on the isle, where the daughter brings you her mother's plea. After that the gate opens again.
+   - *Tell the patriarch and take his 1,000 ceramic.* Then see the matriarch in her rooms. The tribe turns cold until the young are free. Until then Kivssan's spirit speaks only if a cleric prays at his stone.
+   - *Tell the patriarch and turn his money down.* The matriarch sees you just the same, and his offer stays open.
+5. **The Druid.** The old pilot sails you to his isle. His grove is north through the thorns (**3,000 XP**). The golem in the middle attacks, unless you have a druid: then it bows (**3,000 XP**). The Druid asks about his son. You can tell him, hide it or name a price. Once he knows that the heir is sick, ask him for a cure. He needs a flower for it.
+6. **The flower.** Light the pyre on the shoal and wait until the giants call you up. Clear their chief's cove (**4,000 XP** and 800 ceramic), then ask the Old Gardener for the flower (**2,000 XP**). If you go up uninvited twice, four giants attack. The flower is still there for you, but the chief has no more work. If you attack the chief, the other seven giants join him.
+7. **The cure.** The Druid brews three drinks in one night. The first is for the heir (**6,000 XP**), and his family lets you choose a reward: the slaves' freedom, 2,000 ceramic or nothing. Take the heir home to the Druid for **4,000 XP** and the chest piece of the Grey's Scale. The second is for [Toma](#hadra-garr-and-toma). The third is for the tribe's bitten hunter (**2,000 XP**). Ask the shaman about him once the young are home or Dirssa is dead.
+8. **The helm.** Ask the Druid what else he made. Bring him the [plain helm](#the-judge-in-the-tomb) and four more things. You can take those only after he has asked for them: earth from the jars in his grove, water from the spring in the thorns, wind from the giants' highest ledge, and a coal from the crack east of the ruins' square.
+9. **Dirssa.** After you have met the Druid, go to the horned stone north of the village's huts at night. Kivssan's spirit tells you what happened (**3,000 XP**). Tell the shaman, then face Dirssa. Afterwards the shaman gives you the black relic (**4,000 XP**).
+10. **The patriarch.** Tell the matriarch that somebody wears stolen faces. She needs proof. Kivssan's story is enough, and so is the guard who talks at the gate at night and then again on the pier. Meet her in the hall by day, where she questions him in front of his guards. Afterwards she gives you the signet ring (**4,000 XP**).
+11. **The black door.** It is in the north of the ruins. It opens for the ring and the relic, but only from midnight to 03:00 (**3,000 XP**). The old pilot there waits with you, two hours at a time, and each wait is a full rest.
+12. **The maze.** Four rooms look the same. Follow the carved eye through them: west, north, east, north. In the cells, look at the dead man in the rich robe, then ask the prisoner about him. The ruler has two fewer defenders after that. Take the Face-Binder from its stand and show it to the ruler, and his AC goes from −6 to 2. His death gives **15,000 XP** and the Cloak of Displacement. The Boots of Speed are in a trapped chest in the same maze.
+13. **The peace.** Go back to the matriarch, who has the shaman with her. Settle it for **10,000 XP** and Ironbulwark. Two ssurran warriors, level 9 with 46 hit points, then join you at the game's last battle.
 
 **When somebody is dead**, there is still a way on:
 
@@ -246,60 +256,66 @@ Take Last Word and the Judge's Collar (18,000 ceramic). See [guard loot](ITEMS.m
 
 ## The City of Draj
 
-After winning the last battle, follow **The city of Draj** in the Journal. Try different speakers. Race and class change replies. Only the basin is essential. See [the route](#the-way-through-draj).
+Win the game's last battle, and the Journal opens **The city of Draj**. Most of the chapter can be done in any order. Many people have an answer of their own for a race or a class, so try different leaders. [The way through Draj](#the-way-through-draj) tells the whole route. These are the people you meet:
 
-- **Market by day.** The Obsidian Smith sells obsidian weapons, a bow, leather, wooden shield, Smoking Mirror and Maca. Find the Cloak Seller for Arachnida and Protection +2. Visit the Fruit Seller, Citlali of House Voyan for silk and the potter for news of the obelisk gem. Izel works at the eastern templar post.
-- **Old pens.** Pehtucl returns even if killed. If Kurzak survived, find him in chains. Beast catcher Ular Lael sleeps in an open cell.
-- **House Tsalaxa.** Find Ydris by the pool by day or in his study with two half-giants at night. Tlotipec teaches mental powers in a hidden room at night. Balint controls the grain stores beside the villa.
-- **Pyramid.** Queen Tionaca lives off the long eastern passage. Maxtlixoco stays in the Crystal Garden. You can hear Tectuktitlay but can't open his stair bars.
+- **In Teaquetzl.** A serf has walked five days to find you. His brother is one of the many who won't wake up.
+- **In the market.** The Obsidian Smith sells obsidian weapons, a bow, leather armour, a wooden shield, the Smoking Mirror and the Maca. The Cloak Seller has a Cloak of Arachnida and a Cloak of Protection +2. The Fruit Seller and Citlali, who sells silk for House Voyan, trade by day too. The potter knows where the obelisk's gem went. Izel keeps the templars' post on the east side by day.
+- **With the sleepers.** Ylakez looks after them in the back of the weavers' house, west of the market's avenue. Her father threw her out for freeing slaves. He is Balint, the templar who hands out the city's grain by the fistful and hides enough for a year. Her brother Cuetzal counts his sacks by day and drinks at the Headless Giant, in the northwest, by night.
+- **In the old slave pens.** Pehtucl runs them again, even if you killed him. Kurzak sits there in chains if you let him live. Ular Lael, who catches beasts for the arena, sleeps in an open cell.
+- **In House Tsalaxa's villa.** Ydris looks after it for his brother, the patriarch of the Isles. He sits by the pool by day, and in his study with two half-giants by night. Count Kalkin is his guest. Tlotipec teaches the arts of the mind in a hidden room at night.
+- **In the arena.** Papan has the Announcer's box now, and she wants a good show.
+- **In the pyramid.** Xicotencatl feeds the sorcerer-king's jaguars and waits by the gate at night. The Veiled Alliance hides under the jaguars' cages, behind the kitchen: Chimali, Cocoton and Nauhyotl. Queen Tionaca lives off the long passage on the east side, and she wants the sorcerer-king weak. Maxtlixoco, the high templar, never leaves the Crystal Garden. Tectuktitlay himself is only heard, and the bars on his stair don't open.
 
 ### Maxtlixoco and what he fights with
 
-Maxtlixoco is a level 15 templar with 100 HP (9,000 XP). Moonlight hits harder at night. He wears Moonscale and the Jaguar Helm for Blur. Expect Hold Person, Flame Strike, Insect Plague, Ironskin, Harm and Cure or Cause Critical Wounds.
+This is the chapter's hardest fight. Maxtlixoco is a level 15 templar with 100 hit points (**9,000 XP**). His weapon is Moonlight, which hits harder at night. He wears Moonscale and the Jaguar Helm, whose Blur makes him hard to hit. He casts Hold Person, Flame Strike, Insect Plague, Ironskin, Harm, and Cure and Cause Critical Wounds.
 
-An Elite Guard, a Jaguar Warrior and two spellcasting Moon Priests defend the basin. Surviving warriors from the stair and east door join them. Turn the basin on him to leave him at 24 HP. You'll take some damage too. Learn how from the queen or bring a psionicist or preserver.
+An Elite Guard, a Jaguar Warrior and two Moon Priests stand by the basin with him, and the priests cast too. Any warriors still alive on the stair and at the garden's east door join them.
 
-After the basin, templar and priests are dealt with, an obsidian golem arrives with two Elite Guards. It has 96 HP, AC 4 and one 4d10 blow per round (9,000 XP). Bring +1 or better weapons. Poison, charm and hold fail.
+The basin's bowl drinks from whoever stands under it. Turn it on Maxtlixoco and he is left with 24 hit points, though it hurts you a little too. The queen can tell you how to turn it. Without her you need a psionicist or a preserver.
+
+When he and his priests are dead and the basin is dealt with, an **obsidian golem** comes down the stair with two Elite Guards. It has 96 hit points and AC 4, and hits once a round for 4d10 (**9,000 XP**). Only weapons of +1 or better hurt it. Poison, charms and spells that hold do nothing.
 
 ### The two braxat in the arena
 
-Follow the corridor up from the old pens. Xicotencatl or the bartender can direct you. Talk to Papan in the box. Choose **“We're looking for a fight.”**, agree to fight her braxat and ask her to open the gate. Walk through the bones onto the sand.
+Two **braxat** were bought for the victory games, which were never held. Take the corridor up from the old slave pens and talk to Papan in the box. Say **“We're looking for a fight.”**, agree to fight her braxat, and ask her to open the gate. Then walk out through the gap in the bones, onto the sand. The two talk to you first, and you can still let them go.
 
-- **Fight.** Each has 147 HP, AC −2 (−5 with shield) and gives 9,000 XP. Bring +1 or better weapons. The Braxat Shield +2 blocks normal missiles. Expect two spiked club attacks per round, Psionic Blast, Psychic Crush, Ego Whip and occasional acid in front (2d10, save for half). Win here and gather ten coin heaps worth 500 total, once.
-- **Flee or let them go.** The crowd throws stones. You get no XP. The Smith and fruit and cloak sellers charge 20% more and hide magic goods until both die. Return to the arena if you fled. If freed, they kill caravan drivers and wait by the stone well northwest of the big drain. You can still fight for the same XP and shield.
+- **Fight them.** Each has 147 hit points and AC −2, and gives **9,000 XP**. One carries the Braxat Shield +2, which makes his AC −5 and stops normal missiles. Only weapons of +1 or better hurt them. They strike twice a round with spiked clubs and attack your minds. Now and then they breathe acid on whoever stands in front: 2d10, or half with a save. If you win, the crowd throws ten heaps of coins, worth 500 ceramic in all.
+- **Let them go, or run.** The crowd throws stones and there is no XP. The Smith, the Fruit Seller and the Cloak Seller ask a fifth more and hide their magic wares until both braxat are dead. If you ran, they are still in the arena. If you let them go, they kill a caravan's drivers and wait by the stone well northwest of the big drain in the fields. The fight there gives the same XP and the same shield.
 
 ### The way through Draj
 
-**Full story spoilers.** Each of three groups of four captives gives 5,000 XP when freed.
+**These steps tell the whole chapter in order**, for a party that is stuck. The XP comes on top of what the fights give. There are three groups of four captives, and each group gives **5,000 XP** when it is free. Only the basin has to be done.
 
-1. **Enter.** Hear the serf in Teaquetzl. Take the field drain to the sewers and climb the green pipe. Or use the old pens' grate from the arena. Tell the avenue guards your master sent you for bread or pay 20 ceramic. An elf must pay 50.
-2. **Ylakez.** Ask the weaver west of the market avenue for Balint's daughter. Find her with the sleepers in back. Ask what's wrong, who falls sick and then about the pyramid.
-3. **South gate pen.** At night tell both guards “We've come for the captives.” Pull the pegs. By day fight four guards. A mul can claim to be the new overseer. Roll a twenty-sided die at or below Charisma or fight.
-4. **Old pens.** A thief can pick the chains. Failure calls guards. Pehtucl takes 1,000 for the key (2,000 if killed before) and calls guards anyway. Find it in his purse on death. If you killed him before, threaten him and pass a Charisma check for a free key or face guards. Send captives down the grate.
-5. **Tally.** At night visit the Headless Giant in the northwest. Buy rumours from the bartender and ask about the hungry. Buy Ylakez's brother Cuetzal a jar and ask about grain. By day open the yellow chest in Balint's villa office. Give the tally to Ydris for his tunnel or Izel to open stores and arrest Balint (5,000 XP either way). Balint pays 2,000 (3,000 XP) but sends three knives to the villa alley at night.
-6. **Without the tally**, kill Balint for 5,000 XP despite his daughter's plea. Or enter the largest store at night, pay two guards 100 or fight and open the back door for the people (5,000 XP). This turns House Tsalaxa against you.
-7. **Tunnel.** Tell Ydris about his unmasked brother on the Isles for passage and 5,000 XP if the tally didn't earn it. Ask for 3,000 ceramic too. Look under straw in the villa's last cell. The tunnel leads to the field ditch.
-8. **Counting room.** Taking Great Sword +3 from the trapped chest in the northern villa rings a bell and turns the house hostile.
-9. **Pyramid.** Walk in at night. By day borrow robes from Cuetzal after learning who falls sick or have a psionicist name the House of the Mind. Xicotencatl waits by the gate at night. He escorts you if you freed the south pen, have Tlotipec's word (2,000 XP) or a preserver shows the Alliance sign. Tell the hall's Moon Priests (day) or Jaguar Warriors (night) you bring jaguar meat.
-10. **Alliance.** Ask Xicotencatl by the cages about people below. Find the trapdoor under straw in the broken cage near two loose jaguars. Talk to Chimali to open the kitchen shelf. Exposing Nauhyotl's coin to her adds two warriors on the stair.
-11. **Queen.** Agree and ask her to send guards away. Only the two priests stay with Maxtlixoco. Ask about turning the basin. Betray her to him or the warriors and all guards stay.
-12. **West wing.** Kill the neighbouring priests or claim the queen sent for the captives if she trusts you. Send them behind the kitchen to Chimali or through the cleared hall. Free them now to allow escape from the golem.
-13. **Basin.** [Turn it on Maxtlixoco](#maxtlixoco-and-what-he-fights-with) or fight at full strength. If unturned, break it afterwards or carry it to Chimali. Both test Strength. Carrying is harder. Clear the garden and deal with the bowl for 10,000 XP.
-14. **Golem.** Search the rubble before leaving. Bring the Heart to the Obsidian Smith by day for Stoneheart, a free mace +4.
-15. **Exit.** At the market alley grate, robbing or fighting House Tsalaxa brings three half-giants and three house guards if Ydris lives. Otherwise releasing the grain avoids a patrol of one Elite Guard, four Jaguar Warriors, two guards and one Moon Priest. This happens once. The tunnel bypasses it.
-16. **Teaquetzl.** Tell the serf everyone woke for 10,000 XP and the ending. Freed captives settle here.
+1. **Into the city.** Hear the serf in Teaquetzl. Take the drain in the fields down to the sewers and climb the pipe that runs green. Or go from the arena down to the old slave pens and through their grate. The avenue's guards ask whose slaves you are. Say that your master sent you for bread, or pay 20 ceramic. They don't believe an elf, who must pay 50, so let somebody else talk.
+2. **Ylakez.** Tell the weaver that you are looking for her. Ask her what is wrong in the city, then who falls sick, and then about the pyramid.
+3. **The pen by the south gate.** Come at night, tell its two guards **“We've come for the captives.”** and they walk off. Pull the pegs from the gate. By day there are four guards, and you must fight them. A mul can also claim to be the new overseer. The guards go if the mul passes a Charisma check, and attack if not.
+4. **The old slave pens.** Pehtucl has the key to the captives' chains. He asks 1,000 ceramic for it, or 2,000 if you killed him before, and then he calls the guards all the same. If you kill him, it's in his purse. If you killed him before, you can threaten to do it again. He then gives you the key for nothing if the speaker passes a Charisma check, and calls the guards if not. A thief can try the lock without the key, but a slip brings the guards. Send the captives down the grate.
+5. **Balint's tally.** At night, buy Cuetzal a jar at the Headless Giant and ask about his father's grain. If you don't know him yet, ask the bartender for rumours and then about the hungry. By day Cuetzal looks away while you open the yellow chest in Balint's office in the villa. Take the tally in it to one person:
+   - *Ydris* burns it and lets you use his tunnel (**5,000 XP**).
+   - *Izel* arrests Balint and opens the stores (**5,000 XP**).
+   - *Balint* buys it back for 2,000 ceramic (**3,000 XP**), and sends three hired knives after you in the villa's alley at night.
+6. **The grain without the tally.** Kill Balint (**5,000 XP**), though his daughter asks for his life. Or come to the largest store at night. Pay its two guards 100 ceramic or fight them, and let the people in by the back door (**5,000 XP**). House Tsalaxa is your enemy after that.
+7. **The tunnel.** If you unmasked the false patriarch on the Isles, you can tell Ydris what became of his brother. That opens the tunnel too, and gives **5,000 XP** if the tally hasn't. Ask, and he adds 3,000 ceramic. The tunnel starts under the straw in the villa's last cell and ends in a ditch in the fields.
+8. **The counting room.** A trapped chest in the north of the villa holds the Great Sword +3. If you take it, a bell rings and the house turns on you.
+9. **Into the pyramid.** At night anybody can walk in. By day, wear the robes that Cuetzal lends once you know who falls sick. A psionicist can also tell the guards that the House of the Mind sent you. Xicotencatl walks you in at night if he trusts you. One of three things is enough for him: you freed the pen by the south gate, Tlotipec speaks for you (**2,000 XP**), or a preserver shows him the Alliance's sign. In the hall, say that you bring meat for the jaguars. Moon Priests stand there by day and Jaguar Warriors by night.
+10. **The Veiled Alliance.** By the cages, ask Xicotencatl about the people under them. The trapdoor is under the straw of the broken cage, and two jaguars are loose there. Talk to Chimali, and the shelf in the kitchen opens too. Don't tell her about Nauhyotl's gold coin. If you do, two more warriors wait on the stair.
+11. **The queen.** Agree to help her and ask her to send the guards away. Then only the two priests stay with Maxtlixoco. Ask her how the basin turns as well. If you betray her to the warriors or to Maxtlixoco, all the guards stay.
+12. **The captives in the west wing.** Fight the two priests next door. If the queen trusts you, you can say instead that she has sent for the captives. Send them to Chimali behind the kitchen, or through the hall once it's clear. Do this before the basin, and you can run from the golem.
+13. **The basin.** Turn the bowl on [Maxtlixoco](#maxtlixoco-and-what-he-fights-with), or fight him at full strength. If you didn't turn it, break it afterwards or carry it down to Chimali. Both need Strength, and carrying it needs more. Clear the garden and deal with the bowl for **10,000 XP**.
+14. **The golem.** It comes next, and it falls into a heap of black stone. Search the heap for the Golem's Heart before you leave the pyramid. By day the Obsidian Smith makes it into Stoneheart, a mace +4, for nothing.
+15. **The way out.** Leave by the grate in the market's alley. The first time, somebody may be waiting. If you robbed or fought House Tsalaxa and Ydris lives, it's three half-giants and three house guards. If the grain went out and the house isn't your enemy, the people keep the guards busy and nobody fights you. Otherwise it's an Elite Guard, four Jaguar Warriors, two guards and a Moon Priest. The tunnel goes around them all.
+16. **Teaquetzl.** Tell the serf that everybody is awake, for **10,000 XP** and the ending. The captives you freed live here from now on.
 
 **The obelisk.** The gem of the one by the market's west wall is in a chest at the templars' post. Izel watches
 it by day, so take it at night. Set it in the obelisk, and Llod's Rod can take the party to the market.
-
-See [the arena](#the-two-braxat-in-the-arena) for Papan's fight.
 
 **The hemp fields** lie outside the city. In the fields by the wall, follow the path along the northern ditch to the east.
 
 **The Green Test.** Once the sickness has stopped, ask Chimali "What will you do now?", in the pyramid or in Teaquetzl. She
 has to test Ohtli, who wants to join the Alliance, and she wants the party on guard. Come to the hemp fields after dark.
 Halfway to the ditch, a lane leads north to a clearing. When you tell her to start, two Moon Priests and four Jaguar Warriors
-step out of the rows, and Ohtli has to fight on their side. Chimali and Cocoton get away, whatever happens. Ask Ohtli who
+step out of the rows. Ohtli has to fight on their side. Chimali and Cocoton get away, whatever happens. Ask Ohtli who
 sent him, then have Chimali let him live or follow her rule. Back at home, ask her what happened to her spell, or ask
 Cocoton. Promise to tell nobody, or help her learn a real spell, and she gives you her ring (**5,000 XP**, once). A preserver
 in the party can teach her. So can two different scrolls out of Enlarge, Gaze Reflection, Blur and Blink. Cocoton then heals
@@ -323,10 +339,10 @@ daggorans. Turn east at the first road, and take the lane north out of it to the
 
 - *Let Tochtli sit down.* He is the bait, and nobody has told him. The jaguar claws him and is caught, and he lives. Ular pays
   **5,000 ceramic** and gives you her collar.
-- *Send him home and hold the net.* If a d20 rolls the speaker's Strength less 4, or lower, the jaguar is caught and Ular pays the
-  same. Otherwise the net tears and the jaguar fights. Beaten, it gets away, and nobody is paid.
-- *Talk her out of it.* She listens to a ranger or a druid, and to anybody else if a d20 rolls the speaker's Charisma or
-  less. She gives you her collar.
+- *Send him home and hold the net.* This is a Strength check for the speaker, at 4 worse. Pass it, and the jaguar is caught and Ular pays the
+  same. If you fail, the net tears and the jaguar fights. Beaten, it gets away, and nobody is paid.
+- *Talk her out of it.* She listens to a ranger or a druid. Anybody else must pass a Charisma check. She gives you
+  her collar.
 - *Stand in her way.* She has 122 hit points. Beaten, she comes back as a big cat with 104. Beaten again, she gives up the
   collar.
 
@@ -345,7 +361,7 @@ The letter goes to one person only:
 
 Or leave him his secret. He pays **2,000 ceramic** if the party asks whether Pehtucl knows about the letter. Two of the
 four scrolls that messengers carry before the war are his own to Pehtucl. For either one he gives a gem or two and
-lends the room next door, which has the only bed in Draj that the party can sleep in.
+lends you the room next door. It has the only bed in Draj that the party can sleep in.
 
 **When somebody is dead** in Draj, most of the chapter goes on:
 
@@ -353,8 +369,8 @@ lends the room next door, which has the only bed in Draj that the party can slee
 - *Cuetzal*: the yellow chest with the tally is left open by day.
 - *Izel*: if she had the key to the captives' chains, the party takes it from her belt. Her chest can be opened by day too.
 - *Tlotipec*: his word never reaches Xicotencatl. Free the pen by the south gate first.
-- *The queen*: the guards stay with Maxtlixoco, and only a party with a psionicist or a preserver can turn the bowl on him,
-  unless she has already said how.
+- *The queen*: the guards stay with Maxtlixoco. Unless she has already told you how, only a psionicist or a preserver can turn
+  the bowl on him.
 - *The Obsidian Smith*: nobody can work the Golem's Heart.
 - *Citlali*: nobody pays XP for her silk. If the killers got her, her robe is in the strongbox in her store.
 - *One of the captives*: the others in the same pen want nothing more from the party, and nobody will hand them over. In the pyramid they still run.
