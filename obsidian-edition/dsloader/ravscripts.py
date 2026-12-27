@@ -103,6 +103,10 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   shut from outside (playtest 2026-12-27). Bracketed as her two other waits are (6D3h, 875h): the party can walk to her.
     **{f"alhena_waits_{at:x}": (56, at, bytes.fromhex("18e28929d98a05d1e28f14d38f01e1e1"),
                                 bytes.fromhex("188929d9e28a05d1e28f14d38f01e1e1")) for at in (0x706, 0x74D, 0x808, 0x84F)},
+    #   food_talk: a Verini met by the kitchen (GPL 216; region 3Eh, past column 80 and row 75) has talk of his own, "Ah.
+    #   Come to get some food, have you?", that nobody ever heard: "y > 75 and x > 80" is "((y > 75) and x) > 80" left to
+    #   right, never true. "y > 75 * x > 80" is what was meant (a true test counts 1).
+    "food_talk": (216, 0xE3, bytes.fromhex("188922d98f4bd58921d98f50"), bytes.fromhex("188922d98f4bd38921d98f50")),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.

@@ -44,9 +44,9 @@ class LeftToRightTests(unittest.TestCase):
             self.assertTrue(reckon(expression(was), {(137, 41): 90000, (138, 5): 90000}))  # (the fault)
 
     def test_the_wand_names_the_way_the_metal_lies(self):
-        tests = {r.at: expression(r.now) for r in scriptfixes.REPAIRS if r.script == 85 and r.now[0] == scriptfixes.TEST}
+        tests = {r.at: expression(r.now) for r in scriptfixes.REPAIRS if r.script == 85 and r.at > 0x229 and r.now[0] == scriptfixes.TEST}
         west, east, south, north = (tests[at] for at in (0x27A, 0x291, 0x2A8, 0x2C0))
-        for dx in range(-9, 10):  # (the metal from the wand's holder)
+        for dx in range(-9, 10):  # (the metal from the wand's user; a map's rows go down, so more is south)
             for dy in range(-9, 10):
                 at = {(130, 0): 50 + dx, (130, 1): 50 + dy, (130, 2): 50, (130, 3): 50}
                 for margin in (0, 1, 2):
