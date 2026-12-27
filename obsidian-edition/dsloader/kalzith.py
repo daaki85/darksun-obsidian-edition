@@ -55,6 +55,8 @@ ENTITY_FLAGS = 14  # as the pens' other people have
 OJFF_PICTURE = 0x0C  # an object's picture
 RDFF_SELF, RDFF_NAME, RDFF_NAME_SIZE = 0x10, 0x32, 8  # the record's own object number; its name
 RDFF_CLASS, RDFF_LEVEL = 0x6F, 0x72  # (as the arena Defiler's: a defiler, of level 5)
+RDFF_SHEET_WORD = 0x5E  # its sheet's own word (ownsheet.py), OBJECT's: with Dinos's, he shared the sheet of the
+# Trustee, Gilal, Mirlon, Dinos and Scar's henchmen, who were all defilers with him (2026-12-27)
 DEFILER_CLASS, LEVEL = 18, 5
 
 # his state, in four of the game's global flags (bits; it uses 1-755, a save keeps 808): met
@@ -117,6 +119,7 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     struct.pack_into("<h", rec, RDFF_SELF, -OBJECT)
     rec[RDFF_NAME:RDFF_NAME + RDFF_NAME_SIZE] = NAME.encode("ascii").ljust(RDFF_NAME_SIZE, b"\0")
     rec[RDFF_CLASS], rec[RDFF_LEVEL] = DEFILER_CLASS, LEVEL
+    struct.pack_into("<h", rec, RDFF_SHEET_WORD, -OBJECT)
     obj = bytearray(chunks[("OJFF", DINOS)])  # a person's object (not a fighter's), with his picture
     obj[OJFF_PICTURE:OJFF_PICTURE + 2] = chunks[("OJFF", DEFILER)][OJFF_PICTURE:OJFF_PICTURE + 2]
     out = {("OJFF", OBJECT): bytes(obj), ("RDFF", OBJECT): bytes(rec)}

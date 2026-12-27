@@ -45,6 +45,10 @@ as it is).
 - The arena's tied-up prisoner: telling him your name when he asks "who are you?" only made him
   mumble again, and the reply stayed, so the talk could go round in circles; now the reply goes
   and he pleads for water.
+- The slave pens' zombie: its secret door shuts as it dies, and the button in its cell opens it again.
+  Each way back into the pens shut it once more, for good: it was drawn open, and the button did
+  nothing. Now it shuts once and stays as the button leaves it; a save where it is shut so has it
+  open again.
 
 ElWardoLoco (Preserver Engine) found these:
 - Gedron's Mayor and the Lava Rift hermit announce 4,000 XP without paying it.
@@ -256,6 +260,36 @@ MIRLON_SENT = 137
 # The arena's prisoner told the party's name: the talk's flag 6 off (16h: 0 to 8Eh 06), then his
 # "Uuunh.... I'm so thirsty... help me!" in his portrait's window (the game's PRINT at script 5's 6D8h)
 PRISONER_NAME_NOW = ("168f008e06" "4f00739205abd7aeed0b972e5c824a7da839ef41d3469e5cfa795cb9720d19767041b72a1400c0")
+
+# The zombie's cell in the pens. The cell door (object 2147) has an idle handler from the breeze on (137
+# at 177Ah): the zombie gone, it shuts the secret door west (four squares) and says so. It asked only flag
+# 317, which the pens' master script clears at every way in (GPL 74 at 251), so it shut the door again
+# after the button had opened it (flag 516); and the button does nothing with 516 set.
+ZOMBIE_DOOR, DOOR_SQUARES = -2147, ((81, 53), (82, 53), (81, 54), (82, 54))
+DOOR_SHUT_TOLD, DOOR_OPENED = 317, 516
+IDLE = 0x6F  # (place, script, object): what the object does with nothing to do
+
+
+def _zombie_door():
+    """The three repairs: the handler, its end, and the button."""
+    def is_flag(number, value):
+        return gpl.encode_op((TEST, [("expr", ["(", ("var", 141, number), "==", ("n", value), ")"])]))
+
+    opened = b"".join(gpl.encode_op((gpl.DO_ACTION, [("n", action), ("var", 137, 39), ("n", x), ("n", y)]))
+                      for action in (11, 13) for x, y in DOOR_SQUARES)  # (to walk through, to see through: the button's)
+    done = gpl.encode_op((IDLE, [("n", 0x182D), ("n", 137), ("n", ZOMBIE_DOOR)]))  # (a lone exit: never again)
+    now, relocate = flow(is_flag(DOOR_OPENED, 1), (IF, "shut"), opened, done, (JUMP, 0x182B),  # (the ends of the script's own IFs)
+                         ("label", "shut"), bytes([ENDIF]), is_flag(DOOR_SHUT_TOLD, 0), (IF, 0x182B))
+    yield Repair(137, 0x178A, bytes.fromhex("18e2cd013dd78f00e1" "3e182b"), now,
+                 "the zombie's secret door: open again once the button has opened it", relocate)
+    told = bytes.fromhex("168f01cd013d")  # (317 set)
+    yield Repair(137, 0x1824, told, told + done, "the zombie's secret door: shuts only once")
+    now, relocate = flow(is_flag(DOOR_OPENED, 0), (IF, "open"), (JUMP, 0x1967),
+                         ("label", "open"), say(" presses the button, but nothing happens. ", ("var", 134, 2), ("var", 134, 3)),
+                         (JUMP, 0x1AE6))
+    yield Repair(137, 0x195B, bytes.fromhex("18e2cd0204d78f00e1" "3e1ae6"), now,
+                 "the button of the zombie's secret door: a word when the door is open already", relocate)
+
 
 # Gedron consumes bit 8 on arrival. Keep the debt separately in the next unused
 # Karas bit, even if the party visits Gedron before collecting. Fighting Karas
@@ -652,6 +686,7 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # off and he answers with his plea for water, the game's own line (6D8h)
     Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
            "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
+    *_zombie_door(),
 )
 
 

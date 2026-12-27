@@ -853,6 +853,15 @@ from behind. The dice log clears it once the game's own test says no fight is on
 the view again (`VIEW_REDRAW`, as SL's `shadows.redraw`), so the figure turns solid at once.
 Tests: test_dicelog's `test_hiding_ends_with_the_fight`, test_ravlog's `StealthPortTests`.
 
+**WAIT keeps the hiding** (Daaki, 2026-12-27, both games). The Loader took every pass of the turn for its end. WAIT
+(the turn's end routine with 2: 59208h, the sequel's 5D93Dh) lowers the member's initiative and leaves it above 0; a turn
+that is over has it at -1 (59288h, 5D9BDh). So as the turn passes, `DiceLog._keep_waiting` keeps the `STEALTH` bits of the
+members who hid this round and whose initiative isn't -1 (`stealth.still_to_come`). `_hide_tried` has who rolled this round,
+emptied with each round's initiative: one try each, as waiting used to give a new roll. A waiting one a foe attacks
+(`_attack`) or whose hit points fall (`_found_waiting`) is hidden no longer. An attack of opportunity a waiting one strikes
+is their next attack, so it is the one from behind. No helper change: `STEALTH` always had a bit a member.
+Tests: test_stealth's `test_waiting_*`.
+
 How many attacks: the attack routine multiplies when both backstab flags are set
 and the round's count of attacks so far (`[BP-14h]`) is 1 or less (58A71h), so
 the first two swings of the round, an off-hand one too. With the next rule only
@@ -877,6 +886,11 @@ member under the sky or on such a map. The low four bits stay each member's open
   every combatant inside the outer octagon of a party light, a map light or its own (`worldlights.lit_things`,
   the radii read from the helper's `light_sizes.inc` tables; Daaki's, 2026-12-08). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
   Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
+- `NIGHT_NATURAL` (`CAH_SWING`'s, at the attack routine's first swing): the same `NIGHT_HIT`, magical darkness with it,
+  for an attack with no weapon (`[BP+12h]` below 0: claws, bites, fists, most monsters' attacks). The routine sends those
+  past the weapon branch the other sites sit in (SL 58865h, the sequel's 5CEB3h), so until 2026-12-27 they had none of
+  it. **Another change to an attack's to hit needs both places too.** The kits have theirs in
+  [`KITS_NATURAL`](DEVELOPMENT-KITS.md#where-each-effect-goes).
 - `UNSEEN` (SL: site `LINE_SITE`, NS_IMAGE + 149, over the line test's `mov ax,0` at 898:013Ah, 0DEBAh; the
   sequel: `INT VEC_UNSEEN` F6h at 0B0Bh:013Ah, 103EAh, its site table being full): the game's own line test,
   when the line is clear, made "a wall" (AX -1) for a shot that can't see its target: the way back is the
@@ -907,7 +921,8 @@ member under the sky or on such a map. The low four bits stay each member's open
 
 The dice log names the night's part in the THAC0 breakdown (`daynight.night_to_hit`), the HD on the turning
 line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers' in `test_dsclog.py`
-(`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_ravpoison.py` (`test_night_hit`,
+(`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_cahulaks.py` (`test_night_natural`),
+`test_ravpoison.py` (`test_night_hit`, `test_night_natural`,
 `test_night_hd`), `test_ravkitcast.py` (`test_fire_sun`).
 
 **Hunters after dark** (SL, `nighthunters.py`; Daaki's pick, 2026-12-22). Every wilderness map's master script

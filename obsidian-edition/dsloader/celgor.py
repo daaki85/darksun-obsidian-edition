@@ -37,7 +37,7 @@ import random
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import dataitems, game, gpl, itemgate, npcitems, ring, rings, wornpower
+from . import dataitems, game, gpl, itemgate, npcitems, ownsheet, ring, rings, wornpower
 
 AREA = 0x2A  # the arena
 OBJECT, RAMPAGER = 296, 171  # the show's Defiler and Rampager (their creatures' objects, negated)
@@ -592,46 +592,87 @@ KALZITH_OBJECT = 1000  # (kalzith.OBJECT)
 TSR_THING_GONE = 196  # DSCLOG's THING_GONE: a thing to be taken off the map (Show.gone_on_load)
 
 
+# The pens' other prisoners as the game has them (the Trustee, Gilal, Mirlon, Dinos and Scar's three henchmen: one
+# sheet for them all, its word SLAVES): 3rd-level gladiators. Until 2026-12-27 the pens' defiler had that sheet
+# too, so they were defilers of the 5th level with Kalzith, and as strong as Celgor once he had won.
+SLAVES, SLAVES_HP = -78, 16
+
+
+def slave_sheet(sheet: bytes) -> bytes:
+    """SHEET with the game's numbers for those prisoners wherever kalzith's record or stronger_sheet has others."""
+    out = bytearray(sheet)
+    out[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] = bytes((game.GLADIATOR_CLASS, 0, 0))
+    out[game.SHEET_LEVELS:game.SHEET_LEVELS + 3] = bytes((3, 0, 0))
+    out[SHEET_STR], out[game.SHEET_ATTACKS] = 13, 2
+    struct.pack_into("<h", out, game.SHEET_MAX_HP, SLAVES_HP)
+    struct.pack_into("<I", out, game.SHEET_XP_VALUE, 120)
+    out[game.SHEET_SAVES:game.SHEET_SAVES + 5] = bytes((13, 15, 14, 16, 16))
+    struct.pack_into("b", out, game.SHEET_BASE_AC, 10)
+    return bytes(out)
+
+
+def mend_slaves(gd) -> bool:
+    """In a game saved while the pens' defiler had the other prisoners' sheet: theirs as the game has it, and none
+    of them with more hit points than it allows. True when anything was written."""
+    sheets = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+    creatures = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
+    table, size = gd.guest.read(sheets, ownsheet.COUNT * game.SHEET_SIZE), game.SHEET_SIZE
+    for number in range(ownsheet.FIRST, len(table) // size):
+        sheet = table[number * size:(number + 1) * size]
+        if ownsheet.word(sheet) != SLAVES or sheet[game.SHEET_CLASSES] != DEFILER_CLASS:
+            continue
+        for index in ownsheet.users(gd, number):  # (the sheet last: it says the job is still to do)
+            if struct.unpack_from("<h", gd.creature(index))[0] > SLAVES_HP:
+                gd.guest.write(creatures + index * game.CREATURE_SIZE, struct.pack("<h", SLAVES_HP))
+        gd.guest.write(sheets + number * size, slave_sheet(sheet))
+        return True
+    return False
+
+
 def rename(gd) -> bool:
-    """In the pens, with RESULT at GONE: the defiler (object KALZITH_OBJECT) is Celgor. Named so
-    once (the creature named Kalzith), at the arena's strength then: the stronger sheet (his own,
-    object 1000's: no one else's), full hit points, STR 18, THAC0 14 (Daaki's, 2026-12-14); the
+    """In the pens: the defiler (object KALZITH_OBJECT) on a sheet of his own (ownsheet.py) and the other
+    prisoners' as the game has it. With RESULT at GONE he is Celgor. Named so
+    once (the creature named Kalzith), at the arena's strength then: the stronger sheet, full hit points, STR 18,
+    THAC0 14 (Daaki's, 2026-12-14); the
     sheet and THAC0 put right on any later pass that finds them otherwise (a save from before).
     True when anything was written now."""
     from . import kalzith
-    if gd.region() != PENS or result(gd) != GONE:
+    if gd.region() != PENS:
         return False
     table = gd.creatures(kalzith.CREATURES_SEEN)
     size = game.CREATURE_SIZE
-    for index in range(game.PARTY_SIZE, len(table) // size):
-        rec = table[index * size:(index + 1) * size]
-        if _object(rec) != KALZITH_OBJECT or not kalzith.named(rec):
-            continue
-        # (both tables found before any write: TableGone, the pass tried again)
-        creatures = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
-        sheets = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
-        creature = creatures + index * size
-        number = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
-        at = sheets + number * game.SHEET_SIZE
-        sheet = gd.guest.read(at, game.SHEET_SIZE)
-        wrote = False
-        if stronger_sheet(sheet) != sheet:
-            gd.guest.write(at, stronger_sheet(sheet))
-            wrote = True
-        if rec[game.CREATURE_THAC0] != THAC0:
-            gd.guest.write(creature + game.CREATURE_THAC0, bytes((THAC0,)))
-            wrote = True
-        if rec[game.CREATURE_ABILITIES + 1] != DEX:
-            gd.guest.write(creature + game.CREATURE_ABILITIES + 1, bytes((DEX,)))
-            wrote = True
-        if kalzith.named(rec) and rec[game.CREATURE_NAME:game.CREATURE_NAME + 8] == kalzith.NAME.encode("ascii") + b"\0":
-            # (named last: a write refused before it leaves him Kalzith, and all is tried again)
-            gd.guest.write(creature + game.CREATURE_ABILITIES, bytes((STR,)))
-            gd.guest.write(creature, struct.pack("<h", HP))
-            gd.guest.write(creature + game.CREATURE_NAME, kalzith.CELGOR.encode("ascii").ljust(8, b"\0"))
-            wrote = True
+    index = next((i for i in range(game.PARTY_SIZE, len(table) // size)
+                  if _object(table[i * size:(i + 1) * size]) == KALZITH_OBJECT
+                  and kalzith.named(table[i * size:(i + 1) * size])), None)
+    number = ownsheet.give(gd, index, -KALZITH_OBJECT) if index is not None else None
+    if index is not None and number is None:
+        return False  # (no sheet free: he still has theirs, so nobody is changed till a later pass finds one, #1857)
+    wrote = mend_slaves(gd)
+    if number is None or result(gd) != GONE:
         return wrote
-    return False
+    # (both tables found before any write: TableGone, the pass tried again)
+    creatures = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
+    sheets = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+    rec = table[index * size:(index + 1) * size]
+    creature = creatures + index * size
+    at = sheets + number * game.SHEET_SIZE
+    sheet = gd.guest.read(at, game.SHEET_SIZE)
+    if stronger_sheet(sheet) != sheet:
+        gd.guest.write(at, stronger_sheet(sheet))
+        wrote = True
+    if rec[game.CREATURE_THAC0] != THAC0:
+        gd.guest.write(creature + game.CREATURE_THAC0, bytes((THAC0,)))
+        wrote = True
+    if rec[game.CREATURE_ABILITIES + 1] != DEX:
+        gd.guest.write(creature + game.CREATURE_ABILITIES + 1, bytes((DEX,)))
+        wrote = True
+    if rec[game.CREATURE_NAME:game.CREATURE_NAME + 8] == kalzith.NAME.encode("ascii") + b"\0":
+        # (named last: a write refused before it leaves him Kalzith, and all is tried again)
+        gd.guest.write(creature + game.CREATURE_ABILITIES, bytes((STR,)))
+        gd.guest.write(creature, struct.pack("<h", HP))
+        gd.guest.write(creature + game.CREATURE_NAME, kalzith.CELGOR.encode("ascii").ljust(8, b"\0"))
+        wrote = True
+    return wrote
 
 
 def pens_part(base: int) -> bytes:

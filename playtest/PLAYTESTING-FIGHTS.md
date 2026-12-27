@@ -243,6 +243,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 - **Hidden members** (logs/2026-11-05-fight-test.md): Cilla, thief level raised to 12 in memory,
   hides at 95. Hidden, Tab + Return walks the thief up and backstabs; it is drawn solid from the
   blow on. The see-through drawing: [see-through figures](RESEARCH-PICTURES.md#see-through-figures).
+- **A hidden member who waits** (logs/2026-12-27-hidden-thief-waits.md): W waits, G guards, Tab then Return attacks, in both games.
+  Nobody hides with an enemy beside them, so kill those in memory first; `RAV_STEALTH_ROLL=1` to `ravdice.py` hides Wake's thief every time.
 - **A Cloak of Fear in memory needs its one charge** (`addeffect.py N 18 110 1`, `ravkeys.py effect N 36 168 1`): with 0 it never
   wears out, and two wearers frighten each other for ever, which looks like a freeze ([log](logs/2026-12-23-three-original-faults.md)).
 - Foes and effects written in memory (`foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, a
@@ -335,6 +337,14 @@ In Shattered Lands one copy is enough: in the party's turn `figfilm.py --every r
 every stance, walk and swing, the hit and the fall, and all 26 come up. Click the last box of a talk away first (`click.py 160 30`):
 a fight that a talk starts waits for that click, and the film shows nothing but the box.
 
+**Are the words over figures whole?** ("Miss", a spell's name, the chance to hit) `textfilm.py [--rav] film OUT.mp4 30` films the recompiled program's
+wide view while the fight goes on, and `textfilm.py measure OUT.mp4` counts the frames in which each word is whole, cut or gone (2026-12-27). It wants a
+1930x1113 window at 0,0 on a 1940x1200 display. `loadsave.sh`'s clicks miss at that size and with the wide view on: at the title, hold the button 0.15 s at picture pixels
+(957,590), the first slot (660,270) and LOAD (1425,270); the picture starts at 5,28 in the window. For `fountain-user` wait 14 s for the speech, then click its arrow
+(1430,290) till `state.py` says fight_on 1 (a click before the speech walks the party off). `placefoe.py` puts foes beside the party, `foeset.py N hp=300` and `hp.py 300`
+keep all alive, `autoplay.py` plays. In Wake: `ravager-after-ambush`, `ravgo.py y 1224`, `ravgo.py y 1232 x 1839`, 3, `ravfight.py tabfight 30`. Only one dice log runs from a mod folder: stop one game's before the
+other's, or its words never come. A text stands where the wide view is, not where the game's 320x200 view would be: at a map's edge the two are not centred on each other.
+
 **Does a redrawn figure move as the one it is drawn on?** `walkfilm.py film` plays every walk and blow in one order, in either game, and
 `walkfilm.py beside` sets the films next to each other: one build with the game's own body in the figure's place, one with today's pictures,
 one with the new. Look at where the body is, not only at the weapon: a long one can push it aside
@@ -362,6 +372,10 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
 - **A druid of the level you want**, Shattered Lands, before the fight: `kitset.py 2 6 LEVEL KIT` makes member 2 a druid (class 6),
   KIT 0 none, 1 Grove Warden, 2 Lifebinder, 3 Shapeshifter. Wake: `ravlevel.py set 1 200000 1 6,0,0 LEVEL,0,0`. The Loader sees the new class at its next pass.
   7 is a wyvern, 12 a mastyrial, 17 in Wake a fire drake; the Shapeshifter's jaguar from 2.
+- **Bare hands**: in Shattered Lands put the weapons in the pack before the fight (`itemedit.py 0 3 slot=22`, `0 10 slot=23`). In
+  *Wake* a changed slot byte leaves the weapon in use: set the creature's list of held items (its record's word at +0Ah) to 9999
+  before the fight. The first Return then only warns of the attack of opportunity, and a second one attacks
+  ([log](logs/2026-12-27-kits-natural-attacks.md)).
 - **Any fight at hand**: `startat.py 0x05 88 32 --run` with [an area fight's script](#foes-in-a-test-fight), or Wake's `ravager-after-ambush` and its robbers.
 - **The button**: U, then a click at 156,146 (175,146 when the druid has Turn Undead too). The same place changes back.
 - **What to read**: the dice log's line (`Taru becomes a wyvern, healed 15 HP: ...`), the creature's scores (12 and 12 as a beast) and the map

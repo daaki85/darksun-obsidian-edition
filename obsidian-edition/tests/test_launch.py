@@ -320,7 +320,11 @@ class LaunchTests(unittest.TestCase):
                                               launch.FPS_SETTING: True, launch.FULL_LOG_SETTING: True}, base)
         self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")},
                          {"DS_WIDE": "0", "DS_WIDE_GLIDE": "0", "DS_WIDE_ZOOM": "4", "DS_RAV_RIM_HZ": "15",
-                          "DS_FPS": "1", "DS_LOG": "full"})
+                          "DS_FPS": "1 since 0", "DS_LOG": "full"})
+        for shown in (True, False):  # (its box clicked: F12's choice from before is over)
+            clicked = {launch.FPS_SETTING: shown, launch.FPS_SINCE: 1234}
+            self.assertEqual(launch.recompiled_switches_env(clicked, base)["DS_FPS"], f"{shown:d} since 1234")
+        self.assertEqual(launch.recompiled_switches_env(clicked, {"DS_FPS": "1"})["DS_FPS"], "1")  # (set by hand)
         for odd in ({launch.ZOOM_SETTING: "9"}, {launch.RIM_SETTING: "30"}):  # (not on the list: nothing)
             self.assertEqual(launch.recompiled_switches_env(odd, base), base)
         self.assertFalse(launch.recompiled_wide({}, {launch.WIDE_VIEW_SETTING: False}))

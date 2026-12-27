@@ -232,5 +232,15 @@ class DocLinkTests(unittest.TestCase):
                    if heading in explained and explained[heading] not in body]
         self.assertEqual(missing, [])
 
+
+class ModuleMapTests(unittest.TestCase):
+    def test_every_module_has_its_row(self):
+        """idlewhole.py had none from 26 December 2026 until the docs review of the 27th."""
+        with open(os.path.join(HERE, "DEVELOPMENT-MODULES.md"), encoding="utf-8") as f:
+            rows = "".join(line.split("|")[1] for line in f if line.startswith("|"))
+        modules = {os.path.basename(p) for p in glob.glob(os.path.join(HERE, "dsloader", "*.py"))}
+        self.assertEqual(sorted(m for m in modules if f"`{m}`" not in rows), [])
+
+
 if __name__ == "__main__":
     unittest.main()

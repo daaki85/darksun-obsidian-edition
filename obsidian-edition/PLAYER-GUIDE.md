@@ -199,7 +199,7 @@ To-hit changes with:
   target stand in a light (a party member's torch, lantern or coin, a burning brazier, fire or candle,
   or a light it carries itself)? A lamp the game has put out gives none. If either answer is yes, the
   dark doesn't count. If both are no:
-  - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, is **1 worse**;
+  - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, claws and bites too, is **1 worse**;
   - by starlight (midnight to 03:00, Athas's moons down), every attack is **3 worse**, and the
     attacker **can't shoot or throw at all**. Clicking the target does nothing, and no chance to hit
     is shown for the shot. A creature beside it, it can still strike (at −3); a polearm's reach
@@ -333,6 +333,12 @@ squares around** first tries to **hide in shadows**, then to **move
 silently**. With both, their next attack that turn is from behind: a thief's is
 a backstab with a light enough weapon (not a Military Scout's). Attacking,
 ending the turn or the fight's end gives them away. A soft breath sounds as one hides.
+
+**Waiting keeps a hider hidden.** WAIT only moves the turn later in the round, and a hidden thief
+stays hidden *only as long as he remains virtually motionless* (Player's Handbook, Hide in Shadows).
+So the hiding, and the backstab, are still there when the turn comes round again. A foe that attacks
+the waiting hider, hit or miss, or a wound from anything, ends it. There is one try to hide a round:
+one who was seen or heard, or has attacked, gets no second try by waiting.
 
 **Why a thief can't hide:**
 
@@ -1138,7 +1144,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
   (3 from midnight to 03:00) but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen
   ([hitting](#hitting)).
 - **Spell damage stops growing at caster level 10.**
-- **Wait** puts a character later in the round.
+- **Wait** puts a character later in the round. A hidden thief or ranger stays hidden meanwhile.
 - **Ready a missile weapon and a melee weapon:** the game uses whichever fits
   the target's distance.
 - **The look pointer pauses the game.** While it is up, no time passes: no one
@@ -1163,6 +1169,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 | How do I bring back someone who died? | [Raise Dead](#falling-dying-and-raising-the-dead). |
 | Do the dead share the XP? | No, and their share is lost ([experience and levels](CHARACTERS.md#experience-and-levels)). |
 | Can the party split up? | No, it walks together. In a fight each moves alone. |
+| Somebody stands on the item I want. How do I pick it up? | Hold **Alt** and click the item's name with the look pointer ([showing what can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt)). |
 | How do I find things lying about? | Hold **Alt** ([showing what can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt)). |
 | Must I walk everywhere? | No: click a place your party has been to on the [world map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). |
 | Where are the game's menu and its keys? | **Esc** opens the menu, in a fight too, and its Keys button lists them ([the game menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc)). |

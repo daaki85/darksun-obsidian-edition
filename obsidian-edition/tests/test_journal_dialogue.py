@@ -39,7 +39,7 @@ class JournalDialogueTests(unittest.TestCase):
         view.root = self.root
         view.dice = mock.Mock()
         view.dice.area.return_value = None
-        view.dice.speaker.side_effect = lambda p, area=None: {5: "Kurzak"}.get(p, f"Portrait {p}")
+        view.dice.speaker.side_effect = lambda p, area=None, said=None: {5: "Kurzak"}.get(p, f"Portrait {p}")
         view.art = mock.Mock()
         view.art.portrait.return_value = [list(face)] if face else None
         view._images = {}
@@ -55,7 +55,9 @@ class JournalDialogueTests(unittest.TestCase):
         view.journal.take_added.return_value = []
         view._journal_drawn, view._journal_place = None, (None, None)
         view._quests_keep = mock.Mock()
+        view.dice.speaker_names = {}
         view._following = {view.journal_text: True}
+        view._journal_names([])
         return view
 
     def test_a_talk_shows_its_portrait_and_a_name_to_right_click(self):
@@ -66,7 +68,7 @@ class JournalDialogueTests(unittest.TestCase):
         ranges = text.tag_ranges("portrait 5")
         self.assertEqual(text.get(ranges[0], ranges[1]), "Kurzak\n")
         self.assertIn("speaker", text.tag_names(ranges[0]))
-        view.dice.speaker.side_effect = lambda p, area=None: "Kurzak the guard"
+        view.dice.speaker.side_effect = lambda p, area=None, said=None: "Kurzak the guard"
         view._rename_portrait(5)
         ranges = text.tag_ranges("portrait 5")
         self.assertEqual(text.get(ranges[0], ranges[1]), "Kurzak the guard\n")

@@ -310,9 +310,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and
     `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`, and
     with `recompiled` after it for Dark Sun Recompiled (`start_recomp.sh` and `ravload_recomp.sh` do).
-  - F5 and F9 within one pass of the dice log (0.25 s): the F9 is dropped, so wait a second between them. In Shattered
-    Lands F9 up to 1.5 s after F5 draws a patch of map tiles over the LOAD window (Recompiled, 2026-12-26; left for
-    after 2.22.0).
+  - F5 and F9 within one pass of the dice log (0.25 s): the F9 is dropped, so wait a second between them.
   - `qsave.py SLOT [NAME]` asks DSCLOG for a save as the Loader does and times it; `qsave.py load`
     opens the LOAD window; `qsave.py state` prints the keys, the counts, `SAVE_REQ`, the main
     loop's count, DS:0BC9h (1 on the map, 2 with a window, a talk or a screen up) and the game's
@@ -1095,6 +1093,9 @@ who stands there, the ground and the doors.
 - **An ambush whose line shows but nobody comes, or one person of a crowd missing**: count the kinds of people on the map
   at that hour. The game has 12 character sheets besides the party's, one for each kind (`tests/test_draj_people.py` counts
   them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
+- **Somebody with another creature's level or hit points**: creatures whose sheets have the same own word (+10h) share one sheet, and
+  the first made gives it its numbers. A creature the mod changes needs a word of its own (`dsloader/ownsheet.py`). The show in
+  the arena can be had either way by holding the Defiler or the Rampager at 1 hit point. [Celgor](logs/2026-12-27-celgor-own-sheet.md)
 - **Names in the talk log on a new map** come from its layout in `areas/sl/` (Draj's and the Isles' live there): leave a staged
   map's copies there until the play is over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
 - **How hard is it? Several parties side by side** ([Draj](logs/2026-12-23-draj-side-by-side.md)): a checkout, a work folder, a
@@ -1435,10 +1436,16 @@ to check the clear approach to the seat.
 - A caster with a foe next to him stabs. Set him eight squares off with a clear view, and look for his spells in the log.
 - A friend's `gear` is only drawn. In a fight they hit with their sheet's `dice 1` and `sides 1`.
 
+**An item behind somebody**: hold Alt (`xdotool keydown --window W alt`), put the eye on its name and click; the name acts as the thing itself. The names
+move with the pointer, so read the place again just before the click (`labels.place`). [Log](logs/2026-12-27-names-to-click.md).
+
 **A talk left open swallows every click after it.** Answer Goodbye before the next jump or Look.
 
 **A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
 plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
+In a fight the figures' `foepos.py` places are the picture's (X - 480) / 3 and (Y - 240) / 3, and with the panel's Detail and + pressed
+a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For a night picture of *Wake* attach the Loader's own log
+(`python3 -m dsloader dicelog --pid`), not `ravdice.py`, which only reads and leaves the map in daylight.
 
 ## Talking
 
@@ -1549,6 +1556,15 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   walk click there starts the first bout. His Look box's talk button: the box's left + 12, his figure's y + 24
   (logs/2026-12-06-arena-prisoner-name.md). Script tests that loop on menu lines: pass `xdotool key` a digit
   only, never text parsed from the dice log (letters are the game's keys: U opens USE).
+- **The arena's other bound prisoner**, who dies and has the ring (object 1202, no creature, so `whereis.py` hasn't him):
+  map (347, 579), under the vulture. From `arena-celgor-user`, `arenawaves.sh` first (seven waves), then the leader to
+  (300, 600) with `teleport.py`. **After a teleport the eye is crossed out on everything until the party has walked a
+  step.** A look at him starts his talk at once (no Look box); the body lies where the post's rope was, and a look at
+  it finds the ring. The game's clock stood still through the talk, the search and the vulture's line, all at 938
+  seconds (logs/2026-12-27-journal-speakers.md): lines can't be told apart by the clock.
+- **A Journal of your own making, to see one page**: lines of `journal.jsonl` with ids from 1 up, then
+  `gameflags.py n198=ID n199=0` (the last line's id) with the dice log stopped, the dice log again, and never a save.
+  In either game: `echo "head ID" > $WORK/page` with `pagedice.py`, then `echo journal`.
 - **The Trustee's pocket** (his talk's "(PICK THE TRUSTEE'S POCKETS)"): offered only if the one
   talking is a thief, within 4 squares of him as the talk opens, and the key isn't stolen (flag 55;
   script 146 at 884h-8ABh): a talk opened from the Look box across a room has no such line. "You

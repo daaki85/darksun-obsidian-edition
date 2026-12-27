@@ -6819,8 +6819,10 @@ RAVAGER_LEVELS equ $ - ravager_ac
 
 ; KIT_MELEE: AX what the kit of sheet ES:BX adds to hit and to damage with item type SI unless it
 ; is a missile weapon's (its type's +0, bit 2): a Ravager's 1; a Brute's 2 with a two-handed weapon
-; (+0Fh, 40h); a Ghetto Fighter's 1 with a dagger; else 0 (kits.melee). DS the game's; others kept.
+; (+0Fh, 40h); a Ghetto Fighter's 1 with a dagger; else 0 (kits.melee). SI NO_TYPE: an attack with no
+; weapon, a Ravager's alone. DS the game's; others kept.
 DAGGER_KIND equ 2
+NO_TYPE     equ 0xFFFF
 kit_melee:
         push bx
         push cx
@@ -6839,7 +6841,10 @@ kit_melee:
         cmp byte [cs:si + kind_of_type], DAGGER_KIND + 1
         jne .brute
         inc cx
-.brute: call kit_is_b
+.brute: mov ax, cx
+        cmp si, NO_TYPE         ; (claws, a bite, fists: no type to ask)
+        je .out
+        call kit_is_b
         db KIT_BRUTE
         mov ax, 0
         jne .type
@@ -16200,6 +16205,7 @@ cah_swing:
         mov word [bp - 4], 0
         call size_dice          ; (the creature size rule: a large target's dice, the call's first swing)
         call spell_blades       ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
+        call night_natural      ; (claws, bites and fists in the night: the first swing)
         cmp word [bp + 0x12], 0     ; (no item: a natural attack, its [BP+14h] never set)
         jl .out
         cmp word [bp + 0x16], 1
@@ -24102,8 +24108,32 @@ redraw_parts:
         popa
         ret
 
-; RP_CALL: the routine for the part AX x0, BX y0, CX x1, DX y1 (AX to DX and ES not kept)
+; RP_CALL: the routine for the part AX x0, BX y0, CX x1, DX y1 (AX to DX and ES not kept).
+; The routine first puts back the ground under the game's two boxes at the top of the view (the name
+; box, the corner's button) as it was last kept (191F:07DD, from the copy 191F:075A makes). In a step
+; of the view's scroll (RP_SCROLL) the game has put that ground back already, moved with the view,
+; and keeps it anew only after the figures are drawn: put back again here, it was the ground of the
+; step before, 32 dots off, and stayed beside the box as a strip of old map (2026-12-27; seen since
+; the figures move while they stand, as something is then drawn in every step). So it is kept
+; before each part: the page holds neither box yet.
 rp_call:
+        cmp byte [cs:rp_scroll], 0
+        je .part
+        push ax
+        push bx
+        push cx
+        push dx
+        mov ax, ds
+        sub ax, DGROUP_SEG - KEEP_SEG
+        mov [cs:keep_far + 2], ax
+        push word [cs:rp_page]
+        call far [cs:keep_far]
+        pop ax                          ; (its argument)
+        pop dx
+        pop cx
+        pop bx
+        pop ax
+.part:
         push word [cs:rp_flag]
         push dx
         push cx
@@ -24116,6 +24146,10 @@ rp_call:
         add sp, 16
         ret
 redraw_far dw REDRAW_OFF, 0
+KEEP_SEG equ 0x191F             ; (DSUN.EXE 1ED4Ah: 191F:075A, the ground under the boxes kept)
+KEEP_OFF equ 0x075A
+keep_far dw KEEP_OFF, 0
+rp_scroll db 0
 rp_busy  db 0
 rp_camx  dw 0
 rp_camy  dw 0
@@ -24179,10 +24213,14 @@ probe_redraw_all:
         mov [cs:rp_page], ax
         mov ax, [bp+0x0E]
         mov [cs:rp_flag], ax
-        push word [cs:resume_fl]        ; (the way back kept: the parts' routine, and the floor's
+        or ax, ax                       ; (no flip: a step of the view's scroll, RP_SCROLL)
+        jnz .on
+        inc byte [cs:rp_scroll]
+.on:    push word [cs:resume_fl]        ; (the way back kept: the parts' routine, and the floor's
         push word [cs:resume + 2]       ;   within it, come through probes that use RESUME too)
         push word [cs:resume]
         call redraw_parts
+        mov byte [cs:rp_scroll], 0
         pop word [cs:resume]
         pop word [cs:resume + 2]
         pop word [cs:resume_fl]
@@ -27180,7 +27218,8 @@ target_click:
 
 ; PROBE_HIT: INT VEC_HIT replaces "push bp / mov bp,sp / sub sp,10h" (6 bytes: INT + 4 NOPs) at the
 ; start of the routine that finds the thing under the pointer (camera x, y, x, y on screen; the
-; thing, or FFFFh): for a moment after TARGET_CLICK, the chosen enemy, wherever the pointer is.
+; thing, or FFFFh): for a moment after TARGET_CLICK, the chosen enemy, wherever the pointer is; with the
+; pointer on a name Alt shows (NAME_HIT), that name's thing.
 probe_hit:
         cmp byte [cs:hit_forced], 0
         je .plain
@@ -27205,8 +27244,21 @@ probe_hit:
         popf
         push bp
         mov bp, sp
+        push bx
+        push cx
+        mov bx, [bp + 10]               ; (the pointer, on the screen)
+        mov cx, [bp + 12]
+        call name_hit
+        pop cx
+        pop bx
+        jc .named
         sub sp, 0x10
         jmp far [cs:h_resume]
+.named: pop bp                          ; (back to the finder's caller, the name's thing its answer)
+        retf
+
+; NAME_HIT: the thing whose name is at a place on the screen
+        SHARED_name_hit
 
 ; PROBE_ITEM_BOX: INT VEC_ITEM_BOX replaces "push 0" (2 bytes) at the end of the routine that fills
 ; an item's box (right-click an item: its picture, price, name, damage, HEAVY, AC BONUS; DSUN.EXE
@@ -27393,6 +27445,41 @@ DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for 
         SHARED_in_the_dark
         SHARED_dark_hit
         SHARED_dark_rear {word [bp-0x24]}, {word [bp-0x20]}
+; NIGHT_NATURAL (CAH_SWING's, the call's first swing): NIGHT_HIT for an attack with no weapon (claws, a bite,
+; fists: the item [BP+12h] below 0), which goes round PROBE_ATTACKS (58865h). All registers kept.
+night_natural:
+        cmp word [bp + 0x12], 0
+        jge .ret
+        push ax
+        mov ax, [bp - 0x14]
+        cmp ax, [bp - 0x0A]
+        jne .out                ; (once a call: [BP+0Ah] holds for its swings)
+        call night_hit
+        sub [bp + 0x0A], ax
+        call kits_natural
+.out:   pop ax
+.ret:   ret
+; KITS_NATURAL (NIGHT_NATURAL's): what the attacker's kits add to hit ([BP+0Ah]) and to damage ([BP-12h]) with an
+; attack with no weapon, as PROBE_ATTACKS and PROBE_SPEC_DAMAGE give it with one: a Ravager's, an Arena Champion's and
+; a Sentinel's in melee, a Battle Dancer's dance, a Wilderness Avenger's, a Ghetto Fighter's -1, Wild Fighting's. A
+; druid's beast has its own already (shapekits.blows). AX changed.
+kits_natural:
+        mov ax, [bp + 0x0E]
+        call shape_is
+        jc .ret
+        push word [bp + 0x14]           ; (the item's type, left over from another attack)
+        mov word [bp + 0x14], NO_TYPE
+        call kit_to_hit
+        sub [bp + 0x0A], ax
+        call kit_extra
+        sub [bp + 0x0A], ax
+        add [bp - 0x12], ax
+        call kit_attack_damage
+        call wild_passed
+        jnc .tame
+        add word [bp - 0x12], WILD_DAMAGE
+.tame:  pop word [bp + 0x14]
+.ret:   ret
 ; NIGHT_SIGHT: NIGHT_HIT's AX for the attacker with sheet ES:BX at combatant AX. BX, ES changed.
 night_sight:
         push ax                 ; (the target)
@@ -28686,6 +28773,7 @@ kept_end   equ resident_end + ((after_install_end - resident_end + 15) & ~15)
 section tail follows=image vstart=0 align=16
 tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
+lbl_click  db 0                    ; (after them, the Loader's: a bit for each slot whose name can be clicked, NAME_HIT)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 way_text   times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)

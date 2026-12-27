@@ -228,6 +228,21 @@ class AttackTests(unittest.TestCase):
         m[SHEETS + game.SHEET_RACE] = game.UNDEAD
         self.assertIn(", +1 undead at night", shot(9))
 
+    def test_night_to_hit_with_no_weapon(self):
+        """An attack with no weapon (a thri-kreen's bite after its gythka) names the night's penalty too: the weapon
+        type left in the frame lends it no specialization's to hit, and the kits are asked for no weapon."""
+        from dsloader import daynight, specialize
+        log = make_game()
+        log.guest.mem[SHEETS + game.SHEET_RACE] = 8
+        log.day_night = daynight.DN_NIGHT | daynight.DN_DARK | daynight.DN_STARLIGHT
+        with mock.patch.object(log, "weapon_skill", return_value=specialize.MASTER), \
+                mock.patch.object(log, "_kit_attack", return_value=("Ravager", 1, 1)) as kit:
+            line = log.describe(self.attack(18, 12, 4, -1, 9, after_f1=10, hit_bonus=0))[1]
+            self.assertEqual(line, "    THAC0 16, +6 STR, +1 Ravager, -3 starlight = 12")
+            self.assertIsNone(kit.call_args.args[1])
+            self.assertIn("mastery, +1 Ravager, -3 starlight", log.describe(
+                self.attack(18, 9, 4, 6, 9, after_f1=10, hit_bonus=0))[1])
+
     def test_spiritual_hammers_level(self):
         """A Spiritual Hammer from 7th level: the 1 or 2 to hit the helpers add to its own +1 (SPELL_BLADES) named
         in the THAC0 line, both games' item types; none at 6th level, nor for another weapon."""
@@ -3146,7 +3161,7 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual((log.speaker(said.portrait), said.text), ("The Announcer", "Watch and enjoy!"))
         self.assertEqual(log.speaker(0), "Narration")
         self.assertEqual(log.speaker(34), "Portrait 34")  # (a face no script shows: no name for it)
-        self.assertEqual((log.speaker(5), log.speaker(57)), ("Kurzak", "Alhena / Lukyan"))  # (speakers' tables)
+        self.assertEqual((log.speaker(5), log.speaker(57)), ("Kurzak", "Alhena / Azami"))  # (speakers' tables)
         log.speaker_names = {34: "Tithian", 119: "Herald"}  # names the player gave
         self.assertEqual((log.speaker(34), log.speaker(119)), ("Tithian", "Herald"))
 
@@ -3280,13 +3295,18 @@ class NewLinesTests(unittest.TestCase):
 
     def test_speakers_learned_from_conversations(self):
         log, talking_to, conversation = self.talks()
-        talking_to[0] = "Dominy"
-        self.assertEqual(log.speaker(26), "Serf / Dominy")  # (a face the game gives several people)
-        conversation(5, 26)  # two faces: a scene, can't tell who is who
+        talking_to[0] = "Heir"
+        self.assertEqual(log.speaker(190), "Portrait 190")  # (a face of ours that two people share)
+        conversation(5, 190)  # two faces: a scene, can't tell who is who
         self.assertEqual(log.take_speakers(), {})
-        conversation(0, 26)  # one face (and narration): that's Dominy talking
-        self.assertEqual(log.take_speakers(), {26: "Dominy"})
-        self.assertEqual(log.speaker(26), "Dominy")
+        conversation(0, 190)  # one face (and narration): that's the heir talking
+        self.assertEqual(log.take_speakers(), {190: "Heir"})
+        self.assertEqual(log.speaker(190), "Heir")
+        talking_to[0] = "Dominy"
+        conversation(26)  # a face the game gives several people: his name would be every serf's
+        self.assertEqual(log.take_speakers(), {})
+        log.learned_speakers[26] = "Dominy"  # (as an older Loader kept it)
+        self.assertEqual(log.speaker(26), "Serf / Dominy")
         talking_to[0] = "Monster Trainer"
         conversation(100)  # Legcrusher's face is his alone: no name learned over it
         self.assertEqual(log.take_speakers(), {})
@@ -3671,7 +3691,9 @@ class RoundAndTurnTests(unittest.TestCase):
         self.round(600)
         struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 1)
         self.assertEqual(self.log.turn_lines(), ["Daaki's turn"])
+        self.log._hide_tried, self.log._hidden_since = {1}, {1: (12, 5)}
         self.round(660)
+        self.assertEqual((self.log._hide_tried, self.log._hidden_since), (set(), {}))  # (a try a round)
         self.log.round_order = [(1, "Daaki", 25)]
         self.assertEqual(self.log.turn_lines(), ["Daaki's turn"])
         self.round(720)

@@ -586,6 +586,55 @@ class KitTests(unittest.TestCase):
         return {reg: self.mu.reg_read(getattr(r, "UC_X86_REG_" + reg.upper()))
                 for reg in ("eax", "edx", "esi", "edi", "ebx", "ecx", "esp")}
 
+    def test_kits_with_no_weapon(self):
+        """NIGHT_NATURAL's kits (DSCLOG's KITS_NATURAL): their to hit ([BP+0Ah]) and damage ([BP-14h]) with an attack
+        with no weapon, once a call, whatever type is left in the frame; a druid's beast none, nor with the rule off."""
+        hdr = TSR * 16 + self.sym["hdr"]
+        live = TSR * 16 + self.sym["shape_live"]
+        cases = [((9, 0, 0), 1, 0, kits.MYRMIDON, {}, 0, 0), ((9, 0, 0), 1, 2, kits.SENTINEL, {}, -1, 0),
+                 ((9, 0, 0), 1, 3, kits.RAVAGER, {}, 1, 1), ((10, 0, 0), 1, 1, kits.CHAMPION, {}, -1, 0),
+                 ((10, 0, 0), 1, 3, kits.BRUTE, {}, 0, 0), ((6, 9, 0), 4, 1, kits.AVENGER, {}, 1, 1),
+                 ((9, 17, 0), 2, 1, kits.GHETTO, {}, -1, 0),
+                 ((1, 9, 0), 3, 1, kits.BATTLE_DANCER, {351 + 2: 1}, 1, 1),
+                 ((1, 9, 0), 3, 1, kits.BATTLE_DANCER, {351 + 2: 0xFF}, -1, -1),
+                 ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0x04}, -3, 0),
+                 ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0x44}, -3, 3), ((5, 9, 0), 7, 1, kits.WILD_FURY, {355: 0xBB}, 0, 0)]
+
+        def bare(swing=0):
+            self.mu.mem_write(SS * 16 + 0x600 - 0x16, struct.pack("<HH", swing, 0))  # (the swing; the damage bonus)
+            self.mu.mem_write(SS * 16 + 0x600 - 0x0C, struct.pack("<H", 0))
+            self.mu.mem_write(SS * 16 + 0x60A, struct.pack("<hHHHHHHH", 15, 0, 2, 2, 0xFFFF, 32, 1, 2))
+            self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, ebp=0x600, eflags=2, eax=0x1111, ebx=0x2222,
+                                   ecx=0x3333, edx=0x4444, esi=0x5555, edi=0x6666, es=0x7777).items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+            self.mu.emu_start(TSR * 16 + self.sym["night_natural"], TSR * 16 + 0xFFF0)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + x)) for x in
+                              ("SP", "AX", "BX", "CX", "DX", "SI", "DI", "ES")],
+                             [0x7FE, 0x1111, 0x2222, 0x3333, 0x4444, 0x5555, 0x6666, 0x7777])
+            self.assertEqual(struct.unpack("<H", self.mu.mem_read(SS * 16 + 0x614, 2))[0], 32)
+            return (15 - struct.unpack("<h", self.mu.mem_read(SS * 16 + 0x60A, 2))[0],
+                    struct.unpack("<h", self.mu.mem_read(SS * 16 + 0x600 - 0x14, 2))[0])
+        try:
+            for classes, race, kit, kid, header, hit, damage in cases:
+                classes = tuple(c for c in classes if c)
+                self.party([wotr_sheet((9,), (3,), 1, 0)] * 2 + [wotr_sheet(classes, (3,) * len(classes), race, kit)])
+                for at, value in header.items():
+                    self.mu.mem_write(hdr + at, bytes((value,)))
+                with self.subTest(kit=kid, header=header):
+                    self.rules(game.RULE_KITS >> 16)
+                    self.assertEqual((bare(), bare(swing=1)), ((hit, damage), (0, 0)))
+                    self.mu.mem_write(live, struct.pack("<H", 4))
+                    self.assertEqual(bare(), (0, 0))
+                    self.mu.mem_write(live, bytes(2))
+                    self.rules(0)
+                    self.assertEqual(bare(), (0, 0))
+                for at in header:
+                    self.mu.mem_write(hdr + at, bytes(1))
+        finally:
+            self.mu.mem_write(live, bytes(2))
+            self.mu.mem_write(hdr + 351, bytes(5))
+
     PSI = [((12,), 1, 1, kits.MIND_BENDER), ((12,), 1, 3, kits.KINETICIST), ((12,), 1, 2, kits.MIND_WARRIOR),
            ((9, 12), 5, 1, kits.TITAN_MIND), ((7, 9, 12), 8, 1, kits.WASTE_SEER), ((12,), 1, 0, None),
            ((7, 9, 12), 8, 0x40, "own"), ((9, 7), 8, 0x40, None), ((12,), 1, 0xFF, None)]

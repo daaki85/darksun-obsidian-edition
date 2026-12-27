@@ -136,6 +136,14 @@ class RavagerPrepareUsesCacheTests(unittest.TestCase):
             self.assertIsNone(ravager.prepare(game, dos, settings))
             self.assertEqual(calls.count("objects"), 2)
             self.assertEqual(calls.count("scripts"), 1)
+            # (one in small letters, where their case counts: the new items stayed out, and were money bags in the game)
+            os.rename(os.path.join(dos, "RAVITEMS.GFF"), os.path.join(dos, "ravitems.gff"))
+            self.assertIsNone(ravager.prepare(game, dos, settings))
+            built = calls.count("objects")
+            with open(os.path.join(dos, "ravitems.gff"), "wb") as f:
+                f.write(_gff({("TEXT", 1): b"Keepsake", ("TEXT", 2): b"Another"}))
+            self.assertIsNone(ravager.prepare(game, dos, settings))
+            self.assertEqual(calls.count("objects"), built + 1)
 
 
 if __name__ == "__main__":

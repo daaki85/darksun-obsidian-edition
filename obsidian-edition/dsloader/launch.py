@@ -291,6 +291,7 @@ RIM_SETTING = "recompiled_rim_hz"         # "20" or "15": DS_RAV_RIM_HZ, Ravager
 RIM_RATES = ("20", "15")                  # ("": every frame)
 MT32_SETTING = "mt32_roms"                # a folder: DS_MT32_ROMS, the MT-32's ROMs
 FPS_SETTING = "recompiled_fps"            # True: DS_FPS=1, the frames a second in the picture's corner
+FPS_SINCE = "recompiled_fps_since"        # when that box was last clicked (viewer.py): F12 in the game goes over it till then
 FULL_LOG_SETTING = "recompiled_full_log"  # True: DS_LOG=full, every line in dsun.log
 
 
@@ -312,8 +313,11 @@ def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, st
         env["DS_WIDE_ZOOM"] = settings[ZOOM_SETTING]
     if settings.get(RIM_SETTING) in RIM_RATES:
         env["DS_RAV_RIM_HZ"] = settings[RIM_SETTING]
-    if settings.get(FPS_SETTING) is True:
-        env["DS_FPS"] = "1"
+    # (with the time of the click, the program keeps F12's last choice until the box is clicked again; an older one reads the
+    # first character alone)
+    shown, since = settings.get(FPS_SETTING) is True, settings.get(FPS_SINCE)
+    if shown or since and "DS_FPS" not in env:
+        env["DS_FPS"] = f"{shown:d} since {since or 0}"
     if settings.get(FULL_LOG_SETTING) is True:
         env["DS_LOG"] = "full"
     for key, path in (("DS_MT32_ROMS", mt32_roms(settings)), ("DS_GUS_PATCHES", gus_patches(settings))):

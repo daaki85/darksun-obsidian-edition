@@ -1,8 +1,12 @@
-"""The Ring +1: an item of the Loader's own, on the Tied-up Prisoner in the arena.
+"""The Ring +1: an item of the Loader's own, on the dying prisoner in the arena.
+
+The arena has two bound prisoners with one face (portrait 118), both talked to by script 5: object 318, the "Tied-up
+Prisoner", is Semyon (semyon.py); this one, object 1202, a thing of the map's with no name, by the vulture's post, is
+dead at the first drink or the first cut rope.
 
 The game has a plain "Ring" item type that nothing in it has a plus on. The dice log's
 patched game makes a worn ring's plus better AC and saving throws (DSCLOG's PROBE_RING_AC
-and PROBE_RING_SAVE). When the Tied-up Prisoner dies (cut from his bonds, or killed where he
+and PROBE_RING_SAVE). When he dies (cut from his bonds, or killed where he
 hangs), the game leaves his body, which can't be opened: looking at it, the arena's script
 says "There is nothing on the body." While the ring is still to be found, the Loader has
 DSCLOG show SEARCH_TEXT instead of that line (its text swap), and then puts the ring in the
@@ -66,7 +70,7 @@ VALUE = 15000  # its price (the game's Ring's 500, made a magic ring's: its magi
 RING_PICTURE = 0xFA1C  # (the plain ring's: icons.fit gives it its own, once the game has the copy)
 RING = bytes.fromhex("1cfa0000" "0f27") + struct.pack("<H", VALUE) + bytes.fromhex("0f27" "6600" "00000000" "06" "ff") + \
     struct.pack("<Hb", NAME_ENTRY, 1)
-MESSAGE = "{who} takes the Ring of Protection +1 (+1 AC, +1 on saves) from the Tied-up Prisoner's body."
+MESSAGE = "{who} takes the Ring of Protection +1 (+1 AC, +1 on saves) from the dead prisoner's body."
 MAX_ITEMS = 200  # items followed before giving up (a damaged list)
 ITEM_RECORDS = itemgate.ITEM_RECORDS  # (the item table's records, 0-399: an index past them is a torn read)
 

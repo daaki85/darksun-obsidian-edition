@@ -1159,6 +1159,14 @@ PATCHES = (
     Patch("pic_place", 0x260CC, bytes.fromhex("c45efc"), _site(PIC_PLACE_SITE, 3)),
     Patch("pic_count", 0x2612B, bytes.fromhex("8b36841fff06841f"), _site(PIC_COUNT_SITE, 8)),
     Patch("pic_fail", 0x25FD0, bytes.fromhex("b8ffff"), _site(PIC_FAIL_SITE, 3)),
+    # The map opened anew (1CD61h: a new game, or a save loaded at the title) gives the slots and their room back too,
+    # as an area load does (2368Eh). After RESTART the last game's pictures kept both, so the arena's found no room in
+    # the store: they couldn't be read back, and figures, walls and ground went from the map. The sequel's own code
+    # gives them back as the map closes. The call goes to 8 bytes of 2368Eh that did nothing (a test nobody reads):
+    # push cs / call 2368Eh / jmp 24643h, the routine called there before.
+    Patch("pic_restart", 0x1CD61, bytes.fromhex("9a1313"), bytes.fromhex("9ab503")),
+    Patch("pic_restart_skip", 0x236CD, bytes.fromhex("7e16"), bytes.fromhex("7e1e")),
+    Patch("pic_restart_flush", 0x236E5, bytes.fromhex("c45efc26837f1500"), bytes.fromhex("0ee8a5ffe9570f90")),
     # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
     # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
     # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to
@@ -1926,6 +1934,13 @@ PATCHES = (
     Patch("area_pairs", 0x3EA80, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
     Patch("copy_source_first", 0x35EA7, COPY_OPENS, COPY_OPENS_SOURCE_FIRST),
     Patch("copy_way_out", 0x35F8F, COPY_OUT, COPY_OUT_FROM_BP),
+    # A save that fails (no memory for its pieces, or a full disk) left the working file, DARKRUN.GFF, open (DS:13DAh 1), and
+    # the next save took it for someone else's and didn't close it either. The file's list of pieces is written at the close
+    # alone, so with one more thing on the ground that save said GAME SAVED and couldn't be read (played 2026-12-27: four things
+    # dropped). It is closed now whatever came before, then the answers looked at (ElWardoLoco's find; the sequel's
+    # 70C8Dh): "mov si,ax / push cs / call close / and si,ax / jz out"
+    Patch("save_always_closed", 0x691BD, bytes.fromhex("0bc07450837efe007407900ee8bf0d8bf00bf67441"),
+          bytes.fromhex("8bf00ee8c80d21c6744c") + b"\x90" * 11),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
@@ -2071,15 +2086,17 @@ PATCHES = (
         "c41ea01103de268847224683fe067ccf"), bytes.fromhex(
         "c41e9c1126807f2100742c833e8049007425833e824900751beb059ac0003805b90300268a4721fec83c0176"
         "0a3c06740643e2efe95e09e9ed09ff368249833e9c0eff7406c70682490000e98f1790909ac0003805833e9c"
-        "0eff7503a38249c706ae498000e9d017")),
+        "0eff7505a3824930c9880eae49e9d017")),
     Patch("cr_ready_done", 0x663D7, bytes.fromhex("650e"), bytes.fromhex("d004")),
     # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
     # load a member too) worked the sphere chosen out again from the class there: none chosen came back
     # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word
     # [4982h],0" (67127h) and "mov word [49AEh],80h" after the classes' loop (67182h) go to two pieces of
     # CR_READY's room (the mask pushed, then put back; EDIT's still worked out as the game does).
+    # What follows works the disciplines' marks out of the member's own (a table, slot by slot): for a new character it
+    # starts from 0, not 80h (CL), and finds none, since after RESTART the table still holds the last party's (2026-12-27).
     Patch("cr_keep_sphere", 0x67127, bytes.fromhex("c70682490000"), bytes.fromhex("e960e8909090")),
-    Patch("cr_keep_sphere_back", 0x67182, bytes.fromhex("c706ae498000"), bytes.fromhex("58e91fe89090")),
+    Patch("cr_keep_sphere_back", 0x67182, bytes.fromhex("c706ae498000"), bytes.fromhex("58b180e91de8")),
     # the creation screen's ability labels (STR: to CHR:, 6511Fh) in its own white (34h): the
     # routine prints them in the colour the last screen left (DS:326Eh: a character screen's
     # yellow, 2Fh), and the creation screen never sets it before they're drawn. The inventory
@@ -2187,13 +2204,25 @@ PATCHES = (
     # two pictures of its walk; the party's walk waits none, so on a computer faster than the game's own days the party
     # leaves a dark spider far behind. The game means its followers to hurry: 25572h spares them the wait
     # other people have at each square. The step of order 11, which each pass of the map runs, takes the wait off its
-    # figure too (the picture record's +14h, DS:66A8h). It takes 4 bytes of the next order's step (10, walk up and
-    # talk), written shorter and starting 4 later: its place in the jump table is moved (2026-12-26-followers.md)
+    # figure too (the picture record's +14h, DS:66A8h), but only while it walks (bit 0 of the record): one that stands
+    # beside the leader moves too since 3.0.0 (idle.py), and ran through that at sixteen times its speed. The room comes
+    # from the three steps that ask how far the leader is (orders 11, 10 and 18: follow, walk up and talk, go for the
+    # party): they share one routine for it now, and the last two start later, their places in the jump table moved
+    # (2026-12-26-followers.md)
     Patch("follower_pace", 0x209AA, bytes.fromhex(
-              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60ff76fe56"),
+              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60"),
           bytes.fromhex(
-              "ff76fe560ee893166bde20c687a866005b5b83f8027f70e9f1feff76fe560ee879165b5b487f60ff76fe56")),
-    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2415")),
+              "e82f006bde20f687946601"  # call far_off; imul bx,si,byte 20h; test byte [bx+6694h],1
+              "7405c687a86600"  # jz stands; mov byte [bx+66A8h],0
+              "83f8027f70e9f1fe"  # stands: cmp ax,byte 2; jg 0x20a31; jmp 0x208b5
+              "90909090909090"  # 7 nops
+              "e80e00487f60")),  # (order 10) call far_off; dec ax; jg 0x20a31
+    Patch("follower_far", 0x209DC, bytes.fromhex("eb53ff76fe56900ee85e1683c4043d03007f42"),
+          bytes.fromhex(
+              "ff76fe560ee861165959c3"  # far_off: push word [bp-2]; push si; push cs; call 0x22045; pop cx; pop cx; ret
+              "e8f2ff83f8037f42")),  # (order 18) call far_off; cmp ax,byte 3; jg 0x20a31
+    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2b15")),
+    Patch("follower_after", 0x20D0D, bytes.fromhex("3e15"), bytes.fromhex("4715")),
     # The game means to look for only one way of over 24 squares in 32 ticks (a third of a second), as each takes 3 or
     # 4 of them: 203C8h skips one sooner than that after the last. But the time is noted only when a way was found,
     # and by a distance nobody measured (it is worked out in the skip's own branch). So whoever can't reach the

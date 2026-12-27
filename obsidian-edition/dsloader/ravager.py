@@ -1085,7 +1085,7 @@ PATCHES: Tuple[Patch, ...] = (
         "9abb00b80583c40ac41e2d1403de268847194683fe067ccb"), bytes.fromhex(
         "c41e291426807f1b007430833ec042007429833ec24200751feb09909090909abb00b805b90300268a471bfe"
         "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
-        "9abb00b805833e2e11ff7503a3c242c706ee428000e92519")),
+        "9abb00b805833e2e11ff7505a3c24230c9880eee42e92519")),
     Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
@@ -1093,8 +1093,9 @@ PATCHES: Tuple[Patch, ...] = (
     # FFFFh) the sphere marked is kept: "mov word [42C2h],0" (6EE8Fh) and "mov word [42EEh],80h" after the
     # classes' loop (6EEF5h) go to two pieces of CR_READY's room (the mask pushed, then put back; EDIT's
     # still worked out as the game does).
+    # And no marks from the last party's disciplines after RESTART (SL's: the search starts from 0 for a new character).
     Patch("cr_keep_sphere", 0x6EE8F, bytes.fromhex("c706c2420000"), bytes.fromhex("e912e7909090")),
-    Patch("cr_keep_sphere_back", 0x6EEF5, bytes.fromhex("c706ee428000"), bytes.fromhex("58e9cae69090")),
+    Patch("cr_keep_sphere_back", 0x6EEF5, bytes.fromhex("c706ee428000"), bytes.fromhex("58b180e9c8e6")),
     Patch("rl_con", 0x6B6CF, bytes.fromhex("c41e2914"), _site(30, 4)),
     Patch("rl_sum", 0x6CD98, bytes.fromhex("83c404"), _site(31, 3)),
     # ... and every try's 4d4 for the dice log (SL's rl_try, whatever the rule): DSCLOG2's RL_TRY (site 81) at the
@@ -1657,12 +1658,15 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("lend_over_most", 0x664EC, bytes.fromhex("76"), bytes.fromhex("7e")),
     Patch("lend_nothing", 0x6650D, bytes.fromhex("77"), bytes.fromhex("7f")),
     # Someone who follows the party keeps up with it: the step of order 11 takes the wait between two pictures off its
-    # figure (DS:67D0h), and order 10's starts 3 bytes later (Shattered Lands' 209AAh: gamepatch "follower_pace")
+    # figure (DS:67D0h) while it walks; orders 10 and 18 start later (Shattered Lands' 209AAh: gamepatch "follower_pace")
     Patch("follower_pace", 0x24272, bytes.fromhex(
-              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64ff76fe56"),
+              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64"),
           bytes.fromhex(
-              "ff76fe560ee875196bde25c687d067005b5b3c027775e9f2feff76fe560ee85c195b5b48487f64ff76fe56")),
-    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("8b1c")),
+              "e833006bde25f687bb67017405c687d0670083f8027f74e9f1fe909090909090e8130048487f64")),
+    Patch("follower_far", 0x242A8, bytes.fromhex("eb53ff76fe56900ee83c1983c4043d04007f42"),
+          bytes.fromhex("ff76fe560ee83f195959c3e8f2ff83f8047f42")),
+    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("921c")),
+    Patch("follower_after", 0x245D7, bytes.fromhex("aa1c"), bytes.fromhex("b31c")),
     # Shattered Lands' far_search: a search for a far way that found none was made again at every turn
     Patch("far_search", 0x23C3B, bytes.fromhex(
               "66a15e14662b06ae196683f8207348ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c8b"
@@ -1731,6 +1735,11 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("area_pairs", 0x445E4, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
     Patch("copy_source_first", 0x3A6BD, gamepatch.COPY_OPENS, gamepatch.COPY_OPENS_SOURCE_FIRST),
     Patch("copy_way_out", 0x3A7A5, gamepatch.COPY_OUT, gamepatch.COPY_OUT_FROM_BP),
+    # A save that failed left the working file open (DS:167Ah 1), and the saves after it couldn't be read, though the game said
+    # GAME SAVED: closed whatever came before (Shattered Lands' 691BDh, gamepatch.py): "mov [bp-2],al / push cs / call close /
+    # and [bp-2],al / jz out"
+    Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
+          bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
     # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
     # length still free): the end of what strncat's kin wrote, in DX:AX
     Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),
@@ -3763,7 +3772,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         share_added(dos_dir, game_dir)
         objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
-                         prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
+                         prepcache.file_stamp(ravitems.file_in(dos_dir)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
         skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip, sl_dir))

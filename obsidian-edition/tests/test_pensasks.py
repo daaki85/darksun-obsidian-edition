@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from dsloader import gamepatch, gpl, kalzith, pensasks, semyon, vulture
+from dsloader import celgor, gamepatch, gpl, kalzith, pensasks, semyon, vulture
 from dsloader.kalzith import _Script
 
 
@@ -119,7 +119,8 @@ class PensAsksTests(unittest.TestCase):
             body = self._ops_from(reply["goto"][1])
             body = body[:next(i for i, o in enumerate(body) if o.code == 0x15) + 1]
             said = "".join(t for t in gpl.strings(body)).replace("  ", " ")
-            self.assertEqual(said.split(), (ask.dead_answer + " " + ask.answer).split())  # (dead, else alive)
+            told = [text for _, text in ask.instead] + [ask.answer]  # (dead, else alive)
+            self.assertEqual(said.split(), " ".join(told).split())
             if ask.flag is not None:
                 self.assertIn((0x16, [("n", 0), ("var", 13, ask.flag)]), [(o.code, o.args) for o in body])
 
@@ -136,17 +137,46 @@ class PensAsksTests(unittest.TestCase):
         self.assertEqual(trustee["What can you tell me about Semyon?"].shown, (pensasks.SEMYON_ALIVE,))
         self.assertEqual(trustee["What was Semyon like?"].shown, (pensasks.SEMYON_DEAD,))
         self.assertEqual(trustee["What can you tell me about Celgor?"].shown, (pensasks.CELGOR_ALIVE,))
-        self.assertEqual(trustee["What was Celgor like?"].shown, (pensasks.CELGOR_DEAD,))
+        self.assertEqual(trustee["What was Celgor like?"].shown, (pensasks.CELGOR_DEAD, pensasks.CELGOR_LOST))
+        self.assertEqual([shown for shown, _ in trustee["What was Celgor like?"].instead], [pensasks.CELGOR_LOST])
         for ask in pensasks.DINOS_ASKS:
-            if "Celgor" in ask.text:  # (one test for alive or dead)
-                self.assertEqual(ask.shown, (pensasks.CELGOR_KNOWN,))
-                self.assertIs(ask.dead, pensasks.CELGOR_DEAD)
+            dead = [shown for shown, _ in ask.instead]
+            if "Celgor" in ask.text:  # (one test for alive or dead in the pens, one for dead in the show)
+                self.assertEqual(ask.shown, (pensasks.CELGOR_KNOWN, pensasks.CELGOR_LOST))
+                self.assertEqual(dead, [pensasks.CELGOR_LOST, pensasks.CELGOR_DEAD])
             else:
                 self.assertEqual(len(ask.shown), 2)
-                self.assertIs(ask.dead, ask.shown[1])
-            self.assertTrue(ask.dead_answer)
+                self.assertEqual(dead, [ask.shown[1]])
+            self.assertTrue(all(text for _, text in ask.instead))
         self.assertIn(("var", 0x8D, kalzith.DIED), pensasks.CELGOR_DEAD[1])
         self.assertIn(("var", 0x8D, semyon.DIED), pensasks.SEMYON_DEAD[1])
+
+    def test_celgor_lost_the_show(self):
+        """Only at LOST_GONE: neither with the show won, nor in a game whose show no Loader watched."""
+        self.assertEqual(pensasks.CELGOR_LOST, ("expr", ["(", ("var", 0x87, celgor.RESULT), "==",
+                                                         ("n", celgor.LOST_GONE), ")"]))
+        self.assertNotIn(celgor.LOST_GONE, (celgor.GONE, celgor.OLD_GONE))
+
+    def test_reuse(self):
+        """REUSE: the answers go where the game's menu was, as many as fit, and the script is that much shorter;
+        each is reached from its reply, and the whole still decodes."""
+        out = pensasks.with_asks(self.script, b"", self.FIRST, pensasks.TRUSTEE_ASKS, reuse=True)
+        end = self.ops[self.ops.index(self.menu) + 1].at
+        plain = pensasks.with_asks(self.script, b"", self.FIRST, pensasks.TRUSTEE_ASKS)
+        gpl.decode(out, b"")
+        menu = next(o for o in gpl.decode(out[len(self.script):], b"") if o.code == 0x48)
+        gotos = {r["text"][1]: r["goto"][1] for r in menu.args[0]["replies"]}
+        moved = 0
+        for ask in pensasks.TRUSTEE_ASKS:
+            at = gotos[ask.text]
+            body = gpl.decode(out[at:end] if at < end else out[at:], b"")
+            body = body[:next(i for i, o in enumerate(body) if o.code == 0x15) + 1]
+            self.assertIn(ask.answer.split(".")[0].split()[0], " ".join(gpl.strings(body)))
+            self.assertEqual((body[-2].code, body[-2].args), (0x16, [("n", 0), ("var", 13, ask.flag)]))
+            if at < end:
+                self.assertGreater(at, self.menu.at)
+                moved += sum(len(gpl.encode_op(o)) for o in body)
+        self.assertEqual(len(out), len(plain) - moved)
 
     def test_text_sizes(self):
         """Questions fit the reply window; no narration (the speakers' own words)."""
@@ -390,7 +420,7 @@ class CelgorAsksTests(unittest.TestCase):
     def test_no_kalzith(self):
         """No question or answer names Kalzith (Daaki's, 2026-12-15: Celgor replaced him)."""
         for ask in pensasks.DINOS_ASKS + pensasks.TRUSTEE_ASKS:
-            self.assertNotIn("Kalzith", ask.text + ask.answer + ask.dead_answer)
+            self.assertNotIn("Kalzith", ask.text + ask.answer + "".join(text for _, text in ask.instead))
 
 
 def _trustee_like() -> bytes:

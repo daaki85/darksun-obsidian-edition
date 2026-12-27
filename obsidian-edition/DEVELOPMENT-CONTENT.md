@@ -458,7 +458,15 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
 
 `pf_count` counts the slots reused and `pf_failed` those let go after a failed read, for the tests
 (`test_dsclog`'s `PictureSlotTests`) and playtests (`playtest/slotcount.py`; the log is
-`playtest/logs/2026-11-09-picture-slot-reuse.md`). The picture store the
+`playtest/logs/2026-11-09-picture-slot-reuse.md`).
+
+**After RESTART** the slots weren't given back either: the map opened from the title (1CC55h, a new game or a save)
+isn't an area load. From the slave pens 209 slots stayed taken, and the arena's pictures came to lie past the store's
+end: one can't be read back once it is let go, and each try keeps the memory it took, so the 60,000 bytes for pictures
+ran out and figures, walls and ground went from the map until a load or another area. `pic_restart` has 1CD61h call
+the area load's own flush (2368Eh) first (`tests/test_restart_pictures.py`). The sequel's map gives them back as it closes.
+
+The picture store the
 [party's outfits](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) fill is a different limit.
 
 ## The game's script bugs
@@ -486,7 +494,11 @@ the game has them: Alhena (flag 123 is the wagon train's alarm), Keldar (script 
 disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
 away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17) has the evidence, and what else is left undone.
 
-The arena's tied-up prisoner (Semyon, script 5): before he has had water,
+The arena has two bound prisoners, both with portrait 118 and script 5. Object 318, the "Tied-up Prisoner", is Semyon
+(freed: 280, or the "Delirious Man", 319, without water). Object 1202, by the vulture's post, has no name: he dies when
+watered or untied, and his body (1258) has the ring (`ring.py`).
+
+Semyon: before he has had water,
 his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
 (the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
 replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off
@@ -726,7 +738,7 @@ click, turns him on the party (22h 18 and 08h, as his own attacked part), starts
 play: [log](../playtest/logs/2026-12-23-caught-thief.md). Tests: `PickCaughtTests`.
 
 First the thief may slip away unnoticed, then talk the way out ([picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The script
-has 21 bytes of room left, so it rolls neither: the Loader (`TrusteeTalk`, each pass in the pens) throws both dice ahead and keeps what the
+had 21 bytes of room left, so it rolls neither: the Loader (`TrusteeTalk`, each pass in the pens) throws both dice ahead and keeps what the
 leader's next failed pick comes to in long number 18 (`TALK`: 1 unnoticed, 2 talked away, 3 a fight). The script goes by it and
 puts 100 (`USED`) there; the Loader then tells the dice in the dice log and throws the next. Unnoticed, "He doesn't notice." is said and his menu
 goes on with the pick in it. Talked away, the excuse and his answer are said and his menu goes on without it. The
@@ -1718,6 +1730,13 @@ off the map there (5Eh to region 255), as the game's own Semyon is (the party fi
 on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
 Then the party's turn, as in the game.
 
+**His sheet.** The game gives a new creature the sheet already in memory whose own word (+10h) is its record's, and
+fills a free one of its twelve only when there is none (21A0Fh); it frees a sheet once nobody has it (211DFh). The pens'
+defiler was made from Dinos's record with its word, -78, which the Trustee, Gilal, Mirlon and Scar's henchmen have
+too, so all eight had his classes and, after a win, his strength. His record has a word of his own now (-1000);
+`ownsheet.give` moves him in a save from before, and `celgor.mend_slaves` puts the others' sheet and hit points right.
+The pens use eight of the twelve. The Tari's word (-7) is the Low Warrens' thugs' too: -1060 now (`monsters.Manual.own`).
+
 **The pens.** The pens' entity table puts the defiler (object 1000, named Kalzith in the record) in his pen
 in every game the Loader made. With 138 at 5 the dice log
 names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
@@ -1810,8 +1829,17 @@ menu's part goes to the same command followed by the new questions' flags
 with the new questions after its last about someone. Each then jumps back to
 where the game's script carries on.
 
+Celgor's questions show with 138 at 5 (found in the pens, alive or dead) or at 6, `LOST_GONE`: dead in the
+opening show, where the Announcer names him to the party ("This day the mage Celgor will battle a fearsome
+rampager.", script 2 at 2536h). An `Ask`'s `instead` lists the answers that take the usual one's place, each
+with its test. At 7 (`OLD_GONE`, a show no Loader watched) there is no question: he may have won it.
+
+The Trustee's script is nearly full, so his answers go where the game's own menu was (`with_asks`' `reuse`,
+`_in_old_menu`): the jump put over that menu leaves some 390 bytes of it that nothing runs. An answer that
+doesn't fit there goes after the script's end like the rest.
+
 That (with [his busy line](DEVELOPMENT-CHARACTERS.md#picking-pockets)) makes the Trustee's script
-11,355 bytes, and the game reads every script into one buffer of 10,000 bytes
+11,237 bytes of the 11,376 it may have (`pensasks.LONGEST`), and the game reads every script into one buffer of 10,000 bytes
 (a script that calls into another reads it in over its own). One of 9,800
 bytes ran; one of 10,000 ended with "BAD GPL EXIT" (the game's own largest is
 9,792). So the Loader's copy of the game makes the buffer 11,776 bytes where
@@ -2054,7 +2082,7 @@ each) and the stats the Isles' maps give them (`test_arenafoes` compares the two
   but the giant, the second the Wall-Walker or the giant) and takes one pick in five for it, while fewer than
   seven kinds are in. It counts as one kind (local flag 28), so a wave's size and picture memory stay the game's.
 
-The script is 11,364 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 12 left. The
+The script is 11,349 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 27 left. The
 objects' copy is made again when `art/grey-isles` changes (`prepcache.key`). Wake of the Ravager has no such arena.
 Verified: [log](../playtest/logs/2026-12-22-arena-new-creatures.md).
 

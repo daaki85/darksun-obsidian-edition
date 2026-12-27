@@ -25,7 +25,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `dicelog.py` | the dice log: reads DSCLOG's ring and labels each roll; each pass's steps | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
 | `immunity.py` | why a spell cast at one creature does nothing (the game's immunity tests, asked again of memory at the cast; both games): the module's docstring has each test's address | [SCREENS: spell immunities in the dice log](DEVELOPMENT-SCREENS.md#spell-immunities-in-the-dice-log) |
 | `textlog.py` | the dialogue and message boxes DSCLOG copies | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
-| `speakers.py` | who each dialogue portrait is, both games (`SL_NAMED`, `SL_SHARED`, `RAV_NAMED`, `RAV_SHARED`) | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
+| `speakers.py` | who each dialogue portrait is, both games (`SL_NAMED`, `SL_SHARED`, `RAV_NAMED`, `RAV_SHARED`), and which of a shared face's people says a line (`SL_PEOPLE`, `RAV_PEOPLE`) | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
 | `journal.py` | the journal: what was said and done in a game, kept on disk and following the game's saves | [SCREENS: the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab) |
 | `quests.py` | the game's quests, for the Journal tab: which are open and which are finished in the game being played | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `questdraft.py` | a draft of the quest table, read from the game's scripts: for developers (`python -m dsloader.questdraft`; not in the release zip) | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
@@ -82,6 +82,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `worldmapart.py` | the world map's drawing for a party, from our own pictures in `art/world-map/` | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `worldmapscreen.py` | the world map's pages: the stone board, its bars and buttons | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
 | `travel.py` | travel by the world map: the roads, their scripts, what refuses a trip, and the trip itself | [SCREENS: travel by the world map](DEVELOPMENT-SCREENS.md#travel-by-the-world-map) |
+| `saidin.py` | which of the game's scripts a line of talk is from, by its words | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
 | `journalscreen.py` | the game menu's Journal: the quests and the talks as a list beside a page, and its buttons | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
 | `journalboard.py` | the drawing of it: its sheets, tabs, faces and text, in the player's own copy's art | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
 | `festivals.py` | the Merchants' Calendar's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [CONTENT: festivals](DEVELOPMENT-CONTENT.md#festivals) |
@@ -161,6 +162,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `kalzith.py` | the pens' defiler (Celgor; Kalzith in the code, the defiler before him) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `kalzithface.py` | the pens' defiler's old face (portrait 101, unused since Celgor's own) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the slave pens | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
+| `ownsheet.py` | a creature on a character sheet of its own, where the game would share one: the pens' defiler, the Tari | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
 | `storyitems.py` | missing Shattered Lands objects found by ElWardoLoco (Preserver Engine), built in the Loader's copy only (Katura's record and figure, a quirri feather, the ceramic sacks) | [CONTENT: restored people and answers](DEVELOPMENT-CONTENT.md#restored-people-and-answers) |
@@ -209,6 +211,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `idle.py` | the figures that move while they stand, on Dark Sun Recompiled: their frames (the wyvern's wing beat by `wing-beats.zip`), their scripts and the games' step routine | [GRAPHICS: figures that move while they stand](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
 | `idlebreath.py` | a standing person's breath, made from the picture of them standing | [GRAPHICS: a person's breath](DEVELOPMENT-GRAPHICS.md#a-persons-breath) |
 | `idlepeople.py` | what else a standing person does: looks about, bows the head, shifts their weight; who rests longer and who breathes slower | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
+| `idlewhole.py` | a standing figure kept in one piece while parts of it move by a dot: a plume, a feeler, a thong | [GRAPHICS: a person's breath](DEVELOPMENT-GRAPHICS.md#a-persons-breath) |
 | `idlerounds.py` | what a standing figure does next, left to chance, so that two of a kind don't move as one | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
 | `idlebeasts.py` | creatures with a movement of their own while they stand: a beetle's jaws, a floater's hover, flames that burn | [GRAPHICS: creatures with a movement of their own](DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own) |
 | `idlecrowds.py` | creatures that come in numbers, each in its own time: a silt spawn's arms, a soldier kank's feelers, a Sand Howler's eyes | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |

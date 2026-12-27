@@ -98,7 +98,7 @@ trait does, and a short word on armour and other things.
 
 **With a game controller.** From 0.3.0 both games can be played with one, with the mod or without: [what each button
 does](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller). With the mod, the game menu's
-**Keys** page [lists the buttons](PLAYING-WITH-THE-MOD.md#the-controllers-buttons) while one is connected. In DOSBox they need
+**Keys** page [lists the buttons](PLAYING-WITH-THE-MOD.md#the-controllers-buttons) while one is connected (from 0.3.1). In DOSBox they need
 the mouse and keyboard.
 
 **Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when
@@ -286,7 +286,7 @@ any. A variable you set by hand for the program counts too.
 - **Show FPS**: two numbers in the picture's upper left corner, off by default. **FPS** is how many
   pictures the window shows a second, up to your screen's own rate. **Game** is how many new ones the game finished in
   that second: up to about 70 while the party walks, and few when little moves. **F12** switches them on and off
-  while playing, and the program remembers that for its own starts (`fps=1` in its `dsun.ini`).
+  while playing. The last one counts: what you choose with F12 stays until you click this box again.
 - **MT-32 ROMs**: **Choose a folder...** for the folder holding a Roland MT-32's ROMs of yours; the
   program then plays the music as on an MT-32. Neither program comes with them. **No ROMs** forgets
   the folder.

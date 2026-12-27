@@ -153,6 +153,14 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   741,376), and reload the save or change area to start afresh; I then Escape draws them again for a
   while. How it was found and what it did before the fix: [the picture
   store](HISTORY.md#figures-gone-from-the-map-the-picture-store).
+- **Pictures after RESTART** (logs/2026-12-27-small-faults.md): test a new game after RESTART too, from a map with many pictures (the
+  pens). Until 3.0.1 the last game's slots stayed taken there, and the arena's own found no room. Watch the slots taken (DS:1F84h): they
+  drop to about 10 as the arena opens. The pool is whole when its free blocks (DS:8E94h, 8 bytes each) and the pictures in memory
+  add up to 60,000.
+- **A person of the map told to follow the leader**: write 0, 0, 11 (three words) to the thing's order row. Rows are 13h bytes, one a
+  thing: *Shattered Lands* (load segment + 3972h):08A6h, Wake (data segment - 47E0h + 3F49h):08A3h. Pick somebody with a free way to
+  the party: some never set out. How often the thing's own record changes tells whether it moves at its own pace (about 2 a second
+  standing; 50 was the fault). Never save after it.
 - **Watching figures and pictures**: `figwatch.py SECONDS [EVERY] [TAG]` (passive, no writes: each
   member's screen place, its map record's +0 (80h: not drawn), its picture slot (+0Fh) with that
   slot's number and flags (2: in memory), the draw list's order and the member's place in it, and a

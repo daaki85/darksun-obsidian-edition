@@ -18,6 +18,7 @@ else:
 class FilteredJournalScrollTests(unittest.TestCase):
     def test_unrelated_message_keeps_reader_on_an_earlier_talk(self):
         view = viewer.Viewer.__new__(viewer.Viewer)
+        view.dice = None
         view.journal_kind = Mock()
         view.journal_kind.get.return_value = "Talk"
         view.journal_wanted = Mock()

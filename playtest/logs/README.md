@@ -866,18 +866,26 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-import-difficulty.md) | Wake of the Ravager: the difficulty that jumps to Hideous with a character the player made in Shattered Lands, before and after |
 | [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
 | [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
+| [2026-12-27](2026-12-27-quick-patch.md) | 3.0.1 on Dark Sun Recompiled 0.3.1, both games: loading, walking, F9, a fight, RESTART into a party of one; psionic marks left on the creation screen after RESTART |
 | [2026-12-27](2026-12-27-quick-saves-and-old-map-names.md) | Quick saves with the older ones only in the cloud, with their folder gone, in turns with RecompLauncher and after a second start, and a friend's map under your map's old name: both games beside 3.0.0, two faults found |
 | [2026-12-27](2026-12-27-old-lists-last-rows.md) | Wake of the Ravager: the catacombs' black (the map's own rock), the difficulty window in the first scene, damaged saves, the tome and bracelets in the wide view |
 | [2026-12-27](2026-12-27-psionicist-taken-back.md) | A psionicist clicked on and off on the creation screen: the disciplines stuck, and a cleric keeping all three; both games, and the unmodded one |
 | [2026-12-27](2026-12-27-wards-wake-faults.md) | ElWardoLoco's findings in Wake: the shell, breaking free, the quiet tunes, a save made in a web, before and after |
 | [2026-12-27](2026-12-27-walk-without-waits.md) | Each square of a walk waited an eighth of a second since 3.0.0: found and mended, both games on Recompiled |
+| [2026-12-27](2026-12-27-small-faults.md) | The review's smaller faults: a follower beside the leader, the arena after RESTART, the king's scroll, F12, both games before and after |
 | [2026-12-27](2026-12-27-sheet-columns.md) | The wide character sheet's columns in line, both games on Recompiled |
 | [2026-12-27](2026-12-27-bracelet-carriers.md) | Wake of the Ravager: the six foes with a bracelet killed, followers who fall behind, the Underdark white after a second test jump |
 | [2026-12-27](2026-12-27-restart-leader.md) | A new game stood still after RESTART with a smaller party: the last leader's number, both games, the mend |
+| [2026-12-27](2026-12-27-names-to-click.md) | A click on a name Alt shows, for things behind people and walls: both games, DOSBox and Recompiled, mouse and controller |
 | [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
 | [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |
 | [2026-12-27](2026-12-27-arena-coins.md) | The arena's crowd money: said, not thrown, after a win over one wave; counted after the words now |
+| [2026-12-27](2026-12-27-hidden-thief-waits.md) | A hidden thief who waits stays hidden, both games, to the backstab |
+| [2026-12-27](2026-12-27-night-natural-attacks.md) | The night's penalty on claws, bites and fists, in both games |
+| [2026-12-27](2026-12-27-kits-natural-attacks.md) | The kits' to hit and damage on claws, bites and fists, in both games, before and after |
 | [2026-12-27](2026-12-27-level-up-windows.md) | A level up's windows on Recompiled's wide view: the pointer and the size, both games |
+| [2026-12-27](2026-12-27-celgor-own-sheet.md) | Celgor and the Tari on character sheets of their own: from saves, and a new game with the show won |
+| [2026-12-27](2026-12-27-red-hits-and-strip.md) | Red hits that faded with the idle movements, and a strip of old map after a scroll |
 
 ## files/
 
@@ -1090,3 +1098,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27-cloud-only-saves.c](files/2026-12-27-cloud-only-saves.c) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): a library for `LD_PRELOAD` that lists the saves named in a file but can't open them, as a synced folder without internet |
 | [2026-12-27-own-map.py](files/2026-12-27-own-map.py) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): writes a small map of a player's own with one item on the way, for either game |
 | [2026-12-27](2026-12-27-slip-away.md) | A failed pick slipped away from unnoticed, both games and the Trustee |
+| [2026-12-27](2026-12-27-journal-speakers.md) | People who share a portrait told apart in the Journal, both games; the arena's other bound prisoner |
+| [2026-12-27](2026-12-27-zombie-door.md) | The secret door of the pens' zombie, shut for good by a way back in, and the repair |
+| [2026-12-27](2026-12-27-ask-about-lost-celgor.md) | The Trustee and Dinos asked about a Celgor who died in the arena's opening show, and about one who won it |
+| [2026-12-27](2026-12-27-save-after-a-failed-one.md) | A save made after one that failed can't be loaded: both games in DOSBox and on Recompiled, before and after, and a disk really full |

@@ -277,6 +277,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `talkface.sh NAME AREA X Y` | someone's talk window as a picture, and what the talk log made of it: the party put two squares from the person at map X, Y (the layout's "at"), the look pointer on them, the lips clicked, $WORK/talk-NAME.png, and... |
 | `talkpick.py WHAT...` | works an open talk of Shattered Lands by its words. |
 | `teleport.py X Y CX CY` | the party (map objects 0-3) put at map X, Y and the camera at CX, CY, in memory (DS:669Dh + 32n, DS:1178h); |
+| `textfilm.py` | film a fight on Dark Sun Recompiled's wide view and count, frame by frame, how much of each name over a figure ("Miss", a spell's name, a charge, the chance to hit) is on the screen. |
 | `thief.py MEMBER LEVEL \| MEMBER off` | a party member made a thief of LEVEL in memory (class 17 in a free class place of the sheet, its level, the thief flag 400h), or no thief (off). |
 | `thingkinds.py [--rav] [X Y RADIUS]` | the map's things drawn like figures (their draw entry's flag 4) with their kind in the game's things table (3 bytes a thing: kind, index; |
 | `thingsfree.py [LABEL]` | the game's dynamic things (objects 320-519, handed out from a free list). |

@@ -49,6 +49,7 @@ _NOTICES = re.compile(r"^(saving game|game saved|loading game|can't save during 
 SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena", 0x2D: "The buried temple"}  # (2Dh: as its quests name it)
 REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
+TALK_GAP = 120  # game seconds: a line that comes later than this after another isn't the same talk's
 UNNAMED = "Portrait "  # (how DiceLog.speaker's word for a face without a name begins)
 LOCK_WAIT = 0.5  # seconds a write waits for another Loader's, at most
 TOLD_AFTER = 5.0  # seconds the file refuses what is new before the player is told
@@ -602,13 +603,53 @@ class Journal:
 
 
 def speaker_of(entry: Entry, dice) -> str:
-    """Who said ENTRY: the portrait's name as the dice log DICE knows it now (None: no dice log), else as it was
-    when said."""
+    """Who said ENTRY: the portrait's name as the dice log DICE knows it now, by the entry's words where several
+    people share the face (None: no dice log), else as it was when said."""
     if entry.portrait and dice is not None:
-        name = dice.speaker(entry.portrait, entry.region)
+        name = dice.speaker(entry.portrait, entry.region, entry)
         if not name.startswith(UNNAMED):
             return name
     return entry.speaker
+
+
+def near(before: Entry, entry: Entry, gap: int) -> bool:
+    """ENTRY comes no more than GAP game seconds after BEFORE, in the same place."""
+    if place(before) != place(entry):
+        return False
+    return before.clock is None or entry.clock is None or 0 <= entry.clock - before.clock <= gap
+
+
+def names(entries: Sequence[Entry], dice) -> Callable[[Entry], str]:
+    """Who said each of ENTRIES, a journal's, oldest first: speaker_of's word, and, for a line whose words don't tell
+    which of a face's people it is ("Hail!"), the one who speaks under that face nearest to it in the same talk."""
+    said: Dict[int, str] = {}
+    if dice is not None:
+        given = getattr(dice, "speaker_names", {})
+        told: Dict[int, str] = {}  # {place in ENTRIES: the name}
+        unsure: Set[int] = set()
+        for at, entry in enumerate(entries):
+            if entry.portrait and speakers.told_apart(entry.portrait) and entry.portrait not in given \
+                    and not speakers.on_new_map(entry.portrait, entry.region) \
+                    and not speakers.narrated(entry.portrait, entry.text, entry.replies):
+                name = speakers.told(entry.portrait, entry.text, entry.replies)
+                if name:
+                    told[at] = name
+                else:
+                    unsure.add(at)
+        for step in (1, -1):  # (from the lines before it first, then from those after)
+            last: Dict[int, str] = {}
+            before = None
+            for at in range(len(entries))[::step] if unsure else ():
+                entry = entries[at]
+                if before is not None and not near(*((before, entry) if step > 0 else (entry, before)), TALK_GAP):
+                    last.clear()
+                before = entry
+                if at in told:
+                    last[entry.portrait] = told[at]
+                elif at in unsure and entry.portrait in last:
+                    told[at] = last[entry.portrait]
+        said = {id(entries[at]): name for at, name in told.items()}
+    return lambda entry: said.get(id(entry)) or speaker_of(entry, dice)
 
 
 def text_of(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e.speaker) -> str:
@@ -645,7 +686,7 @@ def rows(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e
         elif entry.kind in (MESSAGE, REWARD):
             out.append((entry.kind, entry.text))
         else:
-            out.append(("speaker", speaker(entry) or "Narration"))
+            out.append(("speaker", speaker(entry) or speakers.NARRATION))
             if entry.text:
                 out.append(("text", entry.text))
             if entry.title:
@@ -660,11 +701,12 @@ def chosen(entries: Sequence[Entry], kinds: Optional[Sequence[str]] = None, want
     """The entries of KINDS (None: all) that hold WANTED. A reply chosen goes with the talk it
     answers: shown when that talk is, and a talk is shown when its answer holds WANTED too.
     SPEAKER, given, names who says an entry as it is shown now (a portrait named after the talk
-    was kept), and WANTED is looked for in that name too (#718)."""
+    was kept), and WANTED is looked for in that name (#718) and no longer in the one it was kept with."""
     folded = wanted.casefold()
 
     def holds(entry: Entry) -> bool:
-        return entry.matches(wanted) or (speaker is not None and folded in speaker(entry).casefold())
+        return any(folded in part.casefold() for part in (speaker(entry) if speaker is not None else entry.speaker,
+                                                          entry.text, entry.title, *entry.replies))
 
     out: List[Entry] = []
     for i, entry in enumerate(entries):

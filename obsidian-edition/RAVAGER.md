@@ -306,8 +306,8 @@ which bugs of its own are mended. First, what differs at more length.
 
 - **The Loader's Journal tab follows the sequel**: every conversation with the replies
   offered and the one chosen (`You chose: Who are you?`), each speaker named from its face from
-  the first line, as in Shattered Lands (`Matthias Morthen`; a face several people share shows a role or
-  the two it stands for until a talk shows whose it is; or name it with **Name speaker...**, kept apart
+  the first line, as in Shattered Lands (`Matthias Morthen`; a face several people share is told apart
+  by what is said, or shows a role or the two it stands for; or name it with **Name speaker...**, kept apart
   from Shattered Lands' faces), and each message box in the journal and in the dice log (`Message: YOU ALREADY KNOW THIS
   SPELL`). The journal follows the sequel's saves as Shattered Lands' does: its place is kept in the
   save, so a game loaded shows its own journal. The Journal tab's **Quests** list the sequel's own: 43 deeds read from its
@@ -664,8 +664,8 @@ from the air drakes' nest ([the net's row](ITEMS-RAVAGER.md#wake-of-the-ravagers
 **Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in
 the templars' meeting room takes Kalaobuta off the map, as the game does with every charmed foe when its fight
 ends, and in the game her things went with her: the sequel's only Spellbook of Pebble to Boulder and her Toothed
-Club +2. With the Loader she leaves both on the floor where she stood, and the Bracelet of Life Drain the mod gives
-her, beside her note. Killed, she drops them as before.
+Club +2. With the Loader she leaves both on the floor where she stood, beside her note, with the Bracelet of Life
+Drain the mod gives her. Killed, she drops them all.
 
 **The sequel's lost items.** Some of the sequel's own items were in its data but in no one's hands: no
 person, body, chest or script gave them, and two only SSI's own party transfer (CHARTRAN) made, for

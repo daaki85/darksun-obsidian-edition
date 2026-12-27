@@ -135,6 +135,42 @@ class LabelTests(unittest.TestCase):
         lab.tick(guest, HDR, 11.0 + labels.CHARGE_FOR)
         self.assertEqual(slot(guest, 0)[0], 0)
 
+    def test_a_name_can_be_clicked(self):
+        """LBL_CLICK: a bit for each slot with a thing's name in it, off while the slot is rewritten and for any other label."""
+        guest, lab = Guest(), labels.Labels()
+        lab.font = Font()
+        mask = lambda: guest.read(TAIL * 16 + SLOTS_OFF + labels.CLICK, 1)[0]
+        lab.show(guest, HDR, 2, "Miss", labels.MISS_INK, 1.0)
+        self.assertEqual(mask(), 0)
+        lab.names(guest, HDR, [(5, "Door", labels.MISS_INK, 20), (6, "Chest", labels.MISS_INK, 30)], 1.0)
+        self.assertEqual((mask(), lab.named()), (0b110, {5: 20, 6: 30}))
+        guest.writes.clear()
+        lab.names(guest, HDR, [(5, "Door", labels.MISS_INK, 32), (6, "Chest", labels.MISS_INK, 30)], 1.1)  # (moved up)
+        self.assertEqual((mask(), lab.named(), slot(guest, 1)[3]), (0b110, {5: 32, 6: 30}, 32))
+        at = TAIL * 16 + SLOTS_OFF
+        self.assertEqual(guest.writes[:2], [(at + labels.CLICK, b"\4"), (at + labels.SIZE, b"\0")])
+        self.assertEqual(guest.writes[-1], (at + labels.CLICK, b"\6"))
+        lab.show(guest, HDR, 7, "Miss", labels.MISS_INK, 1.2)
+        lab.show(guest, HDR, 8, "Miss", labels.MISS_INK, 1.2)  # (no slot free: a name's)
+        self.assertEqual(bin(mask()).count("1"), 1)
+        lab.names(guest, HDR, [], 1.3)
+        self.assertEqual((mask(), lab.named()), (0, {}))
+
+    def test_a_restarted_loader_clears_the_clicks(self):
+        guest, lab = Guest(), labels.Labels()
+        guest.mem[TAIL * 16 + SLOTS_OFF + labels.CLICK] = 0b1010
+        lab.tick(guest, HDR, 1.0)
+        self.assertEqual(guest.read(TAIL * 16 + SLOTS_OFF + labels.CLICK, 1), b"\0")
+
+    def test_place(self):
+        """As DSCLOG's LABEL_WHERE: over the feet, kept on the screen; under the feet near the view's top."""
+        self.assertEqual(labels.place((100, 150), (40, 11), 34), (80, 105))
+        self.assertEqual(labels.place((5, 150), (40, 11), 34), (0, 105))
+        self.assertEqual(labels.place((315, 150), (40, 11), 34), (280, 105))
+        self.assertEqual(labels.place((100, 60), (40, 11), 34), (80, 62))
+        self.assertIsNone(labels.place((100, -5), (40, 11), 34))
+        self.assertEqual(labels.box(Font(), "ab"), labels.masks(Font(), "ab")[:2])
+
 
 if __name__ == "__main__":
     unittest.main()

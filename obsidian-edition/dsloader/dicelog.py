@@ -690,6 +690,9 @@ class DiceLog:
         self._round_rows: List[tuple] = []  # ... and what it is made of, for the round's later rolls (initiative_lines)
         self.round_number = 0
         self._acted: set = set()  # combatants whose turn has come this round
+        self._hide_tried: set = set()  # party members who rolled to hide this round (one try each)
+        self._hidden_since: Dict[int, Tuple[int, int]] = {}  # ... who hid: their initiative then, and their HP
+        self._hiding_found: List[str] = []  # (log lines: a waiting one attacked, so found)
         self._reply: Optional[Tuple[int, str]] = None  # the reply being flashed when last looked at
         self._replies: List[Tuple[int, str]] = []  # replies seen flashed since _reply_choice took them
         self.speaker_names: Dict[int, str] = {}  # portrait -> the name the player gave it
@@ -697,7 +700,7 @@ class DiceLog:
         self._new_speakers: Dict[int, str] = {}  # learned since take_speakers()
         self._talk: Optional[dict] = None  # the conversation on screen: its portraits and who it's with
         self.monster_info = True  # monsters' defences in the game's Look box (set_monster_info)
-        self.arena_ring = True  # put the Ring +1 on the Tied-up Prisoner's body in the arena (ring.py)
+        self.arena_ring = True  # put the Ring +1 on the dying prisoner's body in the arena (ring.py)
         self.starting_gear = True  # new characters' starting gear filled out (startgear.py)
         self._shadows = shadows.Shadows()  # shadows under the figures on the map (shadows.py)
         self.floating_names = True  # spells' names over their casters, "Miss" over the missed (labels.py)
@@ -2215,7 +2218,7 @@ class DiceLog:
                 self.journal.add(journal.CHOSEN, entry.chosen, clock, region, **where)
             else:
                 self.journal.add(journal.TALK, entry.text, clock, region, entry.portrait,
-                                 self.speaker(entry.portrait, region) if entry.portrait is not None else "",
+                                 self.speaker(entry.portrait, region, entry) if entry.portrait is not None else "",
                                  entry.replies, entry.title, **where)
         for text in messages:
             kind = journal.kind_of_message(text)
@@ -3348,17 +3351,20 @@ class DiceLog:
         except (struct.error, IndexError, ValueError, OSError):
             return None
 
-    def speaker(self, portrait: Optional[int], area: Optional[int] = None) -> str:
+    def speaker(self, portrait: Optional[int], area: Optional[int] = None, said=None) -> str:
         """Who a dialogue portrait belongs to, as far as is known, in either game (the sequel's portraits
         speakers.RAV_PORTRAITS + its number): the name the player gave, the one who has it on AREA if that is a
-        map of ours (speakers.on_new_map), the face's one person (speakers.named), the name the Loader learned, a
-        shared face's role (speakers.shared); else "Portrait N", the game's N."""
+        map of ours (speakers.on_new_map), the one of a shared face's people whose words SAID holds (speakers.told: what
+        has a text and the replies offered, a DialogueEntry or a journal.Entry; narration under a face left there is
+        no one's), the face's one person (speakers.named) or its role (speakers.shared), the name the Loader learned;
+        else "Portrait N", the game's N."""
         if portrait is None:
             return "(no portrait)"
-        if portrait == 0:
-            return "Narration"  # the window shows an emblem, not a face
-        return (self.speaker_names.get(portrait) or speakers.on_new_map(portrait, area) or speakers.named(portrait)
-                or self.learned_speakers.get(portrait) or speakers.shared(portrait)
+        if portrait == 0 or said is not None and speakers.narrated(portrait, said.text, said.replies):
+            return speakers.NARRATION
+        return (self.speaker_names.get(portrait) or speakers.on_new_map(portrait, area)
+                or said is not None and speakers.told(portrait, said.text, said.replies)
+                or speakers.named(portrait) or speakers.shared(portrait) or self.learned_speakers.get(portrait)
                 or f"Portrait {speakers.number(portrait)}")
 
     def _follow_talk(self, rec) -> None:
@@ -3389,8 +3395,8 @@ class DiceLog:
             talk, self._talk = self._talk, None
             if len(talk["portraits"]) == 1 and talk["with"] and (talk["near"] or talk["replies"] and talk["seen"]):
                 portrait = next(iter(talk["portraits"]))
-                if speakers.named(portrait) or speakers.on_new_map(portrait, self.area()):
-                    pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)
+                if speakers.named(portrait) or speakers.shared(portrait) or speakers.on_new_map(portrait, self.area()):
+                    pass  # known already (the Announcer calls out mid-fight, "started on" a fighter), or several people's
                 elif self.learned_speakers.get(portrait) != talk["with"]:
                     self.learned_speakers[portrait] = talk["with"]
                     self._new_speakers[portrait] = talk["with"]
@@ -3778,32 +3784,92 @@ class DiceLog:
     def turn_lines(self) -> List[str]:
         """'Gerakis's turn' whenever the turn passes during a fight."""
         self._end_hiding_after_fight()
+        found = self._found_waiting()
         if self._initiative or self._initiative_roll is not None:
-            return []  # a round is starting: its order comes first
+            return found  # a round is starting: its order comes first
         turn = self.game.whose_turn()
         if turn is None or turn == self._turn:
-            return []
+            return found
         first = self._first_able()
         if self._turn is None and turn == self._stale_turn and first is not None and first != turn:
-            return []  # (the last round's last turn, still shown before the new round's first)
+            return found  # (the last round's last turn, still shown before the new round's first)
         self._turn, self._stale_turn = turn, None
         self._acted.add(turn)
-        self._set_stealth(False)  # the last turn's hiding is over
+        kept = self._keep_waiting()
+        self._set_stealth(False, keep=kept)  # the last turn's hiding is over, unless it was put off
         now = self.game.game_time()
         if self._round_time is None or now is None or now - self._round_time > FIGHT_GAP \
                 or not self._fighting():
-            return []  # not in a fight (game time barely moves out of one: the leader changed
+            return found  # not in a fight (game time barely moves out of one: the leader changed
             #             just after a fight looked like a new turn, and a thief rolled its hiding)
         name = self.game.combatant_name(turn)
-        out = [f"{name}'s turn"] if name != "?" else []
-        if turn < game.PARTY_SIZE:
+        out = found + ([f"{name}'s turn"] if name != "?" else [])
+        if turn < game.PARTY_SIZE and turn in self._hide_tried:  # (back after WAIT: no second try)
+            out += stealth.turn_again(self.game, turn, bool(kept >> turn & 1))
+        elif turn < game.PARTY_SIZE:
+            def roll() -> int:
+                self._hide_tried.add(turn)
+                return self.stealth_roll()
             try:
-                lines, hidden = stealth.turn(self.game, turn, self.stealth_roll, True)
+                lines, hidden = stealth.turn(self.game, turn, roll, True)
             except (struct.error, IndexError, ValueError):
                 lines, hidden = [], False
             out += lines
-            self._set_stealth(hidden, turn)
+            self._set_stealth(hidden, turn, keep=kept)
+            if hidden:
+                self._hidden_since[turn] = stealth.initiative(self.game, turn), self._member_hp(turn)
         return out
+
+    def _hidden_bits(self) -> int:
+        """The helper's STEALTH word: bit N while party member N is hidden and unheard."""
+        if self.tsr_hdr is None:
+            return 0
+        data = self.guest.read(self.tsr_hdr + stealth.TSR_STEALTH, 2)
+        return struct.unpack("<H", data)[0] if len(data) == 2 else 0
+
+    def _member_hp(self, member: int) -> int:
+        index = self.game.combatant_creature(member)
+        return struct.unpack_from("<h", self.game.creature(index), 0)[0] if index is not None else 0
+
+    def _keep_waiting(self) -> int:
+        """As the turn passes: the bits of the members still hidden whose turn this round isn't over (put off
+        with WAIT, or come round again now); the others who hid are forgotten."""
+        try:
+            bits = self._hidden_bits()
+            kept = {m for m in self._hidden_since if bits >> m & 1 and stealth.initiative(self.game, m) >= 0}
+        except (struct.error, IndexError, ValueError):
+            kept = set()
+        self._hidden_since = {m: since for m, since in self._hidden_since.items() if m in kept}
+        return sum(1 << m for m in kept)
+
+    def _put_off(self, member: int) -> bool:
+        """MEMBER hid this round and has put their turn off with WAIT since. Told by the game's initiative alone,
+        never by the turns the log has seen pass: a foe's turn and its attack can both reach one pass, the
+        attack read first (#1856)."""
+        since = self._hidden_since.get(member)
+        return since is not None and 0 <= stealth.initiative(self.game, member) < since[0]
+
+    def _found_waiting(self) -> List[str]:
+        """The log's lines for members hidden and waiting whom a foe attacked (_attack) or anything hurt since
+        the last look: hidden no longer."""
+        out, self._hiding_found = self._hiding_found, []
+        for member, (score, before) in list(self._hidden_since.items()):
+            try:
+                hp, waiting = self._member_hp(member), self._put_off(member)
+            except (struct.error, IndexError, ValueError):
+                continue
+            self._hidden_since[member] = score, hp
+            if waiting and hp < before and self._found_hiding(member):
+                out.append(f"{self.game.combatant_name(member)} is hurt, and hidden no longer")
+        return out
+
+    def _found_hiding(self, member: int) -> bool:
+        """MEMBER, hidden while they wait, comes out of hiding; False if they weren't hidden any more (an attack
+        of their own gave them away)."""
+        if self._hidden_since.pop(member, None) is None or not self._hidden_bits() >> member & 1:
+            return False
+        self._set_stealth(False, keep=0xFFFF & ~(1 << member))
+        return True
 
     def _end_hiding_after_fight(self) -> None:
         """A member still hidden when the fight ends comes out of hiding: the turn that would end it
@@ -3845,12 +3911,13 @@ class DiceLog:
         if self.tsr_hdr is not None and 0 < number <= 130:
             self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", number))
 
-    def _set_stealth(self, hidden: bool, member: int = 0) -> None:
+    def _set_stealth(self, hidden: bool, member: int = 0, keep: int = 0) -> None:
         """Have DSCLOG make this party member's next attack one from behind (or no one's); hidden,
-        with the hiding's sound (sounds.HIDE_SOUND, played from the map's main loop)."""
+        with the hiding's sound (sounds.HIDE_SOUND, played from the map's main loop). KEEP: the bits
+        of members hidden already who stay so (waiting: _keep_waiting)."""
         if self.tsr_hdr is not None:
             was = self.guest.read(self.tsr_hdr + stealth.TSR_STEALTH, 2)
-            now = struct.pack("<H", 1 << member if hidden else 0)
+            now = struct.pack("<H", struct.unpack("<H", was)[0] & keep | (1 << member if hidden else 0))
             self.guest.write(self.tsr_hdr + stealth.TSR_STEALTH, now)
             if hidden:
                 self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", sounds.HIDE_SOUND))
@@ -4023,6 +4090,7 @@ class DiceLog:
         # last in one round and first in the next still hides), so that one is forgotten
         if first <= number:
             self._acted = set()
+            self._hide_tried, self._hidden_since = set(), {}
             self._stale_turn, self._turn = self._turn, None
         order = ", ".join(r[2] for r in rows)
         out = [] if late else [f"Round {number}" + (f": {order}" if order else "") if number else f"Initiative: {order}"]
@@ -4469,6 +4537,8 @@ class DiceLog:
         with_what = f" with {g.weapon_name(weapon)} ({weapon.dice()})" if weapon else \
             f" with {natural[0]} ({natural[1]})" if natural else ""
         target = g.combatant_name(target_combatant)
+        if self._put_off(target_combatant) and self._found_hiding(target_combatant):  # (hit or miss)
+            self._hiding_found.append(f"{target} is found, and hidden no longer")
         # the attack's own arguments: [BP+1Eh] a backstab, [BP+20h] from behind (a missile only as a
         # hidden archer's shot, DSCLOG's MISSILE_REAR: unseen)
         rear = "unseen" if mode is not None and mode > 1 else "from behind"
@@ -4480,8 +4550,11 @@ class DiceLog:
         head = (f"{g.creature_name(attacker)} attacks {target}{how}{with_what}: d20 = {d20}{note}, "
                 f"{needs} ({chance}%), hits AC {thac0 - d20}, target AC {ac} -> {'HIT' if hit else 'miss'}"
                 + (" (Cloak of Displacement)" if e.displaced else ""))  # (why, for the panel: it leaves the working out)
-        skill = self.weapon_skill(attacker, item_type)
-        kit_name, kit_hit, _ = self._kit_attack(attacker, item_type, mode, target_combatant)
+        # an attack with no weapon (claws, a bite, fists) has no skill, and the kits' for no weapon (DSCLOG's
+        # KITS_NATURAL); its item type is a leftover (a thri-kreen's gythka's, at its bite)
+        bare = item == -1
+        skill = specialize.NONE if bare else self.weapon_skill(attacker, item_type)
+        kit_name, kit_hit, _ = self._kit_attack(attacker, None if bare else item_type, mode, target_combatant)
         kit_parts = [(kit_name, kit_hit)] if kit_hit else []
         kit_parts += self._after_setup(attacker_combatant, target_combatant, e, item)
         if weapon and g.is_fine_bow(item):  # (the Spellarcher's Fine Bow: DSCLOG's FINE_HIT, with the kits')
@@ -4861,9 +4934,10 @@ class DiceLog:
         g = self.game
         attacker, mode = e.parent_arg(0x0E), e.parent_arg(0x16)
         total = max(sum(faces) + bonus, 1)
-        skill = self.weapon_skill(attacker, e.parent_arg(0x14))
+        bare = e.parent_arg(0x12) == -1  # (no weapon: its type a leftover, as in the THAC0 line)
+        skill = specialize.NONE if bare else self.weapon_skill(attacker, e.parent_arg(0x14))
         extra = specialize.damage(skill)
-        kit_name, _, kit = self._kit_attack(attacker, e.parent_arg(0x14), mode, e.glob[0])
+        kit_name, _, kit = self._kit_attack(attacker, None if bare else e.parent_arg(0x14), mode, e.glob[0])
         # (a weak material's: game.MATERIAL_DAMAGE, for a real weapon with no plus)
         weapon = g.weapon(e.parent_arg(0x12), e.parent_arg(0x14)) if e.parent_arg(0x12) is not None else None
         material = MATERIAL_DAMAGE.get(weapon.material, 0) if weapon and weapon.sides and not weapon.plus \

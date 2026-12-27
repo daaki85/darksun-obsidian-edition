@@ -1,5 +1,5 @@
 """Those who follow the party keep up with it (gamepatch and ravager "follower_pace", "far_search"): the search for a far
-way, the games' own code and the Loader's, run on made-up places."""
+way, and the steps that ask how far the leader is, the games' own code and the Loader's, run on made-up places."""
 import os
 import struct
 import sys
@@ -87,6 +87,64 @@ class FarSearchTests(unittest.TestCase):
         for game, (folder, patches, *_rest) in GAMES.items():
             note = patch(patches, "far_search_time")
             self.assertEqual(note.replacement, b"\x90" * len(note.original), game)
+
+
+# (the program, its patches, its segment's place in the file, the orders' table less order 1's row, the routine that measures,
+# the things' records, their size, where a record has its wait, and where the steps go on)
+STEPS = {"Shattered Lands": (SL, gamepatch.PATCHES, 0x1F4A0, 0x20CEB, 0x22045, 0x6694, 0x20, 0x14,
+                              (0x208B5, 0x209D1, 0x209EF, 0x20A31)),
+         "Wake of the Ravager": (WOTR, ravager.PATCHES, 0x22600, 0x245B5, 0x25BEF, 0x67BB, 0x25, 0x15,
+                                 (0x2417D, 0x24299, 0x242BB, 0x242FD))}
+WALK_UP, FOLLOW, GO_FOR = 10, 11, 18
+WHO = 7
+
+
+@unittest.skipIf(Uc is None or not (SL and WOTR), "needs unicorn and both games' files")
+class StepTests(unittest.TestCase):
+    def step(self, game, patched, order, distance, walks=True):
+        """(where ORDER's step goes on for WHO, DISTANCE squares from the leader, the wait of WHO's figure after it)."""
+        folder, patches, segment, table, far, things, size, wait, ends = STEPS[game]
+        with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+            program = bytearray(f.read())
+        for p in patches:
+            if patched and p.name.startswith("follower"):
+                self.assertEqual(program[p.offset:p.offset + len(p.original)], p.original, p.name)
+                program[p.offset:p.offset + len(p.original)] = p.replacement
+        program[far:far + 4] = b"\xb8" + struct.pack("<H", distance) + b"\xcb"
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(CODE * 16, bytes(program[segment:segment + 0x4000]))
+        thing = DS * 16 + things + WHO * size
+        mu.mem_write(thing, bytes((0x10 | walks,)))
+        mu.mem_write(thing + wait, b"\x32")
+        for register, value in ((r.UC_X86_REG_DS, DS), (r.UC_X86_REG_SS, SS), (r.UC_X86_REG_CS, CODE),
+                                (r.UC_X86_REG_SP, 0x600), (r.UC_X86_REG_BP, BP), (r.UC_X86_REG_SI, WHO)):
+            mu.reg_write(register, value)
+        ip, = struct.unpack_from("<H", program, table + 2 * (order - 1))
+        for _ in range(40):
+            mu.emu_start(CODE * 16 + ip, 0, count=1)
+            ip = mu.reg_read(r.UC_X86_REG_IP)
+            if ip + segment in ends:
+                break
+        else:
+            self.fail("never ended")
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x600)
+        return ip + segment, mu.mem_read(thing + wait, 1)[0]
+
+    def test_each_goes_on_where_the_games_own_does(self):
+        for game in STEPS:
+            for order in (WALK_UP, FOLLOW, GO_FOR):
+                for distance in (0, 1, 2, 3, 4, 5, 999):
+                    with self.subTest(game, order=order, distance=distance):
+                        self.assertEqual(self.step(game, True, order, distance)[0], self.step(game, False, order, distance)[0])
+
+    def test_a_follower_waits_only_as_it_stands(self):
+        """One beside the leader ran through its idle movement at sixteen times its speed."""
+        for game in STEPS:
+            for distance in (1, 9):
+                with self.subTest(game, distance=distance):
+                    self.assertEqual(self.step(game, True, FOLLOW, distance)[1], 0)
+                    self.assertEqual(self.step(game, True, FOLLOW, distance, walks=False)[1], 0x32)
 
 
 if __name__ == "__main__":

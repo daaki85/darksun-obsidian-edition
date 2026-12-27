@@ -64,6 +64,67 @@ Nothing yet.
 ## Pull request #1855 ([merged 2026-12-27](https://github.com/daaki85/darksun-obsidian-edition/pull/1855))
 
 Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
+**The creation screen after RESTART** (both games)
+
+- **Fixed**: after RESTART the creation screen opened with psionic disciplines marked that the last party had. It opens with none now, as
+  after a fresh start.
+
+**The Journal names the right person** (both games, branch `claude/journal-speaker-names`)
+- **Fix**: the arena's dying prisoner, with the ring sewn in his loincloth, was `Semyon` in the Journal. Semyon is the
+  other bound prisoner; the game gives both one portrait. The words of a line now tell who says it, for 47 portraits
+  that several people share (Alhena and Azami, Kel and Notaku, Hototo and Dagger; Rhone, Talo and Silvan in the
+  sequel). Journals of older saves are named right too.
+- **Fix**: a name learned from a talk went to everyone with that portrait, in old talks as well. It no longer does.
+- **Fix**: narration from another place in the game ("knocks its feathers off!", the arena's vulture) stood at the end of
+  the last talk in the game's Journal. It stands by itself, as does "hears a secret door shut and lock." when Kurzak
+  speaks next.
+- **Fix**: narration that the game shows under the last speaker's face is no longer that person's words in the Journal and the log.
+- **Fix**: the pages on Semyon and the ring took the two prisoners for one.
+
+**The secret door of the slave pens' zombie** (Shattered Lands, reported by Daaki)
+- **Fixed: the game**: once the button had opened it, coming back into the pens shut it again for good ("hears a secret
+  door shut and lock."). It was still drawn open, and the button did nothing. It stays open now, and opens again in a save where
+  it had shut. The button says that nothing happens when the door is open already.
+- **Dev**: three repairs of script 137 (`scriptfixes._zombie_door`); no helper changed.
+
+**Things behind people** (both games)
+
+- **New**: while Alt is held, a click on a name acts on that name's thing, whoever stands in front of it. Hayneedle fell behind a gladiator
+  in Merzol's pen and couldn't be picked up. On a controller: LT held, then A on the name.
+- **Changed**: no two of the names lie over each other, and a name stays put as the pointer goes to it. The sack of money in Merzol's hay,
+  nameless in the game, is named "Ceramic pieces".
+- **Dev**: `NAME_HIT` in both helpers, asked by `PROBE_HIT`; `LBL_CLICK` after the label slots; `labels.place`, `usable.spread`. New helpers
+  (DSCLOG 0c161e3c, DSCLOG2 f45a1c08), so Recompiled needs its lists for them.
+
+**The kits count for claws, bites and fists** (both games, branch `claude/kits-natural-attacks`)
+
+- **Fixed**: an attack with no weapon went past the kits' to hit and damage too. Wild Fighting's -3 to hit and, when its check passes,
+  +3 damage, a Ravager's +1 to both, a Sentinel's and an Arena Champion's -1 without a shield, a Battle Dancer's dance, a Wilderness
+  Avenger's +1 to both and a Ghetto Fighter's -1 now count for claws, a bite and bare fists. The chance over the foe shows them all,
+  and the dice log names them. A druid's beast had its own already. Wild Fighting's extra attack still needs a weapon in hand.
+- **Fixed**: the dice log showed a weapon spec's damage on a bite that followed that weapon's blows.
+- **Dev**: `KITS_NATURAL` in DSCLOG, a part of `NIGHT_NATURAL` in DSCLOG2; Dark Sun Recompiled needs new entry lists for both.
+
+**The night counts for claws, bites and fists** (both games, branch `claude/night-natural-attacks`, reported by Daaki)
+
+- **Fixed**: an attack with no weapon went past the night's rules. A thri-kreen's claws and bite had no moonlight (-1) or starlight (-3)
+  penalty, though the chance over the foe counted it; undead that fight with their own claws had no +1 at night; and magical darkness
+  changed nothing for either. They follow the rules every other attack does now.
+- **Dev**: `NIGHT_NATURAL` in both helpers, DSCLOG +16 bytes; Dark Sun Recompiled needs new entry lists for both.
+
+**The review's smaller faults** (both games, branch `claude/review-small-faults`, found by the review of 3.0.1)
+
+- **Fixed: the game**: a follower standing beside the leader moves at its own pace again. Since the followers' walk was mended it ran
+  through its standing movement many times a second in *Wake of the Ravager*, and stood frozen in *Shattered Lands*.
+- **Fixed: the game** (*Shattered Lands*): RESTART and then START GAME no longer leaves the arena's figures, walls and ground undrawn.
+  The last game's pictures kept their places; they are let go as the map opens from the title. The original game does it too.
+- **Fixed**: F9's window shut at once no longer leaves the labels and rings off the map.
+- **Fixed**: a slot saved again in DOSBox is the newest quick save, so F9 offers it and F5 doesn't write over it.
+- **Fixed** (*Wake of the Ravager*): a map of your own that has used saved number 186 or 187 since 3.0.0 is kept. On Linux, a second
+  party transfer's items are no longer money bags when its file's name is in small letters.
+- **Fixed** (Dark Sun Recompiled): F12's choice of the frame rate is kept with Show FPS on. The combat log has no line at each press.
+- **Dev**: `follower_pace`, `pic_restart`, `pic_restart_skip` and `pic_restart_flush` in `gamepatch.py`; no helper changes, but
+  Recompiled needs a new lift of both games; `tests/test_restart_pictures.py`.
 
 **Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
 `claude/spellarcher-weapon-choices`, reported by Daaki)
@@ -86,10 +147,12 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
   creation. The menu's own song plays.
 - **Dev**: `SAVE_REQ` 8001h (`stand_still`) in both helpers, `quicksave.hold`, `pagescreen.held`; the patch `music_playing`. Dark Sun Recompiled needs new entry
   lists for both helpers. `pagedice.py` opens the Journal and the Keys page too.
+
 **The arena's crowd** (Shattered Lands; `claude/arena-crowd-coins`)
 
 - **Fixed**: after a win over one wave the game said "The crowd throws money down to you." and no money fell. Only a win over a second wave
   paid. The festivals' words, since 2.21.6, wiped the count of purses before they were thrown; they are counted after the words now.
+- **Fixed**: on a festival day the crowd throws twice the purses, as the manual says. Only the die was doubled, not the purses each win adds.
 - **Dev**: script 2 only; no helper changed, so Dark Sun Recompiled needs no new entry list.
 
 **Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
@@ -117,6 +180,14 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 - **Fixed**: after a new game, every save loaded in the same sitting, by F9 or by the menu, played the opening's 48 seconds of narration again
   behind the loading picture. It is played once now, and such a load takes about 6 seconds. The fault is the original game's.
 - **Dev**: Dark Sun Recompiled needs its Wake of the Ravager program made again for these four patches; no new entry list.
+
+**A save made after one that failed** (both games, branch `claude/save-after-failed`, ElWardoLoco's find and patch, Preserver Engine)
+
+**Fixed: the game.** When a save failed (no memory for it, or a full disk), the game left its working file open. The next save could then say that it
+worked, take the older one's place and be impossible to load. The file is now closed whatever happened. Saves made that way before can't be mended.
+After a disk that was really full, load your last save before you save again: the working file was cut short, and the next save would end the game (the older save stays good).
+**Dev**: `save_always_closed` in both patch lists (Shattered Lands 0x691BD, Wake 0x70C8D); no helper change, so Recompiled needs no new entry lists.
+Its own check of each save is on its branch `claude/save-reads-back`.
 
 **ElWardoLoco's findings in Wake of the Ravager** (Preserver Engine; the hit point bar and the saves in both games)
 
@@ -196,6 +267,7 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 
 - **Fixed: the game**: the weapon Quelles promises for making peace (a Stone Lotulis +2) is handed over; it never came.
 - **Fixed: the game**: asking her too often no longer makes the peace, and its 75,000 experience, impossible.
+  A save in which she had already forgotten what she was told stays so.
 
 **The bracelet of Mind Bar** (Wake of the Ravager, branch `claude/psionic-bracelets`)
 
@@ -229,6 +301,13 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   Wake of the Ravager began with the new character missing from the map. The first member leads again at the title menu
   (`title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
 
+**Asking about a Celgor who died in the opening show** (Shattered Lands, branch `claude/ask-about-lost-celgor`, the user's report)
+- **Fixed**: Dinos and the Trustee can be asked about Celgor when he lost to the rampager, with an answer of their own each; until
+  now only when he had won and stood in the pens. A saved game in which he died has the questions at once ([what they
+  say](obsidian-edition/PEOPLE.md#what-dinos-and-the-trustee-say-about-them)).
+- **Dev**: the Trustee's answers go in the dead bytes of the menu his script no longer runs (`pensasks._in_old_menu`): 139 bytes left
+  of the 11,376, from 21. [Played](playtest/logs/2026-12-27-ask-about-lost-celgor.md).
+
 **A thief who fails a pick can slip away again** (both games, branch `claude/slip-away-unnoticed`, the user's ask)
 - **Changed**: a failed pick rolls move silently first, as until 2.21.7. Made, nobody notices, there is no fight and the thief may
   try the same person again at once; missed, the thief is caught and talks fast or is attacked, as in 3.0.0. The chance is a fight's
@@ -244,6 +323,31 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   controller, and in DOSBox, the page is as it was. It needs a Dark Sun Recompiled after 0.3.0.
 - **Dev**: `keysscreen.CONTROLLER`, `pagescreen.controller` (the third letter of the mailbox's word). Recompiled's
   `tests/unit/test_pad_words.py` fails when this list, its manual and what its buttons send differ. No helper change.
+
+**A hidden thief stays hidden while they wait** (both games, branch `claude/hidden-thief-waits`, Daaki's report)
+- **Fixed**: WAIT in a fight ended a thief's or ranger's hiding, though it only moves the turn later in the round. They stay
+  hidden until it comes round again, and the attack from behind with it, unless a foe attacks them or they are hurt meanwhile.
+- **Changed**: one try to hide a round. Waiting gave a new roll to one who had been seen, or had attacked.
+
+**Celgor's strength is his own** (Shattered Lands, branch `claude/celgor-own-sheet`)
+- **Fix**: once Celgor had won the opening show, the Trustee, Gilal, Mirlon, Dinos and Scar's three henchmen in the slave pens
+  were as strong as he was (10th level, 3/2 attacks, 2,000 XP each), and in any game with a defiler in the pens they were
+  5th-level defilers. They are the game's 3rd-level gladiators again, in saved games too. The game gives all creatures
+  whose records have one word one character sheet, and the pens' defiler had Dinos's; he has a word of his own now. In a save with no sheet free, nobody is changed until one is (#1857).
+- **Fix**: the Low Warrens' thugs had the Tari's numbers from the Monstrous Manual (HD 3, AC 6) by the same fault.
+- **Dev**: `ownsheet.py`, held by `test_ownsheet.py`. [Played](playtest/logs/2026-12-27-celgor-own-sheet.md).
+
+**The long kit boxes are shorter** (both games, branch `claude/shapeshifter-info-box`, Daaki's ask)
+
+- **Changed**: the wide creation screen's text for the Shapeshifter, Battle Mage, Shinobi, Scholar, Assassin, Healer, Poisoner,
+  Myrmidon and Lifebinder, from KITS.md's rows and CHARACTERS.md's paragraphs: what stood there twice is told once, and the
+  finer points (the harming spells by name, the armour limit after a change of class) are in each kit's section on the Kits page.
+
+**No strip of old map beside the name box** (*Shattered Lands*, branch `claude/scroll-strip`)
+- **Fixed: DSCLOG**: in a fight, with the combat log on screen, a strip of the map as it was a moment before stayed beside the
+  name box at the top after the view moved. It came with the figures that move while they stand (3.0.0): something is then
+  drawn in every step of the scroll, round the log in parts, and each part put back the ground kept under the box a step
+  before. That ground is now kept again before each part (`RP_SCROLL`, `RP_CALL`). *Wake of the Ravager* never had it.
 
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
@@ -274,6 +378,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   are for. Spoiler lines stand before the Loader's pictures and the arena's table.
 - **Docs**: the Loader's page still said that a game started with no Loader window has no named saves. Its table had *Travel time* in the
   wrong section, and its picture of the Options tab had no *Show FPS* (`docs/options.png` retaken).
+
+**The weekly docs review** (branch `claude/docs-review-2026-12-27`, [report](reports/docs-review-2026-12-27.md))
+
+- **Docs**: the patch notes have the main bugs of the games that 3.0.1 mends. The Trustee's and the arena's script sizes are measured again, and
+  `idlewhole.py` has its row in the module map. `docs/wide-creation-sl.png` is on the list of pictures to retake.
+- **Dev**: `test_doclinks` fails when a module has no row in the map.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 

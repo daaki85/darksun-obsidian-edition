@@ -164,7 +164,7 @@ class BoxTests(unittest.TestCase):
                     ("steady_pace", "the sequel's copy"): not set(gamepatch.STEADY_PACE) <= skip,
                     (launch.WIDE_VIEW_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE") != "0",
                     (launch.GLIDE_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_GLIDE") != "0",
-                    (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS") == "1",
+                    (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS", "").startswith("1"),
                     (launch.FULL_LOG_SETTING, "Dark Sun Recompiled"): env.get("DS_LOG") == "full"})
         for key, on in launch.effective_switches(settings).items():  # (a report's list, where it says on or off)
             if key in self.KEYS and (key in copy or key in dict(game.RULE_SETTINGS)):
