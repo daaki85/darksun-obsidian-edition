@@ -1228,6 +1228,7 @@ class GameFileTests(unittest.TestCase):
             for k in sheets:
                 old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
                 old = [ravobjects._coins_named(r) if r.kind == dataitems.ITEM else r for r in old]
+                old = [r._replace(data=ravobjects.named(r.data)) if r.kind == dataitems.ITEM else r for r in old]
                 if k in {("RDFF", 231), ("RDFF", 232), ("RDFF", 233)}:
                     # The zero-XP copies have their own sheet numbers.
                     number = 107 if k[1] == 233 else 106
