@@ -89,6 +89,13 @@ Play log: `playtest/logs/2026-12-27-window-pictures.md`.
   on the original record, so object 516 would have lost the name of its coins.
 - **Dev**: `itemprices.py` holds every price before and now; no helper changed. `tests/test_itemprices.py`.
 
+**Alt over the whole wide picture** (both games, branch `claude/far-names`; needs the Recompiled of the same release)
+
+- **Fixed**: with Alt held in Recompiled's wide view, the gold rings and the names reached only the middle of the picture, the game's own small
+  screen. Now all that can be used in the picture has its ring, and the names are those nearest the hand, wherever it is. A click on a far name
+  goes to its thing.
+- **Dev**: `usable.seen_view` and `usable.hand` read what Recompiled says of its picture (0040:00F4h, 0040:00FCh); nothing changes in DOSBox.
+
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
 
 - **Changed**: a first start makes the game's files in about half the time for Shattered Lands (36 seconds to 18 on one machine) and three
