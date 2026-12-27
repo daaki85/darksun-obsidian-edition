@@ -879,6 +879,10 @@ class SaveTests(unittest.TestCase):
                          ["Mountain Stalker's saving throw vs Hold Person from Dag (spell): d20 = 13 +2 other = 15, "
                           "needs 14 (45% to save) -> saved"])
 
+    def test_a_trap_s_spell_is_from_a_trap(self):
+        line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
+        self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)
+
     def test_power_duration_named(self):
         """A monster's power the game names none of (the Red Slaad's 182): named by its effect, and
         the dice rolled before the save said to be how long it would last."""

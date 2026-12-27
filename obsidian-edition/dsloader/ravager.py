@@ -755,6 +755,19 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pic_count", 0x2A75C, bytes.fromhex("8b365d26ff065d26"), gamepatch._interrupt(VEC_PIC_COUNT, 8)),
     Patch("pic_fail", 0x2A58E, bytes.fromhex("b8ffff"), gamepatch._interrupt(VEC_PIC_FAIL, 3)),
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
+    # SL's: a thing carried out of the inventory is on the map's pointer at once
+    Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
+          bytes.fromhex("a19645833e341aff7402b003a3401450")),
+    _sl("held_pointer_end", 0x203AF),
+    # SL's: a right-click on a spell's page closes it, no more
+    Patch("spell_page_again", 0x995F6,
+          bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"
+                        "1ec11903d8268b07"),
+          bytes.fromhex("8b36622e4674f24e6bc617c41ec11903d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
+                        "9090909090909090")),
+    # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
+    Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
+          bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
     _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
     # DSCLOG2's PROBE_USE after the LEVEL button is labelled (79543h, SL's 70FBBh: "add sp,0Ch"), and
@@ -2546,7 +2559,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, druidicons, icons, inventoryart, kitpages, lightslot, menuwindow, ravmaps, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2625,6 +2638,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the ADD list with a card of the chosen character: DSCLOG2's LIST_CARD, site 133; none: the game's own list)
         (addlist.SKIP, addlist.rav_chunks, plain),
 
+        # (the area maps too large for their frame, which never showed: ravmaps)
+        (ravmaps.SKIP, lambda c: ravmaps.chunks(c, game_dir), (OSError,) + plain),
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
         # site 127, shows it; none: prepare leaves that site out, the face as before)
         (PICK_POINTER, pick_pointer, plain),

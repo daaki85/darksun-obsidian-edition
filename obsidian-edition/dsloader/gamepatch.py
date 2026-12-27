@@ -1193,6 +1193,26 @@ PATCHES = (
     Patch("pic_restart", 0x1CD61, bytes.fromhex("9a1313"), bytes.fromhex("9ab503")),
     Patch("pic_restart_skip", 0x236CD, bytes.fromhex("7e16"), bytes.fromhex("7e1e")),
     Patch("pic_restart_flush", 0x236E5, bytes.fromhex("c45efc26837f1500"), bytes.fromhex("0ee8a5ffe9570f90")),
+    # A thing carried out of the inventory (held on the pointer, DS:17A0h) as the screen shut: the map's pointer came back as
+    # it was before (the eye, the sword, the arrow) and the first click was that pointer's, not the thing's. The routine
+    # that puts the pointer back (4C25h to 11B8h) now gives the held thing's, 3, as a chest's window does when it shuts.
+    Patch("held_pointer", 0x1D56C, bytes.fromhex("558beca1254c3b06b811740aa3b81150"),
+          bytes.fromhex("a1254c833ea017ff7402b003a3b81150")),
+    Patch("held_pointer_end", 0x1D581, bytes.fromhex("595dcb"), bytes.fromhex("5990cb")),
+    # A right-click on the page of a spell closed it and then opened another, a spell called UNKNOWN: that click turns
+    # an item's page to the item's power, and a spell's page has no item (33BCh is -1), so it read the record before
+    # the first one. With no item the click now closes the page, as a left-click does. Rewritten in the same bytes:
+    # the item's number is read once, not four times.
+    Patch("spell_page_again", 0x8B2F7,
+          bytes.fromhex("8b36bc33a1bc336bc015c41e5d1603d826833f007d13a1bc336bc0158b1e5d1603d8268b07f7d8eb0fa1bc336bc015c4"
+                        "1e5d1603d8268b07"),
+          bytes.fromhex("8b36bc334674f24e6bc615c41e5d1603d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
+                        "9090909090909090")),
+    # ... and closing the page over CHOOSE A SPELL (creation, a new level) wrote LEVEL and EXIT in the other windows' blue (colour set 4, where this window
+    # has 6). The set now goes by CHOOSE A SPELL's window (selector 418h:0, nothing while it is shut); the page's
+    # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
+    Patch("spell_page_colours", 0x8B24F, bytes.fromhex("38048ec06626c706000000000000c706bc33ffff66833ea4110074156a04"),
+          bytes.fromhex("18048ec06633c06626a3f00248a3bc3326833e0200011bc0d1e083c00650")),
     # A member's END MOVE menu goes right of the figure, or its 146 pixels left of it where the right has no room. Left of a wide
     # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there.
     # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
