@@ -1124,6 +1124,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-wide-area-arrivals.md) | Entering an area in the wide view, both games: the small first picture, green shadows, the view run off from the party, ways out in the hidden first row, the menu button over a doorway |
 | [2026-12-27](2026-12-27-sl-faults-second.md) | Shattered Lands: the computer's turn that never ends, a dead leader, Toonuu's price, G while aiming, Stuck beside a foe |
 | [2026-12-27](2026-12-27-combat-log-faults.md) | The combat log, both games: a fight's summary by the hit points that went, a save loaded in a fight or after one, another save's hit points told as wounds |
+| [2026-12-27](2026-12-27-draj-isles-small-finds.md) | Six small finds in Draj and the Isles on Recompiled (crates, ssurran young, the sinkhole, the brew, the warning, water jars), and saves of 3.0.0 |
 | [2026-12-27](2026-12-27-followers-let-pass.md) | Followers who shut the party in, both games: Scar's men, Churrr's thugs, gathering on the move |
 | [2026-12-27](2026-12-27-sl-faults-third.md) | Shattered Lands' faults, third batch: the fallen that hold a fight on, END MOVE over a Stuck member, Grease that held nobody, what a fight's end leaves (Bless) |
 | [2026-12-27](2026-12-27-drawing-finds.md) | Every figure gone in a long fight (Shattered Lands), orange ground and green trees at midnight, Tab to foes outside the fight, both games, and the one-color figure under a window, the mine car's orange flash, the Ringing Mountains' area map |

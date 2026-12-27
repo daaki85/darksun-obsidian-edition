@@ -129,7 +129,15 @@ Releases, newest first (2.20.0 and older in the archive):
   Loading the game makes them Dead (`ravtransfer.dead_again`), and Raise Dead works.
 
 
-- **Fixed** Draj's silk crate labels, the captive ssurrans' strength, the visible sinkhole, the Druid's brewing time in dialogue, the repeating tunnel warning and the hidden, misnamed water jars.
+**Six small finds in Draj and the Grey Isles** (Shattered Lands, branch `codex/draj-isles-small-finds`, the playtests' finds)
+
+- **Fixed**: the look box calls Draj's three silk crates "Crate", not "Chest", and the drinking jars by the Watcher's fire "Water Jars", not "Well".
+  The jars stand two squares nearer the hall, where no rock hides them.
+- **Fixed**: the captive ssurran young have 2 hit dice and 9 hit points. They were stronger than the tribe's grown warriors.
+- **Fixed**: the sinkhole in the silt by the tribe's village is hidden until somebody finds it. It was drawn as a black pit from the start.
+- **Changed**: the Druid no longer says that the brew takes a night, since it is an eight-hour rest at any time of day.
+- **Fixed**: the warning cut into the Collapsed Tunnel's rock comes up once, not each time the party walks past.
+- In a save made in 3.0.0, places already visited keep their old jars, crate names and young. Log: 2026-12-27-draj-isles-small-finds.md.
 - **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 - **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
 - **Fixed** (#1865, #1866). In Wake of the Ravager an earth Seeker gets obsidian when the chosen weapon comes in it.
