@@ -148,7 +148,7 @@ class LoaderSideTests(unittest.TestCase):
         self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 18), "Uhubito")
         self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 56), "Miner")
         log.learned_speakers[speakers.RAV_PORTRAITS + 56] = "Ceallach"
-        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 56), "Ceallach")
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 56), "Miner")  # (one miner's name isn't the others')
 
     def test_journal_follows_the_saves(self):
         """The sequel's journal keeps its head in the game's global numbers (DS:15F6h's, the last two of 200,
