@@ -7,6 +7,7 @@ over its oldest save, so five of each are kept and neither pushes the other out.
 - **The quick save key** (F5) on the map saves at once, with no window: "Quick - 16 Fortuary, 14:20".
 - **The quick load key** (F9) opens the game's own LOAD window on the QUICK page with the newest
   save there chosen: Enter loads it, Escape or EXIT goes back to the game.
+- **LOAD on the title menu**, after a lost fight say, opens on the save made last, on whatever page it is.
 - **Autosave**: a few seconds after the party comes into another area ("Auto 16 Fortuary, 14:20
   Slave pens"), and after a fight ends ("Auto 16 Fortuary, 14:20 fight").
 
@@ -62,6 +63,7 @@ REQ_HOLD = 0x8001
 KEY_SAVE, KEY_LOAD, NO_KEY = 0x3F00, 0x4300, 0xFFFF  # F5 and F9, as INT 16h gives them
 KEY_NAMES = ("F5", "F9")
 PREFIX, LETTER, PAGE = "SAVQ", "Q", 5
+PAGE_LETTERS, PAGE_ROWS = "EBCDQ", 10  # pages 1 to 4 and QUICK: SAVEnn, SAVBnn...
 QUICK_SLOTS, AUTO_SLOTS = (1, 2, 3, 4, 5), (6, 7, 8, 9, 10)
 SAVE_PATH = 0x4B81  # DS: the folder the game writes saves to, as it puts it before a file's name
 SCREEN_IS, ON_MAP = 0x0BC9, 1  # DS word: 1 on the map
@@ -121,6 +123,8 @@ class Layout(NamedTuple):
     name_most: int = NAME_MOST  # an autosave's name at most this many letters (the sequel's rows are narrower)
     name_dots: int = ROW_DOTS  # ... and this wide in Shattered Lands' own letters (0: as wide as it comes)
     passing: Tuple[int, ...] = ()  # areas the party only passes through: no autosave there, but in the next one
+    page_letters: Tuple[int, int] = (0x1DD2, 0x1DDD)  # the game's DS: the page's letter in "SAVE??.SAV" and in "SAVE%.2d.SAV"
+    row_chosen: Tuple[int, int] = (0x3BA7 - 0x4356, 0x4E4)  # the save window's row chosen (its segment less DS, its offset)
     hide_log: bool = True  # SCREEN_IS stays 1 under the LOAD window F9 opens: the combat log taken off first (LOAD_UP)
 
 
@@ -337,6 +341,21 @@ def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True, order: 
     return (good or saves)[-1].slot if saves else None
 
 
+def newest_place(game_dir: str, wotr: bool = False, overlay: bool = True, order: Order = (),
+                 failed: Mapping[int, Stamp] = {}) -> Optional[Tuple[str, int]]:
+    """(the page's letter, the row) of the save made last on any page of the save window, or None with none. The QUICK
+    page's is newest_slot's; one made by hand is chosen before it only if its date is later."""
+    slot = newest_slot(game_dir, wotr, overlay, order, failed)
+    found = []
+    for letter in PAGE_LETTERS:
+        for row in range(PAGE_ROWS):
+            path = namedsaves.visible_save(game_dir, f"SAV{letter}{row + 1:02d}.SAV", wotr, overlay)
+            with contextlib.suppress(OSError):
+                if path and (letter != LETTER or slot == row + 1):
+                    found.append((os.path.getmtime(path), letter == LETTER, letter, row))
+    return max(found)[2:] if found else None
+
+
 def quick_name(clock: Optional[int], sequel: bool = False) -> str:
     """ "Quick - 16 Fortuary, 14:20" (SEQUEL: Wake of the Ravager's calendar day, journal.time_of)"""
     return " - ".join(part for part in (QUICK, journal.time_of(clock, sequel)) if part)[:NAME_MOST]
@@ -428,6 +447,7 @@ class QuickSave:
         self._said_disk = False
         self._before_due: Tuple[Optional[int], bool] = (None, False)  # _region and _fought before the autosave due last
         self._said_off = False  # (NO_FOLDER)
+        self._title_seen = False  # the title menu's LOAD window already has its page and row (_page_at_title)
 
     # ---- DSCLOG's side -----------------------------------------------------------------------
 
@@ -444,6 +464,7 @@ class QuickSave:
         lay = self.layout
         fields = [lay.keys, lay.req] + ([lay.greq] if lay.greq is not None else [])
         out = [(tsr_hdr + f, 4 if f == lay.keys else 2) for f in fields]
+        out += [(gd.ds * 16 + at, 1) for at in lay.page_letters] + [((gd.ds + lay.row_chosen[0]) * 16 + lay.row_chosen[1], 2)]
         out.append((struct.unpack("<H", gd.guest.read(tsr_hdr + lay.tail_seg, 2))[0] * 16
                     + struct.unpack("<H", gd.guest.read(tsr_hdr + lay.save_off, 2))[0] - WAY_SIZE, WAY_SIZE + SAVE_FILE + SAVE_NAME))
         return out
@@ -874,6 +895,21 @@ class QuickSave:
         self._loading = True
         self._region = None
 
+    def _page_at_title(self, gd, game_dir: Optional[str]) -> None:
+        """As the title menu comes up, once: its LOAD window will open on the save made last (on page 1 it did, though after a
+        lost fight that save is mostly on the QUICK page). The player's own turns of the page there stay; on the map the
+        helper puts the page of 1 to 4 last used back."""
+        if gd._word(self.layout.screen_is) != AT_TITLE:
+            self._title_seen = False
+        elif game_dir and not self._title_seen:
+            self._title_seen = True
+            place = newest_place(game_dir, self.wotr, self.overlay, self._known_order() or (), self._failed.get(game_dir, {}))
+            if place:
+                for at in self.layout.page_letters:
+                    gd.guest.write(gd.ds * 16 + at, place[0].encode())
+                segment, at = self.layout.row_chosen
+                gd.guest.write((gd.ds + segment) * 16 + at, struct.pack("<H", place[1]))
+
     def tick(self, gd, tsr_hdr: Optional[int], game_dir: Optional[str], loading: bool, now: float) -> List[str]:
         """One pass: the keys counted since the last, an autosave due, a request's answer. GAME_DIR None: it can't be told
         (or not yet), and nothing is saved or loaded; "": the same, and the player is told."""
@@ -891,6 +927,7 @@ class QuickSave:
             if self._word(gd, self.layout.req) in (REQ_SAVE, REQ_LOAD):  # (of a Loader stopped before DSCLOG took it)
                 gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", 0))
         self._set_keys(gd)
+        self._page_at_title(gd, game_dir)
         ticks = self._word(gd, self.layout.main_ticks)
         self._running, self._ticks = self._ticks is not None and ticks != self._ticks, ticks
         # A defeat can return to the title while a banner owns SAVE_REQ.

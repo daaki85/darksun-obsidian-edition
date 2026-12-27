@@ -2293,6 +2293,15 @@ PATCHES = (
     Patch("defeat_keys", 0x7E4FC,
           bytes.fromhex("168d46e450b8d8038ec06626ff3600009a3c08100183c4080bc0b8d8038ec06626833e0000007405"),
           bytes.fromhex("168d46e450b8d8038ec06626ff3600009a6509100183c4080bc0b8d803807ee403740a9090909090")),
+    # - A name being typed (the inventory's, after a click on it) took Escape and did nothing with it. Escape ends the typing now
+    #   and goes on to the window as if nothing had been typed: the inventory, or the SAVE window, closes, and the name stays as
+    #   it was (it is written at Enter alone). The field's routine (320E3h; Enter's part 321DDh, written shorter to make room;
+    #   its table of keys at 3233Dh) answers 2 for it, and the reader of keys that called it (2B13Ah) then goes on at 2B181h.
+    Patch("field_escape", 0x321DD, bytes.fromhex("c45e0626f78796000800742026837f18007419ff760853900ee8460483c404c45e06268b4718a32ba1e92e01c45e0626f78796000400752ee91f01"),
+          bytes.fromhex("c45e0626f6879600087421268b471809c07419a32ba131f666ff76060ee8420483c40496e93501be0200ebec26f6879600040f853000e921019090")),
+    Patch("field_escape_key", 0x32385, bytes.fromhex("b00e"), bytes.fromhex("740e")),
+    Patch("field_escape_on", 0x2B14A, bytes.fromhex("3dffff7503e93bff833e2ba1007503e954ffc45e0aa12ba126894702"),
+          bytes.fromhex("407503e93dff3c03742da12ba109c07503e952ffc45e0a2689470290")),
     # A talk's answer: its row was kept only while it flashed, about 7 ms on Dark Sun Recompiled, and the Loader's Journal
     # missed one now and then (playtest 2026-12-27: 4 of 27). The game wrote its number into a local nobody reads; it is
     # added up in a byte no one uses now (game.REPLY_SUM), which stays: "mov al,[row] / add al,[first] / inc ax /
