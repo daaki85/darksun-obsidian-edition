@@ -105,7 +105,7 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2331, "Ring Armor (chest)", 2309),
     Swap(2337, "Ring Armor (arms)", 2306),
     Swap(2334, "Ring Armor (legs)", 2310),
-    Swap(2336, "Ring Armor (object 823: its type scale legs, its name Ring Armor)", 2310),
+    Swap(2336, "Ring Armor (object 823: its type scale legs, the game named it Ring Armor)", 2310),
     Swap(2333, "Scale Armor (chest)", 2302),
     Swap(2162, "Scale Armor +1 (chest)", 2302, GREEN),
     Swap(2339, "Scale Armor (arms)", 2304),

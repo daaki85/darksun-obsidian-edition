@@ -1,7 +1,7 @@
 """Gifts that no longer fall to the ground without a word (the games' scripts, both games; the playtests of 2026-12-27).
 
 A person's gift is the script command 39h: so many items of an object, into the pack of the one talking, from
-the giver or new. When it returns 0 (that pack is full), most scripts leave the item on the ground (25h), many without a
+the giver or new. When it returns 0 (that pack is full, or the giver hasn't got it), most scripts leave the item on the ground (25h), many without a
 word, and at night a gem is a few dark dots there. In the Loader's copy such a gift tries the other members' packs
 next (things 0 to 3 of the map are the party's). Only with every pack full does it fall as before, and where the
 script says nothing of it a line does. A place whose giver says so keeps its words.
@@ -23,7 +23,7 @@ ELSE_SIZE = 3  # (the command and where it goes when its IF was true)
 NEW, PARTY = ("n", 9999), ("n", 32766)  # (from nobody: a new item; to the party)
 MEMBERS = 4  # (things 0 to 3 of the map)
 NARRATOR = ("n", 98)
-FULL = "Your packs are full, so {} stays on the ground."
+FULL = "Your packs are full, so {} stays on the ground. "  # (the talk goes on in the same box)
 
 
 class Made(NamedTuple):
@@ -116,8 +116,12 @@ def _sites(script: int, code: bytes, ops: List, sequel: bool) -> Iterator[Tuple[
         # (an ELSE there, the next gift or the talk's end, runs only when its IF was false; that one was true here, with
         # the first pack full, so a gift another pack took goes into the ELSE itself. Seen in review, 2026-12-27)
         got = after + ELSE_SIZE if code[after] == ELSE else after
-        for words in (b"" if says else _words(name), b""):
-            now, relocate = flow(_fails(_give(item, to, giver)), (IF, after), *_chain(item, giver), words,
+        # (not every guard at the Skull Temple carries the bone crank he hands over, and with packs all but empty it fell
+        # as if they were full: what the giver hasn't got is a new one, as on the ground; the playtests of 2026-12-27)
+        new = [] if giver == NEW else _chain(item, NEW, to)
+        said = b"" if says else _words(name)
+        for more, words in ((new, said), (new, b""), ([], b"")):
+            now, relocate = flow(_fails(_give(item, to, giver)), (IF, after), *_chain(item, giver), *more, words,
                                  (JUMP, ops[i + 2].at), ("label", "got"), bytes([ENDIF]), (JUMP, got))
             yield Repair(script, op.at, was, now, f"gift {script}:{op.at:X}", relocate)
 

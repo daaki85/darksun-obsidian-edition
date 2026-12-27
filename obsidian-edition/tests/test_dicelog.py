@@ -3293,6 +3293,17 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<h", m, SHEETS + game.SHEET_MAX_HP, struct.unpack_from("<h", m, SHEETS + 8)[0] + 5)
         self.assertEqual(tracker.check(3.0)[0], "Dag is now a 4th level Gladiator")
 
+    def test_a_dual_says_the_new_class(self):
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        m[SHEETS + game.SHEET_RACE] = game.HUMAN
+        m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((10, 0, 0))
+        m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((7, 0, 0))
+        tracker.check(1.0)
+        m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((11, 10, 0))
+        m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((1, 7, 0))
+        self.assertEqual(tracker.check(2.0), ["Dag is now a 1st level Preserver"])
+
     def test_messages_and_dialogue_from_the_text_buffer(self):
         log = make_game()
         data = b""

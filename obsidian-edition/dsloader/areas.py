@@ -108,6 +108,21 @@ def read_layout(path):
     return json.loads(data)
 
 
+@lru_cache(maxsize=64)
+def _numbers_in(data):
+    layout = json.loads(data)
+    return {key: layout[key] for key in ("game", "area", "flags", "counters") if key in layout} if isinstance(layout, dict) else layout
+
+
+def read_numbers(path):
+    """What of the layout at PATH says which numbers it has, the same as read_layout's: only to be read, as one that is asked
+    for again is the same. (Each talk and counter of a map asks for every map's: a start read them a thousand times.)"""
+    data = ownfiles.read(path)
+    if data is None:
+        raise FileNotFoundError(errno.ENOENT, "no such map file", str(path))
+    return _numbers_in(data)
+
+
 def folders_in_play(game, staged=True):
     """The folders whose maps have numbers: the players', and the staged ones of the editor's."""
     return [LAYOUTS / game, *(LAYOUTS.parent / stage / "areas" / game for stage in STAGES if staged)]
@@ -118,9 +133,9 @@ def in_play(game, path):
     return Path(path).resolve().parent in {folder.resolve() for folder in folders_in_play(game)}
 
 
-def saved_layouts(game, exclude=None, *, staged=True, sure=True):
+def saved_layouts(game, exclude=None, *, staged=True, sure=True, read=read_layout):
     """Reserve staged numbers in the editor only. Installation reads active files alone. SURE: as layout_files, and for
-    each file too: the numbers of one passed over would be given to another map."""
+    each file too: the numbers of one passed over would be given to another map. READ: read_numbers for them alone."""
     folders = folders_in_play(game, staged)
     # An active file and its staged replacement share a name within these
     # folders. A Save As elsewhere owns neither reservation.
@@ -131,7 +146,7 @@ def saved_layouts(game, exclude=None, *, staged=True, sure=True):
         if owner and path.name == owner:
             continue
         try:
-            data = read_layout(path)
+            data = read(path)
         except ValueError:
             continue
         except OSError:

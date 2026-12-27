@@ -27,8 +27,8 @@ What it writes, for party member M, in the sequel's CHARSAVE.GFF under number 35
 - CACT: the creature's +6 (its word of actions); SPST: the wizard's spells known, a bit each (72);
   PSST: the powers known (their byte >> 2); PSIN: the disciplines with a power known (1, 2, 4).
 - CERA (the Loader's way, Daaki's ask 2026-12-12: the party's ceramic pieces come across too): the
-  member's share of the party's money (ceramic_shares: the same for each, the rest to the first) and its
-  name (CERAMICS: a dword, then 16 bytes); the dice log adds it to the party's money in the sequel once
+  member's share of the party's money (ceramic_shares: the same for each, the rest to the first), its
+  name and its number (CERAMICS: a dword, 16 bytes, a word); the dice log adds it to the party's money in the sequel once
   the member is in a new game's party, the new game's own 5,000 left out (ravlog's _ceramics_pass). CHARTRAN carries no money.
 - Each item becomes the sequel's object that ITEMS.BIN (in the sequel's folder: an SL object and the
   object to give, a pair of words each) names for it, else 900, a money bag: its record is that
@@ -40,7 +40,7 @@ import itertools
 import os
 import struct
 import tempfile
-from typing import Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Set, Tuple
+from typing import Callable, Dict, FrozenSet, Iterable, List, Mapping, NamedTuple, Optional, Set, Tuple
 
 from . import dataitems, game, icons, look, ownsaves, ravager
 from .gff import Chunks, GffError
@@ -52,12 +52,21 @@ SL_SHEET_AGE = game.SHEET_AGE
 NONE = 9999
 MONEY_BAG = 900
 FIRST_CHAR = 32  # (CHARTRAN's: member M goes to 35 - M)
-# The sequel's roster, the characters its ADD list offers: CHAR 32-39, a place taken while its CACT
-# word isn't 0 (the install's 32-35 are 0, and their characters unlisted; 36-39 its four to pick).
-# CHARTRAN writes 32-35 whatever is there; the Loader takes the places of the party's own earlier
-# copies (by name), then free ones (places)
-ROSTER_PLACES = range(32, 40)
+# The sequel's roster, the characters its ADD list offers: CHAR 1-39 (58475h; "full" at 39, 6FB12h), a place taken
+# while its CACT word isn't 0 (the install's 32-35 are 0, and their characters unlisted; 36-39 its four to pick).
+# CHARTRAN takes free places from 35 down; the Loader takes the places of the party's own earlier
+# copies (by name), then free ones of the last sixteen, 32-39 first (places): a paid share's bit each (place_bit)
+ROSTER_PLACES = range(24, 40)
 PARTY = 4
+# The four characters to pick that come with the sequel: place, name and number
+READY_MADE = {(36, b"Clk'whrr", 0x8018), (37, b"Meggyn", 0x8017), (38, b"Zontorra", 0x8016), (39, b"Borzak", 0x8015)}
+# A character's number (its creature's +6, its CACT, its sheet's +0Eh) is how the sequel knows it again in the roster
+# (6E4D6h: EDIT NAME writes it back into the place with its number). Shattered Lands numbers every party the same, so
+# two parties taken across had one number twice, and one's member was written over the other's. The Loader gives each
+# member a free one, from the top: the sequel's NEW takes the lowest free from 8015h (6ED7Dh), so no character made
+# later gets the number of one deleted
+NUMBERS = range(0x82FC, 0x8014, -1)
+CREATURE_NUMBER, SHEET_NUMBER = 0x06, 0x0E
 
 SL_CREATURE, SL_SHEET, SL_ITEM = 0x3A, 0x47, 0x15
 CREATURE, SHEET, ITEM = 0x31, 0x42, 0x17
@@ -68,7 +77,7 @@ LOADER_SHEET, LOADER_SPECS = ravager.SHEET_SIZE, 0x42
 SL_SPECS = 0x14  # (game.SPEC_SLOTS in SL's layout: read by its own name, which no layout rebinds)
 CREATURES, SHEETS, ITEMS, LISTS, SPELLS, POWERS, MONEY = 5, 6, 7, 3, 19, 20, 38
 SL_SPELLS, SL_POWERS = 138, 34
-SL_NAME, SL_SHEET_INDEX, SL_ACTIONS, SL_LISTS = 0x28, 0x04, 0x06, ((0x08, 16), (0x0A, 17), (0x0C, 4))
+SL_NAME, SL_SHEET_INDEX, SL_STATUS, SL_LISTS = 0x28, 0x04, 0x1C, ((0x08, 16), (0x0A, 17), (0x0C, 4))
 ITEM_NEXT, ITEM_CONTENTS, SL_ITEM_NAME = 0x04, 0x08, 0x12
 BAG_FLAGS, NEXT_FLAGS = 4, 2
 CREATURE_KIND, SHEET_KIND, SHEET_FLAGS = 2, 3, 15
@@ -78,6 +87,9 @@ CREATURE_BYTES = [(w, w) for w in range(0x0E)] + [(0x10, 0x18), (0x12, 0x1A), (0
                                                   (0x16, 0x1F), (0x1F, 0x38)]
 CREATURE_SCORES, SHEET_SCORES = 0x19, 0x1B  # the six scores: the sheet's (its base ones, not the creature's +22h)
 CREATURE_FIXED = {0x17: 7}
+# The status, the Loader's way: Shattered Lands' 5 Dead, 6 Animated and 7 Petrified are the sequel's 7, 5 and 6
+# (game.STATUS_NAMES, ravlog's). CHARTRAN copies the number: a dead member came across Animated
+CREATURE_STATUS, SL_DEAD, STATUS = 0x14, 5, {5: 7, 6: 5, 7: 6}
 CREATURE_NAME, NAME_LENGTH = 0x21, 15
 # The sheet: SL's less seven bytes (+0Eh, +0Fh, the weapon specs +14h-+17h, +3Ch)
 SHEET_RUNS = ((0x00, 0x00, 0x0E), (0x0E, 0x10, 4), (0x12, 0x18, 0x24), (0x37, 0x3D, 0x0A))
@@ -454,6 +466,7 @@ class Moved(NamedTuple):
     named: Optional[Dict[int, int]] = None  # (each SL object's name entry, its item record's +12h)
     xp_held: Optional[Tuple[int, int]] = None  # (the XP in the save and what came across, if held at SL's cap)
     ceramics: int = 0  # (its share of the party's ceramic pieces, the Loader's way)
+    dead: bool = False
 
 
 def _chunk(save: Chunks, number: int) -> bytes:
@@ -466,10 +479,11 @@ def _chunk(save: Chunks, number: int) -> bytes:
 # The story so far, the Loader's way too: the save's flags and numbers in each member's place (carried.py)
 STORY_CHUNK = "TALE"
 # The party's ceramic pieces, the Loader's way: each member's share in its roster place's CERA chunk, its
-# amount and its name (as the sequel's creature has it), for the dice log to pay once the member is in a
-# new game's party (ravlog's _ceramics_pass, which matches by name: the roster keeps no other mark)
+# amount, its name (as the sequel's creature has it) and its number (NUMBERS), for the dice log to pay once the member
+# is in a new game's party (ravlog's _ceramics_pass). Up to 3.0.0 it had no number
 CERAMICS_CHUNK = "CERA"
-CERAMICS = struct.Struct("<I16s")
+CERAMICS = struct.Struct("<I16sH")
+CERAMICS_NO_NUMBER = struct.Struct("<I16s")
 
 
 def party_money(save: Chunks) -> int:
@@ -487,26 +501,63 @@ def ceramic_shares(total: int, members: List[int]) -> Dict[int, int]:
     return {m: each + (rest if i == 0 else 0) for i, m in enumerate(members)}
 
 
-def ceramics_record(share: int, name: bytes) -> bytes:
-    """A roster place's CERA chunk: SHARE ceramic pieces, for the member of NAME."""
-    return CERAMICS.pack(min(share, 0xFFFFFFFF), name[:NAME_LENGTH])
+def ceramics_record(share: int, name: bytes, number: int) -> bytes:
+    """A roster place's CERA chunk: SHARE ceramic pieces, for the member of NAME and NUMBER."""
+    return CERAMICS.pack(min(share, 0xFFFFFFFF), name[:NAME_LENGTH], number)
 
 
-def ceramics_of(chunks: Mapping[Tuple[str, int], bytes]) -> Dict[bytes, List[Tuple[int, int]]]:
-    """The shares a roster's CHUNKS hold, by name: for each name the places (CHAR numbers, in order) with
-    their ceramic pieces, more than one when members share a name (Codex's review of PR 755); only a listed
-    place whose character still has the name the share was written for (a character deleted in the sequel,
-    or made again under another name, takes none). A share of 0 is kept: a party with an empty purse still
+def place_bit(place: int) -> int:
+    """The bit of a roster PLACE in the game's number that keeps the shares paid (ravlog.CERAMICS_PAID): 32-39 the first
+    eight, as before there were more places, then 24-31."""
+    return 1 << (place - 32) % 16
+
+
+class Share(NamedTuple):
+    place: int  # (its roster CHAR)
+    name: bytes
+    number: int  # (0: from an older Loader's transfer, known by its name alone)
+    ceramics: int
+
+
+def shares_joining(shares: List[Share], party: List[Tuple[bytes, int]]) -> List[Tuple[bytes, Share]]:
+    """The SHARES that the PARTY's members bring, each with the member's name now: by the member's number, which stays
+    its own through EDIT NAME (the roster keeps the old name). An older Loader's by the name: the name's Nth member in
+    the party is its Nth place in the roster (two members of one name each bring their own share, and one of them alone
+    is not paid the other's, Codex's #882; which of the two is which the name alone can't tell)."""
+    numbered = {s.number: s for s in shares if s.number}
+    named = [s for s in shares if not s.number]
+    out = []
+    for name, number in party:
+        share = numbered.get(number) or next((s for s in named if s.name == name), None)
+        if share is None:
+            continue
+        if not share.number:
+            named.remove(share)
+        out.append((name, share))
+    return out
+
+
+def ceramics_of(chunks: Mapping[Tuple[str, int], bytes]) -> List[Share]:
+    """The shares a roster's CHUNKS hold, in the places' order; only a listed
+    place that still has the character the share was written for, by its number, or by its name where an older
+    Loader wrote none (a character deleted in the sequel, or another made in its place, takes none). A share of 0 is kept: a party with an empty purse still
     brings its own money, 0, in place of the new game's 5,000 (Codex's review of PR 755)."""
-    out: Dict[bytes, List[Tuple[int, int]]] = {}
+    out: List[Share] = []
     for place in ROSTER_PLACES:
         data = chunks.get((CERAMICS_CHUNK, place))
-        if not data or len(data) < CERAMICS.size:
+        name = roster_name(chunks, place)
+        if not data or not name:
             continue
-        share, name = CERAMICS.unpack_from(data)
-        name = name.split(b"\0")[0]
-        if name and roster_name(chunks, place) == name:
-            out.setdefault(name, []).append((place, share))
+        if len(data) >= CERAMICS.size:
+            share, _, number = CERAMICS.unpack_from(data)
+            own = number == roster_number(chunks, place)
+        elif len(data) >= CERAMICS_NO_NUMBER.size:
+            (share, written), number = CERAMICS_NO_NUMBER.unpack_from(data), 0
+            own = name == written.split(b"\0")[0]
+        else:
+            continue
+        if own:
+            out.append(Share(place, name, number, share))
     return out
 
 
@@ -574,12 +625,31 @@ def roster_name(chunks: Mapping[Tuple[str, int], bytes], place: int) -> Optional
     return recs[0].data[CREATURE_NAME:CREATURE_NAME + NAME_LENGTH].split(b"\0")[0] if recs else None
 
 
+def roster_number(chunks: Mapping[Tuple[str, int], bytes], place: int) -> int:
+    """The number of the character at PLACE of a roster's CHUNKS (its CACT), 0 for none."""
+    return int.from_bytes(chunks.get(("CACT", place), b"")[:2], "little")
+
+
+def numbers_for(roster_chunks: Mapping[Tuple[str, int], bytes], members: Iterable[int]) -> Dict[int, int]:
+    """A number of its own for each of MEMBERS (NUMBERS): none that the roster's characters have."""
+    taken = {roster_number(roster_chunks, p) for kind, p in roster_chunks if kind == "CACT"}
+    free = (n for n in NUMBERS if n not in taken)
+    return dict(zip(members, free))
+
+
+def ready_made(chunks: Mapping[Tuple[str, int], bytes], place: int) -> bool:
+    """Whether PLACE has one of the sequel's own four to pick (READY_MADE), never a party's."""
+    return ((CERAMICS_CHUNK, place) not in chunks
+            and (place, roster_name(chunks, place), roster_number(chunks, place)) in READY_MADE)
+
+
 def same_named(save: Chunks, roster_chunks: Mapping[Tuple[str, int], bytes]) -> Dict[int, int]:
     """For each party member with a character of its name in the roster, that character's place
     (the first such not already taken by another member): the places a transfer that replaces takes
     again. The roster keeps no history, so a character of the same name made in the sequel is
-    one too: the player is asked (viewer.take_party_to_wotr) before any is replaced."""
-    listed = {p: roster_name(roster_chunks, p) for p in ROSTER_PLACES}
+    one too, though not the sequel's own four (ready_made): the player is asked (viewer.take_party_to_wotr)
+    before any is replaced."""
+    listed = {p: roster_name(roster_chunks, p) for p in ROSTER_PLACES if not ready_made(roster_chunks, p)}
     out: Dict[int, int] = {}
     for m, name in party_names(save).items():
         same = [p for p, n in listed.items() if n == name and p not in out.values()]
@@ -590,28 +660,29 @@ def same_named(save: Chunks, roster_chunks: Mapping[Tuple[str, int], bytes]) -> 
 
 def places(save: Chunks, roster_chunks: Mapping[Tuple[str, int], bytes], replace: bool = True) -> Dict[int, int]:
     """For each party member, its roster place (CHAR number): with REPLACE the place of a character
-    of its name (same_named), else a free one (member 0 the highest, as CHARTRAN's order); GffError
-    when there are too few."""
+    of its name (same_named), else a free one (32-39 first; member 0 the highest, as CHARTRAN's order);
+    GffError when there are too few."""
     names = party_names(save)
     listed = {p: roster_name(roster_chunks, p) for p in ROSTER_PLACES}
     out: Dict[int, int] = same_named(save, roster_chunks) if replace else {}
     need = [m for m in names if m not in out]
-    free = sorted(p for p, n in listed.items() if n is None)
+    free = sorted((p for p, n in listed.items() if n is None), key=lambda p: (p < 32, p if p >= 32 else -p))
     if len(free) < len(need):
-        raise GffError(f"the sequel's roster has room for {len(ROSTER_PLACES)} characters and the party "
-                       f"needs {len(need) - len(free)} more places: delete some in the sequel first "
-                       "(CREATE CHARACTERS, a character's DELETE)")
-    out.update(zip(need, reversed(free[:len(need)])))  # (the lowest free ones, member 0 highest: CHARTRAN's order)
+        more = len(need) - len(free)
+        raise GffError(f"Wake of the Ravager's list of characters is full, and the party needs {more} more place{'s' * (more != 1)}. "
+                       "Delete some characters there first (CREATE CHARACTERS, right-click a free place, ADD, DELETE)")
+    out.update(zip(need, sorted(free[:len(need)], reverse=True)))
     return out
 
 
 def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] = None,
-           years: Optional[Mapping[int, int]] = None) -> Tuple[Chunks, List[Moved]]:
+           years: Optional[Mapping[int, int]] = None, numbers: Optional[Mapping[int, int]] = None) -> Tuple[Chunks, List[Moved]]:
     """The sequel's roster chunks (CHAR, CACT, SPST, PSST, PSIN; the Loader's way CERA, each member's share
     of the party's ceramic pieces) for the party of a parsed save,
     and what moved: each member and its items, SL's object and the sequel's. PLACE_OF: each member's
-    place (places), else CHARTRAN's (35 - M). The Loader's way (SEQUEL.loader) the age comes across,
-    each member YEARS older (gap_years; none without)."""
+    place (places), else CHARTRAN's (35 - M). NUMBERS: each member's own (numbers_for), else the save's.
+    The Loader's way (SEQUEL.loader) the age comes across, each member YEARS older (gap_years; none
+    without), and the status by its name (STATUS)."""
     from . import carried
     creatures, sheets, items, lists = (_chunk(save, n) for n in (CREATURES, SHEETS, ITEMS, LISTS))
     spells, powers = _chunk(save, SPELLS), _chunk(save, POWERS)
@@ -631,6 +702,12 @@ def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] =
             wsh[WOTR_SHEET_AGE] = sh[SL_SHEET_AGE] if sh[SL_SPECS + 2] & game.SPEC_PACKED else 0
             name = rec[SL_NAME:SL_CREATURE].split(b"\0")[0].decode("latin1")
             cre, wsh, age = aged(cre, bytes(wsh), name, (years or {}).get(m, 0))
+            cre, wsh = bytearray(cre), bytearray(wsh)
+            cre[CREATURE_STATUS] = STATUS.get(cre[CREATURE_STATUS], cre[CREATURE_STATUS])
+            if numbers is not None:
+                struct.pack_into("<H", cre, CREATURE_NUMBER, numbers[m])
+                struct.pack_into("<H", wsh, SHEET_NUMBER, numbers[m])
+            cre, wsh = bytes(cre), bytes(wsh)
         records = [[1, 0, CREATURE_KIND, m, m, cre], [3, 0, SHEET_KIND, m, SHEET_FLAGS, wsh]]
         log: List[Tuple[int, int]] = []
         named: Dict[int, int] = {}
@@ -679,15 +756,16 @@ def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] =
         end = dataitems.HEADER.pack(dataitems.END, count, CREATURE_KIND, m, m, 0)
         cid = place_of[m] if place_of is not None else FIRST_CHAR + PARTY - 1 - m
         out[("CHAR", cid)] = dataitems.chunk(recs, end)
-        out[("CACT", cid)] = rec[SL_ACTIONS:SL_ACTIONS + 2]
+        out[("CACT", cid)] = cre[CREATURE_NUMBER:CREATURE_NUMBER + 2]
         out[("SPST", cid)] = spells_known(spells[m * SL_SPELLS:(m + 1) * SL_SPELLS])
         out[("PSST", cid)], out[("PSIN", cid)] = powers_known(powers[m * SL_POWERS:(m + 1) * SL_POWERS])
         was, now = struct.unpack_from("<I", sh, 0)[0], struct.unpack_from("<I", wsh, 0)[0]
         if sequel.loader:  # (none still makes the chunk: a place taken again leaves no older share behind)
             out[(STORY_CHUNK, cid)] = carried.story(save)
-            out[(CERAMICS_CHUNK, cid)] = ceramics_record(shares.get(m, 0), cre[CREATURE_NAME:CREATURE_NAME + NAME_LENGTH].split(b"\0")[0])
+            out[(CERAMICS_CHUNK, cid)] = ceramics_record(shares.get(m, 0), cre[CREATURE_NAME:CREATURE_NAME + NAME_LENGTH].split(b"\0")[0],
+                                                                 int.from_bytes(out[("CACT", cid)], "little"))
         moved.append(Moved(m, rec[SL_NAME:SL_CREATURE].split(b"\0")[0].decode("latin1"), log, cid, age, named,
-                           (was, now) if now < was else None, shares.get(m, 0)))
+                           (was, now) if now < was else None, shares.get(m, 0), rec[SL_STATUS] == SL_DEAD))
     return out, moved
 
 
@@ -950,13 +1028,14 @@ def _gff_file(chunks: Chunks) -> bytes:
 
 def same_named_in(save_path: str, folder: str) -> List[Tuple[str, int]]:
     """The characters of the sequel's roster in FOLDER that a transfer of SAVE_PATH's party would
-    replace (same_named): each name and its place in the roster (1-8), to ask the player first. Only read: nothing
-    is copied to the saves' own folder for it."""
+    replace (same_named): each name and its place in the roster, to ask the player first. GffError where there's no
+    room for the party even so (places). Only read: nothing is copied to the saves' own folder for it."""
     from .gff import read_gff
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
     with open(ownsaves.roster(folder), "rb") as f:
         current = read_gff(f.read())
+    places(save, current)
     return _named_alike(save, current)
 
 
@@ -1049,7 +1128,7 @@ def money_bags(folder: str, dos_dir: str, new_items: bool = True) -> Optional[st
 
 def _named_alike(save, current) -> List[Tuple[str, int]]:
     names = party_names(save)
-    return [(names[m].decode("latin1"), p - ROSTER_PLACES[0] + 1)
+    return [(names[m].decode("latin1"), p)
             for m, p in sorted(same_named(save, current).items(), key=lambda mp: mp[1])]
 
 
@@ -1111,17 +1190,18 @@ def _take_party(save_path, folder, path, sl_dir, dos_dir, months, rng, replace, 
     current = read_gff(data)  # (a roster the game can read, before anything is written)
     if agreed is not None and _named_alike(save, current) != agreed:
         raise OSError("its characters changed since you were asked: try again")
-    place_of = years = None
+    place_of = years = numbers = None
     failed: List[Tuple[int, str]] = []
     if sl_dir and dos_dir:
         import random
         place_of = places(save, current, replace)  # (it may refuse: then nothing is kept either)
+        numbers = numbers_for(current, place_of)
         kept_backup(path, data)
         save[("SAVE", ITEMS)] = own_picks(_chunk(save, ITEMS))
         sequel, failed = with_added(save, sequel, sl_dir, folder, dos_dir)
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
-    new, moved = roster(save, sequel, place_of, years)
+    new, moved = roster(save, sequel, place_of, years, numbers)
     kept_backup(path, data)
     write_save(path, icons.with_chunks(data, new), data)
     return moved, failed
@@ -1133,7 +1213,7 @@ def report(moved: List[Moved], months: Optional[int] = None) -> str:
     for m in moved:
         bags = sum(1 for _, new in m.items if new == MONEY_BAG)
         own = sum(1 for _, new in m.items if is_own(new))
-        lines.append(f"{m.name} (roster place {m.place - ROSTER_PLACES[0] + 1}): {len(m.items)} items, {bags} of them a money bag"
+        lines.append(f"{m.name} (roster place {m.place}): {len(m.items)} items, {bags} of them a money bag"
                      + (f", {own} the Loader's own" if own else "") + (f"; {m.ceramics} ceramic pieces" if m.ceramics else "") + (f"; age: {m.age}" if m.age else ""))
         for old, new in m.items:
             note = (" (a money bag)" if new == MONEY_BAG else " (the Loader's)" if is_own(new)
@@ -1144,7 +1224,7 @@ def report(moved: List[Moved], months: Optional[int] = None) -> str:
 
 def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[int, str]],
                   item_name: Callable[[int], str]) -> str:
-    """The report the Loader shows after a transfer: the months, each member's roster place and age,
+    """The report the Loader shows after a transfer: the months, each member's age (and that it is dead),
     and its items by name, what came across as the sequel's own, as the Loader's, left behind or a
     money bag (ITEM_NAME: an SL name entry's text)."""
     lines = [f"{months} months have passed since Shattered Lands." if months else "",
@@ -1160,7 +1240,8 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
                             "when it joins a new game's party, in place of the 5,000 a new game starts with (from "
                             "the Loader, with the dice log)."]
     for m in moved:
-        lines.append(f"{m.name}: place {m.place - ROSTER_PLACES[0] + 1} of the roster (CREATE CHARACTERS, ADD)"
+        lines.append(f"{m.name}: in the list of CREATE CHARACTERS, ADD"
+                     + ("; dead" if m.dead else "")
                      + (f"; {m.ceramics:,} ceramic pieces" if m.ceramics else "")
                      + (f"; {m.age}" if m.age else "")
                      + (f"; XP {m.xp_held[1]:,} (Shattered Lands' cap: {m.xp_held[0]:,} in the save)"

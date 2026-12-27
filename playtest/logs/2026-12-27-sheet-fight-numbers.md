@@ -45,3 +45,39 @@ Dark Sun Recompiled in the wide view, two programs side by side with the same cl
 Bless's length, Project Force's sum, the Twin-blade's leather and the rest's lost hit points are lines of the log, nobody's talk. Read
 against all 21 checks: 1 to 3, 5, 6, 8, 9, 11, 12, 14 to 18 and 20 pass (5: "armour" as the log and the inventory spell it already); 4, 7,
 10, 13, 19 and 21 are about speakers, replies and lore, and there are none.
+
+## Second round: the crossing into Wake, and another portrait's menu
+
+In Dark Sun Recompiled, 1920x1080, the party of `temple-saved` (one copy with Finster set Dead in the save's own record) and that of `fountain-user`
+taken into a fresh roster by `ravtransfer.transfer`.
+
+| What | Seen |
+|---|---|
+| Three parties in one roster, places 24 to 35, a fourth refused before the question | ADD lists all sixteen |
+| A dead member | VIEW CHARACTER says -10/53 Dead (it said Animated) |
+| EDIT NAME on Lex before START GAME | "Rex brings 39 ceramic pieces", the purse 285 with Finster's 246, and the story; the third party's Finster brought his own share |
+| The scale legs in the inventory | BONE SCALE ARMOR (it said RING ARMOR) |
+| A right-click on another portrait in the inventory, both games | the sheet's birthday, class, kit and damage stay the shown member's |
+| A sword put in the chest's place of `ravager-fayina`'s Gerakis (a memory edit, not saved) | it hides the armour, as in the find; the Loader puts it in the backpack |
+| Terrannus (human cleric 7, scores set to 18) made preserver by DUAL in Wake | CHOOSE A SPELL four times, the picked ones gone from the list; EXIT at the fourth, then EXIT: Grease given for it, the last of the game's own four not known yet. Known bits 0, 2, 7 and 10 |
+| Ar'Anda's dagger moved to the backpack's first cell, still in the list of held things (a memory edit: what the game does with a new thief's spare dagger) | WEAPONS lists it (Dagger 1D4+3); a second after the Loader's pass it is gone from the list, the dagger where it lay |
+| VIEW CHARACTER, STR set to 1 (Ar'Anda's Shadowseeker in Wake, Gerakis's long sword in Shattered Lands) | "DAM: 1x1D8-3", "DAM: 1.5x1D8-3"; Terrannus's still "1x1D8+8" |
+| Terrannus's saves after the DUAL, the Loader attached, and attached again | a 1st-level preserver's both times |
+
+**Found on the way**: with the Loader attached, Terrannus's saves after the DUAL went from a 1st-level preserver's (14/11/13/15/12) back to the 7th-level
+cleric's (7/11/10/13/12): `savemend.py` works a loaded party's saves out as the game's routine did before `dual_saves_sleep`. It now leaves out a class that
+sleeps, and so does SAVE_BASE where both classes are of the rogues' group (a psionicist made a thief). Both helpers change.
+
+**Learned**: EDIT NAME on the title menu's board doesn't write the roster (the CHAR keeps the old name): only the creature's number (+6) ties a member to its
+place. With the menu of another portrait the game sets the inventory's member (Wake 3F11h:B44h) some 20 ms before the menu's window is in the list, and prints
+that member's damage lines at once. After START GAME the black picture with the orb stays up for a minute or more before the keys count.
+
+The leftover files of a play in the test folders fail tests that have nothing to do with it: `DARKRUN.GFF` in `inst` (test_codex_995, test_grey_isles when it is
+taken away during the run) and `RAVITEMS.GFF` in `rav`, which `ravtransfer.transfer` writes (test_ravager's test_copy_made). Take them away before the suite.
+
+**Left**: Tab's number before a backstab counts the target's AC as the Loader reads it; what the helper adds (a cloak, a kit) is known only after the first attack
+on that foe, so the first number can be one off (`game.attack_ac`'s note).
+
+The new lines of this round (the Loader's transfer windows and its report, "X's Longsword is put away in the backpack (it lay over the armor)", "Terrannus is now
+a 1st level Preserver") against the 21 checks: 1 to 3, 5, 6, 8, 9, 11, 12, 14 to 18 and 20 pass; 4, 7, 10, 13, 19 and 21 are about speakers, replies and lore, and
+there are none.

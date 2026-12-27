@@ -134,7 +134,7 @@ def shared_flags(game, layout):
         path = next((folder / game / owner for folder in (areas.LAYOUTS, *STAGED)
                      if (folder / game / owner).exists()), areas.LAYOUTS / game / owner)
         try:
-            flags = json.loads(path.read_text(encoding="utf-8")).get("flags", {})
+            flags = areas.read_numbers(path).get("flags", {})
         except (OSError, ValueError, AttributeError):
             raise ValueError(f"Shared flag {name}: cannot read {owner}") from None
         if name not in flags:
@@ -168,7 +168,7 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
         result = {word: f"{file} ({part})" if file else LONG_TALKS
                   for word, (file, part) in areanumbers.shipped_words(game).items()
                   if exclude is None or file != Path(exclude).name}
-    for path, data in areas.saved_layouts(game, exclude, staged=staged):
+    for path, data in areas.saved_layouts(game, exclude, staged=staged, read=areas.read_numbers):
         for table in ("flags", "counters"):
             values = data.get(table)
             if isinstance(values, dict):
@@ -908,9 +908,14 @@ def numbered(lines):
 def most_shown(answers):
     """The most of a line's ANSWERS that can show at once: each flag or fact they test is either so or not."""
     tested = [[(negate, json.dumps(test, sort_keys=True)) for negate, test in conditions(answer)] for answer in answers]
+    return _most_shown(tuple(map(tuple, tested)))
+
+
+@lru_cache(maxsize=1024)  # (a story asks the same of its lines more than once)
+def _most_shown(tested):
     names = sorted({name for tests in tested for _, name in tests})
     if len(names) > 12:  # (4,096 cases, a tenth of a second)
-        return len(answers)
+        return len(tested)
     return max(sum(all((name in true) != negate for negate, name in tests) for tests in tested)
                for n in range(len(names) + 1) for true in map(set, itertools.combinations(names, n)))
 

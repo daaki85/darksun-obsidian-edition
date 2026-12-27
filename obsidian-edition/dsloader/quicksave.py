@@ -208,24 +208,46 @@ def read_order(folder: str) -> Order:
 
 def brought(game_dir: str, own: str, saves: Mapping[str, Tuple[bytes, int]]) -> None:
     """Before SAVES ({name: (its bytes, its time in nanoseconds)}) of the game folder GAME_DIR are copied to OWN, a folder of
-    the saves' own: their places in the order noted in GAME_DIR noted in OWN too. Each of the two orders stays as it is.
-    Which save of the one comes before which of the other only their times can say (played in turns, either folder's may
-    be the newest: 11Q1); before those with none."""
+    the saves' own: their places in the order noted in GAME_DIR noted in OWN too. Each of the two orders stays as it is, and
+    a copy that OWN has from GAME_DIR has its place in both: a save made there after it comes after it here (#1858). Which
+    save of the one comes before which of the other only their times can say where no copy does (played in turns, either
+    folder's may be the newest: 11Q1); before those with none."""
     digests = {name: hashlib.sha256(data).hexdigest() for name, (data, _) in saves.items() if name.startswith(PREFIX)}
     if not digests:
         return
-    theirs = [[slot, digest] for slot, digest in read_order(game_dir) if digests.get(slot_file(slot)) == digest]
-    ours = read_order(own)
-    if new := [entry for entry in theirs if entry not in ours]:
-        paths = ((slot, find_file(own, slot_file(slot))) for slot in QUICK_SLOTS + AUTO_SLOTS)
-        there = {(save.slot, save.stamp[1]): save.stamp[0] for save in (_saved(slot, path) for slot, path in paths if path)}
-        after: List[Sequence] = []
-        for entry in reversed(ours):
-            date = there.get(tuple(entry))
-            while new and date is not None and saves[slot_file(new[-1][0])][1] > date * 10 ** 9:
-                after.append(new.pop())
-            after.append(entry)
-        gff.write_atomic(os.path.join(own, ORDER), json.dumps([*new, *reversed(after)]).encode())
+    theirs = [*map(tuple, read_order(game_dir))]
+    copies = ownsaves.copied_from(own, game_dir)
+
+    def source(entry: Sequence) -> Tuple[int, str]:
+        """The save in GAME_DIR that ENTRY of OWN is a copy of (made wider since, perhaps), else ENTRY."""
+        copy = copies.get(slot_file(entry[0]), ())
+        return entry[0], copy[0] if entry[1] in copy else entry[1]
+    paths = ((slot, find_file(own, slot_file(slot))) for slot in QUICK_SLOTS + AUTO_SLOTS)
+    there = [save for save in (_saved(slot, path) for slot, path in paths if path) if save.stamp[1]]
+    dates = {(save.slot, save.stamp[1]): save.stamp[0] for save in there}
+    order: List[Sequence] = [*read_order(own)]
+    noted = set(map(source, order))
+    # (what OWN has that isn't in its order, copied before GAME_DIR had one, say: else the new ones would be older than all of it)
+    unnoted = {source(entry): entry for entry in dates if source(entry) not in noted}
+    new = [(entry, unnoted.get(entry, entry)) for entry in dict.fromkeys(theirs)
+           if entry not in noted and (entry in unnoted or digests.get(slot_file(entry[0])) == entry[1])]
+    if all(entry in unnoted for entry, _ in new):
+        return
+    others = set(unnoted) - set(theirs)
+    order += [[save.slot, save.stamp[1]] for save in _by_age(there, order) if source((save.slot, save.stamp[1])) in others]
+    rank = {entry: n for n, entry in enumerate(theirs)}
+    for entry, mine in reversed(new):
+        earlier = {other for other in theirs if rank[other] <= rank[entry]}
+        # (... and what was copied from their slots before)
+        earlier |= {(slot, copies[slot_file(slot)][0]) for slot, _ in earlier if slot_file(slot) in copies}
+        at = [source(other) for other in order]
+        low = max((n + 1 for n, other in enumerate(at) if other in earlier), default=0)
+        high = min((n for n, other in enumerate(at) if rank.get(other, -1) > rank[entry]), default=len(order))
+        date = dates[mine] if mine in dates else saves[slot_file(entry[0])][1] / 10 ** 9
+        spot = next((n + 1 for n in range(high - 1, low - 1, -1) for other in [dates.get(tuple(order[n]))]
+                     if None not in (other, date) and other < date), low)
+        order.insert(spot, list(mine))
+    gff.write_atomic(os.path.join(own, ORDER), json.dumps(order).encode())
 
 
 def rewritten(folder: str, name: str, before: bytes, after: bytes) -> None:
