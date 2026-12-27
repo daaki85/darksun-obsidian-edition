@@ -1225,6 +1225,32 @@ def _assault_ends():
 SCRIPT_DETOURS += tuple(_assault_ends())
 
 
+def _rhone_comes():
+    """Rhone opens the Verini temple, and comes when the Draxans' attack on its guards is over (GPL 232 at C0Eh, run
+    as a fight ends). A last Draxan killed with no fight on ended none, so Rhone never came and the temple stayed shut."""
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    # The attack begun (flag 480) and not yet over (flag 513, set as Rhone is called).
+    waits = [("var", 141, 480), "and", "(", ("var", 141, 513), "==", ("n", 0), ")"]
+    # The area's death script. The dying one still counts as standing here, so the look round waits for the next
+    # pass, as in _assault_ends: a watch for somebody within 10 squares of the leader, which the leader is.
+    fallen = ("field", 32806, [0])
+    old = bytes.fromhex("098925")
+    now, reloc = _code(_test("(", ("var", 137, 32), "==", ("n", 0), ")", "and", *waits, "and",
+                             "(", "(", fallen, "==", ("n", -207), ")", "or", "(", fallen, "==", ("n", -203), ")", ")"),
+                       "if", op(0x1B, 0xC0E, 232, ("var", 137, 37), 10), "endif", old)
+    yield scriptfixes.Repair(218, 0x1, old, now, "verini_last_draxan", reloc)
+
+    # A save already left so: the squares where the Verini first came out, walked over again.
+    old = bytes.fromhex("18cd01e0")
+    now, reloc = _code(_test(*waits), "if", op(0x14, 0xC0E, 232), bytes((scriptfixes.EXIT,)), "endif", old)
+    yield scriptfixes.Repair(232, 0xC, old, now, "verini_left_open", reloc)
+
+
+SCRIPT_DETOURS += tuple(_rhone_comes())
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import elvenevenings, festivals, tyrfeyrs
