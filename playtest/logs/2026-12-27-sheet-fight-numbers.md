@@ -59,6 +59,12 @@ taken into a fresh roster by `ravtransfer.transfer`.
 | The scale legs in the inventory | BONE SCALE ARMOR (it said RING ARMOR) |
 | A right-click on another portrait in the inventory, both games | the sheet's birthday, class, kit and damage stay the shown member's |
 | A sword put in the chest's place of `ravager-fayina`'s Gerakis (a memory edit, not saved) | it hides the armour, as in the find; the Loader puts it in the backpack |
+| Terrannus (human cleric 7, scores set to 18) made preserver by DUAL in Wake | CHOOSE A SPELL four times, the picked ones gone from the list; EXIT at the fourth, then EXIT: Grease given for it, the last of the game's own four not known yet. Known bits 0, 2, 7 and 10 |
+| Ar'Anda's dagger moved to the backpack's first cell, still in the list of held things (a memory edit: what the game does with a new thief's spare dagger) | WEAPONS lists it (Dagger 1D4+3); a second after the Loader's pass it is gone from the list, the dagger where it lay |
+
+**Found on the way**: with the Loader attached, Terrannus's saves after the DUAL went from a 1st-level preserver's (14/11/13/15/12) back to the 7th-level
+cleric's (7/11/10/13/12): `savemend.py` works a loaded party's saves out as the game's routine did before `dual_saves_sleep`. It now leaves out a class that
+sleeps, and so does SAVE_BASE where both classes are of the rogues' group (a psionicist made a thief). Both helpers change.
 
 **Learned**: EDIT NAME on the title menu's board doesn't write the roster (the CHAR keeps the old name): only the creature's number (+6) ties a member to its
 place. With the menu of another portrait the game sets the inventory's member (Wake 3F11h:B44h) some 20 ms before the menu's window is in the list, and prints

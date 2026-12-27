@@ -2562,7 +2562,7 @@ class RavDiceLog(dicelog.DiceLog):
                         out += weaponchoice.class_gear(self.game)
                     if self.starting_gear:
                         out += startgear.fill(self.game)
-                    out += pickpocket.weapons_off_armour(self.game)
+                    out += pickpocket.mend_lists(self.game)  # (the game had a thief's spare dagger in the list of held things)
                     if self.first_pick_weapon or self.kit_start_gear:  # (the weapon in hand first in its list: the weapon lines)
                         ravfirstweapon.weapon_first(self.game)
             finally:
@@ -2795,16 +2795,16 @@ class RavDiceLog(dicelog.DiceLog):
     def _strays_pass(self) -> List[str]:
         """Spell arrows another party member carries given back to the Spellarcher, or taken out of its quiver
         (ravarrows.return_strays: Shattered Lands' return_strays, with the kits; out of a fight, the map up), the
-        item moves writable while it runs, a bow put ahead of its arrows (weaponchoice.bows_ahead) and a weapon that lies
-        over the armour put in the backpack (pickpocket.weapons_off_armour); the
-        game's item lists moving: a later pass."""
+        item moves writable while it runs, a bow put ahead of its arrows (weaponchoice.bows_ahead) and what is in the
+        wrong list or lies over the armour put right (pickpocket.mend_lists: a new thief's spare dagger struck from
+        the backpack, 2026-12-27); the game's item lists moving: a later pass."""
         if self.tsr_hdr is None or self.game is None:
             return []
         from . import pickpocket, ravarrows, weaponchoice
         try:
             with self._items_writable():
                 weaponchoice.bows_ahead(self.game, ravarrows.map_screen_off)
-                out = [] if self.game.in_combat() or ravarrows.map_screen_off(self.game) else pickpocket.weapons_off_armour(self.game)
+                out = [] if self.game.in_combat() or ravarrows.map_screen_off(self.game) else pickpocket.mend_lists(self.game)
                 if not self.game.rules & game.RULE_KITS:
                     return out
                 return out + ravarrows.return_strays(self.game)

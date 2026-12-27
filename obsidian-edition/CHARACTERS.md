@@ -385,7 +385,8 @@ screen, and the next was drawn over it.
 1. **A preserver's first spells**, on the game's **CHOOSE A SPELL** window: four 1st-level and two
    2nd-level spells, or four 1st-level ones for a multiclass preserver, who starts at 2nd level (in Wake
    of the Ravager, [ten or nine](#preserver)). A [Scholar](KITS.md#preserver-kits) picks one more for
-   each level it starts at. A human who becomes a preserver picks its first two the same way. *Without the mod:* the game handed out Grease and Magic Missile
+   each level it starts at. A human who becomes a preserver picks its first two the same way (four in Wake of
+   the Ravager; a Scholar one more). *Without the mod:* the game handed out Grease and Magic Missile
    (and more at higher starting levels).
 2. **Psionic powers**, on the game's **PICK A PSIONIC POWER** window: anyone not a psionicist picks
    **four** of its chosen discipline's; a psionicist as many as the game gives for its starting level
@@ -811,7 +812,7 @@ with another class four of 1st ([after DONE](#on-the-creation-screen)). *In Wake
 of 2nd, two of 3rd and one of 4th, or with another class the same without the 4th-level one.
 
 **Dual class.** With INT 15 and [17 in the new class's scores](#more-than-one-class), a human preserver can become a cleric, druid, fighter, gladiator,
-psionicist, ranger or thief. A human who becomes a preserver chooses its first two spells.
+psionicist, ranger or thief. A human who becomes a preserver chooses its first two spells (four in Wake of the Ravager).
 
 ### Cleric
 

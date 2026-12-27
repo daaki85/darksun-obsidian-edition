@@ -1463,6 +1463,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("dam_line", 0x7B19E, bytes.fromhex("268a4724"), _site(70, 4)),
     Patch("missile_line", 0x7B124, bytes.fromhex("268a4707"), _site(71, 4)),
     Patch("view_dam", 0x6CAC9, bytes.fromhex("8956f2"), _site(72, 3)),
+    *gamepatch.view_dam_sign(0x6CB73, 0x1109, b"\xc2\x3d"),
     # ... and in the same line routine, the line about to be drawn ("push word [bp+14h]", 7B1B2h): Shillelagh's
     # 1D6+1, and an item box's with its dice against a large foe after it, made to fit before the box's INFO
     # button ("1D8+4/1D12+4", else the game's line), as Shattered Lands' box (gamepatch's size_pre): DSCLOG2's SIZE_PRE

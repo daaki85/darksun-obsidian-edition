@@ -350,6 +350,9 @@ class LevelCapTests(unittest.TestCase):
         for psi, thief in ((9, 13), (13, 9), (25, 2)):
             got = [self.save(8, 3, max(psi, thief), s, classes=((PSIONICIST, psi), (THIEF, thief))) for s in range(5)]
             self.assertEqual(got, list(tables.class_saves([(PSIONICIST, psi), (THIEF, thief)])), (psi, thief))
+        # (a psionicist of 7th level made a thief by DUAL: the group's level the thief's, the psionicist asleep)
+        self.assertEqual([self.save(8, 3, 1, s, classes=((THIEF, 1), (PSIONICIST, 7))) for s in range(5)],
+                         list(tables.rav_saves(3, 1)))
         self.assertEqual([self.save(0, 3, 12, s, classes=((PSIONICIST, 12),)) for s in range(5)], [11, 10, 10, 14, 10])
 
     def test_xp_suffix(self):

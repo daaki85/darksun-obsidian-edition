@@ -71,15 +71,20 @@ Releases, newest first (2.20.0 and older in the archive):
   (a bow in a save too, and one whose arrows are readied after it); a rest takes away hit points above the most (Aid's, Vampiric Touch's stayed for
   good); the log's rows don't go wrong for one picture as the view moves (Wake of the Ravager).
 - **Fixed: a weapon in the chest's place**: a new character's dagger or bow that lay over the armor after DROP and ADD, and struck from there, goes to the
-  backpack (both games, one in a save too).
+  backpack (both games, one in a save too). A new thief's spare dagger in Wake of the Ravager no longer strikes from the backpack every turn.
+- **Fixed: DUAL to preserver in Wake of the Ravager**: the first four spells are picked on CHOOSE A SPELL (a Scholar one more), as Shattered Lands' first
+  two are. The game handed out Grease, Magic Missile, Shield and Wall of Fog.
+- **Fixed: the game**: View Character writes a damage penalty as "1D8-1", not "1D8+-1".
 - **Fixed: the party's way into Wake of the Ravager**: a member given a new name there keeps the share of the party's money and the story; the dead come
   across dead, not Animated, and the report says so; there is room for three parties beside the sequel's own four characters, which are no longer offered
   for replacing; members of two parties have no number twice (EDIT NAME could write one over the other); scale legs are called Scale Armor, not Ring
   Armor; a window says that the Loader is working, and the save is asked for where the newest one is.
 - **Fixed: the expanded combat log**: the foes under it can be pointed at and attacked (Recompiled), and the chance to hit is never another foe's.
-- **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once.
+- **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once; after
+  DUAL the log names the new class ("Terrannus is now a 1st level Preserver"), where it named the old one.
 - **Docs**: what a DUAL puts to sleep (not the hit points), a thief's alignments, a 2nd-level psionicist's six powers, a pick that raises a known
   power, which THAC0 is where. **Dev**: both helpers change; `tests/test_line_kits.py`.
+
 **Gifts go into a pack** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a gift fell to the ground when the member talking had a full pack, mostly without a word. It goes to another

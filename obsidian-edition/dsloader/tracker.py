@@ -363,6 +363,11 @@ class PartyTracker:
 
     def _level_changes(self, old: Member, new: Member) -> List[str]:
         out = []
+        if new.race == game.HUMAN and new.classes[1] and tuple(new.classes[1:]) == tuple(old.classes[:2]):
+            # (a DUAL: the new class first and the old one behind it, no level gained: "Terrannus is now a 7th level
+            # Cleric" was said of one just made a preserver, 2026-12-27)
+            cls = CLASS_NAMES.get(new.classes[0], f"class {new.classes[0]}")
+            return [f"{new.name} is now {an_ordinal(new.levels[0])} level {cls}"]
         for slot in range(3):
             if new.levels[slot] > old.levels[slot] and new.classes[slot]:
                 cls = CLASS_NAMES.get(new.classes[slot], f"class {new.classes[slot]}")

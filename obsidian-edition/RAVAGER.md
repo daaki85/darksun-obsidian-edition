@@ -235,7 +235,8 @@ which bugs of its own are mended. First, what differs at more length.
   grants (a new 7th-level preserver's ten spells, some at random, and a psionicist's fixed eighteen powers).
   With the Loader, **DONE** opens **CHOOSE A SPELL** for as many as the game would have given, level by
   level, then **PICK A PSIONIC POWER**, then any weapon specs, one window at a time. **EXIT** leaves the rest to the game, and **EDIT** keeps the powers
-  of a member whose classes and disciplines stay.
+  of a member whose classes and disciplines stay. A human who becomes a preserver by **DUAL** picks its first four
+  spells the same way, a Scholar one more.
 - **[A level cap by XP](FEATURES.md#level-cap-by-xp)** of its own in the sequel: **5,625,000 XP**, shared between a
   character's classes as Shattered Lands' 749,999 is, in place of the game's stop at 15th, with levels on to
   30th by AD&D's tables and THAC0, thief skills, spell slots and saving throws with them: [the higher
