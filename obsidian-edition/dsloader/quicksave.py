@@ -366,13 +366,10 @@ def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, dots: int 
 
 
 def whole_words(what: str, letters: int) -> str:
-    """WHAT cut to LETTERS or fewer, at the end of a word: "Buried", not "Buried te"; but "Slave pen", with one letter gone.
-    A first word that is longer is cut."""
-    cut = what[:letters]
-    left, gone = cut.rsplit(" ", 1)[-1], what[letters:].split(" ")[0]
-    if gone and not (len(gone) == 1 and len(left) > 2) and " " in cut.strip():
-        cut = cut.rsplit(" ", 1)[0]
-    words = cut.split()
+    """Keep complete words only. If the first won't fit, leave the date and time alone."""
+    words = what[:letters].split()
+    if 0 < letters < len(what) and not what[letters - 1].isspace() and not what[letters].isspace():
+        words.pop()
     while letters < len(what) and len(words) > 1 and words[-1].lower() in ("a", "an", "and", "in", "of", "on", "the", "to"):
         words.pop()
     return " ".join(words)
@@ -425,7 +422,7 @@ class QuickSave:
         self._arrival: Optional[Tuple[int, float]] = None  # (the new area, when its wait began)
         self._fought = False
         self._left_fight = False  # (the fight flag still up from a fight left by a load)
-        self._loading = self._begun = False  # (a game loading at the last look; a fight's first round rolled since)
+        self._loading = self._begun = False  # (waiting for the loaded map to run, a first round rolled since the load)
         self._fight_over_at: Optional[float] = None
         self._auto_at: Optional[float] = None
         self._said_disk = False
@@ -801,16 +798,16 @@ class QuickSave:
         """Observe the game and return the reason for an autosave when the request slot is free."""
         region = gd.region()
         fighting = gd.fight_on()
-        if loading and not self._loading:
-            self._begun = False
-        self._loading = loading
-        if loading or self._region is None:  # (a game loaded, or the first look: where it is, no save)
+        if loading:
+            self.loaded()
+        # The load signal can end before the map runs with the saved region. Take that
+        # first running map as our starting point, even if a different region was visible.
+        if self._loading or self._region is None:
             self._region, self._arrival = region, None
-            self._fought, self._fight_over_at = False, None
-            self._left_fight = loading and fighting and not self._begun  # (the fight the load has left: its flag is
-                                                                         #  down only later, and was an autosave's "fight")
-            if fighting and not loading:
-                self._fought = True
+            self._left_fight = self._loading and fighting and not self._begun
+            self._fought, self._fight_over_at = fighting and not self._left_fight, None
+            if not loading and self._running and gd._word(self.layout.screen_is) == ON_MAP:
+                self._loading = False
             return None
         if not fighting:
             self._left_fight = False
@@ -863,6 +860,9 @@ class QuickSave:
 
     def loaded(self) -> None:
         """A game is being loaded: where its party is, there is nothing to save."""
+        if not self._loading:
+            self._begun = False
+        self._loading = True
         self._region = None
 
     def tick(self, gd, tsr_hdr: Optional[int], game_dir: Optional[str], loading: bool, now: float) -> List[str]:

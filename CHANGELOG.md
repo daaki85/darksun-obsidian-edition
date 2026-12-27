@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Saved games** (both games)
+
+- **Fixed** an extra autosave when a loaded map resumed in a different area after the load signal ended.
+  Autosave names now leave out any word that won't fit, even the first word of a place name.
+- **Docs** explain which work the GPL covers and why players need their own copies of the games.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past

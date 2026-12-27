@@ -2199,7 +2199,12 @@ no fight; not while a game is loading (the dice log's `_party_check`: the party 
 clock went back) and, after a fight, not within a minute of the last autosave. The Loader keeps
 observing the area and fight while a keypress or an in-progress request has priority. A due
 autosave waits for a free request slot and the usual map conditions. The dice log's load signal
-resets the area and fight timers. Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
+resets the area and fight timers. The first running map after that signal sets the starting area.
+The region can still be the old one when the signal ends, so comparing against it could trigger
+another autosave four seconds later. Names alone cannot identify a save, since the clock shows
+only minutes and different areas can have the same shortened name.
+
+Slots 1-5 hold quick saves and slots 6-10 hold autosaves. Each
 kind takes its first empty slot, then its oldest file.
 
 **The disk.** The game's save shows "Disk Space Low !!!" in a box that waits for a click when
