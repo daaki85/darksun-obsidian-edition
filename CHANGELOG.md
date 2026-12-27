@@ -74,7 +74,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: Wake of the Ravager**: Kalaobuta killed left her club and book twice, one set spoiled: what she leaves when charmed came as
   well. Tyr's bath house and the south half of the templars' hall have their warm light at night. The area maps too large for their
   frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits at her font until the party
-  comes, and heals it; she left after a second.
+  comes, and heals it; she left after a second. Notaku's Metal Dagger +1, and Magnolia's +2, cost
+  and pay their price: they were free, and sold for nothing.
 - **Docs**: only Shattered Lands' cleric/thief has both buttons, Turn Undead and picking pockets.
 - **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours`, `held_pointer` and `pointer_kept` in both programs, so Recompiled needs a new lift; no helper changes.
 

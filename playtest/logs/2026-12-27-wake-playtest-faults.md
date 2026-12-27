@@ -22,6 +22,12 @@ attached, nothing saved after a test edit. The faults are the playtests' of the 
    A longer count (14,400: a minute in DOSBox) was over in some ten seconds on Recompiled, so the count is jumped over. After, on Recompiled in the
    wide view: still at the font after 25 seconds, "Just step over here to the font", the party healed there, "There, now".
 11. **The bath house at 23:00 in the wide view**, Recompiled with this branch lifted: the old table's blue inside, the new one's warm light.
+12. **The left button dead** after a fan was used or a thing left in a chest. Only with a thing held on the pointer as the window opens: the mode to
+   come back to (Wake DS:4596h, SL DS:4C25h) is written twice, the second time as 0. Before: Wake on Recompiled, a gem held, Oberhan's cabinet,
+   the gem left in it, closed: mode 0, clicks do nothing. SL in DOSBox, `trap-user`, the box of Pehtucl's chest: the same. After, both in DOSBox:
+   the mode kept is 2, the eye comes back, and a click opens the cabinet again; in SL the thing is back on the pointer.
+13. **Notaku's Metal Dagger +1**, Recompiled in the wide view (the record of object 731 put on Notaku's stall): before, 0$ and free. After, 20000$;
+   bought, 28,550 to 8,550; sold back, 28,550. Readied by Gerakis in the missile place and thrown at Notaku: it stays in its place.
 
 ## Learned
 
@@ -29,6 +35,9 @@ attached, nothing saved after a test edit. The faults are the playtests' of the 
   and less on Recompiled, so no such count holds. GPL 182's was the only
   such wait past 20 in either game's scripts.
 
+- DS:1A34h, the thing held, is a place in the list of things held (0 the first), not an item's number.
+- `ravload_recomp.sh` keeps the copies in `dos/` that are there: after a change to what `ravager.prepare` writes, make them again.
+- A picture grab (`import`) of a window that has closed waits for ever, and every later one on that display with it: kill it by its pid.
 - A script's TAKE (5Ch) with a count of 1 spoils a thing that isn't a stack: its word at +02h is its power, not a count. 32767 takes it whole.
 - An evening's ARRIVE runs only as the party arrives: after a load by night, run the area's own arrival script first.
 - After a jump by script the sequel's area map view (DS:4459h) is 0, and M shows nothing: set it to 1 by hand.

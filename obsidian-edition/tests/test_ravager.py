@@ -958,21 +958,24 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual(put_on(kind, ours), (0x141, 3, 0x141))
         self.assertEqual(put_on(ravager.NECK_TYPE, table({ravager.NECKS_SKIP}))[1], 0x141)
 
-    def test_every_neck_type_is_single(self):
-        """The Loader's OBJEX.GFF: no object's copy of the neck's type stacks either, and darts still do."""
+    def test_every_neck_and_metal_dagger_type_is_single(self):
+        """The Loader's OBJEX.GFF: no object's copy of the neck's type or the Metal Dagger +1's stacks
+        either, and darts still do."""
         with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
             out, done = ravager.objects_fixed(f.read())
         self.assertIn(ravager.NECKS_SKIP, done)
-        found = 0
+        found = set()
         chunks = gff.read_gff(out)
+        for kind in ravager.SINGLE_TYPES:
+            self.assertFalse(chunks[ravager.TYPES_CHUNK][kind * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
         for key, chunk in chunks.items():
             if key[0] != "RDFF":
                 continue
             for r in dataitems.records(chunk)[0]:
-                if r.kind == ravager.TYPE_KIND_RECORD and r.number == ravager.NECK_TYPE:
-                    found += 1
+                if r.kind == ravager.TYPE_KIND_RECORD and r.number in ravager.SINGLE_TYPES:
+                    found.add(r.number)
                     self.assertFalse(r.data[ravager.TYPE_FLAGS] & ravager.STACKS, key)
-        self.assertTrue(found)
+        self.assertEqual(found, set(ravager.SINGLE_TYPES))
         self.assertTrue(chunks[ravager.TYPES_CHUNK][38 * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
 
     def test_sunstroke_record_with_new_spells_unticked(self):
