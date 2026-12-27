@@ -6,6 +6,7 @@ thri-kreen's claws and bite edged), and the Loader's data fixes (an archer's poi
 DELETE, Slay Living's description, CHOOSE A SPELL's grid) against the sequel's files (DSUN_WOTR). Needs nasm
 and unicorn for the helper's part."""
 
+import itertools
 import os
 import shutil
 import struct
@@ -525,6 +526,44 @@ class WardsFaultsTests(unittest.TestCase):
                         self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 0 if source == 0xFFFF else 1)
                         self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_SI, r.UC_X86_REG_DI, r.UC_X86_REG_BP, r.UC_X86_REG_SP)],
                                          [0x111, 0x222, 0x1234, 0x7C4])
+
+    def test_a_failed_save_leaves_nothing_open(self):
+        """The save's end, from its pieces' answer on: the working file closed whatever they said and whoever opened it, and
+        the copy to the slot made only when both went well."""
+        for folder, patches, start, end, copy, close in ((WOTR, ravager.PATCHES, 0x70C8D, 0x70CEC, 0x70CA5, 0x71A56),
+                                                         (SL, gamepatch.PATCHES, 0x691BD, 0x69215, 0x691D2, 0x69F8B)):
+            if not folder:
+                continue
+            for patched in (False, True):
+                for pieces, ours, closed in itertools.product((0, 1), repeat=3):
+                    with self.subTest(start=hex(start), patched=patched, pieces=pieces, ours=ours, closed=closed):
+                        code, calls = self.code(folder, patches, start, end, patched), []
+
+                        def step(uc, at, size, _):
+                            offset = at - TSR * 16
+                            if offset == copy - start:
+                                calls.append("copy")
+                                uc.emu_stop()
+                            elif offset == close - start & 0xFFFF:  # (a near call after "push cs": a far one's return)
+                                calls.append("close")
+                                sp = uc.reg_read(r.UC_X86_REG_SP)
+                                uc.reg_write(r.UC_X86_REG_AX, closed)
+                                uc.reg_write(r.UC_X86_REG_IP, struct.unpack("<H", uc.mem_read(SS * 16 + sp, 2))[0])
+                                uc.reg_write(r.UC_X86_REG_SP, sp + 4)
+                        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+                        mu.mem_map(0, 0x100000)
+                        mu.mem_write(TSR * 16, code)
+                        mu.mem_write(SS * 16 + 0x6FE, bytes((1, ours)) if folder == WOTR else struct.pack("<H", ours))
+                        for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x600, ebp=0x700, esi=1, eax=pieces).items():
+                            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                        mu.hook_add(UC_HOOK_CODE, step)
+                        mu.emu_start(TSR * 16, TSR * 16 + end - start, count=200)
+                        if patched:
+                            self.assertEqual(calls, ["close", "copy"] if pieces and closed else ["close"])
+                        elif not pieces:
+                            self.assertEqual(calls, [])  # (the bug)
+                        if "copy" not in calls:
+                            self.assertEqual(mu.reg_read(r.UC_X86_REG_AX) & 0xFF, 0)
 
     def test_a_click_ends_a_power_and_the_shell(self):
         """The Effects screen's click from the entry found (CX) on: a power (EBh to 10Ch) ends as before, Anti-Magic Shell

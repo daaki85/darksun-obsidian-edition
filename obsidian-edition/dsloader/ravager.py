@@ -1735,6 +1735,11 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("area_pairs", 0x445E4, bytes.fromhex("02000000"), bytes.fromhex("04000000")),
     Patch("copy_source_first", 0x3A6BD, gamepatch.COPY_OPENS, gamepatch.COPY_OPENS_SOURCE_FIRST),
     Patch("copy_way_out", 0x3A7A5, gamepatch.COPY_OUT, gamepatch.COPY_OUT_FROM_BP),
+    # A save that failed left the working file open (DS:167Ah 1), and the saves after it couldn't be read, though the game said
+    # GAME SAVED: closed whatever came before (Shattered Lands' 691BDh, gamepatch.py): "mov [bp-2],al / push cs / call close /
+    # and [bp-2],al / jz out"
+    Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
+          bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
     # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
     # length still free): the end of what strncat's kin wrote, in DX:AX
     Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),
