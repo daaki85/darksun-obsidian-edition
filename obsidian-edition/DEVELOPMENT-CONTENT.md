@@ -323,8 +323,9 @@ after the `ns_list_` patches):
   `menu_page_up` and `menu_page_down`); a halfling's +1, given for a sling or a staff sling alone, by the
   item type of the weapon of the attack in the attack set-up's frame (`halfling_range`, `halfling_sling`,
   `halfling_sling_types`, both games; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
-  Hit Points' renewal left out (`extra_hp_ends`, both games: the record's +9 it counts by is the hit points given, and
-  each renewal goes in front of the owner's records, so the removal took off a neighbour);
+  Hit Points' renewal left out (`extra_hp_ends`, Shattered Lands: the record's +9 it counts by is the hit points given, and
+  each renewal goes in front of the owner's records, so the removal took off a neighbour; the sequel's case for it
+  now does Return to the Earth's end, `dust_case` and `dust_ends`);
   the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
   alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out
   each square where a creature stood, its test of the walk map's figure bit asking for 1 where the bit is

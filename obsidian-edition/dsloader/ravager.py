@@ -1038,6 +1038,21 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and any damage to a creature Rainbow Pattern holds ends the hold (the start of the routine taking
     # hit points off, 5CBECh, SL's 585A2h: "mov di,[bp+6] / mov dx,[bp+8]")
     Patch("rainbow_pattern_damage", 0x5CBEC, bytes.fromhex("8b7e068b5608"), _site(13, 6)),
+    # A spell that does damage did nothing to an undead (race 9): its immunity test (84835h) stopped every kind of damage but
+    # plain fire, and the spells carry magic's (200h) too, so Fireball, Lightning Bolt and the rest did none. Now draining
+    # (100h) and poison (1) alone, as in SL (7A345h, 7A34Fh); a creature's own immunities (its class's, DS:2588h) stay
+    Patch("undead_hurt", 0x84835, bytes.fromhex("f7460efd07"), bytes.fromhex("f7460e0101")),
+    # ... and Control Undead and Return to the Earth leave the living alone: the same routine's test for the spells marked 4,
+    # which the undead (9) and race 11 are immune to, written shorter, with one for those marked 400h (a bit no spell has
+    # and nothing else reads: RAV_SPELL_FIXES), which only the undead aren't
+    Patch("undead_only", 0x8484A, bytes.fromhex(
+              "26f7471104007404b001eb02b0000ac07412807efb097503e9fdfc807efb0b7503e9f4fc"),
+          bytes.fromhex("268b4711" "8a4efb"     # mov ax,[es:bx+11h] / mov cl,[bp-5], its race
+                        "a804" "740a"           # test al,4 / jz 8485Fh
+                        "80f909" "740f" "80f90b" "740a"  # cmp cl,9 / je 84869h / cmp cl,11 / je 84869h
+                        "f6c404" "740a"         # 8485Fh: test ah,4 / jz 8486Eh
+                        "80f909" "7405"         # cmp cl,9 / je 8486Eh
+                        "e9f6fc" "9090")),      # 84869h: jmp 84562h (immune)
     # ... and Hold Undead leaves an undead of more levels than the cast's immune (the immunity routine's
     # common way out, 84A65h: "mov ax,si / cmp ax,0FCh"; SL's 7A345h)
     Patch("hold_undead_level", 0x84A65, bytes.fromhex("8bc63dfc00"), _site(14, 5)),
@@ -2137,9 +2152,23 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
     Patch("fight_in_cloud_from", 0x5aa20, bytes.fromhex("8a4610b4000bc074306a00"), bytes.fromhex("8a5610b6004a7831529090")),
     Patch("fight_in_cloud_to", 0x5aa45, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
-    # Extra Hit Points ending (effect 34: Aid, Vampiric Touch, Soothe) puts itself on again and takes the creature's other
-    # effects off (SL's extra_hp_ends). The sequel reads the right record, so it does so without the mod too
-    Patch("extra_hp_ends", 0x82934, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # Return to the Earth's effect (86) turning its creature to dust once its 3 rounds are over: its end had no case (the
+    # table at 82B2Ah, 19 effects and their cases), and nothing but a fight's end took the creature away. It takes the
+    # place of Extra Hit Points' (34: Aid, Vampiric Touch, Soothe), whose case only put the effect on again, which it
+    # shouldn't (SL's extra_hp_ends): with no case it just ends. The end's caller (7FB63h) is looked at: only from the
+    # clock (2C8D5h, back at 50Ah of its segment) is the time up. One dispelled, or on a creature killed another way, does
+    # nothing. The damage is 10,000 (5CBE4h: Disintegrate's death, with the script and the award of any other), the call's
+    # segment in the place of one the game has there (82959h: an overlay's loader fills in only those).
+    Patch("dust_case", 0x82B38, bytes.fromhex("2200"), bytes.fromhex("5600")),
+    Patch("dust_ends", 0x82924, bytes.fromhex(
+              "8bda6bdb0ab870038ec02680bf5602007f03e920018bda6bdb0a8ec0268a87560226fe8f5602506668580200006a228bda6bdb0ab870038ec026ffb751"),
+          bytes.fromhex("eb06" "90909090" "7003" # 82924: jmp 8292Ch, past a word the loader fills in
+                        "8b5e00" "36817f020a05" # 8292Ch: mov bx,[bp] / cmp word [ss:bx+2],50Ah
+                        "7527"                  # jne 8295Eh
+                        "681027" "56"           # push 10000 / push si
+                        "eb19" + "90" * 25 +    # jmp 82956h
+                        "9a5c006805" "83c404"   # 82956h: call the damage / add sp,4
+                        "e9f800")),             # 8295Eh: jmp 82A59h
     # One death, one run of its script, for a weapon that casts a harmful spell too (SL's weapon_cast_mark, _script)
     Patch("weapon_cast_mark", 0x5D28D, bytes.fromhex("6a01"), bytes.fromhex("6a02")),
     Patch("weapon_cast_script", 0x7E7E9, bytes.fromhex(
@@ -2282,6 +2311,7 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
     "ironskin_per_level": (200, 0x1D), "pebble_damage": (53, 0x1C),
     "psychic_crush_negates": (257, 0x12), "entangle_turn": (119, 0x04),
     "meteors_count": (33, 0x00), "meteors_damage": (33, 0x1C), "flame_arrow_damage": (28, 0x1C),
+    "hold_undead_three": (31, 0x00),
     "chill_touch_time": (3, 0x04), "rainbow_pattern_time": (49, 0x04), "stinking_cloud_dice": (22, 0x04),
 }
 # ... and the sequel's own, (spell, field, was, now): Produce Fire 1d6 as Shattered Lands' record has it (+1Eh
@@ -2289,6 +2319,24 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
+    # Control Undead (wizard 7th): the undead were immune to it (+11h's 4), and it lasted for ever. Up to three undead (+0's
+    # count, as Hold Undead's), 3d4 rounds + 1 a level, and only the undead (400h: PATCHES' undead_only)
+    "control_undead_three": (82, 0x00, b"\x04", b"\x0c"),
+    "control_undead_rounds": (82, 0x07, b"\xf1\xd8", b"\x3c\x00"),
+    "control_undead_takes": (82, 0x11, b"\x04\x42", b"\x00\x46"),
+    # Return to the Earth (priest 4th): its range was 0, OUT OF RANGE everywhere. Control Undead's 60 feet, and 3 rounds,
+    # not 1 a level, to dust (PATCHES' dust_ends)
+    "return_to_earth_range": (186, 0x01, b"\x00\x00", b"\xf0\x00"),
+    "return_to_earth_takes": (186, 0x11, b"\x00\x42", b"\x00\x46"),
+    "return_to_earth_time": (186, 0x04, b"\x10\x01", b"\x13\x00"),
+    # Restore (priest 7th): it took off Poisoned (71), not Life Drained (59)
+    "restore_life_drained": (224, 0x19, b"\xb9", b"\xc5"),
+    # Delayed Blast Fireball (wizard 7th): it burned where it fell for 2 rounds a level. Fireball's area and no time
+    "delayed_blast_area": (83, 0x17, b"\x31", b"\x0b"),
+    "delayed_blast_time": (83, 0x04, b"\x31\x02", b"\x00\x00"),
+    # Death Fog (wizard 6th): 2d2 + 1d2 a level (12d2 at most) a round, where its text says 8 at most. 1d8
+    "death_fog_damage": (70, 0x1C, b"\x20\x11\x02", b"\x00\x09\x08"),
     # Insect Plague (priest 5th): no damage and no save in the sequel's record; Shattered Lands' 1d1 (+1Ch) and save
     # vs spell (+1Fh A1h), so each round a creature in the cloud that fails its save takes 1 and is Afraid, as there
     # (played 2026-12-20: with the dice alone every thief took 1 and was Afraid each round, no save)
