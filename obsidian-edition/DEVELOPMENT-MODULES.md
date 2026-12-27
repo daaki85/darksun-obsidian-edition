@@ -269,6 +269,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `ravager.py` | the sequel's side of the Loader: `PATCHES` (DSUNLOG2.EXE), the spell and object fixes, the copies of its files, its DOSBox lines | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md); [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
 | `ravlog.py` | the sequel's dice log, `RavDiceLog`, on DSCLOG2's header | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md) |
+| `ravview.py` | Wake of the Ravager's view back on the party: after a load whose slot in the roster file holds another place's limits, and once after a fight (`ravlog._view_pass`) | [GAME-BUGS](GAME-BUGS.md#in-wake-of-the-ravager) |
 | `ravtransfer.py` | the party's way from a Shattered Lands save into the sequel's roster, as SSI's CHARTRAN.EXE makes it, and each member's share of the party's ceramic pieces (the Loader's `CERA` chunk; the dice log's `_ceramics_pass` pays it) | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | `carried.py` | Wake of the Ravager: the story, the letters' words and the changed items a party brings from Shattered Lands, and the tests maps ask for them with | [CONTENT: what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel) |
 | `ravitems.py` | the transfer's items the sequel lacks, made as the Loader's own objects | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |

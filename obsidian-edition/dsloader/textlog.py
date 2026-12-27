@@ -12,7 +12,7 @@ them.
 import re
 import struct
 from dataclasses import dataclass, field
-from typing import Callable, List, NamedTuple, Optional
+from typing import Callable, List, NamedTuple, Optional, Tuple
 
 KIND_REPLY, KIND_PORTRAIT, KIND_TEXT, KIND_SHOW_REPLIES, KIND_CLEAR = 0, 1, 2, 3, 4  # the dialogue window's
 KIND_MESSAGE = 16  # a message box
@@ -121,6 +121,7 @@ class Dialogue:
 
     def __init__(self):
         self.portrait: Optional[int] = None
+        self.before: Optional[Tuple[Optional[int]]] = None  # the face the waiting words were printed under, another up since
         self.pieces: List[str] = []
         self.replies: List[str] = []
         self.last_at = 0.0
@@ -129,7 +130,13 @@ class Dialogue:
         out: List[DialogueEntry] = []
         self.last_at = now
         if rec.kind == KIND_PORTRAIT:
-            out += self.flush()
+            # Words come before their speaker's face in some of Wake's scenes (Matthias to the Lord Warrior, the
+            # Alliance's meeting): with a click waited for next they are read under it, and are its. With more words
+            # first, they were the face's before.
+            if self.replies:
+                out += self.flush()
+            elif self.pieces and self.before is None:
+                self.before = (self.portrait,)
             self.portrait = rec.value
         elif rec.kind == KIND_REPLY:
             self.replies.append(rec.text)
@@ -139,6 +146,10 @@ class Dialogue:
             if rec.text in BUTTONS:
                 out += self.flush()
             elif not MAP_MARK.fullmatch(rec.text):
+                if self.before is not None and rec.text.strip():
+                    face, self.portrait = self.portrait, self.before[0]
+                    out += self.flush()
+                    self.portrait = face
                 if self.replies or rec.text == WRITING:  # after a list of replies, or a page of writing: a new message
                     out += self.flush()
                 self.pieces.append(rec.text)
@@ -148,7 +159,7 @@ class Dialogue:
         text = "".join(self.pieces).strip()
         title, replies = (self.replies[0], self.replies[1:]) if self.replies else ("", [])
         entry = DialogueEntry(self.portrait, text, replies, title) if text or self.replies else None
-        self.pieces, self.replies = [], []
+        self.pieces, self.replies, self.before = [], [], None
         return [entry] if entry else []
 
     def idle(self, now: float) -> List[DialogueEntry]:

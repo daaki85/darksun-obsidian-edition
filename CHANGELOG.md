@@ -59,6 +59,24 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Wake of the Ravager's leftover finds** (branch `claude/wake-leftover-finds`, from the playtests of 3.0.1, for the release after it)
+
+- **Fixed: Loader**: a save copied under another number, or played with another roster file, shows the party again. The game keeps the part
+  of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. After a fight the view goes back
+  to the leader. **Dev**: `ravview.py`.
+- **Fixed: the game**: the four murderers of the lower mines attack at Black Furrow when the party comes near. They stood there until struck.
+- **Changed** (Daaki): the miner of the Order of the Earthbound Mother asks anew at each talk until somebody joins. Alhena's own guards
+  only watch her duel; they killed her for the party.
+- **Fixed: the game**: Acar's note, the Cup of Life and the mushroom of Rattlenook go into a pack, not on the floor. Masina can be asked about
+  Magnolia again in the same talk. Ptar no longer gives Magnolia's key when she is free. Thugs paid off on the forest's road leave the party
+  alone. A thief's silent steps in Ptar's cave are told once, then seldom. Velden calls his armor done only if it was ordered. Silvain speaks
+  of Matthias as dead.
+- **Fixed**: the stone medallion of Kalak's statue is called Medallion, the game's own unused word, where it was "Key", and has a note of its own.
+- **Fixed**: the two guards before the Sultan's tent have their faces, and the Journal names them.
+- **Fixed: Journal**: words printed before a new speaker's face go to the right speaker (both games).
+- **Fixed: the game**: Produce Fire burns one round, as in Shattered Lands and the book; it burned one a level and one more.
+- **Dev**: `tests/test_wake_leftovers.py`.
+
 **Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got

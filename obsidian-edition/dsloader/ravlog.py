@@ -28,7 +28,7 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
@@ -1771,6 +1771,7 @@ class RavDiceLog(dicelog.DiceLog):
         keys, auto = self.quicksave.keys, self.quicksave.auto
         self.quicksave = quicksave.QuickSave(QUICK_LAYOUT, wotr=True)  # (the sequel's: DSCLOG2's QUICK SAVES)
         self.quicksave.keys, self.quicksave.auto = keys, auto
+        self._view = ravview.View()  # (the view back on the party after a load or a fight: _view_pass)
 
     def attach(self) -> str:
         found = game.find_data_segment(self.guest.guest)
@@ -2359,6 +2360,14 @@ class RavDiceLog(dicelog.DiceLog):
             return False
         self.guest.allow(self.quicksave.ranges(self.game, self.tsr_hdr))
         return True
+
+    def _view_pass(self, loading: bool, now: float) -> None:
+        """The view back on the party after a load or a fight that left it elsewhere (ravview.py)."""
+        if self.tsr_hdr is None or self.game is None or self._target_ranges() is None \
+                or self.game._word(QUICK_LAYOUT.screen_is) != quicksave.ON_MAP:
+            return
+        with self._writable([(self.game.ds * 16 + ravview.LIMITS, 8)]):
+            self._view.update(self.game, self.tsr_hdr, loading, now)
 
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """Shattered Lands' (quicksave.py: F5, F9, the autosaves; "Quick save" over the leader), on DSCLOG2's
@@ -3505,6 +3514,7 @@ RavDiceLog.PASS = (
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
+    _own("view", lambda log, now, loading: log._view_pass(loading, now), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)
     _take("flush"),  # (dice no spell claimed in PENDING_SECONDS, as Shattered Lands')

@@ -87,6 +87,21 @@ class DialogueTests(unittest.TestCase):
         (entry,) = d.add(TextRecord(KIND_SHOW_REPLIES, 0, 0, ""), 1.0)
         self.assertEqual((entry.title, entry.replies), ("Answer Yes or No", ["Yes", "No"]))
 
+    def test_words_before_their_speakers_face(self):
+        """Matthias answers the Lord Warrior: his face comes up after his words, before the click (GPL 164 at 54Fh)."""
+        d = Dialogue()
+        out = []
+        for kind, value, text in (
+                (KIND_PORTRAIT, 47, ""), (KIND_TEXT, 115, "Simple fools!"), (KIND_TEXT, 115, "END"),
+                (KIND_TEXT, 115, "You are the fool, "), (KIND_TEXT, 115, "Lord Warrior!"), (KIND_PORTRAIT, 8, ""),
+                (KIND_TEXT, 115, "END"), (KIND_PORTRAIT, 47, ""), (KIND_TEXT, 115, "Old toad!"), (KIND_TEXT, 115, "END"),
+                (KIND_TEXT, 98, "You give her the coins."), (KIND_PORTRAIT, 77, ""), (KIND_TEXT, 115, "\n"),
+                (KIND_TEXT, 98, "Eat it in good health."), (KIND_TEXT, 115, "END")):
+            out += d.add(TextRecord(kind, 0, value, text), 1.0)
+        self.assertEqual([(e.portrait, e.text) for e in out],
+                         [(47, "Simple fools!"), (8, "You are the fool, Lord Warrior!"), (47, "Old toad!"),
+                          (47, "You give her the coins."), (77, "Eat it in good health.")])
+
     def test_a_page_of_writing_is_an_entry_of_its_own(self):
         """Wake of the Ravager sends BOOK before a letter's or a book's words, and MAP and a number for a drawn map."""
         d = Dialogue()

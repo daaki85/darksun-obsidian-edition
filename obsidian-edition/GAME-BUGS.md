@@ -358,6 +358,15 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **Switch** (ElWardoLoco, Preserver Engine) | A second roll overwrote the first and two results named a missing creature | The switch keeps the first roll when no foes are near. Two results summon fire elementals | The sequel's alone |
 | **Alhena's strap** (ElWardoLoco, Preserver Engine) | Her armour vanished when the strap broke | The chain chest piece falls at her feet | The sequel's alone |
 | **Alhena's test at the snakes' nest** | Agree to it while more than 20 squares from the nest, and her "Get over here!" came back each time it was closed, for ever: the game had to be shut from outside. The script's sum for "20 seconds since the last call" lacks a pair of brackets, so it was always true | She calls once in 20 seconds, and the party can walk to her | The sequel's alone |
+| **The murderers of the lower mines** | Chased through four caves, they stopped at Black Furrow to kill the party and then only stood there: their walk ended with nothing after it | They attack once the party is within 9 squares | The sequel's alone |
+| **Alhena's guards** in her duel | Her own people fought her on the party's side and killed her | They watch; struck, they fight | The sequel's alone |
+| **Thugs on the forest's road** | One paid off and left in peace stopped the party again seconds later, for as long as new bands came | He lets it pass; talked to, he answers | The sequel's alone |
+| **Ptar's key**, after the contest of the rocks | Given for Magnolia's chains though she was free already | He asks what the party wants | The sequel's alone |
+| **Masina on Magnolia** | After "That's all I need about Magnolia." the questions didn't come back in that talk | They do | The sequel's alone |
+| **Things handed over on the floor** (Acar's note, the Cup of Life, the mushroom of Rattlenook) | Laid on the ground without a word, the mushroom among the poisonous ones | Into a pack, or on the ground if all are full | The sequel's alone |
+| **The Sultan's tent guards** | Spoke with the last speaker's face, or none | Each has his own | The sequel's alone |
+| **The stone medallion** of Kalak's statue | Called "Key", though the game has the word Medallion and uses it for nothing | Medallion | The sequel's alone |
+| **Produce Fire** | Burned a round a level and one more | One round, as the book has it | Not needed: one round there |
 | **The miner's pocket in The Gaunt** | He takes 30 ceramic a talk, and the thief who picked the pocket that "bulges with your coins" got 0 back | What the party paid him in that talk comes back | The sequel's alone |
 | **Sultan's guard** (ElWardoLoco, Preserver Engine) | Two calls for help went unanswered | A guard appears beside the caller | The sequel's alone |
 | **Generoe's treasure** | The patch paid its 5,000 XP at every dig | It pays once | The sequel's alone |
