@@ -122,6 +122,9 @@ def records(stock, ref, objects):
 def profile(ref):
     # The unrelated SSI giant shares a template, not the island giant's rules.
     name = key(ref)
+    # The village hatchling shares the picture, but is not one of the captives.
+    if name == "young" and isinstance(ref.get("stats"), dict) and ref["stats"].get("name") == "Ssurran Young":
+        return islesrules.PENS_YOUNG
     return None if ref["art"] == "ssi/giant" else islesrules.PROFILES.get(name)
 
 

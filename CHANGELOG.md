@@ -128,6 +128,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: dead members who crossed into *Wake of the Ravager* as Animated.** Such a member had no turn, stayed behind and couldn't be raised.
   Loading the game makes them Dead (`ravtransfer.dead_again`), and Raise Dead works.
 
+
+- **Fixed** Draj's silk crate labels, the captive ssurrans' strength, the visible sinkhole, the Druid's brewing time in dialogue, the repeating tunnel warning and the hidden, misnamed water jars.
 - **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 - **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
 - **Fixed** (#1865, #1866). In Wake of the Ravager an earth Seeker gets obsidian when the chosen weapon comes in it.
