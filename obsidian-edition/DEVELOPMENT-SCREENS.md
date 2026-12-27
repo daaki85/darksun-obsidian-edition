@@ -605,8 +605,10 @@ pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow le
 a list's lines get lighter parchment, darker while pressed. A screen whose places need another look overrides `looks`.
 
 - **DOSBox, DOSBox-X and an older Recompiled:** the first page is made, then a full-screen Tk window
-  takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until a button
-  closes it, Escape or the window closes. The
+  takes the focus (so SDL lets go of the mouse) and the game stands still until a button
+  closes it, Escape or the window closes. In DOSBox the helper holds the map's main loop (`quicksave.hold`: `SAVE_REQ` 8001h,
+  `STAND_STILL` in both helpers), interrupts on, so the music plays on. When the loop doesn't come round within 0.6 seconds (a
+  creature's turn in a fight), and in an older Recompiled, the whole program is paused (`process.suspend`), its music too. The
   game's window gets the focus and the pointer back after (`_game_window`: Windows, and Linux with
   `xdotool`; DOSBox's own Ctrl+F10 if its mouse was captured); when that fails the combat log says
   "Click the game to recapture the mouse."
@@ -1825,6 +1827,10 @@ arrow, or a palette cut short of its colours (a damaged game file), leaves no fi
   same time. That hold was the grey screen of about 5 seconds before the main menu. The patch makes
   it 3E8h (1 second), for every script's change of song. Wake of the Ravager's script command for
   it is an empty routine (no fade, no wait).
+- **The main menu's song after RESTART** (`music_playing`, always applied): the same command (1FB1Fh) skipped a song the
+  scripts had asked for last (DS:1671h), whatever played by then. An area's song (62363h) isn't noted there, so after RESTART or a
+  party's death the opening's request for song 17 was skipped and the area's song went on. It is compared with the song
+  playing (DS:3D75h) now.
 - **At the end** (`CINE_END`, the scenes' routine's `or si,si / jz`, where
   every scene comes, played or skipped) the arrow is wiped.
 

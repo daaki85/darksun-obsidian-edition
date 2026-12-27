@@ -166,7 +166,7 @@ def show(log, title, make, older=None):
     except (OSError, subprocess.SubprocessError):
         restore = None
     try:
-        with display(title, pages.wide) as present, paused(proc):
+        with display(title, pages.wide) as present, (paused(proc) if native else held(log, proc)):
             present(pages)
     except tk.TclError:
         return f"{title} needs Tk"
@@ -285,6 +285,19 @@ def _game_window(pid, dosbox):
                 time.sleep(.08)
             return _grabbed()
         return restore
+
+
+@contextmanager
+def held(log, proc):
+    """The game standing still with its music playing on (quicksave.hold), or where that can't be, all of DOSBox."""
+    if not log.quicksave.hold(log.game):
+        with paused(proc):
+            yield
+        return
+    try:
+        yield
+    finally:
+        log.quicksave.let_go(log.game)
 
 
 @contextmanager

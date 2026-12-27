@@ -460,6 +460,24 @@ class PolicyTests(unittest.TestCase):
             self.answer(q.DONE)
             self.tick()
 
+    def test_a_hold(self):
+        """hold() is True once DSCLOG has the request; not taken soon, or not on the map, it leaves nothing asked."""
+        self.tick()
+        for taken in (True, False):
+            with self.subTest(taken=taken):
+                def asleep(_):
+                    self.assertIn(self.gd.hdr(q.TSR_SAVE_REQ), (0, q.REQ_HOLD))
+                    if taken:
+                        self.answer(0)
+                with mock.patch.object(q.time, "sleep", asleep), mock.patch.object(q, "HOLD_WAIT", 0.05):
+                    self.assertEqual(self.qs.hold(self.gd), taken)
+                self.qs.let_go(self.gd)
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.DONE)
+                self.tick()
+        self.screen(q.WINDOW_UP)
+        self.assertFalse(self.qs.hold(self.gd))
+        self.assertNotEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_HOLD)
+
     def test_a_banner_and_the_game_started_again(self):
         self.tick()
         self.qs.run(self.gd, q.REQ_NOTICE)
@@ -1581,6 +1599,33 @@ class HelperTests(unittest.TestCase):
             self.tick()
             self.assertEqual((self.calls, self.during, self.req()), ([("notice", b"YOU HAVE BEEN WAYLAID!")], 0, q.DONE))
         self.assertGreaterEqual(len(looks), 36)
+
+    def test_the_game_held(self):
+        """Under a page of the Loader's: the map's main loop stands still until the Loader writes in SAVE_REQ, or is gone;
+        the game's clock, which its timer moves, is back where it was."""
+        mu, clock = self.scene.mu, 0x9000
+        beat = TSR * 16 + self.scene.sym["loader_beat"]
+        mu.mem_write(GAME_DS * 16 + 0x9B72, struct.pack("<HH", clock, 0x0040))
+        for gone in (False, True):
+            with self.subTest(gone=gone):
+                ticks = [0]
+
+                def ticking(uc, *_):
+                    ticks[0] += 1
+                    uc.mem_write(0x46C, struct.pack("<H", 5000 + ticks[0]))
+                    uc.mem_write(0x400 + clock, struct.pack("<I", 777000 + ticks[0]))
+                    if not gone:
+                        uc.mem_write(beat, struct.pack("<H", 5000 + ticks[0]))
+                        if ticks[0] == 300:
+                            self.req(q.DONE)
+                mu.mem_write(beat, struct.pack("<H", 5000))
+                mu.mem_write(0x400 + clock, struct.pack("<I", 777000))
+                hook = mu.hook_add(UC_HOOK_MEM_READ, ticking, begin=0x46C, end=0x46C)
+                self.req(q.REQ_HOLD)
+                self.tick()
+                mu.hook_del(hook)
+                self.assertEqual((ticks[0], self.req(), self.calls), (91 if gone else 300, q.DONE, []))
+                self.assertEqual(struct.unpack("<I", mu.mem_read(0x400 + clock, 4))[0], 777000)
 
     def test_the_banner_as_a_fight_starts(self):
         """Before a fight's first round (ACID_ROUND), once, and the way back is where the overlay manager says the game's

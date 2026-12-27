@@ -1480,6 +1480,12 @@ PATCHES = (
     # routine 35D1:265h, which waits the fade out with the game held: the grey screen after the intro
     # before the main menu). Wake of the Ravager's script command for it does nothing, no wait at all.
     Patch("music_fade", 0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")),
+    # ... and it plays unless that very song is on. The game compared the script's song with the last one a
+    # script had asked for (DS:1671h), not with the one playing (DS:3D75h, kept by the music routine; an area's
+    # song doesn't touch the other): RESTART, or a party's death, runs the opening's script again, which asks
+    # for the main menu's song, 17, as it did at the start, so the area's song went on over the menu and the
+    # character creation. "cmp [1671h],dx" made "cmp [3D75h],dl".
+    Patch("music_playing", 0x1FB1F, bytes.fromhex("39167116"), bytes.fromhex("3816753d")),
     # the pointer starts in the middle of the screen, not at its right edge, and moves as far up and
     # down as across, from the game's start (DSCLOG's MOUSE_SET, MOUSE_INIT)
     Patch("mouse_set", 0x2A912, bytes.fromhex("c7062da10000"), _site(MOUSE_SET, 6)),

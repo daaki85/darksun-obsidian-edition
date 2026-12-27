@@ -70,6 +70,15 @@ Releases, newest first (2.20.0 and older in the archive):
   gear is left as it is.
 - **Dev**: DSCLOG +240 bytes, DSCLOG2 +352, nearly all in the tails; `tests/test_boardweapons.py`. Recompiled needs new
   entry lists for both.
+**The music**
+
+- **Fixed** (Shattered Lands): it stopped while the Journal, the calendar, the Keys page or the world map was open. It plays on under them now, in
+  Dark Sun Recompiled (its own change) and in DOSBox, where Wake of the Ravager's CD stopped too. The game and its clock stand still, as before. A page opened
+  while the game doesn't come round to its main loop within 0.6 seconds (a creature's turn) still pauses all of DOSBox, music too.
+- **Fixed** (Shattered Lands, a bug of the original): after RESTART, or the party's death, the area's song went on through the main menu and character
+  creation. The menu's own song plays.
+- **Dev**: `SAVE_REQ` 8001h (`stand_still`) in both helpers, `quicksave.hold`, `pagescreen.held`; the patch `music_playing`. Dark Sun Recompiled needs new entry
+  lists for both helpers. `pagedice.py` opens the Journal and the Keys page too.
 
 **Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
 
