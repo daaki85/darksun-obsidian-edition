@@ -879,6 +879,7 @@ class DiceLog:
         self._sun_burn = False  # a Sunstroke heat line just given (the same)
         self._spell_name = ""
         self._spell_id: Optional[int] = None
+        self._fixed_time: Optional[Tuple[int, int]] = None  # (a cast's duration with no dice, said: its spell and level)
         self._cast: Tuple[Optional[int], Optional[int]] = (None, None)  # (the last spell cast: its caster, the spell)
         self._destroyed: Dict[int, str] = {}  # creature index -> what destroyed it outright (its HP fall said so)
         self._destroyed_at: Dict[int, float] = {}  # ... and when a pass first looked for its fall (DESTROYED_WAIT)
@@ -4175,6 +4176,7 @@ class DiceLog:
         if e.kind == KIND_REST:
             return self.flush(now, force=True) + self._rest(e, now)
         if e.kind == KIND_CAST:
+            self._fixed_time = None
             self._cast = (e.arg(6), e.raw)  # (who cast what, for a kit's damage: DSCLOG's CAST_WHO)
             self.game.ray = None  # (no Prismatic Spray's ray any more)
             name = self.game.spell_name(e.raw)
@@ -5157,6 +5159,16 @@ class DiceLog:
         rec = self.game.spell_record(spell)
         return len(rec) > 4 and (rec[4] & 0x0F, rec[4] >> 4) == (count, sides)
 
+    @staticmethod
+    def _by_level(level: int, how: str, fixed: Optional[int]) -> str:
+        """HOW a duration or a count of charges came out for caster level LEVEL; FIXED the part of it that is
+        a number in the spell's record and no dice, or None."""
+        if fixed is not None:
+            how = how.replace(f"{fixed} from the dice", str(fixed))
+            if how == str(fixed):
+                return "at any caster level"
+        return f"caster level {level}: {how}"
+
     def _spell_duration(self, e: Entry, count: int, sides: int, faces: List[int]) -> List[str]:
         g = self.game
         spell, level = e.parent_arg(6), (e.parent_arg(8) or 0) & 0xFF
@@ -5165,27 +5177,33 @@ class DiceLog:
         if spell == game.SUNSTROKE_SPELL and self._sun_burn:
             self._sun_burn = False  # (Sunstroke's heat: the same)
             return []
-        dice = f"{count}d{sides}" + (f" = [{' + '.join(map(str, faces))}]" if sides > 1 else "")
         rec = g.spell_record(spell)
+        fixed = sides == 1  # (a record's number, no dice: a Bless's 6 rounds)
+        dice = "" if fixed else f"; dice {count}d{sides} = [{' + '.join(map(str, faces))}]"
         acid = len(rec) > 0x19 and rec[0x19] == ACID
         if acid and self._acid_burn:
             self._acid_burn = False  # (a round's burn: the damage rolls the time it puts on no more)
             return []
+        if fixed and spell == self._cast[1]:
+            # (made for each one the cast lands on, the last ones as the next one's turn has begun: said once a cast)
+            if self._fixed_time == (spell, level):
+                return []
+            self._fixed_time = (spell, level)
         found = g.spell_duration(spell, level, sum(faces))
         if found is not None:
             units, how = found
+            by = self._by_level(level, how, sum(faces) if fixed else None)
             if acid:
                 rounds = min(max(-(-units // ROUND_SECONDS), 1), 0x7F)
                 return [f"    {g.spell_name(spell)} burns {rounds} round{'' if rounds == 1 else 's'} more, "
-                        f"2d4 at the start of each ({game.game_time(units)}: caster level {level}: {how}; "
-                        f"dice {dice})"]
-            return [f"    {g.spell_name(spell)} lasts {game.game_time(units)} (caster level {level}: {how}; "
-                    f"dice {dice})"]
+                        f"2d4 at the start of each ({game.game_time(units)}: {by}{dice})"]
+            return [f"    {g.spell_name(spell)} lasts {game.game_time(units)} ({by}{dice})"]
         charges = g.spell_charges(spell, level, sum(faces))
         if charges is not None:  # lasts until used up (blows taken, images struck...)
             count, how = charges
+            by = self._by_level(level, how, sum(faces) if fixed else None)
             return [f"    {g.spell_name(spell)} has {count} charge{'' if count == 1 else 's'} "
-                    f"(caster level {level}: {how}; dice {dice})"]
+                    f"({by}{dice})"]
         return []  # permanent until removed
 
     def _missile_steps(self, e: Entry, count: int, sides: int) -> Optional[int]:
@@ -5235,7 +5253,9 @@ class DiceLog:
         self._last_damage = (spell, sum(faces) + kit)
         self._recent_damage.append(self._last_damage)
         if rule is None or rule.sides != sides:
-            return f"{text}{kit_text} = {sum(faces) + kit}"
+            # (Project Force's: the game adds the AC where the damage lands)
+            more = ", plus the target's AC" if spell == game.PSIONIC_FIRST + game.PROJECT_FORCE_POWER else ""
+            return f"{text}{kit_text} = {sum(faces) + kit}{more}"
         steps = rule.steps(level) if missile_steps is None else missile_steps
         bonus = rule.step_bonus * steps
         self._last_damage = (spell, sum(faces) + bonus + kit)

@@ -2286,6 +2286,7 @@ KEY_PGDN   equ 0x5100
 ROW_ID     equ 0x80B            ; the rows' buttons: 80Bh on
 LOAD_ID    equ 0x809            ; LOAD (in the save window, SAVE)
 LOAD_SITE  equ NS_IMAGE + 167   ; 74ED1h: a row of the save/load window shown as chosen (LOAD_PICK)
+DUAL_GEAR_SITE equ NS_IMAGE + 168 ; 86E8Ah: DUAL gave a character not yet played its new gear (DUAL_GEAR)
 probe_save_page:
         push bp
         mov bp, sp              ; BP+2 the way back, BP+4 its segment
@@ -4038,8 +4039,15 @@ probe_dam_line:
         push bp
         mov bp, sp              ; BP+8 the count, +0Ah the sides, +0Ch the bonus
         push ax
-        call kit_melee          ; (a Ravager's, a Brute's)
+        push dx
+        push bp
+        mov bp, [bp]            ; (the routine's own frame)
+        mov ax, [bp + 0x14]     ; (the member)
+        pop bp
+        call line_kits
+        mov [cs:line_halves], dl
         add [bp + 0x0C], ax
+        pop dx
         pop ax
         pop bp
         mov al, [es:bx + 0x2a]
@@ -4082,6 +4090,7 @@ probe_dam_line:
         push cx                 ; (a Crusader's or Mind Warrior's extra attacks; the off hand's
         mov ch, ah              ;  one a round, the item DI; AH kept)
         xor ah, ah
+        add al, [cs:line_halves]
         push bx
         mov bx, di
         call off_hand_halves
@@ -4090,6 +4099,49 @@ probe_dam_line:
         mov ah, ch
         pop cx
         iret
+
+; LINE_KITS: what the kits, and a fight under way, add on a DAM line to party member AX's weapon of type SI, as its
+; attack has it (PROBE_SPEC_DAMAGE, PROBE_ATTACKS): AX to the damage, DX to the attacks a round (halves). The
+; attack routine's own frame is made for the routines that read it: [BP+18h] the attacker's thing, +16h the
+; kind of attack, +14h the weapon's type, +10h the sheet, +0Eh the attacker, -12h the damage. DS the game's;
+; others kept.
+line_halves db 0
+line_kits:
+        push bp
+        push bx
+        push es
+        push ax
+        imul bx, si, 0x14
+        les dx, [0x1669]
+        add bx, dx
+        movzx dx, byte [es:bx + 0x0A]   ; (1 melee, more a missile)
+        push dx
+        push si
+        push dx                         ; (+12h, the item: nobody asks)
+        imul bx, ax, 0x3A
+        les dx, [CREATURES]
+        add bx, dx
+        push word [es:bx + 4]
+        push ax
+        mov bp, sp
+        sub bp, 0x0E
+        sub sp, 0x22
+        mov word [bp - 0x12], 0
+        call kit_attack_damage
+        call kit_extra
+        add ax, [bp - 0x12]
+        xor dx, dx
+        call wild_passed                ; (Wild Fighting, its check passed)
+        jnc .out
+        add ax, WILD_DAMAGE
+        cmp word [bp + 0x16], 1
+        jg .out
+        mov dl, WILD_HALVES
+.out:   add sp, 0x22 + 12
+        pop es
+        pop bx
+        pop bp
+        ret
 
 ; PROBE_MISSILE_LINE: INT VEC_MISSILE_LINE replaces "mov al,es:[bx+0Bh]" (4 bytes: INT + 2 NOPs;
 ; DSUN.EXE 729FFh) in the same routine's branch for a missile weapon (the inventory screen's
@@ -4115,6 +4167,9 @@ probe_missile_line:
         push es
         cbw
         push ax
+        mov ax, [bp + 0x14]     ; (the member)
+        call line_kits
+        add [ss:di + 0x0C], ax
         les bx, [bp - 6]        ; the creature, its sheet
         mov ax, [es:bx + 4]
         call sheet_of_ax
@@ -4175,11 +4230,12 @@ probe_view_dam:
         mov es, [ss:di + 14]
         mov es, [es:bx - VIEW_DAM_WHO]
         mov ax, [es:0x25B]      ; the character on show, its sheet
-        call sheet_of_ax
         push ax
-        call kit_melee          ; (a Ravager's, a Brute's: the rule for kits being on)
+        call line_kits
         add [bp - 0x0E], ax
+        mov [cs:line_halves], dl
         pop ax
+        call sheet_of_ax
         call spec_of_sheet
         mov ax, si              ; a missile weapon (the type's +0, 2) keeps its rate
         imul ax, ax, 0x14
@@ -4231,6 +4287,7 @@ probe_view_dam:
         pop es
         jnz .gone
         mov ax, [bp - 6]
+        add al, [cs:line_halves]
         mov bx, [bp - 0x0A]             ; (the item: the off hand's one a round)
         call off_hand_halves
         mov [bp - 6], ax
@@ -7138,7 +7195,7 @@ probe_thac0:
 ; priest, [BP+0Ah] the spell level; [BP-2] the slots its classes give): AX the slots, with the
 ; kit's (kits.slots): a Battle
 ; Mage's 1 fewer, a Crusader's priest slots 1 fewer; an Elementalist's (a level behind:
-; PROBE_SLOT_LEVEL) at least 1 at a spell level its cleric level reaches; a Seeker's and a Justifier's priest slots
+; PROBE_SLOT_LEVEL) 1, and WIS's, at the spell level its cleric level has just reached; a Seeker's and a Justifier's priest slots
 ; their own tables' (SEEKER_SLOTS), by ranger level; a Shinobi's wizard slots the Seeker's, by
 ; thief level.
 SLOT_WIZARD  equ 1
@@ -7174,8 +7231,6 @@ probe_slots:
         jne .tables
         cmp byte [bp + 8], SLOT_PRIEST
         jne .tables
-        or cx, cx
-        jnz .tables
         call kit_level                  ; (a 6th-level slot too: AD&D's tables, always on)
         movzx ax, al
         push bx
@@ -7186,9 +7241,9 @@ probe_slots:
         jne .seventh
         inc bx                          ; (a 7th-level spell at 14th, as a cleric's)
 .seventh:
-        cmp ax, bx
+        cmp ax, bx                      ; (at that very level: the level behind gives none yet, and CX is WIS's)
         pop bx
-        jb .tables
+        jne .tables
         inc cx
 .tables:
         push dx
@@ -13305,6 +13360,10 @@ formation_site:
         pop bp
 .out:   iret
         SHARED_formation_marks
+formation_pick:                 ; (the tail's: FORMATION_PICK_FAR)
+        call tail_go
+        dw formation_pick_far
+        ret
 
 ; MOUSE_SET: "mov word [0A12Dh],0" (2A912h; 6 bytes) just after the game gives the mouse its
 ; ranges (the screen's 320 by 200), as its screens start. A video mode set leaves the driver's
@@ -15707,11 +15766,19 @@ rp_psi_cast:
         jz .next
         mov ax, di
         call combatant_creature
+        push ax
+        call psi_kit
+        mov cl, al
+        mov ax, CELL_PSP                ; (as its kit pays: a Titan Mind's 3)
+        mov bx, CELL_ADJUST - 138       ; (its power's number, 0-33)
+        call kit_psp_of
+        xchg ax, cx
+        pop ax
         imul ax, ax, 0x3A
         les bx, [CREATURES]
         add bx, ax
         mov ax, [es:bx + 2]
-        sub ax, CELL_PSP
+        sub ax, cx
         jl .next
         mov [es:bx + 2], ax
         call rp_cast_at                 ; (AL the PSP left: below 256 for the line, at most)
@@ -20764,6 +20831,7 @@ site_tab:
         site SHAPE_KREEN_SITE, shape_kreen
         site SHAPE_BLAST_SITE, shape_blast
         site LOAD_SITE, load_pick
+        site DUAL_GEAR_SITE, dual_gear
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -22079,6 +22147,28 @@ scr_go: call vga_save                   ; (AX, BX, DX changed)
 ; warm, over 2 s as a session's first. On a timeout GEAR_DUE stays set for GEAR_WAIT. All
 ; registers kept.
 GEAR_HOLD_TICKS equ 182         ; (about ten seconds, at most)
+; DUAL_GEAR (site DUAL_GEAR_SITE): "mov ax,[bp-2]" (86E8Ah; 3 bytes) in DUAL's routine, just after its call that
+; gives a character not yet played (SI, its creature "New") its new class's gear in place of the old's: the
+; Loader's part of the gear waited for as at DONE, or VIEW CHARACTER, drawn next, had the AC without it.
+dual_gear:
+        mov ax, [bp - 2]
+        push bx
+        push es
+        push ax
+        imul bx, si, 0x3A
+        les ax, [CREATURES]
+        add bx, ax
+        cmp byte [es:bx + 0x1C], 0
+        jne .out
+        mov ax, si
+        mov [cs:gear_who], al
+        mov byte [cs:gear_due], 1
+        sti
+        call gear_hold
+.out:   pop ax
+        pop es
+        pop bx
+        iret
 LOADER_FRESH equ 91             ; (about five seconds)
 gear_hold:
         call tail_go
@@ -31196,6 +31286,10 @@ cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
         pop bx
         pop ax
 .out:   retf
+formation_pick_far:             ; (FORMATION_PICK, through TAIL_GO)
+        call formation_pick_run
+        retf
+        SHARED_formation_pick formation_pick_run, gs
 gear_hold_far:                    ; (GEAR_HOLD, through TAIL_GO)
         call gear_hold_t
         retf

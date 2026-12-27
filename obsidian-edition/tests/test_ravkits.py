@@ -898,25 +898,9 @@ class KitTests(unittest.TestCase):
                             seen.add((kid, have, want))
         self.assertTrue({(kits.SCHOLAR, 0, 19), (kits.SCHOLAR, 1, 18), (None, 1, 17)} <= seen)
 
-    def test_dam_kits(self):
-        """The DAM lines' kits (DAM_KIT_MELEE, DAM_EXPERT) are the attack's: KIT_MELEE's damage with the kits'
-        rule (none without), and EXPERT_HALVES' attacks for one who isn't a warrior, the attack's KIT_RATES
-        count kept."""
-        types = bytearray(15 * (ravager.GAME_TYPES + ravager.MOD_TYPES))
-        for t in range(ravager.GAME_TYPES + ravager.MOD_TYPES):
-            types[t * 15 + 0x0B] = 0x40 if t % 3 == 0 else 0
-        self.mu.mem_write(GDS * 16 + TYPES_AT, bytes(types))
-        self.mu.mem_write(GDS * 16 + 0x19CD, struct.pack("<HH", TYPES_AT, GDS))
-        for rules in (game.RULE_KITS >> 16, 0):
-            self.rules(rules)
-            for classes, byte in (((9,), 3), ((9,), 0), ((10,), 3)):
-                sheet = wotr_sheet(classes, (5,), 2, byte)
-                ids = kitpages.kit_ids(sheet) if rules else []
-                for t in (0, 1, 3):
-                    want = sum(kits.melee(k, t % 3 == 0, specialize.KIND_OF_TYPE.get(t)) for k in ids)
-                    got = self.run_routine("dam_kit_melee", sheet, esi=t, eax=0xBEEF)["eax"] & 0xFFFF
-                    self.assertEqual(got, want, (classes, byte, rules, t))
-        self.rules(game.RULE_KITS >> 16)
+    def test_dam_expert(self):
+        """The DAM lines' expertise (DAM_EXPERT) is the attack's: EXPERT_HALVES' attacks for one who isn't a
+        warrior, the attack's KIT_RATES count kept (the kits' damage there: test_line_kits)."""
         rates = TSR * 16 + self.sym["kit_rates"]
         for level in (1, 7):
             sheet = wotr_sheet((11,), (level,), 1, 2)  # (a Battle Mage)

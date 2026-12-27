@@ -93,6 +93,20 @@ class KitGearTests(test_ravfirstweapon.FillTests):
         self.assertIn("second", out[2])
         self.assertEqual(K.kit_gear(self.gd), [])
 
+    def test_two_weapon_kits_start_in_light_armour(self):
+        """A Twin-blade's ring armour made leather: in it the kit's two weapons had the full penalty (2026-12-27);
+        leather armour, and another kit's ring armour, as they are."""
+        self.kit(GLADIATOR, 2)
+        self.armour(RING_CHEST)
+        out = K.kit_gear(self.gd)
+        self.assertEqual(self.item(0), (LEATHER_CHEST, CHEST))
+        self.assertIn("a Twin-blade fights best in light armour", out[0])
+        self.assertEqual(K.kit_gear(self.gd), [])
+        self.mem[self.SHEETS + kitpages.KIT_BYTE] = 1
+        self.armour(RING_CHEST)
+        K.kit_gear(self.gd)
+        self.assertEqual(self.item(1)[0], RING_CHEST)
+
     def test_packed_armour_made_leather_and_worn(self):
         """The game's give routine drops armour the kit refuses into the backpack: made leather, worn in its slot."""
         self.kit(FIGHTER, 3)

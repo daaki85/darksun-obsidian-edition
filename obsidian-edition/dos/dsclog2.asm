@@ -11944,6 +11944,11 @@ rest_hp:
         iret
 ; REST_CON2: AX CON's hit point bonus of creature ES:BX (REST_HP's). Others kept.
 rest_con2:
+        push word rest_con2_t
+        call tail_call
+        ret
+section tail
+rest_con2_t:                            ; (REST_CON2, the tail's: TAIL_CALL)
         push bx
         push cx
         push dx
@@ -11990,6 +11995,7 @@ rest_con2:
         pop cx
         pop bx
         ret
+section image
 rs_frame dw 0, 0, 0, 0, 0, 0
 ; REST_PRE (site 18, "rest_spells"; RULE_HI_REST): SL's REST_PRE, the party's priests spending the
 ; spells they have left on the party before the night. The rest's first move, "mov word [bp-6],0"
@@ -12413,6 +12419,10 @@ rp_psi_cast:
         movzx dx, byte [es:PSI_COSTS + CELL_PLACE * 3 + 1]
         push si
         mov si, di
+        mov ax, dx                      ; (as its kit pays: a Titan Mind's 3)
+        mov bx, CELL_PLACE
+        call kit_psp
+        xchg dx, ax
         call rp_creature
         pop si
         mov ax, [es:bx + 2]
@@ -15146,7 +15156,7 @@ shinobi_high db 6, 5, 4, 3, 2, 0, 0,  6, 6, 5, 4, 3, 0, 0,  6, 6, 6, 5, 4, 2, 0,
              db 7, 7, 7, 7, 6, 5, 3,  7, 7, 7, 7, 6, 5, 3
 section image
 ; BEHIND_LEAST: (ADND_SLOTS's, SI the level's pointer) with SB_FEWER, AX (the slots) 1 fewer (0 kept);
-; with SB_BEHIND, the level put back (SB_LEVEL), and AX 1 where none and the class's own level reaches
+; with SB_BEHIND, the level put back (SB_LEVEL), and AX 1 more where the class's own level has just reached
 ; spell level [BP+0Ch]: 2 x it - 1, 14 for the 7th, 20, 23 and 26 for the 8th to 10th (a cleric's first; a
 ; 6th-level one and up only with AD&D's tables, RULE_HI_TABLES). Others kept.
 behind_least:
@@ -15162,8 +15172,6 @@ behind_least:
         push cx
         mov cl, [cs:sb_level]
         mov [ss:si], cl
-        or ax, ax
-        jnz .out
         mov ch, [bp + 0x0C]
         cmp ch, 6
         jb .need
@@ -15183,9 +15191,9 @@ behind_least:
         cmp ch, 13
         jne .cmp
         inc ch
-.cmp:   cmp cl, ch
-        jb .out
-        mov ax, 1
+.cmp:   cmp cl, ch                      ; (at that very level: the level behind gives none yet, and AX is WIS's)
+        jne .out
+        inc ax
 .out:   pop cx
 .ret:   ret
 sb_level  db 0
@@ -16324,7 +16332,12 @@ dam_line:
         mov bp, sp              ; BP+8 the count, +0Ah the sides, +0Ch the bonus
         push dx
         push ax
-        call dam_kit_melee      ; (a Ravager's, a Brute's, a Ghetto Fighter's)
+        push bp
+        mov bp, [bp]            ; (the routine's own frame)
+        mov ax, [bp + 0x16]     ; (the member)
+        pop bp
+        call line_kits
+        mov [cs:line_halves], dl
         add [bp + 0x0C], ax
         pop ax
         test word [cs:rules], RULE_SPECIALIZE
@@ -16348,6 +16361,7 @@ dam_line:
         pop bp
         push ax
         movzx ax, al
+        add al, [cs:line_halves]
         call dam_hand
         call frame_speed        ; (Hasted twice, Slowed half: the game's attack's last step)
         mov [cs:dam_halves], al
@@ -16452,16 +16466,46 @@ speed_halves:
 speed_table db 69, 0, 66, 0, 56, 0, 91, 1, 50, 1, 42, 2, 51, 2, 52, 1, 0xFF, 0
 dam_halves db 0
 dam_count  dw 0                 ; (the DAM lines made so, for a look in play)
-; DAM_KIT_MELEE: AX what the kits of sheet ES:BX add to damage with item type SI on a DAM line, as the
-; attack has it (KIT_DAMAGE's KIT_MELEE: SL's PROBE_DAM_LINE and PROBE_VIEW_DAM), with the kits' rule; else 0.
-; Others kept.
-dam_kit_melee:
-        xor ax, ax
-        test word [cs:rules_hi], RULE_HI_KITS
-        jz .ret
-        call kit_melee
+; LINE_KITS: what the kits, and a fight under way, add on a DAM line to party member AX's weapon of type SI, as its
+; attack has it (KIT_DAMAGE, KIT_WILD_MORE; SL's LINE_KITS): AX to the damage, DX to the attacks a round (halves).
+; The attack routine's own frame is made for the routines that read it: [BP+18h] the attacker's combatant, +16h the
+; kind of attack, +14h the weapon's type, +10h the sheet, +0Eh the attacker, -14h the damage. DS the game's; others kept.
+line_halves db 0
+line_kits:
+        push bp
+        push bx
+        push es
+        push ax
+        imul bx, si, TYPE_SIZE
+        les dx, [ITEM_TYPES_PTR]
+        add bx, dx
+        movzx dx, byte [es:bx + TYPE_MELEE]     ; (1 melee, more a missile)
+        push dx
+        push si
+        push dx                         ; (+12h, the item: nobody asks)
+        imul bx, ax, CREATURE_SIZE
+        les dx, [CREATURES_PTR]
+        add bx, dx
+        push word [es:bx + 4]
+        push ax
+        mov bp, sp
+        sub bp, 0x0E
+        sub sp, 0x24
+        mov word [bp - 0x14], 0
+        call kit_damage
+        xor dx, dx
+        cmp word [bp + 0x16], 1
+        jg .out
+        call wild_passed                ; (Wild Fighting, its check passed)
+        jnc .out
+        mov dl, WILD_HALVES
+.out:   mov ax, [bp - 0x14]
         add [cs:dam_kits], ax
-.ret:   ret
+        add sp, 0x24 + 12
+        pop es
+        pop bx
+        pop bp
+        ret
 ; DAM_EXPERT: AL the attacks a round (halves) of one who isn't a warrior, DL its skill, ES:BX its sheet: a
 ; kit's expertise (EXPERT_HALVES, as SPEC_ATTACKS' EXPERT_OF), the attack's own count of it kept. AH 0;
 ; others kept.
@@ -16498,7 +16542,13 @@ missile_line:
         push es
         movzx ax, al
         push ax
-        mov bx, [bp]            ; (the line routine's BP: its creature)
+        push bp
+        mov bp, [bp]            ; (the line routine's own frame)
+        mov ax, [bp + 0x16]     ; (the member)
+        pop bp
+        call line_kits
+        add [bp + 0x0C], ax
+        mov bx, [bp]            ; (its creature)
         les bx, [ss:bx - 6]
         mov ax, [es:bx + 4]     ; its sheet
         cmp ax, SHEETS_COUNT
@@ -16550,13 +16600,17 @@ view_dam:
         mov ax, [es:USE_WHO_OFF] ; the character on show, its sheet
         cmp ax, SHEETS_COUNT
         jae .out
+        push ax
+        call line_kits
+        add [bp - 0x0E], ax
+        mov [cs:line_halves], dl
+        pop ax
         imul ax, ax, SHEET_SIZE
         les bx, [SHEETS_PTR]
         add bx, ax
         mov [cs:view_sheet], bx
         mov [cs:view_sheet + 2], es
-        call dam_kit_melee      ; (a Ravager's, a Brute's, a Ghetto Fighter's)
-        add [bp - 0x0E], ax
+        mov dl, SPEC_NONE
         test word [cs:rules], RULE_SPECIALIZE
         jz .kind
         call spec_of_sheet
@@ -16579,7 +16633,8 @@ view_dam:
 .grand: cmp dl, SPEC_GRAND
         jne .hand
         add ax, 2
-.hand:  call dam_hand
+.hand:  add al, [cs:line_halves]
+        call dam_hand
         mov [bp - 6], ax
 .bonus: cmp dl, SPEC_SPECIAL
         jb .done
@@ -23595,6 +23650,7 @@ formation_site:
         pop bp
 .out:   iret
         SHARED_formation_marks
+        SHARED_formation_pick formation_pick, cs
 section image
 
 ; STEADY PACE (SL's PROBE_PACE_PASS, PROBE_PACE_DRAW; DEVELOPMENT-SCREENS.md's Game speed). The map's
@@ -25143,7 +25199,7 @@ view_moved:
         mov bx, [cs:panel_drawn]
         add bx, di
         mov dx, bx
-        add dx, [cs:panel_rows]
+        add dx, [cs:panel_drawn_rows]
         dec dx
         call redraw_rect
         call panel_draw_pointer
@@ -29865,39 +29921,57 @@ rs_recalls dw 0
 ; gives the gear at its next pass, the roster's copy without it. All registers kept but CX (the game's).
 GEAR_HOLD_TICKS equ 182         ; (about ten seconds, at most)
 LOADER_FRESH    equ 91          ; (about five seconds)
+; After DUAL's routine ("dual_gear", told by the POP that follows its site) the same for the character CX it gave its
+; new class's gear, but only for one not yet played, its creature "New": the game gives no other any.
+DUAL_POP equ 0x8F                       ; (a POP to memory's first byte)
 gear_done:
+        push word gear_done_t
+        jmp tail_site
+section tail
+gear_done_t:                            ; (GEAR_DONE: TAIL_SITE, the INT's frame)
         push bp
         mov bp, sp
         mov cx, [bp + 8]                ; (pop cx: the word under the way back)
         mov [bp + 8], si                ; (push si: in its place)
-        pop bp
         sti
         push ax
         push bx
         push es
-        xor ax, ax
+        push gs
+        call seg_gs
+        les bx, [bp + 2]                ; (the site's way back)
+        cmp byte [es:bx], DUAL_POP
+        jne .new                        ; (DONE's: always a new one, still Okay there)
+        imul bx, cx, CREATURE_SIZE
+        les ax, [CREATURES_PTR]
+        add bx, ax
+        cmp byte [es:bx + RP_STATUS], 0
+        jne .out
+.new:   xor ax, ax
         mov es, ax
         mov bx, [es:0x46C]              ; (the BIOS timer: the wait's start)
         mov ax, bx
-        sub ax, [cs:loader_beat]
+        sub ax, [gs:loader_beat]
         cmp ax, LOADER_FRESH
         jae .out                        ; (no Loader: the game's gear, as ever)
-        mov ax, si
-        mov [cs:gear_who], al
-        mov byte [cs:gear_given], 0
-        mov byte [cs:gear_due], 1
-        inc word [cs:gear_holds]
-.wait:  cmp byte [cs:gear_due], 0
+        mov [gs:gear_who], cl
+        mov byte [gs:gear_given], 0
+        mov byte [gs:gear_due], 1
+        inc word [gs:gear_holds]
+.wait:  cmp byte [gs:gear_due], 0
         je .out
         mov ax, [es:0x46C]
         sub ax, bx
         cmp ax, GEAR_HOLD_TICKS
         jb .wait
-        inc word [cs:gear_timeouts]     ; (the Loader slow: GEAR_DUE left for its next pass)
-.out:   pop es
+        inc word [gs:gear_timeouts]     ; (the Loader slow: GEAR_DUE left for its next pass)
+.out:   pop gs
+        pop es
         pop bx
         pop ax
+        pop bp
         iret
+section image
 gear_holds    dw 0              ; (DONEs held for the Loader, and those it was too slow for: for a look in play)
 gear_timeouts dw 0
 

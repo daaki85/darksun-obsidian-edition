@@ -16,7 +16,8 @@ The kit's: a weapon in hand (or in the backpack with the right hand empty: the g
 routine drops there what the equip test refuses, DSCLOG2's KIT_FORBIDS) that the kit forbids becomes one it
 allows, the nearest kind to the long sword first (weaponchoice.REPLACE_ORDER: a Shinobi's long sword a short
 sword); a shield it forbids is left behind (a Ravager's), armour it forbids becomes the sequel's leather where
-the kit allows that (a Ravager's ring armour: Shattered Lands' fighter starts in leather), else is left behind
+the kit allows that (a Ravager's ring armour: Shattered Lands' fighter starts in leather; a Twin-blade's and a Battle Dancer's too,
+which only takes their kit's gift away), else is left behind
 (a Spellarcher's); a weapon it forbids in the off hand or the missile slot goes to the backpack; then each
 kit's own, as Shattered Lands': an Arena Champion's left-hand weapon becomes a shield, a Brute's one-handed
 weapons are left behind, a Myrmidon has a plain polearm in the backpack, a Ravager and a Battle Dancer a second
@@ -40,7 +41,7 @@ them.
 import struct
 from typing import Callable, List, Optional
 
-from . import game, ravfirstweapon, restrict, specialize, weaponchoice
+from . import game, kitpages, ravfirstweapon, restrict, specialize, weaponchoice
 
 Weapon = ravfirstweapon.Weapon
 KIND = specialize.KINDS.index
@@ -95,7 +96,6 @@ def replacement(gd, sheet: bytes, chosen: List[int], read, old: bytes, new_items
 def kit_gear(gd, new_items: bool = True) -> List[str]:
     """The party's New characters' starting gear fitted to their kits (the module's notes): lines for the log.
     A change is made where the gear doesn't fit, so made once. NEW_ITEMS: whether the mod's new items are in."""
-    from . import kitpages
     out: List[str] = []
     for member in range(game.PARTY_SIZE):
         rec = gd.creature(member)
@@ -110,9 +110,14 @@ def kit_gear(gd, new_items: bool = True) -> List[str]:
     return out
 
 
+# (two weapons with no penalty in light armour, their kit's gift: the sequel's ring armour, which nothing forbids
+# them, took it away from the start, and Shattered Lands gives them leather)
+LIGHT_FIGHTERS = frozenset((kitpages.KIT_IDS["Twin-blade"], kitpages.KIT_IDS["Battle Dancer"]))
+
+
 def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[str]:
     """Party member MEMBER's starting gear fitted to its kit (SHEET its sheet): lines for the log."""
-    from . import kitpages, kits, pickpocket, ravlog, ring
+    from . import kits, pickpocket, ravlog, ring
     types = game.far_pointer(gd.guest, gd.ds, game.ITEM_TYPES_PTR)
     items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
     read: Callable[[int], bytes] = lambda t: gd.guest.read(types + t * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE)
@@ -146,7 +151,8 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
                 pickpocket.place(gd, member, item_index, worn_at)
                 continue
         if slot not in (right, left, weaponchoice.MISSILE_SLOT) and not packed and not shield and not armour \
-                or not restrict.kit_forbids(sheet, type_, typ, off_hand=slot == left):
+                or not (restrict.kit_forbids(sheet, type_, typ, off_hand=slot == left)
+                        or armour and kid in LIGHT_FIGHTERS and not restrict.is_light(typ)):
             continue
         new = replacement(gd, sheet, chosen, read, item, new_items) \
             if (slot == right or packed) and typ[0] & restrict.MELEE else None
@@ -164,8 +170,8 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
                     write(item_index, ravfirstweapon.made_over(item, Weapon(_type(light), light)))
                     if slot >= BACKPACK and at(worn_at) is None:
                         pickpocket.place(gd, member, item_index, worn_at)
-                    out.append(f"{who} starts with leather armour in place of the {name(item)}: a {kit} wears "
-                               f"light armour only")
+                    why = "fights best in light armour" if kid in LIGHT_FIGHTERS else "wears light armour only"
+                    out.append(f"{who} starts with leather armour in place of the {name(item)}: a {kit} {why}")
                 elif ring.unlink(gd, ring.Items(gd), item_index, "kit gear", empty=True):
                     out.append(f"{who}'s {name(item)} is left behind: a {kit} wears no armour")
                 continue

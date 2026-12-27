@@ -595,7 +595,7 @@ and the same race and DEX adjustments.
   changed class hides, and picks pockets, with the old class only once the new
   class's level passes it.
 - **Picking pockets** (the mod's): on the **USE** screen, press the thief's
-  **Pick Pockets** button (a purse, where a priest's Turn Undead is), then
+  **Pick Pockets** button (a purse, where a priest's Turn Undead is in Shattered Lands), then
   click someone in sight with the talking pointer, which shows a purse over
   someone while the pick is ready (not in a fight; a right click
   on the map that changes the pointer puts the try away). Any thief can, party
@@ -801,8 +801,8 @@ defences against them, and the psionicist hidden from sight.
 | Graft Weapon | psychometabolism | 10 | 1 |
 | Lend Health | psychometabolism | 4 | |
 | Share Strength | psychometabolism | 6 | 2 |
-| Domination | telepathy | 3, 8, 13 or 18 by the target's level | |
-| Mass Domination | telepathy | 3, 8, 13 or 18 by the target's level | |
+| Domination | telepathy | 3, 8, 13 or 18 by the target's level (the **USE** screen gives the least) | |
+| Mass Domination | telepathy | 3, 8, 13 or 18 by the target's level (the **USE** screen gives the least) | |
 | Psychic Crush (attack) | telepathy | 7 | |
 | Superior Invisibility | telepathy | 5 | 5 |
 | Tower of Iron Will (defence) | telepathy | 6 | |

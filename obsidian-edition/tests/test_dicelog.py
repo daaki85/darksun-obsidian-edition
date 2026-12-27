@@ -1633,6 +1633,33 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Fireball has 7 charges (caster level 5: 1 for each caster level "
                                            "= 5 + 2 from the dice; dice 1d4 = [2])"])
 
+    def test_a_fixed_duration_said_once(self):
+        """Bless's 6 rounds are a number of its record, made for each one it lands on: said once a cast, with no
+        "dice 6d1", and not again under the next one's turn (the playtest of 2026-12-27)."""
+        log = make_game()
+        self.damage_formula(log, FIREBALL, 0, 0x01, 0)
+        record = (LOAD_SEG + game.SPELLS_SEG) * 16 + game.SPELLS_OFF - 0x10 + FIREBALL * game.SPELL_SIZE
+        struct.pack_into("<Hh", log.guest.mem, record + 5, 0, 60)
+        e = entry(raw_for(1, 1), dicelog.DICE_SITE, words(0, 0, 6, 1), words(0, 0, FIREBALL, 3),
+                  parent_code=dicelog.SPELL_DURATION_RETURN)
+        lasts = lambda: [line for _ in range(6) for line in log.describe(e)]  # (an entry a die)
+        said = ["    Fireball lasts 6 rounds (at any caster level)"]
+        self.assertEqual(lasts(), said)
+        log._cast = (0, FIREBALL)
+        self.assertEqual(lasts() + lasts(), said)
+        log._fixed_time = None  # (another cast)
+        self.assertEqual(lasts(), said)
+        struct.pack_into("<H", log.guest.mem, record + 5, 1)
+        log._cast = (None, None)
+        self.assertEqual(lasts(), ["    Fireball lasts 9 rounds (caster level 3: 1 for each caster level = 3 + 6)"])
+
+    def test_project_force_names_the_ac(self):
+        """Project Force is 1d6 and the target's AC, which the game adds where the damage lands."""
+        log = make_game()
+        e = entry(raw_for(6, 6), dicelog.DICE_SITE, words(0, 0, 1, 6), words(0, 0, game.PSIONIC_FIRST + 2, 3),
+                  parent_code=dicelog.SPELL_DAMAGE_RETURN)
+        self.assertTrue(log.describe(e)[0].endswith("damage: 1d6 = [6] = 6, plus the target's AC"), log.describe(e))
+
     def test_acid_each_round(self):
         log = make_game()
         e = [entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 1),
