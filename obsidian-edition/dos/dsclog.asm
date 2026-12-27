@@ -7696,8 +7696,9 @@ game_die:
 ; DI the target, the game's [BP+8] the caster, [BP+0Eh] the spell) goes to the routine that heals:
 ; the caster's kit's (kits.cure): a Healer's Cure Light, Serious and Critical Wounds 1 more a die,
 ; a Lifebinder's those and Blood Flow a die more (CURE_DICE). Then CS pushed, as the code was.
-CURE_SPELLS: ; spell, dice, sides (kits.CURE_DICE)
-        db 71, 1, 8,  112, 2, 8,  127, 3, 8,  108, 2, 6
+KIND_CURE equ 16                ; AX the Lifebinder die, frame the spell handler's (caster +8, spell +0Eh)
+CURE_SPELLS: ; spell, Healer/Rescuer bonus (none for Blood Flow), Lifebinder die sides
+        db 71, 1, 8,  112, 2, 8,  127, 3, 8,  108, 0, 6
 CURE_SPELLS_END:
 probe_cure:
         call frame_down
@@ -7741,31 +7742,31 @@ probe_cure:
         mov ax, [es:bx + COMBATANT_CREATURE]
         pop es
         pop bx
+        movzx cx, byte [cs:bx + 1]  ; CR_IS and GAME_DIE keep CX
         mov dx, ax              ; (DX the creature)
         call cr_is
         db KIT_HEALER
         jne .lifebinder
-        cmp byte [cs:bx], 108   ; (Blood Flow: not a cure)
-        je .lifebinder
-        movzx ax, byte [cs:bx + 1]
-        add [bp + 0x0C], ax
+        add [bp + 0x0C], cx
 .lifebinder:
-        mov ax, dx
         call cr_is
         db KIT_LIFEBINDER
         jne .rescuer
         movzx ax, byte [cs:bx + 2]
         call game_die
         add [bp + 0x0C], ax
-.rescuer:                       ; (a Rescuer: 1 more a die of the cures)
+        push bp
+        lea si, [bp - 4]        ; SS:SI+6 points at the way back
+        mov bp, di              ; the game's BP, as in the dice call's parent
+        mov word [cs:kind], KIND_CURE
+        call record
+        pop bp
+.rescuer:
         mov ax, dx
         call cr_is
         db KIT_RESCUER
         jne .out
-        cmp byte [cs:bx], 108
-        je .out
-        movzx ax, byte [cs:bx + 1]
-        add [bp + 0x0C], ax
+        add [bp + 0x0C], cx
 .out:   popa
         pop bp
         iret
