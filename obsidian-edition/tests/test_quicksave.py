@@ -1411,6 +1411,40 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(self.tick(), [])
         self.assertNotEqual(self.asked()[0], q.REQ_SAVE)
 
+    def test_no_autosave_for_the_fight_a_load_left(self):
+        """A game loaded in the middle of a fight: the fight flag stays up a while after it, and was taken for a
+        fight won there ("Auto ... fight" right after F9, 2026-12-27)."""
+        self.tick()
+        self.gd.fight = True
+        self.tick(20)
+        for _ in range(3):
+            self.tick(loading=True)
+        self.tick(2)  # (loaded, the flag still up)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+        # ... and the next fight has its save
+        self.gd.fight = True
+        self.tick(5)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+
+    def test_autosave_for_a_fight_that_starts_as_the_game_loads(self):
+        """The flag never seen down: the first round rolled says the fight is a new one."""
+        self.tick()
+        self.gd.fight = True
+        self.tick(loading=True)
+        self.qs.fight_begins()
+        self.tick(loading=True)
+        self.tick(20)
+        self.gd.fight = False
+        self.tick()
+        self.tick(q.FIGHT_WAIT + 1)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_SAVE)
+
     def test_no_autosave_for_a_game_loaded(self):
         """A save of another area loaded: the dice log says a game is loading; where it is becomes
         where the party is, with no save."""

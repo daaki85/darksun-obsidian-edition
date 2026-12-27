@@ -53,6 +53,7 @@ CREATURE_STATUS = 0x1C
 OUT_COLD = 3
 STATUS_NAMES = {0: "New", 1: "Okay", 2: "Stunned", 3: "Out Cold", 4: "Dying", 5: "Dead", 6: "Animated",
                 7: "Petrified", 8: "Gone"}
+SCENERY = "something in the way"  # (what a blow meets that is no creature and no item: the arena's bone fence)
 PARTY_SIZE = 4  # the party are the first creatures in the table
 
 # Segments relative to the load segment
@@ -426,7 +427,7 @@ POISON_POWERS = {176: "Poison (10 damage)", 177: "Poison (30 damage)"}
 POISON_DAMAGE = {176: 10, 177: 30}  # (theirs: no dice)
 # a monster's power the game has no name for, named by the effect its record puts on (+19h)
 POWER_EFFECT_NAMES = {34: "Paralysing attack", 13: "Disease attack", 51: "Entangling attack",
-                      35: "Poison attack"}
+                      35: "Poison attack", 17: "Fear attack", 8: "Blinding attack"}
 POWER_KIND_NAMES = {"pointed": "piercing", "edged": "slashing"}  # (else the damage kind's own name)
 # the Options' setting for each, all on unless unticked
 RULE_SETTINGS = (("helm_ac", RULE_HELMS), ("new_spells", RULE_NEW_SPELLS), ("half_giant_hands", RULE_HALF_GIANT),
@@ -1680,6 +1681,17 @@ class GameData:
         index = self.combatant_creature(combatant)
         return self.creature_name(index) if index is not None else self.thing_name(combatant) or "?"
 
+    def target_name(self, combatant: int) -> str:
+        """combatant_name for what a blow is struck at: SCENERY for a thing on the map with no name of its own (the
+        arena's bone fence, a door), which the game strikes when it stands before the enemy."""
+        from . import locks
+        name = self.combatant_name(combatant)
+        if name != "?" or not 0 <= combatant < THINGS:
+            return name
+        kind = self.guest.read((self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 1)
+        obj = self.guest.read(self.ds * 16 + locks.THING_OBJECT + combatant * locks.THING_SIZE, 2)
+        return SCENERY if kind in (b"\0", b"\1") and any(obj) else name
+
     def thing_name(self, thing: int) -> str:
         """The name of an item among the things on the map (the Bowyer's archery target, shot at as a foe is); "" for none."""
         from .itemgate import ITEM_RECORDS
@@ -1868,22 +1880,19 @@ class GameData:
             return 0
         return struct.unpack_from("b", rec, 0x19)[0] if len(rec) > 0x19 else 0
 
-    def sl_power_effect(self, spell: int) -> Optional[int]:
-        """power_effect in Shattered Lands' numbers (POWER_EFFECT_NAMES' keys): its own here."""
-        return self.power_effect(spell)
-
     def _power_name(self, spell: int) -> str:
         """A monster's power, named by what its record does: the effect it puts on ("Paralysing
-        attack"), else its damage's kind ("Fire attack (6d6 fire)"), else its number."""
+        attack"), else its damage's kind ("Fire attack (6d6)"); "special attack" for one that says neither."""
         dice = self._power_dice(spell)
         harms = " " in dice.strip(" ()")  # (dice with a damage kind: else they may be its time)
-        effect = self.sl_power_effect(spell)
+        effect = self.power_effect(spell)
         if effect in POWER_EFFECT_NAMES:
             return POWER_EFFECT_NAMES[effect] + (dice if harms else "")
         if harms:
-            kind = dice.strip(" ()").split(" ", 1)[1].split(",")[0]
-            return f"{POWER_KIND_NAMES.get(kind, kind).capitalize()} attack{dice}"
-        return f"special attack {spell}{dice}"
+            rolled, kinds = dice.strip(" ()").split(" ", 1)
+            kind = kinds.split(",")[0]
+            return f"{POWER_KIND_NAMES.get(kind, kind).capitalize()} attack" + (dice if "," in kinds else f" ({rolled})")
+        return f"special attack{dice}"
 
     def power_score_parts(self, combatant: int, power: int) -> Optional[Tuple[str, int, int]]:
         """A psionic power's check score parts for COMBATANT (as the game's 5D59Dh adds them): the
@@ -1978,14 +1987,16 @@ class GameData:
 
     def spell_duration(self, spell: int, level: int, roll: int) -> Optional[Tuple[int, str]]:
         """(game seconds, how) for a spell cast at `level` whose duration dice came up `roll`:
-        ((level + adjust) * per_level // per_levels + dice) * unit. 60 seconds are a round."""
+        ((level + adjust) * per_level // per_levels + dice) * unit. 60 seconds are a round, and a unit
+        of more is said (a turn: "2 + 1 from the dice, times 10 rounds")."""
         rec = self.spell_record(spell)
         if len(rec) < SPELL_SIZE:
             return None
         unit, = struct.unpack_from("<h", rec, 7)
         if unit <= 0:
             return None  # not timed: charges (see spell_charges), or -9999: permanent
-        return self._spell_amount(rec, spell, level, roll, unit)
+        units, how = self._spell_amount(rec, spell, level, roll, unit)
+        return units, how + (f", times {unit // 60} rounds" if unit > 60 and unit % 60 == 0 else "")
 
     def spell_charges(self, spell: int, level: int, roll: int) -> Optional[Tuple[int, str]]:
         """(charges, how) for an effect that lasts a number of uses rather than a time: the

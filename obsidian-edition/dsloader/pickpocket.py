@@ -412,7 +412,8 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
         for list_no, offset in enumerate(game.CREATURE_ITEM_LISTS):
             it = ring.held(gd)
             thing, = struct.unpack_from("<h", gd.creature(creature), offset)
-            wrong = [item for item, data in _chain(it, thing) if data[game.ITEM_SLOT] not in BACKPACK
+            wrong = [item for item, data in _chain(it, thing) if data[game.ITEM_SLOT] < BACKPACK.start  # (on the body: his
+                     #  shop's scrolls are in no slot, 0FFh, and were "now counted as worn", 2026-12-27)
                      and npc_list_for(data[game.ITEM_SLOT], _typ(gd, data)) != offset]
             for item in wrong:
                 it = ring.held(gd)

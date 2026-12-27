@@ -83,7 +83,9 @@ EFFECTS: Dict[str, object] = {
                       35: tuple(range(8)), 69: tuple(range(8)), 52: (0,), 91: (0,), 38: (0, 4), 46: (4,),
                       106: (0, 1, 6), 37: (7,)},
     "THIEF_CERTAIN": {26: (2,), 53: (4,)},
-    "POWER_EFFECT_NAMES": {69: "Paralysing attack", 27: "Disease attack", 71: "Poison attack"},
+    "POWER_EFFECT_NAMES": {69: "Paralysing attack", 27: "Disease attack", 66: "Entangling attack", 71: "Poison attack",
+                           35: "Fear attack", 10: "Blinding attack", 30: "Engulfing attack", 100: "Suffocating attack",
+                           19: "Burning attack", 70: "Petrifying attack"},
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
 # name in the first 29 bytes, OWN_EFFECTS of them the game's (some numbers unused: an empty name)
@@ -1022,6 +1024,7 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
     d = monsters.defences([], 0, False, percent=lambda kinds: resist_percent(immune, half, kinds))
     if ac is None:
         ac = gd.counted_ac(creature)
+    max_hp = max(max_hp, hp)
     ac_text = str(ac) if ac is not None else str(struct.unpack_from("b", sheet, ravager.sheet_field(0x27))[0])
     alignment = monsters.ALIGNMENTS.get(sheet[ravager.sheet_field(monsters.SHEET_ALIGNMENT)])
     second = f"THAC0 {thac0}"
@@ -1551,6 +1554,8 @@ class RavGameData(game.GameData):
     def spell_name(self, spell: int) -> str:
         if spell in game.POISON_POWERS:  # (the monsters' poison, a Poisoner's: the records' "Mons273" and on)
             return game.POISON_POWERS[spell]
+        if spell in game.ITEM_ATTACKS and spell >= game.PSIONIC_FIRST:  # (the acid and the corroding touches)
+            return game.ITEM_ATTACKS[spell].capitalize()
         if spell == game.TURN_UNDEAD:  # (the table's "Mons306")
             return "Turn Undead"
         if 0 <= spell < len(self.spell_names) and self.spell_names[spell]:
@@ -1559,13 +1564,6 @@ class RavGameData(game.GameData):
                 return self._power_name(spell)    #  paralysing bite, named as SL's are, by what its record does)
             return name
         return super().spell_name(spell)
-
-    def sl_power_effect(self, spell: int) -> Optional[int]:
-        """The effect a power puts on, as Shattered Lands numbers it (the one of the same name: the sequel's
-        Paralyzed is 69, SL's 34; EFFECT_NAMES is the sequel's after attach), so game.GameData._power_name names
-        it as SL's; None for one SL hasn't."""
-        effect = game.EFFECT_NAMES.get(self.power_effect(spell), "").lower()
-        return next((n for n, name in SL_EFFECT_NAMES.items() if name.lower() == effect), None) if effect else None
 
     def items_readable(self, creature: int) -> bool:
         """Whether a creature's items read as items: each name in the sequel's list, its type in range."""
@@ -3259,7 +3257,8 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         base = (gd.load_seg + stuckwalk.TABLE_SEG) * 16 + stuckwalk.TABLE_OFF
         with self._writable([(base, stuckwalk.PEOPLE * stuckwalk.ENTRY)]):
-            return self._step(lambda: [stuckwalk.stopped_line(n) for n in self.walkers.check(gd)])
+            self._step(lambda: self.walkers.check(gd))
+        return []
 
     def _psp_ability_changes(self, now: float) -> List[str]:
         """Shattered Lands' PSP and ability score lines (psp_changes, ability_changes: always read, to keep

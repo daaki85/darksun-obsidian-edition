@@ -289,6 +289,7 @@ def monster_lines(gd, tables: MonsterTables, creature: int, ac: Optional[int]) -
     d = tables.defences(kind, undead, _manual(gd))
     if ac is None:  # (no attack on it yet: counted as the game would, its armour and DEX)
         ac = gd.counted_ac(creature)
+    max_hp = max(max_hp, hp)  # (one the game made with more than its sheet's: "53/50" said nothing)
     ac_text = str(ac) if ac is not None else str(struct.unpack_from("b", sheet, 0x27)[0])
     alignment = ALIGNMENTS.get(sheet[SHEET_ALIGNMENT])
     # magic resistance beside the game's LEVEL; the alignment after THAC0 where it fits (the

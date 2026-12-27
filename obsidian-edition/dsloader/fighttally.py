@@ -9,13 +9,22 @@ fight is over (the game's fight flag down a moment after it was up), and writes 
         Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill
         Jenna: 3 of 3 attacks hit, 22 dealt, took 6
 
+The damage is the hit points that went, not what was rolled: a hit's own line only says who struck
+(it waits in _hits), and the line of the hit points after it says how many it took ("now 4/18 HP
+(-14)", "takes 5 from Poison and 9 from the hit"), or that it took none ("takes none of the 5
+damage"). Blows between two party members (one of them charmed) are damage taken, never dealt.
+
+The game sometimes starts the same fight again at round 1 (nobody in sight for a moment): with no
+end told between, it is one fight, and the rounds go on. A fight left by loading a game is
+forgotten (drop()).
+
 A kill is put to whoever hurt the creature last (a weapon's hit, or the caster of the spell that
 hurt it: the cast's record names the caster, cast(), as do a saving throw against the spell and its
 attack roll). A spell's damage counts as the party's only when its caster is a party member (a
 monster's spells on its own side are not the party's)."""
 
 import re
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 from .ledger import save_source
 
@@ -24,6 +33,10 @@ ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: from behind| BACKS
                     r"-> (?P<result>HIT|miss)(?: \(Cloak of Displacement\))?$")
 HIT_FOR = re.compile(r"  (?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): ")
 TAKES = re.compile(r"  (?P<who>.+?) takes (?P<n>\d+) from (?P<what>.+?)(?:,| \(| and \d+ from the hit|$)")  # (#1140)
+AND_HIT = re.compile(r".* and (?P<n>\d+) from the hit(?:,|$)")
+NOW = re.compile(r"  (?P<who>.+?) now (?P<hp>-?\d+)(?:/-?\d+)? HP \(-(?P<n>\d+)")
+NONE_OF = re.compile(r"  (?P<who>.+?) takes none of the (?P<n>\d+) damage: ")
+LEFT = re.compile(r", now (?P<hp>-?\d+)(?:/-?\d+)? HP$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
 SAVE_VS = re.compile(r".+?'s saving throw vs (?P<what>.+?): ")
 SPELL_ATTACK = re.compile(r"(?P<who>.+?)'s (?P<what>.+?) at .+?: (?:touch )?attack d20 = ")
@@ -41,6 +54,8 @@ class FightTally:
 
     def _reset(self) -> None:
         self.rounds = 0
+        self._before = 0  # (the rounds before the game started the fight again at round 1)
+        self._hits: Dict[str, List[Tuple[str, int]]] = {}  # target -> the hits not seen in its HP yet: by whom, rolled
         self.kills = 0
         self.dealt = 0  # (by the whole party, spells too)
         self.took = 0
@@ -63,9 +78,9 @@ class FightTally:
         m = ROUND.match(line)
         if m:
             first = int(m.group("first"))
-            if first == 1 and self.rounds > 1:  # (a new fight never told as over: start afresh)
-                self._reset()
-            self.rounds = max(self.rounds, int(m.group("last") or first))
+            if first == 1 and self.rounds > self._before:  # (the same fight, started again: no end was told)
+                self._before = self.rounds
+            self.rounds = max(self.rounds, self._before + int(m.group("last") or first))
             return
         if not self.started:
             return
@@ -78,11 +93,25 @@ class FightTally:
             return
         m = HIT_FOR.match(line)
         if m:
-            self._hurt(m.group("who"), m.group("target"), int(m.group("n")))
+            self._hits.setdefault(m.group("target"), []).append((m.group("who"), int(m.group("n"))))
+            return
+        m = NONE_OF.match(line)
+        if m:
+            self._took_none(m.group("who"), int(m.group("n")))
+            return
+        m = NOW.match(line)
+        if m:
+            self._hits_land(m.group("who"), int(m.group("n")), int(m.group("hp")) <= 0)
             return
         m = TAKES.match(line)
         if m:
-            self._hurt(self._caster.get(m.group("what")), m.group("who"), int(m.group("n")))
+            who, left = m.group("who"), LEFT.search(line)
+            hit = AND_HIT.match(line)
+            if hit:
+                self._hits_land(who, int(hit.group("n")), False)
+            self._hurt(self._caster.get(m.group("what")), who, int(m.group("n")))
+            if left and int(left.group("hp")) <= 0:
+                self._hits.pop(who, None)
             return
         m = KILLED.match(line)
         if m and not line.startswith(" "):
@@ -107,6 +136,35 @@ class FightTally:
         """A spell cast (the dice log's cast record): its damage, said later, is its caster's."""
         if who and who != "?":
             self._caster[spell] = who
+
+    def _took_none(self, target: str, rolled: int) -> None:
+        """The hits on TARGET that took nothing, ROLLED in all: one of them, or the first ones together."""
+        hits = self._hits.get(target, [])
+        one = next((i for i, (_, n) in enumerate(hits) if n == rolled), None)
+        if one is not None:
+            del hits[one]
+            return
+        while hits and rolled > 0:
+            rolled -= hits.pop(0)[1]
+
+    def _hits_land(self, target: str, lost: int, down: bool) -> None:
+        """LOST hit points gone from TARGET, put to the hits waiting on it in the order they were struck: each its
+        roll at most, and the last of them what is over (a helpless target takes more than the roll). DOWN: the
+        hits left over found it down already."""
+        hits, by = self._hits.get(target, []), None
+        while hits and lost > 0:
+            by, rolled = hits.pop(0)
+            took = min(rolled, lost) if hits else lost
+            self._hurt(by, target, took)
+            lost -= took
+        if lost > 0:  # (no hit was told: a wall, a fall)
+            self._hurt(None, target, lost)
+        if down or not hits:
+            self._hits.pop(target, None)
+
+    def drop(self) -> None:
+        """The fight forgotten, with nothing said: a game was loaded in the middle of it."""
+        self._reset()
 
     def _hurt(self, by: Optional[str], target: str, n: int) -> None:
         if self.is_party(target):

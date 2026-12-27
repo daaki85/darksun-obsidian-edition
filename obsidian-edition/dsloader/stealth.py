@@ -268,12 +268,14 @@ def hide_chance(gd: GameData, creature: int, combatant: int, gear: bool = True,
     shown = f"{hide}{note} = {max(hide, min(MOST, hide + extra))}" if extra else f"{hide}"
     hide = max(hide, min(MOST, hide + extra))  # (as gd.gear_skill)
     sky = daylight(gd, combatant)
+    # (open to the sun but no wilderness: the pens, where a thief beside the ranger was "halved in daylight")
+    indoors = "away from the wilds" if gd.region() in SUN_ONLY else "indoors"
     if ranger and not sky and kits.STALKER in gd.kit_ids(creature):  # (kits.py: not halved indoors)
-        need, why = hide, f"{shown}, a Stalker: not halved indoors"
+        need, why = hide, f"{shown}, a Stalker: not halved {indoors}"
     elif ranger:  # at home under the open sky (a Wilderness Avenger too: game.ranger_skill_parts)
         need = hide if sky else hide // 2
         kind = "a ranger" if gd.ranger_level(creature) else "a Wilderness Avenger"
-        why = f"{shown}, {kind} under the open sky" if sky else f"{shown}, halved indoors for {kind}"
+        why = f"{shown}, {kind} under the open sky" if sky else f"{shown}, halved {indoors} for {kind}"
     else:
         sun = sunlit(gd, combatant)
         whole = kits.not_halved_by_sun(gd.kit_ids(creature), gd.own_race(creature))  # (kits.py)

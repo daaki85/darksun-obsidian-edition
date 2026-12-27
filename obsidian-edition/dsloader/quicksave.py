@@ -402,6 +402,8 @@ class QuickSave:
         self._region: Optional[int] = None  # the area last handled (or seen on the first look)
         self._arrival: Optional[Tuple[int, float]] = None  # (the new area, when its wait began)
         self._fought = False
+        self._left_fight = False  # (the fight flag still up from a fight left by a load)
+        self._loading = self._begun = False  # (a game loading at the last look; a fight's first round rolled since)
         self._fight_over_at: Optional[float] = None
         self._auto_at: Optional[float] = None
         self._said_disk = False
@@ -777,9 +779,20 @@ class QuickSave:
         """Observe the game and return the reason for an autosave when the request slot is free."""
         region = gd.region()
         fighting = gd.fight_on()
+        if loading and not self._loading:
+            self._begun = False
+        self._loading = loading
         if loading or self._region is None:  # (a game loaded, or the first look: where it is, no save)
             self._region, self._arrival = region, None
-            self._fought, self._fight_over_at = fighting, None
+            self._fought, self._fight_over_at = False, None
+            self._left_fight = loading and fighting and not self._begun  # (the fight the load has left: its flag is
+                                                                         #  down only later, and was an autosave's "fight")
+            if fighting and not loading:
+                self._fought = True
+            return None
+        if not fighting:
+            self._left_fight = False
+        elif self._left_fight:
             return None
         if region in self.layout.passing:
             self._arrival = None
@@ -821,6 +834,10 @@ class QuickSave:
             out += [BUSY] * pressed[0]
             return False, False
         return pressed[0] and (self._asked[2] != QUICK or self._done_at is not None), pressed[1]
+
+    def fight_begins(self) -> None:
+        """A fight's first round is rolled: the flag is this fight's, whatever was up before it."""
+        self._begun, self._left_fight = True, False
 
     def loaded(self) -> None:
         """A game is being loaded: where its party is, there is nothing to save."""
