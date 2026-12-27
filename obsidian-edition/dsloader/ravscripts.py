@@ -814,6 +814,43 @@ _DUG, _DUG_PLACES = scriptfixes.flow(
     bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
 SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
 
+# Alhena's challenge at the jann oasis (GPL 54), one against the party in the combat circle, makes her a foe (side 7).
+# Her own guards stay on side 4, whose foes are 2, 7 and 8 (the fight's masks, 5B649h), so they killed her for the party,
+# and nobody said a word (playtest 2026-12-27, the original's own). They go to side 1, which fights nobody, as the
+# duel begins: the kinds that turn on the party with her (GPL 58 at 282h) but her. Struck, they still do.
+_JANN_GUARDS = (281, 472, 473, 474, 475, 235, 476, 477, 372, 373, 374, 375, 478, 468)
+_DUEL = bytes.fromhex("228f12892c8f078f00")
+SCRIPT_DETOURS += (scriptfixes.Repair(54, 0x7A5, _DUEL, b"".join(
+    gpl.encode_op((34, [("n", 18), ("n", -kind), ("n", 1), ("n", 1)])) for kind in _JANN_GUARDS) + _DUEL,
+    "alhena_guards_watch"),)
+
+# The bands of thugs on the forest's road (GPL 42) come up to a party within 6 squares, and each new band the road's
+# script makes (GPL 45 at C49h) sets that watch for all of them again: one that had its twenty, said goodbye and was
+# left in peace stopped the party anew seconds later (playtest 2026-12-27). The one who has talked keeps 8 in his
+# number 25 (1 to 3 his voice, 4 met), and doesn't come up again by himself. Talked to, he answers as before.
+_THUG = ("var", 137, 38)
+_COMES_UP, _SAID_BYE = bytes.fromhex("418926"), bytes.fromhex("4f00738602")
+_LEFT_ALONE, _LEFT_ALONE_PLACES = _code(
+    _test("(", ("op", gpl.Op(0, 0x22, [("n", 48), _THUG, ("n", 25), ("n", 0)])), ")", ">=", ("n", 8)), "if",
+    _test(("var", 137, 32), "==", ("n", 0)), "if", bytes((scriptfixes.EXIT,)), "endif", "endif", _COMES_UP)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(42, 0x25, _COMES_UP, _LEFT_ALONE, "thugs_leave_alone", _LEFT_ALONE_PLACES),
+    scriptfixes.Repair(42, 0x4CD, _SAID_BYE, gpl.encode_op((22, [
+        ("expr", ["(", ("var", 130, 0), "|", ("n", 8), ")"]), ("var", 2, 0)])) + _SAID_BYE, "thugs_talked"))
+
+# The miner of the Mothersmilk Mine (GPL 278) asks whoever gives a name to join the Order of the Earthbound Mother, but
+# the reply with the name was only in his first talk. He sends away one who has no pick, "Come back when you have a
+# good sturdy pick in your hands", and never asked again. Until somebody has joined (flag 627), each later talk has the
+# reply too. "Glad to meet you" stays the first talk's (local 20 marks a later one: the script uses 0 to 16).
+_WELCOME_AGAIN = bytes.fromhex("4f00629205af97663dfb72a0dfbb1e541873e1d3b9074de83a68ca826efe9a32f2e7b74ecd6826e9dd9418")
+_GLAD = bytes.fromhex("4f006292058fb30e441d37a0db972f441e77f55c8018")
+_GLAD_ONCE, _GLAD_PLACES = _code(_test(("var", 142, 20), "==", ("n", 0)), "if", _GLAD, "endif")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(278, 0x6B, _WELCOME_AGAIN, gpl.encode_op((22, [
+        ("expr", [("var", 141, 627), "==", ("n", 0)]), ("var", 14, 0)])) + scriptfixes._flag(20) + _WELCOME_AGAIN,
+        "order_asks_again"),
+    scriptfixes.Repair(278, 0x3BD, _GLAD, _GLAD_ONCE, "order_glad_once", _GLAD_PLACES))
+
 
 # Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
 # being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no

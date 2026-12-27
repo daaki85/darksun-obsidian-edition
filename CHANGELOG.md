@@ -70,6 +70,14 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10, and at 18, not 8, on the
   way to their leader. He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
 
+**Four of the playtests' small finds** (Wake of the Ravager, branch `claude/wake-quick-finds`)
+
+- **Fixed: Loader**: a save copied under another number, or played with another roster file, shows the party again. The game keeps the part
+  of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. **Dev**: `ravview.py`.
+- **Changed** (Daaki): the miner of the Order of the Earthbound Mother asks anew at each talk until somebody joins.
+- **Fixed: the game**: thugs paid off on the forest's road leave the party alone.
+- **Changed** (Daaki): Alhena's own guards only watch her duel. They killed her for the party.
+
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
 - **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
