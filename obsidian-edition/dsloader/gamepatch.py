@@ -2505,19 +2505,69 @@ PATCHES = (
     # party): they share one routine for it now, and the last two start later, their places in the jump table moved
     # (2026-12-26-followers.md)
     Patch("follower_pace", 0x209AA, bytes.fromhex(
-              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60"),
+              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60ff76fe569a5700"
+              "8142eb5ceb53ff76fe56900ee85e1683c4043d03007f428bde6bdb13b872398ec026c787aa0800008bde6bdb1cb8"
+              "72398ec026c6877703ff8bdec1e3058b879f66c1e804508bdec1e3058b879d66c1e804509a6b005142eb07"),
           bytes.fromhex(
-              "e82f006bde20f687946601"  # call far_off; imul bx,si,byte 20h; test byte [bx+6694h],1
-              "7405c687a86600"  # jz stands; mov byte [bx+66A8h],0
-              "83f8027f70e9f1fe"  # stands: cmp ax,byte 2; jg 0x20a31; jmp 0x208b5
-              "90909090909090"  # 7 nops
-              "e80e00487f60")),  # (order 10) call far_off; dec ax; jg 0x20a31
-    Patch("follower_far", 0x209DC, bytes.fromhex("eb53ff76fe56900ee85e1683c4043d03007f42"),
-          bytes.fromhex(
-              "ff76fe560ee861165959c3"  # far_off: push word [bp-2]; push si; push cs; call 0x22045; pop cx; pop cx; ret
-              "e8f2ff83f8037f42")),  # (order 18) call far_off; cmp ax,byte 3; jg 0x20a31
-    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2b15")),
+              "e82f006bde20f6879466017405c687a8660083f8027f708b46f680cc40eb4de81000487f629090ff76fe569a5700"
+              "8142eb5cff76fe560ee861165959c3e8f2ff83f8037f426bde139090b872398ec026c787aa0800006bde1c9090b8"
+              "723926c6877703ffff76f6ff76f8eb1450ff76f80ee85dfc595940740ee98ffe909090909a6b005142eb07")),
+    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2915")),
     Patch("follower_after", 0x20D0D, bytes.fromhex("3e15"), bytes.fromhex("4715")),
+    # A figure that stands is a wall to everybody but the party's own walk past its own members. So whoever follows the
+    # party (order 11) and stood in a doorway shut the party in for good ("NO PATH FROM HERE"): Churrr's thugs in the
+    # passage behind the leader, and Scar's men, who follow Scar, not the party: Scar can't get past his man in the
+    # doorway, his man waits for Scar, all for each other. Outside a fight they are passed now: the routine that tests the
+    # squares a figure covers (2067Bh) asks "taken" (142Fh:03AFh) in place of the game's test, which opens a square
+    # somebody who follows is on, for the search of a way and the next step of a walk. Not for the search of
+    # a square to stop on beside somebody, in that routine's own segment. A follower near enough to stand walks on while
+    # another creature is on the same square (follower_pace asks with 40h in the row's high byte): nobody stays standing
+    # in somebody. Whoever leaves a square clears its mark, so the two places that step a figure ("remark", 142Fh:0242h,
+    # in place of a test whose answer they never used) mark it again for whoever else stands there.
+    # The code goes where the game keeps a routine nothing calls (142Fh:036Bh, "mark everybody") and into the room left
+    # by writing three of its neighbours shorter; the source of both games' is playtest/followers/ (build.py).
+    # (2026-12-27-followers-let-pass.md)
+    Patch("follower_squares", 0x19A5B, bytes.fromhex(
+              "558bec5633f6e9a6008bde6bdb03b872398ec0268a87360cb4003d0100744d3d02007403e987008bdec1e3058a87"
+              "9466b400a9800075778bdec1e3058a879466b400a9200075678bdec1e3058b879f66c1e804508bdec1e3058b879d"
+              "66c1e80450569ac8290a1a83c406eb428bdec1e305ffb7ae669a89001142590bc0742f8bde6bdb03b872398ec026"
+              "8b87370c6bc015c41e5d1603d8268a470f988bd0f7c20100740a52569a8e00114283c4044681fe40017d03e951ff"
+              "5e5dcb"),
+          bytes.fromhex(
+              "90904683fe2f7736909090909090b872398ec06bde032680bf360c0275e46bde20f68794668075da8b879d66c1e8"
+              "0439c875cf8b879f66c1e80439d075c4c331c05e5dcb5589e5568b4e068b560880fe40745852510ee818fd595aeb"
+              "0a90909090909090900a1a8b5e00368b5f043b5e04740b3c40eb0390114275c5eb0908c075bfeb27907239be0300"
+              "e875ff75106bde132683bfaa080b75f0e8a3fe74a0b001eb9e909090909090114230f6beffffe84fffe84cff7587"
+              "ebe590")),
+    Patch("follower_free", 0x198FF, bytes.fromhex(
+              "558bec8b56068b5e0866833e560500741c81fa8000731683fb6273118bc3c1e007c41e560503d803da268027bf5d"
+              "cb558bec8b56068b5e0866833e560500741c81fa8000731683fb6273118bc3c1e007c41e560503d803da2680277f"
+              "5dcb"),
+          bytes.fromhex(
+              "b0405589e550ff7608ff76060ee864fec9cb6a6052510ee829feeb0bff76060ee816010ee883008b76fec9cb9090"
+              "90b080ebcf5589e5568b4e088b560abeffffe81b0175e23b760674f6f68794662075efe8480075d183fe0472c1eb"
+              "b590")),
+    Patch("follower_lift", 0x1995D, bytes.fromhex(
+              "558bec5633f68bde6bdb03b872398ec02680bf360c02752b8bdec1e3058a879466b400a98000751b6a608bdec1e3"
+              "02ffb748058bdec1e302ffb746050ee8d6fd83c4064683fe0472bd5e5dcb"),
+          bytes.fromhex(
+              "5631f6eb039090906bde03b872398ec02680bf360c02751e6bde20f68794668075146bde046a60ffb74805ffb746"
+              "050ee8e3fd5959594683fe0472cc5ecb8cc02df4018ec026833e190000c3")),
+    Patch("follower_test", 0x20698, bytes.fromhex("9adc00"),
+          bytes.fromhex("9aaf03")),
+    Patch("follower_mark", 0x1C216, bytes.fromhex("8a845b2f988b56f403d0528a84522f988b56f603d0529adc00"),
+          bytes.fromhex("ff76f4ff76f6ff3679499090909090909090909090909a4202")),
+    Patch("follower_mark_others", 0x1C64E, bytes.fromhex("8a855b2f988b56f003d0528a85522f988b56f203d0529adc00"),
+          bytes.fromhex("ff76f0ff76f2569090909090909090909090909090909a4202")),
+    Patch("follower_mark_end", 0x1C231, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    Patch("follower_mark_others_end", 0x1C669, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    # A figure that walks marks the square it walks to and clears the one it leaves. Gathering the party (6, and before a
+    # talk or a fight's end) cleared the square a member's picture was still on, so for one on the way the mark ahead
+    # stayed, with nobody there, until the area was loaded again: in a doorway it shut the party in, and four gatherings
+    # in a small room could wall the leader in on open floor. The game keeps where it last marked each member
+    # (DS:0546h): that square is cleared now
+    Patch("gather_marks", 0x1DFA2, bytes.fromhex("8b849f66c1e804508b849d66c1e80450"),
+          bytes.fromhex("8bdfc1e302ffb74805ffb74605909090")),
     # The game means to look for only one way of over 24 squares in 32 ticks (a third of a second), as each takes 3 or
     # 4 of them: 203C8h skips one sooner than that after the last. But the time is noted only when a way was found,
     # and by a distance nobody measured (it is worked out in the skip's own branch). So whoever can't reach the
