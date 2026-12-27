@@ -16,8 +16,8 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import (areas, champions, dosboxx, folderlock, gamepatch, icons, kalzith, launch, scenepointer,  # noqa: E402
-                      sfxvolume, tome, worldgear)
+from dsloader import (areas, champions, dosboxx, folderlock, gamepatch, gamereports, icons, kalzith, launch,  # noqa: E402
+                      scenepointer, sfxvolume, tome, worldgear)
 from test_core import build_gff  # noqa: E402
 
 REGIONS = worldgear.regions(worldgear.GIFTS + worldgear.MAGIC)
@@ -280,7 +280,8 @@ class PrepareTests(unittest.TestCase):
         self.fail.add("objects")
         lock = os.path.join(self.dos, "game.lock")
         signals = {name: os.path.join(self.dos, name) for name in ("GAME_OK", "GAME_END", "GAME_MESSAGE")}
-        with mock.patch.multiple(launch, GAME_LOCK=lock, STARTED=None, LAST_SETTINGS=None, **signals), \
+        with mock.patch.multiple(launch, GAME_LOCK=lock, STARTED=None, LAST_SETTINGS=None), \
+                mock.patch.multiple(gamereports, **signals), \
                 mock.patch.object(launch, "load_settings", return_value={}), \
                 mock.patch.object(launch, "write_conf", return_value="generated.conf") as write_conf, \
                 mock.patch.object(launch.subprocess, "Popen") as start:
