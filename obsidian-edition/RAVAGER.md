@@ -251,7 +251,7 @@ a section for the sequel each, the [dice log](DICE-LOG.md#in-wake-of-the-ravager
   gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save, and is -2 to hit and to saves for 1 turn a level; Thorns of
   Binding lasts 1 turn + 1 turn a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
   manual's 1 to 20). Ironskin stops a blow a caster level, and Bestow Curse works [as in Shattered
-  Lands](MAGIC.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level).
+  Lands](MAGIC.md#cleric-spells) (its record gave 1 turn a level).
   What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
 - **Items weigh the same in both games.** Check the limits for [two weapons](PLAYER-GUIDE.md#two-weapons)
   and [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs).

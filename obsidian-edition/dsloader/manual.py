@@ -582,8 +582,29 @@ def outputs() -> Dict[str, str]:
     return out
 
 
+def editor_guide() -> str:
+    """Offline F1 help beside AREA-EDITOR.md, outside the player manual and its search."""
+    source = "obsidian-edition/AREA-EDITOR.md"
+
+    def local(target: str) -> str:
+        path, separator, anchor = target.partition("#")
+        page = BY_SOURCE.get("obsidian-edition/" + path)
+        return "manual/" + page + separator + anchor if page else target
+
+    with open(os.path.join(ROOT, source), encoding="utf-8") as f:
+        guide = Page(f.read(), local)
+    title = html.escape(guide.title)
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>{title}</title>\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<link rel="stylesheet" href="manual/manual.css"></head>\n'
+            f'<body><main><h1>{title}</h1>{guide.opening}\n'
+            f'<nav><ol>{_index(guide.sections, local)}</ol></nav>\n{guide.body}</main></body></html>\n')
+
+
 def write() -> None:
     os.makedirs(MANUAL, exist_ok=True)
+    with open(os.path.join(HERE, "area-editor.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(editor_guide())
     for path, text in outputs().items():
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
@@ -591,6 +612,7 @@ def write() -> None:
 
 def main() -> None:
     write()
+    print(os.path.join(HERE, "area-editor.html"))
     for page, _, _, _ in PAGES:
         print(os.path.join(MANUAL, page))
 

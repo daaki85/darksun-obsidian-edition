@@ -61,6 +61,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - Shortened the player's manual. Features and changes share one list, the player's guide has the keys, and technical guides sit outside the manual.
 
+**Docs** Shorter Characters and Magic drafts explain party creation and casting in both games and link to spell and power effects.
+- Shortened the Player's Guide and Playing with the Mod. Moved beginner help up and developer links out of Features.
+- Added cleric and psionic effects, the final hit point roll at creation, Stoneskin charges and attacking while invisible.
+
+**Fixed** F1 in the area editor opens a local guide even when offline.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past

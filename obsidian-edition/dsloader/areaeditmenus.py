@@ -1,12 +1,12 @@
 """The area editor's menus, the keys that do the same, and the short bar of buttons beside them."""
+from pathlib import Path
 import tkinter as tk
 import webbrowser
 
-from . import __version__
 from .areas import ERRORS
 from .editormenu import AMBER, EDGE, GOLD, INK, NIGHT, WELL
 
-GUIDE = f"https://github.com/daaki85/darksun-obsidian-edition/blob/v{__version__}/obsidian-edition/AREA-EDITOR.md"
+GUIDE = Path(__file__).resolve().parents[1] / "area-editor.html"
 FONT = ("Helvetica", -16)
 STAGE = "The map at the other end of the door"
 # The keys with no line in a menu, for Help.
@@ -111,7 +111,7 @@ def commands(ed):
             Command("Test from here", ed.test_here, "Start the game on a square of this map", "F5"),
         ],
         "Help": [
-            Command("The guide", guide, "Open the area editor guide on GitHub", "F1"),
+            Command("The guide", guide, "Open the area editor guide on this computer", "F1"),
             Command("Keys", lambda: keys_window(ed), "Every key and what it does"),
         ],
     }
@@ -123,7 +123,7 @@ BAR = (("File", "Save"), None, ("Edit", "Undo"), ("Edit", "Redo"), None, ("Story
 
 
 def guide():
-    webbrowser.open(GUIDE)
+    webbrowser.open(GUIDE.as_uri())
 
 
 def keys_window(ed):

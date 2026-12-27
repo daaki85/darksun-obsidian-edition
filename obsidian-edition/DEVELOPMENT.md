@@ -215,7 +215,7 @@ The web pages are made from Markdown. Edit the Markdown, then run the module:
 
 - **The manual**, `manual/` (`python -m dsloader.manual`): eighteen pages from the Markdown files in
   `manual.PAGES`. The Loader's **Help** opens `index.html`, made from `README.md`. The editor's
-  **F1** opens the area editor guide on GitHub. The release notes page stays separate from the manual. Each page has a bar
+  **F1** opens the local area editor guide. The release notes page stays separate from the manual. Each page has a bar
   of all of them (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
   text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
   of its own sections. The bar stays at the window's top as the page scrolls, one row at every width (the menus'
@@ -239,6 +239,8 @@ push that changes `manual/`, `docs/`, the root's `index.html` or `patch-notes.ht
 and pushed is online within minutes, ahead of the release; the zip's copy is the release's.
 
 ### Generated pages
+
+The manual build also writes `area-editor.html` beside `AREA-EDITOR.md`. F1 opens this local copy outside the player manual.
 
 Three more are made from the game's own data, so they need its folder (the one holding `DSUN.EXE`):
 
@@ -349,7 +351,7 @@ Tests that guard the whole project rather than one module:
 
 | Test | What it checks |
 |---|---|
-| `test_doclinks` | every relative link and anchor in the Markdown pages goes somewhere; what the release zip leaves out; and each section of the player's pages that a DEVELOPMENT page explains links to its explanation; every module of `dsloader/` has a row in the [module map](DEVELOPMENT-MODULES.md) |
+| `test_doclinks` | every relative link and anchor in the Markdown pages goes somewhere; what the release zip leaves out; and developer links, including the [feature notes](#feature-notes), reach their explanations; every module of `dsloader/` has a row in the [module map](DEVELOPMENT-MODULES.md) |
 | `test_compiles` | every module of the Loader compiles, the window's too |
 | `test_flagrange` | the Loader's game flags are in 756-807 and no two share one ([the table](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)) |
 | `test_audit_flags` | every module constant from 756 up, Alagorn's overflow flags and aging's count among them, found by itself: no two share a number, and (with `DSUN_GPLDATA`) the scripts copy uses no flag the modules don't have |
@@ -552,7 +554,7 @@ and `python -m dsloader.manual`. A page that should not ship goes in `.gitattrib
 `export-ignore` instead (and in `test_doclinks`' list of them).
 
 **A section a player's page explains**: its explanation goes under a `##` heading of the same name
-on a DEVELOPMENT page, and the player's section links to it (`test_doclinks` checks).
+on a DEVELOPMENT page, and the player's section links to it. For Features, put the link in [Feature notes](#feature-notes) (`test_doclinks` checks).
 
 ## How each part works
 
@@ -590,6 +592,117 @@ its own:
 
 What was checked in the game, and how, is in the [playtest logs](../playtest/logs);
 the pages link the log where one was kept ("Verified: log").
+
+### Feature notes
+
+These notes follow the [player list](FEATURES.md) in order.
+
+- [The combat log in the game](DEVELOPMENT-SCREENS.md#the-combat-log-in-the-game)
+- [What hurts a monster (the Look box)](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box)
+- [Names over figures](DEVELOPMENT-SCREENS.md#names-over-figures)
+- [The chance to hit before the swing](DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing)
+- [Squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach)
+- [F10 takes a whole move back](DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back)
+- [Showing what can be used: Alt](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt)
+- [Class restrictions](DEVELOPMENT-RULES.md#class-restrictions)
+- [Multiclass hit points](DEVELOPMENT-RULES.md#multiclass-hit-points)
+- [Hit dice: the better of two](DEVELOPMENT-RULES.md#hit-dice-the-better-of-two)
+- [Scores and hit points as rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled)
+- [AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables)
+- [CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)
+- [Ages and magical aging](DEVELOPMENT-RULES.md#ages-and-magical-aging)
+- [Dual-classing as the manual has it](DEVELOPMENT-RULES.md#dual-classing-as-the-manual-has-it)
+- [Level cap by XP](DEVELOPMENT-CHARACTERS.md#level-cap-by-xp)
+- [Two weapons](DEVELOPMENT-RULES.md#two-weapons)
+- [Half-giants' two-handed weapons](DEVELOPMENT-RULES.md#half-giants-two-handed-weapons)
+- [Cahulaks](DEVELOPMENT-RULES.md#cahulaks)
+- [Gythka](DEVELOPMENT-RULES.md#the-gythkas-piercing-attack)
+- [Trikal](DEVELOPMENT-RULES.md#lotulis-double-spear-and-trikal)
+- [Staff sling stinkpots](DEVELOPMENT-RULES.md#staff-sling-stinkpots)
+- [Polearm reach](DEVELOPMENT-RULES.md#polearm-reach)
+- [Creature size](DEVELOPMENT-RULES.md#creature-size)
+- [Held targets](DEVELOPMENT-RULES.md#held-targets)
+- [Attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity)
+- [Rings and cloaks of protection](DEVELOPMENT-RULES.md#rings-and-cloaks-of-protection)
+- [Helms give AC 1](DEVELOPMENT-RULES.md#helms-give-ac-1)
+- [Items saving against acid](DEVELOPMENT-RULES.md#items-saving-against-acid)
+- [Wyverns in flight](DEVELOPMENT-RULES.md#the-monsters)
+- [Rangers' casting level](DEVELOPMENT-RULES.md#rangers-casting-level)
+- [Preservers' INT](DEVELOPMENT-RULES.md#preservers-int)
+- [Spells saved against with the spell save](DEVELOPMENT-RULES.md#spells-saved-against-with-the-spell-save)
+- [Fire, cold and electricity](DEVELOPMENT-RULES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20)
+- [Enlarge multiplies the weapon's dice only](DEVELOPMENT-RULES.md#enlarge-multiplies-the-weapons-dice-only)
+- [Spells and psionics as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them)
+- [Spells roll to hit](DEVELOPMENT-RULES.md#spells-roll-to-hit)
+- [The enemies' strongest spells](DEVELOPMENT-RULES.md#the-enemies-strongest-spells)
+- [Resting as in AD&D](DEVELOPMENT-RULES.md#resting-as-in-add)
+- [Weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)
+- [Kits](DEVELOPMENT-KITS.md)
+- [STORE and RECALL on the creation screen](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen)
+- [Fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear)
+- [The game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party)
+- [New wizard spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
+- [Nine high-level wizard spells (Wake of the Ravager)](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
+- [6th-level priest spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
+- [Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)
+- [Semyon](DEVELOPMENT-CONTENT.md#semyon)
+- [The cooked vulture](DEVELOPMENT-CONTENT.md#the-cooked-vulture)
+- [Defilers' scrolls](DEVELOPMENT-CONTENT.md#defilers-scrolls)
+- [New items](DEVELOPMENT-CONTENT.md#new-items)
+- [The champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout)
+- [New creatures in the arena](DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena)
+- [Uses for leftover items](DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+- [Festivals](DEVELOPMENT-CONTENT.md#festivals)
+- [Make your own area](DEVELOPMENT-AREAS.md)
+- [The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles)
+- [The engine: GOG's DOSBox or DOSBox-X](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)
+- [Game speed](DEVELOPMENT-SCREENS.md#game-speed)
+- [Day and night](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights)
+- [Travel time and waiting](DEVELOPMENT-RULES.md#travel-time-and-waiting)
+- [Travel by the world map](DEVELOPMENT-SCREENS.md#travel-by-the-world-map)
+- [The Merchants' Calendar](DEVELOPMENT-RULES.md#natural-aging)
+- [Picture and music](DEVELOPMENT-SCREENS.md#picture-and-music)
+- [More saves](DEVELOPMENT-SCREENS.md#more-saves)
+- [Quick save, quick load and autosave](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave)
+- [Saves under their names](DEVELOPMENT-SCREENS.md#more-saves)
+- [The ADD list shows the character](DEVELOPMENT-SCREENS.md#the-add-lists-card)
+- [More characters](DEVELOPMENT-SCREENS.md#more-characters)
+- [The leader's CHA at shops](DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops)
+- [Buying back magical items](DEVELOPMENT-CHARACTERS.md#buying-back-magical-items)
+- [Shapeshift](DEVELOPMENT-KITS.md#shapeshift-and-the-druid-kits)
+- [Thief skills from AD&D's table](DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table)
+- [Hiding in shadows to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)
+- [Picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)
+- [Reading old writing](DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table)
+- [Elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves)
+- [What the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
+- [The people's weapons](DEVELOPMENT-CONTENT.md#the-games-peoples-gear)
+- [Shadows](DEVELOPMENT-GRAPHICS.md#shadows)
+- [Dust](DEVELOPMENT-GRAPHICS.md#dust)
+- [See-through figures](DEVELOPMENT-GRAPHICS.md#see-through-figures)
+- [Choosing an enemy: Tab, Enter and the rings](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings)
+- [Scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map)
+- [The view in fights](DEVELOPMENT-SCREENS.md#the-view-in-fights)
+- [Looking round in the enemies' turns](DEVELOPMENT-SCREENS.md#looking-round-in-the-enemies-turns)
+- [The pointer in scenes, and where it starts](DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts)
+- [The whole party in view](DEVELOPMENT-SCREENS.md#the-whole-party-in-view)
+- [Spells on the Effects screen](DEVELOPMENT-SCREENS.md#spells-on-the-effects-screen)
+- [THAC0, saves and thief skills](DEVELOPMENT-SCREENS.md#thac0-saves-and-thief-skills)
+- [The creation screen](DEVELOPMENT-SCREENS.md#the-creation-screen)
+- [Spell slots on the USE screen](DEVELOPMENT-SCREENS.md#spell-slots-on-the-use-screen)
+- [Charges in item boxes](DEVELOPMENT-SCREENS.md#charges-in-item-boxes)
+- [The Effects screen](DEVELOPMENT-CONTENT.md#the-games-spells)
+- [What a scroll says](DEVELOPMENT-RULES.md#preservers-int)
+- [No manual check](DEVELOPMENT-SCREENS.md#no-manual-check)
+- [Preservers' first spells](DEVELOPMENT-CHARACTERS.md#preservers-first-spells)
+- [Psionic powers at creation](DEVELOPMENT-CHARACTERS.md#psionic-powers-at-creation)
+- [Psionic defence modes](DEVELOPMENT-CHARACTERS.md#psionic-defence-modes)
+- [The game menu](DEVELOPMENT-SCREENS.md#the-game-menu)
+- [Looting a body: T and Shift+T](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt)
+- [Selling plain gear: S](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)
+- [M, U and I: open a screen, close it again](DEVELOPMENT-SCREENS.md#m-u-and-i-open-a-screen-close-it-again)
+- [Magic items' icons](DEVELOPMENT-CONTENT.md#new-items)
+- [Spells on the ground](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 
 ## Unverified
 

@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -144,8 +145,52 @@ class ManualPagesTests(unittest.TestCase):
         self.assertIn('href="player-guide.html#glossary"', start)
         self.assertIn('href="features.html"', start.split("</nav>", 1)[1])
         self.assertIn('href="items.html#every-magic-item"', self.pages["features.html"])
-        self.assertIn(f'href="{manual.DOCS}DEVELOPMENT-RULES.md#', self.pages["features.html"])
+        self.assertNotIn("DEVELOPMENT", self.pages["features.html"])
+        self.assertNotIn(">Notes</a>", self.pages["features.html"])
+        # The feature notes moved. Check release-tag rewriting on their actual links.
+        notes = read(os.path.join(HERE, "DEVELOPMENT.md")).split("### Feature notes\n")[1].split("\n## ")[0]
+        rendered = manual.Page("## Notes\n" + notes, manual.linker("obsidian-edition/DEVELOPMENT.md"))
+        self.assertIn(f'href="{manual.DOCS}DEVELOPMENT-RULES.md#', rendered.body)
         self.assertIn('src="../docs/creatures/', self.pages["creatures.html"])
+
+    def test_spell_and_power_descriptions_stay_in_the_manual(self):
+        from dsloader import game
+        magic = self.pages["magic.html"].split("<main>")[1]
+        guide = self.pages["player-guide.html"].split("<main>")[1]
+        for text in (magic, guide):
+            self.assertNotIn("HOW-THE-GAME-WORKS", text)
+        self.assertIn('href="#cleric-spells"', magic)
+        self.assertIn('href="player-guide.html#psionics"', magic)
+        priests = magic.split('id="cleric-spells"')[1].split('id="status-effects"')[0]
+        for spell in ("Cure Light Wounds", "Summon Insects", "Protection from Fire", "Symbol of Pain"):
+            self.assertIn(spell, priests)
+        powers = guide.split('id="psionics"')[1].split('id="equipment"')[0]
+        rows = re.findall(r"<tr><td>(.*?)</td></tr>", powers)
+        self.assertEqual(len(rows), game.PSIONIC_COUNT)
+        self.assertEqual(len({row.split("</td>")[0] for row in rows}), game.PSIONIC_COUNT)
+        for row in rows:
+            self.assertTrue(row.split("<td>")[-1].strip(), row)
+
+    def test_editor_help_is_local(self):
+        from dsloader import areaeditmenus
+        page = areaeditmenus.GUIDE
+        self.assertEqual(page.parent, type(page)(HERE))
+        self.assertEqual(read(page), manual.editor_guide())
+        self.assertNotIn(page.name, self.pages)
+        self.assertIn("Your first map in ten minutes", read(page))
+        resources = re.findall(r'(?:src|href)="([^"]+)"', read(page))
+        self.assertNotRegex(read(page), r'(?:src|<link [^>]*href)="(?:https?:)?//')
+        self.assertIn("manual/manual.css", resources)
+        self.assertTrue(any(url.startswith("docs/area-editor/") for url in resources))
+        for url in resources:
+            if not url.startswith(("#", "https://")):
+                self.assertTrue((page.parent / url.split("#")[0]).is_file(), url)
+        with mock.patch.object(areaeditmenus.webbrowser, "open") as opened:
+            help_menu = areaeditmenus.commands(mock.MagicMock())["Help"]
+            [shortcut] = [command for command in help_menu if command and command.key == "F1"]
+            self.assertEqual(shortcut.label, "The guide")
+            shortcut.run()
+            opened.assert_called_once_with(page.as_uri())
 
     def test_markdown_comes_out(self):
         """No Markdown left showing on any page: bold, links, table rows, headings, escapes."""

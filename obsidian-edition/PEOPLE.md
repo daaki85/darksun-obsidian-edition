@@ -475,7 +475,7 @@ once more after that, and he fights at once.
 
 - The judge shrugs off a quarter of the spells cast at him (25% magic resistance), and only a weapon of +1 or better hurts him.
   Any weapon hurts the guards, but fire does them half damage.
-- His staff can curse whoever it hits: a save stops it, and [Remove Curse](MAGIC.md#the-spells-and-powers-it-changes) ends it.
+- His staff can curse whoever it hits: a save stops it, and [Remove Curse](MAGIC.md#cleric-spells) ends it.
 - He has 80 psionic points for Domination, Mass Domination, Life Draining, Detonate and Project Force.
 - They are all undead. Poison, charms, holds and spells on the mind don't work on them.
 - A party that runs from the fight finds the judge up and waiting when it comes back.

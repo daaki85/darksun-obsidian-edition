@@ -48,10 +48,10 @@ def anchors(path: str) -> set:
 
 
 def sections(path: str):
-    """(heading, text) for each heading of level 2 to 4, its text up to the next heading."""
+    """(heading, text) for each heading of level 2 to 5, its text up to the next heading."""
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    parts = re.split(r"\n(?=#{2,4} )", text)
+    parts = re.split(r"\n(?=#{2,5} )", text)
     return [(p.split("\n", 1)[0].lstrip("#").strip(), p) for p in parts if p.startswith("#")]
 
 
@@ -215,7 +215,7 @@ class DocLinkTests(unittest.TestCase):
         -CHARACTERS, -KITS, -CONTENT and -GRAPHICS)
         name sections of the README, the Loader's page, the features page and the pages split from it (items,
         kits, the game's bugs, how the game works) by their headings; each such section links to its
-        explanation, on the page that has it."""
+        explanation directly or, for Features, through the developer index."""
         explained = {}
         for page in ("DEVELOPMENT-INTERNALS.md", "DEVELOPMENT-SCREENS.md", "DEVELOPMENT-RULES.md",
                      "DEVELOPMENT-CHARACTERS.md", "DEVELOPMENT-KITS.md", "DEVELOPMENT-CONTENT.md",
@@ -226,10 +226,21 @@ class DocLinkTests(unittest.TestCase):
                         explained[h] = f"{page}#{slug(h)}"
         explained["Kits"] = "DEVELOPMENT-KITS.md"  # (the characters page's "Kits" is a stub: the kits have their own page)
         self.assertGreater(len(explained), 60)
+        # The complete feature-to-developer mapping now lives in the developer guide.
+        with open(os.path.join(HERE, "DEVELOPMENT.md"), encoding="utf-8") as f:
+            notes = f.read().split("### Feature notes\n")[1].split("\n## ")[0]
+        links = re.findall(r"^- \[(.+)\]\((DEVELOPMENT[^)]+)\)", notes, re.M)
+        self.assertGreaterEqual(len(set(links)), 106)
+        features = dict(sections(os.path.join(HERE, "FEATURES.md")))
+        for heading, target in links:
+            self.assertIn(heading, features)
+            self.assertNotIn("DEVELOPMENT", features[heading])
         missing = [heading for page in ("README.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
                                         "PEOPLE.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
-                   if heading in explained and explained[heading] not in body]
+                   if heading in explained and not (
+                       (heading, explained[heading]) in links if page == "FEATURES.md"
+                       else explained[heading] in body)]
         self.assertEqual(missing, [])
 
 
