@@ -30,7 +30,7 @@ How to read an entry:
   [Wake of the Ravager](RAVAGER.md), entry by entry, is in [one
   table](RAVAGER.md#every-feature-in-the-sequel).
 
-**Every game switch is on by default** but Dark Sun Recompiled's Full log (the Loader's own **For
+**Every game switch is on by default** but Dark Sun Recompiled's Show FPS and Full log (the Loader's own **For
 developers** box starts off, and **Restore defaults** leaves it); untick one and the game's own way
 is back from then on, but what a saved game already has (people met, items given) stays in it. Each
 one's label, default, choices and when it takes effect are in the Loader's page's [Options tab at a
@@ -722,7 +722,7 @@ picture](ENGINES.md#the-picture), [the music device](ENGINES.md#the-music-device
 The switches only [Dark Sun Recompiled](RECOMPILED.md) reads (a separate program, still an
 alpha). **Switches** (Dark Sun
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
-the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
+the Ravager's map edge*, *Show FPS*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
 board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
 before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
 switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**

@@ -1,5 +1,6 @@
 """build.py SL_DIR WAKE_DIR: dsloader/idle.py's SL_STEPPER and WAKE_STEPPER, made from stepper.asm (nasm) and the games' DSUN.EXE,
-its SL_STANCE and WAKE_STANCE, from stance.asm, and its SL_ORDER and WAKE_ORDER, from order.asm.
+its SL_STANCE and WAKE_STANCE, from stance.asm, its SL_ORDER and WAKE_ORDER, from order.asm, and its SL_START and WAKE_START, from
+start.asm.
 
 Each part is as long as the game's own code it replaces; the word DOS relocates in the stepper's third (a far call's segment) stays
 the game's."""
@@ -16,7 +17,8 @@ STANCES = (((0x1C365, 0x1C3B8), (0x1C710, 0x1C72D), (0x1C734, 0x1C767)),
            ((0x1F7CE, 0x1F825), (0x1FBF2, 0x1FC11), (0x1FC44, 0x1FC65), (0x1FC6C, 0x1FC9D)))
 SOURCES = {"STEPPER": ("stepper.asm", ROUTINE, PARTS, RELOCATED),
            "STANCE": ("stance.asm", (0x1C365, 0x1F7CE), STANCES, None),
-           "ORDER": ("order.asm", (0x1AAE4, 0x1DD04), (((0x1AAE4, 0x1AB6C),), ((0x1DD04, 0x1DD8C),)), None)}  # (the source, where it starts, its parts)
+           "ORDER": ("order.asm", (0x1AAE4, 0x1DD04), (((0x1AAE4, 0x1AB6C),), ((0x1DD04, 0x1DD8C),)), None),
+           "START": ("start.asm", (0x256A4, 0x29740), (((0x256A4, 0x256CE),), ((0x29740, 0x2976A), (0x297DC, 0x2981D))), None)}  # (the source, where it starts, its parts)
 
 
 def parts(wake, folder, source="STEPPER"):
