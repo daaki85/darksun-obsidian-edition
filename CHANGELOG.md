@@ -66,6 +66,19 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the game** (Wake of the Ravager): with Firegazer's box of berries in a pack, the party can walk and put it down near the hole. The game
   took nearly every click and key (`box_far_waits`).
 
+**Followers let the party pass** (both games, branch `claude/followers-step-aside`, the playtests' finds)
+
+- **Fixed: the game**: whoever follows the party and stands is no wall any more outside a fight. Scar's men in a doorway and Churrr's
+  thugs behind the leader shut the party in for good ("NO PATH FROM HERE"); now the party, and the followers themselves, walk past.
+  A follower doesn't stop on a square somebody stands on.
+- **Fixed: the game**: gathering the party (6, a talk, a fight's end) while a member walks no longer leaves the square they were
+  stepping to shut, which could close a doorway until the area was loaded again.
+- **Fixed: the game**: the leader's square stays taken when somebody walks over it.
+- **Dev**: the patches `follower_squares`, `follower_free`, `follower_lift`, `follower_test`, `follower_mark` (and its three others),
+  `gather_marks`, and `follower_pace` written anew (`follower_far` is in it now), in `gamepatch.py` and `ravager.py`. Their source is
+  `playtest/followers/` (`build.py`, `build.py check`). No helper changes; Dark Sun Recompiled needs a new lift of both games.
+  Log: 2026-12-27-followers-let-pass.md.
+
 **Spells that did nothing, or not what their text says** (branch `claude/wake-playtest-faults`, from the playtests; Daaki's choices)
 
 - **Fixed: Wake of the Ravager**: Fireball, Lightning Bolt and every other damage spell hurt the undead, as in Shattered Lands. They did
@@ -79,6 +92,19 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: the descriptions of Control Undead, Delayed Blast Fireball and Return to the Earth say what they do.
 - **Dev**: both games' DSUN.EXE change, so Recompiled needs a new lift; no helper changed. `test_return_to_earth.py`. What each did and does:
   `playtest/logs/2026-12-27-wake-spells-against-the-book.md`.
+
+**Slips in the games' scripts, and Alt** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Wake): Alhena's test at the snakes' nest no longer hangs in "Get over here!". Agree to it from far off, and the box came
+  back each time it was closed, for ever; she calls once in 20 seconds now (`alhena_waits_*`).
+- **Fixed: the game** (Shattered Lands): the Wand of Metal Detection points to metal on the ground. It never named a direction: it measured from
+  itself, in a pack, which has no place on the map, and had south and north the wrong way round (GPL 85's repairs).
+- **Fixed: the game** (Wake): a thief who picks the pocket of the miner in The Gaunt gets back the ceramic paid for the talk. It gave 0
+  (`gaunt_pay`, `gaunt_pocket`).
+- **Fixed: the Loader**: Alt rings and names the people the games keep as items: Kimindi, Slobogan and the miners like them, the Trustee on the
+  rack, the chief's daughter and more, 25 in all (`usable.TALKERS`).
+- **Dev**: `tests/test_left_to_right.py` (the scripts reckon left to right, with no order of operators); the play log
+  `playtest/logs/2026-12-27-sheet-fight-numbers.md`, fifth round.
 
 **Fallen members, Stuck members and Grease** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
 
@@ -121,6 +147,9 @@ Releases, newest first (2.20.0 and older in the archive):
   the middle of a step, and nothing counted until the walk arrow was back. The walk now goes on whatever the pointer shows (`walk_goes_on`).
 - **Fixed: dead members who crossed into *Wake of the Ravager* as Animated.** Such a member had no turn, stayed behind and couldn't be raised.
   Loading the game makes them Dead (`ravtransfer.dead_again`), and Raise Dead works.
+- **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
+  lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
+  [play log](playtest/logs/2026-12-27-creation-leftovers.md).
 
 - **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 - **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
@@ -156,6 +185,9 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 - **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
 - **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
   behaves like an ordinary dome, and the other trap remains independent.
+- **A sprung dome** (branch `claude/sprung-domes`): the line above now holds in play. The ambush gave the dome its trap
+  back, in the game as sold too, so touched during the fight or after it, it could still be disarmed for 500 XP, or bring
+  a second ambush.
 - **Asquir** in Wake of the Ravager pays 250 XP once for each of his fifteen questions (branch
   `claude/runner-eggs-and-asquir`). Several paid at every talk. A failed check leaves the question's reward available,
   and he is still rolled for and still answers.
@@ -221,7 +253,6 @@ A person who blinks under the pointer is drawn as themselves again when a messag
 - **Fixed: the game** (Wake of the Ravager): Melody weighs the party's ore. She ran to her scale too fast to follow and gave up (`melody_scale`).
 - **Fixed: the game**: "Do you wish to enter the tunnel?" in the Upper Mines, a jump across in the sequel, the arena's "Enter the arena?" and two more ways out in
   Shattered Lands ask at the leader's step alone, not a companion's or a wandering miner's.
-
 
 **The Loader says when a newer version is out** (branch `claude/new-release-notice`, Daaki)
 
