@@ -63,6 +63,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
   ground (`gifts.MADE`).
+- **Fixed: the game.** The arena's gate says why it stays shut while a foe is alive out of sight.
 
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
