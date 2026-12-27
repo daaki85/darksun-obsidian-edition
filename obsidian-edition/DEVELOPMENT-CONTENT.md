@@ -1810,8 +1810,17 @@ menu's part goes to the same command followed by the new questions' flags
 with the new questions after its last about someone. Each then jumps back to
 where the game's script carries on.
 
+Celgor's questions show with 138 at 5 (found in the pens, alive or dead) or at 6, `LOST_GONE`: dead in the
+opening show, where the Announcer names him to the party ("This day the mage Celgor will battle a fearsome
+rampager.", script 2 at 2536h). An `Ask`'s `instead` lists the answers that take the usual one's place, each
+with its test. At 7 (`OLD_GONE`, a show no Loader watched) there is no question: he may have won it.
+
+The Trustee's script is nearly full, so his answers go where the game's own menu was (`with_asks`' `reuse`,
+`_in_old_menu`): the jump put over that menu leaves some 390 bytes of it that nothing runs. An answer that
+doesn't fit there goes after the script's end like the rest.
+
 That (with [his busy line](DEVELOPMENT-CHARACTERS.md#picking-pockets)) makes the Trustee's script
-11,355 bytes, and the game reads every script into one buffer of 10,000 bytes
+11,210 bytes, and the game reads every script into one buffer of 10,000 bytes
 (a script that calls into another reads it in over its own). One of 9,800
 bytes ran; one of 10,000 ended with "BAD GPL EXIT" (the game's own largest is
 9,792). So the Loader's copy of the game makes the buffer 11,776 bytes where

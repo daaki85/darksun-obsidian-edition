@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Asking about a Celgor who died in the opening show** (Shattered Lands, branch `claude/ask-about-lost-celgor`, the user's report)
+- **Fixed**: Dinos and the Trustee can be asked about Celgor when he lost to the rampager, with an answer of their own each; until
+  now only when he had won and stood in the pens. A saved game in which he died has the questions at once ([what they
+  say](obsidian-edition/PEOPLE.md#what-dinos-and-the-trustee-say-about-them)).
+- **Dev**: the Trustee's answers go in the dead bytes of the menu his script no longer runs (`pensasks._in_old_menu`): 166 bytes left
+  of the 11,376, from 21. [Played](playtest/logs/2026-12-27-ask-about-lost-celgor.md).
+
 **A thief who fails a pick can slip away again** (both games, branch `claude/slip-away-unnoticed`, the user's ask)
 - **Changed**: a failed pick rolls move silently first, as until 2.21.7. Made, nobody notices, there is no fight and the thief may
   try the same person again at once; missed, the thief is caught and talks fast or is attacked, as in 3.0.0. The chance is a fight's

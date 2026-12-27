@@ -70,7 +70,8 @@ for them on his way back to the pens:
 
 ![The Announcer's line as the rampager falls (left), and Celgor at the gate with a word for the party (right)](docs/celgor-wins.png)
 
-If he dies in the arena, the pens have no defiler and no scroll shop. A game started before 2.21.5,
+If he dies in the arena, the pens have no defiler and no scroll shop, and
+[Dinos and the Trustee](#what-dinos-and-the-trustee-say-about-them) can be asked about the man he was. A game started before 2.21.5,
 whose show was the game's own, has no defiler in the pens either.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show).
@@ -172,6 +173,11 @@ each is shown only until it's answered in that talk.
 If either has been killed, they speak of him as they do of the game's dead: the Trustee asks "What
 was Celgor like?" (or Semyon) instead, with an answer of its own, and Dinos keeps the question and
 answers it differently.
+
+If Celgor never came back from the opening show, the party can ask the same: the Announcer named him before
+the fight. Dinos ("What do you know about Celgor?") tells of a bowl of stew the night before, and the Trustee
+("What was Celgor like?") of a quiet man who had been a gladiator himself. In a game started before 2.21.5
+nobody can be asked about him, since the Loader never saw how its show ended.
 
 ![Dinos's menu with Celgor and Semyon both dead (left): their questions after the game's own; and his answer about the dead Celgor (right)](docs/pens-asks-dead.png)
 
