@@ -636,6 +636,32 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),
            "Gedron: Linara's talk goes on to her menu after the extract"),
+    # The Wand of Metal Detection never pointed anywhere: it measured from itself (object 39), which lies in a pack and
+    # has no place on the map (0, 0). The metal found is 40 and whoever uses the wand 38. Mended, its four tests of which
+    # way the metal lies are wrong too: the scripts reckon left to right, so "x > y + 2" is "(x > y) + 2", true of any x;
+    # south and north are the wrong way round; one of the two margins starts at 111 for 0. Turned round they need no
+    # brackets: "y + 2 < x"
+    Repair(85, 0x143, bytes.fromhex("18e28c808927892ce1da8f06"), bytes.fromhex("18e28c8089268928e1da8f06"),
+           "the Wand of Metal Detection measures from its user to the metal"),
+    Repair(85, 0x15F, bytes.fromhex("098927168921"), bytes.fromhex("098926168921"),
+           "the Wand of Metal Detection takes its user's place, not the wand's"),
+    Repair(85, 0x229, bytes.fromhex("16006f8205"), bytes.fromhex("1600008205"),
+           "the Wand of Metal Detection: metal far to the north or south has its west or east margin"),
+    Repair(85, 0x27A, bytes.fromhex("188202d98200d18205"), bytes.fromhex("188200d18205da8202"),
+           "the Wand of Metal Detection names west only for metal to the west"),
+    Repair(85, 0x291, bytes.fromhex("188202da8200d28205"), bytes.fromhex("188202d18205da8200"),
+           "the Wand of Metal Detection names east only for metal to the east"),
+    Repair(85, 0x2A8, bytes.fromhex("188203d98201d18204"), bytes.fromhex("188203d18204da8201"),
+           "the Wand of Metal Detection names south only for metal to the south"),
+    Repair(85, 0x2C0, bytes.fromhex("188203da8201d28204"), bytes.fromhex("188201d18204da8203"),
+           "the Wand of Metal Detection names north only for metal to the north"),
+    # Its searches are written "(how far) < 8 or (how far) < 8", which left to right is "(near, or how far) < 8": one of
+    # two metals close by was never found without the other. Each test in its own brackets
+    *(Repair(85, at, bytes.fromhex(f"18e28c80892691{a}e1da8f08d6e28c80892691{b}e1da8f083e{end:04x}"),
+             bytes.fromhex(f"18e2e28c80892691{a}e1da8f08e1d6e2e28c80892691{b}e1da8f08e13e{end:04x}"),
+             f"the Wand of Metal Detection finds either of two metals ({at:X}h)")
+      for at, a, b, end in ((0x44C, "7564", "7553", 0x46E), (0x478, "056b", "7553", 0x49A), (0x6C7, "0441", "7924", 0x6E9),
+                            (0x6F4, "03f6", "040c", 0x716), (0x721, "040d", "040e", 0x743), (0x74E, "049f", "08ec", 0x76B))),
     # Checks that read a field the record they read has none of, so always 0 (yuan-ti's, and the
     # Loader's own sweep of the scripts for more). A lengthened test takes its branch along to
     # where it runs, so the branch follows it there as in the game's.
