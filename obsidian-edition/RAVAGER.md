@@ -261,6 +261,7 @@ which bugs of its own are mended. First, what differs at more length.
   stood still in the Look pointer and the menus. With more time too: the volcano's core 4 hours, 3, 2½ or 2 by
   difficulty, the escape 90, 75, 60 or 45 minutes, half an hour left on the way back through the temple; the
   countdown still flashes red at each quarter, and resting at the temple's fire ring still sets off the eruption.
+  Leaving the erupting temple by its tapestry loses it for good, so the tapestry asks first.
   The temple's crafts take a sixth of the time: Kell's crystal sword and Elovan's gloves 4 hours of game time (a day
   before), Zydeko's scrolls and Xarax's potions 8 to 36 hours; and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
   were on the game clock already and are as they were.

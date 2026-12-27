@@ -551,6 +551,39 @@ SCRIPT_DETOURS += (
     scriptfixes.Repair(300, 0x411, bytes.fromhex("5e7ffe892482018f068f00"), PORTAL_VIEW_NOW, "portal_view"),
 )
 
+#   tapestry_*: the volcano's temple left by its tapestry while the volcano erupts (flag 437, before the core is
+#   sealed) sets flag 397 (GPL 218 at ABAh), and from then on the tapestry in Tyr's archives (GPL 163 at 4C3h) leads
+#   to a slab in the lava, where every member loses 40 hit points each ten seconds and nothing leads out. The story
+#   goes on without the volcano, but the game warned of neither step. Now each asks first: no at the temple leaves
+#   the party there to seal the core, no in the archives leaves it in Tyr.
+ERUPTING, TAPESTRY_ON, VOLCANO_LOST = ("var", 141, 437), ("var", 141, 479), ("var", 141, 397)
+LEAVE_TEMPLE = "The volcano is erupting! If you leave now, the temple is lost. Do you really want to leave?"
+ENTER_LAVA = ("Searing heat pours from the tapestry. You hear magma bubbling on the other side! Do you really want to "
+              "step through?")
+_CLOSE_BOX = gpl.encode_op((scriptfixes.PRINT, [("n", 98), ("var", 134, 3)]))
+_SAID_NO = bytes.fromhex("18e28c38e1d78f00")  # (if the yes or no answered is a no)
+
+
+def _ask_first(when: bytes, question: str, then: bytes) -> Tuple[bytes, Tuple[int, ...]]:
+    """THEN, the script's own commands, but if WHEN holds only after a yes to QUESTION (asked as GPL 218 at 22Eh asks
+    a party that rests in the eruption); a no ends the script."""
+    end = bytes((scriptfixes.ENDIF,))
+    return scriptfixes.flow(when, (scriptfixes.IF, "go"), scriptfixes.say(question), _SAID_NO, (scriptfixes.IF, "yes"),
+                            _CLOSE_BOX, bytes((scriptfixes.EXIT,)), ("label", "yes"), end, _CLOSE_BOX,
+                            ("label", "go"), end, then)
+
+
+_LEAVES = _test("(", ERUPTING, "and", TAPESTRY_ON, ")", "==", ("n", 1))  # (GPL 129 at 32h tests flags so)
+_IS_ON = bytes.fromhex("18cd01dfd78f003e0a5d")  # (the game's test that the tapestry is active, its IF too)
+_STEPS_IN = bytes.fromhex("4f007386031311f3")  # (the first command after the archives' own yes)
+_LEAVE_NOW, _LEAVE_PLACES = _ask_first(_LEAVES, LEAVE_TEMPLE, _IS_ON)
+_LAVA_NOW, _LAVA_PLACES = _ask_first(gpl.encode_op((scriptfixes.TEST, [VOLCANO_LOST])), ENTER_LAVA, _STEPS_IN)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(218, 0xA22, _IS_ON, _LEAVE_NOW, "tapestry_leaves_eruption", relocate=_LEAVE_PLACES),
+    scriptfixes.Repair(163, 0x4B3, _STEPS_IN, _LAVA_NOW, "tapestry_into_lava", relocate=_LAVA_PLACES),
+)
+
+
 
 def _number(value: int, size: int) -> str:
     """VALUE as a script's number in SIZE bytes' form: 2 (a word under 8000h) or 5 (8Bh and a dword)."""
