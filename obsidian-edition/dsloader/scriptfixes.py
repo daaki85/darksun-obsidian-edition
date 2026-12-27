@@ -918,6 +918,16 @@ TEXT_FIXES = (
     (141, 0x12E7, " Now get moving!", "Now get moving!"),
     (181, 0xC79, "Nevermind, then", "Never mind, then"),
     (186, 0x1655, "to your victory.", "to your victory. "),
+    # (what the playthroughs of 2026-12-27 still met)
+    (8, 0x484, "for awhile", "for a while"),
+    (25, 0x119F, "was gift from", "was a gift from"),
+    (27, 0x1504, "who knows were they", "who knows where they"),
+    (44, 0x170, "What do want", "What do you want"),
+    (150, 0x1B8, "prophesized", "prophesied"),
+    (156, 0xC59, "loathe to", "loath to"),
+    (172, 0xC83, "Do enjoy", "Do you enjoy"),
+    (141, 0x17D5, "  I'm not interested", "  I'm not interested."),
+    (172, 0xD92, "a matter fact", "a matter of fact"),
 )
 
 

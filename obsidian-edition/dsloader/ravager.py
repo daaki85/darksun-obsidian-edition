@@ -1960,6 +1960,21 @@ PATCHES: Tuple[Patch, ...] = (
     # and [bp-2],al / jz out"
     Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
           bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
+    # Keys that close a box, as Shattered Lands' (gamepatch, KEYS THAT CLOSE A BOX): a talk's window with one reply, the Look box
+    # (its way out one byte nearer: the test before it is of a byte here) and the defeat window
+    Patch("one_reply_keys", 0x88934,
+          bytes.fromhex("c746fe000033ff8b46063d01007503e9a2033d02007503e9c8003d06007403e989038b46128946f4b90d00bb"
+                      "1e142e8b073b46f4740883c302e2f3e96d032eff671ae96f01"),
+          bytes.fromhex("31ff897efe8b4606487503e9a603487503e9ce003c04751f8b4612b90d00bb1c1443432e3b07e0f97410803e"
+                      "22630175062c0d3c137607e971032eff671ae9640090909090")),
+    Patch("look_box_keys", 0x637A2,
+          bytes.fromhex("837e06017503e93d05837e06057403e9a0028b46083d603b7403e920058b460a8946f2b90600bb530c2e8b07"
+                      "3b46f2740883c302e2f3e904052eff670c"),
+          bytes.fromhex("8b4606480f843e052c047411480f85a1028a46122c0d3c137632e92005817e08603b75f68b460abb510cb906"
+                      "0043432e3b07e0f975e42eff670c909090")),
+    Patch("defeat_keys", 0x89CC3,
+          bytes.fromhex("168d46e450b890048ec06626ff3600009a5408380183c4080bc0b890048ec06626833e0000007405"),
+          bytes.fromhex("168d46e450b890048ec06626ff3600009a7d09380183c4080bc0b89004807ee403740a9090909090")),
     # A talk's answer added up in a byte that stays, for the Journal (Shattered Lands' 7D9A2h, gamepatch.py; ravlog's REPLY_SUM)
     Patch("reply_kept", 0x88914, bytes.fromhex("c606226300a0ba25020621638846ffc606ba25fffec0"),
           bytes.fromhex("a0ba25020621634000065365c606226300c606ba25ff")),

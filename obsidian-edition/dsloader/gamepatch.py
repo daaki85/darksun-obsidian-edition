@@ -2253,6 +2253,28 @@ PATCHES = (
     # 70C8Dh): "mov si,ax / push cs / call close / and si,ax / jz out"
     Patch("save_always_closed", 0x691BD, bytes.fromhex("0bc07450837efe007407900ee8bf0d8bf00bf67441"),
           bytes.fromhex("8bf00ee8c80d21c6744c") + b"\x90" * 11),
+    # KEYS THAT CLOSE A BOX (playtest 2026-12-27: these closed with the mouse only, or with 1). In all three any key of 0Dh to 20h
+    # is taken for Enter, Space or Escape (the others there are letters held with Ctrl); a window's routine gets a key as its
+    # kind 6, the key in [bp+12h].
+    # - A talk's window (its routine, 7D9BAh) looked a key up in its own table, 1 to 5, Y, N and the arrows, and dropped any
+    #   other. With one reply to choose from ("Continue", a last "Goodbye.") these keys choose it, as 1 does. The room comes from
+    #   writing the tests of the kind and the search shorter, and from a jump nothing went to (7DA04h).
+    # - The Look box (its routine, 5F2B7h) took no key at all: these go to its own way out, a right-click's (5F30Ch).
+    # - The defeat window (7E459h) waited for a click (110h:83Ch). It asks for the next event of any kind instead (110h:965h, as
+    #   the character's screen does) and closes at any but "none" (3), so at any key.
+    Patch("one_reply_keys", 0x7D9C2,
+          bytes.fromhex("c746fe000033ff8b46063d01007503e9a5033d02007503e9c8003d06007403e98c038b46128946f4b90d00bb"
+                      "80112e8b073b46f4740883c302e2f3e970032eff671ae96f01"),
+          bytes.fromhex("31ff897efe8b4606487503e9a903487503e9ce003c04751f8b4612b90d00bb7e1143432e3b07e0f97410803e"
+                      "03550175062c0d3c137607e974032eff671ae9640090909090")),
+    Patch("look_box_keys", 0x5F2BF,
+          bytes.fromhex("837e06017503e92605837e06057403e9a1028b46083d603b7403e909058b460a8946f2b90600bb790b2e8b07"
+                      "3b46f2740883c302e2f3e9ed042eff670c"),
+          bytes.fromhex("8b4606480f8427052c047411480f85a2028a46122c0d3c137633e90905817e08603b75f68b460abb770bb906"
+                      "0043432e3b07e0f975e42eff670c909090")),
+    Patch("defeat_keys", 0x7E4FC,
+          bytes.fromhex("168d46e450b8d8038ec06626ff3600009a3c08100183c4080bc0b8d8038ec06626833e0000007405"),
+          bytes.fromhex("168d46e450b8d8038ec06626ff3600009a6509100183c4080bc0b8d803807ee403740a9090909090")),
     # A talk's answer: its row was kept only while it flashed, about 7 ms on Dark Sun Recompiled, and the Loader's Journal
     # missed one now and then (playtest 2026-12-27: 4 of 27). The game wrote its number into a local nobody reads; it is
     # added up in a byte no one uses now (game.REPLY_SUM), which stays: "mov al,[row] / add al,[first] / inc ax /
