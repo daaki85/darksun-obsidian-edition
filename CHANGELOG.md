@@ -69,6 +69,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - Put Shattered Lands item locations, light and armour rules beside the lookup tables
 - Explain Wake item powers, material limits and imported equipment
 - Lead with choices, routes and consequences in the Shattered Lands quest guide
+- Make Loader controls, journal history and save recovery easier to find
 
 **Docs** Shorter Characters and Magic drafts explain party creation and casting in both games and link to spell and power effects.
 - Shortened the Player's Guide and Playing with the Mod. Moved beginner help up and developer links out of Features.

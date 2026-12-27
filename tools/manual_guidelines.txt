@@ -411,3 +411,13 @@ people.html#the-city-of-draj 166
 people.html#maxtlixoco-and-what-he-fights-with 134
 people.html#the-two-braxat-in-the-arena 170
 people.html#the-way-through-draj 1742
+loader.html 34
+loader.html#the-loaders-window 136
+loader.html#new-versions 50
+loader.html#the-characters-tab 219
+loader.html#the-journal-tab 279
+loader.html#the-dice-log 113
+loader.html#named-saves 120
+loader.html#the-options-tab-at-a-glance 1798
+loader.html#settings-restore-defaults-leaves-alone 451
+loader.html#accessibility 134
