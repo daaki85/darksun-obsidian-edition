@@ -3766,7 +3766,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         share_added(dos_dir, game_dir)
         objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
-                         prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
+                         prepcache.file_stamp(ravitems.file_in(dos_dir)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
         skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip, sl_dir))
