@@ -8,6 +8,7 @@ click, F9 follows within one to three seconds, the LOAD window is photographed a
 | Wake of the Ravager | nearly every window spoiled by floor and strange tiles | 14 windows, all clean |
 | Wake on Dark Sun Recompiled, its new lists | - | 8 windows, all clean |
 | Shattered Lands on Dark Sun Recompiled, its new lists | - | 14 windows, all clean |
+| Shattered Lands on Dark Sun Recompiled, after its way out of the loop was put right | - | 6 windows, all clean, and a load from the 7th |
 | Shattered Lands | 14 short walks clean, 1 of 14 far walks spoiled by a slab of wall tiles | 42 windows, all clean |
 
 With the party standing, Wake gave shadows and the corner button over the window about once in 12, whenever somebody near had just moved.
