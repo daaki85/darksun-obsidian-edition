@@ -182,6 +182,13 @@ damage rolls apart) and the three counts (`dsloader/searches.py`): a haystack se
 `0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in hay)`, as
 the game's own message says. Verified in play (before the playtest logs).
 
+Gedron's safe (GPL 71) rolls 0 to 99 at 6162. The record gives position 6165.
+The script adds one and opens the safe on 5 or less, with another 5 for each of
+STR 18, 20, 22 and 24 reached. The log reads the acting character as for the
+[Bowyer's target](#the-bowyers-archery-target). In Wake of the Ravager, GPL 87
+names whoever pulls or hacks at the safe. Both attempts always fail. The log
+uses that narration because the script rolls no dice.
+
 #### The Bowyer's archery target
 
 ([In How the game works](HOW-THE-GAME-WORKS.md#the-bowyers-archery-target).)
@@ -796,6 +803,15 @@ still holds its type and name is outside the party (dropped, in a container) and
 not reported, unless the record's first word went to 0 (`freed`): the game's
 free (1A0A:0A3Ah) zeroes only that word and the free-list link at +4, so a
 destroyed item keeps its type and name.
+
+In both games the watch also tells who receives a new item during dialogue or
+within two seconds of its last text. Only a new record in the party's lists
+counts. In Shattered Lands, GPL 8 leaves the small gem (object 1500) on the
+ground. Its search line names the searcher. The watch recognises this gem
+even outside dialogue, so whoever takes it later gets the receipt.
+The watch ignores purchases when the purse falls, replacements for broken weapons, items made by spells and transfers
+it can match. A stack growing in place or an item gone before the next look
+cannot be seen this way.
 
 Every place the game deletes an item goes through A0:1CD6h. Its ten callers:
 

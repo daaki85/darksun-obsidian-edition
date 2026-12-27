@@ -3704,7 +3704,12 @@ class DiceLog:
     def _items_pass(self, now: float) -> List[str]:
         """The party's items looked at (itemwatch.py), but while a map is read: whether it is another saved game's, with
         other gear, is known once it is there (_party_check)."""
-        return [] if self.game is not None and self._map_loads() else self.itemwatch.check(self.game, now, self._settings)
+        if self.game is not None and self._map_loads():
+            return []
+        # Allow another look if a gift followed the dialogue window closing.
+        last = self.dialogue.last_at
+        talking = self._talk is not None or (last > 0 and now - last <= 2.0)
+        return self.itemwatch.check(self.game, now, self._settings, talking=talking)
 
     def _map_loads(self) -> bool:
         """The game is reading a map in, for a way out or a saved game: the party's records hold an older
@@ -5385,12 +5390,33 @@ class DiceLog:
 
     # weapons breaking and levels ------------------------------------------------------
 
+    def _script_actor(self) -> Optional[int]:
+        """The creature acting in the script, normally the party leader outside a fight."""
+        turn = self.game.whose_turn()
+        return self.game.combatant_creature(turn) if turn is not None else None
+
     def _script_roll(self, e: Entry, show_all: bool) -> List[str]:
-        """A script's random command: a junk, haystack or wardrobe search or its damage
-        (searches.py); any other only with "Show unlabelled rolls"."""
+        """A search or a scripted check. Only show unrecognised rolls on request."""
         result, most = e.raw & 0xFF, e.raw >> 8 & 0xFF
         counts = tuple(e.arg(at) for at in searches.COUNTS_AT)
-        lines = searches.describe(result, most, e.extra, counts)
+        # Gedron's safe (GPL 71, random(99) at 6162, plus one). The same STR steps
+        # as Pehtucl's chest. The entry holds the position past the random command.
+        if e.extra == 6165 and most == 99 and result <= most:
+            index = self._script_actor()
+            if index is not None:
+                strength = self.game.creature(index)[game.CREATURE_ABILITIES]
+                base, steps = pehtuclchest.BASH_CHANCE
+                chance = base + 5 * sum(strength > step for step in steps)
+                roll = result + 1
+                outcome = "opens" if roll <= chance else "holds"
+                return [f"{self.game.creature_name(index)} bashes the safe: d100 = {roll}, "
+                        f"needs {chance} or less -> {outcome}"]
+        searcher = None
+        if searches.SEARCHES.get(e.extra) is searches.HAY:
+            index = self._script_actor()
+            if index is not None:
+                searcher = self.game.creature_name(index)
+        lines = searches.describe(result, most, e.extra, counts, searcher)
         if not lines and e.extra == bowyer.POSITION and most == bowyer.MOST:
             lines = self._archery(result)
         if not lines:
@@ -5425,8 +5451,7 @@ class DiceLog:
         check = scriptchecks.load(self.script_file).get(position)
         if check is None or check.most != most:
             return []
-        turn = self.game.whose_turn()
-        index = self.game.combatant_creature(turn) if turn is not None else None
+        index = self._script_actor()
         if index is None:
             return []
         score = self.game.creature(index)[game.CREATURE_ABILITIES + check.ability]
