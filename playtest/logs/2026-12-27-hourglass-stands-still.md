@@ -13,3 +13,13 @@ game keeps scripts in 64 records of 9 bytes at DS:6577h (users, number, far poin
 back to step 0 and plays it all the same, from whatever lies in the heap. No other file has a script without steps.
 
 Learned: a clock that runs and a pointer that moves don't show that the game is alive: both come from interrupts. Press I.
+
+## The rides themselves (17:25 UTC, Recompiled 0e1346c with the mod at 931c2ab3a)
+
+From the playtest's save in Rattlenook, both rides that stopped the game before, one time each:
+
+- Switch UP, whistle, the car: Black Furrow, party at 24,4. It walks on.
+- Switch turned DOWN, whistle, the car: the Hourglass, party at 73,52. It walks on and the inventory opens.
+
+How to blow the whistle or turn the switch: the look pointer, a click on the thing, then the green button of its page. The car
+starts as the leader steps to its right side, no click on the car needed.

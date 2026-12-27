@@ -631,6 +631,7 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("party_best", 0x8C60E),     # a thief skill rolled for the whole party went to the first member
     _sl("free_attack_striker", 0x239E1),  # a free attack's actions asked by the combat record's index
     _sl("free_attack_mover", 0x239FC),
+    gamepatch.walk_goes_on(0x2034A, 0x1440),  # a walk's step stopped half way while another pointer was up
     # A figure's held step drawn as its animation stops (the sequel's own bug): the strike loop (overlay
     # F25Dh:0986h, file 8F2D6h) ticks the animations once more when a figure's next step is a held one (its
     # step's byte 2, bit 2: the stand after a blow), so it is drawn, then takes the figure off the animated
