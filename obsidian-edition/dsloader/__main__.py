@@ -8,7 +8,7 @@ import sys
 from contextlib import ExitStack
 from typing import Optional
 
-from . import values
+from . import textlog, values
 from .guestmem import GuestMemory, locate, text_bytes
 from .layout import Layout
 from .process import FileMemory, ProcessMemory, find_dosbox_processes, is_dosbox_x, memory_file
@@ -341,7 +341,7 @@ def _follow_once(args) -> None:
                     if entry.chosen:
                         print(f"    > {entry.chosen}", flush=True)
                         continue
-                    print(f"[{log.speaker(entry.portrait, log.area(), entry)}] {entry.text}", flush=True)
+                    print(f"[{log.speaker(entry.portrait, log.area(), entry)}] {textlog.shown(entry.text)}", flush=True)
                     if entry.title:
                         print(f"    ({entry.title})", flush=True)
                     for n, reply in enumerate(entry.replies, 1):
@@ -617,7 +617,7 @@ def cmd_play(args) -> Optional[int]:
                     continue
                 said.extend(log.lines())
                 for entry in log.take_dialogue():
-                    talk.extend(line for line in (entry.text, *entry.replies, entry.chosen and "You chose: " + entry.chosen) if line)
+                    talk.extend(line for line in (textlog.shown(entry.text), *entry.replies, entry.chosen and "You chose: " + entry.chosen) if line)
                 log.save_learned(launch.add_learned_speakers, launch.set_pickpocketed)  # (one refused: next pass)
                 if not test:
                     log.follow_switches()  # (settings.json changed by hand: the quick save switches)

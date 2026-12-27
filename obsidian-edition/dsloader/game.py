@@ -709,6 +709,10 @@ TALK_SEG, TALK_TARGET = 0x3781, 0x365
 # The dialogue window's replies: the game copies each into DS:5537 + n * 33h; the row the
 # player clicks goes in DS:1F0A (FFh until then), plus the list's scroll position at DS:5502
 REPLY_CHOSEN, REPLY_SCROLL, REPLY_TEXTS, REPLY_SIZE = 0x1F0A, 0x5502, 0x5537, 0x33
+# ... and what stays of it: each answer's number (from 1) added up in a byte (gamepatch's reply_kept), the last of the
+# tenth text's, the most a list has room for (past a text's 49 letters, so nothing else reads it)
+REPLY_MOST = 10
+REPLY_SUM = REPLY_TEXTS + REPLY_MOST * REPLY_SIZE - 1
 EVENT_QUEUE, EVENT_COUNT, EVENT_SIZE, EVENT_EFFECT_ENDS = 0x2FBE, 0x2FC6, 0x11, 7
 # Each round, per creature (4 bytes each): the initiative score (-1 once it has
 # acted) and the 0-199 roll that breaks ties
@@ -940,6 +944,11 @@ def effect_text(effect: "Effect", charges: Optional[int], seconds: Optional[int]
 
 def ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def an_ordinal(n: int) -> str:
+    """ "a 7th", "an 8th": N's ordinal with its article (eight, eleven, eighteen and the eighties take "an")."""
+    return f"{'an' if n in (8, 11, 18) or 80 <= n <= 89 else 'a'} {ordinal(n)}"
 
 
 def slots_text(levels) -> str:
@@ -1758,6 +1767,11 @@ class GameData:
         n = row + self.guest.read(self.ds * 16 + REPLY_SCROLL, 1)[0]
         text = self.guest.read(self.ds * 16 + REPLY_TEXTS + n * REPLY_SIZE, REPLY_SIZE)
         return n, text.split(b"\0", 1)[0].decode("cp437", "replace").strip()
+
+    def replies_sum(self) -> int:
+        """The numbers of every reply picked so far, from 1, added up in a byte (REPLY_SUM; without the patch it never
+        moves). Unlike reply_chosen it stays, so an answer is known however short its flash."""
+        return self.guest.read(self.ds * 16 + REPLY_SUM, 1)[0]
 
     def in_combat(self) -> bool:
         """The party is in a fight: the game's IN_COMBAT flag, and its own test for a fight

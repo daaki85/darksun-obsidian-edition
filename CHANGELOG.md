@@ -69,6 +69,17 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: after RESTART the creation screen opened with psionic disciplines marked that the last party had. It opens with none now, as
   after a fresh start.
 
+**The Journal's answers, letters and errands** (both games, branch `claude/journal-playtest-faults`, from the playtests of 3.0.1)
+- **Fix**: the Journal now and then left out the answer the player chose. The Loader saw one only while the game flashed
+  it, about 7 ms on Dark Sun Recompiled. The game now adds each answer's number up in an unused byte (patch
+  `reply_kept`, both programs), so none is lost.
+- **Fix** (Wake of the Ravager): a letter or a book stood in the Journal as "Narration", with the game's own mark `BOOK`
+  before its words and its lines run together. It is `A written page` now, line by line, in old Journals too. The mark
+  `MAP` and a number, for a drawn map, is left out.
+- **Changed**: the quest page for Arslan's errand says what he wants, and Notaku's second and third name the thing he
+  needs once he has told the party.
+- **Fix**: the dice log wrote "a 8th level", "a 11th level" and "a 18th level".
+
 **The Journal names the right person** (both games, branch `claude/journal-speaker-names`)
 - **Fix**: the arena's dying prisoner, with the ring sewn in his loincloth, was `Semyon` in the Journal. Semyon is the
   other bound prisoner; the game gives both one portrait. The words of a line now tell who says it, for 47 portraits

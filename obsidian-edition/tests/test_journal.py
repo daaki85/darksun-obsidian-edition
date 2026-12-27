@@ -457,6 +457,15 @@ class ShowTests(unittest.TestCase):
             "16 Macro, Priest's Defiance - The arena", "", "Cilla receives 200 experience points!", "",
             "16 Macro, Priest's Defiance - Cedrilte", "", "Narration", "The wind howls."]) + "\n")
 
+    def test_a_letter_is_a_written_page(self):
+        """Its words without the game's mark, its lines kept, no portrait's: an older Loader's entry too."""
+        old = journal.Entry(1, 0, TALK, 100, 0x29, 0, "Narration", "BOOKBakula,\nMeet him.")
+        for entry in (old, journal.Entry.parse(old.line())):
+            self.assertTrue(entry.written)
+            self.assertEqual((entry.portrait, entry.speaker, entry.text), (None, "A written page", "Bakula,\nMeet him."))
+            self.assertIn("A written page\nBakula,\nMeet him.", journal.text_of([entry]))
+        self.assertFalse(journal.Entry(2, 1, MESSAGE, 100, 0x29, text="BOOK of spells").written)
+
     def test_rows_go_on_from_a_place(self):
         entries = self.entries()
         rows = journal.rows(entries[1:3], where=journal.place(entries[0]))

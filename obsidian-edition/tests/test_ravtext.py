@@ -208,6 +208,7 @@ class LoaderSideTests(unittest.TestCase):
         layout = ravlog.layout()
         self.assertEqual((layout["REPLY_CHOSEN"], layout["REPLY_SCROLL"], layout["REPLY_TEXTS"], layout["TALK_SEG"]),
                          (0x25BA, 0x6321, 0x6356, 0x3C13))
+        self.assertEqual(layout["REPLY_SUM"], layout["REPLY_TEXTS"] + game.REPLY_MOST * game.REPLY_SIZE - 1)
         ravlog.apply_layout()
         try:
             self.assertEqual(journal.region_name(0x32), "Tyr")

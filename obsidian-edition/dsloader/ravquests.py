@@ -32,7 +32,7 @@ QUESTS: Tuple[Quest, ...] = (
     # ---- Tyr (region 32h) ----
     Quest("arslan", "Arslan's errand", "Tyr",
           "Arslan read the proof the party brought him and took their side.",
-          "Arslan offered his help in return for an errand.",
+          "Arslan wants proof of what Tyr's templars are planning. Look for it in their offices.",
           given=(F(337),), done=(F(341),), sites=((131, 4900), (131, 3702))),
     Quest("fayina", "Fayina's debt", "Tyr",
           "Acar let Fayina off her debt once Boric agreed to his terms, and the party brought her the news.",

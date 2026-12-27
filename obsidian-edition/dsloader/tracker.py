@@ -21,7 +21,7 @@ import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
 from . import aging, game, quicksave
-from .game import CLASS_NAMES, GameData, ordinal
+from .game import CLASS_NAMES, GameData, an_ordinal
 
 XP_SETTLE = 0.5  # seconds to wait for every party member's XP to change
 KILL_WAIT = 1.0  # seconds a kill waits for its fall's HP line (PartyTracker.said_hp)
@@ -341,7 +341,7 @@ class PartyTracker:
         for slot in range(3):
             if new.levels[slot] > old.levels[slot] and new.classes[slot]:
                 cls = CLASS_NAMES.get(new.classes[slot], f"class {new.classes[slot]}")
-                out.append(f"{new.name} is now a {ordinal(new.levels[slot])} level {cls}")
+                out.append(f"{new.name} is now {an_ordinal(new.levels[slot])} level {cls}")
         if new.max_hp != old.max_hp and out:
             out.append(f"    max HP {old.max_hp} -> {new.max_hp} ({new.max_hp - old.max_hp:+d})")
         elif out and new.race == game.HUMAN and sum(1 for c in new.classes if c) > 1:

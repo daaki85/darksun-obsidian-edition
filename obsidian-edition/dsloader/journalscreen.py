@@ -85,7 +85,7 @@ def _words(entry, who: Optional[str]) -> List[Words]:
     text = entry.text
     if not text.strip() and not entry.title.strip().casefold().startswith(_TITLES):
         text = entry.title
-    return [Words("text" if who else "narration", text)] if text.strip() else []
+    return [Words("text" if who else "narration", line) for line in text.split("\n") if line.strip()]
 
 
 def talks(entries: Sequence[journal.Entry], speaker) -> List[Tuple[Optional[str], List[Tuple]]]:
@@ -106,7 +106,7 @@ def talks(entries: Sequence[journal.Entry], speaker) -> List[Tuple[Optional[str]
             else:
                 out.append((None, [(entry, None)]))
             continue
-        who = speaker(entry) if entry.portrait else None
+        who = speaker(entry) if entry.portrait or entry.written else None
         if who == NARRATION:
             who = None
         if last is None or not journal.near(last, entry, SCENE_GAP):

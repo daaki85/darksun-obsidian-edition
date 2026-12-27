@@ -228,6 +228,7 @@ def shared(portrait: int) -> Optional[str]:
     return (RAV_SHARED if portrait >= RAV_PORTRAITS else SL_SHARED).get(number(portrait))
 
 
+WRITTEN = "A written page"  # (a letter, a book: Wake of the Ravager's parchment, textlog.writing)
 NARRATION = "Narration"  # (no one's: the window shows an emblem, not a face, or the face of the one before)
 
 

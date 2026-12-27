@@ -144,7 +144,8 @@ right-click the name line, or press **Name speaker...** (it
 names the latest speaker). Your name wins and replaces the old one on every
 line; leave it empty to go back to the Loader's. Names are
 kept in `settings.json`, and the command-line log uses them too. Text shown
-without a face (the emblem instead) is `Narration`.
+without a face (the emblem instead) is `Narration`, and a letter or a book in
+Wake of the Ravager is `A written page`.
 ([How names are learned](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names).)
 Portraits and the title's lettering are read from your installed game at
 run time (GPLDATA.GFF and RESOURCE.GFF in the install folder the Loader

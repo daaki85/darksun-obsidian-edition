@@ -26,7 +26,7 @@ import threading
 import time
 from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
-from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
+from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
@@ -34,7 +34,7 @@ from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
 from .guestmem import GuestMemory, WriteRefused
 from .process import ProcessError
 from .itemwatch import ItemWatch
-from .textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_SHOW_REPLIES, KIND_TEXT, Dialogue, DialogueEntry, TextBuffer
+from .textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_SHOW_REPLIES, KIND_TEXT, Dialogue, DialogueEntry, TextBuffer, writing
 from .tracker import PartyTracker
 
 SQUARES_SHOWN = False  # the squares in reach until R first shows them: hidden (the settings' squares_shown)
@@ -695,6 +695,9 @@ class DiceLog:
         self._hiding_found: List[str] = []  # (log lines: a waiting one attacked, so found)
         self._reply: Optional[Tuple[int, str]] = None  # the reply being flashed when last looked at
         self._replies: List[Tuple[int, str]] = []  # replies seen flashed since _reply_choice took them
+        self._replies_sum: Optional[int] = None  # the game's sum of the answers' numbers when last looked at
+        self._offered: List[str] = []  # the last list of replies shown
+        self._asked = False  # ... and it waits for its answer
         self.speaker_names: Dict[int, str] = {}  # portrait -> the name the player gave it
         self.learned_speakers: Dict[int, str] = {}  # portrait -> the name worked out from conversations
         self._new_speakers: Dict[int, str] = {}  # learned since take_speakers()
@@ -997,6 +1000,7 @@ class DiceLog:
         self._break_first = None
         self._hp_first = None
         self._second_head = None  # (nor is a swing turned to a second foe the next hit's)
+        self._replies_sum = None  # (another game's answers, or some never seen)
 
     def set_record_everything(self, record_everything: bool) -> None:
         """Record every rand() call, or (the default) only the ones shaped like rolls."""
@@ -2173,17 +2177,26 @@ class DiceLog:
         messages: List[str] = []
         if self._map_loads() and not self._journal_map:  # (a talk without its END is over)
             self._dialogue += self._not_ours(self.dialogue.flush())
-        # (the replies flashed first: one the stats thread saw came before the answer this pass reads)
-        self._dialogue += self._not_ours(self._reply_choice(now))
-        for rec in self.text.poll():
+        # (what was copied read first, the answer after: one these words follow is there by then, and goes before them)
+        records = self.text.poll()
+        answers = self._reply_choice()
+        if self._asked or not records:
+            self._answer(answers)
+            answers = []
+        for rec in records:
             if rec.kind == KIND_MESSAGE:
                 if rec.text.strip():
                     messages.append(" ".join(rec.text.split()))
                     out.append(f"Message: {messages[-1]}")
             else:
                 self._follow_talk(rec)
-                self._dialogue += self._not_ours(self.dialogue.add(rec, now))
-        self._dialogue += self._not_ours(self.dialogue.idle(now))
+                self._say(self.dialogue.add(rec, now))
+                if answers and self._asked:  # (a list answered in the pass that showed it: keys pressed ahead)
+                    self._answer(answers)
+                    answers = []
+        if answers:
+            self._answer(answers)
+        self._say(self.dialogue.idle(now))
         if self.journal is not None and (messages or len(self._dialogue) > said):
             self._journal_note(self._dialogue[said:], messages)
         return out
@@ -3358,6 +3371,8 @@ class DiceLog:
         has a text and the replies offered, a DialogueEntry or a journal.Entry; narration under a face left there is
         no one's), the face's one person (speakers.named) or its role (speakers.shared), the name the Loader learned;
         else "Portrait N", the game's N."""
+        if said is not None and writing(said.text) is not None:
+            return speakers.WRITTEN
         if portrait is None:
             return "(no portrait)"
         if portrait == 0 or said is not None and speakers.narrated(portrait, said.text, said.replies):
@@ -3451,14 +3466,39 @@ class DiceLog:
         if chosen is not None and chosen != before and chosen[1]:
             self._replies.append(chosen)
 
-    def _reply_choice(self, now: float) -> List[DialogueEntry]:
-        """The player's answers, once each, when they click (or key) a reply."""
+    def _reply_choice(self) -> List[Union[str, int]]:
+        """The player's answers since the last look, once each: the text of a reply seen flashed, and of one whose flash was
+        missed its number, from the sum that stays (game.REPLY_SUM). One still flashing is told when it is over."""
         with self._stats_lock:
             self._watch_reply()
+            if self._reply is not None:
+                return []
+            total, before = self.game.replies_sum(), self._replies_sum
+            self._replies_sum = total
             seen, self._replies = self._replies, []
-        if not seen:
-            return []
-        return self.dialogue.flush() + [DialogueEntry(None, chosen=text) for _, text in seen]
+        picked: List[Union[str, int]] = [text for _, text in seen]
+        if before is not None and total != before:
+            missed = (total - before - sum(n + 1 for n, _ in seen)) & 0xFF
+            if missed:
+                picked.append(missed)
+        return picked
+
+    def _say(self, entries: List[DialogueEntry]) -> None:
+        """What the game said, into the talk; a list of replies is kept for its answer."""
+        for entry in entries:
+            if entry.replies:
+                self._offered, self._asked = entry.replies, True
+        self._dialogue += self._not_ours(entries)
+
+    def _answer(self, picked: List[Union[str, int]]) -> None:
+        """The answers PICKED (_reply_choice), after what was still waiting to be told; a number is the last list's."""
+        if not picked:
+            return
+        self._say(self.dialogue.flush())
+        self._asked = False
+        texts = [self._offered[p - 1].strip() if 0 < p <= len(self._offered) else "" for p in picked if isinstance(p, int)]
+        texts = [p for p in picked if isinstance(p, str)] + texts
+        self._dialogue += self._not_ours([DialogueEntry(None, chosen=text) for text in texts if text])
 
     def take_dialogue(self) -> List[DialogueEntry]:
         """Dialogue that has come in since the last call (lines() collects it)."""

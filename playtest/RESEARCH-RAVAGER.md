@@ -758,6 +758,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   already selected. Click the figure and the mouth. Two more right clicks can select
   Attack (4). Check number 18 after entering the tunnels for El's second opening.
   [The relic tests](logs/2026-12-18-cut-content.md)
+- A click on a person with the eye opens their card; the lips on it start the talk. Wait two seconds between the clicks.
+- **Any letter, with no walk to it**: with the game off, make the start of the script of someone near call the letter's in
+  the built `dos/GPLDAT2.GFF` (made new at every start), load and talk to them: script 132's start calling script 26 at
+  24 shows Bakula's letter before Arslan speaks ([log](logs/2026-12-27-journal-playtest-faults.md)).
 
 (Shattered Lands' side, in the guide: [Controls](PLAYTESTING.md#controls).)
 
