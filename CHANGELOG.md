@@ -70,6 +70,7 @@ Releases, newest first (2.20.0 and older in the archive):
   gear is left as it is.
 - **Dev**: DSCLOG +240 bytes, DSCLOG2 +352, nearly all in the tails; `tests/test_boardweapons.py`. Recompiled needs new
   entry lists for both.
+
 **The music**
 
 - **Fixed** (Shattered Lands): it stopped while the Journal, the calendar, the Keys page or the world map was open. It plays on under them now, in
