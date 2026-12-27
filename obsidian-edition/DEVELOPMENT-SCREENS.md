@@ -1988,8 +1988,8 @@ folder (`ravager.write_pointer`).
 and waits in a loop of its own (2240Fh) with the same bytes as the opening's, so `SPEECH_WAIT` is put there
 too, at 22414h: a click ends that voice, and the text box kept back comes at once and stays up. The longest is
 the quarrel at the Verini Temple's meeting (`SPCH56.VOC`, 2 minutes 25 seconds). A key doesn't end it: DSCLOG2
-has no room for the test. In DOSBox the game's own arrow stays where it was when the voice began, so moving
-the mouse shows a second one until the text box; Dark Sun Recompiled shows one.
+has no room for the test. Dark Sun Recompiled only (`ravager.RECOMPILED_ONLY`): in DOSBox the game's own arrow
+stays on the map while a voice plays, and `SPEECH_WAIT` drew a second one beside it.
 
 **The opening told once** (the patches `narration_once*`, `test_narration_once`). START GAME notes narration
 49 (`INTR49.VOC`) in a byte, selector 370h +4 (812C9h), and a map script's request another number; the

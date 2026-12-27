@@ -13,6 +13,11 @@ Recompiled's `claude/second-patch` adeb9ad lifted anew. Party at the Verini Temp
 | The arrow | one, over the whole wide picture | the game's own stays where it was; a second one follows the mouse |
 | "no function" in the program's output | none | |
 
+**The second arrow is ours**: the same voice in DOSBox without `voice_wait` shows the game's own arrow alone. So the patch is for
+Dark Sun Recompiled only (`ravager.RECOMPILED_ONLY`), and DOSBox plays the voices as before. A mend in DSCLOG2 (no arrow drawn when
+the way back is this wait's) worked in DOSBox, one arrow and the click ending the voice; it takes the segment's last 48 bytes and
+is for a later release.
+
 Not tried: a controller's button (it is the program's click), the key (none ends a voice: DSCLOG2 has no room for it), DOSBox-X.
 
 **How**: `startat.py --rav 62 60 47 --run 14054000d3` in the temple's hall calls GPL 211 at 1344 (SPCH53; 2137 for SPCH56).

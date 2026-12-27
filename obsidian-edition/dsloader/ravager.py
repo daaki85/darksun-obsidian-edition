@@ -988,7 +988,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("speech_wait", 0x69BE2, bytes.fromhex("0ac075f7"), _site(172, 4)),
     # A map scene's voices the same (22414h: the same four bytes and the same way back, after 3611h:51h): the
     # routine that plays SPCHn.VOC (222EAh, a script's request 44) keeps the next text box back until the voice
-    # is over, up to 2 minutes 25 seconds in the Verini Temple's meeting, with nothing to end it
+    # is over, up to 2 minutes 25 seconds in the Verini Temple's meeting, with nothing to end it. Dark Sun
+    # Recompiled only (RECOMPILED_ONLY)
     Patch("voice_wait", 0x22414, bytes.fromhex("0ac075f7"), _site(172, 4)),
     # The opening's narration once (the game's own slip): START GAME notes narration 49 in a byte (selector 370h, the
     # load + 3E71h, +4: at 812C9h), a map script's request another, and the loading picture (71E9Eh) plays whatever is
@@ -4039,6 +4040,11 @@ RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "disp
                      "bless_keeps_curse_rav")
 
 
+# The patches DOSBox's and DOSBox-X's starts leave out: there SPEECH_WAIT draws its arrow beside the game's own, which
+# stays on the map while a voice plays (two arrows, 2026-12-27); Dark Sun Recompiled shows the one.
+RECOMPILED_ONLY = frozenset({"voice_wait"})
+
+
 def skipped(settings: dict) -> frozenset:
     """The patches and spell fixes the switches leave out: the new items (Shattered Lands' switch,
     "new_items": ravgear's), the new spells ("new_spells": ravspells'), Shattered Lands' screens and icons
@@ -4047,7 +4053,7 @@ def skipped(settings: dict) -> frozenset:
     switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
     manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
     screen, gamepatch.EFFECTS_KEPT, among them). And the figures that move while they stand, but for a start
-    of Dark Sun Recompiled (idle.held)."""
+    of Dark Sun Recompiled (idle.held), and the click that ends a map scene's voice (RECOMPILED_ONLY)."""
     items = settings.get("new_items", True) is not False
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
@@ -4056,7 +4062,7 @@ def skipped(settings: dict) -> frozenset:
     night = settings.get("night_tint", True) is not False  # (Day and night, Shattered Lands' switch)
     return (frozenset() if night else {tyrfeyrs.STILL, elvenevenings.STILL}) \
         | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
-        | ({idle.SKIP, *idle.PATCH_NAMES} if idle.held(settings) else frozenset()) \
+        | ({idle.SKIP, *idle.PATCH_NAMES, *RECOMPILED_ONLY} if idle.held(settings) else frozenset()) \
         | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
