@@ -93,6 +93,12 @@ asks through `WP_ASK` with `WP_FILLS` 0: EXIT leaves the rest unpicked), keeps t
 `BOARD_SPECS` (after `BOARD_WHO`, the member + 1, two bytes into the routine, over which it jumps) and puts
 the specs back. `CR_WEAPONS` puts them in with `BOARD_PUT` (after `AGE_PUT` in DSCLOG, before `WP_ASK` in
 DSCLOG2), each in the first slot empty, and clears `BOARD_WHO`; the window then opens only for picks left.
+Before DONE the member's sheet has its classes, but not its kit, its sphere or its class flags (those are the
+last character's, or a fighter's): `BOARD_DRESS_FAR` (DSCLOG2's `BOARD_DRESS_T`) gives it the three for the
+while, from the creation screen, and `BOARD_UNDRESS_FAR` puts them back. Without them a Spellarcher was
+offered every weapon, a Crusader none, and a gladiator neither the double spear nor the trikal (up to 3.0.0).
+A Spellarcher made so has its weapon spec put right by the Loader (`weaponchoice.archers_bow`): the bow alone.
+Tests: `tests/test_boardweapons.py`.
 On Recompiled the weapon window opens with the creation screen up (its far heap has room above 1 MB).
 
 Window 3021 uses the psionicists' window 17501 as a template. Its own BMP 3022
@@ -218,7 +224,8 @@ The kinds offered are `WP_KINDS`' (DSCLOG's `KINDS_ALLOWED`: the classes' limits
 `KIT_ALLOWS` and `KIT_FORBIDS` with `KF_SPEC`); a pick goes in `SPEC_SLOTS` (`SPEC_SET`), EXIT on the
 creation screen leaves the rest to `WP_FILL` (`weaponchoice.kinds_for`'s order: the kit's weapon, a
 thri-kreen's chatkcha, the long sword, a gladiator's second the club; only while `WP_FILLS` is set,
-so a level up and DUAL leave picks unmade, as SL's), and EDIT asks only for picks still due. After
+so a level up and DUAL leave picks unmade, as SL's). EDIT asks only for picks still due; with another race,
+other classes or another kit it clears the old ones first (`ED_FRESH_T`, as `ED_SAME` does in SL). After
 DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader then makes a new
 warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
 `tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
@@ -1104,7 +1111,7 @@ manager can fix up. The handler tells the two by its button ([BP+8]); another
 character on show takes the slot's handler off, and the game's redraw clears
 it. Verified in play (no log kept).
 
-**Caught, and attacked** (the user's rule, 2026-12-23, both games). Every failed pick is a thief caught: the Loader
+**Caught, and attacked** (the user's rule, 2026-12-23, both games). A failed pick that isn't slipped away from (below) is a thief caught: the Loader
 answers with `PICK_CAUGHT` (3) in `USE_TAKEN` (the sequel's `PICK_TAKEN`), and once the words are read the helper does
 what the game does for a hostile spell outside a fight. Shattered Lands' `CAUGHT_FAR` (the tail's, as 75570h-755A7h):
 the person's side (+1Dh) made the foes' (2; the things table is at 3972h, the 360h in that code the overlay manager's number for it), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
@@ -1115,7 +1122,13 @@ action, or else its `attacked`. A layout tells the two apart by the game's saved
 both games): the Loader writes 1 there as it answers a failed pick, and 0 at any other pick and once the fight's first
 initiative is rolled; the `caught` script clears it too. A person with neither fights alone. In the same frame as the message window, as a script may load overlays.
 
-**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A caught thief first rolls *The Complete Thief's
+**Slipping away** (the user's rule, 2026-12-27, both games; the mod's own, as until 2.21.7: the Player's Handbook has the one roll). After a
+failed pick `pickpocket.slips_away` rolls move silently, by a fight's chance (`stealth.quiet_chance`: boots, the Elvenkind pair, the kits,
+a Swashbuckler's bad luck), `stealth.DROWSY` more at night, at most `THIEF_MOST`. Made, `Attempt` has neither `caught` nor a key: the
+helpers show the words (`USE_TAKEN` 1), number 196 stays 0, and the thief may try again at once. Being hidden adds nothing to it.
+Played: [log](../playtest/logs/2026-12-27-slip-away.md).
+
+**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A thief caught, both rolls failed, first rolls *The Complete Thief's
 Handbook*'s fast-talking (p. 17): a d20 at or under CHA, a natural 20 failing, less Table 3's modifiers for the listener's INT and
 WIS (`INTELLIGENCE`, `WISDOM`; the book adds them to the die), more or less the kit's (`fasttalk.kit`: the dwarves' two are *The Complete Book of
 Dwarves*' reaction modifiers, the rest ours). INT 3 or less, INT 20 or WIS 19 on: no roll. Both games give beasts plain 12s, so those

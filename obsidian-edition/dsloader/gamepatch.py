@@ -389,6 +389,21 @@ def menu_places(offset: int, segment: bytes) -> "Patch":
                                  "2689877d02"))  # mov es:[bx+27Dh],ax
 
 
+def title_leader(at: int, window: int, leader: int) -> "Patch":
+    """The title menu's routine putting the leader's number back to the first member, as a fresh start has it. RESTART
+    left the last party's: with nobody in that slot of the new party, and the party gathered, the first region's end
+    of a fight moved that missing member off the map. An empty record's place in the list of figures is -1, so the
+    game wrote before and past the list, over its table of memory blocks, and stood still (2026-12-27).
+
+    The room is the routine's test of its window's far pointer, read back from WINDOW:0 though DX:AX still hold it.
+    WINDOW and LEADER are the segments' numbers, which the game turns into addresses as it loads the overlay: the
+    word stays where it was, with another number."""
+    return Patch("title_leader", at,
+                 b"\xb8" + struct.pack("<H", window) + bytes.fromhex("8ec06626833e000000"),
+                 # push LEADER / pop es / and byte [es:369h],0 / or ax,dx (and the "jne" after it, as it was)
+                 b"\x68" + struct.pack("<H", leader) + bytes.fromhex("07" "268026690300" "0bc2"))
+
+
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
                    store: bytes) -> Tuple["Patch", ...]:
     """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
@@ -1465,6 +1480,12 @@ PATCHES = (
     # routine 35D1:265h, which waits the fade out with the game held: the grey screen after the intro
     # before the main menu). Wake of the Ravager's script command for it does nothing, no wait at all.
     Patch("music_fade", 0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")),
+    # ... and it plays unless that very song is on. The game compared the script's song with the last one a
+    # script had asked for (DS:1671h), not with the one playing (DS:3D75h, kept by the music routine; an area's
+    # song doesn't touch the other): RESTART, or a party's death, runs the opening's script again, which asks
+    # for the main menu's song, 17, as it did at the start, so the area's song went on over the menu and the
+    # character creation. "cmp [1671h],dx" made "cmp [3D75h],dl".
+    Patch("music_playing", 0x1FB1F, bytes.fromhex("39167116"), bytes.fromhex("3816753d")),
     # the pointer starts in the middle of the screen, not at its right edge, and moves as far up and
     # down as across, from the game's start (DSCLOG's MOUSE_SET, MOUSE_INIT)
     Patch("mouse_set", 0x2A912, bytes.fromhex("c7062da10000"), _site(MOUSE_SET, 6)),
@@ -1668,6 +1689,8 @@ PATCHES = (
     # no row shown as chosen and LOAD left in use (it started a broken game). It goes on now as Up does from the last row,
     # which looks upwards for a save, once ("mov es,dx" was needless; "jz 74A21h" is "jnz 749EAh / jmp 74ACDh")
     Patch("load_down", 0x749E0, bytes.fromhex("8ec22680bf0200007437"), bytes.fromhex("26807f02007503e9e300")),
+    # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
+    title_leader(0x77F98, 0x398, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),

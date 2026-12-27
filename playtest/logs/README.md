@@ -873,6 +873,9 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-walk-without-waits.md) | Each square of a walk waited an eighth of a second since 3.0.0: found and mended, both games on Recompiled |
 | [2026-12-27](2026-12-27-sheet-columns.md) | The wide character sheet's columns in line, both games on Recompiled |
 | [2026-12-27](2026-12-27-bracelet-carriers.md) | Wake of the Ravager: the six foes with a bracelet killed, followers who fall behind, the Underdark white after a second test jump |
+| [2026-12-27](2026-12-27-restart-leader.md) | A new game stood still after RESTART with a smaller party: the last leader's number, both games, the mend |
+| [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
+| [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |
 
 ## files/
 
@@ -1084,3 +1087,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |
 | [2026-12-27-cloud-only-saves.c](files/2026-12-27-cloud-only-saves.c) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): a library for `LD_PRELOAD` that lists the saves named in a file but can't open them, as a synced folder without internet |
 | [2026-12-27-own-map.py](files/2026-12-27-own-map.py) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): writes a small map of a player's own with one item on the way, for either game |
+| [2026-12-27](2026-12-27-slip-away.md) | A failed pick slipped away from unnoticed, both games and the Trustee |

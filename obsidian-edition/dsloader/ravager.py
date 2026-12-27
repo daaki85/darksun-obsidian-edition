@@ -1555,6 +1555,8 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.menu_key(0x79C93, 0x79D0A, 0x798ED, 0x7A2D2, 0x15A3, 0x1EC9),
     gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
+    # RESTART's title menu: the leader is the first member again (SL's)
+    gamepatch.title_leader(0x815E4, 0x3B8, 0x2E8),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
     # EXIT: SAVE GAME?'s SAVE at 67FE1h and 79D65h, read after a save or a load at 7DF0Fh).
     *gamepatch.save_exit_mark(0x7DAA0, 0x7DF1B, 0x7DFF9, bytes.fromhex("9a20001006"), 0x7DDCE,

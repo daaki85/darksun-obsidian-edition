@@ -53,13 +53,23 @@ are open. **Done** or **Esc** closes a page.
 - **Log** shows or hides the [combat log](#the-combat-log-on-the-map), as **L** does.
 - **World map** opens [the land seen from above](#the-world-map).
 - **Keys** lists the keys on one page: the screens, saving, the party and fights. With [quick
-  save](#saving-and-loading) switched off, F5 and F9 are left out.
+  save](#saving-and-loading) switched off, F5 and F9 are left out. With a game controller connected to Dark Sun
+  Recompiled, two pages of [its buttons](#the-controllers-buttons) come first.
 
 ![The Keys page on two sheets of torn parchment: the keys of the screens and of saving on the left, those of the party and of a fight on the right, each with what it does, and a Done button below.](docs/game-keys.png)
 
 **In a fight** Esc opens the menu too, and **Tab** [chooses an enemy](#choosing-an-enemy-tab-and-enter). The mouse
 opens it as well: click the button at the map's top left, which opens the USE screen, then the shield beside the arch at that
 screen's lower right.
+
+### The controller's buttons
+
+With a game controller, on Dark Sun Recompiled in both games, **Start** opens the menu and **Keys** shows its buttons: on the map,
+in a fight, in a window, and with the right trigger (RT) held. The D-pad or the right stick turns the pages, the
+keyboard's last, and **B** closes them. The buttons have an Xbox controller's names. Without a controller Keys is the one page above. (After
+3.0.0, with a Dark Sun Recompiled after 0.3.0.)
+
+![The Keys page with a controller connected, in Shattered Lands: ON THE MAP on the left sheet, from L stick, move the pointer, to Back, area map, and HOLD RT AND PRESS on the right, with PREV, NEXT and DONE buttons below.](docs/game-keys-controller.png)
 
 ### The Journal in the game
 

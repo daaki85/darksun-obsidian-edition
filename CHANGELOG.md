@@ -66,7 +66,29 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: no two of the names lie over each other, and a name stays put as the pointer goes to it. The sack of money in Merzol's hay,
   nameless in the game, is named "Ceramic pieces".
 - **Dev**: `NAME_HIT` in both helpers, asked by `PROBE_HIT`; `LBL_CLICK` after the label slots; `labels.place`, `usable.spread`. New helpers
-  (DSCLOG 5f60cae9, DSCLOG2 c4ef54f3), so Recompiled needs its lists for them.
+  (DSCLOG 0c161e3c, DSCLOG2 f45a1c08), so Recompiled needs its lists for them.
+
+**Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
+`claude/spellarcher-weapon-choices`, reported by Daaki)
+- **Fixed**: the creation screen's WEAPONS button looked at a character that had no kit yet. A Spellarcher could pick any
+  weapon, not the bow alone; a Crusader could pick none; a Seeker was offered weapons outside its sphere; a gladiator was not
+  offered the double spear or the trikal. Each gets its own list now, the one DONE uses.
+- **Fixed** (*Wake of the Ravager*): EDIT with another race, class or kit kept the old weapon specs. It asks for them again,
+  as *Shattered Lands* does.
+- **New**: a Spellarcher in the party with a weapon spec other than the bow gets the bow alone when the game is loaded. Its
+  gear is left as it is.
+- **Dev**: DSCLOG +240 bytes, DSCLOG2 +352, nearly all in the tails; `tests/test_boardweapons.py`. Recompiled needs new
+  entry lists for both.
+
+**The music**
+
+- **Fixed** (Shattered Lands): it stopped while the Journal, the calendar, the Keys page or the world map was open. It plays on under them now, in
+  Dark Sun Recompiled (its own change) and in DOSBox, where Wake of the Ravager's CD stopped too. The game and its clock stand still, as before. A page opened
+  while the game doesn't come round to its main loop within 0.6 seconds (a creature's turn) still pauses all of DOSBox, music too.
+- **Fixed** (Shattered Lands, a bug of the original): after RESTART, or the party's death, the area's song went on through the main menu and character
+  creation. The menu's own song plays.
+- **Dev**: `SAVE_REQ` 8001h (`stand_still`) in both helpers, `quicksave.hold`, `pagescreen.held`; the patch `music_playing`. Dark Sun Recompiled needs new entry
+  lists for both helpers. `pagedice.py` opens the Journal and the Keys page too.
 
 **Still objects on your own maps** (Shattered Lands, in Dark Sun Recompiled)
 
@@ -111,7 +133,7 @@ Releases, newest first (2.20.0 and older in the archive):
   The place it is copied to is drawn again at once now, before the rest of the map.
 - **Dev**: DSCLOG2's `VIEW_MOVED`, as DSCLOG does it (48 bytes). Dark Sun Recompiled needs a new entry list for this DSCLOG2.EXE.
 
-**The party walks at its old pace again** (both games). Since 3.0.0's movements at rest, each square of a walk stood still for an eighth of
+**The party walks at its old pace again** (both games, on Dark Sun Recompiled). Since 3.0.0's movements at rest, each square of a walk stood still for an eighth of
 a second, and a first step or a blow could wait up to a second. **Fixed**: a figure that rests starts at once. **New**: *Show FPS* on the
 Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idle/start.asm`.
 
@@ -198,6 +220,29 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
+
+**A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
+- **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
+  party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.
+  Wake of the Ravager began with the new character missing from the map. The first member leads again at the title menu
+  (`title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
+
+**A thief who fails a pick can slip away again** (both games, branch `claude/slip-away-unnoticed`, the user's ask)
+- **Changed**: a failed pick rolls move silently first, as until 2.21.7. Made, nobody notices, there is no fight and the thief may
+  try the same person again at once; missed, the thief is caught and talks fast or is attacked, as in 3.0.0. The chance is a fight's
+  (boots, kits), +10 at night. The Trustee's own pocket too, in his talk ([picking
+  pockets](obsidian-edition/PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
+- **Dev**: the Loader alone (`pickpocket.slips_away`; `TrusteeTalk` throws both dice ahead for his full script): DSCLOG and DSCLOG2 are
+  unchanged. `pickdice.py` takes the move silently roll too. [Played](playtest/logs/2026-12-27-slip-away.md).
+
+**The controller's buttons on the Keys page** (both games, on Dark Sun Recompiled)
+
+- **New**: with a game controller connected, the game menu's **Keys** page shows what its buttons do, on two pages before the
+  keyboard's: on the map, in a fight, in a window and with RT held. The D-pad or the right stick turns them. Without a
+  controller, and in DOSBox, the page is as it was. It needs a Dark Sun Recompiled after 0.3.0.
+- **Dev**: `keysscreen.CONTROLLER`, `pagescreen.controller` (the third letter of the mailbox's word). Recompiled's
+  `tests/unit/test_pad_words.py` fails when this list, its manual and what its buttons send differ. No helper change.
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be

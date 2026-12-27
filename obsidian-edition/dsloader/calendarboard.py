@@ -13,6 +13,7 @@ from . import art, game, pagescreen, seamless, tyrcalendar as cal, wotrart
 INK, DARK, GOLD, PAPER = (166, 60, 28), (105, 34, 15), (255, 218, 128), (255, 203, 166)
 WAX, SHADE, LIGHT = (223, 0, 0), (182, 4, 0), (255, 32, 12)
 EDGE, SHADOW = (203, 125, 89), (235, 170, 130)
+STONE_SHADOW, DIM = (24, 24, 41), (128, 128, 153)
 MONTHS = tuple(m for m in cal.MONTHS if m[0] not in cal.FESTIVALS)
 FEASTS = tuple(m for m in cal.MONTHS if m[0] in cal.FESTIVALS)
 SUN_DAYS = tuple((cal.today_name(day), day, 1) for day in (cal.HIGHEST_SUN, cal.LOWEST_SUN))
@@ -164,7 +165,15 @@ class Sheet:
             self.span(l + k, r - k, b - k, lo)
             for j in range(y + k, b - k):
                 self.rows[j][l + k], self.rows[j][r - k] = hi, lo
-        self.text((l + r)//2, y + 4, label, color, (24, 24, 41))
+        self.text((l + r)//2, y + 4, label, color, STONE_SHADOW)
+
+    def stone(self, rect, label, on=True):
+        """A button below; one that does nothing now (ON false) has its word dimmed."""
+        if on:
+            self.button(*rect, label)
+        else:
+            self.button(*rect, "")
+            self.text((rect[0] + rect[2]) // 2, rect[1] + 4, label, DIM, STONE_SHADOW)
 
 
 class Board(Sheet):

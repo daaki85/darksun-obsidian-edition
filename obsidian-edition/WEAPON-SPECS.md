@@ -303,7 +303,7 @@ its first spells and psionic powers), a fighter, gladiator or ranger (or a Battl
 Warrior or Swashbuckler) gets the weapon window, in the sequel's own colours and with its own weapons'
 pictures, and picks what it is due. The sequel's new characters start at 6th or 7th level (a
 gladiator at 7th), so a gladiator picks three. At creation, **EXIT fills the picks left** with the defaults (the kit's weapon
-first), and EDIT asks only for picks still due.
+first). EDIT asks only for picks still due; another race, class or kit asks for them all again.
 
 **At a level up**, the same window asks for the picks the level brings, as in Shattered Lands (a
 gladiator's 6th and 9th, and the picks past 13th below), and so does [DUAL](#changing-class). There

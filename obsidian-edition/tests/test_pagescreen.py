@@ -115,6 +115,17 @@ class PagesTests(unittest.TestCase):
             pagescreen._answer(path, Book(40), Mock(is_alive=alive), pagescreen._opening, 0)
             self.assertEqual(path.read_bytes(), pagescreen.packet(Book(7), True))
 
+    def test_the_game_stands_still(self):
+        """In DOSBox DSCLOG holds the game, its music playing on; where it can't, all of DOSBox stands still."""
+        for can in (True, False):
+            log, proc = Mock(), Mock()
+            log.quicksave.hold.return_value = can
+            with self.assertRaises(KeyError), pagescreen.held(log, proc):
+                self.assertEqual(proc.suspend.called, not can)
+                self.assertFalse(log.quicksave.let_go.called or proc.resume.called)
+                raise KeyError
+            self.assertEqual((log.quicksave.let_go.called, proc.resume.called), (can, not can))
+
     def test_no_pages_close_them(self):
         """An ask may end in the pages closing (a journey begun on the map)."""
         with tempfile.TemporaryDirectory() as folder:

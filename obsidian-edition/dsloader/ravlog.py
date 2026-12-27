@@ -3104,9 +3104,11 @@ class RavDiceLog(dicelog.DiceLog):
         if not gd.rules & (game.RULE_SPECIALIZE | game.RULE_KITS):
             return out
         before = self.guest.writable
-        self.guest.writable = before + defaultparty.rav_ranges(gd)
+        # (and a Spellarcher made with another weapon spec than the bow)
+        archers = [(at + game.SPEC_SLOTS, 6) for _, at, _ in weaponchoice.archers_due(gd)]
+        self.guest.writable = before + defaultparty.rav_ranges(gd) + archers
         try:
-            return out + defaultparty.rav_ready(gd, gd.rules)
+            return out + defaultparty.rav_ready(gd, gd.rules) + weaponchoice.archers_bow(gd)
         finally:
             self.guest.writable = before
 

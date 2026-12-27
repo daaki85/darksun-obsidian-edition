@@ -9,7 +9,9 @@ thief's pick pockets chance as it stands now (thief_skills_now). On a success th
 thief lifts one small thing (weight 10 or less, and nothing worn on the body) from the
 person into the backpack; a torch or a hooded lantern only by day, whatever its weight (_light: the
 user's rule, 2026-12-16: at night it is lit, and its owner would see the light go). On a failure
-the thief is caught and the person attacks the party (the user's rule, 2026-12-23): Attempt.caught
+the thief rolls move silently to slip away (slips_away; the user's rule, 2026-12-27, as until
+2.21.7): made, nobody noticed, and they may try the same person again at once. Missed, the thief is
+caught and the person attacks the party (the user's rule, 2026-12-23): Attempt.caught
 has the helper (DSCLOG's CAUGHT_FAR, DSCLOG2's CAUGHT_T) turn them on the party once the words are
 read, as a sword's blow does, so what their own script does when they are attacked happens too:
 their friends join in, and the story remembers. First the thief may talk the way out of it (fasttalk.py: the
@@ -119,7 +121,7 @@ def _luck(gd: GameData, member: int, chance: int) -> Tuple[int, str]:
 
 def _drowsy(gd: GameData, chance: int, luck: str) -> Tuple[int, str]:
     """At night (stealth.night: Day and night on) the pocket's owner is drowsy: DROWSY more to picking the
-    pocket (at most THIEF_MOST; the user's pick, 2026-12-06)."""
+    pocket and to slipping away (at most THIEF_MOST; the user's pick, 2026-12-06)."""
     from . import stealth
     if not stealth.night(gd) or chance >= game.THIEF_MOST:
         return chance, luck
@@ -136,6 +138,16 @@ def _hides(gd: GameData, member: int, roll: Callable[[], int]) -> Tuple[bool, Li
     d100 = roll()
     return d100 <= need, [f"{gd.creature_name(member)} hides in shadows: d100 = {d100}, needs {need} or less ({why}) -> "
                           + ("hidden" if d100 <= need else "seen")]
+
+
+def slips_away(gd: GameData, member: int, roll: Callable[[], int]) -> Tuple[bool, str]:
+    """MEMBER, whose pick failed, moves silently to get away: (unnoticed, the log's line). The chance is a fight's
+    (stealth.quiet_chance: worn boots, the Elvenkind pair, the kits), DROWSY more at night."""
+    from . import stealth
+    need, note = _drowsy(gd, *stealth.quiet_chance(gd, member, False))
+    d100 = roll()
+    return d100 <= need, (f"  {gd.creature_name(member)} moves silently to get away: d100 = {d100}, needs {need} or less{note} -> "
+                          + ("success" if d100 <= need else "failed"))
 
 
 def _skill(gd: GameData, member: int, name: str) -> Optional[int]:
@@ -543,6 +555,12 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
                 return Attempt(f"{seen} {reward}", lines, xp_to=leader, xp=SWORD_XP, lifted=True, paid=paid)
         lines.append("  " + text)
         return Attempt(text, lines, lifted=True)  # free to try again
+    unnoticed, line = slips_away(gd, leader, roll)
+    lines.append(line)
+    if unnoticed:
+        text = f"{thief} fumbles at {npc}'s purse, but slips {'back into the shadows' if hidden else 'away'} unnoticed."
+        lines.append("  " + text)
+        return Attempt(text, lines)  # (no key: free to try again)
     said = talk(gd, leader, who)
     lines.append("  " + said.log)
     if said.words:  # (short in the shadows too: with the excuse and its answer, one box)

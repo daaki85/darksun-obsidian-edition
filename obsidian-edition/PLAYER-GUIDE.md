@@ -605,7 +605,10 @@ and the same race and DEX adjustments.
     2 lb: at night it is lit, and its owner would see the light go. With
     nothing else on them the thief comes away empty-handed and may try again
     by day;
-  - **failure:** the thief is caught, and tries to talk the way out
+  - **failure:** the thief rolls **move silently** to slip away, with the same
+    chance as in a fight (worn boots and the kits count). On a success nobody
+    notices, there is no fight, and the thief may try the same person again at
+    once. If that fails too, the thief is caught, and tries to talk the way out
     ([fast-talking](#fast-talking), below). If it isn't believed, **that person
     attacks the party**, as
     if you had struck them: their friends join in, and the story remembers it.
@@ -613,7 +616,7 @@ and the same race and DEX adjustments.
     has gained a level (another thief may try at once): the person "remembers
     Daaki, and keeps a close hand on their purse";
   - **at night** (with Day and night on, 18:00 to 06:00) people are drowsy: +10
-    to the pick, up to 95. A thief no light falls on also **hides in shadows**
+    to the pick and to slipping away, up to 95. A thief no light falls on also **hides in shadows**
     first, indoors or out, by themselves: hidden, +20 more to the pick, and the
     message begins "From the shadows"; seen, the pick is as ever. A lantern,
     torch or coin the party carries, a lamp or a fire on the map, all count as
@@ -623,8 +626,8 @@ and the same race and DEX adjustments.
   from the purse for each thief level (a 4th-level thief 8 to 20), and that is
   the last try on them. A cleric/thief has both buttons outside fights, the
   purse beside Turn Undead; in a fight, Turn Undead alone. The Trustee's
-  pocket is picked in his own talk, with no hiding first and no +10; fail, and
-  the party's leader has to talk fast there too, or he attacks.
+  pocket is picked in his own talk, with no hiding first and no +10 to the pick;
+  fail, and the party's leader slips away or has to talk fast there too, or he attacks.
 
   Three weapons some of the game's people carry can be lifted whatever their
   weight ([Items](ITEMS.md#every-magic-item) says which, with spoilers): each is
@@ -636,7 +639,8 @@ and the same race and DEX adjustments.
   party, by the time on the game's clock: load a game saved before the try and
   the clock goes back past it, so the try is forgotten and that person can be
   tried again. The game's message window and the dice log say what happened:
-  `Daaki picks Celgor's pocket: d100 = 71, needs 63 or less -> failed`, then
+  `Daaki picks Celgor's pocket: d100 = 71, needs 63 or less -> failed`,
+  `Daaki moves silently to get away: d100 = 80, needs 55 or less -> failed`, then
   `Celgor catches Daaki's hand!`.
 - **Read languages** is rolled when a Shinobi reads a scroll, and when a thief looks at old writing
   that not everyone can read: on a success the thief reads it as the story's own readers do. There
@@ -650,7 +654,7 @@ or has anything in the quiver or on the legs.
 
 ### Fast-talking
 
-A thief caught at a purse talks fast, as in *The Complete Thief's Handbook*
+A thief caught at a purse, the pick and the move silently both failed, talks fast, as in *The Complete Thief's Handbook*
 (p. 17): out comes an excuse, and a
 d20 is rolled, which must be at or under the thief's **CHA**. A natural 20 always fails.
 Believed, there is no fight. The listener counts too: their INT and their WIS each add to that number, or

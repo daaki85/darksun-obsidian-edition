@@ -902,6 +902,13 @@ who stands there, the ground and the doors.
   is a routine of the game's), three times over: the innermost frame that stays is the loop. Its C, with the game's
   instructions as comments, is in `build/ds1o/gen/`; the same bytes are in DSUN.EXE (logs/2026-12-26-leave-in-stride.md). Try a jump's freeze by a real
   exit too before calling it the tool's: that one was the game's, and met by the jump because the leader's step has the others walking.
+- **What the last game leaves behind** (2026-12-27, [log](logs/2026-12-27-restart-leader.md)): a fresh start of the program hides it. Try a change to creation
+  or a new game after RESTART too, from a party in a state of its own: another leader (keys 1 to 4), gathered or spread (the menu's Gather;
+  6 in the sequel), in a fight. The way: Escape, Saves (240, 48), RESTART (145, 117), CREATE CHARACTERS (170, 97), a right-click on a slot (64, 52),
+  ADD (110, 68), a name, ADD (66, 163), RETURN (266, 172), START GAME (170, 80). Gather leaves the menu open: Escape closes it.
+- **A freeze report whose newest functions are all `fn_02257`** (or the sequel's twin) is the walk through the game's memory blocks with a block's header
+  written over: walk them in `memory.bin` from the word at load segment:0FE7h (size and previous block, 2 words each) to the first that makes no
+  sense. What lies there says who wrote it.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's nine are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
@@ -1480,8 +1487,9 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   (57, 45). Run no more than three games on four cores: with four, the looks came too late and people seemed to be missing.
 - **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
   as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
-- **A pick that must succeed or fail**: `pickdice.py` in place of the dice log, its rolls in $WORK/pick.txt (`100 20 0`: caught, not believed;
-  `100 1 0`: talked away, [fast talk](logs/2026-12-25-fast-talk.md)). For a fight after it, look for
+- **A pick that must succeed or fail**: `pickdice.py` in place of the dice log, its rolls in $WORK/pick.txt (`100 1 20 0`: slips away;
+  `100 100 20 0`: caught, not believed; `100 100 1 0`: talked away, [slipping away](logs/2026-12-27-slip-away.md)). The Trustee's pick
+  is the game's own roll: make Cilla the leader (key 4), then write -100 over her race's pick pockets byte (the log). For a fight after it, look for
   the other side's names in the log's "Round 1" line, not only for the line itself.
   [The count](logs/2026-12-23-draj-kalkin.md)
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
@@ -1552,7 +1560,7 @@ plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the sh
   is a narration box with a Continue line (click it, 30,157). From `pens-after-scar`
   (logs/2026-11-07-release-check.md): walkto (1816,408), (1704,408), (1592,440), `viewto.py 1592
   470`, and Kurzak stands just south of the party (thing 47 at 1592,504; his figure at 190,118).
-  Every failure not talked away (fast-talking, 2026-12-25) starts a fight (since 2026-12-23): press 1 for the window's Continue, then click once more if a layout's
+  Every failure not slipped away from (2026-12-27) or talked away (fast-talking, 2026-12-25) starts a fight (since 2026-12-23): press 1 for the window's Continue, then click once more if a layout's
   `caught` or `attacked` line shows. The Trustee's own pick is in his talk; his line waits for a click, then the fight begins.
   A person out of the line of sight can't be picked. **A script's 35h behind an open talk menu never starts its fight**:
   show the last words and wait for a click first (`_Script.page`). `pocket.sh X Y NAME`: one pocket
@@ -1963,12 +1971,19 @@ tools, and where each is described:
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
 - **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
   the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
-  pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`
-  for the calendar. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
+  pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`,
+  `journal` or `keys` for the others. In DOSBox close one with Escape sent to the page's own window, not the game's. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
   as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
   An empty combat log panel (its frame and nothing in it) means the log was given no game folder, so it has no font:
   not a fault of the build (2026-12-26). `pagedice.py` names Wake's itself (`$RAV`); in a fresh worktree set `game_dir`
   in `obsidian-edition/settings.json` for Shattered Lands.
+- **The Loader's own start on Recompiled, pages and all** (2026-12-27, [log](logs/2026-12-27-controller-keys-page.md)): `python3 -m dsloader play
+  --recompiled PROGRAM` (`--ravager FOLDER` for the sequel) in a copy of `obsidian-edition`, with `game_dir`, `wotr_dir` and
+  `"autosave": false` in its `settings.json`, needs no `pagedice.py`. PROGRAM's folder must hold `build/ds1o` and `build/ds2o` (links do). The first
+  start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
+- **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
+  window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
+  It is plugged in at its first step: before that the game has no controller.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.

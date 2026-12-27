@@ -2432,6 +2432,7 @@ class DiceLog:
             if self.rules & game.RULE_KITS:  # (new characters' starting gear fitted to their kits; a
                 if new_ok:  #   Healer's cosmos spells, one made by an earlier version)
                     out += weaponchoice.kit_gear(self.game)
+                    out += weaponchoice.archers_bow(self.game)  # (one made with another weapon spec)
                 for member in range(game.PARTY_SIZE):  # (and a Wilderness Avenger's healing spells)
                     out += kits.cosmos_spells(self.game, member) + kits.avenger_heals(self.game, member)
                 out += spellarrows.return_strays(self.game)  # (spell arrows only a Spellarcher carries)
