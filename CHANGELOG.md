@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - The combat log shows what a Lifebinder rolled on the extra die for Cure Wounds and Blood Flow.

@@ -799,28 +799,68 @@ learn_back:
         iret
 %endmacro
 
+; Consume S on the next pass only, even when too late to show an offer.
+%macro SHARED_sell_due 0
+        mov ax, [cs:sell_seq]
+        cmp ax, [cs:sell_asked]
+        je .stamp
+        mov [cs:sell_asked], ax
+        call bios_now
+        sub ax, [cs:sell_tick]
+        cmp ax, SHOP_FRESH
+        ja .stamp
+%endmacro
+
+; DS the game's. A recent pass alone can't distinguish the shop from a
+; question over it. The front window must be the shop's own board.
+%macro SHARED_shop_front 2
+shop_front:
+        cmp %1 [%2], 1
+        jne .out
+        cmp word [WIN_LIST - 2], 1
+        jb .out
+        cmp word [WIN_LIST + 2], 1
+        jb .out
+        push bx
+        push ds
+        lds bx, [WIN_LIST]
+        cmp word [bx + WIN_ID], 13500
+        pop ds
+        pop bx
+.out:   ret
+%endmacro
+
+; Read the clock without disturbing the game's ES. MAP_FRESH gives the
+; unsigned comparison used by the map keys, keeping AX for the key itself.
+%macro SHARED_key_clock 0
+map_fresh:
+        push ax
+        call bios_now
+        sub ax, [cs:map_tick]
+        cmp ax, L_FRESH
+        pop ax
+        ret
+bios_now:
+        push es
+        xor ax, ax
+        mov es, ax
+        mov ax, [es:0x46C]
+        pop es
+        ret
+%endmacro
+
 %macro SHARED_map_key 0
 map_key:
         push bx
-        mov bl, 'o'                     ; (O, the game's overhead map key: dropped on the map, M is it)
-        cmp ax, KEY_O
+        mov bx, ax
+        or bl, 0x20                     ; either case, still check the scan code
+        cmp bx, KEY_O
         je .key
-        cmp ax, KEY_SHIFT_O
+        cmp bx, KEY_M
         je .key
-        mov bl, 'm'
-        cmp ax, KEY_M
+        cmp bx, KEY_U
         je .key
-        cmp ax, KEY_SHIFT_M
-        je .key
-        mov bl, 'u'
-        cmp ax, KEY_U
-        je .key
-        cmp ax, KEY_SHIFT_U
-        je .key
-        mov bl, 'i'
-        cmp ax, KEY_I
-        je .key
-        cmp ax, KEY_SHIFT_I
+        cmp bx, KEY_I
         je .key
         cmp byte [cs:overhead], 'm'     ; another key: the overhead map's are its own
         je .ret
@@ -828,15 +868,7 @@ map_key:
         je .ret
         mov byte [cs:overhead], 0
         jmp .ret
-.key:   push ax
-        push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:map_tick]
-        pop es
-        cmp ax, L_FRESH
-        pop ax
+.key:   call map_fresh
         ja .up
         call on_map
         jne .ret

@@ -1198,8 +1198,16 @@ order before the game resumes. Other keys, and T with no window open, pass as th
 How: `SELL_KEY`, next in `OUR_KEY`, takes S (1F73h) or Shift+S (1F53h) only on a
 shop's screen. `SHOP_LOOP` (the shop's loop, [beside its
 shine](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures)) stamps the BIOS tick in `shop_at` (+1858) on
-each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
-is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
+each open pass. Both games clear it on exit. S needs a pass within `SHOP_FRESH`
+(2) ticks, the shop flag set and WIND 13500 first in the window list.
+The helper clears the stamp before publishing the press and only rearms S
+when the question has returned. The next pass consumes the request even
+if the shop closed or the press is more than two ticks old. The helper checks
+the front window before showing the offer and again after TAKE IT. The Loader
+checks the shop, merchant and pending request before offering and paying.
+A timeout withdraws the payment request.
+
+When read, S is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
 `sell_member` +1854) and the merchant (DS:179Ch, `sell_merchant` +1856); the key
 goes on to the shop, which does nothing with it (not Escape, which shuts the shop). The dice log's `_sell_pass` sees the new count and puts the
 shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the header's
