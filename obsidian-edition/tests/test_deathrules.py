@@ -32,6 +32,7 @@ class Case(unittest.TestCase):
         self.gd, self.m = self.log.game, self.log.guest.mem
         self.clock, self.turn, self.fighting = 1000, 0x29, True
         patches = [mock.patch.object(deathrules, "TSR_OVER", OVER),
+                   mock.patch.object(deathrules, "RAV_OVER", OVER),
                    mock.patch.object(self.gd, "game_time", lambda: self.clock),
                    mock.patch.object(self.gd, "whose_turn", lambda: self.turn),
                    mock.patch.object(self.gd, "in_combat", lambda: self.fighting),

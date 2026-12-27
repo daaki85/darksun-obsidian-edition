@@ -28,7 +28,7 @@ from . import aoo, game, itemgate, kalzith, psiblast, wornpower
 SETTING = "death_rules"
 # DSCLOG's and DSCLOG2's header: a word for each party member, the damage its blows did past its last hit point,
 # added up; never cleared (the Loader looks at what it has gone up by)
-TSR_OVER: Optional[int] = None
+TSR_OVER, RAV_OVER = 1914, 2166
 DEAD_AT = 10  # points below 0
 # Resurrection survival by CON, 1 to 25 (Player's Handbook, table 3)
 SURVIVAL = (0, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 92, 94, 96, 98) + (100,) * 8
@@ -144,9 +144,8 @@ class Bleeding:
 
     def _past_zero(self, gd, tsr_hdr: int) -> List[int]:
         """What the blows since the last pass took from each member past its last hit point."""
-        if TSR_OVER is None:
-            return [0] * game.PARTY_SIZE
-        now = struct.unpack(f"<{game.PARTY_SIZE}H", gd.guest.read(tsr_hdr + TSR_OVER, 2 * game.PARTY_SIZE))
+        at = tsr_hdr + (RAV_OVER if gd.sequel else TSR_OVER)
+        now = struct.unpack(f"<{game.PARTY_SIZE}H", gd.guest.read(at, 2 * game.PARTY_SIZE))
         was, self._over = self._over, now
         return [(n - w) & 0xFFFF for n, w in zip(now, was)] if was is not None else [0] * game.PARTY_SIZE
 
