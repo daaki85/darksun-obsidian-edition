@@ -1569,6 +1569,21 @@ PATCHES: Tuple[Patch, ...] = (
     # divided by dx, the three operands' bytes (logs/2026-12-25-ravager-shots-and-slips.md)
     Patch("shot_facing", 0x8FD92, bytes.fromhex("668b46fc6669c000200000668946fc669966f77ef8"),
           bytes.fromhex("668b46f86669c000200000668946f8669966f77efc")),
+    # Someone who follows the party keeps up with it: the step of order 11 takes the wait between two pictures off its
+    # figure (DS:67D0h), and order 10's starts 3 bytes later (Shattered Lands' 209AAh: gamepatch "follower_pace")
+    Patch("follower_pace", 0x24272, bytes.fromhex(
+              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64ff76fe56"),
+          bytes.fromhex(
+              "ff76fe560ee875196bde25c687d067005b5b3c027775e9f2feff76fe560ee85c195b5b48487f64ff76fe56")),
+    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("8b1c")),
+    # Shattered Lands' far_search: a search for a far way that found none was made again at every turn
+    Patch("far_search", 0x23C3B, bytes.fromhex(
+              "66a15e14662b06ae196683f8207348ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c8b"
+              "de6bdb1cb8493f8ec026c6877403ff8bde6bdb13b8493fbaffff8ec0268b87a708f7ea268987a708e91002"),
+          bytes.fromhex(
+              "8b3e5e142b3eae19c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c39"
+              "36b01990b8493f8ec083d70078118936b0199090b8493fa15e14a3ae19eb0c6bde1326f79fa708e945ff90")),
+    Patch("far_search_time", 0x23E9A, bytes.fromhex("66a15e1466a3ae19"), bytes.fromhex("9090909090909090")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)

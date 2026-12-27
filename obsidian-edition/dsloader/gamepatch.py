@@ -2085,6 +2085,32 @@ PATCHES = (
     *(Patch(f"records_table_{at:x}", at, bytes.fromhex(f"8d{reg:02x}08fe"), bytes.fromhex(f"8d{reg:02x}18fd"))
       for at, reg in RECORDS_TABLE),
     Patch("records_most", 0x68294, bytes.fromhex("837eee50"), bytes.fromhex(f"837eee{RECORDS_MOST:02x}")),
+    # Someone who follows the party (order 11: "Yes, follow us") couldn't keep up. A figure waits a few ticks between
+    # two pictures of its walk; the party's walk waits none, so on a computer faster than the game's own days the party
+    # leaves a dark spider far behind. The game means its followers to hurry: 25572h spares them the wait
+    # other people have at each square. The step of order 11, which each pass of the map runs, takes the wait off its
+    # figure too (the picture record's +14h, DS:66A8h). It takes 4 bytes of the next order's step (10, walk up and
+    # talk), written shorter and starting 4 later: its place in the jump table is moved (2026-12-26-followers.md)
+    Patch("follower_pace", 0x209AA, bytes.fromhex(
+              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60ff76fe56"),
+          bytes.fromhex(
+              "ff76fe560ee893166bde20c687a866005b5b83f8027f70e9f1feff76fe560ee879165b5b487f60ff76fe56")),
+    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2415")),
+    # The game means to look for only one way of over 24 squares in 32 ticks (a third of a second), as each takes 3 or
+    # 4 of them: 203C8h skips one sooner than that after the last. But the time is noted only when a way was found,
+    # and by a distance nobody measured (it is worked out in the skip's own branch). So whoever can't reach the
+    # party (a spider beyond a wall that goes for it) looked again at every turn, and with six of them everybody
+    # else on the map, the followers too, took one step in the time of six searches. The distance is measured first
+    # now, and every far search notes its time and who made it (DS:164Ch and 164Eh, a dword before): the next one is
+    # 16 ticks later for those after them in the list, 24 for the others, so that all get their turn
+    # (2026-12-26-followers.md)
+    Patch("far_search", 0x203C8, bytes.fromhex(
+              "66a1d611662b064c166683f8207348ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c8b"
+              "de6bdb1cb872398ec026c6877703ff8bde6bdb13b87239baffff8ec0268b87aa08f7ea268987aa08e9d201"),
+          bytes.fromhex(
+              "8b3ed6112b3e4c16c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c00980883c4088946f03d18007e2c39"
+              "364e1690b872398ec083d700781189364e169090b87239a1d611a34c16eb0c6bde1326f79faa08e9b7fd90")),
+    Patch("far_search_time", 0x205E9, bytes.fromhex("66a1d61166a34c16"), bytes.fromhex("9090909090909090")),
     # (not changed: DSCLOG reads the segment this "mov dx,<segment>" loads, the pointer's items')
     Patch("use_item_seg", 0x73A14, bytes.fromhex("ba8003"), bytes.fromhex("ba8003")),
     # The data path is argv[0] cut after its last \ or :, kept at DS:4B81h. The
