@@ -407,7 +407,9 @@ def _shared(gd, m: Manual, number: int, sheet: bytes) -> bool:
 
 def _part(gd, m: Manual, index: int, at: int, sheet: bytes) -> Optional[int]:
     """M's creature INDEX, whose sheet (SHEET, at AT) others have too, on one of M's own; theirs as the game has it
-    first, so that a refused write is tried again while the creature is still on it. Its new number, or None."""
+    first, so that a refused write is tried again while the creature is still on it. Its new number, or None, with nothing changed, when no sheet is free."""
+    if not ownsheet.room(gd, m.own):
+        return None
     fields = [f[1:] for f in m.fields if f[0] == "s"]
     if all(_get(sheet, where, _size(where)) in (old, new) for where, old, new in fields):
         for where, old, _ in fields:

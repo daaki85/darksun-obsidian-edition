@@ -34,6 +34,19 @@ def users(gd, number: int):
             and struct.unpack_from("<H", table, i * size + game.CREATURE_SHEET_INDEX)[0] == number]
 
 
+def _place(gd, words, own: int) -> Optional[int]:
+    """The sheet whose word is OWN, or the last free one; None when every place is taken."""
+    return next((n for n in range(FIRST, COUNT) if words[n] == own),
+                next((n for n in reversed(range(FIRST, COUNT)) if not words[n] and not users(gd, n)), None))
+
+
+def room(gd, own: int) -> bool:
+    """Whether give can put a creature on a sheet whose word is OWN."""
+    table = gd.guest.read(game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR), COUNT * game.SHEET_SIZE)
+    return len(table) == COUNT * game.SHEET_SIZE and _place(
+        gd, [word(table[n * game.SHEET_SIZE:]) for n in range(COUNT)], own) is not None
+
+
 def give(gd, index: int, own: int) -> Optional[int]:
     """Creature INDEX on the sheet whose word is OWN, a copy of the one it has if there is none yet; the number of
     its sheet then. The sheet it leaves is freed if nobody else has it. None, with nothing changed, when every
@@ -49,11 +62,10 @@ def give(gd, index: int, own: int) -> Optional[int]:
     words = [word(table[n * size:]) for n in range(COUNT)]
     if words[was] == own:
         return was
-    number = next((n for n in range(FIRST, COUNT) if words[n] == own), None)
+    number = _place(gd, words, own)
     if number is None:
-        number = next((n for n in reversed(range(FIRST, COUNT)) if not words[n] and not users(gd, n)), None)
-        if number is None:
-            return None
+        return None
+    if words[number] != own:
         sheet = bytearray(table[was * size:(was + 1) * size])
         struct.pack_into("<h", sheet, OWN_WORD, own)
         gd.guest.write(sheets + number * size, bytes(sheet))

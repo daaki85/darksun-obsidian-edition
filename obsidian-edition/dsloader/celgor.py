@@ -645,6 +645,8 @@ def rename(gd) -> bool:
                   if _object(table[i * size:(i + 1) * size]) == KALZITH_OBJECT
                   and kalzith.named(table[i * size:(i + 1) * size])), None)
     number = ownsheet.give(gd, index, -KALZITH_OBJECT) if index is not None else None
+    if index is not None and number is None:
+        return False  # (no sheet free: he still has theirs, so nobody is changed till a later pass finds one, #1857)
     wrote = mend_slaves(gd)
     if number is None or result(gd) != GONE:
         return wrote
