@@ -1858,6 +1858,11 @@ class GameFileTests(unittest.TestCase):
                     self.assertIn(o.args[0][1], places)
             watches = [o for o in added if o.code == scriptfixes.SIGHT]
             self.assertEqual(len(watches), 1 if number == 162 else 0)
+            # (stage 1's Draxans are of two sorts, GPL 183's 201 and 205 or its 208, 211 and 213: none may be left)
+            first = next(i for i, o in enumerate(added) if o.code == scriptfixes.TEST
+                         and o.args[0][1] == [("var", 135, 32), "==", ("n", 1)])
+            asked = [part[1].args[1] for part in added[first + 2].args[0][1] if part[0] == "op"]
+            self.assertEqual(asked, [("n", -kind) for kind in (201, 205, 208, 211, 213)])
             for watch in watches:  # (its script's first command: the test for no fight on)
                 self.assertEqual(watch.args[1:], [("n", 162), ("var", 137, 37), ("n", 10)])
                 look = next(o for o in added if o.at == watch.args[0][1])
