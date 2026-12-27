@@ -745,7 +745,7 @@ class AgingTests(unittest.TestCase):
         return g, log
 
     def test_a_birthday_on_the_caravan(self):
-        """The caravan's two days, with some seconds of play between the looks (#1561)."""
+        """The caravan's ten days, with some seconds of play between the looks (#1561)."""
         for extra in (0, 1, 600):
             with self.subTest(extra=extra):
                 g, log = self.make()
@@ -753,10 +753,15 @@ class AgingTests(unittest.TestCase):
                 log.game.clock = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True) - 3600
                 log._aging_pass()
                 before = g.mem[self.SHEETS + game.SHEET_AGE]
-                log.game.clock += 48 * 3600 + extra
+                log.game.clock += 240 * 3600 + extra
                 self.assertIn("Gerakis's birthday", log._aging_pass()[0])
                 self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
                 self.assertEqual(log._aging_pass(), [])
+
+    def test_a_clock_that_may_be_a_loads(self):
+        hours = [n for n in (0, 49, 50, 72, 239, 240, 241, 242, 480) if ravlog.RavDiceLog._steady_clock(n * 3600)]
+        self.assertEqual(hours, [0, 49, 240, 241])
+        self.assertFalse(ravlog.RavDiceLog._steady_clock(-1))
 
     def test_ages_given_alone_in_their_byte(self):
         g, log = self.make()

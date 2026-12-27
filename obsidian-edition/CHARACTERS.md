@@ -234,7 +234,7 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   years older ([the Merchants' Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar): when each game begins). The birthday and the year the character was born
   show on Recompiled's wide inventory (`Born 16 Fortuary`, the year under it) and in the Characters
   tab; the birthday line shows in the combat log too. A birthday counts while the Loader watches the clock run; one
-  passed with the game run without the Loader, or inside a jump of the clock of more than 2 days, is
+  passed with the game run without the Loader, or inside a jump of the clock of more than 2 days (but for the caravan to the Jann), is
   not made up. A save from before birthdays: each character's first birthday after the update may
   come up to a year early or late.
 - **Haste** makes each creature it hastes roll **system shock** (85% at CON 13,

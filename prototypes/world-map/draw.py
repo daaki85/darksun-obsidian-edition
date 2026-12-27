@@ -69,8 +69,10 @@ REGION = {
     "Tyr": (*at(370, 333), "city", "city"), "Urik": (*at(603, 160), "town", "city"), "Raam": (*at(864, 187), "town", "city"),
     "Draj": (*at(1070, 120), "town", "city"), "Nibenay": (*at(798, 407), "town", "city"), "Gulg": (*at(720, 464), "town", "city"),
     "Humbleton": (32, 112, "village", None), "El's Temple": (21, 80, "ruin", None), "Mines": (41, 70, "cave", None),
-    "Volcano": (62, 42, "volcano", None), "Jann Oasis": (96, 117, "oasis", None), "Giants' Isles": (281, 103, "village", None),
+    "Volcano": (62, 42, "volcano", None), "Jann Oasis": (*at(1118, 384), "oasis", None), "Giants' Isles": (281, 103, "village", None),
 }
+# (the Jann: east of Tyr at the edge of the silt, GPL 40 and 41, and far closer to Ur Draxa than Tyr, the clue book's p. 67. Ur Draxa
+# is some 540 miles east of Tyr by the 1992 map, so this is the shore's easternmost point on the way there)
 SPOTS = {"isles": at(1128, 66)}  # where the flag stands with no place's picture there: the Grey Isles, off Draj
 MOUNTAINS = [([(112, 6), (100, 20), (82, 34), (66, 54), (56, 72), (45, 95), (40, 118), (32, 138), (24, 160)], 46, 10),
              ([(192, 46), (204, 40), (208, 34)], 5, 5), ([(182, 112), (190, 104), (200, 98)], 7, 5), ([(124, 122), (120, 134)], 4, 4),

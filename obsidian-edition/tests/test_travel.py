@@ -57,7 +57,7 @@ class Way(unittest.TestCase):
         self.assertEqual(travel.route(1, (55, 54), {1, 54}, True), ([1, 54], 0))
 
     def test_the_sequels_long_way(self):
-        self.assertEqual(travel.route(1, (59,), {1, 50, 59}, True), ([1, 50, 59], 50))
+        self.assertEqual(travel.route(1, (59,), {1, 50, 59}, True), ([1, 50, 59], 242))
 
 
 class Fence(unittest.TestCase):
@@ -105,7 +105,7 @@ class Choices(unittest.TestCase):
 
     def test_the_way_and_its_hours(self):
         self.assertEqual(self.choice("Wagon Train", 7, (8,))[:2], ([7, 8], "Wagon Train: 6 hours"))
-        self.assertEqual(self.choice("Jann Oasis", 1, (50, 59), True)[:2], ([1, 50, 59], "Jann Oasis: 2 days"))
+        self.assertEqual(self.choice("Jann Oasis", 1, (50, 59), True)[:2], ([1, 50, 59], "Jann Oasis: 10 days"))
         self.assertEqual(self.choice("El's Temple", 1, (55,), True)[:2], ([1, 55], "El's Temple: less than an hour"))
         self.assertEqual(self.choice("Wagon Train", 7, (8,), timed=False).words, "Wagon Train")  # (trips take no time)
 

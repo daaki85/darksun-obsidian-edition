@@ -59,12 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
+**The caravan to the Jann takes ten days** (Wake of the Ravager, branch `claude/jann-caravan-ten-days`, Daaki's choice)
+
+- **Changed: travel time**: ten days between Tyr and the Jann's oasis, not two: the oasis is 260 to 320 miles off by road and desert, and a
+  big caravan makes 30 miles a day at best (The Wanderer's Journal, p. 48). A birthday on the way still counts, and no other
+  jump of more than 49 hours does (`_steady_clock`). DSCLOG2's `roads` holds the same hours.
+
+**Ptar's rock contest and Firegazer's box** (Wake of the Ravager, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
   out (`ptar_waits`). A save made while it was held is free again. The unmodded game does the same.
-- **Fixed: the game**: the same slip where the halfling waits for the box near the hole (`box_far_waits`), and in Shattered Lands with the
-  thri-kreen ally after the fungus grove. These two were found by reading the scripts, not in play.
+- **Fixed: the game** (Wake of the Ravager): with Firegazer's box of berries in a pack, the party can walk and put it down near the hole. The game
+  took nearly every click and key (`box_far_waits`).
 
 **Followers let the party pass** (both games, branch `claude/followers-step-aside`, the playtests' finds)
 

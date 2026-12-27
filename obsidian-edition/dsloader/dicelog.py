@@ -427,8 +427,8 @@ FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is tol
 ROAD_HOUR, READ_LEAST = 3600, 30  # (_another_saves_map: a road's hours are whole ones; seconds the clock may move besides: it stands still while a map is read)
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
-# Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
-# an hour, for what goes by round the trip itself: at two days to the second a birthday on the way was lost (#1561).
+# Game seconds between looks past which the clock may be a load's: aging waits a look. (The sequel's caravan takes
+# longer: ravlog._steady_clock.)
 NATURAL_JUMP = 49 * 60 * 60
 PENDING_SECONDS = 1.0  # how long dice wait to learn which spell they belong to
 NEEDLE_WINDOW = 5.0  # seconds between a trap's narration and the roll avoiding it (_needle_check)

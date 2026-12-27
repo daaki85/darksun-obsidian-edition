@@ -607,13 +607,13 @@ thri-kreen's antennae greyed were tried and left out). Verified in play (no log 
 
 In Wake of the Ravager (`RULE_AGING` in `RULES_PORTED`) the Loader's `RavDiceLog._aging_pass` does it
 all, four times a second on a steady look (the same party, the clock on by no more than
-`NATURAL_JUMP`): `give_ages`, each member's birthdays the clock passes from the last look
+`NATURAL_JUMP`, or by the caravan's days, `_steady_clock`): `give_ages`, each member's birthdays the clock passes from the last look
 (`aging.birthdays`, [Natural aging](#natural-aging)), and Haste's aging for each Hasted effect (42) not there at the last look (`hasted`).
 The age is kept alone in the sheet's +41h (`SHEET_AGE` there, `AGE_PLAIN`: no roll and no weapon specs
 beside it), a byte no instruction of the sequel's touches; the only other such bytes, +3Dh and +3Fh,
 hold CHARTRAN's kit and second sphere. The sequel's flags have no place for SL's count of the years,
 so only the birthdays the clock passes while the Loader watches count (as in SL now): one crossed with the
-Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours: the caravan's two days and one more), is lost.
+Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours) that isn't the caravan's ten days, is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
 by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
@@ -1429,7 +1429,7 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
   INT and number, not past its NOPs: counted from there first, the wait came out two bytes early in the rest's end.
 - **The log**: `KIND_REST` with `RS_TIME`: a trip or a wait, its seconds, the two areas, the wait asked for. A rest's own
   hours are read off the clock once its members' lines are told (`DiceLog._rest_pass`).
-- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and two days with Tyr's caravan are no
+- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and ten days with Tyr's caravan are no
   rest.
 
 ## Resting as in AD&D
