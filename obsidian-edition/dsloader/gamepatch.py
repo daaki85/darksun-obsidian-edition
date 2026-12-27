@@ -1178,6 +1178,13 @@ PATCHES = (
           bytes.fromhex(
               "26807f1c037d4f83fe047d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # The computer aimed whatever psionic power it drew at a foe: a psurlon's Superior Invisibility came to a member of the
+    # party. A power that isn't an attack goes to its user now (dos/power_on_self.asm)
+    Patch("power_on_self", 0x5A7F4, bytes.fromhex(
+        "268a871c00b4008946fc6a008bdfc1e3058b879f66c1e804508bdfc1e3058b879d66c1e804506a008bdec1e3058b879f66c1"
+        "e804508bdec1e3058b879d66c1e80450"), bytes.fromhex(
+        "260fb64f1c894efc66b81f017086660fa3c8720289f76a006bdf208b879f66c1e804508b879d66c1e804506a006bde208b87"
+        "9f66c1e804508b879d66c1e804509090")),
     # The party had lost with one member left who fought for its foes (a charm, Domination): the fight ended as if nothing
     # had happened, the charm broke, and that member stood alone before the foes, or everybody got up with 1 hit point. It
     # is a defeat now (Daaki's choice, 2026-12-27). A fight's end takes Charmed (10) off, then asks whether any member

@@ -2223,6 +2223,18 @@ PATCHES: Tuple[Patch, ...] = (
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+    # ... and a psionic power that isn't an attack goes to its user, not to the foe it stands against (SL's power_on_self;
+    # dos/rav_power_on_self.asm)
+    Patch("power_on_self", 0x5F4B2, bytes.fromhex(
+        "268a07988946fe6a008b5e086bdb258b87c767c1e804508b5e086bdb258b87c567c1e804506a008bde6bdb258b87c767c1e8"
+        "04508bde6bdb258b87c567c1e80450"), bytes.fromhex(
+        "260fb60f894efe80f920736d66b81f017086660fa3c87361b1046a006b5e08258b87c767d3e8508b87c567d3e8506a006bde"
+        "258b87c767d3e8508b87c567d3e850")),
+    Patch("power_on_self_far", 0x5F502, bytes.fromhex(
+        "8b5e086bdb258b87c767c1e804508b5e086bdb258b87c567c1e804508bde6bdb258b87c767c1e804508bde6bdb258b87c567"
+        "c1e80450"), bytes.fromhex(
+        "6b5e08258b87c767c1e804508b87c567c1e804506bde258b87c767c1e804508b87c567c1e80450eb0d897608eb9a90909090"
+        "90909090")),
     # ... and it is a defeat when one of the party, under Controlled, is all that stands and a foe lives (SL's
     # charmed_defeat; dos/rav_charmed_defeat.asm). The first cleaning at a fight's end leaves a member's Controlled (20)
     # to the test for a defeat, which asks for it where it asked for Paralyzed (69: the first cleaning takes that off too)

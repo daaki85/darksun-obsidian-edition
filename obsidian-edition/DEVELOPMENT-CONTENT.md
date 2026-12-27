@@ -453,6 +453,10 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   cleaning took the charm off, so a member who had just fought for the foes counted. The charm is now left to the second routine,
   which notes it and doesn't count its owner while a foe on the area has hit points. The Loader's autosave waits for the map, which
   a defeat never brings back. Source: `dos/charmed_defeat.asm`. Test: `test_charmed_defeat.py`.
+- **`power_on_self`** (5A7F4h; 5F4B2h, with `power_on_self_far` at 5F502h). The computer draws one of its psionic list's powers and
+  aims it at the foe it was given (5A773h; 5F404h), whatever it is. A power outside `ATTACKS` now gets its user for a target, for
+  the clear line, the distance and the casting. The room came from the game's pushes of the four coordinates, made shorter. Source:
+  `dos/power_on_self.asm`, `dos/rav_power_on_self.asm`. Test: `test_power_on_self.py`.
 - **`web_time`**, **`web_time_entry`** (764BCh, 7652Dh; 7FA3Dh, 7FAAEh). Where a creature is given an effect, a Web's (spell 24)
   gets a time by the creature's STR of the moment: 180 seconds for 18 and more, 300 for 13 to 17, none below. Source:
   `dos/web_time.asm`. **`area_holds_*`** (760C4h to 76166h; 7F5DBh to 7F6C9h): the four areas that hold (Grease, Web, Solid Fog,
