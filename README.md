@@ -71,8 +71,9 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.1** is out, a quick patch: on Dark Sun Recompiled the party walks at its old pace again, and many
-faults in both games are put right ([release notes](release-notes/v3.0.1.md)).
+**Obsidian Edition 3.0.1** is out: on Dark Sun Recompiled the party walks at its old pace again, Alt and a click on a
+name reach a thing behind somebody, a hidden thief who waits stays hidden, and many faults in both games are put right
+([release notes](release-notes/v3.0.1.md)).
 
 With 3.0.0 **the mod needs both games installed**, whichever one you play. Shattered Lands got two new journeys: the
 Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In both games druids can fight in
