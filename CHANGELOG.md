@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Jann's oasis on the world map** (Wake of the Ravager, branch `claude/jann-camp-place`, found by ElWardoLoco)
+
+- **Fixed: the world map**: the oasis stands on the shore of the Sea of Silt, about 250 miles east of Tyr, not 50. Magnolia says her
+  tribe is at the edge of the silt, and the clue book (p. 67) that it is far closer to Ur Draxa than Tyr. The caravan still takes
+  two days. Log: 2026-12-27-jann-camp-place.md.
+
 **Ptar's rock contest** (both games, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
