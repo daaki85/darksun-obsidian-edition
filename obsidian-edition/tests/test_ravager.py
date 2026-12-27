@@ -1662,21 +1662,29 @@ class GameFileTests(unittest.TestCase):
 
     def test_tome_reads(self):
         """Matthias's tome (GPL 184) counts its reads in a number of its own, no longer in 28, which a new area's
-        start (GPL 27) sets to 0; no script of the game uses it."""
-        from dsloader import gpl as gplmod
+        start (GPL 27) sets to 0, and is full again a week after the last; no script of the game uses its numbers."""
+        from dsloader import gpl as gplmod, scriptfixes
         scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         old = scripts["GPL ", 184]
-        new = bytearray(old)
-        for chunk, at, was, now in (f for name, f in ravscripts.SCRIPT_FIXES.items() if name.startswith("tome_")):
-            self.assertEqual((chunk, bytes(new[at:at + len(was)]), len(now)), (184, was, len(was)))
-            new[at:at + len(now)] = now
-        shown = lambda code: repr([(o.at, o.code, o.args) for o in gplmod.decode(bytes(code), types)])
-        number = lambda n: f"('var', 135, {n})"
-        self.assertEqual(shown(old).count(number(28)), 3)
-        self.assertEqual(shown(new), shown(old).replace(number(28), number(ravscripts.TOME_READS)))
+        chunk, at, was, now = ravscripts.SCRIPT_FIXES["tome_266"]
+        self.assertEqual((chunk, old[at:at + len(was)], len(now)), (184, was, len(was)))
+        code = old[:at] + now + old[at + len(now):]
+        repairs = [r for r in ravscripts.SCRIPT_DETOURS if r.script == 184]
+        self.assertEqual([r.what for r in repairs], ["tome_filled", "tome_read"])
+        fixed = scriptfixes.repaired(184, code, repairs, ravscripts.SEQUEL_LONGEST)
+        ops = gplmod.decode(fixed, types)
+        reads, hour = ("var", 135, ravscripts.TOME_READS), ("var", 135, ravscripts.TOME_HOUR)
+        self.assertNotIn(repr(("var", 135, 28)), repr([o.args for o in ops]))
+        added = [(o.code, o.args) for o in ops if o.at > len(old)]
+        since = ["(", "(", ravscripts.CLOCK, "/", ("n", 3600), ")", "-", hour, ")", ">=", ("n", 168)]
+        self.assertEqual(added[0], (scriptfixes.TEST, [("expr", ["(", reads, ">", ("n", 6), ")", "and", "(", *since, ")"])]))
+        self.assertEqual([c for c, _ in added], [0x18, 0x3E, 0x16, 0x67, 0x18, 0x3E, 0x64, 0x06, 0x16, 0x64])
+        full = next(o for o in ops if o.at > len(old) and o.code == 0x3E)
+        self.assertEqual(fixed[full.args[0][1]], scriptfixes.ENDIF)  # (not yet a week: past the setting to 0)
         for key, code in scripts.items():
-            text = shown(code)
-            self.assertFalse(number(ravscripts.TOME_READS) in text or f"('var', 7, {ravscripts.TOME_READS})" in text, key)
+            text = repr([o.args for o in gplmod.decode(code, types)])
+            for number in (ravscripts.TOME_READS, ravscripts.TOME_HOUR):
+                self.assertFalse(f"('var', 135, {number})" in text or f"('var', 7, {number})" in text, key)
 
     def test_portal_view(self):
         """The Templar building's cabinet portal (GPL 300) sets the region's sector and whole-map view limits

@@ -246,9 +246,8 @@ SCRIPT_FIXES.update({f"craft_clock_{script}_{at:x}": (script, at, bytes.fromhex(
 #   tome_*: Matthias's tome (GPL 184) goes blank after seven reads, but it counted them in number 28, which many
 #   areas' scripts share and GPL 27 (at 11Bh) sets to 0 as a new area starts: out and in again, and it was full. Its
 #   reads are number 187 now, its own (the scripts use 0-150; the Loader's others: areastory.LOADER_WORDS).
-TOME_READS = 187
-SCRIPT_FIXES.update({f"tome_{at:x}": (184, at, bytes.fromhex(was), bytes.fromhex(was.replace("871c", f"87{TOME_READS:02x}")))
-                     for at, was in ((0x1FF, "18871cd98f06"), (0x266, "18871cd98f01"), (0x2D2, "06871c"))})
+TOME_READS, TOME_HOUR, TOME_WAIT = 187, 186, 7 * 24
+SCRIPT_FIXES["tome_266"] = (184, 0x266, bytes.fromhex("18871cd98f01"), bytes.fromhex("1887bbd98f01"))
 
 #   race_sex_*: a character's race and sex are its own record's (field 15: `.15.41`, `.15.42`, as the sequel's
 #   scripts read them over 140 times), but 17 places read field 41 or 42 straight off the active member (or the
@@ -556,6 +555,21 @@ SCRIPT_DETOURS += (
 PORTAL_VIEW_NOW = bytes.fromhex("220022892800000000" "220021892800008b0001f462" "5e7ffe892482018f068f00")
 SCRIPT_DETOURS += (
     scriptfixes.Repair(300, 0x411, bytes.fromhex("5e7ffe892482018f068f00"), PORTAL_VIEW_NOW, "portal_view"),
+)
+
+
+#   tome_filled, tome_read (TOME_READS, above): seven days after the read that left the tome blank its pages are full
+#   again (the user's, 2026-12-27: seven reads, seven days). Each read notes the game clock's hour in number 186.
+_TOME_FILLED, _TOME_PLACES = _code(
+    _test("(", ("var", 135, TOME_READS), ">", ("n", 6), ")", "and",
+          "(", "(", *_HOUR, "-", ("var", 135, TOME_HOUR), ")", ">=", ("n", TOME_WAIT), ")"), "if",
+    gpl.encode_op((0x16, [("n", 0), ("var", 7, TOME_READS)])), "endif",
+    _test(("var", 135, TOME_READS), ">", ("n", 6)), bytes.fromhex("3e025b"))  # (its IF too, as _RUMBLE_IF)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(184, 0x1FF, bytes.fromhex("18871cd98f06" "3e025b"), _TOME_FILLED, "tome_filled",
+                       relocate=_TOME_PLACES),
+    scriptfixes.Repair(184, 0x2D2, bytes.fromhex("06871c"), bytes((0x06, 0x87, TOME_READS)) + gpl.encode_op(
+        (0x16, [("expr", _HOUR), ("var", 7, TOME_HOUR)])), "tome_read"),
 )
 
 

@@ -59,10 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Matthias's tome runs dry** (Wake of the Ravager, branch `claude/tome-keeps-count`)
+**Matthias's tome fills again in a week** (Wake of the Ravager, branch `claude/tome-keeps-count`)
 
-- **Fixed: the game**: the tome's pages stay blank after seven reads. Its count was shared with other areas' scripts, so leaving
-  and coming back filled it again, without end.
+- **Fixed: the game**: the tome's pages go blank after seven reads, as it says, and are full again seven days of game time after the
+  last. Its count was shared with other areas' scripts, so leaving and coming back filled it at once, without end.
 
 **Quelles keeps her word** (Wake of the Ravager, branch `claude/quelles-keeps-her-word`)
 
