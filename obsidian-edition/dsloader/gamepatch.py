@@ -444,6 +444,40 @@ def lone_leader(made: int, added: int, step: bytes, figures: int, places: int,
     return Patch("lone_leader", made, was, now), takes, Patch("lone_leader_add", added, add_was, add_now)
 
 
+def dead_lead() -> "Patch":
+    """The keys 1 to 4 on the map give the lead to nobody who can't walk (out cold, dying, dead: +1Ch over 1), as to
+    nobody in an empty place. The game gave it to a dead member too: the view slid off the party, clicks scrolled it
+    and nobody walked (the original game's own fault, the playtest's, 2026-12-27; its own leader after a fight is asked
+    the same, 1C97Fh). Each key's handler kept its number in the word of who is walking (DS:4979h) before it asked
+    whether a fight is on; now it is kept after.
+
+    The four handlers (1B8C9h, 22 bytes each) share their tests, in the room of the first two."""
+    at, end, out = 0x1B8C9, 0x1B93A, 0x1BC55
+    was = bytes.fromhex(
+        "c41e651626837f06007503e97e03c70679490000eb41" "c41e651626837f40007503e96803c70679490100eb2b"
+        "c41e651626837f7a007503e95203c70679490200eb15" "c41e65162683bfb400007503e93b03c70679490300"
+        "b87e378ec026833e1900007403e925036a01ff36794990")
+    tests = at + 3
+    second, third, fourth, walk = at + 22, at + 44, at + 66, 0x1B920
+    leave = second + 5 + 11
+    def short(op: int, here: int, to: int) -> bytes:
+        return bytes((op, to - here - 2 & 0xFF))
+    first = (bytes.fromhex("b80000" "6bd83a" "8e066716" "031e6516" "26807f1c01")  # mov ax,0 / tests: imul bx,ax,3Ah /
+             + short(0xEB, at + 19, second + 5) + b"\x90")      # les bx,[1665h] + bx / cmp byte es:[bx+1Ch],1 / jmp
+    rest = (bytes.fromhex("b80100") + short(0xEB, second + 3, tests)
+            + short(0x77, second + 5, leave) + bytes.fromhex("26837f0600")  # ja leave / cmp word es:[bx+6],0
+            + short(0x74, second + 12, leave) + short(0xEB, second + 14, walk)
+            + b"\xe9" + struct.pack("<h", out - leave - 3) + b"\x90" * 3)
+    now = first + rest
+    for number, key in ((2, third), (3, fourth)):
+        now += bytes((0xB8, number, 0)) + short(0xEB, key + 3, tests)
+        now = now.ljust((fourth if number == 2 else walk) - at, b"\x90")
+    # mov bx,377Eh / mov es,bx / a fight on? / push 1 / mov [4979h],ax / push ax
+    now += bytes.fromhex("bb7e37" "8ec3" "26833e190000" "7403" "e92503" "6a01" "a37949" "50" "90")
+    assert len(was) == len(now) + 0 and at + len(now) == 0x1B937
+    return Patch("dead_lead", at, was, now)
+
+
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
                    store: bytes) -> Tuple["Patch", ...]:
     """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
@@ -1833,6 +1867,8 @@ PATCHES = (
     # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
     title_leader(0x77F98, 0x398, 0x2C0),
     # A new party's first member leads it, whichever place they were made in
+    # A dead member's number key gives them the lead no more
+    dead_lead(),
     *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it

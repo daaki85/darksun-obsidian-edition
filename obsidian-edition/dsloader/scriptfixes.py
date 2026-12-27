@@ -544,6 +544,9 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # for the slave they gave the party, who stays drugged. After, the flag is set already
     Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
            "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
+    # He takes 0 less "the price" from the purse, but reads that from a number of another kind, always 0
+    Repair(65, 0x805, bytes.fromhex("7f85018200"), bytes.fromhex("7f85018500"),
+           "the Salt Oasis: Toonuu takes the price agreed on for his salt"),
     Repair(100, 0x684, bytes.fromhex("1b00560064"), bytes.fromhex("1b01bd0064"),
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),

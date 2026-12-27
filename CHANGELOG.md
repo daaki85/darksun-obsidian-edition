@@ -177,6 +177,9 @@ manual's new page)
   the party's house in Teaquetzl. **Dev**: `worldlights.py`.
 - **Fixed** (both games): Aid's and Vampiric Touch's hit points ran out and took other spells on the party with them, Blur, Bless or a worn
   item's power, then began again. In Shattered Lands this came with an earlier mend of ours. `extra_hp_ends`.
+- **Fixed** (both games): the number key of a dead member no longer gives them the lead, which left the party standing with a sliding view.
+  `dead_lead`, in both games' DSUN.EXE: needs a new Recompiled lift.
+- **Fixed** (Shattered Lands): Toonuu of the Salt Oasis takes the price agreed on for his salt. He gave it away. `scriptfixes.py`.
 - **Fixed** (Shattered Lands): with Computer Control on, a turn could go on for ever for somebody whose weapon specialization is darts, a
   javelin or a sling and whose class or kit forbids the long sword the game gives. Their first weapon looked ready but still counted as
   in the backpack, so it couldn't be thrown either. A character made before is mended as the save loads. `finish_new`, `weapons_out_of_the_pack`.
