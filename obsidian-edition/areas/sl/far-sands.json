@@ -2644,11 +2644,12 @@
       "at": [368, 688, {"art": "grey-isles/standing-stones"}],
       "switch": {
         "actions": [
-          {
-            "message": "You spot kank tracks leading south to the wash. If there are eggs down there, the soldiers won't let you near them!"
-          }
-        ],
-        "if": [{"class": "Ranger"}, {"check": ["WIS", 0, 0]}]
+          {"when": {
+            "if": [{"class": "Ranger"}, {"check": ["WIS", 0, 0]}],
+            "actions": [{"message": "You spot kank tracks leading south to the wash. If there are eggs down there, the soldiers won't let you near them!"}],
+            "else": [{"message": "The wind has blown sand over some old tracks. You can't tell what made them."}]
+          }}
+        ]
       }
     },
     {

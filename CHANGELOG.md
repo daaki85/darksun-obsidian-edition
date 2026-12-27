@@ -78,6 +78,29 @@ Releases, newest first (2.20.0 and older in the archive):
   told to "walk on".
 - **Dev**: `fighttally.py`; no helper and no game file changed.
 
+**The Journal's names as it fills** (both games, branch `claude/journal-heading-refresh`, a find of Codex's on #1849)
+
+- **Fixed: the Journal**: with Everything shown, a line under a shared face kept both names above it after the next line had told who speaks.
+  It takes the one name at once now, and a reader scrolled up stays where they were.
+
+**The Loader says when a newer version is out** (branch `claude/new-release-notice`, Daaki)
+
+- **New**: a line over the window with a button to the download page: Dark Sun Recompiled's when the games run on it, else the mod's. The
+  Loader asks GitHub for the number alone, on a thread nothing waits for, and downloads nothing. **Stop telling me**, or the Options tab
+  under **What runs the game**, turns it off. Recompiled's picker has the same line, and then the Loader shows none.
+- **Dev**: `newrelease.py`, and `releasecheck.py`, the same file as Recompiled's `tools/release_check.py`; `tests/test_new_release.py`.
+
+**Draj and the Grey Isles** (branch `claude/draj-isles-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Shattered Lands): somebody a map of ours puts down hurt is hurt: turning the bowl on Draj's high templar leaves him 24
+  hit points of 100 (he had them all), and the sick wizards, Ular Lael and the market's hungry women have fewer too. His fight no longer
+  breaks off while he stands (the cure for a fight in a cloud: Insect Plague lay between him and the party).
+- **Fixed: the game** (Shattered Lands): the standing stones of the Far Sands and the cliff did nothing for anybody but a ranger or a druid;
+  they answer everyone. INFO names every member for the Tome of Understanding and the Manual of Quickness, which anyone may read. The
+  Manual's note is its own, not a scroll's (both games).
+- **Fixed** (both games): a torch's box shows its value. The game leaves the line out of anything worth 1.
+- **Fixed: the dice log**: a fight that stops with no foe in sight and goes on at once from round 1 (the game's own rule) is summed up as one.
+- **Dev**: layout sheets with `hp` under `max hp`. `tests/test_wounded_people.py`, `test_item_box_lines.py`.
 **The mine car's ride to the Hourglass** (Wake of the Ravager, a playtest's find)
 
 - **Fixed: the game**: it stood still as the party landed in the Lower Mines' Hourglass. A thing there has an animation (3626) with no step
@@ -107,6 +130,13 @@ Play log: `playtest/logs/2026-12-27-window-pictures.md`.
 - **Fixed** (Wake of the Ravager): two mends of the same object no longer undo each other as the game's copy is made. The later one worked
   on the original record, so object 516 would have lost the name of its coins.
 - **Dev**: `itemprices.py` holds every price before and now; no helper changed. `tests/test_itemprices.py`.
+
+**Alt over the whole wide picture** (both games, branch `claude/far-names`; needs the Recompiled of the same release)
+
+- **Fixed**: with Alt held in Recompiled's wide view, the gold rings and the names reached only the middle of the picture, the game's own small
+  screen. Now all that can be used in the picture has its ring, and the names are those nearest the hand, wherever it is. A click on a far name
+  goes to its thing.
+- **Dev**: `usable.seen_view` and `usable.hand` read what Recompiled says of its picture (0040:00F4h, 0040:00FCh); nothing changes in DOSBox.
 
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
 
@@ -142,6 +172,13 @@ manual's new page)
   way with two weapons; a new ranger's or psionicist's bow in the sequel is listed as the bow, not as its arrows
   (a bow in a save too, and one whose arrows are readied after it); a rest takes away hit points above the most (Aid's, Vampiric Touch's stayed for
   good); the log's rows don't go wrong for one picture as the view moves (Wake of the Ravager).
+- **Fixed: a save that ended the game** (Wake of the Ravager; a bug of the game's own): after somebody was added to the party from further down the ADD
+  window's list, opening SAVE or LOAD stopped the game or ended it with "Stack overflow!". The three windows share the number of the first line shown;
+  the ADD window now clears it as it closes (`roster_scroll`).
+- **Fixed: starting weapons**: a Crusader and a Mind Warrior start with a plain weapon of the kind picked on the weapon window (Shattered Lands gave
+  them their class's club, so the kit's THAC0 and attacks did nothing); a Seeker's long sword is of a material its sphere allows, obsidian for fire
+  (both games) and earth, also when the long sword is its weapon spec. In Wake of the Ravager every kind the weapon window offers now
+  brings a weapon its chooser can use: a Mind Warrior with the short sword, a water Crusader with the axe and others kept their club.
 - **Fixed: a weapon in the chest's place**: a new character's dagger or bow that lay over the armor after DROP and ADD, and struck from there, goes to the
   backpack (both games, one in a save too). A new thief's spare dagger in Wake of the Ravager no longer strikes from the backpack every turn.
 - **Fixed: DUAL to preserver in Wake of the Ravager**: the first four spells are picked on CHOOSE A SPELL (a Scholar one more), as Shattered Lands' first
@@ -182,6 +219,9 @@ manual's new page)
   the party's house in Teaquetzl. **Dev**: `worldlights.py`.
 - **Fixed** (both games): Aid's and Vampiric Touch's hit points ran out and took other spells on the party with them, Blur, Bless or a worn
   item's power, then began again. In Shattered Lands this came with an earlier mend of ours. `extra_hp_ends`.
+- **Fixed** (Shattered Lands): with Computer Control on, a turn could go on for ever for somebody whose weapon specialization is darts, a
+  javelin or a sling and whose class or kit forbids the long sword the game gives. Their first weapon looked ready but still counted as
+  in the backpack, so it couldn't be thrown either. A character made before is mended as the save loads. `finish_new`, `weapons_out_of_the_pack`.
 - **Fixed** (both games): somebody killed by a weapon that casts a spell ran the script of their death twice, so Wyrmias could turn into the
   statue and let the village fall at once. `weapon_cast_mark`, `weapon_cast_script`.
 - **Fixed** (both games): a gift given while its giver no longer had it came with a line about full packs that wasn't true, as the bone crank's.

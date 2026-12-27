@@ -1809,6 +1809,20 @@ PATCHES = (
     # the routine drawing the item box's INFO (USEABLE BY: and the members allowed), its heading's
     # far pointer pushed: push ds / push 3493h (DSCLOG's SPELLARCHERS: for spell arrows: INFO_HEAD)
     Patch("info_head", 0x8C1E0, bytes.fromhex("1e689334"), _site(INFO_HEAD_SITE, 4)),
+    # ... and that INFO named only the preservers for the Tome of Understanding and the Manual of Quickness in Action
+    # (tome.py), scrolls to the game, though anyone may read them (DSCLOG's PROBE_CAN_USE lets anyone click their icon).
+    # The routine's loop over the members written shorter, with room for a test of the item's spell byte (+0Fh, one past
+    # TOME_SPELL or MANUAL_SPELL: B1h, B2h): for those two every member there is named.
+    Patch("info_books", 0x8C1F3, bytes.fromhex(
+              "33ff8bc78946feeb628bc76bc047c41e611603d826837f1000744f8bc76bc0478b16611603d0ff366316526a00ff7606"),
+          bytes.fromhex(
+              "31ff897efec41e61166bc74701c3268b4f10e35606536a00ff7606c41e5d166b46061501c3268a470f2cb33cfe730690")),
+    Patch("info_books_next", 0x8C261, bytes.fromhex("7c99"), bytes.fromhex("7c95")),
+    # an item box's value line, left out of a thing worth 1 (the game's price for what has none: a door, a key), a
+    # torch's too though shops sell it for 1: the second read of the item's place in the table, still in ES:BX, gives way
+    # to a test of its name (+12h, 44: the game's torches, type 43h, and the mod's), and a torch's line is drawn.
+    Patch("box_torch_value", 0x8C018, bytes.fromhex("26837f060174618b46066bc0158b1e5d1603d8"),
+          bytes.fromhex("26837f0601750726837f122c755a9090909090")),
     # the end of the game's thief skill routine: mov ax,si (DSCLOG adds a worn belt's bonus to
     # picking pockets and opening locks)
     Patch("belt", 0x803B2, bytes.fromhex("8bc6"), _interrupt(VEC_BELT, 2)),

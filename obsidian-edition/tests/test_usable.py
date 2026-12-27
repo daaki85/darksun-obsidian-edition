@@ -267,6 +267,28 @@ class TheKey(unittest.TestCase):
         self.assertIsNone(u.update(gd, HDR, True, 1.4, lab))
         self.assertEqual([slot(gd, n)[0] for n in range(labels.SLOTS)], [0] * labels.SLOTS)
 
+    def test_all_over_the_wide_picture(self):
+        """In Recompiled's wide picture: names for what is nearest the hand itself, beyond the game's screen too, and
+        a ring under everything, the same while the map scrolls."""
+        gd, u, lab = world(), usable.Usable(), labels.Labels()
+        lab.font, m = Font(), gd.guest.mem
+        hold(gd)
+        self.assertEqual(usable.seen_view(gd.guest), usable.View())  # (DOSBox: nothing there)
+        struct.pack_into("<4H", m, usable.SEEN_VIEW, 320 + 72, 960 + 80, 170 + 80, 540 + 88)
+        self.assertEqual(usable.seen_view(gd.guest), usable.View(-320, -170, 960, 540))
+        struct.pack_into("<hh", m, DS * 16 + targeting.CAMERA, 1500, 700)  # (the fountain at 500, 200, off its screen)
+        self.assertEqual(usable.hand(gd, usable.seen_view(gd.guest)), (205, 100))  # (no word of the hand yet)
+        struct.pack_into("<HBB", m, combatlog.POINTER_PLACE, usable.HAND | combatlog.STANDS_IN, 820 // 4, 372 // 4)
+        self.assertEqual(usable.hand(gd, usable.seen_view(gd.guest)), (500, 202))
+        table = u.update(gd, HDR, True, 1.0, lab)
+        named = {struct.unpack_from("<H", slot(gd, n), 6)[0] for n in range(labels.SLOTS) if slot(gd, n)[0]}
+        self.assertIn(FOUNTAIN, named)
+        self.assertTrue(table[FOUNTAIN] and table[KURZAK])
+        struct.pack_into("<hh", m, DS * 16 + targeting.CAMERA, 1400, 660)
+        self.assertEqual(u.update(gd, HDR, True, 1.1, lab), table)
+        struct.pack_into("<4H", m, usable.SEEN_VIEW, 72, 400, 80, 288)  # (the original 4:3 picture)
+        self.assertEqual(usable.seen_view(gd.guest), usable.View())
+
     def test_switched_off_or_in_a_fight(self):
         gd, u = world(), usable.Usable()
         hold(gd)

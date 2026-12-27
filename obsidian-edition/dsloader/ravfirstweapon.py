@@ -30,7 +30,9 @@ quarterstaff 632, gythka 630, chatkcha 733, sling 734, lotulis 637, double spear
 sequel's); short sword, great axe, pick and polearm (metal) and cahulaks and staff sling +1 (the mod's); club
 609, two-handed sword 604, trikal 601 and javelin 702 made +1 (none in either); the bow the plain 700 with the
 +1 arrows 730 (none). Then the same kind in other materials made +1 (a fire cleric/fighter's obsidian long
-sword), for one who can't use the first (restrict.usable).
+sword), for one who can't use the first (restrict.usable): a psionicist's short sword is of bone or obsidian, a
+water cleric's blades of bone (its long sword of wood: the sequel has no bone one), a fire cleric's of obsidian.
+Every kind the weapon window offers has one its chooser can use (test_every_choice).
 """
 
 import struct
@@ -70,17 +72,23 @@ def _made(type_: int, hexed: str) -> Weapon:
 # (in no list, no slot; test_ravfirstweapon checks them against the player's file); the mod's: ravgear.item_record's
 PLUS_ONE: Dict[int, Tuple[Weapon, ...]] = {
     KIND("long sword"): (Weapon(97, _rec("87fd00000f2730750f27610000000000000005ff1a0001")),   # 633, metal
-                         _made(73, "9afd00000f274b000f27490000000000000004ff1a0000")),          # 614, obsidian
+                         _made(73, "9afd00000f274b000f27490000000000000004ff1a0000"),  # 614, obsidian
+                         Weapon(16, _rec("53fd00000f2740510f27100000000000000004ff1a0001"), made=True)),  # 685, wood
     KIND("club"): (_made(29, "9ffd00000f2701000f271d0000000000000004ff210000"),),                # 609
     KIND("dagger"): (Weapon(37, _rec("89fd00000f2710270f27250000000000000005ff1d0001")),       # 631, stone
-                     _made(72, "9cfd00000f270a000f27480000000000000004ff1d0000")),              # 612, obsidian
-    KIND("short sword"): (Weapon(109, _rec("44b200000f2740510f276d0000000000000004ff020101"), new=True),),  # metal
+                     _made(72, "9cfd00000f270a000f27480000000000000004ff1d0000"),  # 612, obsidian
+                     Weapon(126, _rec("cea700000f2740510f277e0000000000000004ff1d0001"), new=True, made=True)),  # bone
+    KIND("short sword"): (Weapon(109, _rec("44b200000f2740510f276d0000000000000004ff020101"), new=True),  # metal
+                          Weapon(105, _rec("6da800000f2740510f27690000000000000004ff020101"), new=True, made=True),  # bone
+                          Weapon(107, _rec("28a800000f2740510f276b0000000000000004ff020101"), new=True, made=True)),  # obsidian
     KIND("mace"): (Weapon(67, _rec("86fd00000f27204e0f27430000000000000005ff1c0001")),         # 634, bone
                    Weapon(74, _rec("2aa800000f2740510f274a0000000000000004ff1c0001"), new=True, made=True)),  # obsidian
     KIND("axe"): (Weapon(8, _rec("85fd00000f27204e0f27080000000000000005ff1f0001")),           # 635, metal
-                  _made(48, "8bfd00000f2719000f27300000000000000005ff1f0000")),                 # 629, obsidian
+                  _made(48, "8bfd00000f2719000f27300000000000000005ff1f0000"),  # 629, obsidian
+                  Weapon(106, _rec("6ba800000f2740510f276a0000000000000005ff1f0001"), new=True, made=True)),  # bone
     KIND("great axe"): (Weapon(113, _rec("e2a700000f2740510f27710000000000000005ff200001"), new=True),  # metal
-                        _made(51, "a0fd00000f2732000f27330000000000000005ff200000")),           # 608, obsidian
+                        _made(51, "a0fd00000f2732000f27330000000000000005ff200000"),  # 608, obsidian
+                        Weapon(124, _rec("d2a700000f2740510f277c0000000000000005ff200001"), new=True, made=True)),  # bone
     KIND("pick"): (Weapon(114, _rec("41b200000f2740510f27720000000000000006ff220001"), new=True),  # metal
                    _made(79, "8cfd00000f2732000f274f0000000000000006ff220000")),                # 628, stone
     KIND("quarterstaff"): (Weapon(85, _rec("88fd00000f27983a0f27550000000000000005ff320001")),  # 632
@@ -90,7 +98,9 @@ PLUS_ONE: Dict[int, Tuple[Weapon, ...]] = {
     KIND("gythka"): (Weapon(52, _rec("8afd00000f2740510f27340000000000000005ff160001")),       # 630
                      ),
     KIND("cahulaks"): (Weapon(24, _rec("3eb200000f27502d0f27180000000000000004ff310001"), new=True),  # bone
-                       _made(24, "9dfd00000f270c000f27180000000000000004ff310000")),            # 611
+                       _made(24, "9dfd00000f270c000f27180000000000000004ff310000"),  # 611
+                       Weapon(133, _rec("72a700000f2740510f27850000000000000004ff310001"), new=True, made=True),  # metal
+                       Weapon(134, _rec("6ea700000f2740510f27860000000000000004ff310001"), new=True, made=True)),  # obsidian
     KIND("chatkcha"): (Weapon(25, _rec("23fd00000f2708070f27190000000000000005ff170001")),     # 733
                        ),
     KIND("bow"): (Weapon(18, _rec("44fd00000f271e000f27120000000000000004ff340000")),          # 700 (+1 arrows)
@@ -99,9 +109,10 @@ PLUS_ONE: Dict[int, Tuple[Weapon, ...]] = {
                     ),
     KIND("staff sling"): (Weapon(98, _rec("0eb200000f27f00a0f27620000000000000004ff330001"), new=True),
                           _made(98, "3efd00000f2702000f27620000000000000004ff330000")),         # 706
-    KIND("two-handed sword"): (_made(101, "a4fd00000f27dc050f27650000000000000005ff380000"),),  # 604
+    KIND("two-handed sword"): (_made(101, "a4fd00000f27dc050f27650000000000000005ff380000"),  # 604
+                               Weapon(145, _rec("a4fd00000f2740510f27910000000000000005ff380001"), new=True, made=True)),  # 604's, bone
     KIND("lotulis"): (Weapon(61, _rec("83fd00000f27983a0f273d0000000000000005ff180001")),      # 637
-                      ),
+                      Weapon(144, _rec("a8fd00000f2740510f27900000000000000006ff180001"), new=True, made=True)),  # 600's, obsidian
     KIND("double spear"): (Weapon(39, _rec("84fd00000f27983a0f27270000000000000005ff370001")),  # 636
                            ),
     KIND("trikal"): (_made(100, "a7fd00000f2718000f27640000000000000006ff360000"),),            # 601
@@ -118,13 +129,16 @@ NEW_PLUS_ONE = frozenset(w.type for ws in PLUS_ONE.values() for w in ws if w.new
 
 def choice(gd, sheet: bytes, kind: int, read: Callable[[int], bytes], new_items: bool = True) -> Optional[Weapon]:
     """The +1 weapon of KIND the character can use (PLUS_ONE's first; the mod's only with NEW_ITEMS), or None."""
-    for weapon in PLUS_ONE.get(kind, ()):
-        if weapon.new and not new_items:
-            continue
-        typ = read(weapon.type)
-        if len(typ) >= game.ITEM_TYPE_SIZE and restrict.usable(sheet, weapon.type, typ):
+    known = [w for w in PLUS_ONE.get(kind, ()) if (new_items or not w.new) and len(read(w.type)) >= game.ITEM_TYPE_SIZE]
+    for weapon in restrict.fitting_first(sheet, known, lambda w: w.type, read):
+        if restrict.usable(sheet, weapon.type, read(weapon.type)):
             return weapon
     return None
+
+
+def _a(words: str) -> str:
+    """WORDS with its article (an axe +1)."""
+    return ("an " if words[0] in "aeiou" else "a ") + words
 
 
 def made_over(old: bytes, weapon: Weapon) -> bytes:
@@ -210,13 +224,15 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
         # (the record as it is now: moving the other hand's item out of the list may have changed its link)
         now = gd.guest.read(items + held[0] * game.ITEM_SIZE, game.ITEM_SIZE)
         gd.guest.write(items + held[0] * game.ITEM_SIZE, made_over(now, weapon))
-        line = f"{who} starts with a {given} for the weapon specialization chosen, in place of the {was}"
+        line = f"{who} starts with {_a(given)} for the weapon specialization chosen, in place of the {was}"
     elif npcitems.add_to(gd, member, weapon.record, slot):
-        line = f"{who} starts with a {given} for the weapon specialization chosen"
+        line = f"{who} starts with {_a(given)} for the weapon specialization chosen"
     else:
-        return [f"{who} keeps the starting weapon: no room for a {what} +1"]
+        return [f"{who} keeps the starting weapon: no room for {_a(what)} +1"]
     if weapon.made:
-        line += " (a plain one made +1: the game has no " + what + " +1)"
+        line += f" (a plain one made +1: {who} can't use the game's {what} +1)" \
+            if any(not w.made and (new_items or not w.new) for w in PLUS_ONE[kind]) \
+            else f" (a plain one made +1: the game has no {what} +1)"
     out.insert(0, line)
     if kind == weaponchoice.BOW:
         if at(weaponchoice.AMMO_SLOT) is None and npcitems.add_to(gd, member, ARROWS_PLUS_ONE, weaponchoice.AMMO_SLOT):

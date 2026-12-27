@@ -158,6 +158,16 @@ class FightTallyTests(unittest.TestCase):
         t.drop()
         self.assertEqual(t.end(), [])
 
+    def test_a_fight_that_starts_again_is_told_whole(self):
+        """The game ends a fight with no foe in sight and begins it again at round 1 (the Isles' captain and his guards):
+        an end not told between is one fight, with the rounds of all its parts."""
+        t = FightTally(PARTY.__contains__)
+        t.feed(["Round 1: Seneca 29", "Guard is killed", "Round 1: Seneca 29", "Round 2: Seneca 29", "Guard is killed",
+                "Round 1: Seneca 30", "Guard is killed"])
+        self.assertEqual(t.end()[0], "Fight over: 4 rounds, 3 kills; the party dealt 0 damage and took 0")
+        t.feed(["Round 1: Seneca 29"])
+        self.assertEqual(t.end()[0], "Fight over: 1 round, 0 kills; the party dealt 0 damage and took 0")
+
 
 if __name__ == "__main__":
     unittest.main()
