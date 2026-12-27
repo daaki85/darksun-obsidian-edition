@@ -1975,9 +1975,15 @@ PATCHES: Tuple[Patch, ...] = (
     # (its way out one byte nearer: the test before it is of a byte here) and the defeat window
     Patch("one_reply_keys", 0x88934,
           bytes.fromhex("c746fe000033ff8b46063d01007503e9a2033d02007503e9c8003d06007403e989038b46128946f4b90d00bb"
-                      "1e142e8b073b46f4740883c302e2f3e96d032eff671ae96f01"),
-          bytes.fromhex("31ff897efe8b4606487503e9a603487503e9ce003c04751f8b4612b90d00bb1c1443432e3b07e0f97410803e"
-                      "22630175062c0d3c137607e971032eff671ae9640090909090")),
+                        "1e142e8b073b46f4740883c302e2f3e96d032eff671ae96f01"),
+          bytes.fromhex("31ff897efe8b4606487503e9a603487503e9ce002c0475268b4612b90d00bb1c1443432e3b07e0f974172c0d"
+                        "3c1376052c2498eb5c803e2263010f846700e96a032eff671a")),
+    Patch("reply_numbers", 0x889B1,
+          bytes.fromhex("7423e929031e683d261e6823639a9640000083c4080bc0740fe91203ff46feff46feff46feff46fe"),
+          bytes.fromhex("7403e929038a4612402401eb1898eb0200002c313c05720d3a06226373202c04a22163b0048946fe")),
+    Patch("reply_number_keys", 0x88D38,
+          bytes.fromhex("d910d610d310d010cd10b610b610"),
+          bytes.fromhex("be10be10be10be10be109f109f10")),
     Patch("look_box_keys", 0x637A2,
           bytes.fromhex("837e06017503e93d05837e06057403e9a0028b46083d603b7403e920058b460a8946f2b90600bb530c2e8b07"
                       "3b46f2740883c302e2f3e904052eff670c"),

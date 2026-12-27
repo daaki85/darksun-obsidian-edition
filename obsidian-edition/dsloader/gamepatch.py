@@ -2272,6 +2272,10 @@ PATCHES = (
     # - A talk's window (its routine, 7D9BAh) looked a key up in its own table, 1 to 5, Y, N and the arrows, and dropped any
     #   other. With one reply to choose from ("Continue", a last "Goodbye.") these keys choose it, as 1 does. The room comes from
     #   writing the tests of the kind and the search shorter, and from a jump nothing went to (7DA04h).
+    #   The number keys: 1 to 5 choose the lines on show, as before. The rest of a longer list, under MORE, had no key, though the
+    #   log and the Journal number every reply: 6 to 9 choose those by their number now (DS:5502h, the list's first line on show, is
+    #   moved so that the reply is the fifth; DS:5503h is the count), and the number pad's keys do the same as the row's. Y and N
+    #   share one comparing of the question with YES and NO, which makes the room; the segment word at 7DA4Fh stays, jumped over.
     # - The Look box (its routine, 5F2B7h) took no key at all: these go to its own way out, a right-click's (5F30Ch).
     #   A key reaches a window through the screen's own routine for keys (DS:A11Bh; the map's is taken off while a window is
     #   open), so the box puts its routine there as it opens: "imul di,si,3" (DI isn't used again), and the far pointer
@@ -2280,9 +2284,15 @@ PATCHES = (
     #   the character's screen does) and closes at any but "none" (3), so at any key.
     Patch("one_reply_keys", 0x7D9C2,
           bytes.fromhex("c746fe000033ff8b46063d01007503e9a5033d02007503e9c8003d06007403e98c038b46128946f4b90d00bb"
-                      "80112e8b073b46f4740883c302e2f3e970032eff671ae96f01"),
-          bytes.fromhex("31ff897efe8b4606487503e9a903487503e9ce003c04751f8b4612b90d00bb7e1143432e3b07e0f97410803e"
-                      "03550175062c0d3c137607e974032eff671ae9640090909090")),
+                        "80112e8b073b46f4740883c302e2f3e970032eff671ae96f01"),
+          bytes.fromhex("31ff897efe8b4606487503e9a903487503e9ce002c0475268b4612b90d00bb7e1143432e3b07e0f974172c0d"
+                        "3c1376052c2498eb5c803e0355010f846700e96d032eff671a")),
+    Patch("reply_numbers", 0x7DA3F,
+          bytes.fromhex("7423e92c031e68611f1e6804559a0d38000083c4080bc0740fe91503ff46feff46feff46feff46fe"),
+          bytes.fromhex("7403e92c038a4612402401eb1898eb0200002c313c05720d3a06035573202c04a20255b0048946fe")),
+    Patch("reply_number_keys", 0x7DDCA,
+          bytes.fromhex("370e340e310e2e0e2b0e140e140e"),
+          bytes.fromhex("1c0e1c0e1c0e1c0e1c0efd0dfd0d")),
     Patch("look_box_keys", 0x5F2BF,
           bytes.fromhex("837e06017503e92605837e06057403e9a1028b46083d603b7403e909058b460a8946f2b90600bb790b2e8b07"
                       "3b46f2740883c302e2f3e9ed042eff670c"),
