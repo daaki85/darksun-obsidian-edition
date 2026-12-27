@@ -31,7 +31,8 @@
     "Crawlway open": {"number": 177, "bit": 11},
     "Crossed": {"number": 177, "bit": 12},
     "Saw the sledge": {"number": 177, "bit": 13},
-    "Met the Watcher": {"number": 177, "bit": 14}
+    "Met the Watcher": {"number": 177, "bit": 14},
+    "Told of the tunnel": {"number": 177, "bit": 15}
   },
   "encounter": {"visit": "Hunt roll", "ready": "Hunt ready", "repeat_after": "Stone", "chance": 35, "group": "Hunters"},
   "external": ["Night", "Watcher dead"],

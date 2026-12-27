@@ -25,8 +25,7 @@
     "Raid roll": {"number": 178, "bit": 12},
     "Hadra dead": {"number": 178, "bit": 13},
     "Reaper roll": {"number": 178, "bit": 14},
-    "Howler roll": {"number": 178, "bit": 15},
-    "Told of the tunnel": {"number": 182, "bit": 2}
+    "Howler roll": {"number": 178, "bit": 15}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -47,13 +46,6 @@
     }
   ],
   "questions": [
-    {
-      "menu": 78,
-      "beside": "Who are you?",
-      "question": "Where is the tunnel to the Grey Isles?",
-      "answer": "East of the elven pens, but it is blocked, unscaled one. The stones lead to its black arch in the cliff. Leave the shore before dark or you will be prey!",
-      "if": "Told of the tunnel"
-    },
     {
       "menu": 78,
       "beside": "Can you show me the tunnel?",
@@ -3579,7 +3571,8 @@
       "pack": [[34, 10], [36, 73], [45, 33], [70, 22], [78, 79], [82, 56], [95, 26], [103, 53]]
     }
   ],
-  "shared": {"Met Toma": "cliff.json", "Toma dead": "cliff.json", "Toma cured": "druids-isle.json"},
+  "shared": {"Met Toma": "cliff.json", "Toma dead": "cliff.json", "Toma cured": "druids-isle.json",
+             "Told of the tunnel": "collapsed-tunnel.json"},
   "items": {
     "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true, "icon": "skimmer-key"},
     "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true, "icon": "tally-cord"},
