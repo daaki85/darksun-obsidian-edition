@@ -2003,6 +2003,9 @@ tools, and where each is described:
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **How fast a page opens** (2026-12-27, logs/2026-12-27-pages-own-pointer.md): start the program with `DS_CALENDAR=FILE` (the file
+  holding `?`) and `pagedice.py PIDFILE FILE`; dsun.log then has `[page] up N ms after the click` for each click in the game menu. The first
+  seconds after a load the Loader is still drawing ahead, so time an opening then too. A film shows whether the map came between.
 - **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
   the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
   pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`,

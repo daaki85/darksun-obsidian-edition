@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Journal, the calendar, the world map and the Keys page open at once** (both games, branch `claude/own-pointer`)
+
+- **Fixed**: the first opening of each took up to two seconds, more on a slow computer. The Loader now draws their stone, parchment and maps
+  ahead, in the background, once a game is loaded (`pagescreen.warm`). A page that can't be made tells Recompiled so, and it stops waiting.
+  With the Recompiled of the same release the menu stays until the page is there, and the pages show the game's own pointer.
+
 **A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
 - **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass
