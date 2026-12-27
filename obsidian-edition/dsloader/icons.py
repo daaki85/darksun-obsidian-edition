@@ -1563,6 +1563,12 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     at = monsters.RDFF_CREATURE + game.CREATURE_NAME
     if old.startswith(b"Old One Eye\0", at):
         added[key] = old[:at] + b"Old One-Eye" + old[at + len(b"Old One Eye"):]
+    # Clue book p. 87, Wagon Train location 2: the five guards left to kill
+    # the prisoners are Kharn's magera (GPL 207), distinct from 71 to the north.
+    key = ("RDFF", 94)
+    guard = added.get(key, chunks.get(key, b""))
+    if guard.startswith(b"Wagon Guard\0", at):
+        added[key] = guard[:at] + b"Magera Guard\0" + guard[at + 13:]
     if commander is not None:
         from . import kraxis
         added["RDFF", kraxis.OBJECT] = commander

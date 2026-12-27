@@ -101,6 +101,10 @@ class SemyonTests(unittest.TestCase):
         self.assertEqual(menu.args[0]["replies"][-1]["text"][1].strip(), "Farewell.")
         text = " ".join(gpl.strings(ops))
         self.assertIn("holding pens", text)
+        speech = " ".join(text.split())
+        self.assertIn("Back in the holding pens, comrade!", speech)
+        self.assertNotIn("I told you", speech)
+        self.assertIn("I'd been asking about the Veiled Alliance.", speech)
         self.assertIn("I'm right behind you", " ".join(text.split()))  # (breaking out with Scar)
         tests = [o.args[0][1] for o in ops if o.code == 0x18 and o.args[0][0] == "expr"]
         self.assertIn(["(", ("var", 0x8D, semyon.ESCAPING), "==", ("n", 1), ")", "and",

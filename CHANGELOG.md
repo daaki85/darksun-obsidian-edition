@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (small playtest finds)
+
+- **Shattered Lands** — Celgor warns you to burn the hide only when he sells a scroll. Semyon remembers joining the
+  Veiled Alliance and no longer claims he promised to meet you in the pens. Dinos, Merzol and the Tari have their
+  spacing, capitalization and question mark corrected. The five raiders south of the Wagon Train are named Magera Guard.
+- **Wake of the Ravager** — Kiril doubts your offer of help without claiming you asked about treasure. His list has
+  one goodbye at a time. The mines use “ore car” throughout, and the last switch in the Cloud Tops reads “Switch”.
+- **Combat log** — The Cloud Tops fire names a trap as its source. A quick choice with the Sage or Notaku is recorded
+  even when the log misses the flash. Resting no longer brings a message about a walk saved halfway.
+
 **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)

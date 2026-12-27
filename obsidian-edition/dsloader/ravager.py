@@ -221,7 +221,8 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
              844: b"Helm of Might", 837: b"Helm/Contempltn"}
 # The game's own name entry for an object that has another armour's: the scale legs (823, type 66) said "Ring Armor"
 # (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
-GAME_NAMED = {823: 71}
+# The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163).
+GAME_NAMED = {823: 71, 3317: 163}
 
 
 def rav_name(text: bytes) -> int:
@@ -2662,8 +2663,9 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
 RAV_SLAY_LIVING = 204
 ITEM_SLIPS = "item_name_slips"  # (resources_fixed's name for them)
 # The item names' slips in RESOURCE.GFF's TEXT 1000 (playtest 2026-12-27): Helmine's cloak in one word, and Xarax's blossom,
-# which his talk calls Gavinalia. Together they leave the list as long as it was.
-ITEM_NAME_SLIPS = ((b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
+# which his talk calls Gavinalia. Pad Ore car to the old name's width to keep the list the same size.
+ITEM_NAME_SLIPS = ((b"\r\nMine car\r\n", b"\r\nOre car \r\n"),
+                   (b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
 SLAY_TEXT = "slay_text"  # (resources_fixed's name for it, a SKIP's to leave it out)
 # CHOOSE A SPELL's window (WIND 17500) is Shattered Lands' to the byte: its 16th and 17th spells (the 4th level's
 # 16, the 1st's 17 with the new spells) in a seventh column right of the grid, as there; spellgrid's fix

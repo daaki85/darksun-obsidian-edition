@@ -539,6 +539,10 @@ RESTORATIONS = (
 
 
 REPAIRS = SLIPS + RESTORATIONS + (
+    # GPL 5 sets global 29 on admission, before he agrees to fight (6).
+    # Don't offer the question that sends him looking for an Alliance contact.
+    Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
+        ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -728,6 +732,10 @@ TEXT_FIXES = (
     (117, 0x37, "destory", "destroy"),
     (12, 0xAEF, "castl.", "castle."),
     (123, 0x969, "warrrens", "warrens"),
+    (123, 0x969, "Where are the flushing tunnels", "Where are the flushing tunnels?"),
+    (139, 0x105A, "was the Trustee.", "was the Trustee. "),
+    (139, 0x1096, "is the Trustee.", "is the Trustee. "),
+    (142, 0x527, "So, You've heard", "So, you've heard"),
     (126, 0x80D, "parchement", "parchment"),
     (135, 0x721, "resorceless", "resourceless"),
     (139, 0x148B, "kepp", "keep"),

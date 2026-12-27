@@ -1378,6 +1378,22 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(before["own"], len(ravscripts.RACE_SEX))
         self.assertEqual(after, {"own": 0, "through": before["through"] + len(ravscripts.RACE_SEX)})
 
+    def test_kiril_and_the_ore_cars(self):
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        code = scripts["GPL ", 116]
+        replies = gpl.op_at(code, 0x33A, types).args[0]["replies"]
+        exits = [r for r in replies if r["goto"] == ("n", 0x6EF)]
+        self.assertEqual([r["if"] for r in exits], [("var", 142, 1), ("var", 142, 18)])
+        for at, flag, value in ((0x327, 1, 1), (0x15A0, 1, 0), (0x15A5, 18, 1)):
+            self.assertEqual(gpl.op_at(code, at, types).args, [("n", value), ("var", 14, flag)])
+        for number in (76, 77, 78, 79, 81, 85):
+            lines = list(gpl.strings(gpl.decode(scripts["GPL ", number], types)))
+            self.assertNotRegex(" ".join(lines), r"(?i)\b(orecar|mine car)\b")
+            self.assertIn("ore car", " ".join(lines))
+            self.assertTrue(all(len(t.rstrip()) <= 48 for t in lines if t.startswith("  ") and "ore car" in t))
+
     def test_text_mended(self):
         """Each typo's command prints the mended words, and the typo is nowhere in it."""
         from dsloader import gpl
@@ -1758,7 +1774,7 @@ class GameFileTests(unittest.TestCase):
         new = gff.read_gff(copy)["TEXT", 1000]
         self.assertEqual(len(new), len(old))
         self.assertEqual({(a, b) for a, b in zip(old.splitlines(), new.splitlines(), strict=True) if a != b},
-                         {(b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
+                         {(b"Mine car", b"Ore car "), (b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
         copy, done = ravager.resources_fixed(data, {ravager.ITEM_SLIPS})
         self.assertNotIn(ravager.ITEM_SLIPS, done)
         self.assertEqual(gff.read_gff(copy)["TEXT", 1000], old)
