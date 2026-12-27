@@ -337,6 +337,14 @@ In Shattered Lands one copy is enough: in the party's turn `figfilm.py --every r
 every stance, walk and swing, the hit and the fall, and all 26 come up. Click the last box of a talk away first (`click.py 160 30`):
 a fight that a talk starts waits for that click, and the film shows nothing but the box.
 
+**Are the words over figures whole?** ("Miss", a spell's name, the chance to hit) `textfilm.py [--rav] film OUT.mp4 30` films the recompiled program's
+wide view while the fight goes on, and `textfilm.py measure OUT.mp4` counts the frames in which each word is whole, cut or gone (2026-12-27). It wants a
+1930x1113 window at 0,0 on a 1940x1200 display. `loadsave.sh`'s clicks miss at that size and with the wide view on: at the title, hold the button 0.15 s at picture pixels
+(957,590), the first slot (660,270) and LOAD (1425,270); the picture starts at 5,28 in the window. For `fountain-user` wait 14 s for the speech, then click its arrow
+(1430,290) till `state.py` says fight_on 1 (a click before the speech walks the party off). `placefoe.py` puts foes beside the party, `foeset.py N hp=300` and `hp.py 300`
+keep all alive, `autoplay.py` plays. In Wake: `ravager-after-ambush`, `ravgo.py y 1224`, `ravgo.py y 1232 x 1839`, 3, `ravfight.py tabfight 30`. Only one dice log runs from a mod folder: stop one game's before the
+other's, or its words never come. A text stands where the wide view is, not where the game's 320x200 view would be: at a map's edge the two are not centred on each other.
+
 **Does a redrawn figure move as the one it is drawn on?** `walkfilm.py film` plays every walk and blow in one order, in either game, and
 `walkfilm.py beside` sets the films next to each other: one build with the game's own body in the figure's place, one with today's pictures,
 one with the new. Look at where the body is, not only at the weapon: a long one can push it aside
