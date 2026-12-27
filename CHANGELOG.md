@@ -69,6 +69,9 @@ Releases, newest first (2.20.0 and older in the archive):
   (`charm_end_foe`). They stood by for the rest of the fight.
 - **Fixed: the game**: a right-click with the page of the Staff of Parting, the Elder's Bowl or another thing that works by a script open
   opened an empty page, UNKNOWN. It closes the page (`script_item_page`).
+- **Fixed: the game** (the mod's own `held_pointer`): a walk that is refused (NO PATH FROM HERE) no longer brings a held thing back on the
+  pointer of somebody who had chosen the walk arrow; the next quick click laid it on the ground. A window now gives the thing's pointer
+  only to a thing taken while it was open (`held_notes`).
 - **Fixed: the game** (Shattered Lands): "You have escaped from the slavepens" waits to be read; the experience box covered it at once. The lines
   of the pens' two secret buttons come in the narrator's box, not under the face of whoever was last talked to.
 - **Fixed: the combat log**: "Enter attacks it" stands for a Stuck member too when the chosen enemy is next to them.
