@@ -69,6 +69,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Notaku** pays for the drake hides he takes. Sold hides leave the menu, and declining keeps the offer open.
 - **Gem Fields** in Shattered Lands. Each false dome gives the disarmer 500 XP once. A sprung or disarmed dome
   behaves like an ordinary dome, and the other trap remains independent.
+- **Asquir** in Wake of the Ravager awards 250 XP once for calming him about the gray things. A failed check
+  leaves the reward available.
 
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 

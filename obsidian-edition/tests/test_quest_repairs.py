@@ -80,7 +80,7 @@ class Talk:
         raise AssertionError(op)
 
     def run(self, script, at, *choices, answers=()):
-        self.bank = {5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
+        self.bank = {10: {}, 5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
         self.answers = list(answers)
         replies, stack, switches = list(choices), [], []
         for _ in range(1500):
@@ -125,6 +125,8 @@ class Talk:
                 return
             elif code in (21, 25):
                 script, at = stack.pop()
+            elif code == 6:
+                self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + 1
             elif code == 12:
                 self.money += self.value(a[0])
             elif code == 33:
@@ -276,7 +278,7 @@ class SpringsAndWarrens(unittest.TestCase):
 class Wake(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.code = scripts(os.environ["DSUN_WOTR"], (27, 69, 70, 150), True)
+        cls.code = scripts(os.environ["DSUN_WOTR"], (27, 69, 70, 104, 150), True)
 
     def test_limited_then_proof(self):
         for stage, picks in ((0, 2), (1, 1), (2, 3)):
@@ -338,3 +340,18 @@ class Wake(unittest.TestCase):
                 self.assertEqual(game.money, 1000 if paid and limit else 0)
                 self.assertEqual(len(game.xp), int(not paid and limit))
             self.assertEqual(game.inventory[-3019], 2)
+
+    def test_asquir(self):
+        game = Talk(self.code)
+        game.run(104, 1, 863, 967)
+        self.assertTrue(game.numbers[20] & 2)
+        game.run(104, 1, 2999, 5425)  # failed Charisma
+        self.assertEqual(game.xp, [])
+        game.fields[32805, 31] = 18
+        game.run(104, 1, 2999)
+        self.assertEqual(game.xp, [(1, 250)])
+        game.run(104, 1, 2999)
+        self.assertEqual(game.visits.count((104, 3016)), 2)
+        self.assertEqual(game.xp, [(1, 250)])
+        game.run(104, 1, 1506)  # How did you die?
+        self.assertEqual(game.xp, [(1, 250)] * 2)

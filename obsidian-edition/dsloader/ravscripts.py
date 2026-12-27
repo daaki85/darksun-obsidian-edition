@@ -683,6 +683,23 @@ def _hide_sales():
 SCRIPT_DETOURS += tuple(_hide_sales())
 
 
+# Asquir's "Where am I?" already sets topic bit 2. Wake never writes
+# flag 286 and its only stock read (286 & 16) is gone in quelles_remembers.
+# Suppress only the repeated award, still rolling Charisma and using the
+# original answers. Clear the local before any further check in this talk.
+_ASQUIR_PAID = ("var", 141, 286)
+_CALM = bytes.fromhex("131bf4")
+_GRAY, _GRAY_PLACES = _code(
+    gpl.encode_op((22, [_ASQUIR_PAID, ("var", 14, 34)])), _CALM, scriptfixes._flag(34, 0),
+    _test(("var", 142, 33)), "if", scriptfixes._flag(286, local=False), "endif")
+_CALM_XP = bytes.fromhex("1600fa8703")
+_AWARD, _AWARD_PLACES = _code(_test(("var", 142, 34), "==", ("n", 0)), "if", _CALM_XP, "endif")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(104, 3004, _CALM, _GRAY, "asquir_gray", _GRAY_PLACES),
+    scriptfixes.Repair(104, 7220, _CALM_XP, _AWARD, "asquir_award", _AWARD_PLACES),
+)
+
+
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
     _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",
