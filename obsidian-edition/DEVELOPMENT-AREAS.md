@@ -1892,7 +1892,7 @@ or relative to the load segment.
 | Draw list including four party members | 1,250 rows, far DS:6690, count DS:1F72 | 1,500 rows, far DS:67B7, count DS:264E |
 | Ordinary live records | 48–319 at DS:6694, stride 32 | 48–318 at DS:67BB, stride 37 |
 | Picture directory | 300 × 16 at load+3E60:0000, count DS:1F84 | 300 × 16 at load+42A2:0CA8, count DS:265D |
-| Picture store | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
+| Picture store (the game's own; the mod gives Shattered Lands' 1 MB more) | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
 | Trigger pool | 200 × 13, far DS:42CC | 200 × 13, far DS:40C0 |
 
 **ETAB and map things.** Every eight-byte placement takes a draw row.

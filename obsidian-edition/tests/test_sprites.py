@@ -903,17 +903,17 @@ class FakeGame:
 
     def xms(self, backend_write=None):
         """The game's store as DOSBox has it: handle 0 (id 48EFh) of STORE_SIZE bytes, its pages a
-        chain in the first page directory block, on backend 0 (the XMS write, or BACKEND_WRITE),
+        chain through the first page directory blocks, on backend 0 (the XMS write, or BACKEND_WRITE),
         XMS pages FIRST_PAGE on at XMS_BASE."""
         d = self.ds * 16
         self.guest.write(d + sprites.STORE_HANDLE, struct.pack("<I", 0x48EF0000))
         self.guest.write(d + sprites.HANDLES, struct.pack("<HHI", self.FIRST_PAGE, 0x48EF, sprites.STORE_SIZE))
-        block = d + sprites.DIR_BLOCKS
-        self.guest.write(block + 2, struct.pack("<HH", 1, 0))
         pages = (sprites.STORE_SIZE + sprites.STORE_PAGE - 1) // sprites.STORE_PAGE
         for n in range(pages):
             link = self.FIRST_PAGE + n
-            self.guest.write(block + sprites.DIR_ENTRIES + link * 4, struct.pack("<HH", link, link + 1))
+            block = d + sprites.DIR_BLOCKS + (link >> 6) * sprites.DIR_BLOCK
+            self.guest.write(block + 2, struct.pack("<HH", 1, link >> 6))
+            self.guest.write(block + sprites.DIR_ENTRIES + (link & 63) * 4, struct.pack("<HH", link, link + 1))
         write = backend_write if backend_write is not None else \
             (self.load_seg + sprites.XMS_WRITE[0]) << 16 | sprites.XMS_WRITE[1]
         self.guest.write(d + sprites.BACKEND_WRITE, struct.pack("<I", write))
@@ -944,6 +944,15 @@ class FakeGame:
         at = self.ds * 16 + sprites.MAP_ENTRIES + combatant * sprites.MAP_ENTRY_SIZE
         return (struct.unpack("<H", self.guest.read(at + sprites.MAP_PICTURE, 2))[0],
                 struct.unpack("<H", self.guest.read(at + sprites.MAP_SLOT, 2))[0])
+
+
+class StoreSize(unittest.TestCase):
+    def test_the_loader_s_size_is_the_patched_game_s(self):
+        """The Loader writes a figure's picture past the last one only while the store has room: the size the game asks for."""
+        from dsloader import gamepatch
+        asked, both = ([int.from_bytes(b, "little") for p in gamepatch.PATCHES if p.name == name for b in p[2:]]
+                       for name in ("picture_store", "picture_store_all"))
+        self.assertEqual((asked[1], asked[1] - asked[0], both[1] - both[0]), (sprites.STORE_SIZE, 0x100000, 0x100000))
 
 
 if __name__ == "__main__":

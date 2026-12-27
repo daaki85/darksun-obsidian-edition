@@ -1,4 +1,4 @@
-# picstore.py [check|dump SLOT|stale]: the game's picture store (the 741,376 bytes behind memory
+# picstore.py [check|dump SLOT|stale]: the game's picture store (the 1,789,952 bytes (741,376 without the mod) behind memory
 # handle DS:4C33h) as the Loader can reach it (2026-11-09, logs/2026-11-09-picture-store.md).
 # The store is a handle of the game's paged memory manager: handle table DS:47FAh (14 bytes: +0
 # its first page link, +2 its id = the handle's high word, +4 its size), its pages a chain of

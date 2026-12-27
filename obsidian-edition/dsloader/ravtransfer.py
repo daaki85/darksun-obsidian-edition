@@ -90,6 +90,7 @@ CREATURE_FIXED = {0x17: 7}
 # The status, the Loader's way: Shattered Lands' 5 Dead, 6 Animated and 7 Petrified are the sequel's 7, 5 and 6
 # (game.STATUS_NAMES, ravlog's). CHARTRAN copies the number: a dead member came across Animated
 CREATURE_STATUS, SL_DEAD, STATUS = 0x14, 5, {5: 7, 6: 5, 7: 6}
+ANIMATED, DEAD = STATUS[6], STATUS[SL_DEAD]
 CREATURE_NAME, NAME_LENGTH = 0x21, 15
 # The sheet: SL's less seven bytes (+0Eh, +0Fh, the weapon specs +14h-+17h, +3Ch)
 SHEET_RUNS = ((0x00, 0x00, 0x0E), (0x0E, 0x10, 4), (0x12, 0x18, 0x24), (0x37, 0x3D, 0x0A))
@@ -1295,3 +1296,22 @@ if __name__ == "__main__":
     print(report(moved, gap))
     for obj, why in failed:
         print(f"object {obj}: {why}")
+
+
+def dead_again(gd) -> List[str]:
+    """The party's Animated members made Dead, their lines for the log: those who crossed dead before STATUS, or by
+    CHARTRAN. The sequel gives an Animated member no turn in a fight, leaves them standing where they are and refuses
+    them Raise Dead ("Cannot raise"). Nobody else is Animated: neither game's program nor the sequel's scripts ever
+    write that status (2026-12-27). A cure had raised some one's hit points past 0, where the dead have none."""
+    out = []
+    for member in range(game.PARTY_SIZE):
+        rec = gd.creature(member)
+        if len(rec) < game.CREATURE_SIZE or rec[CREATURE_STATUS] != ANIMATED:
+            continue
+        at = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR) + member * game.CREATURE_SIZE
+        if struct.unpack_from("<h", rec)[0] > 0:
+            gd.guest.write(at, b"\0\0")
+        gd.guest.write(at + CREATURE_STATUS, bytes((DEAD,)))
+        name = gd.creature_name(member)
+        out.append(f"{name} came from Shattered Lands dead, but was listed as Animated. {name}'s status is Dead now, so Raise Dead works.")
+    return out
