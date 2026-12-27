@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, travel, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, ownsaves, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
@@ -3302,9 +3302,16 @@ class RavDiceLog(dicelog.DiceLog):
         """None here: the sequel's Haste aging is _aging_pass's (RULE_AGING, a steady look only)."""
         return []
 
+    @staticmethod
+    def _steady_clock(gone: int) -> bool:
+        """Whether the clock may be GONE seconds on from the last look with no game loaded: NATURAL_JUMP, or the caravan's
+        days and an hour, for what goes by round the trip itself (to the second, a birthday on the way was lost, #1561)."""
+        caravan = travel.CARAVAN * 3600
+        return 0 <= gone <= dicelog.NATURAL_JUMP or caravan <= gone <= caravan + 3600
+
     def _aging_pass(self) -> List[str]:
         """Ages (RULE_AGING, aging.py), on a steady look only (the same party as the last, the clock
-        on by no more than NATURAL_JUMP: not a game being loaded): a starting age for each member
+        on by what _steady_clock takes: not a game being loaded): a starting age for each member
         without one (give_ages), a year for each member's birthday the clock passes from the last look
         (aging.birthdays: those it passes while the Loader watches; the sequel has no place for
         Shattered Lands' count of the clock's years, natural_years_due's flags), and Haste's aging (hasted: a
@@ -3318,7 +3325,7 @@ class RavDiceLog(dicelog.DiceLog):
                   if e.id == game.HASTED_EFFECT}
         before, self._hastes = self._hastes, hastes
         if clock is None or last is None or last[0] != party or last[1] is None \
-                or not 0 <= clock - last[1] <= dicelog.NATURAL_JUMP:
+                or not self._steady_clock(clock - last[1]):
             self._hastes = None  # (what a loaded game has already is not news)
             # (where this watch begins: years before it may be the old 365-day year's, given by an
             # earlier Loader; those after it are watched, the 375-day year's: aging.natural_years).

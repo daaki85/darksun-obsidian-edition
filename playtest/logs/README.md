@@ -1134,3 +1134,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-runner-eggs-and-asquir.md) | Wake: the red egg taken, Asquir's fifteen questions, and the calls that keep a talk's locals |
 | [2026-12-27](2026-12-27-sprung-domes.md) | The Gem Fields' false domes once sprung: why a changed thing gets its old kind back after an ambush; Wake's trapped grates pay once |
 | [2026-12-27](2026-12-27-jann-camp-place.md) | Wake's world map: the Jann's oasis moved to the shore of the Sea of Silt, with the sources |
+| [2026-12-27](2026-12-27-jann-caravan-ten-days.md) | Wake's caravan to the Jann takes ten days: the books' speeds, the trip played |

@@ -627,7 +627,7 @@ must be led out. There is none in the last war of Shattered Lands. These places 
 - **Draj, and the caves, castles and temples** on Shattered Lands' map, on foot from the land beside them;
 - **the Grey Isles**, on foot over the silt or with the skimmer;
 - **the volcano and the giants' isles** in Wake of the Ravager, by the Veiled Alliance's tapestries;
-- **the Jann's oasis**, two days with the caravan once the caravan master at Tyr's main gate has one ready. From the oasis the
+- **the Jann's oasis**, ten days with the caravan once the caravan master at Tyr's main gate has one ready. From the oasis the
   same caravan takes you back.
 
 ## Day and night
@@ -720,7 +720,7 @@ takes hours of the game's day. They pass while the next map loads, and the comba
 | the merchants' isle and the ssurrans', on foot or by skimmer | 2 |
 | the skimmer: between the other isles, and to the ruins | 4, and 6 |
 | Wake of the Ravager: Tyr and the forest | 2 |
-| the caravan between Tyr and the Jann | 2 days |
+| the caravan between Tyr and the Jann | 10 days |
 
 [Travel by the world map](#travel-by-the-world-map) takes the hours of every way it goes by.
 

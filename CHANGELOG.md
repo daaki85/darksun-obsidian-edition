@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The caravan to the Jann takes ten days** (Wake of the Ravager, branch `claude/jann-caravan-ten-days`, Daaki's choice)
+
+- **Changed: travel time**: ten days between Tyr and the Jann's oasis, not two: the oasis is 260 to 320 miles off by road and desert, and a
+  big caravan makes 30 miles a day at best (The Wanderer's Journal, p. 48). A birthday on the way still counts, and no other
+  jump of more than 49 hours does (`_steady_clock`). DSCLOG2's `roads` holds the same hours.
+
 **Ptar's rock contest and Firegazer's box** (Wake of the Ravager, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got
