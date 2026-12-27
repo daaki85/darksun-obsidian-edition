@@ -878,6 +878,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |
 | [2026-12-27](2026-12-27-arena-coins.md) | The arena's crowd money: said, not thrown, after a win over one wave; counted after the words now |
 | [2026-12-27](2026-12-27-night-natural-attacks.md) | The night's penalty on claws, bites and fists, in both games |
+| [2026-12-27](2026-12-27-kits-natural-attacks.md) | The kits' to hit and damage on claws, bites and fists, in both games, before and after |
 | [2026-12-27](2026-12-27-level-up-windows.md) | A level up's windows on Recompiled's wide view: the pointer and the size, both games |
 
 ## files/
