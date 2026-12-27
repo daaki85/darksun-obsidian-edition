@@ -102,6 +102,10 @@ Releases, newest first (2.20.0 and older in the archive):
   The place it is copied to is drawn again at once now, before the rest of the map.
 - **Dev**: DSCLOG2's `VIEW_MOVED`, as DSCLOG does it (48 bytes). Dark Sun Recompiled needs a new entry list for this DSCLOG2.EXE.
 
+**The party walks at its old pace again** (both games). Since 3.0.0's movements at rest, each square of a walk stood still for an eighth of
+a second, and a first step or a blow could wait up to a second. **Fixed**: a figure that rests starts at once. **New**: *Show FPS* on the
+Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idle/start.asm`.
+
 **Saves and own maps** (both games, the last reviews' faults that didn't hold 3.0.0)
 
 - **Fixed**: with a synced folder off line and four of the five quick saves only in the cloud, each F5 went over the one that was there, the
