@@ -556,6 +556,9 @@ def _condition_run() -> Tuple[bytes, bytes]:
 
 CONDITION_JUMPS, CONDITION_RUN = _condition_run()
 
+HELD_NOTES = (0x1ECEF, 0x1ED16)  # (in the room that dead_lead leaves)
+
+
 def dead_lead() -> Patch:
     """SL's dead_lead: the keys 1 to 4 on the map (their handlers at 1EC9Ch, 27h bytes each) give the lead to nobody
     who can't walk (status, +14h, over 1). They ask first that whoever has it stands still (1F3FCh)."""
@@ -584,6 +587,8 @@ def dead_lead() -> Patch:
     now = first + second
     for number in (2, 3):
         now += bytes((0xB8, number, 0)) + short(0xEB, keys[number] + 3, tests)
+        assert at + len(now) == HELD_NOTES[number - 2]
+        now += gamepatch.held_notes(0x1A34, 0x4596)[number - 2]  # (SL's, for held_pointer and pointer_kept)
         now = now.ljust((keys + [walk])[number + 1] - at, b"\x90")
     # mov bx,3C10h / mov es,bx / a fight on? / push 1 / mov [426Dh],ax / push ax
     now += bytes.fromhex("bb103c" "8ec3" "26833e190000" "7403" "e94503" "6a01" "a36d42" "50")
@@ -799,11 +804,11 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
     # SL's: a thing carried out of the inventory is on the map's pointer at once
     Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
-          bytes.fromhex("a19645833e341aff7402b003a3401450")),
+          bytes.fromhex("a19645") + gamepatch.near_call(0x2039D, HELD_NOTES[1]) + bytes.fromhex("909090909090" "a3401450")),
     _sl("held_pointer_end", 0x203AF),
     # SL's: the pointer's mode kept as a window opens with a thing held
     Patch("pointer_kept", 0x20380, bytes.fromhex("a14014a39645833e401400740489164014"),
-          bytes.fromhex("a140140bc07407a3964589164014909090")),
+          bytes.fromhex("a140140bc07407") + gamepatch.near_call(0x20387, HELD_NOTES[0]) + bytes.fromhex("89164014909090")),
     # SL's: a right-click on a spell's page closes it, no more
     Patch("spell_page_again", 0x995F6,
           bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"

@@ -44,3 +44,10 @@ same code wrote the sheet's 4.
 
 INVENTORY, a right-click on the Parting Staff: its page, the hood at its right. A second right-click, on the bowl under it: the page closes
 (before `script_item_page`: a page with the hood and UNKNOWN). The same bytes are patched in Wake, not played there.
+
+## A held thing that fell on a walk (SL, `pens-after-arena`)
+
+The leader's sword taken out of the inventory, a right-click to the walk arrow, then three clicks on floor that nobody can reach. Before: the
+pointer's mode (DS:11B8h) went 1, 0, 3 in a tenth of a second as NO PATH FROM HERE opened and shut, and the next click laid the sword down
+(the thing held, DS:17A0h, -1). With `held_notes`: 1, 0, 1, and the sword is still held after every click. A thing taken out of the pack and
+carried to the map is on the pointer at once (mode 3), as before.

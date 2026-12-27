@@ -671,6 +671,19 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 5, 14.0)
         self.assertEqual(self.at(gd, 257), table(old))
 
+    def test_a_fade_inside_an_area_is_not_its_palette(self):
+        """The mine car's ride fades to black and back in one area: read then, every colour was the first one."""
+        from dsloader import areapalette
+        own = bytes(i * 7 % 64 for i in range(768))
+        screen = [own]
+        area = areapalette.AreaPalette(lambda region: own)
+        self.assertIsNone(area.ahead(0x39, 1, lambda: screen[0]))
+        for palettes, light in ((2, 0.5), (3, 0), (4, 0.6)):
+            screen[0] = bytes(int(v * light) for v in own)
+            self.assertEqual(area.ahead(0x39, palettes, lambda: screen[0]), own)
+        screen[0] = own[96:108] + own[:96] + own[108:]  # (and in again, some of its colours cycled on)
+        self.assertIsNone(area.ahead(0x39, 5, lambda: screen[0]))
+
     def test_a_region_s_palette_from_the_loader_s_copy_first(self):
         from dsloader import dicelog, launch, ravlog
         from test_core import build_gff
