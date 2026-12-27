@@ -75,6 +75,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Fixed** F1 in the area editor opens a local guide even when offline.
 
+**Celgor is himself again** (Shattered Lands, branch `claude/celgor-figure-recompiled`, found while the manual's pictures were checked)
+
+- **Fixed: the Loader**: on Dark Sun Recompiled Celgor was drawn as a stock old man with a white beard since 3.0.0: in the arena's opening show, on
+  his walk to the party and in the slave pens. He has his own figure again, and moves while he stands. DOSBox was right.
+- **Fixed: the Loader**: the dice log read the whole 14 MB file of the figures again on every pass while it looked for his. It reads it once a game.
+- **Dev**: `idle.grown_from` (a picture with a moving figure's frames after its own is still that picture), used by `celgor.figure_in`. No helper or
+  program change, so no new lift. Log: `playtest/logs/2026-12-27-celgor-figure-recompiled.md`.
+
 **Ptar's rock contest and Firegazer's box** (Wake of the Ravager, branch `claude/ptar-rock-contest`, from the playtests of 3.0.1)
 
 - **Fixed: the game** (Wake of the Ravager): after Ptar pushes his rock the party can walk to its own. It was held for good, and only a load got

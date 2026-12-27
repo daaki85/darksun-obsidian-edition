@@ -155,7 +155,7 @@ class Show:
         self.fighters: Optional[Tuple[int, int]] = None  # (Celgor's creature, the Rampager's), this show
         self.outcome: Optional[int] = None  # (the show's end, WON or LOST, not written yet: the numbers' table
         # away for a pass; written once it is back, unless the game decided it already: Codex's #892)
-        self.figure_ready = False  # (the game's SEGOBJEX copy has his pictures: own_figure)
+        self.figure_ready: Optional[bool] = None  # (the game's SEGOBJEX copy has his pictures: own_figure; None: not looked yet)
         self.request_redraw: Optional[Callable[[], None]] = None  # (the view drawn again: shadows.redraw)
         self.off_asked = False  # (the pens' defiler of a game saved in the pens named to DSCLOG: gone_on_load)
 
@@ -424,7 +424,7 @@ def _placeable(chunks) -> Dict[Tuple[str, int], bytes]:
 
 @functools.lru_cache(maxsize=1)
 def _pictures() -> Tuple[bytes, bytes]:
-    """His walking and fighting pictures, encoded once (figure_in looks at them each pass till they're found)."""
+    """His walking and fighting pictures, encoded once."""
     from . import celgorart, sprites
     return sprites.encode_frames(celgorart.walk()), sprites.encode_frames(celgorart.fight())
 
@@ -432,14 +432,15 @@ def _pictures() -> Tuple[bytes, bytes]:
 def figure_in(data: bytes) -> bool:
     """Whether the Loader's SEGOBJEX copy (DATA) holds his two pictures, his own (figure_chunks'), at FIGURE
     and FIGURE + 1: not another mod's at a number its copy of the game had taken (figure_chunks then adds
-    none, and a picture there is that game's, #862)."""
-    from . import gff
+    none, and a picture there is that game's, #862). On Dark Sun Recompiled the walking one has the frames of
+    a figure that moves while it stands after his own (idle.py)."""
+    from . import gff, idle
     places = gff.index_places(data, "BMP ")
-    for number, chunk in zip((FIGURE, FIGURE + 1), _pictures()):
+    for number, own in zip((FIGURE, FIGURE + 1), _pictures()):
         if number not in places:
             return False
         _, offset, length = places[number]
-        if data[offset:offset + length] != chunk:
+        if not idle.grown_from(data[offset:offset + length], own):
             return False
     return True
 
