@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Things given with a full pack, and the arena's gate** (Shattered Lands, branch `claude/spare-script-fixes`, from the playtests)
+
+- **Fixed: the game.** A bought statue piece, the promised wine and the trial sword go to any member with room, not to the
+  ground (`gifts.MADE`).
+
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
 - **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
