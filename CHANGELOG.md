@@ -89,6 +89,12 @@ Releases, newest first (2.20.0 and older in the archive):
   nameless in the game, is named "Ceramic pieces".
 - **Dev**: `NAME_HIT` in both helpers, asked by `PROBE_HIT`; `LBL_CLICK` after the label slots; `labels.place`, `usable.spread`. New helpers
   (DSCLOG 0c161e3c, DSCLOG2 f45a1c08), so Recompiled needs its lists for them.
+**The night counts for claws, bites and fists** (both games, branch `claude/night-natural-attacks`, reported by Daaki)
+
+- **Fixed**: an attack with no weapon went past the night's rules. A thri-kreen's claws and bite had no moonlight (-1) or starlight (-3)
+  penalty, though the chance over the foe counted it; undead that fight with their own claws had no +1 at night; and magical darkness
+  changed nothing for either. They follow the rules every other attack does now.
+- **Dev**: `NIGHT_NATURAL` in both helpers, DSCLOG +16 bytes; Dark Sun Recompiled needs new entry lists for both.
 
 **Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
 `claude/spellarcher-weapon-choices`, reported by Daaki)

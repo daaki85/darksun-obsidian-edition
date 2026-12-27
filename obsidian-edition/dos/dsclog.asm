@@ -16200,6 +16200,7 @@ cah_swing:
         mov word [bp - 4], 0
         call size_dice          ; (the creature size rule: a large target's dice, the call's first swing)
         call spell_blades       ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
+        call night_natural      ; (claws, bites and fists in the night: the first swing)
         cmp word [bp + 0x12], 0     ; (no item: a natural attack, its [BP+14h] never set)
         jl .out
         cmp word [bp + 0x16], 1
@@ -27407,6 +27408,19 @@ DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for 
         SHARED_in_the_dark
         SHARED_dark_hit
         SHARED_dark_rear {word [bp-0x24]}, {word [bp-0x20]}
+; NIGHT_NATURAL (CAH_SWING's, the call's first swing): NIGHT_HIT for an attack with no weapon (claws, a bite,
+; fists: the item [BP+12h] below 0), which goes round PROBE_ATTACKS (58865h). All registers kept.
+night_natural:
+        cmp word [bp + 0x12], 0
+        jge .ret
+        push ax
+        mov ax, [bp - 0x14]
+        cmp ax, [bp - 0x0A]
+        jne .out                ; (once a call: [BP+0Ah] holds for its swings)
+        call night_hit
+        sub [bp + 0x0A], ax
+.out:   pop ax
+.ret:   ret
 ; NIGHT_SIGHT: NIGHT_HIT's AX for the attacker with sheet ES:BX at combatant AX. BX, ES changed.
 night_sight:
         push ax                 ; (the target)

@@ -4545,9 +4545,12 @@ class DiceLog:
         head = (f"{g.creature_name(attacker)} attacks {target}{how}{with_what}: d20 = {d20}{note}, "
                 f"{needs} ({chance}%), hits AC {thac0 - d20}, target AC {ac} -> {'HIT' if hit else 'miss'}"
                 + (" (Cloak of Displacement)" if e.displaced else ""))  # (why, for the panel: it leaves the working out)
-        skill = self.weapon_skill(attacker, item_type)
+        # an attack with no weapon (claws, a bite, fists) goes past the helpers' skill and kits, a druid's beast's own
+        # numbers aside; its item type is a leftover (a thri-kreen's gythka's, at its bite)
+        bare = item == -1 and attacker not in self._shape.live
+        skill = specialize.NONE if bare else self.weapon_skill(attacker, item_type)
         kit_name, kit_hit, _ = self._kit_attack(attacker, item_type, mode, target_combatant)
-        kit_parts = [(kit_name, kit_hit)] if kit_hit else []
+        kit_parts = [(kit_name, kit_hit)] if kit_hit and not bare else []
         kit_parts += self._after_setup(attacker_combatant, target_combatant, e, item)
         if weapon and g.is_fine_bow(item):  # (the Spellarcher's Fine Bow: DSCLOG's FINE_HIT, with the kits')
             kit_parts.append(("fine", game.FINE_TO_HIT))

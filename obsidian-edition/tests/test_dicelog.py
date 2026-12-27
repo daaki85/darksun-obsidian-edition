@@ -228,6 +228,20 @@ class AttackTests(unittest.TestCase):
         m[SHEETS + game.SHEET_RACE] = game.UNDEAD
         self.assertIn(", +1 undead at night", shot(9))
 
+    def test_night_to_hit_with_no_weapon(self):
+        """An attack with no weapon (a thri-kreen's bite after its gythka) names the night's penalty too: the weapon
+        type left in the frame lends it no specialization's or kit's to hit (the helpers give it none)."""
+        from dsloader import daynight, specialize
+        log = make_game()
+        log.guest.mem[SHEETS + game.SHEET_RACE] = 8
+        log.day_night = daynight.DN_NIGHT | daynight.DN_DARK | daynight.DN_STARLIGHT
+        with mock.patch.object(log, "weapon_skill", return_value=specialize.MASTER), \
+                mock.patch.object(log, "_kit_attack", return_value=("Ravager", 1, 1)):
+            line = log.describe(self.attack(18, 13, 4, -1, 9, after_f1=10, hit_bonus=0))[1]
+            self.assertEqual(line, "    THAC0 16, +6 STR, -3 starlight = 13")
+            self.assertIn("mastery, +1 Ravager, -3 starlight", log.describe(
+                self.attack(18, 9, 4, 6, 9, after_f1=10, hit_bonus=0))[1])
+
     def test_spiritual_hammers_level(self):
         """A Spiritual Hammer from 7th level: the 1 or 2 to hit the helpers add to its own +1 (SPELL_BLADES) named
         in the THAC0 line, both games' item types; none at 6th level, nor for another weapon."""

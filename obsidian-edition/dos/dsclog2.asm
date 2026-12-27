@@ -20123,6 +20123,7 @@ cah_swing:
         mov word [bp - 4], 0
         call size_dice                  ; (the creature size rule: a large target's dice, the call's first swing)
         call spell_blades               ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
+        call night_natural              ; (claws, bites and fists in the night: the first swing)
         call stink_swing                ; (the stinkpots: a nauseated attacker's -2, the stinkpot's 1d3)
         cmp word [bp + 0x16], 1
         jg .out
@@ -33330,6 +33331,17 @@ DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for 
         SHARED_dark_hit
         SHARED_dark_rear {byte [bp - 0x21]}, {word [bp - 0x1E]}
 
+; NIGHT_NATURAL (CAH_SWING's, the call's first swing): NIGHT_HIT for an attack with no weapon (claws, a bite,
+; fists), which goes round OFF_HAND (5CEB3h), as DSCLOG's. All registers kept.
+night_natural:
+        cmp word [bp + 0x12], NO_ITEM
+        jb .ret
+        push ax
+        mov ax, [bp - 0x16]
+        cmp ax, [bp - 0x0C]
+        pop ax
+        je night_hit                    ; (once a call: [BP+0Ah] holds for its swings)
+.ret:   ret
 ; NIGHT_DARK: AX MOONLIGHT, or STARLIGHT with DN_STARLIGHT, when the attacker with sheet ES:BX, of a race
 ; without infravision (NO_INFRAVISION), is in the dark (DN_DARK) at combatant AX in no light (a target
 ; standing in a light is seen: the Loader's top bit of its WORLD_PROFILES kind byte, Daaki's 2026-12-08);
