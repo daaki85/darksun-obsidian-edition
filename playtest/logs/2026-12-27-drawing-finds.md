@@ -22,7 +22,7 @@ with the log opened (x 500 to 925, y 540 to 890), and in Wake a click on a foe t
 
 | Where, Wake of the Ravager | What was done | Without the mend | With it |
 |---|---|---|---|
-| Lower Mines (39h), the playtest's save in Rattlenook | whistle, the car, Black Furrow | a flat orange map for a second, 1 of 1 | the new cave fades straight in, 1 of 1 |
+| Lower Mines (39h), the playtest's save in Rattlenook | whistle, the car, Black Furrow | a flat orange map for a second, 2 of 2 | the new cave fades straight in, 2 of 2 |
 | Ringing Mountains (3Eh), first arrival (22, 20) | M | the temple's map | the mountains, the party's blue dot in its place |
 | The same area, second arrival, the temple's hall | M | bare stone | the temple, the dot in the hall |
 | Shattered Lands, a move inside one area (10h, `startat.py --run 5e...`) | filmed | no fade there, so no flash | (the same code, no change) |
