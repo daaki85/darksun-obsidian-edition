@@ -298,6 +298,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [The seed question](logs/2026-12-27-seed-question.md), the Sand Oasis (12h): the large pond in the middle, not drunk from.
+
 - [Leftover items](logs/2026-12-23-leftover-items.md), Cedrilte (31): the well at (82,83) is foul until Degula's Tear is dropped in,
   and then the party drinks from it each time it comes by. No waterskin or jug noticed.
 

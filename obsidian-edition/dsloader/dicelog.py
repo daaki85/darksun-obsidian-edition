@@ -3048,7 +3048,7 @@ class DiceLog:
             if most is None and index in seen:
                 # (a short read of the sheet: this pass tells nothing of the HP either, the HP and its
                 # most kept together as last seen, for the next pass to compare whole; else a record set
-                # anew, read half, was a wound, and the next wound "its record set anew", #954's review)
+                # anew, read half, was a wound, and the next wound told as a record set anew, #954's review)
                 if index in self._hp:
                     current[index] = self._hp[index]
                     if index in self._hp_who:  # (and whose they were: a new creature in the record isn't
@@ -3085,7 +3085,7 @@ class DiceLog:
                 # (the most HP changed with the HP: the record set anew, as the game does to Celgor
                 # from his pens' record as the opening show ends (25/45 then 18/18), not a wound or a
                 # spell's healing; a level gained the same)
-                out.append(f"  {who} {left} (its record set anew: was {before}/{most_was})")
+                out.append(f"  {who} {left}, was {before}/{most_was}")
                 self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
                 continue
             poison = self._poison_taken(index, max(before - hp, 0), now)
@@ -4431,7 +4431,9 @@ class DiceLog:
                 self._hp[creature] = after
             self._spell_until = 0.0
             got = after - before
-            note = "" if got == natural else f" (+{got}: no more than the most)" if got < natural else ""
+            if got == 0 and after == most:
+                return [f"{self._name(member)} rests 8 hours: already at full health, now {after}/{most} HP"]
+            note = f" (+{got} was enough for full health)" if got < natural else ""
             return [f"{self._name(member)} rests 8 hours: +{game.REST_NATURAL}, {con_part:+d} (CON {con}) = "
                     f"+{natural}{note}, now {after}/{most} HP"]
         return []

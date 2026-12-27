@@ -1513,7 +1513,8 @@ class GameData:
 
     def creature_name(self, index: int) -> str:
         rec = self.creature(index)
-        name = rec[CREATURE_NAME:CREATURE_NAME + 16].split(b"\0", 1)[0].decode("cp437", "replace")
+        # (stripped: a name the game makes up can end with a space, "MadDog McClure 's turn")
+        name = rec[CREATURE_NAME:CREATURE_NAME + 16].split(b"\0", 1)[0].decode("cp437", "replace").strip()
         return name or f"creature {index}"
 
     def party_signature(self) -> bytes:
