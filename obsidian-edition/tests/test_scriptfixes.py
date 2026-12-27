@@ -92,6 +92,17 @@ class RepairTests(unittest.TestCase):
         self.assertEqual((ops[-1].code, ops[-1].args), (sf.JUMP, [("n", 0x134)]))
         self.assertTrue(any("thief's knowledge" in t for o in ops for t in gpl.strings(o.args)))
 
+    def test_shorter_print_before_another_print_leaves_one_space(self):
+        first = sf.say("One  small ")
+        code = first + sf.say("step.")
+        repairs = sf.text_repairs([(1, 0, "One  small", "One small")], 1, code, strict=True)
+        fixed = sf.repaired(1, code, repairs)
+        jump = gpl.op_at(fixed, 0)
+        self.assertEqual(jump.code, sf.JUMP)
+        line, back = gpl.decode(fixed[jump.args[0][1]:], b"")
+        self.assertEqual((back.code, back.args), (sf.JUMP, [("n", len(first))]))
+        self.assertEqual("".join(gpl.strings([line, gpl.op_at(fixed, len(first))])), "One small step.")
+
     def test_same_length_repairs_keep_the_length(self):
         self.assertEqual(len(sf.repaired(100, script_with(100))), 0x800)
         self.assertTrue(all(len(r.now) >= len(r.was) >= 3 or len(r.now) == len(r.was) for r in sf.REPAIRS))
@@ -470,7 +481,7 @@ class TextTests(unittest.TestCase):
                 scripts, types = gpl.load_scripts(f.read())
         for number, at, words, mended in sf.TEXT_FIXES:
             with self.subTest(f"{number} {words}"):
-                printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
+                printed = "\n".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
                 self.assertIn(mended, printed)
                 if words not in mended:  # (a space added after it)
                     self.assertNotIn(words, printed)

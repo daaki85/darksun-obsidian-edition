@@ -59,6 +59,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+- **Fixed** wording and spacing in both games' talks and the names of Old One-Eye and the Great Feyr.
 - **Fixed** (#1861, #1863). Switching off new version notices hides late answers too. The Loader ignores release numbers with extra leading zeroes.
 - **Fixed** (#1865, #1866). In Wake of the Ravager an earth Seeker gets obsidian when the chosen weapon comes in it.
   The log no longer calls another material unusable just because the Loader picked a different one.

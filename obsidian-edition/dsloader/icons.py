@@ -1555,8 +1555,14 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(festivals.object_chunks({**chunks, **added}))
     from . import defaultparty
     added.update(defaultparty.figure_chunks(chunks, {**chunks, **added}))  # (Cilla, an elf, drawn as one)
-    from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them, the wyvern's movement)
+    from . import game, monsters  # (the Styr, the Djinn and the Tari as the manual describes them, the wyvern's movement)
     added.update(monsters.object_chunks({**chunks, **added}))
+    # His look box should agree with his introduction in GPL 93.
+    key = ("RDFF", 11)
+    old = added.get(key, chunks.get(key, b""))
+    at = monsters.RDFF_CREATURE + game.CREATURE_NAME
+    if old.startswith(b"Old One Eye\0", at):
+        added[key] = old[:at] + b"Old One-Eye" + old[at + len(b"Old One Eye"):]
     if commander is not None:
         from . import kraxis
         added["RDFF", kraxis.OBJECT] = commander

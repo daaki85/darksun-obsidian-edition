@@ -387,7 +387,7 @@ SCRIPT_DETOURS += (scriptfixes.Repair(38, 0x5A4, _PAY_WAS, _PAY_NOW[0], "thief_r
 #   dialects, the yuan-ti's hisses and the run-together words of the mind flayer's victim are meant and left),
 #   each (script, the command printing it, the words, the words mended), as Shattered Lands' (scriptfixes.
 #   TEXT_FIXES). A mended string a different length is the whole command again from after the script's end
-#   (scriptfixes.text_repairs), a shorter one padded with spaces.
+#   (scriptfixes.text_repairs), a shorter one padded with spaces unless another print follows.
 TEXT_FIXES = (
     (50, 0x17F1, "Its a long", "It's a long"),
     (51, 0x8BC, "Its too bad", "It's too bad"),
@@ -574,6 +574,33 @@ TEXT_FIXES = (
     (330, 0x11E8, "aren't I? they're", "aren't I? They're"),
     (330, 0x17A2, "What what it that we all heard, then? Are you sure you didn't",
      "What was it that we all heard, then? Are you sure you did not"),
+    # Another pass through the talks. In 238 and 309 the preceding print ends with a space.
+    (71, 0x451, "Usually its better", "Usually it's better"),
+    (76, 0x1CE6, "so its either", "so it's either"),
+    (78, 0x1A26, "I glad I could", "I'm glad I could"),
+    (80, 0x696, "about a hour", "about an hour"),
+    (98, 0x754, "Elixer", "Elixir"),
+    (98, 0x887, "Elixer off the right", "Elixir off the right"),
+    (98, 0x887, "Elixer off the left", "Elixir off the left"),
+    (98, 0x1034, "Elixer", "Elixir"),
+    (98, 0x1176, "Elixer", "Elixir"),
+    (98, 0x13E7, "Elixer", "Elixir"),
+    (98, 0x16F9, "Elixer", "Elixir"),
+    (122, 0x349, "reparte'.", "repartee."),
+    # Aravinda supplies the Y or y in the preceding branch.
+    (127, 0x1EFC, "remind of the great", "remind me of the great"),
+    (127, 0x1FC2, "compared to destruction", "compared to the destruction"),
+    (127, 0x25FB, "Its life's force", "Its life force"),
+    (136, 0xC3D, "My  master", "My master"),
+    (216, 0x1C47, "and it's lessons", "and its lessons"),
+    (224, 0x1075, "fulfill it's wishes", "fulfill its wishes"),
+    (238, 0x1FE, " friendly and they're", "friendly and they're"),
+    (243, 0x1349, "volunteeer", "volunteer"),
+    (247, 0x1443, "Mirric", "Miric"),  # object 50 and GPL 257
+    (248, 0x19A7, "Lets get back", "Let's get back"),
+    (257, 0xAEB, "never faters", "never falters"),
+    (299, 0x34C, "Another  man", "Another man"),
+    (309, 0x57F, " Draxans, or whatever", "Draxans, or whatever"),
     # (not a typo: the Sorrows' chests open only for a character of strength 15 or more, GPL 325 at 6B7h, and the
     # lid "remains firmly shut" with no word of why, so a thief who has just disarmed one finds it won't open;
     # the sequel's other tests of strength say so: "isn't quite strong enough", GPL 313)
