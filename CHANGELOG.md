@@ -97,15 +97,15 @@ Releases, newest first (2.20.0 and older in the archive):
   slowed everyone else.
 - **Fixed: the game**: a freed dark spider left more than 30 squares behind waits. It was taken off the map for good.
 
-## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
-
-Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
-and reports from before then call it so. The new number is for the new places to play, and because both games are now needed.
-
 **The volcano's tapestries warn** (Wake of the Ravager, branch `claude/volcano-tapestry-warning`)
 
 - **Fixed**: leaving the erupting temple by its tapestry lost the volcano for good, and going back through Tyr's archives killed the
   party on a slab in the lava, with no warning of either. Each tapestry asks first now (GPL 218, GPL 163; scripts only, no helper change).
+
+## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
+
+Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs
+and reports from before then call it so. The new number is for the new places to play, and because both games are now needed.
 
 **The Loader's title** (both games, issue #1799)
 
