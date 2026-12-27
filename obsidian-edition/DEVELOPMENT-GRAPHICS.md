@@ -808,7 +808,8 @@ palette meanwhile: `PAL ` of the region's number, in GPLDATA.GFF in Shattered La
 areas') and in the region's RGN file in the sequel. Once the helper's copy has the same colours, in any order, it is
 used again, since an area may cycle colours beyond `CYCLED` (the sequel's mosaic museum: 32-36). The combat log's
 picture is drawn anew in that palette too, the panel hidden or not (`Panel.stale`): DSCLOG puts the picture it has back on
-the new area's first view.
+the new area's first view. The same in a fade inside an
+area (the sequel's mine cars): a copy darker than `FADED` of the area's own is a step of the fade, and the file's is used.
 
 **Carried lights.** Five new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
 2754 Eternal Light Coin, 2758 and 2760 the Lanterns of Continual Light and Continual Darkness, 8-bit indexed PNGs beside the module; the sequel's own numbers through

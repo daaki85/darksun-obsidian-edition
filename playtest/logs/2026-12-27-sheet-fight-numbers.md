@@ -126,3 +126,36 @@ there are none.
 - **Mended** (`ravtransfer.dead_again`): a save made with the member Animated, loaded with the new Loader: Dead, and the log's line.
 - The log's line, "Dag came from Shattered Lands dead, but was listed as Animated. Dag's status is Dead now, so Raise Dead works.", against the 21
   checks: 1 to 3, 5, 6, 8, 9, 11, 12, 14 to 18 and 20 pass; 4, 7, 10, 13, 19 and 21 are about speakers, replies and lore.
+
+## Fifth round
+
+The scripts of both games reckon an expression left to right, brackets first, with no order of operators: `clock > last + 20` is
+`(clock > last) + 20`, always true; `near < 8 or far < 8` is `((near < 8) or far) < 8`. A command's own argument is an expression too, so a
+distance (op 80h) that is compared must stand in brackets, or the comparison goes into its last argument.
+
+### Alhena's test at the snakes' nest (Wake)
+
+- Save beyond-tyr/alhena-stuck; talk, 2, 2, 2, Yes. Before: "Get over here!" nine times in a row, a key each, no end. After: once, the party walks
+  to her, "We're here. Step forward and ring the bell.", the bell's page, its green button, and the fight with the snakes begins.
+
+### The Wand of Metal Detection (Shattered Lands)
+
+- Slave pens, wand by `giveobj.py 0 30120`, gold (1387) put by `startat.py --run` with command 25h. Before: "does not point to anything" at 7, 4 and
+  3 squares. In the wand's script 38 is the user, 39 the wand (place 0, 0), 40 what the last distance found; a distance of a thing to itself is 999.
+- After: gold four squares west, "pointing to the west"; steel (1014) five south and one east, "pointing to the south".
+
+### Alt on people kept as items
+
+- Wake, region 39h: Kimindi at 7,34 and Slobogan at 47,3 ringed and named. Shattered Lands, slave pens: the Trustee on the rack, put on the map.
+- Their own item names are "Voicetube" (all of Wake's) and none, or "Helm".
+
+### The miner in The Gaunt (Wake, 26,69)
+
+- First talk free. Second: 7,000 to 6,970. The pick failed (3 or less needed): the curse, nothing back. With the script's test of the roll turned
+  round in the running copy, for a sure success: "Ulf recovers 30 from the unsuspecting miner", and 7,000 again.
+
+### Looked at and left
+
+- GPL 216's man has a talk by the kitchen ("Come to get some food, have you?") no party can reach: his test is wrong, but no script puts him there.
+- Alhena's jann guards attack her in her challenge, in the original too: they stay on side 4 as she becomes an enemy (side 7).
+- SL GPL 66 6Dh, 110 1h, 137 F4Ch, 207 424h and Wake GPL 64 53h and 73h have the same slip of brackets. What a player would see is not known.

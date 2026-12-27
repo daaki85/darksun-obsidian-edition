@@ -44,3 +44,24 @@ same code wrote the sheet's 4.
 
 INVENTORY, a right-click on the Parting Staff: its page, the hood at its right. A second right-click, on the bowl under it: the page closes
 (before `script_item_page`: a page with the hood and UNKNOWN). The same bytes are patched in Wake, not played there.
+
+## A held thing that fell on a walk (SL, `pens-after-arena`)
+
+The leader's sword taken out of the inventory, a right-click to the walk arrow, then three clicks on floor that nobody can reach. Before: the
+pointer's mode (DS:11B8h) went 1, 0, 3 in a tenth of a second as NO PATH FROM HERE opened and shut, and the next click laid the sword down
+(the thing held, DS:17A0h, -1). With `held_notes`: 1, 0, 1, and the sword is still held after every click. A thing taken out of the pack and
+carried to the map is on the pointer at once (mode 3), as before.
+
+## All of it again on Recompiled, 1920x1080 (the mod merged with `claude/second-patch` b2c91673f, Recompiled 700e596)
+
+- **Shattered Lands**, `pens-after-arena`: the sword stays held through refused clicks and a walk; the escape line and the 8,000 points come one
+  after the other; the button's line has the sun; the staff goes to the third member with two packs full; with four full the helm's box says so.
+  The Elder's Bowl's page opens over the Parting Staff's (the wide view changes the page where the small one closes it): no UNKNOWN.
+- **Shattered Lands**, `fountain-user`: a power at an empty place, then the right button: the turn goes on with Move 12. Grease held Lex, Jenna and
+  a Guard for one round. In a Web, Ester with nobody beside her got the END MOVE window at once; Jenna beside a Guard, Stuck, Move 0, got none, and
+  Tab and Enter struck three times. A charmed Arena Guard was on side 2 again when the charm ended.
+- **Wake**, `ravager-fayina`: the gythka stays held through a walk, a robber's talk and the start of the fight. A Note's page, then a Scroll's
+  (objects 30031 and 30035): no UNKNOWN. Grease was not cast again here (played in DOSBox above).
+
+Learned: **`d.py` (project files, `playtest-2026-12-27/tools-sl`) drives the wide window**; the sheet's cells there are at twice the half-size
+picture's places, and the USE screen's icons at 160 + 5x, 40 + 5y of the game's own.
