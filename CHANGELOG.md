@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A turn that took no orders, and the Animated dead** (branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
+
+- **Fixed: a turn that took no orders** (both games). A right-click that changed the pointer while a member walked in a fight stopped them in
+  the middle of a step, and nothing counted until the walk arrow was back. The walk now goes on whatever the pointer shows (`walk_goes_on`).
+- **Fixed: dead members who crossed into *Wake of the Ravager* as Animated.** Such a member had no turn, stayed behind and couldn't be raised.
+  Loading the game makes them Dead (`ravtransfer.dead_again`), and Raise Dead works.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past

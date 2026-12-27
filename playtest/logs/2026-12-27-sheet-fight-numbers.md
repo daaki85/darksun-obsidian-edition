@@ -104,3 +104,25 @@ there are none.
   so neither a step nor the next turn is taken, though GUARD and END TURN are heard. That fits every symptom. What would leave the
   flag set is not known. Setting it by hand (to 38h, then 39h) ran the walk into bad values and a black screen, so that test says nothing.
 - Next: on the next stuck turn read that flag, the order, 3F49h:373h-374h + 1Ch a slot, and the turn flags (3C4Fh:1D8h).
+
+## Fourth round
+
+### The turn that stops taking orders: found and mended (both games)
+
+- **Cause.** The main loop moves the figures' steps on only with the walk arrow up (Wake: pointer mode DS:1440h = 1, the tick's argument at
+  2034Ah; Shattered Lands: DS:11B8h, 1CBC4h), but in a fight it starts a walk's next step whatever the pointer is. A right-click in the middle
+  of a step froze the member there, and a member in a step (flag 20h) takes no order. Free attacks and clouds had nothing to do with it: they
+  make the walk longer. The finder's memory dumps showed it: mode 4 while stuck.
+- **To repeat it**: order a walk in a fight, right-click as the first step begins. Stuck at the first try in both games on the old build.
+- **Mended** (`walk_goes_on`): Wake five walks of five finished, Shattered Lands one of one. Outside a fight nobody begins a new step while the
+  eye or the sword is up (slave pens, a guard on his round, 8 s each; Wake 12 s each).
+
+### An Animated member (Wake)
+
+- Set by memory on SAVQ09's party (status 5, -10 hit points): no turn in a round, left standing as the others walk, moved along by a change of
+  area; Cure Serious Wounds gave 12 points and left them Animated; Raise Dead said "Cannot raise" and spent the slot. The same member set to
+  Dead (7) was raised.
+- Neither program writes the status outside the creation screen's picker, and no script of Wake's writes a creature's status field.
+- **Mended** (`ravtransfer.dead_again`): a save made with the member Animated, loaded with the new Loader: Dead, and the log's line.
+- The log's line, "Dag came from Shattered Lands dead, but was listed as Animated. Dag's status is Dead now, so Raise Dead works.", against the 21
+  checks: 1 to 3, 5, 6, 8, 9, 11, 12, 14 to 18 and 20 pass; 4, 7, 10, 13, 19 and 21 are about speakers, replies and lore.
