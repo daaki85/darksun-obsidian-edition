@@ -44,31 +44,33 @@ Press **/** to search. The [online manual](https://daaki85.github.io/darksun-obs
 
 ## What it does
 
-The **Loader** starts a game with your settings. It changes copies of the programs and game data.
-The game still writes to your saves. **Back up both game folders before your first start.**
+The **Loader** is the program that starts either game with the mod and your settings. It changes only copies of the games'
+programs and data. Your saves are still the games' own files, so **back up both game folders before your first start.**
 
 - Choose a [kit](KITS.md) to specialise in your class. Learn [weapons](WEAPON-SPECS.md) and [magic](MAGIC.md).
 - See your [party](LOADER.md), read [dice rolls](DICE-LOG.md) and follow quests in the [Journal](LOADER.md#the-journal-tab).
 - Explore by day or night. See [Playing with the mod](PLAYING-WITH-THE-MOD.md), [outfits](OUTFITS.md) and [changes by game](FEATURES.md).
 - **Spoilers** follow in [People](PEOPLE.md), [Creatures](CREATURES.md) and the item lists for [Shattered Lands](ITEMS.md) and [Wake](ITEMS-RAVAGER.md).
-
-- For developers and map makers, see [how the game works](HOW-THE-GAME-WORKS.md),
-  [bug fixes](GAME-BUGS.md) (spoilers) and the [area editor guide](AREA-EDITOR.md).
-- [Development notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md).
+- Developers and map makers can read [how the game works](HOW-THE-GAME-WORKS.md), the [bug fixes](GAME-BUGS.md) (spoilers), the
+  [area editor guide](AREA-EDITOR.md) and the
+  [development notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md).
 
 ## Requirements
 
-Use the GOG release of the game you play. The mod needs artwork from the other game too.
-For that copy you can use GOG, Steam or the original disc. Keep both folders writable.
-For Shattered Lands check that `DSUN.EXE` is 611,408 bytes. A different version can start without the mod.
+You need both games, whichever one you play, because the mod uses pictures from each. The one you play must be the GOG
+release. The other can also be the Steam version or the original disc. You must be able to write to both folders.
 
-The standalone Loader needs 64-bit Python 3.8 or later with Tk. No extra Python packages are needed to play.
-The Windows release includes DOSBox-X. [Check engine support](ENGINES.md#what-has-been-tried) for macOS.
+In the GOG release of Shattered Lands, `DSUN.EXE` is 611,408 bytes. With another version the Loader starts the original
+game without the mod, and tells you why.
+
+The Windows release includes DOSBox-X, and it can install Python for you. The Loader needs 64-bit Python 3.8 or later with
+Tk, and no other packages. Nobody has tried the mod on [macOS](ENGINES.md#what-has-been-tried) yet.
 
 ### Linux
 
-Allow 32 MB in a writable `/dev/shm` or temporary folder. For music choose a soundfont (`.sf2`).
-On X11 install `xdotool` to return the mouse to DOSBox after closing a menu page.
+While a game runs, the Loader keeps a 32 MB file in `/dev/shm`, or in your temporary folder. For music you need a
+soundfont, a `.sf2` file of instrument sounds. With X11, install `xdotool` too: it gives the mouse back to DOSBox when you
+close one of the mod's pages.
 
 1. Install Python with tkinter (`sudo apt install python3-tk` on Debian and Ubuntu). `python3 -m
    tkinter` must open a small window.
@@ -89,7 +91,8 @@ On X11 install `xdotool` to return the mouse to DOSBox after closing a menu page
 
 ### Suggested system requirements
 
-These estimates depend on single-core speed. [Choose a slower preset](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine) if sound stutters.
+These are estimates for DOSBox, where the speed of one processor core is what counts. If the sound stutters,
+[choose a slower setting](PLAYING-WITH-THE-MOD.md#game-speed). Dark Sun Recompiled doesn't use this setting.
 
 | Game speed | Processor (one core's speed), an estimate | Memory |
 |---|---|---|
@@ -97,7 +100,7 @@ These estimates depend on single-core speed. [Choose a slower preset](PLAYING-WI
 | Faster | a dual-core from about 2010 on, 2 GHz or more (Intel Core i3 or AMD Phenom II) | 4 GB |
 | Fastest (the default) | a processor from about 2015 on, 3 GHz or more (Intel Core i5 or AMD Ryzen) | 4 GB |
 
-Allow about 100 MB more for the Loader. Use Double on smaller screens or Triple at 1920×1080 and above.
+The Loader itself needs about 100 MB of memory.
 
 ## Running it (Windows)
 
@@ -110,7 +113,7 @@ These steps cover the separate Windows download. For the bundled version see [Da
    Extract the whole zip to a writable folder outside `C:\Program Files`. Open the folder named after the release.
    If you used **Code → Download ZIP**, open `obsidian-edition` instead.
 3. Double-click **Start Obsidian Edition.bat**. If Windows asks about an unknown publisher, verify the download came from this project before choosing **Run**.
-   You can also select **Unblock** in the zip's Properties before extracting. Stop for an [antivirus detection](#troubleshooting).
+   You can also select **Unblock** in the zip's Properties before extracting. If your antivirus program names a threat, [stop](#troubleshooting).
 4. If asked to install Python, answer **Y**. Windows uses winget to install it for your account. Setup continues automatically.
    If the window says it can't see the new installation, close it and start the batch file again.
 5. Without winget, install [64-bit Python](https://www.python.org/downloads/) yourself. Keep **tcl/tk and IDLE** selected.
@@ -124,16 +127,24 @@ These steps cover the separate Windows download. For the bundled version see [Da
 4. If a game is missing, answer **Yes** and select its folder containing `DSUN.EXE`. The Loader remembers it. **No** cancels.
 5. Start a new game for all the additions or [load a save](#compatibility-with-older-saves). Check **Characters** and **Dice log** in the Loader.
 
-Choose **Game window** before the next start. DOSBox defaults to Triple (960×720). If Quadruple fails, try Triple.
-For full screen press F11+F in DOSBox-X on Windows, F12+F elsewhere, Alt+Enter in GOG DOSBox or F11 or Alt+Enter in Recompiled.
+**The size of the game's window.** Choose it under **Game window** at the top of the Loader, for the next start. In DOSBox the
+sizes are Single (320×240), Double (640×480), Triple (960×720, the usual one) and Quadruple (1280×960). If Quadruple doesn't work
+on your computer, choose Triple. Dark Sun Recompiled has [wide sizes](LOADER.md#settings-restore-defaults-leaves-alone) instead.
+
+**Full screen** while you play:
+
+- DOSBox-X: F11 and F together on Windows, F12 and F elsewhere.
+- GOG's DOSBox: Alt+Enter.
+- Dark Sun Recompiled: F11 or Alt+Enter.
 
 ### Other ways to start
 
-Run only one copy at a time, including older Loaders and GOG shortcuts. They share saves.
+Run only one of these at a time, because they share your saves. That goes for older Loaders and GOG's own shortcuts too.
 
-- Use **Play Shattered Lands (no Loader window).bat** or **Play Wake of the Ravager (no Loader window).bat** for your last settings and background logging. Check `play.log` for errors.
-- Drag a save onto **Show Save.bat** to inspect the party in either game.
-- GOG's own shortcut starts the original game. The Loader can show the party but won't log rolls.
+- **Play Shattered Lands (no Loader window).bat** and **Play Wake of the Ravager (no Loader window).bat** start a game with
+  your last settings and no Loader window. If the game doesn't start, `play.log` has the reason.
+- Drag a save onto **Show Save.bat** to see the party in it, from either game.
+- GOG's own shortcut starts the original game, without the mod. The Loader can show that party, but not its rolls.
 
 **From a command prompt** in this folder, `py -3-64 -m dsloader play` starts Shattered Lands with no Loader
 window, and `play --ravager` the sequel. `launch` in place of `play` opens the Loader's window too.
@@ -142,8 +153,10 @@ window, and are remembered. A folder can follow `--ravager`: the sequel's, when 
 
 ## DOSBox-X or GOG's DOSBox
 
-[Choose the engine](ENGINES.md#which-engine-starts), [picture](ENGINES.md#the-picture) and [music device](ENGINES.md#the-music-device) before starting.
-DOSBox emulates an older PC. With no other engine available the Loader can use GOG's DOSBox 0.74.
+The games were made for old PCs, so another program has to run them on yours. That program is called the **engine**. The
+Windows download brings one, DOSBox-X. GOG's release brings an older one, DOSBox 0.74, and the third is Dark Sun Recompiled. Before you start a
+game you can choose [the engine](ENGINES.md#which-engine-starts), [the picture](ENGINES.md#the-picture) and
+[the music device](ENGINES.md#the-music-device).
 
 ## Dark Sun Recompiled
 
@@ -183,9 +196,15 @@ either game. The rows that name a game's own folder are for every other start.
 
 ### What the mod writes
 
-Keep the files listed under [Updating](#updating). Check [reports](#crash-freeze-and-item-reports) in `crash-logs`.
-Your game folders hold the roster (`CHARSAVE.GFF`), saves and quick save order (`quick-saves.json`).
-Keep `sl-area-numbers.json` with custom maps. Don't discard area test backups until your saves return.
+In the Loader's own folder, the files worth keeping are those listed under [Updating](#updating). Its
+[reports](#crash-freeze-and-item-reports) are in `crash-logs`.
+
+In the games' folders the mod writes the list of your characters (`CHARSAVE.GFF`), your saves and the order of the quick
+saves (`quick-saves.json`). Two more matter if you make maps of your own:
+
+- `sl-area-numbers.json`, in the game's folder. Your saves need it to find the people and things on your maps.
+- `area-test-saves`, in the Loader's folder. It holds your own saves while you try a map from the area editor, so don't
+  delete it until they are back.
 
 Page 1's saves (`SAVE*`) and `CHARSAVE.GFF` of Shattered Lands load in the original game as long as they
 hold none of the new items ([back up your saves](#one-time-setup)); the extra pages (`SAVB*`, `SAVC*`,
@@ -209,8 +228,8 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
    Then close the old version again.
 2. Unzip the new release into a new, empty folder. The Loader's title bar shows which version you are playing.
    Recompiled users need version 0.3.0 or later. Its download includes the new Loader in `obsidian-edition`.
-   Choose a game marked **OBSIDIAN EDITION**. If it finds the old folder, choose **New version** to copy the files in step 3.
-   Keep the old Loader near the new program, inside its folder or beside it or its parent. If no prompt appears, copy them yourself.
+   Choose a game marked **OBSIDIAN EDITION**. If it finds the old Loader, choose **New version** to copy the files in step 3.
+   It looks inside the new program's folder, beside that folder and one folder further up. If it doesn't ask, copy the files yourself.
 
 3. Copy these from the old Loader folder if present. Keep the same paths.
    - `settings.json` and any damaged `settings.json.bad` copies you want to recover.
@@ -220,17 +239,20 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
      Missing files can cost you items or change their identity. Leave the rest of `dos` alone.
    - `area-test-saves` and only your own JSON maps in `areas/sl` and `areas/wotr`. Keep the new release's Grey Isles and Draj maps.
 4. Copy `dsun.ini` between Recompiled folders for game paths, music and window settings. Expect a rebuild.
-5. Use only the new Loader. Check **Started without** messages for omitted maps. Open conflicting maps in the new editor to get free numbers.
-   For saves from 2.21.7 or earlier, leave and re-enter custom areas and maps with doors to them.
+5. From now on use only the new Loader. If you have maps of your own, press Play and look for a line that begins with
+   **Started without**. It names each map that was left out. If the mod uses that map's number now, open the map in the new area
+   editor, which gives it a free one. In a save from 2.21.7 or earlier, leave your own maps, and the maps with a door to them, and come back.
 6. Before deleting the old folder, load a familiar save. Check its Journal, both named save folders and any items transferred to Wake.
 
 ## Compatibility with older saves
 
-Older saves get the current rules and fixes. Existing damage can remain. Start fresh for kits, full starting gear and all new content.
-Look for new gear in areas you haven't visited. Avoid opening newer saves in older versions.
+An older save loads, and gets all the current rules and fixes. What an old bug has already done to it stays. For kits, the
+full starting gear and all the new content, start a new game. In an older save, new gear appears only in areas that the party
+hasn't visited yet. Don't open a newer save with an older version of the mod.
 
-**Shattered Lands story spoilers.** For the Grey Isles road, leave and revisit the Elven Slavers' map.
-Draj opens after the final battle. If saved in Teaquetzl, the fields, sewers or slave pens, leave and return.
+**Shattered Lands story spoilers.** The road to the Grey Isles starts on the Elven Slavers' map, and the City of Draj opens
+after the final battle. If you saved on the Elven Slavers' map, in Teaquetzl, in the fields, in the sewers or in the slave
+pens, leave that map and come back first.
 
 ## Uninstalling
 
@@ -257,34 +279,47 @@ of them the original game reads.
 
 ### Troubleshooting
 
-- **Security warning**. See [setup](#one-time-setup). If antivirus detects a threat, stop. Report the alert name, download source and Loader version.
-- **Empty or old slot**. Don't overwrite it. Close the game. [Find the right folder](#where-your-saves-are), back up both copies and compare times.
-  Check the party with Show Save.bat. Restore the right file or use [Put a save in a slot](LOADER.md#named-saves).
-- **DARKSAVE.GFF to DARKRUN.GFF failed** or immediate exit. Check for `DARKSAVE.GFF` and `CHARSAVE.GFF` beside `DSUN.EXE`.
-  Copy missing files from `__support\save` without overwriting. Check write access.
-- **Permission or path error**. Use writable folders with simple unaccented names. On Linux select your own DOSBox-X under [Options](#linux).
-- **Jerky movement**. Enable [Steady pace](PLAYING-WITH-THE-MOD.md#steady-pace).
-- **Mouse trapped**. Ctrl+F10 releases it. Click to capture it again.
-- **Missing rolls or Python**. Check [Python and Tk](#requirements) and start from the Loader.
-- **Wrong game folder**. Run `py -3-64 -m dsloader launch --game-dir "D:\Games\Dark Sun Shattered Lands"` with your path.
-  Or remove `"game_dir"` from `settings.json` to search again.
-- **Started without**. Fix missing or locked files and restart before saving. A partial installation can leave incompatible saves.
-- **Could not remove the game data override**. Close programs using the named file in `dos`. Check you can delete that copy and restart.
-- **Settings temporarily unreadable**. Wait for any backup or scan to finish and retry.
+- **A security warning.** See [the setup](#one-time-setup). If your antivirus program names a threat, stop. [Tell us](#reporting-a-problem)
+  its name, where you downloaded the mod and which version it is.
+- **A slot is empty or holds an old save.** Don't save over it. Close the game, [find the right folder](#where-your-saves-are) and back up
+  both copies. **Show Save.bat** shows you the party in each. Then put the right file back, or use
+  [Put a save in a slot](LOADER.md#named-saves).
+- **The game ends at once, or says that copying DARKSAVE.GFF to DARKRUN.GFF failed.** `DARKSAVE.GFF` and `CHARSAVE.GFF` must be beside
+  `DSUN.EXE`. If one is missing, copy it from the game's `__support\save` folder, but don't replace a file that is already
+  there. You must be able to write to the game's folder.
+- **An error about permission or a path.** Put the games and the mod in folders that you can write to, with no accented letters in
+  their names. On Linux choose your own DOSBox-X in [step 6](#linux).
+- **The party walks in jerks.** See [Steady pace](PLAYING-WITH-THE-MOD.md#steady-pace).
+- **The mouse can't leave the game's window.** In DOSBox, Ctrl+F10 lets it go. A click in the window catches it again.
+- **The Loader shows no party or no rolls.** Start the game from the Loader or one of its batch files. The Loader needs
+  [64-bit Python with Tk](#requirements).
+- **The Loader starts the wrong copy of the game.** Open a command prompt in the Loader's folder and type
+  `py -3-64 -m dsloader launch --game-dir "D:\Games\Dark Sun Shattered Lands"`, with your own path. Or delete the `"game_dir"`
+  line from `settings.json`, and the Loader searches again.
+- **Started without ...** The Loader couldn't add some part of the mod, and tells you which and why. Close the game without saving,
+  because such a save may not load later. Put the cause right, often a file that is missing or open in another program, and start again.
+- **Could not remove the game data override.** Another program has a file in the Loader's `dos` folder open. The message names
+  it. Close that program, check that you can delete the file, and start again.
+- **settings.json can't be read just now.** A backup or a virus scan may have the file open. Start the game again in a little while.
 
 ### Known issues
 
-Save and restart if memory runs low. After an arena crash reload your last save.
-If figures disappear or the game freezes, leave it open and collect a report.
-
+- **The game can stop with an error after a fight in the arena.** Load your last save to go on. We don't know the cause yet.
+- **In a long session, figures can vanish from the screen and the game then freezes.** This is rare now. If it happens,
+  press **Freeze report** in the Loader before you close the game.
+- **The game can run out of memory in a long session.** The dice log warns you when little is left. Then save and start the
+  game again.
 - **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't
   start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's
   **What runs the game** section and tell us what happened.
 
 ### Crash, freeze and item reports
 
-Start through the Loader or its batch files for reports. Check the dice log or message box for the file in `crash-logs`.
-**Read before sharing.** Reports can include paths, character names, settings, the last 300 log lines and 80 lines of dialogue.
+When something goes wrong, the Loader writes a report into its `crash-logs` folder and names the file in the dice log or in a
+message box. It can do that only if you started the game from the Loader or one of its batch files.
+
+**Read a report before you share it.** It can hold the paths of your folders, your characters' names, your settings, the last 300
+lines of the dice log and the last 80 of the dialogue.
 
 | Report | What to look for |
 |---|---|
@@ -294,9 +329,11 @@ Start through the Loader or its batch files for reports. Check the dice log or m
 
 Recompiled also saves a freeze report if its window stops responding for eight seconds or the game stops for 15.
 
-- After a crash read the error before pressing a key. The report distinguishes a DOSBox failure from a game error.
-- For a freeze press **Freeze report** before closing the game. Send the whole zip. It includes recent saves. Only the last 20 freeze reports are kept.
-- Unexplained losses from the whole party trigger an item report after two seconds. Loading resets the check. Acid and Detonate can trigger reports too.
+- **After a crash**, read the error on the screen before you press a key. The report says whether the game or DOSBox failed.
+- **When the game freezes**, press **Freeze report** in the Loader before you close the game, and send the whole zip. It has your
+  newest saves in it. The Loader keeps the last 20.
+- **When an item vanishes** from the whole party with nothing to explain it, the Loader writes an item report by itself. An item
+  that acid or Detonate destroys is reported too.
 
 ### Reporting a problem
 
