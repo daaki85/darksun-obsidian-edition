@@ -144,6 +144,23 @@ class PensTests(Tables):
         self.assertFalse(celgor.rename(gd))
         self.assertEqual(rec, gd.creature(33))
 
+    def test_no_room_changes_nobody(self):
+        """Every sheet taken (#1857): Celgor keeps his hit points and level, and all is put right once one is free."""
+        for strong in (True, False):
+            gd, theirs = self.saved(strong)
+            for n in range(ownsheet.FIRST, ownsheet.COUNT):
+                if n not in (12, 16):
+                    gd.mem[SHEETS + n * game.SHEET_SIZE:SHEETS + (n + 1) * game.SHEET_SIZE] = a_sheet(-3000 - n)
+            before = bytes(gd.mem)
+            self.assertFalse(celgor.rename(gd))
+            self.assertEqual(before, bytes(gd.mem))
+            gd.mem[SHEETS + 5 * game.SHEET_SIZE:SHEETS + 6 * game.SHEET_SIZE] = bytes(game.SHEET_SIZE)
+            self.assertTrue(celgor.rename(gd))
+            self.assertEqual(gd.sheet_of(33)[0], 5)
+            self.assertEqual(gd.sheet_of(33)[1][game.SHEET_LEVELS], 10 if strong else 5)
+            self.assertEqual(struct.unpack_from("<h", gd.creature(33))[0], 30)
+            self.assertEqual(gd.sheet_of(20), (12, theirs))
+
     def test_celgor_dead_or_lost(self):
         for strong in (True, False):
             gd, theirs = self.saved(strong, celgor_there=False)
@@ -192,6 +209,15 @@ class TariTests(Tables):
                 self.assertEqual(gd.sheet_of(12), (9, a_sheet(-7, x18=1, **self.STOCK)))
                 for i in (6, 7, 8):
                     self.assertEqual(gd.sheet_of(i), (16, a_sheet(-1060, x18=1, **self.MANUAL)))
+
+    def test_no_room_changes_nobody(self):
+        gd = self.warrens(self.MANUAL)
+        for n in range(ownsheet.FIRST, ownsheet.COUNT):
+            if n != 9:
+                gd.mem[SHEETS + n * game.SHEET_SIZE:SHEETS + (n + 1) * game.SHEET_SIZE] = a_sheet(-3000 - n)
+        before = bytes(gd.mem)
+        monsters.mend(gd, True)
+        self.assertEqual(before, bytes(gd.mem))
 
     def test_switch_off(self):
         gd = self.warrens(self.STOCK)
