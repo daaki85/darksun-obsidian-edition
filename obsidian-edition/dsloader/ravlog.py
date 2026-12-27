@@ -666,7 +666,9 @@ def apply_layout() -> int:
     from . import tracker  # (the XP cap the party's XP is held at: the sequel's, DSCLOG2's LEVEL_ROOM)
     _SAVED.append((tracker, "CAP", tracker.CAP))
     _SAVED.append((tracker, "SHARE", tracker.SHARE))
+    _SAVED.append((tracker, "FALLEN", tracker.FALLEN))
     tracker.CAP, tracker.SHARE = ravager.RAV_XP_CAP, rav_xp_share
+    tracker.FALLEN = {RAV_DEAD_STATUS[0]: "is dying", RAV_DEAD_STATUS[1]: "has died"}
     from . import kalzith  # (dying and dead: the sequel's 4 and 7, SL's 4 and 5; aging.kill's dead)
     _SAVED.append((kalzith, "DEAD_STATUS", kalzith.DEAD_STATUS))
     kalzith.DEAD_STATUS = RAV_DEAD_STATUS

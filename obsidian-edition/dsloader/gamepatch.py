@@ -1218,6 +1218,10 @@ PATCHES = (
     # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
     Patch("menu_left", 0x62746, bytes.fromhex("558bec8b56068b5e088b4e0a8bc203c303c13d40017e042bd1eb0203d38bc25dcb"),
           bytes.fromhex("558bec8b56068b460803c28b4e0a8bd803d981fb40017e07922bc17d0233c05dcb")),
+    # A look click that picks a thing up with another on the pointer lays the held one where the new one was (73F90h). For a
+    # plain item the click's code gave its top edge (6699h) for both numbers, so the held one went to the square (y, y), often
+    # past a wall or off the map: lost. Now its feet's x and y (669Dh, 669Fh), as the Look box's own Take gives them (5F6E0h).
+    Patch("swap_place", 0x5EEC6, bytes.fromhex("ffb799668bdec1e305ffb79966"), bytes.fromhex("ffb79f668bdec1e305ffb79d66")),
     # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
     # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
     # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to
@@ -2009,10 +2013,6 @@ PATCHES = (
     # add [sum],al / mov byte [count],0 / mov byte [row],FFh"
     Patch("reply_kept", 0x7D9A2, bytes.fromhex("c606035500a00a1f020602558846ffc6060a1ffffec0"),
           bytes.fromhex("a00a1f020602554000063457c606035500c6060a1fff")),
-    # A thing picked up off the ground with another held on the pointer: the held one goes down where the new one lay, but its
-    # place was that one's Y for both numbers, so it landed far off, often where nobody can go (playtest 2026-12-27; the
-    # sequel's 63396h). "push word [bx+6697h]", the thing's X
-    Patch("swap_drop_x", 0x5EECF, bytes.fromhex("ffb79966"), bytes.fromhex("ffb79766")),
     # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
     # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
     # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past

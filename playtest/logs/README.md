@@ -879,6 +879,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-restart-leader.md) | A new game stood still after RESTART with a smaller party: the last leader's number, both games, the mend |
 | [2026-12-27](2026-12-27-swapped-item.md) | An item held on the pointer, swapped for one on the ground: where it goes, both games before and after |
 | [2026-12-27](2026-12-27-seed-question.md) | No to "Do you plant the seed?" in the Sand Oasis stopped the game: the cause, and every other yes or no question read |
+| [2026-12-27](2026-12-27-no-way-ends.md) | The Upper Mines stood still: somebody sent off the map's edge, both games, the cause and the mend |
 | [2026-12-27](2026-12-27-names-to-click.md) | A click on a name Alt shows, for things behind people and walls: both games, DOSBox and Recompiled, mouse and controller |
 | [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
 | [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |
@@ -1110,3 +1111,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-playtest-finds.md) | The playtests' first finds: rolls lost at DONE, picks lost, another foe's chance to hit, a small reply list, the bright map round a window |
 | [2026-12-27](2026-12-27-sheet-fight-numbers.md) | A made character's numbers in both games: starting XP, saves and AC after DUAL, an Elementalist's slots, damage lines, Domination's cost, a new bow's line, Cell Adjustment at a rest, before and after |
 | [2026-12-27](2026-12-27-wake-playtest-faults.md) | Wake of the Ravager's faults from the playtests: spell pages, looted coins, F5 in a fight, Kalaobuta's things, warm rooms, area maps |
+| [2026-12-27](2026-12-27-sl-playtest-faults.md) | Shattered Lands' second half: the playtest's faults mended, and which were left and why (the slavers' guard, the tohr-kreen's bite) |

@@ -359,7 +359,7 @@ AIM_REASONS = {-1: "no creature there", -2: "not a creature that spell can be ca
 # the requests worth a line of their own (the others only with "Show unlabelled rolls"; skill
 # checks and traps have their rolls' lines; a creature changing sides, 18, comes in runs of a
 # dozen as a fight's scripts set up)
-REQUESTS_SHOWN = frozenset((1, 6, 8, 9, 14, 17, 19))
+REQUESTS_SHOWN = frozenset((1, 6, 8, 9, 14, 19))  # (17, an object placed, says nothing to a player: the rod's flying party)
 FIGHT_LINES_AFTER = 5.0  # seconds after a fight its lines still go into the combat log's panel (XP, the last kill)
 REGENERATES = 20  # CON from which a creature regains a hit point now and then by itself
 
@@ -831,6 +831,7 @@ class DiceLog:
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
+        self._at_title = False  # (the title menu was up at _party_check's last look)
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
@@ -3632,6 +3633,11 @@ class DiceLog:
         """True for a while after the party changes (a game was loaded): what's there is not news."""
         party, clock = self.game.party_signature(), self.game.game_time()
         back = clock is not None and self._party_clock is not None and clock < self._party_clock
+        title, self._at_title = self._at_title, self.game._word(quicksave.SCREEN_IS) == quicksave.AT_TITLE
+        if title and not self._at_title:
+            # A game loaded from the title menu, after a lost fight or RESTART: the clock is 0 there, so it never went back, and the
+            # party's names are the same (the loss of XP was told as "XP: Tezral -550", and the area autosaved again)
+            back = True
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
         if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
@@ -4070,8 +4076,7 @@ class DiceLog:
                                   if i not in used and i < len(table) and table[i][1] == tie), None)
             index = combatants.get(combatant)
             if index is None or index in used:
-                rows.append((INITIATIVE_BASE + roll, tie, f"? {INITIATIVE_BASE + roll}", f"{roll} (0-9 roll)", None, "?"))
-                continue
+                continue  # (someone gone by now: "? 25" told nothing)
             used.add(index)
             parts = []
             dex = g.dex_initiative(g.creature(index)[game.CREATURE_ABILITIES + 1])

@@ -754,6 +754,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pic_place", 0x2A6FD, bytes.fromhex("c45efc"), gamepatch._interrupt(VEC_PIC_PLACE, 3)),
     Patch("pic_count", 0x2A75C, bytes.fromhex("8b365d26ff065d26"), gamepatch._interrupt(VEC_PIC_COUNT, 8)),
     Patch("pic_fail", 0x2A58E, bytes.fromhex("b8ffff"), gamepatch._interrupt(VEC_PIC_FAIL, 3)),
+    # A thing picked up with another on the pointer: the held one goes where the new one was (SL's swap_place)
+    Patch("swap_place", 0x6338D, bytes.fromhex("ffb7c0678bde6bdb25ffb7c067"), bytes.fromhex("ffb7c7678bde6bdb25ffb7c567")),
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
     # SL's: a thing carried out of the inventory is on the map's pointer at once
     Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
@@ -1787,8 +1789,6 @@ PATCHES: Tuple[Patch, ...] = (
     # and [bp-2],al / jz out"
     Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
           bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
-    # The thing held on the pointer goes down where the one picked up lay (Shattered Lands' 5EECFh, gamepatch.py)
-    Patch("swap_drop_x", 0x63396, bytes.fromhex("ffb7c067"), bytes.fromhex("ffb7be67")),
     # A talk's answer added up in a byte that stays, for the Journal (Shattered Lands' 7D9A2h, gamepatch.py; ravlog's REPLY_SUM)
     Patch("reply_kept", 0x88914, bytes.fromhex("c606226300a0ba25020621638846ffc606ba25fffec0"),
           bytes.fromhex("a0ba25020621634000065365c606226300c606ba25ff")),
@@ -3684,7 +3684,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     """GPLDATA.GFF's copy with the script fixes and the smaller portraits (script_fixed, their colours from
     the game's RESOURCE.GFF) and the words of the letters a party brings from Shattered Lands in SL_DIR
     (carried.script_chunks), written to DEST unless already so; the fixes applied."""
-    from . import camp, carried, icons, ravscripts, travel
+    from . import camp, carried, gifts, gpl, icons, ravscripts, travel
     palette = None
     source = find_file(game_dir, RESOURCE_FILE)
     if source:
@@ -3708,6 +3708,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         # (a fire ring's menu, which the program runs: camp.py, always)
         ours = {**letters, **camp.script_chunks("wotr")}
         ours.update(travel.script_chunks(gff.read_gff(data), ours, True))
+        ours.update(gifts.script_chunks(gff.read_gff(data), ours, gpl.load_scripts(data)[1], True))  # (always)
         return icons.with_chunks(data, ours), done + ["letters"] * bool(letters)
     return _write_copy(game_dir, SCRIPT_FILE, dest, fixed, skip)
 

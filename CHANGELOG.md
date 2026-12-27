@@ -74,6 +74,30 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once.
 - **Docs**: what a DUAL puts to sleep (not the hit points), a thief's alignments, a 2nd-level psionicist's six powers, a pick that raises a known
   power, which THAC0 is where. **Dev**: both helpers change; `tests/test_line_kits.py`.
+**Gifts go into a pack** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the game**: a gift fell to the ground when the member talking had a full pack, mostly without a word. It goes to another
+  member with room now; with every pack full it falls, and the game says so.
+- **Fixed: the game** (Shattered Lands): the Red Sands Sage's wand and gem always fell, because the scripts gave them from things the Sage
+  doesn't have. The slave pens' zombie's scroll never came for the same reason. Father Garyn's extract, the forge's rod and the shield of
+  script 187 were only laid at the party's feet. All of them go into a pack.
+- **Dev**: `gifts.py`, over each script as the Loader's copy has it; no helper changed. `tests/test_gifts.py`.
+
+**Smaller faults from the playtests** (branch `claude/sl-playtest-faults`)
+
+- **Fixed** (both games): after a load from the title menu, as after a lost fight, the dice log took the change of game for play. It told the
+  difference in experience as XP lost and wrote a new autosave over an older one. A load from there is a load now. Autosave names keep their
+  hour and end after a whole word.
+- **Fixed** (both games): a member at 0 HP or below, and one that dies, has a line in the log. The log no longer says that somebody "walks on"
+  after a rest, or tells of objects the scripts place. The archery target has a name in place of "?".
+- **Fixed** (Shattered Lands): a helm, the heaps of coins and a green gem that had no name in their boxes have one.
+- **Changed** (Shattered Lands): Llod's Rod, Swiftbite, Hornblade, Draketooth, El's Drinker and Dark Flame have notes of their own, where the
+  plain rod's and the plain sword's stood. Father Garyn's words fit their box.
+- **Fixed** (Shattered Lands): Laussa and the Red Sands Sage could be asked about the tunnel to the Grey Isles before anybody had named it. Both
+  answer once Laussa has told of it (the flag is the tunnel map's, `collapsed-tunnel.json`: `far-sands.json` has none left).
+- **New** (both games): more fires shine at night: burning hearths and fire rings, wall flames, ovens and braziers that threw no light, among them
+  the party's house in Teaquetzl. **Dev**: `worldlights.py`.
+- **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
 
 **A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
 
@@ -355,7 +379,7 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 
 **An item swapped for one on the ground** (both games, a playtest's find)
 - **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
-  ground. It is put down where that one lay (`swap_drop_x`; [the play](playtest/logs/2026-12-27-swapped-item.md)).
+  ground. It is put down where that one lay (`swap_place`: its feet, not the top of its picture; [the play](playtest/logs/2026-12-27-swapped-item.md)).
 
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
