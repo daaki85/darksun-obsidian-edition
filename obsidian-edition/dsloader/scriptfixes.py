@@ -538,7 +538,70 @@ RESTORATIONS = (
 )
 
 
-REPAIRS = SLIPS + RESTORATIONS + (
+def _quest_talks():
+    # Both clearances send the workers off at once. Call their unused conversation
+    # before the walk, even if the last guard's death still counts as combat.
+    pending = [("var", 141, 135), "and", "(", ("var", 141, 483), "==", ("n", 0), ")",
+               "and", "(", ("var", 141, 484), "==", ("n", 0), ")"]
+    for script, at, move in ((148, 2217, "1c0001004a9100618f0a"), (153, 2344, "3c8f3d8f02910061")):
+        was = bytes.fromhex(move)
+        yield Repair(script, at, was, bytes.fromhex("1406ed0080") + was, "Hot Springs: speak before leaving")
+
+    # 1773 was called only behind contradictory tests of 485. Return to the
+    # clearing script (19h), keeping its own award and departure orders.
+    face = bytes.fromhex("548f1a")
+    here = ("op", gpl.Op(0, 0x80, [ACTOR, ("n", -97)]))
+    now, places = flow(gpl.encode_op((TEST, [("expr", pending + ["and", "(", "(", here, ")", "<", ("n", 999), ")"])])),
+                       (IF, "end"), face, (0x13, 1952), bytes.fromhex("4f00738602 4f00738603"),
+                       ("label", "end"), bytes((ENDIF, 0x19)))
+    yield Repair(128, 1773, face, now, "Hot Springs: invite the freed workers", places)
+
+    # An older save may already have cleared the springs with workers still there.
+    was = bytes.fromhex("18cd01e5d78f013e00e1")
+    now, places = flow(gpl.encode_op((TEST, [("expr", [("var", 141, 485), "and"] + pending)])),
+                       (IF, "old"), (JUMP, 1811), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(128, 63, was, now, "Hot Springs: ask workers still on the map", places)
+    # Only the two invitations enable the destination menu. Goodbye and dismissal
+    # already sent them away and must not reset the loop with no choices left.
+    now, places = flow(bytes.fromhex("188e09"), (IF, "end"), (0x13, 2264), ("label", "end"), bytes((ENDIF,)))
+    yield Repair(128, 2096, bytes.fromhex("1308d8"), now, "Hot Springs: ask where only after an invitation", places)
+
+    # The award is another script's, and coming back from it clears the local flags (0D0BEh): without this the
+    # destination menu came again with no replies, and the game stopped (played 2026-12-27).
+    was = bytes.fromhex("140087004a")
+    yield Repair(128, 2740, was, was + _flag(0), "Hot Springs: the talk ends after an answer")
+
+    # The chief's first menu still offers local 23 when all the questions are gone.
+    topics = bytes.fromhex("18e28e00d68e01d68e16d68e11d68e15d68e13d68e24")
+    empty = bytes.fromhex("e1d78f003e02b9")
+    yield Repair(125, 663, topics + empty, topics + bytes.fromhex("d68e17") + empty,
+                 "Warren Chief: count the rescue offer")
+    # GPL 120 dispatches a return before the rescue to 1438. Replay the original
+    # greeting only if neither acceptance nor refusal was recorded.
+    was = bytes.fromhex("18cd01ca3e05f4")
+    freed, accepted, refused, lost = (("var", 141, f) for f in (449, 479, 480, 426))
+    test = gpl.encode_op((TEST, [("expr", ["(", freed, "or", accepted, "or", refused, "or",
+                                           lost, ")", "==", ("n", 0)])]))
+    now, places = flow(test, (IF, "old"), (JUMP, 35), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(125, 1438, was, now, "Warren Chief: recover an unanswered offer", places)
+
+
+def _spent_domes():
+    # MAS 6 routes look and attack through N39, and both picks through
+    # N40. Change only the struck instance to the matching ordinary dome,
+    # as GPL 164 at 46 changes that dome to its open form. Rebinding events
+    # by kind would affect its neighbour and leave the pick handlers live.
+    was = bytes.fromhex("6603ea00a49107ec 6d029500a49107ec")
+    now, places = flow(
+        gpl.encode_op((TEST, [("expr", [("field", 32807, [72]), "==", ("n", -2028)])])),
+        (IF, "tool"), bytes.fromhex("169107e9b280270148"),
+        ("label", "tool"), (ELSE, "done"), bytes.fromhex("169107e9b280280148"),
+        ("label", "done"), bytes((ENDIF,)))
+    for at in (1526, 1899):
+        yield Repair(164, at, was, now, "Gem Fields: spend only this false dome", places)
+
+
+REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
     # GPL 5 sets global 29 on admission, before he agrees to fight (6).
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [

@@ -713,6 +713,98 @@ def _test(*expr) -> bytes:
     return gpl.encode_op((scriptfixes.TEST, [("expr", list(expr))]))
 
 
+# Stage 4's menu used to promise the treasury on every exit. Only the note
+# advances the Sultan to stage 5. Leave the earlier allowance and later visits alone.
+_TREASURY = bytes.fromhex("1404460046")
+_THANKS, _THANKS_PLACES = _code(_test(("var", 135, 46), "==", ("n", 5)), "if", _TREASURY, "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(70, 286, _TREASURY, _THANKS, "sultan_treasury", _THANKS_PLACES),)
+
+
+def _hide_sales():
+    # Recount on return even after a refusal. L17 belongs to the whole talk,
+    # so it can also describe a previous sale of the other kind.
+    def count(item):
+        return ("op", gpl.Op(0, 51, [("n", 32766), 16, 18, [(0, 4, item), (1, 2, None)]]))
+
+    # (The old test's ENDIF goes with it: one with no IF drops the talk's nesting below 0, and the game
+    # ends the script. Played 2026-12-27: the talk closed after every offer.)
+    for at, item, slot, was in ((4247, -3019, 3, "188e113e10a2168f00820367"),
+                                (4332, -3335, 4, "188e113e10f7168f00820467")):
+        now = gpl.encode_op((22, [count(("n", item)), ("var", 2, slot)]))
+        yield scriptfixes.Repair(150, at, bytes.fromhex(was), now, f"hide_count_{slot}")
+
+    # TAKE removes a batch. Use the difference in party counts, even for a
+    # partial transfer. Keep the first deal's full price for two or more.
+    take = bytes.fromhex("5c7fffe28c1f820ae17ffe270f")
+    held = count(("op", gpl.Op(0, 31, [("var", 130, 10)])))
+    sold = ("var", 130, 9)
+    for at in (4693, 5093):
+        price = []
+        if at == 4693:  # The repeat path already multiplies after TAKE.
+            price = [gpl.encode_op((22, [("n", 0), ("var", 5, 0)])),
+                     _test(sold, ">", ("n", 1)), "if",
+                     gpl.encode_op((22, [("expr", [("n", 1000), "*", sold]), ("var", 5, 0)])), "endif"]
+        now, places = _code(
+            gpl.encode_op((22, [held, ("var", 2, 9)])), take,
+            gpl.encode_op((22, [("expr", [sold, "-", "(", held, ")"]), ("var", 2, 9)])),
+            _test(sold, "<=", ("n", 0)), "if", b"\x15", "endif", *price)
+        yield scriptfixes.Repair(150, at, take, now, f"hide_payment_{at}", places)
+
+    # The first deal's gift (27 from 491) and its award (27 from 112) are another script's, and coming back from
+    # one clears every local (F6ADh; measured 2026-12-27): the price, so he paid nothing, and the bits that say
+    # this deal is done, so he made it again. Note the deal and pay first, then give the gift, and set again what
+    # the rest of the talk reads (number 86's 128 a fire drake's hide, 512 an air drake's).
+    number, both = ("var", 135, 86), ("n", 640)
+    gift = bytes.fromhex("228f1d89288f008f00 1401eb001b 228f1e89288f008f00")
+    paid = b"\x13" + (7429).to_bytes(2, "big")
+    yield scriptfixes.Repair(150, 4711, gift + paid, b"".join((
+        gpl.encode_op((22, [("expr", [number, "|", ("var", 130, 11)]), ("var", 7, 86)])), paid, gift,
+        gpl.encode_op((22, [("expr", ["(", "(", number, "&", both, ")", "==", both, ")", "*", ("n", 128)]),
+                            ("var", 2, 12)])),
+        gpl.encode_op((22, [count(("n", -3019)), ("var", 2, 3)])),
+        gpl.encode_op((22, [count(("n", -3335)), ("var", 2, 4)])),
+        scriptfixes._flag(4), scriptfixes._flag(10))), "hide_deal_kept")
+
+
+SCRIPT_DETOURS += tuple(_hide_sales())
+
+# An ELSE goes by the low byte alone of its IF's test (DA78h; Shattered Lands' the same), so after "number 86 &
+# 512", an air drake's hide paid for before, both halves ran: he bought the new hides, or was told no, and made his
+# first deal again, gem, 30,000 XP and all. The one such test in either game's scripts (tests/test_quest_repairs.py).
+_AIR_PAID = "(", ("var", 135, 86), "&", ("n", 512), ")"
+SCRIPT_DETOURS += (scriptfixes.Repair(150, 4275, _test(*_AIR_PAID), _test(*_AIR_PAID, "!=", ("n", 0)), "notaku_second_air_hide"),)
+
+# Generoe's treasure paid its 5,000 XP at every dig: flag 598 is set there and never read. The words for a second
+# dig are Shattered Lands' own (GPL 89).
+_DIG = bytes.fromhex("2a") + gpl.encode_op((scriptfixes.PRINT, [("n", 98), ("field", 32805, [34])]))
+_DUG, _DUG_PLACES = scriptfixes.flow(
+    _test(("var", 141, 598)), (scriptfixes.IF, "first"), b"\x2a", scriptfixes.say(
+        "You dig and dig, but find nothing. ", ("var", 134, 2), ("var", 134, 3)),
+    bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
+SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
+
+
+# Asquir's "Where am I?" already sets topic bit 2. Wake never writes
+# flag 286 and its only stock read (286 & 16) is gone in quelles_remembers.
+# Suppress only the repeated award, still rolling Charisma and using the
+# original answers. Clear the local before any further check in this talk.
+_ASQUIR_PAID = ("var", 141, 286)
+_CALM = bytes.fromhex("131bf4")
+_GRAY, _GRAY_PLACES = _code(
+    gpl.encode_op((22, [_ASQUIR_PAID, ("var", 14, 34)])), _CALM, scriptfixes._flag(34, 0),
+    _test(("var", 142, 33)), "if", scriptfixes._flag(286, local=False), "endif")
+_CALM_XP = bytes.fromhex("1600fa8703")
+_AWARD, _AWARD_PLACES = _code(_test(("var", 142, 34), "==", ("n", 0)), "if", _CALM_XP, "endif")
+# The award's call to 27 clears the local flags as it returns, 33 (he is calm) among them, so whoever calmed him
+# the first time heard what he tells those who failed.
+_CALM_PAID = bytes.fromhex("140094001b")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(104, 3004, _CALM, _GRAY, "asquir_gray", _GRAY_PLACES),
+    scriptfixes.Repair(104, 7220, _CALM_XP, _AWARD, "asquir_award", _AWARD_PLACES),
+    scriptfixes.Repair(104, 7328, _CALM_PAID, _CALM_PAID + scriptfixes._flag(33), "asquir_calmed"),
+)
+
+
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
     _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",
@@ -844,6 +936,7 @@ for _name, (_script, _at, _was, _now) in list(SCRIPT_FIXES.items()):
             raise RavagerError(f"{_name}: no {_old} to retime")
         SCRIPT_FIXES[_name] = (_script, _at, _was, bytes.fromhex(_now.hex().replace(_old, _new)))
 TEXT_FIXES += (
+    (264, 206, "must be the Generoe's", "must be Generoe's"),
     (225, 0x603, "at least 24 hours", "at least 4 hours"),
     (225, 0x760, "in a day or so", "in a few hours"),
     (221, 0x115E, "in a day or so", "in a few hours"),
