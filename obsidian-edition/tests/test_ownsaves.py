@@ -171,7 +171,10 @@ class OwnSaves(unittest.TestCase):
         self.sequel = True
         (self.game / "CHARSAVE.GFF").write_bytes(gff_file({("CHAR", 32): record_list(0x42)}))
         before = self.files()
+        not_now = mock.Mock(wanted=lambda: False)
         with mock.patch.object(ravager, "prepare", lambda *a: None), mock.patch.object(launch, "find_game_dir", lambda *a: None):
+            launch._prepare_wotr(str(self.game), {}, not_now)  # (Not now to the build question: nothing is touched)
+            self.assertEqual((self.files(), self.own().exists()), (before, False))
             launch._prepare_wotr(str(self.game), {})
         self.assertEqual(self.files(), before)
         wide = gff.read_gff((self.own() / "CHARSAVE.GFF").read_bytes())

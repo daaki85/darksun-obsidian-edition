@@ -94,7 +94,8 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 - **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
   it back until the voice is over, up to 2 minutes 25 seconds at the Verini Temple's meeting, and nothing could end it
   (`voice_wait`, the opening's `SPEECH_WAIT` at 22414h; no helper change, Dark Sun Recompiled needs a new lift). DOSBox and DOSBox-X
-  play the voices as before: a second arrow showed there. Log:
+  play the voices as before: a second arrow showed there. So does a start they take over from a Dark Sun Recompiled without Wake of the
+  Ravager, whose files also had the figures that move while they stand (`launch.DOSBOX_INSTEAD`). Log:
   2026-12-27-click-ends-a-voice.md.
 
 **The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
@@ -279,6 +280,8 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 
 **Fixed** (Wake of the Ravager). Rhone comes to open the Verini temple when a shot from outside a fight kills the last Draxan attacking its guards: before, the temple could stay shut for good. A save already stuck goes on where the Verini first came out of the rocks. `verini_last_draxan`, `verini_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
 
+**Fixed** (Wake of the Ravager). Two more scenes go on when a shot from outside a fight kills the last foe: what follows the Lord Warrior's and the Tarrasque's deaths in the Cosmos, and the 100,000 experience for clearing the crypts of the Lord Warrior's keep. `cosmos_last_shot`, `keep_last_shot` (`ravscripts.py`); scripts only, no helper change and no new lift.
+
 **Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
 
 **Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.
@@ -389,6 +392,8 @@ Play log: `playtest/logs/2026-12-27-window-pictures.md`.
 **The build question first** (both games, branch `claude/build-question-first`; needs Dark Sun Recompiled 0.3.1)
 - **Changed**: a first start, or the first after an update, asks to build at once (2 seconds after the launch in place of 18 for Shattered
   Lands on one machine, 5 in place of 13 for Wake), and builds while the Loader makes the rest of the game's files. The game starts when both are done.
+- **Fixed: Not now** leaves your saves and roster as they were. The Loader changed them for the mod before you had answered (Wake of the
+  Ravager's sheets made the mod's size, with copies kept; volumes; saves brought to their own folder).
 - **Dev**: `earlystart.py`, `test_early_start.py`; [how](obsidian-edition/DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings).
 
 **A quicker first start** (both games, branch `claude/quicker-first-start`)
