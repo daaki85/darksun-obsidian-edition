@@ -75,6 +75,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `restrict.py` | class restrictions: what a character's classes may not equip | [RULES: class restrictions](DEVELOPMENT-RULES.md#class-restrictions) |
 | `tables.py` | AD&D's class tables: XP, priests' THAC0, spell slots | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
+| `deathrules.py` | the fallen bleeding, wounds bound, and Raise Dead by the book | [RULES: bleeding](DEVELOPMENT-RULES.md#bleeding-and-raise-dead) |
 | `aging.py` | ages and magical aging | [RULES: ages](DEVELOPMENT-RULES.md#ages-and-magical-aging) |
 | `tyrcalendar.py` | the Merchants' Calendar: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
 | `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
@@ -244,6 +245,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `squares.py` | squares in reach: in a fight, a mark on each square the party member whose turn it is can still walk to, counted by the game's rules | [SCREENS: squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach) |
 | `keywatch.py` | the keys pressed in the game, read from the BIOS keyboard buffer: R, which shows and hides the squares in reach, at no cost to DSCLOG | [SCREENS: squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach) |
 | `moveback.py` | F10 after the last step: the move taken back can be walked again | [SCREENS: F10 takes a whole move back](DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back) |
+| `unreached.py` | spells cast in a fight that did nothing, or left somebody out (Bless and Aid beside an enemy, a cone that ends short of everyone), said in the dice log | [SCREENS: the dice log](DEVELOPMENT-SCREENS.md) |
 | `usable.py` | showing what can be used: while Alt is held, a ring under every door, container, body, item and person in view, and the nearest ones' names | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
 | `scrolling.py` | scrolling the map with the mouse | [SCREENS: scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map) |
 | `wheel.py` | the mouse wheel, for the combat log's panel | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |

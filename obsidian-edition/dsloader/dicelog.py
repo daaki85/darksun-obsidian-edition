@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
+from . import aging, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused, recompiled
@@ -269,6 +269,8 @@ STUN_ROLL_RETURN = bytes.fromhex("83c4046bc03c8846f16a008a46f19866")
 HEAL_ROLL_RETURN = bytes.fromhex("83c404c45efa268b5708c45ef6262b17")
 HARM_ROLL_RETURN = bytes.fromhex("83c404c45ef6268b172bd0526affff76")
 REINCARNATE_RACE_RETURN = bytes.fromhex("83c404c45efa26884712837ee8017407")
+# ... and Raise Dead's d100 (667C1h), (CON - 9) x 5 + 70 or less to live (ravager's raise_dead_roll)
+RAISE_ROLL_RETURN = bytes.fromhex("83c404c45ef6268a571bb60083c2f76b")
 REINCARNATE_SEX_RETURN = bytes.fromhex("83c404c45efa2688471326807f120875")
 ITEM_ROLL_RETURNS = (bytes.fromhex("83c404cdd6"), bytes.fromhex("83c404cdd4"),
                      bytes.fromhex("83c404cdf516"), bytes.fromhex("83c404cdf518"))
@@ -744,6 +746,11 @@ class DiceLog:
         self.move_back = True  # F10 after the last step: the move taken back can be walked again (moveback.py)
         self._move_back = moveback.MoveBack()
         self._strong = enemyspells.Switch(self.CASTS)
+        # falling, bleeding and Raise Dead by the book (deathrules.py; its switch is `deaths.on`)
+        self.deaths = deathrules.Rules(
+            lambda member, text: self._float(member, text, deathrules.INK, time.monotonic(), 1))
+        self._raise_dead: Optional[int] = None  # (Raise Dead's number in this game)
+        self._deaths_due: List[str] = []  # (the death rules' lines of the last pass: _deaths_pass)
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
@@ -966,6 +973,9 @@ class DiceLog:
         self._keys.forget()
         self._move_back = moveback.MoveBack()
         self._strong = enemyspells.Switch(self.CASTS)
+        self.deaths.clear()
+        self._raise_dead = None
+        self._deaths_due = []
         self._usable = usable.Usable()
         self._hover = hover.Hover()
         self._paused = hover.Paused()
@@ -1328,6 +1338,7 @@ class DiceLog:
         self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
         self.strong_spells = enemyspells.chosen(settings)
+        self.deaths.on = deathrules.chosen(settings)
         self.quicksave.keys = settings.get("quick_save", True) is not False
         self.quicksave.auto = settings.get("autosave", True) is not False
         self.hit_hover = settings.get("hit_hover", True) is not False
@@ -2663,6 +2674,16 @@ class DiceLog:
         return ["Squares in reach: shown (R hides them)" if self.squares_shown
                 else "Squares in reach: hidden (R shows them)"]
 
+    def _deaths_pass(self, loading: bool) -> List[str]:
+        """Falling, bleeding and Raise Dead by the book (deathrules.py). Its lines wait one pass, for the hit's own
+        "now 0/28 HP" to be said first (the pass's changes were read before the blow landed)."""
+        if self.game is None:
+            return []
+        if self._raise_dead is None:
+            self._raise_dead = deathrules.raise_dead(self.game)
+        due, self._deaths_due = self._deaths_due, self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+        return due
+
     def _strong_pass(self) -> None:
         """The strongest spells on the enemies' lists as the Options tab's box is (enemyspells.py)."""
         if self.game is not None and self.tsr_hdr is not None:
@@ -3884,8 +3905,9 @@ class DiceLog:
             theirs = lambda record: record[0].owner < game.PARTY_SIZE
             self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
             self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
-        started = [self._no_giver(eff, spell) for eff, spell, _ in (current - self._effects).elements()]
-        ended = [eff for eff, _, _ in (self._effects - current).elements()]
+        told = lambda records: [r for r in records.elements() if not deathrules.ours(self.game, *r)]  # (they say their own)
+        started = [self._no_giver(eff, spell) for eff, spell, _ in told(current - self._effects)]
+        ended = [eff for eff, _, _ in told(self._effects - current)]
         refreshed = []
         for record, previous in self._effect_deadlines.items():
             # The event can briefly disappear while the effect is still active.
@@ -4298,6 +4320,7 @@ class DiceLog:
             self._acted = set()
             self._hide_tried, self._hidden_since = set(), {}
             self._stale_turn, self._turn = self._turn, None
+        danced += [] if late else self.deaths.new_round(g, max(1, number - first + 1), start)
         order = ", ".join(r[2] for r in rows)
         out = [] if late else [f"Round {number}" + (f": {order}" if order else "") if number else f"Initiative: {order}"]
         if passed:
@@ -4354,6 +4377,7 @@ class DiceLog:
                 sun = None
             out = self._unreached.cast(self.game, e.arg(6), e.raw, e.arg(8), now)  # (the spell before's, if still to come)
             out += [sun] if sun else []  # (the sun's line first, then whatever the spell itself says)
+            out += self.deaths.cast(self.game, name, e.arg(6), e.arg(8))
             what = sizes.not_person(self.game, e.raw, e.arg(8))
             why = None if what else immunity.reason(self.game, e.raw, e.arg(8))
             if what:  # (the game's own rule: no save rolled, nothing else would say so)
@@ -4375,6 +4399,7 @@ class DiceLog:
             self._spell_in_snapshot |= getattr(self, "_snapshot", None) is not None and now <= self._spell_until
             self._spell_until = 0.0
             out = self.flush(now, force=True) + self._attack(e)
+            self.deaths.bleeding.acted(e.arg(0x18))
             if len(out) >= 2 and out[-2].endswith(("-> miss", "-> miss (Cloak of Displacement)")):
                 self._float(e.glob[0], labels.MISS, labels.MISS_INK, now)
             self._arrows_left(e, now)
@@ -4597,6 +4622,7 @@ class DiceLog:
             return [camp.waited(seconds, asked or 0) if waited else camp.travelled(seconds, left, entered, getattr(self.game, "sequel", False))]
         if e.raw == REST_HEAL:
             self._rest_goes_on = True
+            self.deaths.rested(self.game)
             self._rest_from = self._rest_from if self._rest_from is not None else self._clock_seen
             # Both helpers emit this in the normal rest recovery pass, even at full HP.
             self._torch_rest_pending = True
@@ -5091,6 +5117,9 @@ class DiceLog:
                 return self._dispel(e, faces[0])
             if count == 1 and sides == 20 and e.parent_code.startswith(DETONATE_ROLL_RETURN):
                 return []  # (DET_ITEM's record shows it, with the item and the number)
+            if count == 1 and sides == 100 and e.parent_code.startswith(RAISE_ROLL_RETURN):
+                self.deaths.raising.rolled = faces[0]  # (told with what it needed: deathrules)
+                return self.flush(now, force=True) + ([] if self.deaths.on else [f"    Raise Dead: d100 = {faces[0]}"])
             told = self._sequel_spell_roll(e.parent_code, count, sides, faces)
             if told is not None:
                 return self.flush(now, force=True) + [told]
@@ -6570,6 +6599,7 @@ DiceLog.PASS = (
     PassStep("hover", lambda log, now, loading: log._hover_pass(now), says=False, quiet=True),
     PassStep("squares_key", lambda log, now, loading: log._squares_key(now), quiet=True),
     PassStep("move_back", lambda log, now, loading: log._move_back_pass(), quiet=True),
+    PassStep("deaths", lambda log, now, loading: log._deaths_pass(loading), AFTER_CHECK),  # (deathrules.py)
     PassStep("strong_spells", lambda log, now, loading: log._strong_pass(), says=False),  # (the enemies' strongest spells)
     PassStep("initiative", lambda log, now, loading: log._initiative_due(now)),
     PassStep("turn_lines", lambda log, now, loading: log.turn_lines()),  # (after the round's order and the last turn's XP)

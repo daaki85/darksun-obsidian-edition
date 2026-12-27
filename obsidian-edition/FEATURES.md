@@ -164,6 +164,10 @@ which game it is in. [The Loader's options](LOADER.md#the-options-tab-at-a-glanc
 
 [Every blow hits a paralysed or unconscious foe for normal damage](PLAYER-GUIDE.md#hitting). **Both games.**
 
+#### Bleeding and Raise Dead
+
+[Help a fallen companion before they bleed to death. Raise Dead can fail](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). **Both games.**
+
 #### Attacks of opportunity
 
 [Leaving a foe's reach can give it a free attack](PLAYER-GUIDE.md#moving-in-a-fight). **Both games.**

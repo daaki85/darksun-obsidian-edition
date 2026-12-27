@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, ravager, ravlog, wallshade  # noqa: E402
+from dsloader import deathrules, game, ravager, ravlog, wallshade  # noqa: E402
 import test_ravkits  # noqa: E402
 
 try:

@@ -27,6 +27,7 @@
 - [Creature size](#creature-size)
   - [Wake of the Ravager's weapons](#wake-of-the-ravagers-weapons)
 - [Held targets](#held-targets)
+- [Bleeding and Raise Dead](#bleeding-and-raise-dead)
 - [The Cloak of Displacement](#the-cloak-of-displacement)
 - [The Cloak of Arachnida](#the-cloak-of-arachnida)
 - [Attacks of opportunity](#attacks-of-opportunity)
@@ -921,6 +922,33 @@ target's state at the roll at +188 (8000h, plus 1 Paralyzed or 2 Out Cold), read
 line is written still reads right (an older DSCLOG's entries fall back to `GameData.helpless`).
 The attack's line says HIT, with `Paralyzed: hit
 automatically, for normal damage (AD&D's held target)` under it, and the damage line has no x2.
+
+## Bleeding and Raise Dead
+
+`deathrules.py`, the switch `death_rules`, both games, party members only. All of it is the Loader's: with no Loader attached
+the games' own rules hold. From the Dungeon Master's Guide's "Hovering on Death's Door" (pp. 74-75) and the Player's
+Handbook's Raise Dead (p. 224) and table 3 (p. 15).
+
+**Bleeding.** Both games set a fallen creature's hit points to 0 (SL 5859Ah, Wake 5CBE4h), so how far below 0 a member is
+lives in the Loader (`Bleeding.below`), and only while the fight lasts. The helpers' `OVER_COUNT` adds what each blow took past the last hit point
+to a word for each party member (`OVER`, header +1914 in DSCLOG, +2166 in DSCLOG2), and the Loader reads what it has grown by, so a 6 on
+somebody with 2 left starts them at -4. `Bleeding.tick`, on every pass in a fight, sees who is
+newly Out Cold; `Bleeding.round`, called with the round's initiative lines, takes a point from each, or binds the wounds when a
+companion had a turn beside them since the last round and neither attacked nor cast (`acted`). At -10 the status becomes the
+game's own Dead, so the raising, the defeat and the sharing of XP are the games' own. A cure or the fight's end wakes the
+fallen as ever, and `tick` forgets them. A game loaded with somebody Out Cold in a fight starts them from 0. Hit points that
+Psionic Blast took are imagined: a member it alone put down doesn't bleed.
+
+**Raise Dead.** A raising is known by its signs: a member Dead at the last pass, now able to act, with a point of CON less, the
+same name and the same race (Reincarnation changes the race). So the scripts' raisings are covered as well. In Shattered Lands
+the d100 is the Loader's; Wake rolls its own at 667C1h, whose chance, (CON - 9) x 5 + 70, is higher than the book's from CON 14
+to 17, so a roll the book fails is made a failure here. The d100 and the raising can come through a few passes apart, and wait
+for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The lost CON's hit points come off the sheet's most
+at once (`_lose_hp`); the games' next level works the total out from CON again. Shattered Lands' raised one gets
+four effects of its own (`WEAK`: Can't Attack, No spell use, Stuck, Mind Bar) with no timer, for Wake's 41h to 44h; a rest or
+Free Action takes them off. They are the game's records, so a save keeps them.
+
+Verified in play in both games, 2026-12-27 ([log](../playtest/logs/2026-12-27-death-rules.md)).
 
 ## The Cloak of Displacement
 

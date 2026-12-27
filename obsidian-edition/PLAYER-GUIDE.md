@@ -357,8 +357,11 @@ Some [spells](MAGIC.md#spell-effects), [rings and cloaks](#protection) add more.
 
 Check the character's hit points (HP) first.
 
-- **0 to −9 HP** means **Out Cold**. Your companion won't bleed to death.
-  Heal them to wake them now, or wait until combat ends. They'll wake with at least 1 HP.
+- **0 to −9 HP** means **Out Cold** and bleeding. Your companion loses 1 HP each round and dies at −10.
+  Heal them to stop the bleeding and wake them.
+  Or have someone bind the wounds: stand next to them and end a turn without attacking or casting.
+  They'll stay Out Cold but won't bleed again unless they're hit.
+  Anyone still alive when combat ends wakes with at least 1 HP.
 - **−10 HP or less** means **dead**. Rest won't bring them back.
   See [who earns experience](CHARACTERS.md#experience-and-levels).
 
@@ -366,9 +369,18 @@ At level 9 a druid or [Healer](KITS.md#healer) can [cast](MAGIC.md#magic) **Rais
 You can wait until you learn it. It brings someone back with 1 HP and costs them 1 point of Constitution permanently.
 It won't work on elves. A healer you meet in the story who restores the whole party can also revive companions.
 
-**In Wake**, Raise Dead can fail, and then the character is lost for good. The chance of success depends on Constitution.
-It's 69% at 9, 94% at 14 and certain from 16. The one you bring back can't act until you rest, or cast Heal or Free Action on them.
-Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager), works even on elves. It gives the character a random new race.
+Raise Dead can fail, and then the character is lost for good. The chance of success depends on Constitution.
+
+| CON | 1 | 3 | 6 | 9 | 12 | 13 | 14 | 15 | 16 | 17 | 18+ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Works | 30% | 40% | 55% | 70% | 85% | 90% | 92% | 94% | 96% | 98% | 100% |
+
+The one you bring back can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
+If the lost point of Constitution gave hit points, their maximum HP drops at once.
+
+You can turn bleeding and these Raise Dead rules off together in the Loader's [options](LOADER.md#the-options-tab-at-a-glance).
+
+**In Wake**, Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager), works even on elves. It gives the character a random new race.
 
 A companion who has turned to stone in Wake recovers when you rest, or cast Stone to Flesh, Heal, Free Action or Remove Paralysis.
 
