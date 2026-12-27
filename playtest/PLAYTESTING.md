@@ -852,6 +852,12 @@ who stands there, the ground and the doors.
 - **Clicking in the wide window** (2026-12-26, logs/2026-12-26-hemp-fields.md): on Recompiled the open map can show more than the
   game's 320 across, so `walkto.py` and `click.py` land beside their target. Make the window 1930 x 1113 (`xdotool windowsize`), grab
   1920x1080 at (5, 28), and click at the grab's own coordinates plus (5, 28) with `xdotool`: one map unit is 3 pixels.
+- **A level up's windows at once, both games** (2026-12-27, [log](logs/2026-12-27-level-up-windows.md)): load `selling-junk-celgor` and run
+  `kalprobe.py 217ffe03e8`, or `ravager-roost` and `ravprobe.py 217ffe03e8`: the pens' defiler's Talk, or a press on Reyhan, then gives each
+  member 1,000 XP. First write the classes, levels and XP a little short of the next level (`ravlevel.py set` in the sequel): a preserver brings the
+  spells, a psionicist the powers, a gladiator at 6th or 9th the weapon specs. The Loader takes a raise in the XP for an award and adds the
+  prime requisite's 10%, so stay well short.
+- **`DS_PAD_PLAY` counts from the window's opening**: `start_recomp.sh` takes half a minute or so before that. Wait for its `[pad]` lines in `dsun.log`.
 - **A shut gate in the old pens** opens with the look pointer on its foot, from beside it. "NO LINE OF SIGHT" at somebody in a cell means
   that the gate is shut ([log](logs/2026-12-26-draj-white-jaguar.md)).
 - **A new pale figure needs a look at night too** (the same log): colors 216, 217, 30, 31, 46 and 52 turn bright blue in the night's
