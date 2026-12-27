@@ -92,7 +92,10 @@ CROWD_ROUND = {
     "crowd-rail-1": ((0, 45), (1, 40), *FIRST_CHEERS, (0, 40), (1, 35), *SECOND_CHEERS),
     "crowd-rail-2": ((1, 30), *SECOND_CHEERS, (0, 60), (1, 50), *FIRST_CHEERS, (0, 40)),
 }
-ANCHORS = {**PARKED, **BOX, **CROWD}  # pieces with an anchor of their own, that block no square
+# The sinkhole in the silt by the tribe's village. It lies out of sight until the party finds it (`show`), so it is hung
+# from the middle of a square at its north edge: whoever stands on the lane is in front of it.
+SINKHOLE = {"blackwash": (56, 8)}
+ANCHORS = {**PARKED, **BOX, **CROWD, **SINKHOLE}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127
 PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(ANCHORS))
@@ -105,7 +108,9 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
 # into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
 GATE, BOWL, STAND, LAMP, BELL = 396, 397, 398, 399, 394  # (395: messengers.UNSENT_NAME)
-NAMES = {BELL: b"Bell", GATE: b"Gate", BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
+CRATE, WATER_JARS = 392, 393
+NAMES = {CRATE: b"Crate", WATER_JARS: b"Water Jars", BELL: b"Bell", GATE: b"Gate",
+         BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
 # by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {

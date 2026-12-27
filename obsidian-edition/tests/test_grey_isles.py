@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
-from dsloader import areaart, areacheck, arealimits, areas, areastory, areaweather, game, gff, gpl, icons, kalzith, stealth
+from dsloader import areaart, areacheck, arealimits, arealook, areas, areastory, areaweather, game, gff, gpl, icons, kalzith, stealth
 from tests.test_isles_staging import checked  # noqa: E402
 
 STAGED = MOD / "areas" / "sl"  # Act 1 ships and plays (Daaki, 2026-12-20); Acts 2 to 4 (2026-12-22)
@@ -22,6 +22,41 @@ SL = os.environ.get("DSUN_SL")
 
 
 class TextTests(unittest.TestCase):
+    def test_smooth_silt_above_the_blackwash(self):
+        village = json.loads((STAGED / "tribe-village.json").read_bytes())
+        tiles = {(x, y): t for x, y, t, *_ in village["tiles"]}
+        for y in range(61, 65):
+            for x in range(7, 14):
+                self.assertEqual(tiles[x, y], tiles[x, y + 4])
+        scout, fall = [t for t in village["triggers"] if t.get("unless") == "Lane found"]
+        self.assertEqual(scout["rect"], [8, 55, 1, 5])
+        self.assertEqual(fall["rect"], [9, 59, 5, 1])
+        self.assertEqual(fall["actions"][0], {"set": "Lane found"})
+        # The hole shows once somebody finds it, however they do, and for a save that had found it before.
+        show = {"show": "Sinkhole"}
+        self.assertEqual(fall["actions"][1], show)
+        spotted = scout["actions"][0]["when"]
+        for finder in (spotted, spotted["else"][0]["when"]):
+            self.assertEqual(finder["actions"][:2], [{"set": "Lane found"}, show])
+        found = [t["rect"] for t in village["triggers"] if t.get("if") == "Lane found"]
+        self.assertEqual(found, [[7, 55, 1, 5], [14, 55, 1, 5]])  # (clear of the two above: the game runs one of those that overlap)
+        hole, = [a for a in village["actors"] if a.get("group") == "Sinkhole"]
+        self.assertEqual(hole["at"], [168, 984, {"art": "grey-isles/blackwash"}])
+
+    def test_brew_at_any_hour(self):
+        grove = json.loads((STAGED / "druids-isle.json").read_bytes())
+        talk, = [a["talk"] for a in grove["actors"] if "talk" in a and any(
+            line["text"].startswith("I can. Rest by the fire") for line in a["talk"])]
+        waits = [(line, reply) for line in talk[53:55] for reply in line["answers"]
+                 if reply["text"].strip() == "We'll wait."]
+        self.assertEqual(len(waits), 4)
+        for line, reply in waits:
+            self.assertNotIn("night", line["text"].lower())
+            self.assertEqual(reply["actions"], [
+                {"take": {"item": "bloom"}},
+                {"message": "A pot hisses over the fire as you settle down to sleep. The whole grove smells of wet leaves."},
+                {"rest": True}, {"set": "Cure brewed"}, {"give": {"item": "cure"}}])
+
     def test_floaters_come_back_and_toma_gives_one_cord(self):
         cliff = json.loads((STAGED / "cliff.json").read_bytes())
         # Both exits rearm the night flock, so a later night's crossing meets it again.
@@ -299,7 +334,21 @@ def written(flag, on):
 
 @unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
 class CampaignTests(unittest.TestCase):
-    def test_messages_reset_only_after_leaving_the_strip(self):
+    def test_tunnel_water_jars_clear_the_rocks(self):
+        layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        water, = [a["at"] for a in layout["actors"] if "water" in a]
+        self.assertEqual(water, [1560, 984, {"art": "grey-isles/jars"}])
+        place = arealook.layout_map(areas.Stock(SL, "sl"), layout)
+        self.assertIn((97, 61), areacheck.flood(place.grid, [(95, 59)], set()))
+        jars, = [t for t in place.things if t[:2] == tuple(water[:2])]
+        _, _, l, top, frame, _, _ = jars
+        for thing in place.things:
+            if thing is not jars:
+                _, _, x, y, other, _, obj = thing
+                self.assertTrue(x >= l + frame.w or y >= top + frame.h or
+                                x + other.w <= l or y + other.h <= top, obj)
+
+    def test_sign_stays_read_and_night_messages_reset_only_after_leaving_the_strip(self):
         stock = areas.Stock(SL, "sl")
         for name, spots in (("collapsed-tunnel", {(14, 87): "Night", (109, 32): None}),
                             ("far-sands", {(13, 42): "Night"})):
@@ -319,8 +368,15 @@ class CampaignTests(unittest.TestCase):
                         if t["actions"] == [{"clear": flag}]:
                             self.assertFalse(list(areastory.conditions(t)))
                             reset.update(areacheck.squares(t["rect"]))
+                    if spot == (109, 32):
+                        self.assertEqual(flag, "At the sign")
+                        self.assertEqual(layout["flags"][flag], {"number": 177, "bit": 2})
+                        self.assertIn("Leave these stones alone", message["actions"][1]["message"])
+                        self.assertFalse(reset)
+                        self.assertNotIn('"clear": "At the sign"', json.dumps(layout))
+                        continue
                     # Include diagonal steps around the ends. Rock closes
-                    # the ends of the lamp row and the foot of the sign.
+                    # the ends of the lamp row.
                     exits = {(x + dx, y + dy) for x, y in strip
                              if areacheck.walkable(grid, x, y)
                              for dx in (-1, 0, 1) for dy in (-1, 0, 1)
