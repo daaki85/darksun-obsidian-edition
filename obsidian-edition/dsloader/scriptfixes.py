@@ -641,8 +641,9 @@ def _spent_domes():
 # The elven slavers lead the party to their pen, and from it to their leader, and call "Escaping slaves! Get them!" once it
 # is 10 squares behind (8). They walk at the computer's speed: 4.5 to 8 seconds of standing still in the untouched game, and
 # under 4 now (12 of 12 captives lost in the playtests of 2026-12-27). 25 squares, a distance the game uses too, give them back.
-SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-2] + "19"), f"slavers_lead_{script}")
-                     for script, at, was in ((46, 0x1A8, "1c029c005e89268f0a"), (94, 0x76D, "1c029c005e892c8f08")))
+# (18 on the second walk, 23 squares long from end to end: at 25 the leader's scene began with the party still in the pen.)
+SLAVERS_LEAD = tuple(Repair(script, at, bytes.fromhex(was), bytes.fromhex(was[:-2]) + bytes([squares]), f"slavers_lead_{script}")
+                     for script, at, was, squares in ((46, 0x1A8, "1c029c005e89268f0a", 25), (94, 0x76D, "1c029c005e892c8f08", 18)))
 
 
 REPAIRS = SLIPS + SLAVERS_LEAD + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
