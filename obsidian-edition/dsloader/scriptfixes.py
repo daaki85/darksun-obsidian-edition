@@ -134,6 +134,8 @@ def say(*texts) -> bytes:
     return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
 
 
+# Printed: a wait for a click, then the box cleared
+WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
 
 
@@ -618,6 +620,15 @@ REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) +
     # for the slave they gave the party, who stays drugged. After, the flag is set already
     Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
            "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
+    # The grate's line waits for a click, as the game's others: the experience box came over it at once
+    Repair(137, 0x3E6, bytes.fromhex("4f00629205420c"), bytes.fromhex("4f00629205420c") + WAITS,
+           "the slave pens: 'You have escaped from the slavepens' stays to be read"),
+    # The two buttons' lines are the narrator's: they kept the face of whoever was last talked to
+    Repair(137, 0x1908, bytes.fromhex("18e28c8089268927e1d98f04" "3e1952"),
+           bytes.fromhex("2a" "18e28c8089268927e1d98f04" "3e1952"),
+           "the slave pens: the zombie's button has the narrator's box"),
+    Repair(137, 0x1AE8, bytes.fromhex("18e2cd0206d78f00e1" "3e1bad"), bytes.fromhex("2a" "18e2cd0206d78f00e1" "3e1bad"),
+           "the slave pens: the stalker pen's button has the narrator's box"),
     # He takes 0 less "the price" from the purse, but reads that from a number of another kind, always 0
     Repair(65, 0x805, bytes.fromhex("7f85018200"), bytes.fromhex("7f85018500"),
            "the Salt Oasis: Toonuu takes the price agreed on for his salt"),

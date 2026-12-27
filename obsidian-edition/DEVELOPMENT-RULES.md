@@ -1502,7 +1502,7 @@ charges or -9999 until removed; +12h's 80h a save negating the damage;
 +1Ch..+1Eh the damage's dice; +1Fh the save, bit 0 one allowed), changed in the
 Loader's copy of DSUN.EXE: Bestow Curse and Blood Flow allow a save, Bestow
 Curse lasts until removed (+7 -9999), a save
-negates Flaming Sphere, Solid Fog's and Minor Spell Turning's times, Cause
+negates Flaming Sphere, Grease holds for the round (0d0 of unit 0 before: the hold ended at the clock's next step), Solid Fog's and Minor Spell Turning's times, Cause
 Fear's, Quicksand no save, Ironskin a blow a caster level (its level divisor,
 shared with the damage formula, made 1), Turn Pebble to Boulder 3d6+8 (each
 patch named for it in `gamepatch.py`). Remove Curse's handler (79545h) ends
