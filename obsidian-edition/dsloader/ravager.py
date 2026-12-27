@@ -1657,12 +1657,15 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("lend_over_most", 0x664EC, bytes.fromhex("76"), bytes.fromhex("7e")),
     Patch("lend_nothing", 0x6650D, bytes.fromhex("77"), bytes.fromhex("7f")),
     # Someone who follows the party keeps up with it: the step of order 11 takes the wait between two pictures off its
-    # figure (DS:67D0h), and order 10's starts 3 bytes later (Shattered Lands' 209AAh: gamepatch "follower_pace")
+    # figure (DS:67D0h) while it walks; orders 10 and 18 start later (Shattered Lands' 209AAh: gamepatch "follower_pace")
     Patch("follower_pace", 0x24272, bytes.fromhex(
-              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64ff76fe56"),
+              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64"),
           bytes.fromhex(
-              "ff76fe560ee875196bde25c687d067005b5b3c027775e9f2feff76fe560ee85c195b5b48487f64ff76fe56")),
-    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("8b1c")),
+              "e833006bde25f687bb67017405c687d0670083f8027f74e9f1fe909090909090e8130048487f64")),
+    Patch("follower_far", 0x242A8, bytes.fromhex("eb53ff76fe56900ee83c1983c4043d04007f42"),
+          bytes.fromhex("ff76fe560ee83f195959c3e8f2ff83f8047f42")),
+    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("921c")),
+    Patch("follower_after", 0x245D7, bytes.fromhex("aa1c"), bytes.fromhex("b31c")),
     # Shattered Lands' far_search: a search for a far way that found none was made again at every turn
     Patch("far_search", 0x23C3B, bytes.fromhex(
               "66a15e14662b06ae196683f8207348ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c8b"

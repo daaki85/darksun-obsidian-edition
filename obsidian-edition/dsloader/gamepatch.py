@@ -2187,13 +2187,25 @@ PATCHES = (
     # two pictures of its walk; the party's walk waits none, so on a computer faster than the game's own days the party
     # leaves a dark spider far behind. The game means its followers to hurry: 25572h spares them the wait
     # other people have at each square. The step of order 11, which each pass of the map runs, takes the wait off its
-    # figure too (the picture record's +14h, DS:66A8h). It takes 4 bytes of the next order's step (10, walk up and
-    # talk), written shorter and starting 4 later: its place in the jump table is moved (2026-12-26-followers.md)
+    # figure too (the picture record's +14h, DS:66A8h), but only while it walks (bit 0 of the record): one that stands
+    # beside the leader moves too since 3.0.0 (idle.py), and ran through that at sixteen times its speed. The room comes
+    # from the three steps that ask how far the leader is (orders 11, 10 and 18: follow, walk up and talk, go for the
+    # party): they share one routine for it now, and the last two start later, their places in the jump table moved
+    # (2026-12-26-followers.md)
     Patch("follower_pace", 0x209AA, bytes.fromhex(
-              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60ff76fe56"),
+              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60"),
           bytes.fromhex(
-              "ff76fe560ee893166bde20c687a866005b5b83f8027f70e9f1feff76fe560ee879165b5b487f60ff76fe56")),
-    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2415")),
+              "e82f006bde20f687946601"  # call far_off; imul bx,si,byte 20h; test byte [bx+6694h],1
+              "7405c687a86600"  # jz stands; mov byte [bx+66A8h],0
+              "83f8027f70e9f1fe"  # stands: cmp ax,byte 2; jg 0x20a31; jmp 0x208b5
+              "90909090909090"  # 7 nops
+              "e80e00487f60")),  # (order 10) call far_off; dec ax; jg 0x20a31
+    Patch("follower_far", 0x209DC, bytes.fromhex("eb53ff76fe56900ee85e1683c4043d03007f42"),
+          bytes.fromhex(
+              "ff76fe560ee861165959c3"  # far_off: push word [bp-2]; push si; push cs; call 0x22045; pop cx; pop cx; ret
+              "e8f2ff83f8037f42")),  # (order 18) call far_off; cmp ax,byte 3; jg 0x20a31
+    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2b15")),
+    Patch("follower_after", 0x20D0D, bytes.fromhex("3e15"), bytes.fromhex("4715")),
     # The game means to look for only one way of over 24 squares in 32 ticks (a third of a second), as each takes 3 or
     # 4 of them: 203C8h skips one sooner than that after the last. But the time is noted only when a way was found,
     # and by a distance nobody measured (it is worked out in the skip's own branch). So whoever can't reach the
