@@ -182,7 +182,7 @@ QUESTS: Tuple[Quest, ...] = (
           "Notaku has a second, more dangerous errand for the party.",
           given=(N(96, 2),), done=(N(96, 4),), confidence=MEDIUM, sites=((156, 636),),
           # (199 and 579: the errand told and taken on, script 155)
-          stages=((F(199), "Notaku needs a terror bloom for a client. He'd look for one due west, among the rampagers."),)),
+          stages=((F(199), "Notaku needs a terror bloom for a client. Look for one due west of him, among the rampagers."),)),
     # (5 or 6 is set at the end of the talk the reward opens)
     Quest("notaku-stinger", "Notaku's urgent errand", NOTAKU,
           "A mastyrial's stinger was brought to Notaku.",
