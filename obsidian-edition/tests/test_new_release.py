@@ -7,10 +7,14 @@ import sys
 import tempfile
 import threading
 import time
-import tkinter as tk
 import unittest
-from tkinter import ttk
 from unittest import mock
+
+try:
+    import tkinter as tk
+    from tkinter import ttk
+except ImportError:
+    raise unittest.SkipTest("needs tkinter")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsloader import __version__, dosboxx, launch, newrelease, releasecheck, viewer  # noqa: E402
