@@ -856,6 +856,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-feature-shorts.md) | The first one-feature short, the wide view: clips, clicks and music |
 | [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
+| [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
 
 ## files/
 
@@ -1065,4 +1066,3 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26-whole-map-build.py](files/2026-12-26-whole-map-build.py) | [The whole map](2026-12-26-whole-map.md): makes the map, with every page opened and closed after each step, saves it and opens it again |
 | [2026-12-26-whole-map-sweep.py](files/2026-12-26-whole-map-sweep.py) | [The whole map](2026-12-26-whole-map.md): types in every box of every Scripts page, changes tab and comes back: kept, refused or lost |
 | [2026-12-26-whole-map-test.py](files/2026-12-26-whole-map-test.py) | [The whole map](2026-12-26-whole-map.md): opens the saved map and starts **Test from here** |
-| [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
