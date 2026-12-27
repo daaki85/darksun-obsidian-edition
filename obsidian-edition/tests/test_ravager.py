@@ -220,6 +220,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ravobjects.mind_bar_bracelet(gff.read_gff(copy)), {})  # (once only)
         self.assertNotIn(ravobjects.MIND_BAR_FIX, ravager.objects_fixed(data, {ravobjects.MIND_BAR_FIX})[1])
 
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_no_animation_without_a_step(self):
         """The game plays a script's step 0 even where it has none, from whatever lies in memory: the Lower Mines stood
         still at the Hourglass. The one script without a step gets one that draws nothing (FFh) and stays (bit 2)."""
