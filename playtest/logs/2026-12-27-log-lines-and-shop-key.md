@@ -14,8 +14,8 @@ steps of his talk and as the shop opens does nothing; in the shop "I'll give you
 
 | What | Shattered Lands | Wake of the Ravager |
 |---|---|---|
-| Lifebinder's Cure Light Wounds | both dice shown, the hit points rise by their sum, 3 of 3 | 5 of 5; near full (62, 63 of 64) it stops at 64 |
-| The same spell from others | one die, as before | one die, 7 of 7 |
+| Lifebinder's Cure Light Wounds | both dice shown, the hit points rise by their sum, 3 of 3 | 7 of 7; near full (62, 63 of 64) it stops at 64 |
+| The same spell from others | one die, as before | one die, 10 of 10 |
 | A class change | "Tezral changes class from Druid (earth) to Fighter (1st level)" | "Ashara changes class from Preserver to Thief (1st level)" |
 | Haystack | the roll and the gem, "Goraktus receives Gem" once | none there |
 | A safe | Gedron's: d100 10 of 25, opens; two things "received", the third left on the ground has no line | Mines 3's: "pulls at", "hacks at", "but it holds" (its script run in Tyr) |
