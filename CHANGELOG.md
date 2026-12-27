@@ -113,6 +113,8 @@ Releases, newest first (2.20.0 and older in the archive):
   your saves have from yours, where both maps name an item alike.
 - **Fixed**: after you gave an item on your map another name, a second map that was once on the same area, with an item of the old name, took the
   item's place in your saves (#1829). The Loader notes the whole of each item as it builds it now. **Dev**: "made" in `dos/sl-area-items.json`.
+- **Fixed**: one half-written map file in *My own areas* could keep all your other maps out of the game. It is left out by itself now, and the
+  Loader names it.
 - **Fixed**: on Linux, a save that a sync brings back as `save01.sav`, or in a `Cloud_Saves`, is known for the one that was copied, so the newer one
   is copied again too (#1818).
 - **Fixed**: with the saves' folder gone, F5 blamed `quick-saves.json` and said to delete it, and F9 said that there was no quick save yet. Both
