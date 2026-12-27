@@ -3,7 +3,7 @@
 The game is installed and its title menu is on the screen. This page goes with you from there, click by click: your first
 fight, your first rest and your first save. It takes about an hour and gives away only the opening arena.
 
-- **Not installed yet?** Do the [five steps](https://github.com/daaki85/darksun-obsidian-edition#start-here) first.
+- **Not installed yet?** Install the mod first, on [Windows](README.md#running-it-windows) or [Linux](README.md#linux).
 - **Which game first?** Shattered Lands. Wake of the Ravager is its sequel and starts far harder, and your party can go
   on into it later. ([Starting there anyway?](#if-you-start-with-wake-of-the-ravager))
 - **The pictures** are from Dark Sun Recompiled, which shows the game wide. In DOSBox the picture is narrower, but the
@@ -24,7 +24,7 @@ To play people of your own, see [making your own four](#making-your-own-four).
 
 ## 2. Walk into the arena
 
-1. The opening plays by itself for less than a minute.
+1. The opening plays by itself for less than a minute. A click skips it.
 2. Talk comes in boxes. A click or **Space** closes each one.
 3. A mage fights a monster first. It's a show, so just watch.
 4. "Step forward, into the arena!" is for you. **Click the ground** and your party walks there.
@@ -50,6 +50,7 @@ A fight goes in rounds, and everyone has one turn in each.
 | Cast a spell | **U**, click the spell, click whoever it is for. |
 | See how far you can walk | **R** shows the squares, and hides them again. |
 | End a turn early | **Q**, then **END TURN**. |
+| Close a window | **Esc** |
 
 An attack ends the turn by itself. It also helps to know this:
 
@@ -68,38 +69,39 @@ An attack ends the turn by itself. It also helps to know this:
 Read this before you close the last box. **You then have about half a minute to leave**, or a much harder fight is sent.
 
 1. "Yell something back at the Announcer?" Answer **No** tonight. **Yes** brings more monsters.
-2. Right-click until the pointer is an eye. **Time stands still while it is one.** Click every heap of coins the crowd
-   threw down.
-3. Right-click until it is an arrow again. Click the gap in the bone fence, then the dark doorway in the wall above it.
+2. Right-click until the pointer is an eye. **Time stands still while it is one.** If the crowd liked your fight, it has thrown
+   heaps of coins. Click each of them. After a slow fight the crowd only yawns.
+3. Right-click until the pointer is an arrow again. Click the gap in the bone fence. When your party stands there, press **H**, which
+   brings them to the middle of the screen. Then click the dark doorway in the wall above them.
 4. "Do you wish to continue?" Answer **Yes**.
 
-If the game says **NO PATH FROM HERE**, press **H** to bring your party to the middle and click nearer to it. Too late,
-and they're coming? **F9** and **Enter** give you another try.
+If the game says **NO PATH FROM HERE**, click a little nearer to your party. If you are too late and they come, **F9** and **Enter** give you
+another try.
 
 ## 5. Heal, rest and save
 
-1. Kurzak, a guard, meets you downstairs. Click an answer, or press its number. **Goodbye** ends the talk.
-2. Heal before you rest, since the rest gives the spells back. Press **U**, click Cilla, and press the button that says
-   MAGE until it says CLERIC. Click **Cure Light Wounds**, then the face of whoever is hurt.
+1. Kurzak, a guard, meets you downstairs. Click an answer, or press its number. **Goodbye** ends the talk. If you can't see it, click
+   the arrow below **MORE**.
+2. Is somebody badly hurt? Press **U** and click Cilla, who can heal. Press the button that says MAGE until it says CLERIC. Click
+   **Cure Light Wounds**, then the face of whoever is hurt.
 
    ![The USE window: the four faces on the left, Cilla's healing spells on the right](docs/first-evening-heal.png)
-3. Walk west with Kurzak. At the gate he sends you to "a place to rest down the east hall".
-4. Go through the gate, east along the hall, then south to a door. Click the door with the eye to open it.
-5. Walk in, click the small fire with the eye and choose **Rest for eight hours**.
-6. Press **F5** to save. **F9** loads that save again. The game also saves by itself after each fight and in each new
+3. Walk west with Kurzak. At the gate he tells you of "a place to rest down the east hall".
+4. Go through the gate and east along the hall, then south. The door you want is on the east side. Click it with the eye to open it.
+5. Walk in. There is a ring of stones on the floor. Click it with the eye and choose **Rest for eight hours**. Your healers use the spells
+   they have left on the wounded, and then everyone has all their spells back.
+6. Press **F5** to save. **F9** and **Enter** load that save again. The game also saves by itself after each fight and in each new
    place.
-
-That's a good first evening.
 
 ## What comes next
 
 - **Kurzak calls you up again** soon after a rest. That fight is harder, so go up healed.
-- **The people you beat leave their gear.** Click a body with the eye, and **T** takes everything. To put something on,
-  press **I**, click it, then click one of the places that light up. Those four can wear little of it, so don't worry
-  if only the backpack does.
-- **Talk to everyone in the pens.** Somebody there knows a way out.
-- **A word you don't know?** It's in the [glossary](PLAYER-GUIDE.md#glossary), and [common
-  questions](PLAYER-GUIDE.md#common-questions) come before it.
+- **The people you beat leave their gear.** Click a body with the eye, and press **T** to take everything.
+- **To put something on**, press **I** and click the thing. Then click the face of whoever is to wear it, and a place that lights up. If only
+  the backpack lights up, they can't wear it. The game's own four can wear little.
+- **Talk to everyone in the pens.** Click somebody with the eye, then the lips in the box that opens. Somebody there knows a way out.
+- **A word you don't know?** Look in the [glossary](PLAYER-GUIDE.md#glossary). There are answers to
+  [common questions](PLAYER-GUIDE.md#common-questions) too.
 
 ## Making your own four
 
@@ -107,27 +109,30 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 1. Right-click the place and choose **NEW**.
 2. Click the painting until you like who you see. That sets the race and the sex. A right-click goes back.
-3. Click a class, then a discipline: what their mind can do. The parchment on the right explains whatever you point at.
-4. Click the die for other scores, as often as you like.
-5. Click the name and type your own.
-6. Click **DONE**. Windows open for what is still to choose, such as spells. A right-click on a picture says what it is.
+3. Click a class. To take it back, click it again.
+4. The list under the classes has several pages, and its last line turns to the next. Pick a discipline there, which is what the character's
+   mind can do. A cleric or a druid also picks an element.
+5. Click the die for other scores, as often as you like.
+6. Click the name and type your own.
+7. Click **DONE**. It stays dim while a pick is missing. Windows then open for what is left to choose, such as spells. A right-click on a
+   picture tells what it is.
 
-![Making a character](docs/first-evening-create.png)
+![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-Any four will do, but these make a good first party:
+The large parchment on the right always explains your last pick. Any four will do, but these make a good first party:
 
 | Who | Why |
 |---|---|
 | a **mul gladiator** (a mul is half dwarf, half human) | stands in front, very strong and tough |
 | a **dwarf fighter** | stands beside them |
-| a **human cleric of Water** with the **Healer** kit | heals now, and later cures poison and raises the dead |
-| a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps |
+| a **human druid** of Water | heals now, and later cures poison and raises the dead |
+| a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps, but dies easily, so keep them behind the others |
 
-A **kit** is a calling within a class, with a gain and a cost. The **KITS** button shows them. Only the Healer's matters
-on your first evening. For the wizard's first spells take **Magic Missile**, which never misses. For the healer's powers
-take **Cell Adjustment**, which heals too.
+For the wizard's first spells take **Magic Missile**, which never misses. For the druid take the discipline **P-METAB** (psychometabolism,
+mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special kind of a class, and you can do without one tonight. The
+[characters page](CHARACTERS.md#making-a-party) tells more of all this.
 
-When all four stand there, press **EXIT** and then **START GAME**.
+When all four stand there, close the window with the arch at its lower right, and press **START GAME**.
 
 ## If you start with Wake of the Ravager
 
@@ -141,7 +146,8 @@ Its first fight comes within a minute, against four Draxans, who can kill the ga
    ![Fireball: the ring of dots round the enemies, with the party outside it](docs/first-evening-fireball.png)
 3. On **Terrannus's** turn press **U**, press **LEVEL** once, and click **Hold Person**. Then click up to four enemies,
    one after the other. Whoever is held loses their turns.
-4. Finish them with **Tab** and **Enter**.
+4. Are the spells crossed out? Then somebody has hit the caster in this round. Attack instead, and cast in the next round.
+5. Finish them with **Tab** and **Enter**.
 
 **Lost it?** The game hasn't saved yet, so press **START GAME** again. You lose a minute.
 

@@ -26,10 +26,10 @@ This copies each file first as well, with `.48H` at the end. The next start from
 ## Taking the party to Wake of the Ravager
 
 1. In the Loader, open **Options**, then **Wake of the Ravager**, and press **Take the party to Wake of the Ravager...**.
-2. Choose the Shattered Lands save with your party in it. The save itself isn't changed.
+2. Choose the Shattered Lands save with your party in it. You see files here, not the names you gave. The number is the line in the save window: `SAVQ` files are the QUICK page, `SAVE` files are page 1, and `SAVB`, `SAVC` and `SAVD` files are pages 2 to 4. If you aren't sure, take the newest. The save itself isn't changed.
 3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops.
 4. Wait up to half a minute. Then a window lists what came across.
-5. Start Wake from the Loader, choose **CREATE CHARACTERS** and **ADD** your party there. Then press **START GAME**.
+5. Start Wake from the Loader and choose **CREATE CHARACTERS**. Right-click an empty place, choose **ADD**, click a name and press the **ADD** button. Do this for all four. Then close the window with the arch at its lower right, and press **START GAME**.
 
 **Playing on Dark Sun Recompiled?** Its own menu has the same button: **Obsidian Loader**, under **Transfer a party**. The **SSI transfer** beside it is for a party that never played with the mod. It turns the mod's items into money bags.
 
