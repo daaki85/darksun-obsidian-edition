@@ -80,6 +80,11 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   Lands' disarm (GPL 164 at 5BFh) and the sequel's grate (GPL 9) with find/remove traps. Skill 2 (found by
     #   the Sorrows' walkthrough pages, reports/script-bugs-round-two-2026-11-29.md).
     "chest_disarm": (325, 0x58B, bytes.fromhex("18e28c228f0389258f00"), bytes.fromhex("18e28c228f0389258f02")),
+    #   healer_waits: Silvain, the Alliance's healer, says "Come with me", runs to her font (5, 70) and waits there for the
+    #   party while her handler (GPL 182 at 1h) counts global number 30 past 300, then goes back. It counts passes of the
+    #   game's loop, about 240 a second: 1.2 seconds, so she was back before anyone could follow and nobody was healed.
+    #   14,400 now, about a minute (the only wait of the kind longer than 20 passes in the game's scripts).
+    "healer_waits": (182, 0x78, bytes.fromhex("18871ed9012c"), bytes.fromhex("18871ed93840")),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.

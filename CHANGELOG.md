@@ -73,7 +73,8 @@ Releases, newest first (2.20.0 and older in the archive):
   first click. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
 - **Fixed: Wake of the Ravager**: Kalaobuta killed left her club and book twice, one set spoiled: what she leaves when charmed came as
   well. Tyr's bath house and the south half of the templars' hall have their warm light at night. The area maps too large for their
-  frame show. The heap of coins called Fountain is Coins.
+  frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits about a minute at her font for
+  the party to follow, and heals it; she left after a second.
 - **Docs**: only Shattered Lands' cleric/thief has both buttons, Turn Undead and picking pockets.
 - **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours` and `held_pointer` in both programs, so Recompiled needs a new lift; no helper changes.
 

@@ -1486,6 +1486,19 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(rolls(data), ["find/remove traps", "pick pockets"])
         self.assertEqual(rolls(ravscripts.script_fixed(data)[0]), ["find/remove traps"] * 2)
 
+    def test_healer_waits(self):
+        """The Alliance's healer (GPL 182) waits at her font for about a minute of the game's loop, about 240 passes a
+        second: the game's own 300 were over before the party could follow her."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        def waits(blob):
+            scripts, types = gpl.load_scripts(blob)
+            ops = {op.at: op for op in gpl.decode(scripts[("GPL ", 182)], types)}
+            self.assertEqual((ops[0x75].code, ops[0x75].args), (6, [("var", 135, 30)]))  # (counted just before)
+            return ops[0x78].args
+        self.assertEqual(waits(data), [("expr", [("var", 135, 30), ">", ("n", 300)])])
+        self.assertEqual(waits(ravscripts.script_fixed(data)[0]), [("expr", [("var", 135, 30), ">", ("n", 14400)])])
+
     def test_craft_clocks(self):
         """Kell's and Elovan's crafts count their hours in numbers 161 and 162, which no game script used; the
         mines' cart (60) and lift (70) keep theirs, and nothing of the crafts' scripts reads 60 or 70 any more."""
