@@ -236,6 +236,8 @@ even after earlier blows did half damage or were stopped by Stoneskin or a dodge
 - The Hot Springs workers' talk ends once they are told where to go. With the repair above, the question
   came back with no replies and the game stopped: Shattered Lands clears a talk's local flags after an award.
 
+**Fixed** (Wake of the Ravager). The Draxans' assault on the Alliance's headquarters ends when a shot from outside a fight kills the last of them: before, the story waited for good for a fight to end. A save already stuck goes on at the stairs. `assault_last_draxan`, `assault_left_open` (`ravscripts.py`); scripts only, no helper change and no new lift.
+
 **Fixed** (both games). S only offers a sale with the shop in front. Closing or covering it cancels the request, and a late offer cannot carry over to the next shop. S pressed while a merchant was still talking took the sale before the shop was open, wrote over the bottom of memory and left the keyboard dead or the game stopped. In Shattered Lands, F5 and F9 now check that the map is still on screen when pressed.
 
 **Fixed** (both games). Clicking a class on and off on the creation screen gave free score points: what the class's least scores added now goes back with the class.
