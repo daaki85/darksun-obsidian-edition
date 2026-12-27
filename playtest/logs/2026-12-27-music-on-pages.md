@@ -18,6 +18,7 @@ the area's song loops on through character creation. Played on Dark Sun Recompil
   goes to 17 on both programs, and stays through CREATE CHARACTERS. Wake starts CD track 2 there without a fix.
 - **Not a fault of ours**: Wake plays an area's CD track once, then nothing until the next area, fight or menu. Without a page too, on both
   programs (track 20 on Recompiled ended after 114 s; 25 s of silence followed). `DJ.DAT`'s rows of kind 1 are taken only as the party arrives.
+  Seen on 3.0.0's code; the next patch's `quiet_tunes` ([log](2026-12-27-wards-wake-faults.md)) plays others after it. Under a page the next one waits until the page closes.
 
 ## Learned
 
