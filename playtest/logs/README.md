@@ -877,6 +877,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-sheet-columns.md) | The wide character sheet's columns in line, both games on Recompiled |
 | [2026-12-27](2026-12-27-bracelet-carriers.md) | Wake of the Ravager: the six foes with a bracelet killed, followers who fall behind, the Underdark white after a second test jump |
 | [2026-12-27](2026-12-27-restart-leader.md) | A new game stood still after RESTART with a smaller party: the last leader's number, both games, the mend |
+| [2026-12-27](2026-12-27-swapped-item.md) | An item held on the pointer, swapped for one on the ground: where it goes, both games before and after |
 | [2026-12-27](2026-12-27-names-to-click.md) | A click on a name Alt shows, for things behind people and walls: both games, DOSBox and Recompiled, mouse and controller |
 | [2026-12-27](2026-12-27-controller-keys-page.md) | The controller's buttons on the Keys page, both games on Recompiled |
 | [2026-12-27](2026-12-27-music-on-pages.md) | The music under the Journal, calendar, Keys and map pages, and the menu's song after RESTART: before and after, both games, both programs |

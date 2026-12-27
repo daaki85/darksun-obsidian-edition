@@ -312,6 +312,10 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
 
+**An item swapped for one on the ground** (both games, a playtest's find)
+- **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
+  ground. It is put down where that one lay (`swap_drop_x`; [the play](playtest/logs/2026-12-27-swapped-item.md)).
+
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
   party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.

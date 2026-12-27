@@ -172,6 +172,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The game's **leather chest armour** | Weighed 75 lb, five times AD&D's whole suit of leather (no rule reads it, so nothing changes in play) | 9.6 lb, as in Wake of the Ravager | Not needed: the sequel's weighs 9.6 lb |
 | The **air cleric's daggers** | None: no dagger in the game listed the air cleric among those who may use it, though its sphere allows daggers | Every dagger lists it ([how](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)) | Fixed |
 | **Chests left on the ground** | An area has room for 272 things. When it ran out, it dropped the ones out of sight, and a chest came back with what it first held: anything the player had put in it was gone | A chest, or any container, that holds something is never dropped | The same fault, fixed there too |
+| **Picking an item up** with another held on the pointer | The one you held was put down with no message, and not where the new one had lain: the game used that place's distance from the top of the map for the one from the left too. It could land across the map, where nobody can go | The held item goes down where the new one lay | Fixed |
 
 ## Screens and memory
 
