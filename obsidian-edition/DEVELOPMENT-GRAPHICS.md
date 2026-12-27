@@ -952,3 +952,38 @@ scale:
 ![Three rooms of the sequel before and after, with a Shattered Lands room beside each: the Forest dining room, its table, chairs and pot lowered; the Veiled Alliance's crate and vase, smaller; the throne in the third mine, shorter and narrower; and beside them Gedron's table, the upper castle's chest and Gedron's throne from Shattered Lands](docs/ravager-furniture-squash.png)
 
 Every room checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
+
+## Shattered Lands icon colours and drawing credits
+
+The [item tables](ITEMS.md#every-magic-item) show each magic item's inventory icon. Many adapt the
+plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
+drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers; Claude drew Last Word). Each shimmers in its story colour as the game cycles its palette. No glow
+covers more than about 15% of an icon (a small one keeps at least four pixels): where a whole blade or head would glow, sparks run along it.
+
+Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
+Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
+the Boots of Speed, the Sling +1, Greenbright, Ironbulwark and Last Word (all three from the Green Age) shine green. Silk Armor, the Living Cloak
+and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
+Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
+arena's Ring of Protection +1, Stillwater, Hayneedle, the Cloak of Displacement and the Manual of Quickness in Action use water blue. The Ring of Fire Resistance's stone burns with fire. Windlash, Galefang
+and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
+
+The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
+Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
+blue, and the Double Spear +2 shines fire. The Cahulaks +2 shimmer blue; the Cahulaks +1,
+Emberlash and Ironwhirl carry fire. Spell arrows' heads, not the quiver, take their spell's colours, with icy blues for
+Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
+
+**The game's own magic items.** The game makes most of its magic items' icons shine in the
+inventory, a shop and on the ground, but left some still. The Loader gives 20 of them the shine of
+the others: the Parting Staff, the Chameleon Gloves, the Hornblade, the Cahulaks +1 (now
+Arant's), Dag's Dagger, the Terror Blade, Blackmace, the Shimmer, Drake and Silk Armor,
+Tanelyv's three pieces, Grey's arm and leg pieces, the Living Cloak, the Golden Torque, Light of
+Dawn, El's Ring and the Orb of Knowledge. The three that shared a plain item's picture get one of
+their own, and the Silk Armor and the Living Cloak shimmer green. Twelve more had a glint of a pixel
+or two, too small to see; they get a shine as the rest, in the same colour: the Helm of Might,
+Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm of Contemplation, the
+Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces. The mod's own magic
+items are never in fire by default: they shine as their story has it (fire for the burning ones,
+such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that kind (water's
+blue, the air's white and blue, violet or green). Most of the games' own glows cover 3 to 20% of an icon.

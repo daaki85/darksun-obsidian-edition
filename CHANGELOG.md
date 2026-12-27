@@ -66,6 +66,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - Explain Wake save conversion, party transfer and sequel rules
 - Show how to read the dice log with examples for both games
 - Keep the kit choice tables and explain costs, starting gear and class changes
+- Put Shattered Lands item locations, light and armour rules beside the lookup tables
 
 **Docs** Shorter Characters and Magic drafts explain party creation and casting in both games and link to spell and power effects.
 - Shortened the Player's Guide and Playing with the Mod. Moved beginner help up and developer links out of Features.
