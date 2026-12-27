@@ -13,7 +13,7 @@ Under test: branch `claude/keys-windows-words` (with the death rules, the log's 
 | Escape at a name being typed | the old name back, the sheet stays open | the same |
 | LOAD at the title | the newest save's page | the same |
 | CHOOSE A SPELL, LEVEL then CANCEL | the title and the row's words stay | the same |
-| END MOVE, its member far off the view | the view centers first, then it opens | wide view: it opens at the left or right edge |
+| END MOVE, its member far off the view | DOSBox: the view centers first, then it opens; wide view: it opens at the edge | wide view: it opens at the left or right edge |
 | Aid, Bless, a cone that reaches nobody | the log says so; Aid's hit points last its whole time | the same |
 | Enter with no way to the foe | the log says why | the same |
 | An attack click with no way to the foe | in code only | in code only |
@@ -22,6 +22,7 @@ Under test: branch `claude/keys-windows-words` (with the death rules, the log's 
 | The eye pointer up and still | "Paused (right-click)" over the leader | the same |
 | People who forgot | A'Poss: one way to ask how to free him, the other later | the Pickmen's man and Kimindi greet the party again as known |
 | The Journal | speakers as the window shows them | the Lord Warrior and the torn tapestry listed |
+| Number keys, Escape at the Look box, on Recompiled after its mend | 4, 4, 6 and 1 in A'Poss's talk; closes | 1 and 2 in Asquir's talk |
 | Creation | | a ranger's sphere picked after the weapon: the weapon's mark stays (Recompiled's `tests/wide_creation.c`) |
 
 ## The lantern's light, looked at for the drawing thread
