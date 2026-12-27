@@ -558,6 +558,19 @@ REPAIRS = SLIPS + RESTORATIONS + (
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),
            "Gedron: Linara's talk goes on to her menu after the extract"),
+    # The scripts reckon left to right: "x > y + 2" is "(x > y) + 2", true of any x. The Wand of Metal Detection's four
+    # tests of which way the metal lies are written so, and one of its two margins starts at 111 for 0, so it named
+    # north and east wherever the metal was. The same tests turned round need no brackets: "y + 2 < x"
+    Repair(85, 0x229, bytes.fromhex("16006f8205"), bytes.fromhex("1600008205"),
+           "the Wand of Metal Detection: metal far to the north or south has its west or east margin"),
+    Repair(85, 0x27A, bytes.fromhex("188202d98200d18205"), bytes.fromhex("188200d18205da8202"),
+           "the Wand of Metal Detection names west only for metal to the west"),
+    Repair(85, 0x291, bytes.fromhex("188202da8200d28205"), bytes.fromhex("188202d18205da8200"),
+           "the Wand of Metal Detection names east only for metal to the east"),
+    Repair(85, 0x2A8, bytes.fromhex("188203d98201d18204"), bytes.fromhex("188201d18204da8203"),
+           "the Wand of Metal Detection names south only for metal to the south"),
+    Repair(85, 0x2C0, bytes.fromhex("188203da8201d28204"), bytes.fromhex("188203d18204da8201"),
+           "the Wand of Metal Detection names north only for metal to the north"),
     # Checks that read a field the record they read has none of, so always 0 (yuan-ti's, and the
     # Loader's own sweep of the scripts for more). A lengthened test takes its branch along to
     # where it runs, so the branch follows it there as in the game's.

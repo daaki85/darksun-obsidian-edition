@@ -350,6 +350,7 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 | **Magma** (ElWardoLoco, Preserver Engine) | The warning of fire elementals led to an empty fight | Three pairs of fire elementals emerge | The sequel's alone |
 | **Switch** (ElWardoLoco, Preserver Engine) | A second roll overwrote the first and two results named a missing creature | The switch keeps the first roll when no foes are near. Two results summon fire elementals | The sequel's alone |
 | **Alhena's strap** (ElWardoLoco, Preserver Engine) | Her armour vanished when the strap broke | The chain chest piece falls at her feet | The sequel's alone |
+| **Alhena's test at the snakes' nest** | Agree to it while more than 20 squares from the nest, and her "Get over here!" came back each time it was closed, for ever: the game had to be shut from outside. The script's sum for "20 seconds since the last call" lacks a pair of brackets, so it was always true | She calls once in 20 seconds, and the party can walk to her | The sequel's alone |
 | **Sultan's guard** (ElWardoLoco, Preserver Engine) | Two calls for help went unanswered | A guard appears beside the caller | The sequel's alone |
 | **Psurlon ambush** (ElWardoLoco, Preserver Engine) | Four arrived in place of five | The fifth joins the attack | The sequel's alone |
 | **Kartang attack** (ElWardoLoco, Preserver Engine) | The second band and two reinforcement choices had no creature | The band and the reinforcements use the same kartang and follow their own orders | The sequel's alone |

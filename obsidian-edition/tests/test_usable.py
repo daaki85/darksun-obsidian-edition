@@ -150,6 +150,14 @@ class WhatIsMarked(unittest.TestCase):
         self.assertEqual((found[KURZAK].name, found[KURZAK].x, found[KURZAK].y), ("Kurzak", 1200, 620))
         self.assertEqual(found[HAY].name, "A haystack")
 
+    def test_somebody_the_game_keeps_as_an_item(self):
+        """A miner at the rock face or a prisoner in chains is an item with a talk trigger: a person, ringed and named."""
+        gd = world()
+        struct.pack_into("<h", gd.guest.mem, TRIGGERS + usable.TRIGGER_ID, -2050)  # (the plain haystack talks)
+        found = {m.thing: (m.kind, m.name) for m in usable.marks(gd)}
+        self.assertEqual(found[PLAIN_HAY], (usable.PERSON, "A haystack"))
+        self.assertEqual(found[BODY][0], usable.BODY)
+
     def test_name_heights(self):
         """A name goes just over a low thing, and no higher than over a man."""
         found = {m.thing: m for m in usable.marks(world())}
