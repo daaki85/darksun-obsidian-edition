@@ -1067,6 +1067,18 @@ def _arrive(region, at, original, actor, x, y, gate, script, name):
     return scriptfixes.Repair(region, at, was, now, name, places)
 
 
+FACE = 0x54  # (the command that sets the talk window's face)
+
+# The Sultan's two tent guards (GPL 59) take their faces (155, 156) in the talk's first lines, which the talk
+# they open themselves as the party comes near (their box trigger's part, 260h) never runs: they spoke with no
+# face, and the Journal called them Narration. That part's own way in gives them theirs.
+_THEIR_LINE = bytes.fromhex("418926168f018e00")
+_GUARD_FACE, _GUARD_IF = _code(
+    gpl.encode_op((FACE, [("n", 156)])), _test(("field", 32806, [0]), "==", ("n", -476)), "if",
+    gpl.encode_op((FACE, [("n", 155)])), "endif", _THEIR_LINE)
+SCRIPT_DETOURS += (scriptfixes.Repair(59, 0x311, _THEIR_LINE, _GUARD_FACE, "tent_guards_faces", _GUARD_IF),)
+
+
 # The farmer sets 301 only after mentioning his wife. The shadow haunts the
 # tunnels while at least one relic remains unclaimed. Keep SSI's 455 binding.
 MASTER_DETOURS = (

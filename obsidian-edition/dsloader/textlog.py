@@ -129,7 +129,11 @@ class Dialogue:
         out: List[DialogueEntry] = []
         self.last_at = now
         if rec.kind == KIND_PORTRAIT:
-            out += self.flush()
+            # (words still without their END are shown under this face: about thirty speeches of the two games'
+            # scripts name the speaker after the words, "But, Romila...." among them, played 2026-12-27. The
+            # emblem, 0, is a new talk's start)
+            if rec.value == 0 or self.replies:
+                out += self.flush()
             self.portrait = rec.value
         elif rec.kind == KIND_REPLY:
             self.replies.append(rec.text)

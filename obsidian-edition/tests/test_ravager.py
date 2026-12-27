@@ -1421,6 +1421,16 @@ class GameFileTests(unittest.TestCase):
                 if words not in mended:  # (a space added after it)
                     self.assertNotIn(words, printed)
 
+    def test_the_tent_guards_have_a_face_when_they_speak_first(self):
+        from dsloader import gpl
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(
+            open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())[0])
+        ops = gpl.decode(scripts[("GPL ", 59)], types)
+        start = next(o for o in ops if o.at == 0x311).args[0][1]
+        detour = [o for o in ops if o.at >= start][:7]
+        self.assertEqual([o.code for o in detour], [ravscripts.FACE, 0x18, 0x3E, ravscripts.FACE, 0x67, 0x41, 0x16])
+        self.assertEqual(detour[2].args[0][1], detour[4].at)
+
     def test_vouchers_sold_327_at_most(self):
         """Each cashier caps the vouchers counted at 327 before the game's sums (its total, vouchers times
         100, stays a 16-bit number), and takes as many as it counted, not every one."""

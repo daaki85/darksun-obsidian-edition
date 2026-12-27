@@ -7,6 +7,7 @@ unlike any other in its region."""
 
 import glob
 import os
+import struct
 import sys
 import unittest
 
@@ -26,6 +27,11 @@ def conds(quest):
     return quest.given + quest.done + quest.steps
 
 
+def parts(quest):
+    """Every plain condition of QUEST's stages (an All's own)."""
+    return [c for cond, _ in quest.stages for c in (cond[1:] if cond[0] == "all" else (cond,))]
+
+
 class TableTests(unittest.TestCase):
     def test_shape(self):
         keys = [q.key for q in ravquests.QUESTS]
@@ -37,7 +43,7 @@ class TableTests(unittest.TestCase):
                 self.assertTrue(q.done or q.reward, "nothing ends it")
                 self.assertEqual(bool(q.told), bool(q.given))
                 self.assertFalse(q.ours, "the Loader adds nothing to the sequel's story")
-                for text in (q.name, q.area, q.ended, q.told):
+                for text in (q.name, q.area, q.ended, q.told, *(text for _, text in q.stages)):
                     self.assertEqual(text, " ".join(text.split()))
                 if q.reward and not q.done:
                     self.assertEqual(q.confidence, MEDIUM)
@@ -50,7 +56,7 @@ class TableTests(unittest.TestCase):
     def test_no_flag_means_two_things(self):
         seen = {}
         for q in ravquests.QUESTS:
-            for cond in set(conds(q)):
+            for cond in set(q.given + q.done):  # (a step may be another quest's end: Helmine's nest holds the lyre)
                 if cond[0] == "flag":
                     self.assertNotIn(cond[1], seen, f"{q.key} and {seen.get(cond[1])}")
                     seen[cond[1]] = q.key
@@ -167,14 +173,30 @@ class ScriptTests(unittest.TestCase):
         scripts = {("GPL ", at[0]) for at in q.sites}
         if cond[0] == "flag":
             return any(u.script in scripts for u in self.flags.set_in(cond[1]))
+        if cond[0] == "bit":
+            return bool(self.bit_sets(cond))
+        if self.counted(cond[1]):
+            return any(key in scripts for key in self.counted(cond[1]))
         return any(key in scripts and value is not None and value >= cond[2]
                    for key, _at, value in self.flags.number_sets(cond[1]))
+
+    def bit_sets(self, cond):
+        """Where a script puts COND's bit into its number (number | 1 << bit), as (script, at)."""
+        number = ("var", 0x87, cond[1])
+        return [(key, op.at) for key, ops in self.flags.ops.items() for op in gpl.walk(ops)
+                if op.code == 0x16 and op.args[1] == ("var", 7, cond[1])
+                and op.args[0] == ("expr", [number, "|", ("n", 1 << cond[2])])]
+
+    def counted(self, number):
+        """The scripts that add one to global number NUMBER (06h)."""
+        return [key for key, ops in self.flags.ops.items() for op in gpl.walk(ops)
+                if op.code == 0x06 and op.args == [("var", 0x87, number)]]
 
     def test_done_is_set_by_the_reward(self):
         for q in ravquests.QUESTS:
             for cond in q.done:
                 with self.subTest(q.key, cond=cond):
-                    if q.confidence == HIGH:
+                    if q.confidence == HIGH and not (cond[0] == "number" and self.counted(cond[1])):
                         self.assertTrue(self.near(q, cond), "not beside a reward of its script")
                     else:
                         self.assertTrue(self.in_script(q, cond), "not set in a script of its rewards")
@@ -183,9 +205,38 @@ class ScriptTests(unittest.TestCase):
 
     def test_given_is_set_by_the_game(self):
         for q in ravquests.QUESTS:
-            for cond in q.given + q.steps:
+            for cond in (*q.given, *q.steps, *parts(q)):
                 with self.subTest(q.key, cond=cond):
-                    self.assertTrue(self.flags.set_in(cond[1]))
+                    self.assertTrue(self.bit_sets(cond) if cond[0] == "bit" else self.flags.set_in(cond[1]))
+
+    def test_the_storys_quests_open_and_go_on(self):
+        """The main task and the torn tapestry, from their first word to their last."""
+        def state(flags=(), numbers=()):
+            bits, words = bytearray(101), [0] * 100
+            for n in flags:
+                bits[n >> 3] |= 1 << (n & 7)
+            for n, value in numbers:
+                words[n] = value
+            return quests.State(bytes(bits), struct.pack("<100h", *words))
+        try:
+            ravlog.apply_layout()
+            self.assertEqual(quests.listing(state(), ()), ([], []))
+            told = []
+            for given in (state([389]), state([389, 126, 5, 333]), state([389, 126, 5, 333, 318])):
+                task = next(q for q in quests.listing(given, ())[0] if q.key == "lord-warrior")
+                told.append(task.told)
+            self.assertEqual(len(set(told)), 3)
+            self.assertIn("Fire Ruby", told[0])
+            self.assertIn("statues", told[2])
+            self.assertEqual(quests.progress(ravquests.BY_KEY["lord-warrior"], state([389, 126])), "1 of 3")
+            ended = quests.listing(state([389, 318], [(77, 4)]), ())[1]
+            self.assertIn("lord-warrior", [q.key for q in ended])
+            told = {next(q for q in quests.listing(state(flags, [(85, 256)]), ())[0] if q.key == "torn-tapestry").told
+                    for flags in ([], [160], [160, 161], [160, 162], [160, 161, 162])}
+            self.assertEqual(len(told), 5)
+            self.assertEqual([q.key for q in quests.listing(state([], [(85, 256 + 64)]), ())[1]], ["torn-tapestry"])
+        finally:
+            ravlog.restore_layout()
 
     def test_no_scratch_flag(self):
         scratch = set(self.flags.scratch())
@@ -213,7 +264,7 @@ class ScriptTests(unittest.TestCase):
         theirs = {" ".join(text.split()).casefold() for ops in self.flags.ops.values() for text in gpl.strings(ops)
                   if text and len(" ".join(text.split())) >= 20}
         for q in ravquests.QUESTS:
-            for ours in (q.told, q.ended):
+            for ours in (q.told, q.ended, *(text for _, text in q.stages)):
                 self.assertFalse(any(line in ours.casefold() for line in theirs), f"{q.key}: {ours}")
 
     def test_a_finished_quest_from_the_game(self):
