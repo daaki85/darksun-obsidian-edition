@@ -953,7 +953,7 @@ as the party arrives:
   off and made by that number too. `worldgear.mend_kin` gives him 82 back.
 - That they are away is bit 4096 of the camp's quest number, 51. The game's scripts test that number by its bits only
   and never touch this one, nor does Karas's payment (`scriptfixes.SOLD`, 2048); a test checks both. So no saved
-  number is used.
+  number is used. (8192 and 16384 are the Gem Fields' two false domes: `scriptfixes.WEST_DOME`, `EAST_DOME`.)
 - Nothing moves once flag 351 (the guards attacked) or 393 (the gladiators attacked the camp) is set, while the camp's
   number says someone is leaving, or without Arant on the map. So nobody the party killed comes back.
 - With Day and night off, the part only brings back the ones a night has sent away.

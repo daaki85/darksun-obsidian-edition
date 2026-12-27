@@ -327,8 +327,9 @@ after the `ns_list_` patches):
   `menu_page_up` and `menu_page_down`); a halfling's +1, given for a sling or a staff sling alone, by the
   item type of the weapon of the attack in the attack set-up's frame (`halfling_range`, `halfling_sling`,
   `halfling_sling_types`, both games; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
-  Hit Points' renewal left out (`extra_hp_ends`, both games: the record's +9 it counts by is the hit points given, and
-  each renewal goes in front of the owner's records, so the removal took off a neighbour);
+  Hit Points' renewal left out (`extra_hp_ends`, Shattered Lands: the record's +9 it counts by is the hit points given, and
+  each renewal goes in front of the owner's records, so the removal took off a neighbour; the sequel's case for it
+  now does Return to the Earth's end, `dust_case` and `dust_ends`);
   the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
   alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out
   each square where a creature stood, its test of the walk map's figure bit asking for 1 where the bit is
@@ -819,6 +820,12 @@ the debt before flag 357, pays 5,000 ceramic and drops the piece only if still o
 payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is gone, MAS 3 can
 spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
 That ending now preserves the other bits of number 52.
+
+**The Gem Fields' false domes.** Region 6 has two (kind -2028, at (17, 52) and (65, 72)): a cord, and 500 XP to whoever
+disarms it. In the game as sold a dome kept its trap after that, or after the cord went. Every touch of one starts at 1271
+in GPL 164. The disarmed or sprung one is marked there (8192 for the west one, 16384 for the east one, in number 51) and its
+kind becomes -2025, the ordinary dome's, at the next touch. It can't be changed as the ambush is made: command 25h loads
+the area's things again once the script ends, and the dome comes back as it was.
 
 ## New spells (wizard and 6th-level priest)
 

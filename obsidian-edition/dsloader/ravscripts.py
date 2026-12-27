@@ -100,6 +100,28 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "tunnel_north": (("MAS ", 56), 0x80, bytes.fromhex("688f708f07000100518f02"), bytes.fromhex("688f708f07000100518f00")),
     "jump_across": (("MAS ", 63), 0x1A6, bytes.fromhex("6a8f5d8f248f028f01114600bc8f02"),
                     bytes.fromhex("6a8f5d8f248f028f01114600bc8f00")),
+    #   ptar_waits: Ptar's rock contest (Humbleton). His idle handler (GPL 45 at 658h) runs whenever he has no order, and
+    #   its switch has no end after it: it ran on into the next routine's first two commands (74Ah: wait for a click,
+    #   close the box). While he waits for the party to push its rock he has no order, so every pass of the game's loop
+    #   waited for a click with no box up and took it: the party couldn't walk to its rock, no window opened, and only a
+    #   load got out (6 of 6 on Recompiled, the game's own program in DOSBox too, 2026-12-27). It ends there now.
+    "ptar_waits": (45, 0x74A, bytes.fromhex("4f007386024f00738603"), bytes.fromhex("31") + b"\x61" * 9),
+    # The same slip in the talk of Humbleton's halfling with the box (GPL 35): after "Put the box down near the
+    # hole." he looks for the box on every pass, and with it 16 squares or more away he said nothing and waited
+    # for a click (1944h). Now that way goes to the routine's own return (194Eh).
+    "box_far_waits": (35, 0x17B6, bytes.fromhex("3e1943"), bytes.fromhex("3e194e")),
+    #   alhena_waits_*: Alhena (GPL 56), once the party takes her test at the snakes' nest, calls "Get over here!" to a leader
+    #   more than 20 squares off, once in 20 seconds. The scripts reckon left to right, so "clock > last + 20" without
+    #   brackets is "(clock > last) + 20", true at once: the box came back as it closed, for ever, and the game had to be
+    #   shut from outside (playtest 2026-12-27). Bracketed as her two other waits are (6D3h, 875h): the party can walk to her.
+    **{f"alhena_waits_{at:x}": (56, at, bytes.fromhex("18e28929d98a05d1e28f14d38f01e1e1"),
+                                bytes.fromhex("188929d9e28a05d1e28f14d38f01e1e1")) for at in (0x706, 0x74D, 0x808, 0x84F)},
+    #   gaunt_*: the miner in The Gaunt (GPL 277) takes 30 ceramic a talk, and a thief may pick the pocket "which bulges
+    #   with your coins". It gave back 0: the coins were to go to 38 and were counted on 39, and neither ever has the coin
+    #   object (910) that is asked for. What the party paid in this talk is summed in local 12, and that is what comes back.
+    "gaunt_pay": (277, 0x66E, bytes.fromhex("5c8f1e91038e270f8926"), bytes.fromhex("16e2820cd18f1ee1820c")),
+    "gaunt_pocket": (277, 0x31E, bytes.fromhex("168c3389271012000491038e5303028200"),
+                     bytes.fromhex("16820c820064032f") + b"\x61" * 9),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.
@@ -235,7 +257,7 @@ SCRIPT_FIXES.update({f"ambush_warning_{script}": (script, at, bytes.fromhex("18c
 #   a rest's GPL 218 while number 112, the potion, is set) shared their clock with the earth temple's own count
 #   (GPL 200, which sets 113 to 100 as its area starts and counts it down, back to 100 at 0) and GPL 325 to 328's
 #   states (1 to 3): a potion ordered could come at once, a hundred hours late or, while the temple's count ran,
-#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 160-164 and 198-199).
+#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 160-164, 166 and 198-199).
 POTION_CLOCK = ((229, (0xF9E, "188771d78f01"), (0xFC8, "5000738771"), (0x1454, "168201d38f188771"),
                  (0x1526, "18e28771d78f00e1"), (0x15E7, "168f008771"), (0x1687, "188771d78f01"),
                  (0x16A6, "5000738771")),
@@ -758,10 +780,10 @@ def _hide_sales():
             _test(sold, "<=", ("n", 0)), "if", b"\x15", "endif", *price)
         yield scriptfixes.Repair(150, at, take, now, f"hide_payment_{at}", places)
 
-    # The first deal's gift (27 from 491) and its award (27 from 112) are another script's, and coming back from
-    # one clears every local (F6ADh; measured 2026-12-27): the price, so he paid nothing, and the bits that say
-    # this deal is done, so he made it again. Note the deal and pay first, then give the gift, and set again what
-    # the rest of the talk reads (number 86's 128 a fire drake's hide, 512 an air drake's).
+    # The first deal's gift (27 from 491) and its award (27 from 112) are another script's. Coming back from one
+    # clears every local (F6ADh), but these calls stand between 34 (29) and 34 (30), which keep them: played
+    # without this, he pays and notes the deal. A guard only: it notes the deal and pays first, then gives the gift,
+    # and sets again what the rest of the talk reads (number 86's 128 a fire drake's hide, 512 an air drake's).
     number, both = ("var", 135, 86), ("n", 640)
     gift = bytes.fromhex("228f1d89288f008f00 1401eb001b 228f1e89288f008f00")
     paid = b"\x13" + (7429).to_bytes(2, "big")
@@ -792,25 +814,39 @@ _DUG, _DUG_PLACES = scriptfixes.flow(
 SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
 
 
-# Asquir's "Where am I?" already sets topic bit 2. Wake never writes
-# flag 286 and its only stock read (286 & 16) is gone in quelles_remembers.
-# Suppress only the repeated award, still rolling Charisma and using the
-# original answers. Clear the local before any further check in this talk.
-_ASQUIR_PAID = ("var", 141, 286)
-_CALM = bytes.fromhex("131bf4")
-_GRAY, _GRAY_PLACES = _code(
-    gpl.encode_op((22, [_ASQUIR_PAID, ("var", 14, 34)])), _CALM, scriptfixes._flag(34, 0),
-    _test(("var", 142, 33)), "if", scriptfixes._flag(286, local=False), "endif")
-_CALM_XP = bytes.fromhex("1600fa8703")
-_AWARD, _AWARD_PLACES = _code(_test(("var", 142, 34), "==", ("n", 0)), "if", _CALM_XP, "endif")
-# The award's call to 27 clears the local flags as it returns, 33 (he is calm) among them, so whoever calmed him
-# the first time heard what he tells those who failed.
+# Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
+# being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no
+# script uses); he is still rolled for and still answers. The check's award routine reads the question's bit.
+ASQUIR_CALMED = 166
+_CALM, _CALM_XP = bytes.fromhex("131bf4"), bytes.fromhex("1600fa8703")
+_QUESTIONS = (1511, 1864, 2594, 2753, 3004, 3427, 3985, 4180, 4343, 4522, 5128, 5211, 5444, 5606, 6838)
+_QUESTION, _CALMED = ("var", 130, 1), ("var", 135, ASQUIR_CALMED)
+_AWARD, _AWARD_PLACES = _code(
+    _test("(", _CALMED, "&", _QUESTION, ")", "==", ("n", 0)), "if", _CALM_XP,
+    gpl.encode_op((22, [("expr", [_CALMED, "|", _QUESTION]), ("var", 7, ASQUIR_CALMED)])), "endif")
+# A guard only: the award's call to 27 stands between 34 (29) and 34 (30), which keep the local flags, 33 (he is
+# calm) among them. Played without it, he answers as calmed.
 _CALM_PAID = bytes.fromhex("140094001b")
-SCRIPT_DETOURS += (
-    scriptfixes.Repair(104, 3004, _CALM, _GRAY, "asquir_gray", _GRAY_PLACES),
+SCRIPT_DETOURS += tuple(
+    scriptfixes.Repair(104, at, _CALM, gpl.encode_op((22, [("n", 1 << n), ("var", 2, 1)])) + _CALM,
+                       f"asquir_question_{at}")
+    for n, at in enumerate(_QUESTIONS)) + (
     scriptfixes.Repair(104, 7220, _CALM_XP, _AWARD, "asquir_award", _AWARD_PLACES),
-    scriptfixes.Repair(104, 7328, _CALM_PAID, _CALM_PAID + scriptfixes._flag(33), "asquir_calmed"),
-)
+    scriptfixes.Repair(104, 7328, _CALM_PAID, _CALM_PAID + scriptfixes._flag(33), "asquir_calmed"))
+
+
+# The red egg in Traxiss's pit (GPL 241) was made to give one of Notaku's white eggs, and never did: the hand has it off
+# the ground before its script measures how far off it lies, so the answer was always "too far away". It is in reach
+# now. What put it away moves a thing on the map (5Eh) and left it in the hand, to be laid down and taken again for
+# another egg. Action 15 takes it out of the hand and TAKE from the party: played, neither is enough alone.
+_EGG_FAR, _EGG_AWAY = bytes.fromhex("18e28c8089268927e1d98f05"), bytes.fromhex("5e892700ff8f148f148f00")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(241, 875, _EGG_FAR, _test(("n", 0), "+", ("n", 0), "+", ("n", 0), ">", ("n", 5)),
+                       "red_egg_in_reach"),
+    scriptfixes.Repair(241, 1034, _EGG_AWAY, b"".join((
+        gpl.encode_op((34, [("n", 15), ("var", 137, 39), ("n", 0), ("n", 0)])),
+        gpl.encode_op((92, [("expr", ["(", ("n", 1), ")"]), ("n", -1703), ("n", 32766), ("n", 9999)])))),
+        "red_egg_taken"))
 
 
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]

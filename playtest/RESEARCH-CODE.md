@@ -9,7 +9,8 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
 **A script's IF and ELSE** (both games, Wake's DSUN.EXE DA47h, DAA2h and E02Eh; 2026-12-27,
 [log](logs/2026-12-27-wake-quest-repeats.md)). An IF jumps on the whole test, but keeps only its low byte for the ELSE. Coming back
 from another script clears every local flag, number and text ([log](logs/2026-12-27-talks-keep-place.md)): set what the talk still reads again
-after an award.
+after an award. Wake keeps them where the call stands between `34 (29, ...)` and `34 (30, ...)`, as 197 of its 797 calls
+into another script do ([log](logs/2026-12-27-runner-eggs-and-asquir.md)). Shattered Lands has no such pair.
 After a true test of 256, 512 and so on, both halves run, so write `(n & 512) != 0`. A true test from a plain `& 128` is
 safe. An ENDIF with no IF drops the nesting below 0 and the game ends the script: a repair that takes a TEST and its IF
 takes the ENDIF too. A call keeps the nesting, so a return inside an IF is fine. `tests/test_quest_repairs.py` runs talks
@@ -143,6 +144,13 @@ clears the flags and the words (1A521h and 5343Ah, the sequel's 1C9D4h and 57AD3
 layout's `hooks`, `"instead":true`, before the exit's move or its question's yes), then box `triggers` round each `arrivals`
 square: the arrow keys do the rest. A loaded save keeps the triggers its map had, so a trigger added to that map shows only
 after the party has left and come back. After `ravload.sh`, kill `$WORK/rav.pid` before the next one: it leaves the last DOSBox running.
+
+**Who holds a square** (2026-12-27, [log](logs/2026-12-27-followers-let-pass.md)): the walk map (far pointer DS:0556h, the sequel's DS:0538h;
+128 x 98, a byte a square) has 80h for a wall and 40h for a taken square. Routines (Shattered Lands, segment 142Fh): 0DCh asks for the 40h,
+52h marks, 83h clears, 26Dh takes the party's own marks off and 2B9h puts the living members' back, by the places at DS:0546h (4 bytes a
+member; 129, 99 is "nowhere"). The sequel's (15AFh): 0E1h, 5AAh, 5FBh, 648h, 692h, DS:0528h. An order is 13h bytes at 3972h:08A6h (3F49h:08A3h):
+whom or where, and the order at +4 (11 follows, 10 walks up to talk, 18 goes for the party). The source of the code that lets people
+past followers is `followers/`; `python3 followers/build.py check` holds it against the patches.
 
 ## The unchanged game
 
@@ -346,6 +354,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the program with `DS_WIDE=0` for it. The sequel's `ravgo.py` and `ravfight.py` don't follow the program (the
   party walked but they read it standing still, 2026-12-20): walk with `ravclick_recomp.py` clicks (the plain arrow up
   the street meets Tyr's thieves) and fight with Computer Control on the USE screen.
+- **What a script changes on a thing is lost if it then makes creatures** (2026-12-27, logs/2026-12-27-sprung-domes.md): after
+  command 25h the game loads the area's things again as the script ends, and the changed one has its old kind back. N39 and N40
+  name the new creature from then on. Keep the change in a saved number and make it at the thing's next touch.
 - **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
   routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
   handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
