@@ -45,7 +45,7 @@ class ItemSweepTests(unittest.TestCase):
             self.assertIsNone(ravager.prepare(WOTR, dos, dict(launch.SWITCH_DEFAULTS), SL))
             items, spoken = itemsweep.check(self, dos, WOTR, True)
         print(f"Wake of the Ravager: {items} different items, {spoken} with powers")
-        self.assertGreaterEqual((items, spoken), (442, 193))
+        self.assertGreaterEqual((items, spoken), (441, 194))  # (one name less: a heap of coins was a Fountain)
 
 
 if __name__ == "__main__":

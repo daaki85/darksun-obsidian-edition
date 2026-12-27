@@ -12,7 +12,7 @@ numbers; the real ones are given here.
 import re
 import string
 import struct
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import acidbreath
 from .guestmem import GuestMemory
@@ -1604,9 +1604,10 @@ class GameData:
     def money(self) -> int:
         return struct.unpack("<I", self.guest.read((self.load_seg + MONEY_SEG) * 16 + MONEY, 4))[0]
 
-    def add_money(self, amount: int) -> None:
-        self.guest.write((self.load_seg + MONEY_SEG) * 16 + MONEY,
-                         struct.pack("<I", max(0, self.money() + amount) & 0xFFFFFFFF))
+    def add_money(self, amount: int, write: Optional[Callable[[int, bytes], None]] = None) -> None:
+        """AMOUNT more (or less) in the purse, by WRITE (one that can take it back) or straight into the game."""
+        (write or self.guest.write)((self.load_seg + MONEY_SEG) * 16 + MONEY,
+                                    struct.pack("<I", max(0, self.money() + amount) & 0xFFFFFFFF))
 
     def flags_ready(self) -> bool:
         """The flags have a place in memory now (flag, set_flag)."""

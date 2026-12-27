@@ -81,6 +81,7 @@ MADE_WAIT = 4.0  # seconds a save DSCLOG calls made has to be seen on the disk (
 LOG_PASSES = 2  # passes of the map's main loop for DSCLOG to take the combat log off (PANEL_TICK) before F9's window
 DISK_LEAST = 4 * 1024 * 1024  # bytes free in the saves' folder, or nothing is saved
 QUICK, AUTO = "Quick", "Auto"
+NOT_IN_A_FIGHT = "No saving in a fight"
 WHAT = {QUICK: "Quick save", AUTO: "Autosave"}
 LIMITS_SIZE = 8
 GREQ_QUICK = 100  # (a quick save's GREQ chunk: this and its slot, Layout.greq: DSCLOG2's GREQ_PAGE)
@@ -710,7 +711,7 @@ class QuickSave:
             self.load_up = False  # (shut since _look_at_load: with the answer taken here, it never learned)
             return []
         if got == IN_FIGHT:
-            return ["Quick save: not in a fight (the game saves none there)"] if kind == QUICK else []
+            return [self._no_fight_save()] if kind == QUICK else []
         if got == DONE:
             self._note(slot)
             if kind == AUTO:
@@ -720,6 +721,11 @@ class QuickSave:
         self._not_made(slot)
         return [f"{WHAT[kind]}: not made, for the game could not write {slot_file(slot)}. Check that the disk isn't full and "
                 "the file isn't read-only. Then save again"]
+
+    def _no_fight_save(self) -> str:
+        """F5 in a fight: a word over the leader, the log being shut as often as not, and the log's line."""
+        self.label = NOT_IN_A_FIGHT
+        return "Quick save: not in a fight (the game saves none there)"
 
     def _edges_kept(self, gd, slot: int) -> List[str]:
         """A line where the sequel's roster hasn't got the map's limits that go with the save just made in SLOT."""
@@ -860,7 +866,7 @@ class QuickSave:
         self._held = False, pressed[0] and pressed[1]
         if pressed[0]:
             if gd.fight_on():
-                line = "Quick save: not in a fight (the game saves none there)"
+                line = self._no_fight_save()
             elif self._disk_ok(game_dir, out, True):
                 line = self._save(gd, QUICK, QUICK_SLOTS, quick_name(gd.game_time(), self.wotr), now)
         elif pressed[1]:

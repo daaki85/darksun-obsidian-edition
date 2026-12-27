@@ -630,8 +630,10 @@ and the same race and DEX adjustments.
 
   When nothing worth taking is left, the thief takes 2 to 5 ceramic pieces
   from the purse for each thief level (a 4th-level thief 8 to 20), and that is
-  the last try on them. A cleric/thief has both buttons outside fights, the
-  purse beside Turn Undead; in a fight, Turn Undead alone. The Trustee's
+  the last try on them. In Shattered Lands a cleric/thief has both buttons
+  outside fights, the purse beside Turn Undead; in a fight, Turn Undead alone.
+  In Wake of the Ravager a cleric/thief has Turn Undead alone and picks no
+  pockets. The Trustee's
   pocket is picked in his own talk, with no hiding first and no +10 to the pick;
   fail, and the party's leader slips away or has to talk fast there too, or he attacks.
 

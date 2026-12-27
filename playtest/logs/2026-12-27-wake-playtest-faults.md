@@ -1,0 +1,31 @@
+# 2026-12-27: Wake of the Ravager's faults from the playtests, both games
+
+Under test: branch `claude/wake-playtest-faults` on `claude/second-patch`. DOSBox, 640x480 (the sequel) and 320x240 (Shattered Lands), dice log
+attached, nothing saved after a test edit. The faults are the playtests' of the same day; each was seen first with the unfixed mod.
+
+## Steps and results
+
+1. **CHOOSE A SPELL**, `ravager-roost`, Reyhan's award: before, a second right-click on Blink's page wrote UNKNOWN, and a closed page left LEVEL
+   and EXIT blue. After, the click shuts the page, the words keep their colour, Blink is learned. `selling-junk-celgor`, Celgor's award: the same.
+2. **T**, the cabinet beside Oberhan's room, packs full: the purse went from 8,550 to 10,550, "No room for 6 things", the rest stayed. With
+   room: 350 to the purse, "You get 350$". The heap is called Coins 350$.
+3. **F5 in a fight**, `fountain-user` and the sequel's: "No saving in a fight" over the leader.
+4. **Kalaobuta killed**: the club and the book once, in her body, unspoiled; her note alone on the floor; the game goes on.
+5. **Shadow Square at night**: the words twice before, once after.
+6. **Tyr at 23:00**: the bath house and the templars' hall down to row 29 warm, the street outside blue.
+7. **M in the Cloud Tops**: both views inside the frame, where the frame stood empty.
+8. **A thing carried out of the inventory**, `ravager-fayina-key`, Fayina's key with the eye up: before, the eye and then the sword came back;
+   after, the key is the pointer at once (DS:1440h 3), and back in the pack the arrow returns. `selling-junk-celgor`, a bow: the same.
+9. **Kalaobuta charmed** (Thy'rokh's Charm Mammal; her saves set to fail after two she made): the fight ends, she is gone, and her club, her book
+   and the note lie on the ground, each once and unspoiled (the item records read: 30014 and 31033 with their own powers, 11 and 54).
+
+## Learned
+
+- A script's TAKE (5Ch) with a count of 1 spoils a thing that isn't a stack: its word at +02h is its power, not a count. 32767 takes it whole.
+- An evening's ARRIVE runs only as the party arrives: after a load by night, run the area's own arrival script first.
+- After a jump by script the sequel's area map view (DS:4459h) is 0, and M shows nothing: set it to 1 by hand.
+- A 640x480 window shows 320x200: a click's x is the picture's / 2, its y / 2.4.
+- A patch in an overlay may change a word the overlay manager fixes up to another selector the game uses. Two data segments keep their distance,
+  so one selector reaches both.
+
+Water: none new.
