@@ -62,16 +62,17 @@ class ManualPagesTests(unittest.TestCase):
         bracelets = [key.removeprefix("bracelet of ") for items in ravgear.WHERE.values()
                      for key in items if key.startswith("bracelet of ")]
         self.assertEqual(len(set(bracelets)), 7)
-        details = next(p.casefold() for p in re.findall(r"<p>(.*?)</p>", self.pages["ravager.html"], re.S)
-                       if "The sequel's lost items" in p)
+        rows = self.pages["items-ravager.html"].casefold()
+        details = next(row for row in re.findall(r"<tr>(.*?)</tr>", rows, re.S) if "psionic bracelet (a psionic power)" in row)
         for power in bracelets:
             self.assertIn(power, details)
 
-        paragraphs = re.findall(r"<p>(.*?)</p>", self.pages["features.html"], re.S)
-        gear = next(p.casefold() for p in paragraphs if 'href="ravager.html#the-mods-gear-in-the-sequel"' in p)
-        # A combined total or a summary without a count can stand on its own.
-        if re.search(r"\b(nineteen|19) lost items\b", gear):
-            self.assertIn("bracelets", gear, "The nineteen exclude Wake's seven restored bracelets")
+        counted = [text.casefold() for page in ("ravager.html", "features.html")
+                   for text in re.findall(r"<(?:p|li)>(.*?)</(?:p|li)>", self.pages[page], re.S)
+                   if re.search(r"\bnineteen of (?:wake|the sequel)('|&#x27;|’)s own items\b", text, re.I)]
+        self.assertEqual(len(counted), 2)
+        for text in counted:
+            self.assertIn("seven psionic bracelets", text, "The nineteen exclude Wake's seven restored bracelets")
 
     def test_every_players_page_is_in_it(self):
         """Only the developer references and map editor guide sit outside the manual."""
