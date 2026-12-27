@@ -137,6 +137,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(after[0x17], (633, 3))   # (its +1 long sword)
         self.assertEqual(after[0x13], (633, 10))  # (the gladiator's second)
 
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_mind_bar_bracelet(self):
         """The crypt's bracelet (31412) holds Mental Barrier in the game; the copy makes it Mind Bar's, and changes
         nothing else of it."""

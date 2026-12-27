@@ -25174,7 +25174,7 @@ probe_scroll:
         les di, [bp + 6]
         mov [es:di], dx
         mov ax, bx
-.back:  pop di
+        pop di
         pop si
         pop dx
         pop cx
@@ -25186,7 +25186,18 @@ probe_scroll:
         push word [cs:s_resume]
         iret
 .shut:  add word [cs:s_resume], LOOP_OUT - LOOP_ASKED   ; (the game's own way out, as where it asks this at the
-        jmp .back                       ;   pass's start: the rest drew the map and its figures over the window)
+        pop di                          ;   pass's start: the rest drew the map and its figures over the window)
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        pop es
+        pop bp
+        add sp, 8                       ; (the call's two pointers, which the game takes off there: its SI is under them)
+        push word [cs:s_resume_fl]
+        push word [cs:s_resume + 2]
+        push word [cs:s_resume]
+        iret
 
 ; EDGE_HOLD (PROBE_SCROLL: CX and DX the pointer just read): the panel off while the game scrolls the map
 ; at the screen's edge (1CAACh: x 0 or 13Eh and more, y 0 or C7h and more; 1B249h moves the view and
