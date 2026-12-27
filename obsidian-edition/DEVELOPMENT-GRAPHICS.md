@@ -640,6 +640,12 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
   time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
   while the steps have the flag 8, and leave alone one that comes to the stance's first.
+- **What begins at once**: a figure keeps the wait of the step it was on, and both games count that wait again from the start of the
+  next script they start it on. Their own figures rest on steps without a wait; ours rest on steps of up to a second, and a walk's last stride
+  on one of 12 ticks (`idle.SETTLE`). So in 3.0.0 every square of a walk waited 125 ms (the party went at a third of its pace in Shattered
+  Lands, under half in the sequel), and the first step, or a blow, up to a second. The routine that starts a script (25690h, the
+  sequel's 2971Eh, and 297A8h for what is tied to a figure) is written again, shorter, in its own place (`playtest/idle/start.asm`): a figure at rest whose wait
+  is over 10 ticks begins with none (the games' own people and beasts rest on 10 at most, a few of the sequel's doors on more). `tests/test_idlestart.py` runs it.
 - **Who is in front**: both games draw the figures from a list, back to front, in the order of the row of their feet, the column and the height
   (Shattered Lands' at DS:6690h, the sequel's at DS:67B7h, 8 bytes an entry). Each step took the figure out of the list and put it in again, and
   the search for its place ends at any of those with the same three. So two on the very same spot, as the party often stands in a narrow place,

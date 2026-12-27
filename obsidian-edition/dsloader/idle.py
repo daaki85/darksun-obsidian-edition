@@ -40,7 +40,7 @@ JUMP, END, MIRROR, FIGHTING, FOOT, IDLE = 0x01, 0x02, 0x04, 0x20, 0x40, 0x08
 THERE = 0x80  # (a jump in the place of one of the script's own steps: followed by a figure that is on it already too)
 AWAY, EAST, TOWARD, WEST = 0, 8, 16, 24  # the four stances' slots
 FALLEN = 32  # (this slot and those past it aren't stances)
-SETTLE = 12  # 96ths of a second on a walk's last stride before the stance
+SETTLE = 12  # 96ths of a second on a walk's last stride before the stance (the next walk or blow doesn't wait for it: start.asm)
 Point = Tuple[int, int]
 Rows = List[List[Optional[int]]]
 Loops = Dict[int, Union[Loop, Rounds]]  # (a stance's slot: what is played there)
@@ -101,8 +101,21 @@ WAKE_ORDER = (
      "5589e583ec041e56571ec47e0c6b5e0608c57608668b0426663b01750f8a4404263a410475065a8b5606eb41c5760cc47e088b4e10e864ff1fff761666ff76128d46fe5066ff760c8b560639d177108956fe66ff76080ee856fe83c410eb20894efe520ee8d9fe83c40e8b56fec47e0c6bda0801dfc57608b90400f3a589d05f5e1fc9cb90909090"),
 )
 
-STEPPERS, STANCES, ORDERS = (SL_STEPPER, WAKE_STEPPER), (SL_STANCE, WAKE_STANCE), (SL_ORDER, WAKE_ORDER)
-PATCH_NAMES = frozenset(f"idle_{at:x}" for parts in (STEPPERS, STANCES, ORDERS) for at, _, _ in itertools.chain(*parts))
+# Where both games start a figure on a step (playtest/idle/start.asm): one that rests on a step of ours begins at once. It waited out
+# that step first, from the start of the new one: every square of a walk took three times as long, and a blow up to a second more.
+SL_START = (
+    (0x256A4, "8bf2c1e60581c69466520ee817f659837c15007c1d8a4608884417b4008b5c156bdb093b875764800c01",
+     "6bf22081c69466520ee819f659837c15007c1f8a46088844170fba2c00720a807c140a7604c644140090"),
+)
+WAKE_START = (
+    (0x29740, "8bf76bf62581c6bb67570ee8baf059837c16007c4f8a4608884418b4008b5c166bdb093b877e65800c01",
+     "6bf72581c6bb67570ee8bcf059837c16007c518a46088844180fba2c00720a807c150a7604c644150090"),
+    (0x297DC, "8bf76bf62581c6bb67570ee81ef059837c16007c348a4418b4008b54166bd248c41e736503da263b4744741d8a4608884418b4008b5c166bdb093b877e65800c21",
+     "6bf72581c6bb67570ee820f059837c16007c368a4418b4006b541648c41e736501d3263b474474218a46088844180fba2c00720a807c150a7604c6441500800c20"),
+)
+STEPPERS, STANCES = (SL_STEPPER, WAKE_STEPPER), (SL_STANCE, WAKE_STANCE)
+ORDERS, STARTS = (SL_ORDER, WAKE_ORDER), (SL_START, WAKE_START)
+PATCH_NAMES = frozenset(f"idle_{at:x}" for parts in (STEPPERS, STANCES, ORDERS, STARTS) for at, _, _ in itertools.chain(*parts))
 
 
 def steps(script: bytes) -> List[bytes]:
@@ -438,7 +451,7 @@ def held(settings: dict) -> bool:
 def patches(wake: bool) -> tuple:
     from .gamepatch import Patch
     return tuple(Patch(f"idle_{at:x}", at, bytes.fromhex(old), bytes.fromhex(new))
-                 for at, old, new in STEPPERS[wake] + STANCES[wake] + ORDERS[wake])
+                 for at, old, new in STEPPERS[wake] + STANCES[wake] + ORDERS[wake] + STARTS[wake])
 
 
 def around(away: Loop, toward: Loop, side: Loop) -> Loops:

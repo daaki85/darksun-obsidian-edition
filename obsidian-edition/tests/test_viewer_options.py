@@ -78,6 +78,7 @@ class OptionsTests(unittest.TestCase):
         v.picture.set("tv")
         v.engine.set("dosbox-x")
         v._show_midi(2)
+        v.recompiled_fps.set(True)
         v.recompiled_full_log.set(True)  # (Dark Sun Recompiled's section: off by default)
         v.recompiled_zoom.set("3x")
         v.recompiled_rim.set("15 times a second")
@@ -199,11 +200,12 @@ class OptionsTests(unittest.TestCase):
         v.recompiled_glide.set(False)
         v.recompiled_zoom.set("4x")
         v.recompiled_rim.set("20 times a second")
+        v.recompiled_fps.set(True)
         v.recompiled_full_log.set(True)
         v._options_changed()
         env = launch.recompiled_env(self.saved())
-        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_LOG")],
-                         ["0", "0", "4", "20", "full"])
+        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
+                         ["0", "0", "4", "20", "1", "full"])
         v.recompiled_wide.set(True)
         v._recompiled_wide_chosen()
         self.assertIn("Wide (960x540)", v.window_box.cget("values"))
