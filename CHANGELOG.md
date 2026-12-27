@@ -392,9 +392,9 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
   ground. It is put down where that one lay (`swap_place`: its feet, not the top of its picture; [the play](playtest/logs/2026-12-27-swapped-item.md)).
 
-**A new party with the first place empty** (both games). Characters made only in the second to fourth places, or the chosen
-  leader dropped again: START GAME showed the arena with nobody in it. Now the next member there is leads (`first_leader` in
-  `dsloader/gamepatch.py`, where CREATE CHARACTERS is left by RETURN or Esc). The original game's own fault, found in review.
+**A new party with the first place empty** (both games). Characters made only in the second to fourth places: START GAME showed the arena's
+  corner with nobody in it. Whoever isn't the leader is set down off the map as they are made, and the empty first place counted as the
+  leader. Now the first member made or added leads (`lone_leader` in `dsloader/gamepatch.py`). The original game's own fault, found in review.
 
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last

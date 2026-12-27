@@ -409,40 +409,39 @@ def title_leader(at: int, window: int, leader: int) -> "Patch":
                  b"\x68" + struct.pack("<H", leader) + bytes.fromhex("07" "4e" "2621366903" "0bc2"))
 
 
-def first_leader(name: str, at: int, index: int, records: int, size: int, status: int, sheet: bytes, leader: int) -> "Patch":
-    """CREATE CHARACTERS left for the title menu (its RETURN, or Esc): the leader is somebody who is there.
+def lone_leader(made: int, added: int, step: bytes, figures: int, places: int,
+                leader: int) -> "Tuple[Patch, ...]":
+    """The first member of a new party leads it, whichever place they were made in.
 
-    The leader is the first member until the player picks another. With the first place left empty, or the leader
-    dropped again, START GAME put that empty record in the gate and the real members off the map: the arena with
-    nobody in it, answering nothing (the original game's own fault, seen in review 2026-12-27). Here a leader with no
-    record gives way to the next member there is.
+    A character made (MADE) or taken from the list (ADDED) is set down where the party starts if they are the leader,
+    else off the map at (840h, 660h), as the party walks gathered. The leader is the first place until the player picks
+    another member: with nobody there, everyone was off the map, and START GAME showed the arena's corner with nobody
+    in it, answering nothing (the original game's own fault, seen in review 2026-12-27). Here a leader who has no figure
+    gives way to the member who comes in.
 
-    The room is the loop both ways out run first, which makes each of the four records' status 1 where it was 0: written
-    shorter, it does both jobs. It goes round once from the member before the leader down to the leader, so the last one
-    found is the leader, or else the nearest after. With nobody there the number stays.
-
-    INDEX is the register the game's loop counts in ("xor dx,dx" or "xor si,si"), RECORDS where the records' far
-    pointer is in DS, SIZE a record's, STATUS the status byte's place, SHEET the game's way to widen it, LEADER how far
-    the leader's segment is below DS. (The words of a segment are filled in only where the game has them, and this loop
-    has none.)"""
-    axis = {2: b"\x8b\xc2", 6: b"\x8b\xc6"}[index]  # mov ax,INDEX
-    point = axis + bytes((0x6B, 0xC0, size))  # imul ax,ax,SIZE
-    low, high = struct.pack("<H", records), struct.pack("<H", records + 2)
-    again = b"\x8b\x1e" + low + b"\x03\xd8"  # mov bx,[RECORDS] / add bx,ax
-    body = (point + b"\xc4\x1e" + low + b"\x03\xd8" + bytes.fromhex("26837f0600")
-            + bytes((0x74, 0x23 + len(sheet))) + point + again + bytes((0x26, 0x8A, 0x47, status)) + sheet
-            + bytes.fromhex("0bc07510") + point + again + bytes((0x26, 0xC6, 0x47, status, 1)))
-    count = bytes((0x40 | index, 0x83, 0xF8 | index, 4))  # inc INDEX / cmp INDEX,4
-    was = bytes((0x33, 0xC0 | index << 3 | index)) + body + count + bytes((0x7C, 0x100 - len(body) - len(count) - 2))
-    now = (b"\x56\x8c\xd8\x2d" + struct.pack("<H", leader) + b"\x8e\xc0"  # push si / mov ax,ds / sub ax,LEADER / mov es,ax
-           + bytes.fromhex("268b166903" "8bf2")  # mov dx,es:[369h] / mov si,dx
-           + b"\x8e\x06" + high + bytes.fromhex("b90400")  # mov es,[RECORDS+2] / mov cx,4
-           # each: dec si / and si,3 / imul bx,si,SIZE / add bx,[RECORDS]
-           + bytes.fromhex("4e83e603") + bytes((0x6B, 0xDE, size)) + b"\x03\x1e" + low
-           + bytes.fromhex("26837f0600" "740c" "8bd6")  # cmp word es:[bx+6],0 / je next / mov dx,si
-           + bytes((0x26, 0x80, 0x7F, status, 1, 0x26, 0x80, 0x57, status, 0))  # cmp byte es:[bx+STATUS],1 / adc it,0
-           + bytes.fromhex("e2e0" "8ec0" "2689166903" "5e"))  # next: loop each / mov es,ax / mov es:[369h],dx / pop si
-    return Patch(name, at, was, now + b"\x90" * (len(was) - len(now)))
+    The room is the leader's place read over again for each of its two halves. STEP turns BX, a member's number, into
+    their figure's place in the list, FIGURES is DS's address of the first one's number in the draw list (-1: none),
+    PLACES of where the first one stands, LEADER the leader's segment's number: its words stay where they were."""
+    seg = struct.pack("<H", leader)
+    es_leader = b"\xb8" + seg + b"\x8e\xc0"  # mov ax,LEADER / mov es,ax
+    lead = bytes.fromhex("268b1e6903") + step  # mov bx,es:[369h] / STEP
+    figure = b"\x83\xbf" + struct.pack("<H", figures) + b"\xff"  # cmp word [bx+FIGURES],-1
+    x, y = struct.pack("<H", places), struct.pack("<H", places + 2)
+    was = (bytes.fromhex("263b066903") + b"\x75\x5f" + es_leader + lead + figure + b"\x7e\x3d" + b"\x8e\xc0" + lead
+           + b"\x8b\x87" + x + bytes.fromhex("8946fe") + es_leader + lead + b"\x8b\x87" + y + bytes.fromhex("8946fc"))
+    now = (bytes.fromhex("263b066903") + b"\x75\x25" + es_leader + lead + figure + b"\x7e\x3d"  # (jne lone)
+           + b"\x8b\x87" + x + bytes.fromhex("8946fe") + b"\x8b\x87" + y + bytes.fromhex("8946fc") + b"\xeb\x15\x90"
+           # lone: mov dx,LEADER (it has that) / ... / jg off the map / jmp takes
+           + b"\xba" + seg + lead + figure + b"\x7f\x28" + b"\xeb\x12")
+    takes = Patch("lone_leader_takes", made + 0x50, bytes.fromhex("b400" "0bc0" "751a" "eb18"),
+                  # jmp on / takes: mov es:[369h],ax, then the start's place, as for a leader
+                  bytes.fromhex("eb1e" "26a36903" "9090"))
+    add_was = (b"\x75\x3c" + es_leader + lead + figure + b"\x7e\x1e" + b"\x8e\xc0" + lead + b"\x8b\x97" + x
+               + b"\x8e\xc0" + lead + b"\x8b\x9f" + y + b"\xeb\x10")
+    add_now = (b"\x75\x1e" + es_leader + lead + figure + b"\x7e\x1e" + b"\x8b\x97" + x + b"\x8b\x9f" + y + b"\xeb\x24"
+               + lead + figure + b"\x7f\x0f" + bytes.fromhex("2689366903"))  # jg off the map / mov es:[369h],si
+    assert len(was) == len(now) and len(add_was) == len(add_now)
+    return Patch("lone_leader", made, was, now), takes, Patch("lone_leader_add", added, add_was, add_now)
 
 
 def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
@@ -1790,9 +1789,8 @@ PATCHES = (
     Patch("load_down", 0x749E0, bytes.fromhex("8ec22680bf0200007437"), bytes.fromhex("26807f02007503e9e300")),
     # RESTART's title menu: the leader is the first member again (the last party's fourth stopped a smaller new one)
     title_leader(0x77F98, 0x398, 0x2C0),
-    # ... and CREATE CHARACTERS left with nobody in the leader's place: the next member there is leads
-    first_leader("first_leader", 0x70899, 2, 0x1665, 0x3A, 0x1C, b"\x98", 0xBD5),
-    first_leader("first_leader_esc", 0x7167A, 6, 0x1665, 0x3A, 0x1C, b"\x98", 0xBD5),
+    # A new party's first member leads it, whichever place they were made in
+    *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
     # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
     # a load at 74D33h); leaving the save window by EXIT or Esc clears it
     *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),
