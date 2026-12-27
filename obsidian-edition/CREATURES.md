@@ -190,6 +190,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/lsr-earth-elem-monster.png) | Lsr Earth Elem | M ? | no: nothing to tangle | nothing |
 | ![](docs/creatures/lsr-fire-elem-monster.png) | Lsr Fire Elem | M ? | no: nothing to tangle | nothing |
 | ![](docs/creatures/magera-monster.png) | Magera | L | no: too big | some: Drakejaw +1, Trikal +2 |
+| ![](docs/creatures/magera-guard-monster.png) | Magera Guard | L | no: too big | nothing |
 | ![](docs/creatures/mastyrial-monster.png) | Mastyrial | L | no: too big | nothing |
 | ![](docs/creatures/mountain-stalker-monster.png) | Mountain Stalker | L ? | no: too big | nothing |
 | ![](docs/creatures/otyugh-monster.png) | Otyugh | L | no: too big | nothing |
@@ -225,7 +226,6 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/tyrian-slime-monster.png) | Tyrian Slime | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/undermt-folk-monster.png) | Undermt Folk | S ? | yes | Grapes; some also: Deepbiter +1 |
 | ![](docs/creatures/vrock-monster.png) | Vrock | L | no: too big | nothing |
-| ![](docs/creatures/wagon-guard-monster.png) | Wagon Guard | L | no: too big | nothing |
 | ![](docs/creatures/water-elemental-monster.png) | Water Elemental | L | no: nothing to tangle | nothing |
 | ![](docs/creatures/worker-monster.png) | Worker (a magera, in the Wyrm Belly) | L | no: too big | nothing |
 | ![](docs/creatures/wyvern-monster.png) | Wyvern | L ? | no: too big | nothing |

@@ -12,6 +12,17 @@ TU_SPIN = 1000  # Turn Undead's description (DSCLOG's TU_SPIN)
 PICK_SPIN = TU_SPIN + 1  # the purse's (TU_INFO_PICK 2), then the four spell arrows' (3-6)
 
 TEXTS: Dict[int, str] = {
+    9: "MAGIC MISSILE:  Fires 1 missile at 1st level and 1 more every 2 levels, up to 5. "
+       "Each does 2 to 5 pts of damage unless blocked by Shield.",
+    18: "INVISIBILITY:  Foes who can't see the target suffer -4 to hit it. The spell ends "
+        "when the target attacks or casts a spell at an enemy.",
+    20: "MIRROR IMAGE:  Creates 1 to 4 images of the caster, plus 1 for every 3 caster levels. "
+        "An attack may strike an image instead.",
+    75: "INVISIBILITY TO UNDEAD:  Hides one creature from undead until it attacks or casts "
+        "a spell at an enemy.",
+    164: "EGO WHIP:  The victim can't attack or cast harmful spells for 1 to 4 rounds.",
+    166: "INTELLECT FORTRESS:  Helps the psionicist and party members within 1 square resist "
+         "psionic attacks. The psionicist pays the PSP cost.",
     197: "CAT'S GRACE:  Raises the target's dexterity by 1 to 6 pts. Maximum dexterity is 24.",
     # (seven lines fill the box: an eighth spills over its bottom edge)
     # (Body Weaponry's or Animal Affinity's dice: "a psionic power's")

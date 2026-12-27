@@ -134,6 +134,8 @@ def say(*texts) -> bytes:
     return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
 
 
+# Printed: a wait for a click, then the box cleared
+WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
 
 
@@ -538,7 +540,109 @@ RESTORATIONS = (
 )
 
 
-REPAIRS = SLIPS + RESTORATIONS + (
+def _quest_talks():
+    # Both clearances send the workers off at once. Call their unused conversation
+    # before the walk, even if the last guard's death still counts as combat.
+    pending = [("var", 141, 135), "and", "(", ("var", 141, 483), "==", ("n", 0), ")",
+               "and", "(", ("var", 141, 484), "==", ("n", 0), ")"]
+    for script, at, move in ((148, 2217, "1c0001004a9100618f0a"), (153, 2344, "3c8f3d8f02910061")):
+        was = bytes.fromhex(move)
+        yield Repair(script, at, was, bytes.fromhex("1406ed0080") + was, "Hot Springs: speak before leaving")
+
+    # 1773 was called only behind contradictory tests of 485. Return to the
+    # clearing script (19h), keeping its own award and departure orders.
+    face = bytes.fromhex("548f1a")
+    here = ("op", gpl.Op(0, 0x80, [ACTOR, ("n", -97)]))
+    now, places = flow(gpl.encode_op((TEST, [("expr", pending + ["and", "(", "(", here, ")", "<", ("n", 999), ")"])])),
+                       (IF, "end"), face, (0x13, 1952), bytes.fromhex("4f00738602 4f00738603"),
+                       ("label", "end"), bytes((ENDIF, 0x19)))
+    yield Repair(128, 1773, face, now, "Hot Springs: invite the freed workers", places)
+
+    # An older save may already have cleared the springs with workers still there.
+    was = bytes.fromhex("18cd01e5d78f013e00e1")
+    now, places = flow(gpl.encode_op((TEST, [("expr", [("var", 141, 485), "and"] + pending)])),
+                       (IF, "old"), (JUMP, 1811), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(128, 63, was, now, "Hot Springs: ask workers still on the map", places)
+    # Only the two invitations enable the destination menu. Goodbye and dismissal
+    # already sent them away and must not reset the loop with no choices left.
+    now, places = flow(bytes.fromhex("188e09"), (IF, "end"), (0x13, 2264), ("label", "end"), bytes((ENDIF,)))
+    yield Repair(128, 2096, bytes.fromhex("1308d8"), now, "Hot Springs: ask where only after an invitation", places)
+
+    # The award is another script's, and coming back from it clears the local flags (0D0BEh): without this the
+    # destination menu came again with no replies, and the game stopped (played 2026-12-27).
+    was = bytes.fromhex("140087004a")
+    yield Repair(128, 2740, was, was + _flag(0), "Hot Springs: the talk ends after an answer")
+
+    # The chief's first menu still offers local 23 when all the questions are gone.
+    topics = bytes.fromhex("18e28e00d68e01d68e16d68e11d68e15d68e13d68e24")
+    empty = bytes.fromhex("e1d78f003e02b9")
+    yield Repair(125, 663, topics + empty, topics + bytes.fromhex("d68e17") + empty,
+                 "Warren Chief: count the rescue offer")
+    # GPL 120 dispatches a return before the rescue to 1438. Replay the original
+    # greeting only if neither acceptance nor refusal was recorded.
+    was = bytes.fromhex("18cd01ca3e05f4")
+    freed, accepted, refused, lost = (("var", 141, f) for f in (449, 479, 480, 426))
+    test = gpl.encode_op((TEST, [("expr", ["(", freed, "or", accepted, "or", refused, "or",
+                                           lost, ")", "==", ("n", 0)])]))
+    now, places = flow(test, (IF, "old"), (JUMP, 35), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(125, 1438, was, now, "Warren Chief: recover an unanswered offer", places)
+
+
+# The next two unused Karas bits (arantnight.AWAY is 4096): the west and the east false dome, sprung or disarmed.
+WEST_DOME, EAST_DOME = 8192, 16384
+
+
+def _spent_domes():
+    TRAPPED, ORDINARY = -2028, -2025
+    COLUMN = ("var", 137, 33)  # (what 9h finds: the domes stand at 17 and 65)
+    west = [COLUMN, "<", ("n", 40)]
+
+    def test(*parts):
+        return gpl.encode_op((TEST, [("expr", list(parts))]))
+
+    def marked(bit):
+        return ["(", _KARAS, "&", ("n", bit), ")", ">", ("n", 0)]
+
+    # MAS 6 sends every touch of a false dome to 1271: look and attack name it in N39 (field 32807), both picks in N40.
+    by_hand = test(("field", 32807, [72]), "==", ("n", TRAPPED))
+    column = (by_hand, (IF, "tool"), bytes.fromhex("098927"), ("label", "tool"), (ELSE, "found"),
+              bytes.fromhex("098928"), ("label", "found"), bytes((ENDIF,)))
+    mark = (*column, test(*west), (IF, "east"), _karas("|", WEST_DOME), ("label", "east"), (ELSE, "marked"),
+            _karas("|", EAST_DOME), ("label", "marked"), bytes((ENDIF,)))
+
+    # A disarmed or sprung dome is only marked here, and turned at its next touch: the ambush loads the area's things
+    # again as the script ends, and the dome would have its trap back. Another binding for its kind (the game's own
+    # way) would change its neighbour too, and leave the picks as they were.
+    now, places = flow(*mark)
+    yield Repair(164, 1526, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: a disarmed dome is spent", places)
+    square = bytes.fromhex("098925")
+    now, places = flow(*mark, square)
+    yield Repair(164, 1784, square, now, "Gem Fields: a sprung dome is spent", places)
+
+    # The game's own way: look and pick of the whole kind rebound once one is sprung, so its neighbour hid its trap.
+    now, places = flow((JUMP, 1915), bytes(13))
+    yield Repair(164, 1899, bytes.fromhex("6603ea00a49107ec 6d029500a49107ec"), now,
+                 "Gem Fields: the other dome keeps its trap", places)
+
+    def turn(thing):
+        return gpl.encode_op((0x16, [("n", ORDINARY), ("field", thing, [72])]))
+
+    was = gpl.encode_op((0x16, [("field", 32805, [26]), ("var", 2, 3)]))
+    now, places = flow(
+        *column, test("(", "(", *west, ")", "and", "(", *marked(WEST_DOME), ")", ")", "or",
+                      "(", "(", COLUMN, ">", ("n", 40), ")", "and", "(", *marked(EAST_DOME), ")", ")"),
+        (IF, "trapped"), by_hand, (IF, "pick"), turn(32807), (JUMP, 1002),
+        ("label", "pick"), bytes((ENDIF,)), turn(32808), (JUMP, 1),
+        ("label", "trapped"), bytes((ENDIF,)), was)
+    yield Repair(164, 1271, was, now, "Gem Fields: a spent dome is an ordinary one", places)
+
+
+REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + tuple(_spent_domes()) + (
+    # GPL 5 sets global 29 on admission, before he agrees to fight (6).
+    # Don't offer the question that sends him looking for an Alliance contact.
+    Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
+        ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -551,6 +655,15 @@ REPAIRS = SLIPS + RESTORATIONS + (
     # for the slave they gave the party, who stays drugged. After, the flag is set already
     Repair(80, 0x20B, bytes.fromhex("168f01cd0152"), gpl.encode_op((0x16, [("var", 0x8D, 338), ("var", 14, 9)])),
            "Messenger Route: Dagger still comes for the slave after a walk to the ssurran camp"),
+    # The grate's line waits for a click, as the game's others: the experience box came over it at once
+    Repair(137, 0x3E6, bytes.fromhex("4f00629205420c"), bytes.fromhex("4f00629205420c") + WAITS,
+           "the slave pens: 'You have escaped from the slavepens' stays to be read"),
+    # The two buttons' lines are the narrator's: they kept the face of whoever was last talked to
+    Repair(137, 0x1908, bytes.fromhex("18e28c8089268927e1d98f04" "3e1952"),
+           bytes.fromhex("2a" "18e28c8089268927e1d98f04" "3e1952"),
+           "the slave pens: the zombie's button has the narrator's box"),
+    Repair(137, 0x1AE8, bytes.fromhex("18e2cd0206d78f00e1" "3e1bad"), bytes.fromhex("2a" "18e2cd0206d78f00e1" "3e1bad"),
+           "the slave pens: the stalker pen's button has the narrator's box"),
     # He takes 0 less "the price" from the purse, but reads that from a number of another kind, always 0
     Repair(65, 0x805, bytes.fromhex("7f85018200"), bytes.fromhex("7f85018500"),
            "the Salt Oasis: Toonuu takes the price agreed on for his salt"),
@@ -558,6 +671,32 @@ REPAIRS = SLIPS + RESTORATIONS + (
            "the Lava Rifts: the ranger keeps his own sight trigger, not the hermit's"),
     Repair(68, 0xAA, bytes.fromhex("13134e"), bytes.fromhex("1300d1"),
            "Gedron: Linara's talk goes on to her menu after the extract"),
+    # The Wand of Metal Detection never pointed anywhere: it measured from itself (object 39), which lies in a pack and
+    # has no place on the map (0, 0). The metal found is 40 and whoever uses the wand 38. Mended, its four tests of which
+    # way the metal lies are wrong too: the scripts reckon left to right, so "x > y + 2" is "(x > y) + 2", true of any x;
+    # south and north are the wrong way round; one of the two margins starts at 111 for 0. Turned round they need no
+    # brackets: "y + 2 < x"
+    Repair(85, 0x143, bytes.fromhex("18e28c808927892ce1da8f06"), bytes.fromhex("18e28c8089268928e1da8f06"),
+           "the Wand of Metal Detection measures from its user to the metal"),
+    Repair(85, 0x15F, bytes.fromhex("098927168921"), bytes.fromhex("098926168921"),
+           "the Wand of Metal Detection takes its user's place, not the wand's"),
+    Repair(85, 0x229, bytes.fromhex("16006f8205"), bytes.fromhex("1600008205"),
+           "the Wand of Metal Detection: metal far to the north or south has its west or east margin"),
+    Repair(85, 0x27A, bytes.fromhex("188202d98200d18205"), bytes.fromhex("188200d18205da8202"),
+           "the Wand of Metal Detection names west only for metal to the west"),
+    Repair(85, 0x291, bytes.fromhex("188202da8200d28205"), bytes.fromhex("188202d18205da8200"),
+           "the Wand of Metal Detection names east only for metal to the east"),
+    Repair(85, 0x2A8, bytes.fromhex("188203d98201d18204"), bytes.fromhex("188203d18204da8201"),
+           "the Wand of Metal Detection names south only for metal to the south"),
+    Repair(85, 0x2C0, bytes.fromhex("188203da8201d28204"), bytes.fromhex("188201d18204da8203"),
+           "the Wand of Metal Detection names north only for metal to the north"),
+    # Its searches are written "(how far) < 8 or (how far) < 8", which left to right is "(near, or how far) < 8": one of
+    # two metals close by was never found without the other. Each test in its own brackets
+    *(Repair(85, at, bytes.fromhex(f"18e28c80892691{a}e1da8f08d6e28c80892691{b}e1da8f083e{end:04x}"),
+             bytes.fromhex(f"18e2e28c80892691{a}e1da8f08e1d6e2e28c80892691{b}e1da8f08e13e{end:04x}"),
+             f"the Wand of Metal Detection finds either of two metals ({at:X}h)")
+      for at, a, b, end in ((0x44C, "7564", "7553", 0x46E), (0x478, "056b", "7553", 0x49A), (0x6C7, "0441", "7924", 0x6E9),
+                            (0x6F4, "03f6", "040c", 0x716), (0x721, "040d", "040e", 0x743), (0x74E, "049f", "08ec", 0x76B))),
     # Checks that read a field the record they read has none of, so always 0 (yuan-ti's, and the
     # Loader's own sweep of the scripts for more). A lengthened test takes its branch along to
     # where it runs, so the branch follows it there as in the game's.
@@ -728,6 +867,10 @@ TEXT_FIXES = (
     (117, 0x37, "destory", "destroy"),
     (12, 0xAEF, "castl.", "castle."),
     (123, 0x969, "warrrens", "warrens"),
+    (123, 0x969, "Where are the flushing tunnels", "Where are the flushing tunnels?"),
+    (139, 0x105A, "was the Trustee.", "was the Trustee. "),
+    (139, 0x1096, "is the Trustee.", "is the Trustee. "),
+    (142, 0x527, "So, You've heard", "So, you've heard"),
     (126, 0x80D, "parchement", "parchment"),
     (135, 0x721, "resorceless", "resourceless"),
     (139, 0x148B, "kepp", "keep"),

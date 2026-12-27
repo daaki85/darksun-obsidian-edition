@@ -64,7 +64,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "script_harm_kept", "save_always_closed", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -89,7 +89,8 @@ class TableTests(unittest.TestCase):
                             "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "pointer_kept", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
-                            "walk_goes_on", "follower_pace", "follower_far", "follower_next", "follower_after", "far_search", "far_search_time", "no_way_ends",
+                            "walk_goes_on", "follower_pace", "follower_next", "follower_after", "follower_squares", "follower_free", "follower_lift", "follower_test",
+                            "follower_mark", "follower_mark_others", "gather_marks", "far_search", "far_search_time", "no_way_ends",
                             "evil_radius_side", "word_stun_over", "word_stun_time", "shell_stands", "condition_weights", "bar_box_signed", "bar_most_signed", "bend_bars", "quiet_tunes",
                             "effects_click_low", "effects_click_high", "effects_click_spell", "effects_click_shell",
                             "greq_whole", "join_cut", "synth_one_record", "fight_track_step", "second_cd", "help_last_switch", "help_last_switch_back",
@@ -175,12 +176,18 @@ class TableTests(unittest.TestCase):
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_area_maps_fit_their_frame(self):
-        from dsloader import ravmaps
+        from dsloader import ravmaps, sequelicons
         with open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb") as f:
             made = ravmaps.chunks(gff.read_gff(f.read()), WOTR)
         self.assertEqual({n: ravmaps.size(chunk) for (_, n), chunk in made.items()},
                          {20128: (139, 139), 20134: (186, 77), 21450: (91, 139), 21528: (186, 27),
-                          21751: (149, 139), 21752: (53, 139)})  # (Cloud Tops: the last two)
+                          21751: (149, 139), 21752: (53, 139),  # (Cloud Tops: the last two)
+                          21625: (186, 111), 21626: (186, 109), 21650: (74, 139), 21651: (148, 139)})  # (recoloured)
+        for region in (61, 62):  # (no dot left in the magenta of a colour the region's palette leaves unset)
+            colours = ravmaps._colours(WOTR, region)
+            for view in (0, 1):
+                rows = sequelicons.decode(made["BMP ", ravmaps.FIRST + ravmaps.VIEWS * region + view])
+                self.assertNotIn(ravmaps.UNSET, {tuple(colours[p]) for row in rows for p in row if p})
 
     def test_area_map_made_smaller(self):
         from dsloader import ravmaps
@@ -189,6 +196,13 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ravmaps.smaller([[10, 20, 30], [10, 20, 30]], 1, 1, colours), [[20]])
         self.assertEqual(ravmaps.smaller([[None, None, 9]], 1, 1, colours), [[None]])
         self.assertEqual(ravmaps.fitted(243, 36), (186, 27))
+
+    def test_unset_colours_of_an_area_map(self):
+        from dsloader import ravmaps
+        colours = [(n, n, n) for n in range(256)]
+        core = list(colours)
+        colours[48], core[48] = ravmaps.UNSET, (100, 101, 100)
+        self.assertEqual(ravmaps.recoloured([[48, None, 10, 60]], colours, core), [[100, None, 10, 60]])
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_mind_bar_bracelet(self):
@@ -1378,6 +1392,22 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(before["own"], len(ravscripts.RACE_SEX))
         self.assertEqual(after, {"own": 0, "through": before["through"] + len(ravscripts.RACE_SEX)})
 
+    def test_kiril_and_the_ore_cars(self):
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        code = scripts["GPL ", 116]
+        replies = gpl.op_at(code, 0x33A, types).args[0]["replies"]
+        exits = [r for r in replies if r["goto"] == ("n", 0x6EF)]
+        self.assertEqual([r["if"] for r in exits], [("var", 142, 1), ("var", 142, 18)])
+        for at, flag, value in ((0x327, 1, 1), (0x15A0, 1, 0), (0x15A5, 18, 1)):
+            self.assertEqual(gpl.op_at(code, at, types).args, [("n", value), ("var", 14, flag)])
+        for number in (76, 77, 78, 79, 81, 85):
+            lines = list(gpl.strings(gpl.decode(scripts["GPL ", number], types)))
+            self.assertNotRegex(" ".join(lines), r"(?i)\b(orecar|mine car)\b")
+            self.assertIn("ore car", " ".join(lines))
+            self.assertTrue(all(len(t.rstrip()) <= 48 for t in lines if t.startswith("  ") and "ore car" in t))
+
     def test_text_mended(self):
         """Each typo's command prints the mended words, and the typo is nowhere in it."""
         from dsloader import gpl
@@ -1408,6 +1438,17 @@ class GameFileTests(unittest.TestCase):
                     (0x16, [("n", 327), ("var", 2, 0)])])
                 self.assertEqual(detour[3].code, 0x67)
                 self.assertEqual(by[take].args[0], ("var", 0x82, 0))
+
+    def test_silent_idle_handlers_take_no_click(self):
+        """Ptar's idle handler ends after its switch, and the halfling with the box returns when the box is far:
+        neither goes on, with nothing said, to a wait for a click (which held the party in Ptar's contest)."""
+        from dsloader import gpl
+        fixed, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        scripts, types = gpl.load_scripts(fixed)
+        ptar = {op.at: op for op in gpl.decode(scripts[("GPL ", 45)], types)}
+        self.assertEqual((ptar[0x749].code, ptar[0x74A].code), (0x61, 0x31))  # the switch's end, the script's end
+        box = {op.at: op for op in gpl.decode(scripts[("GPL ", 35)], types)}
+        self.assertEqual((box[0x17B6].args, box[0x194E].code), ([("n", 0x194E)], 0x15))
 
     def test_ptar_key_is_taken_once(self):
         """What asks whether Ptar's key is gone reads the flag his picked pocket sets (131), and nothing
@@ -1758,7 +1799,7 @@ class GameFileTests(unittest.TestCase):
         new = gff.read_gff(copy)["TEXT", 1000]
         self.assertEqual(len(new), len(old))
         self.assertEqual({(a, b) for a, b in zip(old.splitlines(), new.splitlines(), strict=True) if a != b},
-                         {(b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
+                         {(b"Mine car", b"Ore car "), (b"StalkerCloak", b"Stalker Cloak"), (b"Garvinalia", b"Gavinalia")})
         copy, done = ravager.resources_fixed(data, {ravager.ITEM_SLIPS})
         self.assertNotIn(ravager.ITEM_SLIPS, done)
         self.assertEqual(gff.read_gff(copy)["TEXT", 1000], old)

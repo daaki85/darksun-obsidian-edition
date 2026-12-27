@@ -94,9 +94,10 @@ theirs. It includes none of the games' files: you need your own copies, from
 GOG. Screenshots and item pictures in these pages are taken from the
 games to show what the mod does.
 
-Obsidian Edition's own code and documentation are free software under the
-[GNU General Public License v3.0](LICENSE). That doesn't extend to
-the game's own art shown in these pages, which isn't the project's to license.
+The [GNU General Public License v3.0](LICENSE) covers Obsidian Edition's own
+work. It gives you no rights to the original games or to the original art,
+text or code that the mod's redrawn figures, outfits and patches build on.
+You need your own copy of each game you play.
 
 Problems and ideas: [the project's Issues
 page](https://github.com/daaki85/darksun-obsidian-edition/issues).

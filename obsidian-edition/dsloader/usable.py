@@ -13,7 +13,8 @@ gives each one's kind and record):
 
 - a creature outside the party, alive: a person, if a talk trigger names it; else a foe, if it
   stands on another side than the party's (not a neutral one's); else nothing;
-- an item: a body (objects 1101, 2666, 4231 and 5796); a door (the two door types, unless named a wall: a
+- an item: a body (objects 1101, 2666, 4231 and 5796); a person, if a talk trigger names it (eleven in Shattered
+  Lands and fourteen in Wake of the Ravager are items: a prisoner in chains, a miner at the rock face); a door (the two door types, unless named a wall: a
   secret door stays secret); a container (its contents a list of the game's); anything a use, look
   or use-with trigger names (a haystack, a button, the fountain); and anything that can be picked
   up (its type not scenery). Plain scenery gets nothing.
@@ -50,6 +51,12 @@ TYPE_FLAGS = 8
 DOOR_TYPES = (0x17, 0x72)
 BODIES = (1101, 2666, 4231, 5796)  # the Dead Body's objects (a thri-kreen's the second, a golem's rubble, a braxat's)
 NAMELESS = {1387: "Ceramic pieces"}  # {object: its name here}: items to take that the game gives none (Merzol's stash, haystash.SACK)
+# Those to talk to that the games keep as items (item_kind) and their names here, by object: Shattered Lands' have none, or
+# another thing's ("Helm"), and Wake of the Ravager's are all "Voicetube". A name of one's own only for whoever tells it.
+TALKERS = {1202: "Prisoner", 1203: "Templar", 1288: "Statue", 1289: "Statue", 1290: "Statue", 1364: "Bridge",
+           2237: "Chief's daughter", 2246: "Villager", 2247: "Villager", 2256: "Trustee", 2601: "Slave",
+           3126: "Galinix", 5520: "Shandel", 5873: "Rune", 5900: "Kimindi", 5901: "Miner", 5902: "Slobogan",
+           5903: "Miner", 5904: "Miner", 5905: "Miner", 5906: "Head Digger", 5907: "Miner", 5908: "Miner", 5909: "Miner"}
 STATUS_DYING, STATUS_DEAD = 4, 5
 SIDE_NEUTRAL = 4
 # Wake of the Ravager's foes: those whose side's bit (1 << side) is in this mask (rings.HOSTILE_SIDES's, the game's
@@ -137,12 +144,14 @@ def creature_kind(rec: bytes, index: int, leader: bytes, talk: Set[int]) -> Opti
 
 
 def item_kind(item: bytes, typ: bytes, obj: int, name: str, found: Dict[int, Set[int]]) -> Optional[str]:
-    """What an item on the map is to a click (BODY, DOOR, CONTAINER, USED, ITEM), or None: scenery."""
+    """What an item on the map is to a click (PERSON, BODY, DOOR, CONTAINER, USED, ITEM), or None: scenery."""
     if len(item) < game.ITEM_SIZE or len(typ) < game.ITEM_TYPE_SIZE:
         return None
     ident, = struct.unpack_from("<h", item, 0)
     if abs(obj) in BODIES:
         return BODY
+    if ident in found.get(TALK, ()):  # (somebody drawn with their surroundings, or a voice: the games keep them as items)
+        return PERSON
     if struct.unpack_from("<H", item, game.ITEM_TYPE)[0] in DOOR_TYPES:
         return None if "wall" in name.lower() else DOOR
     if struct.unpack_from("<H", item, ITEM_CONTENTS)[0] < game.THINGS:
@@ -186,6 +195,8 @@ def marks(gd) -> List[Mark]:
             obj, = struct.unpack_from("<h", record, MAP_OBJECT)
             name = name or NAMELESS.get(abs(obj), "")
             what = item_kind(item, typ, obj, name, found)
+            if what == PERSON:
+                name = TALKERS.get(abs(obj), name)
             if what:
                 out.append(Mark(thing, what, name[:1].upper() + name[1:], x, y, up))
     return out

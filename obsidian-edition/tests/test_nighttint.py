@@ -512,6 +512,18 @@ class LoaderTests(unittest.TestCase):
         dusk = nighttint.night_table(bytes(dac), (0.36, 0.44, 0.36))
         self.assertEqual([dusk[i] for i in (40, 41)], [60, 61])
 
+    def test_yellow_green_grass_turns_as_the_trees_do(self):
+        """The sequel's grass, red and green nearly alike, goes to the trees' blue-green and not to gray; yellow doesn't."""
+        dac = bytearray(768)
+        colours = {40: (18, 20, 0), 41: (29, 35, 0), 42: (50, 50, 0),            # grass, bushes, gold
+                   60: (8, 8, 8), 61: (13, 13, 13), 62: (0, 11, 11), 63: (0, 16, 16), 64: (22, 22, 27)}
+        for i, c in colours.items():
+            dac[i * 3:i * 3 + 3] = bytes(c)
+        midnight = nighttint.night_table(bytes(dac), nighttint.light(0))
+        self.assertEqual([midnight[i] for i in (40, 41, 42)], [62, 63, 64])
+        by_day = nighttint.night_table(bytes(dac), (1.0, 1.0, 1.0))
+        self.assertEqual([by_day[i] for i in (40, 41)], [40, 41])
+
     def test_still_ground_stays_still_and_a_ripple_whole(self):
         """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse, and a run
         with some of its colours moved together or stopped would flicker."""
@@ -658,6 +670,19 @@ class LoaderTests(unittest.TestCase):
         gd.guest.write(FAR * 16 + DAC, old)
         nt.update(gd, HDR, True, 5, 14.0)
         self.assertEqual(self.at(gd, 257), table(old))
+
+    def test_a_fade_inside_an_area_is_not_its_palette(self):
+        """The mine car's ride fades to black and back in one area: read then, every colour was the first one."""
+        from dsloader import areapalette
+        own = bytes(i * 7 % 64 for i in range(768))
+        screen = [own]
+        area = areapalette.AreaPalette(lambda region: own)
+        self.assertIsNone(area.ahead(0x39, 1, lambda: screen[0]))
+        for palettes, light in ((2, 0.5), (3, 0), (4, 0.6)):
+            screen[0] = bytes(int(v * light) for v in own)
+            self.assertEqual(area.ahead(0x39, palettes, lambda: screen[0]), own)
+        screen[0] = own[96:108] + own[:96] + own[108:]  # (and in again, some of its colours cycled on)
+        self.assertIsNone(area.ahead(0x39, 5, lambda: screen[0]))
 
     def test_a_region_s_palette_from_the_loader_s_copy_first(self):
         from dsloader import dicelog, launch, ravlog

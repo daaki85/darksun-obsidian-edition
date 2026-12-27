@@ -4,7 +4,9 @@ The helpers read the palette off the screen, so theirs is the last area's until 
 out from it (the hour's light: nighttint.py; the combat log's colours: combatlog.py) then came up in the wrong
 colours for the new area's first pictures: the City of Draj's sand was bright pink for its whole fade-in
 (2026-12-23). The game names the area it goes to some seconds before it draws it, so the Loader reads that area's
-own palette from its file meanwhile, until the helper has read it off the screen.
+own palette from its file meanwhile, until the helper has read it off the screen. The same when the game fades out and
+in again inside an area: worked out from the black in between, every colour was the first one (the Lower Mines were a
+sheet of orange for a second after each ride in the mine car, 2026-12-27).
 """
 
 from typing import Callable, Iterable, List, Optional
@@ -12,6 +14,7 @@ from typing import Callable, Iterable, List, Optional
 from . import gff
 
 SIZE = 256 * 3  # (256 colours of red, green and blue, 0-63 each, as the VGA's)
+FADED = 0.9  # a palette with less light in it than this much of the area's own is a step of a fade
 
 
 def read(paths: Iterable[Optional[str]], region: int) -> Optional[bytes]:
@@ -36,20 +39,24 @@ class AreaPalette:
     def __init__(self, reader: Callable[[int], Optional[bytes]]):
         self._reader = reader
         self._region: Optional[int] = None
-        self._palette: Optional[bytes] = None  # (None: not in the files, or on the screen by now)
+        self._palette: Optional[bytes] = None  # (None: not in the files)
+        self._seen = False  # (it has been on the screen since the party came)
+        self._faded = False  # (and the last one read was it in a fade)
         self._read = -1  # (how many palettes the helper had read at the last look)
 
     def ahead(self, region: int, palettes: int, dac: Callable[[], bytes]) -> Optional[bytes]:
-        """REGION's own palette while the helper's copy, DAC(), is still another area's; None once it is REGION's,
-        or when the files have none. PALETTES: how many the helper has read, DAC looked at again when it changes.
-        The game's cycling only moves colours about, so the same colours in another order are the same palette."""
+        """REGION's own palette while the helper's copy, DAC(), is still another area's or its own in a fade; None once
+        it is REGION's, or when the files have none. PALETTES: how many the helper has read, DAC looked at again when it
+        changes. The game's cycling only moves colours about, so the same colours in another order are the same palette."""
         if region != self._region:
-            self._region, self._palette, self._read = region, self._reader(region), -1
+            self._region, self._palette = region, self._reader(region)
+            self._seen, self._faded, self._read = False, False, -1
         if self._palette and palettes != self._read:
             self._read = palettes
-            if palettes and colours(dac()) == colours(self._palette):
-                self._palette = None
-        return self._palette
+            now = dac() if palettes else b""
+            self._seen = self._seen or bool(palettes) and colours(now) == colours(self._palette)
+            self._faded = sum(now) < FADED * sum(self._palette)
+        return self._palette if self._faded or not self._seen else None
 
 
 def colours(palette: bytes) -> List[bytes]:

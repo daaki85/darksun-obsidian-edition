@@ -1154,6 +1154,11 @@ From logs/2026-12-21-ravager-wardens-plate.md:
 - **The Volcano Core** (region 0x3F): `startat.py --rav 0x3F 63 14 --long 13=14000`. The scripts' long number 13 is the
   countdown's limit and 12 the time spent, so a jump that leaves 13 unset ends in the eruption within seconds. The Templar
   who breaks the bridge (object 210) stands beside the square; attack him there and the talk and the bridge's fall run.
+- **The seal scene, and the way into the core by the story's own talks** (2026-12-27): script flag 478 set (Wake's flags
+  are bits at the far pointer load + 3C13h:34Bh, flag N bit N % 8 of byte N / 8; numbers :347h, long numbers :343h),
+  `startat.py --rav 0x3E 91 47`, then `--run 141e1000bf` (GPL 191 at 7696): Nortemus's death, the quarrel, the walk to the
+  seal, Fori, and the core with its limit set. With flag 437 set and no limit the temple erupts at once. A second `--run`
+  in the same place does nothing while the leader stands in the first one's boxes: go to another area and back first.
 - **No memory edit while a region loads**: one hung the game. Wait until the area is drawn.
 - **The view left in another part of the map after a jump**: the view's bounds are DS:14D7h (left, top, right, bottom,
   words); `0 0 2048 1568` frees the camera (DS:1408h).

@@ -221,7 +221,8 @@ RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove",
              844: b"Helm of Might", 837: b"Helm/Contempltn"}
 # The game's own name entry for an object that has another armour's: the scale legs (823, type 66) said "Ring Armor"
 # (70, the ring legs' of 822), where the scale chest and arms say "Scale Armor"
-GAME_NAMED = {823: 71}
+# The last Cloud Tops switch (3317) has name 0. Its twin 3318 uses Switch (163).
+GAME_NAMED = {823: 71, 3317: 163}
 
 
 def rav_name(text: bytes) -> int:
@@ -555,6 +556,9 @@ def _condition_run() -> Tuple[bytes, bytes]:
 
 CONDITION_JUMPS, CONDITION_RUN = _condition_run()
 
+HELD_NOTES = (0x1ECEF, 0x1ED16)  # (in the room that dead_lead leaves)
+
+
 def dead_lead() -> Patch:
     """SL's dead_lead: the keys 1 to 4 on the map (their handlers at 1EC9Ch, 27h bytes each) give the lead to nobody
     who can't walk (status, +14h, over 1). They ask first that whoever has it stands still (1F3FCh)."""
@@ -583,6 +587,8 @@ def dead_lead() -> Patch:
     now = first + second
     for number in (2, 3):
         now += bytes((0xB8, number, 0)) + short(0xEB, keys[number] + 3, tests)
+        assert at + len(now) == HELD_NOTES[number - 2]
+        now += gamepatch.held_notes(0x1A34, 0x4596)[number - 2]  # (SL's, for held_pointer and pointer_kept)
         now = now.ljust((keys + [walk])[number + 1] - at, b"\x90")
     # mov bx,3C10h / mov es,bx / a fight on? / push 1 / mov [426Dh],ax / push ax
     now += bytes.fromhex("bb103c" "8ec3" "26833e190000" "7403" "e94503" "6a01" "a36d42" "50")
@@ -798,17 +804,19 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
     # SL's: a thing carried out of the inventory is on the map's pointer at once
     Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
-          bytes.fromhex("a19645833e341aff7402b003a3401450")),
+          bytes.fromhex("a19645") + gamepatch.near_call(0x2039D, HELD_NOTES[1]) + bytes.fromhex("909090909090" "a3401450")),
     _sl("held_pointer_end", 0x203AF),
     # SL's: the pointer's mode kept as a window opens with a thing held
     Patch("pointer_kept", 0x20380, bytes.fromhex("a14014a39645833e401400740489164014"),
-          bytes.fromhex("a140140bc07407a3964589164014909090")),
+          bytes.fromhex("a140140bc07407") + gamepatch.near_call(0x20387, HELD_NOTES[0]) + bytes.fromhex("89164014909090")),
     # SL's: a right-click on a spell's page closes it, no more
     Patch("spell_page_again", 0x995F6,
           bytes.fromhex("8b36622ea1622e6bc017c41ec11903d826833f007d13a1622e6bc0178b1ec11903d8268b07f7d8eb0fa1622e6bc017c4"
                         "1ec11903d8268b07"),
           bytes.fromhex("8b36622e4674f24e6bc617c41ec11903d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
+    # SL's: a thing that only a script uses has no spell to show either
+    Patch("script_item_page", 0x996B4, bytes.fromhex("81ff17797e03e99307"), bytes.fromhex("81ff17797e00e99307")),
     # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
     Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
           bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
@@ -1039,6 +1047,21 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and any damage to a creature Rainbow Pattern holds ends the hold (the start of the routine taking
     # hit points off, 5CBECh, SL's 585A2h: "mov di,[bp+6] / mov dx,[bp+8]")
     Patch("rainbow_pattern_damage", 0x5CBEC, bytes.fromhex("8b7e068b5608"), _site(13, 6)),
+    # A spell that does damage did nothing to an undead (race 9): its immunity test (84835h) stopped every kind of damage but
+    # plain fire, and the spells carry magic's (200h) too, so Fireball, Lightning Bolt and the rest did none. Now draining
+    # (100h) and poison (1) alone, as in SL (7A345h, 7A34Fh); a creature's own immunities (its class's, DS:2588h) stay
+    Patch("undead_hurt", 0x84835, bytes.fromhex("f7460efd07"), bytes.fromhex("f7460e0101")),
+    # ... and Control Undead and Return to the Earth leave the living alone: the same routine's test for the spells marked 4,
+    # which the undead (9) and race 11 are immune to, written shorter, with one for those marked 400h (a bit no spell has
+    # and nothing else reads: RAV_SPELL_FIXES), which only the undead aren't
+    Patch("undead_only", 0x8484A, bytes.fromhex(
+              "26f7471104007404b001eb02b0000ac07412807efb097503e9fdfc807efb0b7503e9f4fc"),
+          bytes.fromhex("268b4711" "8a4efb"     # mov ax,[es:bx+11h] / mov cl,[bp-5], its race
+                        "a804" "740a"           # test al,4 / jz 8485Fh
+                        "80f909" "740f" "80f90b" "740a"  # cmp cl,9 / je 84869h / cmp cl,11 / je 84869h
+                        "f6c404" "740a"         # 8485Fh: test ah,4 / jz 8486Eh
+                        "80f909" "7405"         # cmp cl,9 / je 8486Eh
+                        "e9f6fc" "9090")),      # 84869h: jmp 84562h (immune)
     # ... and Hold Undead leaves an undead of more levels than the cast's immune (the immunity routine's
     # common way out, 84A65h: "mov ax,si / cmp ax,0FCh"; SL's 7A345h)
     Patch("hold_undead_level", 0x84A65, bytes.fromhex("8bc63dfc00"), _site(14, 5)),
@@ -1697,6 +1720,14 @@ PATCHES: Tuple[Patch, ...] = (
     title_leader(0x815D3, 0x3B8, 0x2E8),
     # G and WAIT while a spell is aimed (SL's; the pointer's mode here DS:1440h)
     *gamepatch.guard_not_aiming(0x79A07, 0x79AA3, (0x79A04, 0x79A6C), 0x2E0, 0x426D, 0x1440, 0x7A209),
+    # The END MOVE window over a turn in which an enemy beside the member could be struck (SL's end_move_waits: the list is
+    # 5AA79h's, and the sides are 7-11, a bit each)
+    Patch("end_move_waits", 0x1FED9, bytes.fromhex(
+              "0bc07503e99700ff366d429a89007146592401b4000bc07403e98200803ea70d01757b833e6d42047f748a46fdb4000bc075"
+              "6b8b1e6d426bdb13b8493f8ec02683bfa7081375228b1e6d42"),
+          bytes.fromhex(
+              "eb199090909090ff366d429a2500714681c4c8000bc07451e983000bc0747fa801757b803ea70d017574833e6d42047f6d80"
+              "7efd007567eb049090493f81ecc00089e0506a0168800febbc")),
     # A dead member's number key gives them the lead no more (SL's)
     dead_lead(),
     # A new party's first member leads it, whichever place they were made in (SL's)
@@ -1803,13 +1834,57 @@ PATCHES: Tuple[Patch, ...] = (
     # Someone who follows the party keeps up with it: the step of order 11 takes the wait between two pictures off its
     # figure (DS:67D0h) while it walks; orders 10 and 18 start later (Shattered Lands' 209AAh: gamepatch "follower_pace")
     Patch("follower_pace", 0x24272, bytes.fromhex(
-              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64"),
+              "ff76fe56900ee8741983c4043d02007f7ae9f7feeb75ff76fe56900ee85e1983c4043d02007f64ff76fe569a3400"
+              "2f4783c404e9c4feeb53ff76fe56900ee83c1983c4043d04007f428bde6bdb13b8493f8ec026c787a70800008bde"
+              "6bdb1cb8493f8ec026c6877403ff8bde6bdb258b87c767c1e804508bde6bdb258b87c567c1e804509a6b000247eb"
+              "07"),
           bytes.fromhex(
-              "e833006bde25f687bb67017405c687d0670083f8027f74e9f1fe909090909090e8130048487f64")),
-    Patch("follower_far", 0x242A8, bytes.fromhex("eb53ff76fe56900ee83c1983c4043d04007f42"),
-          bytes.fromhex("ff76fe560ee83f195959c3e8f2ff83f8047f42")),
-    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("921c")),
+              "e833006bde25f687bb67017405c687d0670083f8027f748b46f680cc40eb51e8140048487f6590ff76fe569a3400"
+              "2f4783c404e9c4feff76fe560ee83f195959c3e8f2ff83f8047f426bde139090b8493f8ec026c787a70800006bde"
+              "1c9090b8493f26c6877403ffff76f6ff76f8eb1450ff76f80ee842fc595940740ee98bfe909090909a6b000247eb"
+              "07")),
+    Patch("follower_next", 0x245C7, bytes.fromhex("881c"), bytes.fromhex("911c")),
     Patch("follower_after", 0x245D7, bytes.fromhex("aa1c"), bytes.fromhex("b31c")),
+    # Whoever follows the party is no wall outside a fight (Shattered Lands' "follower_squares", where it is
+    # told; here the routine nothing calls is 15AFh:023Bh, and the test 1D40h:192Ch)
+    Patch("follower_squares", 0x1AF2B, bytes.fromhex(
+              "558bec5633f6e9aa008bde6bdb03b8493f8ec0268a87330cb4003d010074543d02007403e98b008bde6bdb258a87"
+              "bb67b400a98000757b8bde6bdb258a87bb67b400a92000756b68f9001e683c058bde6bdb258b87c767c1e804508b"
+              "de6bdb258b87c567c1e80450569ac532401d83c40ceb3f8bde6bdb25ffb7d6679a8e00bd46590ac0742c8bde6bdb"
+              "03b8493f8ec0268b87340c6bc017c41ec11903d8268b5710f7c20100740a52569a9300bd4683c4044681fe40017d"
+              "03e94dff5e5dcb"),
+          bytes.fromhex(
+              "90904683fe2f7736909090909090b8493f8ec06bde032680bf330c0275e46bde25f687bb678075da8b87c567c1e8"
+              "0439c875cf8b87c767c1e80439d075c4c331c05e5dcb5589e5568b4e068b560880fe40745c52510ee84dfe595aeb"
+              "11909090909090909090909090909090401d8b5e00368b5f043b5e04740b3c40eb0390bd4675beeb0908c075b8eb"
+              "2490493fbe0300e86eff75106bde132683bfa7080b75f0e8a4037499b001eb97909090bd4630f6beffffe84bffe8"
+              "48ff7583ebe890")),
+    Patch("follower_free", 0x1AECD, bytes.fromhex(
+              "558bec8b56068b5e0866833e380500741c81fa8000731683fb6273118bc3c1e007c41e380503d803da268027bf5d"
+              "cb558bec8b56068b5e0866833e380500741c81fa8000731683fb6273118bc3c1e007c41e380503d803da2680277f"
+              "5dcb"),
+          bytes.fromhex(
+              "b0405589e550ff7608ff76060ee89bfec9cb52510ee8b503eb0bff76060ee821050ee890048b76fec9cb90909090"
+              "90b080ebcf5589e5568b4e088b560abeffffe81d0075e03b760674f6f687bb672075efe8520475cf83fe0472bfeb"
+              "b590")),
+    Patch("follower_lift", 0x1B338, bytes.fromhex(
+              "558bec5633f68bde6bdb03b8493f8ec02680bf330c0275298bde6bdb258a87bb67b400a9800075198bdec1e302ff"
+              "b72a058bdec1e302ffb728050ee875ff83c4044683fe0472bf5e5dcb"),
+          bytes.fromhex(
+              "5631f6eb039090906bde03b8493f8ec02680bf330c02751b6bde25f687bb678075116bde04ffb72a05ffb728050e"
+              "e882ff59594683fe0472cf5ecb8cc02d39038ec026833e190000c390")),
+    Patch("follower_test", 0x23F3E, bytes.fromhex("9ae100"),
+          bytes.fromhex("9a7f02")),
+    Patch("follower_mark", 0x1F675, bytes.fromhex("8a84002a988b56f403d0528a84f729988b56f603d0529ae100"),
+          bytes.fromhex("ff76f4ff76f6ff366d429090909090909090909090909a1002")),
+    Patch("follower_mark_others", 0x1FB9E, bytes.fromhex("8b5eec8a87002a988b56f003d0528a87f729988bd703d0529ae100"),
+          bytes.fromhex("ff76f05756909090909090909090909090909090909090909a1002")),
+    Patch("follower_mark_end", 0x1F690, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    Patch("follower_mark_others_end", 0x1FBBB, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    # Gathering the party clears the square each member is marked on, not the one its picture is still on (Shattered Lands'
+    # "gather_marks": those were left shut for good; DS:0528h is the last mark's place)
+    Patch("gather_marks", 0x6A7D5, bytes.fromhex("8bde6bdb258b87c767c1e804508bde6bdb258b87c567c1e80450"),
+          bytes.fromhex("8bdec1e302ffb72a05ffb7280590909090909090909090909090")),
     # Shattered Lands' far_search: a search for a far way that found none was made again at every turn
     Patch("far_search", 0x23C3B, bytes.fromhex(
               "66a15e14662b06ae196683f8207348ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c8b"
@@ -2111,7 +2186,7 @@ PATCHES: Tuple[Patch, ...] = (
     # a fight goes on (5DC24h) goes through everybody whose side has a foe standing (5B278h) and lists the living
     # creatures of the sides hostile to it, near and in sight (5A920h). A member under Controlled has its caster's
     # side, one of 7-11, so the fight went on against it. Now a member on another side than the party's (0) looks
-    # for nobody, nor does a dead foe or ally, and one of those listed must be no member (4 or more) or a member on
+    # for nobody, nor does anybody who is down (status 3 or more), and one of those listed must be no member (4 or more) or a member on
     # the party's side. The middle of the loop written again, shorter: the same table of hostile sides, the search
     # after it; the NOPs are never reached
     Patch("fight_over_charmed", 0x5DCD5, bytes.fromhex(
@@ -2121,7 +2196,7 @@ PATCHES: Tuple[Patch, ...] = (
               "5a0bd0528bc76bc031c41ec91903d826807f150b750433c0eb03b800085a0bd0528bde6bdb258b87c767c1e804508bde6bdb"
               "258b87c567c1e804500ee876cb83c40c0bc07e04c646fb01"),
           bytes.fromhex(
-              "ff46fc83fe047d0408c9eb0926807f140318c0fec00f85c700807efb000f85bf006a028d86f8fe506a18bb0100d3e331d2f7c3"
+              "ff46fc26807f14030f83d40083fe047d0608c90f85c9009090807efb000f85bf006a028d86f8fe506a18bb0100d3e331d2f7c3"
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
               "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
@@ -2138,9 +2213,23 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
     Patch("fight_in_cloud_from", 0x5aa20, bytes.fromhex("8a4610b4000bc074306a00"), bytes.fromhex("8a5610b6004a7831529090")),
     Patch("fight_in_cloud_to", 0x5aa45, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
-    # Extra Hit Points ending (effect 34: Aid, Vampiric Touch, Soothe) puts itself on again and takes the creature's other
-    # effects off (SL's extra_hp_ends). The sequel reads the right record, so it does so without the mod too
-    Patch("extra_hp_ends", 0x82934, bytes.fromhex("7f03"), bytes.fromhex("9090")),
+    # Return to the Earth's effect (86) turning its creature to dust once its 3 rounds are over: its end had no case (the
+    # table at 82B2Ah, 19 effects and their cases), and nothing but a fight's end took the creature away. It takes the
+    # place of Extra Hit Points' (34: Aid, Vampiric Touch, Soothe), whose case only put the effect on again, which it
+    # shouldn't (SL's extra_hp_ends): with no case it just ends. The end's caller (7FB63h) is looked at: only from the
+    # clock (2C8D5h, back at 50Ah of its segment) is the time up. One dispelled, or on a creature killed another way, does
+    # nothing. The damage is 10,000 (5CBE4h: Disintegrate's death, with the script and the award of any other), the call's
+    # segment in the place of one the game has there (82959h: an overlay's loader fills in only those).
+    Patch("dust_case", 0x82B38, bytes.fromhex("2200"), bytes.fromhex("5600")),
+    Patch("dust_ends", 0x82924, bytes.fromhex(
+              "8bda6bdb0ab870038ec02680bf5602007f03e920018bda6bdb0a8ec0268a87560226fe8f5602506668580200006a228bda6bdb0ab870038ec026ffb751"),
+          bytes.fromhex("eb06" "90909090" "7003" # 82924: jmp 8292Ch, past a word the loader fills in
+                        "8b5e00" "36817f020a05" # 8292Ch: mov bx,[bp] / cmp word [ss:bx+2],50Ah
+                        "7527"                  # jne 8295Eh
+                        "681027" "56"           # push 10000 / push si
+                        "eb19" + "90" * 25 +    # jmp 82956h
+                        "9a5c006805" "83c404"   # 82956h: call the damage / add sp,4
+                        "e9f800")),             # 8295Eh: jmp 82A59h
     # One death, one run of its script, for a weapon that casts a harmful spell too (SL's weapon_cast_mark, _script)
     Patch("weapon_cast_mark", 0x5D28D, bytes.fromhex("6a01"), bytes.fromhex("6a02")),
     Patch("weapon_cast_script", 0x7E7E9, bytes.fromhex(
@@ -2277,12 +2366,14 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
     "brave_fear_21": (21, 0x12), "brave_fear_43": (41, 0x12), "brave_fear_78": (124, 0x12),
     "brave_fear_132": (199, 0x12), "scare_save": (21, 0x1F),
     "blood_flow_save": (166, 0x1F), "flaming_sphere_negates": (14, 0x12),
+    "grease_time": (7, 0x04), "grease_rounds": (7, 0x07),
     "solid_fog_time": (50, 0x04), "solid_fog_rounds": (50, 0x07),
     "spell_turning_time": (46, 0x04), "spell_turning_rounds": (46, 0x07),
     "cause_fear_time": (124, 0x04), "quicksand_no_save": (202, 0x1F),
     "ironskin_per_level": (200, 0x1D), "pebble_damage": (53, 0x1C),
     "psychic_crush_negates": (257, 0x12), "entangle_turn": (119, 0x04),
     "meteors_count": (33, 0x00), "meteors_damage": (33, 0x1C), "flame_arrow_damage": (28, 0x1C),
+    "hold_undead_three": (31, 0x00),
     "chill_touch_time": (3, 0x04), "rainbow_pattern_time": (49, 0x04), "stinking_cloud_dice": (22, 0x04),
 }
 # ... and the sequel's own, (spell, field, was, now): Produce Fire 1d6 as Shattered Lands' record has it (+1Eh
@@ -2290,6 +2381,24 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
+    # Control Undead (wizard 7th): the undead were immune to it (+11h's 4), and it lasted for ever. Up to three undead (+0's
+    # count, as Hold Undead's), 3d4 rounds + 1 a level, and only the undead (400h: PATCHES' undead_only)
+    "control_undead_three": (82, 0x00, b"\x04", b"\x0c"),
+    "control_undead_rounds": (82, 0x07, b"\xf1\xd8", b"\x3c\x00"),
+    "control_undead_takes": (82, 0x11, b"\x04\x42", b"\x00\x46"),
+    # Return to the Earth (priest 4th): its range was 0, OUT OF RANGE everywhere. Control Undead's 60 feet, and 3 rounds,
+    # not 1 a level, to dust (PATCHES' dust_ends)
+    "return_to_earth_range": (186, 0x01, b"\x00\x00", b"\xf0\x00"),
+    "return_to_earth_takes": (186, 0x11, b"\x00\x42", b"\x00\x46"),
+    "return_to_earth_time": (186, 0x04, b"\x10\x01", b"\x13\x00"),
+    # Restore (priest 7th): it took off Poisoned (71), not Life Drained (59)
+    "restore_life_drained": (224, 0x19, b"\xb9", b"\xc5"),
+    # Delayed Blast Fireball (wizard 7th): it burned where it fell for 2 rounds a level. Fireball's area and no time
+    "delayed_blast_area": (83, 0x17, b"\x31", b"\x0b"),
+    "delayed_blast_time": (83, 0x04, b"\x31\x02", b"\x00\x00"),
+    # Death Fog (wizard 6th): 2d2 + 1d2 a level (12d2 at most) a round, where its text says 8 at most. 1d8
+    "death_fog_damage": (70, 0x1C, b"\x20\x11\x02", b"\x00\x09\x08"),
     # Insect Plague (priest 5th): no damage and no save in the sequel's record; Shattered Lands' 1d1 (+1Ch) and save
     # vs spell (+1Fh A1h), so each round a creature in the cloud that fails its save takes 1 and is Afraid, as there
     # (played 2026-12-20: with the dice alone every thief took 1 and was Afraid each round, no save)
@@ -2663,8 +2772,9 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
 RAV_SLAY_LIVING = 204
 ITEM_SLIPS = "item_name_slips"  # (resources_fixed's name for them)
 # The item names' slips in RESOURCE.GFF's TEXT 1000 (playtest 2026-12-27): Helmine's cloak in one word, and Xarax's blossom,
-# which his talk calls Gavinalia. Together they leave the list as long as it was.
-ITEM_NAME_SLIPS = ((b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
+# which his talk calls Gavinalia. Pad Ore car to the old name's width to keep the list the same size.
+ITEM_NAME_SLIPS = ((b"\r\nMine car\r\n", b"\r\nOre car \r\n"),
+                   (b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
 SLAY_TEXT = "slay_text"  # (resources_fixed's name for it, a SKIP's to leave it out)
 # CHOOSE A SPELL's window (WIND 17500) is Shattered Lands' to the byte: its 16th and 17th spells (the 4th level's
 # 16, the 1st's 17 with the new spells) in a seventh column right of the grid, as there; spellgrid's fix

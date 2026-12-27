@@ -444,6 +444,24 @@ def lone_leader(made: int, added: int, step: bytes, figures: int, places: int,
     return Patch("lone_leader", made, was, now), takes, Patch("lone_leader_add", added, add_was, add_now)
 
 
+def near_call(at: int, to: int) -> bytes:
+    """A near call at the file's place AT to TO, in the same segment."""
+    return b"\xe8" + struct.pack("<h", to - at - 3)
+
+
+HELD_NOTES = (0x1B8FA, 0x1B910)  # (in the room that dead_lead leaves)
+
+
+def held_notes(held: int, kept: int) -> Tuple[bytes, bytes]:
+    """Two routines for held_pointer and pointer_kept, each called near. As a window opens: AX, the pointer's mode, goes to KEPT with
+    its high byte 1 when a thing was HELD already. As it shuts, KEPT in AX: a thing taken in the window gives the thing's pointer,
+    3; whoever held one before gets back the pointer they had chosen. A mode of 5 (an aim) is compared elsewhere: it stays bare."""
+    held_word, kept_word = held.to_bytes(2, "little"), kept.to_bytes(2, "little")
+    test = b"\x83\x3e" + held_word + b"\xff"  # cmp word [HELD],-1: carry when a thing is held
+    return (bytes.fromhex("3c05" "7408") + test + bytes.fromhex("80d400") + b"\xa3" + kept_word + b"\xc3",
+            test + bytes.fromhex("80dc00" "7902" "b003" "98" "c3"))  # sbb ah,0 / jns / mov al,3 / cbw / ret
+
+
 def dead_lead() -> "Patch":
     """The keys 1 to 4 on the map give the lead to nobody who can't walk (out cold, dying, dead: +1Ch over 1), as to
     nobody in an empty place. The game gave it to a dead member too: the view slid off the party, clicks scrolled it
@@ -471,7 +489,9 @@ def dead_lead() -> "Patch":
     now = first + rest
     for number, key in ((2, third), (3, fourth)):
         now += bytes((0xB8, number, 0)) + short(0xEB, key + 3, tests)
-        now = now.ljust((fourth if number == 2 else walk) - at, b"\x90")
+        note = held_notes(0x17A0, 0x4C25)[number - 2]  # (held_pointer's and pointer_kept's, HELD_NOTES, where nothing else runs)
+        assert at + len(now) == HELD_NOTES[number - 2]
+        now = (now + note).ljust((fourth if number == 2 else walk) - at, b"\x90")
     # mov bx,377Eh / mov es,bx / a fight on? / push 1 / mov [4979h],ax / push ax
     now += bytes.fromhex("bb7e37" "8ec3" "26833e190000" "7403" "e92503" "6a01" "a37949" "50" "90")
     assert len(was) == len(now) + 0 and at + len(now) == 0x1B937
@@ -1149,12 +1169,14 @@ PATCHES = (
     # under Domination or a charm stands on the foes'. So with the judge and his guards dead the party fought its
     # own thief until the power ran out (a charm with no end: until one of them fell), and Computer Control killed
     # her (seen in DOSBox, 2026-12-26). Now one of the things listed must be no member (4 or more), else the fight
-    # is over, and its end takes the charm off. The loop's middle written again, shorter, to make room for the search
+    # is over, and its end takes the charm off. The loop's middle written again, shorter, to make room for the search.
+    # Nor does anybody who is down (status 3 or more) look any more: three members lying by the guards kept a fight
+    # going in which the fourth, far away with nobody near, had every turn alone, with no save, no rest and no end
     Patch("fight_over_charmed", 0x59537, bytes.fromhex(
               "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
               "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
           bytes.fromhex(
-              "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "26807f1c037d4f83fe047d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
     # A script's harm to the whole party or to all of a kind (command 2Dh, so many points, and its twin, so much of a
     # hundred; the routine at A45Ah): how much was read again for each of them from where the scripts' commands put their
@@ -1268,6 +1290,20 @@ PATCHES = (
     Patch("bless_keeps_curse", 0x7871B, bytes.fromhex("fb03"), bytes.fromhex("8c05")),
     # Flaming Sphere (14): a save negates its 2d4, not halves it
     Patch("flaming_sphere_negates", 0x42142, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # A charm's end (0Ah; the Confused and the Berserk come here too) puts a creature's side back from its sheet (+3Ch). The guards of the
+    # pens' fountain, and others whom a script sets on the party, are bystanders there (4), so one who had been charmed or dominated took no
+    # more part in the fight. While a fight is on (the word at 377Eh:19h) such a one is a foe again (2). Wake keeps the side in the effect.
+    # The two segment words the game fills in (787EFh, 78818h) stay in their places; the second, less 1F4h, is the fight word's segment.
+    Patch("charm_end_foe", 0x787E9, bytes.fromhex(
+        "8bde6bdb03b860038ec0268b87370c6bc03ac41e651603d8268b47046bc047c41e611603d8268a473c8bde6bdb03ba60038e"
+        "c2268b97370c6bd23ac41e651603da2688471d"),
+          bytes.fromhex(
+        "6bde039090b860038ec0266b87370c3ac41e651603d80653266b470447c41e611603d8268a473c3c047514b9f401ba600329"
+        "ca8ec226833e1900007402b0025b072688471d")),
+    # Grease (7): whoever slips is Stuck for the round (0d0 of 0 seconds, as the record had it, ended at the clock's next
+    # step for everybody it held, so it stopped nobody); its text: "slips and cannot move for the round"
+    Patch("grease_time", 0x42054, bytes.fromhex("00"), bytes.fromhex("11")),
+    Patch("grease_rounds", 0x42057, bytes.fromhex("0000"), bytes.fromhex("3c00")),
     # Solid Fog (51): 1d3 rounds + 1 a caster level, not stuck until removed
     Patch("solid_fog_time", 0x425D4, bytes.fromhex("1000"), bytes.fromhex("3101")),
     Patch("solid_fog_rounds", 0x425D7, bytes.fromhex("f1d8"), bytes.fromhex("3c00")),
@@ -1296,6 +1332,8 @@ PATCHES = (
     # level: +0's count (bits 2-7, Magical Stone's 3) made 5, the damage 1d4 whatever the level
     Patch("meteors_count", 0x42390, bytes.fromhex("06"), bytes.fromhex("16")),
     Patch("meteors_damage", 0x423AC, bytes.fromhex("200104"), bytes.fromhex("000904")),
+    # Hold Undead (31): up to three undead, as its text and the sequel's manual have it, not two (+0's count; Daaki's choice)
+    Patch("hold_undead_three", 0x42350, bytes.fromhex("08"), bytes.fromhex("0c")),
     # Flame Arrow (28): a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, each its own
     # cast and landing (AD&D's), not one of 5d6 for every five levels: the damage 5d6 whatever the
     # level, the count the cast's tail reads (7567Fh, "mov dl,[es:bx]", the record's +0) one for
@@ -1355,15 +1393,18 @@ PATCHES = (
     # A thing carried out of the inventory (held on the pointer, DS:17A0h) as the screen shut: the map's pointer came back as
     # it was before (the eye, the sword, the arrow) and the first click was that pointer's, not the thing's. The routine
     # that puts the pointer back (4C25h to 11B8h) now gives the held thing's, 3, as a chest's window does when it shuts.
+    # A window that opens and shuts by itself, as the line NO PATH FROM HERE, did the same to somebody who held a thing and had chosen the
+    # arrow to walk with: the thing was back on the pointer, and the next quick click laid it down. So the note (4C25h) says too whether
+    # a thing was held already (held_notes).
     Patch("held_pointer", 0x1D56C, bytes.fromhex("558beca1254c3b06b811740aa3b81150"),
-          bytes.fromhex("a1254c833ea017ff7402b003a3b81150")),
+          bytes.fromhex("a1254c") + near_call(0x1D56F, HELD_NOTES[1]) + bytes.fromhex("909090909090" "a3b81150")),
     Patch("held_pointer_end", 0x1D581, bytes.fromhex("595dcb"), bytes.fromhex("5990cb")),
     # A window opened with a thing held on the pointer (a chest, the box of a thing looked at) puts the map's pointer away
     # twice, and the second time the mode to come back to was read again, 0 by then. With the thing left in the chest, or
     # the box shut, the mode stayed 0, "a window is up": the left button did nothing on the map until a right-click. The
     # routine that puts it away now notes the mode only while there is one.
     Patch("pointer_kept", 0x1D552, bytes.fromhex("a1b811a3254c833eb8110074048916b811"),
-          bytes.fromhex("a1b8110bc07407a3254c8916b811909090")),
+          bytes.fromhex("a1b8110bc07407") + near_call(0x1D559, HELD_NOTES[0]) + bytes.fromhex("8916b811909090")),
     # A right-click on the page of a spell closed it and then opened another, a spell called UNKNOWN: that click turns
     # an item's page to the item's power, and a spell's page has no item (33BCh is -1), so it read the record before
     # the first one. With no item the click now closes the page, as a left-click does. Rewritten in the same bytes:
@@ -1373,6 +1414,9 @@ PATCHES = (
                         "1e5d1603d8268b07"),
           bytes.fromhex("8b36bc334674f24e6bc615c41e5d1603d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
+    # Nor has a thing that only a script uses (objects 30029 to 30999: the Staff of Parting, the Elder's Bowl) a spell of its own. A click
+    # on its page went to the spell whose number stands in its record, 0: UNKNOWN again. It closes the page too now.
+    Patch("script_item_page", 0x8B3B8, bytes.fromhex("81ff17797e03e93d07"), bytes.fromhex("81ff17797e00e93d07")),
     # ... and closing the page over CHOOSE A SPELL (creation, a new level) wrote LEVEL and EXIT in the other windows' blue (colour set 4, where this window
     # has 6). The set now goes by CHOOSE A SPELL's window (selector 418h:0, nothing while it is shut); the page's
     # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
@@ -1936,6 +1980,20 @@ PATCHES = (
     # A new party's first member leads it, whichever place they were made in
     # G and WAIT while a spell is aimed (the pointer's mode, DS:11B8h, 5)
     *guard_not_aiming(0x713EF, 0x7148B, (0x713EC, 0x71454), 0x2B8, 0x4979, 0x11B8, 0x71BA0),
+    # The END MOVE window opens by itself once a turn, as soon as a member who can still strike can walk no further. A
+    # member Stuck in a web had it over the map at the start of every turn, and Tab and Enter did nothing until it was
+    # closed: so it looked as if the enemy beside them couldn't be struck (the playtest's, 2026-12-27). The game left it
+    # out only for a member who walked up to a target (order 13h) and stands beside it. Now it stays shut while any enemy
+    # stands beside them, that case too: the overlay's list of the living creatures near a thing (56DA2h: the thing, the
+    # sides, the squares, where to write) is asked for one square. The call is the second of two alike before it (590B2h,
+    # what the member can still do), so its segment word stays in its place; the tests between come first, and what is
+    # left of the old one is never reached. With nobody beside them it opens as before, and Q opens it at any time
+    Patch("end_move_waits", 0x1C84E, bytes.fromhex(
+              "0bc07503e98f00ff3679499a8e00be41592501000bc0757e833ec30b017577833e7949047f700bff756c8b1e79496bdb13b8"
+              "72398ec02683bfaa081375228b1e79496bdb13"),
+          bytes.fromhex(
+              "eb189090909090ff3679499a2500be4181c4c8000bc0757eeb460bc07478a8017574833ec30b01756d833e7949047f66eb02"
+              "72390bff755e81ecc00089e0506a016a02ebc2")),
     # A dead member's number key gives them the lead no more
     dead_lead(),
     *lone_leader(0x54713, 0x66702, bytes.fromhex("c1e305"), 0x6695, 0x669D, 0x2C0),
@@ -2525,19 +2583,69 @@ PATCHES = (
     # party): they share one routine for it now, and the last two start later, their places in the jump table moved
     # (2026-12-26-followers.md)
     Patch("follower_pace", 0x209AA, bytes.fromhex(
-              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60"),
+              "ff76fe56900ee8921683c4043d02007f76e9f7feeb71ff76fe56900ee87c1683c4043d01007f60ff76fe569a5700"
+              "8142eb5ceb53ff76fe56900ee85e1683c4043d03007f428bde6bdb13b872398ec026c787aa0800008bde6bdb1cb8"
+              "72398ec026c6877703ff8bdec1e3058b879f66c1e804508bdec1e3058b879d66c1e804509a6b005142eb07"),
           bytes.fromhex(
-              "e82f006bde20f687946601"  # call far_off; imul bx,si,byte 20h; test byte [bx+6694h],1
-              "7405c687a86600"  # jz stands; mov byte [bx+66A8h],0
-              "83f8027f70e9f1fe"  # stands: cmp ax,byte 2; jg 0x20a31; jmp 0x208b5
-              "90909090909090"  # 7 nops
-              "e80e00487f60")),  # (order 10) call far_off; dec ax; jg 0x20a31
-    Patch("follower_far", 0x209DC, bytes.fromhex("eb53ff76fe56900ee85e1683c4043d03007f42"),
-          bytes.fromhex(
-              "ff76fe560ee861165959c3"  # far_off: push word [bp-2]; push si; push cs; call 0x22045; pop cx; pop cx; ret
-              "e8f2ff83f8037f42")),  # (order 18) call far_off; cmp ax,byte 3; jg 0x20a31
-    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2b15")),
+              "e82f006bde20f6879466017405c687a8660083f8027f708b46f680cc40eb4de81000487f629090ff76fe569a5700"
+              "8142eb5cff76fe560ee861165959c3e8f2ff83f8037f426bde139090b872398ec026c787aa0800006bde1c9090b8"
+              "723926c6877703ffff76f6ff76f8eb1450ff76f80ee85dfc595940740ee98ffe909090909a6b005142eb07")),
+    Patch("follower_next", 0x20CFD, bytes.fromhex("2015"), bytes.fromhex("2915")),
     Patch("follower_after", 0x20D0D, bytes.fromhex("3e15"), bytes.fromhex("4715")),
+    # A figure that stands is a wall to everybody but the party's own walk past its own members. So whoever follows the
+    # party (order 11) and stood in a doorway shut the party in for good ("NO PATH FROM HERE"): Churrr's thugs in the
+    # passage behind the leader, and Scar's men, who follow Scar, not the party: Scar can't get past his man in the
+    # doorway, his man waits for Scar, all for each other. Outside a fight they are passed now: the routine that tests the
+    # squares a figure covers (2067Bh) asks "taken" (142Fh:03AFh) in place of the game's test, which opens a square
+    # somebody who follows is on, for the search of a way and the next step of a walk. Not for the search of
+    # a square to stop on beside somebody, in that routine's own segment. A follower near enough to stand walks on while
+    # another creature is on the same square (follower_pace asks with 40h in the row's high byte): nobody stays standing
+    # in somebody. Whoever leaves a square clears its mark, so the two places that step a figure ("remark", 142Fh:0242h,
+    # in place of a test whose answer they never used) mark it again for whoever else stands there.
+    # The code goes where the game keeps a routine nothing calls (142Fh:036Bh, "mark everybody") and into the room left
+    # by writing three of its neighbours shorter; the source of both games' is playtest/followers/ (build.py).
+    # (2026-12-27-followers-let-pass.md)
+    Patch("follower_squares", 0x19A5B, bytes.fromhex(
+              "558bec5633f6e9a6008bde6bdb03b872398ec0268a87360cb4003d0100744d3d02007403e987008bdec1e3058a87"
+              "9466b400a9800075778bdec1e3058a879466b400a9200075678bdec1e3058b879f66c1e804508bdec1e3058b879d"
+              "66c1e80450569ac8290a1a83c406eb428bdec1e305ffb7ae669a89001142590bc0742f8bde6bdb03b872398ec026"
+              "8b87370c6bc015c41e5d1603d8268a470f988bd0f7c20100740a52569a8e00114283c4044681fe40017d03e951ff"
+              "5e5dcb"),
+          bytes.fromhex(
+              "90904683fe2f7736909090909090b872398ec06bde032680bf360c0275e46bde20f68794668075da8b879d66c1e8"
+              "0439c875cf8b879f66c1e80439d075c4c331c05e5dcb5589e5568b4e068b560880fe40745852510ee818fd595aeb"
+              "0a90909090909090900a1a8b5e00368b5f043b5e04740b3c40eb0390114275c5eb0908c075bfeb27907239be0300"
+              "e875ff75106bde132683bfaa080b75f0e8a3fe74a0b001eb9e909090909090114230f6beffffe84fffe84cff7587"
+              "ebe590")),
+    Patch("follower_free", 0x198FF, bytes.fromhex(
+              "558bec8b56068b5e0866833e560500741c81fa8000731683fb6273118bc3c1e007c41e560503d803da268027bf5d"
+              "cb558bec8b56068b5e0866833e560500741c81fa8000731683fb6273118bc3c1e007c41e560503d803da2680277f"
+              "5dcb"),
+          bytes.fromhex(
+              "b0405589e550ff7608ff76060ee864fec9cb6a6052510ee829feeb0bff76060ee816010ee883008b76fec9cb9090"
+              "90b080ebcf5589e5568b4e088b560abeffffe81b0175e23b760674f6f68794662075efe8480075d183fe0472c1eb"
+              "b590")),
+    Patch("follower_lift", 0x1995D, bytes.fromhex(
+              "558bec5633f68bde6bdb03b872398ec02680bf360c02752b8bdec1e3058a879466b400a98000751b6a608bdec1e3"
+              "02ffb748058bdec1e302ffb746050ee8d6fd83c4064683fe0472bd5e5dcb"),
+          bytes.fromhex(
+              "5631f6eb039090906bde03b872398ec02680bf360c02751e6bde20f68794668075146bde046a60ffb74805ffb746"
+              "050ee8e3fd5959594683fe0472cc5ecb8cc02df4018ec026833e190000c3")),
+    Patch("follower_test", 0x20698, bytes.fromhex("9adc00"),
+          bytes.fromhex("9aaf03")),
+    Patch("follower_mark", 0x1C216, bytes.fromhex("8a845b2f988b56f403d0528a84522f988b56f603d0529adc00"),
+          bytes.fromhex("ff76f4ff76f6ff3679499090909090909090909090909a4202")),
+    Patch("follower_mark_others", 0x1C64E, bytes.fromhex("8a855b2f988b56f003d0528a85522f988b56f203d0529adc00"),
+          bytes.fromhex("ff76f0ff76f2569090909090909090909090909090909a4202")),
+    Patch("follower_mark_end", 0x1C231, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    Patch("follower_mark_others_end", 0x1C669, bytes.fromhex("83c404"), bytes.fromhex("83c406")),
+    # A figure that walks marks the square it walks to and clears the one it leaves. Gathering the party (6, and before a
+    # talk or a fight's end) cleared the square a member's picture was still on, so for one on the way the mark ahead
+    # stayed, with nobody there, until the area was loaded again: in a doorway it shut the party in, and four gatherings
+    # in a small room could wall the leader in on open floor. The game keeps where it last marked each member
+    # (DS:0546h): that square is cleared now
+    Patch("gather_marks", 0x1DFA2, bytes.fromhex("8b849f66c1e804508b849d66c1e80450"),
+          bytes.fromhex("8bdfc1e302ffb74805ffb74605909090")),
     # The game means to look for only one way of over 24 squares in 32 ticks (a third of a second), as each takes 3 or
     # 4 of them: 203C8h skips one sooner than that after the last. But the time is noted only when a way was found,
     # and by a distance nobody measured (it is worked out in the skip's own branch). So whoever can't reach the
@@ -2631,11 +2739,11 @@ STEADY_PACE = ("pace_pass", "pace_draw")  # walking at full speed on the map, a 
 SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curse_ends_curse", "blood_flow_save",
                  "dispel_skips_curse_count", "dispel_skips_curse_jump", "dispel_skips_curse_key",
                  "bless_keeps_curse",
-                 "flaming_sphere_negates", "solid_fog_time",
+                 "flaming_sphere_negates", "grease_time", "grease_rounds", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
                  "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
-                 "classless_save_level", "color_spray_level", "hold_undead_level",
+                 "classless_save_level", "color_spray_level", "hold_undead_level", "hold_undead_three",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",
                  "protection_paralysis_word", "meteors_count", "meteors_damage", "flame_arrow_damage",
                  "flame_arrow_count", "turn_undead_manual", "chill_touch_time", "blur_save", "fire_shield_save", "cloudkill_save",
