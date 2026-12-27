@@ -1929,6 +1929,13 @@ PATCHES: Tuple[Patch, ...] = (
               "41e02183c406807efb0074128b85bc67c1e003c41eb76701c326806705bf6bde13668b85c56766c1e80480e40feb"
               "148ec06bde03266b87340c31c41ec91901c3c39090ba493f8ec226668987a308eb1658d066fa7424e90affba493f"
               "90909090909090ba493f26c787a7080f006a015690909aae10401d58ebd65f5ec9cb")),
+    # The menu button's flames, the dark words at PICK A PSIONIC POWER (here E3h, 36 of 63, made E0h, 58) and the DAM
+    # line over its frame (DS:123Ch): Shattered Lands' three, gamepatch.py
+    Patch("map_button_out", 0x1DF74, bytes.fromhex("0100"), bytes.fromhex("0000")),
+    Patch("power_words_1", 0x93D71, bytes.fromhex("e300"), bytes.fromhex("e000")),
+    Patch("power_words_2", 0x9419A, bytes.fromhex("e300"), bytes.fromhex("e000")),
+    Patch("power_words_3", 0x942A1, bytes.fromhex("e300"), bytes.fromhex("e000")),
+    Patch("view_dam_place", 0x4E23C, bytes.fromhex("7a00"), bytes.fromhex("7400")),
     # Somebody sent off the map's edge with no way there stopped the game (Shattered Lands' 205ACh, gamepatch.py)
     Patch("no_way_ends", 0x23E5C, bytes.fromhex("c646eb01c646e901"), bytes.fromhex("c646e901e958fd90")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller

@@ -2698,6 +2698,17 @@ PATCHES = (
               "c787aa080f006a01ff76fe90909a0f0b0a1a83c404837ef8007406ff46f8e9adfe83c620ff46fe81fe80000f859f"
               "fe31c03946f87524394606741f833eb811010f94c0509af4021f1983c4029af1001f196a010ee8b2f983c4025f5e"
               "c9cb")),
+    # The menu button at the top left kept its flames for good after a click on it: the click lit it once more, and with
+    # its screen closed by Escape or Return nobody told the map that the pointer had left it. The click puts it out now, and
+    # the pointer lights it when it next comes over it
+    Patch("map_button_out", 0x1AD4C, bytes.fromhex("01000100"), bytes.fromhex("00000100")),
+    # PICK A PSIONIC POWER wrote its title, the name and LEARN in a gray (D3h, 23 of 63) nobody could read on its black
+    # stone: the light gray (D9h, 58) of the shades beside it
+    Patch("power_words_1", 0x860D1, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    Patch("power_words_2", 0x864C3, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    Patch("power_words_3", 0x865CA, bytes.fromhex("d300"), bytes.fromhex("d900")),
+    # View Character's DAM line starts six dots further left (DS:0FAAh, 122): "1.5x1D10+15" ran over the frame
+    Patch("view_dam_place", 0x4990A, bytes.fromhex("7a00"), bytes.fromhex("7400")),
     # Somebody sent off the map's edge (column -1) with no way there stopped the game: after a search that found none the
     # routine marks the column it looks for with -1, its "none", and goes round again, and the test of that column
     # before its way out (20336h) took the mark for the one wanted. It goes straight to the way out (20348h) now

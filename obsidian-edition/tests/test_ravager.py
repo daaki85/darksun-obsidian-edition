@@ -117,6 +117,9 @@ class TableTests(unittest.TestCase):
                          | {p.name for p in ravspells.program_patches()}  # (the new spells)
                          | {p.name for p in ravager.PATCHES if p.name.startswith("own_spells_")}  # (site 188)
                          | {p.name for p in ravager.PATCHES if p.name.startswith(("prismatic_", "petrified_"))}
+                         | {p.name for p in ravager.PATCHES
+                            if p.name.startswith(("fight_apart", "party_apart", "member_apart", "map_button_",
+                                                  "power_words_"))}
                          | ravportraits.PATCH_NAMES  # (the talk portraits at Shattered Lands' size)
                          | {p.name for p in ravager.RESTART_PATCHES})  # (the game menu's RESTART)
         self.assertEqual(len({p.name for p in ravager.PATCHES}), len(ravager.PATCHES))
