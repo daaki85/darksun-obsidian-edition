@@ -43,8 +43,16 @@ attached, nothing saved after a test edit. The faults are the playtests' of the 
    last two lost 223 each. After, with 250, 20, 150 and 100, they lost 50 each. The walk itself, 40, 35, 109 and 74 as the second gas
    came: two die, two live at 59 and 24. The words after it kill whoever is left, as they say. Shattered Lands has the same loop; its own
    code was run in `test_script_harm.py`, not played.
+21. **The feyr's teeth behind the wall** (Pyramid, 57,92; `beyond-tyr/saves/SAVQ05`): not a fault. With the eye up and Alt held, a click on
+   the name "Feyr Teeth" picks them up. A click on the wall round it, or with the walk arrow, does not.
+22. **Melody's scale** (`mines-ore-for-melody`): "Okay. Let's see how much ore you've got", 2 pounds, 20 vouchers, "You agree?" Yes: the
+   vouchers lie beside the leader and she is back at her table. She stands still while the eye is up: walk arrow first.
+23. **The tunnel's question**: the watched square's record put under the leader, with 0 and with 2 as whose step counts: with 0 his own step
+   still asks. A miner on it was not met again; both programs' code compares that number the same way (0 the leader, 1 a member, 2 anybody).
 
 ## Learned
+
+- A watched square (68h, 6Ah) is kept in a save with whose step counts, so a mended one works from the next arrival in the area.
 
 - A script's handler that counts (06h) counts passes of the game's loop, about 240 a second in DOSBox: a wait of 300 is 1.2 seconds,
   and less on Recompiled, so no such count holds. GPL 182's was the only

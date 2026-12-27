@@ -68,6 +68,12 @@ Releases, newest first (2.20.0 and older in the archive):
   member had room (#1860).
 - **Dev**: `tests/test_script_harm.py`, `tests/test_gifts.py`.
 
+**Ore for Melody, and questions a passer-by set off** (both games, branch `claude/wake-playtest-faults`, from the playtests)
+
+- **Fixed: the game** (Wake of the Ravager): Melody weighs the party's ore. She ran to her scale too fast to follow and gave up (`melody_scale`).
+- **Fixed: the game**: "Do you wish to enter the tunnel?" in the Upper Mines, a jump across in the sequel, the arena's "Enter the arena?" and two more ways out in
+  Shattered Lands ask at the leader's step alone, not a companion's or a wandering miner's.
+
 **The mine car's ride to the Hourglass** (Wake of the Ravager, a playtest's find)
 
 - **Fixed: the game**: it stood still as the party landed in the Lower Mines' Hourglass. A thing there has an animation (3626) with no step
