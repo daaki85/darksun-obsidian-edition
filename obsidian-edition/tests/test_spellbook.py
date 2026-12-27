@@ -146,21 +146,24 @@ class PowerNameTests(unittest.TestCase):
     def test_dice_and_kinds(self):
         gd = self.gd(SpellDamage(1, 0, 0, 1, 0, 10), 0x08)
         self.assertEqual(gd.spell_name(195), "Detonate's blast (1d10 crushing)")
-        self.assertEqual(gd.spell_name(194), "Crushing attack (1d10 crushing)")
+        self.assertEqual(gd.spell_name(194), "Crushing attack (1d10)")
         gd = self.gd(SpellDamage(1, 0, 0, 1, 0, 6), 0x20)
-        self.assertEqual(gd.spell_name(180), "Piercing attack (1d6 pointed)")
+        self.assertEqual(gd.spell_name(180), "Piercing attack (1d6)")
+        gd = self.gd(SpellDamage(1, 0, 0, 1, 0, 6), 0x28)  # (of two kinds: both said)
+        self.assertRegex(gd.spell_name(180), r"^\w+ attack \(1d6 \w+, \w+\)$")
 
     def test_effect(self):
         # (the Red Slaad's: paralysed for 2d4 rounds unless saved against; its dice are the time)
         gd = self.gd(SpellDamage(2, 0, 0, 1, 0, 4), 0, effect=34)
-        self.assertEqual(gd.spell_name(182), "Paralysing attack")
+        self.assertEqual(gd.spell_name(182), "Paralyzing attack")
         self.assertEqual(self.gd(None, 0, effect=13).spell_name(184), "Disease attack")
+        self.assertEqual(self.gd(None, 0, effect=17).spell_name(184), "Fear attack")
 
     def test_no_dice(self):
         gd = self.gd(None, 0)
-        self.assertEqual(gd.spell_name(191), "special attack 191")
+        self.assertEqual(gd.spell_name(191), "special attack")
         gd = self.gd(SpellDamage(1, 1, 0, 1, 0, 6), 0x02)  # grows with level: no fixed dice to show
-        self.assertEqual(gd.spell_name(191), "special attack 191")
+        self.assertEqual(gd.spell_name(191), "special attack")
         self.assertEqual(gd.spell_name(190), "Turn Undead")  # (the clerics' button's spell)
 
 

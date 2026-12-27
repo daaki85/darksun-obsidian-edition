@@ -376,6 +376,10 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
   *Wake* a changed slot byte leaves the weapon in use: set the creature's list of held items (its record's word at +0Ah) to 9999
   before the fight. The first Return then only warns of the attack of opportunity, and a second one attacks
   ([log](logs/2026-12-27-kits-natural-attacks.md)).
+- **Loads and the dice log**: two saves of one party made minutes apart in one area are the hard case (same names, same XP, the
+  clock forward). Make the second by a memory edit (`clockset.py`, HP, `setitem.py`) and F5, load the first with F2 (PAGE 1 at 266,87, the
+  row at 120,46, LOAD at 252,47), then F9 and LOAD. F9 needs `notegame.py` first: `game.lock` names one game, so of two games side by side
+  only the one noted last has quick saves. A load reads `DS:0BC9h` (Wake `0DABh`) as 1, 2, 4, 1; the clock stands still in the 4.
 - **Any fight at hand**: `startat.py 0x05 88 32 --run` with [an area fight's script](#foes-in-a-test-fight), or Wake's `ravager-after-ambush` and its robbers.
 - **The button**: U, then a click at 156,146 (175,146 when the druid has Turn Undead too). The same place changes back.
 - **What to read**: the dice log's line (`Taru becomes a wyvern, healed 15 HP: ...`), the creature's scores (12 and 12 as a beast) and the map

@@ -12,7 +12,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import combatlog, daynight, dicelog, game, hitchance, kits, launch, sizes, stealth, targeting
+from dsloader import combatlog, daynight, dicelog, game, hitchance, hover, kits, launch, sizes, stealth, targeting
 from test_combatlog import FakeFont
 from test_dicelog import CREATURES, DS, HDR, ITEM_TYPES, ITEMS, KIND_AC, LOAD_SEG, SHEETS, STALKER, entry, set_effects, words
 from test_now import THINGS, dag
@@ -38,6 +38,7 @@ def fight(near=True, facing=None):
     place(log, FOE, 11, 10)
     m[FACING] = 0xFF if facing is None else facing
     struct.pack_into("<H", m, DS * 16 + hitchance.EIGHT_WAYS, 1)
+    struct.pack_into("<H", m, DS * 16 + hover.MODE, hover.WALK)
     return log
 
 
@@ -478,6 +479,17 @@ class ShownTests(unittest.TestCase):
         self.assertEqual(len(lines), 1)
         self.assertTrue(lines[0].startswith("Chosen with Tab: Mountain Stalker"), lines)
         self.assertTrue(lines[0].endswith(f", needs {FOE}+ (5%) - Enter attacks it"), lines)
+        mode = lambda n: log.guest.write(DS * 16 + hover.MODE, struct.pack("<H", n))
+        for n, (mode_now, held, strikes) in enumerate(((hover.LOOK, False, False), (3, False, False), (hover.ATTACK, False, True),
+                                                       (hover.WALK, True, False)), 1):
+            mode(mode_now)  # (the eye looks, a spell is cast; one Stuck can't strike: 2026-12-27)
+            log.game.effects = lambda held=held: [game.Effect(0, 5, 51)] if held else []
+            log.guest.write(HDR + targeting.TSR_TAB, struct.pack("<HH", 2 + n, 0))
+            line, = t2.update(log.game, HDR, True, [FOE], lambda turn, chosen: "")
+            self.assertEqual(line.endswith(" - Enter attacks it"), strikes, line)
+        del log.game.effects
+        mode(hover.WALK)
+        t2._seqs = (2, 0)
         log.guest.write(HDR + targeting.TSR_TAB, struct.pack("<HH", 3, 0))
         lines = t2.update(log.game, HDR, True, [FOE], lambda turn, chosen: "")
         self.assertNotIn(",", lines[0])
@@ -512,6 +524,9 @@ class ShownTests(unittest.TestCase):
         log._targeting.chosen = FOE
         log.game.whose_turn = lambda: 0
         self.assertEqual(log._chance_brief(10.0), "Needs 9+ (60%)")
+        log.guest.write(DS * 16 + hover.MODE, struct.pack("<H", 3))  # (a spell being aimed: no weapon's chance)
+        self.assertEqual(log._chance_brief(10.0), "")
+        log.guest.write(DS * 16 + hover.MODE, struct.pack("<H", hover.WALK))
         log.ac_gap.clear()
         self.assertEqual(log._chance_brief(10.2), "Needs 9+ (60%)")  # (kept a moment)
         self.assertEqual(log._chance_brief(10.6), "Needs 7+ (70%)")

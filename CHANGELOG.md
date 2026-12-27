@@ -59,6 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past
+  a foe's last hit point were damage dealt too. A fight the game starts again at round 1 (no foe in sight for a moment) keeps its earlier rounds
+  and kills. A fight left by loading a game has no summary, and no autosave named after it.
+- **Fixed: names**. A feyr's fear is "Fear attack" where the log had "special attack 294"; *Wake of the Ravager*'s other paralyzing, disease, entangling
+  and poison attacks have their names too, and its acid and corroding touches. A blow that meets a fence or a door strikes "something in the way",
+  not "?". A weapon that breaks is told by its own name, not as "Broken Weapon".
+- **Fixed: lines that were wrong**. "Enter attacks it" stands only where Enter does (not with the eye or a spell on the pointer, nor for a Stuck
+  member); the panel's heading shows no weapon's chance while a spell is aimed. A lost fight no longer heals everybody "from Psychic Crush". Nobody's
+  turn is told before round 1. A ranger in the slave pens hides "halved away from the wilds", beside a thief "halved in daylight". A duration
+  counted in turns says so ("times 10 rounds"), and a monster's own power has no caster level. The Look box never shows more hit points than the most.
+- **Fixed: loading another save of the same party**. The hit points that differ between the two are no longer told as wounds and healing, no item is
+  told as "gone", and the panel is cleared of the last game's lines. The Loader knows the load by the clock and the area too, also by F9.
+- **Changed**: an old dwarf's or halfling's saving throws, worked out again at a load, come with the reason they rise: the bonus now counts at the roll.
+- **Changed**: "Script: ..." lines come only with "Show unlabelled rolls". Celgor's scrolls for sale are no longer "counted as worn", and nobody is
+  told to "walk on".
+- **Dev**: `fighttally.py`; no helper and no game file changed.
+
 **The Journal's names as it fills** (both games, branch `claude/journal-heading-refresh`, a find of Codex's on #1849)
 
 - **Fixed: the Journal**: with Everything shown, a line under a shared face kept both names above it after the next line had told who speaks.

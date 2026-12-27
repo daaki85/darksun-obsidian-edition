@@ -326,7 +326,7 @@ class StealthTests(unittest.TestCase):
         self.ranger(level=1)
         self.region(0x29)
         lines, hidden = stealth.turn(self.gd, 0, rolls(6))
-        self.assertEqual(lines, ["Dag hides in shadows: d100 = 6, needs 5 or less (10, halved indoors for a ranger) -> seen"])
+        self.assertEqual(lines, ["Dag hides in shadows: d100 = 6, needs 5 or less (10, halved away from the wilds for a ranger) -> seen"])  # (the pens: a thief there is in the sun)
         self.assertFalse(hidden)
 
     def test_stalker_indoors(self):
@@ -337,7 +337,7 @@ class StealthTests(unittest.TestCase):
         self.region(0x29)
         with mock.patch.object(self.gd, "kit_ids", lambda creature: [kits.STALKER]):
             lines, _ = stealth.turn(self.gd, 0, rolls(99))
-        self.assertIn("a Stalker: not halved indoors", lines[0])
+        self.assertIn("a Stalker: not halved away from the wilds", lines[0])
         need = int(lines[0].split("needs ")[1].split(" ")[0])
         self.assertEqual(need, int(lines[0].split("(")[1].split(",")[0].split(" = ")[-1]))
 
