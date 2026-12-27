@@ -296,7 +296,7 @@ def write_crash_report(text: str, now: float, folder: str = CRASH_DIR, kind: str
     while os.path.exists(path):  # (two in the same second)
         n += 1
         path = f"{stem}-{n}.txt"
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", errors="backslashreplace") as f:  # (a folder's name may be no text)
         f.write(text)
     return path
 

@@ -64,6 +64,7 @@ import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import dataitems, game, gff, lightart, npcitems, specialize, torchfuel, weaponchoice
+from .files import opened
 from .game import table_pointer
 
 _log = logging.getLogger(__name__)
@@ -406,7 +407,7 @@ def mend_items(gd) -> int:
     on the ground: each pass, as kalzith.mend), in one walk of its lists: the Flame Blade (an obsidian
     long sword +1, up to 2.18.0) made the Searing Blade, its type the obsidian short sword, +2, at its
     price now (its name, picture and Focus Heat are already the Searing Blade's); a piece of
-    Grey's Scale with no plus (before 2.22.0) made +2 (greyscale.py: its type is scale's AC 1 now); and
+    Grey's Scale with no plus (before 3.0.0) made +2 (greyscale.py: its type is scale's AC 1 now); and
     a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now. How many
     were."""
     from . import greyscale, ring
@@ -1028,7 +1029,7 @@ def write_region(source: str, dest: str, region: int, gifts: Sequence[Gift]) -> 
     """The game's region file (SOURCE, only read) with GIFTS' clones in it, to DEST."""
     from .gff import read_gff
     from .icons import with_chunks
-    with open(source, "rb") as f:
+    with opened(source) as f:
         data = f.read()
     out = with_chunks(data, region_chunks(region, read_gff(data), gifts))
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)

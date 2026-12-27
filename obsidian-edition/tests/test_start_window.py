@@ -19,7 +19,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs tkinter")
 
-from dsloader import __main__ as cli, bothgames, gamereports, launch, unblock, viewer
+from dsloader import __main__ as cli, bothgames, dicelog, gamereports, launch, ravager, ravlog, unblock, viewer
 from dsloader.layout import Layout
 
 LAYOUT = Path(__file__).resolve().parents[1] / "layouts" / "shattered_lands.json"
@@ -40,7 +40,7 @@ class WindowTests(unittest.TestCase):
         except tk.TclError:
             self.skipTest("needs a display")
         self.root.withdraw()
-        self.addCleanup(self.root.destroy)
+        self.addCleanup(self.closed)
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
         for patch in (mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json")),
@@ -55,6 +55,12 @@ class WindowTests(unittest.TestCase):
         self.addCleanup(launch.release_game)
         self.looked = []
 
+    def closed(self):
+        try:
+            self.root.destroy()
+        except tk.TclError:
+            pass  # (the test closed it)
+
     def window(self, **kwargs):
         def no_game(*_):
             self.looked.append(1)
@@ -65,7 +71,7 @@ class WindowTests(unittest.TestCase):
 
     def test_says_it_is_getting_ready_before_the_files_are_made(self):
         v, said = self.window(), []
-        with mock.patch.object(launch, "launch", lambda *_: said.append(v.status.get()) or (Game(), None)):
+        with mock.patch.object(launch, "launch", lambda *_, **__: said.append(v.status.get()) or (Game(), None)):
             v._start("sl", "Play Shattered Lands")
         self.assertEqual(said, [viewer.PREPARING])
         self.assertNotEqual(v.status.get(), viewer.PREPARING)
@@ -88,9 +94,56 @@ class WindowTests(unittest.TestCase):
         """The window closed while it was being drawn, before the files are made: nothing is started."""
         v, made = self.window(), []
         with mock.patch.object(self.root, "update", side_effect=tk.TclError("application has been destroyed")), \
-                mock.patch.object(launch, "launch", lambda *_: made.append(1)):
+                mock.patch.object(launch, "launch", lambda *_, **__: made.append(1)):
             v._begin("sl", "Play Shattered Lands")
         self.assertEqual(made, [])
+
+    def closing_under(self, box, start):
+        """START as a timed call of the window's, which is closed while the message BOX of it is up; what went to the
+        error output, and whether BOX came up. The game's lock is held first, as cmd_launch does."""
+        launch.hold_game("the Loader's window")
+        v, shown = self.window(opening=True), []
+        said = StringIO()
+
+        def closed_under(*_, **__):
+            shown.append(1)
+            v.close()
+        with mock.patch.object(viewer.messagebox, box, side_effect=closed_under), redirect_stderr(said):
+            self.root.after(0, start, v)
+            for _ in range(5):
+                if v._window_up():
+                    self.root.update()
+        self.assertFalse(launch.holds_game())
+        self.assertEqual(self.root.tk.splitlist(self.root.tk.call("after", "info")), ())  # (no timed call left to fail)
+        return said.getvalue(), bool(shown)
+
+    def test_closed_under_a_box_of_its_start(self):
+        """The window closed while its start's error or warning is up ("invalid command name", then "can't invoke
+        tk_messageBox" in loader.log, on Windows 2026-12-26): nothing is left to say."""
+        with mock.patch.object(launch, "launch", side_effect=launch.LaunchError("no room")):
+            self.assertEqual(self.closing_under("showerror", lambda v: v._start_first("sl")), ("", True))
+
+    def test_closed_under_a_warning_of_its_start(self):
+        with mock.patch.object(launch, "launch", return_value=(Game(), None)), \
+                mock.patch.object(launch, "left_out_line", return_value="One map couldn't be made."):
+            self.assertEqual(self.closing_under("showwarning", lambda v: v._start_first("sl")), ("", True))
+
+    def test_closed_while_the_files_are_made(self):
+        """The close button pressed as the window stands still: seen before the game's program runs, which it doesn't."""
+        ran = []
+
+        def making(game_dir, what, _build_only, go_on):
+            self.root.after(0, v.close)  # (the press, waiting for its turn)
+            if not go_on():
+                raise launch.Cancelled()
+            ran.append(game_dir)
+            return Game(), None
+        launch.hold_game("the Loader's window")
+        v, said = self.window(opening=True), StringIO()
+        with mock.patch.object(launch, "launch", making), redirect_stderr(said):
+            v._start_first("sl")
+        self.assertEqual((ran, said.getvalue(), v._window_up(), launch.holds_game()), ([], "", False, False))
+        viewer.messagebox.showerror.assert_not_called()
 
     def test_a_game_not_up_yet_is_not_a_fault(self):
         """Its program runs and waits for the build question's answer: what to press, not a missing signature."""
@@ -162,6 +215,47 @@ class WindowTests(unittest.TestCase):
         self.assertFalse(launch.holds_game())
         self.assertFalse(v.start_button.instate(["disabled"]))
 
+    def test_the_title_names_the_game_being_started(self):
+        """Wake of the Ravager was built under Shattered Lands' name (issue #1799): the title has no game until one is
+        started, then that one from before its files are made until it has closed or wasn't started."""
+        own = f"{viewer.theme.NAME} {viewer.__version__}"
+        for sequel, name in ((True, "Wake of the Ravager"), (False, "Shattered Lands")):
+            with self.subTest(name=name), mock.patch.object(ravager, "is_wotr_dir", return_value=sequel):
+                named, titles = f"{own} - Dark Sun: {name}", []
+                v = self.window(opening=True)
+                self.assertEqual(self.root.title(), own)
+                with mock.patch.object(launch, "launch", side_effect=lambda *_, **__: titles.append(self.root.title()) or (Game(), None)):
+                    v._start_first("game")
+                v._start_state()
+                self.assertEqual(titles + [self.root.title()], [named, named])
+                v.dosbox.returncode = 0
+                with mock.patch.object(gamereports, "game_end_note", return_value=None):
+                    v._dosbox_closed()
+                self.assertEqual(self.root.title(), own)
+                with mock.patch.object(launch, "launch", side_effect=launch.LaunchError("no room")):
+                    v._begin("game", "Play")
+                self.assertEqual(self.root.title(), own)
+                for call in self.root.tk.splitlist(self.root.tk.call("after", "info")):
+                    self.root.after_cancel(call)  # (this window's own: they would name the next one's game)
+
+    def test_the_title_names_the_game_followed(self):
+        """A game this window didn't start: named once its dice log is attached, not before."""
+        own = f"{viewer.theme.NAME} {viewer.__version__}"
+        for kind, name in ((ravlog.RavDiceLog, "Wake of the Ravager"), (dicelog.DiceLog, "Shattered Lands")):
+            with self.subTest(name=name), mock.patch.object(viewer.folderlock, "follow"):
+                v = self.window()
+                v.guest, v.dice, v.next_try = mock.Mock(), mock.Mock(spec=kind, attached=False), 0.0
+                v.dice.attach.return_value = "Waiting for the game..."
+                v._dice_step()
+                self.assertEqual(self.root.title(), own)
+                v.dice.attach.side_effect = lambda: setattr(v.dice, "attached", True) or "Attached."
+                v.next_try = 0.0
+                v._dice_step()
+                self.assertEqual(self.root.title(), f"{own} - Dark Sun: {name}")
+                v.guest = v.dice = None
+                v._start_state()
+                self.assertEqual(self.root.title(), own)
+
     def test_a_fault_after_the_start_is_not_a_failed_start(self):
         """The title's lettering can't be read, or anything else goes wrong, with the game up: it is said to run, its
         lines are in the log, and its lock stays (issue #1699)."""
@@ -232,7 +326,7 @@ class FaultTests(unittest.TestCase):
     def test_an_unforeseen_fault_is_told_once(self):
         """Tk only printed it: the button seemed to do nothing."""
         v = viewer.Viewer.__new__(viewer.Viewer)
-        v.root, v._told_faults = None, set()
+        v.root, v._told_faults = mock.Mock(), set()
         with mock.patch.object(viewer.messagebox, "showerror") as box, mock.patch("traceback.print_exception"):
             for _ in range(2):
                 try:

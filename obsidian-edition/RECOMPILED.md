@@ -1,12 +1,13 @@
 # Obsidian Edition: Dark Sun Recompiled
 
-Both games without DOSBox, in a 16:9 wide view, with the mod: installing the program beside the mod,
+Both games without DOSBox, in a 16:9 wide view, with the mod: installing the program,
 its first start, what the wide view does screen by screen, and its switches on the Options tab. How
 the other engines start and differ: [DOSBox-X or GOG's DOSBox](ENGINES.md).
 
 ## Contents
 
 - [The program and the mod](#the-program-and-the-mod)
+- [Figures that move while they stand](#figures-that-move-while-they-stand)
 - [The wide view](#the-wide-view)
   - [The map](#the-map-in-the-wide-view)
   - [Zoom](#zoom)
@@ -22,14 +23,31 @@ the other engines start and differ: [DOSBox-X or GOG's DOSBox](ENGINES.md).
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
 program of its own. It carries none of the game: it builds each one on your computer, from your own copy.
 
-**It is still an alpha.** Only the opening areas of each game have been played on it ([how
-far](https://github.com/daaki85/darksun-recompiled#status-alpha)); past them it may stop with an error. Keep
+**It is still an alpha.** The opening areas of each game have been played through on it, and only parts of the
+rest ([how far](https://github.com/daaki85/darksun-recompiled#status-alpha)), so it may stop with an error. Keep
 your DOSBox installation and [back up your saves](README.md#files-backups-and-recovery).
 
-**Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
+**Installing it.** From 0.3.0 its download brings the mod too, in an `obsidian-edition` folder of its own, with a Python
+that runs the Loader. So that one download is enough, and there is no Python to install: [Start
+here](https://github.com/daaki85/darksun-obsidian-edition#start-here) has the steps. The `obsidian-edition` folder is
+then the Loader's own: your options, **Named saves** and **Journal** are in it. Before you delete an old Dark Sun
+Recompiled folder, copy them into the new one ([Updating](README.md#updating), step 3). This copy comes without DOSBox-X.
+RecompLauncher, a launcher for programs like this one, can install it as well, and shows each game twice: with the mod
+and without.
+
+**It needs both games**, as every start of the mod does ([requirements](README.md#requirements)). When a button of the
+program's window says the other game isn't found yet, click it and choose that game's folder. The games **Without the
+mod** need only themselves.
+
+**With two copies of the mod**, Dark Sun Recompiled starts the one you played last, and asks before another takes its
+place. At the first start it asks about an older one, whatever its name: **New version** first copies your options, **Named
+saves**, **Journal** and own maps from it ([where it looks](README.md#updating), step 2). [Its own
+guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
+
+**With the mod's own download.** To play on it from this folder, with the options, named saves and Journal you have here,
+unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
 folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
-`darksun-recompiled...` folder beside this one works too. Up to 0.2.7 that is only when you start the game from
-the Loader; from 0.3.0 the program's own window finds this folder as well, under the name its zip gives it. From
+`darksun-recompiled...` folder beside this one works too. From
 then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless another is chosen in the Options tab's **What runs the game** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](ENGINES.md#which-engine-starts)). The dice log says
@@ -46,15 +64,7 @@ py -3-64 -m dsloader launch --dosbox
 installed beside it and first on the path, which can't follow the game. These pages' other
 commands are typed the same way.)
 
-**Without installing the mod first.** From Dark Sun Recompiled 0.3.0 its download brings the mod too, in an
-`obsidian-edition` folder of its own, with a Python that runs the Loader. So on a computer with neither, Dark Sun
-Recompiled alone is enough, and there is no Python to install. A copy of the mod you put beside it, or unzip it
-into, is used before the one that came with it. That `obsidian-edition` folder is then the Loader's own: your options,
-**Named saves** and **Journal** are in it. Before you delete an old Dark Sun Recompiled folder, copy them into the new
-one ([Updating](README.md#updating), step 3). This copy comes without DOSBox-X. RecompLauncher, a launcher for programs like this one, can
-install it as well, and shows each game twice: with the mod and without.
-
-**Update both together.** From 2.22.0 the mod needs Dark Sun Recompiled 0.3.0 or newer. With an older one the Loader
+**Update both together.** From 3.0.0 the mod needs Dark Sun Recompiled 0.3.0 or newer. With an older one the Loader
 says so before the game starts, and asks whether to start it anyway: **No** opens the download page. On the older
 program a game can stop after a save loads, or its first build may never end.
 
@@ -62,7 +72,7 @@ program a game can stop after a save loads, or its first build may never end.
 a game (Shattered Lands or Wake of the Ravager, with or without the mod) it asks to build it from
 your own copy, a few minutes in a window of its own. It asks again after a mod update that brings
 a new helper. Meanwhile the Loader's status line says how far the build has got (from Dark Sun
-Recompiled 0.2.5). With both games installed it also offers **Build both**: the Loader then builds the
+Recompiled 0.2.5). It also offers **Build both**: the Loader then builds the
 other game too, and its window comes up with neither game started. Nothing is downloaded or sent
 anywhere; the Loader attaches once the game appears. The program reads the game's data from the GOG
 folder and the mod's `dos` folder, and keeps what it builds (`build\ds1o` and the like: the memory
@@ -72,11 +82,12 @@ images and the translated code) next to itself.
 not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOSBox may be in
 `cloud_saves`, so it doesn't show here until you copy it: [where your saves are](README.md#where-your-saves-are).
 
-From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
-that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
-mod starts, a save that only the game folder has is copied there. The game folder itself is not changed. The mod then
-runs from a copy in `obsidian-edition` in the data folder, with your options, **Named saves** and **Journal**, and an
-update keeps them.
+From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves
+in that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel.
+When the mod starts, a save that only the game folder has, or its `cloud_saves`, is copied there ([which one, if
+both have it, and when it is copied again](README.md#where-your-saves-are)). The game folder itself is not
+changed. The mod then runs from a copy in `obsidian-edition` in the data folder, with your options, **Named
+saves** and **Journal**, and an update keeps them.
 
 **What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
 window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own
@@ -84,6 +95,10 @@ switches](#its-switches-on-the-options-tab). In the wide view the Loader also gi
 text: the creation screen's panel on each race, class and kit, from these pages, and on the item
 parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
 trait does, and a short word on armour and other things.
+
+**With a game controller.** From 0.3.0 both games can be played with one, with the mod or without: [what each button
+does](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller). In DOSBox they need
+the mouse and keyboard.
 
 **Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when
 its folder is inside this one (from 0.3.0 wherever it is, with the mod that came with it). In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
@@ -100,6 +115,24 @@ mod's files.
 widening the roster's sheets as for DOSBox, and the first time unpacks the CD's files from
 `game.gog` into a `cd` folder in the sequel's folder. An older program without it is passed over and
 the sequel starts in DOSBox.
+
+## Figures that move while they stand
+
+In the games a figure that isn't walking or fighting is a still picture. On Dark Sun Recompiled a
+wyvern keeps its wings going where it stands, a mastyrial works its pincers, a jaguar swings its tail,
+and most people breathe, your own party with them, whatever they wear and hold. Now and then
+they look about, bow their heads or shift their weight, each in their own time: two guards side by side
+don't move as one. Townspeople and captives rest longer in between, and giants breathe slower.
+In the wide view each drawing slides into the next, so a chest rises and a head sinks without a jump.
+Some creatures have a movement of their own: a screamer beetle clicks its jaws, a floater rises and sinks,
+a giant snake sways and flicks its tongue, a silt spawn's arms writhe, a Sand Howler blinks, a mind flayer's
+tentacles stir, and a fire elemental's flames burn.
+Skeletons, zombies, golems and earth elementals don't breathe, and stand still. A druid changed into a
+beast ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
+
+**A** (or **F6**), the game's key for its animations, stops and starts it. DOSBox and DOSBox-X show
+the figures as the games do; a game saved on one can be played on in the other. How it works:
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand). **Both games, with the mod.**
 
 ## The wide view
 
@@ -164,6 +197,11 @@ places to click:
   hit, and after **INFO**, who can use it. With the Loader running it also gives each item's full
   name (where the game cuts it short), a weapon's kind and what its [trait](PLAYER-GUIDE.md#equipment)
   does, and a short word on armour and the other things carried.
+- **What a magic item does** is listed there too, with the Loader running and from Dark Sun Recompiled 0.3.0: the
+  saving throws and ability scores it raises, the spells it casts, how far its light reaches.
+
+![Six item boxes of the wide view in Shattered Lands. Under each item's value and material stands what it does: the Cahulaks cast Cause Light Wounds on a hit, the Ring of Protection +1 adds 1 to AC and saving throws, the Veiled Robe +2 gives a wizard more spells a day](docs/wide-item-box.png)
+
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
 - **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark
@@ -203,6 +241,10 @@ its own board, at the size of the game's windows on a background of its own.
 Conversations have a wide layout of their own, the speaker's words and your replies in wider
 boxes. Every other window (the game menu, saving and loading, USE, the overhead map, resting)
 shows at the size of the game's windows over the darkened map, a level-up's choices larger, and the title, the main menu and the cut scenes on their own background.
+
+The mod's own pages, opened from the game menu, are wide too: the [Journal](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game),
+the [world map](PLAYING-WITH-THE-MOD.md#the-world-map), the [calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar)
+and the keys.
 
 With the mod's [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) on, a monster looked at in a fight
 has a wider box: its hit points, AC, THAC0, magic resistance and alignment in a column beside the game's own

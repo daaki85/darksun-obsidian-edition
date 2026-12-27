@@ -141,10 +141,14 @@ class Log:
                                     guest=guest, flag=lambda n: n in self.flags)
         self.words, self.way, self.notices = "", 0, []
         self.quicksave, self.tsr_hdr = SimpleNamespace(layout=SimpleNamespace(screen_is=0, req=2), _running=True, _asked=None,
-                                                       notice=self._notice, banner=self._banner), 0x100
+                                                       notice=self._notice, banner=self._banner, run=self._run,
+                                                       take_back=lambda _: self._run(_, 0)), 0x100
 
     def _write(self, at, data):
-        self.request, = struct.unpack("<H", data)
+        raise AssertionError("SAVE_REQ is the quick saves' to write: they wait for its answer")
+
+    def _run(self, _, request):
+        self.request = request
 
     def _banner(self, _, text, area=0):
         self.words, self.way = text, area

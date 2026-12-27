@@ -24,7 +24,7 @@ class CalendarMailbox(unittest.TestCase):
                 for mode, wide in ((b"C", False), (b"W", True), (b"CP", False), (b"WP", True)):
                     with self.subTest(sequel=sequel, mode=mode), patch.object(calendarscreen.board, "Board") as board:
                         game = SimpleNamespace(sequel=sequel, game_time=Mock(return_value=0))
-                        log = SimpleNamespace(guest=guest, game=game, game_dir=folder)
+                        log = SimpleNamespace(guest=guest, game=game, game_dir=folder, played=lambda: None)
                         months = board.return_value
                         months.today, months.wide = 3, wide
                         months.page.side_effect = lambda i, wide=wide: bytes([i]) * (PAGE[wide] if len(mode) > 1 else 1)

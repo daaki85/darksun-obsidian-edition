@@ -100,6 +100,7 @@ class CalendarTests(unittest.TestCase):
     def test_missing_tk_reaches_the_panel_without_pausing(self):
         from dsloader import dicelog, launch
         log = Mock()
+        log.played.return_value = None  # (the folder of the game's pictures alone)
         log.game.sequel = False
         log.game.in_combat.return_value = False
         log._lines.return_value = []
@@ -116,6 +117,7 @@ class CalendarTests(unittest.TestCase):
     def test_return_focus_or_give_a_hint(self):
         from dsloader import launch
         log = Mock()
+        log.played.return_value = None  # (the folder of the game's pictures alone)
         log.game.sequel = False
         log.game.game_time.return_value = 0
         proc = log.guest.guest.proc

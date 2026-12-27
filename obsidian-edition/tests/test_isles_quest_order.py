@@ -2,7 +2,8 @@
 
 Each test walks the layouts' own talk and triggers with a small model of the flags: a node shows
 when its `if` tests all hold and none of its `unless` tests do, and a talk opens on the first node
-whose tests hold. Only flags, `has` and `gone` are modelled (a class or roll never passes); that is all these scenes use.
+whose tests hold. Only flags, `has` and `gone` are modelled. The race and class of the character talking and a roll that
+comes up are flags too ("race Elf", "class Thief", "check passes", "skill passes"), so none holds unless a test sets it.
 """
 import json
 import unittest
@@ -36,10 +37,16 @@ class World:
         if "has" in test:
             item = test["has"]
             return (item.get("item") if isinstance(item, dict) else item) in self.items
-        if "class" in test or "check" in test:  # (no class or roll passes in these scenes)
-            return False
+        for kind in ("race", "class"):
+            if kind in test:
+                return f"{kind} {test[kind]}" in self.flags
+        for roll in ("check", "skill"):
+            if roll in test:
+                return f"{roll} passes" in self.flags
         if "gone" in test or "dead" in test:  # (every one of the group fallen, for these scenes)
             return (test.get("gone") or test.get("dead")) in self.gone
+        if "hour" in test:  # (day, unless a test says night)
+            return (test["hour"][0] > test["hour"][1]) == ("by night" in self.flags)
         raise AssertionError(f"not modelled: {test}")
 
     def shows(self, node):

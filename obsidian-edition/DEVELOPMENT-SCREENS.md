@@ -11,6 +11,9 @@
   - [What the game allows](#what-the-game-allows)
   - [The panel](#the-panel)
   - [The Merchants' Calendar from the date](#the-merchants-calendar-from-the-date)
+  - [Pages over the paused game](#pages-over-the-paused-game)
+  - [The world map](#the-world-map)
+  - [Travel by the world map](#travel-by-the-world-map)
   - [The game menu's Journal](#the-game-menus-journal)
 - [Names over figures](#names-over-figures)
 - [THAC0, saves and thief skills](#thac0-saves-and-thief-skills)
@@ -118,7 +121,8 @@ GAME, GAME SAVED, CAN'T SAVE DURING COMBAT). Within one pass the talk goes
 before the message boxes; the order between them isn't kept.
 
 **The file.** `Journal/journal.jsonl`, a line of JSON for each entry, only ever
-added to: `id`, `parent` (the entry before it in that game; 0 for a game's
+added to: `id` (counted from a random place each time the Loader starts, `journal.first_id`, so that two Loaders,
+two computers or a new folder never give one number twice; before 3.0.0 from 1), `parent` (the entry before it in that game; 0 for a game's
 first), `kind` (`talk`, `chosen`, `message`, `reward`), `clock` (game seconds),
 `region`, `portrait`, `speaker` (the name as known when it was said; the tab
 shows the name as known now), `text`, `replies`, `title`, `game` (`sl` or `wotr`: the
@@ -126,7 +130,10 @@ game it was written in, whose region table names its area whatever layout the Lo
 when it is read; entries an older Loader wrote have none and take the layout's). A game's journal is
 the chain from its newest entry back through the parents, so one file holds
 every game and every branch. A line that isn't an entry is passed over; a file
-that can't be written keeps its entries in memory for the next try.
+that can't be written keeps its entries in memory for the next try, and the log says so, and when it is written again.
+Another Loader's new lines are read from where this one left the file's end; the whole file only when that end is another
+(a synced folder can change it too). What the file lacks is written to it, and an entry whose id it has for another gets a new one
+(`Journal._take`).
 
 **Following the saves.** The newest entry's id is kept in the game's global
 numbers 198 and 199 (low word, high word: `journal.NUMBERS`; [the game's
@@ -134,8 +141,8 @@ numbers](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)), read where the
 game's own far pointer says (`game.numbers_pointer`), which the game saves whole (`SAVE` chunk 30, 400 bytes, 200
 words) and loads back. The game's scripts read and set numbers 0-136 only
 (`ScriptNumbersTests`, with `DSUN_GPLDATA`), and 137-199 are zero in every
-save in `playtest/saves`. Every quarter second, not while a game is loading
-(`_journal_sync`, with the party's watches), `Journal.sync` reads the id:
+save in `playtest/saves`. Every pass, right after what was said is taken in (`_journal_sync`, so that a save made at
+once has it), but not while the game reads a map, `Journal.sync` reads the id:
 
 - the one last written: the chain's new entries are flushed to disk before their
   head is written into the game's numbers. A refused write leaves the last head
@@ -154,8 +161,15 @@ save in `playtest/saves`. Every quarter second, not while a game is loading
   earlier than the loaded game's. An entry from the same game second can
   belong to play after the save was made.
 
-Before the first id is read (the Loader just started), entries wait (up to
-500) and join the game's chain when it is known; until then the tab shows the
+Each entry is added with the id that the game's numbers held as it was heard (`Journal.add`, `under`), and joins that
+game's chain. With another id than the one last written, it waits for `sync`; if `sync` finds a third one by then, that game
+was left again, and the entry is dropped. What is heard while a map is read waits too (`wait`), as the map can be a saved
+game's whose id isn't there yet. A clock gone back means a load also with the id unchanged (`Journal.loading`), and takes away what
+was said since. A talk still waiting for its END belongs to the game before the load (`DiceLog._journal_before`). If the file can't
+be read at that moment, `sync` sorts it out once it can.
+
+Before the first id is read (the Loader just started), entries wait
+and join the game's chain when it is known; until then the tab shows the
 chain last added to. On the first stable read after attachment, the journal
 reads from disk again before assigning IDs, under the game's lock. This
 accounts for entries another Loader wrote while the window was waiting.
@@ -173,8 +187,10 @@ again (`journal.chosen` keeps an answer with its talk). The switch is `journal`
 in `settings.json` (**Keep a journal**, on the tab); the windowless starts keep
 the journal too.
 
-Region names: `journal.REGIONS` has the slave pens and the arena; the others
-are to be added as play reaches them.
+Region names (`journal.region_name`): `journal.REGIONS` has the slave pens, the arena and the buried temple (all the areas, in the sequel:
+`ravlog.REGIONS`), a map of ours has its layout's name (`areaquests.place`), any other the world map's name of the place it is
+part of (`_map_place`: White Sands for 0Ah), and one with none of these is `Area 63h`, its number. Shattered Lands' autosaves
+take the same names; the sequel's have shorter ones (`ravlog.region_short`).
 
 A message box is a reward (`journal.kind_of_message`) when it says someone
 receives, gains or earns a number of experience (or "exp"): the game's routine
@@ -210,10 +226,11 @@ in a script with variable 8Dh, set with destination 13) and 200 global numbers
 
 **The table.** `QUESTS`, each a `Quest`: a name, the area or person it
 belongs to, `told` (shown while it is open: only what the party was told
-when it was given), `ended` (shown once finished), `turns` (how a finished quest turned out: a condition and its
-words each, the first that holds, in place of `ended`), `ends` (other endings, a condition and its words each, that
-finish it with no `done`: its giver killed, say), its `given` and `done`
-conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more; `B(n, b)`: bit b of number n), `steps`
+when it was given), `stages` (what it says as it goes on: a condition and its words each, the first that holds, in place of
+`told`), `ended` (shown once finished), `turns` (how a finished quest turned out, written the same way, in
+place of `ended`), `ends` (other endings, written the same way, that finish it with no `done`: its giver
+killed, say), its `given` and `done` conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more;
+`B(n, b)`: bit b of number n; `All(...)`: every one of those in it), `steps`
 (an open quest's progress, "2 of 3"), a `reward` (the regions, the amount,
 each party member or one) for a quest finished when the journal holds that
 message, the rewards it was read from (`sites`: script and offset), and how
@@ -229,12 +246,12 @@ sure it is:
 `quests.status`: finished when any `done` or `ends` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does). Open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. Of the 72
+and not listed. A quest with no `given` shows only once finished. Of the 79
 quests, 41 come from the rewards of the game's routine (51 of the 57 calls)
 and 2 from scripts' own awards (two more such awards end quests of the 41: the
 chief's daughter and the alliance). The mod has 4 of its own (Semyon's shipment,
 the champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags), and the maps built for the mod 25 (the Grey Isles road 2, the Grey Isles 13, the City of Draj 10: the
+flags), and the maps built for the mod 32 (the Grey Isles road 2, the Grey Isles 14, the City of Draj 16: the
 area layouts' own flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
 for a cause not known. The
 words are the project's own: with the game's scripts at hand,
@@ -256,8 +273,8 @@ for its own passing state (317 and 318 are set beside two rewards). Flags
 65, 267 and 268 (an ally's word given) are cleared by the last battle's
 script 62.
 
-**Reading the game.** With the journal's look, every quarter second and not
-while a game is loading, `DiceLog._quest_look` reads the 101 bytes of flags,
+**Reading the game.** Every quarter second, but not while a game is loading,
+`DiceLog._quest_look` reads the 101 bytes of flags,
 the 400 of numbers and the 80 of long numbers (`quests.read_state`) and keeps the reading
 (`quest_state`); while the flags' pointer is null the last one stays, until the game is gone or started again
 (`DiceLog.detach` forgets it: the next game's is read afresh). The tab asks
@@ -583,7 +600,7 @@ each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a nu
 or None to close them.
 
 A button lights up under the pointer and shows that it is pressed; it acts when the mouse is let go on it. `Pages.looks` gives both
-pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colors the games' own have under the
+pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colours the games' own have under the
 pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow letters) and sink while pressed, which the games' own don't;
 a list's lines get lighter parchment, darker while pressed. A screen whose places need another look overrides `looks`.
 
@@ -633,7 +650,9 @@ area on the way by the game's own roads, so an area's hours, master script, foes
   end until the party has broken through: the live grid with the party there, else the area's saved squares (`SAVE` 2289).
 - **A script a road** (`script`, `wake_script`; Shattered Lands' 300 on, the sequel's 3910 on, in the tables' order): the story's
   tests first, with what they say, then what the game's own edge does on the way out, then the move. It asks nothing. `_WAR`, `_HELD` and
-  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. The two areas whose
+  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. `INSIDE` has the squares of
+  the sequel's outdoor maps that are a building or lie behind walls (Humbleton's tree houses and tunnels, the Jann's tents, the
+  grounds of El's Temple), where the party is told to find open ground first. The two areas whose
   edges have scripts of their own (`OWN_EDGE`) run them.
 - **Starting one.** The Loader writes the script's number in the helper's `SAVE_REQ` ([quick save](#quick-save-quick-load-and-autosave) has the rest of
   its values), and `SAVE_TICK` runs it from the map's loop, where the player could have opened a menu.
@@ -1917,10 +1936,11 @@ over in turn, each with the day and time in its name, so a copy of each would on
 GOG's DOSBox mounts it over the folder), and copies a save whose bytes differ to
 `Named saves/` as `Page P slot NN - NAME.SAV`, the name from the save's
 `STXT 1` (up to its first NUL; characters Windows won't take become `_`). A
-slot's copy under another name is removed. **Put a save in a slot...** copies
+slot's other copy moves to `Earlier saves` there, its save's date added to its name
+(`Page P slot NN - NAME - 2026-12-26 21.40.SAV`): no copy is ever written over or deleted
+([why](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it)). **Put a save in a slot...** copies
 a file with valid party tables back as `SAVE`/`SAVB`/`SAVC`/`SAVD` + the slot, through a temporary file,
-the slot's save first kept as `Replaced - Page P slot NN - NAME.SAV` (which
-`sync` doesn't match, so never removes).
+the slot's save first kept in `Earlier saves` too.
 
 **In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h) and the
 same buttons. The sequel's save and load window is WIND 18500 (Shattered Lands' 3009, the same items at the same
@@ -1957,7 +1977,13 @@ the switch off, so they stay the game's). `QS_KEY` (from `OUR_KEY`, the INT 16h 
 and counts it (`QS_SEQ`, +1882, a word each) only if the map's main loop ran within the last two
 BIOS ticks. That loop (`main()`'s, the one caller of the routine `PROBE_SCROLL` is in) doesn't
 run while a window, a talk, a screen or a menu is up (the game's DS:0BC9h is 2 then), nor on an
-enemy's turn.
+enemy's turn. It stands still while the game writes a save too, for up to half a second: there the helper takes the keys all the same
+(`QS_SAVING`, from the call to the loop's next pass), as the sequel's own F5 would switch the sound effects off. With the Loader
+silent for five seconds (`STATS_FRESH`) both are the game's again.
+
+**A key pressed while something is under way** isn't lost (`_held`): during an autosave, while a new save isn't seen in its folder yet, and for the
+three seconds in which a loaded game or a new companion settles, F5 and F9 wait and are done after it. Of a window that opens first the player is
+told (`BUSY`). F5 while a quick save is being written is that save: the game stands still meanwhile. F9 again while its window is on its way does nothing.
 
 **A save.** The Loader writes the file (the game's save path, DS:4B81h, `.\` as the Loader starts
 it, then `SAVQnn.SAV`) and the name into `SAVE_TEXT` (112 bytes in the tail, its offset at +1888)
@@ -1967,8 +1993,27 @@ unless a fight is on (the word at 377Eh:0019h, which the game's own menu tests: 
 DURING COMBAT") calls the routine the SAVE window's wrapper calls, the overlay entry 4242h:0089h
 (DSUN.EXE 6912Dh, `save(far file, far name)`), through its stub as `GIVE_XP` calls its overlay;
 then leaves 3 (saved), 4 (the routine returned 0) or 5 (a fight). The routine writes the SAVE
-chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing. The Loader
-gives up a request not taken within 6 seconds.
+chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothing.
+
+**A request is for this moment and this game.** The helpers look only at `SAVE_REQ`, so the Loader sees to the rest (`QuickSave._ask`,
+`_in_the_way`): a request is written only with the map up, and watched for a tenth of a second, till the helper has it. If a window opens first (F9 and F1 pressed
+together), it is taken back. One that waits is taken back as soon as a window is up, a game is loading or the main loop has stood still for half a
+second, and after 6 seconds in any case: taken after F2 and a load, it would save the loaded game under the name of the one before. What is left is the instant
+between the Loader's look and the helper's, which only the helper could close.
+
+**"Quick save" is said of a save that is there.** `SAVE_REQ` is also a road's (travel.py) and the banner's, and the helper writes 3 over
+whatever is there once one of those is over. So the Loader asks for no save until they are answered (`QuickSave.run`, `_others_turn`; F5 pressed meanwhile is taken after them). After a
+3 it looks in the slot: another save than before, and a whole one (`_made`, four seconds at most, as a shared drive shows it late). One cut off is `Quick save: not made. Save again`.
+One that can't be read is said to be so, not saved. Where the slot has nothing new at all, the game may save in another folder than the Loader looks in. The
+line says where the save isn't, and F5 asks for that same slot until a save is seen in it (`_unseen`): the next slot could lose a good save there each time.
+
+**The folder is the running game's own.** The dice log asks for it as it joins a game (`DiceLog.played`, `folderlock.played_from`): the words come from the lock
+file of the Loader that started the game, or from the game's command line, never from the Options tab, which may name another copy of the game. Until it is
+known F5, F9 and the autosaves do nothing. It is asked for every two seconds, and after ten the player is told and at each key again (`NO_FOLDER`), as in
+a game that an older Loader started, or one started by hand. The game's own F1 and F2 always work (Daaki's choice, 2026-12-26).
+
+**An autosave that a window comes before** is asked for again once the map is back (`_not_taken`), unless another game is loaded first: that party's place is
+no new area, also when it is loaded under a banner or a road's script (`loaded`).
 
 **A banner.** The helpers show words of the Loader's in the box of the game's own SAVING GAME and PLEASE WAIT (its overlay
 entry 41B4h:0020h, 561D7h; the sequel's 466Ah:0020h, 5A68Eh). `WAY_TEXT`, 32 bytes just before `SAVE_TEXT`, holds them: up to
@@ -2013,9 +2058,9 @@ the arena and after Scar's bout there (the arena's patience running), each loade
 start and played on: the call still stood, the Announcer and the bout began, the arena's next
 bout came.
 
-**Quick load.** The Loader pokes Q into the two file names (as DSCLOG's page buttons do), sets
-the window's chosen row (3BA7h:04E4h) to the newest save of the page, and sets `SAVE_REQ` to 2:
-`SAVE_TICK` calls the overlay entry that opens the LOAD window (428Ah:0020h, what F2 and the
+**Quick load.** The Loader writes the row of the page's newest save into `SAVE_TEXT` and sets `SAVE_REQ` to 2:
+`SAVE_TICK` puts Q into the two file names (as DSCLOG's page buttons do), chooses that row
+(3BA7h:04E4h) and calls the overlay entry that opens the LOAD window (428Ah:0020h, what F2 and the
 menus call). The load itself is the window's (Enter or LOAD). In Shattered Lands DS:0BC9h
 stays 1 under this window (the menu's own LOAD makes it 2), so the combat log stayed over PAGE 3,
 PAGE 4 and QUICK; and the log taken off with the window up has the map drawn over the window with
@@ -2024,9 +2069,10 @@ the wrong tiles. So the Loader has DSCLOG take the log off first (`QuickSave.loa
 puts the log back once DSCLOG has answered. The sequel's word changes under its window, so
 nothing waits there (`Layout.hide_log`). The window never opens on
 the QUICK page by itself: whenever it is shut (the map's loop running, DS:0BC9h 1) and the page's
-letter is Q, the Loader writes back the letter of pages 1 to 4 it saw last (`_page_back`), so a
-save made by hand doesn't land in a slot that is written over in turn. Seen in the game: an F1
-save after an F9 window had gone to `SAVQ01.SAV` before this.
+letter is Q, DSCLOG and DSCLOG2 put back the letter of pages 1 to 4 they saw last, and the row
+chosen on it (`PAGE_KEEP`, `PAGE_BACK`), so a save made by hand doesn't land in a slot that is written over in
+turn, nor on the quick save's row of page 1. Seen in the game: an F1 save after an F9 window had gone to
+`SAVQ01.SAV` before the letter was put back, and to page 1's slot 7 before the row was.
 
 **Autosave.** The Loader asks for one when the region (DS:117Ch) has changed, or a fight has
 ended, and for 4 seconds since the map's loop has run with the game on the map (DS:0BC9h 1) and

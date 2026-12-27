@@ -281,10 +281,10 @@ class Druid(unittest.TestCase):
         self.assertEqual(self.talk[0], {"text": "You cut down my son in my own grove! Leave now, or the thorns will have you!",
                                         "if": "Boy dead", "answers": [{"text": "Goodbye."}]})
         self.assertEqual({name: self.flags[name] for name in ("Asked about the boy", "Told about the boy", "Told the boy died", "News for sale")},
-                         {name: {"number": 180, "bit": bit} for bit, name in enumerate(
-                             ("Asked about the boy", "Told about the boy", "Told the boy died", "News for sale"), 4)})
+                         {name: {"number": 194, "bit": bit} for bit, name in enumerate(
+                             ("Asked about the boy", "Told about the boy", "Told the boy died", "News for sale"))})
         self.assertEqual({name: self.flags[name]["bit"] for name in ("Sent to ask", "Heard he is sick")},
-                         {"Sent to ask": 11, "Heard he is sick": 12})
+                         {"Sent to ask": 5, "Heard he is sick": 6})
 
 
 if __name__ == "__main__":

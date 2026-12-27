@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import __main__ as cli  # noqa: E402
-from dsloader import dicelog, following, gamereports, launch, namedsaves, ravlog  # noqa: E402
+from dsloader import dicelog, folderlock, following, gamereports, launch, namedsaves, ownsaves, ravlog  # noqa: E402
 from test_namedsaves import save  # noqa: E402
 
 
@@ -76,6 +76,11 @@ class SavesTests(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
+        self.clock = 1000.0  # (ownsaves': a save is taken once it has stood SETTLED seconds)
+        clock = mock.patch.object(ownsaves, "time", mock.Mock(monotonic=lambda: self.clock))
+        clock.start()
+        self.addCleanup(clock.stop)
+
     def write(self, name, title, old=True):
         path = os.path.join(self.game, name)
         with open(path, "wb") as f:
@@ -88,10 +93,19 @@ class SavesTests(unittest.TestCase):
 
     def test_looked_at_every_few_seconds(self):
         saves = following.NamedSaves()
-        with mock.patch.object(saves, "copy", return_value=["x"]) as copy:
+        with mock.patch.object(saves, "copy", return_value=(["x"], [])) as copy:
             self.assertEqual([saves.look(lambda: "sl", lambda: None, now) for now in (10.0, 11.0, 12.9, 13.0)],
-                             [["x"], [], [], ["x"]])
+                             [(["x"], ""), ([], ""), ([], ""), (["x"], "")])
         self.assertEqual(copy.call_count, 2)
+
+    def test_a_save_not_copied_is_told_once_it_lasts(self):
+        saves, full = following.NamedSaves(), ["SAVE01.SAV: the drive is full"]
+        line = following.not_copied(full)
+        told = []
+        for n, failed in enumerate((full, [], full, full, full, [], full, full)):
+            with mock.patch.object(saves, "copy", return_value=([], failed)):
+                told.append(saves.look(lambda: "sl", lambda: None, 10.0 * (n + 1))[1])
+        self.assertEqual(told, ["", "", "", line, "", "", "", line])
 
     def play(self, passes, on_pass=lambda n: None, area_test=None):
         """`play` with a stand-in game that runs PASSES passes of the loop, then closes."""
@@ -106,13 +120,13 @@ class SavesTests(unittest.TestCase):
             on_pass(len(done))
             return []
         log.lines.side_effect = lines
-        test = mock.Mock() if area_test else None
+        test = mock.Mock(**{"restore_saves.return_value": None}) if area_test else None
         with mock.patch.object(cli, "_ravager_dir", return_value=None), mock.patch.object(cli, "_game_dir", return_value=self.game), \
                 mock.patch("dsloader.bothgames.go_on", return_value=True), mock.patch("dsloader.oldrecompiled.go_on", return_value=True), \
                 mock.patch("dsloader.areatest.begin", return_value=test), \
                 mock.patch.object(launch, "launch", return_value=(dosbox, None)), mock.patch.object(launch, "LAST_SETTINGS", {}), \
                 mock.patch.object(launch, "left_out_line", return_value=None), mock.patch.object(gamereports, "game_end_note", return_value=None), \
-                mock.patch.object(launch, "release_game"), mock.patch.object(cli, "connect", return_value=mock.Mock()), \
+                mock.patch.object(launch, "release_game"), mock.patch.object(cli, "connect", return_value=mock.Mock(**{"proc.pid": 7})), \
                 mock.patch.object(ravlog, "running", return_value=False), mock.patch.object(ravlog, "make", return_value=log), \
                 mock.patch("time.sleep", self.slept):
             cli.cmd_play(argparse.Namespace(ravager=False, area_test=area_test))
@@ -120,9 +134,7 @@ class SavesTests(unittest.TestCase):
             return f.read()
 
     def slept(self, seconds):
-        if seconds >= namedsaves.SETTLED:  # (the wait as the game has closed: the save settles)
-            for name in os.listdir(self.game):
-                os.utime(os.path.join(self.game, name), (2000, 2000))
+        self.clock += seconds
 
     def test_play_copies_the_saves(self):
         self.write("SAVE01.SAV", "Before the gate")
@@ -130,9 +142,29 @@ class SavesTests(unittest.TestCase):
         self.assertEqual(self.named_now(), ["Page 1 slot 01 - Before the gate.SAV"])
         self.assertIn("Save copied to Named saves: Page 1 slot 01 - Before the gate.SAV", said)
 
+    def test_play_says_what_it_could_not_copy(self):
+        self.write("SAVE01.SAV", "Before the gate")
+        with mock.patch.object(namedsaves, "write_new", side_effect=OSError(28, "No space left on device")):
+            said = self.play(2)
+        self.assertIn("Not copied to Named saves: SAVE01.SAV: [Errno 28] No space left on device", said)
+
     def test_play_copies_a_save_made_just_before_the_game_closed(self):
         self.play(2, lambda n: self.write("SAVE02.SAV", "Last of all", old=False) if n == 2 else None)
         self.assertEqual(self.named_now(), ["Page 1 slot 02 - Last of all.SAV"])
+
+    def test_the_last_look_keeps_to_the_engine_that_played(self):
+        """Once the lock is let go, the Options tab's choice for the next start answers in its place."""
+        engines = iter([True, True])
+        done = []
+
+        def release():
+            done.append("release")
+        with mock.patch.object(launch, "saves_overlay", lambda: next(engines)), mock.patch.object(namedsaves, "sync") as sync, \
+                mock.patch("time.sleep", lambda s: done.append(s)):
+            sync.return_value = []
+            following.last_look(self.game, None, release)
+        self.assertEqual(done, ["release", ownsaves.SETTLED])
+        self.assertEqual([call.kwargs["overlay"] for call in sync.call_args_list], [True, True])
 
     def test_play_copies_nothing_of_an_area_test(self):
         self.write("SAVE01.SAV", "Before the gate")
@@ -147,12 +179,12 @@ class DicelogTests(unittest.TestCase):
         first = object.__new__(dicelog.DiceLog)
         second = mock.Mock()
         second.attach.side_effect = KeyboardInterrupt
-        guest = mock.Mock()
+        guest = mock.Mock(**{"proc.pid": 7})
         with mock.patch.object(first, "attach", side_effect=dicelog.DiceLogError("no helper"), create=True), \
                 mock.patch.object(first, "close", create=True) as closed, \
                 mock.patch.object(following, "prepare"), mock.patch.object(cli, "connect", return_value=guest), \
                 mock.patch.object(launch, "load_settings", return_value={}), mock.patch.object(launch, "find_game_dir", return_value=None), \
-                mock.patch.object(ravlog, "wotr_folder", return_value=None), \
+                mock.patch.object(launch, "hold_game"), mock.patch.object(folderlock, "follow", return_value=""), \
                 mock.patch.object(ravlog, "running", return_value=True), \
                 mock.patch.object(ravlog, "make", side_effect=[first, second]), \
                 mock.patch("time.sleep"), mock.patch("builtins.print"):

@@ -447,7 +447,7 @@ class Trip:
         if loaded or request != quicksave.REQ_NOTICE and not (gd.fight_on() and gd.region() == self.way):
             log.quicksave.banner(gd, "")
         if self.asked is not None and len(self.areas) > 1 and request == self.road:
-            gd.guest.write(at, struct.pack("<H", 0))
+            log.quicksave.take_back(gd)
 
     @property
     def road(self) -> int:
@@ -500,6 +500,6 @@ class Trip:
         # the banner, for the next area on the way alone: a pack there can start its fight before the next look here
         self.way = 0 if self.last or len(self.areas) == 2 else self.areas[1]
         log.quicksave.banner(gd, WAYLAID if self.way else "", self.way)
-        gd.guest.write(at, struct.pack("<H", self.road))
+        log.quicksave.run(gd, self.road)
         self.asked = now
         return True

@@ -1248,6 +1248,31 @@ class RingTests(unittest.TestCase):
         mu.mem_write(rec + 0x11, bytes([0xFF]))  # only carried
         self.assertEqual(self.save(3), 1)
 
+    def test_slots_count_a_robe(self):
+        """PROBE_SLOTS: the Veiled Robe's wizard slot more at spell levels 1 to 3, none from a robe with a power of its
+        own (the Wyrm Silk Robe) nor the Ashen Robe."""
+        from dsloader.gamepatch import VEC_SLOTS
+        mu = self.mu
+        at = load_image().find(bytes.fromhex("5351068b4efe"))
+        self.assertGreater(at, 0)
+        mu.mem_write(VEC_SLOTS * 4, struct.pack("<HH", at, TSR))
+        things = (GAME_DS - 0x9E4) * 16 + 0xC36
+        for thing, kind, index in ((3, 2, 1), (10, 1, 4), (11, 1, 7), (12, 1, 5)):
+            mu.mem_write(things + thing * 3, struct.pack("<BH", kind, index))
+        rec = self.ITEMS * 16 + 7 * 21
+        mu.mem_write(rec + 0x0A, struct.pack("<H", 115 + 25))
+        mu.mem_write(rec + 0x11, bytes([9]))
+        mu.mem_write(TSR * 16 + load_image().find(HDR_SIG) + 212, struct.pack("<H", 115))
+        for plus, power, magic, level, given, want in ((2, 0, 1, 1, 3, 4), (2, 0, 1, 4, 3, 3), (2, 88, 1, 1, 3, 3), (1, 0, 1, 1, 3, 3), (2, 0, 1, 2, 0, 0)):
+            with self.subTest(plus=plus, power=power, level=level, given=given):
+                mu.mem_write(rec + 0x14, bytes([plus]))
+                mu.mem_write(rec + 0x0F, bytes([power]))
+                mu.mem_write(SS * 16 + BP - 2, struct.pack("<H", given))
+                mu.mem_write(SS * 16 + BP + 6, struct.pack("<HHH", 3, magic, level))
+                self.run_at(bytes((0xCD, VEC_SLOTS)), ebx=0x2222, ecx=0x3333, es=0x6666)
+                self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_ES)],
+                                 [want, 0x2222, 0x3333, 0x6666])
+
     def test_ac_counts_rings(self):
         """AX gets the type's flags (sign-extended); bit 80h is set for the ring type."""
         mu = self.mu

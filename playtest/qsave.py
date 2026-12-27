@@ -11,7 +11,7 @@ from dsloader import dicelog, quicksave as q
 mem = g.read(0xA0000, 0x60000)
 hdr = 0xA0000 + next(i for i in range(0, len(mem), 16) if mem[i:i + 8] == dicelog.HDR_SIG)
 w = lambda field: struct.unpack('<H', g.read(hdr + field, 2))[0]
-qs = q.QuickSave(); qs._hdr = hdr
+qs = q.QuickSave(q.SL_LAYOUT._replace(hide_log=False)); qs._hdr, qs._game_dir, qs._ticks = hdr, GAME, w(q.TSR_MAIN_TICKS)
 what = sys.argv[1] if len(sys.argv) > 1 else 'state'
 if what == 'state':
     print('keys %04X %04X seq %d %d save_req %d main_ticks %d screen_is %d fight_on %d region %#x clock %s path %r'

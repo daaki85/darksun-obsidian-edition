@@ -1,10 +1,10 @@
 # How the game works, and the manual's rules
 
-*Part of Obsidian Edition's documentation: the original game's own rules, for
-the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md) and
-[Magic](MAGIC.md).
-[The README](README.md) is about the mod. Where in the game's code each of these is, and how the
-Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
+*Part of Obsidian Edition's documentation: the original game's own rules, for the curious. The mod's rules are in [the
+player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md) and [Magic](MAGIC.md). [The README](README.md) is about
+the mod. Where in the game's code each of these is, and how the Loader patches it:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).
+The mod [needs both games](README.md#requirements).*
 
 What the game does that its manual doesn't say, from its code and checked in
 play. The dice log shows each as it happens. **The mod's [rule
@@ -156,7 +156,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 
 | Key | What the game does |
 |---|---|
-| **A**, **F6** | animations on and off (a message says which) |
+| **A**, **F6** | animations on and off (a message says which); on Dark Sun Recompiled the beasts' and people's [moving while they stand](RECOMPILED.md#figures-that-move-while-they-stand) too |
 | **C**, **U** | the Cast Spells / Use Psionics screen |
 | **E** | the Effects screen |
 | **I** | the inventory |
@@ -170,7 +170,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **1** to **4** | out of a fight: that character leads; **5** every party member shown while walking, **6** the leader alone |
 | **Space** | in a fight: computer control off |
 | **Tab** | the game menu (with the Loader, **Esc** opens it, and **Tab** chooses an enemy in a fight) |
-| **Esc** | closes what is open; with nothing open, EXIT: SAVE GAME? (with the Loader, the game menu) |
+| **Esc** | closes what is open. With nothing open it asks EXIT: SAVE GAME?, or EXIT GAME? in a fight, where the game can't save. With the Loader it opens the game menu instead |
 | **Y**, **N** | answer a yes or no question |
 | **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (in the manual: sound effects) |
 | **F9** | breaks the camp of a rest |
@@ -190,8 +190,8 @@ nothing to see.
 The keys a player needs are on one page in the game: **Keys** in the [game
 menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc).
 
-*In Wake of the Ravager:* **Tab** opens the menu, **Esc** with nothing open asks EXIT GAME?
-and **O** opens the overhead map, as here; with the Loader **Esc** opens the menu there too. **F5** is the
+*In Wake of the Ravager:* **Tab** opens the menu, **Esc** with nothing open asks the same
+question and **O** opens the overhead map, as here; with the Loader **Esc** opens the menu there too. **F5** is the
 sound effects' key, and **T** and **S** are the sequel's own in a body's window and a shop. With the
 Loader they do what the mod's keys do in Shattered Lands
 ([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
@@ -430,8 +430,8 @@ From the game's damage and fighting code; none of this is in the manual:
 - Every hit has damage kinds: fire, cold, electricity, acid, poison, draining,
   psionic, death, and for weapons crushing, edged or pointed, from the item's
   type; a natural (unarmed) attack's is crushing, fists and monsters' claws
-  alike (with the Loader, a party thri-kreen's claws and bite, any on or by a druid in a beast's shape, and Erdlu
-  Claw's talons, are edged: [Erdlu Claw](FEATURES.md#new-wizard-spells)).
+  alike (with the Loader some are edged: a party thri-kreen's claws and bite, [Erdlu
+  Claw](FEATURES.md#new-wizard-spells)'s talons, and every claw and bite by or against a druid in a beast's shape).
   A weapon's hit also carries its magic: one bit for +1 or better, one
   for +2 or better and one for +3 or better (the weapon's plus, or its
   ammunition's if that's higher). A monster's own attacks count as magical by

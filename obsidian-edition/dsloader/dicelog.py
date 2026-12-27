@@ -373,10 +373,16 @@ def combat_log_level(settings: dict) -> str:
 def _remember(values: dict) -> None:
     """Settings the game itself changed (the combat log panel's level and size), saved."""
     from . import launch
+    _REFUSED.update(values)
     try:
-        launch.update_settings(values)
-    except OSError:
+        launch.update_settings(dict(_REFUSED))
+        _REFUSED.clear()
+    except OSError:  # (the disk full, or another program has the file: tried again by save_learned)
         pass
+
+
+_REFUSED: Dict[str, object] = {}  # what _remember hasn't saved yet
+REMEMBER_AGAIN = 5.0  # seconds till what settings.json refused is tried again
 
 
 def _game_font(game_dir: Optional[str]):
@@ -419,6 +425,8 @@ BEAT_STEP = 0.25  # seconds between the Loader's heartbeats (LOADER_BEAT), from 
 ITEMS_STILL_WAIT = 0.06  # seconds the game's free lists are watched for, before the Loader changes item lists
 NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without replies: _follow_talk)
 SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
+FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
+FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
@@ -750,7 +758,8 @@ class DiceLog:
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
         self._ride = camp.Ride()
         self._trip: Optional[travel.Trip] = None  # (a trip by the world map under way: travel.py)
-        self._quick_dir: Optional[str] = None  # the game's folder, for it (found once)
+        self._quick_dir: Optional[str] = None  # the game's folder, for it (played, once it is known)
+        self._quick_look: Tuple[Optional[float], float] = (None, 0.0)  # (when it was first asked for in vain, when it is next)
         self._locks_written: Optional[Tuple[int, bytes]] = None  # (DSCLOG's header and LOCK_BARRED as last written)
         # ... and when, by the game's clock: one tried after the game being played was saved is
         # forgotten when that save is loaded (the clock goes back past it)
@@ -759,6 +768,7 @@ class DiceLog:
         # whether the saved list was read (strictly): until it has been, none is saved (one saved
         # from an empty start would put this session's tries in place of every earlier one)
         self._picked_known = True
+        self._picked_saved: List[str] = []  # (the list as this log last read or saved it: another Loader may add to it)
         self._picked_retry = 0.0  # (when save_learned may next try reading the saved list)
         self._clock: Optional[int] = None  # (the game's clock at _forget_undone_picks' last look)
         self._mended_in: Optional[int] = None  # the area Kalzith's scrolls were last mended in
@@ -773,6 +783,8 @@ class DiceLog:
         self._learn_seq: Optional[int] = None  # DSCLOG's count of tries at a scroll's spell, last read
         self._look_seq = 0
         self._slots_written = b""
+        self._slots_counts = b""  # the game's own counts of the party's slots left, as the stats thread last saw them
+        self._slots_lock = threading.Lock()  # (the two threads' writes of the slots: never held while they are worked out)
         self._stats_written = b""
         self._stats_lock = threading.Lock()  # (the stats thread's and the main loop's writes of STATS)
         self._stats_thread: Optional[threading.Thread] = None
@@ -895,8 +907,9 @@ class DiceLog:
         if low[rand_addr:rand_addr + 2] != RAND_PATCHED:
             raise DiceLogError("The game was started without the dice log. "
                                "Close it and start it again from the Loader (Play Shattered Lands).")
-        with self._stats_lock:  # (the stats thread sees the new DSCLOG and game together)
+        with self._stats_lock, self._slots_lock:  # (the stats thread sees the new DSCLOG and game together)
             self.tsr_hdr, self.rand_addr = hdr, rand_addr
+            self._stats_written = self._slots_written = self._slots_counts = b""  # (a new DSCLOG: all written anew)
             # (the seed and three captures: the fourth word, +30, is DSCLOG2's HDR_LEN, never written)
             self.guest.write(hdr + TSR_SEED_OFF, struct.pack("<4H", SEED, TARGET_GLOBAL, 0, 0))
             self.game = GameData(self.guest, ds)
@@ -908,6 +921,7 @@ class DiceLog:
                 if old is not None:                 # again needs its own, with its own data segment)
                     old.end()
                 self.guest.item_gate = itemgate.ItemGate(self.game)
+        self._quick_dir, self._quick_look = None, (None, 0.0)  # (this game may be another copy's)
         self._scrolling.forget()  # (a DSCLOG of its own: told again)
         # (the figures' Dresser holds the last game's GameData, its picture store and a redraw
         # through the last DSCLOG header: made afresh for this game, at once)
@@ -1000,7 +1014,7 @@ class DiceLog:
         an earlier version: forgotten the first time a game is loaded). KNOWN false: the saved list
         couldn't be read (settings.json held elsewhere): nothing is saved until save_learned has
         read it and merged this session's tries in."""
-        self._picked_known = known
+        self._picked_known, self._picked_saved = known, list(entries)
         self.picked, self.picked_at = set(), {}
         for entry in entries:
             key, at, when = entry.rpartition("@")
@@ -1443,21 +1457,55 @@ class DiceLog:
         base = self.tsr_hdr - struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_HDR_OFF, 2))[0]
         return base + struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_SLOTS_OFF, 2))[0]
 
+    def _slots_now(self) -> bytes:
+        """The game's own counts of the party's spell slots left (none while no game is attached)."""
+        if self.game is None:
+            return b""
+        return self.guest.read(self.game.ds * 16 + min(game.SLOTS_LEFT.values()), game.PARTY_SIZE * game.SLOTS_STRIDE)
+
+    def _watch_slots(self) -> None:
+        """A slot spent or given back since the stats thread's last look: its number in DSCLOG's copy at once. The USE
+        screen paints its line once, 7 to 14 ms after the cast in Dark Sun Recompiled, and SPELLS LEFT stayed a cast behind
+        until the page changed: the main loop writes the lines every EFFECT_INTERVAL, and working them all out
+        (_write_slots) takes some 20 ms. That still puts right whatever else changed."""
+        with self._slots_lock:
+            if self.tsr_hdr is None or self.rand_addr is None:
+                return
+            counts = self._slots_now()
+            was, self._slots_counts = self._slots_counts, counts
+            if counts == was or len(counts) != len(was) or not self._slots_written or not self._same_game():
+                return
+            first, table = min(game.SLOTS_LEFT.values()), b""
+            for member in range(game.PARTY_SIZE):
+                text = self._slots_written[member * SLOTS_SIZE:(member + 1) * SLOTS_SIZE].rstrip(b"\0")
+                for kind, base in game.SLOTS_LEFT.items():
+                    for level in range(1, game.SPELL_LEVELS + 1):
+                        left = member * game.SLOTS_STRIDE + base - first + level
+                        if counts[left] != was[left]:
+                            line = bytes([SLOT_KEY | SLOT_LIST[kind] << 4 | level]) + SLOT_KINDS[kind].encode()
+                            text = re.sub(re.escape(line) + rb" \d+/", line + b" %d/" % counts[left], text)
+                table += text[:SLOTS_SIZE - 1].ljust(SLOTS_SIZE, b"\0")
+            self._put_slots(table)
+
     def _write_slots(self) -> None:
         """Keep DSCLOG's copy of the party's spell slots current."""
         if self.tsr_hdr is None:
             return
-        table = self._slots_at()
-        data = b""
+        counts, data = self._slots_now(), b""
         for member in range(game.PARTY_SIZE):
             try:
                 text = self.slots_lines(member)
             except (struct.error, IndexError, ValueError):
                 text = ""
             data += text.encode("latin-1", "replace")[:SLOTS_SIZE - 1].ljust(SLOTS_SIZE, b"\0")
-        if data != self._slots_written:
-            self.guest.write(table, data)
-            self._slots_written = data
+        with self._slots_lock:
+            if self._slots_now() == counts:  # (a slot spent meanwhile: the stats thread has it, the next pass the rest)
+                self._put_slots(data)
+
+    def _put_slots(self, table: bytes) -> None:
+        if table != self._slots_written:
+            self.guest.write(self._slots_at(), table)
+            self._slots_written = table
 
     def stats_head(self, member: int) -> bytes:
         """A STATS entry's first STATS_HEAD bytes (DSCLOG's layout, all DSCLOG2's entry has): +0 1 in use,
@@ -1526,7 +1574,10 @@ class DiceLog:
         """A game screen is about to show THAC0 and the saves: bring them up to date first (the
         game waits for this, so an item just put on counts). False while no game is attached
         (nothing to look at: the stats thread then takes its idle step)."""
-        with self._stats_lock:
+        self._watch_slots()
+        if not self._stats_lock.acquire(blocking=False):  # (the main loop is writing them: it takes 20 ms, too long a
+            return True                                   #   wait for a slot spent meanwhile, so look again at the next step)
+        try:
             if self.tsr_hdr is None or self.rand_addr is None:
                 return False
             now = time.monotonic()
@@ -1540,6 +1591,8 @@ class DiceLog:
                 self._write_stats_now()
                 self.guest.write(self.tsr_hdr + TSR_STATS_REPLY, req)
             return True
+        finally:
+            self._stats_lock.release()
 
     def answer_stats_in_background(self) -> None:
         """Answer DSCLOG's requests for fresh STATS from a thread of their own, within a
@@ -1657,6 +1710,7 @@ class DiceLog:
         if self.journal is not None:  # (the game gone or started again: its numbers looked at afresh)
             self.journal.flush()
             self.journal.reset()
+            self._journal_at = None
 
     def close(self, *, stats_timeout: Optional[float] = 0.2) -> None:
         """Stop the stats thread and remove the mouse hook. Pass None to wait for the thread to exit."""
@@ -2111,8 +2165,11 @@ class DiceLog:
     def _take_text(self, now: float) -> List[str]:
         """The messages DSCLOG copied (lines), and the dialogue (kept for take_dialogue)."""
         out: List[str] = []
+        self._journal_before()
         said = len(self._dialogue)
         messages: List[str] = []
+        if self._map_loads() and not self._journal_map:  # (a talk without its END is over)
+            self._dialogue += self._not_ours(self.dialogue.flush())
         # (the replies flashed first: one the stats thread saw came before the answer this pass reads)
         self._dialogue += self._not_ours(self._reply_choice(now))
         for rec in self.text.poll():
@@ -2128,45 +2185,71 @@ class DiceLog:
             self._journal_note(self._dialogue[said:], messages)
         return out
 
+    _journal_at: Optional[int] = None  # (the id in the game's numbers at the journal's last look)
+    _journal_map = False  # (... and whether the game was reading a map)
+
+    def _journal_before(self) -> None:
+        """Before the pass takes what was said: a talk still waiting for its end (textlog.Dialogue) is over once a game was
+        loaded (another id in its numbers, or its clock gone back), and was the game's played till then: no save has it."""
+        if self.journal is None:
+            return
+        head, clock, before = self._journal_head(), self.game.game_time(), self.journal.clock
+        back = clock is not None and before is not None and clock < before
+        if back or self._journal_at is not None and head not in (None, self._journal_at):
+            self._dialogue += self._not_ours(self.dialogue.flush())
+        if back:
+            self.journal.loading(clock, True)
+        self._journal_at = head
+
     def _journal_note(self, talk: Sequence[DialogueEntry], messages: Sequence[str]) -> None:
-        """What was just said and shown, into the journal, with the game's clock and region now.
+        """What was just said and shown, into the journal, with the game's clock and region now, and the id in its numbers.
         (Within a pass the talk goes before the message boxes: the order between them isn't kept.)"""
         try:
             clock, region = self.game.game_time(), self.game.region()
         except (struct.error, IndexError, ValueError, OSError):
             clock, region = None, None
+        # (while a map is read the id is a saved game's or not yet; what comes as the reading begins is from before it)
+        where = {"under": self._journal_head(), "wait": self._map_loads() and self._journal_map}
         for entry in talk:
             if entry.chosen:
-                self.journal.add(journal.CHOSEN, entry.chosen, clock, region)
+                self.journal.add(journal.CHOSEN, entry.chosen, clock, region, **where)
             else:
                 self.journal.add(journal.TALK, entry.text, clock, region, entry.portrait,
                                  self.speaker(entry.portrait, region) if entry.portrait is not None else "",
-                                 entry.replies, entry.title)
+                                 entry.replies, entry.title, **where)
         for text in messages:
             kind = journal.kind_of_message(text)
             if kind is not None:
-                self.journal.add(kind, text, clock, region)
+                self.journal.add(kind, text, clock, region, **where)
+
+    def played(self) -> Optional[Tuple[str, bool]]:
+        """(The folder that the game this log is attached to plays from, whether its engine is a DOSBox), whichever mod
+        folder's Loader started it. None where nothing says, or it can't be told now. Never the Options tab's instead: that
+        may be another copy of the game, whose saves F5 would choose its slot by, and write over a good one in this game's
+        (Daaki, 2026-12-26)."""
+        from . import folderlock, ravager
+        said = folderlock.played_from(getattr(self.guest, "guest", self.guest).proc.pid)
+        if not said or ravager.is_wotr_dir(said[0]) != (self.CASTS == "wotr"):
+            return None
+        return said[0], "dosbox" in said[1].lower()
 
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
-        from . import freeze, launch
         if self._trip is not None and self._trip.asked is not None:
+            if loading:
+                self.quicksave.loaded()
             return []  # (a road in SAVE_REQ, or its script running: a key pressed now is taken in the next area)
-        if self._quick_dir is None:
-            # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
-            # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
-            # lock file's game or that choice, as before. A short read of the mark decides nothing: the
-            # keys wait for a later pass)
-            mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
-            if len(mark) < len(freeze.RECOMPILED_MARK):
-                return []
-            recompiled = mark == freeze.RECOMPILED_MARK
-            self.quicksave.overlay = False if recompiled else launch.saves_overlay()
-            # (the running game's folder: a Recompiled game's needs no DOSBOX folder, whatever the next
-            # start is set to, else another install's slots chose F5's slot, #955)
-            self._quick_dir = launch.running_dir(False) or launch.find_game_dir(self.game_dir, recompiled) or ""
-        out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
+        folder = self._quick_dir
+        if folder is None and now >= self._quick_look[1]:
+            played = self.played()
+            if played:  # (DOSBox has cloud_saves over the game folder, Dark Sun Recompiled hasn't, #946)
+                folder, self.quicksave.overlay = played
+                self._quick_dir = folder
+            self._quick_look = (now if self._quick_look[0] is None else self._quick_look[0]), now + FOLDER_AGAIN
+        if folder is None and self._quick_look[0] is not None and now - self._quick_look[0] >= FOLDER_WAIT:
+            folder = ""  # (the lock file wasn't just held by another program: quick saves are off, and the player is told)
+        out = self.quicksave.tick(self.game, self.tsr_hdr, folder, loading, now)
         if self.quicksave.log_going:  # (F9's window waits for the combat log to be off: quicksave.LOG_PASSES)
             self._panel.update(self.game, self.tsr_hdr, False, self._shadows.palettes)
             self.quicksave.log_hidden(self.game)
@@ -2176,12 +2259,25 @@ class DiceLog:
             self._float(leader if leader is not None and leader < game.PARTY_SIZE else 0, word, labels.SPELL_INK, now)
         return out
 
-    def _journal_sync(self) -> None:
+    def _journal_sync(self) -> List[str]:
         """The journal's look at the id the game's numbers hold (journal.Journal.sync): a game
-        loaded shows its own journal. Not while a game is loading (_after_rolls)."""
-        if self.journal is not None:
-            self.journal.sync(lambda: journal.read_head(self.game), lambda head: journal.write_head(self.game, head),
-                              self.game.game_time())
+        loaded shows its own journal. Every pass, right after what was said is taken, so that a save made at once has it; but not
+        while the game reads a map (it can be a saved game's, its id not there yet), except as that begins. A line once
+        the file refuses what is new (a full disk): an evening's Journal went without a word."""
+        if self.journal is None:
+            return []
+        reads, self._journal_map = self._journal_map, self._map_loads()
+        if reads and self._journal_map:
+            return []
+        self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
+        self._journal_at = self._journal_head()
+        return self.journal.tell()
+
+    def _journal_head(self) -> Optional[int]:
+        return journal.read_head(self.game)
+
+    def _journal_write(self, head: int) -> bool:
+        return journal.write_head(self.game, head)
 
     def _quest_look(self) -> None:
         """The game's flags and numbers read for the Journal tab's quests (quests.py), with the
@@ -2508,8 +2604,9 @@ class DiceLog:
             self._labels.font = _game_font(self.game_dir)
         self._hover.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels,
                            lambda: self._foes, self._predict)
+        # the attacks of opportunity a walk draws
         self._aoo_count.update(self.game, self.tsr_hdr, self.aoo_count, now, self._labels, self._foes,
-                               self._hover.thing is not None)  # (the attacks of opportunity a walk draws)
+                               self._hover.thing is not None, self._shape.changing)
         self._labels_gone()
 
     def _labels_gone(self) -> None:
@@ -2702,7 +2799,7 @@ class DiceLog:
         """The party's sprites in what they wear, once the game has the Loader's SEGOBJEX (whose
         party pictures the Loader keeps dressed); as the game's own when switched off."""
         if self._made_dresser(now) is not None:
-            self._dresser.update(True, now)
+            self._dresser.update(True, now, self._shape.live)
             if self.tsr_hdr is not None:
                 self._dresser.write_small(self.tsr_hdr, self.game.creating())
 
@@ -2760,6 +2857,7 @@ class DiceLog:
         out = []
         if needed and fired:
             itemgate.hold(self.game)  # (ItemsBusy: the search is answered in a later pass)
+            needed = ring.ring_needed(self.game)
         self._swap_seq = seq
         if needed and fired:
             icons.COPY_OPEN = icons.ready(self.game, self.tsr_hdr)  # (its own icon from the start: icons.fit)
@@ -3152,7 +3250,7 @@ class DiceLog:
         """Weapon hits that took no HP (HIT_WAIT seconds on with the turn passed to another, HIT_WAIT_MOST
         without, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
         The game takes the HP off before the next turn, but on a busy machine that is later than HIT_WAIT
-        (up to 2.22 "takes none of the 17 damage", then "(-17)")."""
+        (up to 2.21.7 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
             if not force:
@@ -3297,14 +3395,19 @@ class DiceLog:
         out, self._new_speakers = self._new_speakers, {}
         return out
 
+    _remember_retry = 0.0  # (when what settings.json refused is tried again)
+
     def save_learned(self, add_speakers, set_picked, get_picked=None) -> Tuple[Dict[int, str], bool]:
         """The portrait names learned and the pockets tried since the last call, saved with
-        ADD_SPEAKERS and SET_PICKED (launch's: settings.json). A save that fails (OSError: the file
+        ADD_SPEAKERS and SET_PICKED (launch's: settings.json; the latter also given the list as it was here). A save that fails (OSError: the file
         held by an antivirus or a backup) is kept for the next call, not lost (a pocket forgotten
         could be picked again). While the saved list of pockets isn't known (load_picked), it is
         read with GET_PICKED (strict: OSError if it can't be read; every couple of seconds) and
         merged before anything is saved. The names saved, and whether anything failed."""
         failed = False
+        if _REFUSED and time.monotonic() >= self._remember_retry:
+            _remember({})
+            self._remember_retry = time.monotonic() + REMEMBER_AGAIN
         if not self._picked_known and get_picked is not None and time.monotonic() >= self._picked_retry:
             try:
                 self._merge_picked(get_picked())
@@ -3320,7 +3423,8 @@ class DiceLog:
         picked = self.take_picked()
         if picked is not None:
             try:
-                set_picked(picked)
+                set_picked(picked, self._picked_saved)
+                self._picked_saved = picked
             except OSError:
                 self._picked_changed, failed = True, True
         return learned, failed
@@ -3499,7 +3603,7 @@ class DiceLog:
     def _save_read(self, known: bool) -> bool:
         """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the
         party's XP changed over a map read straight from a window (LOAD): the same party's save with a
-        later clock (up to 2.22 its XP was told as the party's own gain or loss at its next kill, a gain
+        later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
         map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
         if self._map_loads():
@@ -6073,17 +6177,16 @@ DiceLog.PASS = (
     PassStep("shapeshift", lambda log, now, loading: log._shape.update(log.game, log.tsr_hdr) if log.game else []),
     # (after "changes": the HP it heals are in the next pass's records)
     PassStep("take_text", lambda log, now, loading: log._take_text(now)),
+    PassStep("journal_sync", lambda log, now, loading: log._journal_sync()),  # (before a save is asked for: quick_saves)
     PassStep("effect_changes", lambda log, now, loading: log.effect_changes(now), EFFECTS),
     PassStep("write_slots", lambda log, now, loading: log._write_slots(), EFFECTS, says=False),
     PassStep("write_stats", lambda log, now, loading: log._write_stats(), EFFECTS, says=False),
     PassStep("loading", lambda log, now, loading: None, CHECK),
-    # (the committed journal head made available before a save is asked for)
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("rest_time", lambda log, now, loading: log._rest_pass(loading), AFTER_CHECK),
     PassStep("ride", lambda log, now, loading: log._ride_pass(), AFTER_CHECK, says=False),  # (camp.py)
     PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("forge", lambda log, now, loading: log._forge_pass(), LOADED, says=False),  # (Elliam's work: leftovers.py)
-    PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
     PassStep("trip", lambda log, now, loading: log._trip_pass(loading, now), AFTER_CHECK),  # (travel.py)
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")

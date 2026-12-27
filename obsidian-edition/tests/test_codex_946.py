@@ -16,12 +16,13 @@ from unittest.mock import patch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dicelog, freeze, launch, quicksave, ravager, ravlog
+from dsloader import dicelog, folderlock, launch, quicksave, ravager, ravlog
 from test_dicelog import FakeGuest
+from test_quicksave import SAVE
 
 
 class QuickSaveEngineTests(unittest.TestCase):
-    def keys(self, sequel, next_native, short=False):
+    def keys(self, sequel, next_native):
         """F5's file name and F9's slot, each from a fresh dice log on a Recompiled guest (SHORT: its first
         read of the Recompiled mark a byte short, as a read cut off)."""
         out = []
@@ -38,26 +39,18 @@ class QuickSaveEngineTests(unittest.TestCase):
             settings.write_text(json.dumps({"game_dir": tmp, "recompiled": str(program) if next_native else False}))
             for n in range(1, 6):  # (1-4 in the game folder, oldest first; a newer 5 in cloud_saves only)
                 path = (cloud if n == 5 else root) / quicksave.slot_file(n)
-                path.write_bytes(b"fixture")
+                path.write_bytes(SAVE)
                 os.utime(path, (1700000000 + n,) * 2)
-            with patch.multiple(launch, SETTINGS=str(settings), GAME_LOCK=str(root / "none.lock")):
+            with patch.multiple(launch, SETTINGS=str(settings), GAME_LOCK=str(root / "none.lock")), \
+                    patch.object(folderlock, "played_from", lambda pid: (tmp, "dsun")):
                 for key in (0, 1):
                     g = FakeGuest()
-                    g.write(freeze.RECOMPILED_MARK_AT, freeze.RECOMPILED_MARK)
-                    if short:
-                        read, cut = g.read, []
-
-                        def short_read(addr, size, read=read, cut=cut):
-                            if addr == freeze.RECOMPILED_MARK_AT and not cut:
-                                cut.append(addr)
-                                return read(addr, size)[:-1]
-                            return read(addr, size)
-                        g.read = short_read
+                    g.proc = SimpleNamespace(pid=1)
                     log = (ravlog.RavDiceLog if sequel else dicelog.DiceLog)(g)
                     try:
                         log.game_dir, log.tsr_hdr = tmp, 0x20000
                         log.game = SimpleNamespace(guest=log.guest, ds=0x5000, fight_on=lambda: False,
-                                                   creature=lambda n: bytes(64), game_time=lambda: 1234)
+                                                   creature=lambda n: bytes(64), game_time=lambda: 1234, _word=lambda at: quicksave.ON_MAP)
                         log.quicksave.auto = False
                         lay = log.quicksave.layout
 
@@ -66,15 +59,12 @@ class QuickSaveEngineTests(unittest.TestCase):
                         word(lay.tail_seg, 0x2800)
                         word(lay.save_off, 0x100)
                         log._quick_pass(False, 1.0)
-                        if short:
-                            self.assertEqual(log._quick_pass(False, 1.5), [])  # (the mark read whole now)
                         word(lay.seq + 2 * key, 1)
                         log._quick_pass(False, 2.0)
                         if key == 0:
                             out.append(bytes(g.read(0x28100, 10)))
                         else:
-                            addr = (log.game.ds - lay.window_from_ds) * 16 + lay.chosen
-                            out.append(int.from_bytes(g.read(addr, 2), "little") + 1)
+                            out.append(int.from_bytes(g.read(0x28100, 2), "little") + 1)  # (the row, for DSCLOG)
                     finally:
                         if sequel:
                             ravlog.restore_layout()
@@ -85,12 +75,6 @@ class QuickSaveEngineTests(unittest.TestCase):
             for next_native in (True, False):
                 with self.subTest(sequel=sequel, next_native=next_native):
                     self.assertEqual(self.keys(sequel, next_native), [b"SAVQ05.SAV", 4])
-
-    def test_short_mark_read(self):
-        """A short read of the mark waits for the next pass instead of taking the next start's engine."""
-        for sequel in (False, True):
-            with self.subTest(sequel=sequel):
-                self.assertEqual(self.keys(sequel, False, short=True), [b"SAVQ05.SAV", 4])
 
 
 if __name__ == "__main__":

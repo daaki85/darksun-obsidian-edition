@@ -1,15 +1,17 @@
 # People
 
-*Part of Obsidian Edition's documentation. **Spoilers:** this page tells who the mod's new people
-are, where they are and what happens with them. [Features and rules](FEATURES.md#new-content) has
-each one's switch, without the story.*
+*Part of Obsidian Edition's documentation. **Spoilers:** this page tells who the mod's new people are, where they are
+and what happens with them. [Features and rules](FEATURES.md#new-content) has each one's switch, without the story.
+The mod [needs both games](README.md#requirements).*
 
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what Dinos and
-the Trustee say of them, the champions' bout, the cooked vulture, Legcrusher at the fountain and the weapons
-Kurzak sells. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma and the
-Old Watcher; past them, [the people of the Isles](#on-the-grey-isles). After the last battle come [the people of
-Draj](#the-city-of-draj). All but Legcrusher's scene, Kurzak's weapons, the leftover items' uses, the Grey Isles and Draj have a switch in
-the Options tab's **New content** section, on by default. People and
+the Trustee say of them, the champions' bout, the arena's new creatures, the cooked vulture, Legcrusher at the
+fountain and the weapons Kurzak sells. Four [leftover items](#uses-for-leftover-items) have a use now. On the road
+to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma and the Old Watcher; past them, [the people
+of the Isles](#on-the-grey-isles). After the last battle come [the people of Draj](#the-city-of-draj).
+
+Celgor, Semyon, the champions' bout and the cooked vulture each have a switch in the Options tab's **New content**
+section, on by default. The rest is always there. People and
 the bout count from the next start, in places not yet visited; a saved game keeps what it already has.
 
 *In Wake of the Ravager* (the sequel): these people and scenes are Shattered Lands' story, so it has none of
@@ -37,6 +39,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
   - [The way through the Isles](#the-way-through-the-isles)
 - [The City of Draj](#the-city-of-draj)
   - [Maxtlixoco and what he fights with](#maxtlixoco-and-what-he-fights-with)
+  - [The two braxat in the arena](#the-two-braxat-in-the-arena)
   - [The way through Draj](#the-way-through-draj)
 
 ## Celgor
@@ -97,7 +100,7 @@ game short of room for new items, his shop stays empty until there is room for a
 remembers a friend ("Back again? Keep your voice down."), and, as with the game's own people, a
 question goes from his list once asked, until the next talk; the shop stays.
 
-![Celgor's talk with "Show us what you have", and his shop: his face over the scrolls (two at 9,000 ceramic, two at 6,000) and what he wears and the party sold him, MORE for the rest](docs/celgor-shop.png)
+![Celgor's talk with "Show us what you have", and his shop: his face over his Cloak, Ashen Robe (6,000 ceramic) and Quarterstaff and the first three of his scrolls (9,000, 9,000 and 6,000), MORE for the rest](docs/celgor-shop.png)
 
 Call him a defiler and he answers back; take it back and he is friendly again, but **threaten to
 tell the templars** and he won't speak to the party until they make amends: **50 ceramic**
@@ -451,7 +454,7 @@ once more after that, and he fights at once.
 
 | Who | Level | Hit points | AC | THAC0 | Attacks a round | XP |
 |---|---|---|---|---|---|---|
-| The judge | 15 | 94 | -4 | 6 | two, with the staff, 1d6+10 each | 30,000 |
+| The judge | 15 | 94 | −4 | 6 | two, with the staff, 1d6+10 each | 30,000 |
 | Court Guard | 7 | 37 | 3 | 13 | two, with an obsidian long sword, 8 to 14 each | 550 |
 
 - The judge shrugs off a quarter of the spells cast at him (25% magic resistance), and only a weapon of +1 or better hurts him.
@@ -544,6 +547,10 @@ Journal keeps its quests under "The city of Draj".
 How it works:
 [the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md).
 
+**Who does the talking counts.** Many people in the city have a word for the race of whoever speaks to them, and a
+cleric, druid, preserver, psionicist or thief has a reply of their own here and there. What that changes in play is in
+[the way through Draj](#the-way-through-draj) below.
+
 - **The serf** in Teaquetzl walked five days to find the party. His brother is one of those who won't wake. He
   names the drain in the fields, the green pipe in the sewers and Ylakez, who sent him.
 - **Ylakez** hides in the back of the weavers' house, west of the market's avenue. She is the daughter of the
@@ -554,6 +561,8 @@ How it works:
   and the **Fruit Seller**. The **potter** knows what became of the obelisk's gem.
 - **Izel** keeps the templars' post on the east side by day. She can't stand Balint, who makes her wait in line
   for her own bread.
+- **Citlali** of House Voyan sells silk in the market by day. House Tsalaxa sells it for half her price, and she wants
+  to know how.
 - **Cuetzal**, Ylakez's brother, drinks at the **Headless Giant**, the pulque house in the north-west, by night.
   By day he counts sacks in Balint's office. He knows how much grain his father hides, and he can lend the party
   templars' robes.
@@ -569,13 +578,15 @@ How it works:
   before the war, and Pehtucl to him, so what he knows of the party goes by the messengers it stopped. He is afraid
   of Tectuktitlay, and he is writing him a letter that nobody is meant to see.
 - **Kurzak**, if the party let him live, sits in chains in his own slave pens. Pehtucl blamed him for the escape.
+- **Ular Lael** catches beasts for the arena, and sleeps in an open cell of the old slave pens. She wants the white
+  jaguar that was seen in the hemp fields outside the wall.
 - **Balint** hands out the city's grain by the fistful from stores beside the villa, and hides enough for a
   year.
 - **Tlotipec** teaches the Way, the arts of the mind, to slaves and guards in a hidden room of the villa, at
   night.
 - **The Veiled Alliance** hides under the pyramid's jaguar cages, behind its kitchen: **Chimali**, a wizard who
   holds back her spells; **Cocoton**, a mul who carries the sick; and **Nauhyotl**, who has a gold coin he is
-  ashamed of.
+  ashamed of. Once the sickness has stopped, Chimali wants guards for a night in the hemp fields.
 - **Papan** has the Announcer's box in the arena. She called the price of erdlu eggs in the market, and she
   wants a good show. When the party agrees to one, she calls half the market in to watch.
 - **Queen Tionaca** has a room off the long passage on the pyramid's east side. She wants her husband weak.
@@ -609,10 +620,10 @@ the gate when the party asks her. Xicotencatl and the bartender can send you to 
 
 Once the party walks out on the sand they come up and talk. Offer them the way out and they take it, but the crowd came for a fight: it boos and throws stones, and there is no
 XP for it. Run off by the corridor and the same happens, with the two still waiting on your return. Or fight
-both: AC 0, 147 hit points and **9,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
+both: AC −2 (−5 with the shield), 147 hit points and **9,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
 with spiked clubs, attack the mind (Psionic Blast, Psychic Crush, Ego Whip), and now and then breathe acid on whoever stands
 before them, 2d10, with a save for half. One of them carries the **Braxat Shield**: +2, and Protection from Normal Missiles on its bearer. It works
-for him too, so arrows can't hurt him.
+for him too, so arrows can't hurt him. Win, and the crowd throws its coins down, once: ten heaps on the sand, **500 ceramic** in all.
 
 **Walking out** costs the party. Let the two go, or run in the middle of the fight, and the market laughs at it. The Obsidian Smith, the Fruit Seller
 and the Cloak Seller ask a fifth more and keep their magic wares back until both braxat are dead. A party that ran finds them
@@ -626,17 +637,20 @@ fights. Most of it can be done in any order, and only the basin has to be.
 
 1. **In.** Hear the serf in Teaquetzl, then take the drain in the fields down to the sewers. Climb the pipe that
    runs green, or come from the arena down to the old slave pens and through their grate. The avenue's guards
-   ask who the party belongs to: say the master sent you to buy bread, or pay 20 ceramic.
+   ask who the party belongs to: say the master sent you to buy bread, or pay 20 ceramic. They don't believe an
+   elf, who must pay 50, so let somebody else do the talking.
 2. **Ylakez.** Tell the weaver the party is looking for her. Ask what's wrong in the city, then who falls sick.
    She answers about the pyramid after that.
 3. **The pen by the south gate.** Come after dark and tell its two guards "We've come for the captives." They walk
-   off. Pull the pegs from the gate (**5,000 XP**). By day its four guards must be fought.
+   off. Pull the pegs from the gate (**5,000 XP**). By day its four guards must be fought. A mul can also say "I'm the
+   new overseer. Hand them over.": they go if a d20 rolls the mul's Charisma or less, and fight if not.
 4. **The old slave pens.** Pehtucl has the key to the captives' chains, for 1,000 ceramic, or 2,000 if the party
    killed him before. He takes the money and calls the guards. It is in his purse when he dies. A party that
    killed him can threaten to do it again: if a d20 rolls the speaker's Charisma or less, he hands over the key
-   for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**).
+   for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**). A thief needs no
+   key: one of the captives lets a thief try the lock, but a slip calls the guards.
 5. **Balint's tally.** Buy Cuetzal a jar at the Headless Giant at night and ask about his father's grain. A party that doesn't know
-   Cuetzal can buy his name from the bartender: ask for rumors, then about the hungry. By day
+   Cuetzal can buy his name from the bartender: ask for rumours, then about the hungry. By day
    he looks the other way while the party opens the yellow chest in Balint's office, in the villa. The tally
    goes to one person only:
    - *Ydris* burns it and gives the party his tunnel (**5,000 XP**);
@@ -647,13 +661,14 @@ fights. Most of it can be done in any order, and only the basin has to be.
    his life). Or come to the largest store after dark, pay its two guards 100 ceramic or fight them, and let the
    people in by the back door (**5,000 XP**, and House Tsalaxa turns on the party).
 7. **The tunnel** has another price. If the party has unmasked the false patriarch on the Grey Isles, tell Ydris
-   what became of his brother (**5,000 XP**, and 3,000 ceramic if you ask for it). The tunnel starts under the
-   straw of the last cell in the villa and comes out in a ditch in the fields.
+   what became of his brother. That gives **5,000 XP** if the tally didn't, and 3,000 ceramic if you ask for it.
+   The tunnel starts under the straw of the last cell in the villa and comes out in a ditch in the fields.
 8. **The counting room** in the north of the villa has a trapped chest with the Great Sword +3. Taking it rings
    a bell, and the house turns on the party.
 9. **Into the pyramid.** Its gate opens to anybody at night. By day it takes the robes Cuetzal lends once the
-   party knows who falls sick. Or let Xicotencatl take you in: he trusts a party that freed the pen, or one that
-   Tlotipec speaks for (**2,000 XP**). In the hall, say you bring meat for the jaguars. Moon Priests stand there
+   party knows who falls sick, or a psionicist who tells its guards that the House of the Mind sent the party. Or let
+   Xicotencatl take you in: he trusts a party that freed the pen, one that Tlotipec speaks for (**2,000 XP**), or a
+   preserver who shows him the Veiled Alliance's sign. In the hall, say you bring meat for the jaguars. Moon Priests stand there
    by day, Jaguar Warriors by night.
 10. **The Veiled Alliance.** Ask Xicotencatl, by the cages, about the people under them. The trapdoor is under
     the straw of the broken cage, where two jaguars are loose. Chimali says what is above them, and the shelf in the
@@ -686,6 +701,44 @@ it by day, so take it at night. Set it in the obelisk, and Llod's Rod can take t
 **The arena.** Take the corridor from the old slave pens up to the arena and speak to Papan in the box: "We're looking for a fight.", then
 "We'll fight your braxat." and "Yes. Open the gate!". Walk out through the gap in the bones, onto the sand.
 
+**The hemp fields** lie outside the city. In the fields by the wall, follow the path along the northern ditch to the east.
+
+**The Green Test.** Once the sickness has stopped, ask Chimali "What will you do now?", in the pyramid or in Teaquetzl. She
+has to test Ohtli, who wants to join the Alliance, and she wants the party on guard. Come to the hemp fields after dark.
+Halfway to the ditch, a lane leads north to a clearing. When you tell her to start, two Moon Priests and four Jaguar Warriors
+step out of the rows, and Ohtli has to fight on their side. Chimali and Cocoton get away, whatever happens. Ask Ohtli who
+sent him, then have Chimali let him live or follow her rule. Back at home, ask her what happened to her spell, or ask
+Cocoton. Promise to tell nobody, or help her learn a real spell, and she gives you her ring (**5,000 XP**, once). A preserver
+in the party can teach her. So can two different scrolls out of Enlarge, Gaze Reflection, Blur and Blink. Cocoton then heals
+the party once, if you ask.
+
+**Stolen silk** (**5,000 XP**, unless Citlali dies). Talk to Citlali in her store by day, until she tells you about her red knots. The silk is in
+a crate in House Tsalaxa's villa, in the room with the oil jars past the big scales. Cut off a hem, and take it to one person only:
+
+- *Citlali* shows it to the whole market. Go back to her store after dark: four hired knives, two half-giants and a defiler
+  come for her. Win, and her robe of wyrm silk is yours. She asks you to lay the bodies at House Tsalaxa's door, down the alley. Do it,
+  and Ydris bricks up his tunnel, unless you have news of his brother for him. You can also say no.
+- *Ydris* pays 4,000 ceramic for the hem and your silence. Ask him what else he needs: move the crates from Citlali's back door at night,
+  and he pays 4,000 more. She loses everything.
+- *Both.* Take Ydris's money, then warn Citlali. She gives you **900 ceramic**, and keeps her store and the robe.
+- *Izel* takes all the silk in Draj for the templars.
+
+**The white jaguar** (**5,000 XP**, however the hunt ends). Ask Ular Lael for work, agree to help, and come back after dark:
+"Lead the way." She takes the party to the hemp fields with two men, Cipac and young Tochtli. Follow the path east and over
+the ditch, past a pack of daggorans. Where the tracks part, go north, where they show no claws. The other way leads to more
+daggorans. Turn east at the first road, and take the lane north out of it to the clearing with the jaguar. Then:
+
+- *Let Tochtli sit down.* He is the bait, and nobody has told him. The jaguar claws him and is caught, and he lives. Ular pays
+  **5,000 ceramic** and gives you her collar.
+- *Send him home and hold the net.* If a d20 rolls the speaker's Strength less 4, or lower, the jaguar is caught and Ular pays the
+  same. Otherwise the net tears and the jaguar fights. Beaten, it gets away, and nobody is paid.
+- *Talk her out of it.* She listens to a ranger or a druid, and to anybody else if a d20 rolls the speaker's Charisma or
+  less. She gives you her collar.
+- *Stand in her way.* She has 122 hit points. Beaten, she comes back as a big cat with 104. Beaten again, she gives up the
+  collar.
+
+A jaguar that goes free before the Green Test comes to it, and fights the priests.
+
 **The count's letter.** Count Kalkin's room is off the villa's north corridor, near its east end. The letter he won't
 show says that Pehtucl knew of the escape all along, and that the count knew it too. A thief can take it out of his
 sleeve, and his necklace with it. Ask him to hand it over, or let him catch the thief, and he and his guards attack.
@@ -694,7 +747,8 @@ The letter goes to one person only:
 - *Izel* finishes it herself (**5,000 XP**). The slave pens are hers then, with Pehtucl and Kalkin in one cell. She
   gives the key to the captives' chains for nothing. Tell her that Kurzak didn't let anybody out, once he has told
   you so, and he has his keys back.
-- *Pehtucl* shouts at the count for it. He gives the key for nothing, or 1,000 ceramic back if the party has it.
+- *Pehtucl* shouts at the count for it. He gives the key for nothing, or **1,000 ceramic** if the party has it already
+  or a thief has let the captives out.
 
 Or leave him his secret. He pays **2,000 ceramic** if the party asks whether Pehtucl knows about the letter. Two of the
 four scrolls that messengers carry before the war are his own to Pehtucl. For either one he gives a gem or two and
@@ -709,4 +763,6 @@ lends the room next door, which has the only bed in Draj that the party can slee
 - *The queen*: the guards stay with Maxtlixoco, and only a party with a psionicist or a preserver can turn the bowl on him,
   unless she has already said how.
 - *The Obsidian Smith*: nobody can work the Golem's Heart.
-- *One of the captives*: the others in the same pen want nothing more from the party. In the pyramid they still run.
+- *Citlali*: nobody pays XP for her silk. If the killers got her, her robe is in the strongbox in her store.
+- *One of the captives*: the others in the same pen want nothing more from the party, and nobody will hand them over. In
+  the pyramid they still run.

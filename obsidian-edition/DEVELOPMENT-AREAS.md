@@ -16,6 +16,9 @@ saved games out of your layout.
 
 ## Contents
 
+- [Pieces of the games' own maps](#pieces-of-the-games-own-maps)
+- [Does it look like the game?](#does-it-look-like-the-game)
+- [Terrain brushes](#terrain-brushes) and [floor shadows](#floor-shadows)
 - [The Grey Isles](#the-grey-isles): Act 1's layouts, linked maps, encounters and rewards
 - [The City of Draj](#the-city-of-draj): the chapter after the last battle
 - [The editor and its files](#the-editor-and-its-files): launching, numbers, blocking bytes, the free areas, saves
@@ -27,9 +30,6 @@ saved games out of your layout.
 - [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
 - [Named items and placement sheets](#named-items-and-placement-sheets)
 - [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
-- [Pieces of the games' own maps](#pieces-of-the-games-own-maps)
-- [Does it look like the game?](#does-it-look-like-the-game)
-- [Terrain brushes](#terrain-brushes) and [floor shadows](#floor-shadows)
 
 ## Pieces of the games' own maps
 
@@ -135,7 +135,7 @@ The game often draws a thing and its shadow, or a pillar and its foot, as two ob
 | crystals 10181 and 10183 | the rest of their shadow, 10182 and 10184 | 9 left, 8 down and 15 left, 18 down |
 
 The game also draws one rock, broken pillar or cactus again for each ground it stands on, with only the shade in other
-colors. Choose the one from a map with your ground, or give the shade your map's colors (`drawn shade`, below).
+colours. Choose the one from a map with your ground, or give the shade your map's colours (`drawn shade`, below).
 
 ## Terrain brushes
 
@@ -164,12 +164,12 @@ squares. For example, with a totem at 80,100 in Shattered Lands,
 
 The builder combines the silhouettes and wall masks before applying
 the last override per square (`full`, `west`, `north` or `erase`).
-It recolors the underlying tile once, preserving texture and palette
+It recolours the underlying tile once, preserving texture and palette
 cycling. Identical results share a TILE. Ground 0 stays empty. These
 shadows are static in play and leave GMAP and ETAB unchanged.
 
-Shade in Shattered Lands follows the game's own maps. Each lit color
-has one shade: the palette's nearest to 60% of the color plus 40% of a
+Shade in Shattered Lands follows the game's own maps. Each lit colour
+has one shade: the palette's nearest to 60% of the colour plus 40% of a
 dark tint. `TINTS` in `areashadows.py` holds a tint for each palette
 with shaded ground in the game. Other palettes take an even darkening,
 or the layout's own `"tint"` in `shadows` (three numbers from 0 to 63).
@@ -190,20 +190,20 @@ When a map runs out of tile numbers, the least noticed shade pattern takes
 the nearest one its tile already has.
 
 Some stock scenery has its own shade drawn in, in its home region's ground
-colors. On another palette that shade can come out green or pink.
+colours. On another palette that shade can come out green or pink.
 `DRAWN_SHADE` in `areaart.py` lists the pillars, rocks and plants that get
-a copy in the map's colors when it's built. The layout keeps the stock number.
+a copy in the map's colours when it's built. The layout keeps the stock number.
 A map with a ground of its own says it in the layout: each row of
-`"drawn shade"` has the objects, the first color of their shade, and what
-that color and the ones after it become. `[[10158, 10159], 80, [84, 84, 85]]`
-turns colors 80, 81 and 82 of the two into 84, 84 and 85.
+`"drawn shade"` has the objects, the first colour of their shade, and what
+that colour and the ones after it become. `[[10158, 10159], 80, [84, 84, 85]]`
+turns colours 80, 81 and 82 of the two into 84, 84 and 85.
 The game's drawn shade has about .72 of the lightness of the ground beside it,
 in the same hue.
 
 Our own tents, huts and market stalls carry their shade in the picture too,
 in Shattered Lands. `SHADED` in `islesart.py` lists them with the size of the
 piece alone, which places it and blocks its squares. The files draw the shade
-in colors 88 to 91. The builder moves those four to the shade of the map's
+in colours 88 to 91. The builder moves those four to the shade of the map's
 ground: `SHADE_FROM` holds the first of the four for sources 7 and 9. A map
 with any other source gets these pieces without shade until it has a line there.
 Don't add them to `scenery` in `shadows`, which would shade the ground twice.
@@ -230,8 +230,8 @@ It follows the shade the artists of Shattered Lands painted:
   right, a pixel each way at a time, and what it passes over is shade. So every end is a slant.
 - It goes as far as the wall is tall: 32 pixels for these walls, less where one is broken down.
 - Bushes, stalls, barrels and furniture cast none. The ground in a doorway gets none either.
-- Shade has about three quarters of the ground's lightness and keeps its hue. Each color of the ground has its own
-  shade in the table. Where the palette has no fitting color, two near ones take turns, pixel by pixel, counted from
+- Shade has about three quarters of the ground's lightness and keeps its hue. Each colour of the ground has its own
+  shade in the table. Where the palette has no fitting colour, two near ones take turns, pixel by pixel, counted from
   the map's corner so that they stay put as the view scrolls. The sequel's artists did the same (area 33h).
 - Some floors in Tyr and the keep have a thin line of shade painted along the walls, 4 to 6 pixels wide, in tiles of
   their own. `Area.painted` lists those tiles. Our shade stops at that line and goes on from its edge in the same
@@ -302,7 +302,7 @@ still and the silt runs past it. The pilot walks to the bow and back
 nothing waits for the player. It takes about 9 seconds and a second map load. The leader stands at (66,49) and the open
 squares are chosen so that each of the four gets one of their own whichever way the leader faced at the shore.
 
-- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags (number 166, bits 8 to 11) and
+- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags and
   moves the party to (66,49) on area 49. The ride clears the flag and lands there. With none set it lands at the
   merchants' isle. A new trip needs a flag, a branch in the pilot's `arrive` and this map in its `requires`.
 - **The look** follows the books: a wagon with one tall sail on solid wheels up to the deck, which sink about to the hub,
@@ -457,7 +457,8 @@ and starts the song at 62363h. The free numbers have chunks too.
 - The start makes `RESOURCE.GFF`'s copy anew after this (`prepcache.forget`), so a map taken away leaves nothing.
 
 **Our own maps' songs** (the user's choice, 2026-12-24) each come from a map of the game that is the same kind of place. The
-other six keep theirs: the Cliff 18, the Elven Slavers 5, the Fields 9, Teaquetzl 7, the Sewers 3 and the Slave Pens 1.
+other seven keep theirs: the Cliff 18, the Elven Slavers 5, the Fields 9, Teaquetzl 7, the Sewers 3, the Slave Pens 1 and
+the Arena 2.
 
 | Song | From | On |
 |---|---|---|
@@ -529,7 +530,7 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   away anyone of the group who is still there from an earlier one, so
   the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
-  sends the silt runners at the salt traders' camp half the days.
+  sends the silt runners out on half the days.
   `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an earlier roll are there: the rolls run
   in the list's order. Two `hour` tests
   in `unless` leave the hours between them: `[{"hour":[8,17]},{"hour":[20,5]}]` is dusk and dawn.
@@ -659,6 +660,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `else` runs, which it must have: the party keeps its letter and can
   come back (Count Kalkin, issue #1455). It has no tests of its own and
   works only in a talk.
+* The game's `take` reads the word at +2 of an item as its count, where a spell scroll keeps its spell. For one of
+  Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
+  Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
+  scroll a defiler dropped has that number too, whatever its spell.
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
@@ -685,7 +690,7 @@ fire damage). Changing a shared mask would affect stock creatures too.
 
 ## The City of Draj
 
-A last chapter, open once the last battle is won. Its eight layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
+A last chapter, open once the last battle is won. Its nine layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
 in the release zip. [Their page](areas/sl/DRAJ.md) stays out of it: who stands where, the endings, the saved numbers, and how
 hard the fights are.
 
@@ -694,9 +699,10 @@ hard the fights are.
 | `draj-market.json` | 46 | New: the market, by day and by night |
 | `draj-villa.json` | 47 | New: House Tsalaxa's villa and Balint's grain stores |
 | `draj-pyramid.json` | 48 | New: Tectuktitlay's pyramid |
+| `draj-hemp.json` | 50 | New: the hemp fields outside the wall |
 | `draj-sewers.json`, `draj-pens.json`, `draj-arena.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 42, 38, 11 | The game's own maps, edited in place |
 
-- **All eight or none.** Each `requires` the other seven, so if one can't be built all eight are left out and named under
+- **All nine or none.** Each `requires` the other eight, so if one can't be built all nine are left out and named under
   **Started without**. None borrows from Wake of the Ravager: the jaguar, the golem and the braxat are ours (`grey-isles/jaguar`,
   `grey-isles/obsidian-golem`, `grey-isles/braxat`), so the chapter is in a game without the sequel's files too.
   `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother, and `fear-maze.json`, where his
@@ -705,7 +711,7 @@ hard the fights are.
   and 3 (the arena) and 137 (the pens). The arena's own map keeps its bouts until then: every one of its hooks asks for 138.
 - **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival,
   and `dusk` lanes change them over when the hour turns with the party in the market.
-- **Its items**: seven from the pyramid and the smith, four that the market sells, and the arena's Braxat Shield
+- **Its items**: seven from the pyramid and the smith, four that the market sells, the arena's Braxat Shield, and one from each side story
   ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
   hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
   in both games.
@@ -745,8 +751,9 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
-  path and what was last saved, written a moment after each change. A save, another map or a normal close deletes it.
-  One whose editor no longer runs is offered at the next start. It lacks what is still open in the Scripts window.
+  path and what was last saved, written a moment after each change, and at least every ten seconds while they go on. One
+  that can't be written is tried again, and the status line says so. A save, another map or a normal close deletes it.
+  One whose editor no longer holds its lock (`area-editor-PID-TIME.lock`) is offered at the next start. It lacks what is still open in the Scripts window.
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
@@ -757,8 +764,8 @@ The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36,
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
 own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take eleven of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49) and edit area 20 in place
-(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40, 41 and 42 in place. That
-leaves 17, 23, 32 and 50 to 98.
+(`elven-pass.json`). The City of Draj takes four (46, 47, 48 and 50) and edits areas 11, 38, 40, 41 and 42 in place. That
+leaves 17, 23, 32 and 51 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -811,7 +818,7 @@ for one game into its active folder. **In Shattered Lands, `desert.json` (and it
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
 all twelve Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
-need Act 1's four), and put them back together once the example is gone. Draj's eight are then left out too: its
+need Act 1's four), and put them back together once the example is gone. Draj's nine are then left out too: its
 villa needs the merchants' isle.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
@@ -907,7 +914,7 @@ that carries something leaves a thri-kreen's body.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for 19 figures with a book profile. `isles.ART_BASES` holds the other figures (listed in the
-[art README](art/grey-isles/README.md#act-1-additions)). Sixteen of them, such as the silt runner, the captain
+[art README](art/grey-isles/README.md#act-1-additions)). Nineteen of them, such as the silt runner, the captain
 and the jaguar, have a profile too (`islesrules.PROFILES`). The rest, such as the shaman and the relic trader,
 are art alone. They take the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
@@ -952,7 +959,8 @@ In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
 To change the speaker and a group together, name both in one action:
 `{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
 A `message` in a talk shows as narration, with no face, and the speaker's face
-comes back for the next line. A talk's `give` goes to the character who talks; a
+comes back for the next line. Put it on a reply, before the next line, not between a line and its own
+replies: there it runs into the line's box, and a `say` after it is gone when the replies come up. A talk's `give` goes to the character who talks; a
 full pack refuses it. For a trade use an `offer`, which gives everything or
 nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
@@ -983,24 +991,27 @@ with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
 original order and put additions at the end. In Shattered Lands the Loader sets
 flag 08h on every placement it writes: every stock row has it, and the game stops
-reading an area's things at the first row without it. Wake of the
+reading an area's things at the first row without it. A thing's own record (OJFF, byte 10)
+can hold a height too. The game takes it off on the first visit only, so a thing laid at
+another height moved between the first visit and the second. The Loader lays such a thing as
+a copy without a height, at the place the layout gives (`areaart.Imports.level`). Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
 The optional `grounds` lets a map use the game's own plain ground under our
 tiles, so none of its pixels sit in our files. An Isles set names one or
-two `clear` color numbers. Wherever a tile holds one, the builder puts the
+two `clear` colour numbers. Wherever a tile holds one, the builder puts the
 stock ground there. For each set used, `grounds` gives an area and four tiles
-per clear color, in reading order: `"grounds":{"maze":[[27,19,18,7,6]]}`. The
+per clear colour, in reading order: `"grounds":{"maze":[[27,19,18,7,6]]}`. The
 four repeat in twos both ways, as the game lays them, so one of our tiles
 may take four numbers on the map. The set lists designs that show only a little
 ground under `still`. Those keep to the first of the four and take one number.
 A ground that is one tile four times over takes one number for every design.
-A map using a set with `clear` colors needs this entry, or the bare
-color shows. The editor keeps it when it saves.
+A map using a set with `clear` colours needs this entry, or the bare
+colour shows. The editor keeps it when it saves.
 
 The optional `recast` borrows a set of the game's own cliffs for a map with other
-ground and colors. Shattered Lands builds the coasts and crags of areas 2 to 5 from
+ground and colours. Shattered Lands builds the coasts and crags of areas 2 to 5 from
 one set, and area 5's numbers are the ones to use:
 
 ```json
@@ -1009,7 +1020,7 @@ one set, and area 5's numbers are the ones to use:
                  "low": [[33, 151], [33, 152], [33, 173], [33, 159]]}}
 ```
 
-`ramp` gives colors of the map's palette for the rock, dark to light. `land` and `low`
+`ramp` gives colours of the map's palette for the rock, dark to light. `land` and `low`
 are the four tiles of the ground above and below the cliff, each `[area, tile]` or
 `{"art": "grey-isles/druid", "tile": 103}`. After that `tiles` entries name area 5's
 rock faces, and `walls` entries its wall pictures 1 to 12, which are the rims
@@ -1032,7 +1043,7 @@ face behind it, and pass `crag=True` for a rock that stands on the ground.
 The kit `ruins` borrows area 31's broken brick walls, for the key `"31"`. They stand on one ground
 all round, so `land` is that ground and `low` is the same ground in a wall's shade. Give one tile
 four times where the numbers are short: each piece then takes one number. A layout with this kit
-can't use area 31's plain sand under its own name, as the kit would color it: use a set with `clear`.
+can't use area 31's plain sand under its own name, as the kit would colour it: use a set with `clear`.
 
 - A wall across the map is two rows of face: tiles 67 to 72 over 80 to 85. Wall picture 22 is its
   top course, on the row above, and tile 95 its shade, on the row below.
@@ -1055,8 +1066,8 @@ The kit `dungeon` borrows area 28's stone walls and its floor, for the key `"28"
 "walls": [[1, 28, 1], [2, 28, 2], ...]
 ```
 
-`floor` is a second ramp for the floor, dark to light, so this kit takes no `land` or `low`. With one color for
-each step of the kit, every color goes where you put it. `areadungeon.py` lays the set. Start from solid
+`floor` is a second ramp for the floor, dark to light, so this kit takes no `land` or `low`. With one colour for
+each step of the kit, every colour goes where you put it. `areadungeon.py` lays the set. Start from solid
 rock, take the holes out with `dig(west, north, east, south)`, and `lay()` gives the `tile`, `wall` and `grid` of
 every square, shade included. Its rules lay area 28 itself again from nothing but its rock, with 99.5% of the
 squares the same (`test_areadungeon.py` checks it):
@@ -1083,13 +1094,13 @@ key `"11"`:
 "walls": [[1, 11, 1], [2, 11, 2], ...]
 ```
 
-`ramp` colors the brick and `floor` the grounds. Area 11 draws both with the same colors, so the kit's `stone` gives
+`ramp` colours the brick and `floor` the grounds. Area 11 draws both with the same colours, so the kit's `stone` gives
 the columns of each tile that show wall, and all else takes `floor`. Without `recast` the brick turns bright red on
-the arena's palette, for its darkest colors are other things there. Draj's market is built this way.
+the arena's palette, for its darkest colours are other things there. Draj's market is built this way.
 
 The editor's town (`areahouses.py`) gives the kit a `land` as well: the four tiles of the map's own ground. The kit's
-`land` and `shade` stencils then show that ground beside the walls, lit and shaded, and `floor` colors only the paving
-and the trodden earth. A map made from area 11 leaves `ramp` and `floor` out and keeps its colors.
+`land` and `shade` stencils then show that ground beside the walls, lit and shaded, and `floor` colours only the paving
+and the trodden earth. A map made from area 11 leaves `ramp` and `floor` out and keeps its colours.
 
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
@@ -1337,8 +1348,8 @@ The Loader refuses a key it doesn't know in most of these places.
 
 | Where | Keys |
 | --- | --- |
-| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `shop` ([a merchant's own](#merchants)), `when`, `offer`. Up to 64 actions in a list. |
-| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
+| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `graze`, `scatter`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `show`, `hide`, `anew`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `shop` ([a merchant's own](#merchants)), `when`, `offer`. Up to 64 actions in a list. |
+| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `past`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | An `offer` | `give` (a list of 1 to 4 items), `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `arrive`, `spells`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
@@ -1369,6 +1380,11 @@ the script's turn, and the helpers keep them until the attack is over (`DEAD_HEL
 A `fight` in `killed` calls everybody else in its groups who is still here, never the one killed, and starts nothing when
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
 both (Draj's sick wizards). `killed` with nobody else named to fight is refused.
+
+For somebody who gets away instead of dying, end `killed` with `"leave": true` and start nothing in it. The leaving takes the body away, but
+it also ends the fight if nobody else is in it, and a group spawned by the same script is gone. A `fight` before the leaving keeps
+the fight on and leaves the body lying. Bring in what comes next by a trigger where the party stands (Ular Lael's cat in
+`draj-hemp.json`, 2026-12-26).
 
 An `every` encounter puts back the dead as well. To keep somebody dead, set a flag in `killed` and name it in the
 encounter's `unless`.
@@ -1449,19 +1465,21 @@ that way, as the game's own old Announcer does (`areastory.speaking`):
 
 #### A crowd
 
-People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's seats. As creatures each kind would take one of
+People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's gallery. As creatures each kind would take one of
 a map's dozen sheets, and they would join the fight. A placement with a `group` and nothing else is such a picture. It is off
 the map until a script says `show` with the group's name, and `hide` sends the whole group home (`areastory.Story.showing`: 25h sets
 each down on its own square and 5Eh takes it off).
 
 ```json
-{"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"}
+{"at": [568, 88, {"art": "grey-isles/crowd-rail-2"}], "group": "Crowd"}
 ```
 
-- It is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
+- It is a strip with a whole group in it ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
   the middle of a square, so put it on one (8 past a multiple of 16).
-- They block no square and nobody can speak to them. A shut square, as a seat is, is opened for as long as it takes to set one down.
+- They block no square and nobody can speak to them. A shut square, as the gallery's are, is opened for as long as it takes to set one down.
   Keep them off the ways people walk. **Check area** asks for no path to them.
+- `show` leaves a picture that is in as it is. A hook on a script that the game runs again and again may hold one: the arena's
+  waits for the party that way, and set down anew on each pass the groups took turns vanishing and never moved.
 - Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
   that was left with them in still has them.
 
@@ -1488,9 +1506,20 @@ python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
 ```
 
 A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
-Wake of the Ravager), in ranges of their own. Each start copies that file beside the game's
+Wake of the Ravager), in ranges of their own: people and things take `areanumbers.OWN_OBJECTS`, which no map that ships
+may use, doors pair up from the far end, and items without a type of their own go up from slot 200 after `OWN_LAST`. So neither side's
+numbers move when the other grows. The book also keeps each map's `file`: when two maps claim one area, the one that has its numbers
+stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A friend's map
+can say that it had the same area, so the maps whose numbers are known are built first (`Book.turn`), and others get only what
+those leave. A map that says nothing of the kind gets no slot of an area that another says it had (`Book.was`): one made after an
+update, before the first start, would take an older map's items. For two maps from 2.21.7 that both say so at the first start,
+nothing tells whose the numbers are. A copy for
+2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
 saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
 in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
+Where the saves have a folder of their own (RecompLauncher), the game folder's copy is taken in after it, for its saves are brought there.
+A numbers file that can't be read, or is damaged, is never taken for an empty one: the start stops and says so, or
+goes on without the new maps, and gives no new numbers.
 A number is never given to
 another part. A talk or trigger taken away leaves a row that runs nothing.
 Someone moved keeps their number. Someone taken away doesn't leave an object:
@@ -1509,8 +1538,18 @@ and its words 188–195, the story a party brings (`carried.WORDS`)
 
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
-| Shattered Lands | 147–189, 194, 195 and 197 (`SAVE` 30), 736 flags | 7–16 (`SAVE` 31), 320 | 1,056 |
+| Shattered Lands | 147–189 and 194 (`SAVE` 30), 704 flags | 7–16 (`SAVE` 31), 320 | 1,024 |
 | Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 (`SAVE` 32), 32 | 528 |
+
+**Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
+leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its
+flags read as ours (`tests/test_areanumbers.py` keeps them free). They were packed so on 2026-12-26, before any of them was
+released: a new flag of a shipped map goes in a word that map has, else in the last free word, not the first. 2.21.7 also gave
+out words that the Loader has a use for now (195 to 197 in Shattered Lands, 188 to 197 in Wake of the Ravager): the editor
+counts them as taken when it opens such a map, and offers free ones (`areastory.outside`).
+
+**The hour** (`areastory.CLOCK_WORDS`): Shattered Lands' words 197 (`night flag`) and 195 (`starlight flag`) belong to every
+map, a player's too, as the Loader writes the same hour for each. A flag that is a clock takes one of them, whole.
 
 **A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long
 number n and 201 + 2n the high 16. So `{"number": 214, "bit": 15}` is bit 15 of Shattered Lands' long number 7,
@@ -1628,8 +1667,8 @@ its own locals. For a split talk the editor therefore reserves two whole
 numbers in `counters`, named `Talk: next line` and `Talk: current line`.
 All long conversations of every map use the same pair: the numbers only
 count while a talk is open. The shipped maps' pair is kept under area 0 of
-`areas/sl-numbers.json`. Leave these
-and the automatic death counters in place when editing a saved layout.
+`areas/sl-numbers.json`. 2.21.7 gave each map a pair of its own: what a layout says of them is not used now, and of all those
+pairs one is kept free (`reservations`). Leave the automatic death counters in place when editing a saved layout.
 When typing a flag name that begins with a test word, use `if flag Has a
 blade` to keep the word “Has” as part of the name.
 
@@ -1641,9 +1680,9 @@ answer leads to if you want one throw per attempt.
 `areatalk.py` looks at a talk's shape: more replies than the box's five, lines with one reply, and questions that close
 two or more others. `Shape` keeps, for each line, the facts that every road to it has settled (`known`), so two replies
 whose tests can't both hold are never counted together. It knows nothing of other maps or of what a story can't bring
-about, so its counts are the most that can show, never fewer. Each kind is told once for a talk. Of the 106 talks the
-mod shipped on 2026-12-25, 17 have one, among them the Old Watcher, the shaman and the giants' chief, which
-[the comparison with the games' own](https://github.com/daaki85/darksun-obsidian-edition/issues/1580) put well behind.
+about, so its counts are the most that can show, never fewer. Each kind is told once for a talk. It is a hint,
+not an error: several talks of the maps that ship have one. With its help the eleven talks were rebuilt that
+[a comparison with the games' own](https://github.com/daaki85/darksun-obsidian-edition/issues/1580) put well behind.
 
 **Check area** starts at the entry square, stops at exit squares and
 checks placements, triggers and both arrivals. Two triggers on the same
@@ -1689,16 +1728,11 @@ hour and puts a box trigger that runs the script on the eight squares round
 the leader, once for each load (a clock that goes back). Only the leader's
 own step sets off such a box (its byte +0Ah is 0), and any member can lead,
 so they stand round `leader_square()` and follow it. The records'
-addresses are `playtest/startat.py`'s. The saves are read as the game starts
-and put back, with their dates, when it closes. A copy is on the disk
-meanwhile (`area-test-saves`), for a Loader that ends before its test:
-`areatest.recover` puts it back at the Loader's next start. It writes and takes away save files
-alone, in folders that hold a game (`DSUN.EXE`), their `cloud_saves` and the saves' own folders
-(`ownsaves.NAMES`), whatever the list says. A game moved since is found where the Loader finds it
-now, if the test's mark is in it (`areatest.MARK`, a file put in the game's folder while its saves
-wait, which goes where the folder goes); otherwise the copy waits. A save that is the same proves
-nothing: two copies of a game can share one (#1696). The locks it takes are those of the folders it
-writes in, wherever this start keeps its own saves (#1694).
+addresses are `playtest/startat.py`'s. The saves are copied to `area-test-saves` just before the game's
+program starts, or the test doesn't start, and put back with their dates when it closes, or at the
+Loader's next start if the test was cut short (`areatest.recover`). What the test left in the slots
+goes to `made-in-test` there. Which folders it may write in, and what it does with a game moved,
+replaced or in use since, is in [whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:
@@ -1769,7 +1803,10 @@ for it (`Imports.shown`). With the item's switch off, `stand_in` gives a stock i
 lists are `areaeditpicker.py`. An item another layout defines is copied into this one as it is
 picked (`areaitems.elsewhere`, `adopt`).
 
-Slots start at object and icon 4600. Shattered Lands names start at 400.
+Slots start at object and icon 4600. The shipped maps' items leave the low slots to a player's own maps, which 2.21.7
+gave 0, 1, 2 and on: one with a type of its own takes a slot from 84 down, another from 85 up (`areanumbers.TYPED_LAST`).
+A player's map from then whose area a shipped map has now finds its items' slots again after the editor gives it another
+area (`areanumbers.LEFT`; the map's `was` lists the areas it had). Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
@@ -1798,7 +1835,9 @@ doors, a saved word for successful use and the existing GPL give command.
 Wake's 2201 is a chest picture on a type 50 object. For loot the build
 uses the contents list representation of Wake crate 5164 (type 58).
 An item's `power` is the number of a spell plus one, put on its wearer while
-it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
+it is worn, as the game's Serpent Boots do (153, Displacement). In Shattered Lands 250 to 255 add its `charges` to
+STR, DEX, CON, INT, WIS or CHA instead, as El's Ring does (251 and 3); `charges` of 16 to 31 are the score's least, as the Belt of
+Might's 24, and above that `charges` less 31 is taken off. The game casts
 it when the party puts the item on. For one of the game's people the Loader
 puts the item on, and `wornpower.keep` puts the effect on them and looks
 at it each pass: the game numbers a map's people afresh as they arrive, and
@@ -1820,6 +1859,7 @@ kind for specialization, its look on the figure, and its type in Wake of the Rav
 | `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword` | The mod's own plain weapon of that name. |
 | `bone helm` | The mod's Bone Helm: worn on the head, made of bone, AC 1 while the rule **Helms give AC 1** is on and 0 while it is off, with the item's `bonus` on top. The figure wears it as the Bone Helm's spikes. |
 | `cloak of protection` | A cloak whose `bonus` counts for AC and saves by the rules for a Cloak of Protection. |
+| `robe` | A magic robe worn on the chest, for preservers, psionicists and druids, not armour. Its `bonus` counts for AC and says whose rules it follows: +1 the Ashen Robe's, +2 the Veiled Robe's. A robe +2 with a `power` gives a druid one more change of shape a day in place of the wizard slots. |
 | `moonlight` | An obsidian long sword that follows the clock (`moonlight.py`). By day it is +2 with one damage die. From 18:00 to 06:00 it is +4 with two, unless **Day and night** is off on the Loader's Options tab. In its owner's hand it is also the same light as an Eternal Light Coin. |
 
 - The layout can still set the item's `name`, `icon`, `value`, `charges`, `bonus` and `power`. `worn`, `quest`, `edit`

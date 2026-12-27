@@ -30,6 +30,11 @@ LOADER_LONGS = {"sl": {MESSENGERS_LONG, pensasks.TALK, shapeshift.LONG},
 LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
 
 
+# The numbers the Loader keeps the hour in for the maps ("night flag" and "starlight flag"): one for all of them, a
+# player's own too, as it is the same hour on each. With one a map, those that ship had ten of the numbers a save has.
+CLOCK_WORDS = {"sl": {"night flag": 197, "starlight flag": 195}, "wotr": {}}
+
+
 NUMBER, LONG = 0x07, 0x0A  # the scripts' variables that a save keeps: 200 numbers of 16 bits and 20 long ones of 32
 
 
@@ -49,7 +54,7 @@ def variables(tree):
 def _pools(path, modified, size, game):
     scripts, fields = gpl.load_scripts(path.read_bytes())
     used = {found for script in scripts.values() for found in variables(gpl.decode(script, fields))}
-    return (sorted(n for n in POOLS[game] if (NUMBER, n) not in used),
+    return (sorted(n for n in POOLS[game] - set(CLOCK_WORDS[game].values()) if (NUMBER, n) not in used),
             [quests.NUMBER_COUNT + 2 * n + half for n in sorted(LONGS[game]) if (LONG, n) not in used for half in (0, 1)])
 
 
@@ -102,7 +107,8 @@ def location(value):
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
 
 
-# A long talk's place, counted only while it is open: one pair of saved numbers does for every map's talks.
+# A long talk's place, counted only while it is open: one pair of saved numbers does for every map's talks. What a layout
+# says of them (2.21.7's have a pair each) is not used: the build gives every map the pair (Story.automatic).
 TALK_WORDS = ("Talk: next line", "Talk: current line")
 LONG_TALKS = "the long talks of every map"
 
@@ -157,7 +163,7 @@ def slots(value, name=""):
 def reservations(game, exclude=None, *, staged=True, recorded=True):
     """{number: the layout and the flag or counter that has it}, but for EXCLUDE's. With RECORDED, those that the
     shipped maps took for themselves too."""
-    result = {}
+    result, pairs = {}, []
     if recorded:
         result = {word: f"{file} ({part})" if file else LONG_TALKS
                   for word, (file, part) in areanumbers.shipped_words(game).items()
@@ -171,13 +177,40 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
                         words = spans(value, name)
                     except ValueError:
                         continue  # The Loader reports malformed layouts separately.
-                    result.update(dict.fromkeys(words, owner(name, f"{path.name} ({name})")))
+                    if words[0] in CLOCK_WORDS[game].values():
+                        continue
+                    if name in TALK_WORDS:
+                        pairs.append(words)
+                        continue
+                    result.update(dict.fromkeys(words, f"{path.name} ({name})"))
+    # (one pair is kept free for them all: the first that no flag has)
+    talks = [word for words in pairs for word in words if word not in result]
+    if LONG_TALKS not in result.values():
+        result.update(dict.fromkeys(list(dict.fromkeys(talks))[:2], LONG_TALKS))
     return result
+
+
+def outside(stock, layout):
+    """The flags and counters in a word that no map can have in this version: an earlier one's editor gave some that the
+    Loader has a use for by now."""
+    clocks, whole, bits = CLOCK_WORDS[stock.game].values(), wholes(stock), places(stock)
+    return [name for table in ("flags", "counters") for name, value in layout.get(table, {}).items()
+            for word, bit in [location(value)] if name not in TALK_WORDS
+            and not (table == "flags" and bit is None and word in clocks)
+            and word not in (whole if bit is None and not finds(name) else bits)]
 
 
 def owner(name, file):
     """Who has the word of the flag or counter NAME: every map's long talks, or FILE."""
     return LONG_TALKS if name in TALK_WORDS else file
+
+
+def misplaced(layout):
+    """The flags in a word of the hour's (CLOCK_WORDS) that aren't the hour: every map's night would set them."""
+    words = CLOCK_WORDS[layout["game"]]
+    hours = {layout.get(key): word for key, word in words.items()}
+    return [name for name, value in layout.get("flags", {}).items()
+            if location(value)[0] in words.values() and hours.get(name) != location(value)[0]]
 
 
 def validate_flags(stock, flags, taken, counters=None):
@@ -189,16 +222,26 @@ def validate_flags(stock, flags, taken, counters=None):
         raise ValueError("Use different names for flags and counters")
     claims = {}
     whole, bits = (wholes(stock), places(stock)) if flags or counters else ((), ())
+    clocks = set(CLOCK_WORDS[stock.game].values())
     for name, value in {**flags, **counters}.items():
+        if name in TALK_WORDS and name in counters:
+            continue  # (the build's to give, Story.automatic)
         word, bit = location(value)
+        if word in clocks and bit is None and name in flags and isinstance(name, str) and name.strip():
+            claims[word, 0] = name
+            continue
         if (not isinstance(name, str) or not name.strip() or (name in counters and bit is not None)
                 or word not in (whole if bit is None and not finds(name) else bits)):
             raise ValueError(f"Invalid quest number {word} for {name}")
         for slot in slots(value, name):
             conflict = claims.get(slot) or taken.get(slot[0])
-            if conflict and not (name in TALK_WORDS and conflict == LONG_TALKS):
+            if conflict:
                 raise ValueError(f"Quest number {slot[0]}, bit {slot[1]} for {name} is already used by {conflict}")
             claims[slot] = name
+    for name in counters.keys() & set(TALK_WORDS):  # (last: a flag may have a number that an older version gave them)
+        for slot in slots(counters[name], name):
+            if taken.get(slot[0], LONG_TALKS) == LONG_TALKS:
+                claims.setdefault(slot, name)
     return claims
 
 
@@ -289,6 +332,8 @@ def door_numbers(actors, objects, rav, fittings=(), book=None, kind_of=str):
     start to start: BOOK (areanumbers.Numbers) keeps its odd number, KIND_OF names what stands there."""
     book = book or areanumbers.Numbers()
     pairs = list(door_pairs(objects, rav))
+    if book.parted and not book.ships:
+        pairs.reverse()  # (areanumbers.OWN_OBJECTS)
     leaves = {}
     for actor in actors:
         if "door" in actor:
@@ -824,6 +869,12 @@ def retire_entries(numbers, chunks):
     chunks[kalzith.ENTRIES] += b"".join(kalzith.ENTRY.pack(n, kalzith.START, index) for n in gone)
 
 
+NO_FLAGS = ("No free quest flags remain. A saved game has room for some hundreds of them on all your maps together, 16 flags or "
+            "one counter in each number. Take out flags and counters that no script uses, or a map that you no longer play.")
+NO_COUNTER = ("No whole number left for a counter. A saved game has room for few: use flags where a yes or no will do, or take "
+              "out counters that no script uses, or a map that you no longer play.")
+
+
 def free_counters(stock, taken, claims):
     occupied = set(taken) | {word for word, bit in claims}
     return [word for word in wholes(stock) if occupied.isdisjoint(spans(word))]
@@ -832,7 +883,7 @@ def free_counters(stock, taken, claims):
 def free_counter(stock, taken, claims):
     for word in free_counters(stock, taken, claims):
         return word
-    raise ValueError("No whole number left for a counter")
+    raise ValueError(NO_COUNTER)
 
 
 def numbered(lines):
@@ -966,6 +1017,8 @@ class Story:
         self.search_gives = []
         self.gifts = {}
         self.counters = layout.get("counters", {})
+        if not self.counters.keys().isdisjoint(TALK_WORDS):
+            self.counters = layout["counters"] = {name: word for name, word in self.counters.items() if name not in TALK_WORDS}
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
         self.hooks = []
@@ -980,17 +1033,21 @@ class Story:
             # declared words of later files as well as earlier installations.
             used = {**reservations(self.stock.game, staged=self.editing, recorded=False), **self.taken}
             talk = name in TALK_WORDS
-            used = {word for word, whose in used.items() if not (talk and whose == LONG_TALKS)}
+            whose = used
+            used = {word for word, who in used.items() if not (talk and who == LONG_TALKS)}
             used |= {word for word, bit in validate_flags(self.stock, self.flags, {}, self.counters)}
             upper = f"{name} (upper half)"
             numbers = self.numbers.common(areanumbers.WORD, name) if talk else self.numbers
             others = numbers.held(areanumbers.WORD, name, upper)
             if talk:
                 others |= set(self.numbers.parts[areanumbers.WORD].values())
-            word = numbers.take(areanumbers.WORD, name, (places if finds(name) else wholes)(self.stock),
+            candidates = (places if finds(name) else wholes)(self.stock)
+            if talk:  # (first the pair that the others' talks have)
+                candidates = sorted(candidates, key=lambda n: whose.get(n) != LONG_TALKS)
+            word = numbers.take(areanumbers.WORD, name, candidates,
                                      lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
             if word is None:
-                raise ValueError("No whole number left for a counter")
+                raise ValueError(NO_COUNTER)
             if len(spans(word, name)) > 1:  # (so that no other map is given it)
                 numbers.take(areanumbers.WORD, upper, [word + 1])
             if talk:
@@ -1026,21 +1083,31 @@ class Story:
 
     def showing(self, key, group):
         """The routine that sets each of GROUP's pictures down at its own square, or takes them off the map: the arena's
-        crowd. 25h takes the nearest open square, so a shut one is opened for as long as that takes."""
+        crowd. 25h takes the nearest open square, so a shut one is opened for as long as that takes. A picture that is
+        in already stays as it is: the arena's script runs again a few hundred times a second while it waits for the
+        party, and each new setting down began the picture's motion again and left it out of the drawing meanwhile."""
         if (key, group) not in self.shown:
             script = kalzith._Script()
+
+            def leave(obj):
+                command(script, 0x5E, -obj, OFF_MAP, 99, 99, 0)
+
+            def come(obj):
+                leave(obj)
+                x, y = self.squares[obj]
+                shut = self.grid[areas.square(x, y)] & 0x40
+                if shut:
+                    command(script, 0x22, 11, self.layout["area"], x, y)
+                command(script, 0x25, -obj, 1, x, y, 6, 0)
+                if shut:
+                    command(script, 0x22, 10, self.layout["area"], x, y)
             for obj in self.members_of(group):
                 if obj not in self.pictures:
                     raise ValueError(f"Only a group of pictures can be shown and hidden: {group}")
-                command(script, 0x5E, -obj, OFF_MAP, 99, 99, 0)
                 if key == "show":
-                    x, y = self.squares[obj]
-                    shut = self.grid[areas.square(x, y)] & 0x40
-                    if shut:
-                        command(script, 0x22, 11, self.layout["area"], x, y)
-                    command(script, 0x25, -obj, 1, x, y, 6, 0)
-                    if shut:
-                        command(script, 0x22, 10, self.layout["area"], x, y)
+                    script.when(("expr", absent([obj])), lambda obj=obj: come(obj))
+                else:
+                    leave(obj)
             script.op(0x19)
             self.shown[key, group] = self.routine(script, f"{key} {group}", end=False)
         return self.shown[key, group]
@@ -1434,7 +1501,7 @@ class Story:
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
                                     lambda: self.notice(script, "You can't carry any more!"))
                 else:
-                    command(script, 0x5c, 1, self.party_item(value), gpl.PARTY, 9999)
+                    command(script, 0x5c, self.taken_count(value), self.party_item(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
                 price = areas.number(value, 1, 32767)
 
@@ -1615,7 +1682,7 @@ class Story:
                 script.say(words(value["text"]))
                 script.page()
                 if "rect" not in node:
-                    # (With no talk on, narration comes next, or a stock scene. "The stands fill again" came under Papan's face.)
+                    # (With no talk on, narration comes next, or a stock scene. "The gallery fills again" came under Papan's face.)
                     command(script, 0x54, self.talk_face or 0)
             elif key in ("hurt", "graze"):
                 self.hurt(script, areas.number(value, 1, 100), spare=key == "graze")
@@ -1780,6 +1847,17 @@ class Story:
     def known_by(self, value):
         """What the games' queries know object VALUE's item by. One of the mod's own goes by its picture's object."""
         return (self.imports.shown if self.imports else {}).get(value, -value)
+
+    def taken_count(self, value):
+        """How much of an item the game's TAKE must ask for to get one. It reads the word at +2 as the item's count,
+        where a spell scroll keeps its spell: 1 taken from Enlarge's 5 left the scroll, of another spell (played, 2026-12-26)."""
+        if self.stock.game != "sl" or not isinstance(value, int):
+            return 1
+        from . import worldgear
+        record = worldgear.game_object_item(self.objects, value)
+        if not record or struct.unpack_from("<H", record, game.ITEM_TYPE)[0] != kalzith.SCROLL_TYPE:
+            return 1
+        return struct.unpack_from("<H", record, kalzith.ITEM_SPELL)[0]
 
     def party_item(self, value):
         """What the queries know an item by that a test asks for or a talk takes: object VALUE's, or one the party brought

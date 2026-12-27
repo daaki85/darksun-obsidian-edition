@@ -274,7 +274,7 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   `CHARSAVE.GFF` and `DARKSAVE.GFF` written at the same time; keep all three (`saves/README.md`).
   QUIT on the EXIT menu ends DOSBox. The original games kept "quit after the save" when that SAVE screen was left
   unsaved, so a program that ends by itself (code 0, no error) seconds after a load may only be a build from before
-  2.22.0 ([exit mark](logs/2026-12-25-exit-save-mark.md): the mark is DS:54FEh, the sequel's DS:627Ch).
+  3.0.0 ([exit mark](logs/2026-12-25-exit-save-mark.md): the mark is DS:54FEh, the sequel's DS:627Ch).
 - **F1 opens the SAVE window and the game goes on after it** (the game's own key, on the map with
   nothing else up, not while a message box is; [the other F-keys](#controls)). No quit to DOS, so it is the way to save in the middle of a test: F1, a row (the first at
   120, 46), the name, SAVE (253, 46), then a click for GAME SAVED. A key pressed with a message box
@@ -282,20 +282,22 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   no window up walks the party).
 - **The window's page buttons** are at x 253: PAGE 1 at y 76-87, QUICK at 165 (drawn 18 under
   their y in `savepages.PAGES`); rows are 11 apart from y 46 (row 5 at 90, row 7 at 112). The window opens on the
-  page last shown.
-  The window opens on the page's first row, so a save in slot 2 alone opens with LOAD greyed until its row is chosen
+  page last shown, and on the row last picked; F9's own page and row are put back by the helper on the map's next pass
+  ([F9, then F1](logs/2026-12-26-f9-then-f1.md)).
+  In a game just started that is the page's first row, so a save in slot 2 alone opens with LOAD greyed until its row is chosen
   (a click at y 57, or Down): with a new helper, load from slot 2 once too, not only from slot 1 (2026-12-26).
 - **A line in the log is not the change**: read the value back from the game's memory some seconds after the line. While a map
   is read in the game puts the party's sheets back, and a birthday's new age was told, then lost (2026-12-24).
 - **Quick saves and autosaves** (`dsloader/quicksave.py`; the dice log does them, so `start.sh`'s
   game has them): F5 on the map saves to `SAVQ01-05.SAV`, F9 opens the LOAD window on the QUICK
-  page (Return loads the newest), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
+  page (Return loads the newest; `quick-saves.json` beside the saves has their order, whatever their dates say), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
   change or a fight's end (a fight's end within 60 seconds of the last autosave saves nothing: `AUTO_GAP`). **They are saves of the game as it stands: none after a memory edit**
   (rule 8), so before a test that edits memory switch them off (`"quick_save": false, "autosave":
   false` in `obsidian-edition/settings.json` after `start.sh` has written it, then restart the dice
   log), and fight with `PT_NO_EDIT=1 sh fightout.sh` (no foe's HP changed) when the autosave after
   the fight is what is under test. `loadsave.sh` copies only `SAVE01.SAV`: the folder's `SAVQ*`
-  files stay from the last play (delete them for a test that counts them).
+  files stay from the last play (delete them, and `quick-saves.json`, for a test that counts them). DOSBox lists a folder once: a save copied in
+  while the game runs isn't in the LOAD window until DOSBox is started again (2026-12-26).
   F9's window opens about half a second after the key in SL, the combat log first taken off; look at it with the log shown
   (`panel.sh show`), as DS:0BC9h stays 1 under it. End a test with the window shut (Escape): a dice log started with it still up
   puts the log and the map's tiles over it (2026-12-25).
@@ -304,6 +306,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
   keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
   game's pens).
+  - F5, F9 and the autosaves need the game's folder in the Loader's lock file. `start.sh`, `ravstart.sh` and
+    `start_dosboxx.sh` put it there (`notegame.py`); for a DOSBox started another way: `notegame.py PIDFILE FOLDER`.
   - `qsave.py SLOT [NAME]` asks DSCLOG for a save as the Loader does and times it; `qsave.py load`
     opens the LOAD window; `qsave.py state` prints the keys, the counts, `SAVE_REQ`, the main
     loop's count, DS:0BC9h (1 on the map, 2 with a window, a talk or a screen up) and the game's
@@ -781,9 +785,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   one after the other: two started at once can fight over one display. [The map shadows](logs/2026-12-23-map-shadows.md)
 - **Bars in the ground of a map of ours** (grey-blue or black, the lower half of a square): more than 240 ground
   pictures. `tilesheet.py` lists the page; which squares show them changes with the way walked. (Same log.)
-- **Ground that brightens and dims all at once** (Shattered Lands): still ground with one of the moving colors, 224 to 239.
+- **Ground that brightens and dims all at once** (Shattered Lands): still ground with one of the moving colours, 224 to 239.
   `python3 groundfilm.py OUT [X Y]` films the view and says how many pixels change and whether they go up and down together. Look
-  at 8 in the morning as well as at noon (`gameclock.py 8`): the light of the hour gives the ground other colors.
+  at 8 in the morning as well as at noon (`gameclock.py 8`): the light of the hour gives the ground other colours.
   [Still ground](logs/2026-12-23-still-ground.md)
 - **Region maps with no game running**: `python3 regionmap.py [--rav] [--grid] [--walls] REGION OUT.png`
   draws a whole region from the game's files in seconds (`all OUTDIR` for every region: 32 in
@@ -845,6 +849,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 Maps the mod adds (the Grey Isles, Draj, the area editor's), and jumps to any map: getting there, the hour,
 who stands there, the ground and the doors.
 
+- **Clicking in the wide window** (2026-12-26, logs/2026-12-26-hemp-fields.md): on Recompiled the open map can show more than the
+  game's 320 across, so `walkto.py` and `click.py` land beside their target. Make the window 1930 x 1113 (`xdotool windowsize`), grab
+  1920x1080 at (5, 28), and click at the grab's own coordinates plus (5, 28) with `xdotool`: one map unit is 3 pixels.
+- **A shut gate in the old pens** opens with the look pointer on its foot, from beside it. "NO LINE OF SIGHT" at somebody in a cell means
+  that the gate is shut ([log](logs/2026-12-26-draj-white-jaguar.md)).
+- **A new pale figure needs a look at night too** (the same log): colors 216, 217, 30, 31, 46 and 52 turn bright blue in the night's
+  light. `nighttint.night_table` gives each color's night twin without a play.
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
@@ -864,7 +875,18 @@ who stands there, the ground and the doors.
   (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
-- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's eight are in
+  Never run it with a talk open: the jump waits and fires when the talk ends.
+- **Who is on the screen when a talk opens** (2026-12-26, [log](logs/2026-12-26-chimali.md)): a talk opened by `sight` or a walked-on
+  trigger leaves the view where the walk left it, often with the leader near the edge walked toward, and the box hides the top 57
+  lines. A talk the player clicks on brings the view to the speaker. For a scene with people to be seen, let somebody call with `say`,
+  and leave the talk to the click. Play it by walking in, not from a jump to the middle.
+- **A story's people come at an arrival only** (`encounter`), so try the wait as well: be on the map before the hour comes, then move the clock.
+- **A `whereis.py` click that opens nothing** near the map's edge or under the log: stand elsewhere (20 left or right and 40 up) and try again.
+- **The game stands still at PLEASE WAIT**: `gdb -p PID -batch -ex "thread apply all bt 40"` on Recompiled (every frame `ds1o_fn_XXXXX`
+  is a routine of the game's), three times over: the innermost frame that stays is the loop. Its C, with the game's
+  instructions as comments, is in `build/ds1o/gen/`; the same bytes are in DSUN.EXE (logs/2026-12-26-leave-in-stride.md). Try a jump's freeze by a real
+  exit too before calling it the tool's: that one was the game's, and met by the jump because the leader's step has the others walking.
+- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's nine are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
   5Eh move (`5e7ffe`, then region, column and row each as `00` and one byte, then `8f00`: the Cliff by Toma
@@ -895,8 +917,8 @@ who stands there, the ground and the doors.
   The Look box moves with the camera: read its buttons from a shot (Talk was at 181,143 with Celgor at 160,112;
   a press at the box's old place opens nothing, and one on the party opens USE). Talk works from next to him.
 - **Furniture carried to a map with another palette** (logs/2026-12-22-draj-maps.md): its shadows use the old map's
-  own colors (80-104 in area 11), which can be bright red in the new one. The editor shows it too, but small. List
-  every borrowed piece with such colors under the layout's `recolour`, not only the ones that look wrong.
+  own colours (80-104 in area 11), which can be bright red in the new one. The editor shows it too, but small. List
+  every borrowed piece with such colours under the layout's `recolour`, not only the ones that look wrong.
 - **A door or gate borrowed for another map** (logs/2026-12-22-draj-maps.md) can stand open in the game though the editor's
   picture shows it shut: the arena's bone gate (2059) did. Look at it in play, or bar the way with a plain fence piece.
 - **Allies in a test fight** ([Acts 2 to 4 shipped](logs/2026-12-22-isles-ship-acts-2-4.md)): `fightout.sh`
@@ -937,10 +959,15 @@ who stands there, the ground and the doors.
   takes scenes (who, flags, items, square) and checks each line and menu of the dice log. Between two scenes with the same
   person leave the map (area 1, 45 59) and come back; a visit's rolls want their numbers at 0 first (the village `n184=0`). A test for a
   class reads the sheet's flags word: `sheetedit.py 0 "flags|=2"` makes the leader a cleric too, and `sheetscore.py 0 wis=20` passes any wisdom check.
+  A race is the sheet's byte 18h (`sheetbyte.py 0 0x18 3` an elf; the figure stays), and a thief's skill needs `thief.py 0 18`: the flag alone
+  rolls against 0. [Draj's race and class](logs/2026-12-26-draj-race-class.md), whose player takes "race Elf" and "class Thief" among a scene's flags.
 - **A map with its flags and hour set**: the area editor's **Test from here** (or `dsloader play --area-test PLAN`,
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
   With that game's pid in `$PLAYTEST_WORK/dsun.pid`, `click.py` and `pointer.py` work on it. [First map](logs/2026-12-25-first-map.md)
+- **The editor's own windows by script**: [the whole map](logs/2026-12-26-whole-map.md)'s four scripts click them with `xdotool` and
+  write down every message box; its sweep tries every box of every Scripts page. If you kill DOSBox to end a **Test from here**, press OK
+  in the Loader's "DOSBox closed" box, or the next test is refused as "already started".
 - **Right after a move into an area, the sequel's shade may be the wrong colour** (pale purple specks beside walls)
   until the view scrolls: walk two squares before a screenshot of a map. Open a copied door with the look pointer like
   any other. [Copied pieces](logs/2026-12-22-copied-pieces.md)
@@ -977,6 +1004,9 @@ who stands there, the ground and the doors.
 - **Someone a script places, for a test** ([the lanterns](logs/2026-12-22-continual-lanterns.md)): `startat.py --run HEX`
   runs a script's commands where the party stands (25h: object, count, column, row, 6, 0). It says ARRIVED at once; the
   person comes a step or two later. Read the creatures before you grab.
+  Several creatures at once: [put.py](logs/files/2026-12-26-own-idle-put.py) `AREA OBJECT,COLUMN,ROW ...`.
+- **Filming figures that move while they stand** ([log](logs/2026-12-26-creature-idle-movements.md)): the pointer well inside the window (at its
+  edge the map scrolls), and longer than one round: a script's wait over 99 stands ten times as long.
 - **Does a death count for its quest?** ([the fire weapons](logs/2026-12-24-fire-weapon-deaths.md)): one foe alone at 1 hit point
   (`foeset.py N hp=1`; in the sequel one made by `startat.py --run`, 40 squares from the others), a missile with a big plus, and
   `gameflags.py` for the number its script sets. Click a level-up window away before reading it: the script waits behind it.
@@ -1090,13 +1120,15 @@ who stands there, the ground and the doors.
   [Another order](logs/2026-12-23-draj-story-order.md)
 - **Does somebody carry what he is drawn with?** Read the figure, the pack, the sheet and the talk side by side from the built files
   (`arealimits.preview` gives the made objects), not from the layout: a person without `gear` keeps the borrowed body's own pack, class mark,
-  spells and armor class. In a fight the game works the armor class out again from what is worn, so a number written on the body shows only in
+  spells and armour class. In a fight the game works the armour class out again from what is worn, so a number written on the body shows only in
   the Look box. [The count](logs/2026-12-23-draj-kalkin.md)
 - **Is a fight harder than before?** One play says little: the same fight cost the same party 30% once and 48% the next time. Copy one quick save
   into two games, one with the old layouts and one with the new, and play it three times in each.
   [The count](logs/2026-12-23-draj-kalkin.md)
 - **Is the narration box up on the first visit to a map?** Click it away before looking for anybody: the people are made after it.
   [The count](logs/2026-12-23-draj-kalkin.md)
+- **Look at a map on its first visit** (2026-12-26, logs/2026-12-26-varied-idle-movements.md): an object with a height of its own is drawn that
+  much higher then, and not on a later visit. For a before and an after, load the save anew for both.
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
   run the map's opening script again, so a group that rolled no on the way in stays away, and a
   visit word stays set. Clear the roll's word with `gameflags.py`, then jump to another map and
@@ -1152,7 +1184,7 @@ sickroom at (102,46).
 
 Check the foot of the stair on 36 from (30,39) and (22,39).
 Walk south through the market and look back at the two ends of
-the harbor cliffs from (51,70) and (70,70). The light silt at
+the harbour cliffs from (51,70) and (70,70). The light silt at
 the shore should block the party. Use the pier at (63,75) to
 reach both skimmers. Check the open wade lane at (104,57).
 
@@ -1199,7 +1231,7 @@ to check the clear approach to the seat.
   Record before stepping east twice and south twice from (36,43).
   Compare the feet against the paving during the approach. Check the
   rear legs stay planted when the claws reach, then check the return
-  to stance. Inspect the Watcher over the gray paving before talking.
+  to stance. Inspect the Watcher over the grey paving before talking.
 - **[Wash and locker route](logs/2026-12-20-isles-rewards.md)**.
   Use a fresh save. In 19 check word 153 for the entry attempt (1 once
   rolled, hit or miss). The soldiers have no flag of their own: each visit rolls
@@ -1366,6 +1398,19 @@ to check the clear approach to the seat.
   key, then test the lever and walk through. Record party positions
   as well as the grid. An occupied cell can read 96.
 
+**An ambush the party can run from.** Play the flight too, and come back by day and by night:
+
+- Whoever lives stays where the fight left them, in daylight too, until something takes them away. An `every` encounter with a chance of 0 does.
+- A side ally isn't one any more on the next visit: `spawn` them again.
+- `killed` hears only a blow. Acid, poison or a cloud kills without it (`gone` sees those), so end a fight with a party that carries acid.
+- A caster with a foe next to him stabs. Set him eight squares off with a clear view, and look for his spells in the log.
+- A friend's `gear` is only drawn. In a fight they hit with their sheet's `dice 1` and `sides 1`.
+
+**A talk left open swallows every click after it.** Answer Goodbye before the next jump or Look.
+
+**A wide picture on Recompiled in a container**: `SDL_RENDER_DRIVER=software` and a window of 1930x1113 give a picture of 1920x1080. A click is the picture's place
+plus 5 across and 28 down, held 0.13 s. Park the pointer at 900, 8 before the shot.
+
 ## Talking
 
 - **No jump with a talk, a message or a menu open**: it fires when that ends. After a load, walk a few squares first. Clicks while
@@ -1381,8 +1426,8 @@ to check the clear approach to the seat.
 - **Work a talk by its words**: `talkpick.py "Tell us about the isles." @isles "Goodbye."` picks each reply by its text on
   whatever page it stands, takes the pictures with the pointer off the words, and prints what the talk log says. Five replies
   show at once, and one click on MORE goes to the last five, not a row on. [Six talks](logs/2026-12-24-six-talks-second-play.md)
-- **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 7 is 4607),
-  so `giveobj.py 0 4607`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
+- **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 73 is 4673; the numbers
+  changed on 2026-12-26, so a save or log from before has others), so `giveobj.py 0 4673`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
 - **A picture of the replies**: a pointer left on one turns it red. `click.py 10 104 none` before `shot.sh`.
 - **Clicks meant for a talk that never opened** land on the party and bring up the USE screen: Escape closes it.
   [The portraits](logs/2026-12-23-portraits-draj-isles.md)
@@ -1643,7 +1688,7 @@ to check the clear approach to the seat.
   come before `charsave_written=True` (the roster write, after the psionic powers). To see the
   roster's copy: restart (start.sh, title, CREATE CHARACTERS), ADD it, then list its items with
   `gd.party_items()` (live.py). A check with a rule off: only the switches the Options tab keeps
-  (`game.RULE_SETTINGS`: `helm_ac`, `best_hit_die`, `half_giant_hands`, `kits`, `new_spells`) can be
+  (`game.RULE_SETTINGS`: `helm_ac`, `best_hit_die`, `half_giant_hands`, `kits`, `new_spells`, `travel_time`) can be
   set off in `obsidian-edition/settings.json` before `start.sh`, which keeps the other keys; take
   it out again after. **The rest are always on** (`game.ALWAYS_ON`: weapon
   specialization, `held_hit`, `spell_to_hit`, shadows ...): the Loader drops their keys as it reads
@@ -1882,9 +1927,17 @@ tools, and where each is described:
 | [Creation and levels](RESEARCH-MEMORY.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
 
 **The clock, festivals and the calendar** ([logs/2026-12-16-festivals.md](logs/2026-12-16-festivals.md)):
+- People who come by day stay away when a `startat.py` jump's first visit was at night: the jump skips the area's own way out, which clears
+  that roll. Set the clock (`clockset.py 10`, 8 in the morning) before the first jump.
+- The wide item box's rows of what an item does need `widedice.py` attached, in *Wake* too: `ravdice.py` alone leaves the game's own lines.
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.
+- **A quest's Journal entries, open and finished, in a minute** ([log](logs/2026-12-26-draj-three-stories.md)): with the Loader's
+  window on the game, `gameflags.py nN=V` sets a state and the Quests page follows within 5 seconds. Set every flag that play
+  would have set: `nN` is the whole word, and a quest left open may only be missing one.
+- **The mouth icon of a person's box moves** with where the person stands: find it in a grab before clicking, or a talk is
+  never opened and the clicks after it open boxes of their own.
 - **The Journal tab's quests** need the Loader window's own dice log: stop the kit's (`start.sh`'s), or it says the flags
   have not been read ([log](logs/2026-12-23-map-journal-quests.md)).
 - `festivalday.py sl|rav KIND` goes on to the next day of one festival (2 is Dessalia). Scripts see it only while a dice
@@ -1897,12 +1950,18 @@ tools, and where each is described:
   pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`
   for the calendar. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
   as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
+  An empty combat log panel (its frame and nothing in it) means the log was given no game folder, so it has no font:
+  not a fault of the build (2026-12-26). `pagedice.py` names Wake's itself (`$RAV`); in a fresh worktree set `game_dir`
+  in `obsidian-edition/settings.json` for Shattered Lands.
 - **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
   as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
   short with one long `timeout`.
 - **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Escape, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
   three columns and y 48, 67, 86, 105, 124, 143 for the rows, 164 for Return. In a fight Tab chooses an enemy: click 20, 15 (USE
   opens), then the shield at 236, 171. A page's window hides from `import -window $W`: take `-window root`.
+  Saves (240, 48) opens LOAD/SAVE GAME, with LOAD, SAVE and RESTART at x 145, y 92, 104 and 117; Options is 240, 67 and
+  Area map 165, 105. One Escape closes such a window and the menu together. Quick save (F5) from the bare map: with the
+  menu up F5 is the game's own key, in the sequel SOUND EFFECTS ON/OFF.
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
   `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.

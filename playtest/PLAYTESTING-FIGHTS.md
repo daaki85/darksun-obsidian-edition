@@ -293,6 +293,9 @@ pixels up) the first blow; then let the game play the fight. Read the flag with 
   STUCK with Tab + Return doing nothing: give a member a magic weapon (`itemplus.py ITEM 3`, never save) and click the
   person with the attack pointer on each party turn (`foepos.py`'s screen x and y are its last two fields).
 - Attacking Dirssa turns the whole ssurran village on the party; the shaman stays friendly.
+- **After somebody who gets away instead of dying** look at the ground on a grab: a `killed` that ends in `leave` after a `spawn` or `fight` leaves the
+  body, and one that leaves first ends the fight and loses what it spawned ([the white jaguar](logs/2026-12-26-draj-white-jaguar.md)). Shoot them
+  with a bow too: every arrow of a volley runs `attacked` again.
 
 ### A whole fight played by the game
 
@@ -332,12 +335,17 @@ In Shattered Lands one copy is enough: in the party's turn `figfilm.py --every r
 every stance, walk and swing, the hit and the fall, and all 26 come up. Click the last box of a talk away first (`click.py 160 30`):
 a fight that a talk starts waits for that click, and the film shows nothing but the box.
 
+**Does a redrawn figure move as the one it is drawn on?** `walkfilm.py film` plays every walk and blow in one order, in either game, and
+`walkfilm.py beside` sets the films next to each other: one build with the game's own body in the figure's place, one with today's pictures,
+one with the new. Look at where the body is, not only at the weapon: a long one can push it aside
+([why, and how the three builds were made](logs/2026-12-26-weapon-bearers.md)).
+
 ART can be a picture's number in the Loader's copy of the game's objects instead (`check DIR Wyvern=8602`).
 **Another figure on a member or a foe that is on the map** needs its animation script as well as its picture, or it plays the old
 figure's moves: [what to write, both games](logs/2026-12-26-beast-figures.md#a-picture-alone-keeps-the-druids-own-moves).
 
-Place them in the layout, never by writing their places in memory: Wake goes on drawing a foe moved so at its old square
-until it acts, and in the film it seems to vanish. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at
+Place them in the layout. A place written in memory alone leaves a foe drawn at its old square in Wake until it acts, and in the film it
+seems to vanish: write its picture's top left (+3, +5) by as much too, as `walkfilm.py` does. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at
 columns 91 to 93, rows 50 to 73. If the area is missing (`RGN035.GFF`, or the game stops on arrival), read what the start
 script says: "left out: the area in tyr.json" and why. A foe goes for the nearest member. Stop `record` before a third of its time, when
 the foes go to 1 HP, or take a longer one. A black shape for an instant as a foe's turn begins is Shattered Lands' own
@@ -361,6 +369,13 @@ The button works only in a fight, on the druid's own turn ([the plays of 2026-12
 - **Try it standing still, facing each way**, not only just after a walk: the first build drew nothing in that case.
 - **Held foes keep the turns the party's** (effect 34, Paralyzed, on each): but the game then gives them no saving throw, so free the foe a sting
   or a spell is tested on. Several games side by side and a member's numbers before and after: [the script](logs/files/2026-12-26-shapeshift-drv.py).
+- **The change is an animation** of about 1.1 seconds. Read the thing's picture and step (+18h, +17h) every few milliseconds from the click: 8610 to 8689 while
+  it runs, then the beast's own. A wait of 3 to 4 seconds is the helper's limit: the animation did not run.
+  [How the change was looked over](logs/2026-12-26-shapeshift-animation.md): sheets of every druid and beast from
+  `shapechange/make.py --sheets`, then films at 30 frames a second laid out frame by frame.
+- **Walk a step or two first in one of the tries**: a druid that walked and then changed in the same turn stood 4 pixels aside when it was itself again. Compare
+  its feet (+9, two words) before the change and after the change back.
+- **A Shapeshifter's change is free but once a round**: pass the turn (G) before the way back.
 - **The change back once more**: the three changes a day are counted in saved long 17; write 0 there for more.
 - **Dice log restarted for new Loader code**: `sh -c '. ./env.sh; python3 session.py stop $WORK/dice.pid; cd ../obsidian-edition; start_dice' /full/path/playtest/x.sh`
   (env.sh finds the kit by the script's own path, so sourced from a bare shell it takes `/` for the repository).
@@ -376,6 +391,8 @@ How [Shapeshift's balance](logs/2026-12-26-shapeshift-balance.md) was played: a 
   leaves out the lines with its HP.
 - **Look at every fight's log before counting it**: the foes in the round's order must be the ones asked for, and a win needs a foe killed.
 - **What the member wears**: play the same test on an unchanged member too. An acid test on Cermak proved nothing at first, since he wears no armor.
+- **In Wake of the Ravager** put the foe down the same way (`startat.py --rav`) and start the game afresh after some 20 fights: with the street full of bodies
+  no more foes come. A member with spell slots left casts under Computer Control and steps back to do it, so empty the slots for a test of arms.
 
 ### An archer's shots
 

@@ -228,13 +228,15 @@ def cmd_checks(args) -> None:
 
 
 def cmd_dicelog(args) -> None:
-    from .launch import GameBusy, hold_game, release_game
-    try:  # (one Loader at a time follows the game: two would both make its changes)
+    from .launch import GameBusy, hold_game, locks_kept, release_game, say
+    try:  # (told at once where another Loader has the game; else not held till there is one: _follow_once)
         hold_game("the dicelog command")
     except GameBusy as e:
         raise CliError(str(e)) from None
+    release_game()
     try:
-        _follow(args)
+        with locks_kept(say):
+            _follow(args)
     finally:
         release_game()
 
@@ -243,6 +245,7 @@ def _follow(args) -> None:
     """cmd_dicelog's work: the dice log printed as the game runs; DOSBox gone or unreadable
     (ProcessError), said and waited for again, as the window does, not a bare error."""
     import time
+    from .launch import release_game
     from .process import ProcessError
     while True:
         try:
@@ -250,6 +253,7 @@ def _follow(args) -> None:
             return
         except ProcessError as e:
             print(f"DOSBox can't be read any more ({e}). Waiting for it...", flush=True)
+            release_game()  # (the game has ended, or is about to: any Loader may start one while this waits)
             time.sleep(2)
 
 
@@ -267,10 +271,13 @@ def _follow_once(args) -> None:
             time.sleep(2)
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
-        try:  # (nor may one from another Obsidian Edition folder follow it)
-            folderlock.follow(guest.proc.pid, (launch.find_game_dir(), ravlog.wotr_folder(None)), "the dicelog command")
+        try:  # (one Loader at a time follows the game, from this folder or another: two would both make its changes)
+            launch.hold_game("the dicelog command")
+            lost = folderlock.follow(guest.proc.pid, "the dicelog command")
         except launch.GameBusy as e:
             raise CliError(str(e)) from None
+        if lost:
+            launch.say(lost)
         while True:  # (read strictly: one held elsewhere isn't the defaults, every rule on, no pockets tried)
             try:
                 settings = load_settings(strict=True)
@@ -315,8 +322,11 @@ def _follow_once(args) -> None:
                 if following.restarted(log):
                     print("The game restarted; attaching again.", flush=True)
                     attach()
-                for name in saves.look(lambda: launch.running_dir(False), lambda: launch.running_dir(True)):
+                made, not_copied = saves.look(lambda: launch.running_dir(False), lambda: launch.running_dir(True))
+                for name in made:
                     print(f"(Save copied to Named saves: {name})", flush=True)
+                if not_copied:
+                    print(f"({not_copied})", flush=True)
                 for line in log.lines(show_all=args.all):
                     print(line, flush=True)
                 learned, _ = log.save_learned(add_learned_speakers, set_pickpocketed)  # (one refused: next pass)
@@ -368,15 +378,11 @@ def _remember(args, **more) -> None:
     """Save --window-scale and --fullscreen/--windowed (and `more`) to settings.json before the
     start, for either game: launch() reads the window from there."""
     from . import launch
-    with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (another process's change kept)
-        settings = launch.load_settings(strict=True)
-        changed = dict(settings, **more)
-        if getattr(args, "window_scale", None):
-            changed["window_scale"] = args.window_scale
-        if getattr(args, "fullscreen", None) is not None:
-            changed["fullscreen"] = args.fullscreen
-        if changed != settings:
-            launch.save_settings(changed)
+    if getattr(args, "window_scale", None):
+        more["window_scale"] = args.window_scale
+    if getattr(args, "fullscreen", None) is not None:
+        more["fullscreen"] = args.fullscreen
+    launch.update_settings(more)
 
 
 def _engine_args(args) -> None:
@@ -433,6 +439,51 @@ def cmd_launch(args) -> None:
     run(Layout.load(args.layout), lambda: connect(args), game_dir=game_dir, connect_pid=lambda pid: connect(args, pid))
 
 
+# (without tkinter, Windows' own box, or a desktop's)
+BOX = """
+import os, shutil, subprocess, sys
+title, text = sys.argv[1:]
+try:
+    import tkinter
+    from tkinter import messagebox
+    root = tkinter.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    messagebox.showwarning(title, text, parent=root)
+except Exception:
+    if os.name == "nt":
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, text, title, 0x40030)
+    else:
+        for how in (["zenity", "--warning", "--no-markup", "--title", title, "--text", text], ["kdialog", "--title", title, "--sorry", text],
+                    ["notify-send", "-u", "critical", title, text], ["xmessage", "-center", text]):
+            if shutil.which(how[0]) and not subprocess.run(how).returncode:
+                break
+"""
+BOXES: dict = {}  # {a text: the process of its box (_box)}
+
+
+def _box(title: str, text: str) -> None:
+    """A message box in a process of its own, over the game: nothing here waits for its click. One that still says TEXT is
+    enough."""
+    import subprocess
+    from .launch import say
+    if text in BOXES and BOXES[text].poll() is None:
+        return
+    how = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    try:
+        # (a folder's name may be no text, which the window can't show)
+        BOXES[text] = subprocess.Popen([sys.executable, "-c", BOX, title, _shown(text)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, **how)
+    except (OSError, ValueError):
+        pass
+    say(text)
+
+
+def _shown(text: str) -> str:
+    return text.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def cmd_play(args) -> Optional[int]:
     """Start the game with DSCLOG and the in-game additions, with no window of our own:
     the dice log runs in the background (for each turn's rolls and the spell slots) until
@@ -440,7 +491,7 @@ def cmd_play(args) -> Optional[int]:
     Wake of the Ravager's (its dice log the sequel's, ravlog.make, once its helper is loaded)."""
     import time
     import traceback
-    from . import areatest, following, gamereports, launch, namedsaves
+    from . import areatest, following, gamereports, launch
     from . import ravlog
     from .dicelog import error_key
     from .guestmem import GuestMemoryError
@@ -449,10 +500,10 @@ def cmd_play(args) -> Optional[int]:
 
     def note(text: str) -> None:
         try:
-            with open(log_path, "a", encoding="utf-8") as f:
+            with open(log_path, "a", encoding="utf-8", errors="backslashreplace") as f:
                 f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
         except OSError:  # (read-only, or held: the game goes on without its line, #1475)
-            print(text)
+            launch.say(text)
 
     def tell(text: str) -> None:
         note(text)
@@ -461,12 +512,13 @@ def cmd_play(args) -> Optional[int]:
             from tkinter import messagebox
             root = tkinter.Tk()
             root.withdraw()
-            messagebox.showwarning(title, text)
+            messagebox.showwarning(title, _shown(text))
             root.destroy()
         except Exception:
-            print(text)
+            launch.say(text)
 
     title = "Shattered Lands (no Loader window)"
+    keeping = ExitStack()  # (locks_kept, from the start to the game's end)
     try:
         ravager_dir = _ravager_dir(args)
         if ravager_dir:
@@ -481,16 +533,19 @@ def cmd_play(args) -> Optional[int]:
             return
         test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
-        dosbox, problem = launch.launch(game_dir, "Play " + title)
-        if test:
-            test.keep_saves(game_dir)
+        dosbox, problem = launch.launch(game_dir, "Play " + title, **({"go_on": lambda: _saves_kept(test, game_dir)} if test else {}))
+        def lost(line):
+            _box(title, line)
+            note(line)
+        keeping.enter_context(launch.locks_kept(lost))
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
             return
         note(gamereports.started_line(game_dir))
-        for line in launch.RECOVERED:
-            tell(line)
+        for line in list(launch.RECOVERED):  # (keep_locks takes one out once it is mended, while a box waits)
+            if line in launch.RECOVERED:
+                tell(line)
         if launch.left_out_line():
             tell(launch.left_out_line())
         settings = launch.LAST_SETTINGS  # (as launch() read them, strictly: the copies' switches)
@@ -564,8 +619,11 @@ def cmd_play(args) -> Optional[int]:
                 log.save_learned(launch.add_learned_speakers, launch.set_pickpocketed)  # (one refused: next pass)
                 if not test:
                     log.follow_switches()  # (settings.json changed by hand: the quick save switches)
-                    for name in saves.look(lambda: sl_dir, lambda: wotr_dir):
+                    made, not_copied = saves.look(lambda: sl_dir, lambda: wotr_dir)
+                    for name in made:
                         note(f"Save copied to Named saves: {name}")
+                    if not_copied:
+                        note(not_copied)
             except ProcessError:
                 # (DOSBox closing, or gone: the loop's test says which; if it runs on, attached again)
                 attached = False
@@ -577,15 +635,18 @@ def cmd_play(args) -> Optional[int]:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
-        if test:  # (before any message box, which waits for a click)
-            test.restore_saves()
+        keeping.close()
+        left = test and test.restore_saves()  # (before any message box, which waits for a click)
+        if left:
+            tell(left)
         if following.ending(dosbox.returncode, None) == following.BUILD_OTHER:  # (the other game built too, neither started)
             other = launch.other_game_dir(game_dir)
             if other is None:
                 tell("The game is built. The other game's folder wasn't found, so it isn't built.")
                 return
             second, _ = launch.launch(other, "Play " + title, build_only=True)
-            second.wait()
+            with launch.locks_kept(lost):
+                second.wait()
             if second.returncode != 0:
                 tell(gamereports.closed_line(second.returncode))
                 return
@@ -605,11 +666,12 @@ def cmd_play(args) -> Optional[int]:
             except OSError as e:  # (crash-logs not writable: the reason still told)
                 saved = f"The crash report could not be saved: {e}"
             tell(f"{gamereports.closed_line(dosbox.returncode)}\n\n{saved}")
-        launch.release_game()  # (before the wait: a game started again at once isn't refused)
         if log is not None and not test:  # (a save made just before the game closed: copied once it has settled)
-            time.sleep(namedsaves.SETTLED)
-            for name in saves.copy(sl_dir, wotr_dir):
+            made, failed = following.last_look(sl_dir, wotr_dir, launch.release_game)
+            for name in made:
                 note(f"Save copied to Named saves: {name}")
+            if failed:  # (the last look: nothing tries again)
+                note(following.not_copied(failed))
     except (CliError, launch.LaunchError) as e:
         tell(str(e))
         return 1  # (told, and the process's status says so too: the game didn't start, #789)
@@ -622,9 +684,20 @@ def cmd_play(args) -> Optional[int]:
         note(traceback.format_exc())
         return 1
     finally:
-        if areatest.CURRENT:
-            areatest.CURRENT.restore_saves()
+        keeping.close()
+        left = areatest.CURRENT and areatest.CURRENT.restore_saves()
+        if left:
+            note(left)  # (the Loader's window and the next start say it too)
         launch.release_game()  # (the game closed: another Loader may have it now)
+
+
+def _saves_kept(test, game_dir: str) -> bool:
+    """An area test's saves kept as the game is about to start (launch's GO_ON), or no test."""
+    from . import launch
+    try:
+        return test.keep_saves(game_dir)
+    except (OSError, ValueError) as e:
+        raise launch.LaunchError(f"The test isn't started: your saves couldn't be kept safe first ({e}).") from None
 
 
 def cmd_transfer(args) -> int:

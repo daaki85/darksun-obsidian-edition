@@ -3,10 +3,10 @@
 Flag 272 belongs to the first wave. Only the new spawn sets 396, so even a
 commander saved on the battlefield before the update gets the old reward.
 """
-from pathlib import Path
 import struct
 
 from . import dataitems, game, gff, gpl
+from .files import opened, without
 from .kalzith import _Script
 from .pensasks import GOTO, LONGEST
 
@@ -24,18 +24,19 @@ def prepare(objects, scripts):
     if not objects or not scripts:
         return None
     try:
-        chunks, fields = gpl.load_scripts(Path(scripts).read_bytes())
+        chunks, fields = gpl.load_scripts(opened(scripts).read())
         ending = script_chunks(chunks, fields)
         if not ending:
             return None
-        source = gff.read_gff(Path(objects).read_bytes())
+        source = gff.read_gff(opened(objects).read())
         sword = worldgear.game_object_item(source, SWORD)
         if not sword or struct.unpack_from("<H", sword, game.ITEM_NAME)[0] != 300 or sword[game.ITEM_PLUS] != 4:
             return None
         pack = worldgear.object_chunks(source, (), [(OBJECT, [sword])])["RDFF", OBJECT]
         if dataitems.items_of(pack).count(dataitems.placed(sword)) == 1:
             return pack, ending[KEY]
-    except (OSError, gff.GffError, gpl.ScriptError, KeyError, ValueError, IndexError, struct.error):
+    except (OSError, gff.GffError, gpl.ScriptError, KeyError, ValueError, IndexError, struct.error) as e:
+        without(e)
         return None
     return None
 

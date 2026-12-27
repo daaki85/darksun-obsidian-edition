@@ -129,7 +129,7 @@ class Items(unittest.TestCase):
                     taken, = [-op.args[1][1] for op in talk if op.code == 0x5c]
                     item = stock.made[0][label]
                     if on:
-                        self.assertEqual((given, taken), (29999, item.picture))
+                        self.assertEqual((given, taken), (28999, item.picture))
                         record = dataitems.records(made["RDFF", given])[0][0].data
                         self.assertEqual(areamade.loose(record, rav), item.record)
                     else:

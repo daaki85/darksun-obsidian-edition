@@ -1,8 +1,7 @@
 """Codex's #963: a save whose head the journal file lacked was shown empty, and its id was kept past only in memory:
 a Loader started later gave that id to another campaign's entry, and the first save then showed that campaign's
-dialogue. The id is now kept in the file too (a {"next": N} line), in both games' journals."""
+dialogue. Each Loader's ids now begin at a place of its own (journal.first_id), in both games' journals."""
 
-import json
 import os
 import shutil
 import sys
@@ -30,7 +29,6 @@ class MissingHeadRestartTests(unittest.TestCase):
         j.add(TALK, "First campaign", 5)
         look(j, first, 5, 1)
         j.close()
-        self.assertEqual(first.value, 1)  # (the save holds id 1)
         shutil.move(self.path, self.path + ".aside")  # (that journal lost)
         j = Journal(self.path)
         look(j, first, 5)
@@ -44,7 +42,7 @@ class MissingHeadRestartTests(unittest.TestCase):
         look(j, second)
         j.add(TALK, "Second campaign", 10)
         look(j, second, 10, 1)
-        self.assertNotEqual(second.value, 1)
+        self.assertNotIn(second.value, (0, first.value))
         look(j, first, 5)
         return [e.text for e in j.shown()]
 
@@ -56,41 +54,25 @@ class MissingHeadRestartTests(unittest.TestCase):
                         shutil.rmtree(os.path.dirname(self.path))
                     self.assertEqual(self.first_save_after(restart), [])
 
-    def test_last_id_keeps_no_floor(self):
-        """Codex's review: a save holding the last id (0xFFFFFFFF) keeps no floor past it, so a new campaign
-        after a restart has ids the game's words hold, read back after (no entry 4294967296)."""
-        j, odd = Journal(self.path), Numbers(journal.MAX_ID)
-        look(j, odd)
-        j.close()
-        j, n = Journal(self.path), Numbers(0)
-        look(j, n)
-        entry = j.add(TALK, "new", 10)
-        look(j, n, 10, 1)
-        self.assertEqual((entry.id, n.value), (1, 1))
-        self.assertEqual([e.text for e in Journal(self.path).shown()], ["new"])
+    def test_every_loader_has_ids_of_its_own(self):
+        """Two Loaders, computers or new Loader folders never give one id twice, and older Loaders' (1 and on) never again."""
+        ids = [journal.first_id() for _ in range(2000)]
+        self.assertGreater(len({ident >> 12 for ident in ids}), 1980)  # (4,096 entries apart)
+        self.assertTrue(all(1 << 24 <= ident < journal.MAX_ID - (1 << 20) for ident in ids))
 
-    def test_bad_floor_ignored_and_ids_exhausted(self):
+    def test_the_last_id_of_all_stops_nothing(self):
+        """A damaged number near the last one the game's words hold ended the Journal for good, unsaid."""
         os.makedirs(os.path.dirname(self.path))
         with open(self.path, "w") as f:
-            f.write('{"next":4294967296}\n')
-        j, n = Journal(self.path), Numbers(0)
-        look(j, n)
-        self.assertEqual(j.add(TALK, "fine", 1).id, 1)  # (a floor past the last id: none)
-        with open(self.path, "a") as f:
-            f.write(journal.Entry(journal.MAX_ID, 0, TALK, text="last").line() + "\n")
-        j, n = Journal(self.path), Numbers(0)
-        look(j, n)
-        before = n.value
-        entry = j.add(TALK, "past the last", 2)
-        look(j, n, 2, 1)
-        self.assertEqual((entry.id, j.failed, n.value), (0, True, before))  # (no id the game can't hold)
-
-    def test_next_line_skipped_as_no_entry(self):
-        """The line is no entry to a reader (an older Loader's Entry.parse), and a bad one is no floor."""
-        self.assertIsNone(journal.Entry.parse(json.dumps({"next": 5})))
-        self.assertEqual(journal.next_floor('{"next":5}'), 5)
-        for bad in ('{"next":true}', '{"next":-1}', '{"next":"5"}', "[5]", "cut", '{"id":3}'):
-            self.assertEqual(journal.next_floor(bad), 0, bad)
+            f.write('{"next":4294967295}\n' + journal.Entry(journal.MAX_ID, 0, TALK, text="last").line() + "\n")
+        with mock.patch.object(journal, "first_id", side_effect=[journal.MAX_ID - 1, 70, 90]):
+            j, n = Journal(self.path), Numbers(journal.MAX_ID)
+            look(j, n)
+            j.add(TALK, "one more", 1)
+            j.add(TALK, "and one", 2)
+            look(j, n, 2, 1)
+        self.assertEqual([e.id for e in j.chain()], [journal.MAX_ID, journal.MAX_ID - 1, 70])
+        self.assertEqual([e.text for e in Journal(self.path).chain(n.value)], ["last", "one more", "and one"])
 
 
 if __name__ == "__main__":

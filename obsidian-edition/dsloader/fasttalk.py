@@ -28,7 +28,7 @@ NO_TALK = frozenset((
     "earth drake", "erdlu", "evard's tentacle", "fire drake", "fire eel", "giant skeleton", "giant snake", "insect swarm",
     "jaguar", "kank", "magma golem", "mastyrial", "mordenk's sword", "obsidian golem", "rampager", "sand howler",
     "screamer beetle", "silt horror", "silt spawn", "snappersaw", "soldier kank", "sundew", "tarrasque", "tyrian slime",
-    "wood golem", "zombie"))
+    "white jaguar", "wood golem", "zombie"))
 
 # The kits (plus: easier). The Swashbuckler has charm and grace, Charisma 13 at least and Fast-talking among its
 # recommended proficiencies (The Complete Thief's Handbook pp. 41-42); the Shadowblade deals in rumors and threats;

@@ -15217,6 +15217,8 @@ veiled_slot:
         jc .ret
         cmp byte [cs:p_robe], 2
         jb .ret
+        cmp byte [cs:p_robe_power], 0
+        jne .ret                        ; (a robe with a power of its own, the Wyrm Silk Robe)
         inc ax
         inc word [cs:veiled_count]
 .ret:   ret
@@ -19505,7 +19507,7 @@ prot_here:
 ; PROT_SCAN: what creature DX (DS the game's) wears that the protection rules weigh, in any of its item
 ; lists (as ARMOUR_WORN reads them): P_FLAGS; P_RING, P_RING2 (the plus of a ring of protection on each
 ; hand's finger, 0 for none or less); P_CLOAK (a cloak of protection's plus, worn on the back); P_ROBE (a
-; robe's plus, worn on the chest; 0 none); P_BOOTS (1 for the Boots of Speed on the feet); P_GIRDLE (1 the
+; robe's plus, worn on the chest; 0 none); P_ROBE_POWER; P_BOOTS (1 for the Boots of Speed on the feet); P_GIRDLE (1 the
 ; Girdle of Back Defense, 2 the Golden Girdle of Urnst, at the waist); P_AMULET (1 for the Amulet of Magic
 ; Resistance at the neck); P_GEAR (THIEF GEAR's bits: G_BELT anything worn as a belt, G_CLOAK as a cloak,
 ; G_BOOTS on the feet, G_ELVEN_CLOAK and G_ELVEN_BOOTS the Cloak and Boots of Elvenkind so worn, G_RANGER_BOOTS
@@ -19533,6 +19535,7 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         mov [gs:p_gear], al
         mov [gs:p_displaces], al
         mov [gs:p_spider], al
+        mov [gs:p_robe_power], al
         imul bx, dx, CREATURE_SIZE
         mov [gs:p_creature], bx
         mov cx, 8
@@ -19624,6 +19627,8 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         cmp al, CHEST_SLOT
         jne .item
         mov [gs:p_robe], ah
+        cmp word [es:bx + ITEM_SPELL], 0
+        setne [gs:p_robe_power]
         jmp .item
 .boots: cmp di, PROT_BOOTS
         jne .girdle
@@ -19704,6 +19709,7 @@ p_ring     db 0
 p_ring2    db 0
 p_cloak    db 0
 p_robe     db 0
+p_robe_power db 0               ; (1 for a power of the robe's own)
 p_boots    db 0
 p_girdle   db 0                 ; (1 the Girdle of Back Defense, 2 the Golden Girdle of Urnst, at the waist)
 p_amulet   db 0                 ; (1 the Amulet of Magic Resistance at the neck)
@@ -24948,6 +24954,7 @@ panel_tick:
         mov es, ax
         mov ax, [es:0x46C]
         mov [cs:map_tick], ax
+        mov byte [cs:qs_saving], 0
         mov byte [cs:overhead], 0       ; (the map's main loop ran: no screen of MAP_KEY's up)
         cmp word [cs:panel_seg], 0
         je .ret
@@ -28496,7 +28503,8 @@ WAY_AREA      equ 30                ;   start in)
 
 ; QS_KEY: (OUR_KEY's) AX a key: CF set, and counted in its word of QS_SEQ, if it is the Loader's quick save
 ; or quick load key with the map's main loop run within the last BIOS tick or two (no window, talk or
-; menu waiting on keys), the map on show and the Loader there; else CF clear. Registers kept.
+; menu waiting on keys) and the map on show, or the loop standing still for a save the Loader asked for (QS_SAVING:
+; the game's own F5 would switch the sound effects), and the Loader there; else CF clear. Registers kept.
 qs_key:
         push bx
         xor bx, bx
@@ -28507,7 +28515,9 @@ qs_key:
         mov bl, 2
         cmp ax, [cs:qs_keys + 2]
         jne .no
-.ours:  push ax
+.ours:  cmp byte [cs:qs_saving], 0
+        jne .take
+        push ax
         push es
         xor ax, ax
         mov es, ax
@@ -28519,7 +28529,7 @@ qs_key:
         ja .no
         call on_map
         jne .no
-        call loader_fresh
+.take:  call loader_fresh
         jne .no
         inc word [cs:qs_seq + bx]
         pop bx
@@ -28528,30 +28538,15 @@ qs_key:
 .no:    pop bx
         clc
         ret
+qs_saving db 0                          ; (1 from SAVE_WORK's call of the game's save to the loop's next pass)
 
 ; SAVE_TICK: from PROBE_SCROLL (DS the game's, interrupts off): what the Loader asked in SAVE_REQ, once,
 ; with interrupts on again if the game's loop had them on. PROBE_SCROLL's way back (S_IP, S_CS, S_FL, S_FAR)
 ; kept on the stack meanwhile, in case the game's routine runs a pass of its loop. AX to DI, ES changed.
 save_tick:
-        cmp word [cs:save_req], 2       ; (no quick load waiting: the page the game's own, PAGE_BACK)
-        je .req
-        cmp word [SCREEN_IS], 1         ; (nor a window up: F9's LOAD window, its own passes of the main
-        jne .req                        ;   loop coming here, has the screen word 2)
-        mov al, [QS_LETTER]
-        cmp al, QS_PAGE_QUICK
-        je .back
-        mov [cs:pg_kept], al            ; (a page of 1 to 4: the window opens on it again)
-        jmp .req
-.back:  mov al, [cs:pg_kept]            ; (QUICK: back to the page of 1 to 4 shown last)
-        call qs_page
-        push es
-        mov ax, ds
-        add ax, PG_LIST
-        mov es, ax
-        mov dword [es:0], 0             ; (and on its first row: the one chosen there may be empty here)
-        pop es
-        inc word [cs:pages_back]
-.req:   cmp word [cs:save_req], 0
+        push word page_keep
+        call tail_call
+        cmp word [cs:save_req], 0
         je .ret
         mov ax, [cs:save_req]
         sub ax, 3
@@ -28580,6 +28575,32 @@ save_work:
         call tail_call
         ret
 section tail
+; PAGE_KEEP: the save window's page and row kept, or put back over F9's (PAGE_BACK, below).
+page_keep:
+        cmp word [SCREEN_IS], 1         ; (no window up: F9's LOAD window, its own passes of the main
+        jne .ret                        ;   loop coming here, has the screen word 2)
+        mov ax, ds
+        add ax, PG_LIST
+        mov es, ax
+        mov al, [QS_LETTER]
+        cmp al, QS_PAGE_QUICK
+        je .back
+        mov [cs:pg_kept], al            ; (a page of 1 to 4: the window opens on it again, and on its row)
+        push dword [es:0]
+        pop dword [cs:pg_row]
+.ret:   ret
+.back:  mov al, [cs:pg_kept]            ; (QUICK: back to the page of 1 to 4 shown last)
+        mov [QS_LETTER], al
+        mov [QS_NAME_SAVE], al
+        push dword [cs:pg_row]
+        pop dword [es:0]
+        push gs
+        call seg_gs
+        inc word [gs:pages_back]
+        pop gs
+        ret
+pg_kept db QS_PAGE_GAME
+pg_row  dd 0
 save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS the segment)
         push gs
         call seg_gs
@@ -28602,6 +28623,7 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         mov ax, QS_SAVE_SEG
         mov bx, QS_SAVE_ENTRY
         call .entry
+        mov byte [gs:qs_saving], 1
         push cs                         ; save(file, name): SAVE_TEXT, here
         push word save_text + SAVE_FILE
         push cs
@@ -28617,7 +28639,13 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         call seg_call
         mov ax, 3
         jmp .set
-.load:  mov al, QS_PAGE_QUICK           ; (the QUICK page for the window, and only for it: PAGE_BACK)
+.load:  mov ax, ds                      ; (the row the Loader chose: SAVE_TEXT's first word)
+        add ax, PG_LIST
+        mov es, ax
+        mov ax, [cs:save_text]
+        mov [es:0], ax
+        mov word [es:2], 0
+        mov al, QS_PAGE_QUICK           ; (the QUICK page for the window, and only for it: PAGE_BACK)
         mov [QS_LETTER], al
         mov [QS_NAME_SAVE], al
         mov ax, QS_LOAD_SEG
@@ -28706,20 +28734,12 @@ way_round:
         ret
 section image
 
-; QS_PAGE: AL the page's letter put in the game's two save file names (QS_LETTER, QS_NAME_SAVE; DS the
-; game's). PAGE_BACK: the QUICK page (Q) is F9's LOAD window's (SAVE_WORK puts it there as it opens it) and
-; its button's or PgDn's; SAVE_TICK, whenever the main loop runs on the map (SCREEN_IS 1) with no quick load
-; waiting (the Loader writes Q before asking), notes the page of 1 to 4 shown (PG_KEPT) and puts Q back to it:
-; so F1's SAVE window (or F2's LOAD) opens on the page of 1 to 4 shown last, as Shattered Lands' (the Loader's
-; _page_back there), never on Q, where a save by hand would go to SAVQnn.SAV (its slots written over in turn).
+; PAGE_BACK: the QUICK page (Q) is F9's LOAD window's (SAVE_WORK puts it there as it opens it) and
+; its button's or PgDn's; SAVE_TICK (PAGE_KEEP), whenever the main loop runs on the map (SCREEN_IS 1), notes the page of 1 to 4
+; shown and its row (PG_KEPT, PG_ROW) and puts Q back to them: so F1's SAVE window (or F2's LOAD) opens where it was
+; last, as Shattered Lands' (DSCLOG's SAVE_TICK), never on Q, where a save by hand would go to SAVQnn.SAV (its slots written over in turn).
 ; The window's routine returns with the window up (seen in play: SAVE_REQ 3 0.4 s after F9, the window
-; still open) and the main loop runs it, with the screen word 2: Q is kept until it shuts. (The Loader's
-; own page-back is off in the sequel: ravlog.QUICK_LAYOUT's page_back.)
-qs_page:
-        mov [QS_LETTER], al
-        mov [QS_NAME_SAVE], al
-        ret
-
+; still open) and the main loop runs it, with the screen word 2: Q is kept until it shuts.
 ; QS_FAR: QS_CALL made the game's routine at AX (less the load segment):BX (DS the game's)
 qs_far:
         mov [cs:qs_call], bx
@@ -28807,7 +28827,7 @@ greq_load:
         iret
 
 ; ---- MORE SAVES: SL's PROBE_SAVE_PAGE (savepages.py's pages) on the sequel's save and load window ----
-; The window shows ten saves, on five pages, each a letter of the game's two save file names (QS_PAGE):
+; The window shows ten saves, on five pages, each a letter of the game's two save file names:
 ; the game's own (SAVE01.SAV to SAVE10.SAV), then SAVB, SAVC and SAVD01.SAV to 10.SAV, and the quick
 ; saves' (SAVQ: QUICK SAVES), in that order. PgDn shows the next page, PgUp the one before, the PAGE 1 to
 ; PAGE 4 and QUICK buttons under EXIT theirs (savepages.rav_chunks, in the Loader's copy of RESOURCE.GFF):
@@ -28884,7 +28904,6 @@ page_base:
 
 page_letters db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
 page_bases   db 0, 2, 3, 4, GREQ_PAGE / 100
-pg_kept      db QS_PAGE_GAME    ; (the page of 1 to 4 shown last: SAVE_TICK's page-back)
 section tail                            ; (MORE SAVES' window routines: the tail's code, its data with it;
 ;   PAGE_NOW_T the tail's PAGE_NOW, on its own copy of the letters)
 page_key:
@@ -29012,7 +29031,7 @@ page_key:
 ; states (PAGE_BUTTONS), then the routine's own "add sp,4" done under the way back. AX to DI, ES kept.
 ;
 ; LOAD_PICK (the same site at 7E0F8h, "load_pick": "mov si,[bp+6]" where the window's routine shows a row as
-; chosen, by a click, Up or Down): LOAD in use or not for that row too. Until 2.22.0 it was set only as the
+; chosen, by a click, Up or Down): LOAD in use or not for that row too. Until 3.0.0 it was set only as the
 ; window opened or its page changed, so with the first row empty LOAD stayed out of use on a row with a save.
 page_open:
         push bp
@@ -29043,11 +29062,11 @@ page_open:
         popad
         iret
 
-; PG_PAGE: page BL's letter put in the names (QS_PAGE), and the folder searched again (PG_SCAN).
+; PG_PAGE: page BL's letter put in the names, and the folder searched again (PG_SCAN).
 pg_page:
         movzx bx, bl
         mov al, [cs:page_letters_t + bx]
-        mov [QS_LETTER], al     ; (QS_PAGE's)
+        mov [QS_LETTER], al
         mov [QS_NAME_SAVE], al
         push word 10
         mov ax, PG_SCAN

@@ -22,11 +22,11 @@ player's own files.
 """
 
 import collections
-import os
 import struct
 from typing import Dict, Iterable, Optional, Tuple
 
 from . import dataitems, gff, icons, ravicons, ravshine
+from .files import opened
 
 SKIP = "shine_match"
 TYPES_LEFT = frozenset((9, 41, 50))  # (the sequel's potions, fruit and like things; doors; scenery)
@@ -143,7 +143,7 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
     from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
     def read(path):
-        with open(path, "rb") as f:
+        with opened(path) as f:
             return gff.read_gff(f.read())
     palette = art.palette_colours(read(_gf(sequel_dir, ravager.RESOURCE_FILE))[("PAL ", 1000)])
     if not sl_dir:
@@ -152,7 +152,7 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
     sl_objects.update(icons.new_chunks(sl_objects))
     gpl = read(_gf(sl_dir, "GPLDATA.GFF"))
     sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
-    with open(_gf(sequel_dir, "ITEMS.BIN"), "rb") as f:
+    with opened(_gf(sequel_dir, "ITEMS.BIN")) as f:
         counterparts = ravtransfer.counterparts(f.read())
     sequel = ravtransfer.Sequel(counterparts, objects)
     table = ravager.mod_types_table(ravager.materialled_table(objects[ravager.TYPES_CHUNK]))

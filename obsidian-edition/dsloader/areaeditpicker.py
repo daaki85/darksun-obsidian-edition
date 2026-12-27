@@ -42,6 +42,7 @@ class Items(ttk.Treeview):
         frame = tk.Frame(parent, bg=NIGHT)
         frame.pack(side="left")
         self.search = page.menu.entry(frame, 24)
+        self.search.only_finds = True  # (nothing to keep: StoryDialog.typed)
         self.search.pack(pady=(0, 2))
         style = ttk.Style(frame)
         style.configure("Items.Treeview", rowheight=SIZE, background=WELL, fieldbackground=WELL, foreground=INK,

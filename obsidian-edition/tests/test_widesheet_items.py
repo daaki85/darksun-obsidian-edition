@@ -169,6 +169,7 @@ class ItemRows(unittest.TestCase):
         ours = {n.decode() for n in (*names.NAMES.values(), *ravager.RAV_NAMES, *messengers.NAMES.values())}
         ours |= {"Grey's Scale", "Messenger's Scroll", "Kalkin's Necklace"}  # (the game's names; Draj's, draj-villa.json)
         ours |= {"Last Word", "Judge's Collar"}  # (the ruins', curse-ruins.json)
+        ours |= {"Wyrm Silk Robe", "Ular's Collar"}  # (Draj's side stories)
         self.assertLessEqual(set(widesheet.OWN_BLURBS), ours)
 
     def test_rules_off(self):
@@ -200,7 +201,7 @@ if __name__ == "__main__":
 class PackAndWorn(unittest.TestCase):
     def test_keys(self):
         """The things that are neither weapon nor armour, by type (SL's scrolls and wands), slot and name."""
-        for item_type, name, slot, key in ((96, "Wall of Fog", 0, "scroll"), (99, "Ego Whip", 0, "psionic"),
+        for item_type, name, slot, key in ((96, "Wall of Fog", 0, "spell scroll"), (99, "Ego Whip", 0, "psionic"),
                                            (70, "Metal Detection", 0, "wand"), (60, "Llod's Rod", 0, "rod"),
                                            (60, "Metal Rod", 0, "metal rod"), (60, "Messenger's Scroll", 0, "rolled scroll"),
                                            (96, "Messenger's Scroll", 0, "rolled scroll"), (96, "Unsent Letter", 0, "rolled scroll"),

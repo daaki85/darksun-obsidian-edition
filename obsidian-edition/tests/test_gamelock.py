@@ -17,7 +17,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import bothgames, dicelog, freeze, gamereports, launch, pagescreen, ravager, wotrart  # noqa: E402
+from dsloader import bothgames, dicelog, folderlock, freeze, gamereports, launch, pagescreen, ravager, wotrart  # noqa: E402
 from dsloader import __main__ as cli  # noqa: E402
 from dsloader import ravlog  # noqa: E402,F401  (imported before a test mocks DiceLog: ravlog.PASS reads DiceLog.PASS at import)
 
@@ -74,7 +74,7 @@ class GameLockTests(unittest.TestCase):
         self.assertTrue(launch.holds_game())
         launch.release_game()
         self.assertFalse(launch.holds_game())
-        self.assertFalse(os.path.exists(self.lock))
+        self.assertEqual(os.path.getsize(self.lock), 0)
         launch.release_game()  # (nothing held: nothing done)
 
     def test_without_a_system_lock_the_pid_decides(self):
@@ -202,24 +202,62 @@ class GameLockTests(unittest.TestCase):
             game.kill()
             game.wait()
             self.assertIsNone(launch.running_dir(False))
+            with mock.patch.object(launch, "running_dir", lambda sequel: folders["wake 2"]):  # (not the window's last start's)
+                self.assertEqual(ravlog.wotr_folder(folders["wake"]), folders["wake 2"])
             self.assertEqual(ravlog.wotr_folder(folders["sl"]), folders["wake"])
 
     @staticmethod
     def quick_dir(sequel, game_dir):
         """The folder a pass of the quick saves is given."""
-        log = object.__new__(ravlog.RavDiceLog if sequel else dicelog.DiceLog)
-        log.__dict__.update(_trip=None, _quick_dir=None, game_dir=game_dir, game=None, tsr_hdr=0, guest=mock.Mock())
-        log.guest.read.return_value = freeze.RECOMPILED_MARK
-        log.quicksave = mock.Mock(log_going=False, label=None)
-        log.quicksave.tick.return_value = []
-        with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=True):
+        log = GameLockTests.log(sequel, game_dir)
+        with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=True), \
+                mock.patch.object(folderlock, "played_from", lambda pid: (launch.running_dir(sequel), "")):
             log._quick_pass(False, 0.0)
         return log.quicksave.tick.call_args[0][2]
+
+    @staticmethod
+    def log(sequel, game_dir):
+        log = object.__new__(ravlog.RavDiceLog if sequel else dicelog.DiceLog)
+        log.__dict__.update(_trip=None, _quick_dir=None, _quick_look=(None, 0.0), game_dir=game_dir, game=None, tsr_hdr=0, guest=mock.Mock())
+        log.quicksave = mock.Mock(log_going=False, label=None)
+        log.quicksave.tick.return_value = []
+        return log
+
+    def test_the_quick_saves_wait_for_the_games_own_folder(self):
+        """Asked for again every two seconds. It is never the Options tab's, another mod folder's perhaps (F5 wrote over all
+        five good ones there): after ten seconds of nothing the player is told, and it is still looked for."""
+        folders = self.copies()
+        for sequel, own, other in ((False, folders["sl 2"], folders["wake"]), (True, folders["wake 2"], folders["sl"])):
+            with self.subTest(sequel=sequel):
+                log = self.log(sequel, folders["wake" if sequel else "sl"])
+                asked = []
+
+                def look(at, said, log=log, asked=asked):
+                    with mock.patch.object(folderlock, "played_from", lambda pid: asked.append((at, pid)) or said), \
+                            mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=True):
+                        log._quick_pass(False, at)
+                    return log.quicksave.tick.call_args[0][2]
+                self.assertEqual([look(100 + n / 2, None) for n in range(20)], [None] * 20)
+                self.assertEqual(asked, [(100.0 + 2 * n, log.guest.guest.proc.pid) for n in range(5)])
+                self.assertEqual([look(110, None), look(111, (own, "dosbox")), look(112, (other, "dosbox"))], [""] * 3)
+                self.assertEqual([look(114, (own, "dosbox")), look(200, None)], [own] * 2)
+
+    def test_a_game_loaded_where_the_quick_saves_have_no_turn(self):
+        """A road is asked for in their place, or the sequel's helper has none yet: they are told of the load all the same,
+        and make no autosave of that game."""
+        for sequel, trip, ranges in ((False, mock.Mock(asked=1), True), (True, None, False)):
+            log = self.log(sequel, "")
+            log._trip = trip
+            with mock.patch.object(ravlog.RavDiceLog, "_quick_ranges", return_value=ranges):
+                for loading in (False, True):
+                    self.assertEqual(log._quick_pass(loading, 1.0), [])
+                    self.assertEqual(log.quicksave.loaded.call_count, loading)
 
     @staticmethod
     def page_dir(sequel, game_dir):
         """The folder the calendar, the Journal and the world map are made from."""
         log = mock.Mock(game_dir=game_dir)
+        log.played.return_value = None  # (where it can't be told: the pages need the game's pictures alone)
         log.game.sequel = sequel
         make = mock.Mock(return_value=None)
         with mock.patch.object(freeze, "is_recompiled", return_value=False), mock.patch.dict(sys.modules, {"tkinter": mock.Mock()}):
@@ -236,14 +274,14 @@ class GameLockTests(unittest.TestCase):
                 self.assertTrue(launch.game_alive(1234, "dosbox.exe"))
         self.assertFalse(launch.game_alive(0, "dosbox.exe"))
 
-    def test_a_dead_games_lock_file_is_taken_away(self):
+    def test_a_dead_games_lock_file_is_emptied(self):
         game = self.game()
         launch.hold_game("the Loader's window", self.lock)
         launch.note_game(game.pid, "python")
         game.kill()
         game.wait()
         launch.release_game()
-        self.assertFalse(os.path.exists(self.lock))
+        self.assertEqual(os.path.getsize(self.lock), 0)
 
     @unittest.skipUnless(sys.platform.startswith("linux") or os.name == "nt", "no way to ask a process's program")
     def test_process_name(self):
@@ -263,7 +301,9 @@ class SettingsTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         self.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
         self.dir = d
+        self.addCleanup(launch.release_game)
         for patcher in (mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json")),
+                        mock.patch.object(launch, "GAME_LOCK", os.path.join(d, "game.lock")),
                         mock.patch.object(bothgames, "missing", return_value=None)):  # (its question: test_bothgames)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -364,7 +404,7 @@ class SettingsTests(unittest.TestCase):
 
         class Stop(Exception):
             pass
-        log, guest = mock.Mock(), mock.Mock()
+        log, guest = mock.Mock(), mock.Mock(**{"proc.pid": 7})
         log.use_settings.side_effect = Stop
         with mock.patch.object(launch, "load_settings", load), mock.patch.object(cli, "connect", return_value=guest), \
                 mock.patch("dsloader.dicelog.DiceLog", return_value=log), mock.patch("time.sleep"), \
@@ -383,7 +423,7 @@ class SettingsTests(unittest.TestCase):
         """When DOSBox exits, close the old log and handle before connecting again."""
         from dsloader.dicelog import DiceLog
         from dsloader.process import ProcessError
-        first_guest, next_guest = mock.Mock(), mock.Mock()
+        first_guest, next_guest = mock.Mock(**{"proc.pid": 7}), mock.Mock(**{"proc.pid": 8})
         first_log, next_log = DiceLog(first_guest), DiceLog(next_guest)
         for log in (first_log, next_log):
             self.addCleanup(log.close)
@@ -467,7 +507,7 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.object(launch, "launch", return_value=(dosbox, None)) as started, \
                 mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
                 mock.patch.object(gamereports, "game_end_note", return_value=None), mock.patch.object(launch, "release_game"), \
-                mock.patch.object(cli, "connect", return_value=mock.Mock()), \
+                mock.patch.object(cli, "connect", return_value=mock.Mock(**{"proc.pid": 7})), \
                 mock.patch.object(ravlog, "running", side_effect=[None, True]), \
                 mock.patch.object(ravlog, "make", return_value=made) as make, mock.patch("time.sleep"):
             cli.cmd_play(argparse.Namespace(ravager=True))
@@ -482,9 +522,12 @@ class SettingsTests(unittest.TestCase):
         """Build both chosen in windowless Play: the game exits with BUILD_OTHER_EXIT before its memory can be
         read, and the other game is still built (#707), then the Loader's window opened."""
         import tempfile
+        import threading
         dosbox = mock.Mock(pid=7, returncode=launch.BUILD_OTHER_EXIT)
         dosbox.poll.return_value = launch.BUILD_OTHER_EXIT
         second = mock.Mock(returncode=0)
+        looked = []  # (while it builds, the saves' locks looked after, though the first game has ended)
+        second.wait.side_effect = lambda: looked.append(any(one.name == "locks" for one in threading.enumerate()))
         with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
                 mock.patch.object(cli, "_ravager_dir", return_value=None), \
                 mock.patch.object(cli, "_game_dir", return_value="/sl"), \
@@ -499,7 +542,7 @@ class SettingsTests(unittest.TestCase):
             cli.cmd_play(argparse.Namespace(ravager=False))
             window = sys.modules["dsloader.viewer"].run
         self.assertEqual(started.call_args_list[1], mock.call("/wotr", "Play Shattered Lands (no Loader window)", build_only=True))
-        second.wait.assert_called_once()
+        self.assertEqual(looked, [True])
         window.assert_called_once()
 
     def test_play_closed_before_attaching_ends_quietly(self):
@@ -639,7 +682,7 @@ class SettingsTests(unittest.TestCase):
 
 class ConnectTests(unittest.TestCase):
     def test_dicelog_closes_the_process_when_log_construction_fails(self):
-        guest = mock.Mock()
+        guest = mock.Mock(**{"proc.pid": 7})
         with mock.patch.object(cli, "connect", return_value=guest), \
                 mock.patch("dsloader.dicelog.DiceLog", side_effect=RuntimeError("setup failed")):
             with self.assertRaisesRegex(RuntimeError, "setup failed"):
@@ -647,7 +690,7 @@ class ConnectTests(unittest.TestCase):
         guest.proc.close.assert_called_once()
 
     def test_dicelog_closes_the_process_when_the_worker_cannot_start(self):
-        guest = mock.Mock()
+        guest = mock.Mock(**{"proc.pid": 7})
         with mock.patch.object(cli, "connect", return_value=guest), \
                 mock.patch("threading.Thread.start", side_effect=RuntimeError("cannot start worker")):
             with self.assertRaisesRegex(RuntimeError, "cannot start worker"):
@@ -655,7 +698,7 @@ class ConnectTests(unittest.TestCase):
         guest.proc.close.assert_called_once()
 
     def test_dicelog_reattaches_inside_the_same_dosbox(self):
-        guest, log = mock.Mock(), mock.Mock()
+        guest, log = mock.Mock(**{"proc.pid": 7}), mock.Mock()
 
         def attach():
             if log.attach.call_count == 1:

@@ -3,8 +3,8 @@
 
     python .github/scripts/run_tests.py                       every file, one process a core
     python .github/scripts/run_tests.py --part 2/3            the second of three parts (a machine each)
-    python .github/scripts/run_tests.py --total COUNTS 2      the parts' counts together: every file in
-                                                              one part, at most 2 tests skipped
+    python .github/scripts/run_tests.py --total COUNTS 12     the parts' counts together: every file in
+                                                              one part, at most 12 tests skipped
 
 A file runs as `python -m unittest discover -s tests -p FILE` in obsidian-edition, so the tests counted are
 those of the one long run (tests/*.py's load_tests say which). --counts FILE writes what ran and what was

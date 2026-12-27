@@ -24,7 +24,8 @@ B=${DSUN_BUILD:-$(cd "$(dirname "$DSUN")/.." && pwd)/ds2o}   # (the program's bu
 #  editor's saved after them, which they can't hold: the jump to it ended the game at the DOS prompt, 2026-12-23.)
 MADE="$REPO/obsidian-edition/dos"   # (the scripts' copy tells the time: every run writes it, the program's only when it changes)
 { [ -f "$MADE/DSUNLOG2.EXE" ] && [ -z "$(find "$REPO/obsidian-edition/areas/wotr" -name '*.json' -newer "$MADE/GPLDAT2.GFF" 2>/dev/null)" ]; } || (cd "$REPO/obsidian-edition" && python3 -c "
-import os, sys; from dsloader import areas, ravager
+import os, sys; from dsloader import areas, launch, ravager
+launch.RECOMPILED_NOW = os.environ['DSUN']   # (the figures that move while they stand: idle.held)
 sl = sys.argv[3] if os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
 problem = ravager.prepare(sys.argv[1], sys.argv[2], {}, sl)
 print('the Loader\'s copies made:', problem or 'ok', *('\nleft out: ' + what for what in areas.LEFT_OUT)); sys.exit(1 if problem else 0)" "$WORK/rav" "$MADE" "$GAME") || exit 1

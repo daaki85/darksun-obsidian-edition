@@ -2,7 +2,7 @@
 
 Wake's side of [the druid's Shapeshift](2026-12-26-shapeshift-plays.md), whose table holds the faults found and their fixes. Three games in
 DOSBox side by side from `ravager-after-ambush`, Terrannus made a single-class druid in memory, most fights the four thieves of Tyr (area 50).
-Dark Sun Recompiled only for the film. How to repeat it: [the recipe](../RESEARCH-RAVAGER.md#a-druids-beast-in-the-sequel).
+Dark Sun Recompiled at the end. How to repeat it: [the recipe](../RESEARCH-RAVAGER.md#a-druids-beast-in-the-sequel).
 
 Before each change the creature record, the sheet, the map thing and the carried items were kept, and compared with those after the way back.
 "The same" below means all of them, hit points and place aside.
@@ -53,9 +53,59 @@ the Loader's own `monster_lines`: the look pointer is barred on a party member, 
 
 ![The banner over the thieves of Tyr](img/2026-12-26-shapeshift-wake-waylaid.png)
 
+## The change's animation, and LOAD (e25ad4edd and be374c122, DSCLOG2.EXE f6804429)
+
+Each change filmed at 20 frames a second, the figure's picture, script step and whose turn it is read from memory beside it.
+
+- **Wyvern, mastyrial, jaguar, fire drake**, there and back: steps 1 to 12, then 13 to 24, about 115 ms each; the turn stays the druid's
+  throughout and passes once, 0.4 seconds after the last. The Shapeshifter's stays after the change. The same druid each time.
+- **The fire drake jumped at the last frame**: the frames had a drake with gray stripes and its head low, its own picture (11006) has none. Reported and drawn
+  again: in a2eb3343d the last frame runs into the standing one.
+- **Four druids in one fight**: Terrannus and Thy'rokh play it. Ar'Anda and Gerakis, an elf and a half-giant who can't be druids in play, change without.
+- **Computer Control** put on and the change pressed on one USE screen: one turn passed, then three rounds of bite and sting. **Haste**: one turn each way.
+- **A win in the round after the change, a fall at the next blow**: the same druid.
+- **At 15000 cycles with the "attacks of opportunity" label up** a step takes 0.35 to 0.6 seconds, and the turn passes at the helper's limit, about step 10.
+  The rest plays on and nothing sticks. At the Loader's 35000 it takes its 1.1 seconds, label or not.
+- **LOAD with slot 1 empty**: gray until row 2 is chosen by a click or Down, then it loads. **Found**: from the last save Down went to the empty first row with
+  LOAD lit, and LOAD began the game in Tyr with no party. Mended in be374c122 (`load_down`): with a save in 2 alone, in 2 and 5, and on an
+  empty page, Down and Up stay on saves and LOAD stays gray where there is none.
+
+![Terrannus becomes a wyvern, every second frame](img/2026-12-26-shapeshift-wake-animation.png)
+
+## Dark Sun Recompiled at 1920x1080 (its 6395e8f; the mod's 311593176, then 31a9c15a3)
+
+The helpers of e25ad4edd throughout, and in no run a "no function", an overflow or a fatal line in `dsun.log`.
+
+- **All four beasts** there, an attack and back in Tyr's thieves' fight: every picture shown, 1.0 to 1.2 seconds (1.4 with other games running
+  beside it), the turn passed once. The Shapeshifter keeps its turn, as its kit says.
+- **Twelve changes by one druid in one fight**; nine and seven minutes of fight with two druids, a fire drake and a mastyrial at once.
+- **A win one blow after a change, a fall right after one**: the same druid. The older build's fallen beast that stayed a beast is gone.
+- **Computer Control** for nine rounds as a mastyrial.
+- **Found**: "1 attack of opportunity", up since the USE screen closed, stood over the drake's first pictures, and the redraw ate it letter by letter.
+  On the way back the count came up at the last picture, and stood twice for two frames as the turn passed. Mended in 31a9c15a3, not
+  seen again with foes all round the druid.
+- **After three steps in the same turn** (31a9c15a3): drawn both ways, and the feet at the same point before the change, as a beast, after the
+  change back and after the next step. All four beasts in DOSBox; on Recompiled the jaguar only there, the other three both ways.
+- **With the outfits drawn** (`game_dir` and `wotr_dir` set; the runs before had plain figures): a mastyrial there and back, right.
+- **My own fault, not the game's**: two dice logs on one game cut a change short after two pictures and wrote each attack twice.
+
+![Terrannus becomes a fire drake in Tyr, 1920x1080](img/2026-12-26-shapeshift-wake-wide.png)
+
+## A save made without the mod's figures
+
+Asked of me on the way: `ravdress` wrote a figure's foot point one byte off in the sequel. A save made in a copy without the outfits
+(`RAV_SKIP=class_outfits`) and loaded with them:
+
+- The things on the map come from the save with the old pictures' foot points (Terrannus 6, 20 for 17, 31) and are drawn from the new, larger pictures.
+  So the party stood up to 25 pixels too low for 0.24 seconds as the map came up, till the game ran the first step of each.
+- The Loader's write came in time, behind the loading picture, but put 7953 into the foot point's y and left the place alone. No figure stood off the
+  map: the game places each anew from its square at its first step.
+- Now place, foot point, frame and size are written together (`sprites.stood_writes`, Shapeshift's own), and nothing jumps.
+
+![The map coming up after a load: before above, now below](img/2026-12-26-shapeshift-wake-load.png)
+
 ## Not played
 
 - The banner from a trip that rolls foes itself, on these helpers: the trips tried from areas 1 and 59 met none.
-- A fall on Dark Sun Recompiled: in the build used for the film a fallen druid stayed a beast, for want of one helper routine in its lists.
 - Balance: my damage totals read 0 (the parser missed the foes' lines), so no number from these fights is used.
   [The 442 fights](2026-12-26-shapeshift-balance.md) are Shattered Lands' own.
