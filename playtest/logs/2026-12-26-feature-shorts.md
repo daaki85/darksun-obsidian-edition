@@ -102,3 +102,31 @@ Creatures put down with [own-idle-put.py](files/2026-12-26-own-idle-put.py), the
 - **New outfits show after the next jump**: write the class bytes, wait 4 seconds for the Loader's copy, then `startat.py`. Nothing saved.
 - **GSEQ 10** has a beat of 5/12 s, comes in at 66.23 s, and starts a new part at 92.06 s.
 - **Water**: a stone basin and a jug stand in Draj's market, about (96, 71).
+
+## Shorts six to ten (2026-12-27)
+
+All on 3.0.0 with Recompiled 0.3.0 at 1920x1080; nothing saved.
+
+| Short | Filmed |
+| --- | --- |
+| 6, the odds and the combat log | an arena fight in the unchanged game, the same on Recompiled with the log beside it, a street fight in Wake |
+| 7, the City of Draj | `temple-saved` with flags 138 and 497 on: market `0x2e`, villa `0x2f`, pyramid `0x30`, hemp fields `0x32`, arena `0x2a 30 12`, by day and at 22:00 |
+| 8, the Grey Isles | the skimmer under sail, the Cliff (1), the tunnel (22), the ruins (12), the ssurran village (16), the Druid's isle (25), the giants' isle (37), the merchants' dock (36), and silt runners put down in the Far Sands (19) |
+| 9, travel on the world map | `pens-after-scar` taken by `startat.py` through 38, 7, 8, 10, 9, 18, 34 and 33 for a map with ten places; trips White Sands to the Wagon Train and to the Salt Oasis; in Wake, Tyr to Humbleton |
+| 10, Wake's figures redrawn | `ravager-after-ambush`, area 32h: `406,92,78 540,95,79 523,105,79 403,109,78` from (100, 78), and `414,73,79 432,74,84 531,77,75 556,86,78` from (81, 79), with both sets of figures |
+
+- **Wake with its own figures on Recompiled**: `ravager.write_objects`, `write_resources` and `write_regions` with `{'figures'}` into a copy
+  of the mod's `dos` folder, then `RAV_DOS=THAT_FOLDER sh ravload_recomp.sh SAVE`. Link the copy's `GPLDAT2.GFF` to the mod's own:
+  `startat.py` writes its jumps there, and with a second file the party goes to an earlier jump's square.
+- **Creatures put on a map in Wake** are there only after the party has stood in that area once: `startat.py` there first, then `own-idle-put.py`.
+- **A fight's log keeps the hit points it read as the fight began.** Set a member's now and most together before that, or the film shows 137/28.
+- **`pagedice.py`'s mailbox must be named `calendar`** (`DS_CALENDAR=FOLDER/calendar`), or the world map answers "needs Tk".
+- **Its `waylaid`** failed on a missing import and works again. The film's thri-kreen were put down by hand and the banner asked for.
+- **The world map's pointer isn't in a screen grab**: [short_pointer.py](../trailer/short_pointer.py) keeps where it was.
+- **A talk or a box still open stops the next jump**, and `startat.py` then names "box triggers": close it, or `teleport.py` a few squares off.
+  Algernon in the Red Sands asks about magic items: MORE, None for now, You can leave.
+- **Wake's program ended once** in the next jump after the Volcano Core's opening box (`0x3F 63 14`, without `--long`). Not looked into.
+- **Isles' silt runners are rolled on arrival** (by day, one time in two), so put them down for a film.
+- **Music**: GSEQ 14 beat 5/12 s, in at 72.07, last hit 92.07. GSEQ 18 beat 5/12 s, in at 66.23 and at 106.23, 20 seconds each. GSEQ 23
+  beat 0.49 s, in at 76.82, quiet at 100.32. GSEQ 22 beat 0.478 s, loudest from 111.37 to its last chord at 136.22.
+- **Water**: a blue pool stands on the Salt Flats west of the road in from the White Sands.

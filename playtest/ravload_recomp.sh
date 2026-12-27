@@ -8,7 +8,7 @@
 # ravclick.py (it reads the pointer in the program's memory as in DOSBox's). Kills only its own earlier
 # program ($WORK/dsun.pid). About 60 s. PT_AUDIO=FILE records its sound (raw 16-bit stereo at 49,716 Hz).
 # RAV_FULL_VOLUME=1 writes the roster's sound effect volume full first; RAV_NO_MUSIC=1 leaves the CD's music out.
-# RAV_MENU=1 stops at the title menu (no load). Stop it with `kill $(cat $WORK/dsun.pid)`: session.py's stop
+# RAV_DOS=FOLDER runs the copies in FOLDER instead (a control: the sequel with its own figures, say). RAV_MENU=1 stops at the title menu (no load). Stop it with `kill $(cat $WORK/dsun.pid)`: session.py's stop
 # leaves it (it was not started through session.py).
 . "$(dirname "$0")/env.sh"
 F=${2:-$WORK/ravr}
@@ -50,7 +50,7 @@ pgrep -x Xvfb >/dev/null || { setsid nohup Xvfb :55 -screen 0 1024x768x24 >/dev/
 [ -n "$PT_WIDE_SHEETS" ] && { mkdir -p "$WORK/widesheet"; export DS_WIDE_SHEETS="$WORK/widesheet/party" DS_WIDE_ITEMS="$WORK/widesheet/items"; }
 # (PT_AUDIO=FILE: the program's sound into FILE, as start_recomp.sh's: raw 16-bit stereo at 49,716 Hz)
 if [ -n "$PT_AUDIO" ]; then export SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PT_AUDIO"; else export SDL_AUDIODRIVER=dummy; fi
-cd "$F" && (setsid "$DSUN" --game "$F" --build "$B" --cd "$REPO/obsidian-edition/dos" > "$WORK/dsun.log" 2>&1 < /dev/null & echo $! > "$WORK/dsun.pid")
+cd "$F" && (setsid "$DSUN" --game "$F" --build "$B" --cd "${RAV_DOS:-$REPO/obsidian-edition/dos}" > "$WORK/dsun.log" 2>&1 < /dev/null & echo $! > "$WORK/dsun.pid")
 for i in $(seq 1 30); do W=$(timeout 5 xdotool search --name Recompiled | head -1); [ -n "$W" ] && break; sleep 1; done
 [ -z "$W" ] && { echo "no window (see $WORK/dsun.log)"; exit 1; }
 python3 "$PT/notegame.py" "$WORK/dsun.pid" "$F" recompiled

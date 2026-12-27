@@ -25,6 +25,12 @@ project's files (`trailer/`), never in this public repository.
 | `short_shapeshift.py OUT.mp4 [upright] [--still T ...]` | The third short, the druid's Shapeshift: four beasts, each a change and an attack, in either shape. |
 | `short_idle_figures.py OUT.mp4 [upright] [--still T ...]` | The fourth short, people and creatures that move while they stand: the 1993 game's still hall, then the same hall and seven more shots, in either shape. |
 | `short_class_looks.py OUT.mp4 [upright] [--still T ...]` | The fifth short, a portrait and an outfit for every class: the 1993 creation screen beside the new one, the outfits walking, every race, and Wake, two beats each. |
+| `short_odds_and_log.py OUT.mp4 [upright] [--still T ...]` | The sixth short: the odds on a foe before the blow, and the roll in the combat log after it. |
+| `short_city_of_draj.py OUT.mp4 [upright] [--still T ...]` | The seventh short, the City of Draj: its market, villa, pyramid and arena, by day and by night. |
+| `short_grey_isles.py OUT.mp4 [upright] [--still T ...]` | The eighth short, the Grey Isles: the skimmer, seven places and a fight. |
+| `short_world_map_travel.py OUT.mp4 [upright] [--still T ...]` | The ninth short, travel on the world map in both games; draws the pointer from `short_pointer.py`'s file. |
+| `short_figures_redrawn.py OUT.mp4 [upright] [--still T ...]` | The tenth short, Wake's figures: the same squares of Tyr with the sequel's own figures and with the redrawn ones, side by side. |
+| `short_pointer.py NAME SECONDS X,Y ...` | Films the world map opened, looked over and travelled on with a smooth pointer, whose way it keeps in NAME.json. |
 | `lapse.py sl\|rav NAME FROM TO [STEP]` | The clock moved a quarter hour at a time with a picture of the window at each, for nightfall and sunrise. Memory only: don't save after. |
 | `short_env.sh` | Sourced for filming: the 1920x1080 picture, clicks, `rec NAME SECONDS`, `loadsl SAVE`. |
 
