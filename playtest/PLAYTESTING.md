@@ -902,6 +902,13 @@ who stands there, the ground and the doors.
   is a routine of the game's), three times over: the innermost frame that stays is the loop. Its C, with the game's
   instructions as comments, is in `build/ds1o/gen/`; the same bytes are in DSUN.EXE (logs/2026-12-26-leave-in-stride.md). Try a jump's freeze by a real
   exit too before calling it the tool's: that one was the game's, and met by the jump because the leader's step has the others walking.
+- **What the last game leaves behind** (2026-12-27, [log](logs/2026-12-27-restart-leader.md)): a fresh start of the program hides it. Try a change to creation
+  or a new game after RESTART too, from a party in a state of its own: another leader (keys 1 to 4), gathered or spread (the menu's Gather;
+  6 in the sequel), in a fight. The way: Escape, Saves (240, 48), RESTART (145, 117), CREATE CHARACTERS (170, 97), a right-click on a slot (64, 52),
+  ADD (110, 68), a name, ADD (66, 163), RETURN (266, 172), START GAME (170, 80). Gather leaves the menu open: Escape closes it.
+- **A freeze report whose newest functions are all `fn_02257`** (or the sequel's twin) is the walk through the game's memory blocks with a block's header
+  written over: walk them in `memory.bin` from the word at load segment:0FE7h (size and previous block, 2 words each) to the first that makes no
+  sense. What lies there says who wrote it.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's nine are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a

@@ -24,6 +24,7 @@ glossary](DEVELOPMENT.md#glossary).*
   - [EMS off](#ems-off)
   - [The game's overlay buffer](#the-games-overlay-buffer)
   - [The game's blocks kept for good](#the-games-blocks-kept-for-good)
+  - [The leader after RESTART](#the-leader-after-restart)
   - [Low memory in play](#low-memory-in-play)
 - [Crash, freeze and item-watch reports](#crash-freeze-and-item-watch-reports)
   - [The crash report](#the-crash-report)
@@ -665,6 +666,16 @@ the sound effects' 1,502 wouldn't, and the sound driver may play them by DMA,
 which can't cross a 64 KB page. Measured with a save in the arena: the buffer
 in upper memory holding the XMIDI file, walking, the arena's area change and a
 fight as usual.
+
+### The leader after RESTART
+
+The leader's number (a word at 369h of its own segment, 3781h past the load segment; the sequel's 3C13h) is set to 0
+once, as the program starts, and from a save as one is loaded. RESTART goes back to the title menu with the last party's. The first
+region of a new game then ends a fight that never was, and hands the lead to the first member on their feet (59E3Fh): with
+the party gathered, the switch (1627:2FE0) sends the old leader's figure to (840h, 660h), off the map. An empty record's place in the list of figures is
+-1: the eight bytes before the list go, its block's header with them, then eight are put in at place 3072 of a list of 1,250. The next walk through the
+memory blocks (00A0:1857) never ends. `title_leader` (gamepatch.py; both games) puts the number to 0 in the title menu's own routine
+(77E68h; the patch is at 77F98h, the sequel's at 815E4h), where the state of a fight is cleared too. [Played](../playtest/logs/2026-12-27-restart-leader.md).
 
 ### Low memory in play
 

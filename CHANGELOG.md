@@ -201,6 +201,13 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 - **Fixed**: a quest that uses another map's flag kept that flag's old place after it was moved in the other map. The Journal then listed the
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
+
+**A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
+- **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
+  party's leader; with nobody in that place of the new party, it moved the missing member and wrote over its own memory.
+  Wake of the Ravager began with the new character missing from the map. The first member leads again at the title menu
+  (`title_leader`; [how it was found](playtest/logs/2026-12-27-restart-leader.md)).
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be
