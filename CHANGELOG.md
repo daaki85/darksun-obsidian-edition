@@ -106,6 +106,10 @@ Releases, newest first (2.20.0 and older in the archive):
   it warned of missing items at every start.
 - **Fixed**: after a change of the sound effects' volume an older roster could be copied to RecompLauncher's folder in place of the newer.
 - **Fixed**: the `dicelog` command ended with a bare error where the running game's folder couldn't be read for a moment.
+**3.0.0's release notes**
+
+- **Docs**: the known chest problem is in both games, not in Shattered Lands alone. Two links to the notes' own headings are plain words now:
+  GitHub's release page has no anchors to jump to, and `test_version` keeps such links out of the next release's notes.
 
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 **Quests of your own maps** (both games)
