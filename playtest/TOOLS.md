@@ -144,7 +144,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `passuntil.sh N [MAX]` | pass party turns until member N's: a click ON the figure (memberpos.py), the END menu checked by its grey pixels in a shot (over 1300; |
 | `pastblock.py save\|cmp FILE` | the 4 KB past GHOST's block (GHOST_SEG + 885 paragraphs), kept or compared |
 | `paths.py` | the same paths as env.sh, for the Python tools |
-| `pickdice.py PID` | the dice log (`dsloader dicelog --pid PID`) with a pocket's rolls taken from $WORK/pick.txt, read at each try: "PICK TALK EXCUSE" (the d100, the caught thief's d20 and which of fasttalk.EXCUSES, 0 on), as "100 1 0"... |
+| `pickdice.py PID` | the dice log (`dsloader dicelog --pid PID`) with a pocket's rolls taken from $WORK/pick.txt, read at each try: "PICK QUIET TALK EXCUSE" (the d100s to pick and to slip away, the caught thief's d20 and which of... |
 | `picmove.py DX DY` | move the hand DX, DY screen pixels (xdotool, relative: DOSBox has the mouse) and print how far the game's pointer (DS:A133, game pixels) went. |
 | `picpattern.sh WHERE:SCALE:PICTURE ...` | the Loader's display settings (launch.display_lines) tried in a DOSBox of its own, without the game and without the DOSBox lock: a 33-byte program puts a pattern on the game's screen mode (13h, 320x200) and waits. |
 | `picstart.sh PICTURE [SCALE] [OUT_DIR]` | the game started with one of the Loader's pictures (plain, scanlines, tv, sharp) in a window SCALE times the game's (default 3), NOT the kit's 320x240 start: pens-after-arena loaded by the pointer (click.py), then... |

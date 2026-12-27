@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A thief who fails a pick can slip away again** (both games, branch `claude/slip-away-unnoticed`, the user's ask)
+- **Changed**: a failed pick rolls move silently first, as until 2.21.7. Made, nobody notices, there is no fight and the thief may
+  try the same person again at once; missed, the thief is caught and talks fast or is attacked, as in 3.0.0. The chance is a fight's
+  (boots, kits), +10 at night. The Trustee's own pocket too, in his talk ([picking
+  pockets](obsidian-edition/PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
+- **Dev**: the Loader alone (`pickpocket.slips_away`; `TrusteeTalk` throws both dice ahead for his full script): DSCLOG and DSCLOG2 are
+  unchanged. `pickdice.py` takes the move silently roll too. [Played](playtest/logs/2026-12-27-slip-away.md).
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be

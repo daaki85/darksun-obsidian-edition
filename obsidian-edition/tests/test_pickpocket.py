@@ -61,12 +61,13 @@ class PickTests(unittest.TestCase):
         free_objects(m)
         self.tried = set()
         self.d20 = 20  # (a caught thief's fast talk: not believed)
+        self.quiet = 100  # (a failed pick's move silently: heard)
 
     def talk(self, gd, member, who):
         return fasttalk.talk(gd, member, who, lambda: self.d20, lambda excuses: excuses[2])
 
     def attempt(self, *rolls):
-        rolls = list(rolls)
+        rolls = [*rolls, self.quiet]
         return pickpocket.attempt(self.log.game, self.tried, lambda: rolls.pop(0), lambda: 3, talk=self.talk)
 
     def guard_items(self):
@@ -222,7 +223,7 @@ class PickTests(unittest.TestCase):
         """By day, in a light or carrying one, there is no hiding: one roll, the pick's."""
         from unittest import mock
         from test_dicelog import set_clock
-        self.assertEqual(len(self.attempt(100).log), 4)  # (12:00 or so: the pick, the fast talk, caught, attacks)
+        self.assertEqual(len(self.attempt(100).log), 5)  # (12:00 or so: the pick, the slipping away, the fast talk, caught, attacks)
         set_clock(self.log, 16 * 3600)
         rolls = [41]
         result = pickpocket.attempt(self.log.game, set(), lambda: rolls.pop(0), lambda: 3, bright={0})
@@ -274,6 +275,46 @@ class PickTests(unittest.TestCase):
         self.m[SHEETS + game.SHEET_LEVELS + 1] = 5  # (a thief level gained)
         self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
 
+    def test_slips_away(self):
+        """A failed pick, then move silently (33 with his sword in hand): unnoticed, no fight, nothing remembered, and
+        he may try again at once; missed, he is caught (the user's rule, 2026-12-27)."""
+        self.quiet = 33
+        result = self.attempt(41)
+        self.assertEqual(result.text, "Dag fumbles at Guard's purse, but slips away unnoticed.")
+        self.assertEqual(result.log[1:], ["  Dag moves silently to get away: d100 = 33, needs 33 or less -> success",
+                                          "  " + result.text])
+        self.assertEqual((result.caught, result.key, result.lifted), (False, None, False))
+        self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
+        self.quiet = 34
+        result = self.attempt(41)
+        self.assertTrue(result.caught)
+        self.assertEqual(result.log[1], "  Dag moves silently to get away: d100 = 34, needs 33 or less -> failed")
+
+    def test_slips_away_at_night(self):
+        """At night +10 to slipping away as to the pick, and back into the shadows for a thief who hid in them."""
+        from test_dicelog import set_clock
+        set_clock(self.log, 16 * 3600)  # (00:00: the clock's 0 is 08:00)
+        self.quiet = 43
+        result = self.attempt(100, 100)
+        self.assertEqual(result.text, "Dag fumbles at Guard's purse, but slips away unnoticed.")
+        self.assertIn("needs 43 or less (+10, drowsy at night) -> success", result.log[2])
+        self.assertEqual(self.attempt(1, 100).text, "Dag fumbles at Guard's purse, but slips back into the shadows unnoticed.")
+        self.quiet = 44
+        self.assertTrue(self.attempt(1, 100).caught)
+
+    def test_slips_away_by_the_fights_chance(self):
+        """What helps moving silently in a fight helps here: worn boots, and the Elvenkind pair's 95, no more at night."""
+        from unittest import mock
+        from test_dicelog import set_clock
+        gd = self.log.game
+        with mock.patch("dsloader.stealth.worn_bonus", lambda *a: (10, " +10 boots")):
+            self.assertEqual(pickpocket.slips_away(gd, 0, lambda: 43),
+                             (True, "  Dag moves silently to get away: d100 = 43, needs 43 or less (33 +10 boots) -> success"))
+        set_clock(self.log, 16 * 3600)
+        with mock.patch("dsloader.stealth.wears", lambda *a: True):
+            self.assertEqual(pickpocket.slips_away(gd, 0, lambda: 96),
+                             (False, "  Dag moves silently to get away: d100 = 96, needs 95 or less (Boots of Elvenkind) -> failed"))
+
     def test_talks_the_way_out(self):
         """Believed, no fight; the thief is remembered all the same (the user's rule, 2026-12-25)."""
         abilities = CREATURES + game.CREATURE_ABILITIES
@@ -284,7 +325,7 @@ class PickTests(unittest.TestCase):
         result = self.attempt(41)
         self.assertFalse(result.caught)
         self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard lets go, but keeps a close hand on the purse.")
-        self.assertEqual(result.log[1], "  Dag fast-talks Guard: d20 = 10, needs 10 or less (CHA 13, Guard's WIS 17 -3) -> talks the way out")
+        self.assertEqual(result.log[2], "  Dag fast-talks Guard: d20 = 10, needs 10 or less (CHA 13, Guard's WIS 17 -3) -> talks the way out")
         self.assertIn("Guard starts no fight", result.log[-1])
         self.tried.add(result.key)
         self.assertEqual(self.attempt(5).text, "Guard remembers Dag, and keeps a close hand on their purse.")
