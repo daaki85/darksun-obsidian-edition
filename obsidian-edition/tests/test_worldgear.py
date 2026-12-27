@@ -283,6 +283,7 @@ class WorldGearTests(unittest.TestCase):
         whole = len(records)
         records += [bytearray.fromhex("adf500000000a00f00006d000000000005ff0f2701"),      # (chest 1205's helm, and its coins)
                     bytearray.fromhex("94fa01000000050000003c000000000006ff0f2700"),
+                    bytearray.fromhex("1ffa00000000e80300003c000000000006ff0f2700"),      # (the Announcer's gem)
                     bytearray.fromhex("94fa010000000500000005000000000006ff0f2700")]      # (not coins)
 
         class Guest:
@@ -302,14 +303,14 @@ class WorldGearTests(unittest.TestCase):
         class Game:
             guest = Guest()
         with mock.patch.object(ring, "Items", Items):
-            self.assertEqual(worldgear.mend_items(Game()), 6)
+            self.assertEqual(worldgear.mend_items(Game()), 7)
             self.assertEqual(bytes(records[0]), worldgear.SEARING_BLADE)
             self.assertEqual(bytes(records[1]), plain)
             self.assertEqual(records[3][game.ITEM_PLUS], greyscale.PLUS)
             self.assertEqual(records[3], records[4])
             self.assertEqual(tuple(map(bytes, records[5:whole])), worldgear.CHITINWARD)
             self.assertEqual([struct.unpack_from("<H", r, game.ITEM_NAME)[0] for r in records[whole:]],
-                             [worldgear.HELM_NAME, worldgear.COINS_NAME, worldgear.NO_NAME])
+                             [worldgear.HELM_NAME, worldgear.COINS_NAME, worldgear.GEM_NAME, worldgear.NO_NAME])
             self.assertEqual(worldgear.mend_items(Game()), 0)
 
     def test_kin(self):

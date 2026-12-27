@@ -403,10 +403,11 @@ def plain_chitinward(rec: bytes) -> bytes:
 
 
 # Shattered Lands' items that name no entry of the game's names, so their boxes had no title: {object: (item type, entry)}.
-# The leather helm +1 in the chest below the well (object 1205), and the heaps of coins ("Ceramic Piece").
+# The leather helm +1 in the chest below the well (object 1205), the heaps of coins ("Ceramic Piece") and the gem on the Sand Oasis' Announcer ("Gem").
 NO_NAME = 9999
-COINS_TYPE, COINS_NAME, HELM_NAME = 60, 137, 6
-NAMELESS = {2643: (109, HELM_NAME), **{obj: (COINS_TYPE, COINS_NAME) for obj in (1386, 1387, 1388, 1389, 1399, 1505)}}
+COINS_TYPE, COINS_NAME, HELM_NAME, GEM_NAME = 60, 137, 6, 193
+NAMELESS = {2643: (109, HELM_NAME), 1505: (COINS_TYPE, GEM_NAME),
+            **{obj: (COINS_TYPE, COINS_NAME) for obj in (1384, 1385, 1386, 1387, 1388, 1389, 1399)}}
 
 
 def name_missing(rec: bytes) -> int:

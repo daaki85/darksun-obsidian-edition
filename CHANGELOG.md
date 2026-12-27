@@ -75,7 +75,7 @@ Releases, newest first (2.20.0 and older in the archive):
   hour and end after a whole word.
 - **Fixed** (both games): a member at 0 HP or below, and one that dies, has a line in the log. The log no longer says that somebody "walks on"
   after a rest, or tells of objects the scripts place. The archery target has a name in place of "?".
-- **Fixed** (Shattered Lands): the coins and the ceramic pieces of armor that had no name, or only "LEATHER", have one.
+- **Fixed** (Shattered Lands): a helm, the heaps of coins and a green gem that had no name in their boxes have one.
 - **Changed** (Shattered Lands): Llod's Rod, Swiftbite, Hornblade, Draketooth, El's Drinker and Dark Flame have notes of their own, where the
   plain rod's and the plain sword's stood. Father Garyn's words fit their box.
 - **Fixed** (Shattered Lands): Laussa and the Red Sands Sage could be asked about the tunnel to the Grey Isles before anybody had named it. Both
