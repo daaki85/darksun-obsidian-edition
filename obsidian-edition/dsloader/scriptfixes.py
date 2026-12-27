@@ -341,7 +341,14 @@ def _payment():
 _SALE, _SALE_ADDR = _sell()
 _PAY, _PAY_ADDR = _payment()
 _MASTER = (Repair(3, 0x24F, bytes.fromhex("16e28733de0100e18734"), bytes.fromhex("16e28734de0100e18734"),
-                  "Gedron: keep Wyrmias's state when the village falls"),)
+                  "Gedron: keep Wyrmias's state when the village falls"),
+           # (a watched square's last number: whose step counts, 0 the leader's, 1 any member's, 2 anybody's)
+           Repair(13, 0xAA, bytes.fromhex("688f008f41012500098f02"), bytes.fromhex("688f008f41012500098f00"),
+                  "Region 13: the way out in the west asks at the leader's step alone"),
+           Repair(41, 0x35D, bytes.fromhex("6a8f708f1b8f038f010bc500898f02"), bytes.fromhex("6a8f708f1b8f038f010bc500898f00"),
+                  "The arena's gate: \"Enter the arena?\" at the leader's step alone"),
+           Repair(44, 0x108, bytes.fromhex("6a8f258f008f038f010cec00a28f02"), bytes.fromhex("6a8f258f008f038f010cec00a28f00"),
+                  "Region 44: the way out in the north asks at the leader's step alone"))
 
 # The guards share the surrender roll between meetings. Only the return menu's
 # missing answer (local flag 27, on with the advice) adds two to the roll.

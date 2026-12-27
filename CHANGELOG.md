@@ -64,6 +64,22 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the Journal**: with Everything shown, a line under a shared face kept both names above it after the next line had told who speaks.
   It takes the one name at once now, and a reader scrolled up stays where they were.
 
+**The gas in the mines, and gifts with every pack full** (both games, branch `claude/wake-playtest-faults`, from the playtests, #1859, #1860)
+
+- **Fixed: the game**: harm a script does to the whole party takes the same from everybody. Once a member died of it, those after them lost
+  another number: the gas of Wake of the Ravager's Upper Mines took 223 points for its 50 and killed the party (`script_harm_kept`).
+- **Fixed: the game**: with every pack full, a gift that was lost for good lies on the ground, and the narrator says so: Shattered Lands'
+  genie's bottle and Wake's tapestry and egg among them. Zydeko's gift fell as another item (#1859), and the ichor's jar fell though a
+  member had room (#1860).
+- **Dev**: `tests/test_script_harm.py`, `tests/test_gifts.py`.
+
+**Ore for Melody, and questions a passer-by set off** (both games, branch `claude/wake-playtest-faults`, from the playtests)
+
+- **Fixed: the game** (Wake of the Ravager): Melody weighs the party's ore. She ran to her scale too fast to follow and gave up (`melody_scale`).
+- **Fixed: the game**: "Do you wish to enter the tunnel?" in the Upper Mines, a jump across in the sequel, the arena's "Enter the arena?" and two more ways out in
+  Shattered Lands ask at the leader's step alone, not a companion's or a wandering miner's.
+
+
 **The Loader says when a newer version is out** (branch `claude/new-release-notice`, Daaki)
 
 - **New**: a line over the window with a button to the download page: Dark Sun Recompiled's when the games run on it, else the mod's. The
