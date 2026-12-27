@@ -3452,11 +3452,17 @@
       "at": [256, 784, {"art": "grey-isles/standing-stones"}],
       "switch": {
         "actions": [
-          {"when": {
-            "if": [{"class": "Druid"}, {"check": ["WIS", 0, 0]}],
-            "actions": [{"message": "You recognize bits of a floater's skin. There'll be more floaters over the shore after dark!"}],
-            "else": [{"message": "Bits of thin, dry skin cling to the stones. Something got caught on them."}]
-          }}
+          {
+            "when": {
+              "if": [{"class": "Druid"}, {"check": ["WIS", 0, 0]}],
+              "actions": [
+                {
+                  "message": "You recognize bits of a floater's skin. There'll be more floaters over the shore after dark!"
+                }
+              ],
+              "else": [{"message": "Bits of thin, dry skin cling to the stones. Something got caught on them."}]
+            }
+          }
         ]
       }
     },

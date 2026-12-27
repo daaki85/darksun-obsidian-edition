@@ -1490,6 +1490,19 @@ def _palette(source: str) -> None:
         without(e)
 
 
+def mended_names(chunks: gff.Chunks) -> gff.Chunks:
+    """Names the look box and the creature guide give as the talks and the clue book do. Old One-Eye's is GPL 93's.
+    The five guards of the Wagon Train left to kill the prisoners (clue book p. 87, location 2) are Kharn's magera
+    (GPL 207), not the 71s to the north."""
+    from . import game, monsters
+    at, out = monsters.RDFF_CREATURE + game.CREATURE_NAME, {}
+    for obj, was, now in ((11, b"Old One Eye\0", b"Old One-Eye\0"), (94, b"Wagon Guard\0", b"Magera Guard\0")):
+        old = chunks.get(("RDFF", obj), b"")
+        if old.startswith(was, at):
+            out["RDFF", obj] = old[:at] + now + old[at + len(now):]
+    return out
+
+
 def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
                   commander: Optional[bytes] = None) -> Tuple[bool, Tuple[int, ...], bool]:
     """The game's SEGOBJEX.GFF (SOURCE, only read) with the Loader's icons, and its new items
@@ -1557,6 +1570,7 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     added.update(defaultparty.figure_chunks(chunks, {**chunks, **added}))  # (Cilla, an elf, drawn as one)
     from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them, the wyvern's movement)
     added.update(monsters.object_chunks({**chunks, **added}))
+    added.update(mended_names({**chunks, **added}))
     if commander is not None:
         from . import kraxis
         added["RDFF", kraxis.OBJECT] = commander

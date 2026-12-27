@@ -367,7 +367,8 @@ class PartyTracker:
             # (a DUAL: the new class first and the old one behind it, no level gained: "Terrannus is now a 7th level
             # Cleric" was said of one just made a preserver, 2026-12-27)
             cls = CLASS_NAMES.get(new.classes[0], f"class {new.classes[0]}")
-            return [f"{new.name} is now {an_ordinal(new.levels[0])} level {cls}"]
+            former = CLASS_NAMES.get(old.classes[0], f"class {old.classes[0]}")
+            return [f"{new.name} changes class from {former} to {cls} ({game.ordinal(new.levels[0])} level)"]
         for slot in range(3):
             if new.levels[slot] > old.levels[slot] and new.classes[slot]:
                 cls = CLASS_NAMES.get(new.classes[slot], f"class {new.classes[slot]}")
@@ -389,7 +390,8 @@ class PartyTracker:
         bonuses = bonuses or {}
         gains = [f"{new.name} {new.xp - old.xp:+d}" + (f" ({bonuses[i]})" if i in bonuses else "")
                  for i, (old, new) in enumerate(zip(before, after))
-                 if old and new and old.name == new.name and new.xp != old.xp]
+                 if old and new and old.name == new.name and new.xp != old.xp
+                 and not (new.xp < old.xp and new.classes != old.classes)]  # (a change of class starts at no XP)
         if not gains:
             return []
         kills = [k for k in self.kills if self.xp_started_at - KILL_WINDOW <= k.at]

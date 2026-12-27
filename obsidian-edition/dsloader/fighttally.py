@@ -34,7 +34,10 @@ ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: from behind| BACKS
 HIT_FOR = re.compile(r"  (?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): ")
 TAKES = re.compile(r"  (?P<who>.+?) takes (?P<n>\d+) from (?P<what>.+?)(?:,| \(| and \d+ from the hit|$)")  # (#1140)
 AND_HIT = re.compile(r".* and (?P<n>\d+) from the hit(?:,|$)")
-NOW = re.compile(r"  (?P<who>.+?) now (?P<hp>-?\d+)(?:/-?\d+)? HP \(-(?P<n>\d+)")
+NOW = re.compile(r"  (?P<who>.+?) now (?P<hp>-?\d+)(?:/-?\d+)? HP \(-(?P<n>\d+)"
+                 r"(?:: \d+ of the (?P<rolled>\d+) rolled)?")
+STOPPED = re.compile(r"    .+? on (?P<who>.+?): the blow stopped,")
+DODGED = re.compile(r"    (?P<who>.+?) \(a thri-kreen .+?\) dodges a missile: .* -> dodged: no damage$")
 NONE_OF = re.compile(r"  (?P<who>.+?) takes none of the (?P<n>\d+) damage: ")
 LEFT = re.compile(r", now (?P<hp>-?\d+)(?:/-?\d+)? HP$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
@@ -95,13 +98,20 @@ class FightTally:
         if m:
             self._hits.setdefault(m.group("target"), []).append((m.group("who"), int(m.group("n"))))
             return
+        m = STOPPED.match(line) or DODGED.match(line)
+        if m:
+            hits = self._hits.get(m.group("who"))
+            if hits:
+                hits.pop()  # DiceLog._retire_last_hit cancels the most recent blow
+            return
         m = NONE_OF.match(line)
         if m:
             self._took_none(m.group("who"), int(m.group("n")))
             return
         m = NOW.match(line)
         if m:
-            self._hits_land(m.group("who"), int(m.group("n")), int(m.group("hp")) <= 0)
+            self._hits_land(m.group("who"), int(m.group("n")), int(m.group("hp")) <= 0,
+                            int(m.group("rolled") or 0))
             return
         m = TAKES.match(line)
         if m:
@@ -147,11 +157,23 @@ class FightTally:
         while hits and rolled > 0:
             rolled -= hits.pop(0)[1]
 
-    def _hits_land(self, target: str, lost: int, down: bool) -> None:
+    def _hits_land(self, target: str, lost: int, down: bool, rolled_total: int = 0) -> None:
         """LOST hit points gone from TARGET, put to the hits waiting on it in the order they were struck: each its
         roll at most, and the last of them what is over (a helpless target takes more than the roll). DOWN: the
         hits left over found it down already."""
-        hits, by = self._hits.get(target, []), None
+        hits = self._hits.get(target, [])
+        # "7 of the 14 rolled" accounts for all 14, even when the first roll
+        # alone exceeds 7. Half damage rounds down on each blow separately.
+        # For other reductions split the loss in proportion to the rolls.
+        halves = (rolled_total and sum(n for _, n in hits) == rolled_total
+                  and sum(n // 2 for _, n in hits) == lost)
+        while hits and rolled_total > 0:
+            by, rolled = hits.pop(0)
+            took = rolled // 2 if halves else lost * min(rolled, rolled_total) // rolled_total
+            if took:
+                self._hurt(by, target, took)
+            lost -= took
+            rolled_total -= rolled
         while hits and lost > 0:
             by, rolled = hits.pop(0)
             took = min(rolled, lost) if hits else lost

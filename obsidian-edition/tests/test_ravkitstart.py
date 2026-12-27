@@ -169,6 +169,14 @@ class KitGearTests(test_ravfirstweapon.FillTests):
         self.assertEqual(self.taken, [])
         self.assertIn("goes into the backpack: a Shinobi can't use it", out[-1])
 
+    def test_battle_mage_can_use_the_weapon_in_the_other_hand(self):
+        right, left = self.kit(PRESERVER, 2, ["dagger"])
+        self.put(self.the("dagger").record, right)
+        self.put(self.the("dagger").record, left)
+        lines = K.kit_gear(self.gd)
+        self.assertIn("off hand", lines[0])
+        self.assertNotIn("can't use it", lines[0])
+
     def test_battle_mage_its_spec(self):
         right, _ = self.kit(PRESERVER, 2, ["axe"])
         self.put(self.the("quarterstaff").record, right)

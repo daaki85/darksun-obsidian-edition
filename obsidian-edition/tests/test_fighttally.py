@@ -138,6 +138,47 @@ class FightTallyTests(unittest.TestCase):
             "    Lex: 15 dealt",
         ])
 
+    def test_reduced_hits_leave_the_next_kill_to_its_attacker(self):
+        for loss, line in ((7, "now 4/11 HP (-7: 7 of the 14 rolled, non-magical weapons do half)"),
+                           (0, "takes none of the 14 damage: immune to crushing")):
+            with self.subTest(loss=loss):
+                t = FightTally(PARTY.__contains__)
+                t.feed(["Round 1: Jenna 25",
+                        "  Jenna hits Rampager for 8: 1d8 = [8]",
+                        "  Jenna hits Rampager for 6: 1d8 = [6]",
+                        "  Rampager " + line,
+                        "  Lex hits Rampager for 8: 1d8 = [8]",
+                        "  Rampager now 0/11 HP (-4)",
+                        "Rampager is killed"])
+                self.assertEqual(t.end(), [
+                    f"Fight over: 1 round, 1 kill; the party dealt {loss + 4} damage and took 0",
+                    *(["    Jenna: 7 dealt"] if loss else []),
+                    "    Lex: 4 dealt, 1 kill"])
+
+    def test_half_damage_shared_by_two_attackers(self):
+        t = FightTally(PARTY.__contains__)
+        t.feed(["Round 1: Jenna 25",
+                "  Jenna hits Rampager for 8: 1d8 = [8]",
+                "  Lex hits Rampager for 7: 1d8 = [7]",
+                "  Rampager now 4 HP (-7: 7 of the 15 rolled, non-magical weapons do half)",
+                "  Seneca hits Rampager for 8: 1d8 = [8]",
+                "  Rampager now 0 HP (-4)",
+                "Rampager is killed"])
+        self.assertEqual(t.end(), [
+            "Fight over: 1 round, 1 kill; the party dealt 11 damage and took 0",
+            "    Jenna: 4 dealt", "    Lex: 3 dealt", "    Seneca: 4 dealt, 1 kill"])
+
+    def test_stopped_blow_cannot_take_the_next_kill(self):
+        for stopped in ("    Stoneskin on Guard: the blow stopped, one charge used, 2 left",
+                        "    Guard (a thri-kreen of the 7th level or higher) dodges a missile: "
+                        "d20 = 12, needs 9+ -> dodged: no damage"):
+            with self.subTest(stopped=stopped):
+                t = FightTally(PARTY.__contains__)
+                t.feed(["Round 1: Jenna 25", "  Jenna hits Guard for 8: 1d8 = [8]", stopped,
+                        "  Lex hits Guard for 4: 1d8 = [4]", "  Guard now 0 HP (-4)", "Guard is killed"])
+                self.assertEqual(t.end(), ["Fight over: 1 round, 1 kill; the party dealt 4 damage and took 0",
+                                           "    Lex: 4 dealt, 1 kill"])
+
     def test_a_charmed_member(self):
         """A member who strikes another (charmed) dealt the foes nothing: the other took it. A helpless one
         takes more than the roll."""

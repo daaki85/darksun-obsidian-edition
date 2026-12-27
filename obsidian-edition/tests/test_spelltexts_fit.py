@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from dsloader import art, gff, spelltexts  # noqa: E402
+from dsloader import art, gff, ravtexts, spelltexts  # noqa: E402
 
 BOX_WIDTH, ICON_WIDTHS, BOX_LINES = 128, (19, 28), 7
 
@@ -49,6 +49,19 @@ class FitTests(unittest.TestCase):
                 for indent in ICON_WIDTHS:
                     with self.subTest(key=key, indent=indent):
                         self.assertLessEqual(len(wrap(text, BOX_WIDTH, self.font, indent)), BOX_LINES, text)
+
+
+@unittest.skipUnless(os.environ.get("DSUN_WOTR"), "needs Wake of the Ravager's RESOURCE.GFF")
+class WakeFitTests(unittest.TestCase):
+    def test_shared_corrections_fit_the_4_by_3_box(self):
+        with open(os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF"), "rb") as f:
+            font = art.Font(gff.read_gff(f.read())["FONT", art.FONT_ID])
+        chunks = ravtexts.chunks()
+        for number in (9, 18, 20, 121, 261, 263):
+            text = chunks["SPIN", number].decode("ascii").rstrip("\r\n")
+            for indent in ICON_WIDTHS:
+                with self.subTest(number=number, indent=indent):
+                    self.assertLessEqual(len(wrap(text, BOX_WIDTH, font, indent)), BOX_LINES, text)
 
 
 if __name__ == "__main__":

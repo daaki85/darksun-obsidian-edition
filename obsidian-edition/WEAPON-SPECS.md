@@ -322,9 +322,21 @@ thri-kreen's chatkcha, goes to the backpack), the weapon in hand staying. A thri
 its own gythka or chatkcha keeps its own. The +1 weapons are the sequel's own where it has one (long sword, dagger, mace, axe, quarterstaff,
 gythka, chatkcha, sling, lotulis, double spear, darts), else the mod's new ones (short sword, great axe,
 pick, polearm, cahulaks, staff sling); the club, two-handed sword, trikal and javelin, which have no +1 in
-either, are the sequel's plain one with a +1, and the bow is the plain bow with +1 arrows. One who can't use that
-one for its material gets a plain one of another made +1: a psionicist's short sword is of bone, a fire cleric's
-weapons are of obsidian and a water cleric's of bone or wood. The sequel knows all twenty-two: a lotulis specialist from Shattered
+either, are the sequel's plain one with a +1, and the bow is the plain bow with +1 arrows.
+
+**New items** on the Options tab controls which weapons the Loader can give at creation.
+With it on, the Loader can also make a plain weapon of another material +1. A Mind Warrior
+gets a bone short sword and a water Crusader a bone axe if they pick those weapons.
+With **New items** switched off, the Loader still tries the sequel's own weapons of the chosen
+kind. If none fits, the character keeps the starting weapon instead. This happens with both
+picks above. The weapon spec itself stays on the sheet.
+
+An earth Seeker starts with obsidian whenever the chosen kind has an obsidian version available.
+For a long sword, earth and fire Seekers get obsidian, a water Seeker wood. An air Seeker
+can pick a dagger or cahulaks, among other weapons, but no long sword. A fire cleric's weapons
+are obsidian and a water cleric's are bone or wood.
+
+The sequel knows all twenty-two: a lotulis specialist from Shattered
 Lands is a lotulis specialist there, with the sequel's own Lotulis. Its weapons take these weapon
 specs (the six that came from the sequel by its own weapons of them; the rest by name and dice):
 

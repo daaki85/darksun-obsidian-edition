@@ -165,7 +165,7 @@ class SlotTests(unittest.TestCase):
         from dsloader import ravlog  # (the sequel's: "Auto 16 Octavus Giants" twice, no hour)
         self.assertRegex(q.auto_name(ravlog.region_short(0x41), clock, ravlog.RAV_NAME_MOST, sequel=True), r"^Auto \d+.*, \d\d:\d\d Giants$")
         self.assertEqual([q.whole_words("Buried temple", n) for n in (13, 12, 9, 7, 6, 4)],
-                         ["Buried temple", "Buried templ", "Buried", "Buried", "Buried", "Buri"])
+                         ["Buried temple", "Buried", "Buried", "Buried", "Buried", ""])
 
     def test_autosave_names_fit_the_rows(self):
         """Every area's, and a fight's, on every day of the year: "Auto - 15 Macro, 08:06 - after a fight" ran over its row's edge."""
@@ -1550,6 +1550,8 @@ class HelperTests(unittest.TestCase):
 
     def setUp(self):
         self.scene = scene = Scene()
+        scene.word("pointer_ds", GAME_DS)
+        scene.mu.mem_write(GAME_DS * 16 + q.SCREEN_IS, struct.pack("<H", q.ON_MAP))
         self.hdr = scene.sym["hdr"]
         self.calls = []
         self.result = 1

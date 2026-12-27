@@ -176,6 +176,68 @@ class ItemWatchTest(unittest.TestCase):
         out, _ = self.run_for(5, start=3)
         self.assertEqual(out, [])
 
+    def test_receipts_ignore_late_pickups_even_after_the_loss_watch_settles(self):
+        gem = self.armour._replace(record=itemwatch.HAY_GEM + self.armour.record[2:])
+        self.data.items = [gem, self.sword]
+        self.watch.check(self.data, 1)
+        self.data.records = {gem.index: gem.record, self.sword.index: self.sword.record}
+        self.data.items = []
+        self.run_for(10, start=2)
+        self.data.items = [gem]
+        self.assertEqual(self.watch.check(self.data, 15), [])
+        self.data.items.append(self.sword._replace(index=44, member=1, owner="Nira"))
+        self.assertEqual(self.watch.check(self.data, 16, talking=True), [])
+        self.data.items.append(self.sword._replace(index=45))
+        self.assertEqual(self.watch.check(self.data, 17, talking=True), ["Garyn receives Bone Long Sword"])
+
+    def test_transfer_when_another_item_takes_the_old_number(self):
+        self.watch.check(self.data, 1)
+        self.data.items = [self.sword, self.armour._replace(index=55, member=1, owner="Nira"),
+                           item(12, 0, "Key", None, 61)]
+        self.assertEqual(self.watch.check(self.data, 2, talking=True), [])
+
+    def test_loaded_inventory_is_the_baseline_even_during_talk(self):
+        self.watch.check(self.data, 1)
+        self.data.game_time = lambda: 100
+        self.data.items.append(item(41, 0, "Key", None, 61))
+        self.assertEqual(self.watch.check(self.data, 2, talking=True), [])
+
+    def test_receipts_leave_out_handovers_purchases_and_loads(self):
+        self.data.money = lambda: 100
+        self.assertEqual(self.watch.check(self.data, 1, talking=True), [])
+        self.data.items = [self.sword, self.armour._replace(index=40, member=1, owner="Nira")]
+        self.assertEqual(self.watch.check(self.data, 2, talking=True), [])
+        self.data.money = lambda: 80
+        self.data.items.append(item(41, 0, "Water Flask", None, 60))
+        self.assertEqual(self.watch.check(self.data, 3, talking=True), [])
+        self.watch.reset()
+        self.data.items.append(item(42, 2, "Small Gem", None, 61))
+        self.assertEqual(self.watch.check(self.data, 4, talking=True), [])
+        self.data.items.extend([item(43, 2, "Small Gem", None, 61), item(44, 3, "Key", None, 61)])
+        self.assertEqual(self.watch.check(self.data, 5, talking=True),
+                         ["Dinos receives Small Gem", "Kalzith receives Key"])
+
+    def test_receipts_leave_out_what_the_party_put_down(self):
+        """Dropped, or held on the pointer past the wait, then taken up again: told as a gift during a talk, and the
+        haystack's gem at any time (2026-12-27)."""
+        gem = item(50, 0, "Small Gem", None, 61)
+        gem = gem._replace(record=itemwatch.HAY_GEM + gem.record[2:])
+        self.run_for(1)
+        self.data.items.append(gem)
+        self.assertEqual(self.watch.check(self.data, 2), ["Garyn receives Small Gem"])
+        self.data.items = [self.armour]            # (the sword and the gem put down)
+        self.data.records.update({13: self.sword.record, 50: gem.record})
+        self.run_for(5, start=3)
+        self.data.items = [self.armour, self.sword, gem._replace(member=1, owner="Nira")]
+        self.assertEqual(self.watch.check(self.data, 10, talking=True), [])
+        self.data.items.append(item(51, 1, "Bone Long Sword", None, 9))   # (another sword: a gift)
+        self.assertEqual(self.watch.check(self.data, 11, talking=True), ["Nira receives Bone Long Sword"])
+
+    def test_receipts_leave_out_who_joins(self):
+        self.run_for(1)
+        self.data.items += [item(60, 2, "Bone Helm", "head", 5), item(61, 2, "Key", None, 61)]
+        self.assertEqual(self.watch.check(self.data, 2, talking=True), [])
+
     def test_an_item_handed_over_or_back_soon_is_not_news(self):
         self.run_for(2)
         self.data.items = [self.sword]            # away for one look only

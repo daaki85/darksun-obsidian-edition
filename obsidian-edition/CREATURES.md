@@ -114,7 +114,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/mow-human.png) | Mow | human | M | yes | Club |
 | ![](docs/creatures/nnamdi-human.png) | Nnamdi | human | M | yes | nothing |
 | ![](docs/creatures/notaku-human.png) | Notaku | human | M | yes | Quarterstaff, Obsidian Dagger, Leather Armor (chest, arms, legs), Ring, Orange, Lemon |
-| ![](docs/creatures/old-one-eye-human.png) | Old One Eye | human | M | yes | nothing |
+| ![](docs/creatures/old-one-eye-human.png) | Old One-Eye | human | M | yes | nothing |
 | ![](docs/creatures/prisoner-human.png) | Prisoner | human | M | yes | nothing |
 | ![](docs/creatures/psionicist-human.png) | Psionicist | human | M | yes | Stone Dagger |
 | ![](docs/creatures/ranger-human.png) | Ranger | human | M | yes | Bone Long Sword, Arrows ×24, Bow, Leather Armor (chest, arms, legs) |
@@ -197,6 +197,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/lsr-earth-elem-monster.png) | Lsr Earth Elem | M ? | no: nothing to tangle | nothing |
 | ![](docs/creatures/lsr-fire-elem-monster.png) | Lsr Fire Elem | M ? | no: nothing to tangle | nothing |
 | ![](docs/creatures/magera-monster.png) | Magera | L | no: too big | some: Drakejaw +1, Trikal +2 |
+| ![](docs/creatures/magera-guard-monster.png) | Magera Guard | L | no: too big | nothing |
 | ![](docs/creatures/mastyrial-monster.png) | Mastyrial | L | no: too big | nothing |
 | ![](docs/creatures/mountain-stalker-monster.png) | Mountain Stalker | L ? | no: too big | nothing |
 | ![](docs/creatures/otyugh-monster.png) | Otyugh | L | no: too big | nothing |
@@ -232,7 +233,6 @@ says, in brackets, where each is met.
 | ![](docs/creatures/tyrian-slime-monster.png) | Tyrian Slime | M | no: nothing to tangle | nothing |
 | ![](docs/creatures/undermt-folk-monster.png) | Undermt Folk | S ? | yes | Grapes; some also: Deepbiter +1 |
 | ![](docs/creatures/vrock-monster.png) | Vrock | L | no: too big | nothing |
-| ![](docs/creatures/wagon-guard-monster.png) | Wagon Guard | L | no: too big | nothing |
 | ![](docs/creatures/water-elemental-monster.png) | Water Elemental | L | no: nothing to tangle | nothing |
 | ![](docs/creatures/worker-monster.png) | Worker (a magera, in the Wyrm Belly) | L | no: too big | nothing |
 | ![](docs/creatures/wyvern-monster.png) | Wyvern | L ? | no: too big | nothing |
@@ -546,7 +546,6 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/gilad-monster.png) | Gilad | M ? | yes | redrawn | nothing |
 | ![](docs/creatures/ravager/gr-fire-elem-elemental.png) | Gr. Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/great-feyr-monster.png) | Great Feyr | L ? | no: too big | redrawn | nothing |
-| ![](docs/creatures/ravager/greater-feyr-monster.png) | Greater Feyr | L ? | no: too big | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-air-elem-elemental.png) | Grt Air Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-earth-elem-elemental.png) | Grt Earth Elem | H ? | no: nothing to tangle | redrawn | nothing |
 | ![](docs/creatures/ravager/grt-fire-elem-elemental.png) | Grt Fire Elem | H ? | no: nothing to tangle | redrawn | nothing |
