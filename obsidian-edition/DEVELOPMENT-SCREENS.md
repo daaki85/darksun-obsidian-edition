@@ -1095,7 +1095,12 @@ stone with two parchments (`calendarboard.background`), and its one button. `COL
 if it is true in both games: check the key in the program's tables ([the game's
 keys](HOW-THE-GAME-WORKS.md#the-games-keys), `playtest/gamekeys.py`) and in DSCLOG's and DSCLOG2's `OUR_KEY` and
 `MAP_KEY`, not in the manual alone, which is wrong about Q. The page has room for 12 lines a side at 320 by 200, each
-meaning 20 letters at most. F5 and F9 show only while quick save is on (`log.quicksave.keys`). Test:
+meaning 20 letters at most. F5 and F9 show only while quick save is on (`log.quicksave.keys`).
+
+With a game controller on Dark Sun Recompiled, `CONTROLLER`'s two pages come first. `pagescreen.controller()` tells of one: the
+third letter of the word the program leaves in the mailbox (`G`; `S` when its A and B are changed over, `SWAPPED`). The
+buttons are the program's (`runtime/pad.c`), in the words of its `docs/PLAYING.md`: its `tests/unit/test_pad_words.py` reads
+`CONTROLLER`, the manual and what `pad.c` sends, and fails when they differ. Change a button there, its manual and this list together. Test:
 `test_keysscreen.py`, on the games' own files too with `DSUN_SL` and `DSUN_WOTR` set.
 
 ## Looting a body: T and Shift+T
