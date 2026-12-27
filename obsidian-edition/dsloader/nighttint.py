@@ -19,7 +19,7 @@ lights select brighter tables around their carriers in either setting.
 
 import functools
 import struct
-from typing import Callable, Dict, FrozenSet, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, List, Optional, Tuple
 
 from . import (arealights, areapalette, combatlog, gearlight, game, lightart, lightslot, moonlight, npclights,
                ravshine, rings, shadows, stealth, torchfuel, worldlights)
@@ -33,6 +33,10 @@ CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' c
 RIPPLES = {CYCLED: ravshine.SL_RIPPLES}  # by the colours kept: two more runs the game cycles, each area's own silt,
 # grass, water or lava. A still colour is never given one of theirs, which would have its ground pulse; each run
 # stays as it is, whole, until the light is too far from it (AS_DRAWN): cut in two, it flickers
+LAVA = {CYCLED: ravshine.SL_RIPPLES, frozenset(range(32)): (tuple(range(40, 48)),)}  # by the colours kept: the runs
+# that are lava in some areas (lava), the sequel's Volcano and Shattered Lands' Lava Rift among them. Lava shines by
+# itself: at night it keeps its colours and its bubbles, but not in magic darkness (LAVA_LIT)
+LAVA_LIT = 0.5  # (the light, red, green and blue on average: midnight's has a little more)
 AS_LIT = 0.8  # (a light dimmer than this always changes a run: dusk, a darkness lantern, a lantern's edge at night)
 AS_DRAWN = 4  # (how many times worse than the nearest still colours, in squared distance: 07:00 to 16:15 for silt)
 DAY = game.DAY
@@ -177,15 +181,27 @@ def plain(rgb) -> bool:
     return all(abs(v - 1.0) <= PLAIN for v in rgb)
 
 
+def lava(palette: bytes, keep: FrozenSet[int]) -> List[Tuple[int, ...]]:
+    """The runs of LAVA that are lava in the area of this PALETTE: every colour in one far more red than green, and next
+    to no blue in it."""
+    def hot(i):
+        r, g, b = palette[3 * i:3 * i + 3]
+        return r >= 2 * g and b <= 4 and r >= 10
+    return [run for run in LAVA.get(keep, ()) if all(hot(i) for i in run)]
+
+
 @functools.lru_cache(maxsize=32)
 def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
     """Each colour's nearest among those not in KEEP to itself in the light RGB, a blue one's on all (MOONLIT), a leaf's red
     mostly gone (LEAF_RED) (DAC: 0-63 values, as
     DSCLOG read the palette; nearest by WEIGHTS and HUE), a still colour's among the still ones and a
-    ripple whole (RIPPLES); KEEP's as they are."""
+    ripple whole (RIPPLES); KEEP's and lava's (LAVA) as they are."""
     pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
-    runs = RIPPLES.get(keep, ())
+    hot = lava(dac, keep)
+    runs = {*RIPPLES.get(keep, ()), *hot}
     moving = frozenset(i for run in runs for i in run)
+    if sum(rgb) / 3 >= LAVA_LIT:
+        runs = runs.difference(hot)
     free = [i for i in range(256) if i not in keep]
     still = [i for i in free if i not in moving]
     tilt = [p[1] - (p[0] + p[2]) / 2 for p in pal]
@@ -405,6 +421,9 @@ class NightTint:
                 palette = bytearray(own or dac())
                 for i in self.keep:
                     palette[3*i:3*i+3] = bytes(3)
+                for run in lava(bytes(palette), self.keep):  # (whichever step its colours are at: the same table)
+                    a, b = 3 * run[0], 3 * run[-1] + 3
+                    palette[a:b] = b"".join(sorted(bytes(palette[i:i + 3]) for i in range(a, b, 3)))
                 palette = bytes(palette)
                 table = bytes(range(256)) if rgb == (1., 1., 1.) else night_table(palette, rgb, self.keep)
                 if lit:
