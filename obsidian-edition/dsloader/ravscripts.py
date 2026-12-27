@@ -814,6 +814,19 @@ _DUG, _DUG_PLACES = scriptfixes.flow(
     bytes((scriptfixes.ENDIF,)), (scriptfixes.JUMP, 323), ("label", "first"), bytes((scriptfixes.ENDIF,)), _DIG)
 SCRIPT_DETOURS += (scriptfixes.Repair(264, 197, _DIG, _DUG, "generoe_dug_once", _DUG_PLACES),)
 
+# The miner of the Mothersmilk Mine (GPL 278) asks whoever gives a name to join the Order of the Earthbound Mother, but
+# the reply with the name was only in his first talk. He sends away one who has no pick, "Come back when you have a
+# good sturdy pick in your hands", and never asked again. Until somebody has joined (flag 627), each later talk has the
+# reply too. "Glad to meet you" stays the first talk's (local 20 marks a later one: the script uses 0 to 16).
+_WELCOME_AGAIN = bytes.fromhex("4f00629205af97663dfb72a0dfbb1e541873e1d3b9074de83a68ca826efe9a32f2e7b74ecd6826e9dd9418")
+_GLAD = bytes.fromhex("4f006292058fb30e441d37a0db972f441e77f55c8018")
+_GLAD_ONCE, _GLAD_PLACES = _code(_test(("var", 142, 20), "==", ("n", 0)), "if", _GLAD, "endif")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(278, 0x6B, _WELCOME_AGAIN, gpl.encode_op((22, [
+        ("expr", [("var", 141, 627), "==", ("n", 0)]), ("var", 14, 0)])) + scriptfixes._flag(20) + _WELCOME_AGAIN,
+        "order_asks_again"),
+    scriptfixes.Repair(278, 0x3BD, _GLAD, _GLAD_ONCE, "order_glad_once", _GLAD_PLACES))
+
 
 # Asquir pays 250 XP for each Charisma check that calms him, fifteen questions in all, and only some of them stop
 # being asked: the rest paid at every visit. Each pays once now, by a bit of its own in ASQUIR_CALMED (a number no

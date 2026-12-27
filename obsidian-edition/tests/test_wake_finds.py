@@ -1,12 +1,15 @@
 """Small finds of 3.0.1's playtests in Wake of the Ravager: the view put back on the party (ravview.py), and three talks
 and scenes (ravscripts.SCRIPT_DETOURS)."""
 
+import os
 import struct
 import unittest
 
-from dsloader import ravview, targeting
+from dsloader import gpl, ravager, ravscripts, ravview, scriptfixes, targeting
 
+WOTR = os.environ.get("DSUN_WOTR", "")
 HDR = 0x20000
+NAMES = ("order_asks_again", "order_glad_once")
 class Guest:
     def __init__(self):
         self.mem = bytearray(0x40000)
@@ -66,6 +69,36 @@ class ViewTests(unittest.TestCase):
         for loading in (True, False, False):
             view.update(gd, HDR, loading)
         self.assertEqual((0, 0, 320, 200), ravview.limits(gd))
+
+
+@unittest.skipUnless(WOTR, "needs the game's files (DSUN_WOTR)")
+class TalkTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb") as f:
+            cls.scripts, cls.types = gpl.load_scripts(f.read())
+
+    def added(self, name):
+        """The commands NAME's repair adds after its script's end."""
+        repair = next(r for r in ravscripts.SCRIPT_DETOURS if r.what == name)
+        code = self.scripts["GPL ", repair.script]
+        fixed = scriptfixes.repaired(repair.script, code, [repair], ravscripts.SEQUEL_LONGEST)
+        self.assertNotEqual(code, fixed, name)
+        return [o for o in gpl.decode(fixed, self.types) if o.at > len(code)]
+
+    def test_each_fits_the_games_script(self):
+        for name in NAMES:
+            repair = next(r for r in ravscripts.SCRIPT_DETOURS if r.what == name)
+            code = self.scripts["GPL ", repair.script]
+            self.assertEqual(repair.was, code[repair.at:repair.at + len(repair.was)], name)
+
+    def test_every_jump_lands_on_a_command(self):
+        for name in NAMES:
+            ops = self.added(name)
+            at = {o.at for o in ops}
+            for o in ops:
+                if o.code in (0x3E, 0x3F) and o.args[0][1] > min(at):
+                    self.assertIn(o.args[0][1], at, name)
 
 
 if __name__ == "__main__":
