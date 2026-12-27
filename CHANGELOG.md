@@ -59,12 +59,33 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+<<<<<<< HEAD
 **A click ends a voice** (Wake of the Ravager, branch `claude/click-ends-a-voice`)
 
 - **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
   it back until the voice is over, up to 2 minutes 25 seconds at the Verini Temple's meeting, and nothing could end it
   (`voice_wait`, the opening's `SPEECH_WAIT` at 22414h; no helper change, Dark Sun Recompiled needs a new lift). Log:
   2026-12-27-click-ends-a-voice.md.
+=======
+**The manual is less than half as long, and begins with your first evening** (both games; Daaki, from a new player's review of it)
+
+- **New page: Your first evening.** From the title menu to the first fight, the first rest and the first save, click by click. It has a party of
+  four to make yourself, and how to win the first fight of *Wake of the Ravager*.
+- **Every page is shorter and in plain words**: about 88,000 words in place of 196,000. Features and changes share one list, the player's guide has the keys,
+  and the area editor, the games' rules and the games' bugs have moved out of the manual to guides of their own.
+- **New on the pages**: making a party, casting, learning a spell and resting step by step; what each cleric spell and psionic power does; which save
+  file is which when you take a party into *Wake of the Ravager*; what a crossed-out spell means.
+- **Every main step was played** in both games on Dark Sun Recompiled, and the pages mended where the games did something else
+  ([play log](playtest/logs/2026-12-27-first-evening.md)).
+- The manual on scrolls above the caster's level: a preserver may learn a spell of any level, and it waits until that level is
+  reached ([play log](playtest/logs/2026-12-27-creation-leftovers.md)).
+- **The pictures**: all 903 compared with both games as they are now. Twelve are new, in widescreen where they can be: the inventories, the wide
+  creation screen, the weapon windows, the experience line, the names under Alt, the Journal's talks and Celgor's shop
+  ([log](playtest/logs/2026-12-27-manual-pictures.md)).
+- **Dev**: `tools/manual_length.py` lists the sections over their word guideline (`tools/manual_guidelines.txt`) and the long sentences. It only reports.
+
+**Fixed** F1 in the area editor opens a local guide even when offline.
+>>>>>>> origin/claude/second-patch
 
 **Celgor is himself again** (Shattered Lands, branch `claude/celgor-figure-recompiled`, found while the manual's pictures were checked)
 
@@ -151,10 +172,6 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: Wake of the Ravager's area maps**: in the Ringing Mountains M shows the mountains, not the temple, and back in the temple it shows
   the temple, not an empty slab. These maps and the volcano temple's lost their bright magenta dots.
 - **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
-
-- **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
-  lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
-  [play log](playtest/logs/2026-12-27-creation-leftovers.md).
 
 **A turn that took no orders, and the Animated dead** (branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 

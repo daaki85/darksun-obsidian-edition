@@ -1119,6 +1119,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-wake-spells-against-the-book.md) | Nine spells of Wake of the Ravager cast beside the book: Control Undead, Return to the Earth, Death Fog, Restore, Delayed Blast Fireball and more; damage spells do nothing to undead. Then the seven mends, played in both games |
 | [2026-12-27](2026-12-27-controller-fps-button.md) | A controller's RT and left stick pressed show the frames a second or hide them: the map, a fight and windows in both games |
 | [2026-12-27](2026-12-27-sl-playtest-faults.md) | Shattered Lands' second half: the playtest's faults mended, and which were left and why (the slavers' guard, the tohr-kreen's bite) |
+| [2026-12-27](2026-12-27-first-evening.md) | A beginner's first evening, both games, for the manual's page: the opening, the first fights, the arena's clock, healing, the rest, a party made, a fight lost |
 | [2026-12-27](2026-12-27-draj-isles-faults.md) | Draj's and the Isles' faults from the playtests: the drained high templar, the stones, INFO on the Manual, a torch's value |
 | [2026-12-27](2026-12-27-window-pictures.md) | The creation windows in mid-game, both games: wrong small portraits after ADD and NEW, a preserver's spell windows, the cut EXIT |
 | [2026-12-27](2026-12-27-wide-area-arrivals.md) | Entering an area in the wide view, both games: the small first picture, green shadows, the view run off from the party, ways out in the hidden first row, the menu button over a doorway |
@@ -1137,3 +1138,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-defeat-and-reload.md) | A defeat, a reload and no autosave, both games; the still view at a fight in the wide picture |
 | [2026-12-27](2026-12-27-celgor-figure-recompiled.md) | Celgor drawn as himself again on Dark Sun Recompiled: why the dice log no longer knew his picture |
 | [2026-12-27-click-ends-a-voice.md](2026-12-27-click-ends-a-voice.md) | A click ends a voice in Wake's spoken scenes, on Recompiled and in DOSBox |
+| [2026-12-27](2026-12-27-manual-pictures.md) | Every picture of the manual beside the games as they are: 12 taken again in widescreen, and what the comparing found |

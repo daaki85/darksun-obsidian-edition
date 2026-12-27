@@ -25,7 +25,8 @@ You need 64-bit Windows 10 or 11 and **both games** from GOG, installed. GOG sel
 5. **Click a game marked OBSIDIAN EDITION**, then **Build it**. The first start takes a few minutes. If a button says a
    game isn't found yet, click it, choose that game's folder, then click the game again.
 
-Start a new game: an old save loads, but without some of the mod. [The steps with
+**Then play:** [Your first evening](obsidian-edition/FIRST-EVENING.md) takes you from the title menu to your first fight,
+rest and save, click by click. Start a new game: an old save loads, but without some of the mod. [The steps with
 pictures](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#on-windows) and [the steps for
 Linux](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#installing-on-linux) are in the program's
 guide.
@@ -56,12 +57,13 @@ Your download has these pages too: press the Loader's **Help** button.
 
 - [Installing, running and troubleshooting](obsidian-edition/README.md), and [every
   page](obsidian-edition/README.md#contents)
+- [Your first evening](obsidian-edition/FIRST-EVENING.md): your first fight, rest and save, click by click
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers: [characters](obsidian-edition/CHARACTERS.md),
   [magic](obsidian-edition/MAGIC.md), [playing with the mod](obsidian-edition/PLAYING-WITH-THE-MOD.md) and a
   [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary)
 - [The Loader](obsidian-edition/LOADER.md), the mod's window: the dice log, named saves and [every
   switch](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)
-- [Features and rules](obsidian-edition/FEATURES.md) and [the patch notes](PATCH-NOTES.md): what the mod adds and changes
+- [Features and changes](obsidian-edition/FEATURES.md) for players and [detailed patch notes](PATCH-NOTES.md) for releases
 - [Wake of the Ravager](obsidian-edition/RAVAGER.md): the sequel with most of the mod, and taking your party into it
 - [DOSBox-X or GOG's DOSBox](obsidian-edition/ENGINES.md), and [Dark Sun Recompiled](obsidian-edition/RECOMPILED.md)
 - [Outfits and portraits](obsidian-edition/OUTFITS.md), and [the outfits' design
