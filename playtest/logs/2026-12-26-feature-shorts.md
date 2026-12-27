@@ -63,3 +63,25 @@ Driven with [the shapeshift plays' script](files/2026-12-26-shapeshift-drv.py) (
 - **A member of a race with a cleric's class before** may still have Turn Undead: the paw is then at 175, 146.
 - **GSEQ 13** has a beat of 6/13 s, drops at 49.3 s and has its big hits at 50.76 s and 69.22 s.
 - **Loading**: the title takes 12 to 15 seconds here, so `loadsl` clicks again until the party stands on a map.
+
+## The fourth short: figures that move (2026-12-27)
+
+Creatures put down with [own-idle-put.py](files/2026-12-26-own-idle-put.py), then `startat.py` back to the party's square. Nothing saved.
+
+| Clip | Where | What it shows |
+| --- | --- | --- |
+| stock_pens | `pens-after-arena` in the unchanged game | two figures in the pens' hall, still |
+| id_pens | the same save on Recompiled, the party where it loads | the party and a guard breathing |
+| id_market | `startat.py 0x2e 83 88` by day | Draj's captives in their pen of bones, and its guards |
+| id_des1 | area 7 at (42, 52): wyvern `160,36,48`, jaguar `5274,48,48`, mastyrial `162,36,55`, screamer beetle `150,48,55` | each one's own movement |
+| id_des2 | the same place after a fresh load: floater `5000,36,47`, silt spawn `5036,36,55`, Sand Howler `166,49,48`, fire elemental `172,48,55`, braxat `5312,42,58` | the same |
+| id_tyr | Wake, area 32h at (100, 78): mind flayer `439,106,74`, yuan-ti `433,95,82`, fire elemental `420,106,82` | not used: the street is dark |
+| id_forest | Wake, area 1 at (106, 86): giant snake `5,99,83`, mind flayer `439,113,90`, yuan-ti `433,96,86` | the mind flayer |
+
+- **None of these start a fight** while the party stands still, so the film can run for 24 seconds.
+- **`camera.py` leaves strips of the old view** in the wide picture: move the party with `startat.py` instead.
+- **In the pens, squares near (97, 28) start the guard's talk**, and one near the forest road in Wake starts the bandits' about 20 seconds after
+  the party arrives, and another man's 10 seconds after theirs. End a talk before filming and look at the last picture of the film.
+- **Most of the snake's time is spent lying still**: film it for longer than 10 seconds.
+- **GSEQ 15** has a beat of 5/12 s, is quiet from 90.6 s, comes in at 93.73 s and has a last hit at 109.56 s.
+- **Water**: none in the desert or on the forest road.

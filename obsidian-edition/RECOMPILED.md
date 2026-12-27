@@ -124,9 +124,15 @@ and most people breathe, your own party with them, whatever they wear and hold. 
 they look about, bow their heads or shift their weight, each in their own time: two guards side by side
 don't move as one. Townspeople and captives rest longer in between, and giants breathe slower.
 In the wide view each drawing slides into the next, so a chest rises and a head sinks without a jump.
+
+![A moving picture of a party standing in the desert among beasts: a wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a screamer beetle clicks its jaws, while the party breathes](docs/moving-figures-beasts.gif)
+
 Some creatures have a movement of their own: a screamer beetle clicks its jaws, a floater rises and sinks,
 a giant snake sways and flicks its tongue, a silt spawn's arms writhe, a Sand Howler blinks, a mind flayer's
 tentacles stir, and a fire elemental's flames burn.
+
+![A moving picture of the same party among monsters: a floater rises and sinks, a silt spawn's arms writhe, a Sand Howler blinks its eyes, a fire elemental's flames burn and a braxat breathes](docs/moving-figures-monsters.gif)
+
 Skeletons, zombies, golems and earth elementals don't breathe, and stand still. A druid changed into a
 beast ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
 

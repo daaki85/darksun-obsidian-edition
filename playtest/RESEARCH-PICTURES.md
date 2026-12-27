@@ -845,6 +845,10 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   first goes from just before the druid crouches to the wyvern's second round of wing beats, wings up. The second starts 0.15 seconds
   after the USE screen closes and ends as the druid stands, its last picture held for 0.8 seconds (`tpad`). 128 colours
   (`palettegen=max_colors=128:stats_mode=full`, `paletteuse=dither=none:diff_mode=rectangle`).
+- `moving-figures-beasts.gif` (960x600) and `moving-figures-monsters.gif` (960x690), 4 seconds each at 15 a second: the feature shorts' films
+  of the desert at area 7, round square (42, 52), on Dark Sun Recompiled at 1920x1080, with the creatures put there
+  ([how](logs/2026-12-26-feature-shorts.md#the-fourth-short-figures-that-move-2026-12-27)). `crop=960:600:480:180` from 0.3 seconds of the first
+  film, `crop=960:690:480:180` from 5 seconds of the second. Colours as for `shapeshift-change.gif`.
 
 ## Research with pictures, not for the docs
 
