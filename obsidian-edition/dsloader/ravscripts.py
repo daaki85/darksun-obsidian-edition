@@ -1251,6 +1251,40 @@ def _rhone_comes():
 SCRIPT_DETOURS += tuple(_rhone_comes())
 
 
+def _last_shots():
+    """Two smaller scenes with the gap of _assault_ends, a last foe killed with no fight on: what follows the Lord
+    Warrior's and the Tarrasque's deaths in the Cosmos (GPL 123 at E4h, which asks for both deaths' flags), and the
+    levels of the Lord Warrior's keep (GPL 5 at 1F8h: 100,000 experience for clearing one)."""
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    calm = ["(", ("var", 137, 32), "==", ("n", 0), ")"]
+    unset = lambda flag: ["(", ("var", 141, flag), "==", ("n", 0), ")"]
+    fallen = ("field", 32806, [0])
+    # The watch can end the script that sets it, so what the death script does comes before it: here the two
+    # deaths' flags (317 the Tarrasque's, 318 the Lord Warrior's), which its own switch then sets again.
+    parts = [_test(*calm, "and", *unset(54), "and", *unset(56)), "if"]
+    for kind, flag in ((430, 317), (3, 318)):
+        parts.extend((_test(fallen, "==", ("n", -kind)), "if", op(0x16, 1, ("var", 13, flag)),
+                      op(0x1B, 0xE4, 123, ("var", 137, 37), 10), "endif"))
+    old = bytes.fromhex("188d36d78f00")
+    now, reloc = _code(*parts, "endif", old)
+    yield scriptfixes.Repair(123, 0x2A9, old, now, "cosmos_last_shot", reloc)
+    # In the keep the watch goes to the end of the death script's switch, after what the dead leave behind.
+    old = bytes.fromhex("279101a201d2" "1301e6" "61" "31")
+    done, reloc = _code(_test(*calm), "if", op(0x1B, 0x1F8, 5, ("var", 137, 37), 10), "endif")
+    now = old[:4] + (9).to_bytes(2, "big") + old[6:10]  # (the case's own way to the switch's end)
+    reloc = (4,) + tuple(len(now) + at for at in reloc)
+    done = bytearray(done)
+    for at in reloc[1:]:
+        at -= len(now)
+        done[at:at + 2] = (int.from_bytes(done[at:at + 2], "big") + len(now)).to_bytes(2, "big")
+    yield scriptfixes.Repair(5, 0x1C9, old, now + bytes(done) + old[10:], "keep_last_shot", reloc)
+
+
+SCRIPT_DETOURS += tuple(_last_shots())
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import elvenevenings, festivals, tyrfeyrs
