@@ -7,7 +7,7 @@ the scripts read, and Shattered Lands' arena on a festival day.
   everyday day. A save keeps it; the Loader puts it right at the next look.
 - The arena (Shattered Lands' script 2, arena_script): on a festival day the Announcer opens the visit
   with the festival (OPENING) before his own speech; after a won wave the crowd throws twice the purses
-  (at least two) with a word of the festival (CROWD; the awed crowd, once a second wave was sent, has its own, AWED_AT); the 1,000th visit's speech no longer gives King
+  with a word of the festival (CROWD; the awed crowd, once a second wave was sent, has its own, AWED_AT); the 1,000th visit's speech no longer gives King
   Tectuktitlay's gifts (El's Drinker and the Bone Gythka +3) but promises them, and the first festival
   visit from the 1,000th on gives them (KING_GIFTS; GIVEN_KING set).
 - The prizes (Daaki's list, 2026-12-16): on each festival of the game's first year the first arena visit
@@ -277,14 +277,12 @@ def arena_script(script: bytes, field_types: bytes = b"", places: Optional[Dict[
     s.op(opening.code, *opening.args)
     s.op(CALL, *words("opening")[1])
     s.op(GOTO, ("n", OPENING_NEXT))
-    s.label("count")  # (a part: the crowd's purses counted, twice as many on a festival day, at least two)
+    s.label("count")  # (a part: the crowd's purses counted as the game counts them, all doubled on a festival day)
     s.op(purses.code, *purses.args)
-    s.when(_festival_day(), lambda: (
-        s.op(SET, ("expr", [PURSES, "*", ("n", 2)]), PURSES_SET),
-        s.when(("expr", [PURSES, "<", ("n", 2)]), lambda: s.op(SET, ("n", 2), PURSES_SET))))
     more, second, _, two, _ = COUNT_REST
     s.op(more[0], *more[1])
     s.when(*second[1], lambda: s.op(two[0], *two[1]))
+    s.when(_festival_day(), lambda: s.op(SET, ("expr", [PURSES, "*", ("n", 2)]), PURSES_SET))
     s.op(RETURN)
     s.label("awed")  # (a festival's line after the awed crowd's, then the game's music)
     s.op(CALL, *words("awed")[1])

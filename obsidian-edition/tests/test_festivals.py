@@ -249,7 +249,7 @@ class ArenaTests(unittest.TestCase):
                         thrown = roll + 1 + 2 * waves
                         self.assertEqual(stock.thrown(roll, waves, awed), thrown)
                         self.assertEqual(ours.thrown(roll, waves, awed), thrown)
-                        self.assertEqual(ours.thrown(roll, waves, awed, festival=2), max(2 * roll, 2) + 1 + 2 * waves)
+                        self.assertEqual(ours.thrown(roll, waves, awed, festival=2), 2 * thrown)
 
     def test_the_awed_crowds_line(self):
         """"The crowd is awed...", after a second wave: a festival's line after it, and then the game's own music (action 16)."""
