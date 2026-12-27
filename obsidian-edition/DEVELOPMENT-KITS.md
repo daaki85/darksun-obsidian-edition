@@ -244,10 +244,11 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
   DSUN.EXE 79619h in the handler for spells with rules of their own, where the healing, pushed with
   the target, goes to the routine that heals; the caster its `[BP+8]`, the spell `[BP+0Eh]`; the
   probe pushes CS itself). The Cell Adjustment's jump into 79618h is clear of it.
-  In both games the log can show the Lifebinder's extra roll for Cell Adjustment.
-  Neither helper records the result of `GAME_DIE` for Cure Wounds or Blood Flow.
-  A target can reach full health or receive several cures between readings, so
-  the change in hit points cannot reliably supply that roll.
+  For Cure Wounds and Blood Flow in both games, the helper records the result of `GAME_DIE`
+  in `KIND_CURE`'s raw word just after adding it to the healing. The Loader looks for that
+  entry immediately after the spell's last die, with the same spell frame, caster and spell.
+  Without it the line names the extra die alone. The change in hit points can be smaller than
+  the roll when the target reaches full health. Cell Adjustment still carries its own extra die.
 - **A spell's damage.** Wilderness Avenger (+1 a die of Cause Light, Serious, Critical Wounds:
   spells 72, 113, 128). Where: `AV_CAUSE`, from `AREA_DMG` (754ECh, "mov [bp-12h],ax" where the
   routine dealing a spell's damage to the creatures it reaches, 7511Bh, the Cause spells' way too,

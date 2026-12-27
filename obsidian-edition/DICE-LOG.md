@@ -90,8 +90,8 @@ first attack on that cloak's wearer, which misses whatever the d20 shows.
 
 **Kits in the lines.** A kit shows where it changes a number, by name: an attack's THAC0 line has
 `from behind (Rescuer)` for the Rescuer's +1, the initiative's parts `Wayfinder's Path-finder`
-(and the Wayfinder's own `+2 Wayfinder`), a healing spell's `+1 Healer` (or `+1 Rescuer`) or a Lifebinder's `+ 1d8 Lifebinder (the kit's
-die)`, Cell Adjustment's `1d4 = 3, +1d4 = 2 (Lifebinder)` or `1d4 = 3, +1 (Healer)`, a
+(and the Wayfinder's own `+2 Wayfinder`), a healing spell's `+1 Healer` (or `+1 Rescuer`) or a Lifebinder's
+`+ 1d8 Lifebinder = [5]`, Cell Adjustment's `1d4 = 3, +1d4 = 2 (Lifebinder)` or `1d4 = 3, +1 (Healer)`, a
 Wilderness Avenger's `+1 Wilderness Avenger` on a Cause spell's damage, the warrior's THAC0 of a
 Swashbuckler, Battle Mage, Crusader or Mind Warrior with its chosen weapon (`+4 Crusader (a
 warrior's THAC0)`), the Spellarcher's Fine Bow (`+1 fine`), and a Swashbuckler's bad luck on each thief skill roll (`- 7 Swashbuckler's bad
