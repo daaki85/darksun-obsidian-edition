@@ -13,8 +13,10 @@ page that doesn't tell the errand, and "a 8th level" in the dice log.
 | Wake, the game's Journal, QUESTS | "Arslan wants proof of what Tyr's templars are planning. Look for it in their offices." |
 | Shattered Lands, `pens-after-arena` with flag 579 and number 96 = 4 set in memory (not saved) | "Notaku needs a mastyrial's stinger for a client. It's worthless unless the mastyrial has eaten quirri birds." |
 
-Not played: Dark Sun Recompiled (its program has to be built again for the new patch), and Notaku's terror bloom page
-(a unit test reads it).
+On Dark Sun Recompiled, built again with the patch (branch `claude/second-patch`): `temple-open`, Mikquetzl's talk by keys, five answers of five in
+the log and the Journal; Wake, a new game's first talk, one answer: the byte held its number.
+
+Not played: Notaku's terror bloom page (a unit test reads it).
 
 ## Learned
 
