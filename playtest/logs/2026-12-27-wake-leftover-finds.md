@@ -6,7 +6,7 @@
 | Find | Seen before | Seen after |
 |---|---|---|
 | A save made at night, copied to another slot, shows another place | yes | the party in the middle |
-| The view stays far off after a fight | yes, dragged away in the Alhena fight | back on the leader a second after |
+| The view stays far off after a fight | yes, dragged away in the Alhena fight | left: the wide map stands still in play (Daaki) |
 | The murderers stand at Black Furrow | yes | they attack at 9 squares |
 | The Order asks once | yes | asks again with a pick in hand; joined |
 | Alhena's guards kill her | yes | they stand by, and the party fights her alone |

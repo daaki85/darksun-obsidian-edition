@@ -62,8 +62,7 @@ Releases, newest first (2.20.0 and older in the archive):
 **Wake of the Ravager's leftover finds** (branch `claude/wake-leftover-finds`, from the playtests of 3.0.1, for the release after it)
 
 - **Fixed: Loader**: a save copied under another number, or played with another roster file, shows the party again. The game keeps the part
-  of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. After a fight the view goes back
-  to the leader. **Dev**: `ravview.py`.
+  of the map the view may show by the save's slot, so the map stood on another place in the wrong colors. **Dev**: `ravview.py`.
 - **Fixed: the game**: the four murderers of the lower mines attack at Black Furrow when the party comes near. They stood there until struck.
 - **Changed** (Daaki): the miner of the Order of the Earthbound Mother asks anew at each talk until somebody joins. Alhena's own guards
   only watch her duel; they killed her for the party.

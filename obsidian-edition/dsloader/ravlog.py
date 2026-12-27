@@ -1771,7 +1771,7 @@ class RavDiceLog(dicelog.DiceLog):
         keys, auto = self.quicksave.keys, self.quicksave.auto
         self.quicksave = quicksave.QuickSave(QUICK_LAYOUT, wotr=True)  # (the sequel's: DSCLOG2's QUICK SAVES)
         self.quicksave.keys, self.quicksave.auto = keys, auto
-        self._view = ravview.View()  # (the view back on the party after a load or a fight: _view_pass)
+        self._view = ravview.View()  # (the view back on the party after a load: _view_pass)
 
     def attach(self) -> str:
         found = game.find_data_segment(self.guest.guest)
@@ -2361,13 +2361,13 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.allow(self.quicksave.ranges(self.game, self.tsr_hdr))
         return True
 
-    def _view_pass(self, loading: bool, now: float) -> None:
-        """The view back on the party after a load or a fight that left it elsewhere (ravview.py)."""
+    def _view_pass(self, loading: bool) -> None:
+        """The view back on the party after a load that left it elsewhere (ravview.py)."""
         if self.tsr_hdr is None or self.game is None or self._target_ranges() is None \
                 or self.game._word(QUICK_LAYOUT.screen_is) != quicksave.ON_MAP:
             return
         with self._writable([(self.game.ds * 16 + ravview.LIMITS, 8)]):
-            self._view.update(self.game, self.tsr_hdr, loading, now)
+            self._view.update(self.game, self.tsr_hdr, loading)
 
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """Shattered Lands' (quicksave.py: F5, F9, the autosaves; "Quick save" over the leader), on DSCLOG2's
@@ -3514,7 +3514,7 @@ RavDiceLog.PASS = (
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("area_test"),  # (the area editor's "Test from here")
     _take("trip"),  # (travel by the world map: travel.py)
-    _own("view", lambda log, now, loading: log._view_pass(loading, now), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
+    _own("view", lambda log, now, loading: log._view_pass(loading), dicelog.AFTER_CHECK, says=False),  # (ravview.py)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)
     _take("flush"),  # (dice no spell claimed in PENDING_SECONDS, as Shattered Lands')

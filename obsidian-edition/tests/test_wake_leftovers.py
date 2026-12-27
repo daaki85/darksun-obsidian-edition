@@ -53,48 +53,26 @@ class Game:
 class ViewTests(unittest.TestCase):
     def test_limits_the_party_stands_outside_of_after_a_load(self):
         gd, view = Game((100, 80), (0, 0, 320, 200), (0, 0)), ravview.View()
-        view.update(gd, HDR, True, 0.0)
+        view.update(gd, HDR, True)
         self.assertEqual((0, 0), gd.pan())  # (one look could be the middle of a move)
-        view.update(gd, HDR, False, 0.1)
+        view.update(gd, HDR, False)
         self.assertEqual(ravview.WHOLE_MAP, ravview.limits(gd))
         self.assertEqual((100 * 16 + 8 - 160, 80 * 16 + 8 - 100), gd.pan())
 
     def test_a_scripts_own_limits_stay(self):
         gd, view = Game((10, 5), (0, 0, 320, 200), (0, 0)), ravview.View()
-        view.update(gd, HDR, True, 0.0)
+        view.update(gd, HDR, True)
         gd.guest.write(gd.ds * 16 + ravview.LIMITS, struct.pack("<4h", 640, 0, 960, 200))  # (a script's, after the load)
-        for now in (0.1, 0.2, 0.3):
-            view.update(gd, HDR, False, now)
+        for _ in range(3):
+            view.update(gd, HDR, False)
         self.assertEqual((640, 0, 960, 200), ravview.limits(gd))
         self.assertEqual((0, 0), gd.pan())
 
     def test_a_leader_put_away_moves_nothing(self):
         gd, view = Game((-1, -1), (0, 0, 320, 200), (0, 0)), ravview.View()
-        for loading, now in ((True, 0.0), (False, 0.1), (False, 0.2)):
-            view.update(gd, HDR, loading, now)
+        for loading in (True, False, False):
+            view.update(gd, HDR, loading)
         self.assertEqual((0, 0, 320, 200), ravview.limits(gd))
-
-    def test_back_to_the_leader_once_after_a_fight(self):
-        gd, view = Game((10, 5), ravview.WHOLE_MAP, (1200, 900)), ravview.View()
-        gd.fight = True
-        view.update(gd, HDR, False, 0.0)
-        gd.fight = False
-        view.update(gd, HDR, False, 1.0)
-        self.assertEqual((0, 0), gd.pan())
-        view.update(gd, HDR, False, 1.0 + ravview.FIGHT_REST)
-        moved = gd.pan()
-        self.assertEqual((168 - 160 - 1200, 88 - 100 - 900), moved)
-        view.update(gd, HDR, False, 9.0)  # (dragged away again in peace: the player's own)
-        self.assertEqual(moved, gd.pan())
-
-    def test_a_leader_in_sight_after_a_fight(self):
-        gd, view = Game((10, 5), ravview.WHOLE_MAP, (0, 0)), ravview.View()
-        gd.fight = True
-        view.update(gd, HDR, False, 0.0)
-        gd.fight = False
-        for now in (1.0, 3.0):
-            view.update(gd, HDR, False, now)
-        self.assertEqual((0, 0), gd.pan())
 
 
 class MedallionTests(unittest.TestCase):
