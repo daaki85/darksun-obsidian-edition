@@ -72,6 +72,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: how a started game ended and what is told and kept of it (the log's lines, a first-start build's progress, the
   crash report) is `gamereports.py` now, 300 lines out of `launch.py`'s 2,100. Moved, not changed.
 
+**Psionic disciplines on the creation screen** (both games)
+
+- **Fixed**: a psionicist clicked on and off again left all three disciplines greyed out with none marked, so none could be picked and DONE
+  stayed out of use until the race or class was changed. They are free to pick again. The mod's own fault, since the screen starts with nothing chosen.
+- **Fixed**: a cleric or druid who gave up the psionicist class kept all three disciplines. One is picked now. The fault is the original game's.
+- **Dev**: `cr_blank_psi_disc` replaces the game's code there; no helper change, no new entry lists.
+
 ## Pull request #1206 ([merged 2026-12-26](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 3.0.0 ([release notes](release-notes/v3.0.0.md)). It was to be 2.22.0 until 26 December 2026: branches, issues, logs

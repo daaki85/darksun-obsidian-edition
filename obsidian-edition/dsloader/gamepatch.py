@@ -1978,7 +1978,7 @@ PATCHES = (
     # sphere or kit marked by itself. The game put in a fighter with P-KINESIS as the screen opened
     # and at a new race or sex ("push 3" before its two calls to 63C95h: class 0, none; DS:4980h, the
     # disciplines marked, 80h: none), and the first sphere at a click on a cleric, druid or ranger
-    # (DS:4982h); and P-KINESIS again at a psionicist taken back. DSCLOG puts no kit (KIT_OPEN).
+    # (DS:4982h). DSCLOG puts no kit (KIT_OPEN).
     Patch("cr_blank_open_disc", 0x65CB1, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
     Patch("cr_blank_race_disc", 0x633B0, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
     Patch("cr_blank_open_class", 0x660E0, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
@@ -1986,7 +1986,18 @@ PATCHES = (
     Patch("cr_blank_cleric_sphere", 0x634E6, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
     Patch("cr_blank_ranger_sphere", 0x63527, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
     Patch("cr_blank_druid_sphere", 0x63568, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
-    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    # A psionicist taken back: none of its three disciplines left marked, all three open to a click. The
+    # game marked P-KINESIS again and put the other two out of use (a click on P-KINESIS freed them); with
+    # only the mark left out, all three stood out of use with nothing to click (Daaki, 2026-12-27). And a
+    # cleric or druid kept all three: the spheres' window opening (640E4h) reads the marks still on the
+    # disciplines'. So: DS:4980h 0, the disciplines' window (DS:0EA2h, when up) cleared (63F85h), then the
+    # spheres (640E4h) for a cleric or druid, else the disciplines (641B9h), as the game had it. It ends
+    # before the old loop's far calls (6362Ah on), whose segments the overlay manager still fills in.
+    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex(
+        "c7068049800068d20766ff36a411900ee8d80a83c4060bc0751468d30766ff36a411900ee8c40a83c4060bc0"
+        "7408900ee8e50ae99200900ee8b20bc706ae498000bef60733ffeb7aa1ae498506804975676a0366"), bytes.fromhex(
+        "c7068049000066833ea20e0074126668f607f80766ff36a20e0ee89c0983c40868d20766ff36a4110ee8bf0a"
+        "83c40608c0751a68d30766ff36a4110ee8ac0a83c40608c075070ee8a30be97b000ee8c70ae97400")),
     # ... and the die rolls the six scores with no class too (the game's die rolled them in one of
     # three loops, by how many classes, and with none only the age): the classes' count worked out
     # (DS:63B32h's mask: its bits counted into [BP-2], free till 659C5h) and the one-class loop run

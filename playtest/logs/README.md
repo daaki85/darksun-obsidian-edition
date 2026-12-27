@@ -856,6 +856,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-feature-shorts.md) | The first one-feature short, the wide view: clips, clicks and music |
 | [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
+| [2026-12-27](2026-12-27-psionicist-taken-back.md) | A psionicist clicked on and off on the creation screen: the disciplines stuck, and a cleric keeping all three; both games, and the unmodded one |
 
 ## files/
 

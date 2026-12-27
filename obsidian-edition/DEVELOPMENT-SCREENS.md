@@ -854,7 +854,10 @@ THAC0. Verified in play (no log kept). Tests: `test_thac0_line`.
 `cr_keep_sphere*`; the sequel's the same names in `ravager.py`). The game gave a new character class
 3 (fighter) and the discipline mask 80h (psychokinesis) as the screen opened (65CB1h, 660E0h) and
 again on a race change (633B0h, 633FCh), and a priest's click put AIR in the sphere mask (4982h;
-the sequel's 42C0h/42C2h): those bytes are 0 now. The die switched on the class-slot count (one,
+the sequel's 42C0h/42C2h): those bytes are 0 now.
+A psionicist taken back (6358Bh's second half, 635CCh; 6B352h) marked P-KINESIS and put the other two
+out of use; `cr_blank_psi_disc` clears the disciplines' window instead (63F85h, 6BD0Ch: no mark, all in
+use) before the spheres' or the disciplines' window opens, as the first reads the marks still on it. The die switched on the class-slot count (one,
 two or three classes) and with none rolled nothing but the age: `cr_roll_any` counts the class
 bits into the first loop's count, so every case runs the one loop (the least scores are already 3
 for no class, `least_scores`). The two loops it no longer reaches hold `cr_ready`, DONE's check (a
