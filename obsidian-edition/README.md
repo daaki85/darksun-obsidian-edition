@@ -20,7 +20,6 @@ The sequel has most of the mod, and your party can go on into it ([Wake of the R
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
   spoilers, with a [glossary](PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and
   the rest.
-- [Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
 - **What runs the game:** [DOSBox-X or GOG's DOSBox](ENGINES.md) (which starts, how they differ, the picture and the
   music), or [Dark Sun Recompiled](RECOMPILED.md) (the wide view, its first start and its switches).
 - **The Loader's window:** [its own page](LOADER.md): the tabs, the dice log, named saves, every
@@ -36,8 +35,7 @@ The sequel has most of the mod, and your party can go on into it ([Wake of the R
   - the player's guide's other pages, without spoilers but for a few marked ones: [characters](CHARACTERS.md) (making a party,
     the classes, kits and levels), [magic](MAGIC.md) (spell slots, spells, status effects and resting) and
     [playing with the mod](PLAYING-WITH-THE-MOD.md) (the screens, keys, saves, day and night and game speed);
-  - [features and rules](FEATURES.md): everything the mod changes, with a switch on the Options tab or
-    without, one short entry each;
+  - [features and changes](FEATURES.md), with the game each change applies to;
   - [outfits and portraits](OUTFITS.md): every class outfit the party wears and every inventory
     painting, race by race;
   - [kits](KITS.md): every kit's gains, costs and starting gear;
@@ -47,14 +45,10 @@ The sequel has most of the mod, and your party can go on into it ([Wake of the R
     (spoilers), the sequel's;
   - [creatures](CREATURES.md) (spoilers): every one, its size, and whether cahulaks (two weighted heads on a rope) can tangle it;
   - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens, the arena, on the road to the Grey Isles, on the Isles and in the City of Draj;
-  - [the game's bugs, fixed](GAME-BUGS.md) (some spoilers): every bug of the original game the mod mends;
-  - [the dice log, line by line](DICE-LOG.md): how to read it, and every kind of line;
-  - [how the game works, and the manual's rules](HOW-THE-GAME-WORKS.md), from its code;
-  - [the patch notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/PATCH-NOTES.md):
-    what the mod adds and changes from the original game, and its main bug fixes; also in the
-    release's folder as a page of the manual, `manual/changes.html`, and beside the zip on the
-    Releases page as `patch-notes.html`, with a button that copies them for a forum;
-  - for developers, [the development notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md).
+  - [the dice log, line by line](DICE-LOG.md) explains each roll.
+- For developers and map makers, see [how the game works](HOW-THE-GAME-WORKS.md),
+  [bug fixes](GAME-BUGS.md) (spoilers) and the [area editor guide](AREA-EDITOR.md).
+- [Development notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md).
 
 ## Contents
 
@@ -81,9 +75,7 @@ The sequel has most of the mod, and your party can go on into it ([Wake of the R
 
 ## What it does
 
-Ten families of changes, each one line here; [Features and rules](FEATURES.md) has every one in a
-short entry, and the Loader's **Options** tab has [a switch for some of
-them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
+See [Features and changes](FEATURES.md) for the full list and [Options](LOADER.md#the-options-tab-at-a-glance) for switches.
 
 - **Shows what the game keeps hidden:** [the dice log](LOADER.md#the-dice-log), [the
   journal](LOADER.md#the-journal-tab), a combat log and names on the map, THAC0 and saves on the game's screens.
@@ -101,7 +93,6 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
 - **A wide view:** both games in 16:9 on [Dark Sun Recompiled](RECOMPILED.md#the-wide-view), an alpha.
 - **Quality of life:** [controls](FEATURES.md#controls), [quick saves](FEATURES.md#quick-save-quick-load-and-autosave),
   more saves, [game speed](FEATURES.md#game-speed), [reports](#crash-freeze-and-item-reports).
-- **Fixes the game's bugs:** dozens, always on ([the list](GAME-BUGS.md)).
 - **Wake of the Ravager too:** the sequel with most of the mod, and your party taken across
   ([Wake of the Ravager](RAVAGER.md)).
 
@@ -381,7 +372,7 @@ The first rows are in the Loader's own folder. From **your saves** on they are i
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](LOADER.md#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
-| `area-test-saves` | only from the area editor's [**Test from here**](AREA-EDITOR.md): your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's or one of the kept copies is damaged |
+| `area-test-saves` | only from the area editor's **Test from here**: your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's or one of the kept copies is damaged |
 | `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off; and beside it a small `area-editor-....lock`, by which the Loader knows that the editor still runs |
 | `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
 | `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. Some files in it are yours ([updating](#updating)): `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across, and `sl-area-items.json` and `wotr-area-items.json`, the numbers of the items you made for maps of your own |
@@ -404,8 +395,7 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
 
 ## Updating
 
-1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery). Do you use the [area
-   editor](AREA-EDITOR.md), or a map that somebody made with it? Then look at three things in the old version first:
+1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery). Do you use the area editor, or a map that somebody made with it? Then look at three things in the old version first:
    - **A game saved on a map of your own.** The mod's own maps take Shattered Lands' areas 1, 12, 16, 19, 20, 21, 22, 24,
      25, 36, 37 and 49 (the Grey Isles) and 11, 38, 40, 41, 42, 46, 47, 48 and 50 (the City of Draj). The new version
      leaves out a map of yours with one of these numbers. If a game is saved on such a map, load it in the old version,
@@ -432,7 +422,7 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
    - **Named saves (Wake of the Ravager)** keeps the sequel's.
    - **Journal** keeps your journal history and the last quest reading. Each game save
      contains a reference to its journal history here.
-   - `dos/sl-area-items.json` and `dos/wotr-area-items.json`, **if you made items in the [area editor](AREA-EDITOR.md)**,
+   - `dos/sl-area-items.json` and `dos/wotr-area-items.json`, **if you made items in the area editor**,
      keep the numbers your saves know those items by. Without them an item of yours can turn into another one. Copy them
      into the new `dos` folder before you first start the new Loader. (From 3.0.0 on the Loader keeps the numbers beside
      your saves too, and finds them there.)
@@ -442,7 +432,7 @@ original Shattered Lands, somebody may be out of sight until they move. The mod 
      the rest of `dos` is made again at each start.
    - `area-test-saves`, if it is still there, keeps your saves from before a map's test that was cut short and what was
      saved during your tests: the only copies of them.
-   - Your own areas from the [area editor](AREA-EDITOR.md), in `areas/sl` and `areas/wotr`: copy
+   - Your own areas from the area editor, in `areas/sl` and `areas/wotr`: copy
      only your own `.json` files. The new release brings its own: the Grey Isles' twelve
      (`cliff.json`, `collapsed-tunnel.json`, `curse-ruins.json`, `druids-isle.json`, `elven-pass.json`,
      `far-sands.json`, `fear-maze.json`, `giants-isle.json`, `merchants-isle.json`, `skimmer-crossing.json`,
@@ -590,8 +580,7 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   writes a crash report; load the last save to go on. (Listed since 2.5.0;
   its cause isn't known yet.)
 - **In a long session, figures can vanish from the screen and the game then
-  freeze** (much rarer now: three causes are fixed, [the game's
-  bugs](GAME-BUGS.md#screens-and-memory)). If it happens, press **Freeze report** on the Loader
+  freeze**. If it happens, press **Freeze report** on the Loader
   before closing DOSBox.
 - **Out of memory.** The game has little memory to spare, and the mod needs
   some of it, so in a long session it can run out ("Out of memory in

@@ -163,9 +163,10 @@ them (`launch --ravager`).
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
 | `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it, `Area Editor.bat` the [area editor](DEVELOPMENT-AREAS.md) (`python -m dsloader.editor`; it installs Pillow first if missing) |
-| `README.md`, `ENGINES.md`, `RECOMPILED.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `AREA-EDITOR.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `README.md`, `ENGINES.md`, `RECOMPILED.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `DICE-LOG.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
-| `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
+| `AREA-EDITOR.md`, `GAME-BUGS.md`, `HOW-THE-GAME-WORKS.md` | references for map makers and developers outside the manual |
+| `manual/` | the manual: the player's pages as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
 | `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact) and `branch-cleanup.yml` (deletes merged and stale branches); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
@@ -212,20 +213,15 @@ python -c "from dsloader import ravager, ravspells; ravager.write_patched('WOTR_
 
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): twenty-two pages, each from its Markdown, which
-  stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
-  **Help** button opens, is made from `README.md`; then `engines.html`, `recompiled.html`, `loader.html`, `player-guide.html`, `area-editor.html`, `characters.html`, `magic.html`,
-  `playing-with-the-mod.html`, `features.html`,
-  `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `items-ravager.html`, `creatures.html`, `people.html`,
-  `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
-  (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
-  of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
+- **The manual**, `manual/` (`python -m dsloader.manual`): eighteen pages from the Markdown files in
+  `manual.PAGES`. The Loader's **Help** opens `index.html`, made from `README.md`. The editor's
+  **F1** opens the area editor guide on GitHub. The release notes page stays separate from the manual. Each page has a bar
   of all of them (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
   text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
   of its own sections. The bar stays at the window's top as the page scrolls, one row at every width (the menus'
   short names on a narrow screen are `manual.SHORT`), and the script measures it so a heading a link goes to stops under it; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
-  `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
+  `README.md` or its GitHub address) goes to its HTML file with the same
   anchor, a picture to `../docs/`, and anything else of the repository (these pages, the
   changelog) to its GitHub address at the release's tag. Headings keep GitHub's anchors (a
   repeated one `-1`, `-2`), so the Markdown's own links land. A page needing Markdown the generator
@@ -388,7 +384,7 @@ and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` 
 These stay in the repository and are linked from the manual at the release's tag (and from the
 Markdown pages at `obsidian-edition`). Also left out are git's own `.gitattributes` and `.gitignore`,
 `grey-isles/` (the writing style guide and any staged map), and the notes and trial script beside the layouts
-(`areas/sl/README.md`, `areas/sl/DRAJ.md`, `areas/sl/trial.py`). It holds the Isles' twelve layouts and Draj's nine in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
+(`areas/sl/README.md`, `areas/sl/DRAJ.md`, `areas/sl/trial.py`). It holds the Isles' twelve layouts and Draj's nine in `areas/sl/`, the player's pages, the manual, the Loader, `dos/`,
 `layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
 

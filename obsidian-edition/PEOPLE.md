@@ -1,7 +1,7 @@
 # People
 
 *Part of Obsidian Edition's documentation. **Spoilers:** this page tells who the mod's new people are, where they are
-and what happens with them. [Features and rules](FEATURES.md#new-content) has each one's switch, without the story.
+and what happens with them. [Features and changes](FEATURES.md#new-content) lists the additions to each game.
 The mod [needs both games](README.md#requirements).*
 
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what Dinos and
@@ -25,6 +25,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 - [Semyon](#semyon)
   - [Breaking out with Scar](#breaking-out-with-scar)
 - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
+- [Arena trips](#arena-trips)
 - [The champions' bout](#the-champions-bout)
 - [The arena's new creatures](#the-arenas-new-creatures)
 - [The cooked vulture](#the-cooked-vulture)
@@ -188,6 +189,16 @@ way the game takes the others, and Semyon is never put in his pen after it.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
 
+## Arena trips
+
+Kurzak calls you back about eight hours and five minutes after your last visit.
+Switch from Look to Walk so time can pass. The count rises once when you leave the arena.
+Extra waves in the same visit don't count.
+
+Scar can challenge you after four visits. From 1,000 visits on, return on a festival day for the
+[king's gifts](ITEMS.md#every-magic-item). At 5,000 the announcer declares victory.
+Visit the final battlefield to see the ending.
+
 ## The champions' bout
 
 Kill **Scar** in the arena and the pens have a new king (killed in the pens, he makes no one king,
@@ -216,8 +227,7 @@ initiative, as AD&D's table has it). The Tohr-kreen, the mul, the dwarf and the 
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
 and shield stay; it needs no ammunition. The Tohr-kreen's chatkcha sits there too, beside Kreenfang,
 thrown twice a round as every thri-kreen's, and the defiler's Darts +1 sit beside its dagger. Their
-armour counts on top of their kinds' AC, as the party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
-from the start too).
+armour improves their AC from the start of the fight.
 
 Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with the Chitinward's chest, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
 
@@ -268,8 +278,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ## Legcrusher at the fountain
 
-Always on, with no switch: a mend of the game's script ([the game's
-bugs](GAME-BUGS.md#scripts-that-stuck-or-ran-twice)). When the party is slow to answer Kurzak's
+When the party is slow to answer Kurzak's
 call, he sends **Legcrusher**, the pens' half-giant monster trainer, to fetch them. In the game,
 wherever he found them, he gave his warning as if they were in their cells. If he finds them at the
 fountain (its room, or the passage before it, where the fountain's roar already masks a guard's

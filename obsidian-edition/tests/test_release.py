@@ -45,8 +45,7 @@ def importers_of(module: str) -> list:
 
 class ReleaseTests(unittest.TestCase):
     def test_patch_notes_page_in_the_release(self):
-        """The workflow zips the folder alone (the patch notes' page no longer added to it: the zip's
-        copy is the manual's changes.html) and attaches patch-notes.html to the release beside it."""
+        """The workflow zips the folder alone (including the combined list of changes) and attaches patch-notes.html to the release beside it."""
         with open(WORKFLOW, encoding="utf-8") as f:
             text = f.read()
         self.assertIn('git archive --format=zip --prefix="Dark-Sun-Shattered-Lands-Obsidian-Edition-$VERSION/"', text)
@@ -94,10 +93,12 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("dsloader/quests.py", names)  # (the quest table itself ships)
         self.assertEqual(importers_of("questdraft"), [])
         for kept in ("README.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md", "PLAYING-WITH-THE-MOD.md", "FEATURES.md", "KITS.md", "ITEMS-RAVAGER.md", "manual/index.html",
-                     "manual/changes.html", "manual/manual.css", "dsloader/__init__.py", "dsloader/viewer.py",
+                     "manual/features.html", "manual/manual.css", "dsloader/__init__.py", "dsloader/viewer.py",
                      "Start Obsidian Edition.bat", "LICENSE"):
             self.assertIn(kept, names)
         self.assertNotIn("patch-notes.html", names)
+        for page in ("area-editor", "changes", "game-bugs", "how-the-game-works"):
+            self.assertNotIn(f"manual/{page}.html", names)
 
 
 if __name__ == "__main__":

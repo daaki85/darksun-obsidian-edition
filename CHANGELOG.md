@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+- Shortened the player's manual. Features and changes share one list, the player's guide has the keys, and technical guides sit outside the manual.
+
 **What the combat log tells of a fight** (both games, branch `claude/combat-log-faults`, from the playtests of 3.0.1)
 
 - **Fixed: the fight's summary** counts the hit points that really went. It counted the dice, so blows that did nothing and the part of a blow past

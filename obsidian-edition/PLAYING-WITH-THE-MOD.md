@@ -6,7 +6,7 @@ Edition, as they come up in play. Like the rest of [the player's guide](PLAYER-G
 bring to [the Grey Isles](#the-grey-isles) and [Draj](#the-city-of-draj). It is written for the mod's **default
 options**. **Wake of the Ravager** plays the same way, unless an *In Wake of the Ravager* line says what differs. The mod
 [needs both games](README.md#requirements), whichever one you play.
-Each change's switch is in [Features and rules](FEATURES.md).
+See [Features and changes](FEATURES.md) for the list and [Options](LOADER.md#the-options-tab-at-a-glance) for switches.
 
 The window beside the game (the dice log, the characters' sheets, the
 [journal](LOADER.md#the-journal-tab) and its quests) has a page of its own: [the Loader's
@@ -123,7 +123,7 @@ left it.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
   Cilla`). Out of one, the day on the Merchants' Calendar and the hour on the game's own clock (`16 Fortuary,
   14:20`; it starts at 08:00 on 15 Macro, Wake of the Ravager's on 15 Octavus, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
-  fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
+  fights](PEOPLE.md#arena-trips) (`Arena fights: 4`), until the party has
   escaped Draj.
 - **Click the date** to open the [Merchants' Calendar](#the-merchants-calendar) on today. Game time stops until you choose **Done** or
   press **Esc**. **Prev** and **Next** (left and right arrows) browse the twelve months of this
@@ -369,8 +369,7 @@ next time the screen opens).
   protection, Bless, Prayer, Barkskin, Spirit Armor but on PPD, the Save penalty, and on PPD CON's
   adjustment). What depends on the spell or its caster (WIS against mind spells, Protection from
   Fire...) is left out. They show between 2 and 20.
-- **Thief skills**: as they stand, with no equipment penalty ([how the game works them
-  out](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills)), at most 95; 0 for a skill an
+- **Thief skills**: as they stand, with no equipment penalty ([thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)), at most 95; 0 for a skill an
   effect rules out or when the thief isn't Okay; 100 for one an effect makes certain. A worn belt's
   5 and, with hiding, a cloak's and boots' 10 are included. The situation's bonus (a hard lock) is
   left out. Hear noise and read languages are left out for want of room.
@@ -490,7 +489,7 @@ are the same.
   `CHARSAVE.GFF`, numbers 1 to 29. The game started without the Loader reads only 1 to 19; the
   others come back with the Loader. The game saves a new character under the highest free number, so
   the first ten after the 19th go to 20 to 29. The patched game also fixes DELETE in a scrolled
-  roster, and new characters' thief skills ([bugs fixed](GAME-BUGS.md#making-and-keeping-characters)).
+  roster, and new characters' thief skills.
   *Without the mod:* 19, and a 20th is refused. *In Wake of the Ravager:* the sequel's roster holds
   40.
 
@@ -772,8 +771,7 @@ Steady pace does (the first start after you change it asks to build the game aga
 
 In the game everything on the map moves a step at each tick of its clock, 96 a second. A tick that
 passes while a picture is being drawn is a step lost: the more there is to draw (the whole party,
-shadows and dust), the slower everyone walks ([how fast the party
-walks](HOW-THE-GAME-WORKS.md#how-fast-the-party-walks)). **Steady pace** (on by default) counts the
+shadows and dust), the slower everyone walks. **Steady pace** (on by default) counts the
 steps lost on the map. While more are lost than the unmodded game's pictures lose, it leaves the
 next picture undrawn rather than the party slowed: a quick computer sees every picture, a busy
 screen fewer pictures. Fights draw every frame. At the default Fastest speed nearly every picture is

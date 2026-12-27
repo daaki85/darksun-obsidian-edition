@@ -3,7 +3,7 @@
 How **Dark Sun: Shattered Lands** plays with the Obsidian Edition mod: the rules of play (fighting,
 thieves' skills, psionics and equipment), with the tables you need.
 
-**The guide's four pages**, by what you want to do:
+**Find what you need**
 
 - To look up a rule of play, a thief's skill or a word: stay on this page, with [worth
   knowing](#worth-knowing) and the [glossary](#glossary) at the end.
@@ -11,7 +11,8 @@ thieves' skills, psionics and equipment), with the tables you need.
   specialization, experience and levels).
 - To learn spells or get spell slots back: [Magic](MAGIC.md) (spell slots, how spells work, the spell
   lists, status effects and resting).
-- To find a key, read the combat log or load a save: [Playing with the mod](PLAYING-WITH-THE-MOD.md)
+- To find a control, see [the game's keys](#the-games-keys) or [how to end a turn](#how-to-end-a-turn).
+- To read the combat log or load a save: [Playing with the mod](PLAYING-WITH-THE-MOD.md)
   (what the mod adds to the screens and controls: looking at a monster, shops, day and night, game
   speed, how the party looks).
 
@@ -30,18 +31,17 @@ without it, where that helps.
 there too, unless an *In Wake of the Ravager* line under it says what differs (most often the levels
 past Shattered Lands' cap: [the higher levels](CHARACTERS.md#in-wake-of-the-ravager)).
 
-These four pages hold the rules in full. The [features page](FEATURES.md) is the catalogue (each change in
-a few lines, its switch, and a link here); the [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md)
+These four pages hold the rules in full. See [Features and changes](FEATURES.md) for the list. The [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md)
 pages have their numbers.
 
 The mod needs **both games** installed, whichever one you play ([requirements](README.md#requirements)).
-
-[Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
 
 ## Contents
 
 - [Getting started](#getting-started)
 - [Playing](#playing)
+  - [The game's keys](#the-games-keys)
+  - [How to end a turn](#how-to-end-a-turn)
 - [Fighting](#fighting)
   - [Initiative](#initiative)
   - [Moving in a fight](#moving-in-a-fight)
@@ -87,11 +87,45 @@ and **Look**; a left-click acts. Look at someone to **Talk**, at a thing to
 AC and defences. Resting at a fire ring fills PSP and spell slots; the party's priests and
 psionicists first cure the party with the spells and powers they have left, and each member
 heals 3 hit points plus CON's bonus a night, not all of them ([resting](MAGIC.md#resting)).
-The party always moves together: **1** to **4** pick its leader, **5** shows everyone and **6** the
-leader alone. **Esc** opens the [game menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc), and its **Keys**
-button lists the keys ([every key](HOW-THE-GAME-WORKS.md#the-games-keys)). The hour is on the combat log's top line.
-What the mod adds to the game's screens and controls is in [Playing with the
-mod](PLAYING-WITH-THE-MOD.md).
+The hour is on the combat log's top line. For more about the screens, see [Playing with the mod](PLAYING-WITH-THE-MOD.md).
+
+### The game's keys
+
+Press **Esc** on the map and choose **Keys** to see the controls in either game.
+
+| Key | What it does |
+|---|---|
+| Arrows | Walk outside combat. Home, End, PgUp and PgDn move diagonally. |
+| 1 to 4 | Choose who leads the party. |
+| 5 or 6 | Show everyone or just the leader. |
+| H | Centre the view on the leader. |
+| Hold Alt | Highlight things you can use outside combat. |
+| M | Open or close the area map. |
+| I, V, E | Open the inventory, view a character or check active effects. |
+| U or C | Choose a spell or psionic power. Press U again to close the screen. |
+| L | Show or hide the combat log. |
+| T or Shift+T | [Loot a body or chest](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). Shift leaves plain weapons behind. |
+| S | Offer to sell plain gear at a shop. |
+| F1 or F2 | Save or load. You can't save in a fight. |
+| F5 or F9 | [Quick save or choose a quick save to load](PLAYING-WITH-THE-MOD.md#saving-and-loading) if enabled. F9 breaks camp while resting. |
+| F3, Alt+X or Ctrl+C | Quit the game. |
+| F4 | Turn music on or off. |
+| A or F6 | Turn animations on or off. |
+| Y or N | Answer yes or no. |
+
+### How to end a turn
+
+Press **Q** in a fight to open **END MOVE**. Choose **END TURN** to finish.
+Choose **WAIT** (**W**) to act later this round. You keep your remaining movement and attacks.
+Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#moving-in-a-fight).
+
+| Key | In a fight |
+|---|---|
+| Tab or Shift+Tab | Choose the next or previous enemy. Press Enter to attack. |
+| N or P | Cycle forwards or backwards through opponents. |
+| R | Show or hide the squares you can reach. |
+| F10 | [Undo your move](#moving-in-a-fight). Attacks still count. |
+| Space | Take control back from the computer. |
 
 ## Fighting
 
@@ -99,7 +133,7 @@ mod](PLAYING-WITH-THE-MOD.md).
 
 At the start of each round everyone's initiative is **20 + a 0-9 roll + DEX's
 adjustment**, +2 Hasted, −2 Slowed, −2 Blind; highest acts first. The weapon
-makes no difference. **Wait** drops a character to act later.
+makes no difference. A second roll breaks ties.
 
 | DEX | 1 | 2 | 3 | 4 | 5 | 6-15 | 16 | 17-18 | 19-20 | 21-23 | 24-25 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -176,8 +210,6 @@ walk is over.
   character held or stuck (Paralyzed, Stuck) isn't moved by F10 at all, whatever the switch
   *(without the mod: put back on its first square, with its points, as if it could still move)*.
 
-The detail: [how the game works](HOW-THE-GAME-WORKS.md#moving-in-a-fight).
-
 ### Hitting
 
 An attack hits on **d20 ≥ THAC0 − the target's AC**. A 20 always hits and a 1
@@ -244,6 +276,9 @@ Thy'rokh attacks Solurnis with Bone Gythka +1 (2d4+1): d20 = 19, needs 7+ (70%),
 
 ### Two weapons
 
+You can't wield two weapons marked **HEAVY** together. Each weighs more than 3 lb.
+The total weight in your pack doesn't slow you down or limit what you can carry.
+
 With a melee weapon in each hand:
 
 - **−2 to hit with the main (right) hand and −4 with the off (left) hand,** and
@@ -272,7 +307,7 @@ hand's first if it was got first.
   **from behind**: +2 to hit, and the target loses its DEX bonus and its
   shield.
 - A **backstab** is a thief's attack from behind, in melee, with a weapon no
-  heavier than a long sword (see [Equipment](#equipment)): +4 to hit in all,
+  heavier than 4 lb (see [Equipment](#equipment)): +4 to hit in all,
   and the thief's first attack of the round multiplies the **weapon's dice**
   **×2** at levels 1-4, **×3** at 5-8, **×4** at 9-12 and **×5** at 13 (an
   Assassin's one step more); STR's bonus and the weapon's plus are added once
@@ -517,11 +552,16 @@ them](FEATURES.md#the-enemies-strongest-spells), unless you untick *Enemies cast
 
 A thief's skills come from the table by thief level, plus the race's and
 DEX's adjustments, and for read languages INT's. A thief who isn't Okay, or is Blind, Afraid, Confused,
-Berserk or Paralyzed, can't use them, though a Blind one can still hear noise ([other effects that stop a
-skill](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills)). Worn gear doesn't lower the skills.
+Berserk or Paralyzed, can't use them, though a Blind one can still hear noise. Worn gear doesn't lower the skills.
 The one exception: a thief with another class, in armour heavier than leather,
 hide or silk, has all skills at 0. No skill goes above 95, whatever the table
 says (its 99s are 95 in play).
+
+- You can't pick pockets while Slowed. Fire Shield prevents both picking pockets and hiding.
+- Mirror Image stops you hiding. Feeblemind stops you reading old writing.
+- Graft Weapon stops you picking pockets, opening locks or climbing.
+- Detect Traps lets even a non-thief avoid a trap they trigger.
+- Choose your best thief to try a lock. For a party check, the member with the best chance rolls automatically.
 
 | Thief level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -741,8 +781,15 @@ Athas's own beasts. The mastyrial heals and shrugs off crushing weapons in *Terr
 
 ## Psionics
 
-A power costs PSP to use, and one kept up costs more at the start of each
-round; when the PSP run short, it drops.
+Choose a power on **USE**. The game rolls a d20 against your power score. A roll at or below that score succeeds.
+A 1 succeeds and a 20 fails. A failed attempt still costs half the PSP.
+Some powers cost more each round. They stop when you run out of PSP.
+You can [end a power on the Effects screen](PLAYING-WITH-THE-MOD.md#what-the-screens-show).
+
+- **Detonate** can destroy a fragile item your target wears.
+- **Lend Health** leaves you at least 5 HP.
+- **Mass Domination** costs PSP once for up to five targets. The first target's level sets the cost.
+- **Synaptic Static** blocks your other powers and can disrupt those of nearby allies and enemies.
 
 Against a psionic attack (Psychic Crush, Ego Whip, Id Insinuation, Psionic Blast), everyone defends
 with WIS − 7, Mind Blank's score, free and always on (at least 1; a monster with its level if that's
@@ -769,7 +816,7 @@ Thought Shield never helped, and the others only at WIS 10 or less.
 Every character has psionic powers: a psionicist from all three disciplines, anyone else four
 from its one discipline, used as a 1st-level psionicist. All know Mind Blank.
 
-Powers cost PSP. A rest fills it, and between rests 1 PSP comes back every 5 minutes of game time,
+A rest restores all PSP. Between rests you recover 1 PSP every 5 minutes of game time,
 in a [wait or on a long way](PLAYING-WITH-THE-MOD.md#travel-and-waiting) too.
 
 *Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
@@ -1119,6 +1166,9 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 
 ## Worth knowing
 
+- **Searching in Shattered Lands.** You can find six things in junk piles and six in haystacks across the game.
+  Wardrobes allow six searches in total, even if you find nothing. Watch out for bites and falling pots.
+
 - **Cure poison before resting or travelling far.** A character still Poisoned when time passes
   out of a fight dies (with Resting as in AD&D, a priest's Neutralize Poison left
   unspent is cast at the rest: [resting](MAGIC.md#resting)).
@@ -1145,7 +1195,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
   midnight to 03:00 it is 3 worse, and you can't shoot or throw at that foe. Dwarves, elves and half-elves
   see in the dark, and anyone can see a foe who stands in a light ([hitting](#hitting)).
 - **Spell damage stops growing at caster level 10.**
-- **Wait** puts a character later in the round. A hidden thief or ranger stays hidden meanwhile.
+- A hidden thief or ranger stays hidden while [waiting](#how-to-end-a-turn).
 - **Ready a missile weapon and a melee weapon:** the game uses whichever fits
   the target's distance.
 - **The look pointer pauses the game.** While it is up, no time passes: no one

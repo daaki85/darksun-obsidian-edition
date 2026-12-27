@@ -1291,7 +1291,7 @@ save): the spell kind's entry the spell save (`set_rules`, `game.kind_to_save`).
 ## Fire, cold and electricity: DEX instead of a doubled d20
 
 ([In the features
-page](FEATURES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20).)
+page](FEATURES.md#fire-cold-and-electricity).)
 
 Part of Saving throws against spells (`spell_save`, always on: [above](#the-switches-always-on); `RULE_SPELL_SAVE` is `RULE_NO_DOUBLE`).
 

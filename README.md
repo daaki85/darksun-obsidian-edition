@@ -61,7 +61,7 @@ Your download has these pages too: press the Loader's **Help** button.
   [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary)
 - [The Loader](obsidian-edition/LOADER.md), the mod's window: the dice log, named saves and [every
   switch](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)
-- [Features and rules](obsidian-edition/FEATURES.md) and [the patch notes](PATCH-NOTES.md): what the mod adds and changes
+- [Features and changes](obsidian-edition/FEATURES.md) for players and [detailed patch notes](PATCH-NOTES.md) for releases
 - [Wake of the Ravager](obsidian-edition/RAVAGER.md): the sequel with most of the mod, and taking your party into it
 - [DOSBox-X or GOG's DOSBox](obsidian-edition/ENGINES.md), and [Dark Sun Recompiled](obsidian-edition/RECOMPILED.md)
 - [Outfits and portraits](obsidian-edition/OUTFITS.md), and [the outfits' design

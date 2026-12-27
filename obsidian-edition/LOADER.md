@@ -260,7 +260,7 @@ Older saves: [compatibility with older saves](README.md#compatibility-with-older
 ## The Options tab at a glance
 
 Every switch on the Loader's **Options** tab, in the tab's order and in the Loader's words, with its
-default, when it takes effect and where it is described (most in [Features and rules](FEATURES.md)).
+default, when it takes effect and where it is described (most in [Features and changes](FEATURES.md)).
 The switches apply to games started from the Loader or its `.bat` files. Where a row lists choices
 separated by /, you pick one of them.
 

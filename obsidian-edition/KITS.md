@@ -1,6 +1,6 @@
 # Kits
 
-*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and rules](FEATURES.md#kits).
+*Part of Obsidian Edition's documentation, from the [README](README.md) and [Features and changes](FEATURES.md#kits).
 The [player's guide](CHARACTERS.md#kits) tells who takes each kit on Athas. The mod [needs both
 games](README.md#requirements).*
 

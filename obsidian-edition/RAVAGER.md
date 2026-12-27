@@ -1,13 +1,12 @@
 # Wake of the Ravager
 
 *Part of Obsidian Edition's documentation, from the [README](README.md) and
-[Features and rules](FEATURES.md#wake-of-the-ravager).*
+[Features and changes](FEATURES.md#wake-of-the-ravager).*
 
 Dark Sun: Wake of the Ravager, the sequel (GOG sells it with Shattered Lands), starts from **the Loader**
 (the program that starts either game with the mod) with most of the mod, and a Shattered Lands party can go on into it. This page is what the mod does
 there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
-sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
-the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
+sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). The levels
 past Shattered Lands': [Characters](CHARACTERS.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
 figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
 
@@ -134,7 +133,7 @@ turns the mod's into money bags.
   dropping a member and adding them back. A member given a new name with **EDIT NAME** keeps the share. A game saved before this came in gets no money when loaded.
 - **The story comes across.** The transfer keeps what the party did in Shattered Lands, and a new game started with that party
   remembers the main turns of it: the last battle, the letters stopped, who lived and who died in Draj and on the Grey Isles.
-  The sequel's own people don't speak of it. Maps made for the sequel with the [area editor](AREA-EDITOR.md#what-the-party-brings-into-wake)
+  The sequel's own people don't speak of it. Maps made for the sequel with the area editor
   can. The dice log tells it on the first day (`Lex brings the story so far from Shattered Lands`), so start
   the sequel from the Loader. With members from several saves, the first one with a story tells it.
 - **A party taken across before 3.0.0**: its letters can be read once the game is loaded with the Loader. Its changed items and
@@ -214,12 +213,10 @@ bigger character sheets) as it goes in (a game already running lists it from its
 ## The mod in the sequel
 
 Started from the Loader, the sequel has the mod's rules, screens and keys as Shattered Lands does. Each
-entry of [Features and rules](FEATURES.md) says whether the sequel has it (**Both games**), and [the table
+entry of [Features and changes](FEATURES.md) says whether the sequel has it (**Both games**), and [the table
 below](#every-feature-in-the-sequel) says, entry by entry, what differs there; the
 [kits](KITS.md#in-wake-of-the-ravager) and the [weapon specs](WEAPON-SPECS.md#in-wake-of-the-ravager) have
-a section for the sequel each, the [dice log](DICE-LOG.md#in-wake-of-the-ravager) lists its lines there,
-and [the game's bugs, fixed](GAME-BUGS.md#in-wake-of-the-ravager) says which fixes the sequel shares and
-which bugs of its own are mended. First, what differs at more length.
+a section for the sequel each, the [dice log](DICE-LOG.md#in-wake-of-the-ravager) lists its lines there.
 
 **Characters**
 
@@ -256,13 +253,8 @@ which bugs of its own are mended. First, what differs at more length.
   manual's 1 to 20). Ironskin stops a blow a caster level, and Bestow Curse works [as in Shattered
   Lands](MAGIC.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level).
   What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
-- **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
-  bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
-  carrying](HOW-THE-GAME-WORKS.md#weight-and-carrying) work again: two heavy weapons (over 3 lb each: metal
-  long swords, maces, axes) can't be held together, the item box says HEAVY, a backstab needs a weapon of
-  4 lb or less (no great axe, polearm or two-handed sword), and picking pockets goes by weight. The few
-  weapons SSI made oddly light weigh as Shattered Lands' copies of them do (the two-handed sword 15 lb,
-  the lotulis 10). As in Shattered Lands, no load is too heavy and nothing slows a loaded character.
+- **Items weigh the same in both games.** Check the limits for [two weapons](PLAYER-GUIDE.md#two-weapons)
+  and [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs).
 - **The story's timers run on the game clock**, as every timer in Shattered Lands does (the clock the mod's
   ages and the combat log's `16 Fortuary, 14:20` read): the sequel by itself counted the volcano's countdown, the escape
   after it and the earth temple's hours another way, so they ran faster or slower with the computer's speed and
@@ -321,7 +313,7 @@ which bugs of its own are mended. First, what differs at more length.
 
 ### Every feature in the sequel
 
-Each entry of [Features and rules](FEATURES.md), with related features grouped together: whether the sequel
+Selected entries from [Features and changes](FEATURES.md), grouped by topic: whether the sequel
 has it, and what differs there. "—" means it is as in Shattered Lands.
 
 | Feature | In the sequel | What differs |
@@ -333,13 +325,12 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Squares in reach](FEATURES.md#squares-in-reach) | yes | — |
 | [F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back) | yes | after the last step, close the sequel's own END MOVE menu first ([above](#the-mod-in-the-sequel)) |
 | [Showing what can be used: Alt](FEATURES.md#showing-what-can-be-used-alt) | yes | — |
-| [Rules the game got wrong](FEATURES.md#rules-the-game-got-wrong) | yes | each as its entry says; the spell save is the sequel's own rule already |
 | [Class restrictions](FEATURES.md#class-restrictions) | yes | — |
 | [Multiclass hit points](FEATURES.md#multiclass-hit-points) | yes | — |
 | [Hit dice: the better of two](FEATURES.md#hit-dice-the-better-of-two) | yes, the same switch | — |
 | [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled) | yes | — |
 | [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)); past 20th, Dragon Kings' slots for a preserver's 10th spell level and a cleric's 8th to 10th, and illusions for a thief ([spell slots](MAGIC.md#spell-slots)) |
-| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | a save the dice log names no spell for gives a dwarf's or halfling's bonus against paralysis/poison/death and rods/staves/wands ([dwarves' and halflings' saves](GAME-BUGS.md#saving-throws)) |
+| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | a save the dice log names no spell for gives a dwarf's or halfling's bonus against paralysis/poison/death and rods/staves/wands |
 | [Ages and magical aging](FEATURES.md#ages-and-magical-aging) | yes | the party ages between the games ([taking it across](#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight |
 | [Dual-classing as the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it) | yes | — |
 | [Level cap by XP](FEATURES.md#level-cap-by-xp) | a cap of its own | 5,625,000 XP, levels on to 30th ([above](#the-mod-in-the-sequel)) |
@@ -349,7 +340,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Weapon traits](FEATURES.md#weapon-traits) | yes | each trait below |
 | [Cahulaks](FEATURES.md#cahulaks) | yes | sparing the same: the half-giants, the large (and the Enlarged), the shapeless (the sequel's elementals, dust devil and Mordenkainen's Sword too) and Shattered Lands' by name ([its creatures](CREATURES.md#wake-of-the-ravager)) |
 | [Gythka](FEATURES.md#gythka) | yes | on the sequel's gythka too |
-| [Lotulis and double spear](FEATURES.md#lotulis-and-double-spear) | yes | on the sequel's own; its Double Spear's range is 1, as Shattered Lands' double spear's, so it swings beside its foe at the warrior's rate ([its bug](GAME-BUGS.md#the-sequels-own-bugs)) |
+| [Lotulis and double spear](FEATURES.md#lotulis-and-double-spear) | yes | on the sequel's own; its Double Spear's range is 1, as Shattered Lands' double spear's, so it swings beside its foe at the warrior's rate |
 | [Trikal](FEATURES.md#trikal) | yes | on the sequel's own trikal, reaching two squares |
 | [Staff sling stinkpots](FEATURES.md#staff-sling-stinkpots) | yes | — |
 | [Polearm reach](FEATURES.md#polearm-reach) | yes | — |
@@ -363,7 +354,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Rangers' casting level](FEATURES.md#rangers-casting-level) | yes | — |
 | [Preservers' INT](FEATURES.md#preservers-int) | yes | — |
 | [Spells saved against with the spell save](FEATURES.md#spells-saved-against-with-the-spell-save) | yes | the sequel's own rule already |
-| [Fire, cold and electricity](FEATURES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20) | yes | — |
+| [Fire, cold and electricity](FEATURES.md#fire-cold-and-electricity) | yes | — |
 | [Enlarge](FEATURES.md#enlarge-multiplies-the-weapons-dice-only) | yes | — |
 | [Spells and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) | yes | for the spells and powers the two games share, and Turn Undead; the monsters' powers are Shattered Lands' monsters'; the sequel's own spells as its own manual has them ([above](#the-mod-in-the-sequel)) |
 | [Spells roll to hit](FEATURES.md#spells-roll-to-hit) | yes | — |
@@ -431,7 +422,6 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again) | yes | M is the sequel's own overhead map; O does nothing on the map there too |
 | [Magic items' icons](FEATURES.md#magic-items-icons) | yes, in its shops too | an item both games have glows in the same colour in each (Shattered Lands'), what the party brings across too ([Shattered Lands' look](#shattered-lands-look-in-the-sequel)) |
 | [Spells on the ground](FEATURES.md#spells-on-the-ground) | partly | the sequel's own pictures for its own spells, and Whirlwind's funnel |
-| [The game's bugs, fixed](FEATURES.md#the-games-bugs-fixed) | most | [in Wake of the Ravager](GAME-BUGS.md#in-wake-of-the-ravager) |
 
 ## Shattered Lands' look in the sequel
 
