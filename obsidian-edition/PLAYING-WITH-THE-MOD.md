@@ -221,9 +221,12 @@ In Wake you can end Anti-Magic Shell this way, because nobody can cast inside it
 1. Outside combat, press **F1**. Choose a numbered page and an empty slot. Give the save a name you'll recognise.
 2. To return to it, press **F2**, select the save and click **LOAD**.
 
-Change pages with the page buttons, or with PgUp and PgDn. The window opens at the numbered page you used last.
+Change pages with the page buttons, or with PgUp and PgDn.
 **Saves** in the game menu offers the same LOAD and SAVE, and **RESTART**, which goes back to the title menu for a new game.
 If you play without the mod, only page 1 shows. For Wake, [read this first](RAVAGER.md#your-sequel-saves-are-converted).
+
+**In Recompiled** a box opens when a save goes wrong. If it can't be written, make room on the disk and choose **Try again**.
+If it came out damaged, choose **Keep older** and save once more. If that one is damaged too, restart and load your last save.
 
 **Quick saves and autosaves**
 
@@ -234,11 +237,9 @@ If you play without the mod, only page 1 shows. For Wake, [read this first](RAVA
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
 - Both keys work on the map, outside combat. Close menus, windows and conversations first.
-  While the game is still saving or has just loaded, F5 and F9 wait, and then do their work.
-  Loading a game cancels an autosave that was waiting.
 - The dice log tells you when a save couldn't be made. Keep at least 4 MB free on the disk.
   If the Loader doesn't know the save folder, use F1 and F2, and start with a Play button next time.
-- You can turn quick saves and autosaves off separately under **Options → Saves**. This works at once.
+- You can turn quick saves and autosaves off separately under **Options → Saves**.
   With quick saves off or the Loader closed, the games' own F5 and F9 come back. F5 redraws the view in Shattered Lands
   and turns the sound effects on or off in Wake. F9 breaks camp.
 

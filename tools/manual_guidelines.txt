@@ -154,7 +154,7 @@ playing-with-the-mod.html#the-map-the-view-and-the-pointer 180
 playing-with-the-mod.html#keys-on-the-screens-t-s-m-u-and-i 146
 playing-with-the-mod.html#shops 51
 playing-with-the-mod.html#what-the-screens-show 461
-playing-with-the-mod.html#saving-and-loading 396
+playing-with-the-mod.html#saving-and-loading 402
 playing-with-the-mod.html#the-merchants-calendar 120
 playing-with-the-mod.html#festivals 219
 playing-with-the-mod.html#the-world-map 80
@@ -247,7 +247,7 @@ features.html#travel-time-and-waiting 15
 features.html#travel-by-the-world-map 13
 features.html#the-merchants-calendar 12
 features.html#picture-and-music 20
-features.html#dark-sun-recompiled 87
+features.html#dark-sun-recompiled 92
 features.html#wake-of-the-ravager 193
 features.html#shattered-lands-screens-and-icons-in-the-sequel 29
 features.html#saves 0
