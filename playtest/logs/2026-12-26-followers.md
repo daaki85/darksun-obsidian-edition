@@ -27,7 +27,7 @@ leader, three runs of each:
 The index of the order loop changed 222 times in 1.5 s without the fix, 14,437 times with it. The last three still start late: they
 stand in each other's way in the narrow hall.
 
-- **Not played**: a follower in Wake of the Ravager. Its code is the same at other places, and both games' tests run it
+- A follower in Wake of the Ravager was played on [2026-12-27](2026-12-27-bracelet-carriers.md); both games' tests run it too
   (`tests/test_followers.py`).
 
 ## Learned
