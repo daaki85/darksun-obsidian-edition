@@ -262,3 +262,17 @@ index.html#known-issues 70
 index.html#crash-freeze-and-item-reports 177
 index.html#reporting-a-problem 47
 index.html#version-licence-and-credits 282
+ravager.html 54
+ravager.html#starting-the-sequel 36
+ravager.html#your-sequel-saves-are-converted 131
+ravager.html#taking-the-party-to-wake-of-the-ravager 152
+ravager.html#what-comes-with-you 322
+ravager.html#the-sequels-own-party 199
+ravager.html#saves-in-the-sequel 86
+ravager.html#the-mod-in-the-sequel 141
+ravager.html#every-feature-in-the-sequel 470
+ravager.html#shattered-lands-look-in-the-sequel 24
+ravager.html#the-sequels-figures-redrawn 7
+ravager.html#the-mods-gear-in-the-sequel 303
+ravager.html#the-sequels-colours 11
+ravager.html#not-in-the-sequel-yet 14

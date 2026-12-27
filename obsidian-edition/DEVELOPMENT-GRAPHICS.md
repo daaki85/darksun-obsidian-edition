@@ -883,3 +883,72 @@ Defiler's and the pens' defiler's object, fought with the party on its side.
 
 Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_npc_lights.py`,
 `test_torch_rest.py`, `test_stealth.py` (the switch reaching the clock).
+
+## Wake portrait, animation and furniture comparisons
+
+- **Talk portraits at Shattered Lands' size**: the sequel's faces in its talk and message boxes were 72 by
+  72 in a box 72 high, the text starting a quarter of the way across. The Loader's copy draws them as
+  Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
+  and the text from the same place as Shattered Lands' (five lines, as there). The empty frame at the end
+  of a fight ("Each party member receives ... experience points!") and the merchant's face in a shop are
+  the smaller size too. The faces are the sequel's own made smaller
+  ([side by side](docs/ravager-portrait-resample.png)), the eyes, nose and mouth touched up so they read at
+  that size.
+  ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
+  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (or the sequel's grey
+  wash, with the box for Shattered Lands' screens and icons unticked), and the shop's
+  right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under it, MORE
+  alone at the bottom.
+  ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
+  ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
+
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the SkeletonWarrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+
+![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
+
+**Rising.** In the Crypt the Giant Skeletons lie as piles of bones until the scene wakes them, and
+each rises from the floor. Recorded in the game, the sequel on the left and the Loader's redraw on the
+right, slowed down so the rise can be seen:
+
+![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
+
+The rise up close, at the game's size, from the design study made before the redraw went in: the
+sequel's skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the
+Outcast) for scale:
+
+![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt ("Ravager in the Crypt"); in the middle the redraw in the same place ("Obsidian Edition in the Crypt"); on the right the redraw alone ("The redraw") beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
+
+**Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
+attacking:
+
+![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+
+![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
+
+**In their fights.** The same moment in each game, the sequel's figure on the left and the redraw on
+the right:
+
+![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/ravager-air-drakes.gif)
+
+![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/ravager-aurumvorax.gif)
+
+**The Tarrasque.** The cinematic of the Tarrasque rising before its fight, the sequel's on the left
+and the redraw on the right, frame by frame:
+
+![The Tarrasque's cinematic: on the left the sequel's pale, rounded beast with a curled tail; on the right the redraw, a darker, more muscled Tarrasque with tusks, its tail sweeping and its head lunging toward the viewer](docs/ravager-tarrasque-cinematic.gif)
+
+The redraws are of the people lying or sitting in its scenes too, a mul or an elf of the sequel on the
+same body as Shattered Lands', and its elementals Shattered Lands' own; the redrawn Elderbrain appears in
+its tank and when the glass breaks, and freeing Kovar leaves his shackles on the wall.
+
+**The furniture.** The sequel's tables, beds, chests, jars and thrones were drawn for its bigger
+people, so beside the redrawn party they stood too tall. The Loader lowers them for Shattered Lands'
+steeper view in all twenty of the sequel's areas, keeping each one's place on the floor (Tyr's to
+two-thirds of its height), with what stands on them kept at its size and pieces drawn in two still
+meeting; the Mines' dining room is laid out again for its smaller furniture, five soup bowls in front of
+the seated mind flayers. The sequel's room before, the same room after, and a Shattered Lands room for
+scale:
+
+![Three rooms of the sequel before and after, with a Shattered Lands room beside each: the Forest dining room, its table, chairs and pot lowered; the Veiled Alliance's crate and vase, smaller; the throne in the third mine, shorter and narrower; and beside them Gedron's table, the upper castle's chest and Gedron's throne from Shattered Lands](docs/ravager-furniture-squash.png)
+
+Every room checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
