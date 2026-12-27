@@ -65,6 +65,11 @@ Releases, newest first (2.20.0 and older in the archive):
   all of the foes' turns after it. The program hides the log under a window by itself, so the Loader leaves it on there
   (`_window_hides_panel`). In DOSBox it can still go away so: the next helper round's.
 
+**The elven slavers' guard waits longer** (Shattered Lands, branch `claude/slavers-guard-lead`; Daaki's choice)
+
+- **Changed: the game.** The guard leading the captured party to the pen calls an escape at 25 squares, not 10 (8 on the way to
+  their leader). He walks at the computer's speed, and a party that stood still for under 4 seconds was attacked (`SLAVERS_LEAD`).
+
 **A click ends a voice** (Wake of the Ravager on Dark Sun Recompiled, branch `claude/click-ends-a-voice`)
 
 - **New**: in the spoken scenes a click ends the voice that plays, and the text box it kept back comes at once. The original keeps
