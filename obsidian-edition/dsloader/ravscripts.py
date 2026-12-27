@@ -1172,6 +1172,59 @@ _RETURN = _finish_retreat(55, 0x5B, _HIRE_TALKS, "deserters_on_return")
 MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
 
 
+def _assault_ends():
+    """The Draxans' assault on the Alliance's headquarters goes on when a fight ends (GPL 162:29D). A last
+    Draxan killed with no fight on (one arrow at a wounded foe) ends none, and it stayed open for good."""
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    def gone(*kinds):
+        parts = []
+        for kind in kinds:
+            parts.extend((["and"] if parts else []) + [
+                "(", "(", ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -kind)])), ")", ">=", ("n", 999), ")"])
+        return _test(*parts)
+
+    # What waits for a fight's end, and the Draxans of that fight: N32's stages 1, 4 and 5, and the last
+    # fight's flag 19. In between, the next ones are still to come, and nothing is owed.
+    stage = lambda n: _test(("var", 135, 32), "==", ("n", n))
+    waits = ((stage(1), (201, 205)), (stage(4), (200, 204)), (stage(5), (208, 211, 213)),
+             (_test(("var", 141, 19)), (200, 204, 208, 211, 212)))
+    parts = [_test("(", ("var", 137, 32), "==", ("n", 0), ")", "and", ("var", 141, 388)), "if"]
+    for waiting, foes in waits:
+        parts.extend((waiting, "if", gone(*foes), "if", op(0x14, 0x29D, 162), b"\x31", "endif", "endif"))
+    # South of the hidden doors, with the Lord Warrior's scene played (flag 389), no more of them come: the
+    # assault is over when no Draxan is left, whatever the stage.
+    parts.extend((op(0x09, ("var", 137, 37)), _test(("var", 141, 389), "and", "(", ("var", 137, 34), ">", ("n", 20), ")"),
+                  "if", gone(*range(200, 207)), "if", gone(*range(207, 214)), "if", op(0x14, 0x29D, 162), b"\x31",
+                  "endif", "endif", "endif"))
+    owed = parts + ["endif"]
+
+    # The death handler's switch has no case for a Draxan (-213 to -200). The dying one still counts as
+    # standing here, so the look round waits for the next pass: a watch for somebody within 10 squares of
+    # the leader, which the leader is.
+    fallen = ("field", 32806, [0])
+    old = bytes.fromhex("17b180260100")
+    watch = op(0x1B, 0x7FFF, 162, ("var", 137, 37), 10)
+    parts = [_test("(", fallen, ">=", ("n", -213), ")", "and", "(", fallen, "<=", ("n", -200), ")", "and",
+                   "(", ("var", 137, 32), "==", ("n", 0), ")", "and", ("var", 141, 388)),
+             "if", watch, "endif", old, bytes((scriptfixes.JUMP,)) + (0x20E + len(old)).to_bytes(2, "big")]
+    look = len(_code(*parts)[0])
+    now, reloc = _code(*parts, *owed, b"\x31")
+    at = now.index(watch) + 1
+    now = now[:at] + look.to_bytes(2, "big") + now[at + 2:]
+    reloc = tuple(sorted(reloc + (at,)))
+    yield scriptfixes.Repair(162, 0x20E, old, now, "assault_last_draxan", reloc)
+
+    # A save already left so: the stairs out of the headquarters, before their question.
+    old = bytes.fromhex("2a18cd0184")
+    now, reloc = _code(*owed, old)
+    yield scriptfixes.Repair(163, 0x10CA, old, now, "assault_left_open", reloc)
+
+
+SCRIPT_DETOURS += tuple(_assault_ends())
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import elvenevenings, festivals, tyrfeyrs

@@ -1822,6 +1822,36 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(added[4].args, [("n", 0x468)])
         self.assertEqual((ops[0x45C].code, ops[0x468].code), (0x64, 0x22))
 
+    def test_headquarters_assault_ends(self):
+        """The assault on the headquarters goes on when a fight ends (GPL 162 at 29Dh). A Draxan killed with no fight on
+        sets a watch on the leader, whose script calls that once it is owed; the stairs (GPL 163) do the same first."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        over = (0x14, [("n", 0x29D), ("n", 162)])
+        for number, at in ((162, 0x20E), (163, 0x10CA)):
+            old = scripts["GPL ", number]
+            fixed = scriptfixes.repaired(number, old, [r for r in ravscripts.SCRIPT_DETOURS if r.script == number],
+                                         ravscripts.SEQUEL_LONGEST)
+            ops = [o for o in sorted(gplmod.decode(fixed, types), key=lambda o: o.at)]
+            places = {o.at for o in ops}
+            jump = next(o for o in ops if o.at == at)
+            self.assertEqual(jump.code, scriptfixes.JUMP)
+            added = [o for o in ops if o.at >= jump.args[0][1]]
+            # (stages 1, 4 and 5, the last fight, and nobody left at all: each leaves the script after it)
+            calls = [i for i, o in enumerate(added) if (o.code, o.args) == over]
+            self.assertEqual(len(calls), 5)
+            self.assertTrue(all(added[i + 1].code == scriptfixes.EXIT for i in calls))
+            for o in added:
+                if o.code in (scriptfixes.IF, scriptfixes.JUMP):
+                    self.assertIn(o.args[0][1], places)
+            watches = [o for o in added if o.code == scriptfixes.SIGHT]
+            self.assertEqual(len(watches), 1 if number == 162 else 0)
+            for watch in watches:  # (its script's first command: the test for no fight on)
+                self.assertEqual(watch.args[1:], [("n", 162), ("var", 137, 37), ("n", 10)])
+                look = next(o for o in added if o.at == watch.args[0][1])
+                self.assertEqual(look.code, scriptfixes.TEST)
+                self.assertIn(("var", 137, 32), look.args[0][1])
+
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
         over by GPL 27 at 491 as the cloak is, then back to her script."""

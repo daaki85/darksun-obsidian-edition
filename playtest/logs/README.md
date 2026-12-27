@@ -1135,6 +1135,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-talks-keep-place.md) | Coming back from another script clears a talk's locals (measured); Notaku pays for his first deal and remembers it |
 | [2026-12-27](2026-12-27-runner-eggs-and-asquir.md) | Wake: the red egg taken, Asquir's fifteen questions, and the calls that keep a talk's locals |
 | [2026-12-27](2026-12-27-sprung-domes.md) | The Gem Fields' false domes once sprung: why a changed thing gets its old kind back after an ambush; Wake's trapped grates pay once |
+| [2026-12-27](2026-12-27-headquarters-assault.md) | The Draxans' assault that never ended after one shot from outside a fight: when a death's script runs, a watch on the leader, two stuck saves freed |
 | [2026-12-27](2026-12-27-jann-camp-place.md) | Wake's world map: the Jann's oasis moved to the shore of the Sea of Silt, with the sources |
 | [2026-12-27](2026-12-27-defeat-and-reload.md) | A defeat, a reload and no autosave, both games; the still view at a fight in the wide picture |
 | [2026-12-27](2026-12-27-celgor-figure-recompiled.md) | Celgor drawn as himself again on Dark Sun Recompiled: why the dice log no longer knew his picture |
