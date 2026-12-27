@@ -644,6 +644,13 @@ def _test(*expr) -> bytes:
     return gpl.encode_op((scriptfixes.TEST, [("expr", list(expr))]))
 
 
+# Stage 4's menu used to promise the treasury on every exit. Only the note
+# advances the Sultan to stage 5. Leave the earlier allowance and later visits alone.
+_TREASURY = bytes.fromhex("1404460046")
+_THANKS, _THANKS_PLACES = _code(_test(("var", 135, 46), "==", ("n", 5)), "if", _TREASURY, "endif")
+SCRIPT_DETOURS += (scriptfixes.Repair(70, 286, _TREASURY, _THANKS, "sultan_treasury", _THANKS_PLACES),)
+
+
 _SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
 _VOLCANO_NOW, _VOLCANO_PLACES = _code(
     _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",

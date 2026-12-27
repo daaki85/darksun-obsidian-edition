@@ -538,7 +538,50 @@ RESTORATIONS = (
 )
 
 
-REPAIRS = SLIPS + RESTORATIONS + (
+def _quest_talks():
+    # Both clearances send the workers off at once. Call their unused conversation
+    # before the walk, even if the last guard's death still counts as combat.
+    pending = [("var", 141, 135), "and", "(", ("var", 141, 483), "==", ("n", 0), ")",
+               "and", "(", ("var", 141, 484), "==", ("n", 0), ")"]
+    for script, at, move in ((148, 2217, "1c0001004a9100618f0a"), (153, 2344, "3c8f3d8f02910061")):
+        was = bytes.fromhex(move)
+        yield Repair(script, at, was, bytes.fromhex("1406ed0080") + was, "Hot Springs: speak before leaving")
+
+    # 1773 was called only behind contradictory tests of 485. Return to the
+    # clearing script (19h), keeping its own award and departure orders.
+    face = bytes.fromhex("548f1a")
+    here = ("op", gpl.Op(0, 0x80, [ACTOR, ("n", -97)]))
+    now, places = flow(gpl.encode_op((TEST, [("expr", pending + ["and", "(", "(", here, ")", "<", ("n", 999), ")"])])),
+                       (IF, "end"), face, (0x13, 1952), bytes.fromhex("4f00738602 4f00738603"),
+                       ("label", "end"), bytes((ENDIF, 0x19)))
+    yield Repair(128, 1773, face, now, "Hot Springs: invite the freed workers", places)
+
+    # An older save may already have cleared the springs with workers still there.
+    was = bytes.fromhex("18cd01e5d78f013e00e1")
+    now, places = flow(gpl.encode_op((TEST, [("expr", [("var", 141, 485), "and"] + pending)])),
+                       (IF, "old"), (JUMP, 1811), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(128, 63, was, now, "Hot Springs: ask workers still on the map", places)
+    # Only the two invitations enable the destination menu. Goodbye and dismissal
+    # already sent them away and must not reset the loop with no choices left.
+    now, places = flow(bytes.fromhex("188e09"), (IF, "end"), (0x13, 2264), ("label", "end"), bytes((ENDIF,)))
+    yield Repair(128, 2096, bytes.fromhex("1308d8"), now, "Hot Springs: ask where only after an invitation", places)
+
+    # The chief's first menu still offers local 23 when all the questions are gone.
+    topics = bytes.fromhex("18e28e00d68e01d68e16d68e11d68e15d68e13d68e24")
+    empty = bytes.fromhex("e1d78f003e02b9")
+    yield Repair(125, 663, topics + empty, topics + bytes.fromhex("d68e17") + empty,
+                 "Warren Chief: count the rescue offer")
+    # GPL 120 dispatches a return before the rescue to 1438. Replay the original
+    # greeting only if neither acceptance nor refusal was recorded.
+    was = bytes.fromhex("18cd01ca3e05f4")
+    freed, accepted, refused, lost = (("var", 141, f) for f in (449, 479, 480, 426))
+    test = gpl.encode_op((TEST, [("expr", ["(", freed, "or", accepted, "or", refused, "or",
+                                           lost, ")", "==", ("n", 0)])]))
+    now, places = flow(test, (IF, "old"), (JUMP, 35), ("label", "old"), bytes((ENDIF,)), was)
+    yield Repair(125, 1438, was, now, "Warren Chief: recover an unanswered offer", places)
+
+
+REPAIRS = SLIPS + RESTORATIONS + tuple(_quest_talks()) + (
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),

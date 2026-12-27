@@ -1,0 +1,241 @@
+"""Walk the repaired GOG conversations. Answers are destinations in the game's
+menus, so each choice must actually be offered. Keep saved state between talks.
+"""
+import operator
+import os
+from collections import Counter
+from pathlib import Path
+import unittest
+
+from dsloader import gpl, ravscripts, scriptfixes
+
+
+class Talk:
+    """The GPL subset used here. Model the party and map inputs, follow the
+    decoded tests, calls, replies and awards. Ignore presentation and animation.
+    """
+    operators = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
+                 "+": operator.add, "-": operator.sub, "*": operator.mul, "&": operator.and_,
+                 "|": operator.or_, "^": operator.xor, "and": lambda a, b: a and b, "or": lambda a, b: a or b}
+
+    def __init__(self, scripts, *flags):
+        self.scripts = scripts
+        self.flags = {n: 1 for n in flags}
+        self.numbers, self.inventory, self.distances = {}, Counter(), {}
+        self.xp, self.visits, self.moves = [], [], []
+        self.fields = {}
+
+    def value(self, t):
+        if t[0] == "n":
+            return t[1]
+        if t[0] == "var":
+            return self.bank[t[1] & 127].get(t[2], 0)
+        if t[0] == "field":
+            return self.fields.get((t[1], *t[2]), 0)
+        if t[0] == "op":
+            return self.action(t[1])
+        assert t[0] == "expr", t
+        parts = iter(t[1])
+
+        def term():
+            part = next(parts)
+            return expression() if part == "(" else self.value(part)
+
+        def expression():
+            result = term()
+            for op in parts:
+                if op == ")":
+                    break
+                result = self.operators[op](result, term())
+            return result
+        return expression()
+
+    def action(self, op):
+        a = op.args
+        if op.code == 128:
+            return self.distances.get(self.value(a[1]), 999)
+        if op.code == 51:
+            return self.inventory[self.value(a[3][0][2])]
+        if op.code == 56:
+            return self.answers.pop(0)
+        if op.code == 73:  # no spent wand in the templar's possessions
+            return 0
+        if op.code == 65:
+            return self.distances.get(self.value(a[0]), 999) < 999
+        if op.code == 92:
+            item = self.value(a[1])
+            taken = min(self.value(a[0]), self.inventory[item])
+            self.inventory[item] -= taken
+            return taken
+        raise AssertionError(op)
+
+    def run(self, script, at, *choices, answers=()):
+        self.bank = {2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
+        self.answers = list(answers)
+        replies, stack, switches = list(choices), [], []
+        for _ in range(1500):
+            self.visits.append((script, at))
+            op, at = self.scripts[script][at]
+            code, a = op.code, op.args
+            if code == 24:
+                test = self.value(a[0])
+            elif code == 62 and not test:
+                # False enters after ELSE or ENDIF.
+                at = self.scripts[script][a[0][1]][1]
+            elif code in (63, 100) or (code == 99 and not test):
+                at = a[0][1]
+            elif code == 22:
+                self.bank[a[1][1] & 127][a[1][2]] = self.value(a[0])
+            elif code == 122:
+                self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + self.value(a[1])
+            elif code == 23:
+                switches.append(self.value(a[0]))
+            elif code == 39:
+                if switches[-1] != self.value(a[0]):
+                    at = a[1][1]
+            elif code == 97:
+                switches.pop()
+            elif code in (19, 20, 72):
+                stack.append((script, at))
+                if code == 72:
+                    offered = [r["goto"][1] for r in a[0]["replies"] if self.value(r["if"])]
+                    assert replies and replies[0] in offered, (script, op.at, replies, offered)
+                    at = replies.pop(0)
+                else:
+                    at = a[0][1]
+                    if code == 20:
+                        script = a[1][1]
+            elif code == 49 or (code == 25 and not stack):
+                assert not replies and not self.answers, (replies, self.answers)
+                return
+            elif code in (21, 25):
+                script, at = stack.pop()
+            elif code == 33:
+                self.xp.append(tuple(map(self.value, a)))
+            elif code == 60:
+                self.moves.append(tuple(map(self.value, a)))
+            elif code in (65, 92):
+                self.action(op)
+            elif code not in (8, 9, 27, 28, 29, 34, 42, 62, 79, 80, 81, 84, 93, 94, 99, 103, 111):
+                raise AssertionError((script, op))
+        raise AssertionError(self.visits[-15:])
+
+
+def scripts(folder, numbers, wake=False):
+    data = (Path(folder) / "GPLDATA.GFF").read_bytes()
+    if wake:
+        data = ravscripts.script_fixed(data)[0]
+    chunks, types = gpl.load_scripts(data)
+    if not wake:
+        chunks.update(scriptfixes.script_chunks(chunks, {}))
+    result = {}
+    for i in numbers:
+        ops = gpl.decode(chunks["GPL ", i], types)
+        result[i] = {op.at: (op, after.at) for op, after in zip(ops, ops[1:] + [ops[-1]])}
+    return result
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL"), "requires Shattered Lands")
+class SpringsAndWarrens(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.code = scripts(os.environ["DSUN_SL"], (74, 120, 125, 128, 148, 153))
+
+    def test_both_clearances(self):
+        for wand in (False, True):
+            for alliance in (False, True):
+                with self.subTest(wand=wand, alliance=alliance):
+                    game = Talk(self.code, 486)
+                    game.flags[135] = int(alliance)
+                    game.distances[-97] = 3
+                    choices = [2404, 2566, 2649] if alliance else []
+                    if wand:
+                        game.inventory[-30120] = 1
+                        game.run(153, 96, 1330, 1867, 1963, *choices, answers=[1])
+                        self.assertEqual(game.inventory[-30120], 0)
+                    else:
+                        game.flags[5] = 1
+                        game.run(148, 1924, *choices)
+                    self.assertIn((61, 2, -97), game.moves)
+                    self.assertTrue(game.flags[485])
+                    self.assertEqual(bool(game.flags.get(484)), alliance)
+                    game.run(128, 60)
+                    self.assertEqual(game.xp, ([(32766, 500)] if alliance else []) +
+                                     [(32766, 6000 if wand else 4000)])
+
+    def test_no_worker_left(self):
+        game = Talk(self.code, 135, 5)
+        game.run(148, 1924)
+        self.assertEqual(game.xp, [(32766, 4000)])
+        self.assertNotIn(484, game.flags)
+
+    def test_saved_after_the_fight(self):
+        for answers in ((2566, 2649), (2529,), (2404, 2746)):
+            game = Talk(self.code, 135, 485)
+            game.run(128, 60, *answers)
+            game.run(128, 60)
+            self.assertTrue(game.flags[483])
+            self.assertEqual(game.xp, [(32766, 500)] if 2649 in answers else [])
+
+    def test_chief(self):
+        for questions in ([], [5128], [4579, 8455], [4579, 7396, 8455, 7844, 8333]):
+            game = Talk(self.code, 436)
+            game.run(120, 1, 4972, *questions, 5301, 5948)
+            game.run(120, 1, 5948)
+            self.assertEqual(game.xp, [(32766, 500)])
+            self.assertTrue(game.flags[479])
+
+    def test_chief_old_save_and_refusal(self):
+        game = Talk(self.code, 440, 450)
+        game.run(120, 1, 4972, 5301, 5948)
+        self.assertEqual(game.xp, [(32766, 500)])
+        game = Talk(self.code)
+        game.run(120, 1, 5694, 5948, answers=[0])
+        self.assertTrue(game.flags[480])
+        game.run(120, 1, 5948)
+        self.assertNotIn((125, 287), game.visits[game.visits.index((125, 1438)):])
+        self.assertEqual(game.xp, [])
+
+    def test_rescued(self):
+        game = Talk(self.code, 440, 449, 431)
+        game.run(120, 1, 5948)
+        game.run(120, 1)
+        self.assertTrue(game.flags[464])
+        self.assertEqual(game.xp, [(32766, 5000)])
+
+
+@unittest.skipUnless(os.environ.get("DSUN_WOTR"), "requires Wake of the Ravager")
+class Sultan(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.code = scripts(os.environ["DSUN_WOTR"], (27, 69, 70), True)
+
+    def test_limited_then_proof(self):
+        for stage, picks in ((0, 2), (1, 1), (2, 3)):
+            game = Talk(self.code)
+            game.numbers.update({41: 2, 46: stage})
+            game.run(69, 1)
+            self.assertEqual((game.numbers[14], game.numbers[46]), (picks, 4))
+            self.assertEqual(game.xp, [(32766, 3000 * picks)])
+            game.numbers[14] = 0
+            game.run(69, 1, 655)
+            game.inventory[-30052] = 1
+            game.run(69, 1, 835)
+            self.assertNotIn((70, 1094), game.visits)
+            self.assertEqual(game.numbers[46], 4)
+            game.run(69, 1, 335)
+            self.assertEqual(game.inventory[-30052], 0)
+            self.assertEqual(game.numbers[46], 5)
+            game.run(69, 1)
+            self.assertEqual(game.visits.count((70, 1094)), 2)
+            self.assertEqual(sum(x for _, x in game.xp[1:]), 75000)
+
+    def test_old_premature_thanks(self):
+        game = Talk(self.code, 175)
+        game.numbers.update({46: 4, 14: 1})
+        game.run(69, 1, 745)
+        self.assertNotIn((70, 1094), game.visits)
+        self.assertEqual(game.numbers[14], 1)
+        game.inventory[-30052] = 1
+        game.run(69, 1, 335)
+        self.assertIn((70, 1094), game.visits)
