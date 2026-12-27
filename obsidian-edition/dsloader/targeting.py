@@ -32,6 +32,23 @@ def by_distance(gd, me: int, enemies: List[int]) -> List[int]:
     return sorted(enemies, key=lambda e: (math.hypot(feet(gd, e)[0] - mx, feet(gd, e)[1] - my), e))
 
 
+def in_view(gd, thing: int) -> bool:
+    x, y = feet(gd, thing)
+    cx, cy = struct.unpack("<HH", gd.guest.read(gd.ds * 16 + CAMERA, 4))
+    return VIEW_MARGIN <= x - cx <= VIEW_W - VIEW_MARGIN and VIEW_MARGIN + VIEW_TOP <= y - cy <= VIEW_H - VIEW_MARGIN
+
+
+def in_the_fight(gd, enemies: List[int]) -> List[int]:
+    """The ENEMIES that are in this fight: those the game rolled an initiative for, whose tie-break roll then stays for the round (-1:
+    none), and any in view, who may have come in the middle of the round. The list of foes is the whole area's: Tab went on to
+    guards far off, and to one behind a locked door."""
+    if not enemies:
+        return []
+    index = gd.combatants()
+    rolls = gd.initiative(max(index.values()) + 1)
+    return [e for e in enemies if e in index and (rolls[index[e]][1] >= 0 or in_view(gd, e))]
+
+
 def strikes(gd) -> bool:
     """Enter strikes the chosen enemy: with the walk or the attack pointer up (the eye looks at it, a spell is
     cast at it), and the one whose turn it is not held in place (Stuck: the game turns the attack down)."""
@@ -57,12 +74,11 @@ class Targeting:
     def _show(gd, tsr_hdr: int, thing: int) -> bool:
         """The view scrolled (by DSCLOG's PAN) to the chosen enemy, when it is out of it (Enter
         clicks on it, so it must be on screen)."""
+        if in_view(gd, thing):
+            return False
         x, y = feet(gd, thing)
         cx, cy = struct.unpack("<HH", gd.guest.read(gd.ds * 16 + CAMERA, 4))
-        sx, sy = x - cx, y - cy
-        if VIEW_MARGIN <= sx <= VIEW_W - VIEW_MARGIN and VIEW_MARGIN + VIEW_TOP <= sy <= VIEW_H - VIEW_MARGIN:
-            return False
-        dx, dy = sx - VIEW_W // 2, sy - VIEW_H // 2
+        dx, dy = x - cx - VIEW_W // 2, y - cy - VIEW_H // 2
         px, py = struct.unpack("<HH", gd.guest.read(tsr_hdr + TSR_PAN, 4))
         gd.guest.write(tsr_hdr + TSR_PAN, struct.pack("<HH", (px + dx) & 0xFFFF, (py + dy) & 0xFFFF))
         return True
@@ -86,8 +102,8 @@ class Targeting:
         if not active or turn != self._turn:
             self.chosen = None  # (a new turn: chosen again)
         self._turn = turn
-        if active and steps:
-            order = by_distance(gd, turn, enemies)
+        order = by_distance(gd, turn, in_the_fight(gd, enemies)) if active and steps else []
+        if order:
             if self.chosen in order:
                 self.chosen = order[(order.index(self.chosen) + steps) % len(order)]
             else:

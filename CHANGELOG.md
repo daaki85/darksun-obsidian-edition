@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Things drawn wrong, round five** (both games, branch `claude/window-pictures`, from the playtests of 3.0.1)
+
+- **Fixed: the game** (Shattered Lands): in a long fight with many spells every figure left the map and only the shadows stayed. The room the
+  game keeps its pictures in was full; it has 1 MB more. (Wake of the Ravager clears its own and goes on.)
+- **Fixed: Tab** goes only to the foes in the fight. It went on to guards at the other end of the pens and showed the zombie behind the
+  locked door.
+- **Fixed: the night's colors**: orange ground and bright green leaves turn with the night like all round them (Shattered Lands' tribe's village
+  and Druid's Isle, Wake of the Ravager's forest).
+- **Dev**: `playtest/storefill.py`. Play log: `playtest/logs/2026-12-27-drawing-finds.md`.
+
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
   lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
   [play log](playtest/logs/2026-12-27-creation-leftovers.md).

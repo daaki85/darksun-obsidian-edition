@@ -1,5 +1,5 @@
 # slotcount.py [LABEL]: one line: the leader's place, the game's picture slots taken (of 300), the
-# store's end (of 741,376), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many
+# store's end (of 1,789,952 with the mod), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many
 # slots it has reused. For watching how a region fills the table (2026-11-09,
 # logs/2026-11-09-picture-slots-explore.md, -picture-slot-reuse.md); pf_count is read from a symbol
 # map of the helper as built.
@@ -28,4 +28,4 @@ try:
 except Exception as e:
     reused = f'? ({e})'
 print(f'{sys.argv[1] if len(sys.argv) > 1 else ""}: leader {x},{y} slots {n} store end {end} '
-      f'({end * 100 // 741376}%) in memory {inmem} stale {stale} reused {reused}')
+      f'({end * 100 // 1789952}%) in memory {inmem} stale {stale} reused {reused}')
