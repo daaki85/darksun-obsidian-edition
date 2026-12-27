@@ -747,6 +747,9 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   `__support/save/*` into the folder first (as `ravstart.sh` does; without them the game stops at once with
   `DARKSAVE.GFF to DARKRUN.GFF failed`). `play.log` in `obsidian-edition/` says when the dice log
   attaches ([the run](logs/2026-11-27-ravager-ingame-rolls.md)).
+- **Hearing the quiet tunes** ([log](logs/2026-12-27-wards-wake-faults.md)): Tyr's street, where a save loads, has a tune
+  of 106 seconds, so one can be waited for. DS:08BCh is the kind asked for (1 arriving, 2 walking, 3 a fight), DS:08BEh
+  the kind last played, DS:08BAh set while a pause runs, DS:43F8h the pause's count.
 
 ### Its controls
 
@@ -1087,6 +1090,14 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   ravfight.py's keys do nothing useful.
 - **Hit points raised for a test, then a level-up** (logs/2026-11-27-ravager-shinobi-spells.md): the level's hit points
   are worked from the edited ones and can come out negative. Raise them after a level-up, not before.
+
+- **A web's end without the wait** ([log](logs/2026-12-27-wards-wake-faults.md)): the web's event is in the first queue of
+  timed events (its address at DS:2A63h, how many at DS:2A6Bh, 17 bytes each). Its first dword, the due time, made 1
+  ends it at once.
+- **`ravknow.py` serves DOSBox alone**: its address is fixed there. On Recompiled write the bit yourself, at the program's
+  load + 3D620h + 39Ch + 15 a member (bit n is spell n).
+- **Who stands in a laid area** (the same log): 3 bytes a pair at 3B0h:0Fh (the creature, then the area's number), how
+  many at DS:2102h, beside the effects' own count at DS:2100h.
 
 ### Volcano floor checks
 
