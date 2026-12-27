@@ -829,6 +829,9 @@ PATCHES: Tuple[Patch, ...] = (
     # SL's: LEVEL and EXIT keep their colour when the page shuts (the page's pointer is 0E0h past the window's)
     Patch("spell_page_colours", 0x9954E, bytes.fromhex("e8048ec06626c706000000000000c706622effff66833e31140074156a04"),
           bytes.fromhex("c8048ec06633c06626a3e00048a3622e26833e0200011bc0d1e083c00650")),
+    # SL's: CHOOSE A SPELL's words after LEVEL and CANCEL
+    Patch("spell_words_frame", 0x93800, bytes.fromhex("8ec06626ff360000"), bytes.fromhex("eb0e558bece9c9fc")),
+    Patch("spell_words_stay", 0x93869, bytes.fromhex("66ff3631149a"), bytes.fromhex("0ee895ffeb07")),
     _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
     # DSCLOG2's PROBE_USE after the LEVEL button is labelled (79543h, SL's 70FBBh: "add sp,0Ch"), and

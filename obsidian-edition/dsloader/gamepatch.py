@@ -1451,6 +1451,11 @@ PATCHES = (
     # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
     Patch("spell_page_colours", 0x8B24F, bytes.fromhex("38048ec06626c706000000000000c706bc33ffff66833ea4110074156a04"),
           bytes.fromhex("18048ec06633c06626a3f00248a3bc3326833e0200011bc0d1e083c00650")),
+    # CHOOSE A SPELL writes its words ("CHOOSE A SPELL," and who chooses) as it opens. LEVEL, and CANCEL in its question about spells
+    # not chosen, draw the window anew without them. Both now end in the opening's own last part, called as a
+    # routine (its frame made where a closed page's drawing was, drawn again at the end anyway).
+    Patch("spell_words_frame", 0x85BC2, bytes.fromhex("8ec06626ff360000"), bytes.fromhex("eb0e558bece9eafc")),
+    Patch("spell_words_stay", 0x85C2A, bytes.fromhex("66ff36a4119a"), bytes.fromhex("0ee896ffeb07")),
     # A member's END MOVE menu goes right of the figure, or its 146 pixels left of it where the right has no room. Left of a wide
     # figure a little left of the middle (130 to 145 pixels from the edge) it began past the screen's left edge, cut off there.
     # The same routine in as many bytes (left edge = x + the figure's width, or x - the menu's), now never below 0.
