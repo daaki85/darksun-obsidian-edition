@@ -20,13 +20,19 @@ The purses are counted after the words now, in a part of ours at the script's en
   Announcer?".
 - **A real bout, DOSBox, the fix**: a new game, the first bout and a second wave won with Computer Control: "The crowd is awed by
   your awesome fighting ability...", 6 piles.
-- **Not played**: a festival day (twice the purses); `test_festivals.py` runs its code at every roll. The 5,000th visit, which throws
-  money too, was neither played nor tested.
+- **The ordinary message after a real fight, DOSBox, the fix**: a new game, seven waves won with Computer Control: "The crowd throws
+  money down to you.", 4 piles. Every win was "too easy" and sent another wave, so flags 13 and 18 were held at 0 by
+  `gameflags.py` in the last.
+- **A festival day, DOSBox** (branch `claude/festival-crowd-doubled`; number 140 set to 2, the dice log stopped, as it sets the
+  number back from the calendar): "It is a festival day, and the crowd throws down twice the money it would.", 6 piles, twice a
+  day's 3. Before that branch only the die was doubled, so a day's 3 gave 5 (Codex's review of PR 1848).
+- **Not played**: the 5,000th visit, which throws money too.
 
 Learned:
 
 - **61h outside a switch ends the script** ("BAD GPL EXIT", no message, no coins). Our first try left the game's old code as 61h
   filler behind a call that returns; the end code jumps past it now, and the test's runner refuses such a 61h.
+- Flag 18 at 0 and flag 17 at 0 as a fight ends give the ordinary win; 18 is "That was too easy" and a new wave, 17 the yawning crowd.
 - Flag 13 means a second wave was sent, not a quick win, as an older note said. Nothing in script 2 sets it back to 0.
 - Recompiled's title in the wide view: `loadsave.sh` can stop at the menu. Click LOAD SAVED GAME (170, 109), the save (100, 46)
   and LOAD (253, 46) again, then start the dice log anew.
