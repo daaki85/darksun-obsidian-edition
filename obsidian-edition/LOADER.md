@@ -1,6 +1,6 @@
 # Obsidian Edition: the Loader
 
-The Loader starts either game and stays open while you play. Check your party on the left. Read rolls and conversations or change settings on the right. See [installation and first launch](README.md) for setup.
+The Loader is the mod's own window. It starts either game and stays open while you play. Your party is on the left. The rolls, the conversations and the settings are on the right. To set it up, see [the start page](README.md).
 
 ## Contents
 
@@ -16,68 +16,77 @@ The Loader starts either game and stays open while you play. Check your party on
 
 ## The Loader's window
 
-Check **Start here** before you play. It shows whether the Loader found both games and which program will run them. Click **Play Shattered Lands** or **Play Wake of the Ravager**.
+**Start here** shows whether the Loader found both games, and which program will run them. Then click **Play Shattered Lands** or **Play Wake of the Ravager**.
 
-- **Amber** means Recompiled is building the game. The title shows progress and time left. Check the build window if it stops.
-- **Green** means the Loader is connected. If the light stays dark while playing, try **Reconnect**.
-- Use the top bar to resize the game or text, open this manual with **Help** or make a [freeze report](README.md#crash-freeze-and-item-reports).
+The light at the top tells you how things stand:
 
-Open **Options** with **Alt+O**. Click a heading or focus it and press Space or Enter. ▸ means closed and ▾ means open. The Loader remembers open sections. Scroll with the wheel, scrollbar, arrow keys or Page Up and Page Down. **For developers** reveals two extra tabs, All fields and Memory tools.
+- **Amber**: Dark Sun Recompiled is building the game. The line beside the light shows how far it is and the time left. If the build stops, its own window says why.
+- **Green**: the Loader is connected to the game. If the light stays dark while you play, click **Reconnect**.
+
+The top bar also sets the size of the game window and of the text. **Help** opens this manual, and **Freeze report** makes a [report](README.md#crash-freeze-and-item-reports) of a game that hangs.
+
+**Alt+O** opens the **Options** tab. Click a heading to open or close its section: ▸ is closed and ▾ is open. The Loader remembers which ones you left open. The section **For developers** can show two more tabs, All fields and Memory tools. You don't need them to play.
 
 ### New versions
 
-**Open its page** takes you to the [update](README.md#updating) for your setup. Recompiled includes the mod and may show the notice on its own start screen. Nothing installs automatically. Offline play works without notices.
+A line under the title tells you when a newer version is out. **Open its page** opens the download page, and [updating](README.md#updating) has the steps. The Loader never installs anything by itself. If you use Dark Sun Recompiled, the mod comes with it, and its own start screen may show the line instead.
 
-Click **Stop telling me** to hide notices. Turn them back on under **Options → What runs the game**.
+**Stop telling me** hides the line. Turn it back on under **Options → What runs the game**.
 
 ### The Characters tab
 
-Once connected, press **Alt+C**. Each card shows a portrait, condition, hit points (HP), psionic strength points (PSP), armour class (AC), scores, identity, age, classes, movement and armour. Drag the divider for larger portraits.
+**Alt+C** opens this tab. Once a game runs, it has a card for each character: portrait, condition, hit points (HP), psionic strength points (PSP), armour class (AC), ability scores, race, age, classes, movement and armour. Drag the divider to make the portraits larger.
 
-Click **Show details** to keep a full sheet open as you play. Scroll with the wheel or Tab to the cards and use arrow or Page keys. **Hide details** returns to the summary.
+**Show details** opens the full sheet, which stays up to date as you play. Scroll it with the wheel. **Hide details** goes back to the summary. Some of its lines need a word of explanation:
 
-- Check active effects for rounds or charges left. **New** means you haven't played this character yet.
-- Before the first fight you see base AC. Afterwards you see the last AC used in combat with the base beside it. In **All fields**, Current AC shows a dash before combat. Check its breakdown for armour, Dexterity and other bonuses.
-- `STR 24 (20 without spells)` means a spell raised Strength from 20. Racial changes already count.
-- Check [THAC0](PLAYER-GUIDE.md#glossary) and attacks for each ready weapon. `5/2` means five attacks over two rounds. A saving throw shows the lowest successful roll.
-- Look for combat movement, [kit](KITS.md), weapon ranks, experience, birthday and next age category. Supplied characters may have special features.
-- **Carried** means in the pack. Other entries name the slot, material and bonus.
-- `2nd 3/3` means all three second-level [spell slots](MAGIC.md#spell-slots) remain. Thieves see skills here. Rangers see current chances to hide and move silently.
+- **Condition**: **New** is a character you haven't played yet. Spells and effects show the rounds or charges they have left.
+- **AC**: before the first fight you see the base AC. After it you see the AC the game used last in a fight, with the base beside it.
+- **Scores**: `STR 24 (20 without spells)` means a spell has raised Strength from 20 to 24. Changes for race are already in both numbers.
+- **THAC0 and attacks**: there is one [THAC0](PLAYER-GUIDE.md#glossary) for each weapon in hand. `5/2` means five attacks in two rounds.
+- **Saving throws**: each number is the lowest roll that succeeds.
+- **Equipment**: **Carried** means in the pack. Everything else is worn or held.
+- **Spells left**: `2nd 3/3` means you can still cast all three of your second-level [spells](MAGIC.md#spell-slots).
+
+The sheet also has your [kit](KITS.md), weapon ranks, experience and birthday, a thief's skills, and a ranger's chances to hide and move silently.
 
 ### The Journal tab
 
-Press **Alt+J** for conversations, possible replies, your choice, rewards and messages by day and area. You can also open **Journal** in the game menu. Unnamed areas show a number.
+**Alt+J** opens the journal. It keeps every conversation with your answers, every reward and every message, by day and area. In the game itself, **Journal** in the [game menu](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game) shows your quests and conversations too.
 
-The journal follows each save, even when you launch without a Loader window. Loading an earlier save rolls the story back. Playing on from there keeps the other history for its own saves. New games and saves without a journal start empty.
+The journal follows your saves. Load an earlier save and it goes back to that point of the story. If you play on from there, the later save still keeps its own journal. A new game starts an empty one, and so does an older save that has none.
 
-- **Show** selects everything, talk, rewards, rewards and messages, or **Quests**.
-- **Only entries with** filters by text or name. Answers stay with their question. **Find** marks matches in what remains.
-- **Save...** exports visible entries as text. **Open the folder** shows `Journal/journal.jsonl`, the history for all your games.
-- Leave **Keep a journal** on to record progress. Turning it off preserves old entries but stops writing to the file and saves. You see only this session's conversations.
+- **Show** chooses what you see: everything, talk, rewards, rewards and messages, or **Quests**.
+- **Only entries with** shows only the entries that have your word or name in them. **Find** marks a word in what is left.
+- **Save...** writes what you see to a text file. **Open the folder** shows the file that holds the journals of all your games.
+- **Keep a journal** turns recording on and off. While it is off, the old entries stay, and you see only this session's conversations.
 
-**Speakers.** A shared face may show a role or two names. Passers-by in Tyr appear as Citizen of Tyr. Faceless text says Narration. Wake books and letters say A written page. Right-click a name to change it or use **Name speaker...** for the latest speaker. Your choice applies throughout the journal and command-line log. Leave it empty to restore the default.
+**Quests.** The unfinished ones come first. A quest shows only once your party has it, so the list gives nothing away. Good deeds that nobody asked for appear when they are done. The list has more than 70 quests and deeds in Shattered Lands and [43 in Wake](RAVAGER.md#the-mod-in-the-sequel), but not every small errand. With no game running, you see the quests as the Loader last read them.
 
-**Quests.** Open quests come first. Search by name, place, words or progress such as `2 of 3`. Undiscovered quests stay hidden. Some appear only when finished. The list covers over 70 deeds in Shattered Lands and [Wake's tracked quests](RAVAGER.md#the-mod-in-the-sequel). Some need a recorded reward message.
-
-With the game closed, check the notice. You may see the last known state or only rewards recorded in the selected journal.
+**Speakers.** The games show a face but no name. The Loader adds the name where it can tell. Two people who share a face may show as both names, or as a role such as Guard. Text without a face is Narration. To name a speaker yourself, right-click the name, or click **Name speaker...** for the last one who spoke. Leave the name empty to undo it.
 
 [Journal developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).
 
 ### The dice log
 
-Press **Alt+L** for rolls, results and fight summaries. The Loader remembers **Readable layout**. Use **Show details** for the calculations or **Show unlabelled rolls** for raw numbers. See [how to read each line](DICE-LOG.md).
+**Alt+L** opens the dice log. It shows every roll of the game with what came of it, and a summary after each fight. [The dice log, line by line](DICE-LOG.md) explains how to read it. Three boxes change what you see:
 
-**Find** works here and in the Journal. Press **Ctrl+F**, type a word and press Enter. Case doesn't matter. Only visible text counts. The counter shows your position. Enter or **Next** moves forward. Shift+Enter or **Previous** goes back. Both wrap around. Escape clears the search.
+- **Readable layout** puts the result first and the working below it.
+- **Show details** adds the sums behind each roll.
+- **Show unlabelled rolls** adds the raw numbers of everything else the game rolls.
 
-Scroll up or select a match to pause following new entries. Scroll to the bottom to resume. The dice log keeps the last 3,000 lines. Use **Save...** before **Clear** or you lose them.
+To find a word here or in the Journal, press **Ctrl+F**, type it and press Enter. Enter or **Next** goes to the next match, Shift+Enter or **Previous** to the one before. Escape clears the search.
+
+The log follows the newest line. Scroll up and it stays where you are. Scroll to the bottom and it follows again. It keeps the last 3,000 lines. **Clear** empties it, so click **Save...** first if you want to keep them.
 
 ### Named saves
 
-The Loader copies each manual save under its page, slot and name, even when playing without the Loader window. Each game has its own folder. QUICK saves and autosaves are excluded.
+The games number their save files, so you can't tell them apart in the folder. The Loader keeps a copy of each save you make on pages 1 to 4, under the name you gave it. Quick saves and autosaves aren't copied.
 
-1. Open **Options → Saves → Open the folder**. Overwriting a slot moves the old copy to **Earlier saves** with a date. Deleting a game save leaves its copy until the slot is reused. Remove unwanted backups yourself.
-2. Choose **Put a save in a slot...** and pick any [compatible save](README.md#compatibility-with-older-saves). The Loader identifies the game. Choose the page and slot. Confirm before replacing an occupied slot. The previous save goes to **Earlier saves**.
-3. Check the status line or `play.log` for copy errors such as a full drive. See also [Wake saves](RAVAGER.md#saves-in-the-sequel).
+- **To see the copies**, open **Options → Saves** and click **Open the folder**. Each game has a folder of its own.
+- **When you save over a slot**, its old copy moves to **Earlier saves**, with the date in its name. The Loader never deletes a copy, so remove the ones you don't need yourself.
+- **To put a save back**, click **Put a save in a slot...** and pick a copy or any other [save of either game](README.md#compatibility-with-older-saves). Then choose the page and slot. If the slot is taken, the Loader asks first and moves its save to **Earlier saves**.
+
+If a copy fails, because the drive is full for example, the line at the top of the Loader tells you. Without the Loader window, look in `play.log`. See also [saves in Wake](RAVAGER.md#saves-in-the-sequel).
 
 ## The Options tab at a glance
 
@@ -231,7 +240,8 @@ log](#the-dice-log).
 
 ## Accessibility
 
-- Use **A+** and **A−** or **Ctrl +** and **Ctrl -** to scale text up to 2.5 times. **Ctrl 0** resets it. Read small combat messages in the resizable dice log. Words also show results. Changed values are underlined in the record view.
-- **Tab** and **Shift+Tab** move the yellow focus outline. **Ctrl+Tab** changes tabs. Use **Alt+C** for Characters, **Alt+L** for Dice log, **Alt+J** for Journal and **Alt+O** for Options. With developer tabs visible, **Alt+M** opens Memory tools and **Alt+A** opens All fields.
-- In combat use **Tab** to choose an enemy and **Enter** to attack.
-- Screen readers can struggle with the Loader window. Export either log with **Save...** or run `py -3-64 -m dsloader dicelog` from the Loader folder on Windows to read rolls and dialogue in a terminal.
+- **Larger text**: **A+** and **A−**, or **Ctrl +** and **Ctrl -**, change the Loader's text, up to 2.5 times. **Ctrl 0** resets it. If the game's own messages are too small, read them in the dice log. Results are always in words too, not only in colour.
+- **Keys instead of the mouse**: **Tab** and **Shift+Tab** move the yellow outline from one control to the next. Arrow keys and Page Up and Page Down scroll. **Space** or **Enter** opens a section of Options.
+- **Tabs**: **Ctrl+Tab** changes tabs. **Alt+C** opens Characters, **Alt+L** the Dice log, **Alt+J** the Journal and **Alt+O** Options. If the developer tabs show, **Alt+M** opens Memory tools and **Alt+A** All fields.
+- **In combat**, [**Tab** chooses an enemy and **Enter** attacks](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter).
+- **Screen readers** can have trouble with the Loader's window. **Save...** writes either log to a text file. On Windows you can also run `py -3-64 -m dsloader dicelog` in the Loader's folder to read the rolls and conversations in a terminal.
