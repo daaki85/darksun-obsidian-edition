@@ -158,6 +158,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `haystash.py` | Merzol's hay stash, Hayneedle | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `bonescale.py` | the rest of the bone scale armour, in the chest with its chest piece | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `greyscale.py` | Grey's Scale, Arant's arm and leg armour, made the +2 pieces the cluebook names | [GAME-BUGS](GAME-BUGS.md#characters-and-items) (its docstring) |
+| `itemprices.py` | the prices set right in both games: each before and now, by item type and plus | [ITEMS](ITEMS.md#prices) (its docstring) |
 | `robes.py` | the magic robes for those who go without armour | [CONTENT: robes](DEVELOPMENT-CONTENT.md#robes) |
 | `pehtuclchest.py` | Pehtucl's chest, locked and trapped | [CONTENT: Pehtucl's chest](DEVELOPMENT-CONTENT.md#pehtucls-chest) |
 | `kalzith.py` | the pens' defiler (Celgor; Kalzith in the code, the defiler before him) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |

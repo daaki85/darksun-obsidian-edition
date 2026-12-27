@@ -3393,7 +3393,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
             done.append(BRACERS_OBJECTS_SKIP)
     from .ravobjects import OBJECT_MENDS
     for name, mend in OBJECT_MENDS:  # (the objects' own fixes, each named in DONE where it changed something)
-        made = {} if name in skip else mend(chunks)
+        # (from the objects as mended so far: one can need two, as 516, with misnamed coins and bone cahulaks)
+        made = {} if name in skip else mend({**chunks, **{k: v for k, v in new.items() if k[0] == "RDFF" and k in chunks}})
         if made:
             new.update(made)
             done.append(name)

@@ -529,9 +529,12 @@ dearest, the Wand of Missiles, is 65,000):
 | Stoneheart | 65,000 |
 | Windlash, Javelin +1, Darts +1 | 2,800 (as the game's Sling +1; the sequel's Darts +1 2,000) |
 | Skycutter | 3,500 (as the game's Sling +2) |
-| Plain metal weapons | 50 to 500 (metal cahulaks 200, metal two-handed sword 500, lotulis and javelin 150) |
-| Plain obsidian cahulaks | 15 (bone 10, as the other obsidian weapons dearer than bone) |
-| Plain obsidian lotulis, bone two-handed sword | 30 (the stone lotulis 20), 100 (the obsidian one 150, the metal 500) |
+| Plain metal weapons | 50 to 500 (metal cahulaks 200, lotulis and javelin 150), and the two-handed sword 1,650 |
+| Plain bone weapons | dagger 6, axe 15, mace 24, short sword, polearm and great axe 30, two-handed sword 150 (the long sword 45) |
+| Plain obsidian and stone weapons | dagger 10, axe 25, pick 35, mace 40, short sword and great axe 50, two-handed sword 250 (the long sword 75) |
+| Plain obsidian cahulaks | 15 (bone 12, as the other obsidian weapons dearer than bone) |
+| Plain obsidian lotulis | 30 (the stone lotulis 20) |
+| Arrows, darts | 1 each |
 | Bracers of Defense | 3,000 a point of AC, as the *Dungeon Master's Guide* has them (AC 9 3,000, AC 8 6,000, AC 2 24,000) |
 | Ring of Protection +1 | 15,000 |
 | Cloak of Protection +1 | 15,000 |
