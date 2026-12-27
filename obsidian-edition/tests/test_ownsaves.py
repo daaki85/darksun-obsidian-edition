@@ -348,6 +348,30 @@ class OwnSaves(unittest.TestCase):
         self.assertEqual(quicksave.read_order(str(self.own())),
                          [*order[:2], [3, hashlib.sha256(save("Finished")).hexdigest()], order[2]])
 
+    def test_a_slot_saved_anew_in_dosbox_is_the_newest(self):
+        """RecompLauncher, then DOSBox, then RecompLauncher: F9 offered the save of the day before, and F5 went over the last."""
+        def note(folder, names):
+            (folder / quicksave.ORDER).write_text(json.dumps(
+                [[slot, hashlib.sha256(save(name)).hexdigest()] for slot, name in names]))
+
+        def put(slot, name, when):
+            (self.game / f"SAVQ0{slot}.SAV").write_bytes(save(name))
+            os.utime(self.game / f"SAVQ0{slot}.SAV", (when, when))
+        first = [(slot, f"Quick {slot}") for slot in range(1, 6)]
+        for slot, name in first:
+            put(slot, name, 1000 + slot)
+        note(self.game, first)
+        ownsaves.bring(str(self.game))
+        self.assertEqual(quicksave.newest_slot(str(self.game), order=quicksave.read_order(str(self.own()))), 5)
+        put(1, "Tuesday 1", 2001)
+        put(2, "Tuesday 2", 2000)  # (the clock put back in between: the game's own order counts)
+        note(self.game, [*first[2:], (1, "Tuesday 1"), (2, "Tuesday 2")])
+        for _ in range(2):  # (a second start changes nothing)
+            ownsaves.bring(str(self.game))
+            order = quicksave.read_order(str(self.own()))
+            self.assertEqual(quicksave.newest_slot(str(self.game), order=order), 2)
+            self.assertEqual(quicksave.next_slot(str(self.game), quicksave.QUICK_SLOTS, order=order), 3)
+
     def test_a_save_that_comes_back_spelt_in_another_way_is_the_same_one(self):
         """On Linux a sync can bring SAVE01.SAV back as save01.sav, or its folder as Cloud_Saves: the older copy stayed (#1818)."""
         for sequel, own in ((False, True), (True, True), (True, False)):

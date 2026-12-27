@@ -707,6 +707,7 @@ class QuickSave:
                 return [f"{WHAT[kind]}: {slot_file(slot)} can't be read to see that it is there. {again}"]
         self._asked = None
         if request == REQ_LOAD:
+            self.load_up = False  # (shut since _look_at_load: with the answer taken here, it never learned)
             return []
         if got == IN_FIGHT:
             return ["Quick save: not in a fight (the game saves none there)"] if kind == QUICK else []

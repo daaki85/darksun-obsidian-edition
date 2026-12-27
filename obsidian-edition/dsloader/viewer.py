@@ -2202,6 +2202,8 @@ class Viewer:
             for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
                 settings.pop(old, None)
             settings.update(changes)
+            if launch.FPS_SETTING in changes:
+                settings[launch.FPS_SINCE] = int(time.time())
             if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
                 settings.pop(dosboxx.SETTING, None)
         try:

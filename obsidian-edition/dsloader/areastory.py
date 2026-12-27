@@ -1044,8 +1044,9 @@ class Story:
             candidates = (places if finds(name) else wholes)(self.stock)
             if talk:  # (first the pair that the others' talks have)
                 candidates = sorted(candidates, key=lambda n: whose.get(n) != LONG_TALKS)
-            word = numbers.take(areanumbers.WORD, name, candidates,
-                                     lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
+            # (one it had before is asked too: the Loader may keep that number for itself by now)
+            word = numbers.take(areanumbers.WORD, name, candidates, lambda n: n in candidates and used.isdisjoint(spans(n, name))
+                                and others.isdisjoint(spans(n, name)))
             if word is None:
                 raise ValueError(NO_COUNTER)
             if len(spans(word, name)) > 1:  # (so that no other map is given it)
