@@ -64,7 +64,7 @@ class TableTests(unittest.TestCase):
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
         self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "save_always_closed", "swap_place", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "fight_in_cloud_from", "save_always_closed", "swap_place", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -86,7 +86,7 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "narration_once_seg", "narration_once", "narration_once_push", "narration_once_stack", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "pointer_kept", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
                             "follower_pace", "follower_far", "follower_next", "follower_after", "far_search", "far_search_time", "no_way_ends",
@@ -972,21 +972,24 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual(put_on(kind, ours), (0x141, 3, 0x141))
         self.assertEqual(put_on(ravager.NECK_TYPE, table({ravager.NECKS_SKIP}))[1], 0x141)
 
-    def test_every_neck_type_is_single(self):
-        """The Loader's OBJEX.GFF: no object's copy of the neck's type stacks either, and darts still do."""
+    def test_every_neck_and_metal_dagger_type_is_single(self):
+        """The Loader's OBJEX.GFF: no object's copy of the neck's type or the Metal Dagger +1's stacks
+        either, and darts still do."""
         with open(ravager.find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
             out, done = ravager.objects_fixed(f.read())
         self.assertIn(ravager.NECKS_SKIP, done)
-        found = 0
+        found = set()
         chunks = gff.read_gff(out)
+        for kind in ravager.SINGLE_TYPES:
+            self.assertFalse(chunks[ravager.TYPES_CHUNK][kind * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
         for key, chunk in chunks.items():
             if key[0] != "RDFF":
                 continue
             for r in dataitems.records(chunk)[0]:
-                if r.kind == ravager.TYPE_KIND_RECORD and r.number == ravager.NECK_TYPE:
-                    found += 1
+                if r.kind == ravager.TYPE_KIND_RECORD and r.number in ravager.SINGLE_TYPES:
+                    found.add(r.number)
                     self.assertFalse(r.data[ravager.TYPE_FLAGS] & ravager.STACKS, key)
-        self.assertTrue(found)
+        self.assertEqual(found, set(ravager.SINGLE_TYPES))
         self.assertTrue(chunks[ravager.TYPES_CHUNK][38 * ravager.TYPE_SIZE + ravager.TYPE_FLAGS] & ravager.STACKS)
 
     def test_sunstroke_record_with_new_spells_unticked(self):
@@ -1213,6 +1216,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
                              | set(ravobjects.item_names(own))  # (the named items' names)
                              | set(ravobjects.mind_bar_bracelet(own))  # (the crypt's bracelet of Mind Bar)
+                             | set(ravobjects.still_script(own))  # (the Lower Mines' animation with no step)
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
@@ -2158,11 +2162,16 @@ class WakeSlips(unittest.TestCase):
             self.assertEqual([r.kind for r in rows], [2, 3])
             self.assertEqual(int.from_bytes(rows[0].data[6:8], "little", signed=True), -n)
         self.assertFalse(ravscripts.scenery(built))
-        for obj in (5001, 5890):
+        # The small ore car is not the big one's right half: "Stay here" (EA7h) sends the car it brought away, no other.
+        self.assertEqual(made["OJFF", 5043], objects["OJFF", 5044])
+        self.assertEqual({(at, dict(ops).get("n")) for at, ops in (
+            (o.at, [a for a in o.args if a[0] == "n"][:1]) for o in gpl.decode(gpl.load_scripts(fixed)[0]["GPL ", 79], gpl.load_scripts(fixed)[1])
+            if o.at in (0xD50, 0xD63, 0xD76, 0xEA7))}, {(at, -5043) for at in (0xD50, 0xD63, 0xD76, 0xEA7)})
+        for obj in (5001, 5043, 5890):
             item = dataitems.records(built["RDFF", obj])[0][0].data
             self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
         after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
-        self.assertEqual(set(before) - set(after), {412, 421, 455, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
+        self.assertEqual(set(before) - set(after), {412, 421, 455, 552, 800, 911, 1016, 2205, 4411, 5001, 5043, 5063, 5890})
         self.assertEqual(set(after) - set(before),
                          {tyrfeyrs.OBJECT, ee.FIRE, *ee.DANCERS, ee.GAMBLER, ee.TRADER})  # (made with the figures: objects_fixed)
         self.assertNotIn(("GPL", 74, 0x101E), after[281])

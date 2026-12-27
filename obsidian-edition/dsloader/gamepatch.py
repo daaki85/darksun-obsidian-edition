@@ -1085,8 +1085,18 @@ PATCHES = (
               "83fe047d148b46fe6bc03a8b1e651603d826807f1c037d0147837efc0075376a018d86fcfe506668020018008bdec1e3058b"
               "879f66c1e804508bdec1e3058b879d66c1e804500ee83fd783c40c0bc07e05c746fc0100"),
           bytes.fromhex(
-              "83fe047d0826807f1c037d0147837efc0075436a018d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
+              "83fe047d0826807f1c037d0147837efc0075436a028d86fcfe5066680200180089f3c1e3058b879f66c1e804508b879d66c1"
               "e804500ee850d783c40c89c1e3168d9efefe833f047d0783c304e2f6eb06c746fc010090")),
+    # ... and a foe hidden only by a cloud: the same test asked for a foe in sight (the trace of tiles 0DE24h; bit 80h of a
+    # tile blocks), and flames or fog laid over the foe block sight as a wall does. So a Produce Fire on a great feyr
+    # ended the fight at once, the feyr alive inside, standing there idle after the flames went out. The two tell apart:
+    # a wall's tile has 40h (taken) as well, C0h, a cloud's has not, or has 20h too (somebody stands there). This one
+    # test now asks for sight with 2, the list's routine (56CC0h) hands that on as a height of 1 (every caller's
+    # is 0, and with both ends alike it does nothing else), and with it only a wall's tile stops the trace
+    Patch("fight_in_cloud_trace", 0x1a4ff, bytes.fromhex("b880008b161900f7e203f8033e1700268a0524807405b8ffffeb03b80000"),
+          bytes.fromhex("b88000f726190003f8033e1700268a059824e03cc0740402261b008ac490")),
+    Patch("fight_in_cloud_from", 0x56d4c, bytes.fromhex("837e100074306a00"), bytes.fromhex("8b56104a78305290")),
+    Patch("fight_in_cloud_to", 0x56d6e, bytes.fromhex("6a00ff7608"), bytes.fromhex("5290ff7608")),
     # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
     # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
     # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
@@ -1250,6 +1260,12 @@ PATCHES = (
     Patch("held_pointer", 0x1D56C, bytes.fromhex("558beca1254c3b06b811740aa3b81150"),
           bytes.fromhex("a1254c833ea017ff7402b003a3b81150")),
     Patch("held_pointer_end", 0x1D581, bytes.fromhex("595dcb"), bytes.fromhex("5990cb")),
+    # A window opened with a thing held on the pointer (a chest, the box of a thing looked at) puts the map's pointer away
+    # twice, and the second time the mode to come back to was read again, 0 by then. With the thing left in the chest, or
+    # the box shut, the mode stayed 0, "a window is up": the left button did nothing on the map until a right-click. The
+    # routine that puts it away now notes the mode only while there is one.
+    Patch("pointer_kept", 0x1D552, bytes.fromhex("a1b811a3254c833eb8110074048916b811"),
+          bytes.fromhex("a1b8110bc07407a3254c8916b811909090")),
     # A right-click on the page of a spell closed it and then opened another, a spell called UNKNOWN: that click turns
     # an item's page to the item's power, and a spell's page has no item (33BCh is -1), so it read the record before
     # the first one. With no item the click now closes the page, as a left-click does. Rewritten in the same bytes:

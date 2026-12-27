@@ -161,13 +161,16 @@ manual's new page)
 - **Fixed, both games**: T and Shift+T put coins in the purse, not in a backpack, and say over the leader what found no room or how
   much money it was. F5 in a fight says "No saving in a fight" there too. A right-click on a spell's page shuts it (it opened one called
   UNKNOWN), and LEVEL and EXIT keep their colour under it. A thing carried out of the inventory is on the pointer at once, not after a
-  first click. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
+  first click. A window opened with a thing held no longer leaves the left button dead till a right-click. A fight no longer ends while the last foe near stands
+  in flames, fog or another cloud. The elves' evening words come once. The dice log names a trap's spell so ("Fireball from a trap", not "from ?").
 - **Fixed: Wake of the Ravager**: Kalaobuta killed left her club and book twice, one set spoiled: what she leaves when charmed came as
   well. Tyr's bath house and the south half of the templars' hall have their warm light at night. The area maps too large for their
   frame show. The heap of coins called Fountain is Coins. The Alliance's healer Silvain waits at her font until the party
-  comes, and heals it; she left after a second.
+  comes, and heals it; she left after a second. Notaku's Metal Dagger +1, and Magnolia's +2, cost
+  and pay their price: they were free, and sold for nothing. The small
+  ore car in the Upper Mines no longer takes the right half of the big one away with it (a change of ours in 3.0.0).
 - **Docs**: only Shattered Lands' cleric/thief has both buttons, Turn Undead and picking pockets.
-- **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours` and `held_pointer` in both programs, so Recompiled needs a new lift; no helper changes.
+- **Dev**: `ravmaps.py`; `spell_page_again`, `spell_page_colours`, `held_pointer`, `pointer_kept` and `fight_in_cloud_*` in both programs, so Recompiled needs a new lift; no helper changes.
 
 **The END MOVE window whole at the screen's left edge** (both games, branch `claude/final-play-faults`)
 
