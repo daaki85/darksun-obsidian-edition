@@ -2094,6 +2094,13 @@ PATCHES: Tuple[Patch, ...] = (
                         "00006bc033c41ec84003d8268b47028946fe6bc031c41ec91903d8268b4706"),
           bytes.fromhex("90909090909090" "b8f8028ec0" "26a100002603060200" "6bc033c41ec84001c3" "b8f802"
                         "803e4b04007405" "268b07eb17" "268b47028946fe6bc031c41ec91901c3268b4706" "909090")),
+    # ... and that window left its row and its scroll (2F8h:0 and 2) as they stood, which SAVE's and LOAD's lists
+    # read as their own and only the row is ever set there: after ADD's list was scrolled, SAVE drew its ten lines
+    # from the 29th on, past the list's end, and the game stood still or ended ("Stack overflow!", 2026-12-27).
+    # ADD's way out (5903Ch: the window's address at :4 made 0, "cmp dword [40C8h],0") clears all three:
+    # "push di / xor di,di / xor eax,eax / stosd / stosd / pop di / cmp [40C8h],eax". SL's SAVE has words of its own.
+    Patch("roster_scroll", 0x5903C, bytes.fromhex("6626c70604000000000066833ec84000"),
+          bytes.fromhex("5733ff6633c066ab66ab5f663906c840")),
     # Shattered Lands' fixes found missing by the engine fixes' audit (2026-11-28, GAME-BUGS.md), the sequel's
     # code SL's at other addresses. Scare's save let an elf or half-elf priest below 6th level save only if it
     # were both races at once (the save modifiers' routine, "cmp race,3 / jne fail", 84256h; SL's scare_elves at

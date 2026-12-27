@@ -70,6 +70,9 @@ Releases, newest first (2.20.0 and older in the archive):
   way with two weapons; a new ranger's or psionicist's bow in the sequel is listed as the bow, not as its arrows
   (a bow in a save too, and one whose arrows are readied after it); a rest takes away hit points above the most (Aid's, Vampiric Touch's stayed for
   good); the log's rows don't go wrong for one picture as the view moves (Wake of the Ravager).
+- **Fixed: a save that ended the game** (Wake of the Ravager; a bug of the game's own): after somebody was added to the party from further down the ADD
+  window's list, opening SAVE or LOAD stopped the game or ended it with "Stack overflow!". The three windows share the number of the first line shown;
+  the ADD window now clears it as it closes (`roster_scroll`).
 - **Fixed: starting weapons**: a Crusader and a Mind Warrior start with a plain weapon of the kind picked on the weapon window (Shattered Lands gave
   them their class's club, so the kit's THAC0 and attacks did nothing); a Seeker's long sword is of a material its sphere allows, obsidian for fire
   (both games) and earth, also when the long sword is its weapon spec.
