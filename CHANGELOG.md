@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**No strip of old map beside the name box** (*Shattered Lands*, branch `claude/scroll-strip`)
+- **Fixed: DSCLOG**: in a fight, with the combat log on screen, a strip of the map as it was a moment before stayed beside the
+  name box at the top after the view moved. It came with the figures that move while they stand (3.0.0): something is then
+  drawn in every step of the scroll, round the log in parts, and each part put back the ground kept under the box a step
+  before. That ground is now kept again before each part (`RP_SCROLL`, `RP_CALL`). *Wake of the Ravager* never had it.
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be
