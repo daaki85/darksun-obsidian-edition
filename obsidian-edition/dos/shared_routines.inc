@@ -733,24 +733,6 @@ label_adopt:
         ret
 %endmacro
 
-; STAND_STILL (what it does: at its place in each helper)
-%macro SHARED_stand_still 0
-stand_still:
-        les bx, [CLOCK_AT]
-        push dword [es:bx]
-        xor ax, ax
-        mov es, ax
-.wait:  cmp word [gs:save_req], 0
-        jne .on
-        mov ax, [es:0x46C]              ; (the BIOS timer)
-        sub ax, [gs:loader_beat]
-        cmp ax, LOADER_FRESH
-        jb .wait
-.on:    les bx, [CLOCK_AT]              ; (the game's clock, which its timer moves, is put back)
-        pop dword [es:bx]
-        ret
-%endmacro
-
 ; NAME_HIT: CF set and AX the thing whose name is on the screen at BX, CX (LABELS: a slot the Loader marks in
 ; LBL_CLICK, the names Alt shows; the one drawn last first): a click on a name is a click on its thing, whoever
 ; stands in front of it (PROBE_HIT). CF clear, AX not kept: none there. Keeps the rest.
