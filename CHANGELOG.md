@@ -59,11 +59,62 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+**A made character's numbers** (both games, branch `claude/sheet-fight-numbers`, from the playtests of 3.0.1)
 
+- **Fixed: the game**: a new character starts with the XP of the level it starts at (Shattered Lands' gladiators had 500 too few, a multiclass
+  ranger 50); after **DUAL** the old class's saves sleep with its THAC0, and a character fresh from the creation screen keeps the right AC when its
+  gear is changed; Domination and Mass Domination show the least they cost (3 PSP) on the USE screen, where it was 0.
+- **Fixed**: an Elementalist's least slot and WIS's bonus both count (a 1st-level one with WIS 19 had 3, not 4); the inventory's and View Character's
+  damage lines count an Arena Champion's, a Battle Dancer's, a Wilderness Avenger's and Wild Fighting's damage and extra attack; Cell Adjustment at a
+  rest costs what the psionicist's kit makes it cost; a Twin-blade and a Battle Dancer start the sequel in leather, since ring armour took away their
+  way with two weapons; a new ranger's or psionicist's bow in the sequel is listed as the bow, not as its arrows
+  (a bow in a save too, and one whose arrows are readied after it); a rest takes away hit points above the most (Aid's, Vampiric Touch's stayed for
+  good); the log's rows don't go wrong for one picture as the view moves (Wake of the Ravager).
+- **Fixed: the expanded combat log**: the foes under it can be pointed at and attacked (Recompiled), and the chance to hit is never another foe's.
+- **Fixed: the dice log**: Project Force's line gives the whole of its damage roll's target, and a spell with a fixed duration (Bless) says so once.
+- **Docs**: what a DUAL puts to sleep (not the hit points), a thief's alignments, a 2nd-level psionicist's six powers, a pick that raises a known
+  power, which THAC0 is where. **Dev**: both helpers change; `tests/test_line_kits.py`.
+**Gifts go into a pack** (both games, branch `claude/sl-playtest-faults`, from the playtests of 3.0.1)
+
+- **Fixed: the game**: a gift fell to the ground when the member talking had a full pack, mostly without a word. It goes to another
+  member with room now; with every pack full it falls, and the game says so.
+- **Fixed: the game** (Shattered Lands): the Red Sands Sage's wand and gem always fell, because the scripts gave them from things the Sage
+  doesn't have. The slave pens' zombie's scroll never came for the same reason. Father Garyn's extract, the forge's rod and the shield of
+  script 187 were only laid at the party's feet. All of them go into a pack.
+- **Dev**: `gifts.py`, over each script as the Loader's copy has it; no helper changed. `tests/test_gifts.py`.
+
+**Smaller faults from the playtests** (branch `claude/sl-playtest-faults`)
+
+- **Fixed** (both games): after a load from the title menu, as after a lost fight, the dice log took the change of game for play. It told the
+  difference in experience as XP lost and wrote a new autosave over an older one. A load from there is a load now. Autosave names keep their
+  hour and end after a whole word.
+- **Fixed** (both games): a member at 0 HP or below, and one that dies, has a line in the log. The log no longer says that somebody "walks on"
+  after a rest, or tells of objects the scripts place. The archery target has a name in place of "?".
+- **Fixed** (Shattered Lands): a helm, the heaps of coins and a green gem that had no name in their boxes have one.
+- **Changed** (Shattered Lands): Llod's Rod, Swiftbite, Hornblade, Draketooth, El's Drinker and Dark Flame have notes of their own, where the
+  plain rod's and the plain sword's stood. Father Garyn's words fit their box.
+- **Fixed** (Shattered Lands): Laussa and the Red Sands Sage could be asked about the tunnel to the Grey Isles before anybody had named it. Both
+  answer once Laussa has told of it (the flag is the tunnel map's, `collapsed-tunnel.json`: `far-sands.json` has none left).
+- **New** (both games): more fires shine at night: burning hearths and fire rings, wall flames, ovens and braziers that threw no light, among them
+  the party's house in Teaquetzl. **Dev**: `worldlights.py`.
+- **Dev**: `swap_place` in both games' DSUN.EXE needs a new Recompiled lift; no helper changed.
+
+**A click or Escape while DONE makes a character** (both games, branch `claude/playtest-finds`)
+**The creation screen, from the playtests of 3.0.1** (both games, branch `claude/playtest-finds`)
+
+- **Fixed**: a preserver made after another was not offered the mod's new spells that one had learned (Friends, Fogbolt and the others).
+- **Fixed**: once a preserver had been made with NEW in the middle of a game, clicks on the ground no longer walked the party until the game was
+  started again: the creation screen stayed open, unseen, and took them.
+- **Fixed**: a preserver made in a dead member's place is asked for its spells.
+- **Fixed**: an Elementalist's first sphere could be lost and the second one count twice, if the page was turned after the second was marked.
+- **Fixed**: in *Wake of the Ravager* Detonate was given unasked. A character with P-KINESIS picks four powers now, one with P-METAB has Mind
+  Blank as everyone does, and a psionicist picks 17, Detonate among those on offer.
+- **Fixed**: DONE isn't lit for a ranger who has no sphere yet, and the number of powers left to pick, beside EXIT, can be read.
+- **Dev**: `cr_done_board`, `cr_blank_new_spells`, `cr_new_alive`, `cr_marked_first`, `cr_marked_second`, `psi_table`, `cr_done_ranger`,
+  `pk_left_seen`; no helper changes, a new lift; `tests/test_creation_done.py`.
 - **Fixed**: a click as the last spell's window closed ("... IS LEARNED!") went to the creation screen under it. On the die it rolled the finished
   character again: the new hit points were added to the old (81 of 37) and the kit was lost. The screen takes no click and no key now from DONE until
-  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
+  it closes. **Dev**: `cr_done_begun`, `cr_done_clicks`, `cr_done_over`; no helper changes, but Recompiled needs a new lift; `tests/test_creation_done.py`.
 
 **Wake's faults from the playtests** (branch `claude/wake-playtest-faults`, from the playtests of 3.0.1)
 
@@ -326,6 +377,12 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   quest wrongly until the Loader was started again (#1816).
 - **Dev**: `areaquests.maps` looks at the files of the maps whose flags are shared, too. Tests in `test_gamelock.py` let the lock go that they take (#1820).
 
+**Somebody sent off the edge of the map** (both games, a playtest's find)
+
+- **Fixed: the game**: when a script sent somebody to the column left of the map and no way led there, the game looked for a way for ever
+  and stood still (a miner in Wake of the Ravager's Upper Mines). They give up now, as with any place out of reach
+  (`no_way_ends`; [the play](playtest/logs/2026-12-27-no-way-ends.md)).
+
 **"Do you plant the seed?"** (Shattered Lands, a playtest's find)
 
 - **Fixed: the game**: No to this question in the Sand Oasis stopped the game: the question stayed and nothing answered it. No keeps the
@@ -334,7 +391,7 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
 
 **An item swapped for one on the ground** (both games, a playtest's find)
 - **Fixed: the game**: an item held on the pointer went far off, often where nobody can go, when another was picked up from the
-  ground. It is put down where that one lay (`swap_drop_x`; [the play](playtest/logs/2026-12-27-swapped-item.md)).
+  ground. It is put down where that one lay (`swap_place`: its feet, not the top of its picture; [the play](playtest/logs/2026-12-27-swapped-item.md)).
 
 **A smaller party after RESTART** (both games, branch `claude/restart-leader-freeze`)
 - **Fixed: the game**: Shattered Lands could stand still as a new game began after RESTART. The game kept the number of the last
@@ -435,6 +492,22 @@ Options tab, for Dark Sun Recompiled (F12 while playing). **Dev**: `playtest/idl
   first map is one list of six steps again, and Pehtucl's ring has one place, since the Isles have no switch.
 - **Docs**: Characters names two rules where a party is made: only a druid or a Healer cures poison or casts Raise Dead, and the spell never
   works on an elf (Shattered Lands 0x7AEDC, Wake 0x66F26). They stood only in the player's guide.
+
+**More slips, and four wrong words on screen and in the log** (branch `claude/playtest-words-two`, the playtests' finds)
+
+- **Fixed: the dice log's healing at rest** (both games): with several cures cast before a rest, everybody's healing carried
+  the name of the last one. Now each member's line names the spells cast on them ("from Cure Serious Wounds and Cure Light Wounds").
+- **Fixed: "JohnBoy gives Feebleminded to Morg"** (both games' log) as Morg read Matthias's tome: an effect a script puts on
+  somebody is no longer put down to the first member. The line is "Feebleminded on Morg".
+- **Fixed: the Veiled Alliance's healing font** told a living drinker "Cannot raise" as it healed them: its script cast Raise
+  Dead on everybody. Now only on the dead (Wake of the Ravager's alone).
+- **Fixed: two members feebleminded side by side** (both games): the words under their portraits ran together. They read "Feeble"
+  there now; the Effects screen's own line has the whole word.
+- **Fixed: the game's text** (Wake of the Ravager): 18 slips more in the talk ("You're armor's done", "Its a pleasure", "any of my
+  desert"), and two item names: Helmine's "StalkerCloak" is the Stalker Cloak, "Garvinalia" is Gavinalia as in the talk.
+- **Dev**: `dicelog._no_giver`, `_rest_cures`; the patches `status_feeble` (71DBBh; 7A457h and 7A422h in the sequel), so Dark Sun
+  Recompiled must be built again; DSCLOG and DSCLOG2 are as they were. `ravscripts`' `font_raise`; `ravager.ITEM_NAME_SLIPS`.
+  Log: 2026-12-27-more-slips-and-wrong-words.md.
 
 **Names, slips and the log's words** (branch `claude/playtest-names-and-words`, the playtests' finds, both games)
 

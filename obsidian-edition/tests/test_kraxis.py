@@ -132,7 +132,8 @@ class KraxisTest(unittest.TestCase):
             self.assertIsNone(launch.prepare_patched_game(str(root), {}))
             self.assertFalse(Path(tmp, icons.OBJECTS_FILE).exists())
             scripts = gff.read_gff(Path(tmp, kalzith.SCRIPTS_FILE).read_bytes())
-            self.assertEqual(scripts[kraxis.KEY], self.read("GPLDATA.GFF")[kraxis.KEY])
+            stock = self.read("GPLDATA.GFF")[kraxis.KEY]  # (gifts.py changes another place of this script)
+            self.assertEqual(scripts[kraxis.KEY][0x1229], stock[0x1229])
 
     def test_cached_objects_reverted_after_script_or_region_failure(self):
         with tempfile.TemporaryDirectory() as tmp:

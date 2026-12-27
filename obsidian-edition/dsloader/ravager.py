@@ -754,6 +754,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pic_place", 0x2A6FD, bytes.fromhex("c45efc"), gamepatch._interrupt(VEC_PIC_PLACE, 3)),
     Patch("pic_count", 0x2A75C, bytes.fromhex("8b365d26ff065d26"), gamepatch._interrupt(VEC_PIC_COUNT, 8)),
     Patch("pic_fail", 0x2A58E, bytes.fromhex("b8ffff"), gamepatch._interrupt(VEC_PIC_FAIL, 3)),
+    # A thing picked up with another on the pointer: the held one goes where the new one was (SL's swap_place)
+    Patch("swap_place", 0x6338D, bytes.fromhex("ffb7c0678bde6bdb25ffb7c067"), bytes.fromhex("ffb7c7678bde6bdb25ffb7c567")),
     _sl("menu_left", 0x6900C),      # a member's END MOVE menu whole at the screen's left edge
     # SL's: a thing carried out of the inventory is on the map's pointer at once
     Patch("held_pointer", 0x2039A, bytes.fromhex("558beca196453b064014740aa3401450"),
@@ -1121,12 +1123,43 @@ PATCHES: Tuple[Patch, ...] = (
         "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
         "9abb00b805833e2e11ff7505a3c24230c9880eee42e92519")),
     Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
+    # ... out of use for a ranger without a sphere too (SL's cr_done_ranger)
+    Patch("cr_done_ranger", 0x6E042, bytes.fromhex(
+        "c41e291403d826807f1b01740d8b1e291403d826807f1b02750bb201833ec242007502b100"), bytes.fromhex(
+        "c41e291403d8268a5f1b80fb077407fecb80fb02730fb201833ec242007502b10090909090")),
     # ... and once DONE has begun, a click is no button's of the screen under its windows (SL's cr_done_*: over the die it rolled
     # the finished character again). DONE's start (6E0B8h) marks it in DS:0046h in place of its FFh to DS:1C96h (the colour
     # behind the hit points' letters, FFh from the start), and the screen's own handler (6DE37h) takes no click and no key then.
+    # DONE's end takes the mark back (SL's cr_done_over).
     Patch("cr_done_begun", 0x6E0C8, bytes.fromhex("c606961cff"), bytes.fromhex("c6064600fe")),
     Patch("cr_done_clicks", 0x6DE3D, bytes.fromhex("8b46063d0100740d3d020074353d0600740ee94501c606621400b8ffffe95a01"),
           bytes.fromhex("8b4606487509a2621448a24600c9cb803e4600fe0f8460014874272c04750990")),
+    Patch("cr_done_over", 0x6E1F1, bytes.fromhex("83c40666c706341100000000"), bytes.fromhex("6633c066a33411a246009090")),
+    Patch("cr_done_over_stack", 0x6E209, bytes.fromhex("83c406"), bytes.fromhex("83c40c")),
+    # ... and closes the board itself, the first of the list of windows (far DS:A105h), not DS:1431h's (SL's cr_done_board)
+    Patch("cr_done_board", 0x6E217, bytes.fromhex("66ff363114"), bytes.fromhex("66ff3605a1")),
+    # The next new character's sheet without the last one's new spells (SL's cr_blank_new_spells; +3Fh here), and an
+    # Elementalist's second sphere not counted as its first (SL's cr_marked_*; 6BC81h, the sheet at DS:1429h).
+    Patch("cr_blank_new_spells", 0x6D8AE, bytes.fromhex(
+        "26c647120126c647130126c74708000026c64714056626c7070000000026c6471b0026c6471c0026c6471d00"), bytes.fromhex(
+        "26c74712010126c74708000026c64714056626c7070000000026c7471b000026c6471d0026c6473f00909090")),
+    # The new character's creature without its slot's last status (SL's cr_new_alive; +14h here, CHOOSE A SPELL none from 7 up).
+    Patch("cr_new_alive", 0x6D91A, bytes.fromhex("26c747080f2726c7470a0f2726c7470c0f27"),
+          bytes.fromhex("578d7f08b80f27ababab5f26c64714009090")),
+    Patch("cr_marked_first", 0x6BC94, bytes.fromhex(
+        "c706ee428000c706ec4200008b760aeb30168d46fe50660fb7c6665066ff7606"), bytes.fromhex(
+        "6a006800018b760a4e9090909046d17ef8168d46fe50660fb7c6665066ff7606")),
+    Patch("cr_marked_second", 0x6BCB9, bytes.fromhex(
+        "83c40c837efe02750aa1ec420b06ee42a3ec42a1ee42d1f8a3ee42468b460c403bc677c8a1ec42"), bytes.fromhex(
+        "83c40c837efe027516c41e29148bc62cf92632473fa80774068b46f80946fa3b760c72c4585890")),
+    # The powers a new character is given (selector 360h's table: five for each discipline, twenty for a psionicist; 30, Mind Blank,
+    # everyone's): the game gives psychokinesis Detonate (0) unasked and one pick fewer, psychometabolism Detonate in Mind
+    # Blank's place, and a psionicist Detonate three times over (2026-12-27). Project Force (2) is one of the picks for the first and the
+    # last, Mind Blank stands in the second's row, and the psionicist's two repeats are none: 4, 4 and 17 picks, Detonate among
+    # those on offer to whoever has psychokinesis (detonate_listed).
+    Patch("psi_table", 0x436F6, bytes.fromhex(
+        "000103051e" "080a0b1200" "171619" "1f1e" "0001040507080b0d0e101718191b1f1e20210000"), bytes.fromhex(
+        "020103051e" "080a0b121e" "171619" "1f1e" "0201040507080b0d0e101718191b1f1e2021ffff")),
     # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
     # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
     # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
@@ -1157,6 +1190,12 @@ PATCHES: Tuple[Patch, ...] = (
     # RAV_XP's past the game's 20 entries)
     *(Patch("xp_need_%x" % at, at - 3, bytes.fromhex("83c406666bc064"), _site(32, 7))
       for at in XP_READS),
+    # SL's dual_gear, by GEAR_DONE (site 85, whose place no other number is left for): DUAL's routine keeps the
+    # number of the character on show, [112Eh], in SI over its call that gives the new gear, not in its frame, and
+    # the POP after the site takes it back from where GEAR_DONE puts SI
+    Patch("dual_gear_member", 0x94AED, bytes.fromhex("a12e118946fc89362e1156"), bytes.fromhex("5687362e11") + b"\x90" * 6),
+    Patch("dual_gear", 0x94AFD, bytes.fromhex("598b46fca32e11"), _site(85, 3) + bytes.fromhex("8f062e11")),
+    Patch("dual_saves_sleep", 0x954DD, bytes.fromhex("6a01"), bytes.fromhex("6a00")),  # (SL's)
     Patch("priest_thac0", 0x95391, bytes.fromhex("8946fe"), _site(33, 3)),
     # A kit's THAC0 (SL's PROBE_THAC0, kits.thac0): the THAC0 routine's end, "mov ax,14h / sub ax,si" (953A1h,
     # SL's 876BBh): DSCLOG2's SCHOLAR_THAC0 (site 248), a Scholar's 1 worse.
@@ -1360,6 +1399,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_failed", 0x6183D, bytes.fromhex("268a87e107"), _site(192, 5)),
     # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
     Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
+    Patch("domination_least", 0x4792D, b"\x00", b"\x03"),  # (SL's)
+    Patch("mass_domination_least", 0x47930, b"\x00", b"\x03"),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
     # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a member
     # a square away), at the manual's power score, picked by the game and paid for (DSCLOG2's PSI_DEFEND,
@@ -1715,6 +1756,8 @@ PATCHES: Tuple[Patch, ...] = (
               "8b3e5e142b3eae19c1ef0383ef0390ff76f6ff76f8ff76faff76fc9a0c000b0b83c4088946f03d18007e2c39"
               "36b01990b8493f8ec083d70078118936b0199090b8493fa15e14a3ae19eb0c6bde1326f79fa708e945ff90")),
     Patch("far_search_time", 0x23E9A, bytes.fromhex("66a15e1466a3ae19"), bytes.fromhex("9090909090909090")),
+    # Somebody sent off the map's edge with no way there stopped the game (Shattered Lands' 205ACh, gamepatch.py)
+    Patch("no_way_ends", 0x23E5C, bytes.fromhex("c646eb01c646e901"), bytes.fromhex("c646e901e958fd90")),
     # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
     # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
     # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
@@ -1780,11 +1823,15 @@ PATCHES: Tuple[Patch, ...] = (
     # and [bp-2],al / jz out"
     Patch("save_always_closed", 0x70C8D, bytes.fromhex("0ac07454807eff007408900ee8ba0d8846fe807efe007444"),
           bytes.fromhex("8846fe0ee8c20d2046fe7450") + b"\x90" * 12),
-    # The thing held on the pointer goes down where the one picked up lay (Shattered Lands' 5EECFh, gamepatch.py)
-    Patch("swap_drop_x", 0x63396, bytes.fromhex("ffb7c067"), bytes.fromhex("ffb7be67")),
     # A talk's answer added up in a byte that stays, for the Journal (Shattered Lands' 7D9A2h, gamepatch.py; ravlog's REPLY_SUM)
     Patch("reply_kept", 0x88914, bytes.fromhex("c606226300a0ba25020621638846ffc606ba25fffec0"),
           bytes.fromhex("a0ba25020621634000065365c606226300c606ba25ff")),
+    # "Feebleminded" under a portrait shown as its first six letters, "Feeble", so that two side by side don't run
+    # together (Shattered Lands' 71DBBh, gamepatch.py): "status_feeble_word" picks how many letters are copied, in the room
+    # the status's record looked up twice took
+    Patch("status_feeble", 0x7A457, bytes.fromhex("6a508bc26bc01f"), bytes.fromhex("ebcd6a506bc21f")),
+    Patch("status_feeble_word", 0x7A422, bytes.fromhex("6a508bc76bc0318b1ec91903d8"),
+          bytes.fromhex("6a50eb0980fa25752e6a07eb2c")),
     # Two texts joined that don't fit ended at the wrong byte (26410h: the end counted from the buffer's start, by the
     # length still free): the end of what strncat's kin wrote, in DX:AX
     Patch("join_cut", 0x26410, bytes.fromhex("c45e0626c640ff00"), bytes.fromhex("8ec28bd826c60000")),
@@ -1818,6 +1865,8 @@ PATCHES: Tuple[Patch, ...] = (
     # The keyboard interrupt's guard against a second one (39E15h), which never held: a key pressed as another was
     # being read stopped every key and click for good (gamepatch "keys_once", the same code)
     Patch("keys_once", 0x39E1E, bytes.fromhex("2ef606100000"), bytes.fromhex("2ef606100001")),
+    # The powers left to pick, beside EXIT, drawn as a button in use (SL's pk_left_seen)
+    Patch("pk_left_seen", 0x93CFB, bytes.fromhex("6a01"), bytes.fromhex("6a00")),
     # Detonate never offered at a level up (the walkthrough's bugs): the psionicists' pop-up lists a
     # discipline's powers through 93DA6h (a power's discipline, the power 0-33 its record 235 on), whose
     # "or ax,ax / jle" (93DB1h) skips the 235 for power 0, Detonate, so its discipline was -1 and it never
@@ -2525,6 +2574,10 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
 # saves, as Shattered Lands' did: the sequel's record has Shattered Lands' damage bytes (+0Ch-0Eh: 04 4C 1F, the
 # game's half of 4d8), so Shattered Lands' words put right (spelltexts.TEXTS[137]) are the sequel's too
 RAV_SLAY_LIVING = 204
+ITEM_SLIPS = "item_name_slips"  # (resources_fixed's name for them)
+# The item names' slips in RESOURCE.GFF's TEXT 1000 (playtest 2026-12-27): Helmine's cloak in one word, and Xarax's blossom,
+# which his talk calls Gavinalia. Together they leave the list as long as it was.
+ITEM_NAME_SLIPS = ((b"\r\nStalkerCloak\r\n", b"\r\nStalker Cloak\r\n"), (b"\r\nGarvinalia\r\n", b"\r\nGavinalia\r\n"))
 SLAY_TEXT = "slay_text"  # (resources_fixed's name for it, a SKIP's to leave it out)
 # CHOOSE A SPELL's window (WIND 17500) is Shattered Lands' to the byte: its 16th and 17th spells (the 4th level's
 # 16, the 1st's 17 with the new spells) in a seventh column right of the grid, as there; spellgrid's fix
@@ -2572,6 +2625,14 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         out = icons.with_chunks(out, ravtexts.chunks())
         done.append(ravtexts.SKIP)
 
+    def item_slips(chunks):
+        names = chunks[("TEXT", 1000)]
+        for slip, mended in ITEM_NAME_SLIPS:
+            if names.count(slip) != 1:  # (not the GOG release's list: left alone, whole)
+                return {}
+            names = names.replace(slip, mended)
+        return {("TEXT", 1000): names}
+
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
@@ -2598,6 +2659,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     # errors that mean a file not as the GOG release's, which leave it out). In this order: each sees the chunks
     # of those before it, and ravui last, so the mod's own chunks above stay.
     makers = (
+        (ITEM_SLIPS, item_slips, plain),
         # (CHOOSE A SPELL's icons six to a row: SL's spellgrid, the same window)
         (SPELL_GRID, spellgrid.chunks, plain),
         ("spell_immunity_icon", ravspells.immunity_icon, plain),
@@ -3687,7 +3749,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     """GPLDATA.GFF's copy with the script fixes and the smaller portraits (script_fixed, their colours from
     the game's RESOURCE.GFF) and the words of the letters a party brings from Shattered Lands in SL_DIR
     (carried.script_chunks), written to DEST unless already so; the fixes applied."""
-    from . import camp, carried, icons, ravscripts, travel
+    from . import camp, carried, gifts, gpl, icons, ravscripts, travel
     palette = None
     source = find_file(game_dir, RESOURCE_FILE)
     if source:
@@ -3711,6 +3773,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         # (a fire ring's menu, which the program runs: camp.py, always)
         ours = {**letters, **camp.script_chunks("wotr")}
         ours.update(travel.script_chunks(gff.read_gff(data), ours, True))
+        ours.update(gifts.script_chunks(gff.read_gff(data), ours, gpl.load_scripts(data)[1], True))  # (always)
         return icons.with_chunks(data, ours), done + ["letters"] * bool(letters)
     return _write_copy(game_dir, SCRIPT_FILE, dest, fixed, skip)
 

@@ -183,20 +183,42 @@ def bow_ahead(gd, member: int) -> None:
     keeps the bow in its held list and the arrows in its worn one (pickpocket.list_for), and a
     swap across the two put the bow where the game doesn't look for a missile weapon (it couldn't
     shoot until the bow was taken off and put on again)."""
-    for field in game.CREATURE_ITEM_LISTS:
-        worn = [(index, item) for index, item, _ in gd._worn(member, (field,))]
-        order = [item[game.ITEM_SLOT] for _, item in worn]
-        if AMMO_SLOT in order and MISSILE_SLOT in order and order.index(AMMO_SLOT) < order.index(MISSILE_SLOT):
-            break
-    else:
+    found = _arrows_first(gd, member)
+    if found is None:
         return
-    (ammo, ammo_rec), (bow, bow_rec) = worn[order.index(AMMO_SLOT)], worn[order.index(MISSILE_SLOT)]
+    (ammo, ammo_rec), (bow, bow_rec) = found
     items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
     link = slice(game.ITEM_NEXT, game.ITEM_NEXT + 2)
     first, second = bytearray(bow_rec), bytearray(ammo_rec)
     first[link], second[link] = ammo_rec[link], bow_rec[link]
     gd.guest.write(items + ammo * game.ITEM_SIZE, bytes(first))
     gd.guest.write(items + bow * game.ITEM_SIZE, bytes(second))
+
+
+def _arrows_first(gd, member: int):
+    """The member's ammunition and missile weapon, (item number, record) each, where one of its item
+    lists has the ammunition before the weapon; None where none does."""
+    for field in game.CREATURE_ITEM_LISTS:
+        worn = [(index, item) for index, item, _ in gd._worn(member, (field,))]
+        order = [item[game.ITEM_SLOT] for _, item in worn]
+        if AMMO_SLOT in order and MISSILE_SLOT in order and order.index(AMMO_SLOT) < order.index(MISSILE_SLOT):
+            return worn[order.index(AMMO_SLOT)], worn[order.index(MISSILE_SLOT)]
+    return None
+
+
+def bows_ahead(gd, screen_up) -> None:
+    """bow_ahead for each of the party in play: one made before a new bow went ahead of its arrows, or
+    whose arrows were readied after the bow. The game shot such a bow as its arrows (1d6, half as
+    often). Out of fights and with no screen up that writes the items back (SCREEN_UP(gd))."""
+    if gd.in_combat() or screen_up(gd):
+        return
+    behind = lambda: [m for m in range(game.PARTY_SIZE) if len(gd.creature(m)) >= game.CREATURE_SIZE and _arrows_first(gd, m)]
+    if not behind():  # (looked for without the gate: most passes, none)
+        return
+    from . import ring
+    ring.held(gd)  # (then the gate held, and the lists read again)
+    for member in behind():
+        bow_ahead(gd, member)
 
 
 def arrows(template: bytes) -> bytes:

@@ -325,13 +325,21 @@ class WeaponFirstTests(unittest.TestCase):
     def test_the_weapon_first_others_in_order(self):
         """A chain sling, arrows, double spear (slot 3): the spear first, then the sling and arrows, each record
         keeping its link."""
+        self.assertEqual(self.order([(5, 93, 2), (7, 6, 1), (2, 39, 3)]), [(5, 39, 3), (7, 93, 2), (2, 6, 1)])
+
+    def test_a_bow_before_its_arrows(self):
+        """The game's own gear for a ranger, the arrows ahead of the bow: the weapon lines gave the arrows' numbers."""
+        self.assertEqual(self.order([(5, 6, 1), (7, 18, 2), (2, 39, 3)]), [(5, 39, 3), (7, 18, 2), (2, 6, 1)])
+        self.assertEqual(self.order([(5, 6, 1), (7, 18, 2)]), [(5, 18, 2), (7, 6, 1)])
+
+    def order(self, chain):
+        """The (item, type, slot) list of a New character with these, after weapon_first."""
         from types import SimpleNamespace
         ravlog.apply_layout()
         self.addCleanup(ravlog.restore_layout)
         mem = bytearray(0x10000)
         DS, ITEMS = 0x100, 0x3000
         struct.pack_into("<HH", mem, DS * 16 + game.ITEMS_PTR, ITEMS, 0)
-        chain = [(5, 93, 2), (7, 6, 1), (2, 39, 3)]  # (item, type, slot)
         for n, (index, type_, slot) in enumerate(chain):
             rec = bytearray(game.ITEM_SIZE)
             struct.pack_into("<H", rec, game.ITEM_TYPE, type_)
@@ -358,8 +366,7 @@ class WeaponFirstTests(unittest.TestCase):
             return bytes(rec)
         gd = SimpleNamespace(guest=guest, ds=DS, creature=creature, _worn=worn)
         W.weapon_first(gd)
-        got = [(i, struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_SLOT]) for i, r, _ in worn(0, (game.CREATURE_ITEM_LISTS[1],))]
-        self.assertEqual(got, [(5, 39, 3), (7, 93, 2), (2, 6, 1)])
+        return [(i, struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_SLOT]) for i, r, _ in worn(0, (game.CREATURE_ITEM_LISTS[1],))]
 
 
 for _name in [n for n in vars(FinishNewTests) if n.startswith("test") and n not in vars(FillTests)]:

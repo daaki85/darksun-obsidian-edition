@@ -848,6 +848,21 @@ class HelplessTests(unittest.TestCase):
             self.assertEqual(len(self.hit(log, now=9.5)), 1)  # (that weapon's dose used this fight: no poison)
 
 
+class ThingNameTests(unittest.TestCase):
+    def test_a_target_that_is_no_creature(self):
+        """The Bowyer's archery target is an item on the map: "Rick attacks ? with Wooden Bow" (2026-12-27)."""
+        log = make_game()
+        m, thing, item, name = log.guest.mem, 60, 7, 3
+        struct.pack_into("<Bh", m, (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF + thing * 3, 1, item)
+        at = game.far_pointer(log.game.guest, DS, game.ITEMS_PTR) + item * game.ITEM_SIZE
+        struct.pack_into("<H", m, at + game.ITEM_NAME, name)
+        text = game.far_pointer(log.game.guest, DS, game.ITEM_NAMES_PTR) + name * game.ITEM_NAME_SIZE
+        m[text:text + 15] = b"Archery Target\0"
+        self.assertEqual(log._name(thing), "Archery Target")
+        struct.pack_into("<H", m, at + game.ITEM_NAME, 9999)  # (no name of its own)
+        self.assertEqual(log.game.combatant_name(thing), "?")
+
+
 class SaveTests(unittest.TestCase):
     def save_roll(self, log, natural, target=0x29, caster=0, spell=HOLD_PERSON):
         # the saving throw's frame: [BP+6] target, [BP+8] caster, [BP+0Ah] spell;
@@ -1168,6 +1183,7 @@ class SaveTests(unittest.TestCase):
         ("Mind Bar ends on Drajian Guard" on leaving the villa in Draj, 2026-12-24)."""
         log = make_game()
         screen = DS * 16 + dicelog.quicksave.SCREEN_IS
+        struct.pack_into("<H", log.guest.mem, screen, dicelog.quicksave.ON_MAP)
         set_effects(log, [])
         log.effect_changes(10.0)
         set_effects(log, [(0x29, 0x29, game.AFRAID_EFFECT), (0, 0, game.AFRAID_EFFECT)])
@@ -1637,6 +1653,35 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Fireball has 7 charges (caster level 5: 1 for each caster level "
                                            "= 5 + 2 from the dice; dice 1d4 = [2])"])
 
+    def test_a_fixed_duration_said_once(self):
+        """Bless's 6 rounds are a number of its record, made for each one it lands on: said once a cast, with no
+        "dice 6d1", and not again under the next one's turn (the playtest of 2026-12-27)."""
+        log = make_game()
+        self.damage_formula(log, FIREBALL, 0, 0x01, 0)
+        record = (LOAD_SEG + game.SPELLS_SEG) * 16 + game.SPELLS_OFF - 0x10 + FIREBALL * game.SPELL_SIZE
+        struct.pack_into("<Hh", log.guest.mem, record + 5, 0, 60)
+        e = entry(raw_for(1, 1), dicelog.DICE_SITE, words(0, 0, 6, 1), words(0, 0, FIREBALL, 3),
+                  parent_code=dicelog.SPELL_DURATION_RETURN)
+        lasts = lambda: [line for _ in range(6) for line in log.describe(e)]  # (an entry a die)
+        said = ["    Fireball lasts 6 rounds (at any caster level)"]
+        self.assertEqual(lasts(), said)
+        log._cast = (0, FIREBALL)
+        self.assertEqual(lasts() + lasts(), said)
+        log._fixed_time = None  # (another cast)
+        self.assertEqual(lasts(), said)
+        struct.pack_into("<H", log.guest.mem, record + 5, 1)
+        log._cast = (None, None)
+        self.assertEqual(lasts(), ["    Fireball lasts 9 rounds (caster level 3: 1 for each caster level = 3 + 6)"])
+
+    def test_project_force_names_the_ac(self):
+        """Project Force is 1d6 and the target's AC, which the game adds where the damage lands."""
+        log = make_game()
+        e = entry(raw_for(6, 6), dicelog.DICE_SITE, words(0, 0, 1, 6), words(0, 0, game.PSIONIC_FIRST + 2, 3),
+                  parent_code=dicelog.SPELL_DAMAGE_RETURN)
+        for rule in (None, game.SpellDamage(1, 0, 0, 1, 0, 6)):     # (the game's own record: a die, whatever the level)
+            log.game.spell_damage = lambda spell, rule=rule: rule
+            self.assertTrue(log.describe(e)[0].endswith("damage: 1d6 = [6] = 6, plus the target's AC"), log.describe(e))
+
     def test_acid_each_round(self):
         log = make_game()
         e = [entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 1),
@@ -2061,6 +2106,36 @@ class OtherTests(unittest.TestCase):
         set_effects(log, [(0, 0, 46)])
         self.assertEqual(log.effect_changes(21.0), ["Blessed ends on Dag, Daaki"])
 
+    def test_a_scripts_effect_has_no_giver(self):
+        """A script's own effect (Matthias's tome: no spell, -1, and the number 0 as its caster) isn't put down to
+        the first member, as a spell's of that member's is (2026-12-27)."""
+        log = make_game()
+        set_effects(log, [])
+        log.effect_changes(10.0)
+        set_effects(log, [(1, 0, 34, -1, 0), (2, 0, 34, HOLD_PERSON, 0)])
+        rule = ": loses its turns, can't move, fails every saving throw"
+        self.assertEqual(log.effect_changes(20.0), [f"Paralyzed on Daaki{rule}", f"Dag gives Paralyzed to Jellybelly{rule}"])
+
+    def test_healing_at_rest_named_by_whom_it_was_cast_on(self):
+        """Several cures cast at a rest before the hit points are read: each one's healing by the spells cast on
+        them, not by the last one cast (2026-12-27)."""
+        log = make_game()
+        log.hp_changes(0.0)
+        cast = lambda target, spell: log.describe(entry(dicelog.REST_CAST, frame=words(0, 0, 0, target, spell, 1, 2, 0),
+                                                        kind=dicelog.KIND_REST), 1.0)
+        spells = [log.game.spell_name(s) for s in (71, 72, 73)]
+        cast(1, 73), cast(2, 72), cast(2, 71)
+        for member in (1, 2):
+            at = CREATURES + member * game.CREATURE_SIZE
+            struct.pack_into("<h", log.guest.mem, at, struct.unpack_from("<h", log.guest.mem, at)[0] + 5)
+        lines = log.hp_changes(2.0)
+        self.assertEqual(len(lines), 2)
+        self.assertIn(f"regains 5 HP from {spells[2]}, ", lines[0])
+        self.assertIn(f"regains 5 HP from {spells[1]} and {spells[0]}, ", lines[1])
+        cast(1, 73)
+        log.hp_changes(60.0)
+        self.assertEqual(log._rest_cures, {})  # (none left for a later healing)
+
     def test_an_effect_put_on_again_takes_the_old_ones_place(self):
         """The game puts an effect on a creature that has it by taking the old record out and adding
         a new one (a new handle, the new spell's time): said as the new one in the old one's place,
@@ -2435,6 +2510,8 @@ class ManualGroup3Tests(unittest.TestCase):
                          ["Dag rests 8 hours: +3, +2 (CON 16) = +5 (+2 was enough for full health), now 40/40 HP"])
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 40, 2, 40, 40, 16),
                          ["Dag rests 8 hours: already at full health, now 40/40 HP"])
+        self.assertEqual(rest(dicelog.REST_HEAL, 0, 48, 2, 40, 40, 16),
+                         ["Dag rests 8 hours: the 8 HP above the maximum are gone, now 40/40 HP"])
 
     def test_ravager_weapon_lines(self):
         """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""
@@ -3675,7 +3752,7 @@ class RoundAndTurnTests(unittest.TestCase):
             struct.pack_into("<hh", m, self.table + creature * 4, 25, tie)
             self.log.describe(entry(raw_for(6, 10), dicelog.INITIATIVE_ROLL), now=1.0)
             self.log.describe(entry(raw_for(tie + 1, 200), dicelog.INITIATIVE_TIE), now=1.0)
-        self.assertEqual(self.log.initiative_lines()[0], "Round 2: Dag 25, Daaki 25, ? 25")
+        self.assertEqual(self.log.initiative_lines()[0], "Round 2: Dag 25, Daaki 25")  # (nobody known by the third)
         # (the pair's rolls twice, the clock not on a round since the last heading: no round passed)
         for creature, tie in ((0, 70), (1, 80)):
             struct.pack_into("<hh", m, self.table + creature * 4, 25, tie)
@@ -4271,6 +4348,40 @@ class LoadSeenTests(unittest.TestCase):
             log._forget_undone_picks()  # (as in a pass: it reads the clock first)
             self.assertTrue(log._party_check(now=300.0))
             self.assertIsNone(log.game._light_region)
+
+    def test_a_members_fall(self):
+        """A member who begins to die, then dies, is told after the wound's own line, once (2026-12-27: "Sarthana now 0/20
+        HP (-1)" and no more)."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        status = CREATURES + game.CREATURE_STATUS
+        log.guest.mem[status] = 1
+        said = {0: 5}
+        log.tracker.said_hp = said.get
+        self.assertEqual(look(5, 1), [])
+        log.guest.mem[status] = 4
+        self.assertEqual(look(0.5, 1), [])  # (its HP line not said yet)
+        said[0] = -1
+        self.assertEqual(look(5, 1), ["Dag is dying"])
+        log.guest.mem[status] = 5
+        self.assertEqual(look(5, 1), ["Dag has died"])
+        log.guest.mem[status] = 1  # (raised)
+        self.assertEqual(look(5, 1), [])
+
+    def test_loaded_from_the_title_menu(self):
+        """After a lost fight or RESTART the title menu's clock is 0, so the save's own is no going back; the names are the
+        same (2026-12-27: "XP: Tezral -550", and the area the save was made in autosaved again)."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        self._xp(log, 8038, 6, 100)
+        self.assertEqual(look(5, 1), [])
+        clock[0] = 0
+        self.assertEqual(look(20, dicelog.quicksave.AT_TITLE), [])
+        self._xp(log, 7433, 6, 100)
+        clock[0] = 4900
+        self.assertEqual(look(2, dicelog.quicksave.AT_TITLE), [])
+        self.assertEqual(look(20, dicelog.quicksave.ON_MAP), [])
+        self.assertTrue(log._party_changed_at > 100.0 + 5 + 20)  # (a load, so no autosave: quicksave.tick's LOADING)
 
     def _xp(self, log, xp, level, max_hp):
         m = log.guest.mem

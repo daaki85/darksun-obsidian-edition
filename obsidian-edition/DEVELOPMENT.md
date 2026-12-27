@@ -222,7 +222,8 @@ The web pages are made from Markdown. Edit the Markdown, then run the module:
   of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
   of all of them (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
   text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
-  of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
+  of its own sections. The bar stays at the window's top as the page scrolls, one row at every width (the menus'
+  short names on a narrow screen are `manual.SHORT`), and the script measures it so a heading a link goes to stops under it; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
   `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
   anchor, a picture to `../docs/`, and anything else of the repository (these pages, the

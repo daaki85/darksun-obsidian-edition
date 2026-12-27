@@ -733,6 +733,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
             changed = rg.with_xp(out.get(body, chunks[body]), field_types, chunks[body])
             if changed != out.get(body, chunks[body]):
                 out[body] = changed
+    from . import gifts  # a gift tries every pack before it falls, and says so (gifts.py): always. Last, over all of these
+    out.update(gifts.script_chunks(chunks, out, field_types))
     return out
 
 

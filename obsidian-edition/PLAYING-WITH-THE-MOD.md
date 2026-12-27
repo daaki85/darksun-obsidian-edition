@@ -357,7 +357,7 @@ They are the numbers as they stand, worked out as the game's own attack and savi
 do. They are brought up to date each time the screen is drawn (a spell that starts or ends shows the
 next time the screen opens).
 
-- **THAC0**: the classes' best (a kit's warrior THAC0 with its chosen weapon), less STR's to-hit
+- **THAC0** (each weapon's): the classes' best (a kit's warrior THAC0 with its chosen weapon), less STR's to-hit
   adjustment (DEX's for a missile weapon), the weapon's plus or its material's penalty, its weapon
   spec's to-hit, a kit's, the two-weapon penalty for the hand, Bless and Prayer, Curse, Slow and
   Graft Weapon. That is the number at the end of each weapon's damage line. The THAC0 at the top is
