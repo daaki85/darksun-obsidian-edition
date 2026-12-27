@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The controller's buttons on the Keys page** (both games, on Dark Sun Recompiled)
+
+- **New**: with a game controller connected, the game menu's **Keys** page shows what its buttons do, on two pages before the
+  keyboard's: on the map, in a fight, in a window and with RT held. The D-pad or the right stick turns them. Without a
+  controller, and in DOSBox, the page is as it was. It needs a Dark Sun Recompiled after 0.3.0.
+- **Dev**: `keysscreen.CONTROLLER`, `pagescreen.controller` (the third letter of the mailbox's word). Recompiled's
+  `tests/unit/test_pad_words.py` fails when this list, its manual and what its buttons send differ. No helper change.
+
 **One way of following the game** (both games, branch `claude/one-game-session`)
 - **New**: a game started with no Loader window (`Play Shattered Lands (no Loader window).bat` and the sequel's) has its
   saves copied to **Named saves** too, a save made just before the game closed included, and a save that can't be

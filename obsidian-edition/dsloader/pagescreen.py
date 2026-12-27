@@ -18,6 +18,7 @@ from . import buttonlook, freeze, gff
 
 SIZES = ((320, 200), (480, 270))  # 4:3, wide
 CLOSE, ASK = 0xFFFF, 0x8000  # a button's targets besides a page's number: ASK + n asks `Pages.ask` for the next pages
+CONTROLLER, SWAPPED = "G", "S"  # what `controller` answers: one is connected; its A and B are changed over too
 KEYS = (None, "Left", "Right", "Home", "Up", "Down")
 MOST_PAGES = MOST_BUTTONS = 64  # (what Recompiled's calendar.c takes)
 
@@ -74,6 +75,16 @@ def environment(env):
 def started(pid):
     global _pid
     _pid = pid
+
+
+def controller():
+    """CONTROLLER or SWAPPED with a game controller connected to Dark Sun Recompiled, "" without one: the third letter
+    of the word it leaves in the mailbox. DOSBox and an older Recompiled leave none."""
+    try:
+        word = (Path(_session.name) / "calendar").read_bytes()[:4] if _session else b""
+    except OSError:
+        return ""
+    return word[2:].decode() if word in (b"WPG", b"CPG", b"WPS", b"CPS") else ""
 
 
 def packet(pages, answer=False):
