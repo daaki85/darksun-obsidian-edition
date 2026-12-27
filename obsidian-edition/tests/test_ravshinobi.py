@@ -421,7 +421,7 @@ class ShinobiTests(unittest.TestCase):
         at = {n: self.sym[n] for n in ("ns_levels", "ns_known_at", "ns_known_bit")}
         table = lambda n, i: self.image[at[n] + i]
         in_sheet = [i for i in range(17) if table("ns_levels", i) == 1
-                    and table("ns_known_at", i) < ravager.SHEET_SIZE and table("ns_known_at", i) != 0x43][:3]
+                    and table("ns_known_at", i) < ravager.SHEET_SIZE and table("ns_known_at", i) != 0x3D][:3]
         self.assertEqual(len(in_sheet), 3)
         self.mu.mem_write(GDS * 16 + ravlog.SPELL_STARTS, bytes([0] + [12] * 9 + [115]))  # (0-11 of 1st level)
         for rules in (RULE_NEW_SPELLS, 0):

@@ -2101,8 +2101,11 @@ probe_use_item:
 
 ; the text at CS:[SHOW_TEXT] in the game's dialogue window, with "Continue" to click;
 ; DS = the game's
+LIT_SEG   equ 0x1587 - 0x4356   ; the routine that blinks the thing under the pointer (DSUN.EXE 1E126h):
+LIT_OFF   equ 0x34B6            ;   its segment less the data segment's
 show_window:
         mov byte [cs:showing], 1
+        SHARED_unlit
         mov ax, ds
         add ax, DLG_STUB
         mov [cs:dlg + 2], ax
@@ -8949,21 +8952,9 @@ rl_try:
         iret
 
 ; RL_ROLL replaces "mov es:[bx+22h],al" (+ NOP) in the die's three loops (one for each kind of
-; class), SI the score: after CHR, the six's total is the die's (DI 1, a roll), or no less
-; (DI 0: the scores kept, raised to a new class's least).
+; class), SI the score, DI 1 a roll, 0 the scores kept, raised to a new class's least.
 rl_roll:
-        mov [es:bx + 0x22], al
-        cmp si, 5
-        jne .out
-        push dx
-        call rl_total
-        or di, di
-        jnz .set
-        cmp dx, [cs:rl_pool]
-        jbe .done
-.set:   mov [cs:rl_pool], dx
-.done:  pop dx
-.out:   iret
+        SHARED_rl_roll 0x22, {or di, di}
 
 ; RL_SUM replaces "add sp,4" (65185h) in the scores' redraw, after the game has put back what
 ; was under them (its box, RL_BOX, the line under CHR and to x 77 too: gamepatch.py's
@@ -9035,6 +9026,9 @@ rl_sum:
 rl_site  db 0
 rl_old_max dw 0                 ; (RL_HP_MAX before a score's click)
 rl_pool  dw 0                   ; (RL_POOL) the die's total, the most the six may add up to (0: none seen)
+rl_extra times 6 db 0           ;   ... what the class's leasts added to each score,
+rl_lent  db 0                   ;   ... and to the total (STORE keeps the three, RL_KEPT)
+RL_KEPT  equ $ - rl_pool
 rl_ip    dw 0
 rl_cs    dw 0
 rl_fl    dw 0
@@ -12316,7 +12310,7 @@ rs_xfer:
         push cs
         pop es
         mov bx, rl_pool
-        mov cx, 2
+        mov cx, RL_KEPT
         call rs_bytes
         mov bx, cr_roll                 ; (the starting age's roll and its race: CR_AGE's)
         mov cx, 2
@@ -12326,7 +12320,7 @@ rs_xfer:
         SHARED_rs_bytes
 rs_fields db 0, 0x18, 1, 0, 0x19, 1, 0, 0x21, 3, 0, 0x43, 1   ; (RS_KEY: race, sex, classes, kit)
           db 0, 0x08, 6, 1, 0x00, 4, 1, 0x22, 6, 0xFF
-rs_buf    times 6 + 6 + 4 + 6 + 4 + 2 + 2 db 0
+rs_buf    times 6 + 6 + 4 + 6 + 4 + RL_KEPT + 2 db 0
 rs_have   db 0
 rs_tail   dw RS_TAIL, 0
 

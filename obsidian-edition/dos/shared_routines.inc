@@ -1574,6 +1574,85 @@ rp_choose:
 .ok:    ret
 %endmacro
 
+; RL_ROLL's body (%1 the scores' place in the creature, %2 what clears ZF for a roll): SI the score, AL the game's
+; for it, ES:BX the creature + SI. A roll: after CHR the six's total is the die's. The scores kept: AL is raised to a
+; new class's least. What that adds is remembered (RL_EXTRA a score, RL_LENT the die's total) and taken back at the
+; next change of class, before its own leasts: the scores put back at the first score, and SI -1 has the game's loop
+; begin again. So a class clicked on and off gives no points.
+%macro SHARED_rl_roll 2
+        push cx
+        mov cl, al
+        sub cl, [es:bx + %1]            ; (CL what a class's least adds)
+        %2
+        jz .kept
+        xor cl, cl
+        jmp .put
+.kept:  or si, si
+        jnz .put
+        call rl_give_back
+        jc .out                         ; (the loop again: this score isn't set yet)
+.put:   mov [cs:rl_extra + si], cl
+        mov [es:bx + %1], al
+        cmp si, 5
+        jne .out
+        push dx
+        call rl_total
+        %2
+        jz .least
+        mov [cs:rl_pool], dx
+        xor dx, dx
+        jmp .lent
+.least: sub dx, [cs:rl_pool]            ; (kept: the die's total no less than the six's)
+        ja .more
+        xor dx, dx
+.more:  add [cs:rl_pool], dx
+.lent:  mov [cs:rl_lent], dl
+        pop dx
+.out:   pop cx
+        iret
+; RL_GIVE_BACK: what the last class's leasts added (RL_EXTRA, RL_LENT) off the scores ES:BX and the die's total:
+; CF set and SI -1 if there was any. SI 0; others kept.
+rl_give_back:
+        push ax
+        push bx
+        push di
+        xor di, di
+        xor ax, ax
+.each:  mov al, [cs:rl_extra + di]
+        or ah, al
+        sub [es:bx + %1], al
+        mov byte [cs:rl_extra + di], 0
+        inc bx
+        inc di
+        cmp di, 6
+        jb .each
+        movzx bx, byte [cs:rl_lent]
+        sub [cs:rl_pool], bx
+        mov byte [cs:rl_lent], 0
+        neg ah                          ; (CF: anything added)
+        sbb si, si                      ; (-1, or 0; CF kept)
+        pop di
+        pop bx
+        pop ax
+        ret
+%endmacro
+
+; For SHOW_WINDOW: the thing the game blinks under the pointer (the eye, the purse) drawn as itself again, by the game's
+; own routine (LIT_SEG:LIT_OFF, FFFFh nothing under the pointer): under a window the blink stands still, and it stayed
+; one flat color. On the map alone (SCREEN_IS 1): the routine draws the map. DS the game's; AX, BX, CX, DX lost.
+%macro SHARED_unlit 0
+        cmp word [SCREEN_IS], 1
+        jne .unlit
+        mov ax, ds
+        add ax, LIT_SEG
+        mov [cs:dlg + 2], ax
+        mov word [cs:dlg], LIT_OFF
+        push word 0xFFFF
+        call far [cs:dlg]
+        add sp, 2
+.unlit:
+%endmacro
+
 %macro SHARED_rs_bytes 0
 rs_bytes:                       ; CX bytes ES:BX <-> CS:DI (DL 0: into CS:DI)
         mov al, [es:bx]

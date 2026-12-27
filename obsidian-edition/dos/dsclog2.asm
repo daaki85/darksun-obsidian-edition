@@ -4324,8 +4324,11 @@ DLG_WAIT  equ 0x34              ; wait for a reply to be clicked
 S_PRESS   equ 0x1956            ; DS: "Press continue" (SL's 15E8h)
 S_CONT    equ 0x1965            ; DS: "Continue" (15F7h)
 S_CLOSE   equ 0x25C8            ; DS: "CLOSE" (1F11h)
+LIT_SEG   equ 0x18C9 - 0x47E0   ; the routine that blinks the thing under the pointer (DSUN.EXE 21062h):
+LIT_OFF   equ 0x31D2            ;   its segment less the data segment's
 show_window:
         mov byte [cs:showing], 1
+        SHARED_unlit
         mov ax, ds
         add ax, DLG_STUB
         mov [cs:dlg + 2], ax
@@ -14578,18 +14581,12 @@ rl_hp:
 ; the scores kept (raised to a new class's least): after CHR the six's total is the die's (a roll),
 ; or no less.
 rl_roll:
+        test word [cs:rules_hi], RULE_HI_ROLLED
+        jnz .ours
         mov [es:bx + RL_SCORES], al
-        cmp si, 5
-        jne .out
-        push dx
-        call rl_total
-        cmp byte [bp + 6], 0
-        jne .set
-        cmp dx, [cs:rl_pool]
-        jbe .done
-.set:   mov [cs:rl_pool], dx
-.done:  pop dx
-.out:   iret
+        iret
+.ours:
+        SHARED_rl_roll RL_SCORES, {cmp byte [bp + 6], 0}
 ; RL_CON (site 30, "rl_con"): "les bx,[1429h]" (6B6CFh, SL's 63946h) after a click on CON has had the
 ; game work out the hit points' least and most again: with the rule the sheet's hit points (+8) move
 ; as far as the most did (RL_SCORE kept it before the click); the game then keeps them in range.
@@ -14656,6 +14653,9 @@ rl_sum:
         iret
 rl_old_max dw 0                 ; (RL_HP_MAX before a score's click)
 rl_pool  dw 0                   ; the die's total, the most the six may add up to (0: none seen)
+rl_extra times 6 db 0           ;   ... what the class's leasts added to each score,
+rl_lent  db 0                   ;   ... and to the total (STORE keeps the three, RL_KEPT)
+RL_KEPT  equ $ - rl_pool
 rl_count dw 0                   ; (raises cut, for a look in play)
 rl_drawn dw 0                   ; (SUM lines drawn)
 rl_ip    dw 0
@@ -29847,7 +29847,7 @@ rs_xfer:
         push cs
         pop es
         mov bx, rl_pool
-        mov cx, 2
+        mov cx, RL_KEPT
         call rs_bytes
         pop es
         ret
@@ -29856,7 +29856,7 @@ rs_xfer:
 ; and most PSP; the creature's hit points and PSP, and its six scores
 rs_fields db 0, 0x12, 1, 0, 0x13, 1, 0, 0x1B, 3, 0, 0x3D, 1
           db 0, 0x08, 6, 1, 0x00, 4, 1, 0x19, 6, 0, SHEET_AGE, 1, 0xFF
-rs_buf    times 6 + 6 + 4 + 6 + 1 + 4 + 2 db 0
+rs_buf    times 6 + 6 + 4 + 6 + 1 + 4 + RL_KEPT db 0
 rs_have   db 0
 rs_tail   dw RS_TAIL, 0
 rs_stores  dw 0                 ; (STOREs and RECALLs taken, for a look in play)
