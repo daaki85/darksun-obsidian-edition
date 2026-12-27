@@ -142,6 +142,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   "is too far away to press the button") it sets flag 518 and "hears a click as the secret door to
   the west opens". (Button 1280 at 1335,798 opens another door, 81-82,53-54, only once the monster
   266 at 1264,848 is gone or flag 317 is set; otherwise "presses the button, but nothing happens".)
+- **The zombie's cell** (squares 83-87, 49-57; its door objects 2147/2148 at column 88): stepping on 85, 51-58 brings
+  the breeze that shuts the cell and sets the zombie (266) loose through the secret door. In the two rooms behind that door,
+  the only way in, are a chest and an altar. `startat.py 0x29 86 55`, then `walkto.py 1364 888`, starts it.
 - The grate, object 1234 at map (46, 86) (square 2, 5), the far northwest; walking onto squares
   3-4, 5-6 (map 48-79, 80-111) runs its menu (137:29Bh): Pick the lock / Rip it open / Hack the
   lock off (Pick the lock only with a thief in the party: without one the keys shift, 1 rip, 2 hack,

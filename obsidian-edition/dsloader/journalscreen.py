@@ -26,7 +26,7 @@ QUESTS, TALKS = 0, 1
 TABS = ("QUESTS", "TALKS")
 LAST = -1  # (Spot.page: the last page, for PREV into the item before)
 
-NARRATION, UNKNOWN = "Narration", "Someone"
+NARRATION, UNKNOWN = speakers.NARRATION, "Someone"
 NO_QUESTS, NO_TALKS = "No quests yet.", "No talks written down yet."
 QUESTS_UNREAD = "The quests can't be read just now."
 NOT_KEPT = "No journal is being kept. To start one, turn on Keep a journal in the Loader's Journal tab."
@@ -107,6 +107,8 @@ def talks(entries: Sequence[journal.Entry], speaker) -> List[Tuple[Optional[str]
                 out.append((None, [(entry, None)]))
             continue
         who = speaker(entry) if entry.portrait else None
+        if who == NARRATION:
+            who = None
         if last is None or not journal.near(last, entry, SCENE_GAP):
             scene = len(out)
         if last is not None and journal.near(last, entry, TALK_GAP):

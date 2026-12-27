@@ -66,8 +66,16 @@ Releases, newest first (2.20.0 and older in the archive):
   sequel). Journals of older saves are named right too.
 - **Fix**: a name learned from a talk went to everyone with that portrait, in old talks as well. It no longer does.
 - **Fix**: narration from another place in the game ("knocks its feathers off!", the arena's vulture) stood at the end of
-  the last talk in the game's Journal. It stands by itself.
+  the last talk in the game's Journal. It stands by itself, as does "hears a secret door shut and lock." when Kurzak
+  speaks next.
+- **Fix**: narration that the game shows under the last speaker's face is no longer that person's words in the Journal and the log.
 - **Fix**: the pages on Semyon and the ring took the two prisoners for one.
+
+**The secret door of the slave pens' zombie** (Shattered Lands, reported by Daaki)
+- **Fixed: the game**: once the button had opened it, coming back into the pens shut it again for good ("hears a secret
+  door shut and lock."). It was still drawn open, and the button did nothing. It stays open now, and opens again in a save where
+  it had shut. The button says that nothing happens when the door is open already.
+- **Dev**: three repairs of script 137 (`scriptfixes._zombie_door`); no helper changed.
 
 **Weapon specs follow the kit on the wide creation screen** (both games on Dark Sun Recompiled, branch
 `claude/spellarcher-weapon-choices`, reported by Daaki)

@@ -2479,7 +2479,7 @@ class Viewer:
             if made and made[0][0] == "chosen" and text.get("end-2c", "end-1c") == "\n" and text.index("end-1c") != "1.0":
                 text.delete("end-2c")  # (an answer to the replies above: into the gap under them)
             for kind, line in made:
-                if kind == "speaker" and entry.portrait:
+                if kind == "speaker" and entry.portrait and line != speakers.NARRATION:
                     image = self._portrait_image(entry.portrait)
                     if image is not None:
                         text.image_create("end", image=image, padx=2, pady=4, align="center")

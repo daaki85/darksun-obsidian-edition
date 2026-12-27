@@ -318,6 +318,66 @@ class PrisonerNameTests(unittest.TestCase):
 
 
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class ZombieDoorTests(unittest.TestCase):
+    """The secret door of the pens' zombie (script 137), run by its flags: it shuts as the zombie dies, once, and a door
+    the button has opened stays open, or opens again in a save where a way back into the pens had shut it."""
+
+    @classmethod
+    def setUpClass(cls):
+        from dsloader import kalzith
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        cls.game, cls.types = gpl.load_scripts(data)
+        cls.out = kalzith.script_chunks(data)
+
+    def run_from(self, at, flags, out=True):
+        """What the script does from AT to its exit: the squares shut and opened, the words, the handler given up."""
+        code, done = (self.out if out else self.game)[("GPL ", 137)], []
+        reader = gpl._Reader(code, self.types)
+        reader.i, held = at, True
+        for _ in range(200):
+            op = gpl._op(reader)
+            if op.code == 0x31:
+                return done
+            if op.code == sf.TEST:
+                (term, _, value), = [[t for t in op.args[0][1] if isinstance(t, (tuple, str)) and t not in ("(", ")")][:3]]
+                held = flags.get(term[2], 0) == value[1] if term[:2] == ("var", 141) else True  # (gone, and by the cell)
+            elif op.code == sf.IF and not held or op.code == sf.JUMP:
+                reader.i = op.args[0][1]
+            elif op.code == sf.ELSE:
+                reader.i = op.args[0][1]
+            elif op.code == gpl.DO_ACTION and op.args[0][1] in (10, 11):
+                done.append({10: "shut", 11: "open"}[op.args[0][1]])
+            elif op.code == 0x16 and op.args[1][:2] == ("var", 13):
+                flags[op.args[1][2]] = op.args[0][1]
+            elif op.code == sf.IDLE:
+                done.append("never again")
+            elif op.code == sf.PRINT and op.args[1][0] == "str":
+                done.append(op.args[1][1].strip())
+        self.fail("no exit")
+
+    HANDLER, BUTTON = 0x177A, 0x1953
+    TOLD = "hears a secret door shut and lock."
+
+    def test_it_shuts_once_as_the_zombie_dies(self):
+        flags = {}
+        self.assertEqual(self.run_from(self.HANDLER, flags), ["shut"] * 4 + [self.TOLD, "never again"])
+        self.assertEqual(self.run_from(self.HANDLER, flags), [])
+
+    def test_a_way_back_in_leaves_an_opened_door(self):
+        flags = {sf.DOOR_OPENED: 1}  # (and 317 cleared by the pens' master script)
+        self.assertEqual(self.run_from(self.HANDLER, dict(flags), out=False), ["shut"] * 4 + [self.TOLD])  # (the game's)
+        for told in (0, 1):
+            self.assertEqual(self.run_from(self.HANDLER, flags | {sf.DOOR_SHUT_TOLD: told}), ["open"] * 4 + ["never again"])
+
+    def test_the_button(self):
+        flags = {sf.DOOR_SHUT_TOLD: 1, 517: 1}
+        self.assertEqual(self.run_from(self.BUTTON, flags), ["hears a click as the secret door to the west opens."] + ["open"] * 4)
+        self.assertEqual(flags[sf.DOOR_OPENED], 1)
+        self.assertEqual(self.run_from(self.BUTTON, flags), ["presses the button, but nothing happens."])
+
+
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
 class MirlonSentTests(unittest.TestCase):
     """The pens' main door: each reply keeps what was said (MIRLON_SENT), and Kurzak's arrival
     reads it, not Mirlon's gem flag (512), in the Loader's whole copy of the scripts."""

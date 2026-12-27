@@ -629,7 +629,8 @@ def names(entries: Sequence[Entry], dice) -> Callable[[Entry], str]:
         unsure: Set[int] = set()
         for at, entry in enumerate(entries):
             if entry.portrait and speakers.told_apart(entry.portrait) and entry.portrait not in given \
-                    and not speakers.on_new_map(entry.portrait, entry.region):
+                    and not speakers.on_new_map(entry.portrait, entry.region) \
+                    and not speakers.narrated(entry.portrait, entry.text, entry.replies):
                 name = speakers.told(entry.portrait, entry.text, entry.replies)
                 if name:
                     told[at] = name
@@ -685,7 +686,7 @@ def rows(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e
         elif entry.kind in (MESSAGE, REWARD):
             out.append((entry.kind, entry.text))
         else:
-            out.append(("speaker", speaker(entry) or "Narration"))
+            out.append(("speaker", speaker(entry) or speakers.NARRATION))
             if entry.text:
                 out.append(("text", entry.text))
             if entry.title:

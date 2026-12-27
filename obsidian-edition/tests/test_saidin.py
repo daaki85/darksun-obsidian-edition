@@ -13,18 +13,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import dicelog, gpl, journal, journalscreen, quests, saidin, speakers  # noqa: E402
 
 PRISONER, ARENA = 118, 42
+END = gpl.Op(0, 0x31, [])
 SAID = {5: ["Uunh... help.... Water...", "Yes, I'm the one you want.", "Are you the one?", "He lies there, quite dead.",
             "I'll untie you!"],
         36: ["The bandits left us nothing.", "I sell fruit and cloth."], 40: ["The roof needs mending.", "I sell fruit and cloth."],
         3: [" hits it so hard he", " knocks its feathers off!"], 74: ["The crowd throws stones."],
-        221: ["a Ring of Protection"]}
-CALLS = {5: [74], 74: [41], 3: [98]}
+        221: ["a Ring of Protection"],
+        137: ["Go back to your cell!", END, " hears a secret door shut and lock."], 141: ["Let's get you back to the pens."]}
+CALLS = {5: [74], 74: [41], 3: [98], 141: [137]}  # (each to its first command)
+STORY = {" hears a secret door shut and lock.", "He lies there, quite dead."}  # (in the story's own window)
 
 
 def made() -> saidin.Scripts:
     scripts = {("GPL ", n): n for n in SAID} | {("MAS ", 36): 3}
-    ops = {n: [gpl.Op(0, 0x4F, [("n", 115), ("str", said)]) for said in SAID[n]]
-           + [gpl.Op(0, saidin.CALL, [("n", 1), ("n", to)]) for to in CALLS.get(n, ())] for n in SAID}
+    ops = {n: [gpl.Op(0, 0x54, [("n", 9)])] * (n in (5, 141))
+           + [said if said is END else gpl.Op(0, 0x4F, [("n", 98 if said in STORY else 115), ("str", said)]) for said in SAID[n]]
+           for n in SAID}
+    for n, to in ((n, to) for n in CALLS for to in CALLS[n]):
+        ops[n].insert(-1, gpl.Op(0, saidin.CALL, [("n", 1), ("n", to)]))
+    ops = {n: [op._replace(at=at) for at, op in enumerate(code, 1)] for n, code in ops.items()}
     with mock.patch.object(gpl, "load_scripts", lambda data: (scripts, b"")), \
             mock.patch.object(gpl, "decode", lambda number, types: ops[number]):
         return saidin.Scripts(b"")
@@ -95,6 +102,27 @@ class SaidTests(unittest.TestCase):
         self.assertEqual([(who, len(lines)) for who, lines in found], [("The dying prisoner", 5), (None, 1), ("Semyon", 1)])
         self.scripts = None  # (nothing to go by: as before)
         self.assertEqual([len(lines) for _, lines in journalscreen.talks(entries, lambda e: "He")], [7])
+
+    def test_a_door_that_shuts_as_kurzak_comes(self):
+        """Kurzak's script calls the one the door is in, but another part of it (Daaki, 2026-12-27)."""
+        door, kurzak = "Gerakis hears a secret door shut and lock.", "Let's get you back to the pens."
+        self.assertTrue(self.scripts.apart([door], [kurzak]))
+        self.assertFalse(self.scripts.apart(["Go back to your cell!"], [kurzak]))
+        who = lambda e: "Kurzak"
+        for entries in ([entry(0, door), entry(5, kurzak)], [entry(5, kurzak), entry(0, door)]):
+            self.assertEqual(sorted((name or "", len(lines)) for name, lines in journalscreen.talks(entries, who)),
+                             [("", 1), ("Kurzak", 1)])
+
+    def test_narration_under_the_last_face_is_no_ones(self):
+        """The window keeps a face till another is set: the door shut under the Announcer's."""
+        door = entry(119, "Gerakis hears a secret door shut and lock.", speaker="The Announcer")
+        hail = entry(119, "Citizens of Draj!")
+        self.assertEqual(self.names(hail, door), ["The Announcer", "Narration"])
+        self.assertEqual(self.names(door, log=Log({119: "Loudmouth"})), ["Narration"])
+        who = journal.names([hail, door], Log())
+        self.assertEqual([name for name, _ in journalscreen.talks([hail, door], who)][:1], ["The Announcer"])
+        self.assertIsNone(journalscreen.talks([hail, door], who)[-1][1][-1][1])  # (written as narration)
+        self.assertFalse(self.scripts.narrated("He lies there, quite dead."))  # (in the prisoner's talk, his face shown)
 
     def test_the_maps_scripts_are_numbered_apart(self):
         self.assertEqual(self.scripts.of(["She knocks its feathers off!"]), {3})

@@ -3352,12 +3352,13 @@ class DiceLog:
         """Who a dialogue portrait belongs to, as far as is known, in either game (the sequel's portraits
         speakers.RAV_PORTRAITS + its number): the name the player gave, the one who has it on AREA if that is a
         map of ours (speakers.on_new_map), the one of a shared face's people whose words SAID holds (speakers.told: what
-        has a text and the replies offered, a DialogueEntry or a journal.Entry), the face's one person (speakers.named)
-        or its role (speakers.shared), the name the Loader learned; else "Portrait N", the game's N."""
+        has a text and the replies offered, a DialogueEntry or a journal.Entry; narration under a face left there is
+        no one's), the face's one person (speakers.named) or its role (speakers.shared), the name the Loader learned;
+        else "Portrait N", the game's N."""
         if portrait is None:
             return "(no portrait)"
-        if portrait == 0:
-            return "Narration"  # the window shows an emblem, not a face
+        if portrait == 0 or said is not None and speakers.narrated(portrait, said.text, said.replies):
+            return speakers.NARRATION
         return (self.speaker_names.get(portrait) or speakers.on_new_map(portrait, area)
                 or said is not None and speakers.told(portrait, said.text, said.replies)
                 or speakers.named(portrait) or speakers.shared(portrait) or self.learned_speakers.get(portrait)

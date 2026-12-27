@@ -692,7 +692,8 @@ right, bottom, target, key), and a target of 8000h + n asks for the view `ask(n)
   says and is told, with the narration round it, in one place, no more than `TALK_GAP` (120) game
   seconds from line to line. Someone who speaks again within `SCENE_GAP` (5) of another makes the
   scene one talk, each speaker named in it. Narration joins the talk before it unless the scripts say it is another
-  place's (`saidin.Scripts.apart`: both found, and neither's scripts call the other's). The arena's vulture (script 3)
+  place's (`saidin.Scripts.apart`: both found, in different scripts, and no command leads to both, though the
+  one's script may call another part of the other's). The arena's vulture (script 3)
   hangs over the dying prisoner (script 5), and the game's clock stood at the same second for both when
   played, so "knocks its feathers off!" stood at the end of his talk. Rewards and message boxes stay in the Loader's Journal tab.
 - The entries are `Journal.own`: until the game's id is known no other game's chain is shown.

@@ -228,6 +228,15 @@ def shared(portrait: int) -> Optional[str]:
     return (RAV_SHARED if portrait >= RAV_PORTRAITS else SL_SHARED).get(number(portrait))
 
 
+NARRATION = "Narration"  # (no one's: the window shows an emblem, not a face, or the face of the one before)
+
+
+def narrated(portrait: int, text: str, replies: Sequence[str] = ()) -> bool:
+    """TEXT isn't said by the one with PORTRAIT, whose face was left there: the story tells it (saidin)."""
+    scripts = None if replies else saidin.scripts(portrait >= RAV_PORTRAITS)
+    return scripts is not None and scripts.narrated(text)
+
+
 def told_apart(portrait: int) -> Dict[str, Tuple[int, ...]]:
     """The people the words of a line tell apart under a shared face (the Loader's PORTRAIT): {name: scripts}."""
     return (RAV_PEOPLE if portrait >= RAV_PORTRAITS else SL_PEOPLE).get(number(portrait), {})
