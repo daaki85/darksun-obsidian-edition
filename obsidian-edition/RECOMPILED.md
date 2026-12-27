@@ -268,8 +268,8 @@ The Options tab's **Dark Sun Recompiled (from the next start)** section holds th
 Dark Sun Recompiled reads, in both games; DOSBox and DOSBox-X don't read them. The line at its head
 says whether the next start is on Dark Sun Recompiled. A switch left at its default passes the program
 nothing, so the program goes by its own settings: Wide view, Smooth scrolling and the map edge by its
-built-in defaults (on, on, every frame), the zoom by the last one used, and the MT-32 ROMs, the GUS
-patches and the full log by its own `dsun.ini` (`mt32roms=`, `guspatches=`, `log=full`), if that names
+built-in defaults (on, on, every frame), the zoom by the last one used, and the frames a second, the MT-32 ROMs, the GUS
+patches and the full log by its own `dsun.ini` (`fps=1`, `mt32roms=`, `guspatches=`, `log=full`), if that names
 any. A variable you set by hand for the program counts too.
 
 - **Wide view**: the map shown around the game's own view, in a 16:9 window (the default). Off, the
@@ -282,6 +282,10 @@ any. A variable you set by hand for the program counts too.
 - **Wake of the Ravager's map edge**: how often the outer part of the sequel's wide map is drawn
   again: every frame (the default), or 20 or 15 times a second, for a PC on which the sequel's wide
   map runs slowly.
+- **Show FPS**: two numbers in the picture's upper left corner, off by default. **FPS** is how many
+  pictures the window shows a second, up to your screen's own rate. **Game** is how many new ones the game finished in
+  that second: up to about 70 while the party walks, and few when little moves. **F12** switches them on and off
+  while playing, and the program remembers that for its own starts (`fps=1` in its `dsun.ini`).
 - **MT-32 ROMs**: **Choose a folder...** for the folder holding a Roland MT-32's ROMs of yours; the
   program then plays the music as on an MT-32. Neither program comes with them. **No ROMs** forgets
   the folder.

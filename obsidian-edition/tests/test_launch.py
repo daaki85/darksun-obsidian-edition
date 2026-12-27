@@ -313,14 +313,14 @@ class LaunchTests(unittest.TestCase):
         base = {"PATH": "x"}
         self.assertEqual(launch.recompiled_switches_env({}, base), base)
         on = {launch.WIDE_VIEW_SETTING: True, launch.GLIDE_SETTING: True, launch.ZOOM_SETTING: "",
-              launch.RIM_SETTING: "", launch.FULL_LOG_SETTING: False}
+              launch.RIM_SETTING: "", launch.FPS_SETTING: False, launch.FULL_LOG_SETTING: False}
         self.assertEqual(launch.recompiled_switches_env(on, base), base)
         env = launch.recompiled_switches_env({launch.WIDE_VIEW_SETTING: False, launch.GLIDE_SETTING: False,
                                               launch.ZOOM_SETTING: "4", launch.RIM_SETTING: "15",
-                                              launch.FULL_LOG_SETTING: True}, base)
-        self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_LOG")},
+                                              launch.FPS_SETTING: True, launch.FULL_LOG_SETTING: True}, base)
+        self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")},
                          {"DS_WIDE": "0", "DS_WIDE_GLIDE": "0", "DS_WIDE_ZOOM": "4", "DS_RAV_RIM_HZ": "15",
-                          "DS_LOG": "full"})
+                          "DS_FPS": "1", "DS_LOG": "full"})
         for odd in ({launch.ZOOM_SETTING: "9"}, {launch.RIM_SETTING: "30"}):  # (not on the list: nothing)
             self.assertEqual(launch.recompiled_switches_env(odd, base), base)
         self.assertFalse(launch.recompiled_wide({}, {launch.WIDE_VIEW_SETTING: False}))

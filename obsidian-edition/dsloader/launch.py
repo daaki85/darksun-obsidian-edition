@@ -290,6 +290,7 @@ ZOOMS = ("2", "3", "4", "5")              # ("": the last one used, which the pr
 RIM_SETTING = "recompiled_rim_hz"         # "20" or "15": DS_RAV_RIM_HZ, Ravager's wide rim redrawn less
 RIM_RATES = ("20", "15")                  # ("": every frame)
 MT32_SETTING = "mt32_roms"                # a folder: DS_MT32_ROMS, the MT-32's ROMs
+FPS_SETTING = "recompiled_fps"            # True: DS_FPS=1, the frames a second in the picture's corner
 FULL_LOG_SETTING = "recompiled_full_log"  # True: DS_LOG=full, every line in dsun.log
 
 
@@ -301,7 +302,7 @@ def mt32_roms(settings: dict) -> Optional[str]:
 
 def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, str]:
     """ENV with the Options tab's Dark Sun Recompiled switches: DS_WIDE, DS_WIDE_GLIDE, DS_WIDE_ZOOM,
-    DS_RAV_RIM_HZ, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
+    DS_RAV_RIM_HZ, DS_FPS, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
     env = dict(env)
     if settings.get(WIDE_VIEW_SETTING) is False:
         env["DS_WIDE"] = "0"
@@ -311,6 +312,8 @@ def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, st
         env["DS_WIDE_ZOOM"] = settings[ZOOM_SETTING]
     if settings.get(RIM_SETTING) in RIM_RATES:
         env["DS_RAV_RIM_HZ"] = settings[RIM_SETTING]
+    if settings.get(FPS_SETTING) is True:
+        env["DS_FPS"] = "1"
     if settings.get(FULL_LOG_SETTING) is True:
         env["DS_LOG"] = "full"
     for key, path in (("DS_MT32_ROMS", mt32_roms(settings)), ("DS_GUS_PATCHES", gus_patches(settings))):
@@ -2327,7 +2330,7 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
-                   FULL_LOG_SETTING: False}
+                   FPS_SETTING: False, FULL_LOG_SETTING: False}
 
 
 def _switch_keys() -> frozenset:
