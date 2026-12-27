@@ -577,6 +577,18 @@ window.MANUAL_SEARCH = [[["index.html","Start here","Obsidian Edition"],["engine
    that section, with the words marked there. Keys: / to search, the arrows to pick, Enter to open, Escape to close. */
 (function () {
   "use strict";
+  // The bar stays at the window's top: the page's headings stop under it (--bar) and its lists end in the window (--room).
+  var bar = document.querySelector("nav.manual");
+  function fit() {
+    var root = document.documentElement, at = bar.getBoundingClientRect();
+    root.style.setProperty("--bar", Math.ceil(at.height) + "px");
+    root.style.setProperty("--room", Math.max(120, Math.floor(root.clientHeight - at.bottom - 12)) + "px");
+  }
+  fit();
+  window.addEventListener("scroll", fit, { passive: true });
+  window.addEventListener("resize", fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(bar);  // (the fonts loaded, the row wrapped)
+
   // The bar's drop-down menus: one open at a time, closed by a click elsewhere or Escape.
   var menus = document.querySelectorAll("details.menu");
   menus.forEach(function (m) {
@@ -599,13 +611,25 @@ window.MANUAL_SEARCH = [[["index.html","Start here","Obsidian Edition"],["engine
   var form = document.querySelector("form.search"), box = form && form.querySelector("input");
   if (!box) return;
   form.hidden = false;
+  var find = bar.querySelector(".find");  // (a narrow screen's: the search box in the menus' place, and back)
+  find.hidden = false;
+  function searching(on) {
+    bar.classList.toggle("searching", on);
+    find.setAttribute("aria-expanded", String(on));
+    find.setAttribute("aria-label", on ? "Close the search" : "Search the manual");
+  }
+  find.addEventListener("click", function () {
+    var on = !bar.classList.contains("searching");
+    searching(on);
+    if (on) { box.focus(); box.select(); } else panel.hidden = true;
+  });
   var panel = document.createElement("div");
   panel.className = "search-results";
   panel.id = "search-results";
   panel.hidden = true;
   panel.setAttribute("role", "listbox");
   panel.setAttribute("aria-label", "Search results");
-  form.closest("nav").insertAdjacentElement("afterend", panel);
+  bar.appendChild(panel);
   box.setAttribute("aria-controls", panel.id);
 
   function fold(s) {  // (case, accents and curly quotes don't matter)
@@ -749,7 +773,7 @@ window.MANUAL_SEARCH = [[["index.html","Start here","Obsidian Edition"],["engine
   box.addEventListener("keydown", function (ev) {
     if (ev.key === "ArrowDown") { ev.preventDefault(); if (panel.hidden) show(false); pick(current + 1); }
     else if (ev.key === "ArrowUp") { ev.preventDefault(); pick(current - 1); }
-    else if (ev.key === "Escape") { panel.hidden = true; box.blur(); }
+    else if (ev.key === "Escape") { panel.hidden = true; box.blur(); searching(false); }
   });
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -764,11 +788,13 @@ window.MANUAL_SEARCH = [[["index.html","Start here","Obsidian Edition"],["engine
   document.addEventListener("keydown", function (ev) {
     var t = ev.target.tagName;
     if (ev.key === "/" && t !== "INPUT" && t !== "TEXTAREA" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-      ev.preventDefault(); box.focus(); box.select();
+      ev.preventDefault(); searching(true); box.focus(); box.select();
     }
   });
   document.addEventListener("click", function (ev) {
-    if (!panel.hidden && !panel.contains(ev.target) && !form.contains(ev.target)) panel.hidden = true;
+    if (panel.contains(ev.target) || form.contains(ev.target) || find.contains(ev.target)) return;
+    panel.hidden = true;
+    searching(false);
   });
 
   // Opened from a result: the words marked in the page.
