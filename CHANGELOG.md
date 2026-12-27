@@ -78,6 +78,13 @@ Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
   (`PartyTracker.foes`).
 - **Fixed: the Loader's readable log** gives the summary of a lost fight the same look as any other.
 
+**A click ends a voice in DOSBox too** (Wake of the Ravager, branch `claude/voice-click-dosbox`)
+
+- **New**: in DOSBox and DOSBox-X a click now ends the voice of a spoken scene and brings up the text, as on Dark Sun Recompiled since 3.0.1.
+  The longest voice, at the Verini Temple's meeting, is 2 minutes 25 seconds. The patch (`voice_wait`) was left out there because a second
+  arrow showed beside the game's. DSCLOG2 now draws none in that wait (`VOICE_IP`). Shattered Lands has no such voices.
+  [Played](playtest/logs/2026-12-30-voice-click-dosbox.md).
+
 **Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issues 1955 and 1956)
 
 - **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands

@@ -547,8 +547,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,344, so 2,192 bytes of the segment free, 144 past `MARGIN`; `UMB_NEED` 8,069 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,352 of the 9,718 (`UMB_ROOM`);
-the tail 64,368 bytes of its own 65,536, so 1,168 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 113 paragraphs, 1,808 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,376, so 2,160 bytes of the segment free, 112 past `MARGIN`; `UMB_NEED` 8,071 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,354 of the 9,718 (`UMB_ROOM`);
+the tail 64,368 bytes of its own 65,536, so 1,168 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 111 paragraphs, 1,776 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -600,6 +600,7 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | | no effect on Mislead's double (`BERSERK_ADD`'s start) | - | 48 |
 | | Mislead cast again keeps the double (`MISLEAD_AGAIN`) | - | 32 |
 | | the ranger's species enemy: its to hit, its table and its window (`ENEMY_HIT`, `ENEMY_BITS`, `ENEMY_ASK`; DSCLOG 528 and 400) | 640 | 768 |
+| 12-30 | no arrow while a map scene's voice plays (`VOICE_IP`) | 32 | - |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and

@@ -50,7 +50,7 @@ def picture():
 
 class Engines(unittest.TestCase):
     def test_only_the_recompiled_program_has_them(self):
-        names = {idle.SKIP, *idle.PATCH_NAMES, *ravager.RECOMPILED_ONLY}
+        names = {idle.SKIP, *idle.PATCH_NAMES}
         with mock.patch.object(launch, "RECOMPILED_NOW", None), mock.patch.object(launch, "recompiled_program", lambda s: None):
             self.assertTrue(idle.held({}))
             self.assertLessEqual(names, set(ravager.skipped({})))
@@ -60,9 +60,8 @@ class Engines(unittest.TestCase):
 
     def test_a_program_without_the_sequel_leaves_dosbox_its_own_files(self):
         """Dark Sun Recompiled found, or named on the command line, but with no Wake of the Ravager in it: DOSBox-X or
-        GOG's DOSBox starts the game, so nothing that is Dark Sun Recompiled's alone goes in (the click that ends a
-        voice showed a second pointer there, Codex's review of 3.0.1)."""
-        names = {idle.SKIP, *idle.PATCH_NAMES, *ravager.RECOMPILED_ONLY}
+        GOG's DOSBox starts the game, so nothing that is Dark Sun Recompiled's alone goes in (Codex's review of 3.0.1)."""
+        names = {idle.SKIP, *idle.PATCH_NAMES}
         for named in (None, "dsun"):
             for engine in (dosboxx.DOSBOX_X, dosboxx.GOG):
                 with self.subTest(named=named, engine=engine), tempfile.TemporaryDirectory() as folder:

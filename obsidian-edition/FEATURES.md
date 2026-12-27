@@ -567,7 +567,7 @@ In the original view [the map stays where it is](PLAYING-WITH-THE-MOD.md#the-map
 
 [A click skips a scene](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer).
 
-- On Dark Sun Recompiled a click also ends a voice in a spoken scene. **Wake of the Ravager only.**
+- A click also ends a voice in a spoken scene. **Wake of the Ravager only.**
 
 ### The whole party in view
 

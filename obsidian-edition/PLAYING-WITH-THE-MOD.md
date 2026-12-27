@@ -147,7 +147,7 @@ In Recompiled they reach over the whole wide picture.
   After the fight it returns to the leader if the party is off the screen.
 - You see the whole party on the map. If you'd rather see the leader alone, press **6**. **5** brings the others back, and so does a fight or a load.
 - When the computer plays a turn, the pointer changes to Walk by itself, unless it holds an item.
-- A click skips a scene, the logos at the start too. In Recompiled a click also ends a voice in Wake's spoken scenes and brings up the text.
+- A click skips a scene, the logos at the start too. It also ends a voice in Wake's spoken scenes and brings up the text.
 
 ## Keys on the screens: T, S, M, U and I
 
